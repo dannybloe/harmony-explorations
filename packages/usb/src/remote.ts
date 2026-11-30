@@ -1039,7 +1039,11 @@ export class HarmonyRemote {
 
     const remote = { firmware: readVersion(version).firmware };
 
+    // The rail judges each report twice on the same facts: in `check`, which the session calls first so that a
+    // refusal is told apart from a channel that fails, and again where the report is written, so that nothing reaches
+    // the transport from this channel that the rail did not pass at that moment.
     const channel: LearnChannel = {
+      check: (report) => assertLearnAllowed(permission, remote, report),
       write: async (report) => {
         assertLearnAllowed(permission, remote, report);
         await this.send(report);

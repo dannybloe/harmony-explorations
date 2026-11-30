@@ -19,7 +19,8 @@
  * **Any other command inside the session ends it with no answer and is not carried out**, a read included. So the
  * session owns its channel from the first report to the last: nothing here interleaves a read, and a caller must
  * not either. The one way this code leaves a session it opened is the stop, `0x80`, sent whatever happened,
- * since the stop is the only end the reading found that is answered and changes nothing else.
+ * since the stop is the only end the reading found that is answered and changes nothing else, **but for a channel
+ * that fails**: then nothing more is sent, and the session ends recording where and when, `LearnDisconnect`.
  *
  * **Decoding happens here and nowhere else.** A report is read by `decodeLearnReport`, the words become a capture
  * in `captureOfReports`, and no other module of this repository reads a learn report. Logitech's client reads the
@@ -270,9 +271,16 @@ export function captureOfReports(reports: readonly LearnReport[]): LearnCapture 
 
 /**
  * Where a learn session sends its two requests and reads what comes back: a transport, whose two methods these are,
- * or the narrower thing a caller wraps one in. Only these two, since a session owns its channel for its whole length.
+ * or the narrower thing a caller wraps one in. Only these, since a session owns its channel for its whole length.
+ *
+ * **A refusal and a failure are told apart by where they are thrown.** `check` judges a report before it is written,
+ * and what it throws is a refusal: the report never reached the channel, so at the start the remote never entered a
+ * session and the error is passed on as it came. What `write` or `read` throws is the channel failing under a session,
+ * which the session records as its ending, `LearnDisconnect`, and does not pass on.
  */
 export interface LearnChannel {
+  /** Judges a report before it is written; throws to refuse it. A fake transport has none. */
+  check?(report: Uint8Array): void;
   write(report: Uint8Array): Promise<void>;
   read(timeoutMs: number): Promise<Uint8Array | undefined>;
 }
@@ -290,10 +298,18 @@ export interface LearnOptions {
   readonly stopWaitMs?: number;
   /** How long one read of the channel waits: 100. */
   readonly pollMs?: number;
-  /** Told every report as it is read, before anything judges it, so a caller can file what came off the wire. */
-  readonly onReport?: (report: Uint8Array) => void;
+  /**
+   * Told every report as it is read, before anything judges it, with the milliseconds since the session started, so
+   * a caller can file what came off the wire and when.
+   */
+  readonly onReport?: (report: Uint8Array, atMs: number) => void;
   /** Told each step of the session as it happens. */
   readonly onStep?: (step: LearnStep) => void;
+  /**
+   * Ends the waiting early: once aborted, the session stops listening and sends its own stop, as it does when the
+   * wait runs out. Nothing else is sent; a stop asked for is the same stop.
+   */
+  readonly signal?: AbortSignal;
   /** The clock, for a test. */
   readonly now?: () => number;
 }
@@ -304,25 +320,66 @@ export type LearnStep =
   | 'heard'
   | 'stopping'
   | 'stopped'
-  | 'stop unanswered';
+  | 'stop unanswered'
+  | 'disconnected';
 
 /**
- * What a learn session ended with: every report read, as read, the learn reports among them decoded, and how it
- * ended.
+ * Where a session stood when its channel failed: the start being sent, the wait for a first report, the listening
+ * after one, or the stop being sent or its answer read.
+ */
+export type LearnPhase =
+  | 'start'
+  | 'waiting'
+  | 'listening'
+  | 'stopping';
+
+/**
+ * A session that ended because its channel failed: a write or a read that threw, which on the bench was the remote
+ * gone from the bus. **The session cannot tell why**, so the error's own words are kept, with when it came and what
+ * had passed just before, so a later run can put a press, a report and the failure in order.
+ */
+export interface LearnDisconnect {
+  readonly during: LearnPhase;
+  /** Whether it was a write or a read that threw. */
+  readonly operation: 'write' | 'read';
+  /** Milliseconds from the start of the session, the moment before the start was written, to the failure. */
+  readonly atMs: number;
+  /** Milliseconds from the last report read to the failure; absent when no report was read. */
+  readonly sinceLastReportMs?: number;
+  /** The last report written whole; absent when the start itself failed. */
+  readonly lastSent?: Uint8Array;
+  /** The last report read; absent when none was. */
+  readonly lastRead?: Uint8Array;
+  /** What the channel threw, in its own words. */
+  readonly message: string;
+}
+
+/**
+ * What a learn session ended with: every report read, as read and when, the learn reports among them decoded, and
+ * how it ended.
  *
  * * `heard`: at least one learn report came and the stop was answered. Whether the reports make a capture is
  *   `captureOfReports`'s question.
- * * `nothing heard`: no report came within `waitMs`; the session was stopped and the stop answered.
+ * * `nothing heard`: no report came within `waitMs`, or before the caller stopped the session; it was stopped and the
+ *   stop answered.
  * * `stop unanswered`: the stop got no answer within `stopWaitMs`. By the reading the session had already ended
  *   some other way, and the remote dropped the stop as it drops any command it does not know in its idle state,
  *   so nothing more is sent.
+ * * `disconnected`: the channel failed, `disconnect` says where and when. **Nothing is sent after it**, not even the
+ *   stop, and nothing is retried: a channel that threw once is not trusted to carry a command it would act on.
  */
 export interface LearnSession {
-  readonly ending: 'heard' | 'nothing heard' | 'stop unanswered';
+  readonly ending: 'heard' | 'nothing heard' | 'stop unanswered' | 'disconnected';
   readonly raw: readonly Uint8Array[];
+  /** When each of `raw` was read, in milliseconds since the session started, in the same order. */
+  readonly rawAtMs: readonly number[];
   readonly reports: readonly LearnReport[];
   /** A report that was neither a learn report nor the stop's answer, in the order they came: none on a clean session. */
   readonly other: readonly Uint8Array[];
+  /** True when the caller's signal ended the waiting before the session would have. */
+  readonly stoppedEarly: boolean;
+  /** Present exactly when the ending is `disconnected`. */
+  readonly disconnect?: LearnDisconnect;
 }
 
 /**
@@ -330,8 +387,18 @@ export interface LearnSession {
  * stop, and the reports until its answer. Resolves with what came back, or rejects with the error that stopped it
  * after the stop has been sent, so a session this opened is always closed by the one way out the reading found.
  *
- * **The start is the only request that can fail with nothing to close**: if sending it throws, the remote never
- * entered the session and the error is passed on as it came, a refusal of the transport among them.
+ * **The start is the only request that can be refused with nothing to close**: if `check` refuses it, the remote
+ * never entered the session and the refusal is passed on as it came.
+ *
+ * **A channel that fails is an ending and not an error.** Wherever the session writes or reads, what the channel
+ * throws is caught once and the session resolves with the ending `disconnected` and `LearnDisconnect`; nothing more is
+ * sent, the stop included, and nothing is retried. Measured on the bench Harmony 650: a session's stop met a remote
+ * that was no longer on the bus, and the error thrown out of the session left nothing filed.
+ *
+ * **Between two reads the session gives its host a turn.** A transport over node-hid reads by blocking the thread
+ * for up to `pollMs`, so a session that only awaited its reads would hold a server's whole event loop for its length,
+ * and a page asking to stop would not be heard until it was over. A timer of no length between polls lets the host
+ * answer in between; it sends nothing and changes no order.
  */
 export async function runLearnSession(
   channel: LearnChannel,
@@ -344,22 +411,83 @@ export async function runLearnSession(
     stopWaitMs = 3_000,
     pollMs = 100,
     now = Date.now,
+    signal,
   } = options;
 
   const raw: Uint8Array[] = [];
+  const rawAtMs: number[] = [];
   const reports: LearnReport[] = [];
   const other: Uint8Array[] = [];
   let stopAnswered = false;
+  let stoppedEarly = false;
 
-  // Reads one report, files it, and sorts it. True when it was a learn report.
+  // What the disconnect record needs: where the session stood, what last went out and came in, and when.
+  let phase: LearnPhase = 'start';
+  let lastSent: Uint8Array | undefined;
+  let lastRead: Uint8Array | undefined;
+  let lastReadAt: number | undefined;
+  let disconnect: LearnDisconnect | undefined;
+
+  const started = now();
+  const since = (): number => now() - started;
+
+  // The channel failed: kept once, with the moment and what passed just before, and the session ends there.
+  const lose = (operation: LearnDisconnect['operation'], error: unknown): void => {
+    const atMs = since();
+
+    disconnect = {
+      during: phase,
+      operation,
+      atMs,
+      ...(lastReadAt === undefined ? {} : { sinceLastReportMs: atMs - lastReadAt }),
+      ...(lastSent === undefined ? {} : { lastSent }),
+      ...(lastRead === undefined ? {} : { lastRead }),
+      message: error instanceof Error ? error.message : String(error),
+    };
+
+    options.onStep?.('disconnected');
+  };
+
+  // Judges and writes one report. False when the channel failed; a refusal by `check` is thrown as it came.
+  const send = async (report: Uint8Array): Promise<boolean> => {
+    channel.check?.(report);
+
+    try {
+      await channel.write(report);
+    } catch (error: unknown) {
+      lose('write', error);
+      return false;
+    }
+
+    lastSent = Uint8Array.from(report);
+
+    return true;
+  };
+
+  // Reads one report, files it, and sorts it. True when it was a learn report. A report that will not decode throws,
+  // and the caller keeps that error for after the stop; a channel that fails is recorded and reads as nothing.
   const take = async (): Promise<boolean> => {
-    const report = await channel.read(pollMs);
+    let report: Uint8Array | undefined;
+
+    try {
+      report = await channel.read(pollMs);
+    } catch (error: unknown) {
+      lose('read', error);
+      return false;
+    }
+
+    // The host's turn, see above.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
     if (report === undefined) return false;
 
     const copy = Uint8Array.from(report);
+    const atMs = since();
     raw.push(copy);
-    options.onReport?.(copy);
+    rawAtMs.push(atMs);
+    lastRead = copy;
+    lastReadAt = atMs;
+    options.onReport?.(copy, atMs);
 
     if (copy[0] === LEARN_REPORT) {
       reports.push(decodeLearnReport(copy));
@@ -375,41 +503,73 @@ export async function runLearnSession(
     return false;
   };
 
-  await channel.write(startCaptureRequest());
+  // Whether the caller asked to stop; noted once, so the record says the wait was cut short.
+  const stopAsked = (): boolean => {
+    if (signal?.aborted !== true) return false;
+
+    stoppedEarly = true;
+
+    return true;
+  };
+
+  const ended = (ending: LearnSession['ending']): LearnSession => ({
+    ending,
+    raw,
+    rawAtMs,
+    reports,
+    other,
+    stoppedEarly,
+    ...(disconnect === undefined ? {} : { disconnect }),
+  });
+
+  if (!(await send(startCaptureRequest()))) return ended('disconnected');
+
   options.onStep?.('started');
+  phase = 'waiting';
 
   let failure: unknown;
 
   try {
     const opened = now();
 
-    while (reports.length === 0 && now() - opened < waitMs) await take();
+    while (disconnect === undefined && reports.length === 0 && !stopAsked() && now() - opened < waitMs) {
+      await take();
+    }
 
-    if (reports.length > 0) {
+    if (disconnect === undefined && reports.length > 0) {
       options.onStep?.('heard');
+      phase = 'listening';
 
       const heard = now();
 
-      while (now() - heard < listenMs) await take();
+      while (disconnect === undefined && !stopAsked() && now() - heard < listenMs) await take();
     }
   } catch (error: unknown) {
-    // Kept and thrown after the stop, so that a report that would not decode, or a read that failed, still leaves
-    // the remote out of the session.
+    // Kept and thrown after the stop, so that a report that would not decode still leaves the remote out of the
+    // session.
     failure = error;
   }
 
+  if (disconnect !== undefined) return ended('disconnected');
+
+  phase = 'stopping';
   options.onStep?.('stopping');
-  await channel.write(stopCaptureRequest());
+
+  if (!(await send(stopCaptureRequest()))) return ended('disconnected');
 
   const stopped = now();
 
-  while (!stopAnswered && now() - stopped < stopWaitMs) {
+  while (disconnect === undefined && !stopAnswered && now() - stopped < stopWaitMs) {
     try {
       await take();
     } catch (error: unknown) {
       failure ??= error;
     }
   }
+
+  // A channel that failed while the stop's answer was awaited ends the session as any other failure does; a report
+  // that would not decode is still in `raw`, as read, for whoever reads the record.
+  if (disconnect !== undefined) return ended('disconnected');
 
   options.onStep?.(stopAnswered ? 'stopped' : 'stop unanswered');
 
@@ -423,11 +583,6 @@ export async function runLearnSession(
     ending = 'nothing heard';
   }
 
-  return {
-    ending,
-    raw,
-    reports,
-    other,
-  };
+  return ended(ending);
 
 }

@@ -84,13 +84,28 @@ export {
 export type {
   LearnCapture,
   LearnChannel,
+  LearnDisconnect,
   LearnOptions,
+  LearnPhase,
   LearnReport,
   LearnSession,
   LearnStep,
 } from './learn.ts';
-export { LEARN_UNITS, LearnRunRefused, learnOneCode } from './learnrun.ts';
-export type { LearnRun, LearnRunResult } from './learnrun.ts';
+// The run on a unit of the bench, and its filing in the lab, which the bench script and the bench's learn page share;
+// `openSoleHarmony` opens the one remote on the cable for it.
+export {
+  LEARN_UNITS,
+  LearnRunRefused,
+  learnAndFile,
+  learnOneCode,
+  openSoleHarmony,
+} from './learnrun.ts';
+export type {
+  LearnAndFile,
+  LearnFiled,
+  LearnRun,
+  LearnRunResult,
+} from './learnrun.ts';
 
 export {
   NOMINAL_FLASH_SIZE,

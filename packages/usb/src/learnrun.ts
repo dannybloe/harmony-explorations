@@ -11,13 +11,16 @@
  * session's two reports: `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit, and a build the session was read
  * in. Its refusal at the start is reported as the run's refusal, and the remote never entered a session.
  */
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { readVersion } from './protocol.ts';
 import { RailError, assertUnitIsPermitted } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { captureOfReports, LearnError } from './learn.ts';
 import type { LearnCapture, LearnOptions, LearnSession } from './learn.ts';
 import type { Transport } from './transport.ts';
-import { TransportError } from './transport.ts';
+import { TransportError, listHarmony, openHarmony } from './transport.ts';
 
 /**
  * The units a learn may be run on, by the name of their record, each with the model and the skin its version block
@@ -119,18 +122,20 @@ export async function learnOneCode(run: LearnRun): Promise<LearnRunResult> {
           run.line(`session: ${step}`);
           run.session?.onStep?.(step);
         },
-        onReport: (report) => {
-          run.line(`report ${hex(report, 8)} ... last byte ${report[report.length - 1]}`);
-          run.session?.onReport?.(report);
+        onReport: (report, atMs) => {
+          run.line(`report at ${atMs} ms: ${hex(report, 8)} ... last byte ${report[report.length - 1]}`);
+          run.session?.onReport?.(report, atMs);
         },
       });
     } catch (error: unknown) {
-      // The rail refuses at the start, before anything is sent; the transport's refusal is the second line behind
-      // it, met only by a session whose report was not authorised. Either way the remote never entered a session.
+      // The rail refuses at the start, before anything is sent, and the remote never entered a session. A failure of
+      // the transport inside a session is not thrown but comes back as the ending `disconnected`, so a TransportError
+      // here is from `learnCode`'s own reads before the session, and nothing but reads had been sent.
       if (!(error instanceof RailError) && !(error instanceof TransportError)) throw error;
 
-      const by = error instanceof RailError ? 'the learn rail' : 'the transport';
-      const refusal = `${by} refused the start, so the remote never entered a session: ${error.message}`;
+      const refusal = error instanceof RailError
+        ? `the learn rail refused the start, so the remote never entered a session: ${error.message}`
+        : `the transport failed before the session, so the remote never entered one: ${error.message}`;
       run.line(refusal);
 
       return {
@@ -141,7 +146,22 @@ export async function learnOneCode(run: LearnRun): Promise<LearnRunResult> {
     }
 
     run.line(`session ended: ${session.ending}, ${session.reports.length} learn reports, `
-      + `${session.other.length} other reports`);
+      + `${session.other.length} other reports${session.stoppedEarly ? ', stopped early' : ''}`);
+
+    if (session.disconnect !== undefined) {
+      const lost = session.disconnect;
+      const refusal = disconnectSentence(lost);
+      run.line(refusal);
+      run.line(`last sent ${lost.lastSent === undefined ? 'nothing' : hex(lost.lastSent, 2)}, `
+        + `last read ${lost.lastRead === undefined ? 'nothing' : hex(lost.lastRead, 8)}; nothing more was sent`);
+
+      return {
+        firmware: version.firmware,
+        skin: version.skin,
+        session,
+        refusal,
+      };
+    }
 
     if (session.ending !== 'heard') {
       return {
@@ -177,7 +197,200 @@ export async function learnOneCode(run: LearnRun): Promise<LearnRunResult> {
       };
     }
   } finally {
-    await remote.close();
+    // A remote that left the bus may refuse its close as well; that is said and not thrown, so a run that met a
+    // disconnect still comes back to be filed.
+    try {
+      await remote.close();
+    } catch (error: unknown) {
+      run.line(`the close failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
+
+}
+
+/** A disconnect in one sentence, as a run's refusal and the journal say it. */
+function disconnectSentence(lost: NonNullable<LearnSession['disconnect']>): string {
+
+  const after = lost.sinceLastReportMs === undefined
+    ? 'no report had been read'
+    : `${lost.sinceLastReportMs} ms after the last report`;
+
+  return `the connection failed on a ${lost.operation} while ${PHASE_WORDS[lost.during]}, `
+    + `${lost.atMs} ms into the session and ${after}: ${lost.message}`;
+
+}
+
+/** Where a session stood, in the words a journal line uses. */
+const PHASE_WORDS: Readonly<Record<NonNullable<LearnSession['disconnect']>['during'], string>> = {
+  start: 'sending the start',
+  waiting: 'waiting for a key',
+  listening: 'listening after a report',
+  stopping: 'stopping',
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Filing a run in the lab, which the bench script and the bench page both do
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * What one filed run needs, each part a caller's, so a test runs the whole run against a fake learner and a folder of
+ * its own, and the bench page and the bench script file alike.
+ */
+export interface LearnAndFile {
+  /** The name of the unit's record. */
+  readonly unit: string;
+  /** The unit's identity block as recorded. */
+  readonly permittedUnit: Uint8Array;
+  /** Opens the remote. */
+  readonly open: () => Promise<Transport>;
+  readonly commit: boolean;
+  /** The lab directory; the run files into its `reads/`. */
+  readonly lab: string;
+  /** How long to wait for a key, in milliseconds. */
+  readonly waitMs?: number;
+  /** Passed on to the session: its times for a test, and a caller's signal and steps for a page. */
+  readonly session?: LearnOptions;
+  /** The moment the run's files are named by; now, when not given. */
+  readonly at?: Date;
+  /** Where each line goes besides the journal; standard output, when not given. */
+  readonly print?: (line: string) => void;
+  /**
+   * Fields a caller adds to the session's record, asked for once the session is over and before the record is
+   * written: the bench page adds what the infrared monitor heard during the session.
+   */
+  readonly alongside?: (result: LearnRunResult) => Readonly<Record<string, unknown>>;
+}
+
+/** What a run came to: the run's own result where it got that far, and the files it wrote. */
+export interface LearnFiled {
+  readonly result?: LearnRunResult;
+  readonly refusal?: string;
+  readonly journal: string;
+  /** The session's record, written only when a session ran. */
+  readonly record?: string;
+}
+
+const spaced = (bytes: Uint8Array): string => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join(' ');
+
+/**
+ * One learn and its filing: the journal always, and the session's record, `<stamp>-<unit>-learn.json`, whenever a
+ * session ran, a refused capture and a disconnect included, since its reports are the evidence of what went wrong.
+ *
+ * **The record**: the unit, the build, the ending, every report as read with the milliseconds since the session
+ * started beside it in `reportsAtMs`, whether the caller stopped it early, the disconnect with its moment and the last
+ * report sent and read, the capture where the reports made one and the refusal where they did not.
+ */
+export async function learnAndFile(options: LearnAndFile): Promise<LearnFiled> {
+
+  const { unit, commit, lab } = options;
+  const at = options.at ?? new Date();
+  const print = options.print ?? ((line: string) => process.stdout.write(`${line}\n`));
+
+  // The stamp the other bench scripts name their files by, to the second, so two runs never share a name.
+  const stamp = at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const reads = join(lab, 'reads');
+  mkdirSync(reads, { recursive: true });
+
+  const base = join(reads, `${stamp}-${unit}-learn`);
+  const journal = `${base}-journal.txt`;
+
+  const say = (line: string): void => {
+    print(line);
+    appendFileSync(journal, `${line}\n`);
+  };
+
+  say(`${commit ? 'commit' : 'dry run, reads only'}: one learn on ${unit}`);
+
+  let result: LearnRunResult;
+
+  try {
+    result = await learnOneCode({
+      unit,
+      permittedUnit: options.permittedUnit,
+      open: options.open,
+      commit,
+      line: say,
+      session: {
+        ...options.session,
+        ...(options.waitMs === undefined ? {} : { waitMs: options.waitMs }),
+      },
+    });
+  } catch (error: unknown) {
+    if (!(error instanceof LearnRunRefused)) throw error;
+
+    say(`refused: ${error.message}`);
+
+    return { refusal: error.message, journal };
+  }
+
+  if (!commit) {
+    say('pass --commit with HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1 to learn');
+
+    return { result, journal };
+  }
+
+  if (result.session === undefined) {
+    return { result, ...(result.refusal === undefined ? {} : { refusal: result.refusal }), journal };
+  }
+
+  // Everything the session read, as it came and when, and what was made of it: the reports are what a later reading
+  // of the words is checked against, so they are kept whole rather than as the capture alone.
+  const { session } = result;
+  const lost = session.disconnect;
+  const record = `${base}.json`;
+  const filed = {
+    unit,
+    firmware: result.firmware,
+    skin: result.skin,
+    ending: session.ending,
+    reports: session.raw.map(spaced),
+    reportsAtMs: session.rawAtMs,
+    ...(session.stoppedEarly ? { stoppedEarly: true } : {}),
+    ...(lost === undefined ? {} : {
+      disconnect: {
+        during: lost.during,
+        operation: lost.operation,
+        atMs: lost.atMs,
+        ...(lost.sinceLastReportMs === undefined ? {} : { sinceLastReportMs: lost.sinceLastReportMs }),
+        ...(lost.lastSent === undefined ? {} : { lastSent: spaced(lost.lastSent) }),
+        ...(lost.lastRead === undefined ? {} : { lastRead: spaced(lost.lastRead) }),
+        message: lost.message,
+      },
+    }),
+    ...(result.capture === undefined ? {} : { capture: result.capture }),
+    ...(result.refusal === undefined ? {} : { refusal: result.refusal }),
+    ...options.alongside?.(result),
+  };
+
+  writeFileSync(record, `${JSON.stringify(filed, null, 2)}\n`);
+  say(`filed as ${record}`);
+
+  return {
+    result,
+    ...(result.refusal === undefined ? {} : { refusal: result.refusal }),
+    journal,
+    record,
+  };
+
+}
+
+/**
+ * Opens the one Harmony on the cable, refusing when there is not exactly one, so the unit check judges the remote
+ * meant rather than whichever enumerated first. Enumeration first, which opens nothing; then `openHarmony`, which
+ * returns the guarded transport.
+ */
+export async function openSoleHarmony(): Promise<Transport> {
+
+  const attached = await listHarmony();
+
+  if (attached.length !== 1) {
+    throw new LearnRunRefused(`${attached.length} remotes are attached; attach only the one to learn with`);
+  }
+
+  const found = attached[0]!;
+
+  return openHarmony(found.path === undefined
+    ? { productId: found.productId }
+    : { productId: found.productId, path: found.path });
 
 }

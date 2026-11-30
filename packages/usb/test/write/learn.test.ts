@@ -70,6 +70,8 @@ import { startCaptureRequest, stopCaptureRequest } from '../../src/writes.ts';
 import {
   EDGES,
   FIRST_CYCLE,
+  GONE_ON_READ,
+  GONE_ON_WRITE,
   NEC,
   OTHER_UNIT,
   PIECE,
@@ -267,6 +269,138 @@ test('an unanswered stop is reported and nothing more is sent', async () => {
 
   assert.equal(session.ending, 'stop unanswered');
   assert.deepEqual(log, ['start', 'stop']);
+
+});
+
+test('every report is kept with the milliseconds since the session started, in the order read', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0), [4]);
+  const { transport } = learner({ heard });
+  let clock = 1000;
+  const session = await runLearnSession(transport, {
+    ...QUICK,
+    // Ten milliseconds a call, so every moment differs and the order shows in the numbers.
+    now: () => (clock += 10),
+  });
+
+  assert.equal(session.rawAtMs.length, session.raw.length);
+  assert.ok(session.rawAtMs.every((ms, at) => ms > 0 && (at === 0 || ms > session.rawAtMs[at - 1]!)));
+
+});
+
+test('the caller\'s signal ends the wait with the session\'s own stop, and nothing else is sent', async () => {
+
+  const { transport, log } = learner();
+  const stop = new AbortController();
+  stop.abort();
+
+  const session = await runLearnSession(transport, {
+    ...QUICK,
+    waitMs: 60_000,
+    signal: stop.signal,
+  });
+
+  assert.equal(session.ending, 'nothing heard');
+  assert.equal(session.stoppedEarly, true);
+  assert.deepEqual(log, ['start', 'stop']);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A remote that leaves the bus inside a session: an ending, never an error, and nothing sent after it
+// ---------------------------------------------------------------------------------------------------
+
+test('a disconnect at the start ends the session there, with nothing sent and nothing thrown', async () => {
+
+  const { transport, log } = learner({ gone: 'start' });
+  const steps: string[] = [];
+  const session = await runLearnSession(transport, { ...QUICK, onStep: (step) => steps.push(step) });
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'start');
+  assert.equal(session.disconnect?.operation, 'write');
+  assert.equal(session.disconnect?.message, GONE_ON_WRITE);
+  assert.equal(session.disconnect?.lastSent, undefined);
+  assert.equal(session.disconnect?.lastRead, undefined);
+  assert.equal(session.disconnect?.sinceLastReportMs, undefined);
+  assert.deepEqual(steps, ['disconnected']);
+  assert.deepEqual(log, ['0x70, off the bus']);
+
+});
+
+test('a disconnect while the session waits ends it with no stop, the start the last thing sent', async () => {
+
+  const { transport, log } = learner({ gone: 'reading' });
+  const session = await runLearnSession(transport, QUICK);
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'waiting');
+  assert.equal(session.disconnect?.operation, 'read');
+  assert.equal(session.disconnect?.message, GONE_ON_READ);
+  assert.deepEqual([...session.disconnect?.lastSent ?? []], [...startCaptureRequest()]);
+  assert.equal(session.disconnect?.sinceLastReportMs, undefined);
+  assert.deepEqual(session.raw, []);
+  // The start, and nothing after it: no stop, no second try.
+  assert.deepEqual(log, ['start']);
+
+});
+
+test('a disconnect after a report keeps the reports, the moment since the last of them and the last one read', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0));
+  const { transport, log } = learner({ heard, gone: 'reading' });
+  let clock = 0;
+  // Listening long enough to read every report, so the fake leaves the bus once they are all read.
+  const session = await runLearnSession(transport, {
+    ...QUICK,
+    listenMs: 1000,
+    now: () => (clock += 1),
+  });
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'listening');
+  assert.equal(session.disconnect?.operation, 'read');
+  assert.equal(session.reports.length, heard.length);
+  assert.deepEqual([...session.disconnect?.lastRead ?? []], [...heard.at(-1)!]);
+
+  // The disconnect came after the last report, and the two moments are on the same clock.
+  const lost = session.disconnect!;
+  assert.ok(lost.sinceLastReportMs !== undefined && lost.sinceLastReportMs > 0);
+  assert.equal(lost.atMs - lost.sinceLastReportMs, session.rawAtMs.at(-1));
+  assert.deepEqual(log, ['start']);
+
+});
+
+test('a disconnect at the stop, as the bench Harmony 650 met it, comes back as the ending and is not thrown', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0));
+  const { transport, log } = learner({ heard, gone: 'stop' });
+  // Listening long enough to read every report before the stop.
+  const session = await runLearnSession(transport, { ...QUICK, listenMs: 100 });
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'stopping');
+  assert.equal(session.disconnect?.operation, 'write');
+  assert.equal(session.disconnect?.message, GONE_ON_WRITE);
+  // The stop did not go out whole, so the last thing sent is still the start.
+  assert.deepEqual([...session.disconnect?.lastSent ?? []], [...startCaptureRequest()]);
+  assert.equal(session.reports.length, heard.length);
+  assert.deepEqual(log, ['start', '0x80, off the bus']);
+
+});
+
+test('a refusal by the channel\'s check is passed on as it came and nothing reaches the channel', async () => {
+
+  const { transport, log } = learner();
+
+  await assert.rejects(() => runLearnSession({
+    check: () => {
+      throw new RailError('refused for the test');
+    },
+    write: (report) => transport.write(report),
+    read: (ms) => transport.read(ms),
+  }, QUICK), RailError);
+  assert.deepEqual(log, []);
 
 });
 

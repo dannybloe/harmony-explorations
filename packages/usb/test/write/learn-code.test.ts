@@ -5,8 +5,9 @@
  * What it holds: a dry run reads and files a journal and nothing else; a committed run in the shipped state is refused
  * at the start by the learn rail and the remote never enters a session; a label the library does not name opens
  * nothing; and with both switches set, in a process of its own since the rail reads them when `rails.ts` loads, a
- * committed run through the guarded transport files the session's reports as they came and the capture, the code the
- * fake was given.
+ * committed run through the guarded transport files the session's reports as they came, each with its moment, and the
+ * capture, the code the fake was given; and a run whose remote leaves the bus at the stop, as the bench Harmony 650 did,
+ * is filed with the moment and what passed before, sends nothing after, and is not thrown.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { learnAndFile } from '../../bin/learn-code.ts';
+import { learnAndFile } from '../../src/learnrun.ts';
 import { guardMutations } from '../../src/internal.ts';
 import {
   EDGES,
@@ -31,6 +32,7 @@ import {
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const SCRIPT = join(here, '..', '..', 'bin', 'learn-code.ts');
+const RUN = join(here, '..', '..', 'src', 'learnrun.ts');
 const AT = new Date('2026-01-02T03:04:05Z');
 
 /** A lab folder of the test's own, removed afterwards whatever happened. */
@@ -143,7 +145,7 @@ test('with both switches set, a committed run through the guarded transport file
     const output = execFileSync(
       process.execPath,
       ['--input-type=module', '--eval', `
-        import { learnAndFile } from '${SCRIPT.replaceAll('\\', '/')}';
+        import { learnAndFile } from '${RUN.replaceAll('\\', '/')}';
         import * as fake from '${fake}';
         import { guardMutations } from '${internal}';
         const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
@@ -176,15 +178,98 @@ test('with both switches set, a committed run through the guarded transport file
     const record = JSON.parse(readFileSync(filed.record, 'utf8')) as {
       ending: string;
       reports: string[];
+      reportsAtMs: number[];
       capture: { carrierHz: number; durations: number[] };
     };
 
     assert.equal(record.ending, 'heard');
-    // Every report the session read, the stop's answer last.
+    // Every report the session read, the stop's answer last, and each one's moment beside it.
     assert.equal(record.reports.length, reports + 1);
+    assert.equal(record.reportsAtMs.length, record.reports.length);
     assert.match(record.reports.at(-1) ?? '', /^f0 70 /);
     assert.equal(record.capture.carrierHz, 37999);
     assert.deepEqual(record.capture.durations, NEC);
+
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
+test('with both switches set, a run whose remote leaves the bus at the stop is filed with the moment, and sends nothing after', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'learn-code-'));
+
+  try {
+
+    const fake = join(here, 'learner.ts').replaceAll('\\', '/');
+    const internal = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
+    const output = execFileSync(
+      process.execPath,
+      ['--input-type=module', '--eval', `
+        import { learnAndFile } from '${RUN.replaceAll('\\', '/')}';
+        import * as fake from '${fake}';
+        import { guardMutations } from '${internal}';
+        const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 0));
+        const learner = fake.learner({ heard, gone: 'stop' });
+        const filed = await learnAndFile({
+          unit: 'h650',
+          permittedUnit: fake.UNIT,
+          open: async () => guardMutations(learner.transport),
+          commit: true,
+          lab: ${JSON.stringify(lab)},
+          at: new Date('2026-01-02T03:04:05Z'),
+          session: { ...fake.QUICK, listenMs: 100 },
+          print: () => {},
+        });
+        console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));
+      `],
+      { env: { ...process.env, HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, encoding: 'utf8' },
+    );
+
+    const { filed, log, reports } = JSON.parse(output) as {
+      filed: { record?: string; refusal?: string; journal: string };
+      log: string[];
+      reports: number;
+    };
+
+    // The stop was tried once, met the remote gone, and nothing followed it.
+    assert.deepEqual(log, ['version', 'version', 'start', '0x80, off the bus']);
+    assert.equal(filed.record, join(lab, 'reads', '20260102T030405Z-h650-learn.json'));
+    assert.match(filed.refusal ?? '', /^the connection failed on a write while stopping, \d+ ms into the session and \d+ ms after the last report: Cannot write to hid device: Device is disconnected$/);
+
+    const record = JSON.parse(readFileSync(filed.record!, 'utf8')) as {
+      ending: string;
+      reports: string[];
+      reportsAtMs: number[];
+      capture?: unknown;
+      disconnect: {
+        during: string;
+        operation: string;
+        atMs: number;
+        sinceLastReportMs: number;
+        lastSent: string;
+        lastRead: string;
+        message: string;
+      };
+    };
+
+    assert.equal(record.ending, 'disconnected');
+    assert.equal(record.reports.length, reports);
+    assert.equal(record.reportsAtMs.length, reports);
+    assert.equal(record.capture, undefined);
+    assert.equal(record.disconnect.during, 'stopping');
+    assert.equal(record.disconnect.operation, 'write');
+    assert.match(record.disconnect.lastSent, /^70 00 /);
+    assert.equal(record.disconnect.lastRead, record.reports.at(-1));
+    assert.equal(record.disconnect.atMs - record.disconnect.sinceLastReportMs, record.reportsAtMs.at(-1));
+    assert.equal(record.disconnect.message, 'Cannot write to hid device: Device is disconnected');
+
+    // The journal says so too, and that the close failed rather than ending the run.
+    const journal = readFileSync(filed.journal, 'utf8');
+    assert.match(journal, /session: disconnected/);
+    assert.match(journal, /nothing more was sent/);
+    assert.match(journal, /the close failed/);
 
   } finally {
     rmSync(lab, { recursive: true, force: true });

@@ -128,15 +128,28 @@ export const OTHER_UNIT = Uint8Array.from(UNIT);
 OTHER_UNIT[20] = UNIT[20]! ^ 0xff;
 
 /**
+/** What node-hid threw on the bench when a learn's stop met a remote no longer on the bus, word for word. */
+export const GONE_ON_WRITE = 'Cannot write to hid device: Device is disconnected';
+
+/** What the fake throws on a read once it has left the bus; node-hid's own words for a failed read are not recorded. */
+export const GONE_ON_READ = 'could not read from the device: it is no longer on the bus';
+
+/**
  * A Harmony 650 on 0.2 as far as a learn goes: it answers the version and a read of its identity, and in a session
  * it behaves as the reading says, the reports at once on `0x70`, `0xF0 0x70` on `0x80`, and any other command
  * ending the session with no answer and not carried out. `log` records what it was sent, in words.
+ *
+ * `gone` makes it leave the bus, as the bench Harmony 650 once did inside a session: at `start`, the write of `0x70`
+ * throws; at `reading`, every read in a session throws once the reports it was given have been read, so with none it
+ * leaves while the session waits and with some it leaves after them; at `stop`, the write of `0x80` throws, as on the
+ * bench. Once gone, every write, read and the close throw, so a test sees anything sent after.
  */
 export function learner(options: {
   readonly heard?: readonly Uint8Array[];
   readonly skin?: number;
   readonly unit?: Uint8Array;
   readonly answersStop?: boolean;
+  readonly gone?: 'start' | 'reading' | 'stop';
 } = {}) {
 
   const queue: Uint8Array[] = [];
@@ -144,6 +157,7 @@ export function learner(options: {
   const pageFF = new Uint8Array(0x10000).fill(0xff);
   pageFF.set(options.unit ?? UNIT, IDENTITY_OFFSET);
   let learning = false;
+  let gone = false;
 
   const reply = (...bytes: number[]) => {
     const r = new Uint8Array(64);
@@ -169,6 +183,15 @@ export function learner(options: {
     async write(report) {
       const code = report[0]! & 0xf0;
       const payload = report.subarray(1, 1 + payloadLengthForNibble(report[0]! & 0x0f));
+
+      // Leaving the bus as the write that meets it is made, so the log says what was tried and nothing after.
+      if (!gone && options.gone === 'start' && code === 0x70) gone = true;
+      if (!gone && options.gone === 'stop' && learning && code === 0x80) gone = true;
+
+      if (gone) {
+        log.push(`0x${report[0]!.toString(16)}, off the bus`);
+        throw new TypeError(GONE_ON_WRITE);
+      }
 
       if (learning) {
         learning = false;
@@ -198,9 +221,14 @@ export function learner(options: {
       }
     },
     async read() {
+      if (!gone && options.gone === 'reading' && learning && queue.length === 0) gone = true;
+      if (gone) throw new Error(GONE_ON_READ);
+
       return queue.shift();
     },
-    async close() {},
+    async close() {
+      if (gone) throw new Error('the device is not open');
+    },
   };
 
   return { transport, log };
