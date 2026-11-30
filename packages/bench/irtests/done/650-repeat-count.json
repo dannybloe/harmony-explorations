@@ -1,0 +1,22 @@
+{
+  "name": "Harmony 650, a device's repeat count of 5",
+  "summary": "The Plasma states a repeat count of 5 where its codes state 3.",
+  "description": "On the bench Harmony 650 holding the combined setup with the Plasma's repeat count changed from 3, which is what its codes state themselves, to 5. With 3 a press of the Plasma's Menu in device mode was heard as 2 frames. Predicted: Menu and Aspect are each heard as more frames than 2, and the Plasma's Mute at the end of Film kijken too. The monitor judges nothing; the run file is read for the frames of each code.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Devices → Plasma"
+    },
+    {
+      "instruction": "Menu"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

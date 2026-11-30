@@ -465,6 +465,37 @@ KPN's 1 was 2038 ms after the TV's input, and before the KPN's 2 it was 3141 ms 
 prediction said about 2.0; the run before had 2015 ms there, counted from another device's code. All Off sent the same
 four codes in the same order. The unit holds this configuration, and its two saved delays.
 
+## Keys chosen, steps of their own, a repeat count and an activity switched off, 30 November 2026
+
+The test setup with five changes, the lab's `work/combined-650/h650-combined.json`, written through the adoption record
+on the fast path, 16 blocks: TV kijken's Channel Up given the Denon's Mute and its Channel Down nothing; Film kijken's
+start given a pause of 3.0 seconds and the Plasma's Aspect as steps of their own, and its end the Plasma's Mute; the
+Plasma stating a repeat count of 3; the KPN's own Volume Up given the Denon's VolumeUp; Muziek switched off. The bench
+test `packages/bench/irtests/done/650-combined.json`, run
+`reads/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json`.
+
+| step | heard |
+|---|---|
+| Watch TV, Channel Up | the start; the Denon's Mute |
+| Channel Down | nothing |
+| Watch a Movie | the Plasma's PowerOn, the Kodi's PowerToggle, the Denon's InputMediaPlayer, the LG TV's PowerOff, the Plasma's InputHdmi2, and 3625 ms later the Plasma's Aspect, once |
+| All Off | the Plasma's Mute, once; the Denon's PowerOff, the Plasma's PowerOff, the KPN's PowerToggle, the Kodi's PowerToggle |
+| Devices, Plasma, Menu | the Plasma's Menu, 2 frames |
+| Devices, KPN, Volume Up | the Denon's VolumeUp |
+| Channel Up | the KPN's ChannelUp |
+| Listen to Music | nothing |
+| Activities | no Muziek in the list, as seen at the bench |
+
+Each as predicted but the repeat count: the Plasma's codes state 3 themselves, so the document's 3 changed nothing, and
+its Menu, Aspect, Mute and input were heard as 2 frames, as its codes were in the runs before. The start's steps of
+their own went out after the inputs here, where a sequence's first command went out before them.
+
+**The same setup with the Plasma's repeat count at 5**, `work/repeat-count-650/h650-repeat-count.json`, 16 blocks, the
+configuration 26520 bytes longer; `packages/bench/irtests/done/650-repeat-count.json`, run
+`reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json`: the Plasma's Menu, InputHdmi2, Aspect
+and Mute were each heard as 4 frames, and its PowerOn and PowerOff as 6 as before. So a count of 3 is heard as 2
+frames and a count of 5 as 4 on this monitor. The unit holds this configuration, and its two saved delays.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
