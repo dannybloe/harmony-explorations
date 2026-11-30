@@ -28,7 +28,9 @@
  * @privateRemarks
  * R55; R11 for the source a code carries, decision 58.
  */
-import { RecipeError, type RecipeLearnedCode } from './recipe.ts';
+import { codeKey } from '../catalogue/catalogue.ts';
+import { codeReadings } from '../infrared/stated.ts';
+import { RecipeError, pulsesOfRun, type RecipeLearnedCode } from './recipe.ts';
 
 /**
  * **The source of a code learned off a device's original remote**, `RecipeLearnedCode.source`: what
@@ -99,5 +101,27 @@ export function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode {
     periodNs: Math.floor(1e9 / carrierHz),
     source: CODE_LEARNED,
   };
+
+}
+
+/**
+ * **The numbers a capture reads as**, each as `codeKey` writes one: the code `codeOfCapture` makes of it read by the
+ * codec's own frame reader, `codeReadings`, the reader a takeover reads a kept code's first run with. None where the
+ * reader reads no number out of it, which says nothing about whether the code works: a code is kept as captured, R55.
+ *
+ * So a bench can hold a capture against what a receiver heard of the same press, number for number, and an
+ * application can say what a learned code is where the reader knows it. Throws as `codeOfCapture` does.
+ *
+ * @privateRemarks
+ * R55. Recognising a capture as a kind of code and keeping it compactly is R56, and this is not that: it names
+ * numbers and keeps nothing.
+ */
+export function captureNumbers(capture: LearnedCapture): string[] {
+
+  const code = codeOfCapture(capture);
+  const readings = codeReadings(pulsesOfRun(code.learned), code.periodNs);
+  const keys = readings.flatMap((reading) => reading.values.map((value) => codeKey(value.toString(16))));
+
+  return [...new Set(keys)];
 
 }

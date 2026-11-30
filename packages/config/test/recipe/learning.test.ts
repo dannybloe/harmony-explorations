@@ -16,7 +16,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CODE_LEARNED, LEARNED_CLOSING_PAUSE_US, codeOfCapture } from '../../src/recipe/learning.ts';
+import { CODE_LEARNED, LEARNED_CLOSING_PAUSE_US, captureNumbers, codeOfCapture } from '../../src/recipe/learning.ts';
 import { RecipeError, pulsesOfRun, readRecipe } from '../../src/recipe/recipe.ts';
 import { codeReadings } from '../../src/infrared/stated.ts';
 import { recipe } from '../../src/index.ts';
@@ -60,6 +60,18 @@ test('the code a capture becomes reads as the frame that was sent, exact or as a
     const code = codeOfCapture({ carrierHz: 38000, durations });
     assert.deepEqual(codeReadings(pulsesOfRun(code.learned), code.periodNs), [{ values: [SENT_BITS] }]);
   }
+
+});
+
+test('the numbers a capture reads as are the frame\'s, keyed as the catalogue keys them, and none for a lone flash', () => {
+
+  // The infrared monitor keys a heard frame's number the same way, so the bench holds the two side by side.
+  for (const durations of [NEC, MEASURED]) {
+    assert.deepEqual(captureNumbers({ carrierHz: 38000, durations }), ['20df10ef']);
+  }
+
+  // One flash is no frame, so the reader reads no number; the code is still kept, as `codeOfCapture` keeps any.
+  assert.deepEqual(captureNumbers({ carrierHz: 38000, durations: [9000] }), []);
 
 });
 
