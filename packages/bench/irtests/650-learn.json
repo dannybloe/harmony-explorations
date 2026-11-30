@@ -1,31 +1,22 @@
 {
   "name": "Harmony 650 learning a code, a first run of three learns",
-  "summary": "Three learns: the spare One's LG Mute, the original LG remote's Mute, and nothing pressed. Each learn is started from the chat.",
-  "description": "The bench Harmony 650 on the cable as the learner, running bin/learn-code.ts --unit h650 --commit for each learn with HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1, which needs the learn rail applied first. The 650 reports the carrier only for the first flash its receiver hears after it is put on the cable, so it is taken off the cable and put back before every learn, after the sender is on the right page, and the press follows at once. Every press is pointed at the 650's learning receiver and the Flirc together, so each code is seen three ways: what the sender's file states, what the Flirc hears and what the 650 captured. The sender is the spare Harmony One holding its test setup, lab work/fast-sync-one/one-test.json, put back first if it holds anything else; the control is the original remotes of the Panasonic, the LG, the Denon and the KPN box. Predicted in docs/predictions/harmony-650-learning.md: every short press of the One is captured whole, its carrier within a few hertz of the file's and each flash about one carrier cycle shorter and each pause one cycle longer than the file states, so the codec reads the same number out of the capture as out of the file; the press with nothing pressed ends with nothing heard. The monitor judges only the steps that should send nothing; the captures and the run file are compared afterwards.",
+  "summary": "Three learns from the learn page: the spare One's LG Mute, the original LG remote's Mute, and nothing pressed.",
+  "description": "The bench Harmony 650 on the cable as the learner, each learn started from the bench's learn page, /learn.html, on a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, the infrared monitor listening beside it. The 650 reports the carrier only for the first flash its receiver hears after it is put on the cable, so it is taken off the cable and put back before every learn, after the sender is on the right page, and the press follows once the page says to press the key now. Every press is pointed at the 650's learning receiver and the Flirc together, so each code is seen three ways: what the sender's file states, what the Flirc hears and what the 650 captured; the page shows the last two side by side and files both. The sender is the spare Harmony One holding its test setup, lab work/fast-sync-one/one-test.json, put back first if it holds anything else; the control is the original remotes of the Panasonic, the LG, the Denon and the KPN box. Predicted in docs/predictions/harmony-650-learning.md: every short press of the One is captured whole, its carrier within a few hertz of the file's and each flash about one carrier cycle shorter and each pause one cycle longer than the file states, so the codec reads the same number out of the capture as the monitor heard; the learn with nothing pressed ends with nothing heard. A learn whose connection fails ends on the page as a disconnect with its moment and is filed; the first learn of the earlier attempt met one, cause not known. The monitor judges no step; the page's outcome and the files are compared afterwards.",
   "steps": [
     {
-      "instruction": "Spare One off the cable, point it at the 650 and the Flirc together"
+      "instruction": "Spare One: off the cable → point it at the 650's bottom end and the Flirc together"
     },
     {
-      "instruction": "Spare One: Devices → LG TV; nothing should be heard"
+      "instruction": "Spare One: Devices → LG TV"
     },
     {
-      "instruction": "650: replug, then say so in the chat; nothing should be heard"
+      "instruction": "650: replug → Learn page: Start learning → Spare One: Mute"
     },
     {
-      "instruction": "When the chat says the 650 is listening, Spare One: Mute"
+      "instruction": "650: replug → Learn page: Start learning → Original LG remote: Mute"
     },
     {
-      "instruction": "650: replug, then say so in the chat; nothing should be heard"
-    },
-    {
-      "instruction": "When the chat says the 650 is listening, original LG remote: Mute"
-    },
-    {
-      "instruction": "650: replug, then say so in the chat; nothing should be heard"
-    },
-    {
-      "instruction": "When the chat says the 650 is listening, press nothing; nothing should be heard"
+      "instruction": "650: replug → Learn page: Start learning → press nothing → wait for the outcome"
     }
   ]
 }

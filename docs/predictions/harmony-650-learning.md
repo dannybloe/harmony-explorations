@@ -13,13 +13,21 @@ press is seen three ways: what the sender's file states, what the Flirc hears, a
 
 ## How the run goes
 
-The 650 is on the cable throughout. Before every learn it is taken off the cable and put back, after the sender is
-on the right page, because the carrier is reported only for the first flash its receiver hears in a stay on the
-cable; the press follows at once. **The first run is three learns**, the spare One's LG TV Mute, the original LG
-remote's Mute and one with nothing pressed, each started from the chat once the 650 is back on the cable, since the
-session is opened by the coordinating session and not at the bench; the other learns below follow once those three
-have come back. The sender is the spare Harmony One holding its test setup, lab
+Every learn is started at the bench, from the bench's learn page, `/learn.html`, on a bench started with the learn
+rail's two switches, `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench`, with the infrared monitor listening beside
+it. The 650 is the only remote on the cable. Before every learn it is taken off the cable and put back, after the
+sender is on the right page, because the carrier is reported only for the first flash its receiver hears in a stay
+on the cable; then **Start learning** is pressed, and the key once the page says "Listening: press the key now". The
+page shows the capture beside the frame the monitor heard in the same session and whether the two read as the same
+number, and files both in the lab's `reads/`. **The first run is three learns**, the spare One's LG TV Mute, the
+original LG remote's Mute and one with nothing pressed, which waits out the session's 30 seconds; the other learns
+below follow once those three have come back. The sender is the spare Harmony One holding its test setup, lab
 `work/fast-sync-one/one-test.json`, then the original remotes of four of its devices as the control.
+
+This section said each learn was started from the chat by the coordinating session, with the learn script, once
+the 650 was back on the cable. That was how the two learns of the earlier attempt ran, `docs/test-notes/harmony-650.md`,
+"Learning a code", and the first of them showed why the bench needs its own start: the remote left the bus during
+the session and the script stopped with nothing filed.
 
 ## What the sender's file states
 
