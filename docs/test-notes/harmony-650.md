@@ -432,6 +432,27 @@ erases a saved delay, so nothing erased them; the report says so since,
 `reference/architectures/harmony-600-650-700/compiler.md`, "A saved delay wins over a later sync". The unit holds the
 test setup, with both delays still saved.
 
+## An activity's start and end running a sequence, 30 November 2026
+
+The test setup with two sequences added to TV kijken, Radio (the KPN's 1, a pause of 2.0 seconds, the KPN's 2) run by a
+step of the activity's start and Zero (the KPN's 0) run by a step of its end, the lab's
+`work/sequence-step-650/h650-sequence-step.json`, written through the adoption record on the fast path, 14 blocks. The
+bench test `packages/bench/irtests/done/650-sequence-step.json`, run
+`reads/20261130T130907Z-ir-test-harmony-650-an-activity-s-start-and-end-run-a-sequence.json`.
+
+| step | heard, in order |
+|---|---|
+| All Off, the remote already off | nothing |
+| Watch TV | the TV's PowerOn; the KPN's PowerToggle; the Denon's PowerOn, 5 frames; the KPN's 1; the Denon's InputCbl/Sat, 2 frames; the KPN's 2; the TV's InputHdmi1 |
+| All Off | the KPN's 0; the Denon's PowerOff, 5 frames; the TV's PowerOff; the KPN's PowerToggle |
+
+The KPN's 1, 2 and 0 were each heard once and nowhere else, as predicted. **The order was not the predicted one**: the
+prediction put the sequence after the devices' power and inputs, and the KPN's 1 went out before both inputs, the
+Denon's input between the 1 and the 2 and the TV's input after the 2. The silence before the KPN's 2 was 2015 ms,
+counted from the end of the Denon's input; from the KPN's 1 to the KPN's 2 it was 3345 ms, start to start. At the end
+the KPN's 0 went out before the codes that switch the devices off. What decides the order among the start's codes is
+not read. The unit holds this configuration, and its two saved delays.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

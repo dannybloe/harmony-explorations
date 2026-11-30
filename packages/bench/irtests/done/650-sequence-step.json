@@ -1,0 +1,19 @@
+{
+  "name": "Harmony 650, an activity's start and end run a sequence",
+  "summary": "TV kijken's start runs a sequence of KPN 1, a pause of 2 seconds and KPN 2, and its end one of KPN 0.",
+  "description": "On the bench Harmony 650 holding the test setup with two sequences added to TV kijken: Radio, the KPN's 1, a pause of 2.0 seconds and the KPN's 2, run by a step of the activity's start, and Zero, the KPN's 0, run by a step of its end. Predicted: Watch TV sends the start's own codes, the devices' power and inputs, and after them the KPN's 1 and, 2.0 seconds later, the KPN's 2; All Off sends the KPN's 0 and the codes that switch the devices off. The KPN's 1, 2 and 0 are each heard once and nowhere else. The remote holds two saved delays, the LG TV's power on delay of 6.0 seconds and the KPN's delay between devices of 1.0 second, which it uses in place of the document's. The monitor judges nothing; the run file is read for the codes, their order and the gap between the KPN's 1 and 2.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}
