@@ -1,0 +1,161 @@
+{
+  "name": "Harmony 650 learning a code, from the spare Harmony One and from four original remotes",
+  "summary": "Each press learned by the 650 on the cable and heard by the Flirc; replug the 650 before every learn.",
+  "description": "The bench Harmony 650 on the cable as the learner, running bin/learn-code.ts --unit h650 --commit for each learn with HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1, which needs the learn rail applied first. The 650 reports the carrier only for the first flash its receiver hears after it is put on the cable, so it is taken off the cable and put back before every learn, after the sender is on the right page, and the press follows at once. Every press is pointed at the 650's learning receiver and the Flirc together, so each code is seen three ways: what the sender's file states, what the Flirc hears and what the 650 captured. The sender is the spare Harmony One holding its test setup, lab work/fast-sync-one/one-test.json, put back first if it holds anything else; the control is the original remotes of the Panasonic, the LG, the Denon and the KPN box. Predicted in docs/predictions/harmony-650-learning.md: every short press of the One is captured whole, its carrier within a few hertz of the file's and each flash about one carrier cycle shorter and each pause one cycle longer than the file states, so the codec reads the same number out of the capture as out of the file; the press with nothing pressed ends with nothing heard. The monitor judges only the steps that should send nothing; the captures and the run file are compared afterwards.",
+  "steps": [
+    {
+      "instruction": "Spare One off the cable, point it at the 650 and the Flirc together"
+    },
+    {
+      "instruction": "Spare One: Devices → LG TV; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "Spare One: Devices → LG TV; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: hold Volume Up for two seconds"
+    },
+    {
+      "instruction": "Spare One: Devices → Plasma; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "Spare One: Devices → Denon; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "Spare One: Devices → KPN; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "Spare One: Devices → Kodi; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "Spare One: Devices → Switch; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: 1"
+    },
+    {
+      "instruction": "Spare One: Devices → Sony HT; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Spare One: Mute"
+    },
+    {
+      "instruction": "650: replug, start a learn with --wait 5, press nothing; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Put the spare One away, take the original remotes"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "LG remote: Mute"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "LG remote: hold Volume Up for two seconds"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Panasonic remote: Mute"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Panasonic remote: hold Volume Up for two seconds"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Denon remote: Mute"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "Denon remote: hold Volume Up for two seconds"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "KPN remote: Mute"
+    },
+    {
+      "instruction": "650: replug, start a learn; nothing should be heard",
+      "expect": []
+    },
+    {
+      "instruction": "KPN remote: hold Channel Up for two seconds"
+    }
+  ]
+}

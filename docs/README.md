@@ -111,6 +111,10 @@ reference/logitech/data-model/  everything about the vendor platform, one subjec
 docs/predictions/harmony-525.md
                                 predictions about a Harmony 525, its identity before it was first
                                 connected and its clock before that was read, each scored beside it
+docs/predictions/harmony-650-learning.md
+                                predictions about the Harmony 650 learning a code, written before the
+                                first learn: what each capture of the spare Harmony One's presses and of
+                                four original remotes should hold, beside what the One's file states
 docs/recipe.md                  the recipe a configuration of ours is built from, preliminary:
                                 its fields, what it holds and what the model's definition holds
                                 instead, and each field against FreeHarmony's data model with the
