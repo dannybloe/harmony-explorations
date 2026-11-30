@@ -15,7 +15,10 @@ press is seen three ways: what the sender's file states, what the Flirc hears, a
 
 The 650 is on the cable throughout. Before every learn it is taken off the cable and put back, after the sender is
 on the right page, because the carrier is reported only for the first flash its receiver hears in a stay on the
-cable; the press follows at once. The sender is the spare Harmony One holding its test setup, lab
+cable; the press follows at once. **The first run is three learns**, the spare One's LG TV Mute, the original LG
+remote's Mute and one with nothing pressed, each started from the chat once the 650 is back on the cable, since the
+session is opened by the coordinating session and not at the bench; the other learns below follow once those three
+have come back. The sender is the spare Harmony One holding its test setup, lab
 `work/fast-sync-one/one-test.json`, then the original remotes of four of its devices as the control.
 
 ## What the sender's file states
