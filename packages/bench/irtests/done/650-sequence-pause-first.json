@@ -1,0 +1,16 @@
+{
+  "name": "Harmony 650, a start's sequence that opens with a pause",
+  "summary": "TV kijken's start runs a sequence of a pause of 5 seconds, KPN 1, a pause of 2 seconds and KPN 2.",
+  "description": "On the bench Harmony 650 holding the test setup with TV kijken's start given a step running the sequence Radio, which opens with a pause of 5.0 seconds before the KPN's 1, a pause of 2.0 seconds and the KPN's 2; its end runs the KPN's 0. Without the leading pause the KPN's 1 went out before both devices' input codes. Asked: does the leading pause let the Denon's and the TV's input codes go out before the KPN's 1. Predicted: the KPN's 1 is heard after both input codes, and the KPN's 2 about 2.0 seconds after it with nothing between them. The remote holds two saved delays, the LG TV's power on delay of 6.0 seconds and the KPN's delay between devices of 1.0 second, which it uses in place of the document's. The monitor judges nothing; the run file is read for the codes and their order.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

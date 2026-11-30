@@ -455,6 +455,16 @@ start's steps where Logitech's compile of a 650 puts them, after the input write
 its code goes out later, so the order is the remote's and a compile of theirs holds the same lists. What times an
 input's code is not read. The unit holds this configuration, and its two saved delays.
 
+**The same sequence opening with a pause of 5.0 seconds**, the lab's
+`work/sequence-pause-first-650/h650-sequence-pause-first.json`, written the same way, 10 blocks; the bench test
+`packages/bench/irtests/done/650-sequence-pause-first.json`, run
+`reads/20261130T132900Z-ir-test-harmony-650-a-start-s-sequence-that-opens-with-a-pause.json`. Watch TV sent the TV's
+PowerOn, the KPN's PowerToggle, the Denon's PowerOn, the Denon's InputCbl/Sat, the TV's InputHdmi1, the KPN's 1 and
+the KPN's 2, so both input codes went out before the sequence's first command, as predicted. The silence before the
+KPN's 1 was 2038 ms after the TV's input, and before the KPN's 2 it was 3141 ms where the pause is 2.0 seconds and the
+prediction said about 2.0; the run before had 2015 ms there, counted from another device's code. All Off sent the same
+four codes in the same order. The unit holds this configuration, and its two saved delays.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

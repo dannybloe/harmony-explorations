@@ -714,7 +714,8 @@ per device; for an activity of three devices, ten pauses at the start reach 38 o
 states where a device is to end up and its code goes out later, while a step's command is a send of its own, so
 the first command of a start's steps went out before both devices' input codes, one input code went out between
 the step's two commands and the other after them, and the pause between the two commands was kept. An end's
-command went out before the codes that switch the devices off. What times an input's code is not read.
+command went out before the codes that switch the devices off. With a pause of 5.0 seconds as the sequence's first
+step, both input codes went out before its first command[^r-650-sequence-step]. What times an input's code is not read.
 
 **Beyond what Logitech's software offers**: their screen gives the end commands
 only, and no step running a sequence. A pause after the end's command is a wait per device inside the leave list's
@@ -1514,7 +1515,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s60]: Measured in configurations. [Section 60](../../../docs/findings.md#s60)
 [^t-activity-label-break]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitylabelbreak.test.ts)
 [^r-activity-steps]: Measured in configurations. Activities of 600, 650 and 700 configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list, which finds steps in one Harmony 600 configuration (two activities), one Harmony 700 configuration (one activity) and one Harmony 650 compile; and that compile, a Harmony 650's whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction beside a compile of the same setup made before the steps were added.
-[^r-650-sequence-step]: Measured on a unit. A Harmony 650 written with a document giving an activity's start a step running a sequence of one command, a pause of 2.0 seconds and a second command of one device, and its end a step running a sequence of one command, started and stopped with the infrared monitor listening: each command once, the first before both input codes, 2015 ms of silence before the second, and the end's command before the off codes.
+[^r-650-sequence-step]: Measured on a unit. A Harmony 650 written with a document giving an activity's start a step running a sequence of one command, a pause of 2.0 seconds and a second command of one device, and its end a step running a sequence of one command, started and stopped with the infrared monitor listening: each command once, the first before both input codes, 2015 ms of silence before the second, and the end's command before the off codes. Written again with a pause of 5.0 seconds opening the sequence: both input codes, then the two commands, 3141 ms of silence between them.
 [^t-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitysteps.test.ts)
 [^t-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
 [^t-input-no-power]: Measured in configurations. [The test](../../../packages/config/test/compose/inputs.test.ts)
