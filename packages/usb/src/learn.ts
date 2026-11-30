@@ -469,8 +469,13 @@ export interface LearnSession {
  * **Between two reads the session gives its host a turn.** A transport over node-hid reads by blocking the thread
  * for up to `pollMs`, so a session that only awaited its reads would hold a server's whole event loop for its length,
  * and a page asking to stop would not be heard until it was over. A timer of no length between polls lets the host
- * answer in between; it sends nothing and changes no order. The reports do not wait on the host's thread: node-hid's
- * library takes them off the device on a thread of its own and keeps the last thirty or so until they are read.
+ * answer in between; it sends nothing and changes no order. **The turn loses no report**, as far as read: on macOS
+ * node-hid's library, hidapi, takes every report off the device on a thread of its own and keeps them in a list until
+ * they are read, dropping the oldest only past thirty or so, so the host's thread would have to be away for about
+ * thirty reports, some thirty milliseconds of a fast code, before one went. How Windows and Linux buffer them is not
+ * read. One learn on the bench Harmony 650 lost six reports in a row inside a gap of nineteen milliseconds between two
+ * reads, and the reads after the gap came at the code's own pace rather than as a backlog, so those six never reached
+ * hidapi's list, as far as the times show; where they went is not settled.
  */
 export async function runLearnSession(
   channel: LearnChannel,
