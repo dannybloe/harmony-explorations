@@ -81,7 +81,7 @@ import {
   learner,
   reportsOf,
   streamOf,
-} from './learner.ts';
+} from '@freeharmony-sdk/testkit/fake-learner';
 
 const decoded = (reports: readonly Uint8Array[]): LearnReport[] => reports.map(decodeLearnReport);
 
@@ -529,5 +529,38 @@ test('a committed run against the fake learner is refused by the rail in the shi
   assert.match(result.refusal ?? '', /^the learn rail refused the start/);
   assert.equal(result.capture, undefined);
   assert.deepEqual(log.filter((line) => line !== 'read'), ['version', 'version']);
+
+});
+
+test('every end of a learn is an outcome told to the caller: a label refused, a dry run, and the rail at the start', async () => {
+
+  const outcomes = async (run: Omit<Parameters<typeof learnOneCode>[0], 'onEvent' | 'line'>): Promise<string[]> => {
+    const seen: string[] = [];
+
+    try {
+      await learnOneCode({
+        ...run,
+        line: () => {},
+        onEvent: (event) => {
+          if (event.kind === 'outcome') seen.push(event.outcome.result);
+        },
+      });
+    } catch (error: unknown) {
+      if (!(error instanceof LearnRunRefused)) throw error;
+    }
+
+    return seen;
+  };
+
+  const base = {
+    unit: 'h650',
+    permittedUnit: UNIT,
+    session: QUICK,
+  };
+
+  assert.deepEqual(await outcomes({ ...base, unit: 'h700', open: async () => learner().transport, commit: true }), ['refused']);
+  assert.deepEqual(await outcomes({ ...base, open: async () => learner().transport, commit: false }), ['dry-run']);
+  // In the shipped state the rail refuses the start, and that is the run's outcome too.
+  assert.deepEqual(await outcomes({ ...base, open: async () => learner().transport, commit: true }), ['refused']);
 
 });

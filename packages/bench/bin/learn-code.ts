@@ -1,14 +1,14 @@
 /**
  * Learn one infrared code through a Harmony 650 on the bench, and file what its receiver heard in the lab.
  *
- *   node packages/usb/bin/learn-code.ts --unit h650
- *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/usb/bin/learn-code.ts --unit h650 --commit
+ *   node packages/bench/bin/learn-code.ts --unit h650
+ *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit h650 --commit
  *
  * **Without `--commit` it only reads**: the remote's version and its identity block, the unit judged against the lab's
  * record, and what a learn would send said in words. Nothing that is not a read reaches the remote.
  *
- * **With `--commit`** it runs one learn session, `learnOneCode`: the start, every report the remote sends until a key
- * has been heard at its receiver and a moment after, and the stop, answered `F0 70`. It prints the capture, the
+ * **With `--commit`** it runs one learn session, the library's `learnOneCode`: the start, every report the remote
+ * sends until a key has been heard at its receiver and a moment after, and the stop, answered `F0 70`. It prints the capture, the
  * carrier and every flash and pause, and files the session in the lab's `reads/`, the reports as they came and the
  * capture, beside the journal of every line it printed. `--wait <seconds>` is how long it waits for a key, 30 when not
  * given. The session needs both switches, the unit the lab's record names and a build the session was read in, which
@@ -22,20 +22,22 @@
  *
  * Every line it prints is also appended to the journal, which is the writer's journal rule: a session's record is
  * what is left when a run goes wrong. A session whose connection fails is filed too, with the moment it failed and
- * the last report sent and read, and nothing is sent after it. The run and its filing are `learnAndFile`, which the
- * bench's learn page calls as well, so both file alike.
+ * the last report sent and read, and nothing is sent after it. The learn is the library's, `learnOneCode`, and its
+ * filing the bench's, `learnAndFile`, which the bench's learn page calls as well, so both file alike.
  */
 import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
-import { unitIdentityFromText } from '../src/index.ts';
-import { LEARN_UNITS, learnAndFile, openSoleHarmony } from '../src/learnrun.ts';
+import { unitIdentityFromText } from '@freeharmony-sdk/usb';
+import { LEARN_UNITS } from '@freeharmony-sdk/usb/write';
+
+import { learnAndFile, openSoleHarmony } from '../src/learnfile.ts';
 
 async function main(): Promise<void> {
   const cli = commandLine({
     usage: [
-      'usage: node packages/usb/bin/learn-code.ts --unit <label> [--wait <seconds>]',
-      '       HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/usb/bin/learn-code.ts --unit <label> --commit',
+      'usage: node packages/bench/bin/learn-code.ts --unit <label> [--wait <seconds>]',
+      '       HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit <label> --commit',
       `The units: ${Object.keys(LEARN_UNITS).join(', ')}. Take the remote off the cable and put it back first.`,
     ].join('\n'),
     values: ['unit', 'wait'],

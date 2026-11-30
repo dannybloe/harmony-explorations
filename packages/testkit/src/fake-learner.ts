@@ -1,6 +1,6 @@
 /**
- * A Harmony 650 on 0.2 as far as a learn goes, and the word streams and reports it sends, for `learn.test.ts` and
- * `learnrail.test.ts`.
+ * A Harmony 650 on 0.2 as far as a learn goes, and the word streams and reports it sends, for the learn tests of
+ * `packages/usb` and the learn page's tests in `packages/bench`.
  *
  * **Why a module of its own**: the learn rail reads its switches once, when `rails.ts` loads, so a test of a
  * committed session with the switches set has to run in a process of its own, and that process needs the same fake
@@ -8,17 +8,18 @@
  * reach a device**: every transport it builds is a fake, and a test hands it to the guard itself where the guard is
  * the point.
  *
- * Not a test file itself, so the runner does not pick it up.
+ * In the test kit because two packages' tests drive it: the session's own tests and the bench's, whose routes are
+ * held to reaching a remote only through the learn.
  */
-import { LEARN_REPORT } from '../../src/learn.ts';
+import type { Transport } from '@freeharmony-sdk/usb';
 import {
   IDENTITY_OFFSET,
   encodeVersionBlock,
   nextFlashSequence,
   nibbleForPayloadLength,
   payloadLengthForNibble,
-} from '../../src/internal.ts';
-import type { Transport } from '../../src/transport.ts';
+} from '@freeharmony-sdk/usb/internal';
+import { LEARN_REPORT } from '@freeharmony-sdk/usb/write';
 
 // ---------------------------------------------------------------------------------------------------
 // A word stream as the 0.2 firmware sends it, and the reports that carry it

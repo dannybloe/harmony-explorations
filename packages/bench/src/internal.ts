@@ -7,3 +7,4 @@ export * from './server.ts';
 export * from './irmonitor.ts';
 export * from './irsession.ts';
 export * from './touchbench.ts';
+export * from './learnfile.ts';

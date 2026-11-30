@@ -1848,7 +1848,7 @@ node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        must equal the remote's staging region, or the region be erased and the backup
                        hold a verifying image, before anything is erased. Run twice so: the first stopped
                        past its erase and installed nothing, the second took the bench 700 to 2.8.
-node packages/usb/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
+node packages/bench/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
                        learn one infrared code through the Harmony 650 of the bench and file
                        the session in the lab's reads/, the reports as they came, the capture
                        and the journal. Without `--commit` it reads only: the version, the unit

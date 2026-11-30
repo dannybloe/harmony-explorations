@@ -46,26 +46,25 @@ const TYPES = [
  * and how the write sees one, there for the test that holds the list to the codec's. `ADOPTED_FILE_WRITE_MODELS` and
  * `FileWriteStopped` are the door for a user's own remote and a stop honoured before anything is sent, which the sync
  * of a document takes the file write through. The learning names are the session over the command protocol, its
- * reader and the run a bench script calls, `LEARN_UNITS` the units it may run on, the run's filing in the lab that the
- * bench script and the bench's learn page share, and the open of the one remote on the cable it is given; none of them
- * authorises a report.
+ * reader and the run an application and a bench script call, with its events and outcome in the shape a sync's have,
+ * `LEARN_UNITS` the units it may run on; none of them authorises a report.
  */
 const WRITE_VALUES = [
   'ADOPTED_FILE_WRITE_MODELS', 'BlockWriteError', 'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS',
   'FILE_RECORD_READ_ON', 'FileWriteError', 'FileWriteStopped', 'LEARN_REPORT', 'LEARN_UNITS', 'LONGEST_PERIOD_US',
   'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE', 'assertFirstWriteAllowed',
   'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'carriesOurRecord', 'chunksFor', 'decodeLearnReport',
-  'failureLine', 'firstDifference', 'isLearnStopAnswer', 'judgeCurrentContent', 'learnAndFile', 'learnOneCode',
-  'neighbourBlocks', 'openSoleHarmony', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock',
+  'failureLine', 'firstDifference', 'isLearnStopAnswer', 'judgeCurrentContent', 'learnOneCode',
+  'neighbourBlocks', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock',
   'writeFileConfig', 'writeFileFamilyConfiguration',
 ];
 
 /** The write subpath, `./write`: the types and interfaces, which only the source shows; the three `FileFamily` ones with the whole file write. */
 const WRITE_TYPES = [
   'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'BlockWrite', 'CurrentContent', 'FileConfigWrite', 'FileFamilyUnit',
-  'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult', 'FileWriteStep', 'LearnAndFile',
-  'LearnCapture', 'LearnChannel', 'LearnDisconnect', 'LearnFiled', 'LearnOptions', 'LearnPhase', 'LearnReport', 'LearnRun',
-  'LearnRunResult', 'LearnSession', 'LearnStep',
+  'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult', 'FileWriteStep', 'LearnAttention',
+  'LearnCapture', 'LearnChannel', 'LearnDisconnect', 'LearnEvent', 'LearnOptions', 'LearnOutcome', 'LearnPhase',
+  'LearnReport', 'LearnResult', 'LearnRun', 'LearnRunPhase', 'LearnRunResult', 'LearnSession', 'LearnStep',
   'WritePermission',
 ];
 

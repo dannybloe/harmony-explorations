@@ -91,19 +91,16 @@ export type {
   LearnSession,
   LearnStep,
 } from './learn.ts';
-// The run on a unit of the bench, and its filing in the lab, which the bench script and the bench's learn page share;
-// `openSoleHarmony` opens the one remote on the cable for it.
-export {
-  LEARN_UNITS,
-  LearnRunRefused,
-  learnAndFile,
-  learnOneCode,
-  openSoleHarmony,
-} from './learnrun.ts';
+// One learn on a remote as an application calls it: the units it may run on, the run with its events and outcome in
+// the shape a sync gives them, and the refusal it throws before anything opens.
+export { LEARN_UNITS, LearnRunRefused, learnOneCode } from './learnrun.ts';
 export type {
-  LearnAndFile,
-  LearnFiled,
+  LearnAttention,
+  LearnEvent,
+  LearnOutcome,
+  LearnResult,
   LearnRun,
+  LearnRunPhase,
   LearnRunResult,
 } from './learnrun.ts';
 

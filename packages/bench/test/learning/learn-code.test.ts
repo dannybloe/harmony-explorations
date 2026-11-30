@@ -1,6 +1,7 @@
 /**
- * The bench script that learns one code, `bin/learn-code.ts`, run against the fake learner of `learner.ts` and a lab
- * folder of its own, never against a remote.
+ * The bench script that learns one code, `bin/learn-code.ts`, and the filing it shares with the learn page,
+ * `learnAndFile`, run against the test kit's fake learner, `fake-learner.ts`, and a lab folder of its own, never
+ * against a remote.
  *
  * What it holds: a dry run reads and files a journal and nothing else; a committed run in the shipped state is refused
  * at the start by the learn rail and the remote never enters a session; a label the library does not name opens
@@ -17,8 +18,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { learnAndFile } from '../../src/learnrun.ts';
-import { guardMutations } from '../../src/internal.ts';
+import { guardMutations } from '@freeharmony-sdk/usb/internal';
+
+import { learnAndFile } from '../../src/learnfile.ts';
 import {
   EDGES,
   FIRST_CYCLE,
@@ -28,11 +30,14 @@ import {
   learner,
   reportsOf,
   streamOf,
-} from './learner.ts';
+} from '@freeharmony-sdk/testkit/fake-learner';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const SCRIPT = join(here, '..', '..', 'bin', 'learn-code.ts');
-const RUN = join(here, '..', '..', 'src', 'learnrun.ts');
+const RUN = join(here, '..', '..', 'src', 'learnfile.ts');
+// The fake and the guard by their files, for the runs in a process of their own, which import them by path.
+const FAKE = fileURLToPath(import.meta.resolve('@freeharmony-sdk/testkit/fake-learner')).replaceAll('\\', '/');
+const INTERNAL = fileURLToPath(import.meta.resolve('@freeharmony-sdk/usb/internal')).replaceAll('\\', '/');
 const AT = new Date('2026-01-02T03:04:05Z');
 
 /** A lab folder of the test's own, removed afterwards whatever happened. */
@@ -52,7 +57,7 @@ test('the script answers --help with its usage, and runs nothing', () => {
 
   const usage = execFileSync(process.execPath, [SCRIPT, '--help'], { encoding: 'utf8' });
 
-  assert.match(usage, /^usage: node packages\/usb\/bin\/learn-code\.ts --unit <label> \[--wait <seconds>\]/);
+  assert.match(usage, /^usage: node packages\/bench\/bin\/learn-code\.ts --unit <label> \[--wait <seconds>\]/);
   assert.match(usage, /--commit/);
 
 });
@@ -140,8 +145,8 @@ test('with both switches set, a committed run through the guarded transport file
 
   try {
 
-    const fake = join(here, 'learner.ts').replaceAll('\\', '/');
-    const internal = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
+    const fake = FAKE;
+    const internal = INTERNAL;
     const output = execFileSync(
       process.execPath,
       ['--input-type=module', '--eval', `
@@ -177,12 +182,14 @@ test('with both switches set, a committed run through the guarded transport file
 
     const record = JSON.parse(readFileSync(filed.record, 'utf8')) as {
       ending: string;
+      result: string;
       reports: string[];
       reportsAtMs: number[];
       capture: { carrierHz: number; durations: number[] };
     };
 
     assert.equal(record.ending, 'heard');
+    assert.equal(record.result, 'captured');
     // Every report the session read, the stop's answer last, and each one's moment beside it.
     assert.equal(record.reports.length, reports + 1);
     assert.equal(record.reportsAtMs.length, record.reports.length);
@@ -202,8 +209,8 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
 
   try {
 
-    const fake = join(here, 'learner.ts').replaceAll('\\', '/');
-    const internal = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
+    const fake = FAKE;
+    const internal = INTERNAL;
     const output = execFileSync(
       process.execPath,
       ['--input-type=module', '--eval', `
@@ -240,6 +247,7 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
 
     const record = JSON.parse(readFileSync(filed.record!, 'utf8')) as {
       ending: string;
+      result: string;
       reports: string[];
       reportsAtMs: number[];
       capture?: unknown;
@@ -255,6 +263,7 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
     };
 
     assert.equal(record.ending, 'disconnected');
+    assert.equal(record.result, 'disconnected');
     assert.equal(record.reports.length, reports);
     assert.equal(record.reportsAtMs.length, reports);
     assert.equal(record.capture, undefined);

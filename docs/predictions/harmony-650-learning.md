@@ -8,7 +8,7 @@ file or predicted from the reading in `reference/architectures/harmony-600-650-7
 
 Does the learn session read in the 0.2 build do on the bench Harmony 650 what the reading says, and does the
 capture it returns describe the code the sender sent? A learn is the command protocol's `0x70`, the reports the
-remote sends while its receiver listens, and `0x80`; `packages/usb/bin/learn-code.ts` runs one and files it. Each
+remote sends while its receiver listens, and `0x80`; `packages/bench/bin/learn-code.ts` runs one and files it. Each
 press is seen three ways: what the sender's file states, what the Flirc hears, and what the 650 captured.
 
 ## How the run goes

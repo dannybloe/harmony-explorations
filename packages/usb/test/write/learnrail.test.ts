@@ -3,7 +3,7 @@
  *
  * **The rail reads its two switches once, when `rails.ts` loads**, so the shipped state is tested in this process,
  * with neither set, and every state with a switch set in a process of its own started with that environment, as
- * `rails.test.ts` does for the other doors. The fake learner is `learner.ts`'s in both, so the session judged with the
+ * `rails.test.ts` does for the other doors. The fake learner is the test kit's, `fake-learner.ts`, in both, so the session judged with the
  * switches set is the one `learn.test.ts` holds in the shipped state.
  *
  * What the rail holds, each one a row below:
@@ -29,10 +29,12 @@ import { fileURLToPath } from 'node:url';
 import { RailError } from '../../src/index.ts';
 import { LEARN_DOOR, LEARN_READ_ON, ARCHITECTURES_WITH_A_LEARN_TARGET, assertLearnAllowed } from '../../src/rails.ts';
 import { startCaptureRequest } from '../../src/writes.ts';
-import { UNIT } from './learner.ts';
+import { UNIT } from '@freeharmony-sdk/testkit/fake-learner';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const src = (name: string): string => join(here, '..', '..', 'src', name).replaceAll('\\', '/');
+// The test kit's fake learner by its file, for the runs in a process of their own, which import it by path.
+const FAKE = fileURLToPath(import.meta.resolve('@freeharmony-sdk/testkit/fake-learner')).replaceAll('\\', '/');
 
 /**
  * Run `script` in a process of its own with `env` on top of this one's, the rails, the learn run, the guard and the
@@ -45,7 +47,7 @@ function withSwitches(env: Record<string, string>, script: string): string {
     `import * as run from '${src('learnrun.ts')}';`,
     `import * as internal from '${src('internal.ts')}';`,
     `import * as writes from '${src('writes.ts')}';`,
-    `import * as fake from '${join(here, 'learner.ts').replaceAll('\\', '/')}';`,
+    `import * as fake from '${FAKE}';`,
   ];
 
   return execFileSync(
@@ -228,5 +230,116 @@ test('with both switches set, a remote on a build the session was not read in ne
   assert.equal(result.firmware, '0.4');
   assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.4.*read on 0\.2 only/);
   assert.ok(!result.log.includes('start'));
+
+});
+
+test('with both switches set, a learn tells its caller each phase, what to do, every report and one outcome last', () => {
+
+  // The events a screen is built from, in the shape a sync gives them: a phase entered, what a person must do, a
+  // report read with its moment, and the outcome. An observer that throws is dropped and the learn goes on.
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 0));
+    const learner = fake.learner({ heard });
+    const events = [];
+    const result = await run.learnOneCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(learner.transport),
+      commit: true,
+      line: () => {},
+      onEvent: (event) => {
+        events.push(event);
+        throw new Error('a screen that throws');
+      },
+      session: { ...fake.QUICK, listenMs: 100 },
+    });
+    console.log(JSON.stringify({ events, outcome: result.outcome, reports: heard.length, nec: fake.NEC }));
+  `);
+
+  const { events, outcome, reports, nec } = JSON.parse(output) as {
+    events: Array<{ kind: string; phase?: string; attention?: string; atMs?: number; heard?: boolean; outcome?: unknown }>;
+    outcome: { result: string; message?: string; capture?: { durations: number[] } };
+    reports: number;
+    nec: number[];
+  };
+
+  // Every learn report heard, then the stop's answer, each a report event of its own.
+  const shown = events.map((event) => (event.kind === 'phase' ? event.phase : event.kind === 'attention'
+    ? event.attention
+    : event.kind === 'report' ? (event.heard ? 'heard' : 'answer') : event.kind));
+
+  assert.deepEqual(shown, [
+    'identify',
+    'waiting',
+    'press-now',
+    'heard',
+    'listening',
+    ...Array(reports - 1).fill('heard'),
+    'stopping',
+    'answer',
+    'outcome',
+  ]);
+  assert.ok(events.filter((event) => event.kind === 'report').every((event) => typeof event.atMs === 'number'));
+  assert.equal(outcome.result, 'captured');
+  assert.equal(outcome.message, undefined);
+  assert.deepEqual(outcome.capture?.durations, nec);
+  assert.deepEqual(events.at(-1)?.outcome, outcome);
+
+});
+
+test('with both switches set, a stop asked for before anything is heard ends the learn as stopped, through the session\'s own stop', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const learner = fake.learner();
+    const stop = new AbortController();
+    const result = await run.learnOneCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(learner.transport),
+      commit: true,
+      line: () => {},
+      stop: stop.signal,
+      onEvent: (event) => {
+        if (event.kind === 'attention') stop.abort();
+      },
+      session: { ...fake.QUICK, waitMs: 60000 },
+    });
+    console.log(JSON.stringify({ outcome: result.outcome, log: learner.log.filter((line) => line !== 'read') }));
+  `);
+
+  const { outcome, log } = JSON.parse(output) as { outcome: { result: string; message: string }; log: string[] };
+
+  assert.equal(outcome.result, 'stopped');
+  assert.equal(outcome.message, 'Stopped before anything was heard.');
+  assert.deepEqual(log, ['version', 'version', 'start', 'stop']);
+
+});
+
+test('with both switches set, a disconnect is an outcome with its moment, in words that name no switch or command', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const learner = fake.learner({ gone: 'reading' });
+    const result = await run.learnOneCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(learner.transport),
+      commit: true,
+      line: () => {},
+      session: fake.QUICK,
+    });
+    console.log(JSON.stringify({ outcome: result.outcome, log: learner.log.filter((line) => line !== 'read') }));
+  `);
+
+  const { outcome, log } = JSON.parse(output) as {
+    outcome: { result: string; message: string; disconnect: { during: string; atMs: number } };
+    log: string[];
+  };
+
+  assert.equal(outcome.result, 'disconnected');
+  assert.equal(outcome.disconnect.during, 'waiting');
+  assert.ok(outcome.disconnect.atMs >= 0);
+  assert.match(outcome.message, /^The connection to the remote was lost \d+\.\d seconds into the learn, while waiting for a key; nothing more was sent to it\.$/);
+  assert.doesNotMatch(outcome.message, /HARMONY|0x|--/);
+  assert.deepEqual(log, ['version', 'version', 'start']);
 
 });
