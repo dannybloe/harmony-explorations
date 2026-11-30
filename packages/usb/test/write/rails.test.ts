@@ -204,7 +204,16 @@ test('the package offers no way to build a request that changes a remote', async
   // The control: the encoders do exist, and importing them by path still works, so this is a boundary
   // rather than a deletion. `remote.ts` reaches them that way and the rails still gate every send.
   const writes = (await import('../../src/writes.ts')) as Record<string, unknown>;
-  for (const name of ['writeFlashRequest', 'eraseFlashRequest', 'writeMiscRequest', 'escapeRequest']) {
+  // The learn session's two requests are among them: neither ends in a name the filter above catches, and both
+  // change the remote's state, so they are held here by name.
+  for (const name of [
+    'writeFlashRequest',
+    'eraseFlashRequest',
+    'writeMiscRequest',
+    'escapeRequest',
+    'startCaptureRequest',
+    'stopCaptureRequest',
+  ]) {
     assert.equal(typeof writes[name], 'function', name);
     assert.equal(barrel[name], undefined, `${name} is on no entry`);
   }
