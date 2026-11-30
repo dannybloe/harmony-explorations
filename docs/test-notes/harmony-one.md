@@ -520,8 +520,11 @@ runs first, and each sync's journal beside its document. The unit reported firmw
 | sync | full path | fast path |
 |---|---|---|
 | the empty setup | 222 s, 8 blocks, the neighbours read around each erase | 69 s, 8 blocks, no neighbour read |
-| the test setup over the empty one | 252 s, 9 blocks | not run |
+| the test setup over the empty one | 252 s, 9 blocks | 79 s, 9 blocks |
+| the same setup again, nothing to write | 54 s | 15 s |
 
-A sixth run, the test setup on the fast path, did not start: the remote was not back on the bus 30 seconds after the
-restart the run before ended with, and the sync ended in identify with nothing written,
-`timing-6-test-fast.log`. So the spare holds the empty setup. MyHarmony's own sync of this unit is not timed.
+A first try of the test setup on the fast path did not start: the remote was not back on the bus 30 seconds after the
+restart the run before ended with, and the sync ended in identify with nothing written. The three runs of the last two
+rows were taken on 30 November 2026, each waiting until the remote was listed again, `timing-6-test-fast.log`,
+`timing-7-same-full.log` and `timing-8-same-fast.log`. So the spare holds the test setup. MyHarmony's own sync of this
+unit is not timed.
