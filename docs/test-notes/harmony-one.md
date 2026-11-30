@@ -78,6 +78,52 @@ Three things this changes, none of them about bytes:
 One EMEA, in base slot 1, section 131, as the Harmony 600's carries 73, and the remotes are Dutch units. This sat in the
 configuration format's header records page until plan 009's step 4.1.
 
+## Three runs on the spare of what a document states, 30 November 2026
+
+Each a document built from the test setup, the lab's `work/fast-sync-one/one-test.json`, written through the adoption
+record on the fast path and heard on the infrared monitor. A frame count is the first frame and the run file's
+`repeats` after it.
+
+**An activity's start and end running a sequence**, `work/sequence-step-one/one-sequence-step.json`, 8 blocks: TV
+kijken given Radio (the KPN's 1, a pause of 2.0 seconds, the KPN's 2) at its start and Zero (the KPN's 0) at its end.
+`packages/bench/irtests/done/one-sequence-step.json`, run
+`reads/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json`. TV kijken sent the
+LG TV's PowerOn, the KPN's PowerToggle, the Denon's PowerOn, the KPN's 1, the Denon's InputCbl/Sat, the KPN's 2 and
+the LG TV's InputHdmi1; Off sent the KPN's 0, the Denon's PowerOff, the LG TV's PowerOff and the KPN's PowerToggle. Each
+of the sequences' codes once, the 1 before both inputs as on the Harmony 650; the KPN's 2 started 2368 ms after its 1
+started, the Denon's input between them.
+
+**Keys chosen, steps of their own, a repeat count and an activity switched off**, `work/combined-one/one-combined.json`,
+15 blocks: TV kijken's Channel Up given the Denon's Mute and its Channel Down nothing; Film kijken's start given a pause
+of 3.0 seconds and the Plasma's Aspect, its end the Plasma's Mute; the Plasma stating a repeat count of 5 where its
+codes state 3; the KPN's own Volume Up given the Denon's VolumeUp; Muziek switched off.
+`packages/bench/irtests/done/one-combined.json`, run
+`reads/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json`.
+
+| step | heard |
+|---|---|
+| TV kijken, Channel Up | the start; the Denon's Mute |
+| Channel Down | nothing |
+| Film kijken | the Plasma's PowerOn, the Kodi's PowerToggle, the Denon's InputMediaPlayer, the LG TV's PowerOff, the Plasma's InputHdmi2, and 3166 ms later the Plasma's Aspect, once |
+| Off | the Plasma's Mute, once; the Denon's PowerOff, the Plasma's PowerOff, the KPN's PowerToggle, the Kodi's PowerToggle |
+| Devices, Plasma, Menu | the Plasma's Menu, 5 frames |
+| Devices, KPN, Volume Up | the Denon's VolumeUp; then the KPN's ChannelUp, the next step's key pressed early, as said at the bench |
+| Channel Up | the KPN's ChannelUp |
+| Activities | no Muziek in the list, as seen at the bench |
+
+The Plasma's input, Aspect and Mute were 5 frames each as its Menu was, and its PowerOn and PowerOff 7.
+
+**A device and an activity removed, and a power on delay stated**, `work/removals-one/one-removals.json`, 15 blocks:
+the toolkit's `remove` of the Kodi and then of Plasma kijken, and the Plasma stating a power on delay of 9.0 seconds
+where its definition gives 5.0. A first build, which also stated a delay between devices for the Denon, was refused:
+the One's build does not read that member. `packages/bench/irtests/done/one-removals.json`, run
+`reads/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json`.
+Film kijken sent the Plasma's PowerOn, the Denon's PowerOn, the Denon's InputMediaPlayer and the Plasma's InputHdmi2,
+no code of the Kodi; Play sent nothing; Off the Plasma's and the Denon's PowerOff; Muziek the Sony HT's PowerToggle and
+its Function three times, and Off its PowerToggle. The lists under Devices and Activities showed no Kodi and no Plasma
+kijken, as seen at the bench. The Plasma's input started 10097 ms after its PowerOn started, where the run before, with
+5.0 seconds, had 6122 ms. The spare holds this configuration.
+
 ## The memory maps of the Harmony Ones read here
 
 Moved out of the Harmony One's memory map and the architecture folder's memory page when plan 009's step

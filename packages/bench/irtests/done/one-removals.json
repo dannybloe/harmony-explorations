@@ -1,0 +1,31 @@
+{
+  "name": "Spare Harmony One, a device and an activity removed, and a power on delay stated",
+  "summary": "The test setup after the Kodi and Plasma kijken were removed, with the Plasma's power on delay stated.",
+  "description": "On the spare Harmony One holding the test setup after two removals made by the toolkit and one delay stated in the document. The Kodi is removed, which leaves Film kijken with the Plasma and the Denon, Muziek with the Sony HT and Kodi kijken with the LG TV and the Switch, the keys that sent its commands sending nothing. Plasma kijken is removed with its sequence. The Plasma states a power on delay of 9.0 seconds where its definition gives 5.0; in the run before, with 5.0, its input started 6.1 seconds after its PowerOn started. The One's build does not read a delay between devices from a document yet, so none is stated. Predicted: Film kijken sends the Plasma's PowerOn and both inputs and no code of the Kodi, the Plasma's input about 4 seconds later after its PowerOn than before; Play sends nothing; Off sends the off codes; Muziek sends the Sony HT's codes alone; the list under Devices shows no Kodi and the list under Activities no Plasma kijken. The monitor judges nothing; the run file is read for the codes and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Activities → Film kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Play"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Activities → Muziek, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Devices, look whether Kodi is in the list"
+    },
+    {
+      "instruction": "Activities, look whether Plasma kijken is in the list"
+    }
+  ]
+}

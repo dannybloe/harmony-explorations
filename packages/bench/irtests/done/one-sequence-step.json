@@ -1,0 +1,16 @@
+{
+  "name": "Spare Harmony One, an activity's start and end run a sequence",
+  "summary": "TV kijken's start runs a sequence of KPN 1, a pause of 2 seconds and KPN 2, and its end one of KPN 0.",
+  "description": "On the spare Harmony One holding the test setup with two sequences added to TV kijken: Radio, the KPN's 1, a pause of 2.0 seconds and the KPN's 2, run by a step of the activity's start, and Zero, the KPN's 0, run by a step of its end. On a Harmony 650 the same setup sent the KPN's 1 before both input codes, the KPN's 2 2.0 seconds after the code before it, and the KPN's 0 before the off codes. Predicted: TV kijken sends the devices' power codes, both inputs, and the KPN's 1 and 2 each once with the pause kept; Off sends the KPN's 0 once and the off codes. Where the sequence's codes fall among the inputs on a One is not predicted. The monitor judges nothing; the run file is read for the codes, their order and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Activities → TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    }
+  ]
+}

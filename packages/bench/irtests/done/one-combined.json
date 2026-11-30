@@ -1,0 +1,43 @@
+{
+  "name": "Spare Harmony One, keys chosen, steps at a start and an end, a repeat count and an activity switched off",
+  "summary": "Five things a document states, each never sent to a One before, in one setup.",
+  "description": "On the spare Harmony One holding the test setup with five changes. TV kijken's Channel Up is given the Denon's Mute and its Channel Down nothing. Film kijken's start is given a pause of 3.0 seconds and the Plasma's Aspect as steps of their own, and its end the Plasma's Mute. The Plasma states a repeat count of 5 where its codes state 3. The KPN's own Volume Up, in device mode, is given the Denon's VolumeUp. Muziek is switched off. Predicted: in TV kijken Channel Up sends the Denon's Mute and Channel Down sends nothing; Film kijken sends its start's codes and the Plasma's Aspect once; Off from Film kijken sends the Plasma's Mute once and the off codes; in the Plasma's device mode Menu is heard as more frames than the 2 a count of 3 gives; in the KPN's device mode Volume Up sends the Denon's VolumeUp and Channel Up the KPN's ChannelUp; the list under Activities shows no Muziek. The monitor judges nothing; the run file is read for the codes, their order and their frames.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Activities → TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Channel Down"
+    },
+    {
+      "instruction": "Activities → Film kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Devices → Plasma"
+    },
+    {
+      "instruction": "Menu"
+    },
+    {
+      "instruction": "Devices → KPN"
+    },
+    {
+      "instruction": "Volume Up"
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Activities, look whether Muziek is in the list"
+    }
+  ]
+}
