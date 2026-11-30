@@ -67,6 +67,31 @@ export type {
   FileWriteStep,
 } from './filewrite.ts';
 
+// Learning a code through the remote's own receiver: the session's reader, the capture its reports make, the session
+// itself and the run a bench script calls, with the units it may run on. A session's two requests are not reads, and
+// nothing on any entry authorises them: on a remote `openHarmony` opened, a learn ends at the transport's refusal of
+// its start until a rail of its own lets it through.
+export {
+  CALIBRATION_TOLERANCE,
+  LEARN_REPORT,
+  LONGEST_PERIOD_US,
+  LearnError,
+  captureOfReports,
+  decodeLearnReport,
+  isLearnStopAnswer,
+  runLearnSession,
+} from './learn.ts';
+export type {
+  LearnCapture,
+  LearnChannel,
+  LearnOptions,
+  LearnReport,
+  LearnSession,
+  LearnStep,
+} from './learn.ts';
+export { LEARN_UNITS, LearnRunRefused, learnOneCode } from './learnrun.ts';
+export type { LearnRun, LearnRunResult } from './learnrun.ts';
+
 export {
   NOMINAL_FLASH_SIZE,
   blocksDiffering,

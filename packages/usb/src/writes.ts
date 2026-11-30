@@ -31,6 +31,8 @@ import {
   ProtocolError,
   SETTING_MAX,
   SETTINGS_WRITE,
+  START_IRCAP,
+  STOP_IRCAP,
   WRITE_FLASH,
   WRITE_FLASH_DATA,
   WRITE_MISC,
@@ -199,4 +201,18 @@ export function settingsWriteRequest(setting: number, value: number): Uint8Array
     throw new ProtocolError(`a setting holds one byte, and ${value} is not one`);
   }
   return encodeRequest(GET_VERSION, [SETTINGS_WRITE, 0x00, setting, value]);
+}
+
+/**
+ * `0x70`, bare: open a learn session. Not a read, since it moves the remote into the learning state, in which any
+ * command but the stop ends the session and is lost, `learn.ts`. No entry offers it, the reason this file exists,
+ * and the transport `openHarmony` returns refuses it unless a rail authorised these exact bytes.
+ */
+export function startCaptureRequest(): Uint8Array {
+  return encodeRequest(START_IRCAP);
+}
+
+/** `0x80`, bare: close a learn session, answered `0xF0 0x70`. Inside a session the one command the remote takes. */
+export function stopCaptureRequest(): Uint8Array {
+  return encodeRequest(STOP_IRCAP);
 }

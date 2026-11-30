@@ -65,6 +65,7 @@ import {
   assertSessionEndAllowed,
   assertStagingAllowed,
   assertSettingsWriteAllowed,
+  assertUnitIsPermitted,
   REINSTALL_MAX_IMAGE,
   STAGING_REGION,
   type WritePermission,
@@ -82,6 +83,7 @@ import {
   settingsWriteRequest,
 } from './writes.ts';
 import { authoriseReport } from './authorise.ts';
+import { runLearnSession, type LearnChannel, type LearnOptions, type LearnSession } from './learn.ts';
 import { STORE_BLOCK_BYTES, STORE_OFFSET_IN_PAGE } from './settings.ts';
 import type { SettingWrite } from './settings.ts';
 import { IDENTITY_BYTES, IDENTITY_PAGE, identityAddress } from './identity.ts';
@@ -996,6 +998,46 @@ export class HarmonyRemote {
     }
     const after = await this.readSettingsStore();
     return error === undefined ? { before, after, replies } : { before, after, replies, error };
+  }
+
+  /**
+   * One learn session on this remote: the version and the unit read, the unit checked against the record the caller
+   * names, and then `runLearnSession` over this remote's transport, which owns it until the stop is answered.
+   *
+   * @hidden
+   * @privateRemarks
+   * **No rail is applied, and that is why this cannot reach a remote.** The session's two requests are sent straight
+   * to the transport, never through `send`, which authorises every report it is handed: the transport `openHarmony`
+   * returns refuses both, since neither is a read and nothing authorised them, so on a remote this ends at the start
+   * with a `TransportError` and the remote is never in a session. A fake transport, which is unguarded, runs it, and
+   * that is what the tests do. The rail that would let it through is a proposal, a learning switch of its own with a
+   * list of the builds a learn was shown on and the exact two reports, applied here around `send` and nowhere else;
+   * routing these reports through `send` without it would be a write path with no rail at all.
+   *
+   * The unit is checked now all the same, with the rail every write path asks, so a dry run says whether the remote
+   * on the cable is the one meant. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+   */
+  async learnCode(
+    p: Pick<WritePermission, 'permittedUnit'>,
+    options: LearnOptions = {},
+  ): Promise<LearnSession> {
+
+    const version = await this.getVersion();
+
+    if (architectureFromVersion(version) === undefined) {
+      throw new RemoteError('the version block does not say which architecture the remote is');
+    }
+
+    const identityBlock = await this.readUnitIdentity();
+    assertUnitIsPermitted({ identityBlock, permittedUnit: p.permittedUnit });
+
+    const channel: LearnChannel = {
+      write: (report) => this.transport.write(report),
+      read: (timeoutMs) => this.transport.read(timeoutMs),
+    };
+
+    return runLearnSession(channel, options);
+
   }
 
   /**

@@ -222,50 +222,50 @@ dropped[^r-learn-armed].
 **A session, step by step**:
 
 1. The host sends `0x70`, bare. The remote sets command state 5, empties both report buffers, sets the report
-   sequence to 0 and answers nothing[^r-learn-bracket].
+   sequence to 0 and answers nothing[^t-learn].
 2. Somebody presses a key of the original remote at the receiver. The remote sends reports of its own accord,
    each as soon as a buffer holds anything and the endpoint is free, so the host keeps reading and asks for
-   nothing[^r-learn-bracket][^s98].
+   nothing[^t-learn][^s98].
 3. The host sends `0x80`. The remote moves to state 6, then to 7 while it answers `0xF0 0x70` once, and to 0,
    idle, once that answer has gone, with its error byte set. A buffer still filling when `0x80` arrived is never
-   sent[^r-learn-bracket].
+   sent[^t-learn].
 
 **A report** is `0x90`, then a byte whose high nibble is the sequence, from 0 and up by one per report, and whose
 low nibble counts how often the remote found no free buffer, then big endian words, with the payload length in
 the report's last byte: two more than twice the words. Each time no buffer is free the word in hand is lost and so
-is the next one, so words are lost in pairs and the low nibble says it happened[^r-learn-report].
+is the next one, so words are lost in pairs and the low nibble says it happened[^t-learn].
 
 **The words** count a timer that runs at a quarter of the instruction clock, so at the 4 MIPS the Harmony 700's
 carrier arithmetic shows, [the carrier](../../infrared/sending.md#the-carrier), a word is a number of
-microseconds[^r-learn-units]. That the 0.2 build's core runs at that speed is not read in its own
+microseconds[^t-learn]. That the 0.2 build's core runs at that speed is not read in its own
 image[^unchecked].
 
 * **The first flash the receiver hears after the remote entered USB mode gives three words**, measured edge by
   edge: from its first edge to its second, one cycle of the carrier; from its first edge to its last; and how many
-  edges followed the first. A flash of a single edge gives a fixed value twice and then 1[^r-learn-calibration].
+  edges followed the first. A flash of a single edge gives a fixed value twice and then 1[^t-learn].
 * **Every later flash gives two words**: as it starts, the time since the start of the flash before it; as it
-  ends, its own length from its first edge to its last[^r-learn-words].
+  ends, its own length from its first edge to its last[^t-learn].
 * **A flash ends when no edge has come for a set time**: four times a byte the firmware reads at `0x01F480` when it
   starts, which is 60 microseconds where that byte reads `0xFF`. What memory that address names is not
-  read[^r-learn-threshold][^unchecked].
+  read[^t-learn][^unchecked].
 * **A time past sixteen bits is spelt in pieces**: for every 65536 microseconds the pair `0x8000`, `0x0000` twice,
   and then the rest as one word, so the time since the flash before is the sum of the run of words with the zero
   words left out. While nothing is heard the remote spells each turn of its timer this way at once, so a quiet
-  session still sends reports, about one every 65 milliseconds[^r-learn-spill].
+  session still sends reports, about one every 65 milliseconds[^t-learn].
 
 **The three opening words come once per stay on the cable.** The flag that says they were sent is cleared only
 when the remote enters USB mode. So a session opens on them only when its key press is the first infrared the
 receiver hears after the cable went in; a code heard before the session, a stray press or another remote, used
 them up and was dropped, and a second session in the same stay opens on a flash's two words, with no carrier
-measured. Nothing a host sends in a session clears the flag[^r-learn-calibration]. Whether the restart command's
+measured. Nothing a host sends in a session clears the flag[^t-learn]. Whether the restart command's
 start learn entry, which Logitech's client sends first, makes the remote enter USB mode again is not
 read[^unchecked].
 
 **The ways out of a session**, as far as read:
 
-* **`0x80`**, the ordinary end, answered once with `0xF0 0x70`[^r-learn-bracket].
+* **`0x80`**, the ordinary end, answered once with `0xF0 0x70`[^t-learn].
 * **Any other command, a read included**: the session ends at once, with no answer and the error byte set, and the
-  command is not carried out[^r-learn-bracket].
+  command is not carried out[^t-learn].
 * **The escape, `0xE0` and one byte, is looked at before the state is**: its `0x01` clears the command state with
   no answer, and its `0x02` and `0x03` restart the remote, [the escape](../../usb-protocol/commands.md#0xe0-is-an-escape-with-a-sub-command-byte)[^r-learn-escape].
 * **Leaving USB mode**: one way out of the USB mode loop, taken when port B's bit 1 reads low, clears the command
@@ -276,20 +276,20 @@ read[^unchecked].
   mode clear the command state; a write to it through an indirect address is not ruled out by that
   search[^r-learn-escape][^unchecked].
 * **A `0x80` after the session has ended** is not a command of the idle state, so it is dropped with no answer, and
-  a host waiting for `0xF0 0x70` waits in vain[^r-learn-bracket].
+  a host waiting for `0xF0 0x70` waits in vain[^t-learn].
 
 **What a session writes is data memory alone**: the command state, the two buffers and their toggle, the
 sequence and the error byte. Nothing in it writes flash or the settings store, and nothing in it draws on the
 screen, as far as read[^r-learn-writes]. What the error byte changes later is not read[^unchecked].
 
 **What a host must never send in a session** is anything but `0x80`, which ends the session with no answer and
-loses the command; and it must keep reading, or the buffers fill and words are lost in pairs[^r-learn-bracket][^r-learn-report].
+loses the command; and it must keep reading, or the buffers fill and words are lost in pairs[^t-learn].
 
 **Logitech's client**, [as it drives a session](../../usb-protocol/commands.md#a-learn-session-as-myharmony-drives-it),
 reads the words the same way with two differences from the firmware's own measure: it takes the first flash as its
 last edge less its second, one carrier cycle shorter than every later flash is measured, and it takes the flash
 before off every word that starts one, so across the pieces of a long pause it takes it off more than
-once[^r-client-learn-66][^r-learn-spill].
+once[^r-client-learn-66][^t-learn].
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
 [^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
@@ -331,13 +331,7 @@ once[^r-client-learn-66][^r-learn-spill].
 [^s98]: Read in the firmware. [Section 98](../../../docs/findings.md#s98)
 [^r-learn-same-600]: Read in the firmware. The Harmony 650's 0.2 build against the Harmony 600's 0.2, compared byte for byte over the capture code from `0x09010` to `0x094A4`, the command layer from `0x0BC00` to `0x0D2A0`, the USB mode loop from `0x150DA` to `0x15170`, the report arm from `0x154DC` to `0x15600` and the USB service from `0x15740` to `0x15910`: no byte differs.
 [^r-learn-armed]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop's mode 1 calls `0x090EC` once as it enters, which clears the capture's state and its flags and enables `CCP2` as a capture through `0x0904C`, then runs the capture's step at `0x09108` on every pass, and `0x09266` disables the capture as it leaves at `0x15164`. The one routine that appends a word to a report buffer, `0x0926E`, returns at once unless the command state at `0x1C1` is 5.
-[^r-learn-bracket]: Read in the firmware. The Harmony 650's 0.2 build: the command entry at `0x0BC74` takes the escape first, at `0x0BCC2`, and then gates on the command state at `0x0BD16`, sending state 5 to the chain at `0x0C538`, which accepts `0x80` alone and sets state 6, and every state but 0, 2 and 5 to `0x0C552`, which clears the state and sets the error byte `0x1CD` for any command not recognised, and clears the sequence `0x1CC` on every command. `0x70`'s handler at `0x0C21C` sets state 5, clears `0x600`, `0x601`, `0x642` and `0x643` and sets the toggle `0x684`. The USB service at `0x15794` hands the endpoint a report buffer through `0x154DC` while the state is 5 and otherwise runs the executor chain from `0x0C65C`, whose states 6 and 7 go to `0x0CA62`, which sets 7 and answers `0xF0 0x70`; once that answer is taken the routine at `0x0D1E8` clears the state and sets the error byte for state 7. `0x154DC` hands over only a buffer whose status is 1, one being filled, and runs only in state 5.
-[^r-learn-report]: Read in the firmware. The Harmony 650's 0.2 build: the append at `0x0926E` opens a buffer with status 1, `0x90` and the sequence from `0x1CC`, which it then advances by `0x10`, appends each word high byte first and keeps the payload length at `+1`, closing a buffer at `0x3D`; finding neither buffer free, at `0x093E8`, it sets `0x0C3`, so that the next word is dropped too at `0x0927A`, and adds one to the low nibble of `0x1CC` unless it is already 15. The arm at `0x1552E` zero fills the report past the payload and puts the length in its last byte.
-[^r-learn-units]: Read in the firmware. The Harmony 650's 0.2 build: the start up at `0x1A024` writes `0xEC` to `T3CON` and then sets bit 3 and clears bit 6, leaving `0xAC`: Timer3 on the instruction clock with a prescale of four, and the capture and compare clock source bits naming Timer3 for `CCP2`; the capture code at `0x09086` and `0x0946E` subtracts the capture register from `TMR3` directly, and a timer overflow is spelt as two words of `0x8000`, 65536 counts.
-[^r-learn-calibration]: Read in the firmware. The Harmony 650's 0.2 build: the capture interrupt at `0x09400` takes the first edge of a flash into `0x0C7`, and while `0x0C6` is clear it polls the capture flag itself, counting edges in `0x0BE` and keeping the first edge after the first in `0x0C9`; at the flash's end, `0x091C2`, it pushes `0x0C9` less `0x0C7`, the capture register less `0x0C7`, and the count, or `0x0CB` twice and 1 where the count is zero, and sets `0x0C6`. `0x0C6` is cleared at one place, `0x090F4`, in the routine mode 1 calls as it enters.
-[^r-learn-words]: Read in the firmware. The Harmony 650's 0.2 build: once `0x0C6` is set, a flash's first edge sets `0x0C4` and the step at `0x09108` adds its capture to the 24 bit count `0x0C0` to `0x0C2`, which the end of the flash before set to minus that flash's first edge through the multiply at `0x19960`, and pushes its low sixteen bits; at the flash's end, `0x09242`, it pushes `0x0C0` and `0x0C1` plus the capture register, the last edge less the first.
-[^r-learn-threshold]: Read in the firmware. The Harmony 650's 0.2 build: the start up calls `0x090C2`, which reads a byte at `0x01F480` through `0x1945A`, takes 15 where it reads `0xFF`, and stores four times it in `0x0CB`; the end of a flash is the time since the last edge passing `0x0CB`, compared at `0x0905E` and in the interrupt at `0x09486`.
-[^r-learn-spill]: Read in the firmware. The Harmony 650's 0.2 build: a timer overflow adds one to `0x0C2`, and at `0x09010` and `0x09138` each count above zero is pushed as `0x8000`, `0x0000`, `0x8000`, `0x0000` before the low sixteen bits; `0x09010` runs on every pass while no flash is under way.
 [^r-learn-escape]: Read in the firmware. The Harmony 650's 0.2 build: the escape's chain at `0x0BCD6`, before the state gate, clears the command state for `0x01` at `0x0BCEC` and sets the restart flag `0x1FF` for `0x02` and `0x03` at `0x0BCFC`. Every direct write to `0x1C1` lies in the command layer from `0x0BC22` to `0x0D272`, and `0x0BC22`, which clears it, is called from the start at `0x14E64` and from mode 1's way out at `0x15152`.
 [^r-learn-writes]: Read in the firmware. The Harmony 650's 0.2 build: `0x70`'s handler, the `0x80` chain, the executor at `0x0CA62` and the capture code from `0x09010` to `0x094A4` call no routine but the append, the arm, the response builder, the multiply at `0x19960` and, at start, the byte read at `0x1945A`; none of them writes program memory or the external flash.
 [^r-client-learn-66]: Stated by Logitech, in their client. MyHarmony's driver: the learn template of skin 66, `0x70` waiting for two reports and `0x80` reading until `0xF0 0x70`, each wrapped in the restart command's start and stop learn entry points; and its teach parser, which takes the first three words of the first report as a first period, a span and an edge count, the carrier period being the span less the first period over the count less one and the first flash the span less the first period, and which takes the flash before off every later word that opens a flash.
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

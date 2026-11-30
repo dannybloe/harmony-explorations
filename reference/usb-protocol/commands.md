@@ -790,15 +790,16 @@ client waits after the stop because stopping can restart the remote[^s91b].
 
 ### What a sender would need
 
-**Nothing in this library sends a learn request, and that is a refusal of the transport, not a missing flag**:
-`0x70` and `0x80` are not on the read allow list, `READ_ONLY_COMMANDS` in `packages/usb/src/protocol.ts`, and
-the restart command has no sender at all. A sender is a decision of its own, and it would need: a rail in
-`packages/usb/src/rails.ts` for the two capture commands, with a list of its own of the architectures a learn
-was performed on, starting from the Harmony One's or the Harmony 600, 650 and 700's, and a per report
-authorisation through `HarmonyRemote` as every other changing request has; a reader that keeps reading the
-reports for the whole session; and, only if the "Ready to learn" screen is wanted on the Harmony 600, 650, 665
-and 700, a rail and a list for the restart command's entry points 7 and 8, which queue instructions in the
-running configuration. The session itself needs only `0x70` and `0x80`[^s91].
+**`packages/usb` has a sender and a reader now, and no remote is sent either request: the transport refuses
+them, since neither is a read and nothing authorises them.** The session, `runLearnSession` in
+`packages/usb/src/learn.ts`, sends `0x70`, reads every report until a key has been heard and a moment after, sends
+`0x80` and reads until `0xF0 0x70`, and closes a session it opened with the stop whatever went wrong; the reader
+turns the reports into a carrier and flashes and pauses, refusing a stream that lost a report or words or does not
+open on the carrier's three words. What still stands between it and a remote is a rail of its own in
+`packages/usb/src/rails.ts`, with a list of the builds a learn was performed on and an authorisation of exactly the
+two reports through `HarmonyRemote`, as every other changing request has. The restart command's entry points 7
+and 8, which bring up the "Ready to learn" screen on the Harmony 600, 650, 665 and 700, have no sender and would
+need a rail and a list of their own; the session itself needs only `0x70` and `0x80`[^s91][^t-learn].
 
 ## A configuration write, in order
 
@@ -963,3 +964,4 @@ two requests is an inference from the 700's and the 510's templates and not read
 [^r-misc-650]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9 and switches on the selector from `0x0C314`, and the main loop's state chain from `0x0C684` sends state 9 to `0x0CAB0`, which sends `0xF0` and `0xA0`.
 [^r-entry-two]: Read in the firmware. The Harmony 650's 0.2 build, selector `0x0A`'s arm at `0x0C3AC`, and the Harmony 700's 2.8, at `0x0C448`: each compares the entry point with 7, 8, 5, 9 and 10 and nothing else, and any other entry point leaves the command in `WRITE_MISC`'s own state 9, set by its parse at `0x0C2CE` on the 0.2 build, which acknowledges. The Harmony 600's 0.2 and the Harmony 700's 2.5 hold the same arm at `0x0C3AC`, and the Harmony 650's 0.4 and the Harmony 665's 0.5 at `0x0C448`.
 [^r-client-templates]: Stated by Logitech, in their client. MyHarmony's template manager: it takes the list of templates for a remote's model from the service, attaches a bundled resource to a listed template whose skin and name match, uses that resource unless the listed version is higher than the resource's own, and otherwise downloads the template. The bundled resources are the driver's templates by skin; the configuration write templates among them are for skins 54, 66, 68, 78, 82, 86, 96, 97, 99, 100, 102 to 106, 108, 111 to 113, 115, 116 and 400.
+[^t-learn]: Read in the firmware. [The test](../../packages/usb/test/write/learn.test.ts)
