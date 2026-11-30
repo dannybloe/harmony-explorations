@@ -28,8 +28,10 @@ import { LAB, load } from '@freeharmony-sdk/lab';
 
 import { Bench, type BenchDeps } from '../../src/bench.ts';
 import { HOST, createServer } from '../../src/server.ts';
-import { IrMonitor } from '../../src/irmonitor.ts';
+import { IrMonitor, type HeardFrame } from '../../src/irmonitor.ts';
 import { IrSessions } from '../../src/irsession.ts';
+import { LearnBench } from '../../src/learnbench.ts';
+import type { LearnAndFile, LearnFiled } from '../../src/learnfile.ts';
 
 /** The page itself, which is what this test is about, so it is served from the source tree. */
 const WEB_ROOT = new URL('../../web', import.meta.url).pathname;
@@ -307,5 +309,114 @@ test('the infrared page shows one mode at a time, and a test is a checklist that
     await browser?.close();
     await new Promise<void>((done) => server.close(() => done()));
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the learn page says to press the key while it listens, stops on Stop, and shows the capture beside the monitor', irSkip, async () => {
+  // **No remote and no rail here**: the learn is handed in, a stand in for `learnAndFile` that tells the page the
+  // events the SDK's learn tells and ends with a capture once Stop is pressed. What is tested is the page: the words
+  // it shows while a learn runs, that Stop reaches the learn, and the outcome beside the monitor's frame.
+  const NEC = [9000, 4500];
+  for (const byte of [0x04, 0xfb, 0x08, 0xf7]) {
+    for (let bit = 0; bit < 8; bit += 1) NEC.push(560, (byte >> bit) & 1 ? 1690 : 560);
+  }
+  NEC.push(560);
+
+  const pretend = async (options: LearnAndFile): Promise<LearnFiled> => {
+    options.onEvent?.({ kind: 'phase', phase: 'identify' });
+    options.onEvent?.({ kind: 'phase', phase: 'waiting' });
+    options.onEvent?.({ kind: 'attention', attention: 'press-now', message: 'Press the key on the original remote now.' });
+    await new Promise<void>((done) => options.stop?.addEventListener('abort', () => done()));
+    const capture = {
+      carrierHz: 37999,
+      periodUs: 26.3,
+      edges: 342,
+      durations: NEC,
+      quietAfterUs: 0,
+      cutInAFlash: false,
+    };
+    const result = {
+      firmware: '0.2',
+      skin: 72,
+      capture,
+      outcome: { result: 'captured' as const, capture },
+    };
+    options.alongside?.(result);
+    options.onEvent?.({ kind: 'outcome', outcome: result.outcome });
+    return { result, journal: '/lab/reads/journal.txt', record: '/lab/reads/learn.json' };
+  };
+
+  // The frame the monitor heard during the session, the same NEC code, stamped as it is asked for, which is inside the
+  // session since it is asked for as the learn ends.
+  const heard = (): HeardFrame => ({
+    seq: 1,
+    at: new Date().toISOString(),
+    gapUs: undefined,
+    pulses: NEC.map((us, at) => ({ mark: at % 2 === 0, us })),
+    number: '20df10ef',
+    bits: 32,
+    matches: [],
+    guesses: [],
+    repeatOf: undefined,
+    bare: false,
+    unreadable: false,
+    compare: undefined,
+  });
+  const learning = new LearnBench({
+    switches: { writes: true, learn: true },
+    enumerate: async () => [{
+      productId: 0xc122,
+      product: 'Harmony 650',
+      path: 'p',
+      known: true,
+      model: 'Harmony 650',
+      architecture: 14,
+    }],
+    open: async () => {
+      throw new Error('the page test never opens a remote');
+    },
+    identity: () => new Uint8Array(64),
+    lab: () => '/lab',
+    listen: () => {},
+    heard: () => [heard()],
+    now: () => new Date(),
+    learn: pretend,
+  });
+  const server = createServer(new Bench(deps()), WEB_ROOT, undefined, undefined, learning);
+  await new Promise<void>((done) => server.listen(0, HOST, done));
+  const { port } = server.address() as AddressInfo;
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch({ executablePath: chrome as string });
+    const page = await browser.newPage();
+    const complaints: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') complaints.push(message.text());
+    });
+    page.on('pageerror', (error) => complaints.push(String(error)));
+    await page.goto(`http://127.0.0.1:${port}/learn.html`);
+
+    await until(async () => (await page.locator('#attached').textContent() ?? '').includes('Harmony 650'),
+      'the page did not show what is on the cable');
+    assert.match(await page.locator('#replug').textContent() ?? '', /off the cable and put it back/);
+
+    await page.getByRole('button', { name: 'Start learning' }).click();
+    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Listening: press the key now',
+      'the page did not say it was listening');
+    assert.equal(await page.getByRole('button', { name: 'Start learning' }).isDisabled(), true);
+
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await until(async () => await page.locator('#outcome').isVisible(), 'the outcome never showed');
+    const table = await page.locator('#outcome-table').textContent() ?? '';
+    assert.match(await page.locator('#outcome-message').textContent() ?? '', /^Captured/);
+    assert.match(table, /37999 Hz/);
+    assert.match(table, /34/);
+    assert.match(table, /20df10ef, 32 bits/);
+    assert.match(table, /yes: the capture reads as the number the monitor heard/);
+
+    assert.deepEqual(complaints, [], 'the browser complained');
+  } finally {
+    await browser?.close();
+    await new Promise<void>((done) => server.close(() => done()));
   }
 });

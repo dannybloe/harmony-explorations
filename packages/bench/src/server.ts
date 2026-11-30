@@ -1,5 +1,5 @@
 /**
- * The bench instrument's server: a page, and six things the page may ask for.
+ * The bench instrument's server: three pages, and the things the pages may ask for.
  *
  * **Bound to the loopback address, deliberately and not by default.** A listening port is a
  * concession this project makes for a bench tool and refuses for the product; FreeHarmony gets a
@@ -9,6 +9,10 @@
  * The route table below is the whole surface. There is no generic "send this command" endpoint,
  * which is the same rail as the reader interface in `@freeharmony-sdk/remote`: a page that is broken, or
  * a script somebody points at this port, cannot express a write because no route accepts one.
+ *
+ * **One route reaches a command that is not a read**: `POST /api/learn/start`, which runs one learn through the SDK's
+ * `learnOneCode`, so through `HarmonyRemote.learnCode` and the learn rail, and only in a process started with both of
+ * that rail's switches, `learnbench.ts`. `test/instrument/server.test.ts` sweeps every route and holds that.
  */
 import { createReadStream, existsSync } from 'node:fs';
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -19,6 +23,7 @@ import { encodePng } from '@freeharmony-sdk/config/node';
 import type { Bench } from './bench.ts';
 import type { IrMonitor } from './irmonitor.ts';
 import { testDefinitions, type IrSessions } from './irsession.ts';
+import { LearnBenchError, type LearnBench } from './learnbench.ts';
 
 /** Loopback only. Not `0.0.0.0`, not the machine's address, not configurable. */
 export const HOST = '127.0.0.1';
@@ -99,13 +104,34 @@ function favicon(): Uint8Array {
 }
 
 export function createServer(
-  bench: Bench, webRoot: string, monitor?: IrMonitor, sessions?: { runs: IrSessions; tests: string },
+  bench: Bench,
+  webRoot: string,
+  monitor?: IrMonitor,
+  sessions?: { runs: IrSessions; tests: string },
+  learning?: LearnBench,
 ): Server {
   const root = normalize(webRoot);
   return createHttpServer((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? '/', `http://${HOST}`);
       try {
+        // The learn page, `learnbench.ts`: what is on the cable by enumeration, one learn started and stopped, and its
+        // outcome. The start is the one route here that reaches a command which is not a read, and it reaches it only
+        // through the SDK's learn and its rail; a start the page may not make is a 409 with the reason.
+        if (url.pathname.startsWith('/api/learn')) {
+          if (learning === undefined) return json(res, 404, { message: 'no learning in this bench' });
+          if (req.method === 'GET' && url.pathname === '/api/learn') return json(res, 200, await learning.view());
+          if (req.method === 'POST' && url.pathname === '/api/learn/start') {
+            const body = await readBody(req);
+            try {
+              return json(res, 200, await learning.start(String(body['unit'] ?? '')));
+            } catch (err) {
+              if (err instanceof LearnBenchError) return json(res, 409, { message: err.message });
+              throw err;
+            }
+          }
+          if (req.method === 'POST' && url.pathname === '/api/learn/stop') return json(res, 200, await learning.stop());
+        }
         // The infrared monitor, `irmonitor.ts`. A stream of what the receiver hears, as server sent
         // events, and the recent history for a page that opens later. Listening starts on the first
         // subscriber and takes no arguments, so no route can make the receiver's tool do anything but
@@ -234,6 +260,9 @@ export function createServer(
             'GET /api/ir/recent',
             'GET /api/ir/tests',
             'GET /api/ir/run',
+            'GET /api/learn',
+            'POST /api/learn/start',
+            'POST /api/learn/stop',
             'POST /api/ir/run/start',
             'POST /api/ir/run/next',
             'POST /api/ir/run/stop',

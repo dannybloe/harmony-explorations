@@ -1,0 +1,7 @@
+/* The learn page. What it needs beyond app.css: the state line large enough to read from the remote's side of the
+   desk, and a refusal that stands out. A verdict is always said in words beside its colour. */
+
+.big { font-size: 1.6rem; font-weight: 600; margin: 0.5rem 0 0.2rem; }
+.error { color: var(--bad); }
+#attached { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+#outcome-table th { text-align: left; padding-right: 1rem; color: var(--dim); font-weight: 400; }

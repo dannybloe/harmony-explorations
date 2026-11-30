@@ -11,7 +11,7 @@
  *
  * **The main entry is what starts the instrument**, explicit names held by `test/package/surface.test.ts`, plan 013
  * decision 6: the server, the bench behind it with the dependencies it is given, the infrared monitor and the test
- * sessions it serves. Every module whole is `./internal`.
+ * sessions it serves, and the learn the learn page runs. Every module whole is `./internal`.
  */
 
 // The server and where it listens.
@@ -22,3 +22,6 @@ export type { BenchDeps } from './bench.ts';
 // The infrared monitor and the bench tests run against it.
 export { IrMonitor } from './irmonitor.ts';
 export { IrSessions } from './irsession.ts';
+// The learn page's learn, one at a time, and what it is given.
+export { LearnBench } from './learnbench.ts';
+export type { LearnBenchDeps } from './learnbench.ts';

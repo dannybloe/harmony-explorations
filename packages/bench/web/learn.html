@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learn a code</title>
+    <!-- The same policy as the bench page, for the same reasons; see index.html. -->
+    <meta
+      http-equiv="content-security-policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'"
+    />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/learn.css" />
+  </head>
+  <body>
+    <!--
+      The learn page, packages/bench/src/learnbench.ts: one learn at a time through the SDK's learnOneCode, behind
+      the learn rail, and what the infrared monitor heard of the same press beside the capture. The page holds no
+      learn logic: it shows the learn's latest events and its outcome as the server keeps them.
+    -->
+    <header>
+      <h1>Learn a code</h1>
+      <p class="sub">The remote listens with its own receiver while a key is pressed on the original remote.
+        <a href="/">bench</a> · <a href="/ir.html">Infrared monitor</a></p>
+    </header>
+
+    <main>
+      <section id="cable">
+        <h2>On the cable</h2>
+        <p class="hint">Enumeration only, until a learn starts: listing asks the operating system and opens nothing.</p>
+        <ul id="attached" class="mono"></ul>
+        <p id="replug"><strong>Before each learn, take the remote off the cable and put it back.</strong>
+          It reports the carrier only for the first flash its receiver hears after it goes on the cable.</p>
+      </section>
+
+      <section id="controls">
+        <h2>Learn</h2>
+        <p id="disabled" class="error" hidden></p>
+        <p>
+          <label>unit <select id="unit"></select></label>
+          <button id="start" type="button" disabled>Start learning</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </p>
+        <p id="state" class="big"></p>
+        <p id="progress" class="hint mono"></p>
+      </section>
+
+      <section id="outcome" hidden>
+        <h2>Outcome</h2>
+        <p id="outcome-message"></p>
+        <table id="outcome-table"></table>
+        <p id="outcome-files" class="hint mono"></p>
+      </section>
+    </main>
+
+    <script type="module" src="/learn.js"></script>
+  </body>
+</html>

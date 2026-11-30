@@ -10,13 +10,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AddressInfo } from 'node:net';
 
-import { Bench, createServer, HOST, IrMonitor, IrSessions, type BenchDeps } from '../../src/index.ts';
+import { Bench, createServer, HOST, IrMonitor, IrSessions, LearnBench, type BenchDeps } from '../../src/index.ts';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/', import.meta.url));
 
@@ -71,7 +72,7 @@ test('it binds to loopback and not to anything else', async () => {
 
 test('both pages and their assets are served, and nothing above them is', async () => {
   await withServer(async (base) => {
-    for (const path of ['/', '/app.js', '/app.css', '/dom.js', '/ir.html', '/ir.js', '/ir.css']) {
+    for (const path of ['/', '/app.js', '/app.css', '/dom.js', '/ir.html', '/ir.js', '/ir.css', '/learn.html', '/learn.js', '/learn.css']) {
       const response = await fetch(base + path);
       assert.equal(response.status, 200, path);
     }
@@ -84,7 +85,7 @@ test('both pages and their assets are served, and nothing above them is', async 
   });
 });
 
-test('the route table is sixteen routes, and none of them reaches a remote', async () => {
+test('the route table is read out of the source, and the routes but the learn reach no remote but by reads', async () => {
   // **The count is enumerated now, and it was never six.** This was called `six reads and nothing
   // that writes`, asserted neither the count nor the table, and checked "nothing that writes" by
   // 404ing four guessed names, which cannot see a write route somebody adds under a fifth name. The
@@ -99,6 +100,7 @@ test('the route table is sixteen routes, and none of them reaches a remote', asy
     'GET /api/ir/recent',
     'GET /api/ir/run',
     'GET /api/ir/tests',
+    'GET /api/learn',
     'GET /api/log',
     'GET /api/remotes',
     'GET /api/screen',
@@ -110,6 +112,8 @@ test('the route table is sixteen routes, and none of them reaches a remote', asy
     'POST /api/ir/run/next',
     'POST /api/ir/run/start',
     'POST /api/ir/run/stop',
+    'POST /api/learn/start',
+    'POST /api/learn/stop',
     'POST /api/read',
   ]);
   // A POST here is a browser handing over arguments, not a write to a remote: `/api/read` reads flash,
@@ -206,7 +210,7 @@ test('the page\'s content security policy covers every kind of thing the page lo
   //
   // So this reads the page and demands a directive for each kind of resource it actually references.
   // Add an `audio` tag to the page and this fails until the policy mentions it.
-  for (const page of ['index.html', 'ir.html']) checkPolicy(page);
+  for (const page of ['index.html', 'ir.html', 'learn.html']) checkPolicy(page);
 });
 
 /** One page's policy against what that page loads. */
@@ -308,4 +312,197 @@ test('the infrared routes run a test over HTTP, and a bench without a receiver s
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The learn page: the one route that reaches a command which is not a read, and only through the learn
+// ---------------------------------------------------------------------------------------------------
+
+const SWEEP = fileURLToPath(new URL('./routesweep.ts', import.meta.url)).replaceAll('\\', '/');
+
+/** Runs the sweep of every route in a process of its own, with `env` on top of this one's, and returns what it found. */
+function sweepWith(env: Record<string, string>, lab: string): {
+  switches: { writes: boolean; learn: boolean };
+  routes: Record<string, string[]>;
+  outcome?: {
+    result: string;
+    capture?: { carrierHz: number; flashes: number };
+    monitor?: { number?: string };
+    captureNumbers?: string[];
+    agrees?: boolean;
+    record?: string;
+  };
+} {
+
+  // The switches are taken out of the environment first, so the run without them is without them whatever this
+  // process was started with.
+  const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('HARMONY_')));
+  const output = execFileSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `
+      import { sweep } from '${SWEEP}';
+      console.log(JSON.stringify(await sweep(${JSON.stringify(lab)})));
+    `],
+    { env: { ...base, ...env }, encoding: 'utf8' },
+  );
+
+  return JSON.parse(output);
+
+}
+
+test('every route swept with the learn switches set: only the learn start reaches past a read, and only to 0x70 and 0x80', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
+
+  try {
+    const swept = sweepWith({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, lab);
+
+    assert.deepEqual(swept.switches, { writes: true, learn: true });
+    // Every route of the table was called, so a route added later is in the sweep without being named here.
+    assert.equal(Object.keys(swept.routes).length, 20);
+
+    for (const [route, commands] of Object.entries(swept.routes)) {
+      if (route === 'POST /api/learn/start') continue;
+      assert.deepEqual(commands, [], `${route} reached a command that is not a read`);
+    }
+
+    // The learn's start and its stop, and nothing else: no flash write or erase, no settings write, no write of data
+    // memory, no restart and no cache drop, from this route or any other.
+    assert.deepEqual(swept.routes['POST /api/learn/start'], ['70', '80']);
+
+    // The learn came back with the code the fake was given, beside the frame the monitor heard, read as the same number.
+    assert.equal(swept.outcome?.result, 'captured');
+    assert.equal(swept.outcome?.capture?.flashes, 34);
+    assert.equal(swept.outcome?.monitor?.number, '20df10ef');
+    assert.deepEqual(swept.outcome?.captureNumbers, ['20df10ef']);
+    assert.equal(swept.outcome?.agrees, true);
+
+    // Filed as the learn script files it, with the monitor's frame and the comparison beside the session.
+    const filed = readdirSync(join(lab, 'reads'));
+    assert.equal(filed.filter((name) => name.endsWith('-h650-learn.json')).length, 1);
+    assert.equal(filed.filter((name) => name.endsWith('-h650-learn-journal.txt')).length, 1);
+
+    const record = JSON.parse(readFileSync(swept.outcome?.record ?? '', 'utf8')) as {
+      result: string;
+      monitor: { number: string };
+      captureNumbers: string[];
+      agrees: boolean;
+    };
+    assert.equal(record.result, 'captured');
+    assert.equal(record.monitor.number, '20df10ef');
+    assert.equal(record.agrees, true);
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
+test('every route swept without the switches: none reaches past a read, and the learn start is refused before it opens', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
+
+  try {
+    const swept = sweepWith({}, lab);
+
+    assert.deepEqual(swept.switches, { writes: false, learn: false });
+
+    for (const [route, commands] of Object.entries(swept.routes)) {
+      assert.deepEqual(commands, [], `${route} reached a command that is not a read`);
+    }
+
+    assert.equal(swept.outcome, undefined);
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
+test('the bench reaches the SDK\'s learn and nothing else that is not a read, by what its sources import', () => {
+
+  // The sweep above sees what the routes did with one fake; this sees what the sources could do. The bench imports
+  // from the write subpath and the rails exactly the learn and the two switches it shows, and names no write, erase,
+  // settings write, data memory write, restart or cache drop anywhere in its source.
+  const dir = fileURLToPath(new URL('../../src/', import.meta.url));
+  const imported = new Set<string>();
+  const named: string[] = [];
+
+  for (const file of readdirSync(dir).filter((name) => name.endsWith('.ts'))) {
+    const text = readFileSync(join(dir, file), 'utf8');
+
+    for (const match of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*'@freeharmony-sdk\/usb\/(write|rails)'/g)) {
+      for (const name of (match[1] as string).split(',')) {
+        const clean = name.replace(/\btype\b/, '').trim();
+        if (clean !== '') imported.add(`${match[2]}:${clean}`);
+      }
+    }
+
+    for (const word of ['writeFlash', 'eraseFlash', 'writeSettings', 'writeRam', 'writeConfiguration', 'invalidate', 'reset(', 'writeBlock', 'stageFirmware']) {
+      if (text.includes(word)) named.push(`${file}: ${word}`);
+    }
+  }
+
+  assert.deepEqual([...imported].sort(), [
+    'write:LEARN_UNITS',
+    'write:LearnAttention',
+    'write:LearnDisconnect',
+    'write:LearnEvent',
+    'write:LearnOptions',
+    'write:LearnOutcome',
+    'write:LearnRunPhase',
+    'write:LearnRunRefused',
+    'write:LearnRunResult',
+    'write:learnOneCode',
+  ]);
+  assert.deepEqual(named, []);
+
+});
+
+test('the learn routes say when learning is off, refuse a start then, and a bench without them answers 404', async () => {
+
+  // Without a learn bench, as a bench built before the learn page is.
+  await withServer(async (base) => {
+    assert.equal((await fetch(`${base}/api/learn`)).status, 404);
+  });
+
+  let opened = 0;
+  const learning = new LearnBench({
+    switches: { writes: true, learn: false },
+    enumerate: async () => [],
+    open: async () => {
+      opened += 1;
+      throw new Error('the test never opens a remote');
+    },
+    identity: () => undefined,
+    lab: () => undefined,
+    listen: () => {},
+    heard: () => [],
+    now: () => new Date(),
+  });
+  const server = createServer(new Bench(deps()), WEB_ROOT, undefined, undefined, learning);
+  await new Promise<void>((resolve) => server.listen(0, HOST, resolve));
+  const { port } = server.address() as AddressInfo;
+  const base = `http://${HOST}:${port}`;
+
+  try {
+    const view = await getJson(`${base}/api/learn`);
+    assert.equal(view.enabled, false);
+    assert.match(view.disabled, /HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1/);
+    assert.deepEqual(view.units, [{ unit: 'h650', model: 'Harmony 650' }]);
+    assert.equal(view.running, false);
+
+    const start = await fetch(`${base}/api/learn/start`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ unit: 'h650' }),
+    });
+    assert.equal(start.status, 409);
+    assert.match((await start.json() as { message: string }).message, /started without/);
+    assert.equal(opened, 0);
+
+    // A stop with nothing running changes nothing.
+    assert.equal((await getJson(`${base}/api/learn/stop`, { method: 'POST' })).running, false);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+
 });

@@ -5,20 +5,39 @@
  *
  * Then open the printed address. The server binds to the loopback address only, so nothing on the
  * network can reach it.
+ *
+ * **For a learn sitting**, the learn page at `/learn.html`, start it with the learn rail's two switches:
+ *
+ *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench
+ *
+ * Started without them the learn page says so and its button stays disabled; the rail reads them when it loads, so
+ * they cannot be turned on in a bench that is running.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { IR_ARCHIVE, LAB, load } from '@freeharmony-sdk/lab';
+import { IR_ARCHIVE, LAB, load, unitIdentity } from '@freeharmony-sdk/lab';
+import { unitIdentityFromText } from '@freeharmony-sdk/usb';
+import { LEARN_DOOR, WRITES_ENABLED } from '@freeharmony-sdk/usb/rails';
 
-import { Bench, createServer, DEFAULT_PORT, HOST, IrMonitor, IrSessions, liveDeps } from '../src/index.ts';
+import {
+  Bench,
+  createServer,
+  DEFAULT_PORT,
+  HOST,
+  IrMonitor,
+  IrSessions,
+  LearnBench,
+  liveDeps,
+} from '../src/index.ts';
 import {
   BENCH_CONFIGS,
   BENCH_TOUCH_SETS,
   CodeBook,
   irtoolsSource,
   monitorLogPath,
+  openSoleHarmony,
   runFilePath,
 } from '../src/internal.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
@@ -63,11 +82,33 @@ const webRoot = fileURLToPath(new URL('../web/', import.meta.url));
 const runs = new IrSessions(monitor, () => new Date(), (run) => runFilePath(LAB, run),
   (run) => monitor.publish({ type: 'run', run }));
 const tests = fileURLToPath(new URL('../irtests/', import.meta.url));
-const server = createServer(new Bench(await liveDeps()), webRoot, monitor, { runs, tests });
+const bench = new Bench(await liveDeps());
+
+// The learn page's learn: the switches as the rail read them, the one remote on the cable, the unit's record in the
+// lab, and the monitor's frames to hold a capture against.
+const learning = new LearnBench({
+  switches: { writes: WRITES_ENABLED, learn: LEARN_DOOR },
+  enumerate: () => bench.remotes(),
+  open: openSoleHarmony,
+  identity: (unit) => {
+    const stored = unitIdentity(unit);
+
+    return stored === undefined ? undefined : unitIdentityFromText(stored);
+  },
+  lab: () => LAB,
+  listen: () => monitor.start(),
+  heard: () => monitor.recent(),
+  now: () => new Date(),
+});
+
+const server = createServer(bench, webRoot, monitor, { runs, tests }, learning);
 process.on('SIGINT', () => { monitor.stop(); process.exit(0); });
 
 server.listen(port, HOST, () => {
-  process.stdout.write(`bench on http://${HOST}:${port}\n  read only, and bound to loopback\n`);
+  const mode = WRITES_ENABLED && LEARN_DOOR
+    ? 'reads, and a learn from the learn page'
+    : 'read only';
+  process.stdout.write(`bench on http://${HOST}:${port}\n  ${mode}, and bound to loopback\n`);
   // Built now rather than on the first press, so that press is not the one that waits for it.
   codeBook();
 });

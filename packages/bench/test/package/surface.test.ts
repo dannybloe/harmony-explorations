@@ -17,12 +17,12 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry's names that exist at run time. */
 const VALUES = [
-  'Bench', 'DEFAULT_PORT', 'HOST', 'IrMonitor', 'IrSessions', 'createServer', 'liveDeps',
+  'Bench', 'DEFAULT_PORT', 'HOST', 'IrMonitor', 'IrSessions', 'LearnBench', 'createServer', 'liveDeps',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */
 const TYPES = [
-  'BenchDeps',
+  'BenchDeps', 'LearnBenchDeps',
 ];
 
 /** Every subpath `package.json` exports, `.` the main entry. */
