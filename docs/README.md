@@ -1843,6 +1843,16 @@ node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        must equal the remote's staging region, or the region be erased and the backup
                        hold a verifying image, before anything is erased. Run twice so: the first stopped
                        past its erase and installed nothing, the second took the bench 700 to 2.8.
+node packages/usb/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
+                       learn one infrared code through the Harmony 650 of the bench and file
+                       the session in the lab's reads/, the reports as they came, the capture
+                       and the journal. Without `--commit` it reads only: the version, the unit
+                       against the lab record, and what a learn would send. `--commit` needs
+                       HARMONY_ENABLE_WRITES=1 **and** HARMONY_LEARN=1 and a rail that lets the
+                       session's two requests through, which is not applied: until it is, the
+                       transport refuses the start and the run says so. Unrun. Take the remote off
+                       the cable and put it back before each learn, since the carrier is reported
+                       only for the first flash heard in a stay on the cable.
 HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts
                        THE ONLY SCRIPT HERE THAT SENDS A COMMAND WHICH IS NOT A READ, one
                        `0xE0 0x01`, which zeroes one variable and touches no storage. Refuses
