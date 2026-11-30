@@ -182,12 +182,14 @@ one starts has run by then is not read[^unchecked].
 **A remote whose configuration is not running.** If the interpreter does not run the two instructions, the
 command state stays at `0x0B` and no answer comes, by the reading above. The escape's `0x01` clears the
 command state and its `0x02` restarts the remote,
-[the escape](../../usb-protocol/commands.md#0xe0-is-an-escape-with-a-sub-command-byte). The Harmony 650's
-0.2 build has a mode of the Harmony One's USB mode's shape, with its two ways out: one clears the command
-state and leaves, the other leaves only while the command state is zero[^r-usb-exit][^s99]. Which of the two a pulled cable takes
-is not read, on the Harmony One either, so whether a remote left at `0x0B` stays in USB mode is not
-known[^unchecked]. Whether the interpreter runs at all on a remote whose configuration failed validation is
-not read, and none of this is measured on a unit[^unchecked].
+[the escape](../../usb-protocol/commands.md#0xe0-is-an-escape-with-a-sub-command-byte). **The interpreter runs
+in the remote's main loop alone**, on the Harmony 650's 0.2 build. Of the loops the main loop hands over to, the
+one the remote stays in while it answers the host is a learn session's, entered only while the command state is
+5, [learning a code](#learning-a-code); so a remote left at `0x0B` stays in the main loop, its configuration
+running[^t-learn]. This said that build has a mode of the Harmony One's USB mode's shape[^s99], whose way out a remote
+left at `0x0B` might never take<!--superseded-->, until that mode was read to be the learn session's. The 0.4, 0.5,
+2.5 and 2.8 builds are not checked for it[^unchecked]. Whether the interpreter runs at all on a remote whose
+configuration failed validation is not read, and none of this is measured on a unit[^unchecked].
 
 **As far as read, what it changes is the command state and the mode.** The request itself writes no flash, drops
 no cached region descriptor and leaves the update status byte alone; it sets the command state and queues two
@@ -212,13 +214,19 @@ A remote learns a code by listening to the original remote through its own infra
 host what it heard, as times. What follows is the session as the firmware runs it, read in the Harmony 650's 0.2
 build, whose learning code is the Harmony 600's 0.2 byte for byte[^r-learn-same-600]. The Harmony 650's 0.4, the
 Harmony 665's 0.5 and the Harmony 700's 2.5 are not checked, and the Harmony 700's 2.8 only as far as
-[the command reference](../../usb-protocol/commands.md#learning-infrared) states it[^unchecked]. Nothing here is
-measured on a unit[^unchecked].
+[the command reference](../../usb-protocol/commands.md#learning-infrared) states it[^unchecked]. What was measured
+on a unit says so in its footnote.
 
-**The receiver listens for as long as the remote is on the cable.** Entering USB mode arms the capture and
-leaving it disarms it. `0x70` does not start the receiver; it opens the two report buffers, and what the receiver
-hears reaches the host only while the command state is 5, the learning state. Anything heard outside a session is
-dropped[^r-learn-armed].
+**The receiver listens only while a session is open.** `0x70` sets the command state to 5, the learning state,
+and the remote's main loop, seeing it, hands over to a loop of the session's own. That loop drives a port pin low,
+waits a hundred rounds of a timed wait, then arms the capture, and from then on runs the capture and serves the host;
+the configuration's interpreter does not run in it. It disarms the capture and lets the pin go as it leaves, which
+it does once the command state is 0 again, or at once by the ways out below[^t-learn]. What the pin drives and how
+long a round of the wait lasts are not read[^unchecked]. On a Harmony 650 on 0.2 no session's first report came
+sooner than 1.17 seconds after `0x70` was written, in twelve learns[^r-650-learn-first]. Anything heard outside a
+session is dropped[^r-learn-armed].
+This said the receiver listens for as long as the remote is on the cable<!--superseded-->, armed as USB mode is
+entered, until the loop that arms it was read to be entered on the learning state.
 
 **A session, step by step**:
 
@@ -242,7 +250,7 @@ microseconds[^t-learn]. That the 0.2 build's core runs at that speed is not read
 Harmony 650 on 0.2, the words of an LG code came back in microseconds, its opening flash 8990 and the flash after a
 bit 565, where the code states 9000 and 560[^r-650-learn].
 
-* **The first flash the receiver hears after the remote entered USB mode gives three words**, measured edge by
+* **The first flash the receiver hears after the session opened gives three words**, measured edge by
   edge: from its first edge to its second, read as one cycle of the carrier; from its first edge to its last; and
   how many edges followed the first. **Measured, the first word is shorter than a cycle and not steady**: a Harmony
   650 on 0.2 reported 9, 13 or 14 where the flash's span over its edges gives 26.2 at 38 kHz, in five
@@ -254,16 +262,42 @@ bit 565, where the code states 9000 and 560[^r-650-learn].
   read[^t-learn][^unchecked].
 * **A time past sixteen bits is spelt in pieces**: for every 65536 microseconds the pair `0x8000`, `0x0000` twice,
   and then the rest as one word, so the time since the flash before is the sum of the run of words with the zero
-  words left out. While nothing is heard the remote spells each turn of its timer this way at once, so a quiet
-  session still sends reports, about one every 65 milliseconds[^t-learn].
+  words left out. While nothing is heard after a flash the remote spells each turn of its timer this way at once,
+  so the quiet after a code still sends reports, about one every 65 milliseconds[^t-learn]. Before the first flash
+  nothing comes: on a Harmony 650 on 0.2 every session's first report opened on the three words, however long the
+  press took[^r-650-learn-first].
 
-**The three opening words come at the start of every session, measured.** The reading was that the flag saying
-they were sent is cleared only when the remote enters USB mode, so that a second session in one stay on the cable
-would open on a flash's two words[^t-learn]. A Harmony 650 on 0.2 refuted it: two sessions in one stay, the
-remote not taken off the cable between them, each opened on the three words, and the second learned an LG code
-whole[^r-650-learn-twice]. Which write clears the flag between sessions is not read. Logitech's client sends the
-restart command's start learn entry before each learn and its stop learn entry after it; what those two entries
-do on this platform is not read[^unchecked].
+**The three opening words come at the start of every session**, measured and read. The flag saying they were sent
+is cleared as the session's own loop is entered, which every session does[^t-learn]. The reading had taken that loop
+for USB mode, entered once per stay on the cable, and so predicted that a second session in one stay would open on a
+flash's two words<!--superseded-->. A Harmony 650 on 0.2 refuted it: two sessions in one stay, the remote not taken
+off the cable between them, each opened on the three words, and the second learned an LG code
+whole[^r-650-learn-twice]. The flag's reading was right and the loop's was wrong.
+
+**Logitech's client brackets a session with the restart command**: entry point 7, start learn, before `0x70`,
+and entry point 8, stop learn, after the stop has been answered, each waiting for `0xF0 0xA0`,
+[the restart command](#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-client-learn-66]. Both are
+among the five entry points the arm acts on, and each starts an entry of the configuration's leading list, which in
+Logitech's compiles of skins 66, 71, 72 and 73 and in this project's builds holds at 7 the entry into the "Ready to
+learn" screen and at 8 a call of the list that enters "Command Received" and starts the timer that returns to "USB
+Connected" three seconds later, [the leading list](compiler.md#the-firmwares-own-wiring-on-arch-14)[^t-learn]. On
+the Harmony 600 and 650, leaving "USB Connected" and coming back to it run its leave and enter handlers, which write
+its three key exit's variable 0 and 1, [its lists](compiler.md#the-firmwares-own-screens-built-whole)[^s357].
+
+* **Neither touches the session, as far as read.** Start learn is served in the main loop, where the interpreter
+  runs. Nothing on its path writes the top level mode, which only the main loop writes; the command state, but for
+  the arm's own `0x0B` and the answer's return to 0; the restart flag, which only the escape sets; or the flag of the
+  opening words, which only the session's loop clears as it is entered. The capture is armed and disarmed by that
+  loop alone, and its pin is driven elsewhere only by a `READ_MISC` path and an averaging analogue read. So start learn
+  does not prepare the receiver: `0x70` does, after its wait[^t-learn].
+* **Stop learn goes after `0xF0 0x70` has been read, and not before.** Sent while the session's loop still runs, its
+  arm would leave the command state at `0x0B` in a loop where the interpreter never runs and which leaves only at 0,
+  so no answer would come and the remote would stay there until the cable or the escape's `0x01` cleared it. The
+  remote clears the command state in the call that hands the endpoint `0xF0 0x70`, and the loop tests it as that call
+  returns, where a host's next request comes a USB frame after the answer at the soonest[^t-learn].
+* **Read in the Harmony 650's 0.2 build.** The Harmony 600's 0.2 holds the same bytes over every routine named here
+  but three call targets in a neighbour of the queue that the path does not take; the 0.4, 0.5, 2.5 and 2.8 builds
+  are not checked, beyond the arm, which is the same on all six[^r-restart-arm][^unchecked].
 
 **The ways out of a session**, as far as read:
 
@@ -272,18 +306,18 @@ do on this platform is not read[^unchecked].
   command is not carried out[^t-learn].
 * **The escape, `0xE0` and one byte, is looked at before the state is**: its `0x01` clears the command state with
   no answer, and its `0x02` and `0x03` restart the remote, [the escape](../../usb-protocol/commands.md#0xe0-is-an-escape-with-a-sub-command-byte)[^r-learn-escape].
-* **Leaving USB mode**: one way out of the USB mode loop, taken when port B's bit 1 reads low, clears the command
-  state first; the other, which follows the USB module's suspend bit, leaves only when the command state is 0, so a
-  session left open keeps the remote in USB mode on that path. Which of the two a pulled cable takes is not
+* **Leaving the session's loop**: when port B's bit 1 reads low, or the USB module is suspended while a flag is
+  set, the loop clears the command state and leaves; otherwise it leaves only once the command state is 0, so a
+  session left open keeps the remote in it. Which of these a pulled cable takes is not
   read[^r-usb-exit][^unchecked].
-* **No timer of the remote's own ends a session.** Outside the command layer only the start and the leaving of USB
-  mode clear the command state; a write to it through an indirect address is not ruled out by that
+* **No timer of the remote's own ends a session.** Outside the command layer only the start and the session loop's
+  ways out on port B or a suspend clear the command state; a write to it through an indirect address is not ruled out by that
   search[^r-learn-escape][^unchecked].
 * **A `0x80` after the session has ended** is not a command of the idle state, so it is dropped with no answer, and
   a host waiting for `0xF0 0x70` waits in vain[^t-learn].
 
-**What a session writes is data memory alone**: the command state, the two buffers and their toggle, the
-sequence and the error byte. Nothing in it writes flash or the settings store, and nothing in it draws on the
+**What a session writes is data memory alone**, and the port pin its loop drives: the command state, the two
+buffers and their toggle, the sequence and the error byte. Nothing in it writes flash or the settings store, and nothing in it draws on the
 screen, as far as read[^r-learn-writes]. What the error byte changes later is not read[^unchecked].
 
 **What a host must never send in a session** is anything but `0x80`, which ends the session with no answer and
@@ -323,7 +357,7 @@ once[^r-client-learn-66][^t-learn].
 [^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder sends an operand high byte below `0xD0`, tested at `0x0EDC8`, to its lowest band at `0x0EE36`, which takes one from `0xB0`, stores its low nibble and the operand's low byte, and calls `0x0F35C`, which starts that entry through the base slot 8 lookup at `0x0F32C`, bounded by the list's count. The same band and callee are at `0x0EE36` and `0x0F35C` on the Harmony 600's 0.2, `0x0EE48` and `0x0F36E` on the Harmony 700's 2.5, `0x0F226` and `0x0F7A0` on the Harmony 650's 0.4, `0x0F43C` and `0x0F9B6` on the Harmony 665's 0.5 and `0x0F238` and `0x0F7B2` on the Harmony 700's 2.8, each callee reaching its lookup, `0x0F32C`, `0x0F33E`, `0x0F770`, `0x0F986` and `0x0F782`.
 [^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9, and selector `0x0A`'s arm at `0x0C3AC`, for the five entry points it acts on, sets the command state at `0x1C1` to `0x0B` and queues the two instructions through `0x0E650`. The arm is the same instructions at `0x0C3AC` on the Harmony 600's 0.2 and the Harmony 700's 2.5, state `0x1C1`, and at `0x0C448` on the Harmony 650's 0.4, the Harmony 665's 0.5 and the Harmony 700's 2.8, state `0xEC9`.
 [^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the main loop sends states 2 and `0x0B` to a bare return at `0x0D170`, its state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`, and the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, which moves state `0x0B` to `0x0C`; on the Harmony 700's 2.8 that arm is at `0x0F738` and calls `0x0D404`, the same move, the main loop sends states 2 and `0x0B` to a bare return at `0x0D30C`, and its state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`. On every build the state chain sends 9 and `0x0C` to the one executor that answers `0xF0` then `0xA0`, and exactly one routine moves `0x0B` to `0x0C`, called after a comparison with `0xF4`: the chain from `0x0C682` (`0x0C71E` on the 0.4, 0.5 and 2.8 builds), the executor at `0x0CAB0` on the 600's and 650's 0.2, `0x0CAB2` on the 700's 2.5, `0x0CB6C` on the 650's 0.4 and 665's 0.5 and `0x0CB6E` on the 700's 2.8, and the move at `0x0D268`, `0x0D27A`, `0x0D3F2`, `0x0D3F2` and `0x0D404` in the same order, the 600's 0.2 with the 650's.
-[^r-usb-exit]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop dispatches on `0x740` at `0x150DA`, and its mode 1, from `0x150EC`, has the shape of the Harmony One's USB mode: it tests a port pin, a flag and the USB module's suspend bit, and one branch calls `0x0BC22`, which clears the command state at `0x1C1`, then leaves at `0x15152`, while the other, at `0x1515A`, leaves only when `0x1C1` is zero and otherwise goes round again.
+[^r-usb-exit]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop dispatches on `0x740` at `0x150DA`, and the main loop sets mode 1 at `0x1508C` whenever the command state at `0x1C1` is 5. Mode 1, from `0x150EC`, tests port B's bit 1, then the flag `0x6E3` and the USB module's suspend bit; when the pin reads low, or the flag is set and the module suspended, it calls `0x0BC22`, which clears the command state, and leaves at `0x15152`, and otherwise, at `0x1515A`, it leaves only when `0x1C1` is zero and goes round again. This said mode 1 had the shape of the Harmony One's USB mode, until the write that selects it was read.
 [^s99]: Read in the firmware. [Section 99](../../../docs/findings.md#s99)
 [^r-client-remotes]: Stated by Logitech, in their client. MyHarmony's driver configuration resource, its list of remotes: the entry of model 66 on product id `0xC122` names skins 66, 69, 71, 72, 73, 74 and 75 and one set of templates, identifying, connectivity, firmware upgrade, learning and user configuration.
 [^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, model 66 and architecture 14: each step a command builder with the bytes it sends and the one acknowledgement packet it checks, the start update request answered by a packet whose second byte is `0xA0`.
@@ -334,10 +368,12 @@ once[^r-client-learn-66][^t-learn].
 [^t-store-shape]: Read in the firmware. [The test](../../../packages/usb/test/transport/settings.test.ts)
 [^s98]: Read in the firmware. [Section 98](../../../docs/findings.md#s98)
 [^r-learn-same-600]: Read in the firmware. The Harmony 650's 0.2 build against the Harmony 600's 0.2, compared byte for byte over the capture code from `0x09010` to `0x094A4`, the command layer from `0x0BC00` to `0x0D2A0`, the USB mode loop from `0x150DA` to `0x15170`, the report arm from `0x154DC` to `0x15600` and the USB service from `0x15740` to `0x15910`: no byte differs.
-[^r-learn-armed]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop's mode 1 calls `0x090EC` once as it enters, which clears the capture's state and its flags and enables `CCP2` as a capture through `0x0904C`, then runs the capture's step at `0x09108` on every pass, and `0x09266` disables the capture as it leaves at `0x15164`. The one routine that appends a word to a report buffer, `0x0926E`, returns at once unless the command state at `0x1C1` is 5.
+[^r-learn-armed]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop's mode 1, which the main loop selects at `0x1508C` while the command state is 5, calls `0x090EC` once as it enters, which clears the capture's state and its flags and enables `CCP2` as a capture through `0x0904C`, then runs the capture's step at `0x09108` on every pass, and `0x09266` disables the capture as it leaves at `0x15164`. The one routine that appends a word to a report buffer, `0x0926E`, returns at once unless the command state at `0x1C1` is 5.
 [^r-learn-escape]: Read in the firmware. The Harmony 650's 0.2 build: the escape's chain at `0x0BCD6`, before the state gate, clears the command state for `0x01` at `0x0BCEC` and sets the restart flag `0x1FF` for `0x02` and `0x03` at `0x0BCFC`. Every direct write to `0x1C1` lies in the command layer from `0x0BC22` to `0x0D272`, and `0x0BC22`, which clears it, is called from the start at `0x14E64` and from mode 1's way out at `0x15152`.
 [^r-learn-writes]: Read in the firmware. The Harmony 650's 0.2 build: `0x70`'s handler, the `0x80` chain, the executor at `0x0CA62` and the capture code from `0x09010` to `0x094A4` call no routine but the append, the arm, the response builder, the multiply at `0x19960` and, at start, the byte read at `0x1945A`; none of them writes program memory or the external flash.
 [^r-client-learn-66]: Stated by Logitech, in their client. MyHarmony's driver: the learn template of skin 66, `0x70` waiting for two reports and `0x80` reading until `0xF0 0x70`, each wrapped in the restart command's start and stop learn entry points; and its teach parser, which takes the first three words of the first report as a first period, a span and an edge count, the carrier period being the span less the first period over the count less one and the first flash the span less the first period, and which takes the flash before off every later word that opens a flash.
 [^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning an LG code at 38 kHz three times: the opening words (14, 8966, 342), (13, 8991, 343) and (13, 8990, 343), and in two more first words of 13 and 9; the whole captures read back as the numbers the infrared monitor heard from the same press.
 [^r-650-learn-twice]: Measured on a unit. A Harmony 650 on 0.2, two learns of the LG TV's Mute from a Harmony One with no replug between them: the first opened on (6, 527, 21), a bit's flash caught after the code began, the second on (13, 8964, 342) and read back as `20DF906F`.
+[^r-650-learn-first]: Measured on a unit. A Harmony 650 on 0.2, twelve learns: the first report of each session was read between 1170 and 10818 milliseconds after `0x70` was written, the time a person took to press counted in, and each opened on a flash's words, never on the pieces of a quiet time.
+[^s357]: Measured in configurations. [Section 357](../../../docs/findings.md#s357)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

@@ -10,8 +10,11 @@
  *
  * Read in the Harmony 650's 0.2 build, `650-0.2-code-base0x9000-bench.bin` at base `0x9000`, which is the Harmony
  * 600's 0.2 byte for byte over every range below: the capture from `0x09010` to `0x094A4`, the command layer from
- * `0x0BC00` to `0x0D2A0`, the USB mode loop from `0x150DA` to `0x15170`, the report arm from `0x154DC` and the USB
- * service from `0x15740`. Checked before the work started: the reference's learning section and its sources,
+ * `0x0BC00` to `0x0D2A0`, the main loop and the session's loop from `0x14FB8` to `0x151B6`, the timed wait at
+ * `0x14E22`, the report arm from `0x154DC`, the USB service from `0x15740` and the leading list's lookup from
+ * `0x0F32C` to `0x0F3D0`. Near the action queue, `0x0E40A` to `0x0E776`, the two differ in three call targets, at
+ * `0x0E702`, `0x0E716` and `0x0E72A`, of a routine the restart command's path does not take. The 0.4, 0.5, 2.5 and
+ * 2.8 builds are not read for any of it but the restart command's arm. Checked before the work started: the reference's learning section and its sources,
  * findings sections 91 and 98, Logitech's MyHarmony client (the learn template of skin 66 and its teach parser),
  * and the firmware. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", states the facts.
  *
@@ -33,10 +36,10 @@
  *   report's last byte.
  * * **The words.** Timer3 is set at `0x1A024` to `0xAC`, the instruction clock over four, and is `CCP2`'s capture
  *   clock: the code at `0x09086` subtracts the capture register from `TMR3` directly. The first flash after the
- *   remote entered USB mode is measured edge by edge in the interrupt at `0x09400` while `0x0C6` is clear, and at
- *   its end, `0x091C2`, three words go out: the second edge less the first, the last edge less the first, and the
- *   count of edges after the first, or `0x0CB` twice and 1 where that count is 0; then `0x0C6` is set, and only
- *   `0x090F4`, run as USB mode is entered, clears it. Every later flash pushes, as it starts, the 24 bit time since
+ *   session opened is measured edge by edge in the interrupt at `0x09400` while `0x0C6` is clear, and at its end,
+ *   `0x091C2`, three words go out: the second edge less the first, the last edge less the first, and the count of
+ *   edges after the first, or `0x0CB` twice and 1 where that count is 0; then `0x0C6` is set, and only `0x090F4`,
+ *   inside the arm the session's loop runs as it is entered, clears it, below. Every later flash pushes, as it starts, the 24 bit time since
  *   the start of the flash before, `0x09122` to `0x09170`, and as it ends, `0x09242`, its last edge less its first.
  *   A time's bits above sixteen are spelt at `0x09010` and `0x09138` as `0x8000`, `0x0000`, `0x8000`, `0x0000`
  *   per 65536, and `0x09010` also runs on every pass while no flash is under way, so the quiet after a code is
@@ -46,6 +49,48 @@
  *   passes `0x0CB` microseconds, compared at `0x0905E` and in the interrupt at `0x09486`. So with the byte unset a
  *   carrier slower than one cycle in 60 microseconds has no flash longer than a cycle, which is
  *   `LONGEST_PERIOD_US`. What memory `0x01F480` names is not read.
+ *
+ * * **The session's own loop.** The main loop, `0x14FC6` to `0x150D8`, is the one that runs the configuration's
+ *   interpreter, `0x0E73A`, called at `0x14FDA` and from nowhere else. At `0x15080` it sets the top level mode `0x740`
+ *   to 1 whenever the command state is 5, so every `0x70` hands the remote to mode 1, `0x150EC`: it clears two
+ *   flags, calls `0x11654`, drives port G's bit 3 low as an output, runs a hundred rounds of the timed wait `0x14E22`
+ *   with ten in `0x741`, serving the host through `0x155F2` in each, and only then calls the arm `0x090EC`, which
+ *   clears `0x0C6` among the capture's state and enables the capture. Every pass runs the capture's step `0x09108`
+ *   and, when that returns 0, the USB service. It leaves through `0x0BC22`, which clears the command state, when port
+ *   B's bit 1 reads low or `0x6E3` is set while `UCON`'s suspend bit is, and otherwise at `0x1515A` once the command
+ *   state is 0; leaving, it disarms the capture, `0x09266`, sets bit 3 back high as an input and clears `0x740`. So
+ *   the three opening words open every session, which the bench Harmony 650 showed before this was read, and a press
+ *   before the hundred rounds are over is not heard from its start. The timed wait loads a software timer that the
+ *   code reaches through an indirect address, so how long a round lasts is not read, and what the pin drives is not
+ *   read either: it is driven elsewhere only by the `READ_MISC` path at `0x0CC16` and the averaging analogue read at
+ *   `0x11810`.
+ * * **The restart command around a session.** Logitech's client sends `WRITE_MISC` selector `0x0A` with entry point 7
+ *   before `0x70`, checking one report of `0xF0 0xA0`, and with entry point 8 after `0xF0 0x70`, reading until
+ *   `0xF0 0xA0`; its packet builder puts the payload's length in the first byte's low nibble, so the bytes on the
+ *   wire are `A3 0A 07 00` and `A3 0A 08 00`, which `encodeRequest` builds too. The parse at `0x0C2CE` reads the
+ *   selector into `0xD5D`, the entry point into `0xD5F` and the type into `0xD5E`, and sets state 9; the selector
+ *   chain sends `0x0A` to the arm `0x0C3AC`, which acts for 7, 8, 5, 9 and 10, sets state `0x0B` and queues `3F B0xx`
+ *   and `07 FFF4` through `0x0E650`. The interpreter, in the main loop alone, runs the first through the band at
+ *   `0x0EE36` and `0x0F35C` into the leading list's lookup `0x0F32C`, bounded by the list's count, and the second
+ *   moves `0x0B` to `0x0C`, which state 9's executor answers `0xF0 0xA0`; the routine run once an answer has gone,
+ *   `0x0D1E8`, whose chain returns at once for states `0x0B`, 2, `0x20`, 5 and 6 and clears 7, 9 and `0x0C` among the
+ *   rest, clears it and sets the error byte as for any answered command, so the `0x70` after it meets the idle state. The leading list of every
+ *   build of ours, `buildWiring`'s `lead`, and of Logitech's compiles of skins 66, 71, 72 and 73 holds `7E` mode 10,
+ *   "Ready to learn", at 7 and `7F` list 5, `learned`, at 8, which enters "Command Received" and starts the three
+ *   second timer back to "USB Connected"; read off the configuration last written to the bench Harmony 650 and a
+ *   Logitech compile of it, both eleven entries. **Nothing on that path touches the session**: of the variables a
+ *   session depends on, every writer was enumerated. `0x740` is written only in the main loop, at `0x14FB8`,
+ *   `0x1508C`, `0x15098`, `0x150D6` and `0x151B2`; `0x1C1` only in the command layer, `0x0BC24` to `0x0D264`, and
+ *   `0x0BC22` is called only at start, `0x14E64`, and from mode 1's way out, `0x15152`; the restart flag `0x1FF` only
+ *   by the escape, `0x0BD00`, and cleared at `0x19350`; `0x0C6` only at `0x090F4`; the arm `0x090EC` and the disarm
+ *   `0x09266` only from mode 1. So start learn prepares nothing of the receiver.
+ * * **Stop learn after `0xF0 0x70`, never before.** Mode 1 never runs the interpreter and leaves only at state 0, so a
+ *   stop learn arriving while it ran would leave the state at `0x0B` with no answer, the remote held there until the
+ *   cable or the escape's `0x01`. The answer to `0x80` is handed to the endpoint at `0x15774` and `0x0D1E8` clears
+ *   the state right after it, at `0x15780`, inside the USB service mode 1 calls, and mode 1 tests the state at
+ *   `0x1515A` as that call returns: a host's request comes a USB frame after the answer at the soonest. So the session
+ *   sends stop learn only after it has read `0xF0 0x70`, or after the stop went unanswered, which by the reading means
+ *   the session had ended some other way and the state is 0.
  *
  * Logitech's client reads the same words with two differences: it takes the first flash as the span less one
  * cycle, and it subtracts the flash before from every word that opens a flash, pieces included. The test of a
