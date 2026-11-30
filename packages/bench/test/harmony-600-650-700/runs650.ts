@@ -1,7 +1,8 @@
 /**
- * What the Harmony 650's runs tests of an activity's Help, subscreens and three tuned commands share: a run, a document
- * and the monitor's log by their lab names, the build kept beside a document, each heard press as the codes of the
- * build it is, a step held to the takeover walk of that build, and the codes an action list sends.
+ * What the Harmony 650's runs tests share, from an activity's Help, subscreens and three tuned commands to an activity's
+ * start and end steps, keys chosen, a repeat count and a removal: a run, a document and the monitor's log by their lab
+ * names, the build kept beside a document, each heard press as the codes of the build it is, a step held to the takeover
+ * walk of that build, the codes an action list sends, and the frames the log holds inside each step.
  *
  * **A press is matched from its pulses against the build alone**, `CodeBook` over the one configuration, so the names
  * the monitor gave it at the bench take no part; a press is named again by the document's own definitions through
@@ -85,6 +86,22 @@ export function framesOfPress(log: readonly LoggedFrame[], press: RunPress): Log
     .filter((one) => one.repeatOf === press.frame.seq);
 
   return [log[first]!, ...repeats];
+
+}
+
+/**
+ * How many frames of a session's log fall inside each step of a run, by the host's clock: from the moment a step was
+ * marked started to the moment it was marked ended. The log is a second file, written by another path than the run, so
+ * a step with no press and no frame in it is silent by both.
+ */
+export function framesInSteps(log: readonly LoggedFrame[], run: Run): number[] {
+
+  const started = Date.parse(run.startedAt);
+  const within = (from: number, to: number): number => log
+    .filter((one) => Date.parse(one.at) >= started + from && Date.parse(one.at) < started + to)
+    .length;
+
+  return run.steps.map((step) => within(step.startedMs, step.endedMs!));
 
 }
 

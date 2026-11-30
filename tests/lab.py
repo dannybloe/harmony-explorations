@@ -1298,6 +1298,21 @@ IMAGES = {
     # A subscreen's way back on the key under the screen, on the bench Harmony 650: the document and the run.
     'h650_way_back_document': 'work/subscreen-way-back-650/h650-way-back.json',
     'h650_way_back_run': 'reads/20261128T174821Z-ir-test-harmony-650-a-subscreen-s-way-back-on-the-key-under-the-screen.json',
+    # An activity's start and end steps, keys chosen, a repeat count, an activity switched off, a device and an activity
+    # removed and two delays stated, on the bench Harmony 650: the five documents, their runs and three monitor logs.
+    'h650_sequence_step_document': 'work/sequence-step-650/h650-sequence-step.json',
+    'h650_sequence_step_run': 'reads/20261130T130907Z-ir-test-harmony-650-an-activity-s-start-and-end-run-a-sequence.json',
+    'h650_sequence_pause_first_document': 'work/sequence-pause-first-650/h650-sequence-pause-first.json',
+    'h650_sequence_pause_first_run': 'reads/20261130T132900Z-ir-test-harmony-650-a-start-s-sequence-that-opens-with-a-pause.json',
+    'h650_combined_document': 'work/combined-650/h650-combined.json',
+    'h650_combined_run': 'reads/20261130T133830Z-ir-test-harmony-650-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
+    'h650_combined_monitor_log': 'reads/20261130T1336Z-ir-monitor.jsonl',
+    'h650_repeat_count_document': 'work/repeat-count-650/h650-repeat-count.json',
+    'h650_repeat_count_run': 'reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json',
+    'h650_repeat_count_monitor_log': 'reads/20261130T1343Z-ir-monitor.jsonl',
+    'h650_removals_document': 'work/removals-650/h650-removals.json',
+    'h650_removals_run': 'reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
+    'h650_removals_monitor_log': 'reads/20261130T1408Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',
