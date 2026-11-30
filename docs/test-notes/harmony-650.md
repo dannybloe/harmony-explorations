@@ -589,7 +589,8 @@ learn holds the repeat frame alone is not known.
 
 ## Learning a code from the learn page, a second round, 30 November 2026
 
-The same page and switches; for these the sending remote was held close to the 650's bottom end after the first two.
+The same page and switches; in every learn the sending remote was held within 10 cm of the 650's bottom end, as said
+at the bench.
 Decoded with a first opening word believed when no longer than about a cycle, since it read 9, 13 and 14.
 
 | learn | sender | the monitor heard | the capture | in the lab |
@@ -604,8 +605,8 @@ Decoded with a first opening word believed when no longer than about a cycle, si
 
 **Settled**: the 650 on 0.2 learns a code whole and exact, an LG code from the spare One and a Denon code from its
 own remote, the latter twice. The original KPN remote sends at 56 kHz a code of another family than the 38 kHz one
-the test setup's KPN holds. **Not settled**: why learns 1 and 2 caught a fading frame and a repeat frame alone, which
-came before the sender was held close; and where the six reports of learn 4 were lost, the only learn of a code
+the test setup's KPN holds. **Not settled**: why learns 1 and 2 caught a fading frame and a repeat frame alone, with the
+sender as close as in the others, so distance does not explain them; and where the six reports of learn 4 were lost, the only learn of a code
 whose reports come that fast, while the session pauses briefly between reads so the bench page can be answered.
 Monitor log `reads/20261130T1708Z-ir-monitor.jsonl`.
 
