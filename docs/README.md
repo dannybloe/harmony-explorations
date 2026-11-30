@@ -409,6 +409,10 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 renaming, replacing a document's device by any entry, a catalogue
                                 device as an entry and refreshed from its source, and the shelf as a
                                 source of the search.
+                                src/recipe/learning.ts turns a capture of a learn, the carrier and
+                                the flashes and pauses a remote's receiver heard, into the code a
+                                device's command holds, kept as captured with a closing pause, R55;
+                                `codeOfCapture` in the toolkit.
                                 Our letters are drawn from the typeface in fonts/
                                 (Oxanium, with its OFL.txt) by src/drawing/typeface.ts on src/drawing/raster.ts, the
                                 one rasteriser for outlines, with opentype.js reading the font;
@@ -572,7 +576,12 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 in a diff. The file write for the Harmony 300 and 350 is on it too,
                                 `writeFileConfig` and, since `todo/done/todo-sequence.md` 7.3.10, the whole run an
                                 application calls, `writeFileFamilyConfiguration`, with
-                                bin/write-file-config.ts its script. `./internal` is the protocol and the transport's parts
+                                bin/write-file-config.ts its script. Learning a code is on it as
+                                well: src/learn.ts reads a learn session's reports into a capture
+                                and runs the session, src/learnrun.ts is one learn on a unit the
+                                library names, `LEARN_UNITS`. Nothing authorises the session's two
+                                requests yet, so the transport openHarmony returns refuses them.
+                                `./internal` is the protocol and the transport's parts
                                 each module whole, for this repository's scripts and tests;
                                 `./touchsession` the Touch's request session, for the reason
                                 `write` is a subpath; `./touchrecording` the decoder of a recorded

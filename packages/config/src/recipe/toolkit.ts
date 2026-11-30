@@ -292,6 +292,9 @@ export class ChangeRefused extends RecipeError {
  */
 export type CommandCode = RecipeCommandCode;
 
+export { codeOfCapture } from './learning.ts';
+export type { LearnedCapture } from './learning.ts';
+
 /**
  * A device as it is added: what the remote calls it and the definition a search fetched for it, or one built
  * from learned commands.

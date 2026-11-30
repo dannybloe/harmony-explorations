@@ -23,8 +23,8 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry: the names that exist at run time. */
 const VALUES = [
-  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
-  'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
+  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'CODE_LEARNED', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
+  'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'LEARNED_CLOSING_PAUSE_US', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
   'ResourceError', 'SCREEN_COLOUR_KEYS', 'SCREEN_SIZES', 'SCREEN_SYMBOL_KEYS', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
   'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'carriesWhiteText', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
@@ -85,7 +85,7 @@ const TOUCH_TYPES = [
 
 /** The document toolkit, `recipe` on the main entry: the names that exist at run time. */
 const RECIPE_VALUES = [
-  'ChangeRefused', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'commands',
+  'ChangeRefused', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands',
   'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setLook', 'setScreen', 'setSequence',
   'setSetting', 'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
@@ -95,7 +95,7 @@ const RECIPE_VALUES = [
 const RECIPE_TYPES = [
   'ActivityChanges', 'ActivityDeviceChoice', 'ActivityId', 'ActivityStep', 'ActivitySummary', 'Attention', 'AttentionKey', 'Change', 'CheckSources',
   'CommandChange', 'CommandCode', 'CommandSummary', 'CommandTuningAnswer', 'DeviceChanges', 'DeviceId', 'DeviceSettingsAnswer', 'DeviceSummary',
-  'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'MemberChanges', 'Movable',
+  'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'LearnedCapture', 'MemberChanges', 'Movable',
   'NewActivity', 'NewDevice', 'NewSequence', 'NewSubscreen', 'Owner', 'Place', 'PressAnswer', 'Problem', 'ProblemCode', 'QuestionSources',
   'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'SavedDelayFound', 'SavedDelayKind', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
   'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind',

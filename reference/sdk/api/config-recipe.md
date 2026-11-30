@@ -1123,6 +1123,23 @@ devices, its digits as text so a leading zero survives, [`RecipeChannelStep`](co
 
 Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.SequenceId`](#recipesequenceid).
 
+### `recipe.codeOfCapture`
+
+```ts
+function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode
+```
+
+**A capture as the code a device's command holds**: the durations as captured, a flash of no length made one carrier
+cycle, the closing pause after the last flash, the carrier as its period in nanoseconds, `floor(1e9 / hertz)` as
+every record stores it, and the source [`CODE_LEARNED`](config.md#code_learned). Neither a held run nor a release: what the key sends while
+held and as it comes up is not in a capture of one press.
+
+Throws [`RecipeError`](config.md#recipeerror) for a carrier that is not a positive number of hertz up to a gigahertz, for a capture that holds
+no flash or does not end on one, and for a duration that is not a whole number of microseconds from 0, each naming
+what is wrong; a capture from a learn session is none of these.
+
+Uses [`recipe.LearnedCapture`](#recipelearnedcapture), [`RecipeLearnedCode`](config.md#recipelearnedcode).
+
 ### `recipe.CommandChange`
 
 ```ts
@@ -1225,6 +1242,20 @@ type KeyAction =
 What a key does: a command of any device, a sequence, or nothing at all.
 
 Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.SequenceId`](#recipesequenceid).
+
+### `recipe.LearnedCapture`
+
+```ts
+interface LearnedCapture {
+  /** The carrier, in hertz. */
+  readonly carrierHz: number;
+  /** Flash, pause, flash and so on, starting and ending with a flash, each a whole number of microseconds. */
+  readonly durations: readonly number[];
+}
+```
+
+**What [`codeOfCapture`](#recipecodeofcapture) takes**: the carrier in hertz, and every flash and pause the receiver measured, in
+microseconds, from the first flash to the last. `@freeharmony-sdk/usb`'s `LearnCapture` is one.
 
 ### `recipe.MemberChanges`
 

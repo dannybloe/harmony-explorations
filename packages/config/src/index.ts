@@ -112,6 +112,7 @@ export type {
 // family that builds for the recipe's model, of either kind: a compiled family writes one configuration file, a
 // document family, the Harmony Touch's, the documents its sync delivers.
 export { CODE_FROM_A_CONFIGURATION, readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/recipe.ts';
+export { CODE_LEARNED, LEARNED_CLOSING_PAUSE_US } from './recipe/learning.ts';
 export { SCREEN_COLOUR_KEYS, SCREEN_SYMBOL_KEYS, screenEntryLook } from './recipe/recipe.ts';
 export type { ScreenColourKey, ScreenEntryLook } from './recipe/recipe.ts';
 // **The one build an application makes**: a recipe in, the configuration or the documents a remote is sent out,

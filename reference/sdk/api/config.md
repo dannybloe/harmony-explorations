@@ -243,6 +243,16 @@ writes on every code it keeps, so the code says where it came from for as long a
 is what that software compiled, from Logitech's database where Logitech's compiler built it: no code learned from
 hardware. The origin is information, kept per code, and limits nothing a person does with the code.
 
+### `CODE_LEARNED`
+
+```ts
+const CODE_LEARNED = 'learned'
+```
+
+**The source of a code learned off a device's original remote**, [`RecipeLearnedCode.source`](#recipelearnedcode): what
+`codeOfCapture` writes on every code it makes, so the code says where it came from for as long as a document holds
+it, beside [`CODE_FROM_A_CONFIGURATION`](#code_from_a_configuration). Information, kept per code, which limits nothing.
+
 ### `CutName`
 
 ```ts
@@ -291,6 +301,16 @@ type CutNamePlace =
   [`CutName.subscreen`](#cutname);
 * `subscreen-way-back`: the way back of one of the device's or the activity's subscreens, `<` and the name of the
   screen above it, drawn under the key below the screen on the subscreen [`CutName.subscreen`](#cutname) names.
+
+### `LEARNED_CLOSING_PAUSE_US`
+
+```ts
+const LEARNED_CLOSING_PAUSE_US = 50_000
+```
+
+**The silence `codeOfCapture` puts after a captured code's last flash**, in microseconds: 50 milliseconds. Chosen,
+not measured: meant to be long enough that a receiver takes the next code as a new one and short enough that a press
+does not hold the remote up. Whether it is either for a given device is not checked.
 
 ### `LeftOutActivity`
 
