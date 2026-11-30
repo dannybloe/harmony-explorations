@@ -128,8 +128,8 @@ export interface LearnCapture {
 }
 
 /**
- * How far one cycle of the carrier, the time from the first flash's first edge to its second, may stray from the
- * cycle the whole flash gives, as a share of it, before the three opening words are not believed to be the carrier's.
+ * How far past one cycle of the carrier the first opening word may run, as a share of the cycle the whole flash gives,
+ * before the three opening words are not believed to be the carrier's.
  *
  * @privateRemarks
  * Chosen by this project. The two are one measurement of one carrier at a resolution of a microsecond, so at 38 kHz,
@@ -201,18 +201,18 @@ export function captureOfReports(reports: readonly LearnReport[]): LearnCapture 
     throw new LearnError('the first flash carried a single edge, so it measures no carrier');
   }
 
-  // The first word is believed as a whole cycle or as half of one. Measured on the bench Harmony 650, build 0.2, in
-  // three learns of an LG code at 38 kHz: the first word read 13 or 14 where the flash's span over its edges gives a
-  // cycle of 26.2, so on that unit it is half a cycle. Which edge pair the firmware times is not read further; the
-  // cycle is taken from the span either way, which a half cycle moves by under one percent.
+  // The first word is believed when it is no longer than about one cycle of the carrier the flash's span over its
+  // edges gives. Measured on the bench Harmony 650, build 0.2, in five learns of an LG code at 38 kHz: it read 9, 13
+  // or 14 where that cycle is 26.2, so it is not one cycle and not a steady share of one, and which edges the firmware
+  // times for it is not read further. The cycle is taken from the span, which a first word that short moves by under
+  // one percent. What the check still refuses is a stream that opens on a flash's two words instead, whose first word
+  // is a time between flashes and far longer than any cycle.
   const periodUs = (span - firstCycle) / (edges - 1);
-  const nearCycle = Math.abs(firstCycle - periodUs) <= CALIBRATION_TOLERANCE * periodUs;
-  const nearHalfCycle = Math.abs(2 * firstCycle - periodUs) <= CALIBRATION_TOLERANCE * periodUs;
   const believable = firstCycle > 0
     && span > firstCycle
     && periodUs > 0
     && periodUs <= LONGEST_PERIOD_US
-    && (nearCycle || nearHalfCycle);
+    && firstCycle <= (1 + CALIBRATION_TOLERANCE) * periodUs;
 
   if (!believable) {
     throw new LearnError(

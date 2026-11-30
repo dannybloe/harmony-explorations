@@ -180,25 +180,27 @@ test('a stream that does not open on the carrier\'s three words is refused, with
   assert.throws(() => captureOfReports(decoded(reportsOf([4000, ...later]))), /does not open on the carrier/);
   assert.throws(() => captureOfReports(decoded(reportsOf(later))), /Take the remote off the cable/);
 
-  // The tolerance is a share of the cycle the whole flash gives, 26.3 here: a first cycle of 32 is inside a quarter
-  // of it and believed, one of 36 is not.
+  // The tolerance is a share of the cycle the whole flash gives, 26.3 here: a first word of 32 is inside a quarter
+  // past it and believed, one of 36 is not.
   assert.equal(CALIBRATION_TOLERANCE, 0.25);
   assert.doesNotThrow(() => captureOfReports(decoded(reportsOf([32, 9000, 342]))));
   assert.throws(() => captureOfReports(decoded(reportsOf([36, 9000, 342]))), /does not open on the carrier/);
 
 });
 
-test('a first word of half a cycle, as the bench Harmony 650 reports it, is believed and the capture is the same', () => {
+test('a first word shorter than a cycle, as the bench Harmony 650 reports it, is believed and the capture is the same', () => {
 
-  // Measured on the bench Harmony 650, build 0.2, in three learns of an LG code: the opening words read (13, 8990, 343)
-  // and (14, 8966, 342), the first half the cycle the flash's span over its edges gives, 26.2 microseconds at 38 kHz.
-  const capture = captureOfReports(decoded(reportsOf(streamOf(13, EDGES, NEC, 0))));
+  // Measured on the bench Harmony 650, build 0.2, in five learns of an LG code: the first opening word read 9, 13 or
+  // 14 where the cycle the flash's span over its edges gives is 26.2 microseconds at 38 kHz.
+  for (const first of [9, 13, 14]) {
+    const capture = captureOfReports(decoded(reportsOf(streamOf(first, EDGES, NEC, 0))));
 
-  assert.deepEqual(capture.durations, NEC);
-  assert.ok(Math.abs(capture.carrierHz - 38_000) < 380, `a carrier of ${capture.carrierHz} Hz is within 1% of 38 kHz`);
+    assert.deepEqual(capture.durations, NEC);
+    assert.ok(Math.abs(capture.carrierHz - 38_000) < 380, `a carrier of ${capture.carrierHz} Hz is within 1% of 38 kHz`);
+  }
 
-  // The control: a first word that is neither near a whole cycle nor near half of one is still refused.
-  assert.throws(() => captureOfReports(decoded(reportsOf([19, 9000, 342]))), /does not open on the carrier/);
+  // The control: a first word longer than a cycle and its quarter is still refused.
+  assert.throws(() => captureOfReports(decoded(reportsOf([36, 9000, 342]))), /does not open on the carrier/);
 
 });
 

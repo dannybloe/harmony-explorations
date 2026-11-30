@@ -244,8 +244,9 @@ bit 565, where the code states 9000 and 560[^r-650-learn].
 
 * **The first flash the receiver hears after the remote entered USB mode gives three words**, measured edge by
   edge: from its first edge to its second, read as one cycle of the carrier; from its first edge to its last; and
-  how many edges followed the first. **Measured, the first word is half a cycle**: a Harmony 650 on 0.2 reported
-  13 or 14 where the flash's span over its edges gives 26.2 at 38 kHz, in three learns of three[^r-650-learn]. A flash of a single edge gives a fixed value twice and then 1[^t-learn].
+  how many edges followed the first. **Measured, the first word is shorter than a cycle and not steady**: a Harmony
+  650 on 0.2 reported 9, 13 or 14 where the flash's span over its edges gives 26.2 at 38 kHz, in five
+  learns[^r-650-learn]. A flash of a single edge gives a fixed value twice and then 1[^t-learn].
 * **Every later flash gives two words**: as it starts, the time since the start of the flash before it; as it
   ends, its own length from its first edge to its last[^t-learn].
 * **A flash ends when no edge has come for a set time**: four times a byte the firmware reads at `0x01F480` when it
@@ -337,5 +338,5 @@ once[^r-client-learn-66][^t-learn].
 [^r-learn-escape]: Read in the firmware. The Harmony 650's 0.2 build: the escape's chain at `0x0BCD6`, before the state gate, clears the command state for `0x01` at `0x0BCEC` and sets the restart flag `0x1FF` for `0x02` and `0x03` at `0x0BCFC`. Every direct write to `0x1C1` lies in the command layer from `0x0BC22` to `0x0D272`, and `0x0BC22`, which clears it, is called from the start at `0x14E64` and from mode 1's way out at `0x15152`.
 [^r-learn-writes]: Read in the firmware. The Harmony 650's 0.2 build: `0x70`'s handler, the `0x80` chain, the executor at `0x0CA62` and the capture code from `0x09010` to `0x094A4` call no routine but the append, the arm, the response builder, the multiply at `0x19960` and, at start, the byte read at `0x1945A`; none of them writes program memory or the external flash.
 [^r-client-learn-66]: Stated by Logitech, in their client. MyHarmony's driver: the learn template of skin 66, `0x70` waiting for two reports and `0x80` reading until `0xF0 0x70`, each wrapped in the restart command's start and stop learn entry points; and its teach parser, which takes the first three words of the first report as a first period, a span and an edge count, the carrier period being the span less the first period over the count less one and the first flash the span less the first period, and which takes the flash before off every later word that opens a flash.
-[^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning an LG code at 38 kHz three times: the opening words (14, 8966, 342), (13, 8991, 343) and (13, 8990, 343); the two whole captures read back as the numbers the infrared monitor heard from the same press.
+[^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning an LG code at 38 kHz three times: the opening words (14, 8966, 342), (13, 8991, 343) and (13, 8990, 343), and in two more first words of 13 and 9; the whole captures read back as the numbers the infrared monitor heard from the same press.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
