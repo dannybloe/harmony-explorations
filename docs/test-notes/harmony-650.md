@@ -541,6 +541,33 @@ before the run, an earlier start of the same test,
 `reads/20261130T141112Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json`, whose steps
 were marked out of step with the presses; it is not read.
 
+## Learning a code, two learns with the script, 30 November 2026
+
+The first learns on a unit, run with the learn script, `packages/bench/bin/learn-code.ts --unit h650 --commit`, then
+in `packages/usb/bin`, with both switches of the learn rail, decision 61. The remote was taken off the cable and put
+back just before each. The session sends `0x70`, reads what the remote reports, and sends `0x80`.
+
+| learn | what was done | what came back | in the lab |
+|---|---|---|---|
+| first | the spare One's LG TV Mute pressed at the 650's receiver and the Flirc | the session started; no learn report came; the stop met a remote no longer on the bus, `Cannot write to hid device: Device is disconnected`, thrown out of the script, so no record was filed | `reads/20261130T155726Z-h650-learn-journal.txt` |
+| second | nothing pressed, the session's wait set to 90 seconds | no learn report in the 90 seconds; the stop answered `f0 70`, the only report of the session | `reads/20261130T155821Z-h650-learn.json` and its journal |
+
+**What the monitor heard during the first**: one press of the LG TV's Mute, `20DF906F`, 32 bits, at 15:57:45Z, 19
+seconds after the run began, with its two repeat frames, `reads/20261130T1552Z-ir-monitor.jsonl`. So the press reached
+the desk while the session was open. The remote came back on the bus by itself; nobody unplugged it, and its screen
+showed nothing.
+
+**What the two settle**: on this unit the session opens, waits and closes as the reading says when nothing is pressed,
+the stop answered once with `f0 70` and nothing else reported. **What they do not settle**: why the remote left the bus
+in the first, which is one occurrence and no cause is known; when it left, since the script then recorded no moment
+and could not tell a read that failed while it waited from a wait that ran out; and whether the receiver heard the
+press at all, since no report came before the stop. Nothing about the capture's words is measured yet.
+
+**What changed because of it**: a learn whose connection fails now ends as `disconnected` with the moment it was
+seen, since the session's start and since the last report, the last report sent and read, and the run filed with
+every report's moment; nothing is sent after it, the stop included. And a learn is started from the bench's learn
+page, which shows the capture beside the monitor's frame. The bench test is `packages/bench/irtests/650-learn.json`.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

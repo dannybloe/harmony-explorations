@@ -496,7 +496,10 @@ packages/testkit/               TS: what the tests of several packages share, to
                                 store and queue a read back reaches; `./surface`, the names an entry
                                 exports read off its source, for each package's
                                 surface.test.ts. Both moved out of packages/usb/test, which
-                                exported them through its package.json. And `./proof`, `proves`,
+                                exported them through its package.json. `./fake-learner`, a pretend
+                                Harmony 650 learning a code, which can leave the bus at the start,
+                                while reading or at the stop, for the learn tests of packages/usb
+                                and the learn page's of packages/bench. And `./proof`, `proves`,
                                 the line inside a test that says which requirement it proves for
                                 which bench models and where it was shown on a unit, decision 33;
                                 it checks its own arguments and nothing else, and
@@ -582,10 +585,14 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 application calls, `writeFileFamilyConfiguration`, with
                                 bin/write-file-config.ts its script. Learning a code is on it as
                                 well: src/learn.ts reads a learn session's reports into a capture
-                                and runs the session, src/learnrun.ts is one learn on a unit the
-                                library names, `LEARN_UNITS`. The session's two requests pass the
-                                transport only after `assertLearnAllowed`, behind HARMONY_LEARN=1,
-                                decision 61.
+                                and runs the session, which ends as `disconnected`, with the moment
+                                and what passed before, when its channel fails, and sends nothing
+                                after; src/learnrun.ts is one learn on a unit the library names,
+                                `LEARN_UNITS`, as an application calls it, `learnOneCode`, with
+                                events and an outcome in the shape a sync's have and a stop. The
+                                session's two requests pass the transport only after
+                                `assertLearnAllowed`, behind HARMONY_LEARN=1, decision 61. Filing a
+                                learn in the lab is the bench's, packages/bench/src/learnfile.ts.
                                 `./internal` is the protocol and the transport's parts
                                 each module whole, for this repository's scripts and tests;
                                 `./touchsession` the Touch's request session, for the reason
@@ -717,11 +724,18 @@ packages/remote/test-archive/ TS: the tests of nine one off set builders for fin
                                 experiments, kept and typechecked with the package but in neither
                                 `make all` nor `make full`; `make test-archive` runs them, and its
                                 README.md says what each was
-packages/bench/                 TS: the bench instrument, a server plus two pages in web/. The
+packages/bench/                 TS: the bench instrument, a server plus three pages in web/. The
                                 second, ir.html, is the infrared monitor: what a Flirc USB receiver
                                 hears, named against the bench remotes' configurations, plus
                                 recordings and a test runner whose step lists live in irtests/ and
                                 whose runs are filed in the lab. It only listens; never `sendir`.
+                                The third, learn.html, starts and stops one learn on the bench
+                                Harmony 650 through the SDK's `learnOneCode`, src/learnbench.ts,
+                                shows the capture beside the frame the monitor heard in the same
+                                session, and files both as the learn script does,
+                                src/learnfile.ts; its route is the one on this server that reaches
+                                a command which is not a read, and only in a bench started with
+                                the learn rail's two switches, test/instrument/server.test.ts.
                                 For a Harmony Touch, the codec's `families/harmony-touch/engine.ts` models
                                 what its engine sends and when, and `src/touchbench.ts` times it as
                                 the monitor hears it, `BenchTouchEngine`, and derives `todo/done/todo-touch.md`
@@ -1369,7 +1383,12 @@ make bench         start the bench instrument on 127.0.0.1:8731, Ctrl-C to stop.
                    by step, and its run lands in the lab's reads/ for a session to compare against
                    what the configuration says it sends. Firmware 4.9.7 of the Flirc dropped the
                    long Denon codes without a trace and 4.10.7 reports them, so check its version
-                   before blaming a remote for a silent step
+                   before blaming a remote for a silent step. **`/learn.html` learns a code** on
+                   the bench Harmony 650, which only a bench started with the learn rail's two
+                   switches does: `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench`. Started
+                   without them the page says so and its button stays disabled. Replug the remote
+                   before each learn, since it reports the carrier only for the first flash after
+                   it goes on the cable
 make probe         structural report about an attached remote; PROBE_ARGS=--file <config>
 make site          build the reference website into site/, strict: any broken link, anchor or page
                    missing from the navigation fails it. SITE_STRICT=false prints the same warnings
@@ -1850,14 +1869,17 @@ node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        past its erase and installed nothing, the second took the bench 700 to 2.8.
 node packages/bench/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
                        learn one infrared code through the Harmony 650 of the bench and file
-                       the session in the lab's reads/, the reports as they came, the capture
-                       and the journal. Without `--commit` it reads only: the version, the unit
-                       against the lab record, and what a learn would send. `--commit` needs
-                       HARMONY_ENABLE_WRITES=1 **and** HARMONY_LEARN=1, and sends the session's
-                       two requests, `0x70` and `0x80`, which change the remote's state and write
-                       only its data memory, decision 61. Unrun. Take the remote off
-                       the cable and put it back before each learn, since the carrier is reported
-                       only for the first flash heard in a stay on the cable.
+                       the session in the lab's reads/, the reports as they came with each
+                       one's moment, the capture or the disconnect, and the journal. Without
+                       `--commit` it reads only: the version, the unit against the lab record,
+                       and what a learn would send. `--commit` needs HARMONY_ENABLE_WRITES=1
+                       **and** HARMONY_LEARN=1, and sends the session's two requests, `0x70`
+                       and `0x80`, which change the remote's state and write only its data
+                       memory, decision 61. Run twice, docs/test-notes/harmony-650.md; the learn
+                       page of `make bench` files alike and is how a learn is run at the bench
+                       now. Take the remote off the cable and put it back before each learn,
+                       since the carrier is reported only for the first flash heard in a stay
+                       on the cable.
 HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts
                        THE ONLY SCRIPT HERE THAT SENDS A COMMAND WHICH IS NOT A READ, one
                        `0xE0 0x01`, which zeroes one variable and touches no storage. Refuses

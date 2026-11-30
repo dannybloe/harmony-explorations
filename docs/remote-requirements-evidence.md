@@ -169,7 +169,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Harmony One**, open, waiting on its family: Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.
 * **Harmony 600**, open, waiting on its family: A learn session is built for the 0.2 builds and tested against a fake, behind a rail of its own that names the 650 only; no device has been made from taught commands.
-* **Harmony 650**, open, waiting on its family: A learn through the 650 is built and tested against a fake, behind a rail of its own, and a capture becomes a command's code; no learn has run on the unit and no device has been made from taught commands.
+* **Harmony 650**, open, waiting on its family: A learn through the 650 is built and tested against a fake, behind a rail of its own, and a capture becomes a command's code; no learn on the unit has captured a code yet, and no device has been made from taught commands.
 * **Harmony 665**, open, waiting on its family: A learn session is built for the 0.2 builds only and the 665's 0.5 is not read for it, so a device taught from its original remote cannot be built.
 * **Harmony 700**, open, waiting on its family: A learn session is built for the 0.2 builds only and the 700's 2.5 and 2.8 are not read for it, so a device taught from its original remote cannot be built.
 * **Harmony 525**, open, waiting on its family: Nothing composes a learned device for the 525, and learning on it has not been done.
@@ -990,7 +990,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Harmony One**, open, waiting on its family: The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.
 * **Harmony 600**, open, waiting on its family: The 600 learns by its manual. The learn session is read in its 0.2 build, byte for byte the 650's, and a sender and a reader are built and tested against a fake; the rail that lets the session through names the 650 only.
-* **Harmony 650**, open, waiting on a run on a unit: The manual says the 650 learns up to 200 kHz. The learn session is read in the 0.2 build, and a sender, a reader, its rail and a bench script are built and tested against a fake; no learn has run on the unit.
+* **Harmony 650**, open, waiting on a run on a unit: The manual says the 650 learns up to 200 kHz. The learn session is read in the 0.2 build, and a sender, a reader, its rail, a bench script and the bench's learn page are built and tested against a fake. Two learns ran on the unit: one with nothing pressed closed as read, one met a disconnect with no report; no capture has come back.
 * **Harmony 665**, open, waiting on its family and the remote itself: The learn session is read in the 0.2 builds and a sender is built for them; the 665's 0.5 is not read for it, and the rail names the 650 only. Whether a 665 learns is not checked.
 * **Harmony 700**, open, waiting on its family: The manual gives the 700 learning. The learn session is read in the 0.2 builds and a sender is built for them; the 700's 2.5 and 2.8 are not read for it, and the rail names the 650 only.
 * **Harmony 525**, open, waiting on its family: The firmware implements the capture, but nothing sends it, and learning on a 525 is not checked.
