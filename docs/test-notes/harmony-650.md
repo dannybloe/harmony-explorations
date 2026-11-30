@@ -496,6 +496,31 @@ configuration 26520 bytes longer; `packages/bench/irtests/done/650-repeat-count.
 and Mute were each heard as 4 frames, and its PowerOn and PowerOff as 6 as before. So a count of 3 is heard as 2
 frames and a count of 5 as 4 on this monitor. The unit holds this configuration, and its two saved delays.
 
+## A device and an activity removed, and two delays stated, 30 November 2026
+
+The test setup after the toolkit's `remove` took the Kodi out and then Plasma kijken, with the Plasma stating a power on
+delay of 9.0 seconds where its definition gives 5.0 and the Denon a delay between devices of 2.0 seconds where its
+definition gives 0.5, the lab's `work/removals-650/h650-removals.json`, written through the adoption record on the fast
+path, 15 blocks. The bench test `packages/bench/irtests/done/650-removals.json`, run
+`reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json`.
+
+| step | heard |
+|---|---|
+| Watch a Movie | the Plasma's PowerOn, the Denon's PowerOn, the Denon's InputMediaPlayer, the Plasma's InputHdmi2; no code of the Kodi |
+| Play | nothing |
+| All Off | the Plasma's PowerOff, the Denon's PowerOff |
+| Listen to Music | the Sony HT's PowerToggle and its Function three times |
+| All Off | the Sony HT's PowerToggle |
+| Devices | no Kodi in the list, as seen at the bench |
+| Activities | no Plasma kijken in the list, as seen at the bench |
+
+The removals as predicted. **The power on delay**: the Plasma's input started 10640 ms after its PowerOn started, where
+the run before, with 5.0 seconds, had 6686 ms. **The delay between devices**: the silence in front of each code of the
+Denon that followed another device's was 2115 ms, before its PowerOn and before its PowerOff, where the runs before
+had 632 and 872 ms there. The prediction put the wait after the Denon's code; it is in front of it, as the reference
+states the wait, and no code followed the Denon's PowerOff in this run. The unit holds this configuration, and its two
+saved delays.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

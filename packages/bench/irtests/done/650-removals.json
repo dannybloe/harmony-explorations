@@ -1,0 +1,31 @@
+{
+  "name": "Harmony 650, a device and an activity removed, and two delays stated",
+  "summary": "The test setup after the Kodi and Plasma kijken were removed, with a power on delay and a delay between devices stated.",
+  "description": "On the bench Harmony 650 holding the test setup after two removals made by the toolkit and two delays stated in the document. The Kodi is removed, which leaves Film kijken with the Plasma and the Denon, Muziek with the Sony HT and Kodi kijken with the LG TV and the Switch, the keys that sent its commands sending nothing. Plasma kijken is removed with its sequence. The Plasma states a power on delay of 9.0 seconds where its definition gives 5.0, and the Denon a delay between devices of 2.0 seconds where its definition gives 0.5. Predicted: Watch a Movie sends the Plasma's PowerOn, the Denon's PowerOn and both inputs and no code of the Kodi, the Plasma's input about 4 seconds later after its PowerOn than the 6.7 seconds heard before; Play sends nothing; All Off sends the off codes, the code after the Denon's PowerOff about 2.0 seconds after it where 0.6 seconds was heard before; Listen to Music sends the Sony HT's codes alone; the list under Devices shows no Kodi and the list under Activities no Plasma kijken. The remote holds two saved delays, the LG TV's power on delay of 6.0 seconds and the KPN's delay between devices of 1.0 second, which it uses in place of the document's. The monitor judges nothing; the run file is read for the codes and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done"
+    },
+    {
+      "instruction": "Play"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Listen to Music, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Devices, look whether Kodi is in the list"
+    },
+    {
+      "instruction": "Activities, look whether Plasma kijken is in the list"
+    }
+  ]
+}

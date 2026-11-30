@@ -1765,7 +1765,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 251 with `work/fast-sync-h650/` and `work/fast-sync-one/`, syncs timed on the full and the fast path.
         # 252 with `work/sequence-step-650/`, a bench run on the Harmony 650. 253 with `work/sequence-pause-first-650/`.
         # 255 with `work/combined-650/` and `work/repeat-count-650/`, two bench runs on the Harmony 650.
-        self.assertEqual(len(named), 255, "lab paths the register names")
+        # 256 with `work/removals-650/`.
+        self.assertEqual(len(named), 256, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1902,9 +1903,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 210 with `work/features-touch/` and `work/subscreen-way-back-650/`. 211 with `work/subscreens-one-spare/`.
         # 212 with `work/held-key-350/`. 218 with the six bench run folders named at the path count above.
         # 220 with `work/fast-sync-h650/` and `work/fast-sync-one/`. 221 with `work/sequence-step-650/`. 222 with `work/sequence-pause-first-650/`.
-        # 224 with `work/combined-650/` and `work/repeat-count-650/`.
-        self.assertEqual(len(rows), 224)
-        self.assertEqual(len(dict(rows)), 224, 'a duplicated path would make a query ambiguous')
+        # 224 with `work/combined-650/` and `work/repeat-count-650/`. 225 with `work/removals-650/`.
+        self.assertEqual(len(rows), 225)
+        self.assertEqual(len(dict(rows)), 225, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
