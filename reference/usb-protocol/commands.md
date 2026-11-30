@@ -719,9 +719,14 @@ count at `0x40D`. So no routine emits the report code `0x90`: it is stored into 
 
 On the Harmony One a learn report is 64 bytes: `0x90`, a sequence byte advancing by `0x10`, then samples as
 **big endian `u16` durations** differenced from CCP2, with the payload length repeated in the last byte.
-That is the configuration's own encoding, bit 15 marking a pulse, so what comes off the remote is already
-the shape an infrared record wants. The Harmony 600, 650 and 700 write the same header, through `INDF`;
-the differencing that turns a capture into a duration is the Harmony One's alone[^s98].
+The Harmony 600, 650 and 700 write the same header, through `INDF`[^s98], and on the Harmony 600's and 650's 0.2
+builds the words are read too: differences of the capture timer in microseconds, a flash's length and the time
+from the start of the flash before, told apart by their place in the stream,
+[their usb page](../architectures/harmony-600-650-700/usb.md#learning-a-code).
+**A word is not in the configuration's encoding**: this said bit 15 marks a pulse, so that what comes off the
+remote is already the shape an infrared record wants<!--superseded-->, until those builds were read. `0x8000` is
+half of a 65536 microsecond piece of a long time, and the Harmony One spells its long times with the same
+pieces[^r-learn-capture].
 
 **What Logitech's client expects of the stream**, on its word alone[^s91b]:
 

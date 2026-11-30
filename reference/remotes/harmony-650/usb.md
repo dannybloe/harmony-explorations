@@ -65,6 +65,9 @@ which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it w
 command's start and stop learn entry points, which on this model start the "Ready to learn" screen and then
 "Command Received" in the leading list Logitech's compiles of skins 66, 71, 72 and 73 and this project's builds
 carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)[^s97].
+The session itself, step by step with every way out of it and what it writes, is read in the 650's 0.2 build,
+[the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#learning-a-code); among what it found,
+the three words that measure the carrier come once per stay on the cable, at the first infrared the receiver hears.
 
 ## Not checked
 
