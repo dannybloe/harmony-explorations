@@ -769,6 +769,10 @@ template and the Harmony 700's, which its list of remotes also gives skins 69 an
    Harmony One it sends a two byte request, `0xB2 0x00`, first, which its template says avoids a fault between
    two requests with the same answer.
 
+The template writes the restart command's first byte as `0xA0`; the client's packet builder puts the payload's
+length in its low nibble, so what goes on the wire is `0xA3 0x0A 0x07 0x00` and `0xA3 0x0A 0x08 0x00`, as every
+other request's length nibble is[^r-client-learn].
+
 It joins every report's words, its sequence nibble checked and its low nibble required to be zero, into one
 string of a carrier frequency and flashes and pauses in microseconds, which is what Logitech's analysis service
 takes, [the service](../logitech/service.md#the-analysis-service)[^r-client-learn].
@@ -797,9 +801,14 @@ turns the reports into a carrier and flashes and pauses, refusing a stream that 
 open on the carrier's three words. The rail, `assertLearnAllowed` in `packages/usb/src/rails.ts`, lets the two reports
 through, byte for byte and no others, on the builds the session was read in, behind a switch of its own on top of
 the one every write needs, and `HarmonyRemote` authorises each only after it; the two stay off the transport's
-list of reads. The restart command's entry points 7
-and 8, which bring up the "Ready to learn" screen on the Harmony 600, 650, 665 and 700, have no sender and would
-need a rail and a list of their own; the session itself needs only `0x70` and `0x80`[^s91][^t-learn].
+list of reads. **The session is bracketed as MyHarmony brackets it**: start learn, `0xA3 0x0A 0x07 0x00`, goes
+first and its first report has to be `0xF0 0xA0`, and stop learn, `0xA3 0x0A 0x08 0x00`, goes once the stop's
+`0xF0 0x70` has been read or the stop went unanswered, read until `0xF0 0xA0`. On the 650's 0.2 build neither touches
+the session, and stop learn sent inside one would never be answered,
+[the architecture's usb.md](../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn]. The rail lets
+those two through only once its widening is applied, which is a separate step; a caller can leave them out, since
+the session itself needs only `0x70` and `0x80`[^s91][^t-learn]. This said entries 7 and 8 had no sender
+until the reading of what they do.
 
 ## A configuration write, in order
 

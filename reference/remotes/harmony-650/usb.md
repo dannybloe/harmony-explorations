@@ -59,12 +59,18 @@ checked handler by handler[^unchecked].
 
 ## Learning a code
 
-**Not sent by this library.** A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
+**This library has a sender for the 0.2 build and for no other**,
+[what a sender needs](../../usb-protocol/commands.md#what-a-sender-would-need)[^t-learn]; this line said the
+learn was not sent by this library until that sender was built.
+A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 650 with the Harmony 700's template, skin 66's,
 which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart
 command's start and stop learn entry points, which on this model start the "Ready to learn" screen and then
 "Command Received" in the leading list Logitech's compiles of skins 66, 71, 72 and 73 and this project's builds
 carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)[^s97].
+Read in the 0.2 build, neither touches the session, and this library sends them as MyHarmony does, stop learn only
+once the stop has been answered,
+[the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn].
 The session itself, step by step with every way out of it and what it writes, is read in the 650's 0.2 build,
 [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#learning-a-code); among what it found,
 the three words that measure the carrier open every session, measured with two learns in one stay on the cable.
@@ -97,3 +103,4 @@ the three words that measure the carrier open every session, measured with two l
 [^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: selector `0x0A`'s arm at `0x0C3AC` sets the command state at `0x1C1` to `0x0B` and queues two instructions, the first starting a leading list entry through the `0x3F` band at `0x0EE36`, the second, `07 FFF4`, moving the state on to `0x0C`, through `0x0D268`, which the main loop sends to the executor at `0x0CAB0` that answers `0xF0 0xA0`. The 650's 0.4 build holds the same arm at `0x0C448`, its command state at `0xEC9`, the same move at `0x0D3F2` and the answering executor at `0x0CB6C`.
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn template of skin 66, model 66, architecture 14, the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point; and its configuration's list of remotes, whose model 66 entry gives skins 66, 69 and 71 to 75 that template.
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

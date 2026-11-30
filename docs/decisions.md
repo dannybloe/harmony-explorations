@@ -1745,13 +1745,19 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    650, 665 or 700 learns a code through the command protocol's `0x70` and `0x80`, the reports its receiver fills in
    between, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The library sends exactly those
    two requests, bare, and nothing else while a session is open, since any other command ends the session unanswered.
-   **Logitech's restart entry points 7 and 8 around it, which bring up the "Ready to learn" screen, are not sent**:
-   they are a restart command whose effect on the session is not read, and the session needs neither.
+   **Logitech's restart entry points 7 and 8 are sent around it, as its client sends them**: `A3 0A 07 00`, start
+   learn, before `0x70`, its one answer `F0 A0` checked, and `A3 0A 08 00`, stop learn, once the stop's `F0 70` has
+   been read, never inside a session, whose loop never runs the configuration and would not answer it. Read in the
+   650's 0.2 build, they start the leading list's entries for the "Ready to learn" screen and for "Command Received"
+   with its timer back to the USB screen, and touch nothing of the session, the receiver or the remote's mode;
+   the architecture's `usb.md`, "Logitech's client brackets a session with the restart command". This said they were
+   not sent, a restart command whose effect on the session was not read, until that reading; `learnEntries: false`
+   leaves them out.
 
    **The rail is the learn's own**, `assertLearnAllowed` beside the others in `packages/usb/src/rails.ts`: both
    `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit check on the identity block, a list of its own of the
    architectures and builds the session was read in, the 0.2 builds of the Harmony 600 and 650 only, and the two
-   reports byte for byte. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
+   reports byte for byte, four with start learn and stop learn once their widening is applied, below. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
    through for every caller, and a session is not a read. A learn is permitted on the units `LEARN_UNITS` names, the
    bench Harmony 650 alone, the unit it was read for. **Permission is not capability**, decisions 30 and 34: the
    650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 are not read for the session and stay refused until they are.
@@ -1771,3 +1777,6 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    reading it, with its tests. The first run on the unit is `packages/bench/irtests/650-learn.json`,
    with its predictions in `docs/predictions/harmony-650-learning.md`. Whether the 0.2 build's receiver counts
    microseconds, which its own image does not state, is what that run settles first.
+   **The widening for start learn and stop learn is a patch as well**, proposed and not applied: it lets those two
+   reports through byte for byte, the rest of the report zero, on the same builds and units. Until it is applied a
+   learn that sends them is refused at start learn with nothing sent, and a learn without them runs as before.
