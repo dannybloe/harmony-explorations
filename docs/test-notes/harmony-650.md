@@ -587,6 +587,28 @@ frame reader as `20DF40BF` and `20DF58A7`, the numbers the monitor heard; the fi
 reads as no number. The words are microseconds: the opening flash 8990, a bit's flash 538 to 565. Why the first
 learn holds the repeat frame alone is not known.
 
+## Learning a code from the learn page, a second round, 30 November 2026
+
+The same page and switches; for these the sending remote was held close to the 650's bottom end after the first two.
+Decoded with a first opening word believed when no longer than about a cycle, since it read 9, 13 and 14.
+
+| learn | sender | the monitor heard | the capture | in the lab |
+|---|---|---|---|---|
+| 1 | the spare One, LG TV Mute | `20DF906F` | 63 flashes and pauses where a frame holds 67, the flashes shrinking from 561 to 422 microseconds and the last broken in two; reads as `837E41A`, the right number short two bits | `reads/20261130T180021Z-h650-learn.json` |
+| 2 | the spare One, LG TV VolumeUp | `20DF40BF` | the repeat frame alone, 8934, 2248, 561 | `reads/20261130T180049Z-h650-learn.json` |
+| 3 | the spare One, LG TV Mute | `20DF906F` | 38.1 kHz, 75 flashes and pauses, reads as `20DF906F` | `reads/20261130T180139Z-h650-learn.json` |
+| 4 | the spare One, the Plasma's Mute | `400401004C4D`, three frames | refused: report 9 carried sequence 15, so six reports were lost between the remote and the host | `reads/20261130T180202Z-h650-learn.json` |
+| 5 | the Denon's own remote, Mute | `2A4C0284E86E` | 38.0 kHz, 499 flashes and pauses, reads as `2A4C0284E86E` | `reads/20261130T180217Z-h650-learn.json` |
+| 6 | the Denon's own remote, Mute | `2A4C0284E86E` | 38.0 kHz, 299 flashes and pauses, reads as `2A4C0284E86E` | `reads/20261130T180240Z-h650-learn.json` |
+| 7 | the KPN box's own remote, ChannelUp | frames of 33 to 35 pulses it names no number for | 56.3 kHz, 103 flashes and pauses, read as no number by the codec's reader | `reads/20261130T180311Z-h650-learn.json` |
+
+**Settled**: the 650 on 0.2 learns a code whole and exact, an LG code from the spare One and a Denon code from its
+own remote, the latter twice. The original KPN remote sends at 56 kHz a code of another family than the 38 kHz one
+the test setup's KPN holds. **Not settled**: why learns 1 and 2 caught a fading frame and a repeat frame alone, which
+came before the sender was held close; and where the six reports of learn 4 were lost, the only learn of a code
+whose reports come that fast, while the session pauses briefly between reads so the bench page can be answered.
+Monitor log `reads/20261130T1708Z-ir-monitor.jsonl`.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
