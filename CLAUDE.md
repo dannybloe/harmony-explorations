@@ -732,8 +732,11 @@ to get wrong:
   `read-*.ts` scripts and `make probe` open the device and send reads. `rehearse-block.ts`,
   `write-config.ts` and `reinstall-firmware.ts` are write paths: without `--commit` they read only, and
   `--commit` needs the flags "Never write to a remote" names. `end-session-experiment.ts` and
-  `learn-code.ts` are the scripts that send a command which is neither a read nor a write: the session
-  end escape, and with `--commit` a learn session's `0x70` and `0x80`.
+  `packages/bench/bin/learn-code.ts` are the scripts that send a command which is neither a read nor a
+  write: the session end escape, and with `--commit` a learn session's `0x70` and `0x80`. The bench's
+  learn page, `/learn.html` of `make bench`, sends the same two through the same rail, and only in a bench
+  started with `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1`; every other route of the bench server reads only,
+  `packages/bench/test/instrument/server.test.ts`.
 * **`pic18_trace.py` is the highest-value tool and it cannot see indirect access**: a variable written
   only through `INDF` looks like it has no writers, so search for the FSR setup instead.
 * **`loadaddr.find_base`** is what to reach for on a model nobody has examined; check its margin over
