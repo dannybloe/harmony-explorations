@@ -726,6 +726,31 @@ first flash 0.10 to 0.21 seconds before the Flirc's line for the same press in a
 pairs each session with the press the 650 heard. One press in seven was missed, against 10 of 18 in the round before;
 why a press is missed is still not known.
 
+## A learned code sent: the KPN box's Mute as the 650 learned it, 1 December 2026
+
+The three runs document with the KPN's Mute given the code the 650 learned off the KPN box's own remote, kept by
+`reads/20261201T101603Z-h650-learn-run.json` (56291 Hz, four frames of 35, 33, 33 and 33 flashes and pauses, none
+shorter than 311 microseconds), the lab's `work/learned-650/h650-learned.json`, written through the adoption record on
+the fast path, 14 blocks, every block read back as written, and the remote restarted. The bench test
+`packages/bench/irtests/650-learned-mute.json`, "Harmony 650, the KPN's Mute learned off its own remote", run
+`reads/20261201T111827Z-ir-test-harmony-650-the-kpn-s-mute-learned-off-its-own-remote.json`.
+
+| press | the Flirc heard, flashes and pauses per frame, about 86 ms apart |
+|---|---|
+| the original remote, twice, during the learn steps run | 35, 33, 33, 33 both times, every frame ending 450, 152, 770 microseconds |
+| the 650, Mute 1 | 35, 27, 23, 33 |
+| the 650, Mute 2 | 35, 33, 33, 41 |
+| the 650, Mute 3 | 41, 33, 27, 33 |
+| the 650, Channel Down | the KPN's ChannelDown, as its definition gives it |
+
+**Settled**: the 650 sends the learned code at the press, four frames a press at the original's spacing, and the
+first frame of the first press is within 64 microseconds, 23 on average, of the original remote's first frame as the
+Flirc heard both. **Not settled**: 6 of the 650's 12 frames reached the Flirc with a different count and elements as
+short as 34 microseconds, where every frame of the original remote and every frame of the capture is whole; whether the
+650 plays them so or the Flirc hears the 650's 56 kHz light so is not known, and whether the KPN box obeys them is not
+watched. The monitor's verdict failed, 1 of 3, since it took frames of 27, 23 and 41 for other presses. The unit holds
+this configuration.
+
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
 The removals setup with four changes, the lab's `work/three-runs-650/h650-three-runs.json`, written through the
