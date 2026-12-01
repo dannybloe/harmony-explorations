@@ -673,7 +673,7 @@ The removals setup with four changes, the lab's `work/three-runs-650/h650-three-
 adoption record on the fast path, 13 blocks: the Denon stating a delay after an input change of 4.0 seconds where its
 definition gives 1.0; the LG TV a delay between commands of 1.5 seconds where its definition gives 0.1; TV kijken
 holding a sequence, Twice Mute, the LG TV's Mute twice with no pause, on its Channel Up; the KPN's own Channel Up given
-nothing. The bench test `packages/bench/irtests/650-three-runs.json`, run
+nothing. The bench test `packages/bench/irtests/done/650-three-runs.json`, run
 `reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json`.
 
 | step | heard |
