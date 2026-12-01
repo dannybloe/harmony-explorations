@@ -873,6 +873,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#learning-a-code-from-two-presses-that-agree-three-learns-1-december-2026", "docs/test-notes/harmony-650.md#three-learns-as-learn-steps-of-a-bench-test-1-december-2026", "docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026"],
   },
   {
+    requirement: 55, models: ["harmony-650"],
+    test: "packages/config/test/families/harmony-600-650-700/learnedcode.test.ts",
+    title: "every Teletext entry of the three screens that show it, and the Denon's input 0 that TV kijken puts it on, reach the learned record",
+    bench: ["docs/test-notes/harmony-650.md#a-learned-code-sent-the-kpn-boxs-mute-as-the-650-learned-it-1-december-2026", "docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026"],
+  },
+  {
     requirement: 56, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-learned.test.ts",
     title: "at four per cent of jitter 876 of 1679 codes come back as their row and value, 8 wrong and 681 raw",

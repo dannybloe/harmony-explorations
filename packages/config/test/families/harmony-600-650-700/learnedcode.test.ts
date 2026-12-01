@@ -67,6 +67,7 @@ import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 
 import { slow } from '@freeharmony-sdk/lab';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../../src/support/resources.node.ts';
 import { beginTakeover, buildFromRecipe, devices, parse, recipe, type Container } from '../../../src/node.ts';
 import { irBlockWords, irCarrier, irClass, irGroupCount, irGroups, irHeaderPointers } from '../../../src/internal.ts';
@@ -394,6 +395,13 @@ test('every Teletext entry of the three screens that show it, and the Denon\'s i
   assert.deepEqual(places.entries, ['TV kijken', 'Plasma kijken', 'KPN'].map(entry));
   assert.deepEqual(places.inputZero, [denonAt]);
   assert.equal(places.tvPutsDenonOn, 0);
+
+  // With a learned code sent from a key and obeyed on the unit, the three places a code is sent from are held: a key
+  // by the bench, a screen entry and an input's step by this build and the firmware's one reader of a record.
+  proves(55, ['harmony-650'], [
+    'docs/test-notes/harmony-650.md#a-learned-code-sent-the-kpn-boxs-mute-as-the-650-learned-it-1-december-2026',
+    'docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026',
+  ]);
 
 });
 

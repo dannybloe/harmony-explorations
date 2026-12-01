@@ -194,7 +194,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 42. Not known to be possible: 2.
+Not there yet: 41. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -247,7 +247,6 @@ Not there yet: 42. Not known to be possible: 2.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do. The code the 650 learned off the KPN box's own remote, given to the KPN's Mute from the learn's kept capture, builds as one class 1 record that plays the capture word for word, every other record of the build unchanged. The 650 sends it at the press, four frames at the original remote's spacing, its first frame as the Flirc hears it within 64 microseconds of the original remote's, and 6 of its 12 frames reach the Flirc broken. The KPN's Channel Up learned the same way, given to the KPN's ChannelUp and its device mode key, is obeyed by the KPN box, a key that sent nothing before the write. A learned code on a screen button or as an input command is not built as a test.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 650 configuration.*
 
 ### Backup and restore
