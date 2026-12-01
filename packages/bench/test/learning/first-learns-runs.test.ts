@@ -570,11 +570,13 @@ test('the control: the seven kept Channel Ups agree with each other, and with no
 
     assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), Array.from({ length: 7 }, () => false));
 
-    proves(54, ['harmony-600', 'harmony-700', 'harmony-665', 'harmony-one'], [
+    proves(54, ['harmony-600', 'harmony-700', 'harmony-665', 'harmony-one', 'harmony-300', 'harmony-350'], [
       'docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026',
       'docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026',
       'docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026',
       'docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026',
+      'docs/test-notes/harmony-300.md#the-first-learn-the-kpns-channel-up-1-december-2026',
+      'docs/test-notes/harmony-350.md#the-first-learn-the-kpns-channel-up-1-december-2026',
     ]);
 
   });

@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 33, of which 20 its own or its family's work, 6 the FHSDK's work alone and 7 a run on a unit alone.
+Open: 34, of which 21 its own or its family's work, 6 the FHSDK's work alone and 7 a run on a unit alone.
 
 ## The whole configuration
 
@@ -25,7 +25,7 @@ Open: 33, of which 20 its own or its family's work, 6 the FHSDK's work alone and
 ## Devices and codes
 
 - [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK)
-- [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (find out first)
+- [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (waits on its family)
 - [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on a run on a unit)
 - [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
@@ -69,7 +69,7 @@ Open: 33, of which 20 its own or its family's work, 6 the FHSDK's work alone and
 
 ## Learning
 
-- [ ] R54 Learn an infrared command from the original remote through the Harmony's own receiver. (find out first)
+- [x] R54 Learn an infrared command from the original remote through the Harmony's own receiver.
 - [ ] R55 Use a learned code in a device, on any key or screen button, input commands included. (waits on its family)
 - [ ] R56 Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. (waits on its family)
 

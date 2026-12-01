@@ -455,7 +455,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ## Harmony 300
 
-Not there yet: 33. Not known to be possible: 7.
+Not there yet: 34. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -464,6 +464,7 @@ Not there yet: 33. Not known to be possible: 7.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for is not built yet.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 300 learns through its own receiver: a learn on the unit over the file protocol caught the KPN's Channel Up as the 650 learned it; nothing composes a device from taught commands for this family.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit removes a device and settles what used it, and the check lists what a removal leaves for the person as the build refuses it, a long press device alone on its key or Watch TV with no device changing channels and no display, tested on the 350's reference for the 300; no document a removal returned has been built and sent to the 300.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Power comes from the catalogue; one or two keys, none, always on, extra commands and a held power code cannot be set.*
 * **R15** Set how a device changes inputs and which inputs it has. *Inputs come from the catalogue only; how a device changes input cannot be set. An input of one code, or of several codes with pauses and a code held for a time among them, is built as Logitech's compile of the 350 holds it, and one of several codes holding a key was heard on the 300 as built; an input that steps from one to the next, mixes codes and states or holds one code on its own is refused, since no compile of Logitech's for this family shows one, which the check lists before a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.*
@@ -499,7 +500,7 @@ Not there yet: 33. Not known to be possible: 7.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 300.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 300, and the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 300 configuration.*
 
 ### Backup and restore
@@ -526,16 +527,14 @@ Not there yet: 33. Not known to be possible: 7.
 ### Not known to be possible
 
 * **R8** Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. *Whether a Harmony 300 ever changes its own configuration is not known; it has no help to fix delays.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Whether the 300 can learn is not known, and nothing composes a learned device for this family.*
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 300, and whether the remote has any is not checked.*
 * **R49** The motion sensor on or off. *Whether the 300 has a motion sensor is not stated anywhere.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 1.4 build runs the 650's learn session behind the infrared capture stream, started by the first read of it and stopped by a device control, and the four requests are built and tested against a fake answering as the 300, the 650's reader taking the reports once told where their sequence starts; the guard refuses the open and letting it through is a patch not yet applied. Whether a 300 carries the receiver its firmware listens on is not checked.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *A battery file is in the family's file table but was never read, so whether it holds a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to watch key presses live over this family's file protocol is known.*
 
 ## Harmony 350
 
-Not there yet: 34. Not known to be possible: 6.
+Not there yet: 34. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -545,7 +544,7 @@ Not there yet: 34. Not known to be possible: 6.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices compose and were heard on the unit; choosing among a device's code set versions is not offered, and a device of a type no compile shows digit copies for is not built yet.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Nothing builds a device from commands taught from its original remote on this family.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 350 learns through its own receiver: a learn on the unit over the file protocol caught the KPN's Channel Up as the 650 learned it; nothing builds a device from taught commands on this family.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit removes a device and settles what used it, and the check lists what a removal leaves for the person as the build refuses it, a long press device alone on its key or Watch TV with no device changing channels and no display, tested on the 350's reference; no document a removal returned has been built and sent to the 350.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Toggle and separate on and off codes were heard; no power, always on, extra power steps and a held power code are not offered.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct inputs work, and an input of several codes with pauses and a code held for a time among them is built as Logitech's compile holds it, not yet sent to a unit; an input that steps from one to the next, mixes codes and states or holds one code on its own is refused, since no compile of Logitech's for this model shows one, which the check lists before a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.*
@@ -581,7 +580,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 350.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 350, and the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 350 configuration.*
 
 ### Status and identity
@@ -606,7 +605,6 @@ Not there yet: 34. Not known to be possible: 6.
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 350; whether its firmware holds any a person would change is not known.*
 * **R49** The motion sensor on or off. *No page says whether the 350 has a motion sensor.*
 * **R52** The clock: the right time, how it is shown, and read back. *Its clock never moves the hour or date and nothing shows it; whether it can be set or read back is not known.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 1.4 build runs the 650's learn session behind the infrared capture stream, started by the first read of it and stopped by a device control, and the four requests are built and tested against a fake answering as the 350, the 650's reader taking the reports once told where their sequence starts; the guard refuses the open and letting it through is a patch not yet applied. Whether the 350 has a learning receiver is not checked.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *The battery file was never read, so whether the 350 reports a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to read a key press off a connected 350 is known; its log stays erased.*
 

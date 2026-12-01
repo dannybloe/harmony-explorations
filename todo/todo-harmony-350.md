@@ -70,7 +70,7 @@ Open: 34, of which 21 its own or its family's work, 7 the FHSDK's work alone and
 
 ## Learning
 
-- [ ] R54 Learn an infrared command from the original remote through the Harmony's own receiver. (find out first)
+- [x] R54 Learn an infrared command from the original remote through the Harmony's own receiver.
 - [ ] R55 Use a learned code in a device, on any key or screen button, input commands included. (waits on its family)
 - [ ] R56 Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. (waits on its family)
 
