@@ -1,0 +1,12 @@
+{
+  "name": "Harmony 650, a device's wait, pressing on past the start",
+  "summary": "The same setup; a key pressed once a second from the start of Watch TV and on for some seconds after its last code, since a key pressed while a start is sending is dropped.",
+  "description": "On the bench Harmony 650 holding the setup of the runs before: the Denon's input delay 4.0 s, the LG TV's delay between commands 1.5 s, TV kijken's Channel Up the LG TV's Mute twice. The run before found that a key pressed while an activity's start is still sending sends nothing. Watch TV ends with the Denon's InputCbl/Sat and about 1 s later the LG TV's InputHdmi1, so about 3 s of the Denon's wait remain after the start's last code. The reading of the 650's 0.2 build says a send's wait is spent after its code and holds only that same device's next code. Predicted with Volume Up pressed once a second, fifteen times, from the start: no VolumeUp while the start sends; the first VolumeUp 4.0 s after the Denon's input has ended, a tenth more at most, so about 3 s after the LG TV's input, then about one a second. Without the wait the first comes within about a second of the LG TV's input. Predicted with Channel Up pressed twice a second, thirty times, from the start: the LG TV's first Mute 1.5 s after its InputHdmi1 has ended, a tenth more at most; without the wait within about half a second of it. The monitor judges nothing; the run file is read for the gaps.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Watch TV → Volume Up once a second, fifteen times" },
+    { "instruction": "All Off, wait until the remote is done" },
+    { "instruction": "Watch TV → Channel Up twice a second, thirty times" },
+    { "instruction": "All Off, wait until the remote is done" }
+  ]
+}

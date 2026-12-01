@@ -753,6 +753,10 @@ class ATypeScriptSampleLoopStatesItsPopulation(unittest.TestCase):
 #: Adding an entry here is a deliberate act with a reason attached, in the same spirit as
 #: `HARMONY_ODD_READ_EXPERIMENT` being a named door rather than a source edit.
 TYPESCRIPT_BOUNDS_WITH_A_REASON = {
+    # Not a corpus total: the wait before "press now", 150 ms in the test's own learn, timed on the wall clock, which a
+    # timer guarantees from below only; 140 leaves the clock's rounding.
+    ('packages/usb/test/write/learnrail.test.ts', 'press.at - wait.at', '>=', 140):
+        'a physical interval, bounded below by the timer',
     # Not a corpus total: a wall clock interval, which a timer only guarantees from below, and the least
     # gap between requests to Logitech's service, which was decided as a floor ("at least").
     ('packages/remote/test/service/harvest.test.ts', '(sent[at] as number) - (sent[at - 1] as number)', '>=', 195):

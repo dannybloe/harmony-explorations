@@ -788,6 +788,20 @@ when a key was pressed, and when the keys were pressed is not known. The LG TV's
 have run out, behind the Denon's VolumeUp, so it says nothing of the 1.5. A run that does not lean on when a key is
 pressed is the bench test "Harmony 650, a device's wait, a key pressed every second", below the prediction it states.
 
+**That run**, `packages/bench/irtests/done/650-send-wait-each-second.json`,
+`reads/20261201T100255Z-ir-test-harmony-650-a-device-s-wait-a-key-pressed-every-second.json`: Watch a Movie with Volume
+Up pressed once a second from the start, ten times, and Watch TV with Channel Up once a second, five times. **Not one
+VolumeUp and not one Mute was heard.** Each start was heard whole and at the spacing of the runs before (the Denon's
+input 4551 ms after its PowerOn, the Plasma's input 3175 ms after the Denon's; at Watch TV the LG TV's input 975 ms
+after the Denon's), and the steps went on for 15.4 and 8.9 seconds after the start's last code. The steps asked for
+the presses from the start on, once a second, so all ten and all five would fall while the start
+was still sending, which took 10.6 and 9.0 seconds from the activity's first code. **Settled, as far as the presses
+fell where the steps put them**: on this unit a key pressed while an activity's start is still sending sends nothing,
+then or afterwards; the keys are not held for later. So the VolumeUps of the run before were pressed after the start's
+last code, and its gaps measured the presses. **Not settled**: still whether the
+Denon's 4.0 seconds is felt; a run that keeps pressing past the start's last code is the bench test "Harmony 650, a
+device's wait, pressing on past the start".
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
