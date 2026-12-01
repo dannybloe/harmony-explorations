@@ -667,6 +667,34 @@ the 0.2 build says the receiver is armed after a wait whose length is not read, 
 And the remote's own count of buffers it found full, met for the first time; whether it is the lost reports of the
 Plasma learn before is not known. Flirc frames `reads/20261201T0739Z-ir-monitor-recent.json`.
 
+## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
+
+The removals setup with four changes, the lab's `work/three-runs-650/h650-three-runs.json`, written through the
+adoption record on the fast path, 13 blocks: the Denon stating a delay after an input change of 4.0 seconds where its
+definition gives 1.0; the LG TV a delay between commands of 1.5 seconds where its definition gives 0.1; TV kijken
+holding a sequence, Twice Mute, the LG TV's Mute twice with no pause, on its Channel Up; the KPN's own Channel Up given
+nothing. The bench test `packages/bench/irtests/650-three-runs.json`, run
+`reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json`.
+
+| step | heard |
+|---|---|
+| Watch TV | the LG TV's PowerOn, the KPN's PowerToggle, the Denon's PowerOn, the Denon's InputCbl/Sat, the LG TV's InputHdmi1 |
+| Channel Up | the LG TV's Mute, and 324 ms later, from start to start, its Mute again |
+| Devices, KPN, Channel Up | nothing |
+| Channel Down | the KPN's ChannelDown |
+| All Off | the LG TV's PowerOff, the Denon's PowerOff, the KPN's PowerToggle |
+| Watch a Movie | the Plasma's PowerOn, the Denon's PowerOn, the Denon's InputMediaPlayer, the Plasma's InputHdmi2 |
+| All Off | the Plasma's PowerOff, the Denon's PowerOff |
+
+**Settled**: a key given a sequence from a document sends the sequence, and a device mode key given nothing sends
+nothing while its neighbour sends its own code. **Neither delay was heard.** At Watch a Movie the Denon's
+InputMediaPlayer started 4553 ms after its PowerOn and the Plasma's InputHdmi2 3176 ms after the Denon's input, where
+the removals run, with the definition's 1.0 second, had 4556 and 3181 ms. The LG TV's two Mutes in the sequence came
+324 ms apart, the silence between them 214 ms, against the 1.5 seconds stated. **Not settled**: where the remote
+spends either delay. The reference says an input's own sends wait the input delay; whether that wait comes after the
+input's last send only when the same device sends next, and whether a sequence's steps wait the key delay at all, is
+not shown by this run. The unit holds this configuration, and its two saved delays.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

@@ -1,0 +1,31 @@
+{
+  "name": "Harmony 650, a delay after an input change, a delay between commands, a key given a sequence and a device key given nothing",
+  "summary": "The removals setup with the Denon's input delay at 4.0 s, the LG TV's delay between commands at 1.5 s, TV kijken's Channel Up given a sequence and the KPN's own Channel Up given nothing.",
+  "description": "On the bench Harmony 650 holding the removals setup with four changes stated in the document. The Denon states a delay after an input change of 4.0 seconds where its definition gives 1.0, everything else as in the removals run. The LG TV states a delay between commands of 1.5 seconds where its definition gives 0.1. TV kijken holds a sequence, Twice Mute, the LG TV's Mute twice with no pause, and its Channel Up is given that sequence. The KPN's own Channel Up, in device mode, is given nothing. Predicted: Watch TV starts the activity; Channel Up sends the LG TV's Mute twice, the gap between them showing whether the delay between commands acts inside a sequence; in the KPN's device mode Channel Up sends nothing and Channel Down the KPN's ChannelDown; Watch a Movie sends what the removals run heard, the silence between the Denon's InputMediaPlayer and the Plasma's InputHdmi2 about 3.0 seconds longer than in that run if the input delay sits there. The remote holds two saved delays, the LG TV's power on delay of 6.0 seconds and the KPN's delay between devices of 1.0 second, which it uses in place of the document's. The monitor judges nothing; the run file is read for the codes and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Devices → KPN → Channel Up (nothing should be heard)"
+    },
+    {
+      "instruction": "Channel Down"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}
