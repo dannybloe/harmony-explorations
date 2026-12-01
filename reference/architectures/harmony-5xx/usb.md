@@ -113,6 +113,23 @@ stores, its 3.4, and in the one the Harmony 555 stores[^r-arch9-restart-arm]. Lo
 this reading the first re-validates and starts entry 2, the second starts entry 5. What entries 2 and 5 of an
 arch 9 configuration's leading list do is not read, and none of it is measured on a unit[^unchecked].
 
+### Learning a code
+
+**A learn on this platform is the Harmony 650's session, as far as its bytes go**[^r-arch9-learn]:
+
+* `0x70` opens it with no answer and clears the report sequence, so the first report carries 0;
+* the reports are the 650's, `0x90`, the sequence in the high nibble and the missed count in the low one, the words
+  and the length, from a report builder that is the 650's with small differences;
+* `0x80` stops it, and the stop is answered `0xF0 0x70`.
+
+**Logitech's client sends the 650's four requests to a Harmony 510**: start learn, `0x70`, `0x80` and stop learn,
+the restart command at entry points 7 and 8[^r-client-learn-510]. On this platform that command starts whatever entry
+7 or 8 of the configuration's leading list holds, [above](#write_misc-selector-0x0a-queues-an-entry-of-the-configuration),
+and what those entries do in a configuration is not read[^unchecked]. Read in the Harmony 525's application 3.0, found
+the same in the Harmony 555's and with its data moved in the Harmony 515's 3.4. **The capture behind the reports is
+close to the 650's and not the same instructions**, so whether its words mean what the 650's do is not read; a learn
+on a unit is the check[^unchecked].
+
 ## Write standing
 
 <!-- generated:write-rails -->
@@ -175,3 +192,5 @@ store and the firmware reinstall, which are read on the Harmony 600, 650 and 700
 [^r-arch9-restart-arm]: Read in the firmware. The Harmony 525's application 3.0, the image read out of its processor at base `0x0000`: `WRITE_MISC` at `0x02FB4` sets command state 9 in `0x278` and reads its five bytes, its selector chain from `0x02FD8` sends `0x0A` to `0x0304A`, `0x09` to `0x03022`, `0x08` to `0x0301C`, `0x05` to `0x03018`, `0x02` to `0x03012` and `0x01` to `0x02FF4`, and the arm at `0x0304A` sets `0x278` to `0x0B`, stages the entry point, the type's low nibble ORed with `0xC0` and `0x3F` and queues them through `0x01ACE`, then stages `0xF5`, `0xFF` and `0x07` and queues those, with no comparison of the entry point. The application stored in the 525's own flash holds the arm and the move of the footnote below byte for byte at image offsets `0x1000` below these addresses, the one the Harmony 555 stores holds both at the same offsets, and the Harmony 515's stored 3.4 holds the same instructions at image offset `0x2038` with its command state at `0x277`.
 [^r-arch9-restart-ack]: Read in the firmware. The Harmony 525's application 3.0: the `0x07` ladder from `0x02346` sends operand low byte `0xF5` to `0x023DA`, which calls `0x034CC`, setting `0x278` to `0x0C` when it holds `0x0B`; the command state handler at `0x031F8` returns at once for states 2 and `0x0B`, and its chain from `0x0320C` sends states 9 and `0x0C` to `0x03406`, which sends `0xF0` through `0x03530` and then `0xA0`. The Harmony 515's stored 3.4 has the same move at image offset `0x24B8`, its `0xF5` arm at `0x13C6` and the same handler head at `0x21E4`.
 [^t-arch9-band]: Read in the firmware. [The test](../../../packages/config/test/container/actions.test.ts)
+[^r-client-learn-510]: Stated by Logitech, in their client. MyHarmony's learn template of skin 68, the Harmony 510: the restart command at entry point 7 with configuration type 0, `0x70` read for two packets, `0x80` read until `F070`, and the restart command at entry point 8, the four requests of its Harmony 650 template.
+[^r-arch9-learn]: Read in the firmware. The Harmony 525's application 3.0: `0x70` at `0x02F56`, the report's `0x90` and sequence at `0x061C0`, the stop's answer at `0x033F6`; found the same in the Harmony 555's stored application and with its data moved in the Harmony 515's 3.4.

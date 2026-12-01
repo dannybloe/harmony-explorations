@@ -81,8 +81,10 @@ feature.[^x-manual] Not checked.[^unchecked]
 ## Learning
 
 "With the Learn IR feature of the Harmony 525 and the Harmony Remote Software, you can use your original
-remote".[^x-manual] The firmware implements the capture commands, `0x70` to start and `0x80` to stop, with
-a double buffer like the Harmony One's.[^s123] Learning on a 525 is not checked.[^unchecked]
+remote".[^x-manual] Its application 3.0 runs the Harmony 650's session as far as its bytes go: `0x70` to start, the
+650's reports numbered from 0, and `0x80` to stop, answered `0xF0 0x70`, with a double buffer like the Harmony
+One's, [learning a code](../../architectures/harmony-5xx/usb.md#learning-a-code).[^s123][^r-arch9-learn] Whether its
+capture's words mean what the 650's do, and a learn on a unit, are not checked.[^unchecked]
 
 ## Not checked
 
@@ -103,3 +105,4 @@ a double buffer like the Harmony One's.[^s123] Learning on a 525 is not checked.
 [^s235]: Measured in configurations. [Section 235](../../../docs/findings.md#s235)
 [^s254]: Read in the firmware. [Section 254](../../../docs/findings.md#s254)
 [^s123]: Read in the firmware. [Section 123](../../../docs/findings.md#s123)
+[^r-arch9-learn]: Read in the firmware. The Harmony 525's application 3.0: `0x70` at `0x02F56`, the report's `0x90` and sequence at `0x061C0`, the stop's answer at `0x033F6`.
