@@ -1,8 +1,9 @@
 /**
  * What the Harmony 650's runs tests share, from an activity's Help, subscreens and three tuned commands to an activity's
- * start and end steps, keys chosen, a repeat count and a removal: a run, a document and the monitor's log by their lab
- * names, the build kept beside a document, each heard press as the codes of the build it is, a step held to the takeover
- * walk of that build, the codes an action list sends, and the frames the log holds inside each step.
+ * start and end steps, keys chosen, a repeat count, a removal and learned codes: a run, a document and the monitor's log
+ * by their lab names, the build kept beside a document, each heard press as the codes of the build it is, a step held to
+ * the takeover walk of that build, the codes an action list sends, the frames the log holds inside each step, and those
+ * frames split into presses by the silence between them.
  *
  * **A press is matched from its pulses against the build alone**, `CodeBook` over the one configuration, so the names
  * the monitor gave it at the bench take no part; a press is named again by the document's own definitions through
@@ -102,6 +103,70 @@ export function framesInSteps(log: readonly LoggedFrame[], run: Run): number[] {
     .length;
 
   return run.steps.map((step) => within(step.startedMs, step.endedMs!));
+
+}
+
+/**
+ * The frames of a session's log inside one step of a run, by the host's clock, in the order heard: from the moment the
+ * step was marked started to the moment it was marked ended, as `framesInSteps` counts them.
+ */
+export function framesOfStep(
+  log: readonly LoggedFrame[],
+  run: Run,
+  at: number,
+): LoggedFrame[] {
+
+  const started = Date.parse(run.startedAt);
+  const step = run.steps[at]!;
+
+  return log.filter((one) => {
+
+    const moment = Date.parse(one.at);
+
+    return moment >= started + step.startedMs && moment < started + step.endedMs!;
+
+  });
+
+}
+
+/** A pause longer than this, in microseconds, is taken as the start of another press: a quarter of a second. */
+export const BETWEEN_PRESSES_US = 250_000;
+
+/**
+ * Frames split into presses where the silence before a frame is longer than `BETWEEN_PRESSES_US`. A code sent as
+ * several frames a press, as a learned code of four frames is, comes out as one press of four, whatever the monitor
+ * took each frame for, so a frame the receiver heard broken still counts in its press.
+ */
+export function pressesOf(frames: readonly LoggedFrame[]): LoggedFrame[][] {
+
+  const presses: LoggedFrame[][] = [];
+
+  for (const frame of frames) {
+    if (presses.length === 0 || (frame.gapUs ?? Infinity) > BETWEEN_PRESSES_US) presses.push([frame]);
+    else presses[presses.length - 1]!.push(frame);
+  }
+
+  return presses;
+
+}
+
+/**
+ * The codes of one build a frame matches, `group.code`, from its pulses against that build alone: those it is the
+ * opening frame of, or with `any` its repeats too. Several where two codes are stored alike.
+ */
+export function codesOfFrame(
+  built: Uint8Array,
+  frame: Pick<LoggedFrame, 'pulses'>,
+  any = false,
+): string[] {
+
+  const book = new CodeBook((name) => (name === 'built' ? built : undefined), ['built']);
+  const codes = book
+    .match(frame.pulses)
+    .filter((one) => any || one.opening)
+    .map((one) => `${one.group}.${one.code}`);
+
+  return [...new Set(codes)];
 
 }
 

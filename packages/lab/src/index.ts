@@ -1396,6 +1396,12 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_learn_kpn_channel_up_run: 'reads/20261201T122219Z-h650-learn-run.json',
   h650_learned_channel_up_run: 'reads/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json',
   h650_learned_channel_up_monitor_log: 'reads/20261201T1232Z-ir-monitor.jsonl',
+  // The same learned Channel Up on its usual keys by the KPN's role, TV kijken's Channel Up and Skip and the KPN's Skip
+  // in device mode: the document, the bench run and the monitor's log it was filed from. Read by
+  // `packages/bench/test/harmony-600-650-700/learned-key-runs.test.ts`.
+  h650_learned_key_document: 'work/learned-650/h650-learned-key.json',
+  h650_learned_key_run: 'reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
+  h650_learned_key_monitor_log: 'reads/20261201T1356Z-ir-monitor.jsonl',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two

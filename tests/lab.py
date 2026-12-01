@@ -1319,6 +1319,10 @@ IMAGES = {
     'h650_learn_kpn_channel_up_run': 'reads/20261201T122219Z-h650-learn-run.json',
     'h650_learned_channel_up_run': 'reads/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json',
     'h650_learned_channel_up_monitor_log': 'reads/20261201T1232Z-ir-monitor.jsonl',
+    # The same learned Channel Up on its usual keys by the KPN's role.
+    'h650_learned_key_document': 'work/learned-650/h650-learned-key.json',
+    'h650_learned_key_run': 'reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
+    'h650_learned_key_monitor_log': 'reads/20261201T1356Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',

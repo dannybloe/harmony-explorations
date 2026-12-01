@@ -543,6 +543,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it"],
   },
   {
+    requirement: 22, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/learned-key-runs.test.ts",
+    title: "the three steps heard 3, 3 and 2 presses of four frames, each first frame named as the learned record by the build alone but one of Skip's, 10, 7 and 7 frames whole and 2, 5 and 1 broken",
+    bench: ["docs/test-notes/harmony-650.md#a-learned-command-on-its-usual-keys-by-its-devices-role-1-december-2026"],
+  },
+  {
     requirement: 23, models: ["harmony-300"],
     test: "packages/bench/test/harmony-300-350/builtas300.test.ts",
     title: "every expectation in the file is what the monitor will name the code the file sends",

@@ -203,8 +203,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // start and end steps, keys chosen, a repeat count, an activity switched off and a device and an activity removed:
   // their five documents and five runs, and the monitor's log of three of them. 1372 with 25 learns on the Harmony 650,
   // the whole captures, the broken ones and two other codes that a learn's agreement is held to. 1377 with a learned
-  // code sent by the Harmony 650: the two documents, the learn, the bench run and the monitor's log.
-  assert.equal(Object.keys(pythonImages()).length, 1377, 'every fixture tests/lab.py names');
+  // code sent by the Harmony 650: the two documents, the learn, the bench run and the monitor's log. 1380 with that
+  // learned code on its usual keys by the KPN's role: the document, the bench run and the monitor's log.
+  assert.equal(Object.keys(pythonImages()).length, 1380, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

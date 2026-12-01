@@ -75,12 +75,14 @@ import {
 import * as lab from '@freeharmony-sdk/lab';
 import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 
-import { CodeBook } from '../../src/irmonitor.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
   builtOf,
+  codesOfFrame,
   documentOf,
+  framesOfStep as framesOfRunStep,
   loggedFrames,
+  pressesOf,
   runOf,
   text,
   walkedCodes,
@@ -103,9 +105,6 @@ const CHANNEL_UP = 14;
 
 /** The closing pause `codeOfCapture` puts after the last flash, in microseconds. */
 const CLOSING_PAUSE_US = 50_000;
-
-/** A pause longer than this, in microseconds, is taken as the start of another press: a quarter of a second. */
-const BETWEEN_PRESSES_US = 250_000;
 
 /** The steps of the bench test after the preamble, as the walk reads them. */
 const STEPS: readonly Step[] = [
@@ -197,52 +196,10 @@ function labFile(path: string): Uint8Array {
 const keptCapture = (): LearnCapture => (JSON.parse(text(LEARN)) as { capture: LearnCapture }).capture;
 
 /** The frames of the monitor's log inside a step of the run, by the host's clock, in the order heard. */
-function framesOfStep(at: number): LoggedFrame[] {
-
-  const run = runOf(RUN);
-  const started = Date.parse(run.startedAt);
-  const step = run.steps[at]!;
-
-  return loggedFrames(LOG).filter((one) => {
-
-    const moment = Date.parse(one.at);
-
-    return moment >= started + step.startedMs && moment < started + step.endedMs!;
-
-  });
-
-}
-
-/** Frames split into presses where the silence before a frame is longer than `BETWEEN_PRESSES_US`. */
-function pressesOf(frames: readonly LoggedFrame[]): LoggedFrame[][] {
-
-  const presses: LoggedFrame[][] = [];
-
-  for (const frame of frames) {
-    if (presses.length === 0 || (frame.gapUs ?? Infinity) > BETWEEN_PRESSES_US) presses.push([frame]);
-    else presses[presses.length - 1]!.push(frame);
-  }
-
-  return presses;
-
-}
+const framesOfStep = (at: number): LoggedFrame[] => framesOfRunStep(loggedFrames(LOG), runOf(RUN), at);
 
 /** The codes of a build a frame matches, `group.code`: those it is the opening frame of, or with `any` its repeats too. */
-function codesOf(
-  built: Uint8Array,
-  frame: LoggedFrame,
-  any = false,
-): string[] {
-
-  const book = new CodeBook((name) => (name === 'built' ? built : undefined), ['built']);
-  const codes = book
-    .match(frame.pulses)
-    .filter((one) => any || one.opening)
-    .map((one) => `${one.group}.${one.code}`);
-
-  return [...new Set(codes)];
-
-}
+const codesOf = codesOfFrame;
 
 test('the document gives the KPN\'s ChannelUp the learn\'s kept capture and device mode\'s Channel Up its default, and differs from the one before in nothing else',
   lab.skipUnless(DOCUMENT, BEFORE, LEARN), () => {
