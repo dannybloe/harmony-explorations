@@ -755,6 +755,32 @@ this configuration.
 sound goes out over HDMI, and what its Mute does there is not known, so this says nothing about whether the box takes
 the learned code. A key whose effect shows on the screen is the check, learned the same way.
 
+## A learned code the box obeys: the KPN's Channel Up as the 650 learned it, 1 December 2026
+
+The KPN's Channel Up learned off the KPN box's own remote as a learn step, `packages/bench/irtests/done/650-learn-kpn-channel-up.json`,
+run `reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T122219Z-h650-learn-run.json`: both presses heard at the first try and agreeing, 56291 Hz, four frames a
+press of 35 flashes and pauses about 85 ms apart. The learned document with the KPN's ChannelUp given that code and
+device mode's Channel Up key, which the document before gave nothing, put back to its default, the KPN's ChannelUp: the
+lab's `work/learned-650/h650-learned-channel-up.json`, made through the toolkit (`setDeviceCommand`, `setKey`), its build
+one class 1 record different from the build the unit held, the KPN group's code 14, playing the capture word for word,
+and 358 records as held; the held document rebuilt at its own stamp is the held build byte for byte. Written through the
+adoption record on the fast path, 14 blocks, every block read back as written, and the remote restarted. The bench test
+`packages/bench/irtests/done/650-learned-channel-up.json`, "Harmony 650, the KPN's Channel Up learned off its own
+remote", the 650 off the cable and pointed at the KPN box, run
+`reads/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json`.
+
+| step | heard | the box |
+|---|---|---|
+| Devices, KPN, Channel Up three times | three presses, four frames each about 86 ms apart; of the first frames one is named whole as the KPN's code 14 of the build, the others reached the Flirc broken, so the verdict failed, 1 of 3 | went up a channel |
+| Channel Down | the KPN definition's ChannelDown, NEC 20FF807F at about 38 kHz | did nothing |
+
+**Settled**: a code the 650 learned, built into a device through the toolkit and sent by the 650, is obeyed by the device
+it was learned for. Before this write the key sent nothing, so the channel change is the learned code's. The KPN
+definition on the unit, `KPN/TV6000COK`, does not fit this box: its Channel Down is a 38 kHz NEC code where the box's own
+remote sends 56 kHz codes of another shape, and the box ignores it. **Not settled**: how many of the three presses the box
+took, and why the Flirc hears the 650's 56 kHz frames broken where the box takes them. The unit holds this configuration.
+
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
 The removals setup with four changes, the lab's `work/three-runs-650/h650-three-runs.json`, written through the
