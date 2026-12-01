@@ -16,10 +16,9 @@ const PHASES = {
 
 /** Each result in a short headline; the outcome's own sentence follows it. */
 const RESULTS = {
-  captured: 'Captured',
-  'not-captured': 'Heard, but no code',
-  'not-a-code': 'Not a code, press again',
-  'nothing-heard': 'Nothing heard',
+  agreed: 'Kept',
+  'no-agreement': 'No two presses agree',
+  'learn-screen-left': 'The remote stayed on the learn screen',
   stopped: 'Stopped',
   'stop-unanswered': 'The stop went unanswered',
   'start-unanswered': 'The remote did not get ready to learn',
@@ -63,19 +62,25 @@ function showControls(view) {
   /** @type {HTMLButtonElement} */ ($('start')).disabled = !view.enabled || view.running;
   /** @type {HTMLButtonElement} */ ($('stop')).disabled = !view.running;
 
-  // While a learn runs: the phase, or what the person must do, which is the one line that matters at the bench.
+  // While a learn runs: which press it asks for, and the phase or what the person must do, which are the lines that
+  // matter at the bench.
   const state = $('state');
   if (view.running) {
+    $('press').textContent = view.press?.message ?? '';
     // While the session waits: wait, and only once the learn says so, press now.
     const pressNow = view.phase === 'waiting' && view.attention?.attention === 'press-now';
     state.textContent = pressNow ? 'Press the key now' : PHASES[view.phase] ?? 'Starting';
+    $('compared').textContent = view.compared ?? '';
     const reports = view.reports === 0
       ? 'no report yet'
       : `${view.reports} reports, the last at ${ms(view.lastReportAtMs)} into the session`;
-    $('progress').textContent = `${view.unit}: ${reports}`;
+    const session = view.session === undefined ? '' : `session ${view.session}, `;
+    $('progress').textContent = `${view.unit}: ${session}${view.heardAsCodes} heard as codes, ${reports}`;
     if (view.attention !== undefined && view.phase === 'waiting') $('progress').textContent += `. ${view.attention.message}`;
   } else {
+    $('press').textContent = '';
     state.textContent = notice;
+    $('compared').textContent = '';
     $('progress').textContent = '';
   }
 }
@@ -91,6 +96,12 @@ function showOutcome(view) {
 
   const table = clear($('outcome-table'));
   const line = (name, value) => row(table, [el('th', name), el('td', value, 'mono')]);
+
+  if (outcome.agreed !== undefined) {
+    line('presses', `${outcome.agreed[0]} and ${outcome.agreed[1]} agree, press ${outcome.kept} kept`);
+  } else if (outcome.presses !== undefined) {
+    line('presses', `${outcome.presses} heard as codes in ${outcome.sessions} learns`);
+  }
 
   if (outcome.capture !== undefined) {
     line('carrier', `${outcome.capture.carrierHz} Hz`);
@@ -109,8 +120,8 @@ function showOutcome(view) {
     line('learn screen', `stop learn ${outcome.stopLearn}: the remote may still show Ready to learn until it is unplugged`);
   }
 
-  // Beside a capture, the press as the infrared monitor heard it during the same session.
-  if (outcome.result === 'captured' || outcome.monitor !== undefined) {
+  // Beside the kept code, the press as the infrared monitor heard it during the same session.
+  if (outcome.result === 'agreed' || outcome.monitor !== undefined) {
     const heard = outcome.monitor;
     line('monitor heard', heard === undefined
       ? 'nothing during the session'

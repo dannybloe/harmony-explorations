@@ -15,9 +15,10 @@
   </head>
   <body>
     <!--
-      The learn page, packages/bench/src/learnbench.ts: one learn at a time through the SDK's learnOneCode, behind
-      the learn rail, and what the infrared monitor heard of the same press beside the capture. The page holds no
-      learn logic: it shows the learn's latest events and its outcome as the server keeps them.
+      The learn page, packages/bench/src/learnbench.ts: one learn at a time through the SDK's learnAgreedCode, a code
+      kept from two presses that agree, behind the learn rail, and what the infrared monitor heard of the kept press
+      beside the code. The page holds no learn logic: it shows the learn's latest events and its outcome as the server
+      keeps them.
     -->
     <header>
       <h1>Learn a code</h1>
@@ -30,7 +31,8 @@
         <h2>On the cable</h2>
         <p class="hint">Enumeration only, until a learn starts: listing asks the operating system and opens nothing.</p>
         <ul id="attached" class="mono"></ul>
-        <p id="aim"><strong>Hold the sending remote close to the 650's bottom end and press once.</strong>
+        <p id="aim"><strong>Hold the sending remote close to the 650's bottom end, wait until the page says to press,
+          and press once.</strong> A code is kept once two presses agree, so the page asks for the key at least twice.
           No replug is needed between learns.</p>
       </section>
 
@@ -42,7 +44,9 @@
           <button id="start" type="button" disabled>Start learning</button>
           <button id="stop" type="button" disabled>Stop</button>
         </p>
+        <p id="press" class="big"></p>
         <p id="state" class="big"></p>
+        <p id="compared"></p>
         <p id="progress" class="hint mono"></p>
       </section>
 

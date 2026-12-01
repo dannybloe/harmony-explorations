@@ -1,14 +1,16 @@
 /**
- * The bench script that learns one code, `bin/learn-code.ts`, and the filing it shares with the learn page,
- * `learnAndFile`, run against the test kit's fake learner, `fake-learner.ts`, and a lab folder of its own, never
- * against a remote.
+ * The bench script that learns a code, `bin/learn-code.ts`, and the filing it shares with the learn page, one session
+ * with `learnAndFile` and a code from two presses that agree with `learnAgreedAndFile`, run against the test kit's fake
+ * learner, `fake-learner.ts`, and a lab folder of its own, never against a remote.
  *
  * What it holds: a dry run reads and files a journal and nothing else; a committed run in the shipped state is refused
  * at the start by the learn rail and the remote never enters a session; a label the library does not name opens
  * nothing; and with both switches set, in a process of its own since the rail reads them when `rails.ts` loads, a
  * committed run through the guarded transport files the session's reports as they came, each with its moment, and the
  * capture, the code the fake was given; and a run whose remote leaves the bus at the stop, as the bench Harmony 650 did,
- * is filed with the moment and what passed before, sends nothing after, and is not thrown.
+ * is filed with the moment and what passed before, sends nothing after, and is not thrown. A learn of two agreeing
+ * presses files each session as a single learn is filed, with its number, its moments and its press, and a record of
+ * the run naming every session's record and which two agreed.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,7 +60,7 @@ test('the script answers --help with its usage, and runs nothing', () => {
   const usage = execFileSync(process.execPath, [SCRIPT, '--help'], { encoding: 'utf8' });
 
   assert.match(usage, /^usage: node packages\/bench\/bin\/learn-code\.ts --unit <label> \[--wait <seconds>\]/);
-  assert.match(usage, /--commit/);
+  assert.match(usage, /--commit \[--once\]/);
 
 });
 
@@ -284,6 +286,93 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
     assert.match(journal, /session: disconnected/);
     assert.match(journal, /nothing more was sent/);
     assert.match(journal, /the close failed/);
+
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
+test('with both switches set, a learn of two agreeing presses files each session and a record of the run naming them and which two agreed', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'learn-code-'));
+
+  try {
+
+    const output = execFileSync(
+      process.execPath,
+      ['--input-type=module', '--eval', `
+        import { learnAgreedAndFile } from '${RUN.replaceAll('\\', '/')}';
+        import * as fake from '${FAKE}';
+        import { guardMutations } from '${INTERNAL}';
+        // Nothing heard, then the same code twice, the second with a repeat frame after it.
+        const code = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 0));
+        const repeated = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, [...fake.NEC, 40000, 9000, 2250, 560], 0));
+        const learner = fake.learner({ heardEach: [[], code, repeated] });
+        const filed = await learnAgreedAndFile({
+          unit: 'h650',
+          permittedUnit: fake.UNIT,
+          open: async () => guardMutations(learner.transport),
+          commit: true,
+          lab: ${JSON.stringify(lab)},
+          at: new Date('2026-01-02T03:04:05Z'),
+          session: { ...fake.QUICK, listenMs: 20 },
+          pressAfterMs: 1,
+          print: () => {},
+          alongside: () => ({ added: 'by the caller' }),
+        });
+        console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line === 'start') }));
+      `],
+      { env: { ...process.env, HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, encoding: 'utf8' },
+    );
+
+    const { filed, log } = JSON.parse(output) as {
+      filed: { record?: string; refusal?: string; sessions: string[]; journal: string };
+      log: string[];
+    };
+
+    assert.equal(log.length, 3);
+    assert.equal(filed.refusal, undefined);
+    assert.deepEqual(filed.sessions, [1, 2, 3].map((n) => join(lab, 'reads', `20260102T030405Z-h650-learn-${n}.json`)));
+    assert.equal(filed.record, join(lab, 'reads', '20260102T030405Z-h650-learn-run.json'));
+    assert.deepEqual(readdirSync(join(lab, 'reads')).sort(), [
+      '20260102T030405Z-h650-learn-1.json',
+      '20260102T030405Z-h650-learn-2.json',
+      '20260102T030405Z-h650-learn-3.json',
+      '20260102T030405Z-h650-learn-journal.txt',
+      '20260102T030405Z-h650-learn-run.json',
+    ]);
+
+    const run = JSON.parse(readFileSync(filed.record!, 'utf8')) as Record<string, unknown>;
+
+    assert.equal(run['result'], 'agreed');
+    assert.deepEqual(run['agreed'], [1, 2]);
+    // The first press, a frame alone, is shorter than the second, a frame and a repeat, and is kept.
+    assert.equal(run['kept'], 1);
+    assert.equal(run['keptRecord'], '20260102T030405Z-h650-learn-2.json');
+    assert.equal(run['added'], 'by the caller');
+    assert.deepEqual(run['sessions'], [
+      { session: 1, record: '20260102T030405Z-h650-learn-1.json', result: 'nothing-heard' },
+      { session: 2, record: '20260102T030405Z-h650-learn-2.json', result: 'captured', press: 1, agreesWith: [] },
+      { session: 3, record: '20260102T030405Z-h650-learn-3.json', result: 'captured', press: 2, agreesWith: [1] },
+    ]);
+    assert.deepEqual((run['capture'] as { durations: number[] }).durations, NEC);
+
+    // Each session as a single learn is filed, with its number, its moments and its press.
+    const second = JSON.parse(readFileSync(filed.sessions[1]!, 'utf8')) as Record<string, unknown>;
+
+    assert.equal(second['session'], 2);
+    assert.equal(second['press'], 1);
+    assert.equal(second['result'], 'captured');
+    assert.match(String(second['startedAt']), /^\d{4}-\d\d-\d\dT/);
+    assert.ok(Date.parse(String(second['endedAt'])) >= Date.parse(String(second['startedAt'])));
+    assert.equal(typeof second['pressNowAt'], 'string');
+    assert.equal((second['reports'] as string[]).length, (second['reportsAtMs'] as number[]).length);
+
+    // The journal holds both sessions' lines and the press each asked for.
+    const journal = readFileSync(filed.journal, 'utf8');
+    assert.match(journal, /session 2, for press 1: Nothing heard, press again: 1 of 2\./);
+    assert.match(journal, /presses 1 and 2 agree; press 1 is kept/);
 
   } finally {
     rmSync(lab, { recursive: true, force: true });

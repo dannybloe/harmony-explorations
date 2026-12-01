@@ -350,7 +350,7 @@ function sweepWith(env: Record<string, string>, lab: string): {
 
 }
 
-test('every route swept with the learn switches set: only the learn start reaches past a read, and only to start learn, 0x70, 0x80 and stop learn', () => {
+test('every route swept with the learn switches set: only the learn start reaches past a read, and only to start learn, 0x70, 0x80 and stop learn, once a press', () => {
 
   const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
 
@@ -367,29 +367,34 @@ test('every route swept with the learn switches set: only the learn start reache
     }
 
     // The learn's start and its stop between start learn and stop learn, and nothing else: no flash write or erase, no
-    // settings write, no write of data memory, no restart and no cache drop, from this route or any other. The two
-    // `a3` are the restart command with the learn entry points alone, which the rail holds byte for byte.
-    assert.deepEqual(swept.routes['POST /api/learn/start'], ['a3', '70', '80', 'a3']);
+    // settings write, no write of data memory, no restart and no cache drop, from this route or any other. The `a3`
+    // are the restart command with the learn entry points alone, which the rail holds byte for byte. Two sessions,
+    // since the fake hears the same code at each press and a code is kept once two presses agree.
+    assert.deepEqual(swept.routes['POST /api/learn/start'], ['a3', '70', '80', 'a3', 'a3', '70', '80', 'a3']);
 
     // The learn came back with the code the fake was given, beside the frame the monitor heard, read as the same number.
-    assert.equal(swept.outcome?.result, 'captured');
+    assert.equal(swept.outcome?.result, 'agreed');
     assert.equal(swept.outcome?.capture?.flashes, 34);
     assert.equal(swept.outcome?.monitor?.number, '20df10ef');
     assert.deepEqual(swept.outcome?.captureNumbers, ['20df10ef']);
     assert.equal(swept.outcome?.agrees, true);
 
-    // Filed as the learn script files it, with the monitor's frame and the comparison beside the session.
+    // Filed as the learn script files it: each session, the run naming them, with the monitor's frame and the
+    // comparison beside the kept code, and the journal.
     const filed = readdirSync(join(lab, 'reads'));
-    assert.equal(filed.filter((name) => name.endsWith('-h650-learn.json')).length, 1);
+    assert.equal(filed.filter((name) => /-h650-learn-\d\.json$/.test(name)).length, 2);
+    assert.equal(filed.filter((name) => name.endsWith('-h650-learn-run.json')).length, 1);
     assert.equal(filed.filter((name) => name.endsWith('-h650-learn-journal.txt')).length, 1);
 
     const record = JSON.parse(readFileSync(swept.outcome?.record ?? '', 'utf8')) as {
       result: string;
+      agreed: number[];
       monitor: { number: string };
       captureNumbers: string[];
       agrees: boolean;
     };
-    assert.equal(record.result, 'captured');
+    assert.equal(record.result, 'agreed');
+    assert.deepEqual(record.agreed, [1, 2]);
     assert.equal(record.monitor.number, '20df10ef');
     assert.equal(record.agrees, true);
   } finally {
@@ -443,15 +448,19 @@ test('the bench reaches the SDK\'s learn and nothing else that is not a read, by
   }
 
   assert.deepEqual([...imported].sort(), [
+    'write:AgreedLearnEvent',
+    'write:AgreedLearnOutcome',
+    'write:AgreedLearnRunResult',
     'write:LEARN_UNITS',
+    'write:LearnAgain',
     'write:LearnAttention',
     'write:LearnDisconnect',
     'write:LearnEvent',
     'write:LearnOptions',
-    'write:LearnOutcome',
     'write:LearnRunPhase',
     'write:LearnRunRefused',
     'write:LearnRunResult',
+    'write:learnAgreedCode',
     'write:learnOneCode',
   ]);
   assert.deepEqual(named, []);

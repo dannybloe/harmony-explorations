@@ -1,19 +1,24 @@
 /**
- * One learn on a bench unit, filed in the lab: the bench's half of learning a code, which the learn script and the
+ * A learn on a bench unit, filed in the lab: the bench's half of learning a code, which the learn script and the
  * learn page share, so a run is filed alike whichever started it.
  *
- * **The learn itself is the library's**, `learnOneCode` on `@freeharmony-sdk/usb/write`, with the events and the
- * outcome an application gets; what is here is what only a bench does with it, a journal of every line and a record of
- * the session in the lab's `reads/`. Nothing here sends anything: every report reaches the remote through
- * `HarmonyRemote.learnCode`, behind the learn rail, `assertLearnAllowed`.
+ * **The learn itself is the library's** on `@freeharmony-sdk/usb/write`, with the events and the outcome an
+ * application gets: a code from two presses that agree, `learnAgreedCode`, which the page and the script run, and one
+ * session alone, `learnOneCode`, which the script runs with `--once` to measure a single press. What is here is what
+ * only a bench does with them, a journal of every line and a record of each session in the lab's `reads/`, and for a
+ * learn of two presses a record of the run naming its sessions and which two agreed. Nothing here sends anything:
+ * every report reaches the remote through `HarmonyRemote.learnCode`, behind the learn rail, `assertLearnAllowed`.
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { listHarmony, openHarmony, type Transport } from '@freeharmony-sdk/usb';
 import {
   LearnRunRefused,
+  learnAgreedCode,
   learnOneCode,
+  type AgreedLearnEvent,
+  type AgreedLearnRunResult,
   type LearnEvent,
   type LearnOptions,
   type LearnRunResult,
@@ -45,6 +50,8 @@ export interface LearnAndFile {
   readonly at?: Date;
   /** Where each line goes besides the journal; standard output, when not given. */
   readonly print?: (line: string) => void;
+  /** How long after the session opens the person is asked to press, `LearnRun.pressAfterMs`: for a test. */
+  readonly pressAfterMs?: number;
   /**
    * Fields a caller adds to the session's record, asked for once the learn is over and before the record is
    * written: the page adds what the infrared monitor heard during the session.
@@ -104,6 +111,7 @@ export async function learnAndFile(options: LearnAndFile): Promise<LearnFiled> {
       line: say,
       ...(options.onEvent === undefined ? {} : { onEvent: options.onEvent }),
       ...(options.stop === undefined ? {} : { stop: options.stop }),
+      ...(options.pressAfterMs === undefined ? {} : { pressAfterMs: options.pressAfterMs }),
       session: {
         ...options.session,
         ...(options.waitMs === undefined ? {} : { waitMs: options.waitMs }),
@@ -127,12 +135,41 @@ export async function learnAndFile(options: LearnAndFile): Promise<LearnFiled> {
     return { result, ...(result.refusal === undefined ? {} : { refusal: result.refusal }), journal };
   }
 
-  // Everything the session read, as it came and when, and what was made of it: the reports are what a later reading
-  // of the words is checked against, so they are kept whole rather than as the capture alone.
-  const { session } = result;
-  const lost = session.disconnect;
   const record = `${base}.json`;
   const filed = {
+    ...sessionRecord(unit, result),
+    ...options.alongside?.(result),
+  };
+
+  writeFileSync(record, `${JSON.stringify(filed, null, 2)}\n`);
+  say(`filed as ${record}`);
+
+  return {
+    result,
+    ...(result.refusal === undefined ? {} : { refusal: result.refusal }),
+    journal,
+    record,
+  };
+
+}
+
+/**
+ * A session's record, the part every filed session has: the unit, the build, the session's ending and the run's result,
+ * every report as read with the milliseconds since the session started beside it in `reportsAtMs`, whether the learn
+ * was stopped early, the disconnect with its moment and the last report sent and read, the capture where the reports
+ * made one and the refusal where they did not. Only a result whose session ran has one.
+ */
+function sessionRecord(unit: string, result: LearnRunResult): Record<string, unknown> {
+
+  const session = result.session;
+
+  if (session === undefined) return {};
+
+  // Everything the session read, as it came and when, and what was made of it: the reports are what a later reading
+  // of the words is checked against, so they are kept whole rather than as the capture alone.
+  const lost = session.disconnect;
+
+  return {
     unit,
     firmware: result.firmware,
     skin: result.skin,
@@ -154,16 +191,205 @@ export async function learnAndFile(options: LearnAndFile): Promise<LearnFiled> {
     }),
     ...(result.capture === undefined ? {} : { capture: result.capture }),
     ...(result.refusal === undefined ? {} : { refusal: result.refusal }),
-    ...options.alongside?.(result),
+  };
+
+}
+
+/** When a session of a learn of two presses ran: from the end of the one before, or the run's start, to its own end. */
+export interface SessionWindow {
+  readonly from: Date;
+  readonly to: Date;
+}
+
+/** What a filed learn of two agreeing presses needs: `LearnAndFile`'s fields, with that learn's events and records. */
+export interface AgreedLearnAndFile extends Omit<LearnAndFile, 'onEvent' | 'alongside'> {
+  /** Told each of the learn's events, `AgreedLearnRun.onEvent`. */
+  readonly onEvent?: (event: AgreedLearnEvent) => void;
+  /**
+   * Fields a caller adds to each session's record, asked for once the learn is over, with when the session ran: the
+   * page adds what the infrared monitor heard in that time.
+   */
+  readonly alongsideSession?: (
+    result: LearnRunResult,
+    window: SessionWindow,
+  ) => Readonly<Record<string, unknown>>;
+  /** Fields a caller adds to the run's record, with every session's window in order. */
+  readonly alongside?: (
+    result: AgreedLearnRunResult,
+    windows: readonly SessionWindow[],
+  ) => Readonly<Record<string, unknown>>;
+}
+
+/** What a learn of two agreeing presses came to: its result where it got that far, and the files it wrote. */
+export interface AgreedLearnFiled {
+  readonly result?: AgreedLearnRunResult;
+  readonly refusal?: string;
+  readonly journal: string;
+  /** Each session's record, in order, written for every session that ran. */
+  readonly sessions: readonly string[];
+  /** The run's record, written whenever a session ran. */
+  readonly record?: string;
+}
+
+/**
+ * A code learned from two presses that agree, and its filing: the journal always, one record per session as a single
+ * learn files it, `<stamp>-<unit>-learn-<n>.json` with the session's number, when it ran and which press it counted
+ * as, and the run's record, `<stamp>-<unit>-learn-run.json`, naming every session's record with its result and press,
+ * the two presses that agreed and which was kept, the kept capture, and whatever `alongside` adds.
+ *
+ * **The moments are the bench's**, taken as the learn's events arrive: when each session began, from the end of the
+ * one before, and when the person was told to press, so a later reading can put the presses the monitor heard beside
+ * the session they fell in.
+ */
+export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<AgreedLearnFiled> {
+
+  const { unit, commit, lab } = options;
+  const at = options.at ?? new Date();
+  const print = options.print ?? ((line: string) => process.stdout.write(`${line}\n`));
+
+  // The stamp the other bench scripts name their files by, to the second; the sessions of one run share it.
+  const stamp = at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const reads = join(lab, 'reads');
+  mkdirSync(reads, { recursive: true });
+
+  const base = join(reads, `${stamp}-${unit}-learn`);
+  const journal = `${base}-journal.txt`;
+
+  const say = (line: string): void => {
+    print(line);
+    appendFileSync(journal, `${line}\n`);
+  };
+
+  // Each session's window and the moment its person was told to press, by session number, as the events come.
+  const windows: SessionWindow[] = [];
+  const pressNowAt: (Date | undefined)[] = [];
+  let since = at;
+
+  const watch = (event: AgreedLearnEvent): void => {
+    if (event.kind === 'session' && event.event.kind === 'attention' && event.event.attention === 'press-now') {
+      pressNowAt[event.session - 1] = new Date();
+    }
+
+    if (event.kind === 'session' && event.event.kind === 'outcome') {
+      const to = new Date();
+      windows[event.session - 1] = { from: since, to };
+      since = to;
+    }
+
+    options.onEvent?.(event);
+  };
+
+  say(`${commit ? 'commit' : 'dry run, reads only'}: a learn of two presses that agree on ${unit}`);
+
+  let result: AgreedLearnRunResult;
+
+  try {
+    result = await learnAgreedCode({
+      unit,
+      permittedUnit: options.permittedUnit,
+      open: options.open,
+      commit,
+      line: say,
+      onEvent: watch,
+      ...(options.stop === undefined ? {} : { stop: options.stop }),
+      ...(options.pressAfterMs === undefined ? {} : { pressAfterMs: options.pressAfterMs }),
+      session: {
+        ...options.session,
+        ...(options.waitMs === undefined ? {} : { waitMs: options.waitMs }),
+      },
+    });
+  } catch (error: unknown) {
+    if (!(error instanceof LearnRunRefused)) throw error;
+
+    say(`refused: ${error.message}`);
+
+    return {
+      refusal: error.message,
+      journal,
+      sessions: [],
+    };
+  }
+
+  if (!commit) {
+    say('pass --commit with HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1 to learn');
+
+    return {
+      result,
+      journal,
+      sessions: [],
+    };
+  }
+
+  // A session that ran past the last window seen, which only a learn that ended inside one leaves, ends now.
+  const windowOf = (index: number): SessionWindow => windows[index] ?? {
+    from: since,
+    to: new Date(),
+  };
+
+  // Each session as a single learn files it, with its number, its moments and the press it counted as.
+  const sessions = result.sessions.map((one, index) => {
+    const record = `${base}-${index + 1}.json`;
+    const window = windowOf(index);
+    const told = pressNowAt[index];
+    const filed = {
+      session: index + 1,
+      startedAt: window.from.toISOString(),
+      endedAt: window.to.toISOString(),
+      ...(told === undefined ? {} : { pressNowAt: told.toISOString() }),
+      ...(one.press === undefined ? {} : { press: one.press }),
+      ...(one.agreesWith === undefined ? {} : { agreesWith: one.agreesWith }),
+      ...sessionRecord(unit, one.result),
+      ...options.alongsideSession?.(one.result, window),
+    };
+
+    writeFileSync(record, `${JSON.stringify(filed, null, 2)}\n`);
+    say(`session ${index + 1} filed as ${record}`);
+
+    return record;
+  });
+
+  if (sessions.length === 0) {
+    return {
+      result,
+      ...(result.outcome.result === 'agreed' ? {} : { refusal: result.outcome.message }),
+      journal,
+      sessions,
+    };
+  }
+
+  const { outcome } = result;
+  const kept = result.sessions.findIndex((one) => one.press !== undefined && one.press === outcome.kept);
+  const record = `${base}-run.json`;
+  const filed = {
+    unit,
+    firmware: result.firmware,
+    skin: result.skin,
+    result: outcome.result,
+    message: outcome.message,
+    presses: outcome.presses,
+    sessions: result.sessions.map((one, index) => ({
+      session: index + 1,
+      record: basename(sessions[index] ?? ''),
+      result: one.result.outcome.result,
+      ...(one.press === undefined ? {} : { press: one.press }),
+      ...(one.agreesWith === undefined ? {} : { agreesWith: one.agreesWith }),
+    })),
+    ...(outcome.agreed === undefined ? {} : { agreed: outcome.agreed }),
+    ...(outcome.kept === undefined ? {} : { kept: outcome.kept }),
+    ...(kept === -1 ? {} : { keptRecord: basename(sessions[kept] ?? '') }),
+    ...(outcome.stopLearn === undefined ? {} : { stopLearn: outcome.stopLearn }),
+    ...(result.capture === undefined ? {} : { capture: result.capture }),
+    ...options.alongside?.(result, result.sessions.map((_, index) => windowOf(index))),
   };
 
   writeFileSync(record, `${JSON.stringify(filed, null, 2)}\n`);
-  say(`filed as ${record}`);
+  say(`the run filed as ${record}`);
 
   return {
     result,
-    ...(result.refusal === undefined ? {} : { refusal: result.refusal }),
+    ...(outcome.result === 'agreed' ? {} : { refusal: outcome.message }),
     journal,
+    sessions,
     record,
   };
 

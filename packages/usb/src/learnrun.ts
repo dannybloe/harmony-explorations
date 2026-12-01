@@ -210,8 +210,11 @@ const PHASE_WORDS: Readonly<Record<LearnPhase, string>> = {
   'stop learn': 'sending the remote back from the learn screen',
 };
 
+/** The results whose outcome carries words of its own, or none. */
+type OwnWords = 'captured' | 'not-captured' | 'not-a-code' | 'disconnected';
+
 /** The sentence an outcome carries for each result but those whose words are their own. */
-const MESSAGES: Readonly<Record<Exclude<LearnResult, 'captured' | 'not-captured' | 'not-a-code' | 'disconnected'>, string>> = {
+const MESSAGES: Readonly<Record<Exclude<LearnResult, OwnWords>, string>> = {
   'nothing-heard': 'Nothing was heard while the remote listened.',
   stopped: 'Stopped before anything was heard.',
   'stop-unanswered': 'The remote did not answer the stop: it had already left the learn, and nothing more was sent to it.',

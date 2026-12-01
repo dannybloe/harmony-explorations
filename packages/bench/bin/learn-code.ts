@@ -1,29 +1,31 @@
 /**
- * Learn one infrared code through a Harmony 650 on the bench, and file what its receiver heard in the lab.
+ * Learn an infrared code through a Harmony 650 on the bench, and file what its receiver heard in the lab.
  *
  *   node packages/bench/bin/learn-code.ts --unit h650
- *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit h650 --commit
+ *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit h650 --commit [--once]
  *
  * **Without `--commit` it only reads**: the remote's version and its identity block, the unit judged against the lab's
  * record, and what a learn would send said in words. Nothing that is not a read reaches the remote.
  *
- * **With `--commit`** it runs one learn session, the library's `learnOneCode`: the start, every report the remote
- * sends until a key has been heard at its receiver and a moment after, and the stop, answered `F0 70`. It prints the capture, the
- * carrier and every flash and pause, and files the session in the lab's `reads/`, the reports as they came and the
- * capture, beside the journal of every line it printed. `--wait <seconds>` is how long it waits for a key, 30 when not
- * given. The session needs both switches, the unit the lab's record names and a build the session was read in, which
- * `assertLearnAllowed` judges before each of its two reports; a refusal at the start is printed as the run's refusal,
- * and the remote never entered a session.
+ * **With `--commit`** it learns a code from two presses that agree, the library's `learnAgreedCode`, decision 61: one
+ * session after another, each start learn, `0x70`, every report the remote sends until a key has been heard at its
+ * receiver and a moment after, `0x80` and stop learn, until the first frames of two presses agree. It prints, on a line
+ * of its own, what the person at the remote is to do: which press it asks for, "Wait" as each session opens and "Press"
+ * once the remote listens; and files each session in the lab's `reads/`, the reports as they came and the capture, a
+ * record of the run naming its sessions and which two agreed, and the journal of every line it printed. With `--once`
+ * it runs one session alone, `learnOneCode`, filed as before, to measure a single press. `--wait <seconds>` is how
+ * long a session waits for a key, 30 when not given. Each session needs both switches, the unit the lab's record names
+ * and a build the session was read in, which `assertLearnAllowed` judges before each of its reports; a refusal at the
+ * start is printed as the run's refusal, and the remote never entered a session.
  *
- * **How to run it, and why in that order.** The remote reports the carrier only for the first flash its receiver hears
- * after it is put on the cable, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code": take it off
- * the cable and put it back, keep every other remote away from its receiver, start the run, and press the original
- * remote's key once, briefly, pointed at the receiver. A second learn needs the cable taken out and put back again.
+ * **How to run it.** Keep every other remote away from the receiver, start the run, and press the original remote's key
+ * once, briefly, pointed at the receiver, each time the script says to press. No replug is needed between sessions:
+ * every session opens on the carrier's words, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
  *
  * Every line it prints is also appended to the journal, which is the writer's journal rule: a session's record is
  * what is left when a run goes wrong. A session whose connection fails is filed too, with the moment it failed and
- * the last report sent and read, and nothing is sent after it. The learn is the library's, `learnOneCode`, and its
- * filing the bench's, `learnAndFile`, which the bench's learn page calls as well, so both file alike.
+ * the last report sent and read, and nothing is sent after it. The learn is the library's and its filing the bench's,
+ * `learnAgreedAndFile` and `learnAndFile`, which the bench's learn page calls as well, so both file alike.
  */
 import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -31,23 +33,23 @@ import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { unitIdentityFromText } from '@freeharmony-sdk/usb';
 import { LEARN_UNITS } from '@freeharmony-sdk/usb/write';
 
-import { learnAndFile, openSoleHarmony } from '../src/learnfile.ts';
+import { learnAgreedAndFile, learnAndFile, openSoleHarmony } from '../src/learnfile.ts';
 
 async function main(): Promise<void> {
   const cli = commandLine({
     usage: [
       'usage: node packages/bench/bin/learn-code.ts --unit <label> [--wait <seconds>]',
-      '       HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit <label> --commit',
-      `The units: ${Object.keys(LEARN_UNITS).join(', ')}. Take the remote off the cable and put it back first.`,
+      '       HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit <label> --commit [--once]',
+      `The units: ${Object.keys(LEARN_UNITS).join(', ')}. A code is kept once two presses agree; --once runs one session.`,
     ].join('\n'),
     values: ['unit', 'wait'],
-    flags: ['commit'],
+    flags: ['commit', 'once'],
   });
 
   const unit = cli.value('unit');
   const waitText = cli.value('wait');
 
-  if (unit === undefined) fail('usage: learn-code.ts --unit <label> [--wait <seconds>] [--commit]');
+  if (unit === undefined) fail('usage: learn-code.ts --unit <label> [--wait <seconds>] [--commit] [--once]');
 
   const waitSeconds = waitText === undefined ? undefined : Number(waitText);
 
@@ -61,16 +63,40 @@ async function main(): Promise<void> {
 
   if (stored === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
 
-  const filed = await learnAndFile({
+  const run = {
     unit,
     permittedUnit: unitIdentityFromText(stored),
     commit: cli.flag('commit'),
     lab: LAB,
     ...(waitSeconds === undefined ? {} : { waitMs: waitSeconds * 1000 }),
     open: openSoleHarmony,
-    // What the person at the remote is told, on a line of its own: wait as the session opens, press once it listens.
+  };
+
+  // What the person at the remote is told, on a line of its own: wait as the session opens, press once it listens.
+  const tell = (message: string): void => {
+    process.stdout.write(`\n>>> ${message}\n\n`);
+  };
+
+  if (cli.flag('once')) {
+    const filed = await learnAndFile({
+      ...run,
+      onEvent: (event) => {
+        if (event.kind === 'attention') tell(event.message);
+      },
+    });
+
+    if (filed.refusal !== undefined) process.exitCode = 1;
+
+    return;
+  }
+
+  // And which press is asked for, before each session, and how each press compared.
+  const filed = await learnAgreedAndFile({
+    ...run,
     onEvent: (event) => {
-      if (event.kind === 'attention') process.stdout.write(`\n>>> ${event.message}\n\n`);
+      if (event.kind === 'press' || event.kind === 'compared') tell(event.message);
+      if (event.kind === 'session' && event.event.kind === 'attention') tell(event.event.message);
+      if (event.kind === 'outcome') tell(event.outcome.message);
     },
   });
 

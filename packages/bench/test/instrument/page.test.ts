@@ -30,8 +30,10 @@ import { Bench, type BenchDeps } from '../../src/bench.ts';
 import { HOST, createServer } from '../../src/server.ts';
 import { IrMonitor, type HeardFrame } from '../../src/irmonitor.ts';
 import { IrSessions } from '../../src/irsession.ts';
+import type { AgreedLearnEvent, LearnAgain, LearnEvent, LearnResult } from '@freeharmony-sdk/usb/write';
+
 import { LearnBench } from '../../src/learnbench.ts';
-import type { LearnAndFile, LearnFiled } from '../../src/learnfile.ts';
+import type { AgreedLearnAndFile, AgreedLearnFiled } from '../../src/learnfile.ts';
 
 /** The page itself, which is what this test is about, so it is served from the source tree. */
 const WEB_ROOT = new URL('../../web', import.meta.url).pathname;
@@ -312,46 +314,138 @@ test('the infrared page shows one mode at a time, and a test is a checklist that
   }
 });
 
-test('the learn page says to wait and then to press the key, stops on Stop, and shows the capture beside the monitor', irSkip, async () => {
-  // **No remote and no rail here**: the learn is handed in, a stand in for `learnAndFile` that tells the page the
-  // events the SDK's learn tells and ends with a capture once Stop is pressed. What is tested is the page: the words
-  // it shows while a learn runs, that Stop reaches the learn, and the outcome beside the monitor's frame.
+test('the learn page asks for each press, says to wait and then to press, asks again when a press is no use, shows the kept code beside the monitor, and stops on Stop', irSkip, async () => {
+  // **No remote and no rail here**: the learn is handed in, a stand in for `learnAgreedAndFile` that tells the page the
+  // events the SDK's learn of two agreeing presses tells, one step at a time as the test lets it. What is tested is the
+  // page: the words it shows while a learn runs, press 1 of 2, wait, press now, nothing heard, not a code, these two
+  // differ, the kept code beside the monitor's frame, and, in a second learn, that Stop reaches the learn.
   const NEC = [9000, 4500];
   for (const byte of [0x04, 0xfb, 0x08, 0xf7]) {
     for (let bit = 0; bit < 8; bit += 1) NEC.push(560, (byte >> bit) & 1 ? 1690 : 560);
   }
   NEC.push(560);
 
-  let pressNow: () => void = () => {};
-  const pretend = async (options: LearnAndFile): Promise<LearnFiled> => {
-    options.onEvent?.({ kind: 'phase', phase: 'identify' });
-    options.onEvent?.({ kind: 'phase', phase: 'waiting' });
-    options.onEvent?.({ kind: 'attention', attention: 'wait', message: 'Wait: the remote is getting ready to listen.' });
-    // The wait before the key is asked for, held until the page has shown it.
-    await new Promise<void>((done) => { pressNow = done; });
-    options.onEvent?.({ kind: 'attention', attention: 'press-now', message: 'Press the key on the original remote now.' });
-    await new Promise<void>((done) => options.stop?.addEventListener('abort', () => done()));
-    const capture = {
-      carrierHz: 37999,
-      periodUs: 26.3,
-      edges: 342,
-      durations: NEC,
-      quietAfterUs: 0,
-      cutInAFlash: false,
+  const capture = {
+    carrierHz: 37999,
+    periodUs: 26.3,
+    edges: 342,
+    durations: NEC,
+    quietAfterUs: 0,
+    cutInAFlash: false,
+  };
+
+  // Each step of the pretend learn waits here until the test has seen what the page shows and lets it go on.
+  let next: () => void = () => {};
+  const step = (): Promise<void> => new Promise<void>((done) => { next = done; });
+  let learns = 0;
+
+  const pretend = async (options: AgreedLearnAndFile): Promise<AgreedLearnFiled> => {
+    const tell = (event: AgreedLearnEvent): void => options.onEvent?.(event);
+    const inSession = (session: number, event: LearnEvent): void => tell({ kind: 'session', session, event });
+    const press = (pressed: number, message: string, again?: LearnAgain): void => tell({
+      kind: 'press',
+      press: pressed,
+      of: Math.max(2, pressed),
+      ...(again === undefined ? {} : { again }),
+      message,
+    });
+    const opens = (session: number): void => {
+      inSession(session, { kind: 'phase', phase: 'waiting' });
+      inSession(session, { kind: 'attention', attention: 'wait', message: 'Wait: the remote is getting ready to listen.' });
+    };
+    const ends = (session: number, result: LearnResult): void => {
+      inSession(session, { kind: 'outcome', outcome: { result } });
+    };
+
+    learns += 1;
+    press(1, 'Press 1 of 2.');
+    inSession(1, { kind: 'phase', phase: 'identify' });
+    opens(1);
+
+    // The second learn is stopped from the page while it waits.
+    if (learns === 2) {
+      await new Promise<void>((done) => options.stop?.addEventListener('abort', () => done()));
+      ends(1, 'stopped');
+
+      const outcome = {
+        result: 'stopped' as const,
+        message: 'Stopped before two presses agreed, so no code was kept.',
+        presses: 0,
+        sessions: 1,
+      };
+      tell({ kind: 'outcome', outcome });
+
+      return {
+        result: { firmware: '0.2', skin: 72, sessions: [], outcome },
+        journal: '/lab/reads/journal.txt',
+        sessions: [],
+      };
+    }
+
+    await step();
+    inSession(1, { kind: 'attention', attention: 'press-now', message: 'Press the key on the original remote now.' });
+    await step();
+    ends(1, 'captured');
+    tell({ kind: 'compared', press: 1, agreesWith: [], message: 'Press 1 heard.' });
+    press(2, 'Press 2 of 2.');
+    opens(2);
+    ends(2, 'nothing-heard');
+    press(2, 'Nothing heard, press again: 2 of 2.', 'nothing-heard');
+    opens(3);
+    await step();
+    ends(3, 'not-a-code');
+    press(2, 'Not a code, press again: 2 of 2.', 'not-a-code');
+    opens(4);
+    await step();
+    ends(4, 'captured');
+    tell({ kind: 'compared', press: 2, agreesWith: [], message: 'Press 2 differs from press 1.' });
+    press(3, 'These two differ, press once more.', 'differ');
+    opens(5);
+    await step();
+    ends(5, 'captured');
+    tell({ kind: 'compared', press: 3, agreesWith: [1], message: 'Press 3 agrees with press 1.' });
+
+    const session = (result: LearnResult, pressed?: number) => ({
+      result: { firmware: '0.2', skin: 72, outcome: { result } },
+      ...(pressed === undefined ? {} : { press: pressed }),
+    });
+    const outcome = {
+      result: 'agreed' as const,
+      message: 'Presses 1 and 3 agree; the code of press 1 is kept.',
+      capture,
+      agreed: [1, 3] as const,
+      kept: 1,
+      presses: 3,
+      sessions: 5,
     };
     const result = {
       firmware: '0.2',
       skin: 72,
+      sessions: [
+        session('captured', 1),
+        session('nothing-heard'),
+        session('not-a-code'),
+        session('captured', 2),
+        session('captured', 3),
+      ],
       capture,
-      outcome: { result: 'captured' as const, capture },
+      outcome,
     };
-    options.alongside?.(result);
-    options.onEvent?.({ kind: 'outcome', outcome: result.outcome });
-    return { result, journal: '/lab/reads/journal.txt', record: '/lab/reads/learn.json' };
+
+    // Every session ran while the monitor's frame was heard, so the kept one's window holds it.
+    const always = { from: new Date(0), to: new Date(Date.now() + 600_000) };
+    options.alongside?.(result, result.sessions.map(() => always));
+    tell({ kind: 'outcome', outcome });
+
+    return {
+      result,
+      journal: '/lab/reads/journal.txt',
+      sessions: [1, 2, 3, 4, 5].map((n) => `/lab/reads/learn-${n}.json`),
+      record: '/lab/reads/learn-run.json',
+    };
   };
 
-  // The frame the monitor heard during the session, the same NEC code, stamped as it is asked for, which is inside the
-  // session since it is asked for as the learn ends.
+  // The frame the monitor heard, the same NEC code, stamped as it is asked for.
   const heard = (): HeardFrame => ({
     seq: 1,
     at: new Date().toISOString(),
@@ -404,23 +498,43 @@ test('the learn page says to wait and then to press the key, stops on Stop, and 
       'the page did not show what is on the cable');
     assert.match(await page.locator('#aim').textContent() ?? '', /No replug is needed/);
 
+    const shows = async (press: string, state: string): Promise<void> => {
+      await until(async () => (await page.locator('#press').textContent() ?? '') === press
+        && (await page.locator('#state').textContent() ?? '') === state,
+      `the page did not show "${press}" and "${state}"`);
+    };
+
     await page.getByRole('button', { name: 'Start learning' }).click();
     // Wait first, and press now only once the learn says so.
-    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Wait: do not press yet',
-      'the page did not say to wait');
-    pressNow();
-    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Press the key now',
-      'the page did not say to press');
+    await shows('Press 1 of 2.', 'Wait: do not press yet');
     assert.equal(await page.getByRole('button', { name: 'Start learning' }).isDisabled(), true);
+    next();
+    await shows('Press 1 of 2.', 'Press the key now');
+    next();
+    await shows('Nothing heard, press again: 2 of 2.', 'Wait: do not press yet');
+    assert.equal(await page.locator('#compared').textContent(), 'Press 1 heard.');
+    next();
+    await shows('Not a code, press again: 2 of 2.', 'Wait: do not press yet');
+    next();
+    await shows('These two differ, press once more.', 'Wait: do not press yet');
+    assert.equal(await page.locator('#compared').textContent(), 'Press 2 differs from press 1.');
+    next();
 
-    await page.getByRole('button', { name: 'Stop' }).click();
     await until(async () => await page.locator('#outcome').isVisible(), 'the outcome never showed');
     const table = await page.locator('#outcome-table').textContent() ?? '';
-    assert.match(await page.locator('#outcome-message').textContent() ?? '', /^Captured/);
+    assert.match(await page.locator('#outcome-message').textContent() ?? '', /^Kept\. Presses 1 and 3 agree/);
+    assert.match(table, /1 and 3 agree, press 1 kept/);
     assert.match(table, /37999 Hz/);
     assert.match(table, /34/);
     assert.match(table, /20df10ef, 32 bits/);
     assert.match(table, /yes: the capture reads as the number the monitor heard/);
+
+    // A second learn, stopped while it waits.
+    await page.getByRole('button', { name: 'Start learning' }).click();
+    await shows('Press 1 of 2.', 'Wait: do not press yet');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await until(async () => (await page.locator('#outcome-message').textContent() ?? '').startsWith('Stopped'),
+      'a stopped learn did not say so');
 
     assert.deepEqual(complaints, [], 'the browser complained');
   } finally {

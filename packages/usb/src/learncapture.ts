@@ -36,8 +36,8 @@ export const FRAME_GAP_US = 20_000;
  * @privateRemarks
  * Chosen from what the bench Harmony 650 on 0.2 brought back broken: a single flash of 525 microseconds and then
  * silence, where the LG TV's Mute was pressed; and twice a first frame of two flashes, about 8950 and 563 microseconds
- * with a pause of about 2245 between, the shape of the LG code's repeat frame, with nothing of the frame it repeats. The shortest whole first frame
- * measured held 18 flashes, the KPN box's 35 flashes and pauses. Three is the lowest count above both broken shapes, so
+ * with a pause of about 2245 between, the shape of the LG code's repeat frame, with nothing of the frame it repeats.
+ * The shortest whole first frame measured held 18 flashes, the KPN box's 35 flashes and pauses. Three is the lowest count above both broken shapes, so
  * nothing is turned away that was not measured broken; a capture of a few more flashes that is still not a whole code,
  * a frame fading out or one caught part way, is what the comparison of two captures catches, `capturesAgree`.
  */
@@ -79,7 +79,7 @@ export const AGREE_US = 100;
  */
 export const AGREE_CARRIER_SHARE = 0.01;
 
-/** The flashes and pauses of a capture's first frame: from its first flash up to the first pause over `FRAME_GAP_US`. */
+/** The flashes and pauses of a capture's first frame: from its first flash to the first pause over `FRAME_GAP_US`. */
 export function firstFrame(capture: Pick<LearnCapture, 'durations'>): readonly number[] {
 
   const { durations } = capture;

@@ -2,10 +2,10 @@
  * The learn page's half on the server: one learn at a time on a bench unit, started and stopped from the page, its
  * events kept as the latest of each kind, and its outcome shown beside what the infrared monitor heard meanwhile.
  *
- * **No learn logic of its own.** The learn is the SDK's, `learnOneCode` through `learnAndFile`, with the events and
- * the outcome an application gets, and a capture's numbers are the codec's, `captureNumbers`. What is here is what a
- * bench adds: which unit and which switches, the lab's record of the unit, the Flirc's frame heard during the session,
- * the comparison of the two, and the filing.
+ * **No learn logic of its own.** The learn is the SDK's, a code from two presses that agree, `learnAgreedCode`
+ * through `learnAgreedAndFile`, with the events and the outcome an application gets, and a capture's numbers are the
+ * codec's, `captureNumbers`. What is here is what a bench adds: which unit and which switches, the lab's record of the
+ * unit, the Flirc's frame heard during each session, the comparison of the kept code with it, and the filing.
  *
  * **What reaches a remote from here** is a learn through `HarmonyRemote.learnCode`, behind the learn rail, and nothing
  * else: before a learn starts the page only enumerates, which opens nothing, and while one runs it does not even do
@@ -16,10 +16,12 @@ import { captureNumbers } from '@freeharmony-sdk/config';
 import type { Transport } from '@freeharmony-sdk/usb';
 import {
   LEARN_UNITS,
+  type AgreedLearnEvent,
+  type AgreedLearnOutcome,
+  type AgreedLearnRunResult,
+  type LearnAgain,
   type LearnAttention,
   type LearnDisconnect,
-  type LearnEvent,
-  type LearnOutcome,
   type LearnOptions,
   type LearnRunPhase,
   type LearnRunResult,
@@ -27,7 +29,12 @@ import {
 
 import type { AttachedRemote } from './bench.ts';
 import type { HeardFrame } from './irmonitor.ts';
-import { learnAndFile, type LearnAndFile, type LearnFiled } from './learnfile.ts';
+import {
+  learnAgreedAndFile,
+  type AgreedLearnAndFile,
+  type AgreedLearnFiled,
+  type SessionWindow,
+} from './learnfile.ts';
 
 /** What the learn page is given, each part injected so the whole of it runs against a fake learner in a test. */
 export interface LearnBenchDeps {
@@ -46,8 +53,8 @@ export interface LearnBenchDeps {
   /** The frames the monitor heard lately, oldest first. */
   heard(): readonly HeardFrame[];
   now(): Date;
-  /** The learn and its filing; `learnAndFile`, unless a test hands in its own. */
-  readonly learn?: (options: LearnAndFile) => Promise<LearnFiled>;
+  /** The learn and its filing; `learnAgreedAndFile`, unless a test hands in its own. */
+  readonly learn?: (options: AgreedLearnAndFile) => Promise<AgreedLearnFiled>;
   /** Passed on to the session: its times, for a test. */
   readonly session?: LearnOptions;
   /** How long a learn waits for a key, in milliseconds; the session's own default when not given. */
@@ -67,8 +74,14 @@ export interface MonitorHeard {
 
 /** A learn's outcome as the page shows it. */
 export interface LearnOutcomeView {
-  readonly result: LearnOutcome['result'] | 'error';
+  readonly result: AgreedLearnOutcome['result'] | 'error';
   readonly message?: string;
+  /** The two presses that agree and the one kept, on `agreed`. */
+  readonly agreed?: AgreedLearnOutcome['agreed'];
+  readonly kept?: number;
+  /** How many presses were heard as codes, and how many sessions ran. */
+  readonly presses?: number;
+  readonly sessions?: number;
   /** The capture in three numbers: the carrier, how many flashes, and how long from the first flash to the last. */
   readonly capture?: {
     readonly carrierHz: number;
@@ -77,19 +90,28 @@ export interface LearnOutcomeView {
   };
   readonly disconnect?: Pick<LearnDisconnect, 'during' | 'operation' | 'atMs' | 'sinceLastReportMs'>;
   /** Stop learn unanswered or refused: the remote may still show "Ready to learn" until it is taken off the cable. */
-  readonly stopLearn?: LearnOutcome['stopLearn'];
-  /** What the monitor heard during the session, where it heard a command. */
+  readonly stopLearn?: AgreedLearnOutcome['stopLearn'];
+  /** What the monitor heard during the kept press's session, where it heard a command. */
   readonly monitor?: MonitorHeard;
-  /** The numbers the capture reads as, through the codec's own reader, on a capture. */
+  /** The numbers the kept code reads as, through the codec's own reader. */
   readonly captureNumbers?: readonly string[];
   /**
    * Whether the capture reads as the number the monitor heard, on a capture and a monitor frame with a number; absent
    * where either has none, since then there is nothing to compare.
    */
   readonly agrees?: boolean;
-  /** The lab files the learn went into. */
+  /** The lab files the learn went into: the run's record, and each session's. */
   readonly record?: string;
+  readonly sessionRecords?: readonly string[];
   readonly journal?: string;
+}
+
+/** The press a learn asked for last: which, of how many, why again where it was, and the line a person reads. */
+export interface PressView {
+  readonly press: number;
+  readonly of: number;
+  readonly again?: LearnAgain;
+  readonly message: string;
 }
 
 /** What the page shows: whether it may learn, what is on the cable, the learn in progress, and the last outcome. */
@@ -107,7 +129,14 @@ export interface LearnView {
   readonly phase?: LearnRunPhase;
   /** The latest thing the learn asked of a person, with its words. */
   readonly attention?: { readonly attention: LearnAttention; readonly message: string };
-  /** How many reports the remote sent in this learn, and when the last came, since the session started. */
+  /** The press the learn asked for last, and the session it runs in. */
+  readonly press?: PressView;
+  readonly session?: number;
+  /** How many presses were heard as codes so far. */
+  readonly heardAsCodes: number;
+  /** The last press compared, in a sentence: heard, or agreeing with or differing from the ones before it. */
+  readonly compared?: string;
+  /** How many reports the remote sent in this session, and when the last came, since the session started. */
   readonly reports: number;
   readonly lastReportAtMs?: number;
   readonly outcome?: LearnOutcomeView;
@@ -126,6 +155,10 @@ export class LearnBench {
   private started: Date | undefined;
   private phase: LearnRunPhase | undefined;
   private attention: LearnView['attention'];
+  private press: PressView | undefined;
+  private session: number | undefined;
+  private heardAsCodes = 0;
+  private compared: string | undefined;
   private reports = 0;
   private lastReportAtMs: number | undefined;
   private outcome: LearnOutcomeView | undefined;
@@ -164,6 +197,10 @@ export class LearnBench {
       ...(this.started === undefined ? {} : { startedAt: this.started.toISOString() }),
       ...(this.phase === undefined ? {} : { phase: this.phase }),
       ...(this.attention === undefined ? {} : { attention: this.attention }),
+      ...(this.press === undefined ? {} : { press: this.press }),
+      ...(this.session === undefined ? {} : { session: this.session }),
+      heardAsCodes: this.heardAsCodes,
+      ...(this.compared === undefined ? {} : { compared: this.compared }),
       reports: this.reports,
       ...(this.lastReportAtMs === undefined ? {} : { lastReportAtMs: this.lastReportAtMs }),
       ...(this.outcome === undefined ? {} : { outcome: this.outcome }),
@@ -172,9 +209,9 @@ export class LearnBench {
   }
 
   /**
-   * Starts one learn on `unit` and returns at once; the learn runs on, and `view` follows it. Throws
-   * `LearnBenchError` while a learn runs, with the switches off, for a unit the library does not name, and where the
-   * lab has no record of the unit or no folder to file in.
+   * Starts a learn of two agreeing presses on `unit` and returns at once; the learn runs on, and `view` follows it.
+   * Throws `LearnBenchError` while a learn runs, with the switches off, for a unit the library does not name, and
+   * where the lab has no record of the unit or no folder to file in.
    */
   async start(unit: string): Promise<LearnView> {
 
@@ -202,6 +239,10 @@ export class LearnBench {
     this.started = this.deps.now();
     this.phase = undefined;
     this.attention = undefined;
+    this.press = undefined;
+    this.session = undefined;
+    this.heardAsCodes = 0;
+    this.compared = undefined;
     this.reports = 0;
     this.lastReportAtMs = undefined;
     this.outcome = undefined;
@@ -209,21 +250,39 @@ export class LearnBench {
     this.deps.listen();
 
     const from = this.started;
-    const learn = this.deps.learn ?? learnAndFile;
+    const learn = this.deps.learn ?? learnAgreedAndFile;
 
-    // The monitor's frame is read once, when the learn is over, and the same answer goes into the record and the view.
-    let monitor: MonitorHeard | undefined;
-    let numbers: string[] | undefined;
-    const compare = (result: LearnRunResult): Record<string, unknown> => {
-      monitor = firstCommandHeard(this.deps.heard(), from, this.deps.now());
-      // Only a capture that holds a code is read for numbers: what a capture that holds none reads as says nothing.
-      numbers = result.capture === undefined || result.outcome.result !== 'captured'
+    // What the monitor heard while one session ran, and what its capture reads as, where it holds a code: what a
+    // capture that holds none reads as says nothing.
+    const heardIn = (result: LearnRunResult, window: SessionWindow): Record<string, unknown> => {
+      const heard = firstCommandHeard(this.deps.heard(), window.from, window.to);
+      const read = result.capture === undefined || result.outcome.result !== 'captured'
         ? undefined
         : captureNumbers(result.capture);
 
       return {
+        ...(heard === undefined ? {} : { monitor: heard }),
+        ...(read === undefined ? {} : { captureNumbers: read }),
+        ...agreement(read, heard),
+      };
+    };
+
+    // The kept code beside what the monitor heard in its session, read once, when the learn is over, and the same
+    // answer goes into the run's record and the view.
+    let monitor: MonitorHeard | undefined;
+    let numbers: string[] | undefined;
+    const compare = (result: AgreedLearnRunResult, windows: readonly SessionWindow[]): Record<string, unknown> => {
+      const kept = result.sessions.findIndex((one) => one.press !== undefined && one.press === result.outcome.kept);
+      const window = windows[kept];
+
+      if (result.capture === undefined || window === undefined) return {};
+
+      monitor = firstCommandHeard(this.deps.heard(), window.from, window.to);
+      numbers = captureNumbers(result.capture);
+
+      return {
         ...(monitor === undefined ? {} : { monitor }),
-        ...(numbers === undefined ? {} : { captureNumbers: numbers }),
+        captureNumbers: numbers,
         ...agreement(numbers, monitor),
       };
     };
@@ -238,6 +297,7 @@ export class LearnBench {
       print: () => {},
       stop: this.stopper.signal,
       onEvent: (event) => this.take(event),
+      alongsideSession: heardIn,
       alongside: compare,
       ...(this.deps.waitMs === undefined ? {} : { waitMs: this.deps.waitMs }),
       ...(this.deps.session === undefined ? {} : { session: this.deps.session }),
@@ -255,15 +315,13 @@ export class LearnBench {
         return;
       }
 
-      // A dry run is never made here, so every result reached a session or was refused at its start.
-      if (monitor === undefined && numbers === undefined) compare(filed.result!);
-
       this.outcome = {
         ...viewOf(outcome),
         ...(monitor === undefined ? {} : { monitor }),
         ...(numbers === undefined ? {} : { captureNumbers: numbers }),
         ...agreement(numbers, monitor),
         ...(filed.record === undefined ? {} : { record: filed.record }),
+        sessionRecords: filed.sessions,
         journal: filed.journal,
       };
     }, (error: unknown) => {
@@ -287,36 +345,66 @@ export class LearnBench {
   }
 
   /** One event of the learn, kept as the latest of its kind. */
-  private take(event: LearnEvent): void {
+  private take(event: AgreedLearnEvent): void {
 
-    if (event.kind === 'phase') this.phase = event.phase;
-
-    if (event.kind === 'attention') {
-      this.attention = {
-        attention: event.attention,
+    // A press asked for: a session is about to start, so what the one before showed is cleared.
+    if (event.kind === 'press') {
+      this.press = {
+        press: event.press,
+        of: event.of,
+        ...(event.again === undefined ? {} : { again: event.again }),
         message: event.message,
       };
+      this.attention = undefined;
+      this.reports = 0;
+      this.lastReportAtMs = undefined;
     }
 
-    if (event.kind === 'report') {
-      this.reports += 1;
-      this.lastReportAtMs = event.atMs;
+    if (event.kind === 'compared') {
+      this.heardAsCodes = event.press;
+      this.compared = event.message;
     }
 
     if (event.kind === 'outcome') this.attention = undefined;
+
+    if (event.kind !== 'session') return;
+
+    // A session's own events: its phase, what a person must do, and its reports.
+    const inner = event.event;
+    this.session = event.session;
+
+    if (inner.kind === 'phase') this.phase = inner.phase;
+
+    if (inner.kind === 'attention') {
+      this.attention = {
+        attention: inner.attention,
+        message: inner.message,
+      };
+    }
+
+    if (inner.kind === 'report') {
+      this.reports += 1;
+      this.lastReportAtMs = inner.atMs;
+    }
+
+    if (inner.kind === 'outcome') this.attention = undefined;
 
   }
 
 }
 
-/** The SDK's outcome as the page shows it: the capture in three numbers, the disconnect without its bytes. */
-function viewOf(outcome: LearnOutcome): LearnOutcomeView {
+/** The SDK's outcome as the page shows it: the kept code in three numbers, the disconnect without its bytes. */
+function viewOf(outcome: AgreedLearnOutcome): LearnOutcomeView {
 
   const { capture, disconnect } = outcome;
 
   return {
     result: outcome.result,
-    ...(outcome.message === undefined ? {} : { message: outcome.message }),
+    message: outcome.message,
+    ...(outcome.agreed === undefined ? {} : { agreed: outcome.agreed }),
+    ...(outcome.kept === undefined ? {} : { kept: outcome.kept }),
+    presses: outcome.presses,
+    sessions: outcome.sessions,
     ...(capture === undefined ? {} : {
       capture: {
         carrierHz: capture.carrierHz,
