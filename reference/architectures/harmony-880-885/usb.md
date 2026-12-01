@@ -238,6 +238,21 @@ reports, `44 18 49 01 80 0F 08`, the same five files match on the five fields th
 refused on `SKIN` and `BOARD`.[^t-version-880] Whether an 880 configuration would run on an 885 is not
 checked.[^unchecked]
 
+
+## Learning a code
+
+**The application carries the learn session's bracket and reports**, in the shape the Harmony 650's has[^r-arch8-learn]:
+
+* `0x70` sets the command state to 5, and a routine that runs while it is 5 writes the reports;
+* each report opens with `0x90` and a sequence byte that steps by `0x10`, the 650's sequence nibble;
+* state 7 answers `0xF0 0x70`, the stop's answer.
+
+**What is not read**, and why nothing here sends a learn yet: where a report states its length, so whether the 650's
+reader takes these reports; what clears the sequence; the capture behind the reports; and how `0x80` reaches state 7.
+The restart command's selector `0x0A`, which carries the 650's start learn and stop learn, gets no reply on this
+platform, [how a write ends](#how-a-write-ends), so a session here would be `0x70` and `0x80` alone. Logitech's
+MyHarmony holds no learn template for these models[^unchecked].
+
 ## Not checked
 
 * Which of the two flash parts a unit carries: the application reports both as flash `0x49` from
@@ -267,3 +282,4 @@ checked.[^unchecked]
 [^t-read-profile]: Measured in configurations. [The test](../../../packages/remote/test/read/read.test.ts)
 [^t-version-885]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-version-file]: Measured in configurations. [The test](../../../packages/remote/test/read/compatibility.test.ts)
+[^r-arch8-learn]: Read in the firmware. The application 4.4 the Harmony 880 and 885 share: the command chain on the masked command byte from `0x15850` takes `0x70` to `0x158CA`, which sets the command state `0x262` to 5; the routine from `0x10A86` runs while the state is 5 and writes each report from `0x10B40`, `0x90` and then the sequence byte `0x261`, which it steps by `0x10`; state 7 answers `0xF0 0x70` at `0x15E6C`. The Harmony 785's application 4.5 has the same report writer at `0x10B40` with the sequence at `0x267`.

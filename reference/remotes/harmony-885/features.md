@@ -39,6 +39,11 @@ matching pattern in its database: a match is converted to a compact form, and a 
 original format. So the choice of encoding was made on Logitech's server and not on the remote.[^s42] Where
 the sensor is, is in [hardware.md](hardware.md).
 
+**Its application 4.4 carries the session the Harmony 650 learns through**, `0x70`, reports opening `0x90` and a
+sequence, and `0xF0 0x70` for the stop, [learning a code](../../architectures/harmony-880-885/usb.md#learning-a-code).[^r-arch8-learn]
+Where a report states its length, and so whether the 650's reader takes them, is not read, and no learn has been
+sent to an 885.[^unchecked]
+
 ## Logitech's service
 
 **Logitech's live service has skins 15 and 17 switched off**: its product table carries an enabled flag,
@@ -58,3 +63,4 @@ configuration for this model from here.
 [^t-885-number-sender]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_number_sender.py)
 [^t-885-number-sender-corpus]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_number_sender.py)
 [^t-885-unit-config]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_bench_reads.py)
+[^r-arch8-learn]: Read in the firmware. Application 4.4: `0x70` sets the command state to 5 at `0x158CA`, each report opens with `0x90` and the sequence at `0x10B40`, and state 7 answers `0xF0 0x70` at `0x15E6C`.
