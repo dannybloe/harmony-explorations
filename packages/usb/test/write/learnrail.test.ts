@@ -12,7 +12,7 @@
  *   shipped state names the build flag.
  * * **The unit**, by the identity block, as every write path has it.
  * * **The architecture and the build**: the Harmony 600 and 650's platform on 0.2, the build the session was read in,
- *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The 700's 2.5 and 2.8, the 665's 0.5
+ *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and the 700's 2.5 and 2.8. The 665's 0.5
  *   and the 650's 0.4 are read and run the same session, `learn.test.ts`, and stay refused until the rail names them.
  * * **Four reports exactly**, `0x70` and `0x80` with the rest of the report zero, and around them the restart
  *   command's start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`, as Logitech's client sends them, decision
@@ -92,7 +92,7 @@ test('in the shipped state the learn door is shut and the rail names the build f
 
   // The lists the reference's write standing table is generated from: one architecture, one build.
   assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
-  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2'] });
+  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2', '2.5', '2.8'] });
 
 });
 
@@ -108,7 +108,7 @@ test('with writes enabled and the learn door shut, a learn is still refused, by 
 
 });
 
-test('with both switches set, the four reports pass on the 0.2 build of the recorded unit, and every other case is refused', () => {
+test('with both switches set, the four reports pass on a build the rail names on the recorded unit, and every other case is refused', () => {
 
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${JUDGE}
     const start = writes.startCaptureRequest();
@@ -176,7 +176,7 @@ test('with both switches set, the four reports pass on the 0.2 build of the reco
     'the Harmony One: refused',
     'the 650 on 0.4: refused',
     'the 665 on 0.5: refused',
-    'the 700 on 2.8: refused',
+    'the 700 on 2.8: ALLOWED',
     'a build not read off the remote: refused',
     'the start with a payload byte: refused',
     'the stop with a stray byte at the end: refused',
@@ -269,7 +269,7 @@ test('with both switches set, a remote on a build the session was not read in ne
   const result = JSON.parse(output) as { firmware: string; refusal?: string; log: string[] };
 
   assert.equal(result.firmware, '0.4');
-  assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.4.*read on 0\.2 only/);
+  assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.4.*read on 0\.2, 2\.5, 2\.8 only/);
   assert.ok(!result.log.includes('start'));
 
 });

@@ -1360,12 +1360,13 @@ export function assertSettingsWriteAllowed(
 export const ARCHITECTURES_WITH_A_LEARN_TARGET: readonly number[] = [14];
 
 /**
- * The firmware builds whose learn session is read, per architecture: the 0.2 builds of the Harmony 600
- * and 650, byte identical over the capture, the command layer, the USB mode loop and the report arm.
- * The 650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 are not read for it and are refused.
+ * The firmware builds a learn session may be opened on, per architecture: the 0.2 builds of the Harmony 600
+ * and 650, byte identical over the capture, the command layer, the USB mode loop and the report arm,
+ * and the Harmony 700's 2.5 and 2.8, the same instructions with their data moved, `learn.test.ts`.
+ * The 650's 0.4 and the 665's 0.5 run the same session and are refused until a unit on them is named.
  */
 export const LEARN_READ_ON: Readonly<Record<number, readonly string[]>> = {
-  14: ['0.2'],
+  14: ['0.2', '2.5', '2.8'],
 };
 
 /** The named door, beside `HARMONY_ENABLE_WRITES` rather than instead of it. */
