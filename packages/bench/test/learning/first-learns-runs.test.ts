@@ -400,70 +400,70 @@ test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses,
 
 });
 
-test('the control: the five kept Channel Ups agree with each other and with no kept capture of another key, the '
-  + 'KPN\'s Mute among them, nor with the 600\'s one frame press', lab.skipWithoutLab(), () => {
+test('the control: the five kept Channel Ups agree with each other, and with no kept capture of another key nor the 600\'s one frame press',
+  lab.skipWithoutLab(), () => {
 
-  const channelUps = [...RUNS.map((expected) => expected.lab), REFERENCE].map((name) => runNamed(name).capture!);
-  const others = OTHER_KEYS.map((other) => ({
-    key: other.key,
-    capture: readsFile<FiledRun>(`${other.stamp}-h650-learn-run.json`).capture!,
-  }));
+    const channelUps = [...RUNS.map((expected) => expected.lab), REFERENCE].map((name) => runNamed(name).capture!);
+    const others = OTHER_KEYS.map((other) => ({
+      key: other.key,
+      capture: readsFile<FiledRun>(`${other.stamp}-h650-learn-run.json`).capture!,
+    }));
 
-  // Every pair of the same key agrees, and the widest any first frame of them is apart is the 600's against the 700's.
-  const widest = channelUps.flatMap((one, at) => channelUps.slice(at + 1).map((other) => {
+    // Every pair of the same key agrees, and the widest any first frame of them is apart is the 600's against the 700's.
+    const widest = channelUps.flatMap((one, at) => channelUps.slice(at + 1).map((other) => {
 
-    assert.deepEqual(capturesAgree(one, other), { agree: true });
+      assert.deepEqual(capturesAgree(one, other), { agree: true });
 
-    return apart(one, other);
+      return apart(one, other);
 
-  }));
+    }));
 
-  assert.equal(widest.length, 10);
-  assert.equal(Math.max(...widest), 12);
+    assert.equal(widest.length, 10);
+    assert.equal(Math.max(...widest), 12);
 
-  // Every pair of two keys differs: by the length of the first frame against the LG and Denon Mutes, and against the
-  // KPN box's Mute, whose first frame is as long and whose carrier is within 1%, in the same three places each time.
-  const byLength: string[] = [];
-  const byPlace: number[][] = [];
+    // Every pair of two keys differs: by the length of the first frame against the LG and Denon Mutes, and against the
+    // KPN box's Mute, whose first frame is as long and whose carrier is within 1%, in the same three places each time.
+    const byLength: string[] = [];
+    const byPlace: number[][] = [];
 
-  for (const one of channelUps) {
-    for (const other of others) {
+    for (const one of channelUps) {
+      for (const other of others) {
 
-      const agreement = capturesAgree(one, other.capture);
+        const agreement = capturesAgree(one, other.capture);
 
-      assert.equal(agreement.agree, false, `a Channel Up against the ${other.key}`);
+        assert.equal(agreement.agree, false, `a Channel Up against the ${other.key}`);
 
-      if (firstFrame(one).length === firstFrame(other.capture).length) {
-        byPlace.push(placesApart(one, other.capture));
-      } else {
-        byLength.push(`${other.key}: ${agreement.why}`);
+        if (firstFrame(one).length === firstFrame(other.capture).length) {
+          byPlace.push(placesApart(one, other.capture));
+        } else {
+          byLength.push(`${other.key}: ${agreement.why}`);
+        }
+
       }
-
     }
-  }
 
-  // Each reason by how often it was given, ten of each.
-  const reasons = new Map<string, number>();
+    // Each reason by how often it was given, ten of each.
+    const reasons = new Map<string, number>();
 
-  for (const reason of byLength) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+    for (const reason of byLength) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
 
-  assert.deepEqual([...reasons], [
-    ['LG TV Mute: one first frame holds 35 flashes and pauses and the other 67', 10],
-    ['Denon Mute: one first frame holds 35 flashes and pauses and the other 99', 10],
-  ]);
+    assert.deepEqual([...reasons], [
+      ['LG TV Mute: one first frame holds 35 flashes and pauses and the other 67', 10],
+      ['Denon Mute: one first frame holds 35 flashes and pauses and the other 99', 10],
+    ]);
 
-  assert.deepEqual(byPlace, Array.from({ length: 10 }, () => [32, 33, 34]));
+    assert.deepEqual(byPlace, Array.from({ length: 10 }, () => [32, 33, 34]));
 
-  // The 600's press of one frame agrees with none of the five.
-  const single = capturesOf(runNamed(RUNS[0]!.lab)).get(2)!;
+    // The 600's press of one frame agrees with none of the five.
+    const single = capturesOf(runNamed(RUNS[0]!.lab)).get(2)!;
 
-  assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), [false, false, false, false, false]);
+    assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), [false, false, false, false, false]);
 
-  proves(54, ['harmony-600', 'harmony-700', 'harmony-665', 'harmony-one'], [
-    'docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026',
-    'docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026',
-    'docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026',
-    'docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026',
-  ]);
+    proves(54, ['harmony-600', 'harmony-700', 'harmony-665', 'harmony-one'], [
+      'docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026',
+      'docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026',
+      'docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026',
+      'docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026',
+    ]);
 
-});
+  });

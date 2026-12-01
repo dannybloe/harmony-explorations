@@ -891,6 +891,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#learning-a-code-from-two-presses-that-agree-three-learns-1-december-2026", "docs/test-notes/harmony-650.md#three-learns-as-learn-steps-of-a-bench-test-1-december-2026", "docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026"],
   },
   {
+    requirement: 54, models: ["harmony-600", "harmony-700", "harmony-665", "harmony-one"],
+    test: "packages/bench/test/learning/first-learns-runs.test.ts",
+    title: "the control: the five kept Channel Ups agree with each other, and with no kept capture of another key nor the 600's one frame press",
+    bench: ["docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026"],
+  },
+  {
     requirement: 55, models: ["harmony-650"],
     test: "packages/config/test/families/harmony-600-650-700/learnedcode.test.ts",
     title: "every Teletext entry of the three screens that show it, and the Denon's input 0 that TV kijken puts it on, reach the learned record",

@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 45. Not known to be possible: 3.
+Not there yet: 44. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -21,7 +21,7 @@ Not there yet: 45. Not known to be possible: 3.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices compose and were heard, but no code set version can be chosen and inputs chosen through a menu are refused.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The One runs the learn session the 650 learns through, but the rail does not let it through on a One yet, so no device has been built from commands taught on one.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The spare One learns through the 650's learn session on 3.4, and a learn on it caught the KPN's Channel Up as the 650 learned it, but no device has been built from commands taught on one.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; a person's power type and steps in a recipe are built over the catalogue's, read back off the file. None of it has been heard on the One.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct inputs come from the catalogue, and a person's inputs in a recipe are built over them, read back off the file and not run; inputs through a menu are refused.*
 * **R16** Set a device's delays, and put them back to their defaults. *A power on delay was edited and written to the spare; a device's power on, key and input delays are built from a document and read back off the file; a power on delay stated in a document was heard on the spare, 4.0 seconds more before the input, the key and input delays not run and no test holding the run; a member taken out is the default again, but the One's build has no place for a delay between devices.*
@@ -69,8 +69,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The One's 3.4 runs the learn session of the 600, 650, 665 and 700, its capture theirs instruction for instruction, so the 650's sender and reader serve it, tested against a fake answering as the One; the rail names architecture 14 alone and widening it to the spare One is a patch not yet applied, and no learn has run on a One.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the spare learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a Harmony One configuration.*
 
 ### Backup and restore
@@ -103,7 +102,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 48. Not known to be possible: 3.
+Not there yet: 47. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -112,7 +111,7 @@ Not there yet: 48. Not known to be possible: 3.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with commands, power and inputs ran on the 600; choosing a code set version is not offered.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *A learn session is built for the 0.2 builds and tested against a fake, behind a rail of its own that names the 650 only; no device has been made from taught commands.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *A learn through the 0.2 builds is built and tested against a fake, behind a rail of its own, and a learn on the unit caught the KPN's Channel Up as the 650 learned it; no device has been made from taught commands.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 600.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Keeping a device on ran on the 600, and a device with no power is built with no power variable, read back off the file and not run, as are a person's power type and steps in a recipe; always on, extra power steps and a held power code are not offered.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct inputs ran on the 600, and inputs chosen through a menu are refused. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
@@ -125,7 +124,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Activities
 
-* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys mapped from roles ran on the 600; a learned command with a standard name lands on its usual key by its device's role in the build the 600 shares with the 650, read back from the 650's reference build, and no command has been learned on a 600.*
+* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys mapped from roles ran on the 600; a learned command with a standard name lands on its usual key by its device's role in the build the 600 shares with the 650, read back from the 650's reference build, and the KPN's Channel Up learned on the unit has not been given a key by its role and run.*
 * **R24** Include a pass through device in an activity. *A pass through device ran on the 600 only in a six device build, made by raising the library's refused limit.*
 * **R26** Remove an activity. *The toolkit removes an activity with its sequences, the same call for every model, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the 600.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order, but no 600 run records the order shown, nor an activity's device list order.*
@@ -162,8 +161,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The 600 learns by its manual. The learn session is read in its 0.2 build, byte for byte the 650's, and the 650's sender and reader serve it, tested against a fake answering as the 600; the rail names the 650's unit alone, widening it to the 600's is a patch not yet applied, and no learn has run on a 600.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 600 configuration.*
 
 ### Status and identity
@@ -277,7 +275,7 @@ Not there yet: 38. Not known to be possible: 2.
 
 ## Harmony 665
 
-Not there yet: 46. Not known to be possible: 4.
+Not there yet: 45. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -287,7 +285,7 @@ Not there yet: 46. Not known to be possible: 4.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with commands, power and inputs ran on the 665; choosing among a device's code set versions is not offered.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 665's 0.5 runs the 0.2 builds' learn session, but the rail lets a session through on the 650's unit alone, so no command has been taught on a 665 and no device built from taught commands.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 665's 0.5 runs the 0.2 builds' learn session, and a learn on the unit caught the KPN's Channel Up as the 650 learned it, so it has a learning receiver; no device has been built from taught commands.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it, and the family builds what it leaves; no document a removal returned has been built and sent to the 665.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *One key, two keys, kept on and a held power code ran on the 665, and a person's power type and steps in a recipe are built and read back off the file; no power and always on were not shown on any model.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs ran on the 665, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
@@ -300,7 +298,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ### Activities
 
-* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys from roles ran on the 665, volume to the receiver and channels to the box; learned commands cannot exist to land.*
+* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys from roles ran on the 665, volume to the receiver and channels to the box; the KPN's Channel Up learned on the unit has not been given a key by its role and run.*
 * **R24** Include a pass through device in an activity. *The one activity with a pass through device, Kodi kijken, was built but never started on the 665.*
 * **R26** Remove an activity. *The toolkit removes an activity from any document and the family builds what it leaves; no document a removal returned has been built and sent to the 665.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order; an activity's device list order is fixed by the build, not chosen.*
@@ -334,8 +332,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 0.5 build runs the 0.2 builds' learn session with its data moved, at the 650's 0.4 addresses, so the 650's sender and reader serve it, tested against a fake answering as the 665; the rail names the 0.2 builds and the 650's unit alone and widening it to the 665 is a patch not yet applied. Whether a 665 has the receiver its firmware listens on is not checked, its manual saying nothing of learning.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 665 configuration.*
 
 ### Status and identity
@@ -367,7 +364,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 48. Not known to be possible: 4.
+Not there yet: 47. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -377,7 +374,7 @@ Not there yet: 48. Not known to be possible: 4.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with commands, power and inputs ran on the 700; choosing among a device's code set versions is not offered.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 700's 2.5 and 2.8 run the 0.2 builds' learn session, but the rail lets a session through on the 650's unit alone, so no command has been taught on a 700 and no device built from taught commands.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 700's 2.5 and 2.8 run the 0.2 builds' learn session, and a learn on the unit on 2.8 caught the KPN's Channel Up as the 650 learned it; no device has been built from taught commands.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 700.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; no power and always on were not shown.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
@@ -390,7 +387,7 @@ Not there yet: 48. Not known to be possible: 4.
 
 ### Activities
 
-* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys from roles ran on the 700, volume to the receiver and channels to the box; learned commands cannot exist to land.*
+* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys from roles ran on the 700, volume to the receiver and channels to the box; the KPN's Channel Up learned on the unit has not been given a key by its role and run.*
 * **R23** Set each device's input in an activity, or leave it alone. *Inputs set per activity ran on the 700; no device with inputs was left alone in any activity run.*
 * **R24** Include a pass through device in an activity. *The one activity with a pass through device was built but never started on the 700.*
 * **R26** Remove an activity. *The toolkit removes an activity from any document, and a setup lacking one activity ran on the 700, but no document a removal returned has been built and sent to it.*
@@ -427,8 +424,7 @@ Not there yet: 48. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual gives the 700 learning. Its 2.5 and 2.8 builds run the 0.2 builds' learn session with their data moved, so the 650's sender and reader serve it, tested against a fake answering as each; the rail names the 0.2 builds and the 650's unit alone, widening it to the 700 on 2.8 is a patch not yet applied, and no learn has run on a 700.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 700 configuration.*
 
 ### Status and identity
