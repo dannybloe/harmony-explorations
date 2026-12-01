@@ -194,7 +194,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 43. Not known to be possible: 2.
+Not there yet: 42. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -247,7 +247,6 @@ Not there yet: 43. Not known to be possible: 2.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual says the 650 learns up to 200 kHz. The learn session is read in the 0.2 build, and a sender, a reader, its rail, a bench script, the bench's learn page and a bench test's learn steps on its infrared monitor page are built and tested against a fake. 31 learns were filed from the unit, most between start learn and stop learn: LG, Denon, Plasma and KPN codes came back whole, those a reader names read as the numbers the infrared monitor heard, and some presses came back broken or were not heard. A code is now kept only once two presses agree on their first frame, each press asked for after a wait, and a capture that holds no code asks for the key again; three such learns ran on the unit, the LG, KPN and Denon Mutes, and each kept the code the infrared monitor heard, and a fourth, the KPN's Channel Up, kept a code the KPN box obeys when the unit sends it. No test reads those runs yet.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do. The code the 650 learned off the KPN box's own remote, given to the KPN's Mute from the learn's kept capture, builds as one class 1 record that plays the capture word for word, every other record of the build unchanged. The 650 sends it at the press, four frames at the original remote's spacing, its first frame as the Flirc hears it within 64 microseconds of the original remote's, and 6 of its 12 frames reach the Flirc broken. The KPN's Channel Up learned the same way, given to the KPN's ChannelUp and its device mode key, is obeyed by the KPN box, a key that sent nothing before the write. A learned code on a screen button or as an input command is not built as a test.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 650 configuration.*
 

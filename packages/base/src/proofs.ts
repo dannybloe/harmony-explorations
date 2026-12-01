@@ -867,6 +867,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/remote/test/touch/touch-settings-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 54, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/learn-runs.test.ts",
+    title: "the control: the kept captures of one key agree, and of two keys differ, the KPN's Mute and Channel Up among them",
+    bench: ["docs/test-notes/harmony-650.md#learning-a-code-from-two-presses-that-agree-three-learns-1-december-2026", "docs/test-notes/harmony-650.md#three-learns-as-learn-steps-of-a-bench-test-1-december-2026", "docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026"],
+  },
+  {
     requirement: 56, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-learned.test.ts",
     title: "at four per cent of jitter 876 of 1679 codes come back as their row and value, 8 wrong and 681 raw",
