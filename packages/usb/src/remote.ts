@@ -254,6 +254,16 @@ export class HarmonyRemote {
    * So the first command of a long idle session can be dropped, and without this a person plugging a
    * remote in would be shown a hard failure that a second attempt clears.
    *
+   * **Why, read in the firmware since: idleness was the time, not the cause.** The remote's USB layer hands a
+   * received report to the command layer only while a flag is set, which its USB task sets when it gives the
+   * endpoint's buffer back to the hardware; the set configuration request gives the buffer to the hardware without
+   * setting it, and the USB start clears it. So the first report after a USB start is taken and dropped unanswered
+   * and the second is answered, on the Harmony One 3.4, the 600's and 650's 0.2, the 665's 0.5, the 700's 2.8 and
+   * the Harmony 350's 1.4.0, `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
+   * The remote above had restarted at the end of Logitech's sync, and this was the first command since. What the
+   * reading does not explain is on that page too: twice on the bench this resend, on the same handle, was met with
+   * silence as well, and a new run a little later answered.
+   *
    * **Bounded to this command and to a remote that has never spoken**, deliberately. `GET_VERSION`
    * is the session opener on every path here, it is a pure read, and resending it cannot do anything
    * to a remote. A general retry inside `exchange` would resend whatever it was given, which for a

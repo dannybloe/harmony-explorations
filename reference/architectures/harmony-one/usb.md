@@ -40,6 +40,10 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
   encoder sends, 1312 of 1312 requests, and verifies every byte it writes[^s210][^s211].
 * **A read failure of the form "expected 0xbf, got 0x14"** is the host dropping queued reports, not the
   remote[^s223].
+* **The first report after the remote starts goes unanswered**, and here the USB layer starts only as the
+  remote starts up, so the first command after a power on or a restart meets silence however long after it
+  comes; asking again is answered,
+  [the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
 
 ## Write standing
 
@@ -109,3 +113,4 @@ this library, [the One's features page](../../remotes/harmony-one/features.md#le
 [^s222]: Measured on a unit. [Section 222](../../../docs/findings.md#s222)
 [^unchecked]: Not checked.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)

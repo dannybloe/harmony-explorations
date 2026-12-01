@@ -389,4 +389,4 @@ within 5000 ms", the first request after the 350 was put on the cable, and its j
 `reads/20261201T165009Z-h350-learn-journal.txt`, holds only its opening line; the second Start learning, seven seconds
 later, ran. The 300's first attempt failed the same way, `reads/20261201T164716Z-h300-learn-journal.txt`, and the
 665's with "no reply to command 0x10 within 3 polls of 2000 ms"; the 650's dry run met the second earlier on 1 December
-2026. The 600, the 700 and the spare One answered their first request. Cause not known.
+2026. The 600, the 700 and the spare One answered their first request. Cause not known. The cause is read in the firmware since, the first report after the remote's USB layer starts going unanswered, and where it lives is `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".

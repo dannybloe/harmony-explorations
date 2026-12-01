@@ -63,18 +63,22 @@ devices is a separate step[^s337b].
 | USB mode is left on the cable's removal when the command state is 0[^s99] |
 | twice, after a session holding a deliberate odd count hang, the remote stayed in USB mode off the cable until the battery came out; clean sessions left it normally[^s95][^s99b] |
 | an odd count read of internal memory hangs the remote, and it restarts by itself in about 3 seconds with its configuration intact[^s94][^s96] |
-| **after sitting idle in USB mode the remote drops its first command, and a retry clears it**; see below[^s155] |
+| **the first command after the remote has started goes unanswered, and asking again clears it**; see below[^t-first-report] |
 
-### The first command after idling
+### The first command after a start
 
-A Harmony One left in USB mode, unaddressed, can meet the first command it is sent with silence: no reply
-to a version request, or a flash read that returns nothing. A retry answers in full, and the failure is
-silence and never a wrong answer[^s155].
+A Harmony One meets the first command sent to it after it has started with silence: no reply to a version
+request, or a flash read that returns nothing. Asking again answers in full, and the failure is silence and
+never a wrong answer[^s155]. **The cause is in its USB layer**: the first report after that layer starts is
+taken and not answered, and on this model the layer starts once, as the remote starts up, so the command
+that meets the silence is the first since a power on, a battery change, the restart that ends a write or the
+restart after a hang, however long ago that was. How, and the same on the other models, is
+[the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
 
-**What causes it is idleness, and nothing else the cases share.** The remote's own clock, read after the
-retry that worked, was continuous with the boot before, so no restart happened between the failed command
-and the good one; nothing had been unplugged; and the remote had sent no command before, so a busy session
-is not the trigger. What is left is a long stretch in USB mode with nothing addressed to it[^s155]. Why idleness does it is not read[^unchecked].
+This said the cause was idleness in USB mode<!--superseded-->, from a remote that had sat on the cable for
+some forty minutes before its first command went unanswered, until the firmware was read: that remote had
+restarted at the end of a sync and the command was the first since, so the forty minutes were the time and
+not the cause[^s155][^t-first-report].
 
 ## After a write
 
@@ -104,7 +108,6 @@ shows of it is [display.md](display.md#the-clock-and-the-strip-along-the-top).
 
 * The touch timing above[^s337b].
 * Why an oversized sequence hangs the remote[^unchecked].
-* Why idling in USB mode drops the first command[^unchecked].
 * Whether the restart after a write reseeds the clock[^unchecked].
 
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
@@ -123,6 +126,7 @@ shows of it is [display.md](display.md#the-clock-and-the-strip-along-the-top).
 [^s238]: Measured on a unit. [Section 238](../../../docs/findings.md#s238)
 [^s111]: Measured on a unit. [Section 111](../../../docs/findings.md#s111)
 [^s155]: Measured on a unit. [Section 155](../../../docs/findings.md#s155)
+[^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)
 [^s99]: Read in the firmware. [Section 99](../../../docs/findings.md#s99)
 [^s95]: Measured on a unit. [Section 95](../../../docs/findings.md#s95)
 [^s99b]: Measured on a unit. [Section 99](../../../docs/findings.md#s99)

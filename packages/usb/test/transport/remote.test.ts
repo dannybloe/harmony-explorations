@@ -744,9 +744,11 @@ test('the first GET_VERSION of a session is sent twice when the remote says noth
   // **Measured on the bench, 23 August 2026, section 155.** A Harmony One idle in USB mode for about
   // forty minutes after a sync by Logitech's own software dropped its first GET_VERSION entirely:
   // three polls of two seconds, no reply, while its screen said "USB Connected". The cable was not
-  // touched, the remote was not reconnected, and its clock proved no reboot happened, so the retry
-  // alone is what cleared it. Without this a person plugging in a remote sees a hard failure that a
-  // second attempt fixes.
+  // touched, the remote was not reconnected, and its clock proved no reboot happened, so asking
+  // again is what cleared it, in a second run a few minutes later. Without this a person plugging in
+  // a remote sees a hard failure that a second attempt fixes. Why the first is dropped was read in the
+  // firmware since: the first report after the remote's USB layer starts is taken and not answered,
+  // `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
   //
   // The transport here answers nothing at all to the first request and the version block to the
   // second, which is exactly what the bench did.

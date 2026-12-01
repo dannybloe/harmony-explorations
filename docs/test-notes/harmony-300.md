@@ -443,7 +443,7 @@ through for this unit, decision 61. The bench test `packages/bench/irtests/done/
 `reads/20261201T164713Z-ir-test-harmony-300-learning-the-kpn-s-channel-up.json`, learn run
 `reads/20261201T164724Z-h300-learn-run.json` with its two session files and journal. The unit was read as the recorded
 `h300`, firmware 1.4.0, skin 79. A journal from a few seconds before, `reads/20261201T164716Z-h300-learn-journal.txt`,
-holds only its opening line: that run stopped before its first session, cause not recorded.
+holds only its opening line: that run stopped before its first session, cause not recorded. Where the cause of a first request unanswered now lives is `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
 
 | session | heard | the capture |
 |---|---|---|

@@ -123,8 +123,8 @@ RAM read and write, every state variable read and write, every erased flash bloc
 chunk[^s213].
 
 So Logitech met something on macOS that made them insert a read after every operation. Whether it is the
-same thing as a Harmony One dropping the first command after sitting idle on the cable,
-[its behaviour](../remotes/harmony-one/behaviour.md#the-first-command-after-idling), is not
+same thing as a remote leaving the first report after its USB layer starts unanswered,
+[the transport page](../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts), is not
 known[^unchecked].
 
 ## How it writes

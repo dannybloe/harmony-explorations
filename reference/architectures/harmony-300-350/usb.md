@@ -38,6 +38,10 @@ family.
 * A request names a file by path; an open reply carries a handle and a big endian size, and a file's
   stated size is its only end, packets padding with NUL. Logitech's client states it[^s198], and it was
   confirmed on a Harmony Touch[^s200][^s201].
+* **The first report after the USB layer starts goes unanswered**, read in the Harmony 350's 1.4.0, where the
+  layer starts as the remote starts up and again after a stay on a host has ended. On this family that report
+  is the ping every read of a file opens with, so `packages/usb` sends the ping a second time when the first
+  meets silence, [the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
 
 ## What the firmware does with a write
 
@@ -110,3 +114,4 @@ each rests on.
 [^t-harmony-300-350-images]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
 [^d61]: Chosen by this project. [Decision 61](../../../docs/decisions.md#d61)
+[^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)

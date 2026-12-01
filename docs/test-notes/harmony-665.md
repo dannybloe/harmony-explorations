@@ -337,7 +337,7 @@ bench test `packages/bench/irtests/done/665-learn-kpn-channel-up.json`, "Harmony
 learn step, the KPN box's own remote held close to the 665; run
 `reads/20261201T162227Z-ir-test-harmony-665-learning-the-kpn-s-channel-up.json`, learn run
 `reads/20261201T162246Z-h665-learn-run.json` with its two session files and journal. The unit reported firmware 0.5,
-skin 75.
+skin 75. Its first Start learning got no reply to the version request or its resend, and the second ran; where the cause of a first request unanswered now lives is `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
 
 | session | heard | the capture |
 |---|---|---|

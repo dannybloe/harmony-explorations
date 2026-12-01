@@ -56,6 +56,56 @@ endpoint descriptor set with no endpoint 1 OUT requires, [the firmware's USB sta
 * **A failed read leaves the remote streaming**, and the next command reads the rest of the old answer
   first, so one dropped report fails every read after it unless the host drains the answer up to its
   acknowledgement before sending anything else[^s223].
+* **The first report after the remote's USB layer starts goes unanswered**, so the first request of a
+  session has to be asked twice, [below](#the-first-report-after-the-usb-layer-starts)[^t-first-report].
+
+## The first report after the USB layer starts
+
+**A remote whose USB layer has just started takes the first report a host sends it and does not answer it;
+from the second report on it answers as usual.** The remote's hardware accepts that report, so the host sees
+its request go out and then hears nothing; nothing is acted on and nothing comes back later. Asking a second
+time is what clears it, which is why `packages/usb` sends the opening version request of the command protocol,
+and the opening ping of [the file protocol](file-protocol.md), a second time when the first meets silence, once,
+and only on a connection the remote has never answered on[^t-first-report].
+
+**When the USB layer starts** is the application's own start, on every build read: a power on, a battery change,
+the restart that ends a configuration write and the restart after a hang. On the Harmony 600, 650, 665 and 700 and
+the Harmony 350 it starts again after a stay on a host has ended, by a path that checks two flags whose meaning is
+not read, so whether that happens after every stay is not checked; on the Harmony One the start is in the start up
+sequence alone[^r-first-report-builds]. So a remote put on the cable after a restart, and on those models after an
+earlier stay on a host, meets its first request with silence, however long it then sits on the cable before that
+request comes. What looked like a remote dropping its first command after idling in USB mode on a Harmony One was
+this: it had restarted at the end of a sync and the request was the first since[^s155][^t-first-report].
+
+**How, in the firmware.** Commands arrive on endpoint 2 OUT, and the routine run for a finished transaction on that
+endpoint passes the report to the command layer only while a flag is set, clearing it as it does. The USB task,
+run from the main loop, sets the flag when it hands the endpoint's buffer back to the hardware with the data toggle
+flipped. The set configuration request, the last step of enumeration, hands the buffer to the hardware itself with
+the toggle at `DATA0` and leaves the flag alone, and the USB start clears it. So after a start the first report
+lands in a buffer nobody will read, the task then hands the buffer back and sets the flag, and the second report
+reaches the command layer. A remote whose flag is still set from an earlier report in the same run of its USB layer
+answers its first request, since the set configuration request leaves the flag as it was[^r-first-report-builds]:
+
+| build | the flag | finished transaction on endpoint 2 | USB task's hand back | set configuration's arm, and its caller | USB start, and its callers |
+|---|---|---|---|---|---|
+| Harmony One 3.4 | `0x2C9` | `0x202C4` | `0x20122` | `0x20046`, from `0x2AE3A` | `0x20030`, from the start up at `0x28AFC` |
+| Harmony 600 0.2 and 650 0.2 | `0x702` | `0x157EA` | `0x15730` | `0x154B0`, from `0x17134` | `0x1548C`, from the start up at `0x14E5C` and after a stay at `0x1547E` |
+| Harmony 650 0.4 and 665 0.5 | `0x351` | `0x16F12` | `0x16E58` | `0x16BD8`, from `0x18870` | `0x16BB4`, from the start up at `0x15E98` and after a stay at `0x164FC` |
+| Harmony 700 2.8 | `0x353` | `0x1713A` | `0x17080` | `0x16E2A`, from `0x18A98` | `0x16E06`, from the start up at `0x160E2` and after a stay at `0x1674E` |
+| Harmony 350 1.4.0 | `0x3C9` | `0x1667A` | `0x165C0` | `0x16342`, from `0x17AC6` | `0x1631E`, from the start up at `0x15D06` and after a stay at `0x162F0` |
+
+**Logitech's client never lets that first report be one that matters.** MyHarmony identifies a remote of the
+command protocol by first sending the escape's `0x01`, which ends a command session, and waiting for no answer,
+then the version request, which it waits up to 40 seconds for on the Harmony One; it identifies a Harmony 300 or
+350 by first sending five pings that carry a parameter, each waiting for no answer, and runs the whole
+identification a second time if it fails[^r-first-report-client]. Neither of those first reports is sent by
+`packages/usb`, the escape being a rail of its own and the ping with a parameter refused by the file protocol's
+guard, so it asks its opening read twice instead, which reaches the same state of the remote with reads alone.
+
+**Not explained by the reading**: a second version request sent six seconds after the first, on the same
+connection, has met silence as well, once on a Harmony 650 and once on a Harmony 665, where a new connection a
+little later was answered[^r-first-report-same-connection]. The reading says the second report is answered, so
+something more is going on there, on the host or on the remote, and what it is is not checked[^unchecked].
 
 ## Finding the descriptors in an image
 
@@ -142,3 +192,8 @@ differs between its application and its safe mode in one input flag, a different
 [^s76]: Measured on a unit. [Section 76](../../docs/findings.md#s76)
 [^s207]: Stated by Logitech, in their client. [Section 207](../../docs/findings.md#s207)
 [^s118]: Measured on a unit. [Section 118](../../docs/findings.md#s118)
+[^s155]: Measured on a unit. [Section 155](../../docs/findings.md#s155)
+[^t-first-report]: Read in the firmware. [The test](../../packages/usb/test/file-protocol/filepipe.test.ts)
+[^r-first-report-builds]: Read in the firmware. The Harmony One 3.4 image loaded at `0x20000`, and the 600 0.2, 650 0.2, 650 0.4, 665 0.5, 700 2.8 and Harmony 350 1.4.0 application images loaded at `0x9000`, at the addresses in the table: each finished transaction routine compares `USTAT` with `0x10` and returns unless the flag is set; each hand back tests the buffer descriptor's `UOWN` at `0x410`, keeps its `DTS` bit, flips it with `BTG` and writes `0x88` in, then stores 1 in the flag; each set configuration arm writes `0x88` to `0x410` and nothing to the flag; each USB start clears the flag with the three bytes beside it. The 600's and 650's 0.2 builds are byte identical over their USB code, and the 650's 0.4 and the 665's 0.5 hold these routines at the same addresses. The path after a stay sets a pending flag while the remote is on a host, and once that flag is set and the on a host flag clear, and a bit of the verdict flags at `0x68B` on the 0.2 builds and `0x68E` on the others is clear, restarts the USB layer; on the Harmony 350 it runs the container validator at `0x16090` first.
+[^r-first-report-client]: Stated by Logitech, in their client. MyHarmony's driver resources, the identify templates: skins 54, 66 and 68 open with a command builder sending `E0 01` that reads no packet, skin 54 giving the version request a timeout of 40000 ms; skins 78, 86, 96 and 104 open with a ping carrying one byte parameter, a timeout of 2000 ms, a multiplier of 5 and no packet read, then the file system reset and a bare ping with a timeout of 10000 ms, under an operation builder that tries twice on an error.
+[^r-first-report-same-connection]: Measured on a unit. A Harmony 650 on 0.2, after a 6 second drain of nothing, and a Harmony 665 on 0.5, each met the version request and its resend with three polls of 2000 ms of silence each; a new connection to the remote, opened between 17 and 42 seconds after the first request, was answered at once.

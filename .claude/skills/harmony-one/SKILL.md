@@ -120,8 +120,8 @@ Done so far: the spare Harmony One, twice, `docs/test-notes/harmony-one.md`, "Th
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its battery out first.
 
-**Things the One does on the cable that are not faults**: after idling in USB mode it drops its first
-command and a retry clears it, `reference/remotes/harmony-one/behaviour.md`; and it occasionally strands
+**Things the One does on the cable that are not faults**: the first command after it has started goes
+unanswered and asking again clears it, `reference/remotes/harmony-one/behaviour.md`; and it occasionally strands
 after sitting idle on USB, which a battery pull clears, with the history in
 `docs/test-notes/harmony-one.md`. An odd count internal read hangs it, `reference/usb-protocol/commands.md`,
 and `packages/usb` refuses one for that reason; never open the named door around that rail.

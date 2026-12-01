@@ -44,6 +44,12 @@ for the 650's 0.2 and the 700's 2.8. Two additions are this architecture's alone
   been sent to a Harmony 600 only[^s305].
 * The escape dispatches a sub command `0x05` that the Harmony One's does not, `ESCAPE_SUB_COMMANDS`.
 
+**The first report after the USB layer starts goes unanswered**, and on the 600's and 650's 0.2, the 650's 0.4, the
+665's 0.5 and the 700's 2.8 the layer starts as the remote starts up and again after a stay on a host has ended, by a path two
+flags gate whose meaning is not read; asking again is answered,
+[the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
+The 700's 2.5 is not read for it[^unchecked].
+
 **`WRITE_MISC` selector `0x0A`, the restart command, acts here**, where the Harmony One ignores it: it starts
 an entry of the configuration, and Logitech's template for the Harmony 700 sends it at the start of a write,
 [below](#write_misc-selector-0x0a-starts-an-entry-of-the-configuration).
@@ -398,3 +404,4 @@ once[^r-client-learn-66][^t-learn].
 [^r-650-learn-first]: Measured on a unit. A Harmony 650 on 0.2, twelve learns: the first report of each session was read between 1170 and 10818 milliseconds after `0x70` was written, the time a person took to press counted in, and each opened on a flash's words, never on the pieces of a quiet time.
 [^s357]: Measured in configurations. [Section 357](../../../docs/findings.md#s357)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)

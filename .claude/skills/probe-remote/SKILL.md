@@ -117,9 +117,10 @@ reference's, `reference/remotes/harmony-one/behaviour.md` "On the cable", and th
   `reference/usb-protocol/commands.md`. `packages/usb/bin/end-session-experiment.ts` sends the first,
   is gated by `assertSessionEndAllowed`, and is deliberately unrun because the controls made it
   unnecessary.
-* **A Harmony One left idle in USB mode can drop its first command**, and a retry answers in full.
-  `getVersion` resends once when a remote that has never spoken says nothing, and that bounded retry is
-  the only one: everything after the first command stays strict.
+* **The first report after a remote's USB layer starts goes unanswered**, on every build read, and asking
+  again usually answers in full, `reference/usb-protocol/transport.md`. `getVersion` resends once when a
+  remote that has never spoken says nothing, and the file protocol's opening ping does the same; those two
+  bounded retries are the only ones: everything after the first request stays strict.
 * **What strands a remote until its battery comes out is unexplained, and it is parked.** Expect it, a
   battery pull clears it, and nothing here knows why. What reopens it is another occurrence, nothing
   else, and **do not re-derive the dead leads**, which the test notes list.
