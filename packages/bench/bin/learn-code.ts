@@ -68,6 +68,10 @@ async function main(): Promise<void> {
     lab: LAB,
     ...(waitSeconds === undefined ? {} : { waitMs: waitSeconds * 1000 }),
     open: openSoleHarmony,
+    // What the person at the remote is told, on a line of its own: wait as the session opens, press once it listens.
+    onEvent: (event) => {
+      if (event.kind === 'attention') process.stdout.write(`\n>>> ${event.message}\n\n`);
+    },
   });
 
   if (filed.refusal !== undefined) process.exitCode = 1;

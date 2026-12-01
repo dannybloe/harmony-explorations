@@ -8,7 +8,7 @@ import { $, api, clear, el, row } from './dom.js';
 const PHASES = {
   identify: 'Opening the remote and checking which unit it is',
   'start-learn': 'Asking the remote to show Ready to learn',
-  waiting: 'Listening: press the key now',
+  waiting: 'Wait: do not press yet',
   listening: 'Heard something: listening a moment longer',
   stopping: 'Stopping',
   'stop-learn': 'Sending the remote back from the learn screen',
@@ -66,7 +66,9 @@ function showControls(view) {
   // While a learn runs: the phase, or what the person must do, which is the one line that matters at the bench.
   const state = $('state');
   if (view.running) {
-    state.textContent = view.phase === 'waiting' ? PHASES.waiting : PHASES[view.phase] ?? 'Starting';
+    // While the session waits: wait, and only once the learn says so, press now.
+    const pressNow = view.phase === 'waiting' && view.attention?.attention === 'press-now';
+    state.textContent = pressNow ? 'Press the key now' : PHASES[view.phase] ?? 'Starting';
     const reports = view.reports === 0
       ? 'no report yet'
       : `${view.reports} reports, the last at ${ms(view.lastReportAtMs)} into the session`;

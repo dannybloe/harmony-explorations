@@ -312,7 +312,7 @@ test('the infrared page shows one mode at a time, and a test is a checklist that
   }
 });
 
-test('the learn page says to press the key while it listens, stops on Stop, and shows the capture beside the monitor', irSkip, async () => {
+test('the learn page says to wait and then to press the key, stops on Stop, and shows the capture beside the monitor', irSkip, async () => {
   // **No remote and no rail here**: the learn is handed in, a stand in for `learnAndFile` that tells the page the
   // events the SDK's learn tells and ends with a capture once Stop is pressed. What is tested is the page: the words
   // it shows while a learn runs, that Stop reaches the learn, and the outcome beside the monitor's frame.
@@ -322,9 +322,13 @@ test('the learn page says to press the key while it listens, stops on Stop, and 
   }
   NEC.push(560);
 
+  let pressNow: () => void = () => {};
   const pretend = async (options: LearnAndFile): Promise<LearnFiled> => {
     options.onEvent?.({ kind: 'phase', phase: 'identify' });
     options.onEvent?.({ kind: 'phase', phase: 'waiting' });
+    options.onEvent?.({ kind: 'attention', attention: 'wait', message: 'Wait: the remote is getting ready to listen.' });
+    // The wait before the key is asked for, held until the page has shown it.
+    await new Promise<void>((done) => { pressNow = done; });
     options.onEvent?.({ kind: 'attention', attention: 'press-now', message: 'Press the key on the original remote now.' });
     await new Promise<void>((done) => options.stop?.addEventListener('abort', () => done()));
     const capture = {
@@ -401,8 +405,12 @@ test('the learn page says to press the key while it listens, stops on Stop, and 
     assert.match(await page.locator('#aim').textContent() ?? '', /No replug is needed/);
 
     await page.getByRole('button', { name: 'Start learning' }).click();
-    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Listening: press the key now',
-      'the page did not say it was listening');
+    // Wait first, and press now only once the learn says so.
+    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Wait: do not press yet',
+      'the page did not say to wait');
+    pressNow();
+    await until(async () => (await page.locator('#state').textContent() ?? '') === 'Press the key now',
+      'the page did not say to press');
     assert.equal(await page.getByRole('button', { name: 'Start learning' }).isDisabled(), true);
 
     await page.getByRole('button', { name: 'Stop' }).click();

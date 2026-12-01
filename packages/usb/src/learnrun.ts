@@ -63,8 +63,25 @@ export type LearnRunPhase =
   | 'stopping'
   | 'stop-learn';
 
+/**
+ * **How long after the session opens a person is asked to press the key**, in milliseconds: three seconds, counted
+ * from the moment `0x70` was written. Until then they are told to wait; the session is open all the while and nothing
+ * else is sent.
+ *
+ * @privateRemarks
+ * Measured on the bench Harmony 650 on 0.2, `docs/test-notes/harmony-650.md`: of eight presses the infrared monitor
+ * heard within about two seconds of Start, six were not heard by the remote at all, and after that nearly every press
+ * was heard whole. The seconds are good to about one, since a learn's file name holds whole seconds and Start comes a
+ * moment before `0x70` is written. The firmware arms the receiver after a wait of its own whose length is not read,
+ * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and no session's first report came sooner
+ * than 1.17 seconds after `0x70` in twelve learns. Three seconds is past the two and the second the measure is good to.
+ */
+export const PRESS_AFTER_MS = 3_000;
+
 /** What a person must do while a learn runs. */
 export type LearnAttention =
+  // The session is open and the remote is not yet listening: wait, and do not press yet.
+  | 'wait'
   // The session is open: the original remote's key is to be pressed now, once, pointed at the receiver.
   | 'press-now';
 
@@ -155,6 +172,8 @@ export interface LearnRun {
   readonly stop?: AbortSignal;
   /** Passed on to the session: its times, for a test. */
   readonly session?: LearnOptions;
+  /** How long after the session opens the person is asked to press, `PRESS_AFTER_MS` when not given: for a test. */
+  readonly pressAfterMs?: number;
 }
 
 /** What one learn came to. */
@@ -342,8 +361,59 @@ async function judged(
 async function learnOnce(
   remote: HarmonyRemote,
   version: LearnVersion,
+  run: Pick<LearnRun, 'permittedUnit' | 'line' | 'stop' | 'session' | 'pressAfterMs'>,
+  emit: (event: LearnEvent) => void,
+): Promise<LearnRunResult> {
+
+  const pressAfterMs = run.pressAfterMs ?? PRESS_AFTER_MS;
+
+  // The wait before "press now": set as the session opens, and cleared once something is heard or the session stops,
+  // whichever comes first, so a person is never asked to press after the key was heard.
+  let pressNow: ReturnType<typeof setTimeout> | undefined;
+
+  const quiet = (): void => {
+    clearTimeout(pressNow);
+    pressNow = undefined;
+  };
+
+  const ask = (opened: number): void => {
+    pressNow = setTimeout(() => {
+      pressNow = undefined;
+      run.line(`the person is told to press now, ${Date.now() - opened} ms after the session opened`);
+      emit({
+        kind: 'attention',
+        attention: 'press-now',
+        message: 'Press the key on the original remote now, once, pointed at the receiver.',
+      });
+    }, pressAfterMs);
+  };
+
+  try {
+    return await sessionOnce(
+      remote,
+      version,
+      run,
+      emit,
+      ask,
+      quiet,
+    );
+  } finally {
+    quiet();
+  }
+
+}
+
+/**
+ * The session of `learnOnce` itself: `ask` is called as the session opens, with the moment, to set the wait before
+ * the key is asked for, and `quiet` once something is heard or the session stops.
+ */
+async function sessionOnce(
+  remote: HarmonyRemote,
+  version: LearnVersion,
   run: Pick<LearnRun, 'permittedUnit' | 'line' | 'stop' | 'session'>,
   emit: (event: LearnEvent) => void,
+  ask: (opened: number) => void,
+  quiet: () => void,
 ): Promise<LearnRunResult> {
 
   const ended = (
@@ -371,16 +441,24 @@ async function learnOnce(
         } else if (step === 'stop learn') {
           emit({ kind: 'phase', phase: 'stop-learn' });
         } else if (step === 'started') {
+          // The session is open and the receiver not yet armed: the person waits, and is asked to press after
+          // `PRESS_AFTER_MS`.
           emit({ kind: 'phase', phase: 'waiting' });
+          run.line('the person is told to wait');
           emit({
             kind: 'attention',
-            attention: 'press-now',
-            message: 'Press the key on the original remote now, once, pointed at the receiver.',
+            attention: 'wait',
+            message: 'Wait: the remote is getting ready to listen. Do not press yet.',
           });
+          ask(Date.now());
         } else if (step === 'heard') {
+          quiet();
           emit({ kind: 'phase', phase: 'listening' });
         } else if (step === 'stopping') {
+          quiet();
           emit({ kind: 'phase', phase: 'stopping' });
+        } else if (step === 'disconnected') {
+          quiet();
         }
 
         run.session?.onStep?.(step);

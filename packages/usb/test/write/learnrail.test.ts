@@ -313,7 +313,7 @@ test('with both switches set, a learn tells its caller each phase, what to do, e
   assert.deepEqual(shown, [
     'identify',
     'waiting',
-    'press-now',
+    'wait',
     'heard',
     'listening',
     ...Array(reports - 1).fill('heard'),
@@ -477,7 +477,7 @@ test('with both switches set, a learn names start learn and stop learn as phases
     'start-learn',
     'answer',
     'waiting',
-    'press-now',
+    'wait',
     'heard',
     'listening',
     ...Array(reports - 1).fill('heard'),
@@ -619,8 +619,8 @@ const AGREED = `
         if (event.kind === 'compared') events.push(event.message);
         if (event.kind === 'session' && event.event.kind === 'outcome') events.push(event.session + ': ' + event.event.outcome.result);
         if (event.kind === 'outcome') events.push('outcome: ' + event.outcome.result);
-        // Stopped as a press is asked for, as a press is compared, or inside a session as the key is asked for.
-        const asked = event.kind === 'session' && event.event.kind === 'attention' ? 'press-now' : event.kind;
+        // Stopped as a press is asked for, as a press is compared, or inside a session as the person is told to wait.
+        const asked = event.kind === 'session' && event.event.kind === 'attention' ? 'wait' : event.kind;
         if (extra.stopOn !== undefined && asked === extra.stopOn) stop.abort();
       },
       session: { ...fake.QUICK, listenMs: 20 },
@@ -767,7 +767,7 @@ test('with both switches set, a stop between two sessions starts no further one,
     console.log(JSON.stringify({
       between: await agreed([code(0x08), code(0x08)], { stopOn: 'compared' }),
       asked: await agreed([code(0x08)], { stopOn: 'press' }),
-      inside: await agreed([nothing, code(0x08)], { stopOn: 'press-now' }),
+      inside: await agreed([nothing, code(0x08)], { stopOn: 'wait' }),
       dry: await agreed([code(0x08)], { commit: false }),
     }));
   `);
@@ -807,5 +807,79 @@ test('with both switches set, a session whose stop learn goes unanswered ends th
   assert.equal(outcome['stopLearn'], 'unanswered');
   assert.equal(outcome['presses'], 1);
   assert.equal(log.filter((line) => line === 'start').length, 1);
+
+});
+
+test('with both switches set, the person is told to wait as the session opens and to press only after the wait, and never once something was heard', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const learn = async (heard, pressAfterMs) => {
+      const learner = fake.learner({ heard });
+      const told = [];
+      const lines = [];
+      const began = Date.now();
+      const result = await run.learnOneCode({
+        unit: 'h650',
+        permittedUnit: fake.UNIT,
+        open: async () => internal.guardMutations(learner.transport),
+        commit: true,
+        line: (text) => lines.push(text),
+        onEvent: (event) => {
+          if (event.kind === 'attention') told.push({ attention: event.attention, message: event.message, at: Date.now() });
+          if (event.kind === 'phase') told.push({ phase: event.phase, at: Date.now() });
+        },
+        session: { ...fake.QUICK, waitMs: 400 },
+        pressAfterMs,
+      });
+      return {
+        result: result.outcome.result,
+        told,
+        log: learner.log.filter((line) => line !== 'read'),
+        tookMs: Date.now() - began,
+        pressLine: lines.find((line) => line.startsWith('the person is told to press now')),
+      };
+    };
+    console.log(JSON.stringify({
+      quiet: await learn([], 150),
+      heard: await learn(fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 0)), 10000),
+      constant: run.PRESS_AFTER_MS,
+    }));
+  `);
+
+  type Told = { attention?: string; phase?: string; message?: string; at: number };
+  const { quiet, heard, constant } = JSON.parse(output) as {
+    quiet: { result: string; told: Told[]; log: string[]; pressLine?: string };
+    heard: { result: string; told: Told[]; tookMs: number; pressLine?: string };
+    constant: number;
+  };
+
+  assert.equal(constant, 3000);
+
+  // Nothing pressed: wait as the session opens, press now once the wait is over, and the session as before.
+  assert.deepEqual(quiet.told.map((one) => one.attention ?? one.phase), [
+    'identify',
+    'start-learn',
+    'waiting',
+    'wait',
+    'press-now',
+    'stopping',
+    'stop-learn',
+  ]);
+
+  const wait = quiet.told.find((one) => one.attention === 'wait')!;
+  const press = quiet.told.find((one) => one.attention === 'press-now')!;
+
+  assert.equal(wait.message, 'Wait: the remote is getting ready to listen. Do not press yet.');
+  assert.ok(press.at - wait.at >= 140, `press now came ${press.at - wait.at} ms after wait`);
+  assert.match(quiet.pressLine ?? '', /^the person is told to press now, \d+ ms after the session opened$/);
+  // Nothing was sent during the wait: the session's four reports alone.
+  assert.deepEqual(quiet.log, ['version', 'version', 'start learn', 'start', 'stop', 'stop learn']);
+  assert.equal(quiet.result, 'nothing-heard');
+
+  // Heard before the wait was over: never asked to press, and the wait's timer does not hold the run up.
+  assert.equal(heard.result, 'captured');
+  assert.deepEqual(heard.told.filter((one) => one.attention !== undefined).map((one) => one.attention), ['wait']);
+  assert.equal(heard.pressLine, undefined);
+  assert.ok(heard.tookMs < 5000, `the run took ${heard.tookMs} ms`);
 
 });
