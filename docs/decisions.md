@@ -1756,8 +1756,9 @@ remote and 2 in the second, which is what section 117 measured as a generator er
 
    **The rail is the learn's own**, `assertLearnAllowed` beside the others in `packages/usb/src/rails.ts`: both
    `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit check on the identity block, a list of its own of the
-   architectures and builds the session was read in, the 0.2 builds of the Harmony 600 and 650 only, and the two
-   reports byte for byte, four with start learn and stop learn once their widening is applied, below. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
+   architectures and builds the session was read in, and the four reports byte for byte, start learn, `0x70`, `0x80`
+   and stop learn, below; this said the 0.2 builds of the Harmony 600 and 650 only and two reports, until the
+   widenings were applied. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
    through for every caller, and a session is not a read. A learn is permitted on the units `LEARN_UNITS` names, the
    bench Harmony 650, the unit it was read for, and since 1 December 2026 the bench Harmony 600, whose 0.2 build runs
    the session byte for byte as the 650's, the bench Harmony 700 on 2.5 or 2.8 and the bench Harmony 665 on 0.5, which
