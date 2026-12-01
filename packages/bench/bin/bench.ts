@@ -6,12 +6,13 @@
  * Then open the printed address. The server binds to the loopback address only, so nothing on the
  * network can reach it.
  *
- * **For a learn sitting**, the learn page at `/learn.html`, start it with the learn rail's two switches:
+ * **For a learn sitting**, a bench test's learn steps on the infrared monitor at `/ir.html`, or the learn page at
+ * `/learn.html` for a learn outside a test, start it with the learn rail's two switches:
  *
  *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench
  *
- * Started without them the learn page says so and its button stays disabled; the rail reads them when it loads, so
- * they cannot be turned on in a bench that is running.
+ * Started without them both pages say so and offer no learn; the rail reads them when it loads, so they cannot be
+ * turned on in a bench that is running.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,8 +85,8 @@ const runs = new IrSessions(monitor, () => new Date(), (run) => runFilePath(LAB,
 const tests = fileURLToPath(new URL('../irtests/', import.meta.url));
 const bench = new Bench(await liveDeps());
 
-// The learn page's learn: the switches as the rail read them, the one remote on the cable, the unit's record in the
-// lab, and the monitor's frames to hold a capture against.
+// The bench's learn, for the learn page and the learn steps of a test: the switches as the rail read them, the one
+// remote on the cable, the unit's record in the lab, and the monitor's frames to hold a capture against.
 const learning = new LearnBench({
   switches: { writes: WRITES_ENABLED, learn: LEARN_DOOR },
   enumerate: () => bench.remotes(),
@@ -108,7 +109,7 @@ process.on('SIGINT', () => { monitor.stop(); process.exit(0); });
 
 server.listen(port, HOST, () => {
   const mode = WRITES_ENABLED && LEARN_DOOR
-    ? 'reads, and a learn from the learn page'
+    ? 'reads, and a learn from a learn step or the learn page'
     : 'read only';
   process.stdout.write(`bench on http://${HOST}:${port}\n  ${mode}, and bound to loopback\n`);
   // Built now rather than on the first press, so that press is not the one that waits for it.

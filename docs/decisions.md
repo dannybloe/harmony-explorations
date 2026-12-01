@@ -1791,9 +1791,23 @@ remote and 2 in the second, which is what section 117 measured as a generator er
 
    **What stays open.** The rail was written as a patch and not applied, applying it being the step that lets a
    session reach a remote, taken separately; it was applied on 30 November 2026 by the coordinating session after
-   reading it, with its tests. The first run on the unit is `packages/bench/irtests/650-learn.json`,
+   reading it, with its tests. The first run on the unit was `packages/bench/irtests/done/650-learn.json`,
    with its predictions in `docs/predictions/harmony-650-learning.md`. Whether the 0.2 build's receiver counts
    microseconds, which its own image does not state, is what that run settles first.
+
+   **Which page learns.** A learn at the bench is a step of a bench test on the infrared monitor's page, `/ir.html`
+   of `make bench`: a step states its learn, the unit, the sender and the command in words and the number the
+   receiver should hear, `LearnStep` in `packages/bench/src/irsession.ts`, and the run file holds each learn's result,
+   its files, the kept session and the code's numbers beside the receiver's frames of the same step. Each session's
+   record lists every frame the receiver heard while it ran and pairs the session with the press its first report
+   falls in or follows, `pressHeardBy` in `packages/bench/src/learnbench.ts`, since the remote misses presses and those
+   it missed came first. The page starts a learn through the learn page's own route, so a learn from either page meets
+   the same switches, the same unit check and the same rail. The learn page, `/learn.html`, stays for a learn outside a
+   test. Until learn steps, decided at the bench on 1 December 2026, a learn ran on the learn page while the monitor
+   recorded the receiver on its own page, two pages and two files put together by hand, and each session was paired
+   with the receiver's first frame after "press now", a press the remote missed whenever one came first; the numbers
+   agreed in every run so far only because each learn pressed one key. The learn test is
+   `packages/bench/irtests/650-learn.json`.
    **The widening for start learn and stop learn was a patch as well**: it lets those two reports through byte for
    byte, the rest of the report zero, on the same builds and units. It was applied on 30 November 2026 by the
    coordinating session after reading it, with its tests.

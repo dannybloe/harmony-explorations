@@ -734,12 +734,17 @@ packages/bench/                 TS: the bench instrument, a server plus three pa
                                 whose runs are filed in the lab. It only listens; never `sendir`.
                                 The third, learn.html, starts and stops a learn on the bench
                                 Harmony 650 through the SDK's `learnAgreedCode`, src/learnbench.ts,
-                                asks for each press, shows the kept code beside the frame the
-                                monitor heard in its session, and files each session and the run as
-                                the learn script does,
+                                asks for each press, shows the kept code beside the press the
+                                remote heard as the monitor heard it, and files each session, with
+                                every frame the monitor heard while it ran, and the run as the
+                                learn script does,
                                 src/learnfile.ts; its route is the one on this server that reaches
                                 a command which is not a read, and only in a bench started with
                                 the learn rail's two switches, test/instrument/server.test.ts.
+                                A step of a bench test may state a `learn`, and ir.html then
+                                starts and stops that learn through the same route, in the learn
+                                page's words, web/learnwords.js, and keeps it on the step in the
+                                run file, src/irsession.ts.
                                 For a Harmony Touch, the codec's `families/harmony-touch/engine.ts` models
                                 what its engine sends and when, and `src/touchbench.ts` times it as
                                 the monitor hears it, `BenchTouchEngine`, and derives `todo/done/todo-touch.md`
@@ -1387,12 +1392,16 @@ make bench         start the bench instrument on 127.0.0.1:8731, Ctrl-C to stop.
                    by step, and its run lands in the lab's reads/ for a session to compare against
                    what the configuration says it sends. Firmware 4.9.7 of the Flirc dropped the
                    long Denon codes without a trace and 4.10.7 reports them, so check its version
-                   before blaming a remote for a silent step. **`/learn.html` learns a code** on
-                   the bench Harmony 650, which only a bench started with the learn rail's two
-                   switches does: `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench`. Started
-                   without them the page says so and its button stays disabled. A code is kept
-                   once two presses agree, so the page asks for the key at least twice, each time
-                   after a wait; no replug is needed between learns
+                   before blaming a remote for a silent step. **A bench test step can learn a
+                   code** on the bench Harmony 650, its `learn` naming the unit, the sender, the
+                   command and the number the Flirc should hear: the step shows Start learning on
+                   `/ir.html` and its run file holds the learn beside the step's frames, decision
+                   61. **`/learn.html` learns a code** outside a test. Both learn only in a bench
+                   started with the learn rail's two switches:
+                   `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench`. Started without them the
+                   pages say so and offer no learn. A code is kept once two presses agree, so the
+                   page asks for the key at least twice, each time after a wait; no replug is
+                   needed between learns
 make probe         structural report about an attached remote; PROBE_ARGS=--file <config>
 make site          build the reference website into site/, strict: any broken link, anchor or page
                    missing from the navigation fails it. SITE_STRICT=false prints the same warnings
@@ -1882,8 +1891,9 @@ node packages/bench/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit] 
                        would send. `--commit` needs HARMONY_ENABLE_WRITES=1 **and**
                        HARMONY_LEARN=1, and sends each session's requests, start learn,
                        `0x70`, `0x80` and stop learn, which change the remote's state and
-                       write only its data memory, decision 61. The learn page of `make
-                       bench` files alike and is how a learn is run at the bench now.
+                       write only its data memory, decision 61. A learn step of a bench test
+                       on `/ir.html` of `make bench` and the learn page file alike, and a
+                       learn step is how a learn is run at the bench now.
 HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts
                        THE ONLY SCRIPT HERE THAT SENDS A COMMAND WHICH IS NOT A READ, one
                        `0xE0 0x01`, which zeroes one variable and touches no storage. Refuses
