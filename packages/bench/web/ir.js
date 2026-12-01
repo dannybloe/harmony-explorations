@@ -4,6 +4,7 @@
 // adding a line, since a held key is one thing that happened.
 
 import { $, api, clear, el } from './dom.js';
+import { outcomeLine, progressLine, stateLine } from './learnwords.js';
 
 /**
  * Every press, by the `seq` of its first frame.
@@ -391,6 +392,8 @@ function showRun(next) {
   $('run-file').textContent = run?.file === undefined || run?.file === null ? '' : `saved: ${run.file}`;
   showSteps();
   showTimeline();
+  showLearn();
+  followLearn();
 }
 
 function pressName(press) {
@@ -409,6 +412,11 @@ function expectLabel(want) {
   const devices = typeof want.device === 'string' ? [want.device] : want.device;
   const what = want.command ?? `code ${want.code}`;
   return `${devices.join(' or ')} · ${what}${(want.times ?? 1) > 1 ? ` ×${want.times}` : ''}`;
+}
+
+/** A learn step as its verdict names it, the server's `learnLabel` in irsession.ts. */
+function learnLabel(learn) {
+  return `learn · ${learn.command} from ${learn.sender}${learn.number === undefined ? '' : ` as ${learn.number.toLowerCase()}`}`;
 }
 
 /**
@@ -434,7 +442,8 @@ function showSteps() {
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = done;
-    box.disabled = !current;
+    // While a learn runs in the step, the step stays open: the learn belongs to it until it ends.
+    box.disabled = !current || learnRunning();
     box.title = current ? 'tick when this step is done' : '';
     box.addEventListener('change', () => void runAction('/api/ir/run/next'));
     // An instruction of several actions joined by → is drawn one action per line, so a person at the
@@ -455,6 +464,12 @@ function showSteps() {
         item.append(el('span', `${current ? '…' : '·'} ${expectLabel(want)}${current ? ': not heard yet' : ''}`, 'verdict wait'));
       }
     }
+    // A learn step's learn is a row of the checklist too, waiting until the step is judged.
+    if (plan.learn !== undefined && !done && step?.reached !== false && !judged) {
+      item.append(el('span', `${current ? '…' : '·'} ${learnLabel(plan.learn)}${current ? ': not learned yet' : ''}`, 'verdict wait'));
+    }
+    // Each learn that ended in the step, as the run file keeps it.
+    for (const learned of step?.learns ?? []) item.append(el('span', `learned: ${learnedLine(learned)}`, 'heard'));
     const heardPresses = (step?.presses ?? []).filter((press) => !hidden(press.frame));
     // What the switch hid is said per step too, so a step is never shown as silent when it was not.
     const hiddenCount = (step?.presses.length ?? 0) - heardPresses.length;
@@ -557,6 +572,113 @@ function showTimeline() {
     previous = press.atMs;
   }
 }
+
+// A learn step. The learn is the bench's, packages/bench/src/learnbench.ts, through the learn page's own routes:
+// this page starts and stops it and shows its latest events in the learn page's words, learnwords.js, and the server
+// keeps its outcome on the step it was started in, which arrives here with the run. Polled while a learn step is
+// open, twice a second while a learn runs.
+
+/** The bench's view of its learn, while a learn step is open; undefined before the first answer. */
+let learnView;
+/** A start the server refused, shown until the next start. */
+let learnNotice = '';
+/** Whether the loop that follows the learn is running, so a second one is never started beside it. */
+let learnFollowing = false;
+
+/** The open step of a running test, when it learns a code. */
+function openLearnStep() {
+  if (!open() || run.kind !== 'test') return undefined;
+  const step = run.steps[run.current];
+  return step?.learn === undefined || step?.learn === null ? undefined : step;
+}
+
+/** Whether a learn runs while a learn step is open, which keeps the step open. */
+const learnRunning = () => openLearnStep() !== undefined && learnView?.running === true;
+
+/** A learn the step kept, in a line: its outcome, the kept session, what the code reads as and what was heard. */
+function learnedLine(learned) {
+  const kept = learned.keptSession === undefined ? '' : `, kept from session ${learned.keptSession}`;
+  const numbers = learned.captureNumbers;
+  const reads = numbers === undefined ? '' : `, reads as ${numbers.length === 0 ? 'no number a reader names' : numbers.join(', ')}`;
+  const heard = learned.monitor?.number === undefined ? '' : `; the receiver heard ${learned.monitor.number} in that session`;
+  return `${outcomeLine(learned)}${kept}${reads}${heard}`;
+}
+
+/** Follows the learn while a learn step is open, and stops by itself when none is. */
+function followLearn() {
+  if (learnFollowing || openLearnStep() === undefined) return;
+  learnFollowing = true;
+  void (async () => {
+    while (openLearnStep() !== undefined) {
+      try {
+        learnView = await api('/api/learn');
+      } catch (error) {
+        // A bench built without the learn says so as a 404 with its reason.
+        learnView = { enabled: false, disabled: error.message, running: false };
+      }
+      showLearn();
+      await new Promise((done) => setTimeout(done, learnView.running ? 500 : 1000));
+    }
+    learnFollowing = false;
+    showLearn();
+  })();
+}
+
+/** The learn panel of the open step: what it learns, the buttons or why there are none, and the learn's lines. */
+function showLearn() {
+  const step = openLearnStep();
+  $('run-learn').hidden = step === undefined;
+  $('run-next').disabled = learnRunning();
+  if (step === undefined) return;
+
+  const learn = step.learn;
+  const expected = learn.number === undefined ? '' : `, which should read as ${learn.number.toLowerCase()}`;
+  $('learn-what').textContent = `Learning ${learn.command} from ${learn.sender} on ${learn.unit}${expected}.`;
+
+  // The buttons exist only where the bench may learn; otherwise the step says why and the test runs on.
+  const enabled = learnView?.enabled === true;
+  const running = learnView?.running === true;
+  $('learn-off').hidden = learnView === undefined || enabled;
+  $('learn-off').textContent = learnView === undefined || enabled
+    ? ''
+    : `Learning is off, so this step learns nothing; the rest of the test runs. ${learnView.disabled ?? ''}`;
+  $('learn-start').hidden = !enabled;
+  $('learn-stop').hidden = !enabled;
+  $('learn-start').disabled = running;
+  $('learn-stop').disabled = !running;
+
+  // While a learn runs: which press it asks for, and wait or press now, the lines that matter at the bench.
+  $('learn-press').textContent = running ? learnView.press?.message ?? '' : '';
+  $('learn-state').textContent = running ? stateLine(learnView) : learnNotice;
+  $('learn-compared').textContent = running ? learnView.compared ?? '' : '';
+  $('learn-progress').textContent = running ? progressLine(learnView) : '';
+
+  // The outcome is the step's own, as the run keeps it, so a learn of another step never shows here.
+  const last = step.learns?.at(-1);
+  $('learn-outcome').textContent = running || last === undefined ? '' : learnedLine(last);
+}
+
+$('learn-start').addEventListener('click', async () => {
+  const step = openLearnStep();
+  if (step === undefined) return;
+  $('learn-start').disabled = true;
+  learnNotice = '';
+  try {
+    learnView = await api('/api/learn/start', { unit: step.learn.unit });
+  } catch (error) {
+    learnNotice = error.message;
+  }
+  showLearn();
+});
+
+$('learn-stop').addEventListener('click', async () => {
+  try {
+    learnView = await api('/api/learn/stop', {});
+  } catch (error) {
+    learnNotice = error.message;
+  }
+  showLearn();
+});
 
 async function runAction(path, body) {
   try {

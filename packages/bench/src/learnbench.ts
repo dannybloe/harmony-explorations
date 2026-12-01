@@ -108,7 +108,23 @@ export interface LearnOutcomeView {
   readonly record?: string;
   readonly sessionRecords?: readonly string[];
   readonly journal?: string;
+  /** The session the kept code came from, by its number, and its record, on `agreed`. */
+  readonly keptSession?: number;
+  readonly keptRecord?: string;
 }
+
+/**
+ * A learn of the bench starting or ending, told to whoever watches the bench's learns, `LearnBench.watch`: the
+ * infrared monitor's test runs, which keep a learn on the step it was started in.
+ */
+export type LearnChange =
+  | { readonly kind: 'started'; readonly unit: string; readonly startedAt: string }
+  | {
+    readonly kind: 'ended';
+    readonly unit: string;
+    readonly startedAt: string;
+    readonly outcome: LearnOutcomeView;
+  };
 
 /** The press a learn asked for last: which, of how many, why again where it was, and the line a person reads. */
 export interface PressView {
@@ -167,9 +183,31 @@ export class LearnBench {
   private lastReportAtMs: number | undefined;
   private outcome: LearnOutcomeView | undefined;
   private stopper: AbortController | undefined;
+  private readonly watchers: ((change: LearnChange) => void)[] = [];
 
   constructor(deps: LearnBenchDeps) {
     this.deps = deps;
+  }
+
+  /**
+   * Told each learn as it starts and as it ends, whichever page started it. What a watcher throws is dropped, as a
+   * screen's is in the learn itself: a watcher never stops a learn or keeps its outcome from the page.
+   */
+  watch(watcher: (change: LearnChange) => void): void {
+    this.watchers.push(watcher);
+  }
+
+  /** One change, told to every watcher. */
+  private tell(change: LearnChange): void {
+
+    for (const watcher of this.watchers) {
+      try {
+        watcher(change);
+      } catch {
+        // Dropped on purpose.
+      }
+    }
+
   }
 
   /** Why learning is off, or undefined when both switches are on. */
@@ -254,6 +292,11 @@ export class LearnBench {
     this.deps.listen();
 
     const from = this.started;
+    this.tell({
+      kind: 'started',
+      unit,
+      startedAt: from.toISOString(),
+    });
     const learn = this.deps.learn ?? learnAgreedAndFile;
 
     // What the monitor heard while one session ran: every frame with its moment, the evidence of the presses the
@@ -322,6 +365,13 @@ export class LearnBench {
         return;
       }
 
+      // The session the kept code came from, by the press it counted as, and the record it was filed in.
+      const keptAt = filed.result?.sessions.findIndex((one) => one.press !== undefined && one.press === outcome.kept);
+      const kept = keptAt === undefined || keptAt === -1 ? {} : {
+        keptSession: keptAt + 1,
+        ...(filed.sessions[keptAt] === undefined ? {} : { keptRecord: filed.sessions[keptAt] }),
+      };
+
       this.outcome = {
         ...viewOf(outcome),
         ...(monitor === undefined ? {} : { monitor }),
@@ -330,12 +380,23 @@ export class LearnBench {
         ...(filed.record === undefined ? {} : { record: filed.record }),
         sessionRecords: filed.sessions,
         journal: filed.journal,
+        ...kept,
       };
     }, (error: unknown) => {
       this.outcome = { result: 'error', message: error instanceof Error ? error.message : String(error) };
     }).finally(() => {
       this.running = false;
       this.stopper = undefined;
+
+      // Told once the view holds the outcome, so a watcher that reads the view meanwhile sees it too.
+      if (this.outcome !== undefined) {
+        this.tell({
+          kind: 'ended',
+          unit,
+          startedAt: from.toISOString(),
+          outcome: this.outcome,
+        });
+      }
     });
 
     return this.view();

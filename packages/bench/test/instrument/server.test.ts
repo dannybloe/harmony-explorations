@@ -72,7 +72,7 @@ test('it binds to loopback and not to anything else', async () => {
 
 test('both pages and their assets are served, and nothing above them is', async () => {
   await withServer(async (base) => {
-    for (const path of ['/', '/app.js', '/app.css', '/dom.js', '/ir.html', '/ir.js', '/ir.css', '/learn.html', '/learn.js', '/learn.css']) {
+    for (const path of ['/', '/app.js', '/app.css', '/dom.js', '/ir.html', '/ir.js', '/ir.css', '/learn.html', '/learn.js', '/learn.css', '/learnwords.js']) {
       const response = await fetch(base + path);
       assert.equal(response.status, 200, path);
     }

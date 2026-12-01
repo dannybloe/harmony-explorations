@@ -4,11 +4,13 @@
  * What is under test is the bookkeeping a person at the bench relies on and cannot see: that a press
  * lands in the step that was open when it arrived, that the expectations are judged in order, that a
  * test stopped early says which steps were never reached rather than reading as a short one that
- * passed, and that the file left in the lab is the run the page showed.
+ * passed, and that the file left in the lab is the run the page showed. And a learn step: that the loader refuses
+ * one it could not run, and that a learn started while it is open is kept on it and judged there, wherever the run
+ * is by the time the learn ends.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +19,7 @@ import type { HeardFrame, KnownCode, MonitorEvent } from '../../src/irmonitor.ts
 import {
   IrSessions, judge, runFilePath, testDefinitions, type Run, type RunPress, type TestDefinition,
 } from '../../src/irsession.ts';
+import { judgeLearn, learnStepProblem, type StepLearn } from '../../src/irsession.ts';
 
 const START = Date.parse('2026-10-01T06:00:00.000Z');
 
@@ -264,4 +267,137 @@ test('a run written to the lab reads back as the run the page showed', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A learn step: a code learned on the bench while the step is open, kept on the step in the run file
+// ---------------------------------------------------------------------------------------------------
+
+/** A learn step's definition, as a bench test states one. */
+const LEARN = { unit: 'h650', sender: 'the spare One', command: 'LG TV Mute', number: '20DF906F' };
+
+const LEARNING: TestDefinition = {
+  name: 'Learning, briefly',
+  steps: [
+    { instruction: 'Spare One: Devices → LG TV' },
+    { instruction: 'Start learning → Spare One: Mute, at each press now', learn: LEARN },
+    { instruction: 'Start learning → KPN remote: Mute, at each press now', learn: { unit: 'h650', sender: 'the KPN box\'s own remote', command: 'Mute' } },
+  ],
+};
+
+/** A learn's outcome as the bench's learn hands it to the runs when it ends. */
+function learned(result: StepLearn['result'], numbers: readonly string[] = []): StepLearn {
+  return {
+    unit: 'h650',
+    startedAt: '2026-10-01T06:00:05.000Z',
+    result,
+    message: result === 'agreed' ? 'Presses 1 and 2 agree; the code of press 1 is kept.' : 'Stopped before two presses agreed, so no code was kept.',
+    ...(result === 'agreed' ? { keptSession: 3, keptRecord: '/lab/reads/x-h650-learn-3.json', captureNumbers: numbers } : {}),
+    record: '/lab/reads/x-h650-learn-run.json',
+    monitor: { seq: 7, at: '2026-10-01T06:00:09.000Z', number: '20df906f', bits: 32, names: ['LG TV Mute'] },
+  };
+}
+
+test('a learn step is loaded with its unit, sender, command and number, and a malformed one is refused naming the file and the step', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'irsession-learn-'));
+  try {
+    writeFileSync(join(dir, 'good.json'), JSON.stringify(LEARNING));
+    const loaded = testDefinitions(dir);
+    assert.deepEqual(loaded[0]!.definition.steps[1]!.learn, LEARN);
+
+    // A unit the library may not learn on, words missing, a number the monitor would not write, a field no step reads.
+    const broken: [unknown, RegExp][] = [
+      [{ ...LEARN, unit: 'h700' }, /learn\.unit is "h700", and a learn may run on h650/],
+      [{ ...LEARN, sender: ' ' }, /learn\.sender is not words a person reads/],
+      [{ unit: 'h650', sender: 'the spare One' }, /learn\.command is not words a person reads/],
+      [{ ...LEARN, number: '0x20DF906F' }, /learn\.number is "0x20DF906F"/],
+      [{ ...LEARN, times: 2 }, /learn has fields no learn step reads: times/],
+      ['h650', /learn is not an object/],
+    ];
+    for (const [learn, problem] of broken) {
+      assert.match(learnStepProblem(learn) ?? '', problem);
+      writeFileSync(join(dir, 'z-broken.json'), JSON.stringify({ name: 'broken', steps: [{ instruction: 'x' }, { instruction: 'y', learn }] }));
+      assert.throws(() => testDefinitions(dir), new RegExp(`^Error: z-broken\\.json, step 2: ${problem.source}`));
+    }
+    assert.equal(learnStepProblem(LEARN), undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a learn started in a learn step is kept on that step and judged there, even when it ends after Next, and a run already written is written again with it', () => {
+  const dir = tempLab();
+  try {
+    const monitor = new FakeMonitor();
+    const clock = new Clock();
+    const runs = new IrSessions(monitor, clock.now, (run) => runFilePath(dir, run), () => {});
+
+    runs.start('test', LEARNING.name, LEARNING);
+    // A learn started in a step that learns nothing belongs to no step.
+    runs.learnStarted();
+    runs.learnEnded(learned('agreed', ['20df906f']));
+    assert.equal(runs.current!.steps[0]!.learns, undefined);
+
+    clock.ms = 2000;
+    runs.next();
+    const step = runs.current!.steps[1]!;
+    assert.deepEqual(step.learn, LEARN);
+    assert.deepEqual(step.learns, []);
+
+    // A first learn that was stopped, then one that kept a code: the last is the one judged.
+    runs.learnStarted();
+    runs.learnEnded(learned('stopped'));
+    assert.deepEqual(step.verdicts, [{
+      expected: 'learn · LG TV Mute from the spare One as 20df906f',
+      ok: false,
+      detail: 'stopped: Stopped before two presses agreed, so no code was kept.',
+    }]);
+    runs.learnStarted();
+    clock.ms = 9000;
+    // Next while the learn runs: it still belongs to the step it started in.
+    runs.next();
+    runs.learnEnded(learned('agreed', ['20df906f']));
+    assert.equal(step.learns!.length, 2);
+    assert.deepEqual(step.verdicts, [{
+      expected: 'learn · LG TV Mute from the spare One as 20df906f',
+      ok: true,
+      detail: 'kept from session 3, reads as 20df906f, the receiver heard 20df906f in its session',
+    }]);
+    assert.deepEqual(runs.current!.steps[2]!.learns, []);
+
+    // A code no reader names is judged by being kept; one that reads as another number fails.
+    runs.learnStarted();
+    clock.ms = 12000;
+    const stopped = runs.stop();
+    assert.ok(stopped.file !== undefined);
+    assert.deepEqual(stopped.steps[2]!.verdicts.map((one) => one.ok), [false]);
+    assert.equal(stopped.steps[2]!.verdicts[0]!.detail, 'no learn has ended in this step');
+
+    // The learn that ends after the run was written lands in the file as well.
+    runs.learnEnded(learned('agreed', []));
+    assert.deepEqual(stopped.steps[2]!.verdicts, [{
+      expected: 'learn · Mute from the KPN box\'s own remote',
+      ok: true,
+      detail: 'kept from session 3, reads as no number a reader names, the receiver heard 20df906f in its session',
+    }]);
+    const written = JSON.parse(readFileSync(stopped.file, 'utf8')) as Run;
+    assert.equal(written.steps[2]!.learns![0]!.keptRecord, '/lab/reads/x-h650-learn-3.json');
+    assert.equal(written.steps[1]!.learns![1]!.result, 'agreed');
+    assert.equal((written as { file?: string }).file, undefined);
+
+    const wrong = judgeLearn({ learn: LEARN, learns: [learned('agreed', ['20df40bf'])] });
+    assert.equal(wrong[0]!.ok, false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a learn step never reached says so beside what it expected', () => {
+  const monitor = new FakeMonitor();
+  const clock = new Clock();
+  const runs = new IrSessions(monitor, clock.now, () => undefined, () => {});
+  runs.start('test', LEARNING.name, LEARNING);
+  const stopped = runs.stop();
+  assert.deepEqual(stopped.steps[1]!.verdicts, [{ expected: 'learn · LG TV Mute from the spare One as 20df906f', ok: false, detail: 'not reached' }]);
+  assert.deepEqual(stopped.steps[1]!.learns, []);
 });

@@ -18,7 +18,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { LEARN_UNITS } from '@freeharmony-sdk/usb/write';
+
 import type { HeardFrame, IrMonitor } from './irmonitor.ts';
+import type { LearnOutcomeView } from './learnbench.ts';
 
 /** What a step is expected to send, one command. */
 export interface Expectation {
@@ -39,9 +42,30 @@ export interface Expectation {
   readonly pauseMs?: readonly [number, number];
 }
 
+/**
+ * A code a step learns, on the bench's learn: the person starts it on the infrared monitor's page and presses the
+ * key on the sending remote each time the page says to, and the step's entry in the run file holds what came of it.
+ * The receiver records every press meanwhile, as it does for any step.
+ */
+export interface LearnStep {
+  /** The remote that learns, by the name of its record; one the library's `LEARN_UNITS` names. */
+  readonly unit: string;
+  /** The remote the code is sent from, in words the person reads: `the spare One`, `the Denon's own remote`. */
+  readonly sender: string;
+  /** What is pressed on it, in words the person reads: `LG TV Mute`. */
+  readonly command: string;
+  /**
+   * The number the receiver should hear and the kept code should read as, as the monitor writes a number, where the
+   * code is one a reader names; absent for a code no reader names, which is then judged by whether a code was kept.
+   */
+  readonly number?: string;
+}
+
 export interface TestStep {
   readonly instruction: string;
   readonly expect?: readonly Expectation[];
+  /** A code to learn in this step, instead of or beside what it expects to hear. */
+  readonly learn?: LearnStep;
 }
 
 export interface TestDefinition {
@@ -82,6 +106,23 @@ export interface RunStep {
    * no other way.
    */
   problem: string | undefined;
+  /** The code the step learns, as its definition states it, on a learn step. */
+  readonly learn?: LearnStep;
+  /**
+   * Every learn started while the step was open, in order, each as it ended; the last is the one judged. Present on a
+   * learn step, empty until a learn has ended.
+   */
+  readonly learns?: StepLearn[];
+}
+
+/**
+ * A learn run in a step, as the run file keeps it: the unit and when the learn started, and its outcome as the bench's
+ * learn shows it, the learn run's file and its journal, the kept session and its file, the kept code's three numbers
+ * and the numbers it reads as, and the press the remote heard in the kept session as the receiver heard it.
+ */
+export interface StepLearn extends LearnOutcomeView {
+  readonly unit: string;
+  readonly startedAt: string;
 }
 
 export interface Run {
@@ -161,13 +202,126 @@ export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
   return out;
 }
 
-/** The test definitions on disk, by file name without `.json`. */
+/** What a learn step is judged as, in the words the page lists it by. */
+function learnLabel(learn: LearnStep): string {
+
+  const number = learn.number === undefined ? '' : ` as ${learn.number.toLowerCase()}`;
+
+  return `learn · ${learn.command} from ${learn.sender}${number}`;
+
+}
+
+/**
+ * A learn step judged by its last learn: kept from two presses that agree, and, where the step states a number, a
+ * kept code that reads as it. No verdict on a step that learns nothing.
+ */
+export function judgeLearn(step: Pick<RunStep, 'learn' | 'learns'>): Verdict[] {
+
+  const { learn } = step;
+
+  if (learn === undefined) return [];
+
+  const expected = learnLabel(learn);
+  const last = step.learns?.at(-1);
+
+  if (last === undefined) {
+    return [{
+      expected,
+      ok: false,
+      detail: 'no learn has ended in this step',
+    }];
+  }
+
+  if (last.result !== 'agreed') {
+    return [{
+      expected,
+      ok: false,
+      detail: `${last.result}${last.message === undefined ? '' : `: ${last.message}`}`,
+    }];
+  }
+
+  const reads = last.captureNumbers ?? [];
+  const readsAs = reads.length === 0 ? 'no number a reader names' : reads.join(', ');
+  const heard = last.monitor?.number === undefined ? '' : `, the receiver heard ${last.monitor.number} in its session`;
+  const kept = `kept from session ${last.keptSession ?? '?'}, reads as ${readsAs}${heard}`;
+
+  // A code no reader names is judged by being kept: two presses agreed on it, which is all the step can ask.
+  if (learn.number === undefined) {
+    return [{
+      expected,
+      ok: true,
+      detail: kept,
+    }];
+  }
+
+  return [{
+    expected,
+    ok: reads.includes(learn.number.toLowerCase()),
+    detail: kept,
+  }];
+
+}
+
+/** A step's verdicts: what it expected to hear, in order, and then its learn. */
+function verdictsOf(step: RunStep): Verdict[] {
+  return [...judge(step), ...judgeLearn(step)];
+}
+
+/**
+ * What is wrong with a learn step as a definition states it, in a sentence, or undefined when nothing is: a unit the
+ * library may learn on, a sender and a command in words, and a number, where given, as the monitor writes one.
+ */
+export function learnStepProblem(learn: unknown): string | undefined {
+
+  if (typeof learn !== 'object' || learn === null || Array.isArray(learn)) return 'learn is not an object';
+
+  const { unit, sender, command, number } = learn as Record<string, unknown>;
+
+  if (typeof unit !== 'string' || !Object.hasOwn(LEARN_UNITS, unit)) {
+    return `learn.unit is ${JSON.stringify(unit)}, and a learn may run on ${Object.keys(LEARN_UNITS).join(', ')}`;
+  }
+
+  if (typeof sender !== 'string' || sender.trim() === '') return 'learn.sender is not words a person reads';
+  if (typeof command !== 'string' || command.trim() === '') return 'learn.command is not words a person reads';
+
+  if (number !== undefined && (typeof number !== 'string' || !/^[0-9a-f]+$/i.test(number))) {
+    return `learn.number is ${JSON.stringify(number)}, not a number as the monitor writes one`;
+  }
+
+  const known = new Set(['unit', 'sender', 'command', 'number']);
+  const unknown = Object.keys(learn).filter((key) => !known.has(key));
+
+  if (unknown.length > 0) return `learn has fields no learn step reads: ${unknown.join(', ')}`;
+
+  return undefined;
+
+}
+
+/**
+ * The test definitions on disk, by file name without `.json`. A definition whose learn step is malformed is refused
+ * here, naming the file and the step, so a test is never started that would learn on a unit the library does not
+ * name or with words a person cannot follow.
+ */
 export function testDefinitions(directory: string): { id: string; definition: TestDefinition }[] {
   if (!existsSync(directory)) return [];
-  return readdirSync(directory).filter((file) => file.endsWith('.json')).sort().map((file) => ({
-    id: file.slice(0, -5),
-    definition: JSON.parse(readFileSync(join(directory, file), 'utf8')) as TestDefinition,
-  }));
+  return readdirSync(directory).filter((file) => file.endsWith('.json')).sort().map((file) => {
+
+    const definition = JSON.parse(readFileSync(join(directory, file), 'utf8')) as TestDefinition;
+
+    for (const [index, step] of (definition.steps ?? []).entries()) {
+      if (step.learn === undefined) continue;
+
+      const problem = learnStepProblem(step.learn);
+
+      if (problem !== undefined) throw new Error(`${file}, step ${index + 1}: ${problem}`);
+    }
+
+    return {
+      id: file.slice(0, -5),
+      definition,
+    };
+
+  });
 }
 
 /**
@@ -213,10 +367,71 @@ export class IrSessions {
   private pending: readonly TestStep[] = [];
 
   private step(from: TestStep, startedMs: number): RunStep {
+
+    // A learn step carries what it learns and the learns run in it, so the run file says both.
+    const learn = from.learn === undefined ? {} : {
+      learn: from.learn,
+      learns: [],
+    };
+
     return {
       instruction: from.instruction, expect: from.expect ?? [], startedMs, endedMs: undefined, presses: [], verdicts: [],
-      reached: true, problem: undefined,
+      reached: true, problem: undefined, ...learn,
     };
+
+  }
+
+  /** The run and the step a learn was started in, until that learn ends; undefined when none runs in a learn step. */
+  private learning: { readonly run: Run; readonly step: number } | undefined;
+
+  /**
+   * A learn started on the bench. When the open step of a test learns, the learn belongs to that step, wherever the
+   * run is by the time it ends; a learn started outside a learn step belongs to no run.
+   */
+  learnStarted(): void {
+
+    const run = this.run;
+    const open = run !== undefined && run.endedAt === undefined ? run : undefined;
+    const step = open?.steps[open.current];
+
+    this.learning = open !== undefined && step?.learn !== undefined
+      ? { run: open, step: open.current }
+      : undefined;
+
+  }
+
+  /**
+   * A learn ended: kept on the step it was started in and judged there. A run already stopped and written is written
+   * again, so its file holds the learn that ended after it.
+   */
+  learnEnded(learned: StepLearn): void {
+
+    const learning = this.learning;
+    this.learning = undefined;
+
+    if (learning === undefined) return;
+
+    const { run } = learning;
+    const step = run.steps[learning.step];
+
+    if (step?.learns === undefined) return;
+
+    step.learns.push(learned);
+
+    // Judged now, as a frame or Next judges a step, so the page shows the verdict as soon as the learn ends.
+    step.verdicts = verdictsOf(step);
+
+    // Without its own `file`, as the stop wrote it the first time.
+    if (run.file !== undefined) {
+      try {
+        writeFileSync(run.file, `${JSON.stringify({ ...run, file: undefined }, null, 2)}\n`);
+      } catch {
+        // The run is still on the page; the file keeps what it held when the run stopped.
+      }
+    }
+
+    this.changed(run);
+
   }
 
   /**
@@ -255,7 +470,10 @@ export class IrSessions {
       const expect = left.expect ?? [];
       run.steps.push({
         ...this.step(left, ms), endedMs: ms, reached: false,
-        verdicts: expect.map((want) => ({ expected: labelOf(want), ok: false, detail: 'not reached' })),
+        verdicts: [
+          ...expect.map((want) => ({ expected: labelOf(want), ok: false, detail: 'not reached' })),
+          ...(left.learn === undefined ? [] : [{ expected: learnLabel(left.learn), ok: false, detail: 'not reached' }]),
+        ],
       });
     }
     this.pending = [];
@@ -282,7 +500,7 @@ export class IrSessions {
   private close(run: Run, ms: number): void {
     const step = run.steps[run.current]!;
     step.endedMs = ms;
-    step.verdicts = judge(step);
+    step.verdicts = verdictsOf(step);
   }
 
   private frame(frame: HeardFrame): void {
@@ -297,7 +515,7 @@ export class IrSessions {
       step.presses.push({ frame: slim(frame), repeats: 0, atMs: new Date(frame.at).getTime() - this.startedMs });
     }
     // Judged as it goes, so the page can show a step turning green while it is being done.
-    step.verdicts = judge(step);
+    step.verdicts = verdictsOf(step);
     this.changed(run);
   }
 }

@@ -3,31 +3,7 @@
 // for the view once a second, and twice a second while a learn runs, which is a fetch of a few hundred bytes.
 
 import { $, api, clear, el, row } from './dom.js';
-
-/** The phase a learn reported, in the words the page says it. */
-const PHASES = {
-  identify: 'Opening the remote and checking which unit it is',
-  'start-learn': 'Asking the remote to show Ready to learn',
-  waiting: 'Wait: do not press yet',
-  listening: 'Heard something: listening a moment longer',
-  stopping: 'Stopping',
-  'stop-learn': 'Sending the remote back from the learn screen',
-};
-
-/** Each result in a short headline; the outcome's own sentence follows it. */
-const RESULTS = {
-  agreed: 'Kept',
-  'no-agreement': 'No two presses agree',
-  'learn-screen-left': 'The remote stayed on the learn screen',
-  stopped: 'Stopped',
-  'stop-unanswered': 'The stop went unanswered',
-  'start-unanswered': 'The remote did not get ready to learn',
-  disconnected: 'Disconnected',
-  'dry-run': 'Checked only',
-  refused: 'Refused',
-  failed: 'Failed',
-  error: 'Failed',
-};
+import { outcomeLine, progressLine, stateLine } from './learnwords.js';
 
 const ms = (value) => `${(value / 1000).toFixed(1)} s`;
 
@@ -67,16 +43,10 @@ function showControls(view) {
   const state = $('state');
   if (view.running) {
     $('press').textContent = view.press?.message ?? '';
-    // While the session waits: wait, and only once the learn says so, press now.
-    const pressNow = view.phase === 'waiting' && view.attention?.attention === 'press-now';
-    state.textContent = pressNow ? 'Press the key now' : PHASES[view.phase] ?? 'Starting';
+    // While the session waits: wait, and only once the learn says so, press now; the words are learnwords.js's.
+    state.textContent = stateLine(view);
     $('compared').textContent = view.compared ?? '';
-    const reports = view.reports === 0
-      ? 'no report yet'
-      : `${view.reports} reports, the last at ${ms(view.lastReportAtMs)} into the session`;
-    const session = view.session === undefined ? '' : `session ${view.session}, `;
-    $('progress').textContent = `${view.unit}: ${session}${view.heardAsCodes} heard as codes, ${reports}`;
-    if (view.attention !== undefined && view.phase === 'waiting') $('progress').textContent += `. ${view.attention.message}`;
+    $('progress').textContent = progressLine(view);
   } else {
     $('press').textContent = '';
     state.textContent = notice;
@@ -90,9 +60,7 @@ function showOutcome(view) {
   $('outcome').hidden = outcome === undefined || view.running;
   if (outcome === undefined) return;
 
-  $('outcome-message').textContent = [RESULTS[outcome.result] ?? outcome.result, outcome.message]
-    .filter((part) => part !== undefined)
-    .join('. ');
+  $('outcome-message').textContent = outcomeLine(outcome);
 
   const table = clear($('outcome-table'));
   const line = (name, value) => row(table, [el('th', name), el('td', value, 'mono')]);

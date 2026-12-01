@@ -66,6 +66,24 @@
         <div id="run-live" hidden>
           <p id="run-step" class="hint mono"></p>
           <p id="run-instruction" class="big"></p>
+          <!--
+            A step that learns a code: the bench's learn, packages/bench/src/learnbench.ts, started and stopped here
+            through the learn page's own routes and shown in the learn page's words. The buttons are shown only in a
+            bench started with the learn switches; without them the step says learning is off and the test runs on.
+          -->
+          <div id="run-learn" hidden>
+            <p id="learn-what" class="hint"></p>
+            <p id="learn-off" class="error" hidden></p>
+            <p>
+              <button id="learn-start" type="button" hidden>Start learning</button>
+              <button id="learn-stop" type="button" hidden>Stop learning</button>
+            </p>
+            <p id="learn-press" class="big"></p>
+            <p id="learn-state" class="big"></p>
+            <p id="learn-compared"></p>
+            <p id="learn-progress" class="hint mono"></p>
+            <p id="learn-outcome"></p>
+          </div>
           <p>
             <button id="run-next" type="button">Next</button>
             <!-- Test only: what the receiver cannot hear, a wrong screen for one, goes into the run file from here. -->

@@ -96,3 +96,8 @@ section.card { border-top: 1px solid var(--line); }
 #test-pick { padding: 0.2rem; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 4px; }
 #run-problem { width: 22rem; max-width: 100%; }
 .steps .verdict.marked { font-family: inherit; font-weight: 600; }
+/* A learn step: the learn's lines under the instruction, as large as the learn page's, and the refusal or the
+   reason learning is off in the colour of a fault, always said in words beside it. */
+#run-learn { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-left: 3px solid var(--accent); }
+#run-learn .big { font-size: 1.4rem; }
+#run-learn .error { color: var(--bad); }

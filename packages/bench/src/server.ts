@@ -11,8 +11,10 @@
  * a script somebody points at this port, cannot express a write because no route accepts one.
  *
  * **One route reaches a command that is not a read**: `POST /api/learn/start`, which runs one learn through the SDK's
- * `learnOneCode`, so through `HarmonyRemote.learnCode` and the learn rail, and only in a process started with both of
- * that rail's switches, `learnbench.ts`. `test/instrument/server.test.ts` sweeps every route and holds that.
+ * `learnAgreedCode`, so through `HarmonyRemote.learnCode` and the learn rail, and only in a process started with both
+ * of that rail's switches, `learnbench.ts`. `test/instrument/server.test.ts` sweeps every route and holds that. The
+ * learn page and a learn step of a bench test on the infrared monitor's page both start a learn through it, so a learn
+ * from either passes the same gate.
  */
 import { createReadStream, existsSync } from 'node:fs';
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -111,6 +113,24 @@ export function createServer(
   learning?: LearnBench,
 ): Server {
   const root = normalize(webRoot);
+
+  // A learn started while a test's learn step is open belongs to that step: the test runs are told each learn as it
+  // starts and ends, whichever page started it, and keep it on the step in the run file. Nothing here reaches a
+  // remote; the learn is the learn routes' own, below.
+  if (learning !== undefined && sessions !== undefined) {
+    learning.watch((change) => {
+      if (change.kind === 'started') {
+        sessions.runs.learnStarted();
+      } else {
+        sessions.runs.learnEnded({
+          ...change.outcome,
+          unit: change.unit,
+          startedAt: change.startedAt,
+        });
+      }
+    });
+  }
+
   return createHttpServer((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? '/', `http://${HOST}`);
