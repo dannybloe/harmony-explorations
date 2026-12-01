@@ -379,7 +379,7 @@ Not there yet: 48. Not known to be possible: 4.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with commands, power and inputs ran on the 700; choosing among a device's code set versions is not offered.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *A learn session is built for the 0.2 builds only and the 700's 2.5 and 2.8 are not read for it, so a device taught from its original remote cannot be built.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 700's 2.5 and 2.8 run the 0.2 builds' learn session, but the rail lets a session through on the 650's unit alone, so no command has been taught on a 700 and no device built from taught commands.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 700.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; no power and always on were not shown.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
@@ -429,7 +429,7 @@ Not there yet: 48. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual gives the 700 learning. The learn session is read in the 0.2 builds and a sender is built for them; the 700's 2.5 and 2.8 are not read for it, and the rail names the 650 only.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual gives the 700 learning. Its 2.5 and 2.8 builds run the 0.2 builds' learn session with their data moved, so the 650's sender and reader serve it, tested against a fake answering as each; the rail names the 0.2 builds and the 650's unit alone, widening it to the 700 on 2.8 is a patch not yet applied, and no learn has run on a 700.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 700 configuration.*
 

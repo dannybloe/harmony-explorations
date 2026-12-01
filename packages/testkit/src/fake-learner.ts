@@ -158,7 +158,7 @@ export const GONE_ON_READ = 'could not read from the device: it is no longer on 
  *
  * `firmware` is the version block's firmware byte, the build in its two nibbles, `0x02` for 0.2 unless given, and
  * `skin` its skin, 72 for the Harmony 650 unless given. With them the fake stands for any build the session was read
- * in, the 600's 0.2 among them, skin 71: those builds run the same session,
+ * in, the 600's 0.2, skin 71, and the 700's 2.5 and 2.8, skin 66, among them: those builds run the same session,
  * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", so what it answers is the same and only the
  * version block says which remote it is.
  *

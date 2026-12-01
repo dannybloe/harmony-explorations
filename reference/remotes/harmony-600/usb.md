@@ -62,9 +62,10 @@ those are variables of another kind, and the configuration's own are live on the
 
 ## Learning a code
 
-**This library has a sender for the 0.2 build and for no other**,
+**This library's sender serves the 0.2 build**, as it serves every build whose session is read,
 [what a sender needs](../../usb-protocol/commands.md#what-a-sender-would-need)[^t-learn]; this line said the
-learn was not sent by this library until that sender was built.
+learn was not sent by this library until that sender was built. The rail lets a session through on the Harmony 650's
+unit alone, so nothing is sent to a 600 yet.
 A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 600 with the Harmony 700's template, skin 66's,
 which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart

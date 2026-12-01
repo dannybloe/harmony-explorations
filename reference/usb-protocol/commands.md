@@ -720,7 +720,7 @@ count at `0x40D`. So no routine emits the report code `0x90`: it is stored into 
 On the Harmony One a learn report is 64 bytes: `0x90`, a sequence byte advancing by `0x10`, then samples as
 **big endian `u16` durations** differenced from CCP2, with the payload length repeated in the last byte.
 The Harmony 600, 650 and 700 write the same header, through `INDF`[^s98], and on the Harmony 600's and 650's 0.2
-builds the words are read too: differences of the capture timer in microseconds, a flash's length and the time
+builds and the Harmony 700's 2.5 and 2.8 the words are read too: differences of the capture timer in microseconds, a flash's length and the time
 from the start of the flash before, told apart by their place in the stream,
 [their usb page](../architectures/harmony-600-650-700/usb.md#learning-a-code).
 **A word is not in the configuration's encoding**: this said bit 15 marks a pulse, so that what comes off the

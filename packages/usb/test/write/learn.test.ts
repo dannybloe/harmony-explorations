@@ -95,6 +95,39 @@
  * Logitech's client reads the same words with two differences: it takes the first flash as the span less one
  * cycle, and it subtracts the flash before from every word that opens a flash, pieces included. The test of a
  * long pause below computes its reading beside ours as the control.
+ *
+ * ## The other builds, read for the same session
+ *
+ * **How they were read.** Every routine above was located in each other build by the shape of its instructions, the
+ * mnemonic with every literal and bit number kept and every data address, branch target and bank select left out,
+ * and then walked beside the 0.2 routine instruction by instruction, every data address paired with the one in the
+ * same place. A build reads the same where the two walks run to the end in step and the pairing is one to one, no 0.2
+ * address meeting two of the other build's. A shape alone could match a routine that does something else with other
+ * variables; the one to one pairing over the whole capture, the bracket and the session's loop is what rules that out.
+ *
+ * * **The Harmony 700's 2.5**, the first 71552 bytes of the staging read: the capture at the same addresses,
+ *   `0x09010` to `0x094A4`, its arm `0x090EC`, step `0x09108`, disarm `0x09266` and appender `0x0926E` too; `0x70`'s
+ *   handler at `0x0C21C`, the state 5 chain at `0x0C538`, the stop's executor at `0x0CA64` and the routine run once an
+ *   answer has gone at `0x0D1FA`; the session's loop at `0x153EE`, calling the arm at `0x1541E`; the report arm at
+ *   `0x157DE`. Its command state is `0x1C1` and its sequence `0x1CC`, as on 0.2; the top level mode is `0x754`, the
+ *   flag of the opening words `0x0CD` and the threshold `0x0D2`. The mode is written only in the main loop, `0x152C6`
+ *   to `0x154B4`, the flag only at `0x090F4`, and the command state only in the command layer, `0x0BC24` to `0x0D276`.
+ * * **The Harmony 700's 2.8**, the package's image: the capture at the same addresses again; `0x70`'s handler at
+ *   `0x0C2B2`, the state 5 chain at `0x0C5D4`, the executor at `0x0CB20`, the routine after an answer at `0x0D384`;
+ *   the session's loop at `0x1638C`, calling the arm at `0x163BC`; the report arm at `0x16E56`. Command state `0xEC9`,
+ *   sequence `0xED4`, top level mode `0x3A5`, flag `0x321`, threshold `0x326`, the capture's state `0x0BE` to `0x0CE`
+ *   of 0.2 moved to `0x319` to `0x329`. The mode is written only in the main loop, `0x16250` to `0x16454`, the flag
+ *   only at `0x090F4`, the command state only in the command layer, `0x0BCAE` to `0x0D400`, and its clearer `0x0BCAC`
+ *   is called only from the start, `0x160EA`, and from the session loop's way out, `0x163F2`.
+ *
+ * In both the session's loop drives port G's bit 3 low, runs the hundred rounds of the timed wait with ten in its
+ * count, arms the capture and leaves on port B's bit 1, the suspend, or the command state at 0, as 0.2's does; the
+ * threshold is read from the same address, `0x01F480`, with 15 where it reads `0xFF`; Timer3 is set `0xEC` with bit 3
+ * set and bit 6 cleared after it, `0xAC`, as on 0.2; and the stop is answered `0xF0 0x70`. **One routine differs in
+ * its instructions and not in what it does**: the 2.5 and 2.8 report arm clears the bytes past the payload one at a
+ * time up to the 63rd where 0.2's counts down from 64, and writes the payload length into the report's last byte and
+ * 64 into the endpoint's count as 0.2's does, from the same two buffers at `0x600` and `0x642` and the toggle `0x684`.
+ * Logitech's client gives the 700, skin 66, the template the 600 and 650 have, `reference/usb-protocol/commands.md`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -485,7 +518,8 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
 
 /**
  * Every build whose learn session is read, by the model, the skin its version block states and the firmware byte, with
- * the build as `readVersion` spells it. The header above holds the reading of each: the 0.2 builds byte for byte.
+ * the build as `readVersion` spells it. The header above holds the reading of each: the 0.2 builds byte for byte, the
+ * 700's 2.5 and 2.8 the same instructions with their data moved.
  */
 const READ_BUILDS: readonly {
   readonly model: string;
@@ -495,6 +529,8 @@ const READ_BUILDS: readonly {
 }[] = [
   { model: 'Harmony 650', skin: 72, firmware: 0x02, build: '0.2' },
   { model: 'Harmony 600', skin: 71, firmware: 0x02, build: '0.2' },
+  { model: 'Harmony 700', skin: 66, firmware: 0x25, build: '2.5' },
+  { model: 'Harmony 700', skin: 66, firmware: 0x28, build: '2.8' },
 ];
 
 test('a session on every build the learn is read in sends the same four requests and brings back the same code', async () => {
