@@ -73,7 +73,7 @@ behind, which is why `packages/usb` refuses it[^s212].
 | restart, the escape's 0x02 | yes | `ARCHITECTURES_WITH_A_RESET_TARGET` |
 | write a byte of data memory, `WRITE_MISC` 0x07 | no | `ARCHITECTURES_WITH_A_RAM_WRITE_TARGET` |
 | append to the settings store | yes, on builds 0.2 | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `SETTINGS_WRITE_READ_ON` |
-| open a learn session, `0x70` and `0x80` | yes, on builds 0.2, 2.5, 2.8 | `ARCHITECTURES_WITH_A_LEARN_TARGET`, `LEARN_READ_ON` |
+| open a learn session, `0x70` and `0x80` | yes, on builds 0.2, 2.5, 2.8, 0.5, 0.4 | `ARCHITECTURES_WITH_A_LEARN_TARGET`, `LEARN_READ_ON` |
 | ask safe mode to install the staged firmware | yes, at most 89088 bytes; from a running application on builds 2.5, 2.8, 0.5 | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `REINSTALL_MAX_IMAGE`, `STATUS_BYTE_READ_ON_APPLICATION` |
 
 Every row also needs `HARMONY_ENABLE_WRITES=1`, its own named door where it has one, and the unit check on the identity block. Which **unit** may be written is not in this table and cannot be: an architecture names a kind of remote, and the unit check compares the identity block read off the remote with a record of a permitted unit kept outside this repository.

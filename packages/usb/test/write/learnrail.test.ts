@@ -12,8 +12,8 @@
  *   shipped state names the build flag.
  * * **The unit**, by the identity block, as every write path has it.
  * * **The architecture and the build**: the Harmony 600 and 650's platform on 0.2, the build the session was read in,
- *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and the 700's 2.5 and 2.8. The 665's 0.5
- *   and the 650's 0.4 are read and run the same session, `learn.test.ts`, and stay refused until the rail names them.
+ *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and the 700's 2.5 and 2.8, the 665's
+ *   0.5 and the 650's 0.4, which run the same session, `learn.test.ts`.
  * * **Four reports exactly**, `0x70` and `0x80` with the rest of the report zero, and around them the restart
  *   command's start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`, as Logitech's client sends them, decision
  *   61. Inside a session any other command ends it unanswered and is lost, so a payload byte or a length nibble is
@@ -92,7 +92,7 @@ test('in the shipped state the learn door is shut and the rail names the build f
 
   // The lists the reference's write standing table is generated from: one architecture, one build.
   assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
-  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2', '2.5', '2.8'] });
+  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2', '2.5', '2.8', '0.5', '0.4'] });
 
 });
 
@@ -147,6 +147,7 @@ test('with both switches set, the four reports pass on a build the rail names on
     check('the 665 on 0.5', p, { firmware: '0.5' }, start);
     check('the 700 on 2.8', p, { firmware: '2.8' }, start);
     check('a build not read off the remote', p, {}, start);
+    check('the 600 on 0.3, a build nobody read', p, { firmware: '0.3' }, start);
     check('the start with a payload byte', p, on, withPayload);
     check('the stop with a stray byte at the end', p, on, strayByte);
     check('the start cut short', p, on, start.subarray(0, 8));
@@ -169,15 +170,16 @@ test('with both switches set, the four reports pass on a build the rail names on
     'the restart command at entry point 10, stop upgrade: refused',
     'start learn with configuration type 2: refused',
     'start learn on another unit: refused',
-    'start learn on the 650 on 0.4: refused',
+    'start learn on the 650 on 0.4: ALLOWED',
     'stop learn on the Harmony 885: refused',
     'the drop of cached descriptors: refused',
     'another unit on the cable: refused',
     'the Harmony One: refused',
-    'the 650 on 0.4: refused',
-    'the 665 on 0.5: refused',
+    'the 650 on 0.4: ALLOWED',
+    'the 665 on 0.5: ALLOWED',
     'the 700 on 2.8: ALLOWED',
     'a build not read off the remote: refused',
+    'the 600 on 0.3, a build nobody read: refused',
     'the start with a payload byte: refused',
     'the stop with a stray byte at the end: refused',
     'the start cut short: refused',
@@ -242,15 +244,15 @@ test('with both switches set, a committed run through the guarded transport send
 
 test('with both switches set, a remote on a build the session was not read in never enters a session', () => {
 
-  // The fake answers as a 650 on 0.2; its version report's firmware byte is changed to 0.4 on the way out, which is
-  // the case of a unit updated since the record was made.
+  // The fake answers as a 650 on 0.2; its version report's firmware byte is changed to 0.3 on the way out, a build of
+  // the platform that is not read, which is the case of a unit updated since the record was made.
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
     const learner = fake.learner({ heard: fake.reportsOf([26, 9000, 342]) });
     const updated = {
       write: (report) => learner.transport.write(report),
       read: async (ms) => {
         const report = await learner.transport.read(ms);
-        if (report !== undefined && report[0] === 0x28) report[1] = 0x04;
+        if (report !== undefined && report[0] === 0x28) report[1] = 0x03;
         return report;
       },
       close: async () => {},
@@ -268,8 +270,8 @@ test('with both switches set, a remote on a build the session was not read in ne
 
   const result = JSON.parse(output) as { firmware: string; refusal?: string; log: string[] };
 
-  assert.equal(result.firmware, '0.4');
-  assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.4.*read on 0\.2, 2\.5, 2\.8 only/);
+  assert.equal(result.firmware, '0.3');
+  assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.3.*read on 0\.2, 2\.5, 2\.8, 0\.5, 0\.4 only/);
   assert.ok(!result.log.includes('start'));
 
 });

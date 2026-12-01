@@ -1760,8 +1760,8 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    reports byte for byte, four with start learn and stop learn once their widening is applied, below. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
    through for every caller, and a session is not a read. A learn is permitted on the units `LEARN_UNITS` names, the
    bench Harmony 650, the unit it was read for, and since 1 December 2026 the bench Harmony 600, whose 0.2 build runs
-   the session byte for byte as the 650's, and the bench Harmony 700 on 2.5 or 2.8, which run it with their data
-   moved; this said the 650 alone. **Permission is not capability**, decisions 30 and 34: the
+   the session byte for byte as the 650's, the bench Harmony 700 on 2.5 or 2.8 and the bench Harmony 665 on 0.5, which
+   run it with their data moved, the 650's own 0.4 with them; this said the 650 alone. **Permission is not capability**, decisions 30 and 34: the
    650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 run the same session, read on 1 December 2026 after this was
    written, `packages/usb/test/write/learn.test.ts`, and stay refused until the rail names them; this said they were
    not read for the session.
