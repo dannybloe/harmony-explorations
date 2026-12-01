@@ -610,6 +610,36 @@ sender as close as in the others, so distance does not explain them; and where t
 whose reports come that fast, while the session pauses briefly between reads so the bench page can be answered.
 Monitor log `reads/20261130T1708Z-ir-monitor.jsonl`.
 
+## Learning a code between start learn and stop learn, twelve learns, 1 December 2026
+
+The learn page now sends start learn before the session and stop learn after it, decision 61. The 650 showed that it
+was learning on every learn, as said at the bench. Every sender was held within 10 cm of the 650's bottom end. The
+seconds after Start are counted from the learn's file name, which holds whole seconds, so each is good to about one
+second; the presses are the Flirc's frames.
+
+| learn | sender | presses the Flirc heard, seconds after Start | the capture | in the lab |
+|---|---|---|---|---|
+| 1 | the spare One, LG TV Mute | two whole frames, at 13 and 15 | nothing heard; stopped from the page at 23 seconds | `reads/20261201T063939Z-h650-learn.json` |
+| 2 | the spare One, LG TV Mute | one, at 2 | 38.1 kHz, reads as `20DF906F` | `reads/20261201T064007Z-h650-learn.json` |
+| 3 | the spare One, LG TV Mute | two, at 2 and 7 | the first not heard; of the second one flash of 525 microseconds and then silence, which the page called captured while it did not agree with the monitor | `reads/20261201T064019Z-h650-learn.json` |
+| 4 | the spare One, LG TV Mute | one, at 3 | reads as `20DF906F` | `reads/20261201T064031Z-h650-learn.json` |
+| 5 | the Denon's own remote, Mute | two whole frames of `2A4C0284E86E` | 38.0 kHz, 31 flashes and pauses of 99, the flashes shrinking from 432 to 54 microseconds and then silence; no number | `reads/20261201T064048Z-h650-learn.json` |
+| 6 | the KPN box's own remote, Mute | four frames it names no number for | 56.3 kHz, 137 flashes and pauses, no number by the codec's reader | `reads/20261201T064057Z-h650-learn.json` |
+| 7 | the spare One, the Plasma's Mute | three frames of `400401004C4D` | 36.4 kHz, 299 flashes and pauses, reads as `400401004C4D`; 152 reports and none lost | `reads/20261201T064114Z-h650-learn.json` |
+| 8 | the spare One, LG TV Mute | one, at 4 | reads as `20DF906F` | `reads/20261201T064205Z-h650-learn.json` |
+| 9 | the spare One, LG TV Mute | two, at 2 and 8 | the first not heard, the second reads as `20DF906F` | `reads/20261201T064213Z-h650-learn.json` |
+| 10 | the spare One, LG TV Mute | one, at 5 | reads as `20DF906F` | `reads/20261201T064225Z-h650-learn.json` |
+| 11 | the spare One, LG TV Mute | one, at 2 | reads as `20DF906F` | `reads/20261201T064232Z-h650-learn.json` |
+| 12 | the spare One, LG TV Mute | two, at 1 and 4 | the first not heard, the second reads as `20DF906F` | `reads/20261201T064237Z-h650-learn.json` |
+
+**Settled**: the Plasma's code, refused for six lost reports in the round before, was learned whole and exact with
+every report delivered. Of 13 presses of the LG Mute the Flirc heard during a learn, 7 were learned exactly, 5 were
+not heard by the 650 at all and 1 as a single flash. **Not settled**: why a press is missed. Missed presses came at
+about 1, 2, 2, 13 and 15 seconds after Start and learned ones at 2 to 8, so the time since Start does not separate
+them. The Denon's code, learned whole twice in the round before, came in this round with its flashes shrinking to
+nothing. A single flash is not a code, and the page should not call it captured. Flirc frames
+`reads/20261201T0639Z-ir-monitor-recent.json`.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
