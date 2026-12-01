@@ -1,7 +1,7 @@
 # Predictions: the Harmony 650 learning a code
 
 Written on 30 November 2026, before any learn was run on a unit, for the bench test
-`packages/bench/irtests/650-learn.json`. Nothing here has been measured; every number below is either read off a
+`packages/bench/irtests/done/650-learn.json`. Nothing here has been measured; every number below is either read off a
 file or predicted from the reading in `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
 
 ## The question

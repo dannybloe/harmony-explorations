@@ -1,22 +1,24 @@
 {
-  "name": "Harmony 650 learning a code, a first run of three learns",
-  "summary": "Three learns from the learn page: the spare One's LG Mute, the original LG remote's Mute, and nothing pressed.",
-  "description": "The bench Harmony 650 on the cable as the learner, each learn started from the bench's learn page, /learn.html, on a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, the infrared monitor listening beside it. The 650 reports the carrier only for the first flash its receiver hears after it is put on the cable, so it is taken off the cable and put back before every learn, after the sender is on the right page, and the press follows once the page says to press the key now. Every press is pointed at the 650's learning receiver and the Flirc together, so each code is seen three ways: what the sender's file states, what the Flirc hears and what the 650 captured; the page shows the last two side by side and files both. The sender is the spare Harmony One holding its test setup, lab work/fast-sync-one/one-test.json, put back first if it holds anything else; the control is the original remotes of the Panasonic, the LG, the Denon and the KPN box. Predicted in docs/predictions/harmony-650-learning.md: every short press of the One is captured whole, its carrier within a few hertz of the file's and each flash about one carrier cycle shorter and each pause one cycle longer than the file states, so the codec reads the same number out of the capture as the monitor heard; the learn with nothing pressed ends with nothing heard. A learn whose connection fails ends on the page as a disconnect with its moment and is filed; the first learn of the earlier attempt met one, cause not known. The monitor judges no step; the page's outcome and the files are compared afterwards.",
+  "name": "Harmony 650 learning three Mutes as learn steps",
+  "summary": "Each sender held about 5 cm from the 650's bottom end and pointed at the Flirc too; press only when the page says press now.",
+  "description": "The bench Harmony 650 on the cable as the learner, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, every learn started from its step on this page, the infrared monitor page, so the run file holds each learn's result beside the Flirc's frames of the same step. Three learn steps, each a learn of two presses that agree: the LG TV's Mute from the spare Harmony One, which holds its test setup, lab work/fast-sync-one/one-test.json, put back first if it holds anything else; the KPN box's Mute from the KPN box's own remote; and the Denon's Mute from the Denon's own remote. Every sender is held about 5 cm from the 650's learning sensor at its bottom end and pointed at the Flirc as well, and each press follows the page's press now. Predicted from the three learns of two presses in docs/test-notes/harmony-650.md: each step ends with two presses that agree and keeps the code the Flirc heard; the LG Mute reads as 20DF906F with a first frame of 67 flashes and pauses at about 38.1 kHz, the Denon Mute as 2A4C0284E86E with a first frame of 99 at about 38.0 kHz, and the KPN Mute, which no reader names, has a first frame of 35 at 56291 Hz and is judged by being kept. The 650 misses presses: each session's record lists every Flirc frame heard while it ran, and its monitor entry is the press whose moment the 650's first report falls in or follows, so a missed press before the heard one is on file and never paired. A learn that keeps nothing fails its step with the learn's own reason, and the step may be learned again before Next; the last learn of a step is the one judged.",
   "steps": [
-    {
-      "instruction": "Spare One: off the cable → point it at the 650's bottom end and the Flirc together"
-    },
     {
       "instruction": "Spare One: Devices → LG TV"
     },
     {
-      "instruction": "Learn page: Start learning → Spare One: Mute"
+      "instruction": "Start learning → Spare One: Mute at each press now",
+      "learn": { "unit": "h650", "sender": "the spare One", "command": "LG TV Mute", "number": "20DF906F" },
+      "expect": [{ "device": ["LG", "LG TV", "LG_TV", "TV"], "command": "Mute", "times": 2 }]
     },
     {
-      "instruction": "Learn page: Start learning → Original LG remote: Mute"
+      "instruction": "Start learning → KPN remote: Mute at each press now",
+      "learn": { "unit": "h650", "sender": "the KPN box's own remote", "command": "Mute" }
     },
     {
-      "instruction": "Learn page: Start learning → press nothing → wait for the outcome"
+      "instruction": "Start learning → Denon remote: Mute at each press now",
+      "learn": { "unit": "h650", "sender": "the Denon's own remote", "command": "Mute", "number": "2A4C0284E86E" },
+      "expect": [{ "device": "Denon", "command": "Mute", "times": 2 }]
     }
   ]
 }
