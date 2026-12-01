@@ -124,6 +124,25 @@ its Function three times, and Off its PowerToggle. The lists under Devices and A
 kijken, as seen at the bench. The Plasma's input started 10097 ms after its PowerOn started, where the run before, with
 5.0 seconds, had 6122 ms. The spare holds this configuration.
 
+## The first learn on the spare, the KPN's Channel Up, 1 December 2026
+
+The spare joined the learn units after its 3.4 build was read to run the 650's learn session with its data moved,
+decision 61; the everyday One has no unit record and stays refused. The bench test
+`packages/bench/irtests/done/one-learn-kpn-channel-up.json`, "Harmony One learning the KPN's Channel Up", one learn
+step, the KPN box's own remote held close to the spare; run
+`reads/20261201T162706Z-ir-test-harmony-one-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T162709Z-one_spare-learn-run.json` with its two session files and journal. The unit was read as the
+recorded spare, firmware 3.4, skin 54.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 72 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+| 2 | 72 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+
+The two presses agree and press 1 is kept. Against the 650's kept capture of the same key,
+`reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137 flashes and pauses each, the first
+frames within 2 microseconds, the same carrier.
+
 ## The memory maps of the Harmony Ones read here
 
 Moved out of the Harmony One's memory map and the architecture folder's memory page when plan 009's step

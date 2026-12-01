@@ -138,13 +138,13 @@ not checked so[^unchecked].
 
 "IR Learning Yes (Up to 200 Khz)"[^x-one-manual]. **Its 3.4 build learns as the Harmony 650's 0.2 does**: the
 same session and the same reports, [the architecture's usb page](../../architectures/harmony-one/usb.md#learning-a-code)[^t-learn].
-A learn on a One is not checked[^unchecked].
+**A One on 3.4 learns through this library**: a code learned off its own remote agrees with a Harmony 650's capture
+of the same key[^r-one-learn].
 
 ## Not checked
 
 * The device and activity limits the remote or today's software enforces[^unchecked].
 * Why an oversized sequence hangs the remote[^unchecked].
-* Learning on a One[^unchecked].
 
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
 [^t-one-twenty-four-hours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onetwentyfourhours.test.ts)
@@ -184,3 +184,4 @@ A learn on a One is not checked[^unchecked].
 [^r-one-settings-sounds]: Read in the firmware. The Harmony One's 3.4 image: the sound gate at `0xE12`, written only by the start's routine at `0x24BCA` and by `0x3F` band `0xF0` nibble 3, and read only by the tone generator; and in two Harmony One compiles of Logitech's, the start list's last call writing the button sound variable 0 and sending `3F F301`.
 [^r-one-settings-sensitivity]: Read in the firmware. The Harmony One's 3.4 image: `0x3F` band `0xF0` nibble 5 at `0x24F1A`, the level kept at `0x21B` and sent as bits 8 to 11 of the device's word at `0x25FD0`, the word read from the device at start at `0x26038`, called at `0x28AD8` before the one call of the executor that runs a configuration's instructions, `0x28B32`; and in two Harmony One compiles of Logitech's, each of the picker's lists a click, one `3F F5vv` and the confirmation, writing no variable.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-one-learn]: Measured on a unit. A Harmony One on 3.4 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 2 microseconds.
