@@ -364,3 +364,29 @@ Volume Down as one. The receiver reads every interval about 1 ms a frame short o
 against the same document built with nothing tuned, and the times off the log. Not run: a count per press, a tuned
 command sent by Watch TV, a favourite or an input, and the Harmony 300, which runs the same configuration. The unit
 holds this configuration.
+
+## The first learn, the KPN's Channel Up, 1 December 2026
+
+**The 350 has a learning receiver**, as the 300 does: its 1.4 runs the 650's learn session behind `/ir/ir_cap`, read in
+its firmware, and the file family's learn rail, `assertFileLearnAllowed`, lets the four requests through for this unit,
+decision 61. The bench test `packages/bench/irtests/done/350-learn-kpn-channel-up.json`, "Harmony 350 learning the KPN's
+Channel Up", one learn step, the KPN box's own remote held close to the 350; run
+`reads/20261201T165007Z-ir-test-harmony-350-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T165016Z-h350-learn-run.json` with its two session files and journal. The unit was read as the recorded
+`h350`, firmware 1.4.0, skin 104.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 71 learn reports | 56478 Hz, 137 flashes and pauses, four frames |
+| 2 | 72 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+
+The two presses agree and press 1 is kept. Against the 650's kept capture of the same key,
+`reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137 flashes and pauses each, the first
+frames within 1 microsecond, the carriers 0.3% apart.
+
+**The first Start learning failed, as on the 300 and the 665**: the run file's first learn says "no reply to command 0x0
+within 5000 ms", the first request after the 350 was put on the cable, and its journal,
+`reads/20261201T165009Z-h350-learn-journal.txt`, holds only its opening line; the second Start learning, seven seconds
+later, ran. The 300's first attempt failed the same way, `reads/20261201T164716Z-h300-learn-journal.txt`, and the
+665's with "no reply to command 0x10 within 3 polls of 2000 ms"; the 650's dry run met the second earlier on 1 December
+2026. The 600, the 700 and the spare One answered their first request. Cause not known.
