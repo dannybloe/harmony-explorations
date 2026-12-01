@@ -587,10 +587,13 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 well: src/learn.ts reads a learn session's reports into a capture
                                 and runs the session, which ends as `disconnected`, with the moment
                                 and what passed before, when its channel fails, and sends nothing
-                                after; src/learnrun.ts is one learn on a unit the library names,
-                                `LEARN_UNITS`, as an application calls it, `learnOneCode`, with
+                                after; src/learncapture.ts says what a capture holds, its first
+                                frame, whether it is a code and whether two agree; src/learnrun.ts
+                                is a learn on a unit the library names, `LEARN_UNITS`, as an
+                                application calls it, a code from two presses that agree,
+                                `learnAgreedCode`, or one session alone, `learnOneCode`, with
                                 events and an outcome in the shape a sync's have and a stop. The
-                                session's two requests pass the transport only after
+                                session's requests pass the transport only after
                                 `assertLearnAllowed`, behind HARMONY_LEARN=1, decision 61. Filing a
                                 learn in the lab is the bench's, packages/bench/src/learnfile.ts.
                                 `./internal` is the protocol and the transport's parts
@@ -729,10 +732,11 @@ packages/bench/                 TS: the bench instrument, a server plus three pa
                                 hears, named against the bench remotes' configurations, plus
                                 recordings and a test runner whose step lists live in irtests/ and
                                 whose runs are filed in the lab. It only listens; never `sendir`.
-                                The third, learn.html, starts and stops one learn on the bench
-                                Harmony 650 through the SDK's `learnOneCode`, src/learnbench.ts,
-                                shows the capture beside the frame the monitor heard in the same
-                                session, and files both as the learn script does,
+                                The third, learn.html, starts and stops a learn on the bench
+                                Harmony 650 through the SDK's `learnAgreedCode`, src/learnbench.ts,
+                                asks for each press, shows the kept code beside the frame the
+                                monitor heard in its session, and files each session and the run as
+                                the learn script does,
                                 src/learnfile.ts; its route is the one on this server that reaches
                                 a command which is not a read, and only in a bench started with
                                 the learn rail's two switches, test/instrument/server.test.ts.
@@ -1386,9 +1390,9 @@ make bench         start the bench instrument on 127.0.0.1:8731, Ctrl-C to stop.
                    before blaming a remote for a silent step. **`/learn.html` learns a code** on
                    the bench Harmony 650, which only a bench started with the learn rail's two
                    switches does: `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench`. Started
-                   without them the page says so and its button stays disabled. Replug the remote
-                   before each learn, since it reports the carrier only for the first flash after
-                   it goes on the cable
+                   without them the page says so and its button stays disabled. A code is kept
+                   once two presses agree, so the page asks for the key at least twice, each time
+                   after a wait; no replug is needed between learns
 make probe         structural report about an attached remote; PROBE_ARGS=--file <config>
 make site          build the reference website into site/, strict: any broken link, anchor or page
                    missing from the navigation fails it. SITE_STRICT=false prints the same warnings
@@ -1867,19 +1871,19 @@ node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        must equal the remote's staging region, or the region be erased and the backup
                        hold a verifying image, before anything is erased. Run twice so: the first stopped
                        past its erase and installed nothing, the second took the bench 700 to 2.8.
-node packages/bench/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
-                       learn one infrared code through the Harmony 650 of the bench and file
-                       the session in the lab's reads/, the reports as they came with each
-                       one's moment, the capture or the disconnect, and the journal. Without
-                       `--commit` it reads only: the version, the unit against the lab record,
-                       and what a learn would send. `--commit` needs HARMONY_ENABLE_WRITES=1
-                       **and** HARMONY_LEARN=1, and sends the session's two requests, `0x70`
-                       and `0x80`, which change the remote's state and write only its data
-                       memory, decision 61. Run twice, docs/test-notes/harmony-650.md; the learn
-                       page of `make bench` files alike and is how a learn is run at the bench
-                       now. Take the remote off the cable and put it back before each learn,
-                       since the carrier is reported only for the first flash heard in a stay
-                       on the cable.
+node packages/bench/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit] [--once]
+                       learn an infrared code through the Harmony 650 of the bench from two
+                       presses that agree and file each session in the lab's reads/, the
+                       reports as they came with each one's moment, the capture or the
+                       disconnect, a record of the run naming its sessions and which two
+                       agreed, and the journal; it prints which press it asks for, wait and
+                       press. `--once` runs one session alone. Without `--commit` it reads
+                       only: the version, the unit against the lab record, and what a learn
+                       would send. `--commit` needs HARMONY_ENABLE_WRITES=1 **and**
+                       HARMONY_LEARN=1, and sends each session's requests, start learn,
+                       `0x70`, `0x80` and stop learn, which change the remote's state and
+                       write only its data memory, decision 61. The learn page of `make
+                       bench` files alike and is how a learn is run at the bench now.
 HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts
                        THE ONLY SCRIPT HERE THAT SENDS A COMMAND WHICH IS NOT A READ, one
                        `0xE0 0x01`, which zeroes one variable and touches no storage. Refuses

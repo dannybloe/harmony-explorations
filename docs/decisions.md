@@ -1767,6 +1767,23 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    memory; neither is covered by a rail that exists. The flash and settings rails buy nothing here, and nothing here
    buys them.
 
+   **A learn is two presses that agree**, `learnAgreedCode` in `packages/usb/src/learnrun.ts`, decided at the bench on
+   1 December 2026 after the learns of that day. Each press is a session of its own, start learn, `0x70`, `0x80` and
+   stop learn as above, judged by the same rail; the remote is read and judged once, before the first. A press heard
+   as a code is compared with every one before it, and the code is kept as soon as two agree. A press the remote did
+   not hear, a capture of a lone flash or a repeat frame alone, which holds no code, `notACode`, and a capture the
+   decoder refuses do not count, and the person is asked to press again. Two captures agree on their first frames, the
+   flashes and pauses up to the first pause over 20 ms: as many of them, each within 15% of the shorter or 100
+   microseconds, whichever is larger, and the carriers within 1%, `packages/usb/src/learncapture.ts`, chosen from the
+   bench Harmony 650's learns, where every pair of one code fell within 6.0% and 32 microseconds and two other codes
+   of the same length differed by 320 microseconds or more. Of two that agree the shorter whole capture is kept, since
+   what follows the first frame is the repeats of a held key and was never compared. A learn gives up after four
+   presses heard as codes with no two agreeing, or eight sessions, and keeps nothing; a stop ends it at any point. Each
+   session tells the person to wait as it opens and to press three seconds after `0x70`, since on the bench six of
+   eight presses within about two seconds of Start were not heard. `learnOneCode` stays, one session alone, for
+   measuring a single press. This said a learn was one session and its capture the code<!--superseded--> until those
+   learns showed a capture of one press can be broken in ways that still read as a code.
+
    **A capture is kept as captured**, `codeOfCapture` in `packages/config/src/recipe/learning.ts`, R55: every flash and
    pause as the receiver measured it, a closing pause of this project's choosing after the last flash, the carrier as
    every record states it, and the source `learned`. Recognising a capture as a known kind and keeping it compactly is
