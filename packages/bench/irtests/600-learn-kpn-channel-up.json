@@ -1,0 +1,11 @@
+{
+  "name": "Harmony 600 learning the KPN's Channel Up",
+  "summary": "The KPN box's own remote held close to the 600's learning sensor; press only when the page says Press now.",
+  "description": "The bench Harmony 600 on the cable as the learner, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, the learn started from its step on this page: the first learn on a 600. One learn step of two presses that agree: the KPN box's Channel Up from the box's own remote, held about 5 cm from the 600's learning sensor and in the Flirc's view. The 600's 0.2 build runs the 650's session byte for byte, read in its firmware, so the prediction is the 650's own on the same key, the learn run reads/20261201T122219Z-h650-learn-run.json: the step ends with two presses that agree, a carrier of about 56291 Hz, four frames a press of 35 flashes and pauses about 85 ms apart, and a first frame that agrees with the 650's kept capture by capturesAgree, each flash and pause within 15% or 100 microseconds. No reader names the code, so it is judged by being kept and by that comparison. A learn that keeps nothing fails its step with the learn's own reason, and the step may be learned again before Next.",
+  "steps": [
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": { "unit": "h600", "sender": "the KPN box's own remote", "command": "ChannelUp" }
+    }
+  ]
+}

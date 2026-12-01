@@ -40,8 +40,9 @@ import { TransportError } from './transport.ts';
 
 /**
  * The units a learn may be run on, by the name of their record, each with the model and the skin its version block
- * has to state and the architecture the remote is opened as. One unit: the Harmony 650 of the bench, the model the
- * session was read for on its 0.2 build.
+ * has to state and the architecture the remote is opened as: the Harmony 650 of the bench, the model the session was
+ * read for on its 0.2 build, and the Harmony 600 of the bench, whose 0.2 build runs the same session byte for byte and
+ * which reports skin 71.
  *
  * **The architecture is the unit's and not the library's**: the session is one program on the Harmony 600, 650, 665
  * and 700 and on the Harmony One, `reference/architectures/harmony-one/usb.md`, "Learning a code", so the same run
@@ -55,6 +56,7 @@ import { TransportError } from './transport.ts';
  */
 export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
   h650: { model: 'Harmony 650', skin: 72, architecture: 14 },
+  h600: { model: 'Harmony 600', skin: 71, architecture: 14 },
 };
 
 /**

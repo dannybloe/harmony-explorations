@@ -804,7 +804,7 @@ test('a learn run refuses a unit the library does not name before it opens anyth
   let opened = 0;
 
   await assert.rejects(() => learnOneCode({
-    unit: 'h600',
+    unit: 'h885',
     permittedUnit: UNIT,
     open: async () => {
       opened += 1;
@@ -814,7 +814,7 @@ test('a learn run refuses a unit the library does not name before it opens anyth
     line: () => {},
   }), LearnRunRefused);
   assert.equal(opened, 0);
-  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650']);
+  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650', 'h600']);
 
 });
 
