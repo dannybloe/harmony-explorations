@@ -104,14 +104,26 @@ export function reportsOf(words: readonly number[], sizes: readonly number[] = [
 }
 
 
-// An NEC frame of address 0x04 and command 0x08 at 38 kHz, a flash of 9000 and a pause of 4500, then 32 bits.
-export const NEC: number[] = [9000, 4500];
+/**
+ * An NEC frame of `address` and `command` at 38 kHz as flashes and pauses: a flash of 9000 and a pause of 4500, then
+ * the 32 bits, each a flash of 560 and a pause of 560 or 1690, and a closing flash.
+ */
+export function necFrame(address: number, command: number): number[] {
 
-for (const byte of [0x04, 0xfb, 0x08, 0xf7]) {
-  for (let bit = 0; bit < 8; bit += 1) NEC.push(560, (byte >> bit) & 1 ? 1690 : 560);
+  const frame = [9000, 4500];
+
+  for (const byte of [address, address ^ 0xff, command, command ^ 0xff]) {
+    for (let bit = 0; bit < 8; bit += 1) frame.push(560, (byte >> bit) & 1 ? 1690 : 560);
+  }
+
+  frame.push(560);
+
+  return frame;
+
 }
 
-NEC.push(560);
+// An NEC frame of address 0x04 and command 0x08 at 38 kHz, a flash of 9000 and a pause of 4500, then 32 bits.
+export const NEC: number[] = necFrame(0x04, 0x08);
 
 // One carrier cycle of 26 microseconds read first, and the span of the first flash over 342 edges: 38 kHz.
 export const FIRST_CYCLE = 26;
@@ -141,6 +153,9 @@ export const GONE_ON_READ = 'could not read from the device: it is no longer on 
  * behaves as the reading says, the reports at once on `0x70`, `0xF0 0x70` on `0x80`, and any other command ending the
  * session with no answer and not carried out. `log` records what it was sent, in words.
  *
+ * `heard` is what every session hears; `heardEach` instead what each session hears in turn, the first session the
+ * first entry, and a session past the end of the list nothing.
+ *
  * `answersStartLearn` and `answersStopLearn` false leave those two unanswered; `startLearnAnswer` answers start learn
  * with other bytes instead. `gone` makes it leave the bus, as the bench Harmony 650 once did inside a session: at
  * `start learn`, the write of start learn throws; at `start`, the write of `0x70`; at `reading`, every read in a
@@ -150,6 +165,7 @@ export const GONE_ON_READ = 'could not read from the device: it is no longer on 
  */
 export function learner(options: {
   readonly heard?: readonly Uint8Array[];
+  readonly heardEach?: readonly (readonly Uint8Array[])[];
   readonly skin?: number;
   readonly unit?: Uint8Array;
   readonly answersStop?: boolean;
@@ -165,6 +181,7 @@ export function learner(options: {
   pageFF.set(options.unit ?? UNIT, IDENTITY_OFFSET);
   let learning = false;
   let gone = false;
+  let sessions = 0;
 
   const reply = (...bytes: number[]) => {
     const r = new Uint8Array(64);
@@ -227,7 +244,10 @@ export function learner(options: {
       } else if (code === 0x70) {
         log.push('start');
         learning = true;
-        queue.push(...(options.heard ?? []));
+        sessions += 1;
+
+        const heard = options.heardEach === undefined ? options.heard : options.heardEach[sessions - 1];
+        queue.push(...(heard ?? []));
       } else if (entry === 0x07) {
         log.push('start learn');
         if (options.answersStartLearn ?? true) reply(...(options.startLearnAnswer ?? [0xf0, 0xa0]));

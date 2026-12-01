@@ -47,24 +47,28 @@ const TYPES = [
  * `FileWriteStopped` are the door for a user's own remote and a stop honoured before anything is sent, which the sync
  * of a document takes the file write through. The learning names are the session over the command protocol, its
  * reader and the run an application and a bench script call, with its events and outcome in the shape a sync's have,
- * `LEARN_UNITS` the units it may run on, and what a capture holds, its first frame and whether it is a code; none of
- * them authorises a report.
+ * `LEARN_UNITS` the units it may run on, what a capture holds, its first frame, whether it is a code and whether two
+ * agree, and the learn of two agreeing presses with the limits it gives up at; none of them authorises a report.
  */
 const WRITE_VALUES = [
-  'ADOPTED_FILE_WRITE_MODELS', 'BlockWriteError', 'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE',
-  'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON', 'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_REPORT',
+  'ADOPTED_FILE_WRITE_MODELS', 'AGREE_CARRIER_SHARE', 'AGREE_SHARE', 'AGREE_US', 'BlockWriteError',
+  'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE', 'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON',
+  'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_MOST_PRESSES', 'LEARN_MOST_SESSIONS', 'LEARN_REPORT',
   'LEARN_UNITS', 'LONGEST_PERIOD_US', 'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE',
-  'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'carriesOurRecord',
-  'chunksFor', 'decodeLearnReport', 'failureLine', 'firstDifference', 'firstFrame', 'isLearnStopAnswer',
-  'judgeCurrentContent', 'learnOneCode', 'neighbourBlocks', 'notACode', 'readFileWriteFacts', 'reportCount',
-  'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock', 'writeFileConfig', 'writeFileFamilyConfiguration',
+  'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'capturesAgree',
+  'carriesOurRecord', 'chunksFor', 'decodeLearnReport', 'failureLine', 'firstDifference', 'firstFrame',
+  'isLearnStopAnswer', 'judgeCurrentContent', 'keptOf', 'learnAgreedCode', 'learnOneCode', 'neighbourBlocks',
+  'notACode', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock',
+  'writeFileConfig', 'writeFileFamilyConfiguration',
 ];
 
 /** The write subpath, `./write`: the types and interfaces, which only the source shows; the three `FileFamily` ones with the whole file write. */
 const WRITE_TYPES = [
-  'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'BlockWrite', 'CurrentContent', 'FileConfigWrite', 'FileFamilyUnit',
-  'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult', 'FileWriteStep', 'LearnAttention',
-  'LearnCapture', 'LearnChannel', 'LearnDisconnect', 'LearnEvent', 'LearnOptions', 'LearnOutcome', 'LearnPhase',
+  'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'AgreedLearnEvent', 'AgreedLearnOutcome', 'AgreedLearnResult',
+  'AgreedLearnRun', 'AgreedLearnRunResult', 'AgreedLearnSession', 'Agreement', 'BlockWrite', 'CurrentContent',
+  'FileConfigWrite', 'FileFamilyUnit', 'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult',
+  'FileWriteStep', 'LearnAgain', 'LearnAttention', 'LearnCapture', 'LearnChannel', 'LearnDisconnect', 'LearnEvent',
+  'LearnOptions', 'LearnOutcome', 'LearnPhase',
   'LearnReport', 'LearnResult', 'LearnRun', 'LearnRunPhase', 'LearnRunResult', 'LearnSession', 'LearnStep',
   'WritePermission',
 ];

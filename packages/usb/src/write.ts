@@ -91,17 +91,40 @@ export type {
   LearnSession,
   LearnStep,
 } from './learn.ts';
-// What a capture holds: its first frame, and whether it holds a code at all.
+// What a capture holds: its first frame, whether it holds a code at all, whether two captures agree, and which of two
+// that agree is kept.
 export {
+  AGREE_CARRIER_SHARE,
+  AGREE_SHARE,
+  AGREE_US,
   FEWEST_FLASHES_OF_A_CODE,
   FRAME_GAP_US,
+  capturesAgree,
   firstFrame,
+  keptOf,
   notACode,
 } from './learncapture.ts';
+export type { Agreement } from './learncapture.ts';
 // One learn on a remote as an application calls it: the units it may run on, the run with its events and outcome in
 // the shape a sync gives them, and the refusal it throws before anything opens.
-export { LEARN_UNITS, LearnRunRefused, learnOneCode } from './learnrun.ts';
+// And a code learned from two presses that agree, as an application calls it: one session after another until two
+// captures agree, with the limits it gives up at.
+export {
+  LEARN_MOST_PRESSES,
+  LEARN_MOST_SESSIONS,
+  LEARN_UNITS,
+  LearnRunRefused,
+  learnAgreedCode,
+  learnOneCode,
+} from './learnrun.ts';
 export type {
+  AgreedLearnEvent,
+  AgreedLearnOutcome,
+  AgreedLearnResult,
+  AgreedLearnRun,
+  AgreedLearnRunResult,
+  AgreedLearnSession,
+  LearnAgain,
   LearnAttention,
   LearnEvent,
   LearnOutcome,

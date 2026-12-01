@@ -3,6 +3,10 @@
  * anything opens unless the library names it, the remote's version and identity read and judged, what the session
  * would send said in words, and, when the caller commits, the session run and its reports turned into a capture.
  *
+ * **A code is kept from two presses that agree**, decision 61: `learnAgreedCode` runs one session after another on
+ * the remote it opened once, compares each press heard as a code with every one before it, `capturesAgree`, and keeps
+ * one of the first two that agree. `learnOneCode` is one session alone, which the bench uses to measure a single press.
+ *
  * **What an application gets** is the shape a sync already gives it, `SyncEvent` in `@freeharmony-sdk/remote`: events
  * as the learn goes, `LearnEvent`, a phase entered, something a person must do now, a report read, and one outcome at
  * the end, `LearnOutcome`, with a sentence for a person and the data to act on. A learn is stopped early through
@@ -23,7 +27,7 @@ import { readVersion } from './protocol.ts';
 import { RailError, assertUnitIsPermitted } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { LEARN_REPORT, captureOfReports, LearnError } from './learn.ts';
-import { notACode } from './learncapture.ts';
+import { capturesAgree, keptOf, notACode } from './learncapture.ts';
 import type {
   LearnCapture,
   LearnDisconnect,
@@ -235,223 +239,718 @@ async function learnUnobserved(
   emit: (event: LearnEvent) => void,
 ): Promise<LearnRunResult> {
 
-  const unit = Object.hasOwn(LEARN_UNITS, run.unit) ? LEARN_UNITS[run.unit] : undefined;
-
-  if (unit === undefined) {
-    throw new LearnRunRefused(
-      `${run.unit} is not a unit a learn may be run on; the library names ${Object.keys(LEARN_UNITS).join(', ')}`,
-    );
-  }
+  const unit = unitOf(run.unit);
 
   emit({ kind: 'phase', phase: 'identify' });
 
   const remote = new HarmonyRemote(await run.open(), { architecture: 14 });
 
   try {
-    const version = readVersion(await remote.getVersion());
-    run.line(`firmware ${version.firmware}, skin ${version.skin}`);
+    const version = await judged(remote, run, unit);
 
-    if (version.skin !== unit.skin) {
-      throw new LearnRunRefused(
-        `the remote states skin ${version.skin}, and ${run.unit} is a ${unit.model}, skin ${unit.skin}`,
-      );
+    if (!run.commit) {
+      run.line('nothing sent: a dry run sends only reads');
+
+      return {
+        ...version,
+        outcome: { result: 'dry-run', message: MESSAGES['dry-run'] },
+      };
     }
 
-    const identityBlock = await remote.readUnitIdentity();
+    return await learnOnce(remote, version, run, emit);
+  } finally {
+    await closeQuietly(remote, run.line);
+  }
 
+}
+
+/** The model and skin a learn unit's version block has to state. */
+interface LearnUnit {
+  readonly model: string;
+  readonly skin: number;
+}
+
+/** The firmware and skin a judged remote stated. */
+interface LearnVersion {
+  readonly firmware: string;
+  readonly skin: number;
+}
+
+/** The unit a label names in `LEARN_UNITS`; throws `LearnRunRefused` for any other, before anything opens. */
+function unitOf(label: string): LearnUnit {
+
+  const unit = Object.hasOwn(LEARN_UNITS, label) ? LEARN_UNITS[label] : undefined;
+
+  if (unit === undefined) {
+    throw new LearnRunRefused(
+      `${label} is not a unit a learn may be run on; the library names ${Object.keys(LEARN_UNITS).join(', ')}`,
+    );
+  }
+
+  return unit;
+
+}
+
+/**
+ * The remote's version read and held to the unit's skin, its identity block to the unit's record, and what a session
+ * will send said in the journal. Sends nothing but reads; throws `LearnRunRefused` for a remote that is not that unit
+ * or not that model.
+ */
+async function judged(
+  remote: HarmonyRemote,
+  run: Pick<LearnRun, 'unit' | 'permittedUnit' | 'line' | 'session'>,
+  unit: LearnUnit,
+): Promise<LearnVersion> {
+
+  const version = readVersion(await remote.getVersion());
+  run.line(`firmware ${version.firmware}, skin ${version.skin}`);
+
+  if (version.skin !== unit.skin) {
+    throw new LearnRunRefused(
+      `the remote states skin ${version.skin}, and ${run.unit} is a ${unit.model}, skin ${unit.skin}`,
+    );
+  }
+
+  const identityBlock = await remote.readUnitIdentity();
+
+  try {
+    assertUnitIsPermitted({ identityBlock, permittedUnit: run.permittedUnit });
+  } catch (error: unknown) {
+    throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
+  }
+
+  run.line(`the unit on the cable is the recorded ${run.unit}`);
+
+  // What the session will send, in the journal's words: the learn entries unless the caller turned them off.
+  const entries = run.session?.learnEntries ?? true;
+  run.line((entries ? 'a learn sends a3 0a 07 00 and reads f0 a0, then ' : 'a learn ')
+    + 'sends 70, reads the reports until a key is pressed at the receiver and a moment after, '
+    + 'then sends 80 and reads until f0 70' + (entries ? ', then sends a3 0a 08 00 and reads until f0 a0' : '')
+    + '; nothing else is sent while the session is open');
+
+  return {
+    firmware: version.firmware,
+    skin: version.skin,
+  };
+
+}
+
+/**
+ * One session on a remote already judged, and what its reports came to. Every event but the outcome is told to
+ * `emit`; the remote is left open for the caller to close.
+ */
+async function learnOnce(
+  remote: HarmonyRemote,
+  version: LearnVersion,
+  run: Pick<LearnRun, 'permittedUnit' | 'line' | 'stop' | 'session'>,
+  emit: (event: LearnEvent) => void,
+): Promise<LearnRunResult> {
+
+  const ended = (
+    fields: Omit<LearnRunResult, 'firmware' | 'skin' | 'outcome'>,
+    outcome: LearnOutcome,
+  ): LearnRunResult => ({
+    firmware: version.firmware,
+    skin: version.skin,
+    ...fields,
+    outcome,
+  });
+
+  let session: LearnSession;
+
+  try {
+    session = await remote.learnCode({ permittedUnit: run.permittedUnit }, {
+      ...run.session,
+      ...(run.stop === undefined ? {} : { signal: run.stop }),
+      onStep: (step) => {
+        run.line(`session: ${step}`);
+
+        // The session's own steps as the phases a screen shows; its last steps are the outcome's to say.
+        if (step === 'start learn') {
+          emit({ kind: 'phase', phase: 'start-learn' });
+        } else if (step === 'stop learn') {
+          emit({ kind: 'phase', phase: 'stop-learn' });
+        } else if (step === 'started') {
+          emit({ kind: 'phase', phase: 'waiting' });
+          emit({
+            kind: 'attention',
+            attention: 'press-now',
+            message: 'Press the key on the original remote now, once, pointed at the receiver.',
+          });
+        } else if (step === 'heard') {
+          emit({ kind: 'phase', phase: 'listening' });
+        } else if (step === 'stopping') {
+          emit({ kind: 'phase', phase: 'stopping' });
+        }
+
+        run.session?.onStep?.(step);
+      },
+      onReport: (report, atMs) => {
+        run.line(`report at ${atMs} ms: ${hex(report, 8)} ... last byte ${report[report.length - 1]}`);
+        emit({
+          kind: 'report',
+          atMs,
+          heard: report[0] === LEARN_REPORT,
+        });
+        run.session?.onReport?.(report, atMs);
+      },
+    });
+  } catch (error: unknown) {
+    // The rail refuses at the start, before anything is sent, and the remote never entered a session. A failure of
+    // the transport inside a session is not thrown but comes back as the ending `disconnected`, so a TransportError
+    // here is from `learnCode`'s own reads before the session, and nothing but reads had been sent.
+    if (!(error instanceof RailError) && !(error instanceof TransportError)) throw error;
+
+    const refusal = error instanceof RailError
+      ? `the learn rail refused the start, so the remote never entered a session: ${error.message}`
+      : `the transport failed before the session, so the remote never entered one: ${error.message}`;
+    run.line(refusal);
+
+    return ended({ refusal }, { result: 'refused', message: MESSAGES.refused });
+  }
+
+  run.line(`session ended: ${session.ending}, ${session.reports.length} learn reports, `
+    + `${session.other.length} other reports${session.stoppedEarly ? ', stopped early' : ''}`);
+
+  if (session.stopLearn !== undefined) {
+    run.line(`stop learn ${session.stopLearn}`
+      + `${session.stopLearnRefusal === undefined ? '' : `: ${session.stopLearnRefusal}`}`);
+  }
+
+  // The learn screen left up, for the outcome of every session that ran: data for an application, which says no
+  // more than that the remote may still show "Ready to learn".
+  const screen = session.stopLearn === 'unanswered' || session.stopLearn === 'refused'
+    ? { stopLearn: session.stopLearn }
+    : {};
+
+  if (session.disconnect !== undefined) {
+    const lost = session.disconnect;
+    const refusal = disconnectSentence(lost);
+    run.line(refusal);
+    run.line(`last sent ${lost.lastSent === undefined ? 'nothing' : hex(lost.lastSent, 2)}, `
+      + `last read ${lost.lastRead === undefined ? 'nothing' : hex(lost.lastRead, 8)}; nothing more was sent`);
+
+    const seconds = (lost.atMs / 1000).toFixed(1);
+
+    return ended({ session, refusal }, {
+      result: 'disconnected',
+      message: `The connection to the remote was lost ${seconds} seconds into the learn, while `
+        + `${PHASE_WORDS[lost.during]}; nothing more was sent to it.`,
+      disconnect: lost,
+    });
+  }
+
+  if (session.ending === 'start unanswered') {
+    return ended({ session, refusal: session.ending }, {
+      result: 'start-unanswered',
+      message: MESSAGES['start-unanswered'],
+    });
+  }
+
+  if (session.ending === 'stop unanswered') {
+    return ended({ session, refusal: session.ending }, {
+      result: 'stop-unanswered',
+      message: MESSAGES['stop-unanswered'],
+      ...screen,
+    });
+  }
+
+  if (session.ending === 'nothing heard') {
+    const result = session.stoppedEarly ? 'stopped' : 'nothing-heard';
+
+    return ended({ session, refusal: session.ending }, {
+      result,
+      message: MESSAGES[result],
+      ...screen,
+    });
+  }
+
+  try {
+    const capture = captureOfReports(session.reports);
+    run.line(`carrier ${capture.carrierHz} Hz, ${(capture.durations.length + 1) / 2} flashes, `
+      + `quiet after at least ${capture.quietAfterUs} us${capture.cutInAFlash ? ', stopped in a flash' : ''}`);
+    run.line(`durations ${capture.durations.join(' ')}`);
+
+    // A capture that holds no code is not called captured: measured on the bench Harmony 650, a lone flash and a
+    // repeat frame alone came back as captures the decoder took, and neither is a code a device could send.
+    const nothing = notACode(capture);
+
+    if (nothing !== undefined) {
+      run.line(`not a code: ${nothing}; the key is to be pressed again`);
+
+      const fields = {
+        session,
+        capture,
+        refusal: nothing,
+      };
+
+      return ended(fields, {
+        result: 'not-a-code',
+        message: `Something was heard, and it was not a code: ${nothing}. Press the key again.`,
+        ...screen,
+      });
+    }
+
+    return ended({ session, capture }, {
+      result: 'captured',
+      capture,
+      ...screen,
+    });
+  } catch (error: unknown) {
+    if (!(error instanceof LearnError)) throw error;
+
+    run.line(`no capture: ${error.message}`);
+
+    return ended({ session, refusal: error.message }, {
+      result: 'not-captured',
+      message: `Something was heard, and it did not make a code: ${error.message}.`,
+      ...screen,
+    });
+  }
+
+}
+
+/**
+ * Closes the remote a learn opened. A remote that left the bus may refuse its close as well; that is said and not
+ * thrown, so a run that met a disconnect still comes back to its caller.
+ */
+async function closeQuietly(
+  remote: HarmonyRemote,
+  line: (text: string) => void,
+): Promise<void> {
+
+  try {
+    await remote.close();
+  } catch (error: unknown) {
+    line(`the close failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// A code learned from two presses that agree
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **How many presses heard as codes a learn compares before it gives up**: four, each one compared with every one
+ * before it, so after two that differ the person is asked twice more at most.
+ *
+ * @privateRemarks
+ * Measured on the bench Harmony 650 on 0.2: of 24 captures the learn page filed that held a code by
+ * `FEWEST_FLASHES_OF_A_CODE`, 21 were whole and 3 broken, a fading LG frame, a fading Denon frame and an LG frame
+ * caught part way. Were each press whole seven times in eight, independently of the one before, which is not shown,
+ * fewer than two whole ones among four would come about once in 140 learns, and among three once in 23. A code that
+ * comes back broken on every press then ends after four presses rather than having the person press on.
+ */
+export const LEARN_MOST_PRESSES = 4;
+
+/**
+ * **How many sessions a learn runs at most**, counting those that brought no code: eight, twice `LEARN_MOST_PRESSES`.
+ *
+ * @privateRemarks
+ * Measured on the bench Harmony 650 on 0.2: of 31 sessions filed, 7 brought no capture that held a code, two with
+ * nothing heard, two whose reports came incomplete, one single flash and two repeat frames alone. So four presses heard
+ * as codes take about five sessions, and eight leaves room for that while a learn whose presses the remote never hears
+ * still ends by itself.
+ */
+export const LEARN_MOST_SESSIONS = 8;
+
+/**
+ * Why a press is asked for again: nothing was heard, what was heard was not a code or not heard whole, or the presses
+ * heard as codes so far differ.
+ */
+export type LearnAgain =
+  | 'nothing-heard'
+  | 'not-a-code'
+  | 'not-captured'
+  | 'differ';
+
+/**
+ * One thing a learn of two agreeing presses reports, in the shape `LearnEvent` has.
+ *
+ * * `press`: a session is about to start, to take press `press` of `of`: 1 of 2, 2 of 2, and once more past two,
+ *   with why the key is asked for again where it is. The message is the line a screen shows a person.
+ * * `session`: an event of session `session`, as `learnOneCode` tells it, its outcome included. The remote is opened
+ *   and judged once, before the first session, and that phase is told as the first session's.
+ * * `compared`: a press heard as a code, compared with every one before it, and the presses it agrees with.
+ * * `outcome`: how the learn ended, always last.
+ */
+export type AgreedLearnEvent =
+  | {
+    readonly kind: 'press';
+    readonly press: number;
+    readonly of: number;
+    readonly again?: LearnAgain;
+    readonly message: string;
+  }
+  | { readonly kind: 'session'; readonly session: number; readonly event: LearnEvent }
+  | {
+    readonly kind: 'compared';
+    readonly press: number;
+    readonly agreesWith: readonly number[];
+    readonly message: string;
+  }
+  | { readonly kind: 'outcome'; readonly outcome: AgreedLearnOutcome };
+
+/**
+ * How a learn of two agreeing presses ended.
+ *
+ * * `agreed`: two presses agree, `AgreedLearnOutcome.agreed`, and the capture of one of them is kept,
+ *   `AgreedLearnOutcome.capture`.
+ * * `no-agreement`: `LEARN_MOST_PRESSES` presses were heard as codes and no two agree, or `LEARN_MOST_SESSIONS`
+ *   sessions ran without two that agree; no code is kept.
+ * * `learn-screen-left`: a session's stop learn went unanswered or was refused, so no further session was started.
+ * * The rest as `LearnResult` says, for the session that ended the learn: `stopped`, also for a stop between two
+ *   sessions; `stop-unanswered`, `start-unanswered`, `disconnected`, `dry-run`, `refused` and `failed`.
+ */
+export type AgreedLearnResult =
+  | 'agreed'
+  | 'no-agreement'
+  | 'learn-screen-left'
+  | 'stopped'
+  | 'stop-unanswered'
+  | 'start-unanswered'
+  | 'disconnected'
+  | 'dry-run'
+  | 'refused'
+  | 'failed';
+
+/** How a learn of two agreeing presses ended, for a person and for an application, as `LearnOutcome` is. */
+export interface AgreedLearnOutcome {
+  readonly result: AgreedLearnResult;
+  /** Why, in a sentence, for every result. */
+  readonly message: string;
+  /** The code kept, on `agreed`. The codec's `recipe.codeOfCapture` makes it the code a device's command holds. */
+  readonly capture?: LearnCapture;
+  /** The two presses that agree, the earlier first, on `agreed`. */
+  readonly agreed?: readonly [number, number];
+  /** Which of the two presses was kept, `keptOf`, on `agreed`. */
+  readonly kept?: number;
+  /** How many presses were heard as codes. */
+  readonly presses: number;
+  /** How many sessions ran. */
+  readonly sessions: number;
+  /** Where and when the connection failed, on `disconnected`. */
+  readonly disconnect?: LearnDisconnect;
+  /** As `LearnOutcome.stopLearn`, for the last session. */
+  readonly stopLearn?: 'unanswered' | 'refused';
+}
+
+/** What a caller has for a learn of two agreeing presses: what `LearnRun` holds, with this learn's events. */
+export interface AgreedLearnRun extends Omit<LearnRun, 'onEvent'> {
+  /** Told each `AgreedLearnEvent` as it happens. What it throws is dropped: a screen never stops a session. */
+  readonly onEvent?: (event: AgreedLearnEvent) => void;
+}
+
+/** One session of a learn of two agreeing presses. */
+export interface AgreedLearnSession {
+  readonly result: LearnRunResult;
+  /** Which press it was counted as, when it was heard as a code. */
+  readonly press?: number;
+  /** The presses before it that it agrees with, when it was heard as a code. */
+  readonly agreesWith?: readonly number[];
+}
+
+/** What a learn of two agreeing presses came to. */
+export interface AgreedLearnRunResult {
+  readonly firmware: string;
+  readonly skin: number;
+  /** Every session that ran, in order; none on a dry run. */
+  readonly sessions: readonly AgreedLearnSession[];
+  /** The code kept, on `agreed`. */
+  readonly capture?: LearnCapture;
+  readonly outcome: AgreedLearnOutcome;
+}
+
+/** The results a session ends a learn of two agreeing presses with, whatever came before it. */
+const ENDS_THE_LEARN = [
+  'stopped',
+  'stop-unanswered',
+  'start-unanswered',
+  'disconnected',
+  'refused',
+] as const;
+
+/** Whether a session's result ends a learn of two agreeing presses, `ENDS_THE_LEARN`. */
+function endsTheLearn(result: LearnResult): result is (typeof ENDS_THE_LEARN)[number] {
+  return (ENDS_THE_LEARN as readonly string[]).includes(result);
+}
+
+/** The line a person is shown before a session: which press of how many, and why again where it is. */
+function askFor(press: number, again: LearnAgain | undefined): string {
+
+  const next = press <= 2 ? `press again: ${press} of 2` : 'press once more';
+
+  if (again === 'nothing-heard') return `Nothing heard, ${next}.`;
+  if (again === 'not-a-code') return `Not a code, ${next}.`;
+  if (again === 'not-captured') return `Not heard whole, ${next}.`;
+
+  if (again === 'differ') {
+    return press === 3 ? 'These two differ, press once more.' : `No two of these ${press - 1} agree, press once more.`;
+  }
+
+  return `Press ${press} of 2.`;
+
+}
+
+/** A press heard as a code and compared, in a sentence. */
+function comparedWords(press: number, agreesWith: readonly number[]): string {
+
+  if (agreesWith.length > 0) return `Press ${press} agrees with press ${agreesWith[0]}.`;
+  if (press === 1) return 'Press 1 heard.';
+
+  return `Press ${press} differs from ${press === 2 ? 'press 1' : 'each press before it'}.`;
+
+}
+
+/**
+ * A code learned from two presses that agree, on the unit `run.unit` names: one session after another, each its own,
+ * start learn, `0x70`, `0x80` and stop learn as `learnOneCode` runs it, until the captures of two presses agree,
+ * `capturesAgree`, decision 61.
+ *
+ * * **A press is counted when it is heard as a code.** A session in which nothing was heard, whose capture holds no
+ *   code, `notACode`, or whose reports made no capture is not counted, and the same press is asked for again.
+ * * **Each press heard as a code is compared with every one before it**, and the learn ends as soon as any two agree.
+ *   The capture kept is `keptOf` the two: the shorter, which keeps less that was never compared.
+ * * **It gives up** after `LEARN_MOST_PRESSES` presses heard as codes with no two agreeing, or after
+ *   `LEARN_MOST_SESSIONS` sessions, and keeps no code.
+ * * **A stop ends it at any point**: inside a session through the session's own stop, between two by starting no
+ *   further one. A session whose stop learn went unanswered or was refused ends it too, since the remote may still be
+ *   on the learn screen, and so does a session that ended any way but with something heard or nothing heard.
+ *
+ * The remote is opened, read and judged once, before the first session, and closed after the last. Throws as
+ * `learnOneCode` does, the outcome told first.
+ */
+export async function learnAgreedCode(run: AgreedLearnRun): Promise<AgreedLearnRunResult> {
+
+  // As `learnOneCode`'s: an observer never stops a learn.
+  const emit = (event: AgreedLearnEvent): void => {
     try {
-      assertUnitIsPermitted({ identityBlock, permittedUnit: run.permittedUnit });
-    } catch (error: unknown) {
-      throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
+      run.onEvent?.(event);
+    } catch {
+      // Dropped on purpose.
     }
+  };
 
-    run.line(`the unit on the cable is the recorded ${run.unit}`);
+  // Kept as the learn goes, so an outcome told on a throw still says how far it got.
+  const tally = {
+    presses: 0,
+    sessions: 0,
+  };
 
-    // What the session will send, in the journal's words: the learn entries unless the caller turned them off.
-    const entries = run.session?.learnEntries ?? true;
-    run.line((entries ? 'a learn sends a3 0a 07 00 and reads f0 a0, then ' : 'a learn ')
-      + 'sends 70, reads the reports until a key is pressed at the receiver and a moment after, '
-      + 'then sends 80 and reads until f0 70' + (entries ? ', then sends a3 0a 08 00 and reads until f0 a0' : '')
-      + '; nothing else is sent while the session is open');
+  try {
+    const result = await agreeUnobserved(run, emit, tally);
+    emit({ kind: 'outcome', outcome: result.outcome });
 
-    const ended = (
-      fields: Omit<LearnRunResult, 'firmware' | 'skin' | 'outcome'>,
-      outcome: LearnOutcome,
-    ): LearnRunResult => ({
-      firmware: version.firmware,
-      skin: version.skin,
-      ...fields,
-      outcome,
+    return result;
+  } catch (error: unknown) {
+    const result = error instanceof LearnRunRefused ? 'refused' : 'failed';
+    emit({
+      kind: 'outcome',
+      outcome: {
+        result,
+        message: MESSAGES[result],
+        ...tally,
+      },
+    });
+
+    throw error;
+  }
+
+}
+
+/** The learn of two agreeing presses itself, every event but the outcome told to `emit`. */
+async function agreeUnobserved(
+  run: AgreedLearnRun,
+  emit: (event: AgreedLearnEvent) => void,
+  tally: { presses: number; sessions: number },
+): Promise<AgreedLearnRunResult> {
+
+  const unit = unitOf(run.unit);
+
+  // A session's events, each told with the session's number.
+  const tell = (session: number) => (event: LearnEvent): void => emit({ kind: 'session', session, event });
+
+  tell(1)({ kind: 'phase', phase: 'identify' });
+
+  const remote = new HarmonyRemote(await run.open(), { architecture: 14 });
+
+  try {
+    const version = await judged(remote, run, unit);
+    const sessions: AgreedLearnSession[] = [];
+    const counted: { readonly press: number; readonly capture: LearnCapture }[] = [];
+
+    const ended = (outcome: Omit<AgreedLearnOutcome, 'presses' | 'sessions'>): AgreedLearnRunResult => ({
+      ...version,
+      sessions,
+      ...(outcome.capture === undefined ? {} : { capture: outcome.capture }),
+      outcome: {
+        ...outcome,
+        ...tally,
+      },
     });
 
     if (!run.commit) {
       run.line('nothing sent: a dry run sends only reads');
 
-      return ended({}, { result: 'dry-run', message: MESSAGES['dry-run'] });
+      return ended({ result: 'dry-run', message: MESSAGES['dry-run'] });
     }
 
-    let session: LearnSession;
+    let again: LearnAgain | undefined;
 
-    try {
-      session = await remote.learnCode({ permittedUnit: run.permittedUnit }, {
-        ...run.session,
-        ...(run.stop === undefined ? {} : { signal: run.stop }),
-        onStep: (step) => {
-          run.line(`session: ${step}`);
+    // Asked each time, since a stop comes from outside at any moment, an event told on the way included.
+    const stopAsked = (): boolean => run.stop?.aborted === true;
 
-          // The session's own steps as the phases a screen shows; its last steps are the outcome's to say.
-          if (step === 'start learn') {
-            emit({ kind: 'phase', phase: 'start-learn' });
-          } else if (step === 'stop learn') {
-            emit({ kind: 'phase', phase: 'stop-learn' });
-          } else if (step === 'started') {
-            emit({ kind: 'phase', phase: 'waiting' });
-            emit({
-              kind: 'attention',
-              attention: 'press-now',
-              message: 'Press the key on the original remote now, once, pointed at the receiver.',
-            });
-          } else if (step === 'heard') {
-            emit({ kind: 'phase', phase: 'listening' });
-          } else if (step === 'stopping') {
-            emit({ kind: 'phase', phase: 'stopping' });
-          }
+    for (;;) {
+      if (stopAsked()) {
+        run.line('stopped between two sessions');
 
-          run.session?.onStep?.(step);
-        },
-        onReport: (report, atMs) => {
-          run.line(`report at ${atMs} ms: ${hex(report, 8)} ... last byte ${report[report.length - 1]}`);
-          emit({
-            kind: 'report',
-            atMs,
-            heard: report[0] === LEARN_REPORT,
-          });
-          run.session?.onReport?.(report, atMs);
-        },
+        return ended({ result: 'stopped', message: AGREED_MESSAGES.stopped });
+      }
+
+      if (tally.sessions >= LEARN_MOST_SESSIONS) {
+        run.line(`${tally.sessions} sessions ran with no two presses that agree`);
+
+        return ended({
+          result: 'no-agreement',
+          message: `${tally.sessions} learns brought no two presses that agree, so no code was kept.`,
+        });
+      }
+
+      const number = tally.sessions + 1;
+      const press = tally.presses + 1;
+      const message = askFor(press, again);
+
+      run.line(`session ${number}, for press ${press}: ${message}`);
+      emit({
+        kind: 'press',
+        press,
+        of: Math.max(2, press),
+        ...(again === undefined ? {} : { again }),
+        message,
       });
-    } catch (error: unknown) {
-      // The rail refuses at the start, before anything is sent, and the remote never entered a session. A failure of
-      // the transport inside a session is not thrown but comes back as the ending `disconnected`, so a TransportError
-      // here is from `learnCode`'s own reads before the session, and nothing but reads had been sent.
-      if (!(error instanceof RailError) && !(error instanceof TransportError)) throw error;
 
-      const refusal = error instanceof RailError
-        ? `the learn rail refused the start, so the remote never entered a session: ${error.message}`
-        : `the transport failed before the session, so the remote never entered one: ${error.message}`;
-      run.line(refusal);
+      // A stop asked for as the press was: no session is started for it.
+      if (stopAsked()) {
+        run.line('stopped before the session started');
 
-      return ended({ refusal }, { result: 'refused', message: MESSAGES.refused });
-    }
+        return ended({ result: 'stopped', message: AGREED_MESSAGES.stopped });
+      }
 
-    run.line(`session ended: ${session.ending}, ${session.reports.length} learn reports, `
-      + `${session.other.length} other reports${session.stoppedEarly ? ', stopped early' : ''}`);
+      const told = tell(number);
+      const result = await learnOnce(remote, version, run, told);
+      const { outcome } = result;
+      tally.sessions = number;
+      told({ kind: 'outcome', outcome });
 
-    if (session.stopLearn !== undefined) {
-      run.line(`stop learn ${session.stopLearn}`
-        + `${session.stopLearnRefusal === undefined ? '' : `: ${session.stopLearnRefusal}`}`);
-    }
+      const screen = outcome.stopLearn === undefined ? {} : { stopLearn: outcome.stopLearn };
 
-    // The learn screen left up, for the outcome of every session that ran: data for an application, which says no
-    // more than that the remote may still show "Ready to learn".
-    const screen = session.stopLearn === 'unanswered' || session.stopLearn === 'refused'
-      ? { stopLearn: session.stopLearn }
-      : {};
+      if (endsTheLearn(outcome.result)) {
+        sessions.push({ result });
 
-    if (session.disconnect !== undefined) {
-      const lost = session.disconnect;
-      const refusal = disconnectSentence(lost);
-      run.line(refusal);
-      run.line(`last sent ${lost.lastSent === undefined ? 'nothing' : hex(lost.lastSent, 2)}, `
-        + `last read ${lost.lastRead === undefined ? 'nothing' : hex(lost.lastRead, 8)}; nothing more was sent`);
-
-      const seconds = (lost.atMs / 1000).toFixed(1);
-
-      return ended({ session, refusal }, {
-        result: 'disconnected',
-        message: `The connection to the remote was lost ${seconds} seconds into the learn, while `
-          + `${PHASE_WORDS[lost.during]}; nothing more was sent to it.`,
-        disconnect: lost,
-      });
-    }
-
-    if (session.ending === 'start unanswered') {
-      return ended({ session, refusal: session.ending }, {
-        result: 'start-unanswered',
-        message: MESSAGES['start-unanswered'],
-      });
-    }
-
-    if (session.ending === 'stop unanswered') {
-      return ended({ session, refusal: session.ending }, {
-        result: 'stop-unanswered',
-        message: MESSAGES['stop-unanswered'],
-        ...screen,
-      });
-    }
-
-    if (session.ending === 'nothing heard') {
-      const result = session.stoppedEarly ? 'stopped' : 'nothing-heard';
-
-      return ended({ session, refusal: session.ending }, {
-        result,
-        message: MESSAGES[result],
-        ...screen,
-      });
-    }
-
-    try {
-      const capture = captureOfReports(session.reports);
-      run.line(`carrier ${capture.carrierHz} Hz, ${(capture.durations.length + 1) / 2} flashes, `
-        + `quiet after at least ${capture.quietAfterUs} us${capture.cutInAFlash ? ', stopped in a flash' : ''}`);
-      run.line(`durations ${capture.durations.join(' ')}`);
-
-      // A capture that holds no code is not called captured: measured on the bench Harmony 650, a lone flash and a
-      // repeat frame alone came back as captures the decoder took, and neither is a code a device could send.
-      const nothing = notACode(capture);
-
-      if (nothing !== undefined) {
-        run.line(`not a code: ${nothing}; the key is to be pressed again`);
-
-        const fields = {
-          session,
-          capture,
-          refusal: nothing,
-        };
-
-        return ended(fields, {
-          result: 'not-a-code',
-          message: `Something was heard, and it was not a code: ${nothing}. Press the key again.`,
+        return ended({
+          result: outcome.result,
+          message: outcome.result === 'stopped' ? AGREED_MESSAGES.stopped : outcome.message ?? '',
+          ...(outcome.disconnect === undefined ? {} : { disconnect: outcome.disconnect }),
           ...screen,
         });
       }
 
-      return ended({ session, capture }, {
-        result: 'captured',
-        capture,
-        ...screen,
-      });
-    } catch (error: unknown) {
-      if (!(error instanceof LearnError)) throw error;
+      if (outcome.result === 'captured' && result.capture !== undefined) {
+        const capture = result.capture;
 
-      run.line(`no capture: ${error.message}`);
+        // Compared with every press before it, each verdict in the journal with its reason.
+        const verdicts = counted.map((one) => ({
+          press: one.press,
+          capture: one.capture,
+          agreement: capturesAgree(one.capture, capture),
+        }));
 
-      return ended({ session, refusal: error.message }, {
-        result: 'not-captured',
-        message: `Something was heard, and it did not make a code: ${error.message}.`,
-        ...screen,
-      });
+        for (const verdict of verdicts) {
+          run.line(`press ${press} against press ${verdict.press}: `
+            + `${verdict.agreement.agree ? 'they agree' : `they differ, ${verdict.agreement.why}`}`);
+        }
+
+        const agreesWith = verdicts
+          .filter((verdict) => verdict.agreement.agree)
+          .map((verdict) => verdict.press);
+
+        counted.push({ press, capture });
+        sessions.push({ result, press, agreesWith });
+        tally.presses = press;
+        emit({
+          kind: 'compared',
+          press,
+          agreesWith,
+          message: comparedWords(press, agreesWith),
+        });
+
+        const partner = verdicts.find((verdict) => verdict.agreement.agree);
+
+        if (partner !== undefined) {
+          const kept = keptOf(partner.capture, capture);
+          const keptPress = kept === capture ? press : partner.press;
+          run.line(`presses ${partner.press} and ${press} agree; press ${keptPress} is kept`);
+
+          return ended({
+            result: 'agreed',
+            message: `Presses ${partner.press} and ${press} agree; the code of press ${keptPress} is kept.`,
+            capture: kept,
+            agreed: [partner.press, press],
+            kept: keptPress,
+            ...screen,
+          });
+        }
+
+        if (tally.presses >= LEARN_MOST_PRESSES) {
+          run.line(`${tally.presses} presses heard as codes, and no two agree`);
+
+          return ended({
+            result: 'no-agreement',
+            message: `${tally.presses} presses were heard as codes and no two agree, so no code was kept.`,
+            ...screen,
+          });
+        }
+
+        again = tally.presses >= 2 ? 'differ' : undefined;
+      } else {
+        // Nothing heard, not a code, or no capture: not counted, and the same press is asked for again.
+        sessions.push({ result });
+        again = againOf(outcome.result);
+      }
+
+      if (outcome.stopLearn !== undefined) {
+        run.line('the remote did not leave the learn screen, so no further session is started');
+
+        return ended({
+          result: 'learn-screen-left',
+          message: AGREED_MESSAGES['learn-screen-left'],
+          ...screen,
+        });
+      }
     }
   } finally {
-    // A remote that left the bus may refuse its close as well; that is said and not thrown, so a run that met a
-    // disconnect still comes back to its caller.
-    try {
-      await remote.close();
-    } catch (error: unknown) {
-      run.line(`the close failed: ${error instanceof Error ? error.message : String(error)}`);
-    }
+    await closeQuietly(remote, run.line);
   }
 
 }
+
+/** Why the press is asked for again after a session that was not counted. */
+function againOf(result: LearnResult): LearnAgain {
+
+  if (result === 'nothing-heard') return 'nothing-heard';
+  if (result === 'not-a-code') return 'not-a-code';
+
+  return 'not-captured';
+
+}
+
+/** The sentences of a learn of two agreeing presses that are its own. */
+const AGREED_MESSAGES = {
+  stopped: 'Stopped before two presses agreed, so no code was kept.',
+  'learn-screen-left': 'The remote did not leave the learn screen, so no further press was asked for; it may show '
+    + 'Ready to learn until it is taken off the cable.',
+} as const;
 
 /** A disconnect in one sentence, as a run's refusal and the journal say it. */
 function disconnectSentence(lost: LearnDisconnect): string {

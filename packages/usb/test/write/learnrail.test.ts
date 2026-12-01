@@ -24,6 +24,10 @@
  *
  * And what it deliberately does not do: none of the four joins the transport's list of reads, so the guard
  * `openHarmony` returns still refuses each unless `HarmonyRemote` authorised those exact bytes after the rail.
+ *
+ * The runs with both switches set are the ways a learn reaches a remote through the guard: one session,
+ * `learnOneCode`, and a code from two presses that agree, `learnAgreedCode`, one session after another on the remote it
+ * judged once, each session the same four reports and the rail's version read before them.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -580,5 +584,228 @@ test('with both switches set, a capture that holds no code is not captured, and 
 
   assert.equal(repeat.outcome.result, 'not-a-code');
   assert.match(repeat.outcome.message, /only 2 flashes were heard/);
+
+});
+
+/**
+ * The learn of two agreeing presses, run in a process of its own with both switches set against the fake learner,
+ * whose sessions each hear what `heardEach` gives them in turn. Defined in the script it is pasted into: `agreed`
+ * runs one learn and returns its result, its events in short words, and what the fake was sent.
+ */
+const AGREED = `
+  // A whole code at 38 kHz, as the fake sends it: an NEC frame, and a repeat frame after it when asked for.
+  const code = (command, repeats = 0) => {
+    const durations = [...fake.necFrame(0x04, command)];
+    for (let at = 0; at < repeats; at += 1) durations.push(40000, 9000, 2250, 560);
+    return fake.reportsOf(fake.streamOf(14, 343, durations, 0));
+  };
+  const flash = fake.reportsOf(fake.streamOf(14, 21, [525], 0));
+  // An NEC frame fading out, four flashes and pauses short.
+  const fading = fake.reportsOf(fake.streamOf(14, 343, fake.necFrame(0x04, 0x08).slice(0, 63), 0));
+  const nothing = [];
+  const agreed = async (heardEach, extra = {}) => {
+    const learner = fake.learner({ heardEach, ...(extra.learner ?? {}) });
+    const events = [];
+    const stop = new AbortController();
+    const result = await run.learnAgreedCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(learner.transport),
+      commit: extra.commit ?? true,
+      line: () => {},
+      stop: stop.signal,
+      onEvent: (event) => {
+        if (event.kind === 'press') events.push(event.message);
+        if (event.kind === 'compared') events.push(event.message);
+        if (event.kind === 'session' && event.event.kind === 'outcome') events.push(event.session + ': ' + event.event.outcome.result);
+        if (event.kind === 'outcome') events.push('outcome: ' + event.outcome.result);
+        // Stopped as a press is asked for, as a press is compared, or inside a session as the key is asked for.
+        const asked = event.kind === 'session' && event.event.kind === 'attention' ? 'press-now' : event.kind;
+        if (extra.stopOn !== undefined && asked === extra.stopOn) stop.abort();
+      },
+      session: { ...fake.QUICK, listenMs: 20 },
+    });
+    return {
+      outcome: { ...result.outcome, capture: result.outcome.capture?.durations.length },
+      sessions: result.sessions.map((one) => [one.result.outcome.result, one.press ?? null, one.agreesWith ?? null]),
+      events,
+      log: learner.log.filter((line) => line !== 'read'),
+    };
+  };
+`;
+
+test('with both switches set, two presses that agree are kept, each its own session, and nothing else is sent', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify(await agreed([code(0x08, 2), code(0x08, 1)])));
+  `);
+
+  const { outcome, sessions, events, log } = JSON.parse(output) as {
+    outcome: Record<string, unknown>;
+    sessions: unknown[];
+    events: string[];
+    log: string[];
+  };
+
+  assert.deepEqual(events, [
+    'Press 1 of 2.',
+    '1: captured',
+    'Press 1 heard.',
+    'Press 2 of 2.',
+    '2: captured',
+    'Press 2 agrees with press 1.',
+    'outcome: agreed',
+  ]);
+  // The shorter of the two whole captures is kept: the second, a frame and one repeat, 71 flashes and pauses.
+  assert.deepEqual(outcome, {
+    result: 'agreed',
+    message: 'Presses 1 and 2 agree; the code of press 2 is kept.',
+    capture: 71,
+    agreed: [1, 2],
+    kept: 2,
+    presses: 2,
+    sessions: 2,
+  });
+  assert.deepEqual(sessions, [['captured', 1, []], ['captured', 2, [1]]]);
+  // The remote judged once, then two sessions, each its version read for the rail and then start learn, the start, the
+  // stop and stop learn.
+  assert.deepEqual(log, [
+    'version',
+    'version',
+    'start learn',
+    'start',
+    'stop',
+    'stop learn',
+    'version',
+    'start learn',
+    'start',
+    'stop',
+    'stop learn',
+  ]);
+
+});
+
+test('with both switches set, nothing heard and a capture that is no code are not counted, and two that differ ask for one more', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify(await agreed([nothing, code(0x08), flash, fading, code(0x08, 1)])));
+  `);
+
+  const { outcome, sessions, events } = JSON.parse(output) as {
+    outcome: Record<string, unknown>;
+    sessions: unknown[];
+    events: string[];
+  };
+
+  assert.deepEqual(events, [
+    'Press 1 of 2.',
+    '1: nothing-heard',
+    'Nothing heard, press again: 1 of 2.',
+    '2: captured',
+    'Press 1 heard.',
+    'Press 2 of 2.',
+    '3: not-a-code',
+    'Not a code, press again: 2 of 2.',
+    '4: captured',
+    'Press 2 differs from press 1.',
+    'These two differ, press once more.',
+    '5: captured',
+    'Press 3 agrees with press 1.',
+    'outcome: agreed',
+  ]);
+  // Press 1 is a frame alone, 67, and press 3 a frame and a repeat, 71: the first is kept.
+  assert.equal(outcome['kept'], 1);
+  assert.equal(outcome['capture'], 67);
+  assert.deepEqual(outcome['agreed'], [1, 3]);
+  assert.equal(outcome['presses'], 3);
+  assert.equal(outcome['sessions'], 5);
+  assert.deepEqual(sessions, [
+    ['nothing-heard', null, null],
+    ['captured', 1, []],
+    ['not-a-code', null, null],
+    ['captured', 2, []],
+    ['captured', 3, [1]],
+  ]);
+
+});
+
+test('with both switches set, four presses heard as codes with no two agreeing end the learn, and so do eight sessions', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify({
+      presses: await agreed([code(0x01), code(0x02), code(0x03), code(0x04), code(0x01)]),
+      sessions: await agreed(Array(9).fill(flash)),
+    }));
+  `);
+
+  const { presses, sessions } = JSON.parse(output) as Record<'presses' | 'sessions', {
+    outcome: Record<string, unknown>;
+    events: string[];
+    log: string[];
+  }>;
+
+  assert.equal(presses.outcome['result'], 'no-agreement');
+  assert.equal(presses.outcome['message'], '4 presses were heard as codes and no two agree, so no code was kept.');
+  assert.equal(presses.outcome['capture'], undefined);
+  assert.equal(presses.outcome['sessions'], 4);
+  assert.deepEqual(presses.events.filter((event) => /once more/.test(event)), [
+    'These two differ, press once more.',
+    'No two of these 3 agree, press once more.',
+  ]);
+  assert.equal(presses.log.filter((line) => line === 'start').length, 4);
+
+  assert.equal(sessions.outcome['result'], 'no-agreement');
+  assert.equal(sessions.outcome['message'], '8 learns brought no two presses that agree, so no code was kept.');
+  assert.equal(sessions.outcome['presses'], 0);
+  assert.equal(sessions.log.filter((line) => line === 'start').length, 8);
+
+});
+
+test('with both switches set, a stop between two sessions starts no further one, and a dry run starts none', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify({
+      between: await agreed([code(0x08), code(0x08)], { stopOn: 'compared' }),
+      asked: await agreed([code(0x08)], { stopOn: 'press' }),
+      inside: await agreed([nothing, code(0x08)], { stopOn: 'press-now' }),
+      dry: await agreed([code(0x08)], { commit: false }),
+    }));
+  `);
+
+  const { between, asked, inside, dry } = JSON.parse(output) as Record<'between' | 'asked' | 'inside' | 'dry', {
+    outcome: Record<string, unknown>;
+    events: string[];
+    log: string[];
+  }>;
+
+  assert.equal(between.outcome['result'], 'stopped');
+  assert.equal(between.outcome['message'], 'Stopped before two presses agreed, so no code was kept.');
+  assert.equal(between.log.filter((line) => line === 'start').length, 1);
+
+  // Stopped as the first press was asked for: no session is started, and the remote was only judged.
+  assert.equal(asked.outcome['result'], 'stopped');
+  assert.deepEqual(asked.log, ['version']);
+
+  // Stopped inside the first session while it waits for the key: it ends with its own stop and is the last.
+  assert.equal(inside.outcome['result'], 'stopped');
+  assert.deepEqual(inside.log, ['version', 'version', 'start learn', 'start', 'stop', 'stop learn']);
+
+  assert.equal(dry.outcome['result'], 'dry-run');
+  assert.deepEqual(dry.log, ['version']);
+
+});
+
+test('with both switches set, a session whose stop learn goes unanswered ends the learn, and the remote is sent no further session', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${AGREED}
+    console.log(JSON.stringify(await agreed([code(0x08), code(0x08)], { learner: { answersStopLearn: false } })));
+  `);
+
+  const { outcome, log } = JSON.parse(output) as { outcome: Record<string, unknown>; log: string[] };
+
+  assert.equal(outcome['result'], 'learn-screen-left');
+  assert.equal(outcome['stopLearn'], 'unanswered');
+  assert.equal(outcome['presses'], 1);
+  assert.equal(log.filter((line) => line === 'start').length, 1);
 
 });
