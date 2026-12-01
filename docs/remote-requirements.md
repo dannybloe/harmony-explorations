@@ -104,7 +104,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 |---|---|---|---|---|
 | Harmony One | 45 | 28 | 6 | 11 |
 | Harmony 600 | 48 | 25 | 8 | 15 |
-| Harmony 650 | 41 | 24 | 8 | 9 |
+| Harmony 650 | 41 | 23 | 8 | 10 |
 | Harmony 665 | 46 | 27 | 5 | 14 |
 | Harmony 700 | 48 | 23 | 9 | 16 |
 | Harmony 525 | 52 | 50 | 2 | 0 |
