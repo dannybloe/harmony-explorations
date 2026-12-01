@@ -115,7 +115,10 @@ const STEPS: readonly Step[] = [
   },
   {
     keys: ['Channel Up'],
-    presses: [{ device: 'KPN', key: 'ChannelUp' }],
+    presses: [{
+      device: 'KPN',
+      key: 'ChannelUp',
+    }],
   },
 ];
 
