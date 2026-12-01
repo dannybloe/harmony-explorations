@@ -893,7 +893,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 54, models: ["harmony-600", "harmony-700", "harmony-665", "harmony-one"],
     test: "packages/bench/test/learning/first-learns-runs.test.ts",
-    title: "the control: the five kept Channel Ups agree with each other, and with no kept capture of another key nor the 600's one frame press",
+    title: "the control: the seven kept Channel Ups agree with each other, and with no kept capture of another key nor the 600's one frame press",
     bench: ["docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026"],
   },
   {

@@ -1416,6 +1416,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_learn_kpn_channel_up_run: 'reads/20261201T162012Z-h700-learn-run.json',
   h665_learn_kpn_channel_up_run: 'reads/20261201T162246Z-h665-learn-run.json',
   one_spare_learn_kpn_channel_up_run: 'reads/20261201T162709Z-one_spare-learn-run.json',
+  // And the first learn on the Harmony 300 and on the Harmony 350, over the file protocol, the same key off the same
+  // remote: each run, naming its two session files and its journal beside it. Read by the same test.
+  h300_learn_kpn_channel_up_run: 'reads/20261201T164724Z-h300-learn-run.json',
+  h350_learn_kpn_channel_up_run: 'reads/20261201T165016Z-h350-learn-run.json',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two

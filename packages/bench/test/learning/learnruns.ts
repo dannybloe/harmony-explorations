@@ -8,6 +8,12 @@
  * `<stamp>-<unit>-learn-journal.txt`, all in the lab's `reads/`. A session's record keeps every report the remote sent,
  * so its result is worked out here from those reports through the decoder and the judgement a learn runs, and never
  * read off the record and believed.
+ *
+ * **Where a session's learn reports start counting depends on the protocol it ran over.** On the command protocol the
+ * start clears the remote's counter and the first learn report carries 0. On the file protocol, the Harmony 300 and
+ * 350's, the counter runs on from the protocol's own sequence byte, which the reply to the read that starts the session
+ * carries, so the first learn report's sequence is worked out from that reply. A session's record keeps that reply among
+ * its reports, so the number is worked out here again, by the dialect the learn ran with, and never read off a field.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,6 +24,7 @@ import {
   LearnError,
   captureOfReports,
   decodeLearnReport,
+  fileLearnDialect,
   firstFrame,
   notACode,
   type LearnCapture,
@@ -55,6 +62,14 @@ export interface FiledSessionRecord {
   readonly refusal?: string;
 }
 
+/**
+ * The protocol a learn ran over: `command` for the Harmony One, 600, 650, 665 and 700, whose learn reports count from 0,
+ * and `file` for the Harmony 300 and 350, whose count runs on from the reply to the read that starts the session.
+ */
+export type LearnProtocol =
+  | 'command'
+  | 'file';
+
 /** A session judged again from its reports: its result, its capture where one was made, and the reason where refused. */
 export interface Judged {
   readonly result: 'captured' | 'not-a-code' | 'not-captured';
@@ -83,25 +98,55 @@ export function readsFile<T>(name: string): T {
   return JSON.parse(readsText(name)) as T;
 }
 
+/** Every report a session filed, in the order it was read, each as its bytes. */
+function reportsOf(record: FiledSessionRecord): Uint8Array[] {
+  return record.reports.map((text) => Uint8Array.from(text.split(' ').map((byte) => parseInt(byte, 16))));
+}
+
 /** The learn reports among a session's filed reports, `0x90`, each as its bytes. */
 export function learnReportsOf(record: FiledSessionRecord): Uint8Array[] {
-  return record.reports
-    .map((text) => Uint8Array.from(text.split(' ').map((byte) => parseInt(byte, 16))))
-    .filter((report) => report[0] === 0x90);
+  return reportsOf(record).filter((report) => report[0] === 0x90);
+}
+
+/**
+ * The sequence a session's first learn report was due to carry, as the learn worked it out: undefined on the command
+ * protocol, where `captureOfReports` takes 0, and on the file protocol the number the dialect the learn ran with takes
+ * from the reply to the read that started the session. Every filed report is offered to that dialect, as the session
+ * offered each report it read; only a reply to a read is taken, and only the first, so the open's reply, the learn
+ * reports and the stop's and the close's answers pass by. Undefined too where no read was answered, which leaves the
+ * reports to be counted from 0 and refused when they do not.
+ */
+export function firstSequenceOf(
+  record: FiledSessionRecord,
+  protocol: LearnProtocol,
+): number | undefined {
+
+  if (protocol === 'command') return undefined;
+
+  const dialect = fileLearnDialect();
+
+  for (const report of reportsOf(record)) dialect.aside?.(report);
+
+  return dialect.firstSequence?.();
+
 }
 
 /**
  * A session's learn reports, `0x90`, through the decoder a learn runs, and the capture through `notACode`: the result
- * a session ends with when something was heard, as `learnOneCode` reaches it.
+ * a session ends with when something was heard, as `learnOneCode` reaches it. `firstSequence` is the sequence the first
+ * learn report is due to carry, 0 when it is not given, as `captureOfReports` takes it.
  */
-export function judged(record: FiledSessionRecord): Judged {
+export function judged(
+  record: FiledSessionRecord,
+  firstSequence?: number,
+): Judged {
 
   const reports = learnReportsOf(record).map(decodeLearnReport);
 
   let capture: LearnCapture;
 
   try {
-    capture = captureOfReports(reports);
+    capture = captureOfReports(reports, { firstSequence });
   } catch (error: unknown) {
     if (!(error instanceof LearnError)) throw error;
 
@@ -128,14 +173,20 @@ export function judged(record: FiledSessionRecord): Judged {
 
 }
 
-/** Each session of a run judged again, with the press the run counted it as. */
-export function sessionsOf(run: FiledRun): JudgedSession[] {
+/**
+ * Each session of a run judged again, with the press the run counted it as, its learn reports counted from where the
+ * protocol it ran over starts them, the command protocol's unless `protocol` says otherwise.
+ */
+export function sessionsOf(
+  run: FiledRun,
+  protocol: LearnProtocol = 'command',
+): JudgedSession[] {
   return run.sessions.map((one) => {
 
     const filed = readsFile<FiledSessionRecord>(one.record);
 
     return {
-      ...judged(filed),
+      ...judged(filed, firstSequenceOf(filed, protocol)),
       filed,
       ...(one.press === undefined ? {} : { press: one.press }),
     };

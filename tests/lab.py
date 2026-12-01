@@ -1334,6 +1334,10 @@ IMAGES = {
     'h700_learn_kpn_channel_up_run': 'reads/20261201T162012Z-h700-learn-run.json',
     'h665_learn_kpn_channel_up_run': 'reads/20261201T162246Z-h665-learn-run.json',
     'one_spare_learn_kpn_channel_up_run': 'reads/20261201T162709Z-one_spare-learn-run.json',
+    # And the first learn on the Harmony 300 and on the Harmony 350, over the file protocol, the same key off the same
+    # remote.
+    'h300_learn_kpn_channel_up_run': 'reads/20261201T164724Z-h300-learn-run.json',
+    'h350_learn_kpn_channel_up_run': 'reads/20261201T165016Z-h350-learn-run.json',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',

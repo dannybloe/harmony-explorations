@@ -1,20 +1,26 @@
 /**
- * The first learn on each of four more models, R54: the Harmony 600, the Harmony 700, the Harmony 665 and the spare
- * Harmony One each learned the KPN box's Channel Up off the box's own remote through its own receiver, from two presses
- * that agree, and each kept code agrees with the one the Harmony 650 learned of the same key. Each learn is filed in the
- * lab's `reads/` as a run, a file per session and a journal, read here and judged again from the remote's own words.
+ * The first learn on each of six more models, R54: the Harmony 600, the Harmony 700, the Harmony 665, the spare Harmony
+ * One, the Harmony 300 and the Harmony 350 each learned the KPN box's Channel Up off the box's own remote through its own
+ * receiver, from two presses that agree, and each kept code agrees with the one the Harmony 650 learned of the same key.
+ * Each learn is filed in the lab's `reads/` as a run, a file per session and a journal, read here and judged again from
+ * the remote's own words.
  *
  * **What was run.** One bench test per model, a single learn step: the person is asked for a press, the bench opens one
  * learn session on the remote, start learn, the session's reads and stop learn, and takes what the remote's receiver
  * heard; a press heard as a code is compared with every press before it, and the learn ends once two agree, keeping the
  * shorter of the two, the earlier where both are as long. The KPN box's own remote was held close to the learning
- * sensor each time. The four runs, each in its model's test notes:
+ * sensor each time. The first four ran over the command protocol, the 300 and the 350 over the file protocol, where the
+ * session is the open of the capture file, a read of it, a device control and the close. The six runs, each in its
+ * model's test notes:
  *
  * * the bench Harmony 600 on 0.2, `docs/test-notes/harmony-600.md`, "The first learn, the KPN's Channel Up";
  * * the bench Harmony 700 on 2.8, `docs/test-notes/harmony-700.md`, the same heading;
  * * the bench Harmony 665 on 0.5, `docs/test-notes/harmony-665.md`, the same heading, whose manual says nothing of
  *   learning, so this run is also what shows it has a learning receiver;
- * * the spare Harmony One on 3.4, `docs/test-notes/harmony-one.md`, "The first learn on the spare, the KPN's Channel Up".
+ * * the spare Harmony One on 3.4, `docs/test-notes/harmony-one.md`, "The first learn on the spare, the KPN's Channel Up";
+ * * the bench Harmony 300 on 1.4.0, `docs/test-notes/harmony-300.md`, "The first learn, the KPN's Channel Up", and the
+ *   bench Harmony 350 on 1.4.0, `docs/test-notes/harmony-350.md`, the same heading; nothing written before these runs
+ *   said whether either carries a learning receiver, so they are also what shows each has one.
  *
  * **What it measured, each against something independent of it.**
  *
@@ -22,43 +28,56 @@
  *    and the capture through `notACode`, so the result, the reason and the capture are worked out here and compared
  *    with the session's file; the count of learn reports is compared with the count the journal wrote while the session
  *    ran. Which earlier presses each press agrees with is worked out again by `capturesAgree` and compared with what the
- *    run filed. Of the nine sessions all nine were captured.
- * 2. **The unit and its build**, as the journal wrote them when the run opened the remote, firmware and skin, are the
- *    run's and every session's: the 600 on 0.2 with skin 71, the 700 on 2.8 with skin 66, the 665 on 0.5 with skin 75
- *    and the spare One on 3.4 with skin 54.
- * 3. **The learn's verdict is judged again**: the two presses the run names agree by `capturesAgree`, and the press
+ *    run filed. Of the thirteen sessions all thirteen were captured.
+ * 2. **The file protocol's numbering is worked out again.** On the 300 and the 350 the learn reports do not count from
+ *    0: the counter runs on from the sequence byte of the reply to the read that starts the session,
+ *    `firstFileLearnSequence`. Each session filed that reply among its reports, so the first report's number is worked
+ *    out here by the dialect the learn ran with, `fileLearnDialect`, and comes to 9 in all four sessions. Its control:
+ *    the same reports counted from 0, as on the command protocol, are refused in all four, the first report out of
+ *    sequence, so no capture is made.
+ * 3. **The unit and its build**, as the journal wrote them when the run opened the remote, firmware and skin, are the
+ *    run's and every session's: the 600 on 0.2 with skin 71, the 700 on 2.8 with skin 66, the 665 on 0.5 with skin 75,
+ *    the spare One on 3.4 with skin 54, the 300 on 1.4.0 with skin 79 and the 350 on 1.4.0 with skin 104.
+ * 4. **The learn's verdict is judged again**: the two presses the run names agree by `capturesAgree`, and the press
  *    kept is `keptOf` the two, its capture the run's. Their first frames are within 1 to 3 microseconds of each other.
- * 4. **The 600 asked again.** Its second press brought back one frame of 33 flashes and pauses where the code's first
+ *    On the 300 press 1 caught five frames, 171 flashes and pauses, and press 2 four, 137, so press 2 is kept.
+ * 5. **The 600 asked again.** Its second press brought back one frame of 33 flashes and pauses where the code's first
  *    frame holds 35, so it did not agree with press 1, the journal says why in `capturesAgree`'s own words, and the
  *    person was asked once more; press 3 agrees with press 1 and not with press 2, and press 1 is kept.
- * 5. **Each kept code is the 650's.** Against the 650's kept capture of the same key,
+ * 6. **Each kept code is the 650's.** Against the 650's kept capture of the same key,
  *    `reads/20261201T122219Z-h650-learn-run.json`, each agrees by `capturesAgree`, 137 flashes and pauses each, the
- *    first frames within 3 microseconds on the 600, 10 on the 700, 1 on the 665 and 2 on the One, against the 100 the
- *    comparison allows at least. The 600's carrier reads 56667 Hz and the 700's 56106 against the 650's 56291, 0.7% and
- *    0.3% apart, inside the 1% the comparison allows; the 665's and the One's are the 650's to the hertz.
+ *    first frames within 3 microseconds on the 600, 10 on the 700, 1 on the 665, 2 on the One and 1 on the 300 and the
+ *    350, against the 100 the comparison allows at least. The 600's carrier reads 56667 Hz and the 700's 56106 against
+ *    the 650's 56291, 0.7% and 0.3% apart, inside the 1% the comparison allows; the 665's, the One's, the 300's and the
+ *    350's are the 650's to the hertz.
  *
- * **The control**: the kept captures of these five learns of the Channel Up against the 650's six kept captures of
+ * **The control**: the kept captures of these seven learns of the Channel Up against the 650's six kept captures of
  * other keys, the LG TV's, the KPN box's and the Denon's Mute, twice each, from the runs
- * `harmony-600-650-700/learn-runs.test.ts` reads. None of the thirty pairs agrees: twenty differ in the length of the
- * first frame, and the ten against the KPN box's Mute, first frames as long and the carriers within 1%, differ in the
- * same three places. The five Channel Ups agree with each other, all ten pairs, within 12 microseconds; and the 600's
- * one frame press agrees with none of them. So the agreement in steps 3 and 5 tells one code from another and is not a
- * comparison everything passes.
+ * `harmony-600-650-700/learn-runs.test.ts` reads. None of the forty two pairs agrees: twenty eight differ in the length
+ * of the first frame, and the fourteen against the KPN box's Mute, first frames as long and the carriers within 1%,
+ * differ in the same three places. The seven Channel Ups agree with each other, all twenty one pairs, within 12
+ * microseconds, the widest the 600's against the 700's; and the 600's one frame press agrees with none of them. So the
+ * agreement in steps 4 and 6 tells one code from another and is not a comparison everything passes.
  *
  * **What would have falsified it**: a session's result, reason, capture or report count coming out otherwise from its
- * reports; a firmware or skin in the run that is not the journal's; two kept presses that do not agree, or a kept press
- * that `keptOf` does not choose; a kept capture that does not agree with the 650's of the same key.
+ * reports; a file protocol session whose reports read only from 0, or from a number other than its read's reply gives;
+ * a firmware or skin in the run that is not the journal's; two kept presses that do not agree, or a kept press that
+ * `keptOf` does not choose; a kept capture that does not agree with the 650's of the same key.
  *
- * **What this does not show**: that a code learned on these four is sent by them and obeyed, which is R55 and was run on
+ * **What this does not show**: that a code learned on these six is sent by them and obeyed, which is R55 and was run on
  * the 650 alone; why the 600's second press brought back one frame, or how long any key was held, which no file records.
+ * Before each of the 300's and the 350's runs a first attempt ended with no reply to its first request and left a
+ * journal of one line; nothing here reads those, and why the first request went unanswered is not known.
  * **Which architectures**: the Harmony 600, 700 and 665 of arch 14 on the builds named, the 700 on 2.8 and not on 2.5,
- * and the spare Harmony One of arch 12 on 3.4; no other unit or build ran a learn.
+ * the spare Harmony One of arch 12 on 3.4, and the Harmony 300 and 350 of arch 16 on 1.4.0; no other unit or build ran
+ * a learn.
  *
- * **Sources checked first**: the four models' test notes above and the 650's test of its own learns,
+ * **Sources checked first**: the six models' test notes above and the 650's test of its own learns,
  * `harmony-600-650-700/learn-runs.test.ts`, whose reading of a run this shares through `learnruns.ts`; the decoder's and
- * the judgement's own tests, `packages/usb/test/write/learn.test.ts` and `learncapture.test.ts`;
- * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". Logitech's client was the source of the
- * session's words when the decoder was written, and is not read again here.
+ * the judgement's own tests, `packages/usb/test/write/learn.test.ts` and `learncapture.test.ts`, and the file
+ * protocol's session, `packages/usb/test/write/filelearn.test.ts`; `reference/architectures/harmony-600-650-700/usb.md`
+ * and `reference/usb-protocol/file-protocol.md`, "Learning a code". Logitech's client was the source of the session's
+ * words when the decoder was written, and is not read again here.
  *
  * The files carry the unit's label and no identity; this file asserts equalities, counts and numbers.
  */
@@ -79,17 +98,23 @@ import {
 
 import {
   apart,
+  firstSequenceOf,
+  judged,
   learnReportsOf,
   readsFile,
   readsText,
   sessionsOf,
   type FiledRun,
+  type FiledSessionRecord,
+  type LearnProtocol,
 } from './learnruns.ts';
 
 /** What each run is expected to show, every value stated, in the order the runs were made. */
 interface Expected {
   /** The model, as its test notes name it. */
   readonly model: string;
+  /** The protocol the learn ran over, which says where each session's learn reports start counting. */
+  readonly protocol: LearnProtocol;
   /** The run's file, by its name in the lab's table. */
   readonly lab: string;
   /** The run's stamp, the prefix of its files in `reads/`. */
@@ -123,6 +148,7 @@ interface Expected {
 const RUNS: readonly Expected[] = [
   {
     model: 'Harmony 600',
+    protocol: 'command',
     lab: 'h600_learn_kpn_channel_up_run',
     stamp: '20261201T161528Z',
     unit: 'h600',
@@ -141,6 +167,7 @@ const RUNS: readonly Expected[] = [
   },
   {
     model: 'Harmony 700',
+    protocol: 'command',
     lab: 'h700_learn_kpn_channel_up_run',
     stamp: '20261201T162012Z',
     unit: 'h700',
@@ -159,6 +186,7 @@ const RUNS: readonly Expected[] = [
   },
   {
     model: 'Harmony 665',
+    protocol: 'command',
     lab: 'h665_learn_kpn_channel_up_run',
     stamp: '20261201T162246Z',
     unit: 'h665',
@@ -177,6 +205,7 @@ const RUNS: readonly Expected[] = [
   },
   {
     model: 'spare Harmony One',
+    protocol: 'command',
     lab: 'one_spare_learn_kpn_channel_up_run',
     stamp: '20261201T162709Z',
     unit: 'one_spare',
@@ -192,6 +221,44 @@ const RUNS: readonly Expected[] = [
     kept: 1,
     apartUs: 1,
     apartFrom650Us: 2,
+  },
+  {
+    model: 'Harmony 300',
+    protocol: 'file',
+    lab: 'h300_learn_kpn_channel_up_run',
+    stamp: '20261201T164724Z',
+    unit: 'h300',
+    firmware: '1.4.0',
+    skin: 79,
+    sessions: ['captured', 'captured'],
+    learnReports: [83, 70],
+    whole: [171, 137],
+    frames: [5, 4],
+    carriers: [56478, 56291],
+    agreesWith: [[], [1]],
+    agreed: [1, 2],
+    kept: 2,
+    apartUs: 3,
+    apartFrom650Us: 1,
+  },
+  {
+    model: 'Harmony 350',
+    protocol: 'file',
+    lab: 'h350_learn_kpn_channel_up_run',
+    stamp: '20261201T165016Z',
+    unit: 'h350',
+    firmware: '1.4.0',
+    skin: 104,
+    sessions: ['captured', 'captured'],
+    learnReports: [71, 72],
+    whole: [137, 137],
+    frames: [4, 4],
+    carriers: [56478, 56291],
+    agreesWith: [[], [1]],
+    agreed: [1, 2],
+    kept: 1,
+    apartUs: 1,
+    apartFrom650Us: 1,
   },
 ];
 
@@ -240,10 +307,13 @@ function placesApart(one: LearnCapture, other: LearnCapture): number[] {
 
 }
 
-/** Each press's capture, by its press number, judged again from its reports. */
-function capturesOf(run: FiledRun): Map<number, LearnCapture> {
+/** Each press's capture, by its press number, judged again from its reports over the protocol the learn ran over. */
+function capturesOf(
+  run: FiledRun,
+  protocol: LearnProtocol,
+): Map<number, LearnCapture> {
 
-  const captured = sessionsOf(run).filter((one) => one.result === 'captured');
+  const captured = sessionsOf(run, protocol).filter((one) => one.result === 'captured');
 
   return new Map(captured.map((one) => [one.press!, one.capture!]));
 
@@ -255,7 +325,7 @@ for (const expected of RUNS) {
     + 'learn reports come out of its reports as filed and as the journal counted them', lab.skipWithoutLab(), () => {
 
     const run = runNamed(expected.lab);
-    const sessions = sessionsOf(run);
+    const sessions = sessionsOf(run, expected.protocol);
 
     assert.equal(run.unit, expected.unit);
     assert.deepEqual(sessions.map((one) => one.result), expected.sessions);
@@ -311,7 +381,7 @@ for (const expected of RUNS) {
   lab.skipWithoutLab(), () => {
 
     const run = runNamed(expected.lab);
-    const captures = capturesOf(run);
+    const captures = capturesOf(run, expected.protocol);
     const [first, second] = expected.agreed;
     const one = captures.get(first)!;
     const two = captures.get(second)!;
@@ -366,7 +436,7 @@ test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses,
   + 'person was asked once more', lab.skipWithoutLab(), () => {
 
   const expected = RUNS[0]!;
-  const captures = capturesOf(runNamed(expected.lab));
+  const captures = capturesOf(runNamed(expected.lab), expected.protocol);
   const journal = journalOf(expected);
   const second = captures.get(2)!;
 
@@ -400,7 +470,48 @@ test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses,
 
 });
 
-test('the control: the five kept Channel Ups agree with each other, and with no kept capture of another key nor the 600\'s one frame press',
+test('the control of the file protocol\'s numbering: each session of the Harmony 300\'s and the 350\'s learns starts its '
+  + 'learn reports at 9, from the reply to the read that started it, and the same reports counted from 0 are refused',
+lab.skipWithoutLab(), () => {
+
+  const files = RUNS.filter((expected) => expected.protocol === 'file');
+
+  assert.deepEqual(files.map((expected) => expected.model), ['Harmony 300', 'Harmony 350']);
+
+  for (const expected of files) {
+
+    const run = runNamed(expected.lab);
+    const records = run.sessions.map((one) => readsFile<FiledSessionRecord>(one.record));
+
+    // Where the file protocol's dialect puts the first learn report, from the read's reply each session filed.
+    const firstSequences = records.map((record) => firstSequenceOf(record, 'file'));
+
+    assert.deepEqual(
+      firstSequences,
+      [9, 9],
+      expected.model,
+    );
+
+    // Counted from 0, as on the command protocol, the first learn report is out of sequence in every session, so no
+    // capture is made: the numbering is what lets the reports through, not something any count would pass.
+    const fromZero = records.map((record) => judged(record));
+
+    const refused = records.map(() => ({
+      result: 'not-captured',
+      refusal: 'report 0 carries sequence 9 where 0 was due, so a report is missing',
+    }));
+
+    assert.deepEqual(
+      fromZero,
+      refused,
+      expected.model,
+    );
+
+  }
+
+});
+
+test('the control: the seven kept Channel Ups agree with each other, and with no kept capture of another key nor the 600\'s one frame press',
   lab.skipWithoutLab(), () => {
 
     const channelUps = [...RUNS.map((expected) => expected.lab), REFERENCE].map((name) => runNamed(name).capture!);
@@ -418,7 +529,7 @@ test('the control: the five kept Channel Ups agree with each other, and with no 
 
     }));
 
-    assert.equal(widest.length, 10);
+    assert.equal(widest.length, 21);
     assert.equal(Math.max(...widest), 12);
 
     // Every pair of two keys differs: by the length of the first frame against the LG and Denon Mutes, and against the
@@ -442,22 +553,22 @@ test('the control: the five kept Channel Ups agree with each other, and with no 
       }
     }
 
-    // Each reason by how often it was given, ten of each.
+    // Each reason by how often it was given, fourteen of each.
     const reasons = new Map<string, number>();
 
     for (const reason of byLength) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
 
     assert.deepEqual([...reasons], [
-      ['LG TV Mute: one first frame holds 35 flashes and pauses and the other 67', 10],
-      ['Denon Mute: one first frame holds 35 flashes and pauses and the other 99', 10],
+      ['LG TV Mute: one first frame holds 35 flashes and pauses and the other 67', 14],
+      ['Denon Mute: one first frame holds 35 flashes and pauses and the other 99', 14],
     ]);
 
-    assert.deepEqual(byPlace, Array.from({ length: 10 }, () => [32, 33, 34]));
+    assert.deepEqual(byPlace, Array.from({ length: 14 }, () => [32, 33, 34]));
 
-    // The 600's press of one frame agrees with none of the five.
-    const single = capturesOf(runNamed(RUNS[0]!.lab)).get(2)!;
+    // The 600's press of one frame agrees with none of the seven.
+    const single = capturesOf(runNamed(RUNS[0]!.lab), RUNS[0]!.protocol).get(2)!;
 
-    assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), [false, false, false, false, false]);
+    assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), Array.from({ length: 7 }, () => false));
 
     proves(54, ['harmony-600', 'harmony-700', 'harmony-665', 'harmony-one'], [
       'docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026',
