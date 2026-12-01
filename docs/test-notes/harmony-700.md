@@ -150,6 +150,24 @@ TV kijken and Muziek on them. The build and the journals are beside the document
 700's own test it is 7 of 7. Two runs before it, `20261126T123304Z` and `20261126T123332Z`, are false starts stopped
 before Listen to Music.
 
+## The first learn, the KPN's Channel Up, 1 December 2026
+
+The 700 joined the learn units after its 2.5 and 2.8 builds were read to run the 650's learn session with their data
+moved, decision 61. The bench test `packages/bench/irtests/done/700-learn-kpn-channel-up.json`, "Harmony 700 learning
+the KPN's Channel Up", one learn step, the KPN box's own remote held close to the 700; run
+`reads/20261201T161958Z-ir-test-harmony-700-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T162012Z-h700-learn-run.json` with its two session files and journal. The unit reported firmware 2.8,
+skin 66.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 70 learn reports | 56106 Hz, 137 flashes and pauses, four frames |
+| 2 | 71 learn reports | 56106 Hz, 137 flashes and pauses, four frames |
+
+The two presses agree and press 1 is kept. Against the 650's kept capture of the same key,
+`reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137 flashes and pauses each, the first
+frames within 10 microseconds of each other, the carriers 0.3% apart.
+
 ## The battery read, 29 November 2026
 
 `packages/usb/bin/read-battery.ts` read 2682 mV on two reads. A multimeter gave 2.55 V on the cells with them out of the
