@@ -122,6 +122,25 @@ TV kijken and nothing, since its five devices leave Muziek out, on them. The bui
 `packages/usb/bin/read-battery.ts` read 2635 mV where a multimeter on the cells gave 2.69 V. A measurement taken once,
 no cause stated for the 55 mV between them.
 
+## The first learn, the KPN's Channel Up, 1 December 2026
+
+The 600 joined the learn units after its 0.2 build was read to run the 650's learn session byte for byte, decision 61.
+The bench test `packages/bench/irtests/done/600-learn-kpn-channel-up.json`, "Harmony 600 learning the KPN's Channel
+Up", one learn step, the KPN box's own remote held close to the 600; run
+`reads/20261201T161508Z-ir-test-harmony-600-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T161528Z-h600-learn-run.json` with its three session files and journal.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 69 learn reports | 56667 Hz, 137 flashes and pauses, four frames |
+| 2 | 30 learn reports | 56478 Hz, 33 flashes and pauses, one frame |
+| 3 | 72 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+
+Press 2 against press 1 differed, the page asked for one more, and presses 1 and 3 agree; press 1 is kept. Against the
+650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137
+flashes and pauses each, the first frames within 3 microseconds of each other, the carriers 0.7% apart. At the bench
+the key had to be held longer than on the 650, as reported there; how long each press was held is not recorded.
+
 ## Enumeration, read only
 
 ### Listed by the libraries
