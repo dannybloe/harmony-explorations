@@ -1,0 +1,13 @@
+{
+  "name": "Harmony 650, a device's wait felt by its next code",
+  "summary": "The same setup as the run before; a key pressed straight after an activity's start, to hear the Denon's 4.0 s and the LG TV's 1.5 s.",
+  "description": "On the bench Harmony 650 holding the setup of the run before: the Denon's input delay 4.0 s, the LG TV's delay between commands 1.5 s, TV kijken's Channel Up the LG TV's Mute twice, the KPN's own Channel Up nothing. The reading of the 650's 0.2 build says a send's wait is spent after its code and holds only that same device's next code. Predicted: Volume Up pressed straight after Watch TV, while its codes are still going out, sends the Denon's VolumeUp 4.0 s after the Denon's InputCbl/Sat ends, plus at most a tenth, where the definition's 1.0 would give 1.0; Channel Up pressed straight after sends the LG TV's first Mute 1.5 s after its InputHdmi1 ends, the second about 324 ms after it. Volume Up pressed again after about ten seconds goes out at once. Watch a Movie then Volume Up straight after shows the Denon's 4.0 s after its InputMediaPlayer the same way. A press made after the wait has run out shows no wait, which is a late press. About 6 s instead of 4.0 would mean the start's delay step also ran for the key. The monitor judges nothing; the run file is read for the gaps.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Watch TV → Volume Up → Channel Up, quickly one after the other" },
+    { "instruction": "Wait ten seconds → Volume Up" },
+    { "instruction": "All Off, wait until the remote is done" },
+    { "instruction": "Watch a Movie → Volume Up, quickly one after the other" },
+    { "instruction": "All Off, wait until the remote is done" }
+  ]
+}
