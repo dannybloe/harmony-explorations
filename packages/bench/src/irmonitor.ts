@@ -105,6 +105,10 @@ export const BENCH_CONFIGS: readonly string[] = [
   // The same with the KPN's Channel Up given the code the 650 learned off the KPN box's own remote as well, its device
   // mode key put back to it: the capture word for word, a record no other file on this list holds.
   'work/learned-650/h650-learned-channel-up.preview.bin',
+  // The same with TV kijken's Channel Up put back to its default, the KPN's learned ChannelUp by the KPN's channel
+  // changing role, and a SkipForward the KPN's definition lacks added with that learned code: its Skip key's record is
+  // the capture word for word as well, at a place no other file on this list holds it.
+  'work/learned-650/h650-learned-key.preview.bin',
 ];
 
 /**

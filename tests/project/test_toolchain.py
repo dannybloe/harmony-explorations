@@ -1771,8 +1771,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 255 with `work/combined-650/` and `work/repeat-count-650/`, two bench runs on the Harmony 650.
         # 256 with `work/removals-650/`.
         # 259 with `work/sequence-step-one/`, `work/combined-one/` and `work/removals-one/`, three bench runs on the spare One.
-        # 260 with `work/three-runs-650/`. 262 with `work/learned-650/` and the learn run its row names.
-        self.assertEqual(len(named), 262, "lab paths the register names")
+        # 260 with `work/three-runs-650/`. 262 with `work/learned-650/` and the learn run its row names, 263 with the
+        # second learn run that row names.
+        self.assertEqual(len(named), 263, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
