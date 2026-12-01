@@ -43,6 +43,11 @@ television, with "Activity" at the bottom[^s294][^s294b].
   in a compile of two devices, and they start with no silence at all. On a Harmony One the same copies
   carry the device's delay between devices as silence in front, half a second or a second; on the 650
   that wait is a delay step at the front of each send[^s287][^s335][^s337].
+* **The wait beside a code is spent in front of that device's next code, and nowhere else.** The delay after
+  an input change holds the device's next code after its input, so a start that sends the device nothing after
+  its input never shows it, and a key pressed for that device straight after waits out the rest. The delay
+  between devices is a pause in front of the device's next code in which no device sends, [the architecture's
+  compiler page](../../architectures/harmony-600-650-700/compiler.md#the-delay-step-before-every-command)[^r-650-send-wait].
 * In an activity built on a set top box and a receiver, volume and mute went to the receiver and
   channels, digits and OK to the set top box, as the activity's key map binds them[^s381].
 
@@ -120,5 +125,6 @@ television, with "Activity" at the bottom[^s294][^s294b].
 [^s338]: Measured in configurations. [Section 338](../../../docs/findings.md#s338)
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)
 [^unchecked]: Not checked.
+[^r-650-send-wait]: Read in the firmware. The 0.2 build's infrared queue, from the worker at `0x11D58` to the tick at `0x122B6`, with the scan at `0x11EA2`, the picker at `0x12030` and the delay between devices stopping every pick while it runs, at `0x126D4`.
 [^s346]: Measured on a unit. [Section 346](../../../docs/findings.md#s346)
 [^s326]: Read in the firmware. [Section 326](../../../docs/findings.md#s326)

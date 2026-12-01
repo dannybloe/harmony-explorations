@@ -699,6 +699,36 @@ record; built with the LG TV's delay between commands left at its definition, it
 carries 1. So the remote holds both and did not wait either where this run listened, the frames of every send coming at
 the spacing of the run before. The unit holds this configuration, and its two saved delays.
 
+*"Its sends carry 15 tenths" was too wide*: in the build 10 of the LG TV's send lists carry 15, the sends of its
+power, its inputs and its screen states, and its other 63 send lists carry 1. So does the list the sequence's two
+Mutes call, the one block copy of Mute at 1, because a sequence's step takes the quantity of the device's own list for that
+command, `resolveSteps` in `packages/config/src/shared/setup.ts`. The 1.5 seconds was never in the sequence.
+
+**Where the remote spends them, read in its 0.2 build afterwards**,
+[the compiler page](../../reference/architectures/harmony-600-650-700/compiler.md#a-devices-inputs-and-the-state-tables-built)
+and [actions](../../reference/config-format/actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second): a send's
+quantity is waited after the code it follows, and holds back only that device's next code; the delay between devices
+is a silence in front of the device's next code in which no device sends. Every interval of the run follows:
+
+| what was heard | why, by the reading |
+|---|---|
+| Watch a Movie, the Denon's input 4553 ms after its PowerOn, as before | its power on delay after the PowerOn, then its 2.0 second delay between devices in front of the input; the 40 tenths sit after the input, the last Denon code of the start, so nothing waited them |
+| the Plasma's input 3176 ms after the Denon's, 10631 ms after its own PowerOn, the removals run 10640 | the Plasma's own power on delay of 9.0 seconds; the Denon's wait holds back no other device |
+| Watch TV, the Denon's PowerOn and its input each about 1.5 s later than in the run of 30 November with the keys chosen | the Denon's delay between devices, 2.0 seconds against 0.5 then, in front of each; its input is again its last code |
+| Watch TV, the LG TV's input 983 ms after the Denon's | its own delay between devices of 0.5 seconds after the Denon's code, the Denon's 2.0 second silence having held it; so this run does not show whether the 15 tenths after the LG TV's PowerOn added to its power on delay, as the reading says they do |
+| Channel Up, the two Mutes 324 ms apart, start to start | two codes of two frames sent at 1 tenth, the build's quantity, above |
+| All Off, the LG TV's PowerOff | its 15 tenths sit after it and nothing follows it to the LG TV |
+
+**A prediction for a run that would hear them**, on this configuration as the unit holds it: Watch TV → Volume Up →
+Channel Up, both keys pressed straight after Watch TV, while its codes are still going out. Predicted: the Denon's
+VolumeUp starts 4.0 seconds after the Denon's InputCbl/Sat has ended, a tenth more at most, where the definition's 1.0
+second would give 1.0; the LG TV's first Mute starts 1.5 seconds after its InputHdmi1 has ended, where 0.1 would give
+0.1, and its second Mute follows about 324 ms after the first, start to start, as before. Then Volume Up again some ten
+seconds later, the control: the Denon's VolumeUp goes out at once. A key pressed after its wait has run out shows
+nothing of it, which would be a late press rather than the reading wrong; a VolumeUp about 6 seconds after the input
+would mean the start's delay step also ran for the key, and the reading of where the start's last instructions run is
+then what was wrong. Watch a Movie → Volume Up shows the Denon's 4.0 seconds the same way, after its InputMediaPlayer.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

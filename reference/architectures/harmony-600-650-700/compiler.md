@@ -902,14 +902,21 @@ key map[^s333], and not to a device's own command pressed in device mode:
 the order 0 to 15, 17, 16, 19, 18, 20. `load` and `condition` are private to each command, `delay` shared
 by the device, 1598 of 1598.
 
-**What the queued entry does is measured on a Harmony 650, and not read in the firmware**[^s335]: the value
-holds back the device's **own** command by a tenth of a second per unit, 15 units lengthening the silence
-before that device by 1.506 s in a start and 1.505 s in All Off, while the same change to the device sent
-before it left the start's silence at 0.620 s. The wait begins once the device sent before it has gone, so
-it does not count down alongside the other devices' waits as a per device quantity would, if the list's
-instructions all run before its first code goes out, which is not measured. Whether it holds back a device
-queued after it is not measured, and neither is the Harmony 600 or 700[^unchecked]. `sendPreludes` and
-`interDeviceDelayCases`; `composeDevice` emits all of it on these models.
+**What the queued entry does is measured on a Harmony 650**[^s335]: the value holds back the device's **own**
+command by a tenth of a second per unit, 15 units lengthening the silence before that device by 1.506 s in a
+start and 1.505 s in All Off, while the same change to the device sent before it left the start's silence at
+0.620 s. The wait begins once the device sent before it has gone, so it does not count down alongside the
+other devices' waits as a per device quantity would.
+
+**And it is read in the Harmony 650's 0.2 build**[^r-650-send-wait]: the entry waits in the queue as a send of
+its device does, and starts only when no entry ahead of it names that device, so after the device's earlier
+codes and the quantities beside them. Once started it counts down a tenth per tick, and **while it runs the
+remote gives out no code of any device**; when it ends, the device's first queued code goes before any other.
+So the delay between devices is a silence in front of that device's next code which every device keeps, and it
+does hold back a device queued after it. The Harmony 600's 0.2 holds the same code; the 650's 0.4, the 665's
+0.5 and the 700's 2.8 are not checked[^unchecked]. This said the entry was not read in the firmware, and that
+whether it holds back a device queued after it was not measured, until the 650's 0.2 was read. `sendPreludes`
+and `interDeviceDelayCases`; `composeDevice` emits all of it on these models.
 
 **A delay saved on the remote** is read back over the configuration's own at every start, by the restore
 list `start.reset` above[^s303].
@@ -1392,7 +1399,15 @@ The catalogue's fields named here are Logitech's[^s321b].
   send list itself; a longer one is a list of `0x7F` send list calls, bare `0x7C` waits and state
   writes[^s321].
 * A send's `0x7C` quantity: an input's own sends and its `next` wait the input delay in tenths, or the key
-  delay where the input delay is 0; a state's sends wait the key delay[^s321].
+  delay where the input delay is 0; a state's sends wait the key delay[^s321]. **The remote waits it after
+  the send and before that device's next code, and nothing else waits for it**, read in the Harmony 650's 0.2
+  build, [actions](../../config-format/actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second)[^r-650-send-wait]:
+  an input delay holds back the device's next code after its input, never the input itself, and an activity's
+  start that sends a device nothing after its input never shows that device's input delay. A start chooses an
+  input by writing the input variable, whose transition runs the list carrying the quantity, so the wait is
+  queued on every start that changes the input; a stepping input's steps each wait it before the next step.
+  Two quantities in a row for one device add up on that build, a state's send and a `0x7C` the state's
+  definition gives after it among them[^r-650-send-wait].
 * A write Logitech's catalogue marks as recording rather than setting (`DevActionType` 1)[^s321b] is a call
   to a two instruction list, `[0x07 0xFFFF, 0x80 | variable]`[^s321].
 * One input that steps gives a variable of one value and no transitions; one input that does not step
@@ -1550,6 +1565,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-fix-offer]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/fixoffer.test.ts)
 [^r-store-full]: Read in the firmware. The call tree under the keyed write, 22 routines from `0xE03A` on the Harmony 600's and 650's 0.2 builds through the table picker, the lookup, the write's caller `0xDD16` with its retry and its erase of both blocks, the append `0xDB60`, the copy `0xD442`, the fresh header `0xD804` and the flash primitives, compared instruction by instruction with the trees under `0x105DA` on the Harmony 650's 0.4, `0x107F0` on the Harmony 665's 0.5 and `0x11B92` on the Harmony 700's 2.8, RAM addresses aside: the same tree, differing only in bank selects, banked addresses loaded as literals and the table picker's bounds. The copy and the reformat are section 282's reading of the 0.2 build.
 [^r-delay-write]: Read in the firmware. The action list interpreter's arm for `0x6C` calls the keyed write, the only call of it in each image: on the Harmony 600's and 650's 0.2 at `0xEC92` calling `0xE03A`, the Harmony 650's 0.4 at `0xF070` calling `0x105DA`, the Harmony 665's 0.5 at `0xF286` calling `0x107F0` and the Harmony 700's 2.8 at `0xF082` calling `0x11B92`. The keyed write, the table picker and the store's append they call are the same instruction for instruction in the four builds but for their RAM banks and the table bounds.
+[^r-650-send-wait]: Read in the firmware. The Harmony 650's 0.2 build: the `0x7C` arm at `0x11DA0` and the send's at `0x11D7E` call the worker at `0x11D58`, which pushes the two bytes and compares nothing; the `0x67` arm at `0x11DC6` marks its entry kind 5. The scan at `0x11EA2`, asked with mode 3, answers whether any entry ahead names the device. The picker at `0x12030` gives a send out, kind 0 to 2, and starts a kind 5 entry as kind 3, each only where the scan answers no; a started kind 3 sets bit 1 of `0x3DC`, at `0x12858`, and the service routine returns before picking while that bit is set, at `0x126D4`. The tick at `0x122B6`, run from `0x126CA` once in a hundred passes of the timer routine at `0x18A62`, takes one from a quantity, kind 4, only where the scan answers no, and from a kind 3 without asking; at 1 it retires either, and a kind 3 then clears that bit and names its device in `0x3B2` with bit 6 of `0x3DC`, which the picker's first pass, from `0x12044`, reads to give that device's first send out. The Harmony 600's 0.2 holds the same bytes from `0x11C1C` to `0x12900` but one call target.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
 [^x-manual-650-help]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)

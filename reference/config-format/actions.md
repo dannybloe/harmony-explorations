@@ -237,12 +237,23 @@ nested list that sends the code carries its own `0x7C` of value 1, so a reader m
 `0x130E0` on the Harmony 700, `0x26F96` against `0x26F74` on the Harmony One, sharing a worker. Both hand the
 operand to the same infrared queue, a circular buffer of 30 bytes holding `{ u8 tag; u8 value }` entries where
 the tag is `kind << 4 | group`; `0x7C` sets bit 6 of the group byte, which marks the entry as a quantity
-rather than a send, and asks for priority 1 where `0x7D` asks for 2[^s70]. A quantity folds into the last entry
-of the queue when the tag matches: the larger value wins and the smaller is dropped. **The fold is refused
-when the queued value is already 100**, which pushes a second entry instead, and that is what makes a quantity
-above 100 expressible at all[^s70]. The fold stops at 100 and does not cap a single instruction, and one instruction above 100 is waited in
-full: a pause of one `0x7C` of 200 per device held a Harmony 650 for its 20 seconds, [above](#a-sequence-is-one-action-list-of-calls-and-per-device-pauses)[^s342].
-Arch 12 (Harmony One) is not measured for this[^unchecked].
+rather than a send, and asks for priority 1 where `0x7D` asks for 2[^s70]. On the Harmony 700's 2.8 a quantity
+folds into the last entry of the queue when the tag matches: the larger value wins and the smaller is dropped.
+**The fold is refused when the queued value is already 100**, which pushes a second entry instead, and that is
+what makes a quantity above 100 expressible at all[^s70]. The fold stops at 100 and does not cap a single
+instruction. One instruction above 100 is waited in full on a Harmony 650 too, whose build does not fold at all,
+below: a pause of one `0x7C` of 200 per device held it for its 20 seconds,
+[above](#a-sequence-is-one-action-list-of-calls-and-per-device-pauses)[^s342]. Arch 12 (Harmony One) is not
+measured for this[^unchecked]. This paragraph stated the fold without naming a build until the Harmony 650's 0.2
+was read.
+
+**The Harmony 600's and 650's 0.2 builds do not fold.** Their `0x7C` is their `0x7D` with bit 6 of the group
+byte set, as on the Harmony 700, into a ring of 30 bytes, but the worker both call checks whether the ring
+is full and then pushes, comparing nothing with what is already queued, so each `0x7C` is an entry of its own.
+Since a quantity counts down only while no earlier entry names its device, below, two
+in a row for one device are waited one after the other and **add up**, where the Harmony 700's 2.8 keeps the
+larger[^r-650-send-wait]. The Harmony 650's 0.4 and the Harmony 665's 0.5 test bit 6 and compare with 100 in
+their worker, as the 2.8 does, so they fold; their drain is not read[^r-650-send-wait][^unchecked].
 
 **The Harmony 880 and 885 do not fold.** Their `0x7C` is their `0x7D` with bit 6 of the group byte set, into
 a ring of 30 bytes, but the push compares nothing with what is already queued, so each `0x7C` is an entry of
@@ -283,8 +294,17 @@ queue and two of them ask one shared helper the same question, "is there an earl
 device": the picker emits a send only when the answer is no, and the tick subtracts one from a quantity only
 when the answer is no. So the queue is ordered **per device** and never globally. The scan is `0x13204` on the
 Harmony 700 and `0x2706A` on the Harmony One, and it reads identically on the two but for the kind mask, `0xF0`
-against `0xE0`; the picker is `0x1338A` and `0x2711C`, the tick `0x13706` and `0x27318`[^s236]. Three
-consequences:
+against `0xE0`; the picker is `0x1338A` and `0x2711C`, the tick `0x13706` and `0x27318`[^s236]. On the
+Harmony 650's 0.2 the scan is `0x11EA2`, the picker `0x12030` and the tick `0x122B6`, the tick running once in a
+hundred passes of a timer routine, and they read the same way[^r-650-send-wait]. Four consequences:
+
+* **A send's own quantity is waited after its code, before the device's next one.** The tick leaves a quantity
+  alone while the send queued ahead of it is waiting or going out, so its wait starts when that code has
+  finished, and it holds whatever that device queues next: a send, a pause, a delay step. Nothing else ends it,
+  neither the end of the list, nor the end of an activity's start, nor a key pressed later, and a quantity whose
+  device sends nothing more before it runs out is never felt. Read on the Harmony 650's 0.2[^r-650-send-wait]; the
+  Harmony 700's and the Harmony One's tick asks the same question[^s236], and whether their send's entry stays
+  queued while its code goes out is not read[^unchecked].
 
 * **A power on delay an activity cannot show is not a defect.** 37<!--fact:delay_unfelt--> of
   129<!--fact:delay_pairs--> pairs of an activity and a device it switches on send that device nothing after the
@@ -724,6 +744,7 @@ where what the band does is not read[^unchecked],
 [^unchecked]: Not checked.
 [^s29]: Measured in configurations. [Section 29](../../docs/findings.md#s29)
 [^s236]: Read in the firmware. [Section 236](../../docs/findings.md#s236)
+[^r-650-send-wait]: Read in the firmware. The Harmony 650's 0.2 build: the `0x7C` arm at `0x11DA0` sets bit 6 of the group byte and calls the worker at `0x11D58`, as the send's arm at `0x11D7E` does without the bit; the worker returns unqueued when the ring from `0x3B7` holds 30 bytes, `0x11C1C`, and otherwise pushes the two bytes, comparing nothing. The scan at `0x11EA2`, asked with mode 3, answers whether any entry ahead names the device; the picker at `0x12030` gives a send out, kind 0 to 2, only where it answers no; the tick at `0x122B6`, run from `0x126CA` when the flag `0xF20` is set, takes one from a quantity, kind 4, only where it answers no and retires it at 1; the timer routine sets that flag once in a hundred passes, at `0x18A62`; the entry of a code that has gone out is retired through `0x1222C`, called at `0x1279A`. The Harmony 600's 0.2 holds the same bytes from `0x11C1C` to `0x12900` but one call target. The Harmony 650's 0.4 and the Harmony 665's 0.5 test bit 6 at `0x11F3E` and compare with 100 at `0x11FDC` in their worker from `0x11F22`, as the Harmony 700's 2.8 does at `0x12FF2` and `0x13090`.
 [^s236b]: Measured in configurations. [Section 236](../../docs/findings.md#s236)
 [^s236c]: Measured on a unit. [Section 236](../../docs/findings.md#s236)
 [^s237]: Measured on a unit. [Section 237](../../docs/findings.md#s237)
