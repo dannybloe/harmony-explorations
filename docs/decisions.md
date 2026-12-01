@@ -1807,7 +1807,7 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    recorded the receiver on its own page, two pages and two files put together by hand, and each session was paired
    with the receiver's first frame after "press now", a press the remote missed whenever one came first; the numbers
    agreed in every run so far only because each learn pressed one key. The learn test is
-   `packages/bench/irtests/650-learn.json`.
+   `packages/bench/irtests/done/650-learn-steps.json`.
    **The widening for start learn and stop learn was a patch as well**: it lets those two reports through byte for
    byte, the rest of the report zero, on the same builds and units. It was applied on 30 November 2026 by the
    coordinating session after reading it, with its tests.

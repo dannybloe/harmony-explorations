@@ -708,6 +708,24 @@ code was named.
 
 Flirc frames `reads/20261201T0821Z-ir-monitor.jsonl`.
 
+## Three learns as learn steps of a bench test, 1 December 2026
+
+The same three learns of two presses that agree, each started from its step on the infrared monitor page, the bench
+test "Harmony 650 learning three Mutes as learn steps", `packages/bench/irtests/done/650-learn-steps.json`, run
+`reads/20261201T101400Z-ir-test-harmony-650-learning-three-mutes-as-learn-steps.json`. Each session's record now holds
+the moment the 650 first reported a flash and every Flirc frame of the session.
+
+| step | the 650 | kept |
+|---|---|---|
+| the spare One, LG TV Mute | session 1: a press at 12.2 seconds after Start not heard, the next at 21.9 heard; session 2: the first press heard | session 2's, reads as `20DF906F` |
+| the KPN box's own remote, Mute | the first press of each session heard | session 1's, 56291 Hz, no number a reader names |
+| the Denon's own remote, Mute | the first press of each session heard, the first before "press now" | session 1's, reads as `2A4C0284E86E` |
+
+**Settled**: all three steps passed their checks, the learn and the Flirc's, in one run file. The 650 reported its
+first flash 0.10 to 0.21 seconds before the Flirc's line for the same press in all six sessions, so the record now
+pairs each session with the press the 650 heard. One press in seven was missed, against 10 of 18 in the round before;
+why a press is missed is still not known.
+
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
 The removals setup with four changes, the lab's `work/three-runs-650/h650-three-runs.json`, written through the
