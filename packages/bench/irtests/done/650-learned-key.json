@@ -19,7 +19,8 @@
         },
         {
           "device": "Denon",
-          "command": "PowerOn"
+          "code": 118,
+          "config": "work/learned-650/h650-learned-key.preview.bin"
         },
         {
           "device": "Denon",
@@ -73,7 +74,8 @@
         },
         {
           "device": "Denon",
-          "command": "PowerOff"
+          "code": 119,
+          "config": "work/learned-650/h650-learned-key.preview.bin"
         },
         {
           "device": "KPN",

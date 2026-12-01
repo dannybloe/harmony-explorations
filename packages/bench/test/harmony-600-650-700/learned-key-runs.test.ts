@@ -40,6 +40,22 @@
  * code as the KPN's ChannelUp, sent then from device mode's Channel Up alone; so what makes this run the evidence is that
  * the keys pressed sent it, which in the build before they did not.
  *
+ * **The Denon's power on and off, whose verdicts failed at the bench, "heard 0 of 1", while a Denon power code was heard
+ * each time.** The judge, `judge` in `src/irsession.ts`, takes a frame for an expectation by a command when one of its
+ * matches carries both the device's name and that command's name. Of the two power frames' matches, those of every
+ * configuration on the bench's list carry no command, whatever it calls the receiver, Denon in the 650's builds among
+ * them: a configuration's code gets its command's name from Logitech's catalogue, and here the catalogue route named the
+ * Denon's input frame and neither power frame. PowerOn and PowerOff came only from the Harmony Touch's documents, under
+ * their name for the receiver, Denon AV Receiver. The bench test expected Denon and PowerOn, which no match carried, so
+ * the failed verdict was the expectation's.
+ * The earlier runs of the same setup held because they expected otherwise: "Harmony 650, activities on the activity
+ * keys a person chose" named both, Denon and Denon AV Receiver, and "Harmony 650, Logitech's compile of the test setup
+ * taken over" named the power codes by their number in its preview, the form `expectationOf` in
+ * `test/takeover/takeoverbench.ts` gives a code the catalogue does not name, and their frames were named the same way as
+ * these. So the bench test's expectation now names them by number, codes 118 and 119 of the preview, the codes the walk
+ * of Watch TV and All Off sends; judged again on the run's own presses, every verdict holds, and the expectation the run
+ * was made with, kept in the run, fails as it did. Nothing in the monitor or the judge changed.
+ *
  * **What would have falsified it**: a key sending something else or nothing, a second code in a step, a press heard as
  * any code of the build but the learned record, or a step whose presses the silence between frames does not split as
  * the instruction pressed them.
@@ -61,12 +77,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { devices, parse, recipe } from '@freeharmony-sdk/config/node';
 import { irClass, irGroups } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
+import { judge, testDefinitions, type Verdict } from '../../src/irsession.ts';
 import { codeBytes, type Step } from '../takeover/takeoverbench.ts';
 import {
   builtOf,
@@ -90,7 +108,19 @@ const PREVIEW = 'work/learned-650/h650-learned-key.preview.bin';
 
 /** The groups of these builds, as the build stores them: the LG TV's, the Denon's and the KPN's. */
 const LG_GROUP = 0;
+const DENON_GROUP = 2;
 const KPN_GROUP = 3;
+
+/** The Denon's power on and power off in the build the unit holds, as the walk of Watch TV and All Off sends them. */
+const DENON_ON = 118;
+const DENON_OFF = 119;
+
+/** The run's steps that start TV kijken and end it, by their place in the run. */
+const WATCH_TV_STEP = 1;
+const ALL_OFF_STEP = 5;
+
+/** The bench test this run was made from, by its file's name. */
+const DEFINITION = '650-learned-key';
 
 /** The KPN's ChannelUp and SkipForward in the build the unit holds, both the learned record. */
 const CHANNEL_UP = 14;
@@ -174,7 +204,8 @@ function labFile(path: string): Uint8Array {
 const framesOf = (at: number): LoggedFrame[] => framesOfStep(loggedFrames(LOG), runOf(RUN), at);
 
 /** Whether a build names a frame as the learned record, opening or repeat. */
-const isWhole = (built: Uint8Array, frame: LoggedFrame): boolean => codesOfFrame(built, frame, true).includes(LEARNED[0]!);
+const isWhole = (built: Uint8Array, frame: LoggedFrame): boolean => codesOfFrame(built, frame, true)
+  .includes(LEARNED[0]!);
 
 test('the document puts TV kijken\'s Channel Up back to its default and gives the KPN a SkipForward with its learned ChannelUp\'s code, and differs from the one before in nothing else',
   lab.skipUnless(DOCUMENT, BEFORE), () => {
@@ -376,5 +407,88 @@ test('the control: the build before sends the LG TV\'s Mute twice from Channel U
     assert.equal(frames.length, 32);
     assert.deepEqual(named.filter((codes) => codes.includes(mute) || codes.includes(`${KPN_GROUP}.${SKIP}`)), []);
     assert.deepEqual([...new Set(named.map((codes) => codes.join(' ')))].sort(), ['', `${KPN_GROUP}.${CHANNEL_UP}`]);
+
+  });
+
+test('Watch TV and All Off hold every verdict on the bench test\'s expectation, which names the Denon\'s power codes by their number in the preview, since the monitor named those frames by no command under the Denon\'s name in the 650\'s builds',
+  lab.skipUnless(DOCUMENT, RUN), () => {
+
+    const run = runOf(RUN);
+    const built = builtOf(DOCUMENT);
+    const found = testDefinitions(fileURLToPath(new URL('../../irtests/done/', import.meta.url)))
+      .find((one) => one.id === DEFINITION);
+
+    assert.ok(found, `${DEFINITION}.json in irtests/done/`);
+
+    // The Denon's power press of each step, found by the build alone: one press each, its power on and its power off.
+    const power = [WATCH_TV_STEP, ALL_OFF_STEP].map((at, place) => {
+
+      const code = `${DENON_GROUP}.${[DENON_ON, DENON_OFF][place]!}`;
+      const presses = run.steps[at]!.presses.filter((press) => codesOfFrame(built, press.frame).includes(code));
+
+      assert.equal(presses.length, 1, code);
+
+      return presses[0]!;
+
+    });
+
+    // What the monitor named those two frames by at the bench: under the name the 650's builds give the receiver,
+    // Denon, no command at all, and the power command's name only under the Harmony Touch's, Denon AV Receiver.
+    const commandsUnder = (device: string) => power.map((press) => [...new Set(press.frame.matches
+      .filter((one) => one.device === device)
+      .map((one) => one.command))]);
+
+    assert.deepEqual(commandsUnder('Denon'), [[undefined], [undefined]]);
+    assert.deepEqual(commandsUnder('Denon AV Receiver'), [
+      ['PowerOn', 'PowerOn-MainZone'],
+      ['PowerOff', 'PowerOff-MainZone'],
+    ]);
+
+    // And no match of any configuration carries a command: every name comes from the Touch's documents.
+    const namedUnder = power.map((press) => [...new Set(press.frame.matches
+      .filter((one) => one.command !== undefined)
+      .map((one) => one.device))]);
+
+    assert.deepEqual(namedUnder, [['Denon AV Receiver'], ['Denon AV Receiver']]);
+    // The preview the expectation names holds both, under Denon.
+    const inPreview = (press: (typeof power)[number]) => press.frame.matches
+      .some((one) => one.config === PREVIEW && one.device === 'Denon');
+
+    assert.ok(power.every(inPreview));
+
+    // The Denon's input in the same start is named under Denon, which is why it held where its power on did not.
+    const input = run.steps[WATCH_TV_STEP]!.presses
+      .find((press) => codesOfFrame(built, press.frame).includes(`${DENON_GROUP}.40`));
+    const inputNames = input?.frame.matches
+      .filter((one) => one.device === 'Denon' && one.command !== undefined)
+      .map((one) => one.command);
+
+    assert.ok(inputNames !== undefined && inputNames.length > 0);
+    assert.deepEqual([...new Set(inputNames)], ['InputCbl/Sat']);
+
+    // The control: the expectation the run was made with, kept in the run, judged again fails on the Denon's power
+    // alone, as the run recorded it, so the verdict is the judge reading that expectation and not a frame not heard.
+    const failing = (verdicts: readonly Verdict[]) => verdicts
+      .filter((one) => !one.ok)
+      .map((one) => `${one.expected}: ${one.detail}`);
+
+    assert.deepEqual([WATCH_TV_STEP, ALL_OFF_STEP].map((at) => failing(judge(run.steps[at]!))), [
+      ['denon · PowerOn: heard 0 of 1'],
+      ['denon · PowerOff: heard 0 of 1'],
+    ]);
+    assert.deepEqual([WATCH_TV_STEP, ALL_OFF_STEP].map((at) => failing(run.steps[at]!.verdicts)), [
+      ['denon · PowerOn: heard 0 of 1'],
+      ['denon · PowerOff: heard 0 of 1'],
+    ]);
+
+    // The bench test's expectation now, the codes the walk sends by their number in the preview, judged on the same
+    // presses: every verdict holds, the Denon's power on and off among them.
+    const judged = [WATCH_TV_STEP, ALL_OFF_STEP].map((at) => judge({
+      expect: found.definition.steps[at]!.expect ?? [],
+      presses: run.steps[at]!.presses,
+    }));
+
+    assert.deepEqual(judged.map((verdicts) => verdicts.length), [5, 3]);
+    assert.deepEqual(judged.map(failing), [[], []]);
 
   });
