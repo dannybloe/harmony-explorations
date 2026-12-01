@@ -1,0 +1,12 @@
+{
+  "name": "Harmony 650, a device's wait, a key pressed every second",
+  "summary": "The same setup; a key pressed once a second from the moment an activity starts, so the first code heard after a wait shows the wait whatever moment the person pressed.",
+  "description": "On the bench Harmony 650 holding the setup of the runs before: the Denon's input delay 4.0 s, the LG TV's delay between commands 1.5 s, TV kijken's Channel Up the LG TV's Mute twice. The reading of the 650's 0.2 build says a send's wait is spent after its code and holds only that same device's next code. Predicted for Watch a Movie with Volume Up pressed once a second from the start: no Denon VolumeUp until 4.0 s after the Denon's InputMediaPlayer has ended, a tenth more at most, the Plasma's InputHdmi2 coming about 3.2 s after the Denon's input as before; then VolumeUp about once a second. If keys pressed during the start are dropped instead of held, the first VolumeUp comes within about a second of the Plasma's input, so before the 4.0 s has run, which would say the wait is not felt by a key. Predicted for Watch TV with Channel Up pressed once a second: the LG TV's first Mute 1.5 s after its InputHdmi1 has ended, a tenth more at most, where its definition's 0.1 would give 0.1. The monitor judges nothing; the run file is read for the gaps.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Watch a Movie → Volume Up once a second, ten times" },
+    { "instruction": "All Off, wait until the remote is done" },
+    { "instruction": "Watch TV → Channel Up once a second, five times" },
+    { "instruction": "All Off, wait until the remote is done" }
+  ]
+}

@@ -770,6 +770,24 @@ nothing of it, which would be a late press rather than the reading wrong; a Volu
 would mean the start's delay step also ran for the key, and the reading of where the start's last instructions run is
 then what was wrong. Watch a Movie → Volume Up shows the Denon's 4.0 seconds the same way, after its InputMediaPlayer.
 
+**The run**, the bench test `packages/bench/irtests/done/650-send-wait.json`, "Harmony 650, a device's wait felt by its
+next code", `reads/20261201T095342Z-ir-test-harmony-650-a-device-s-wait-felt-by-its-next-code.json`. Times are the
+Flirc's, start to start.
+
+| step | heard |
+|---|---|
+| Watch TV → Volume Up → Channel Up | the LG TV's PowerOn, the KPN's PowerToggle, the Denon's PowerOn, its InputCbl/Sat, 971 ms later the LG TV's InputHdmi1; the Denon's VolumeUp 5848 ms after its input; the LG TV's Mute 462 ms after that, 5339 ms after the LG TV's input, and its second Mute 328 ms after the first |
+| Wait ten seconds → Volume Up | the Denon's VolumeUp alone |
+| All Off | the LG TV's PowerOff, the Denon's PowerOff, the KPN's PowerToggle |
+| Watch a Movie → Volume Up | the Plasma's PowerOn, the Denon's PowerOn, its InputMediaPlayer, 3175 ms later the Plasma's InputHdmi2; the Denon's VolumeUp 4747 ms after its input, 1572 ms after the Plasma's |
+| All Off | the Plasma's PowerOff, the Denon's PowerOff |
+
+**Not settled**: whether the Denon's 4.0 seconds held its VolumeUp. Both VolumeUps came later than 4.0 seconds after
+the Denon's input, which a wait would give and a late press would too: the Flirc hears what the remote sends and not
+when a key was pressed, and when the keys were pressed is not known. The LG TV's Mute came seconds after its 1.5 would
+have run out, behind the Denon's VolumeUp, so it says nothing of the 1.5. A run that does not lean on when a key is
+pressed is the bench test "Harmony 650, a device's wait, a key pressed every second", below the prediction it states.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
