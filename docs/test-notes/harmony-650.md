@@ -664,8 +664,49 @@ their first frame without a reader. **A press soon after Start is mostly missed*
 6 of 8 presses within about 2 seconds of Start were not heard, and every press after that was heard whole but one
 single flash and the two of the morning's first learn, at 13 and 15 seconds. **Not settled**: why; the reading of
 the 0.2 build says the receiver is armed after a wait whose length is not read, which this fits and does not show.
+*The round of two presses that agree, below, does not bear this out*: there 10 presses were missed between 4 and 15
+seconds after Start and one of the KPN's was heard at 2.6, so the time since Start does not separate missed presses.
 And the remote's own count of buffers it found full, met for the first time; whether it is the lost reports of the
 Plasma learn before is not known. Flirc frames `reads/20261201T0739Z-ir-monitor-recent.json`.
+
+## Learning a code from two presses that agree, three learns, 1 December 2026
+
+The learn page now learns a code from two presses that agree: one learn session per press, each opened with start
+learn, the person told to wait and after about 3 seconds to press, and a session that hears no code (a single flash)
+or loses reports run again for the same press. Two presses agree when their first frames hold as many flashes and
+pauses, each within 15% or 100 microseconds, and their carriers within 1%. The sender was held within about 5 cm of
+the 650's learning sensor in every session, as said at the bench. Seconds after Start are the Flirc's frames against
+each session's own start in its file; a press is a run of the Flirc's frames less than 0.6 seconds apart.
+
+| learn | sender | session | presses the Flirc heard, seconds after Start | "press now" at | the 650 | in the lab |
+|---|---|---|---|---|---|---|
+| 1 | the spare One, LG TV Mute | 1 | at 4.3 and 7.9 | 3.4 | the first not heard, the second whole, a first frame of 67 | `reads/20261201T093727Z-h650-learn-1.json` |
+| | | 2 | at 4.7, 8.4, 12.5, 14.9 and 18.6 | 3.3 | the first four not heard, of the fifth one flash of 709 microseconds at 35.6 kHz; not a code, run again | `-learn-2.json` |
+| | | 3 | at 5.7, 8.8, 11.1 and 14.1 | 3.4 | the first three not heard, the fourth whole, 87 flashes and pauses with a first frame of 67 | `-learn-3.json` |
+| 2 | the KPN box's own remote, Mute | 1 | at 2.6 | not yet given | whole, 56291 Hz, 137 with a first frame of 35 | `reads/20261201T094155Z-h650-learn-1.json` |
+| | | 2 | at 4.5 | 3.3 | whole, 56291 Hz, 103 with a first frame of 35 | `-learn-2.json` |
+| 3 | the Denon's own remote, Mute | 1 | at 5.0, 7.5 and 10.1 | 3.4 | the first two not heard; the third refused, report 5 carrying sequence 11, so six reports lost | `reads/20261201T094210Z-h650-learn-1.json` |
+| | | 2 | at 4.6 | 3.3 | whole, 38039 Hz, 399 with a first frame of 99 | `-learn-2.json` |
+| | | 3 | at 9.6 | 3.3 | whole, 38027 Hz, 259 with a first frame of 99 | `-learn-3.json` |
+
+Each learn's run is `-learn-run.json` and its journal `-learn-journal.txt` beside the sessions.
+
+**Settled**: all three learns ended with two presses that agree, and each kept code is the one the Flirc heard: the
+LG Mute reads as `20DF906F`, the Denon Mute as `2A4C0284E86E`, and the KPN Mute, which no reader names, agrees with
+itself. The two first frames of each pair differ by at most 29 microseconds, 5.2%, for the LG Mute, 3, 1.0%, for the
+KPN's and 7, 1.7%, for the Denon's, inside the spreads of the rounds above. A single flash was refused and asked for
+again, and so was a capture with lost reports. **Not settled**: why the 650 misses a press. Of 18 presses the Flirc
+heard, the 650 heard 6 whole, 1 as a single flash and 1 with reports lost, and missed 10: 8 of the LG Mute from the
+spare One and 2 of the Denon's Mute from its own remote, between 4 and 15 seconds after Start and 1 to 12 seconds after
+"press now"; both KPN presses were heard, one before "press now". Within a session the missed presses all came before
+the one heard, which ends the session. A press held for six frames was missed and one of three heard, so how long a
+key is held does not separate them either.
+
+**The run file pairs each session with the wrong press**: its `monitor` entry is the first Flirc frame after "press
+now", where the press the 650 heard is the last before the session ended. The numbers were the same here, so no wrong
+code was named.
+
+Flirc frames `reads/20261201T0821Z-ir-monitor.jsonl`.
 
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
