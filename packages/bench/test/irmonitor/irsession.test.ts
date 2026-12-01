@@ -307,7 +307,7 @@ test('a learn step is loaded with its unit, sender, command and number, and a ma
 
     // A unit the library may not learn on, words missing, a number the monitor would not write, a field no step reads.
     const broken: [unknown, RegExp][] = [
-      [{ ...LEARN, unit: 'h700' }, /learn\.unit is "h700", and a learn may run on h650/],
+      [{ ...LEARN, unit: 'h885_a' }, /learn\.unit is "h885_a", and a learn may run on h650, h600, h700, h665, one_spare, h300, h350$/],
       [{ ...LEARN, sender: ' ' }, /learn\.sender is not words a person reads/],
       [{ unit: 'h650', sender: 'the spare One' }, /learn\.command is not words a person reads/],
       [{ ...LEARN, number: '0x20DF906F' }, /learn\.number is "0x20DF906F"/],
@@ -320,6 +320,8 @@ test('a learn step is loaded with its unit, sender, command and number, and a ma
       assert.throws(() => testDefinitions(dir), new RegExp(`^Error: z-broken\\.json, step 2: ${problem.source}`));
     }
     assert.equal(learnStepProblem(LEARN), undefined);
+    // A Harmony 300 is a unit a learn step may name, as the 650 is.
+    assert.equal(learnStepProblem({ ...LEARN, unit: 'h300' }), undefined);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
