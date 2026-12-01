@@ -97,6 +97,11 @@ export const BENCH_CONFIGS: readonly string[] = [
   // the document, which holds the same codes as the file a sync builds there and exists before the sync does. Its
   // codes are the catalogue's, which no compile on this list stores, so they are named from this file.
   'work/takeover-650/h650-takeover.preview.bin',
+  // The bench Harmony 650's three runs setup with the KPN's Mute given the code the 650 learned off the KPN box's own
+  // remote, which the 650 is given through its adoption record: by path, the preview build beside the document, which
+  // holds the same codes as the file a sync builds there and exists before the sync does. Its learned Mute is the
+  // capture word for word, a record no other file on this list holds, so it is named from this file.
+  'work/learned-650/h650-learned.preview.bin',
 ];
 
 /**
