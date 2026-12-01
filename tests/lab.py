@@ -1313,6 +1313,12 @@ IMAGES = {
     'h650_removals_document': 'work/removals-650/h650-removals.json',
     'h650_removals_run': 'reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
     'h650_removals_monitor_log': 'reads/20261130T1408Z-ir-monitor.jsonl',
+    # A code the 650 learned off the KPN box's own remote, given to the KPN's Channel Up and sent by the unit.
+    'h650_learned_document': 'work/learned-650/h650-learned.json',
+    'h650_learned_channel_up_document': 'work/learned-650/h650-learned-channel-up.json',
+    'h650_learn_kpn_channel_up_run': 'reads/20261201T122219Z-h650-learn-run.json',
+    'h650_learned_channel_up_run': 'reads/20261201T123841Z-ir-test-harmony-650-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+    'h650_learned_channel_up_monitor_log': 'reads/20261201T1232Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',
