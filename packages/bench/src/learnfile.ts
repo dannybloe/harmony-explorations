@@ -7,13 +7,22 @@
  * session alone, `learnOneCode`, which the script runs with `--once` to measure a single press. What is here is what
  * only a bench does with them, a journal of every line and a record of each session in the lab's `reads/`, and for a
  * learn of two presses a record of the run naming its sessions and which two agreed. Nothing here sends anything:
- * every report reaches the remote through `HarmonyRemote.learnCode`, behind the learn rail, `assertLearnAllowed`.
+ * every report reaches the remote through `HarmonyRemote.learnCode`, behind the learn rail, `assertLearnAllowed`, or
+ * on a Harmony 300 or 350 through `runFileLearnSession`, behind the file learn rail, `assertFileLearnAllowed`, as the
+ * unit's protocol in `LEARN_UNITS` says. A run on either files alike.
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { listHarmony, openHarmony, type Transport } from '@freeharmony-sdk/usb';
 import {
+  listFileBasedRemotes,
+  listHarmony,
+  openFileBasedRemote,
+  openHarmony,
+  type Transport,
+} from '@freeharmony-sdk/usb';
+import {
+  LEARN_UNITS,
   LearnRunRefused,
   learnAgreedCode,
   learnOneCode,
@@ -446,6 +455,37 @@ export async function openSoleHarmony(): Promise<Transport> {
   const found = attached[0]!;
 
   return openHarmony(found.path === undefined
+    ? { productId: found.productId }
+    : { productId: found.productId, path: found.path });
+
+}
+
+/**
+ * Opens the one remote of `unit`'s protocol on the cable, refusing when there is not exactly one of that family, so
+ * the unit check judges the remote meant rather than whichever enumerated first: `openSoleHarmony` for a unit of the
+ * command protocol, and for one of the file protocol, the Harmony 300 and 350, the family's enumeration, which opens
+ * nothing, then `openFileBasedRemote`, which returns that family's guarded transport. A unit `LEARN_UNITS` does not
+ * name is refused before anything is enumerated; the learn run would refuse it too, before it opens.
+ */
+export async function openSoleLearnRemote(unit: string): Promise<Transport> {
+
+  const about = Object.hasOwn(LEARN_UNITS, unit) ? LEARN_UNITS[unit] : undefined;
+
+  if (about === undefined) throw new LearnRunRefused(`${unit} is not a unit a learn may be run on`);
+
+  if (about.protocol !== 'file') return openSoleHarmony();
+
+  const attached = await listFileBasedRemotes();
+
+  if (attached.length !== 1) {
+    throw new LearnRunRefused(
+      `${attached.length} remotes of the Harmony 300 and 350's family are attached; attach only the one to learn with`,
+    );
+  }
+
+  const found = attached[0]!;
+
+  return openFileBasedRemote(found.path === undefined
     ? { productId: found.productId }
     : { productId: found.productId, path: found.path });
 

@@ -1035,3 +1035,22 @@ test('with both switches set, a Harmony 300 that is another unit, another model 
   assert.deepEqual(build?.log, FILE_JUDGED);
 
 });
+
+test('with both switches set, a Harmony 300 whose close of /ir/ir_cap goes unanswered starts no further session, and the person is told to unplug it rather than of a screen it has not got', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${FILE_AGREED}
+    console.log(JSON.stringify(await fileAgreed([press(0x08), press(0x08)], { learner: { answersClose: false } })));
+  `);
+
+  const result = JSON.parse(output) as FileAgreed;
+
+  assert.equal(result.outcome?.['result'], 'learn-screen-left');
+  assert.equal(result.outcome?.['stopLearn'], 'unanswered');
+  assert.equal(
+    result.outcome?.['message'],
+    'The remote did not answer the end of the learn, so no further press was asked for; take it off the cable before '
+      + 'the next learn.',
+  );
+  assert.deepEqual(result.log, [...FILE_JUDGED, ...FILE_SESSION]);
+
+});

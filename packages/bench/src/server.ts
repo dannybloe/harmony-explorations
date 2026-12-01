@@ -11,8 +11,9 @@
  * a script somebody points at this port, cannot express a write because no route accepts one.
  *
  * **One route reaches a command that is not a read**: `POST /api/learn/start`, which runs one learn through the SDK's
- * `learnAgreedCode`, so through `HarmonyRemote.learnCode` and the learn rail, and only in a process started with both
- * of that rail's switches, `learnbench.ts`. `test/instrument/server.test.ts` sweeps every route and holds that. The
+ * `learnAgreedCode`, so through `HarmonyRemote.learnCode` and the learn rail, or on a Harmony 300 or 350 through
+ * `runFileLearnSession` and the file learn rail on the same switches, and only in a process started with both of
+ * those switches, `learnbench.ts`. `test/instrument/server.test.ts` sweeps every route and holds that. The
  * learn page and a learn step of a bench test on the infrared monitor's page both start a learn through it, so a learn
  * from either passes the same gate.
  */

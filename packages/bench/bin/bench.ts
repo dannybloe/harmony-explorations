@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { IR_ARCHIVE, LAB, load, unitIdentity } from '@freeharmony-sdk/lab';
-import { unitIdentityFromText } from '@freeharmony-sdk/usb';
+import { listFileBasedRemotes, unitIdentityFromText } from '@freeharmony-sdk/usb';
 import { LEARN_DOOR, WRITES_ENABLED } from '@freeharmony-sdk/usb/rails';
 
 import {
@@ -38,7 +38,7 @@ import {
   CodeBook,
   irtoolsSource,
   monitorLogPath,
-  openSoleHarmony,
+  openSoleLearnRemote,
   runFilePath,
 } from '../src/internal.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
@@ -86,11 +86,29 @@ const tests = fileURLToPath(new URL('../irtests/', import.meta.url));
 const bench = new Bench(await liveDeps());
 
 // The bench's learn, for the learn page and the learn steps of a test: the switches as the rail read them, the one
-// remote on the cable, the unit's record in the lab, and the monitor's frames to hold a capture against.
+// remote on the cable, the unit's record in the lab, and the monitor's frames to hold a capture against. The cable is
+// enumerated for both families a learn opens, the command protocol's and the Harmony 300 and 350's, and a learn opens
+// the remote of its unit's protocol; enumerating opens nothing.
 const learning = new LearnBench({
   switches: { writes: WRITES_ENABLED, learn: LEARN_DOOR },
-  enumerate: () => bench.remotes(),
-  open: openSoleHarmony,
+  enumerate: async () => {
+
+    const files = await listFileBasedRemotes();
+
+    return [
+      ...await bench.remotes(),
+      ...files.map((found) => ({
+        productId: found.productId,
+        product: found.product,
+        path: found.path,
+        known: false,
+        model: undefined,
+        architecture: undefined,
+      })),
+    ];
+
+  },
+  open: openSoleLearnRemote,
   identity: (unit) => {
     const stored = unitIdentity(unit);
 

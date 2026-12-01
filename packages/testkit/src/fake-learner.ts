@@ -351,7 +351,8 @@ export function fileLearnSysinfo(options: { readonly skin?: number; readonly bui
  *
  * `heard` is the words every session hears; `heardEach` instead what each session hears in turn, the first session
  * the first entry, and a session past the end of the list nothing. `sysinfo` and `guid` are the two files, a
- * Harmony 300 on 1.4.0 and `UNIT` unless given. `refuseOpen` refuses the open of `/ir/ir_cap` with the error marker.
+ * Harmony 300 on 1.4.0 and `UNIT` unless given. `refuseOpen` refuses the open of `/ir/ir_cap` with the error marker,
+ * and `answersClose` false leaves the close of its handle unanswered.
  *
  * `writes` keeps every report it was sent, as sent, and `log` what each was, in words: `ping`, `open <path>`,
  * `read <path>`, `close <path>`, `open /ir/ir_cap`, `start`, `stop` and `close /ir/ir_cap`.
@@ -363,9 +364,14 @@ export function fileLearner(options: {
   readonly guid?: Uint8Array;
   readonly replySequence?: number;
   readonly refuseOpen?: boolean;
+  readonly answersClose?: boolean;
 } = {}) {
 
-  const { replySequence = 0x80, refuseOpen = false } = options;
+  const {
+    replySequence = 0x80,
+    refuseOpen = false,
+    answersClose = true,
+  } = options;
 
   const writes: Uint8Array[] = [];
   const log: string[] = [];
@@ -495,7 +501,7 @@ export function fileLearner(options: {
       if (command === CLOSE && learnOpen && handle === FILE_LEARN_HANDLE) {
         log.push('close /ir/ir_cap');
         learnOpen = false;
-        reply([FILE_SERVICE, CLOSE, replySequence, 0]);
+        if (answersClose) reply([FILE_SERVICE, CLOSE, replySequence, 0]);
         return;
       }
 

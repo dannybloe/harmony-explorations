@@ -19,6 +19,8 @@ import type { AddressInfo } from 'node:net';
 
 import { Bench, createServer, HOST, IrMonitor, IrSessions, LearnBench, type BenchDeps } from '../../src/index.ts';
 import { runFilePath } from '../../src/irsession.ts';
+import { FILE_LEARN_HANDLE } from '@freeharmony-sdk/testkit/fake-learner';
+import { fileLearnReports } from '@freeharmony-sdk/usb/rails';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/', import.meta.url));
 
@@ -321,10 +323,14 @@ test('the infrared routes run a test over HTTP, and a bench without a receiver s
 
 const SWEEP = fileURLToPath(new URL('./routesweep.ts', import.meta.url)).replaceAll('\\', '/');
 
-/** Runs the sweep of every route in a process of its own, with `env` on top of this one's, and returns what it found. */
-function sweepWith(env: Record<string, string>, lab: string): {
+/**
+ * Runs the sweep of every route in a process of its own, with `env` on top of this one's, the learn's start for
+ * `unit`, and returns what it found.
+ */
+function sweepWith(env: Record<string, string>, lab: string, unit = 'h650'): {
   switches: { writes: boolean; learn: boolean };
   routes: Record<string, string[]>;
+  file?: { log: string[]; sent: number[][]; beforeLearn: number };
   outcome?: {
     result: string;
     capture?: { carrierHz: number; flashes: number };
@@ -342,7 +348,7 @@ function sweepWith(env: Record<string, string>, lab: string): {
     process.execPath,
     ['--input-type=module', '--eval', `
       import { sweep } from '${SWEEP}';
-      console.log(JSON.stringify(await sweep(${JSON.stringify(lab)})));
+      console.log(JSON.stringify(await sweep(${JSON.stringify(lab)}, ${JSON.stringify(unit)})));
     `],
     { env: { ...base, ...env }, encoding: 'utf8' },
   );
@@ -424,6 +430,98 @@ test('every route swept without the switches: none reaches past a read, and the 
 
 });
 
+test('every route swept with the learn switches set and a Harmony 300 to learn: the learn start reaches it over the file protocol, two reads and its four reports a press, and no other route reaches it', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
+
+  try {
+    const swept = sweepWith({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, lab, 'h300');
+
+    assert.deepEqual(swept.switches, { writes: true, learn: true });
+    assert.equal(Object.keys(swept.routes).length, 20);
+
+    // Every route but the learn start reaches the command protocol's fake with reads alone, as with the Harmony 650,
+    // and the learn start reaches that fake with nothing at all: the Harmony 300 is learned on its own family's fake.
+    for (const [route, commands] of Object.entries(swept.routes)) {
+      assert.deepEqual(commands, [], `${route} reached a command that is not a read`);
+    }
+
+    // Nothing reached the Harmony 300's fake before the learn's start; then its identity file and /sys/guid were read
+    // once, and each of two sessions was the open of /ir/ir_cap, one read of its handle, the stop and the close.
+    const file = swept.file;
+    const session = ['open /ir/ir_cap', 'start', 'stop', 'close /ir/ir_cap'];
+
+    assert.equal(file?.beforeLearn, 0);
+    assert.deepEqual(file?.log, [
+      'ping',
+      'open /sys/sysinfo',
+      'read /sys/sysinfo',
+      'close /sys/sysinfo',
+      'ping',
+      'open /sys/guid',
+      'read /sys/guid',
+      'close /sys/guid',
+      ...session,
+      ...session,
+    ]);
+
+    // And the eight reports of the two sessions are the file learn rail's four, byte for byte, each session in order.
+    const four = fileLearnReports(FILE_LEARN_HANDLE);
+    assert.deepEqual(file?.sent.slice(-8), [...four, ...four]);
+
+    // The learn came back with the code the fake was given, beside the frame the monitor heard, read as the same number.
+    assert.equal(swept.outcome?.result, 'agreed');
+    assert.equal(swept.outcome?.capture?.flashes, 34);
+    assert.equal(swept.outcome?.monitor?.number, '20df10ef');
+    assert.deepEqual(swept.outcome?.captureNumbers, ['20df10ef']);
+    assert.equal(swept.outcome?.agrees, true);
+
+    // Filed as a learn on the Harmony 650 is: each session, the run naming them, and the journal, under the unit's name.
+    const filed = readdirSync(join(lab, 'reads'));
+    assert.equal(filed.filter((name) => /-h300-learn-\d\.json$/.test(name)).length, 2);
+    assert.equal(filed.filter((name) => name.endsWith('-h300-learn-run.json')).length, 1);
+    assert.equal(filed.filter((name) => name.endsWith('-h300-learn-journal.txt')).length, 1);
+
+    const record = JSON.parse(readFileSync(swept.outcome?.record ?? '', 'utf8')) as {
+      unit: string;
+      firmware: string;
+      skin: number;
+      result: string;
+      agreed: number[];
+    };
+    assert.equal(record.unit, 'h300');
+    assert.equal(record.firmware, '1.4.0');
+    assert.equal(record.skin, 79);
+    assert.equal(record.result, 'agreed');
+    assert.deepEqual(record.agreed, [1, 2]);
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
+test('every route swept without the switches and a Harmony 300 to learn: nothing but reads reaches either fake, and the learn is refused at the open', () => {
+
+  const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
+
+  try {
+    const swept = sweepWith({}, lab, 'h300');
+
+    assert.deepEqual(swept.switches, { writes: false, learn: false });
+
+    for (const [route, commands] of Object.entries(swept.routes)) {
+      assert.deepEqual(commands, [], `${route} reached a command that is not a read`);
+    }
+
+    // The page refuses the start before anything opens, so the Harmony 300's fake was sent nothing.
+    assert.deepEqual(swept.file?.log, []);
+    assert.equal(swept.outcome, undefined);
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
+
+});
+
 test('the bench reaches the SDK\'s learn and nothing else that is not a read, by what its sources import', () => {
 
   // The sweep above sees what the routes did with one fake; this sees what the sources could do. The bench imports
@@ -498,7 +596,15 @@ test('the learn routes say when learning is off, refuse a start then, and a benc
     const view = await getJson(`${base}/api/learn`);
     assert.equal(view.enabled, false);
     assert.match(view.disabled, /HARMONY_ENABLE_WRITES=1 and HARMONY_LEARN=1/);
-    assert.deepEqual(view.units, [{ unit: 'h650', model: 'Harmony 650' }]);
+    assert.deepEqual(view.units, [
+      { unit: 'h650', model: 'Harmony 650' },
+      { unit: 'h600', model: 'Harmony 600' },
+      { unit: 'h700', model: 'Harmony 700' },
+      { unit: 'h665', model: 'Harmony 665' },
+      { unit: 'one_spare', model: 'Harmony One' },
+      { unit: 'h300', model: 'Harmony 300' },
+      { unit: 'h350', model: 'Harmony 350' },
+    ]);
     assert.equal(view.running, false);
 
     const start = await fetch(`${base}/api/learn/start`, {

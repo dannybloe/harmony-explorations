@@ -1,8 +1,12 @@
 /**
- * Learn an infrared code through a Harmony 650 on the bench, and file what its receiver heard in the lab.
+ * Learn an infrared code through a bench remote, a Harmony 650 or any unit the library's learn names, and file what its
+ * receiver heard in the lab.
  *
  *   node packages/bench/bin/learn-code.ts --unit h650
  *   HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 node packages/bench/bin/learn-code.ts --unit h650 --commit [--once]
+ *
+ * A Harmony 300 or 350, `--unit h300` or `--unit h350`, is opened as its family is, through `openFileBasedRemote`, and
+ * learns over the file protocol, the same session behind `/ir/ir_cap`; everything else below holds for it as written.
  *
  * **Without `--commit` it only reads**: the remote's version and its identity block, the unit judged against the lab's
  * record, and what a learn would send said in words. Nothing that is not a read reaches the remote.
@@ -33,7 +37,7 @@ import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { unitIdentityFromText } from '@freeharmony-sdk/usb';
 import { LEARN_UNITS } from '@freeharmony-sdk/usb/write';
 
-import { learnAgreedAndFile, learnAndFile, openSoleHarmony } from '../src/learnfile.ts';
+import { learnAgreedAndFile, learnAndFile, openSoleLearnRemote } from '../src/learnfile.ts';
 
 async function main(): Promise<void> {
   const cli = commandLine({
@@ -69,7 +73,7 @@ async function main(): Promise<void> {
     commit: cli.flag('commit'),
     lab: LAB,
     ...(waitSeconds === undefined ? {} : { waitMs: waitSeconds * 1000 }),
-    open: openSoleHarmony,
+    open: () => openSoleLearnRemote(unit),
   };
 
   // What the person at the remote is told, on a line of its own: wait as the session opens, press once it listens.

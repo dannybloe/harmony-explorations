@@ -818,7 +818,9 @@ export type AgreedLearnEvent =
  *   `AgreedLearnOutcome.capture`.
  * * `no-agreement`: `LEARN_MOST_PRESSES` presses were heard as codes and no two agree, or `LEARN_MOST_SESSIONS`
  *   sessions ran without two that agree; no code is kept.
- * * `learn-screen-left`: a session's stop learn went unanswered or was refused, so no further session was started.
+ * * `learn-screen-left`: a session's stop learn went unanswered or was refused, so no further session was started. On
+ *   the Harmony 300 and 350, which have no screen, stop learn is the close of the capture file, and its message says
+ *   to take the remote off the cable, which ends what the close did not.
  * * The rest as `LearnResult` says, for the session that ended the learn: `stopped`, also for a stop between two
  *   sessions; `stop-unanswered`, `start-unanswered`, `disconnected`, `dry-run`, `refused` and `failed`.
  */
@@ -1139,11 +1141,16 @@ async function agreeUnobserved(
       }
 
       if (outcome.stopLearn !== undefined) {
-        run.line('the remote did not leave the learn screen, so no further session is started');
+        // The Harmony 300 and 350 have no screen: what their session leaves is the capture file open, which the
+        // remote's file protocol holds until the bus is suspended, so the person is told that instead.
+        const left = unit.protocol === 'file' ? 'learn-file-left' : 'learn-screen-left';
+        run.line(unit.protocol === 'file'
+          ? 'the remote did not answer the close of /ir/ir_cap, so no further session is started'
+          : 'the remote did not leave the learn screen, so no further session is started');
 
         return ended({
           result: 'learn-screen-left',
-          message: AGREED_MESSAGES['learn-screen-left'],
+          message: AGREED_MESSAGES[left],
           ...screen,
         });
       }
@@ -1169,6 +1176,8 @@ const AGREED_MESSAGES = {
   stopped: 'Stopped before two presses agreed, so no code was kept.',
   'learn-screen-left': 'The remote did not leave the learn screen, so no further press was asked for; it may show '
     + 'Ready to learn until it is taken off the cable.',
+  'learn-file-left': 'The remote did not answer the end of the learn, so no further press was asked for; take it off '
+    + 'the cable before the next learn.',
 } as const;
 
 /** A disconnect in one sentence, as a run's refusal and the journal say it. */

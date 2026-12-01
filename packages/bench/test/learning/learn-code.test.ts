@@ -121,8 +121,9 @@ test('a label the library does not name is refused before anything opens', async
   await inALab(async (lab) => {
 
     let opened = 0;
+    // A bench unit the learn does not name, a write target of another platform.
     const filed = await learnAndFile({
-      unit: 'h700',
+      unit: 'h885_a',
       permittedUnit: UNIT,
       open: async () => {
         opened += 1;
@@ -134,9 +135,9 @@ test('a label the library does not name is refused before anything opens', async
       print: () => {},
     });
 
-    assert.match(filed.refusal ?? '', /^h700 is not a unit a learn may be run on/);
+    assert.match(filed.refusal ?? '', /^h885_a is not a unit a learn may be run on/);
     assert.equal(opened, 0);
-    assert.match(readFileSync(filed.journal, 'utf8'), /refused: h700/);
+    assert.match(readFileSync(filed.journal, 'utf8'), /refused: h885_a/);
 
   });
 

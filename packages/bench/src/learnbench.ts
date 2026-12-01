@@ -8,10 +8,13 @@
  * unit, the Flirc's frames heard during each session and the press among them the remote heard, the comparison of the
  * kept code with it, and the filing.
  *
- * **What reaches a remote from here** is a learn through `HarmonyRemote.learnCode`, behind the learn rail, and nothing
- * else: before a learn starts the page only enumerates, which opens nothing, and while one runs it does not even do
- * that, since the remote is open and the session owns its channel. The switches are the rail's own, read when
- * `rails.ts` loads, so a bench started without them says so and refuses a start; the rail would refuse it anyway.
+ * **What reaches a remote from here** is a learn through `HarmonyRemote.learnCode`, behind the learn rail, or on a
+ * Harmony 300 or 350 through `runFileLearnSession`, behind the file learn rail, and nothing else: before a learn
+ * starts the page only enumerates, which opens nothing, and while one runs it does not even do that, since the remote
+ * is open and the session owns its channel. The switches are the rail's own, read when `rails.ts` loads, so a bench
+ * started without them says so and refuses a start; the rail would refuse it anyway. Which remote a learn opens is
+ * the unit's: `open` is told the unit, so it opens one of the command protocol or of the file protocol as
+ * `LEARN_UNITS` states.
  */
 import { captureNumbers } from '@freeharmony-sdk/config';
 import type { Transport } from '@freeharmony-sdk/usb';
@@ -43,8 +46,11 @@ export interface LearnBenchDeps {
   readonly switches: { readonly writes: boolean; readonly learn: boolean };
   /** Which Harmonys are on the cable, by enumeration, which opens nothing. */
   enumerate(): Promise<AttachedRemote[]>;
-  /** Opens the one remote on the cable for a learn. */
-  open(): Promise<Transport>;
+  /**
+   * Opens the one remote on the cable for a learn on `unit`: through `openHarmony` for a unit of the command protocol,
+   * through `openFileBasedRemote` for one of the file protocol, as `LEARN_UNITS` states, `openSoleLearnRemote`.
+   */
+  open(unit: string): Promise<Transport>;
   /** The unit's identity block as the lab records it, or undefined where it records none. */
   identity(unit: string): Uint8Array | undefined;
   /** The lab directory a learn is filed in. */
@@ -340,7 +346,7 @@ export class LearnBench {
     void learn({
       unit,
       permittedUnit,
-      open: () => this.deps.open(),
+      open: () => this.deps.open(unit),
       commit: true,
       lab,
       at: from,

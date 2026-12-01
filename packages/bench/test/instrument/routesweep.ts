@@ -8,15 +8,30 @@
  * path it took. Every route of the source's table is called, read off `server.ts` the way the route table test reads
  * it, so a route added later is swept without being named here.
  *
+ * **A learn on a Harmony 300** opens the test kit's fake file learner instead, behind the guard `openFileBasedRemote`
+ * returns, `guardFileProtocol`, since that family's learn goes over the file protocol: every other route still opens
+ * the command protocol's fake, and what the file learner was sent and logged is returned beside the routes, since the
+ * command protocol's reading of a report as a read does not apply to it.
+ *
  * Not a test file itself, so the runner does not pick it up; a module because the sweep runs in another process.
  */
 import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
-import { learner, reportsOf, streamOf, EDGES, FIRST_CYCLE, NEC, QUICK, UNIT } from '@freeharmony-sdk/testkit/fake-learner';
+import {
+  fileLearner,
+  learner,
+  reportsOf,
+  streamOf,
+  EDGES,
+  FIRST_CYCLE,
+  NEC,
+  QUICK,
+  UNIT,
+} from '@freeharmony-sdk/testkit/fake-learner';
 import { HarmonyRemote, type Transport } from '@freeharmony-sdk/usb';
-import { guardMutations } from '@freeharmony-sdk/usb/internal';
+import { guardFileProtocol, guardMutations } from '@freeharmony-sdk/usb/internal';
 import { isReadOnlyReport } from '@freeharmony-sdk/usb/protocol';
 import { LEARN_DOOR, WRITES_ENABLED } from '@freeharmony-sdk/usb/rails';
 
@@ -38,18 +53,42 @@ export function declaredRoutes(): string[] {
 /** The NEC frame the fake learner hears, as the infrared receiver's listener prints a frame: marks plus, spaces minus. */
 const NEC_LINE = NEC.map((us, at) => `${at % 2 === 0 ? '+' : '-'}${us}`).join(' ');
 
-/** What one sweep found: per route, the commands that reached the fake that are not reads, and the learn's outcome. */
+/**
+ * What one sweep found: per route, the commands that reached the fake that are not reads, and the learn's outcome;
+ * and on a learn of a Harmony 300, what the fake file learner logged, every report the guard let through to it, and
+ * how many of them came before the learn's start.
+ */
 export interface Swept {
   readonly switches: { readonly writes: boolean; readonly learn: boolean };
   readonly routes: Readonly<Record<string, readonly string[]>>;
   readonly outcome: unknown;
+  readonly file?: {
+    readonly log: readonly string[];
+    readonly sent: readonly (readonly number[])[];
+    readonly beforeLearn: number;
+  };
 }
 
-/** Calls every declared route once, the learn's start last, and waits for the learn to end; files into `lab`. */
-export async function sweep(lab: string): Promise<Swept> {
+/**
+ * Calls every declared route once, the learn's start last for `unit`, and waits for the learn to end; files into
+ * `lab`. A learn unit of the file protocol, `h300`, learns on the fake file learner; any other on the fake learner.
+ */
+export async function sweep(lab: string, unit = 'h650'): Promise<Swept> {
 
   const fake = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0)) });
   const passed: Uint8Array[] = [];
+
+  // The Harmony 300's fake, heard the same press, and what its guard let through to it.
+  const file = fileLearner({ heard: streamOf(FIRST_CYCLE, EDGES, NEC, 0) });
+  const filePassed: Uint8Array[] = [];
+  const fileRecorder: Transport = {
+    write: async (report) => {
+      filePassed.push(Uint8Array.from(report));
+      await file.transport.write(report);
+    },
+    read: (ms) => file.transport.read(ms),
+    close: async () => {},
+  };
 
   // What the guard let through, on its way to the fake: the place a command that is not a read would show.
   const recorder: Transport = {
@@ -92,7 +131,8 @@ export async function sweep(lab: string): Promise<Swept> {
   const learning = new LearnBench({
     switches: { writes: WRITES_ENABLED, learn: LEARN_DOOR },
     enumerate: () => bench.remotes(),
-    open: async () => opened(),
+    // The remote of the unit's protocol, as the bench's own open chooses it.
+    open: async (learning) => (learning === 'h300' ? guardFileProtocol(fileRecorder) : opened()),
     identity: () => UNIT,
     lab: () => lab,
     // The monitor hears the press the fake learner is given, as the Flirc would beside the remote.
@@ -116,7 +156,7 @@ export async function sweep(lab: string): Promise<Swept> {
     productId: 0xc122,
     label: 'sweep',
     name: 'sweep',
-    unit: 'h650',
+    unit,
     kind: 'recording',
   });
 
@@ -151,6 +191,8 @@ export async function sweep(lab: string): Promise<Swept> {
 
     for (const route of all.filter((one) => one !== 'POST /api/learn/start')) await call(route);
 
+    const beforeLearn = filePassed.length;
+
     await call('POST /api/learn/start');
 
     // The start returns at once; the learn runs on, and what it sends is counted against the start.
@@ -171,6 +213,13 @@ export async function sweep(lab: string): Promise<Swept> {
       switches: { writes: WRITES_ENABLED, learn: LEARN_DOOR },
       routes,
       outcome: view.outcome,
+      ...(unit === 'h300' ? {
+        file: {
+          log: file.log,
+          sent: filePassed.map((report) => [...report]),
+          beforeLearn,
+        },
+      } : {}),
     };
   } finally {
     server.closeAllConnections();

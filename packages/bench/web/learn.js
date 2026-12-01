@@ -85,7 +85,7 @@ function showOutcome(view) {
   }
 
   if (outcome.stopLearn !== undefined) {
-    line('learn screen', `stop learn ${outcome.stopLearn}: the remote may still show Ready to learn until it is unplugged`);
+    line('learn screen', `stop learn ${outcome.stopLearn}: the remote may still be in the learn until it is unplugged`);
   }
 
   // Beside the kept code, the press as the infrared monitor heard it during the same session.
