@@ -38,6 +38,13 @@ which other skins do.
 | capabilities that decide the sync route | `SupportsCertificateActivation`, and **not** `LocaleEnabled` | [^s202] |
 | Harmony Desktop | on its supported list, and off the list of products it compiles for | [^s135] |
 
+## Learning
+
+**Its program learns a code on a read of `/ir/ir_cap`**: it captures first and then sends the code at once in the
+command protocol's learn reports, laid out as a Harmony 650's, numbered from 0 and padded with empty reports to
+eleven, [the Touch's names](../../architectures/harmony-touch/api/names.md#irir_cap-which-learns-a-code).[^r-touch-learn]
+What ends its capture is not read, and no learn has been sent to a Touch.[^unchecked]
+
 ## Favourite channels
 
 **Each favourite is a channel the remote shows as a picture, in an order the account keeps, and pressing
@@ -255,3 +262,4 @@ channels and commands changed on the remote are not checked[^unchecked].
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^t-touch-beyond-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
 [^t-touch-beyond-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
+[^r-touch-learn]: Read in the firmware. The Harmony Touch's native program, build 4.15.330, `/ir/ir_cap`'s read handler at `0x18350` and the capture at `0x17CA8`.

@@ -266,6 +266,26 @@ on, and `connect.jsonfiletransfer?get` and `?put` reach any file of `/data` whos
 request names, a parent folder in either let through. Whether `/etc` is writable on a production unit, and so
 whether this chain can be driven on one, is not read[^unchecked].
 
+### `/ir/ir_cap`, which learns a code
+
+**A read of `/ir/ir_cap` answers with a captured code in the command protocol's learn reports**, the shape a
+Harmony 650 sends, though here the remote's own program builds them rather than a capture running under the
+cable[^r-touch-learn]:
+
+* the open sets aside a buffer and starts nothing;
+* the read waits for a capture of its own, which runs in a thread, and turns what it heard into words laid out as
+  the Harmony 650's capture lays them out: the carrier's three, then two for each flash, a time past sixteen bits
+  spelt in `0x8000` pieces. The scaling it applies on the way is not read, so whether a word is a microsecond here
+  too is not known;
+* it then sends them at once: a report of the three carrier words with sequence 0, the rest thirty words a report
+  counting up from 1, and **reports with no words until the sequence reaches 10**, so a read is answered with at
+  least eleven reports, the count Logitech's client waits for[^r-client-learn-touch].
+
+**So the first report carries sequence 0 here, where on the Harmony 300 and 350 it follows the read reply's**,
+[learning a code](../../../usb-protocol/file-protocol.md#learning-a-code). What ends the capture thread, whether the
+read's own reply comes before the reports, and what device control `0x06` does on this name are not
+read[^unchecked].
+
 ### `/fw/otaupdate`, which takes a firmware package
 
 The host writes a firmware package to this name, backed by `/cache/ota-update.zip`, for the remote to
@@ -275,8 +295,8 @@ library takes. Whether the write verifies or bounds the package is not read, onl
 
 ## Not checked
 
-* What each per name operation slot of the infrared, radio and hub names does beyond its kind: the capture,
-  send, loopback and test of `/ir/`, the pair, unpair and test of `/rf/`, and the full operation set of the
+* What each per name operation slot of the infrared, radio and hub names does beyond its kind: beyond the
+  capture's read, above, the send, loopback and test of `/ir/`, the pair, unpair and test of `/rf/`, and the full operation set of the
   hub radio `/rf/hot`[^unchecked].
 * Whether the firmware install names verify or bound the package they are given; only that they take
   one[^unchecked].
@@ -301,3 +321,5 @@ library takes. Whether the write verifies or bounds the package is not read, onl
 [^t-touch-power-read]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-host]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_host.py)
 [^t-touch-recovery]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_recovery.py)
+[^r-touch-learn]: Read in the firmware. The native program `usr/bin/hal` of the production package, build 4.15.330: `/ir/ir_cap`'s table entry fills slots 0, 5 and 8 with `0x182C0`, `0x18350` and `0x18280`; the capture at `0x17CA8` starts a thread, waits for it and writes three words and then two for each flash through `0x170DC`, a time past sixteen bits in `0x8000` pieces; slot 5, from `0x18350`, sends the report of three words, then the rest thirty words a report with the sequence in the high nibble counting from 1, then reports of no words until the sequence reaches 10.
+[^r-client-learn-touch]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 99, the Harmony Touch: a read of the handle waiting for eleven packets.

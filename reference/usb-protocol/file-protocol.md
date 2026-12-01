@@ -196,9 +196,10 @@ builds of application 1.4[^t-filelearn]:
   Nothing on its path writes the screen, the configuration or the settings.
 
 Logitech's client never needed the first report's sequence, since its parser takes whatever the first report
-carries and refuses a missed count other than 0[^r-client-learn-file]. **On a Harmony Touch the name's handler is
-not read**, so what the open starts there, what the remote shows and what ends a session are not
-known[^unchecked].
+carries and refuses a missed count other than 0[^r-client-learn-file]. **On a Harmony Touch the remote's own program answers the read**:
+it captures first and then sends the whole code at once in the same reports, the first with sequence 0 and empty
+ones after the code up to sequence 10, [the Touch's names](../architectures/harmony-touch/api/names.md#irir_cap-which-learns-a-code)[^r-touch-learn-link].
+What ends its capture and what the device control does there are not read[^unchecked].
 
 **The sender exists and the guard refuses it.** `fileLearnDialect` in `packages/usb/src/filelearn.ts` gives the
 session's four requests and tells their answers apart, and `runLearnSession` runs it as it runs the command
@@ -246,3 +247,4 @@ read first**, as every new name on that model's read only route was before it wa
 [^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close; and its learn action, which for this protocol drops the first packet of the first read and parses the rest as the command protocol's reports.
 [^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-filelearn]: Read in the firmware. [The test](../../packages/usb/test/write/filelearn.test.ts)
+[^r-touch-learn-link]: Read in the firmware. The Harmony Touch's native program, build 4.15.330, `/ir/ir_cap`'s read handler at `0x18350`.
