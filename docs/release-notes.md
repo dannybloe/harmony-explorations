@@ -162,7 +162,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The 600 learns by its manual. The learn session is read in its 0.2 build, byte for byte the 650's, and a sender and a reader are built and tested against a fake; the rail that lets the session through names the 650 only.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The 600 learns by its manual. The learn session is read in its 0.2 build, byte for byte the 650's, and the 650's sender and reader serve it, tested against a fake answering as the 600; the rail names the 650's unit alone, widening it to the 600's is a patch not yet applied, and no learn has run on a 600.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 600 configuration.*
 

@@ -156,6 +156,12 @@ export const GONE_ON_READ = 'could not read from the device: it is no longer on 
  * `heard` is what every session hears; `heardEach` instead what each session hears in turn, the first session the
  * first entry, and a session past the end of the list nothing.
  *
+ * `firmware` is the version block's firmware byte, the build in its two nibbles, `0x02` for 0.2 unless given, and
+ * `skin` its skin, 72 for the Harmony 650 unless given. With them the fake stands for any build the session was read
+ * in, the 600's 0.2 among them, skin 71: those builds run the same session,
+ * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", so what it answers is the same and only the
+ * version block says which remote it is.
+ *
  * `answersStartLearn` and `answersStopLearn` false leave those two unanswered; `startLearnAnswer` answers start learn
  * with other bytes instead. `gone` makes it leave the bus, as the bench Harmony 650 once did inside a session: at
  * `start learn`, the write of start learn throws; at `start`, the write of `0x70`; at `reading`, every read in a
@@ -167,6 +173,7 @@ export function learner(options: {
   readonly heard?: readonly Uint8Array[];
   readonly heardEach?: readonly (readonly Uint8Array[])[];
   readonly skin?: number;
+  readonly firmware?: number;
   readonly unit?: Uint8Array;
   readonly answersStop?: boolean;
   readonly answersStartLearn?: boolean;
@@ -237,7 +244,11 @@ export function learner(options: {
 
       if (code === 0x10) {
         log.push('version');
-        reply(0x28, ...encodeVersionBlock({ firmware: 0x02, architecture: 14, skin: options.skin ?? 72 }));
+        reply(0x28, ...encodeVersionBlock({
+          firmware: options.firmware ?? 0x02,
+          architecture: 14,
+          skin: options.skin ?? 72,
+        }));
       } else if (code === 0x50) {
         log.push('read');
         stream(((payload[1]! << 8) | payload[2]!) & 0xffff, (payload[3]! << 8) | payload[4]!);

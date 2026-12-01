@@ -111,6 +111,8 @@ import {
 import type { LearnReport } from '../../src/learn.ts';
 import { LEARN_UNITS, LearnRunRefused, learnOneCode } from '../../src/learnrun.ts';
 import { guardMutations, payloadLengthForNibble } from '../../src/internal.ts';
+import { readVersion } from '../../src/protocol.ts';
+import { LEARN_READ_ON } from '../../src/rails.ts';
 import {
   startCaptureRequest,
   startLearnEntryRequest,
@@ -474,6 +476,55 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
   assert.equal(session.ending, 'nothing heard');
   assert.equal(session.stoppedEarly, true);
   assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The builds the session is read in
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * Every build whose learn session is read, by the model, the skin its version block states and the firmware byte, with
+ * the build as `readVersion` spells it. The header above holds the reading of each: the 0.2 builds byte for byte.
+ */
+const READ_BUILDS: readonly {
+  readonly model: string;
+  readonly skin: number;
+  readonly firmware: number;
+  readonly build: string;
+}[] = [
+  { model: 'Harmony 650', skin: 72, firmware: 0x02, build: '0.2' },
+  { model: 'Harmony 600', skin: 71, firmware: 0x02, build: '0.2' },
+];
+
+test('a session on every build the learn is read in sends the same four requests and brings back the same code', async () => {
+
+  for (const build of READ_BUILDS) {
+    const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [4]);
+    const { transport, log } = learner({ heard, skin: build.skin, firmware: build.firmware });
+
+    // What the remote says it is: the version block alone tells the builds apart.
+    const version = readVersion(await new HarmonyRemote(transport).getVersion());
+
+    assert.equal(version.firmware, build.build, build.model);
+    assert.equal(version.skin, build.skin, build.model);
+
+    const session = await runLearnSession(transport, QUICK);
+
+    assert.deepEqual(log, ['version', 'start learn', 'start', 'stop', 'stop learn'], build.model);
+    assert.equal(session.ending, 'heard', build.model);
+    assert.deepEqual(captureOfReports(session.reports).durations, NEC, build.model);
+  }
+
+});
+
+test('the rail opens a session on no build the reading does not cover', () => {
+
+  // `LEARN_READ_ON` is what lets a session through; every build it names has to be one whose session is read above,
+  // so a build added to the rail without its reading fails here.
+  const read = new Set(READ_BUILDS.map((build) => build.build));
+
+  for (const build of LEARN_READ_ON[14] ?? []) assert.ok(read.has(build), `the rail opens ${build}, which is not read`);
 
 });
 

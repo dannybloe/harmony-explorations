@@ -114,7 +114,10 @@ checked[^unchecked].
 ## Learning
 
 "IR Learning Yes (Up to 200 Khz)", through the "Learn IR" feature of Logitech's software, manual page 20
-and Product Specification[^x-manual]. Learning on a 600 is not checked[^unchecked].
+and Product Specification[^x-manual]. **Its 0.2 build learns as the Harmony 650's does**: the session, the capture
+and the reports are the 650's 0.2 byte for byte, so the 650's sender and reader serve it,
+[the platform's usb page](../../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn]. A learn on a
+600 is not checked[^unchecked].
 
 ## Not checked
 
@@ -145,3 +148,4 @@ and Product Specification[^x-manual]. Learning on a 600 is not checked[^unchecke
 [^s343]: Measured in configurations. [Section 343](../../../docs/findings.md#s343)
 [^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)
 [^s340]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

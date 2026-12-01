@@ -167,7 +167,11 @@ configuration is **not checked**[^unchecked].
 ## Learning
 
 "IR learning: Yes (Up to 200 KHz)", done through MyHarmony with the old remote, manual page
-15[^x-manual]. Learning on a 650 is **not checked**[^unchecked].
+15[^x-manual]. **A 650 on 0.2 learns through this library**: its captures of LG, Denon, Panasonic and KPN codes read
+back as the infrared monitor heard them[^r-650-learn]; the session is
+[the platform's usb page](../../architectures/harmony-600-650-700/usb.md#learning-a-code) and
+[its own](usb.md#learning-a-code)[^t-learn]. This said learning on a 650 was not checked<!--superseded--> until the first learns
+on a unit.
 
 ## Not checked
 
@@ -224,3 +228,5 @@ configuration is **not checked**[^unchecked].
 [^s346]: Measured on a unit. [Section 346](../../../docs/findings.md#s346)
 [^s345b]: Measured in configurations. [Section 345](../../../docs/findings.md#s345)
 [^s340d]: Measured on a unit. [Section 340](../../../docs/findings.md#s340)
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning LG, Denon, Panasonic and KPN codes from their own remotes, each kept capture read back as the code the infrared monitor heard from the same press.
