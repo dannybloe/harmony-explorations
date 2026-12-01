@@ -102,6 +102,9 @@ export const BENCH_CONFIGS: readonly string[] = [
   // holds the same codes as the file a sync builds there and exists before the sync does. Its learned Mute is the
   // capture word for word, a record no other file on this list holds, so it is named from this file.
   'work/learned-650/h650-learned.preview.bin',
+  // The same with the KPN's Channel Up given the code the 650 learned off the KPN box's own remote as well, its device
+  // mode key put back to it: the capture word for word, a record no other file on this list holds.
+  'work/learned-650/h650-learned-channel-up.preview.bin',
 ];
 
 /**
