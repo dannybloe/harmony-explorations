@@ -845,6 +845,15 @@ power, its inputs and its screen states, and its other 63 send lists carry 1. So
 Mutes call, the one block copy of Mute at 1, because a sequence's step takes the quantity of the device's own list for that
 command, `resolveSteps` in `packages/config/src/shared/setup.ts`. The 1.5 seconds was never in the sequence.
 
+*"20 of them" was one too many*: the build holds 19 send lists of the Denon's at 40 tenths, the same 19 commands' lists
+the removals build holds at 10, and its other 120 send lists at 1 in both.
+
+`packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts` holds the run: the document is the removals one
+with the four changes and nothing else; TV kijken's Channel Up sent the LG TV's Mute twice, two presses of two frames
+324 ms apart; the KPN's Channel Up in device mode sent nothing, by the run and by the monitor's log, and its Channel
+Down the KPN's ChannelDown; the two delays are the build's send quantities, read as measurements against the removals
+run; and judged by the removals build, the run fails at the two keys changed and holds at the other five steps.
+
 **Where the remote spends them, read in its 0.2 build afterwards**,
 [the compiler page](../../reference/architectures/harmony-600-650-700/compiler.md#a-devices-inputs-and-the-state-tables-built)
 and [actions](../../reference/config-format/actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second): a send's

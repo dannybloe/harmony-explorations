@@ -1313,6 +1313,11 @@ IMAGES = {
     'h650_removals_document': 'work/removals-650/h650-removals.json',
     'h650_removals_run': 'reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
     'h650_removals_monitor_log': 'reads/20261130T1408Z-ir-monitor.jsonl',
+    # The removals setup with a delay after an input change, a delay between commands, a key given a sequence and a
+    # device key given nothing: the document, the bench run and the monitor's log it was filed from.
+    'h650_three_runs_document': 'work/three-runs-650/h650-three-runs.json',
+    'h650_three_runs_run': 'reads/20261201T080812Z-ir-test-harmony-650-a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing.json',
+    'h650_three_runs_monitor_log': 'reads/20261130T1853Z-ir-monitor.jsonl',
     # A code the 650 learned off the KPN box's own remote, given to the KPN's Channel Up and sent by the unit.
     'h650_learned_document': 'work/learned-650/h650-learned.json',
     'h650_learned_channel_up_document': 'work/learned-650/h650-learned-channel-up.json',
