@@ -693,7 +693,11 @@ the removals run, with the definition's 1.0 second, had 4556 and 3181 ms. The LG
 324 ms apart, the silence between them 214 ms, against the 1.5 seconds stated. **Not settled**: where the remote
 spends either delay. The reference says an input's own sends wait the input delay; whether that wait comes after the
 input's last send only when the same device sends next, and whether a sequence's steps wait the key delay at all, is
-not shown by this run. The unit holds this configuration, and its two saved delays.
+not shown by this run. **Both delays are in the file**: the document built again with the Denon's input delay left at
+its definition differs only in the Denon's sends, 20 of them carrying 40 tenths where it carries 10, besides our
+record; built with the LG TV's delay between commands left at its definition, its sends carry 15 tenths where it
+carries 1. So the remote holds both and did not wait either where this run listened, the frames of every send coming at
+the spacing of the run before. The unit holds this configuration, and its two saved delays.
 
 ## Where the 650's work is planned
 

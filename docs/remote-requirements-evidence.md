@@ -169,7 +169,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Harmony One**, open, waiting on its family: Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.
 * **Harmony 600**, open, waiting on its family: A learn session is built for the 0.2 builds and tested against a fake, behind a rail of its own that names the 650 only; no device has been made from taught commands.
-* **Harmony 650**, open, waiting on its family: A learn through the 650 is built and tested against a fake, behind a rail of its own, and a capture becomes a command's code; no learn on the unit has captured a code yet, and no device has been made from taught commands.
+* **Harmony 650**, open, waiting on its family: A learn through the 650 is built and tested against a fake, behind a rail of its own, and a capture becomes a command's code; learns on the unit captured LG, Denon, Panasonic and KPN codes exactly, and no device has been made from taught commands.
 * **Harmony 665**, open, waiting on its family: A learn session is built for the 0.2 builds only and the 665's 0.5 is not read for it, so a device taught from its original remote cannot be built.
 * **Harmony 700**, open, waiting on its family: A learn session is built for the 0.2 builds only and the 700's 2.5 and 2.8 are not read for it, so a device taught from its original remote cannot be built.
 * **Harmony 525**, open, waiting on its family: Nothing composes a learned device for the 525, and learning on it has not been done.
