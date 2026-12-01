@@ -635,10 +635,37 @@ second; the presses are the Flirc's frames.
 **Settled**: the Plasma's code, refused for six lost reports in the round before, was learned whole and exact with
 every report delivered. Of 13 presses of the LG Mute the Flirc heard during a learn, 7 were learned exactly, 5 were
 not heard by the 650 at all and 1 as a single flash. **Not settled**: why a press is missed. Missed presses came at
-about 1, 2, 2, 13 and 15 seconds after Start and learned ones at 2 to 8, so the time since Start does not separate
-them. The Denon's code, learned whole twice in the round before, came in this round with its flashes shrinking to
+about 1, 2, 2, 13 and 15 seconds after Start and learned ones at 2 to 8, so in this round alone the time since Start
+did not separate them; with the KPN round below it mostly does. The Denon's code, learned whole twice in the round before, came in this round with its flashes shrinking to
 nothing. A single flash is not a code, and the page should not call it captured. Flirc frames
 `reads/20261201T0639Z-ir-monitor-recent.json`.
+
+## Learning a code no reader names, six learns of the KPN's Mute, 1 December 2026
+
+The KPN box's own remote, Mute, a 56 kHz code the codec has no reader for, learned to see how alike two good captures
+of such a code are; the same page, start learn and stop learn, the sender within 10 cm. Seconds after Start as in
+the round above.
+
+| learn | presses the Flirc heard, seconds after Start | the capture | in the lab |
+|---|---|---|---|
+| 1 | one, at 4 | 56291 Hz, 103 flashes and pauses, a first frame of 35 | `reads/20261201T073937Z-h650-learn.json` |
+| 2 | two, at 1 and 7 | the first not heard; 56291 Hz, 103, a first frame of 35 | `reads/20261201T073944Z-h650-learn.json` |
+| 3 | two, at 1 and 6 | the first not heard; refused, report 44 and every one after it counting 15 times the remote found no free buffer, the reports arriving steadily with no gap on the host's side | `reads/20261201T073954Z-h650-learn.json` |
+| 4 | one, at 2.5 | 56291 Hz, 137, a first frame of 35 | `reads/20261201T074002Z-h650-learn.json` |
+| 5 | two, at 2 and 6 | the first not heard; 56291 Hz, 137, a first frame of 35 | `reads/20261201T074006Z-h650-learn.json` |
+| 6 | one, at 2.5 | 56291 Hz, 103, a first frame of 35 | `reads/20261201T074014Z-h650-learn.json` |
+
+**Settled**: a code no reader names repeats as tightly as one a reader names. The five whole captures and the one of
+the round before have the same carrier to the hertz and a first frame of 35 flashes and pauses every time, any one
+of them differing by at most 6 microseconds, 1.9%; the whole captures differ, 103 or 137, by how many repeat frames
+followed. For the LG Mute, nine whole captures over three rounds: 67 every time, the carrier within 5 Hz, at most 32
+microseconds, 6.0%; the Denon Mute's two: 99, at most 5 microseconds. So two learns of one code can be compared on
+their first frame without a reader. **A press soon after Start is mostly missed**: over this round and the one above,
+6 of 8 presses within about 2 seconds of Start were not heard, and every press after that was heard whole but one
+single flash and the two of the morning's first learn, at 13 and 15 seconds. **Not settled**: why; the reading of
+the 0.2 build says the receiver is armed after a wait whose length is not read, which this fits and does not show.
+And the remote's own count of buffers it found full, met for the first time; whether it is the lost reports of the
+Plasma learn before is not known. Flirc frames `reads/20261201T0739Z-ir-monitor-recent.json`.
 
 ## Where the 650's work is planned
 
