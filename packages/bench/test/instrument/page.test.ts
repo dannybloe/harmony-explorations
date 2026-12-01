@@ -719,8 +719,10 @@ test('a learn step on the infrared page learns in the learn page\'s words, keeps
     const start = page.getByRole('button', { name: 'Start learning' });
     await until(async () => await start.isVisible(), 'a bench that learns offered no Start learning');
     assert.equal(await page.locator('#learn-off').isVisible(), false);
+    // The panel sits in the open step's own row, so a long test never scrolls its buttons out of view.
+    assert.equal(await page.locator('#run-steps li.current #run-learn').count(), 1);
 
-    const shows = async (press: string, state: string): Promise<void> => {
+    const shows =async (press: string, state: string): Promise<void> => {
       await until(async () => (await page.locator('#learn-press').textContent() ?? '') === press
         && (await page.locator('#learn-state').textContent() ?? '') === state,
       `the page did not show "${press}" and "${state}"`);

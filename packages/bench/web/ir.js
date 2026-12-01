@@ -419,12 +419,24 @@ function learnLabel(learn) {
   return `learn · ${learn.command} from ${learn.sender}${learn.number === undefined ? '' : ` as ${learn.number.toLowerCase()}`}`;
 }
 
+/** Where the learn panel lives when no step holds it: in the live controls, before Next. */
+const learnHome = { parent: $('run-live'), before: $('run-next').parentElement };
+
+/** Put the learn panel back in its home, so it outlives a redraw of the step list. */
+function parkLearnPanel() {
+  const panel = $('run-learn');
+  if (panel.parentElement !== learnHome.parent) learnHome.parent.insertBefore(panel, learnHome.before);
+}
+
 /**
  * The test as a checklist, shown from the moment a test is picked: one row per step with a box that is
  * ticked when the step is done. The step being done is outlined and its box is the same as pressing
  * Done. Under a finished step, what the receiver heard and whether each expectation held.
  */
 function showSteps() {
+  // The learn panel sits inside the open step's row, so it is never scrolled out of view in a long test; it
+  // goes home first, since clearing the list would otherwise take it out of the page with the old rows.
+  parkLearnPanel();
   const list = clear($('run-steps'));
   $('run-summary').textContent = '';
   if (mode !== 'test') return;
@@ -490,6 +502,8 @@ function showSteps() {
       item.append(el('span', `${verdict.ok ? '✓' : waiting ? '…' : '✗'} ${verdict.expected}: ${waiting ? 'not heard yet' : verdict.detail}`,
         `verdict ${verdict.ok ? 'ok' : waiting ? 'wait' : 'bad'}`));
     }
+    // The open step carries the learn panel, its Start and Stop learning and the learn's lines, under its own row.
+    if (current && plan.learn !== undefined) item.append($('run-learn'));
     list.append(item);
   }
   if (own && !open()) {
