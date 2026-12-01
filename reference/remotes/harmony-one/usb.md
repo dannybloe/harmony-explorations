@@ -37,7 +37,10 @@ never appear in this reference.
 
 ## Learning a code
 
-**Not sent by this library.** A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
+**This library's sender serves the One's 3.4, and its rail lets no session through on a One yet**: the One runs the
+session of the Harmony 600, 650 and 700, [the architecture's usb page](../../architectures/harmony-one/usb.md#learning-a-code)[^t-learn],
+and the rail names architecture 14 alone. This said not sent by this library<!--superseded--> before the One's session
+was read. A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the One with a template of its own, skin 54's, which
 wraps the two in the restart command's start and stop learn entry points; this model does nothing with that
 command, so they change nothing on it, and before the stop it sends the two byte `0xB2 0x00`[^r-client-learn].
@@ -45,8 +48,7 @@ Whether its screen changes for a session is not read[^unchecked].
 
 ## Not checked
 
-* Learning infrared over USB, which is Logitech's desktop client's,
-  [the command reference](../../usb-protocol/commands.md)[^unchecked].
+* A learn on a One, and whether its screen changes while a session is open[^unchecked].
 
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
 [^s113]: Measured on a unit. [Section 113](../../../docs/findings.md#s113)
@@ -54,3 +56,4 @@ Whether its screen changes for a session is not read[^unchecked].
 [^s226]: Measured on a unit. [Section 226](../../../docs/findings.md#s226)
 [^unchecked]: Not checked.
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 54, model 54, architecture 12: the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point after a two byte `0xB2 0x00`.
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

@@ -750,10 +750,10 @@ client's own session, entering and leaving learning through the restart command,
 **The Harmony One's firmware does open a session's first report with three words of that shape.** At the end of
 the first flash of carrier its capture path stores two times measured from one starting capture and then a count,
 and where the count is zero a fixed value twice and then 1; every later word is a time, and a time past sixteen
-bits is spelled with `0x8000` and `0x0000` pairs in front of its low sixteen bits[^r-learn-capture]. What each of
-the variables the three words come from holds is not read, and whether the client's subtraction of the flash
-before a pause comes out right across those pairs is not closed, so the words are not turned into a code by
-anything here[^unchecked].
+bits is spelled with `0x8000` and `0x0000` pairs in front of its low sixteen bits[^r-learn-capture]. **Its capture is
+the Harmony 600's and 650's 0.2 capture instruction for instruction**, so its words are theirs and the same reader
+turns them into a code, [its usb page](../architectures/harmony-one/usb.md#learning-a-code)[^t-learn]. This said the
+words were not turned into a code by anything here<!--superseded--> until the One's capture was read beside theirs.
 
 ### A learn session as MyHarmony drives it
 

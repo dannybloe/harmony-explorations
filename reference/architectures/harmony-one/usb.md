@@ -61,12 +61,36 @@ Generated from `packages/usb/src/rails.ts` by `make remote-reference-write`. Cha
 
 A configuration write, the drop and the restart have each been sent to a Harmony One[^s222][^s247][^s251].
 
+## Learning a code
+
+**The Harmony One's 3.4 runs the learn session the Harmony 600, 650, 665 and 700 run**, read in its image: the same
+capture, instruction for instruction with its data moved, the same bracket of `0x70` and `0x80`, the same session
+loop that the configuration does not run in, and the same reports, so a host reads it exactly as
+[the 600, 650 and 700's usb page](../harmony-600-650-700/usb.md#learning-a-code) describes[^t-learn]. A word is a
+microsecond, its timer set as theirs at the One's 4 MIPS, [hardware](../../remotes/harmony-one/hardware.md). What
+differs is the remote's own half:
+
+* **The restart command is answered and does nothing.** Start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`,
+  are answered `0xF0 0xA0` at once and bring up no screen, where the 600, 650 and 700 show "Ready to learn" and
+  "Command Received"; Logitech's client sends them anyway, and a two byte `0xB2 0x00` before stop learn, which nothing
+  in the firmware read needs[^t-learn][^s97].
+* **The session loop drives another pin and leaves by another one**: port B's bit 6 low while it runs, where those
+  models drive port G's bit 3, and it leaves when port A's bit 4 reads high or the USB module is suspended, where
+  they leave on port B's bit 1 reading low. What either pin is wired to is not read[^t-learn][^unchecked].
+
+| | `0x70`'s handler | state 5 chain | stop's executor | session's loop | capture | command state |
+|---|---|---|---|---|---|---|
+| One 3.4 | `0x26556` | `0x267CA` | `0x26C78` | `0x28CAC` | `0x2B430` to `0x2B818` | `0x284` |
+
+Whether the One's screen changes while a session is open, and a learn on a One, are not checked[^unchecked].
+
 ## Not checked
 
 * What the firmware serves for an internal read whose offset lies between `0xFFC0` and its own bound
   of `0xFFF8`, since `packages/usb` never sends one[^unchecked].
 * Whether a byte of data memory has ever been written to a Harmony One through `WRITE_MISC` selector
   `0x07`, the one open path no archive section records as sent[^unchecked].
+* A learn on a Harmony One, and what its screen shows while a session is open[^unchecked].
 
 [^s94]: Read in the firmware. [Section 94](../../../docs/findings.md#s94)
 [^s96]: Read in the firmware. [Section 96](../../../docs/findings.md#s96)
@@ -83,3 +107,4 @@ A configuration write, the drop and the restart have each been sent to a Harmony
 [^s223]: Measured on a unit. [Section 223](../../../docs/findings.md#s223)
 [^s222]: Measured on a unit. [Section 222](../../../docs/findings.md#s222)
 [^unchecked]: Not checked.
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

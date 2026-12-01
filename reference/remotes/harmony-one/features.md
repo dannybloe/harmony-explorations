@@ -136,8 +136,9 @@ not checked so[^unchecked].
 
 ## Learning
 
-"IR Learning Yes (Up to 200 Khz)"[^x-one-manual]. The learn session as Logitech's client drives it is
-[the One's USB page](usb.md#learning-a-code); learning on a One is not checked[^unchecked].
+"IR Learning Yes (Up to 200 Khz)"[^x-one-manual]. **Its 3.4 build learns as the Harmony 650's 0.2 does**: the
+same session and the same reports, [the architecture's usb page](../../architectures/harmony-one/usb.md#learning-a-code)[^t-learn].
+A learn on a One is not checked[^unchecked].
 
 ## Not checked
 
@@ -182,3 +183,4 @@ not checked so[^unchecked].
 [^r-one-settings-run]: Measured on a unit. A Harmony One written with a document stating screen sounds off, sensitivity Very Low and a clock of 24 hours: the three were seen on the screen. The sound gate and the last sensitivity level sent were then read off the running remote, once at each moment: after the write, off and level 1; after the person changed both on the remote's own Options, on and level 5; after a battery pull, off and level 1 again. A document stating no level, after a battery pull, left the panel at level 3.
 [^r-one-settings-sounds]: Read in the firmware. The Harmony One's 3.4 image: the sound gate at `0xE12`, written only by the start's routine at `0x24BCA` and by `0x3F` band `0xF0` nibble 3, and read only by the tone generator; and in two Harmony One compiles of Logitech's, the start list's last call writing the button sound variable 0 and sending `3F F301`.
 [^r-one-settings-sensitivity]: Read in the firmware. The Harmony One's 3.4 image: `0x3F` band `0xF0` nibble 5 at `0x24F1A`, the level kept at `0x21B` and sent as bits 8 to 11 of the device's word at `0x25FD0`, the word read from the device at start at `0x26038`, called at `0x28AD8` before the one call of the executor that runs a configuration's instructions, `0x28B32`; and in two Harmony One compiles of Logitech's, each of the picker's lists a click, one `3F F5vv` and the confirmation, writing no variable.
+[^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

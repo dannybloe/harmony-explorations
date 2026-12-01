@@ -135,6 +135,46 @@
  * 64 into the endpoint's count as 0.2's does, from the same two buffers at `0x600` and `0x642` and the toggle `0x684`;
  * the 0.4 and 0.5 report arm is 0.2's instructions. Logitech's client gives the 700, skin 66, its template, and the
  * 600, 650 and 665 the same one, `reference/usb-protocol/commands.md`.
+ *
+ * ## The Harmony One's 3.4, the same session on another platform
+ *
+ * Read in `one-3.4-code-base0x20000.bin` at base `0x20000`, the same way, and by hand where the walk stops.
+ *
+ * * **The capture.** `0x2B430` to `0x2B68C` is 0.2's `0x09010` to `0x0926C` instruction for instruction, every data
+ *   address paired one to one, the capture's state `0x0BE` to `0x0CE` at `0x238` to `0x248`: the pieces of a long
+ *   time, the threshold, the arm, the step, the first flash's three words and every later flash's two. The arm,
+ *   `0x2B50C`, clears the flag of the opening words, `0x240`, its only writer, and enables the capture at `0x2B46C`; the
+ *   threshold, `0x2B4E2`, reads the byte at `0x01F480` through `0x2CA58`, takes 15 where it reads `0xFF` and keeps four
+ *   times it. The appender, `0x2B68E`, returns unless the command state `0x284` is 5, opens a buffer with status 1,
+ *   `0x90`, the sequence `0x28C` advanced by `0x10` and the word, its length 4, adds two per word and moves on once
+ *   the length reaches `0x3D`; finding no buffer free, `0x2B802`, it adds one to the sequence's low nibble up to 15 and
+ *   drops the next word too. So a report carries the payload length two more than twice its words, as on 0.2.
+ *   Timer3 is set `0xEC` at `0x2E26C` and then bit 3 set and bit 6 cleared, `0xAC`, as on 0.2, and the One's core runs
+ *   at the 4 MIPS its carrier arithmetic gives, `reference/remotes/harmony-one/hardware.md`, so a word is a microsecond.
+ * * **The bracket.** The escape is taken first, at `0x2642E`, its `0x01` clearing the state with no answer; the
+ *   state is dispatched at `0x26474`. `0x70`'s handler, `0x26556`, sets state 5 and clears the two buffers and sets
+ *   the toggle as 0.2's does. The state 5 chain, `0x267CA`, takes `0x80` alone and sets state 6; anything else falls to
+ *   `0x267E4`, which clears the state and sets the error byte `0x28B` with no answer. The executor's chain at `0x2693E`
+ *   sends states 6 and 7 to `0x26C78`, which sets 7 and answers `0xF0 0x70`, and the routine run once an answer has
+ *   gone, `0x26DC4`, clears state 7 and sets the error byte at `0x26E08`. The sequence is cleared for every command, at
+ *   `0x267F2`. The command state is written only in the command layer, `0x26368` to `0x26C7C`, and its clearer
+ *   `0x26366` is called only from the start, `0x28A26`, and from the session loop's way out, `0x28D0E`.
+ * * **The session's own loop.** The main loop sets the top level mode `0x315` to 1 whenever the command state is 5,
+ *   `0x28C26`, and the mode is written nowhere but the main loop. Mode 1, `0x28CAC`, drives port B's bit 6 low, runs a
+ *   hundred rounds of the timed wait `0x289E6` with ten in its count, serving the host through `0x20072` in each, calls
+ *   the arm, and then runs the capture's step `0x2B528` and the USB service; it leaves through the clearer when port A's
+ *   bit 4 reads high or the USB module is suspended, and otherwise once the command state is 0, disarming the capture
+ *   at `0x2B686` and letting port B's bit 6 go. So the three opening words open every session here too.
+ * * **The restart command answers and does nothing.** `WRITE_MISC`, `0x26626`, sets state 9, whose executor at
+ *   `0x26CC6` answers `0xF0 0xA0`; selector `0x0A`, `0x2670C`, sets the handled flag alone, so start learn and stop
+ *   learn are answered at once and bring up no screen. Logitech's template for skin 54 sends them anyway and sends a
+ *   two byte `0xB2 0x00` before stop learn, which this session does not send; nothing in the firmware read needs it.
+ *
+ * **What differs from 0.2 is the pins, the way out and the restart command**: port B's bit 6 for port G's bit 3, port
+ * A's bit 4 reading high for port B's bit 1 reading low, the suspend without 0.2's second flag, and the restart command
+ * that does nothing. The host's half is the same four requests and the same reports, so `runLearnSession` and
+ * `captureOfReports` serve the One unchanged; what a learn run needs is to open the remote as architecture 12, which
+ * `LEARN_UNITS` now states per unit.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -152,7 +192,7 @@ import type { LearnReport } from '../../src/learn.ts';
 import { LEARN_UNITS, LearnRunRefused, learnOneCode } from '../../src/learnrun.ts';
 import { guardMutations, payloadLengthForNibble } from '../../src/internal.ts';
 import { readVersion } from '../../src/protocol.ts';
-import { LEARN_READ_ON } from '../../src/rails.ts';
+import { ARCHITECTURES_WITH_A_LEARN_TARGET, LEARN_READ_ON } from '../../src/rails.ts';
 import {
   startCaptureRequest,
   startLearnEntryRequest,
@@ -530,29 +570,37 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
  */
 const READ_BUILDS: readonly {
   readonly model: string;
+  readonly architecture: number;
   readonly skin: number;
   readonly firmware: number;
   readonly build: string;
 }[] = [
-  { model: 'Harmony 650', skin: 72, firmware: 0x02, build: '0.2' },
-  { model: 'Harmony 600', skin: 71, firmware: 0x02, build: '0.2' },
-  { model: 'Harmony 700', skin: 66, firmware: 0x25, build: '2.5' },
-  { model: 'Harmony 700', skin: 66, firmware: 0x28, build: '2.8' },
-  { model: 'Harmony 665', skin: 75, firmware: 0x05, build: '0.5' },
-  { model: 'Harmony 650', skin: 72, firmware: 0x04, build: '0.4' },
+  { model: 'Harmony 650', architecture: 14, skin: 72, firmware: 0x02, build: '0.2' },
+  { model: 'Harmony 600', architecture: 14, skin: 71, firmware: 0x02, build: '0.2' },
+  { model: 'Harmony 700', architecture: 14, skin: 66, firmware: 0x25, build: '2.5' },
+  { model: 'Harmony 700', architecture: 14, skin: 66, firmware: 0x28, build: '2.8' },
+  { model: 'Harmony 665', architecture: 14, skin: 75, firmware: 0x05, build: '0.5' },
+  { model: 'Harmony 650', architecture: 14, skin: 72, firmware: 0x04, build: '0.4' },
+  { model: 'Harmony One', architecture: 12, skin: 54, firmware: 0x34, build: '3.4' },
 ];
 
 test('a session on every build the learn is read in sends the same four requests and brings back the same code', async () => {
 
   for (const build of READ_BUILDS) {
     const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [4]);
-    const { transport, log } = learner({ heard, skin: build.skin, firmware: build.firmware });
+    const { transport, log } = learner({
+      heard,
+      skin: build.skin,
+      firmware: build.firmware,
+      architecture: build.architecture,
+    });
 
     // What the remote says it is: the version block alone tells the builds apart.
     const version = readVersion(await new HarmonyRemote(transport).getVersion());
 
     assert.equal(version.firmware, build.build, build.model);
     assert.equal(version.skin, build.skin, build.model);
+    assert.equal(version.architecture, build.architecture, build.model);
 
     const session = await runLearnSession(transport, QUICK);
 
@@ -563,13 +611,27 @@ test('a session on every build the learn is read in sends the same four requests
 
 });
 
-test('the rail opens a session on no build the reading does not cover', () => {
+test('the rail opens a session on no build the reading does not cover, and every unit is opened as an architecture it names', () => {
 
-  // `LEARN_READ_ON` is what lets a session through; every build it names has to be one whose session is read above,
-  // so a build added to the rail without its reading fails here.
-  const read = new Set(READ_BUILDS.map((build) => build.build));
+  // `LEARN_READ_ON` is what lets a session through; every build it names, on every architecture, has to be one whose
+  // session is read above, so a build added to the rail without its reading fails here.
+  const read = new Set(READ_BUILDS.map((build) => `${build.architecture} ${build.build}`));
 
-  for (const build of LEARN_READ_ON[14] ?? []) assert.ok(read.has(build), `the rail opens ${build}, which is not read`);
+  for (const [architecture, builds] of Object.entries(LEARN_READ_ON)) {
+    for (const build of builds) {
+      assert.ok(read.has(`${architecture} ${build}`), `the rail opens ${build} on ${architecture}, which is not read`);
+    }
+  }
+
+  // A unit is opened as the architecture its record states, which the rail has to name, and its skin is one a read
+  // build of that architecture states, so a unit of another platform cannot be added with the wrong one.
+  for (const [label, unit] of Object.entries(LEARN_UNITS)) {
+    assert.ok(ARCHITECTURES_WITH_A_LEARN_TARGET.includes(unit.architecture), `${label} is opened as ${unit.architecture}`);
+    assert.ok(
+      READ_BUILDS.some((build) => build.architecture === unit.architecture && build.skin === unit.skin),
+      `${label} states skin ${unit.skin}, which no read build of architecture ${unit.architecture} states`,
+    );
+  }
 
 });
 

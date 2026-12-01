@@ -40,14 +40,21 @@ import { TransportError } from './transport.ts';
 
 /**
  * The units a learn may be run on, by the name of their record, each with the model and the skin its version block
- * has to state. One unit: the Harmony 650 of the bench, the model the session was read for on its 0.2 build.
+ * has to state and the architecture the remote is opened as. One unit: the Harmony 650 of the bench, the model the
+ * session was read for on its 0.2 build.
+ *
+ * **The architecture is the unit's and not the library's**: the session is one program on the Harmony 600, 650, 665
+ * and 700 and on the Harmony One, `reference/architectures/harmony-one/usb.md`, "Learning a code", so the same run
+ * serves a unit of either platform, and what differs is how the remote is opened, which decides how its reads are
+ * judged. The version block's own architecture is what the rail judges; this one has to agree with it, since the skin
+ * check below holds the remote to the unit's model.
  *
  * @privateRemarks
  * The library's list, as `FILE_FAMILY_UNITS` and the configuration writer's are, so a script reads this rather than
  * keeping a copy. A unit added here is a line beside the decision that permits it, decision 61.
  */
-export const LEARN_UNITS: Readonly<Record<string, { readonly model: string; readonly skin: number }>> = {
-  h650: { model: 'Harmony 650', skin: 72 },
+export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
+  h650: { model: 'Harmony 650', skin: 72, architecture: 14 },
 };
 
 /**
@@ -265,7 +272,7 @@ async function learnUnobserved(
 
   emit({ kind: 'phase', phase: 'identify' });
 
-  const remote = new HarmonyRemote(await run.open(), { architecture: 14 });
+  const remote = new HarmonyRemote(await run.open(), { architecture: unit.architecture });
 
   try {
     const version = await judged(remote, run, unit);
@@ -286,10 +293,11 @@ async function learnUnobserved(
 
 }
 
-/** The model and skin a learn unit's version block has to state. */
+/** The model and skin a learn unit's version block has to state, and the architecture it is opened as. */
 interface LearnUnit {
   readonly model: string;
   readonly skin: number;
+  readonly architecture: number;
 }
 
 /** The firmware and skin a judged remote stated. */
@@ -854,7 +862,7 @@ async function agreeUnobserved(
 
   tell(1)({ kind: 'phase', phase: 'identify' });
 
-  const remote = new HarmonyRemote(await run.open(), { architecture: 14 });
+  const remote = new HarmonyRemote(await run.open(), { architecture: unit.architecture });
 
   try {
     const version = await judged(remote, run, unit);
