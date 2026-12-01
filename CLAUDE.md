@@ -510,9 +510,10 @@ refuses an odd count everywhere; `HARMONY_ODD_READ_EXPERIMENT` is the named door
 rather than a source edit. **The cause is the count's parity and not the shape of the final chunk**,
 `reference/usb-protocol/commands.md`, and that matters because the reason is what a session reasons from
 when it asks whether some other read shape is safe: the rail was right while its stated reason was the
-dead one. And a Harmony One occasionally strands after sitting idle on USB: a battery pull clears it, and the
-one case measured was its first command dropped, which a retry cleared,
-`reference/remotes/harmony-one/behaviour.md`.
+dead one. And a Harmony One occasionally strands after sitting idle on USB: a battery pull clears it,
+`reference/remotes/harmony-one/behaviour.md`. **The first report after a remote's USB layer starts goes
+unanswered** on every build read, and asking again usually clears it, so `getVersion` and the file protocol's
+ping each resend once to a remote that has never answered, `reference/usb-protocol/transport.md`.
 
 **`probe-remote` holds the measurements behind both**, and `recovering-a-remote` holds what a restore
 would consist of per architecture: safe mode, the bootloader, the flash programmer, the EEPROM latch

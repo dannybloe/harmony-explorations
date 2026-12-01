@@ -253,7 +253,8 @@ R54 to R57. The first target is devices that already exist in the catalogue; lea
   - [x] 8.4.6 The Harmony 300 and 350: the file family's learn rail applied and the bench's learn reaching both; the 300 learned the KPN's Channel Up, agreeing with the 650's within 1 microsecond, so it has a learning receiver (`docs/test-notes/harmony-300.md`); the 350 learned the same key, agreeing within 1 microsecond, so it has one too (`docs/test-notes/harmony-350.md`); both runs read by a test, R54 met on both
   - [ ] 8.4.7 The Harmony Touch: read what its patch could not, the capture's end and the device control on `/ir/ir_cap`, before any rail; the 525, 515, 555, 880, 885 and 785 are outside the first release and parked, their reading in the reference and the 525 and 515's rail patch in the lab
   - [ ] 8.4.8 Why the Flirc hears half the 650's learned 56 kHz frames broken where the KPN box takes them; the monitor's verdict on a learned code fails on it
-  - [ ] 8.4.9 The first request after a remote is put on the cable goes unanswered on the 650, 665, 300 and 350, so the first Start learning fails and the second runs; the 600, 700 and spare One answered theirs. Find why before a person meets it in FreeHarmony (`docs/test-notes/harmony-350.md`)
+  - [x] 8.4.9 The first request after a remote is put on the cable goes unanswered: the remote's USB layer drops the first report after it starts, read in the One's 3.4, the 600's and 650's 0.2, the 650's 0.4, the 665's 0.5, the 700's 2.8 and the 350's 1.4.0; the file protocol's opening ping now resends once as `getVersion` does (`reference/usb-protocol/transport.md`)
+  - [ ] 8.4.10 Why a resend on the same connection also went unanswered on the 650 and 665 while a new connection answered: a bench run counting attempts per connection after a replug
 
 ## 9. Settings
 
