@@ -681,6 +681,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-activity-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 31, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts",
+    title: "TV kijken's Channel Up given the sequence Twice Mute sent the LG TV's Mute twice, two presses of two frames named so by the build alone, 324 ms apart start to start with a silence of 214 ms between them",
+    bench: ["packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts", "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
+  },
+  {
     requirement: 31, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-activity-add.test.ts",
     title: "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding",
@@ -691,6 +697,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-touch/touch-setup.test.ts",
     title: "a whole setup composes and reads back: devices from their catalogue record with what the person chose, maps in the ordered form, an activity with the favourites, a channel step and a sequence",
     bench: ["packages/bench/test/harmony-touch/touch-activity-runs.test.ts", "packages/bench/test/harmony-touch/touch-setup-runs.test.ts", "docs/test-notes/harmony-touch.md"],
+  },
+  {
+    requirement: 32, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts",
+    title: "the KPN's Channel Up in device mode given nothing sent nothing, no press and no frame in its step, and its Channel Down beside it sent the KPN's own ChannelDown, one press of four frames",
+    bench: ["packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts", "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
   },
   {
     requirement: 32, models: ["harmony-one"],

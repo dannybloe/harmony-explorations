@@ -194,7 +194,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 40. Not known to be possible: 2.
+Not there yet: 38. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -220,8 +220,6 @@ Not there yet: 40. Not known to be possible: 2.
 
 ### Keys and screens
 
-* **R31** Change what a key does in an activity: any command of its devices, a sequence, or nothing. *A document gives an activity's key a command of any of its devices, a sequence of the activity's or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; a key given another device's command and a key given nothing were heard on a unit as chosen; a key given a sequence was heard on a unit as chosen, TV kijken's Channel Up sending its sequence of the LG TV's Mute twice, built from a document; no test reads that run yet.*
-* **R32** Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. *A document gives a device's own key another device's command or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; a device mode key given another device's command was heard on a unit as chosen; a device mode key given nothing was heard on a unit as chosen, the KPN's Channel Up sending nothing and its Channel Down its own code; no test reads that run yet.*
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *Device mode maps compose and composed pages sent on the 650, but no test note shows every key and page.*
 * **R34** Put commands on an activity's screen, labelled and ordered, across pages. *An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, and an activity screen a document states was paged and its entry used on the 650, opening a subscreen, but no test note compares its labels and pages with what the 650 drew. An icon or a colour circle an entry states is not built, since the family draws text only.*
 * **R41** Show every screen as the remote will draw it, before writing. *Every screen renders, but no test note compares a render with what the 650 drew.*
