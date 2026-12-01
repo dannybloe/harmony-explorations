@@ -96,7 +96,8 @@ not checked[^unchecked].
 its Product Specification[^x-manual]. **Its 2.5 and 2.8 builds learn as the Harmony 650's 0.2 does**: the session,
 the capture and the reports are the same instructions with their data moved, so the 650's sender and reader serve
 it, [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#the-same-session-on-every-build-read)[^t-learn].
-A learn on a 700 is not checked[^unchecked].
+**A 700 on 2.8 learns through this library**: a code learned off its own remote agrees with a Harmony 650's capture
+of the same key[^r-700-learn].
 
 ## Not checked
 
@@ -121,3 +122,4 @@ A learn on a 700 is not checked[^unchecked].
 [^s382]: Measured in configurations. [Section 382](../../../docs/findings.md#s382)
 [^s340]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-700-learn]: Measured on a unit. A Harmony 700 on 2.8 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 10 microseconds.

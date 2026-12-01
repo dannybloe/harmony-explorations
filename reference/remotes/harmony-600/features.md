@@ -116,8 +116,8 @@ checked[^unchecked].
 "IR Learning Yes (Up to 200 Khz)", through the "Learn IR" feature of Logitech's software, manual page 20
 and Product Specification[^x-manual]. **Its 0.2 build learns as the Harmony 650's does**: the session, the capture
 and the reports are the 650's 0.2 byte for byte, so the 650's sender and reader serve it,
-[the platform's usb page](../../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn]. A learn on a
-600 is not checked[^unchecked].
+[the platform's usb page](../../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn]. **A 600 on 0.2 learns through
+this library**: a code learned off its own remote agrees with a Harmony 650's capture of the same key[^r-600-learn].
 
 ## Not checked
 
@@ -149,3 +149,4 @@ and the reports are the 650's 0.2 byte for byte, so the 650's sender and reader 
 [^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)
 [^s340]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-600-learn]: Measured on a unit. A Harmony 600 on 0.2 learning a KPN code from the box's own remote, two of three presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 3 microseconds.

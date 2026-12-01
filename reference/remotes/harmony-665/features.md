@@ -21,16 +21,16 @@ and 700. The other columns come from the same table as the 700's, whose sources
 **Its 0.5 build learns as the Harmony 650's 0.2 does**: the session, the capture and the reports are the same
 instructions with their data moved, at the addresses the Harmony 650's 0.4 holds them, so the 650's sender and reader
 serve it, [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#the-same-session-on-every-build-read).[^t-learn]
-Its setup manual says nothing of learning, and whether the 665 carries the receiver the firmware listens on is not
-checked.[^unchecked]
+Its setup manual says nothing of learning, **and it has the receiver**: a 665 on 0.5 learns through this library, a
+code learned off its own remote agreeing with a Harmony 650's capture of the same key.[^r-665-learn]
 
 ## Not checked
 
 * The device limit, against what the remote runs.[^unchecked]
-* Whether a 665 has a learning receiver, and a learn on one.[^unchecked]
 * Activities, favourites, help, delays and the remote's own settings on this model.[^unchecked]
 
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-665-learn]: Measured on a unit. A Harmony 665 on 0.5 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 1 microsecond.

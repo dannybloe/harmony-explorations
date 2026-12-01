@@ -328,3 +328,22 @@ the lab's `work/activity-keys-665/h665-activity-keys.json`, synced through the a
 The infrared test `665-activity-keys`, run `20261126T125549Z-ir-test-harmony-665-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
 activity the document put on it**: Watch TV Muziek and Listen to Music TV kijken, where the test setup's types put
 TV kijken and Muziek on them. The build and the journals are beside the document.
+
+## The first learn, the KPN's Channel Up, 1 December 2026
+
+The 665 joined the learn units after its 0.5 build was read to run the 650's learn session at the 650's 0.4 addresses,
+decision 61; its manual says nothing of learning, so this run was also the check that it has a learning receiver. The
+bench test `packages/bench/irtests/done/665-learn-kpn-channel-up.json`, "Harmony 665 learning the KPN's Channel Up", one
+learn step, the KPN box's own remote held close to the 665; run
+`reads/20261201T162227Z-ir-test-harmony-665-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T162246Z-h665-learn-run.json` with its two session files and journal. The unit reported firmware 0.5,
+skin 75.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 97 learn reports | 56291 Hz, 205 flashes and pauses, six frames |
+| 2 | 72 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+
+**It has the receiver**: both presses were heard and agree on their first frame, and press 2, the shorter, is kept.
+Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by
+`capturesAgree`: 137 flashes and pauses each, the first frames within 1 microsecond, the same carrier.
