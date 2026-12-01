@@ -30,10 +30,12 @@ id is shared.[^t-harmony-665]
 
 ## Learning a code
 
-**This library's sender serves the 0.5 build, and its rail lets no session through on a 665 yet**: 0.5 runs the
+**This library's sender serves the 0.5 build, and its rail lets a session through on it**: 0.5 runs the
 0.2 build's session with its data moved, at the 650's 0.4 addresses,
 [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#the-same-session-on-every-build-read)[^t-learn],
-and the rail names other builds. This said not sent by this library<!--superseded--> before 0.5 was read. A learn is
+and the rail names 0.5 among the builds it lets a session through on, for the unit record the caller names; a 665 on
+0.5 learns this way, [its features page](features.md#learning). This said not sent by this library<!--superseded-->
+before 0.5 was read, and that the rail named other builds<!--superseded--> until it named 0.5. A learn is
 the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 665 with the Harmony 700's template, skin 66's,
 which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart

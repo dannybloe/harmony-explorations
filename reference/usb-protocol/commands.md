@@ -799,16 +799,17 @@ client waits after the stop because stopping can restart the remote[^s91b].
 `0x80` and reads until `0xF0 0x70`, and closes a session it opened with the stop whatever went wrong; the reader
 turns the reports into a carrier and flashes and pauses, refusing a stream that lost a report or words or does not
 open on the carrier's three words. The rail, `assertLearnAllowed` in `packages/usb/src/rails.ts`, lets the two reports
-through, byte for byte and no others, on the builds the session was read in, behind a switch of its own on top of
-the one every write needs, and `HarmonyRemote` authorises each only after it; the two stay off the transport's
-list of reads. **The session is bracketed as MyHarmony brackets it**: start learn, `0xA3 0x0A 0x07 0x00`, goes
+and the two that bracket them, below, through, byte for byte and no others, on the builds the session was read in,
+behind a switch of its own on top of the one every write needs, and `HarmonyRemote` authorises each only after it;
+the four stay off the transport's list of reads. **The session is bracketed as MyHarmony brackets it**: start learn, `0xA3 0x0A 0x07 0x00`, goes
 first and its first report has to be `0xF0 0xA0`, and stop learn, `0xA3 0x0A 0x08 0x00`, goes once the stop's
 `0xF0 0x70` has been read or the stop went unanswered, read until `0xF0 0xA0`. On the 650's 0.2 build neither touches
 the session, and stop learn sent inside one would never be answered,
 [the architecture's usb.md](../architectures/harmony-600-650-700/usb.md#learning-a-code)[^t-learn]. The rail lets
-those two through only once its widening is applied, which is a separate step; a caller can leave them out, since
-the session itself needs only `0x70` and `0x80`[^s91][^t-learn]. This said entries 7 and 8 had no sender
-until the reading of what they do.
+those two through as well, byte for byte, and judges bytes rather than order, so stop learn's place after the stop is
+the session's to keep; this said the rail let them through only once a widening was applied<!--superseded-->,
+which it has been. A caller can leave them out, since the session itself needs only `0x70` and
+`0x80`[^s91][^t-learn]. This said entries 7 and 8 had no sender until the reading of what they do.
 
 ## A configuration write, in order
 

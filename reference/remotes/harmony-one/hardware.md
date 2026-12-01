@@ -60,7 +60,7 @@ the page register and the small register file at external `0x020020`. Two things
 |---|---|
 | infrared transmitters | 2[^x-one-manual] |
 | range | "Up to 65ft"[^x-one-manual] |
-| learning | "Yes (Up to 200 Khz)"[^x-one-manual]. Learning on a One is not checked |
+| learning | "Yes (Up to 200 Khz)"[^x-one-manual]. A One on 3.4 learns, [features.md](features.md#learning) |
 | core clock | 4 MIPS, tied to the infrared carrier arithmetic[^s32][^s74] |
 | size and weight | 8.75 x 2.3 x 1.3 inch, 6 oz with the battery installed[^x-one-manual] |
 

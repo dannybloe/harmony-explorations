@@ -41,7 +41,7 @@ the Harmony One reads as its charger input[^s105], and the Harmony 650 as its ga
 |---|---|---|
 | infrared transmitters | 2 | [^x-manual] |
 | range | up to 50 ft | [^x-manual] |
-| learning | yes, up to 200 kHz, "Any IR Device"; learning on a 700 not checked | [^x-manual], [^unchecked] |
+| learning | yes, up to 200 kHz, "Any IR Device"; a 700 on 2.8 learns, [features.md](features.md#learning) | [^x-manual] |
 | keypad backlight | yes, **white**, where the Harmony 650's manual says yellow | [^x-manual] |
 | a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 700 compiles state as 3, 5, 10 and 32, where the 600's state 1, 3, 5 and 32 and the 650's 10, 20, 8 and 32; the 700's also carry group 6's curve in group 5 | [^s347] |
 | how the 2.8 build drives it | `LATG` bit 0 by pulses, cleared at level 0. **Which light it is is not established** | [^s392] |

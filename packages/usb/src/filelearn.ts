@@ -24,10 +24,12 @@
  * the same rules over other bytes, and two copies of them would drift. So this module says which bytes and nothing
  * else.
  *
- * **Nothing here is permission to send.** The open of `/ir/ir_cap` is not on `INERT_PATHS` and device control is
- * not a read, so the transport `openFileBasedRemote` returns refuses both: on a remote opened that way the session
- * ends at the guard's refusal of the open, before the remote is sent anything. Against a fake transport the dialect
- * runs with no rail, which is how it is tested.
+ * **The dialect is not permission to send.** The open of `/ir/ir_cap` is not on `INERT_PATHS` and device control is
+ * not a read, so the transport `openFileBasedRemote` returns refuses both as reads. They pass only by the guard's
+ * learn route, `onTheFileLearnRoute`, once `runFileLearnSession` below has judged each by `assertFileLearnAllowed` and
+ * authorised exactly its bytes, with both of the learn's switches set; a session run over that transport any other
+ * way ends at the guard's refusal of the open, before the remote is sent anything. Against a fake transport the
+ * dialect runs with no rail, which is how it is tested.
  */
 import {
   FILE_CLOSE,

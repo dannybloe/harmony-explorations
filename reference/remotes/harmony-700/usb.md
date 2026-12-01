@@ -62,11 +62,13 @@ for the 700's 2.8 image and the Harmony 600's 0.2.
 
 ## Learning a code
 
-**This library's sender serves the 2.5 and 2.8 builds, and its rail lets no session through on a 700 yet**: both
+**This library's sender serves the 2.5 and 2.8 builds, and its rail lets a session through on both**: both
 builds run the 0.2 build's session with their data moved,
 [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#the-same-session-on-every-build-read)[^t-learn],
-and the rail names the 0.2 builds alone. This said not sent by this library<!--superseded--> before those builds were
-read. A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
+and the rail names them among the builds it lets a session through on, for the unit record the caller names; a 700
+on 2.8 learns this way, [its features page](features.md#learning). This said not sent by this
+library<!--superseded--> before those builds were read, and that the rail named the 0.2 builds
+alone<!--superseded--> until it named these two. A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 700 with its own template, skin 66's,
 which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart
 command's start and stop learn entry points, which on this model start the "Ready to learn" screen and then

@@ -82,7 +82,8 @@ differs is the remote's own half:
 |---|---|---|---|---|---|---|
 | One 3.4 | `0x26556` | `0x267CA` | `0x26C78` | `0x28CAC` | `0x2B430` to `0x2B818` | `0x284` |
 
-Whether the One's screen changes while a session is open, and a learn on a One, are not checked[^unchecked].
+Whether the One's screen changes while a session is open is not checked[^unchecked]. A One on 3.4 learns through
+this library, [the One's features page](../../remotes/harmony-one/features.md#learning).
 
 ## Not checked
 
@@ -90,7 +91,7 @@ Whether the One's screen changes while a session is open, and a learn on a One, 
   of `0xFFF8`, since `packages/usb` never sends one[^unchecked].
 * Whether a byte of data memory has ever been written to a Harmony One through `WRITE_MISC` selector
   `0x07`, the one open path no archive section records as sent[^unchecked].
-* A learn on a Harmony One, and what its screen shows while a session is open[^unchecked].
+* What a Harmony One's screen shows while a session is open[^unchecked].
 
 [^s94]: Read in the firmware. [Section 94](../../../docs/findings.md#s94)
 [^s96]: Read in the firmware. [Section 96](../../../docs/findings.md#s96)

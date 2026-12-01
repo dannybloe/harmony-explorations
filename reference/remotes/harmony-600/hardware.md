@@ -33,7 +33,7 @@ which the 600 shares key for key with the 650 and 700. This page states what the
 | | value | evidence |
 |---|---|---|
 | infrared transmitters | 2, range up to 50 ft | [^x-manual] |
-| learning | yes, up to 200 kHz, "Any IR Device"; learning on a 600 is not checked | [^x-manual] |
+| learning | yes, up to 200 kHz, "Any IR Device"; a 600 on 0.2 learns, [features.md](features.md#learning) | [^x-manual] |
 | keypad backlight | yes, **white**, where the Harmony 650's manual says yellow | [^x-manual] |
 | a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 600 compiles state as 1, 3, 5 and 32 where the 650's state 10, 20, 8 and 32 and the 700's 3, 5, 10 and 32; it is the one group in which the 600's and 650's differ. On the 0.2 build it drives `LATG` bit 0 by a PWM on `CCP3`, its duty from 32 less the level, one of the four levels for each of the light states 2 to 5 and level 0 for states 0 and 1. Which light it is is not established | [^s347], [^s392] |
 | size and weight | 8.75 by 2.3 by 1.3 inch, 6 oz with battery installed, the same figures as the 650 and 700 manuals give | [^x-manual] |

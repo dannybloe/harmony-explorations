@@ -94,14 +94,14 @@ on transition[^s327]; how this architecture interprets it is **not read**.
 **Its application 1.4 learns as the Harmony 650's 0.2 does, over the file protocol**: the same capture and the same
 reports, started by the first read of the file `/ir/ir_cap` and stopped by a device control on it, so the 650's
 reader serves it once it is told where the reports' sequence starts, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code).[^t-filelearn]
-Its setup guide says nothing of learning, and whether the Harmony 350 carries the receiver the firmware listens on is not
-checked.[^unchecked]
+Its setup guide says nothing of learning, **and it has the receiver**: a 350 on 1.4.0 learns through this library, a
+code learned off a device's original remote agreeing with a Harmony 650's capture of the same key.[^r-350-learn] This said whether
+it carries the receiver was not checked<!--superseded--> until a learn on a unit.
 
 ## Not checked
 
 * The device and activity limits as the remote enforces them.
-* A learn on a unit, whether its board carries the learning receiver, and any setting beyond those Logitech's service
-  lists.
+* Any setting beyond those Logitech's service lists.
 
 [^t-models]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
@@ -119,3 +119,4 @@ checked.[^unchecked]
 [^unchecked]: Not checked.
 [^t-350-held-key-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^r-350-learn]: Measured on a unit. A Harmony 350 on 1.4.0 learning a KPN code from the box's own remote over the file protocol, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 1 microsecond.

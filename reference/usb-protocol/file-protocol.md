@@ -190,6 +190,8 @@ builds of application 1.4[^t-filelearn]:
 * the reports are the command protocol's `0x90` learn reports from the same capture, and **their sequence runs on
   from the protocol's own counter**: the first carries the high nibble of the read reply's sequence byte plus one,
   `0x80` taking its place past `0xBF`, so a reply carrying `0x80` starts them at 9, and the missed count starts at 0;
+  on a Harmony 300 and a Harmony 350 on 1.4.0 the learn reports started at 9, as the read's reply gave it, in both
+  sessions of a learn on each, and counted from 0 they are out of sequence from the first[^t-first-learns];
 * device control `0x06` with `0x06` on the handle answers `0xF0 0x70`, the command protocol's stop answer, and
   ends the session; on any other file the same request answers the read terminator;
 * while the session runs the four output pins a send switches are held low, and it ends too when the bus suspends.
@@ -201,15 +203,25 @@ it captures first and then sends the whole code at once in the same reports, the
 ones after the code up to sequence 10, [the Touch's names](../architectures/harmony-touch/api/names.md#irir_cap-which-learns-a-code)[^r-touch-learn-link].
 What ends its capture and what the device control does there are not read[^unchecked].
 
-**The sender exists and the guard refuses it.** `fileLearnDialect` in `packages/usb/src/filelearn.ts` gives the
-session's four requests and tells their answers apart, and `runLearnSession` runs it as it runs the command
-protocol's session[^t-filelearn]. The open is not on `INERT_PATHS`, since reading the name starts something, and the
-device control is not on the read allow list, `FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`, so the
-transport `openFileBasedRemote` returns refuses the open and the remote is sent nothing. Letting it through needs a
-route of its own in the guard, as the Harmony Touch's test switch has one: the one name, mode `R`,
-the read and that one device control on its handle, behind a flag of its own on top of the write flag, with a
-list of its own of the architectures a learn was performed on. **On a Harmony Touch the name's handler has to be
-read first**, as every new name on that model's read only route was before it was opened[^unchecked].
+**The sender exists, and the guard lets it through on a route of its own.** `fileLearnDialect` in
+`packages/usb/src/filelearn.ts` gives the session's four requests and tells their answers apart, and
+`runLearnSession` runs it as it runs the command protocol's session[^t-filelearn]. The open is not on `INERT_PATHS`,
+since reading the name starts something, and the device control is not on the read allow list,
+`FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`, so on their own the transport `openFileBasedRemote`
+returns refuses both. A learn passes by a route of the guard's own, as the Harmony Touch's test switch has one:
+`assertFileLearnAllowed` in `packages/usb/src/rails.ts` judges each of the four requests, the open of the one name
+with mode `R`, the read and the one device control on the handle the open answered, and the close, byte for byte, and
+passes them only with `HARMONY_LEARN=1` on top of `HARMONY_ENABLE_WRITES=1`, on an architecture of its own list,
+`ARCHITECTURES_WITH_A_FILE_LEARN_TARGET`, which names 16, on build 1.4.0 as the identity file states it, and for a
+remote whose `/sys/guid` matches the unit record the caller names. The learn authorises each request after the rail
+has passed it, and the guard's learn route takes only the four's shapes, so the open and the device control reach a
+remote by that route alone; the read and the close are reads, which the guard passes as it passes any[^t-filelearn][^d61]. **A Harmony 300 and a Harmony 350
+learn this way**, each with a learning receiver,
+[the 300's learning](../remotes/harmony-300/features.md#learning) and
+[the 350's](../remotes/harmony-350/features.md#learning). This paragraph said the remote is sent
+nothing<!--superseded--> until the route was built. **On a Harmony Touch the name's handler has to be read first**,
+as every new name on that model's read only route was before it was opened, and the rail's list does not name its
+architecture[^unchecked].
 
 ## Not checked
 
@@ -247,4 +259,6 @@ read first**, as every new name on that model's read only route was before it wa
 [^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close; and its learn action, which for this protocol drops the first packet of the first read and parses the rest as the command protocol's reports.
 [^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-filelearn]: Read in the firmware. [The test](../../packages/usb/test/write/filelearn.test.ts)
+[^t-first-learns]: Measured on a unit. [The test](../../packages/bench/test/learning/first-learns-runs.test.ts)
 [^r-touch-learn-link]: Read in the firmware. The Harmony Touch's native program, build 4.15.330, `/ir/ir_cap`'s read handler at `0x18350`.
+[^d61]: Chosen by this project. [Decision 61](../../docs/decisions.md#d61)

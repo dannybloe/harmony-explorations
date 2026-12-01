@@ -12,10 +12,13 @@ key, with different printing, stated there too.
 | USB socket | a cable to a computer for setup and sync[^x-manual] |
 | device keys | "Each Device button will light up when an IR command is being sent"[^x-manual] |
 
+It has a learning receiver, which its setup guide does not mention: a learn through it caught a code,
+[features.md](features.md#learning).
+
 ## Not checked
 
 * The processor and storage parts, the RAM size.
-* Infrared transmitters, range, learning, backlight, size and weight: the guide is a setup guide and
-  states none of them.
+* Infrared transmitters, range, backlight, size and weight: the guide is a setup guide and states none
+  of them.
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 350 setup guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf)

@@ -97,7 +97,8 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
 ## Not checked
 
 * `bcdDevice` as the bus reports it on the 650 and 700[^unchecked].
-* Learning a code on a unit but the Harmony 650 on 0.2, [below](#learning-a-code)[^unchecked].
+* Learning a code on a unit on the Harmony 650's 0.4 or the Harmony 700's 2.5, the two builds the rail names that no
+  learn has run on, [below](#learning-a-code)[^unchecked].
 * The settings read and write on the 650 and 700[^unchecked].
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent[^unchecked].
@@ -215,7 +216,8 @@ host what it heard, as times. What follows is the session as the firmware runs i
 build, whose learning code is the Harmony 600's 0.2 byte for byte[^r-learn-same-600]. **The Harmony 650's 0.4, the
 Harmony 665's 0.5 and the Harmony 700's 2.5 and 2.8 run the same session**: the same instructions with their data
 moved, [below](#the-same-session-on-every-build-read)[^t-learn]. What was measured on a unit says so in its footnote,
-and every measurement is the Harmony 650's on 0.2.
+and every measurement in this section is the Harmony 650's on 0.2; a learn on the 600, the 665 and the 700 is each
+model's features page.
 
 **The receiver listens only while a session is open.** `0x70` sets the command state to 5, the learning state,
 and the remote's main loop, seeing it, hands over to a loop of the session's own. That loop drives a port pin low,

@@ -31,13 +31,16 @@ control[^s264].
 
 ## Learning a code
 
-**Not let through by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
+**This library learns through it.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
 control and closed, the capture coming back as the command protocol's learn reports,
 [learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the 300 with its skin 78 template, the same four requests as the Harmony 350 and Harmony Touch's[^r-client-learn].
 **Its firmware runs the command protocol's session behind that file**: the first read starts it, device control
 `0x06` with `0x06` ends it with `0xF0 0x70`, and the reports run on from the read reply's sequence. This library
-builds the four requests, and the guard refuses the open, so nothing reaches a remote[^t-filelearn]. Whether its
-board carries the receiver the capture listens on, and a learn on a unit, are not checked[^unchecked].
+builds the four requests, and its rail lets the open and the device control, which are not reads, reach a remote on
+build 1.4.0 for one whose `/sys/guid` matches the unit record the caller names, behind a switch of its own on top of
+the write switch, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code)[^t-filelearn][^d61]. A 300 has the receiver and
+learns this way, [its features page](features.md#learning). This said the guard sent a remote nothing of a
+learn<!--superseded--> until the rail's route was built.
 
 ## Not checked
 
@@ -50,3 +53,4 @@ board carries the receiver the capture listens on, and a learn on a unit, are no
 [^unchecked]: Not checked.
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 78, model 78, architecture 16: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close; its list of remotes gives skins 78 and 79 that template.
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^d61]: Chosen by this project. [Decision 61](../../../docs/decisions.md#d61)

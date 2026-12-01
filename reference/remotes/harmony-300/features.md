@@ -71,14 +71,15 @@ order they were typed in is not what the keys hold[^t-noscreen-favourites].
 **Its application 1.4 learns as the Harmony 650's 0.2 does, over the file protocol**: the same capture and the same
 reports, started by the first read of the file `/ir/ir_cap` and stopped by a device control on it, so the 650's
 reader serves it once it is told where the reports' sequence starts, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code).[^t-filelearn]
-Its setup guide says nothing of learning, and whether the Harmony 300 carries the receiver the firmware listens on is not
-checked.[^unchecked]
+Its setup guide says nothing of learning, **and it has the receiver**: a 300 on 1.4.0 learns through this library, a
+code learned off a device's original remote agreeing with a Harmony 650's capture of the same key.[^r-300-learn] This said whether
+it carries the receiver was not checked<!--superseded--> until a learn on a unit.
 
 ## Not checked
 
 * The device limit as the remote enforces it.
 * Whether the Watch TV shortcut is an activity in the file.
-* A learn on a unit, whether its board carries the learning receiver, and any setting.
+* Any setting.
 
 [^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
@@ -92,3 +93,4 @@ checked.[^unchecked]
 [^t-harmony-350-slots-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_slots.py)
 [^t-noscreen-favourites]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^r-300-learn]: Measured on a unit. A Harmony 300 on 1.4.0 learning a KPN code from the box's own remote over the file protocol, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 1 microsecond.
