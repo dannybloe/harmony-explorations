@@ -433,3 +433,24 @@ prove it. The last Off sent one frame of the Philips and nothing of the Denon be
 map, where the power key sends the Philips's own power code alone, so nothing was cut off. The run is the lab's
 `reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json`; the test is
 `packages/bench/irtests/done/300-held-input.json`. The unit holds this setup.
+
+## The first learn, the KPN's Channel Up, 1 December 2026
+
+**The 300 has a learning receiver**, which nothing written down said: its 1.4 runs the 650's learn session behind
+`/ir/ir_cap`, read in its firmware, and the file family's learn rail, `assertFileLearnAllowed`, lets the four requests
+through for this unit, decision 61. The bench test `packages/bench/irtests/done/300-learn-kpn-channel-up.json`, "Harmony
+300 learning the KPN's Channel Up", one learn step, the KPN box's own remote held close to the 300; run
+`reads/20261201T164713Z-ir-test-harmony-300-learning-the-kpn-s-channel-up.json`, learn run
+`reads/20261201T164724Z-h300-learn-run.json` with its two session files and journal. The unit was read as the recorded
+`h300`, firmware 1.4.0, skin 79. A journal from a few seconds before, `reads/20261201T164716Z-h300-learn-journal.txt`,
+holds only its opening line: that run stopped before its first session, cause not recorded.
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 83 learn reports | 56478 Hz, 171 flashes and pauses, five frames |
+| 2 | 70 learn reports | 56291 Hz, 137 flashes and pauses, four frames |
+
+The two presses agree on their first frame and press 2, the shorter, is kept. Against the 650's kept capture of the
+same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137 flashes and pauses each, the
+first frames within 1 microsecond, the same carrier. At the bench the key had to be pressed several times, as reported
+there; how many presses each session saw before it heard one is not recorded.
