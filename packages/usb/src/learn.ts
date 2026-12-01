@@ -59,7 +59,10 @@ export class LearnError extends Error {}
  * opened this one, and its words, each a number of microseconds.
  */
 export interface LearnReport {
-  /** The high nibble of the second byte: 0 for a session's first report and one more for each after, modulo 16. */
+  /**
+   * The high nibble of the second byte: one more for each report after the first, modulo 16. The first carries 0 on
+   * the command protocol and a number the read's reply gives on the file protocol, `firstFileLearnSequence`.
+   */
   readonly sequence: number;
   /**
    * The low nibble of the second byte: how many times the remote found neither buffer free, up to 15. Each time it
@@ -166,6 +169,16 @@ export const LONGEST_PERIOD_US = 60;
 /** Half of the piece the remote spells a time past sixteen bits in, `0x8000`, always followed by a zero word. */
 const PIECE = 0x8000;
 
+/** What `captureOfReports` is told beside the reports. */
+export interface CaptureOptions {
+  /**
+   * The sequence the first report carries, 0 unless given: 0 on the command protocol, where the session's start clears
+   * the counter, and on the file protocol the number `firstFileLearnSequence` takes from the read's reply, since there
+   * the counter runs on from the protocol's own. A session states it, `LearnSession.firstSequence`.
+   */
+  readonly firstSequence?: number | undefined;
+}
+
 /**
  * The capture a session's learn reports make, in the order they were read. Throws `LearnError`, naming the cause,
  * when they do not make one.
@@ -189,14 +202,21 @@ const PIECE = 0x8000;
  * the receiver caught the code after its start or heard something else first; a first flash of a single edge, which
  * measures no carrier; and a pause that comes out negative.
  */
-export function captureOfReports(reports: readonly LearnReport[]): LearnCapture {
+export function captureOfReports(
+  reports: readonly LearnReport[],
+  options: CaptureOptions = {},
+): LearnCapture {
 
   if (reports.length === 0) throw new LearnError('the session brought no learn report: nothing was heard');
 
+  const first = options.firstSequence ?? 0;
+
   reports.forEach((report, at) => {
-    if (report.sequence !== at % 16) {
+    const due = (first + at) % 16;
+
+    if (report.sequence !== due) {
       throw new LearnError(
-        `report ${at} carries sequence ${report.sequence} where ${at % 16} was due, so a report is missing`,
+        `report ${at} carries sequence ${report.sequence} where ${due} was due, so a report is missing`,
       );
     }
 
@@ -309,6 +329,60 @@ export interface LearnChannel {
   read(timeoutMs: number): Promise<Uint8Array | undefined>;
 }
 
+/**
+ * A request sent around a session, before its start or after its stop, and how its answer is told from anything else
+ * read meanwhile.
+ */
+export interface LearnBracketStep {
+  request(): Uint8Array;
+  /** True for the report that answers the request as it should be answered. */
+  answers(report: Uint8Array): boolean;
+}
+
+/**
+ * What a session is sent and how what comes back is told apart, which is all that differs between the protocols a
+ * Harmony learns over. **The session in between is one**: the remote sends `0x90` learn reports of its own accord
+ * until it is stopped, and answers the stop `0xF0 0x70`, on the command protocol and on the file protocol alike,
+ * `reference/usb-protocol/file-protocol.md`, "Learning a code". So `runLearnSession` holds every rule about waiting,
+ * stopping and a channel that fails once, and a dialect says only which bytes carry each step.
+ *
+ * * `enter`, sent first, and the session goes no further unless the first report read answers it. On the command
+ *   protocol it is start learn, which brings up the "Ready to learn" screen; on the file protocol the open of the
+ *   capture file, whose answer names the handle every later request carries. The session's steps call it start learn
+ *   on either.
+ * * `start` opens the session and `stop` asks for its end.
+ * * `leave`, sent once the stop has been answered or has gone unanswered: stop learn, or the close of the handle.
+ * * `aside` takes a report that is neither a learn report nor the stop's answer and says whether it is one of the
+ *   dialect's own, so that it is not kept with the reports nobody expected, `LearnSession.other`.
+ * * `firstSequence` is the sequence the session's first learn report is due to carry, once the dialect knows it.
+ */
+export interface LearnDialect {
+  readonly enter?: LearnBracketStep;
+  start(): Uint8Array;
+  stop(): Uint8Array;
+  readonly leave?: LearnBracketStep;
+  aside?(report: Uint8Array): boolean;
+  firstSequence?(): number | undefined;
+}
+
+/**
+ * The command protocol's session, the Harmony One's and the Harmony 600, 650, 665 and 700's: `0x70` and `0x80`, and
+ * around them, unless `learnEntries` is false, the restart command's start learn and stop learn, each answered
+ * `0xF0 0xA0`. Its first report carries sequence 0, since the session's start clears the counter.
+ */
+export function commandLearnDialect(learnEntries = true): LearnDialect {
+
+  const entry = (request: () => Uint8Array): LearnBracketStep => ({ request, answers: isLearnEntryAnswer });
+
+  return {
+    ...(learnEntries ? { enter: entry(startLearnEntryRequest), leave: entry(stopLearnEntryRequest) } : {}),
+    start: startCaptureRequest,
+    stop: stopCaptureRequest,
+    firstSequence: () => 0,
+  };
+
+}
+
 /** How long a learn session waits, and what it tells its caller as it goes. Every time is in milliseconds. */
 export interface LearnOptions {
   /** How long to wait for the first report, which comes when somebody presses a key: 30 seconds. */
@@ -325,6 +399,11 @@ export interface LearnOptions {
    * it: true unless false is given. Without them the remote's screen stays where it was and the session is the same.
    */
   readonly learnEntries?: boolean;
+  /**
+   * What the session is sent and how its answers are told, `commandLearnDialect(learnEntries)` unless given; the file
+   * protocol's is `fileLearnDialect`. Given, it decides the bracket and `learnEntries` is not read.
+   */
+  readonly dialect?: LearnDialect;
   /** How long to wait for the answer to start learn and to stop learn, `0xF0 0xA0`: three seconds. */
   readonly learnEntryWaitMs?: number;
   /** How long one read of the channel waits: 100. */
@@ -445,6 +524,12 @@ export interface LearnSession {
   readonly stopLearn?: 'answered' | 'unanswered' | 'refused';
   /** What the check said when it refused stop learn, in its own words. */
   readonly stopLearnRefusal?: string;
+  /**
+   * The sequence the first learn report was due to carry, as the dialect knew it: 0 on the command protocol, and on the
+   * file protocol the number the read's reply gives; absent when the dialect never learned it. `captureOfReports` is
+   * told it.
+   */
+  readonly firstSequence?: number;
 }
 
 /**
@@ -460,6 +545,11 @@ export interface LearnSession {
  * **Start learn unanswered ends it there**, `start unanswered`: the remote answers the restart command only once its
  * configuration has run the entry, so no answer means it may still hold the command, and a `0x70` sent then would only
  * clear it unanswered. Nothing more is sent.
+ *
+ * **On the file protocol the same rules hold for other bytes**, `fileLearnDialect`: start learn is the open of the
+ * capture file, the start is a read of its handle, the stop is the device control that asks for the end of the file
+ * and stop learn is the close. An open refused or unanswered ends the session as start learn unanswered does, with
+ * nothing open to close.
  *
  * **A channel that fails is an ending and not an error.** Wherever the session writes or reads, what the channel
  * throws is caught once and the session resolves with the ending `disconnected` and `LearnDisconnect`; nothing more is
@@ -493,6 +583,9 @@ export async function runLearnSession(
     signal,
   } = options;
 
+  // The bracket and the requests, the command protocol's unless the caller gave another protocol's.
+  const dialect = options.dialect ?? commandLearnDialect(learnEntries);
+
   const raw: Uint8Array[] = [];
   const rawAtMs: number[] = [];
   const reports: LearnReport[] = [];
@@ -501,7 +594,7 @@ export async function runLearnSession(
   let stoppedEarly = false;
 
   // What the disconnect record needs: where the session stood, what last went out and came in, and when.
-  let phase: LearnPhase = learnEntries ? 'start learn' : 'start';
+  let phase: LearnPhase = dialect.enter === undefined ? 'start' : 'start learn';
   let lastSent: Uint8Array | undefined;
   let lastRead: Uint8Array | undefined;
   let lastReadAt: number | undefined;
@@ -587,17 +680,18 @@ export async function runLearnSession(
 
     if (isLearnStopAnswer(copy)) {
       stopAnswered = true;
-    } else {
+    } else if (dialect.aside?.(copy) !== true) {
       other.push(copy);
     }
 
     return false;
   };
 
-  // Waits for the restart command's answer, `0xF0 0xA0`. With `first`, the first report to come decides, as Logitech's
-  // client checks start learn; without it, every report until that answer is read, as it reads after stop learn.
-  // Anything else read on the way is kept in `other`, since it is no part of the session's capture.
-  const answered = async (first: boolean): Promise<boolean> => {
+  // Waits for the answer to a request around the session: `0xF0 0xA0` to the restart command, the open's or the close's
+  // reply on the file protocol. With `first`, the first report to come decides, as Logitech's client checks start
+  // learn and the open; without it, every report until that answer is read, as it reads after stop learn. Anything
+  // else read on the way is kept in `other`, since it is no part of the session's capture.
+  const answered = async (step: LearnBracketStep, first: boolean): Promise<boolean> => {
     const sent = now();
 
     while (disconnect === undefined && now() - sent < learnEntryWaitMs) {
@@ -605,7 +699,7 @@ export async function runLearnSession(
 
       if (copy === undefined) continue;
 
-      if (isLearnEntryAnswer(copy)) return true;
+      if (step.answers(copy)) return true;
 
       other.push(copy);
 
@@ -624,6 +718,14 @@ export async function runLearnSession(
     return true;
   };
 
+  // The first report's sequence, once the dialect knows it; asked when the session ends, since on the file protocol it
+  // comes with the read's reply, after the start.
+  const firstSequenceOf = (): { firstSequence?: number } => {
+    const first = dialect.firstSequence?.();
+
+    return first === undefined ? {} : { firstSequence: first };
+  };
+
   const ended = (ending: LearnSession['ending']): LearnSession => ({
     ending,
     raw,
@@ -634,16 +736,17 @@ export async function runLearnSession(
     ...(disconnect === undefined ? {} : { disconnect }),
     ...(stopLearn === undefined ? {} : { stopLearn }),
     ...(stopLearnRefusal === undefined ? {} : { stopLearnRefusal }),
+    ...firstSequenceOf(),
   });
 
   // Start learn, the "Ready to learn" screen, before anything of the session. Its refusal is thrown as it came, the
   // remote having been sent nothing.
-  if (learnEntries) {
-    if (!(await send(startLearnEntryRequest()))) return ended('disconnected');
+  if (dialect.enter !== undefined) {
+    if (!(await send(dialect.enter.request()))) return ended('disconnected');
 
     options.onStep?.('start learn');
 
-    const ready = await answered(true);
+    const ready = await answered(dialect.enter, true);
 
     if (disconnect !== undefined) return ended('disconnected');
 
@@ -660,11 +763,13 @@ export async function runLearnSession(
   // open: the session's loop never runs the configuration, so it would never answer, and would not leave. A refusal
   // here is recorded rather than thrown, since the session it follows has run and its reports stand.
   const endLearn = async (): Promise<void> => {
-    if (!learnEntries) return;
+    const leave = dialect.leave;
+
+    if (leave === undefined) return;
 
     phase = 'stop learn';
 
-    const request = stopLearnEntryRequest();
+    const request = leave.request();
 
     try {
       channel.check?.(request);
@@ -679,7 +784,7 @@ export async function runLearnSession(
 
     options.onStep?.('stop learn');
 
-    const back = await answered(false);
+    const back = await answered(leave, false);
 
     if (disconnect !== undefined) return;
 
@@ -690,9 +795,9 @@ export async function runLearnSession(
   // Past start learn, a refusal of `0x70` by the check cannot happen on the same facts, but if it did the remote would
   // be left on "Ready to learn": stop learn goes first, and the refusal is passed on after it.
   try {
-    if (!(await send(startCaptureRequest()))) return ended('disconnected');
+    if (!(await send(dialect.start()))) return ended('disconnected');
   } catch (error: unknown) {
-    if (learnEntries) await endLearn();
+    await endLearn();
 
     throw error;
   }
@@ -728,7 +833,7 @@ export async function runLearnSession(
   phase = 'stopping';
   options.onStep?.('stopping');
 
-  if (!(await send(stopCaptureRequest()))) return ended('disconnected');
+  if (!(await send(dialect.stop()))) return ended('disconnected');
 
   const stopped = now();
 

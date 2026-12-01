@@ -32,10 +32,13 @@ they do not, the descriptor naming the family's base skin and the remote its reg
 
 ## Learning a code
 
-**Not sent by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
-control and closed, the capture coming back as the command protocol's learn reports in the read's data,
+**Not let through by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
+control and closed, the capture coming back as the command protocol's learn reports,
 [learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the 350 with its skin 104 template, the same four requests as the Harmony 300 and Harmony Touch's[^r-client-learn].
-The firmware's handler for the name is not read, so what the remote shows and what else it changes are not known[^unchecked].
+**Its firmware runs the command protocol's session behind that file**: the first read starts it, device control
+`0x06` with `0x06` ends it with `0xF0 0x70`, and the reports run on from the read reply's sequence. This library
+builds the four requests, and the guard refuses the open, so nothing reaches a remote[^t-filelearn]. Whether its
+board carries the receiver the capture listens on, and a learn on a unit, are not checked[^unchecked].
 
 ## Not checked
 
@@ -47,3 +50,4 @@ The firmware's handler for the name is not read, so what the remote shows and wh
 [^s264]: Measured on a unit. [Section 264](../../../docs/findings.md#s264)
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 104, model 104, architecture 16: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close.
 [^unchecked]: Not checked.
+[^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)

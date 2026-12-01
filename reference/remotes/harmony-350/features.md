@@ -89,10 +89,19 @@ this model has not been heard[^unchecked].
 A configuration compiled for a 350 holds one pause of 170 tenths of a second in a list shaped like a power
 on transition[^s327]; how this architecture interprets it is **not read**.
 
+## Learning
+
+**Its application 1.4 learns as the Harmony 650's 0.2 does, over the file protocol**: the same capture and the same
+reports, started by the first read of the file `/ir/ir_cap` and stopped by a device control on it, so the 650's
+reader serves it once it is told where the reports' sequence starts, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code).[^t-filelearn]
+Its setup guide says nothing of learning, and whether the Harmony 350 carries the receiver the firmware listens on is not
+checked.[^unchecked]
+
 ## Not checked
 
 * The device and activity limits as the remote enforces them.
-* Learning, and any setting beyond those Logitech's service lists.
+* A learn on a unit, whether its board carries the learning receiver, and any setting beyond those Logitech's service
+  lists.
 
 [^t-models]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
@@ -109,3 +118,4 @@ on transition[^s327]; how this architecture interprets it is **not read**.
 [^t-noscreen-activity]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenactivity.test.ts)
 [^unchecked]: Not checked.
 [^t-350-held-key-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
+[^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)

@@ -587,7 +587,9 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 well: src/learn.ts reads a learn session's reports into a capture
                                 and runs the session, which ends as `disconnected`, with the moment
                                 and what passed before, when its channel fails, and sends nothing
-                                after; src/learncapture.ts says what a capture holds, its first
+                                after, over the bytes of the command protocol or, from
+                                src/filelearn.ts, those of the file protocol, the Harmony 300
+                                and 350's; src/learncapture.ts says what a capture holds, its first
                                 frame, whether it is a code and whether two agree; src/learnrun.ts
                                 is a learn on a unit the library names, `LEARN_UNITS`, as an
                                 application calls it, a code from two presses that agree,

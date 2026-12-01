@@ -77,13 +77,17 @@ export {
   LONGEST_PERIOD_US,
   LearnError,
   captureOfReports,
+  commandLearnDialect,
   decodeLearnReport,
   isLearnStopAnswer,
   runLearnSession,
 } from './learn.ts';
 export type {
+  CaptureOptions,
+  LearnBracketStep,
   LearnCapture,
   LearnChannel,
+  LearnDialect,
   LearnDisconnect,
   LearnOptions,
   LearnPhase,
@@ -91,6 +95,9 @@ export type {
   LearnSession,
   LearnStep,
 } from './learn.ts';
+// The same session over the file protocol, the Harmony 300 and 350's: the requests that carry it and the sequence its
+// first report carries. Its open and its device control are not reads either, and the guard refuses both.
+export { LEARN_FILE_PATH, LEARN_FILE_STOP, fileLearnDialect, firstFileLearnSequence } from './filelearn.ts';
 // What a capture holds: its first frame, whether it holds a code at all, whether two captures agree, and which of two
 // that agree is kept.
 export {

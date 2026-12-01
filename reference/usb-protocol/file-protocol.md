@@ -181,13 +181,31 @@ the client drops the read's first packet, its reply, and hands every other packe
 control to the same parser it uses for the Harmony One, 600, 650, 665 and 700[^r-client-learn-file]. On the
 Harmony 300 and 350 the name is the one file of their table stored as a stream, neither in flash nor made up on
 request[^t-harmony-350-file-table]; on a Harmony Touch it is a name of its native program that learns an infrared
-code, [the Touch's names](../architectures/harmony-touch/api/names.md)[^t-touch-api-names]. Neither image's
-handler for it is read, so what the open starts, what the remote shows, what ends a session whose host has gone
-and whether anything beyond the capture changes are not known, on either model[^unchecked].
+code, [the Touch's names](../architectures/harmony-touch/api/names.md)[^t-touch-api-names].
 
-**What a sender would need.** The open is not on `INERT_PATHS`, since opening the name starts something, and the
-device control is not on the read allow list, `FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`. So a
-sender needs a route of its own in the guard, as the Harmony Touch's test switch has one: the one name, mode `R`,
+**On the Harmony 300 and 350 the firmware runs the command protocol's session behind that file**, in both models'
+builds of application 1.4[^t-filelearn]:
+
+* **the open starts nothing**; the **first read of the handle starts the session**, once the read's reply has gone;
+* the reports are the command protocol's `0x90` learn reports from the same capture, and **their sequence runs on
+  from the protocol's own counter**: the first carries the high nibble of the read reply's sequence byte plus one,
+  `0x80` taking its place past `0xBF`, so a reply carrying `0x80` starts them at 9, and the missed count starts at 0;
+* device control `0x06` with `0x06` on the handle answers `0xF0 0x70`, the command protocol's stop answer, and
+  ends the session; on any other file the same request answers the read terminator;
+* while the session runs the four output pins a send switches are held low, and it ends too when the bus suspends.
+  Nothing on its path writes the screen, the configuration or the settings.
+
+Logitech's client never needed the first report's sequence, since its parser takes whatever the first report
+carries and refuses a missed count other than 0[^r-client-learn-file]. **On a Harmony Touch the name's handler is
+not read**, so what the open starts there, what the remote shows and what ends a session are not
+known[^unchecked].
+
+**The sender exists and the guard refuses it.** `fileLearnDialect` in `packages/usb/src/filelearn.ts` gives the
+session's four requests and tells their answers apart, and `runLearnSession` runs it as it runs the command
+protocol's session[^t-filelearn]. The open is not on `INERT_PATHS`, since reading the name starts something, and the
+device control is not on the read allow list, `FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`, so the
+transport `openFileBasedRemote` returns refuses the open and the remote is sent nothing. Letting it through needs a
+route of its own in the guard, as the Harmony Touch's test switch has one: the one name, mode `R`,
 the read and that one device control on its handle, behind a flag of its own on top of the write flag, with a
 list of its own of the architectures a learn was performed on. **On a Harmony Touch the name's handler has to be
 read first**, as every new name on that model's read only route was before it was opened[^unchecked].
@@ -227,3 +245,4 @@ read first**, as every new name on that model's read only route was before it wa
 [^t-touch-api-names]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close; and its learn action, which for this protocol drops the first packet of the first read and parses the rest as the command protocol's reports.
 [^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)
+[^t-filelearn]: Read in the firmware. [The test](../../packages/usb/test/write/filelearn.test.ts)

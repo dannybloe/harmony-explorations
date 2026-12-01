@@ -21,7 +21,7 @@ Not there yet: 45. Not known to be possible: 3.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices compose and were heard, but no code set version can be chosen and inputs chosen through a menu are refused.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The One runs the learn session the 650 learns through, but the rail does not let it through on a One yet, so no device has been built from commands taught on one.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; a person's power type and steps in a recipe are built over the catalogue's, read back off the file. None of it has been heard on the One.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct inputs come from the catalogue, and a person's inputs in a recipe are built over them, read back off the file and not run; inputs through a menu are refused.*
 * **R16** Set a device's delays, and put them back to their defaults. *A power on delay was edited and written to the spare; a device's power on, key and input delays are built from a document and read back off the file; a power on delay stated in a document was heard on the spare, 4.0 seconds more before the input, the key and input delays not run and no test holding the run; a member taken out is the default again, but the One's build has no place for a delay between devices.*
@@ -69,7 +69,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The One's 3.4 runs the learn session of the 600, 650, 665 and 700, its capture theirs instruction for instruction, so the 650's sender and reader serve it, tested against a fake answering as the One; the rail names architecture 14 alone and widening it to the spare One is a patch not yet applied, and no learn has run on a One.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a Harmony One configuration.*
 
@@ -287,7 +287,7 @@ Not there yet: 46. Not known to be possible: 4.
 ### Devices and codes
 
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with commands, power and inputs ran on the 665; choosing among a device's code set versions is not offered.*
-* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *A learn session is built for the 0.2 builds only and the 665's 0.5 is not read for it, so a device taught from its original remote cannot be built.*
+* **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *The 665's 0.5 runs the 0.2 builds' learn session, but the rail lets a session through on the 650's unit alone, so no command has been taught on a 665 and no device built from taught commands.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it, and the family builds what it leaves; no document a removal returned has been built and sent to the 665.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *One key, two keys, kept on and a held power code ran on the 665, and a person's power type and steps in a recipe are built and read back off the file; no power and always on were not shown on any model.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs ran on the 665, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
@@ -334,7 +334,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The learn session is read in the 0.2 builds and a sender is built for them; the 665's 0.5 is not read for it, and the rail names the 650 only. Whether a 665 learns is not checked.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 0.5 build runs the 0.2 builds' learn session with its data moved, at the 650's 0.4 addresses, so the 650's sender and reader serve it, tested against a fake answering as the 665; the rail names the 0.2 builds and the 650's unit alone and widening it to the 665 is a patch not yet applied. Whether a 665 has the receiver its firmware listens on is not checked, its manual saying nothing of learning.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 665 configuration.*
 
@@ -533,7 +533,7 @@ Not there yet: 33. Not known to be possible: 7.
 * **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Whether the 300 can learn is not known, and nothing composes a learned device for this family.*
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 300, and whether the remote has any is not checked.*
 * **R49** The motion sensor on or off. *Whether the 300 has a motion sensor is not stated anywhere.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 300 learns is not checked; Logitech's client learns on it by opening its infrared capture stream for reading, which nothing here opens.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 1.4 build runs the 650's learn session behind the infrared capture stream, started by the first read of it and stopped by a device control, and the four requests are built and tested against a fake answering as the 300, the 650's reader taking the reports once told where their sequence starts; the guard refuses the open and letting it through is a patch not yet applied. Whether a 300 carries the receiver its firmware listens on is not checked.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *A battery file is in the family's file table but was never read, so whether it holds a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to watch key presses live over this family's file protocol is known.*
 
@@ -610,7 +610,7 @@ Not there yet: 34. Not known to be possible: 6.
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 350; whether its firmware holds any a person would change is not known.*
 * **R49** The motion sensor on or off. *No page says whether the 350 has a motion sensor.*
 * **R52** The clock: the right time, how it is shown, and read back. *Its clock never moves the hour or date and nothing shows it; whether it can be set or read back is not known.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 350 has a learning receiver is not checked, though its firmware names an infrared capture stream and Logitech's client learns by opening it for reading, which nothing here opens.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Its 1.4 build runs the 650's learn session behind the infrared capture stream, started by the first read of it and stopped by a device control, and the four requests are built and tested against a fake answering as the 350, the 650's reader taking the reports once told where their sequence starts; the guard refuses the open and letting it through is a patch not yet applied. Whether the 350 has a learning receiver is not checked.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *The battery file was never read, so whether the 350 reports a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to read a key press off a connected 350 is known; its log stays erased.*
 

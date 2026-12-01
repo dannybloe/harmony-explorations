@@ -555,7 +555,7 @@ async function sessionOnce(
   }
 
   try {
-    const capture = captureOfReports(session.reports);
+    const capture = captureOfReports(session.reports, { firstSequence: session.firstSequence });
     run.line(`carrier ${capture.carrierHz} Hz, ${(capture.durations.length + 1) / 2} flashes, `
       + `quiet after at least ${capture.quietAfterUs} us${capture.cutInAFlash ? ', stopped in a flash' : ''}`);
     run.line(`durations ${capture.durations.join(' ')}`);

@@ -85,11 +85,14 @@ each rests on.
 | **one write path, for `/cfg/usercfg` alone**: `writeFileConfig` sends the client's seven steps, the end marker included, then reads the file back and compares it byte for byte. It refuses unless `HARMONY_ENABLE_WRITES=1` and `HARMONY_FILE_WRITE=1` are set, the remote states architecture 16, its `/sys/guid` matches the unit record the caller names, and the container passes the checks the firmware makes, no longer than the file's 256 KiB since the firmware bounds no write. Its own list, `ARCHITECTURES_WITH_A_FILE_WRITE_TARGET`; the command protocol's write lists do not name this architecture | `packages/usb/src/filewrite.ts`, `packages/usb/src/rails.ts` |
 | the transport passes a write, check, flush, close, file system reset or reboot only when that path authorised exactly those bytes, both flags are set and the report is one the path sends; an open for writing names `/cfg/usercfg` or is refused | `packages/usb/src/filepipe.ts` |
 | a configuration is read this way off both models, the end marker appended, [memory.md](memory.md)[^s262][^s264] | `packages/usb/src/filepipe.ts` |
+| **a learn session is built and not let through**: `fileLearnDialect` sends the open of `/ir/ir_cap`, one read of its handle, device control `0x06` with `0x06` and the close, and the firmware runs the command protocol's session behind them, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code)[^t-filelearn]. The guard refuses the open, which is not on `INERT_PATHS`, and the device control, which is not a read | `packages/usb/src/filelearn.ts`, `packages/usb/src/filepipe.ts` |
 
 ## Not checked
 
 * The unread files, `/sys/battery` and `/cfg/log` among them, on these two models[^unchecked].
 * The packet length these models use; it was 64 on a Harmony Touch only[^s200].
+* A learn on a unit, and whether a Harmony 300's or 350's board carries the receiver the capture listens
+  on[^unchecked].
 * Anything on a unit about the write: every row of the table above is read in one firmware build, and no
   write, check, flush or reset has been sent to a remote[^unchecked].
 * What the check answers for the files whose routines were not read, the firmware images, the
@@ -106,3 +109,4 @@ each rests on.
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-harmony-350-recovery]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_recovery.py)
 [^t-harmony-300-350-images]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
+[^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)

@@ -66,11 +66,19 @@ sender as integers[^s265d]; how the number sender works is
 channels on the keys that hold them**: the keys printed 1 to 4 send 1, 3, 2 and 666 in that configuration, so the
 order they were typed in is not what the keys hold[^t-noscreen-favourites].
 
+## Learning
+
+**Its application 1.4 learns as the Harmony 650's 0.2 does, over the file protocol**: the same capture and the same
+reports, started by the first read of the file `/ir/ir_cap` and stopped by a device control on it, so the 650's
+reader serves it once it is told where the reports' sequence starts, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code).[^t-filelearn]
+Its setup guide says nothing of learning, and whether the Harmony 300 carries the receiver the firmware listens on is not
+checked.[^unchecked]
+
 ## Not checked
 
 * The device limit as the remote enforces it.
 * Whether the Watch TV shortcut is an activity in the file.
-* Learning, and any setting.
+* A learn on a unit, whether its board carries the learning receiver, and any setting.
 
 [^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
@@ -83,3 +91,4 @@ order they were typed in is not what the keys hold[^t-noscreen-favourites].
 [^s265d]: Measured in configurations. [Section 265](../../../docs/findings.md#s265)
 [^t-harmony-350-slots-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_slots.py)
 [^t-noscreen-favourites]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)
+[^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
