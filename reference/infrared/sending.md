@@ -247,6 +247,17 @@ carrier as a period and an on time in nanoseconds, the on time being half the pe
 26315, truncated rather than rounded.[^s92] A Harmony Touch, which builds its codes itself, rounds instead and
 gives 26316 for 38 kHz, [its devices and infrared](../architectures/harmony-touch/devices-and-infrared.md#against-a-compiled-configuration)[^t-touch-engine].
 
+**On the Harmony 650's 0.2 a class 1 record's carrier is the PWM's**, and class 1 is the only class a configuration
+holds, [infrared records](../config-format/infrared-records.md#classes). The record loader keeps the period and the
+on time as they are stored, nanoseconds, clamping the period at 256000 and nothing below; when a code is sent, the
+player of class 1 rounds each to the nearest 250 nanoseconds and sets the timer and the duty of the capture and
+compare module in PWM mode from them. So the lamp flickers in steps of 250 nanoseconds: 38 kHz, stored as 26315,
+plays at 105 steps, 38095 Hz, the figure the software modulator's arithmetic gives below; 56.3 kHz, stored as 17761,
+plays at 71 steps, 56338 Hz, and so does a code learned at 56291 Hz, stored as 17764, its on time 36 steps of the
+71[^r-650-carrier]. A period from 65536 nanoseconds up is divided by four with the timer's prescaler set to match,
+read on the Harmony 700's 2.8 as well[^s92b]. The same rounding before the timer is found on the Harmony 600's 0.2,
+the 650's 0.4 and the 700's 2.8 and not read there[^r-650-carrier].
+
 The modulator works from a pair of values in data memory, read in the Harmony 700's 2.8 firmware:[^s13]
 
 ```
@@ -262,9 +273,13 @@ within a quarter of a percent.[^s13]
 
 **The unit here is the modulator's, not the configuration's.** The configuration's 26315 nanoseconds
 divided by 100 is 263.15, so the two readings agree, the second reached from the configuration side and
-the first from the transmit side.[^s92] Where the division by 100 happens between the record and the
-modulator is not established: the record loader's class 1 arm does not do it.[^s92b] Not checked on the
-Harmony One or the Harmony 525.[^unchecked]
+the first from the transmit side.[^s92] The division by 100 is the record loader's class 2 arm's, which no
+configuration reaches, [infrared records](../config-format/infrared-records.md#classes)[^t-record-class]; a class 1
+record's carrier goes to the PWM instead, above[^r-650-carrier]. Not checked on the Harmony One or the Harmony
+525.[^unchecked]
+
+*Where the division by 100 happens was written here as not established<!--superseded-->, the class 1 arm not doing
+it, until the Harmony 650's 0.2 was read to send a class 1 carrier through the PWM.*
 
 ## How the Harmony 880 and 885 play a record
 
@@ -339,6 +354,8 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^s337]: Measured in configurations. [Section 337](../../docs/findings.md#s337)
 [^s320]: Measured in configurations. [Section 320](../../docs/findings.md#s320)
 [^s13]: Read in the firmware. [Section 13](../../docs/findings.md#s13)
+[^r-650-carrier]: Read in the firmware. The Harmony 650's 0.2 build: the record loader's class 1 arm at `0x165E4` writes the class to `0x3DD`, compares the period with 256000 at `0x16604` and nothing else, and keeps the period and the on time as two `u16` at `0x3E3`, the address `0x1289C` gives it; `0x126AE` points `0x3E7` at the same `0x3E3` and goes to the class dispatch at `0x11C8A`, which sends class 1 to `0x19650`. There each value has 125 added and is divided by 250 with the divide at `0x1A204`; the period's quotient less one is written to `PR2` at `0x1968A`, the on time's kept at `0x3DF` and written to `CCPR1L` at `0x19768` while a flash plays and cleared for a pause, with `CCP1CON` set to `0x0C`, PWM mode, at `0x196DA`. The instructions from the add of 125 to the call of the divide are at `0x19662` on the Harmony 600's 0.2, `0x1AA78` on the Harmony 650's 0.4 and `0x1AF3E` on the Harmony 700's 2.8.
+[^t-record-class]: Read in the firmware. [The test](../../packages/config/test/infrared/recordclass.test.ts)
 [^s92]: Measured in configurations. [Section 92](../../docs/findings.md#s92)
 [^s92b]: Read in the firmware. [Section 92](../../docs/findings.md#s92)
 [^unchecked]: Not checked.

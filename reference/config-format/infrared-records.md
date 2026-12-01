@@ -87,9 +87,13 @@ while a mark is sent[^s92]:
   rounded**[^s92];
 * the on time is the period halved, in every record, which is a fifty percent duty cycle[^s92];
 * the firmware clamps the period at 256000 and switches the timer's prescaler when the period no longer fits
-  in sixteen bits, read on the Harmony 700's image[^s92b]. **The Harmony 880 and 885 have no clamp**: their
-  carrier is the PWM's, rounded to 250 ns, and a carrier below about 15.6 kHz plays wrong,
+  in sixteen bits, read on the Harmony 700's image[^s92b] and the Harmony 650's 0.2[^r-650-carrier]. **The
+  Harmony 880 and 885 have no clamp**: their carrier is the PWM's, rounded to 250 ns, and a carrier below about
+  15.6 kHz plays wrong,
   [sending](../infrared/sending.md#how-the-harmony-880-and-885-play-a-record)[^t-885-infrared];
+* **on the Harmony 650's 0.2 the class 1 player sets the hardware PWM from the two**, each rounded to 250
+  nanoseconds, so a carrier plays in steps of 250 nanoseconds,
+  [sending](../infrared/sending.md#the-carrier)[^r-650-carrier];
 * the carrier is **per record**, not per configuration and not per device: one Harmony One configuration holds
   56.3 kHz and 38 kHz records inside a single infrared group[^s92].
 
@@ -398,6 +402,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s340]: Read in the firmware. [Section 340](../../docs/findings.md#s340)
 [^t-command-sending]: Read in the firmware. [The test](../../packages/config/test/families/commandsending.test.ts)
 [^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
+[^r-650-carrier]: Read in the firmware. The Harmony 650's 0.2 build: the class 1 player at `0x19650` adds 125 to the period and to the on time, divides each by 250, and writes the period's quotient less one to `PR2` and the on time's to `CCPR1L` while a flash plays, with `CCP1CON` in PWM mode.
 [^r-650-streamer]: Read in the firmware. The Harmony 650's 0.2 image against the Harmony 600's 0.2: the streamer's caller, its four tests of the keypad's sense lines at `0x12674` and its call, and the 768 bytes of the streamer from `0x1683C`, the same bytes in both; the Harmony 650's 0.4 makes the same four tests at `0x12A3E` and calls its streamer at `0x17F78`.
 [^s309]: Measured in configurations. [Section 309](../../docs/findings.md#s309)
 [^s134]: Measured in configurations. [Section 134](../../docs/findings.md#s134)

@@ -30,6 +30,7 @@ what the 650 adds.
 | infrared transmitters | 2 | [^x-manual] |
 | range | up to 50 ft | [^x-manual] |
 | learning | yes, "Up to 200 KHz" | [^x-manual] |
+| carrier sent | the hardware PWM in steps of 250 ns on 0.2, so a 56.3 kHz code plays at 56338 Hz, [sending](../../infrared/sending.md#the-carrier) | [^r-650-carrier] |
 | keypad backlight | yes, **yellow**, where the Harmony 600's and 700's are white, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-models-differ) | [^x-manual] |
 | size and weight | 8.75 x 2.3 x 1.3 inch, 6 oz with batteries, the same as the Harmony 600 and 700 | [^x-manual] |
 | face | the Harmony 600's, key for key, [keys.md](keys.md) | [^unchecked] |
@@ -64,6 +65,7 @@ What part senses it is not checked, nothing having been opened[^unchecked]. This
 [^s317]: Measured in configurations. [Section 317](../../../docs/findings.md#s317)
 [^s369]: Read in the firmware. [Section 369](../../../docs/findings.md#s369)
 [^unchecked]: Not checked.
+[^r-650-carrier]: Read in the firmware. The 0.2 build's class 1 player at `0x19650` divides the period and the on time, each with 125 added, by 250 and writes them to `PR2` and `CCPR1L`, with `CCP1CON` in PWM mode.
 [^s392]: Measured in configurations. [Section 392](../../../docs/findings.md#s392)
 [^s392b]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s346]: Measured on a unit. [Section 346](../../../docs/findings.md#s346)
