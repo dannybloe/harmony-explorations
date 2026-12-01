@@ -56,54 +56,25 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { captureNumbers } from '@freeharmony-sdk/config/node';
-import { LAB, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { skipWithoutLab } from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   AGREE_SHARE,
   AGREE_US,
-  LearnError,
   capturesAgree,
-  captureOfReports,
-  decodeLearnReport,
   firstFrame,
   keptOf,
-  notACode,
   type LearnCapture,
 } from '@freeharmony-sdk/usb/write';
 
-/** What a run's file says of one session. */
-interface FiledSession {
-  readonly session: number;
-  readonly record: string;
-  readonly result: string;
-  readonly press?: number;
-  readonly agreesWith?: readonly number[];
-}
-
-/** A learn run as the bench filed it, the fields read here. */
-interface FiledRun {
-  readonly unit: string;
-  readonly result: string;
-  readonly presses: number;
-  readonly sessions: readonly FiledSession[];
-  readonly agreed?: readonly number[];
-  readonly kept?: number;
-  readonly keptRecord?: string;
-  readonly capture?: LearnCapture;
-  readonly monitor?: { readonly number?: string };
-}
-
-/** A session's own file, the fields read here. */
-interface FiledSessionRecord {
-  readonly result: string;
-  readonly reports: readonly string[];
-  readonly capture?: LearnCapture;
-  readonly refusal?: string;
-}
+import {
+  apart,
+  readsFile,
+  sessionsOf,
+  type FiledRun,
+} from '../learning/learnruns.ts';
 
 /** What each run is expected to show, every value stated, in the order the runs were made. */
 interface Expected {
@@ -204,81 +175,8 @@ const RUNS: readonly Expected[] = [
   },
 ];
 
-/** A file of the lab's `reads/` as JSON; it fails rather than skips once the lab is there. */
-function readsFile<T>(name: string): T {
-
-  const path = join(LAB ?? '', 'reads', name);
-  assert.ok(existsSync(path), `reads/${name} is in the lab`);
-
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
-
-}
-
 /** The run's own file. */
 const runOf = (expected: Expected): FiledRun => readsFile<FiledRun>(`${expected.stamp}-h650-learn-run.json`);
-
-/** A session judged again from its reports: its result, its capture where one was made, and the reason where refused. */
-interface Judged {
-  readonly result: 'captured' | 'not-a-code' | 'not-captured';
-  readonly capture?: LearnCapture;
-  readonly refusal?: string;
-}
-
-/**
- * A session's learn reports, `0x90`, through the decoder a learn runs, and the capture through `notACode`: the result
- * a session ends with when something was heard, as `learnOneCode` reaches it.
- */
-function judged(record: FiledSessionRecord): Judged {
-
-  const reports = record.reports
-    .map((text) => Uint8Array.from(text.split(' ').map((byte) => parseInt(byte, 16))))
-    .filter((report) => report[0] === 0x90)
-    .map(decodeLearnReport);
-
-  let capture: LearnCapture;
-
-  try {
-    capture = captureOfReports(reports);
-  } catch (error: unknown) {
-    if (!(error instanceof LearnError)) throw error;
-
-    return {
-      result: 'not-captured',
-      refusal: error.message,
-    };
-  }
-
-  const refusal = notACode(capture);
-
-  if (refusal !== undefined) {
-    return {
-      result: 'not-a-code',
-      capture,
-      refusal,
-    };
-  }
-
-  return {
-    result: 'captured',
-    capture,
-  };
-
-}
-
-/** Each session of a run judged again, with the press the run counted it as. */
-function sessionsOf(run: FiledRun): (Judged & { readonly filed: FiledSessionRecord; readonly press?: number })[] {
-  return run.sessions.map((one) => {
-
-    const filed = readsFile<FiledSessionRecord>(one.record);
-
-    return {
-      ...judged(filed),
-      filed,
-      ...(one.press === undefined ? {} : { press: one.press }),
-    };
-
-  });
-}
 
 /** The two captured presses of a run, press 1 first, judged again from their reports. */
 function pressesOf(run: FiledRun): [LearnCapture, LearnCapture] {
@@ -288,16 +186,6 @@ function pressesOf(run: FiledRun): [LearnCapture, LearnCapture] {
   assert.deepEqual(captured.map((one) => one.press), [1, 2]);
 
   return [captured[0]!.capture!, captured[1]!.capture!];
-
-}
-
-/** The most any one flash or pause of two first frames of one length differ, in microseconds. */
-function apart(one: LearnCapture, other: LearnCapture): number {
-
-  const a = firstFrame(one);
-  const b = firstFrame(other);
-
-  return Math.max(...a.map((us, at) => Math.abs(us - b[at]!)));
 
 }
 

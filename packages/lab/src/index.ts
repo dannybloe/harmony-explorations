@@ -1409,6 +1409,13 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_learned_key_document: 'work/learned-650/h650-learned-key.json',
   h650_learned_key_run: 'reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
   h650_learned_key_monitor_log: 'reads/20261201T1356Z-ir-monitor.jsonl',
+  // The first learn on each of four more models, the KPN box's Channel Up off its own remote: the run of the bench
+  // Harmony 600, the Harmony 700, the Harmony 665 and the spare Harmony One, each naming its session files beside it.
+  // Read by `packages/bench/test/learning/first-learns-runs.test.ts`.
+  h600_learn_kpn_channel_up_run: 'reads/20261201T161528Z-h600-learn-run.json',
+  h700_learn_kpn_channel_up_run: 'reads/20261201T162012Z-h700-learn-run.json',
+  h665_learn_kpn_channel_up_run: 'reads/20261201T162246Z-h665-learn-run.json',
+  one_spare_learn_kpn_channel_up_run: 'reads/20261201T162709Z-one_spare-learn-run.json',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two
