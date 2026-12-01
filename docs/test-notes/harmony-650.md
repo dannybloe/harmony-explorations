@@ -732,7 +732,7 @@ The three runs document with the KPN's Mute given the code the 650 learned off t
 `reads/20261201T101603Z-h650-learn-run.json` (56291 Hz, four frames of 35, 33, 33 and 33 flashes and pauses, none
 shorter than 311 microseconds), the lab's `work/learned-650/h650-learned.json`, written through the adoption record on
 the fast path, 14 blocks, every block read back as written, and the remote restarted. The bench test
-`packages/bench/irtests/650-learned-mute.json`, "Harmony 650, the KPN's Mute learned off its own remote", run
+`packages/bench/irtests/done/650-learned-mute.json`, "Harmony 650, the KPN's Mute learned off its own remote", run
 `reads/20261201T111827Z-ir-test-harmony-650-the-kpn-s-mute-learned-off-its-own-remote.json`.
 
 | press | the Flirc heard, flashes and pauses per frame, about 86 ms apart |
@@ -750,6 +750,10 @@ short as 34 microseconds, where every frame of the original remote and every fra
 650 plays them so or the Flirc hears the 650's 56 kHz light so is not known, and whether the KPN box obeys them is not
 watched. The monitor's verdict failed, 1 of 3, since it took frames of 27, 23 and 41 for other presses. The unit holds
 this configuration.
+
+**At the box**, the 650 off the cable and pointed at the KPN box, Devices, KPN, Mute, Mute: no mute was heard. The box's
+sound goes out over HDMI, and what its Mute does there is not known, so this says nothing about whether the box takes
+the learned code. A key whose effect shows on the screen is the check, learned the same way.
 
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 

@@ -1,6 +1,6 @@
 /**
  * The bench test of a code the Harmony 650 learned, built into a device and sent by it, "Harmony 650, the KPN's Mute
- * learned off its own remote", `irtests/650-learned-mute.json`, held against the infrared monitor's naming before the
+ * learned off its own remote", `irtests/done/650-learned-mute.json`, held against the infrared monitor's naming before the
  * run: whether a press of the learned code can meet the step's expectation at all.
  *
  * **What the files are.** The lab's `work/learned-650/h650-learned.json` is the three runs setup with the KPN's Mute

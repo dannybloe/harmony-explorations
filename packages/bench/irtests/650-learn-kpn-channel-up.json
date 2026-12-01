@@ -1,0 +1,11 @@
+{
+  "name": "Harmony 650 learning the KPN's Channel Up",
+  "summary": "The KPN box's own remote held close to the 650's learning sensor; press only when the page says Press now.",
+  "description": "The bench Harmony 650 on the cable as the learner, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, the learn started from its step on this page. One learn step of two presses that agree: the KPN box's Channel Up from the box's own remote, held about 5 cm from the 650's learning sensor and in the Flirc's view. The code is wanted for a key whose effect shows on the screen, since the box's Mute gives nothing to hear: the 650's configuration, the lab's work/learned-650/h650-learned.json, gives the KPN's Channel Up nothing, so once the learned code is given to it, a channel change on the box can only come from the learned code. Predicted from the KPN Mute learned the same way: the step ends with two presses that agree and keeps a code at about 56 kHz that no reader names, judged by being kept; the Flirc hears each press of the original remote as a few frames about 86 ms apart. A learn that keeps nothing fails its step with the learn's own reason, and the step may be learned again before Next.",
+  "steps": [
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": { "unit": "h650", "sender": "the KPN box's own remote", "command": "ChannelUp" }
+    }
+  ]
+}
