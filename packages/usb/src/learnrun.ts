@@ -23,6 +23,7 @@ import { readVersion } from './protocol.ts';
 import { RailError, assertUnitIsPermitted } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { LEARN_REPORT, captureOfReports, LearnError } from './learn.ts';
+import { notACode } from './learncapture.ts';
 import type {
   LearnCapture,
   LearnDisconnect,
@@ -78,9 +79,11 @@ export type LearnEvent =
 /**
  * How a learn ended.
  *
- * * `captured`: a key was heard and the reports made a capture, `LearnOutcome.capture`.
+ * * `captured`: a key was heard and the reports made a capture that holds a code, `LearnOutcome.capture`.
  * * `not-captured`: something was heard, and the reports did not make a capture; the message says why, and what to
  *   do where something can be done.
+ * * `not-a-code`: the reports made a capture, and it holds no code, `notACode`: a lone flash, or a repeat frame
+ *   alone. The key is to be pressed again.
  * * `nothing-heard`: the session waited its whole time and nothing was heard.
  * * `stopped`: the caller stopped the session before anything was heard.
  * * `stop-unanswered`: the remote did not answer the stop, which by the reading means the session had already ended.
@@ -97,6 +100,7 @@ export type LearnEvent =
 export type LearnResult =
   | 'captured'
   | 'not-captured'
+  | 'not-a-code'
   | 'nothing-heard'
   | 'stopped'
   | 'stop-unanswered'
@@ -155,7 +159,10 @@ export interface LearnRunResult {
   readonly skin: number;
   /** Absent on a dry run, and when the start was refused. */
   readonly session?: LearnSession;
-  /** Present when the session's reports made a capture. */
+  /**
+   * Present when the session's reports made a capture: on `captured`, and on `not-a-code`, where it is kept as the
+   * evidence of what was heard and is no code.
+   */
   readonly capture?: LearnCapture;
   /** Why there is no capture, when a session ran or was refused, in the journal's words. */
   readonly refusal?: string;
@@ -180,8 +187,8 @@ const PHASE_WORDS: Readonly<Record<LearnPhase, string>> = {
   'stop learn': 'sending the remote back from the learn screen',
 };
 
-/** The sentence an outcome carries for each result but `captured` and `not-captured`, whose words are their own. */
-const MESSAGES: Readonly<Record<Exclude<LearnResult, 'captured' | 'not-captured' | 'disconnected'>, string>> = {
+/** The sentence an outcome carries for each result but those whose words are their own. */
+const MESSAGES: Readonly<Record<Exclude<LearnResult, 'captured' | 'not-captured' | 'not-a-code' | 'disconnected'>, string>> = {
   'nothing-heard': 'Nothing was heard while the remote listened.',
   stopped: 'Stopped before anything was heard.',
   'stop-unanswered': 'The remote did not answer the stop: it had already left the learn, and nothing more was sent to it.',
@@ -397,6 +404,26 @@ async function learnUnobserved(
       run.line(`carrier ${capture.carrierHz} Hz, ${(capture.durations.length + 1) / 2} flashes, `
         + `quiet after at least ${capture.quietAfterUs} us${capture.cutInAFlash ? ', stopped in a flash' : ''}`);
       run.line(`durations ${capture.durations.join(' ')}`);
+
+      // A capture that holds no code is not called captured: measured on the bench Harmony 650, a lone flash and a
+      // repeat frame alone came back as captures the decoder took, and neither is a code a device could send.
+      const nothing = notACode(capture);
+
+      if (nothing !== undefined) {
+        run.line(`not a code: ${nothing}; the key is to be pressed again`);
+
+        const fields = {
+          session,
+          capture,
+          refusal: nothing,
+        };
+
+        return ended(fields, {
+          result: 'not-a-code',
+          message: `Something was heard, and it was not a code: ${nothing}. Press the key again.`,
+          ...screen,
+        });
+      }
 
       return ended({ session, capture }, {
         result: 'captured',

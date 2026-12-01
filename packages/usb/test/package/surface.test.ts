@@ -47,16 +47,17 @@ const TYPES = [
  * `FileWriteStopped` are the door for a user's own remote and a stop honoured before anything is sent, which the sync
  * of a document takes the file write through. The learning names are the session over the command protocol, its
  * reader and the run an application and a bench script call, with its events and outcome in the shape a sync's have,
- * `LEARN_UNITS` the units it may run on; none of them authorises a report.
+ * `LEARN_UNITS` the units it may run on, and what a capture holds, its first frame and whether it is a code; none of
+ * them authorises a report.
  */
 const WRITE_VALUES = [
-  'ADOPTED_FILE_WRITE_MODELS', 'BlockWriteError', 'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS',
-  'FILE_RECORD_READ_ON', 'FileWriteError', 'FileWriteStopped', 'LEARN_REPORT', 'LEARN_UNITS', 'LONGEST_PERIOD_US',
-  'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE', 'assertFirstWriteAllowed',
-  'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'carriesOurRecord', 'chunksFor', 'decodeLearnReport',
-  'failureLine', 'firstDifference', 'isLearnStopAnswer', 'judgeCurrentContent', 'learnOneCode',
-  'neighbourBlocks', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock',
-  'writeFileConfig', 'writeFileFamilyConfiguration',
+  'ADOPTED_FILE_WRITE_MODELS', 'BlockWriteError', 'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE',
+  'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON', 'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_REPORT',
+  'LEARN_UNITS', 'LONGEST_PERIOD_US', 'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE',
+  'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'carriesOurRecord',
+  'chunksFor', 'decodeLearnReport', 'failureLine', 'firstDifference', 'firstFrame', 'isLearnStopAnswer',
+  'judgeCurrentContent', 'learnOneCode', 'neighbourBlocks', 'notACode', 'readFileWriteFacts', 'reportCount',
+  'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock', 'writeFileConfig', 'writeFileFamilyConfiguration',
 ];
 
 /** The write subpath, `./write`: the types and interfaces, which only the source shows; the three `FileFamily` ones with the whole file write. */

@@ -535,3 +535,50 @@ test('with both switches set, stop learn unanswered leaves the capture standing 
   assert.deepEqual(outcome.capture?.durations, nec);
 
 });
+
+test('with both switches set, a capture that holds no code is not captured, and the person is asked to press again', () => {
+
+  // A single flash of 525 microseconds and then silence, as the bench Harmony 650 brought one back when the LG TV's
+  // Mute was pressed, and the LG code's repeat frame alone, as it brought two back: the decoder takes both, and
+  // neither is a code, `learncapture.test.ts`.
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const learn = async (durations) => {
+      // As many edges as a 38 kHz carrier gives over the first flash, so the carrier reads as the bench's did.
+      const edges = Math.round(durations[0] / 26.25) + 1;
+      const learner = fake.learner({ heard: fake.reportsOf(fake.streamOf(14, edges, durations, 0)) });
+      const lines = [];
+      const result = await run.learnOneCode({
+        unit: 'h650',
+        permittedUnit: fake.UNIT,
+        open: async () => internal.guardMutations(learner.transport),
+        commit: true,
+        line: (text) => lines.push(text),
+        session: { ...fake.QUICK, listenMs: 100 },
+      });
+      return { outcome: result.outcome, capture: result.capture, refusal: result.refusal, lines };
+    };
+    console.log(JSON.stringify({ flash: await learn([525]), repeat: await learn([8934, 2248, 561]) }));
+  `);
+
+  const { flash, repeat } = JSON.parse(output) as Record<'flash' | 'repeat', {
+    outcome: { result: string; message: string; capture?: unknown };
+    capture?: { durations: number[] };
+    refusal?: string;
+    lines: string[];
+  }>;
+
+  assert.equal(flash.outcome.result, 'not-a-code');
+  assert.equal(
+    flash.outcome.message,
+    'Something was heard, and it was not a code: a single flash was heard, and a code holds many. Press the key again.',
+  );
+  // What was heard is kept for the record, and is not the outcome's capture, which a caller would keep as a code.
+  assert.equal(flash.outcome.capture, undefined);
+  assert.deepEqual(flash.capture?.durations, [525]);
+  assert.equal(flash.refusal, 'a single flash was heard, and a code holds many');
+  assert.ok(flash.lines.includes('not a code: a single flash was heard, and a code holds many; the key is to be pressed again'));
+
+  assert.equal(repeat.outcome.result, 'not-a-code');
+  assert.match(repeat.outcome.message, /only 2 flashes were heard/);
+
+});

@@ -18,6 +18,7 @@ const PHASES = {
 const RESULTS = {
   captured: 'Captured',
   'not-captured': 'Heard, but no code',
+  'not-a-code': 'Not a code, press again',
   'nothing-heard': 'Nothing heard',
   stopped: 'Stopped',
   'stop-unanswered': 'The stop went unanswered',

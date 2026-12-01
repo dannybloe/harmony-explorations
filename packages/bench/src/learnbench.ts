@@ -216,7 +216,10 @@ export class LearnBench {
     let numbers: string[] | undefined;
     const compare = (result: LearnRunResult): Record<string, unknown> => {
       monitor = firstCommandHeard(this.deps.heard(), from, this.deps.now());
-      numbers = result.capture === undefined ? undefined : captureNumbers(result.capture);
+      // Only a capture that holds a code is read for numbers: what a capture that holds none reads as says nothing.
+      numbers = result.capture === undefined || result.outcome.result !== 'captured'
+        ? undefined
+        : captureNumbers(result.capture);
 
       return {
         ...(monitor === undefined ? {} : { monitor }),

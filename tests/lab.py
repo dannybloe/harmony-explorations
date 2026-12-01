@@ -1925,6 +1925,35 @@ IMAGES = {
     # The same unit's keys pressed with the key page, its log as the page wrote it: 52 keys asked by name and
     # Glow in the free pressing. tests/harmony_880_885/test_harmony_880_pressed_keys.py.
     'h880_keys_keypage': '20261128T1710Z-h880-keys-keypage.txt',
+    # Learns on the bench Harmony 650, each a session's reports as filed by the learn page: nine whole captures of
+    # the LG TV's Mute, six of the KPN box's Mute and two of the Denon's, and the broken ones, a fading frame of each,
+    # one caught part way, a single flash and two repeat frames alone, with two other codes whose first frames are as
+    # long, the LG TV's VolumeUp and the KPN box's ChannelUp. packages/usb/test/write/learncapture.test.ts.
+    'h650_learn_lg_mute_1': 'reads/20261130T180139Z-h650-learn.json',
+    'h650_learn_lg_mute_2': 'reads/20261130T180800Z-h650-learn.json',
+    'h650_learn_lg_mute_3': 'reads/20261201T064007Z-h650-learn.json',
+    'h650_learn_lg_mute_4': 'reads/20261201T064031Z-h650-learn.json',
+    'h650_learn_lg_mute_5': 'reads/20261201T064205Z-h650-learn.json',
+    'h650_learn_lg_mute_6': 'reads/20261201T064213Z-h650-learn.json',
+    'h650_learn_lg_mute_7': 'reads/20261201T064225Z-h650-learn.json',
+    'h650_learn_lg_mute_8': 'reads/20261201T064232Z-h650-learn.json',
+    'h650_learn_lg_mute_9': 'reads/20261201T064237Z-h650-learn.json',
+    'h650_learn_kpn_mute_1': 'reads/20261201T064057Z-h650-learn.json',
+    'h650_learn_kpn_mute_2': 'reads/20261201T073937Z-h650-learn.json',
+    'h650_learn_kpn_mute_3': 'reads/20261201T073944Z-h650-learn.json',
+    'h650_learn_kpn_mute_4': 'reads/20261201T074002Z-h650-learn.json',
+    'h650_learn_kpn_mute_5': 'reads/20261201T074006Z-h650-learn.json',
+    'h650_learn_kpn_mute_6': 'reads/20261201T074014Z-h650-learn.json',
+    'h650_learn_denon_mute_1': 'reads/20261130T180217Z-h650-learn.json',
+    'h650_learn_denon_mute_2': 'reads/20261130T180240Z-h650-learn.json',
+    'h650_learn_lg_mute_fading': 'reads/20261130T180021Z-h650-learn.json',
+    'h650_learn_denon_mute_fading': 'reads/20261201T064048Z-h650-learn.json',
+    'h650_learn_lg_mute_part': 'reads/20261130T180751Z-h650-learn.json',
+    'h650_learn_lg_mute_one_flash': 'reads/20261201T064019Z-h650-learn.json',
+    'h650_learn_lg_mute_repeat_alone': 'reads/20261130T170101Z-h650-learn.json',
+    'h650_learn_lg_volumeup_repeat_alone': 'reads/20261130T180049Z-h650-learn.json',
+    'h650_learn_lg_volumeup': 'reads/20261130T170135Z-h650-learn.json',
+    'h650_learn_kpn_channelup': 'reads/20261130T180311Z-h650-learn.json',
 }
 
 _cache = {}
