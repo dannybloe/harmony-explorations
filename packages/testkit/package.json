@@ -2,7 +2,7 @@
   "name": "@freeharmony-sdk/testkit",
   "version": "0.0.0",
   "private": true,
-  "description": "What this workspace's tests share across packages: a recorded Touch sync read out of the lab, a pretend Touch, a pretend Harmony 300 or 350, a pretend Harmony 650 learning a code, the names an entry exports, and the line in a test that says which requirement it proves. Never a product dependency",
+  "description": "What this workspace's tests share across packages: a recorded Touch sync read out of the lab, a pretend Touch, a pretend Harmony 300 or 350, a pretend Harmony 650, 300 or 350 learning a code, the names an entry exports, and the line in a test that says which requirement it proves. Never a product dependency",
   "license": "MIT",
   "type": "module",
   "exports": {

@@ -1,6 +1,7 @@
 /**
  * A Harmony 650 on 0.2 as far as a learn goes, and the word streams and reports it sends, for the learn tests of
- * `packages/usb` and the learn page's tests in `packages/bench`.
+ * `packages/usb` and the learn page's tests in `packages/bench`; and a Harmony 300 or 350 on 1.4 as far as a learn
+ * over the file protocol goes, `fileLearner`, which sends the same reports behind `/ir/ir_cap`.
  *
  * **Why a module of its own**: the learn rail reads its switches once, when `rails.ts` loads, so a test of a
  * committed session with the switches set has to run in a process of its own, and that process needs the same fake
@@ -294,3 +295,232 @@ export const QUICK = {
   learnEntryWaitMs: 40,
   pollMs: 1,
 };
+
+// ---------------------------------------------------------------------------------------------------
+// The fake file learner: a Harmony 300 or 350 on 1.4 as far as a learn over the file protocol goes
+// ---------------------------------------------------------------------------------------------------
+
+/** The file protocol's service byte, which opens every request and every reply but a data packet. */
+const FILE_SERVICE = 0xff;
+
+/** The commands the fake file learner answers, by their number on the file protocol. */
+const PING = 0x00;
+const OPEN = 0x01;
+const READ = 0x04;
+const DEVCTRL = 0x06;
+const CLOSE = 0x07;
+
+/** The handle the fake file learner's open of `/ir/ir_cap` answers with. */
+export const FILE_LEARN_HANDLE = 3;
+
+/** The device control parameter that ends a session on the capture file's handle. */
+const STOP = 0x06;
+
+/**
+ * The firmware's sequence counter `0x33B` across the start of a learn over the file protocol, step by step as the
+ * reading has it: the read's reply carries `reply`; the start keeps the high nibble and sets the low nibble to `0xF`;
+ * the read path adds one and puts `0x80` in its place past `0xBF`. Written out apart from `firstFileLearnSequence`,
+ * which computes the same in one expression, so that the two can be held against each other.
+ */
+export function counterAfterStart(reply: number): number {
+
+  const kept = (reply & 0xf0) | 0x0f;
+  const added = (kept + 1) & 0xff;
+
+  return added > 0xbf ? 0x80 : added;
+
+}
+
+/**
+ * The identity file of a Harmony 300 or 350 as the fake file learner serves it: architecture 16, the skin given in
+ * hexadecimal as the remote writes it, `0x4f` for the Harmony 300's European printing unless given, and the build,
+ * 1.4.0 unless given.
+ */
+export function fileLearnSysinfo(options: { readonly skin?: number; readonly build?: string } = {}): string {
+  return `arch 10\nskin ${(options.skin ?? 0x4f).toString(16)}\nfw_ver ${options.build ?? '1.4.0'}\nlink_packet_length 64\n`;
+}
+
+/**
+ * A Harmony 300 or 350 on 1.4 as far as a learn over the file protocol goes, answering as the reading in
+ * `packages/usb/test/write/filelearn.test.ts` says: a bare ping; an open for reading of `/sys/sysinfo` or `/sys/guid`,
+ * served in data packets of 62 bytes and a terminator, and its close; an open of `/ir/ir_cap` for reading answered
+ * with `FILE_LEARN_HANDLE`; the first read of that handle in a session answered with its reply and then, when the
+ * session hears something, the learn reports of the press, thirty words each, their sequence run on from the reply's
+ * by `counterAfterStart`; device control 6 on the handle answered `0xF0 0x70`; and its close. Anything else is
+ * answered with the error marker, an open of any other path among it.
+ *
+ * `heard` is the words every session hears; `heardEach` instead what each session hears in turn, the first session
+ * the first entry, and a session past the end of the list nothing. `sysinfo` and `guid` are the two files, a
+ * Harmony 300 on 1.4.0 and `UNIT` unless given. `refuseOpen` refuses the open of `/ir/ir_cap` with the error marker.
+ *
+ * `writes` keeps every report it was sent, as sent, and `log` what each was, in words: `ping`, `open <path>`,
+ * `read <path>`, `close <path>`, `open /ir/ir_cap`, `start`, `stop` and `close /ir/ir_cap`.
+ */
+export function fileLearner(options: {
+  readonly heard?: readonly number[];
+  readonly heardEach?: readonly (readonly number[])[];
+  readonly sysinfo?: string;
+  readonly guid?: Uint8Array;
+  readonly replySequence?: number;
+  readonly refuseOpen?: boolean;
+} = {}) {
+
+  const { replySequence = 0x80, refuseOpen = false } = options;
+
+  const writes: Uint8Array[] = [];
+  const log: string[] = [];
+  const queue: Uint8Array[] = [];
+  const files = new Map<string, { handle: number; bytes: Uint8Array }>([
+    ['/sys/sysinfo', { handle: 20, bytes: new TextEncoder().encode(options.sysinfo ?? fileLearnSysinfo()) }],
+    ['/sys/guid', { handle: 7, bytes: options.guid ?? UNIT }],
+  ]);
+
+  // The file being read, by its handle, and how far; and whether the capture file is open, and read in this session.
+  let reading: { path: string; handle: number; bytes: Uint8Array; at: number } | undefined;
+  let learnOpen = false;
+  let started = false;
+  let sessions = 0;
+
+  const reply = (bytes: readonly number[]): void => {
+    const report = new Uint8Array(64);
+    report.set(bytes);
+    queue.push(report);
+  };
+
+  // The open's path and mode, read off the request as the protocol frames them: `0x80`, the path, NUL, `0x80`, the
+  // mode, NUL.
+  const opened = (report: Uint8Array): { path: string; mode: string } => {
+    let at = 5;
+    let path = '';
+    while (at < report.length && report[at] !== 0) path += String.fromCharCode(report[at++] as number);
+    let mode = '';
+    for (let m = at + 2; m < report.length && report[m] !== 0; m += 1) mode += String.fromCharCode(report[m] as number);
+    return { path, mode };
+  };
+
+  const words = (): readonly number[] => {
+    if (options.heardEach !== undefined) return options.heardEach[sessions - 1] ?? [];
+    return options.heard ?? [];
+  };
+
+  const transport: Transport = {
+    async write(report: Uint8Array): Promise<void> {
+
+      writes.push(Uint8Array.from(report));
+
+      const command = report[1] as number;
+      const sequence = report[2] as number;
+      const handle = report[5] as number;
+
+      if (report[0] !== FILE_SERVICE) {
+        log.push('not the file protocol');
+        reply([FILE_SERVICE, command, 0xff]);
+        return;
+      }
+
+      if (command === PING && report[3] === 0) {
+        log.push('ping');
+        reply([FILE_SERVICE, PING, sequence, 0]);
+        return;
+      }
+
+      if (command === OPEN) {
+        const { path, mode } = opened(report);
+        log.push(`open ${path}`);
+
+        if (path === '/ir/ir_cap' && mode === 'R' && !refuseOpen) {
+          learnOpen = true;
+          started = false;
+          sessions += 1;
+          // Two parameters: the handle, a byte, then the size, a u32.
+          reply([FILE_SERVICE, OPEN, replySequence, 2, 1, FILE_LEARN_HANDLE, 4, 0, 0, 0, 0]);
+          return;
+        }
+
+        const file = files.get(path);
+
+        if (file === undefined || mode !== 'R') {
+          reply([FILE_SERVICE, OPEN, 0xff, 1, 1, 0x0b]);
+          return;
+        }
+
+        reading = { path, handle: file.handle, bytes: file.bytes, at: 0 };
+        const size = file.bytes.length;
+        reply([FILE_SERVICE, OPEN, 0x80 | sequence, 2, 1, file.handle, 4,
+          (size >>> 24) & 0xff, (size >>> 16) & 0xff, (size >>> 8) & 0xff, size & 0xff]);
+        return;
+      }
+
+      if (command === READ && learnOpen && handle === FILE_LEARN_HANDLE && !started) {
+        log.push('start');
+        started = true;
+        reply([FILE_SERVICE, READ, replySequence, 0]);
+
+        // The press: each report opened with the counter, which then moves on by 0x10.
+        const press = words();
+        let counter = counterAfterStart(replySequence);
+
+        for (let at = 0; at < press.length; at += 30) {
+          queue.push(learnReport(counter >> 4, press.slice(at, at + 30), counter & 0x0f));
+          counter = (counter + 0x10) & 0xff;
+        }
+
+        return;
+      }
+
+      if (command === READ && reading !== undefined && handle === reading.handle) {
+        log.push(`read ${reading.path}`);
+
+        const packets = report[7] as number;
+        let sent = 0;
+
+        while (sent < packets && reading.at < reading.bytes.length) {
+          const piece = reading.bytes.subarray(reading.at, reading.at + 62);
+          reply([sent & 0x3f, piece.length, ...piece]);
+          reading.at += piece.length;
+          sent += 1;
+        }
+
+        if (sent < packets) reply([0xfe]);
+
+        return;
+      }
+
+      if (command === DEVCTRL && learnOpen && handle === FILE_LEARN_HANDLE && report[7] === STOP) {
+        log.push('stop');
+        reply([0xf0, 0x70]);
+        return;
+      }
+
+      if (command === CLOSE && learnOpen && handle === FILE_LEARN_HANDLE) {
+        log.push('close /ir/ir_cap');
+        learnOpen = false;
+        reply([FILE_SERVICE, CLOSE, replySequence, 0]);
+        return;
+      }
+
+      if (command === CLOSE && reading !== undefined && handle === reading.handle) {
+        log.push(`close ${reading.path}`);
+        reading = undefined;
+        reply([FILE_SERVICE, CLOSE, sequence, 1, 1, handle]);
+        return;
+      }
+
+      log.push(`0x${command.toString(16)}, refused`);
+      reply([FILE_SERVICE, command, 0xff]);
+
+    },
+    async read(): Promise<Uint8Array | undefined> {
+      return queue.shift();
+    },
+    async close(): Promise<void> {},
+  };
+
+  return {
+    transport,
+    channel: transport,
+    writes,
+    log,
+  };
+
+}

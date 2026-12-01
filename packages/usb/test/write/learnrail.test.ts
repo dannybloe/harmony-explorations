@@ -29,6 +29,10 @@
  * The runs with both switches set are the ways a learn reaches a remote through the guard: one session,
  * `learnOneCode`, and a code from two presses that agree, `learnAgreedCode`, one session after another on the remote it
  * judged once, each session the same four reports and the rail's version read before them.
+ *
+ * **And the same learn over the file protocol**, the Harmony 300 and 350's, whose rail is `assertFileLearnAllowed` on
+ * the same two switches and whose guard is the one `openFileBasedRemote` returns: the last tests run a code from two
+ * presses that agree on the test kit's fake file learner through that guard, and the refusals before its open.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -888,5 +892,146 @@ test('with both switches set, the person is told to wait as the session opens an
   assert.deepEqual(heard.told.filter((one) => one.attention !== undefined).map((one) => one.attention), ['wait']);
   assert.equal(heard.pressLine, undefined);
   assert.ok(heard.tookMs < 5000, `the run took ${heard.tookMs} ms`);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A learn over the file protocol, the Harmony 300 and 350's, through the guard openFileBasedRemote returns
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * A learn of two agreeing presses on a Harmony 300, run in a process of its own with both switches set against the
+ * test kit's fake file learner behind `guardFileProtocol`, the guard `openFileBasedRemote` puts in front of a remote.
+ * Defined in the script it is pasted into: `fileAgreed` runs one learn and returns its result, its events in short
+ * words, what the fake logged and every report it was sent, and the rail's four reports on the fake's handle.
+ */
+const FILE_AGREED = `
+  const press = (command) => fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.necFrame(0x04, command), 1000);
+  const fileAgreed = async (heardEach, extra = {}) => {
+    const learner = fake.fileLearner({ heardEach, ...(extra.learner ?? {}) });
+    const events = [];
+    let result;
+    let refused;
+    try {
+      result = await run.learnAgreedCode({
+        unit: extra.unit ?? 'h300',
+        permittedUnit: fake.UNIT,
+        open: async () => internal.guardFileProtocol(learner.transport),
+        commit: true,
+        line: () => {},
+        onEvent: (event) => {
+          if (event.kind === 'press') events.push(event.message);
+          if (event.kind === 'compared') events.push(event.message);
+          if (event.kind === 'session' && event.event.kind === 'outcome') events.push(event.session + ': ' + event.event.outcome.result);
+          if (event.kind === 'outcome') events.push('outcome: ' + event.outcome.result);
+        },
+        session: fake.QUICK,
+        pressAfterMs: 1,
+      });
+    } catch (error) {
+      refused = error.constructor.name + ': ' + error.message;
+    }
+    return {
+      ...(result === undefined ? {} : {
+        outcome: { ...result.outcome, capture: result.outcome.capture?.durations },
+        sessions: result.sessions.map((one) => [one.result.outcome.result, one.press ?? null]),
+        refusals: result.sessions.map((one) => one.result.refusal ?? null),
+      }),
+      ...(refused === undefined ? {} : { refused }),
+      events,
+      log: learner.log,
+      sent: learner.writes.map((report) => [...report]),
+      four: rails.fileLearnReports(fake.FILE_LEARN_HANDLE),
+      nec: fake.NEC,
+    };
+  };
+`;
+
+/** What the fake file learner logs while a learn reads and judges it: each of the two files pinged, opened, read, closed. */
+const FILE_JUDGED = [
+  'ping',
+  'open /sys/sysinfo',
+  'read /sys/sysinfo',
+  'close /sys/sysinfo',
+  'ping',
+  'open /sys/guid',
+  'read /sys/guid',
+  'close /sys/guid',
+];
+
+/** One session over the file protocol as the fake file learner logs it. */
+const FILE_SESSION = ['open /ir/ir_cap', 'start', 'stop', 'close /ir/ir_cap'];
+
+interface FileAgreed {
+  readonly outcome?: Record<string, unknown>;
+  readonly sessions?: unknown[];
+  readonly refusals?: (string | null)[];
+  readonly refused?: string;
+  readonly events: string[];
+  readonly log: string[];
+  readonly sent: number[][];
+  readonly four: number[][];
+  readonly nec: number[];
+}
+
+test('with both switches set, a Harmony 300 learns a code from two presses that agree through the file protocol\'s guard, and nothing else is sent', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${FILE_AGREED}
+    console.log(JSON.stringify(await fileAgreed([[], press(0x08), press(0x08)])));
+  `);
+
+  const result = JSON.parse(output) as FileAgreed;
+
+  // A session in which nothing was heard is not counted, as on the command protocol, and the next two agree.
+  assert.deepEqual(result.events, [
+    'Press 1 of 2.',
+    '1: nothing-heard',
+    'Nothing heard, press again: 1 of 2.',
+    '2: captured',
+    'Press 1 heard.',
+    'Press 2 of 2.',
+    '3: captured',
+    'Press 2 agrees with press 1.',
+    'outcome: agreed',
+  ]);
+  assert.equal(result.outcome?.['result'], 'agreed');
+  assert.deepEqual(result.outcome?.['agreed'], [1, 2]);
+  assert.deepEqual(result.outcome?.['capture'], result.nec, 'the code kept is the frame pressed');
+  assert.deepEqual(result.sessions, [['nothing-heard', null], ['captured', 1], ['captured', 2]]);
+
+  // The remote read and judged once, then three sessions, each the open, the start, the stop and the close.
+  assert.deepEqual(result.log, [...FILE_JUDGED, ...FILE_SESSION, ...FILE_SESSION, ...FILE_SESSION]);
+
+  // And every report past the two reads is one of the rail's four, byte for byte: nothing else reached the remote.
+  const learnReports = result.sent.slice(result.sent.length - 12);
+  const allowed = new Set(result.four.map((report) => report.join()));
+
+  assert.ok(learnReports.every((report) => allowed.has(report.join())));
+  assert.deepEqual(learnReports.slice(0, 4), result.four);
+
+});
+
+test('with both switches set, a Harmony 300 that is another unit, another model or on a build not read never has /ir/ir_cap opened', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${FILE_AGREED}
+    console.log(JSON.stringify([
+      await fileAgreed([press(0x08), press(0x08)], { learner: { guid: fake.OTHER_UNIT } }),
+      await fileAgreed([press(0x08), press(0x08)], { learner: { sysinfo: fake.fileLearnSysinfo({ skin: 0x68 }) } }),
+      await fileAgreed([press(0x08), press(0x08)], { learner: { sysinfo: fake.fileLearnSysinfo({ build: '1.3.0' }) } }),
+    ]));
+  `);
+
+  const [other, model, build] = JSON.parse(output) as FileAgreed[];
+
+  // Another unit and another model are the run's own refusals, before any session.
+  assert.match(other?.refused ?? '', /^LearnRunRefused: .*not the unit/);
+  assert.deepEqual(other?.log, FILE_JUDGED);
+  assert.match(model?.refused ?? '', /^LearnRunRefused: the remote states skin 104, and h300 is a Harmony 300, skin 79/);
+  assert.deepEqual(model?.log, FILE_JUDGED);
+
+  // A build the session was not read in passes the run's judgement and is refused by the rail at the open.
+  assert.equal(build?.outcome?.['result'], 'refused');
+  assert.match(build?.refusals?.[0] ?? '', /learn rail refused the start.*firmware 1\.3\.0/);
+  assert.deepEqual(build?.log, FILE_JUDGED);
 
 });

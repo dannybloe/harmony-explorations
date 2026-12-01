@@ -22,9 +22,17 @@
  * session sends, start learn and stop learn around `0x70` and `0x80`: `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`,
  * the unit, a build the session was read in and the report byte for byte. Its refusal of the first report is reported
  * as the run's refusal, and the remote was sent nothing but reads.
+ *
+ * **On the Harmony 300 and 350 the same run goes over the file protocol**, since a learn unit states its protocol: the
+ * remote is the transport `openFileBasedRemote` returned, read and judged by its identity file and `/sys/guid`, and
+ * each session is `runFileLearnSession`, the open of `/ir/ir_cap`, one read of its handle, device control 6 and the
+ * close, each report judged by `assertFileLearnAllowed` on the same two switches before the guard is told it may pass.
+ * What a run does around its sessions, the events, the outcome, the agreement of two presses and the limits, is one
+ * program for both protocols, so a screen and a bench file a learn on either alike.
  */
+import { readFileLearnFacts, runFileLearnSession } from './filelearn.ts';
 import { readVersion } from './protocol.ts';
-import { RailError, assertUnitIsPermitted } from './rails.ts';
+import { RailError, assertUnitIsPermitted, type FileLearnPermission } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { LEARN_REPORT, captureOfReports, LearnError } from './learn.ts';
 import { capturesAgree, keptOf, notACode } from './learncapture.ts';
@@ -46,6 +54,13 @@ import { TransportError } from './transport.ts';
  * Harmony 665 of the bench, skin 75, whose 0.5 build runs it at the 650's 0.4 addresses; and the spare Harmony One,
  * skin 54 by its release word, architecture 12, whose 3.4 runs it too. Never the everyday One, which has no record.
  *
+ * **And the Harmony 300 and 350 of the bench, over the file protocol**, architecture 16, each with the skin its
+ * identity file states, which is the skin a learn holds it to: the 300's European printing states 79 there while its
+ * USB descriptor says 78, the family's base skin, `docs/test-notes/harmony-300.md`, and the 350 states 104,
+ * `docs/test-notes/harmony-350.md`; the file write's `FILE_FAMILY_UNITS` holds the same two. Their session is the 0.2
+ * session behind `/ir/ir_cap` on their application 1.4, `reference/usb-protocol/file-protocol.md`, "Learning a code",
+ * and whether either board carries a learning receiver is not known.
+ *
  * **The architecture is the unit's and not the library's**: the session is one program on the Harmony 600, 650, 665
  * and 700 and on the Harmony One, `reference/architectures/harmony-one/usb.md`, "Learning a code", so the same run
  * serves a unit of either platform, and what differs is how the remote is opened, which decides how its reads are
@@ -57,11 +72,13 @@ import { TransportError } from './transport.ts';
  * keeping a copy. A unit added here is a line beside the decision that permits it, decision 61.
  */
 export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
-  h650: { model: 'Harmony 650', skin: 72, architecture: 14 },
-  h600: { model: 'Harmony 600', skin: 71, architecture: 14 },
-  h700: { model: 'Harmony 700', skin: 66, architecture: 14 },
-  h665: { model: 'Harmony 665', skin: 75, architecture: 14 },
-  one_spare: { model: 'Harmony One', skin: 54, architecture: 12 },
+  h650: { model: 'Harmony 650', skin: 72, architecture: 14, protocol: 'command' },
+  h600: { model: 'Harmony 600', skin: 71, architecture: 14, protocol: 'command' },
+  h700: { model: 'Harmony 700', skin: 66, architecture: 14, protocol: 'command' },
+  h665: { model: 'Harmony 665', skin: 75, architecture: 14, protocol: 'command' },
+  one_spare: { model: 'Harmony One', skin: 54, architecture: 12, protocol: 'command' },
+  h300: { model: 'Harmony 300', skin: 79, architecture: 16, protocol: 'file' },
+  h350: { model: 'Harmony 350', skin: 104, architecture: 16, protocol: 'file' },
 };
 
 /**
@@ -171,7 +188,11 @@ export interface LearnRun {
   readonly unit: string;
   /** The unit's identity block as recorded. */
   readonly permittedUnit: Uint8Array;
-  /** Opens the remote; called once, after the label has passed. */
+  /**
+   * Opens the remote; called once, after the label has passed. For a unit whose protocol is the command protocol, the
+   * transport `openHarmony` returns; for one of the file protocol, the Harmony 300 and 350, the one
+   * `openFileBasedRemote` returns, `LEARN_UNITS`.
+   */
   readonly open: () => Promise<Transport>;
   /** Run the session. Without it the run reads and says what it would send, and sends nothing that is not a read. */
   readonly commit: boolean;
@@ -279,10 +300,10 @@ async function learnUnobserved(
 
   emit({ kind: 'phase', phase: 'identify' });
 
-  const remote = new HarmonyRemote(await run.open(), { architecture: unit.architecture });
+  const remote = learnerOf(unit, await run.open());
 
   try {
-    const version = await judged(remote, run, unit);
+    const version = await remote.judge(run, unit);
 
     if (!run.commit) {
       run.line('nothing sent: a dry run sends only reads');
@@ -300,11 +321,111 @@ async function learnUnobserved(
 
 }
 
-/** The model and skin a learn unit's version block has to state, and the architecture it is opened as. */
+/**
+ * The model and skin a learn unit's version block or identity file has to state, the architecture it is opened as,
+ * and the protocol its session goes over: `command`, the Harmony One's and the 600, 650, 665 and 700's `0x70` and
+ * `0x80`, or `file`, the Harmony 300 and 350's `/ir/ir_cap`.
+ */
 interface LearnUnit {
   readonly model: string;
   readonly skin: number;
   readonly architecture: number;
+  readonly protocol: 'command' | 'file';
+}
+
+/**
+ * A remote opened for a learn, whichever protocol it speaks: judged once, then one session after another, then closed.
+ * **The run around the sessions is one program**, so the two protocols differ here and nowhere else: how the remote
+ * is read and judged, and which session runs.
+ */
+interface Learner {
+  /**
+   * The remote read and held to the unit, and what a session will send said in the journal. Sends nothing but reads;
+   * throws `LearnRunRefused` for a remote that is not that unit or not that model.
+   */
+  judge(
+    run: Pick<LearnRun, 'unit' | 'permittedUnit' | 'line' | 'session'>,
+    unit: LearnUnit,
+  ): Promise<LearnVersion>;
+  /** One session, judged by the protocol's rail report by report. A refusal of its first report is thrown as it came. */
+  session(permittedUnit: Uint8Array, options: LearnOptions): Promise<LearnSession>;
+  close(): Promise<void>;
+}
+
+/** The learner for a unit's protocol, over the transport its open returned. */
+function learnerOf(unit: LearnUnit, transport: Transport): Learner {
+  return unit.protocol === 'file' ? fileLearner(transport) : commandLearner(transport, unit);
+}
+
+/** A remote of the command protocol: a `HarmonyRemote`, its version block and identity block, and `learnCode`. */
+function commandLearner(transport: Transport, unit: LearnUnit): Learner {
+
+  const remote = new HarmonyRemote(transport, { architecture: unit.architecture });
+
+  return {
+    judge: (run, judgedUnit) => judged(remote, run, judgedUnit),
+    session: (permittedUnit, options) => remote.learnCode({ permittedUnit }, options),
+    close: () => remote.close(),
+  };
+
+}
+
+/**
+ * A remote of the file protocol, the Harmony 300 and 350: its identity file and `/sys/guid` read once, before the
+ * first session, and every session judged against those reads, `runFileLearnSession`.
+ */
+function fileLearner(transport: Transport): Learner {
+
+  // Set by `judge`, which every run calls before its first session; a session before it has nothing to be judged on.
+  let facts: FileLearnPermission | undefined;
+
+  return {
+    judge: async (run, unit) => {
+
+      facts = await readFileLearnFacts(transport, run.permittedUnit);
+
+      const firmware = facts.sysinfo.get('fw_ver') ?? 'unknown';
+      const stated = facts.sysinfo.get('skin');
+      // The identity file states the skin in hexadecimal, as the file write reads it.
+      const skin = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
+      run.line(`firmware ${firmware}, skin ${Number.isNaN(skin) ? 'unknown' : skin}`);
+
+      if (skin !== unit.skin) {
+        throw new LearnRunRefused(
+          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${run.unit} is a ${unit.model}, `
+            + `skin ${unit.skin}`,
+        );
+      }
+
+      try {
+        assertUnitIsPermitted({ identityBlock: facts.guid, permittedUnit: run.permittedUnit });
+      } catch (error: unknown) {
+        throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
+      }
+
+      run.line(`the unit on the cable is the recorded ${run.unit}`);
+      run.line('a learn opens /ir/ir_cap for reading and reads its answer, then reads its handle once, reads the '
+        + 'reports until a key is pressed at the receiver and a moment after, then sends device control 6 on the '
+        + 'handle and reads until f0 70, then closes the handle and reads its answer; nothing else is sent while the '
+        + 'session is open');
+
+      return {
+        firmware,
+        skin,
+      };
+
+    },
+    session: (_permittedUnit, options) => {
+
+      if (facts === undefined) throw new LearnError('the remote was not read and judged before the session');
+
+      // The facts carry the unit the run named, which `judge` held `/sys/guid` to; the rail holds it again per report.
+      return runFileLearnSession(transport, facts, options);
+
+    },
+    close: () => transport.close(),
+  };
+
 }
 
 /** The firmware and skin a judged remote stated. */
@@ -377,7 +498,7 @@ async function judged(
  * `emit`; the remote is left open for the caller to close.
  */
 async function learnOnce(
-  remote: HarmonyRemote,
+  remote: Learner,
   version: LearnVersion,
   run: Pick<LearnRun, 'permittedUnit' | 'line' | 'stop' | 'session' | 'pressAfterMs'>,
   emit: (event: LearnEvent) => void,
@@ -426,7 +547,7 @@ async function learnOnce(
  * the key is asked for, and `quiet` once something is heard or the session stops.
  */
 async function sessionOnce(
-  remote: HarmonyRemote,
+  remote: Learner,
   version: LearnVersion,
   run: Pick<LearnRun, 'permittedUnit' | 'line' | 'stop' | 'session'>,
   emit: (event: LearnEvent) => void,
@@ -447,7 +568,7 @@ async function sessionOnce(
   let session: LearnSession;
 
   try {
-    session = await remote.learnCode({ permittedUnit: run.permittedUnit }, {
+    session = await remote.session(run.permittedUnit, {
       ...run.session,
       ...(run.stop === undefined ? {} : { signal: run.stop }),
       onStep: (step) => {
@@ -494,7 +615,9 @@ async function sessionOnce(
   } catch (error: unknown) {
     // The rail refuses at the start, before anything is sent, and the remote never entered a session. A failure of
     // the transport inside a session is not thrown but comes back as the ending `disconnected`, so a TransportError
-    // here is from `learnCode`'s own reads before the session, and nothing but reads had been sent.
+    // here is from `learnCode`'s own reads before the session, and nothing but reads had been sent. A session over the
+    // file protocol reads nothing before its open, its facts having been read once by `judge`, and its rail is
+    // `assertFileLearnAllowed`, whose refusal is a RailError as well.
     if (!(error instanceof RailError) && !(error instanceof TransportError)) throw error;
 
     const refusal = error instanceof RailError
@@ -611,7 +734,7 @@ async function sessionOnce(
  * thrown, so a run that met a disconnect still comes back to its caller.
  */
 async function closeQuietly(
-  remote: HarmonyRemote,
+  remote: Learner,
   line: (text: string) => void,
 ): Promise<void> {
 
@@ -869,10 +992,10 @@ async function agreeUnobserved(
 
   tell(1)({ kind: 'phase', phase: 'identify' });
 
-  const remote = new HarmonyRemote(await run.open(), { architecture: unit.architecture });
+  const remote = learnerOf(unit, await run.open());
 
   try {
-    const version = await judged(remote, run, unit);
+    const version = await remote.judge(run, unit);
     const sessions: AgreedLearnSession[] = [];
     const counted: { readonly press: number; readonly capture: LearnCapture }[] = [];
 

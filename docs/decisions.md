@@ -1766,7 +1766,9 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    `/ir/ir_cap`** and has a rail of its own, `assertFileLearnAllowed` in `rails.ts`, behind the same two switches:
    architecture 16, build 1.4.0, `/sys/guid` against the unit record, and four requests byte for byte, the open of
    `/ir/ir_cap` for reading, one read of its handle, device control 6 with 6 on it and its close; the file write door
-   opens nothing there. **Permission is not capability**, decisions 30 and 34: the
+   opens nothing there. The bench Harmony 300 and 350 are learn units too, `LEARN_UNITS` naming their protocol, so a
+   learn run opens them through `openFileBasedRemote`, reads and judges their identity file and `/sys/guid` once, and
+   runs each session behind `/ir/ir_cap`. **Permission is not capability**, decisions 30 and 34: the
    650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 run the same session, read on 1 December 2026 after this was
    written, `packages/usb/test/write/learn.test.ts`, and stay refused until the rail names them; this said they were
    not read for the session.

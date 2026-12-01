@@ -4,8 +4,15 @@
  * that answers as the firmware was read.
  *
  * **Nothing here has met a remote.** The open of `/ir/ir_cap` is not on `INERT_PATHS` and device control is not a
- * read, so the guard `openFileBasedRemote` puts in front of a remote refuses the session's first request; the last
- * test holds that.
+ * read, so the guard `openFileBasedRemote` puts in front of a remote refuses the session's first request; a test
+ * below holds that.
+ *
+ * **The learn run on a Harmony 300 or 350**, `learnOneCode` and `learnAgreedCode` on a unit whose protocol is the file
+ * protocol, `LEARN_UNITS`, is held here in the shipped state, where the rail refuses the session's open: the unit
+ * judged by its identity file and `/sys/guid` before anything but a read is sent, a dry run that reads and sends
+ * nothing else, and the start refused by `assertFileLearnAllowed`. The run that comes back with a code from two
+ * presses that agree, through the guard `openFileBasedRemote` puts in front of a remote, needs both switches and is
+ * `learnrail.test.ts`'s, in a process of its own.
  *
  * ## The reading the code leans on
  *
@@ -70,120 +77,30 @@ import { LEARN_FILE_PATH, LEARN_FILE_STOP, fileLearnDialect, firstFileLearnSeque
 import { onTheFileLearnRoute } from '../../src/filepipe.ts';
 import { fileLearnReports } from '../../src/rails.ts';
 import { LearnError, captureOfReports, runLearnSession } from '../../src/learn.ts';
-import type { LearnChannel } from '../../src/learn.ts';
+import { LEARN_UNITS, LearnRunRefused, learnAgreedCode, learnOneCode } from '../../src/learnrun.ts';
+import { FILE_FAMILY_UNITS } from '../../src/filewrite.ts';
 import type { Transport } from '../../src/transport.ts';
+// The fake file learner and the counter it runs the reports' sequence on are the test kit's, since the learn run's own
+// tests drive the same fake, in this process and in one with the switches set.
 import {
   EDGES,
+  FILE_LEARN_HANDLE,
   FIRST_CYCLE,
   NEC,
+  OTHER_UNIT,
   QUICK,
-  learnReport,
+  UNIT,
+  counterAfterStart,
+  fileLearnSysinfo,
+  fileLearner,
   streamOf,
 } from '@freeharmony-sdk/testkit/fake-learner';
 
 /** The handle the fake's open answers with. */
-const HANDLE = 3;
+const HANDLE = FILE_LEARN_HANDLE;
 
 /** The words of one press of the NEC frame, with a little quiet after it. */
 const PRESSED = streamOf(FIRST_CYCLE, EDGES, NEC, 1_000);
-
-/**
- * The firmware's sequence counter `0x33B` across the start, step by step as the reading has it: the read's reply
- * carries `reply`; the start keeps the high nibble and sets the low nibble to `0xF`; the read path adds one and puts
- * `0x80` in its place past `0xBF`. Written out apart from `firstFileLearnSequence`, which computes the same in one
- * expression, so that the two can be held against each other.
- */
-function counterAfterStart(reply: number): number {
-
-  const kept = (reply & 0xf0) | 0x0f;
-  const added = (kept + 1) & 0xff;
-
-  return added > 0xbf ? 0x80 : added;
-
-}
-
-/**
- * A Harmony 350 on 1.4 as far as a learn over the file protocol goes, answering as the reading says: an open of
- * `/ir/ir_cap` for reading answered with a handle; the first read of it answered with its reply and then, when
- * `words` are given, the learn reports a press brings, thirty words each; device control 6 on the handle answered
- * `0xF0 0x70`; and the close answered. Anything else is answered with the error marker.
- */
-function fileLearner(options: {
-  readonly replySequence?: number;
-  readonly words?: readonly number[];
-  readonly refuseOpen?: boolean;
-} = {}) {
-
-  const { replySequence = 0x80, words = PRESSED, refuseOpen = false } = options;
-
-  const writes: Uint8Array[] = [];
-  const queue: Uint8Array[] = [];
-  let open = false;
-  let reads = 0;
-  let counter = replySequence;
-
-  const reply = (command: number, sequence: number, ...rest: number[]): Uint8Array => {
-    const report = new Uint8Array(64);
-    report.set([FILE_SERVICE, command, sequence, ...rest]);
-    return report;
-  };
-
-  const channel: LearnChannel = {
-    async write(report: Uint8Array): Promise<void> {
-      writes.push(Uint8Array.from(report));
-
-      const command = report[1];
-      const handle = report[5];
-
-      if (command === FILE_OPEN && requestedPath(report) === LEARN_FILE_PATH && modeLetters(report).join() === 'R') {
-        if (refuseOpen) {
-          queue.push(reply(FILE_OPEN, 0xff, 0x01, 0x0b));
-          return;
-        }
-
-        open = true;
-        // Two parameters: the handle, a byte, then the size, a u32, at offsets 5 and 7.
-        queue.push(reply(FILE_OPEN, replySequence, 2, 1, HANDLE, 4, 0, 0, 0, 0));
-        return;
-      }
-
-      if (command === FILE_READ && open && handle === HANDLE && reads === 0) {
-        reads += 1;
-        queue.push(reply(FILE_READ, replySequence, 0));
-        counter = counterAfterStart(replySequence);
-
-        // The press: each report opened with the counter, which then moves on by 0x10.
-        for (let at = 0; at < words.length; at += 30) {
-          queue.push(learnReport(counter >> 4, words.slice(at, at + 30), counter & 0x0f));
-          counter = (counter + 0x10) & 0xff;
-        }
-
-        return;
-      }
-
-      if (command === FILE_DEVCTRL && open && handle === HANDLE && report[7] === LEARN_FILE_STOP) {
-        const answer = new Uint8Array(64);
-        answer.set([0xf0, 0x70]);
-        queue.push(answer);
-        return;
-      }
-
-      if (command === FILE_CLOSE && open && handle === HANDLE) {
-        open = false;
-        queue.push(reply(FILE_CLOSE, replySequence, 0));
-        return;
-      }
-
-      queue.push(reply(command ?? 0, 0xff));
-    },
-    async read(): Promise<Uint8Array | undefined> {
-      return queue.shift();
-    },
-  };
-
-  return { channel, writes };
-
-}
 
 test('the first report carries the read reply\'s high nibble plus one, 0x80 in its place past 0xbf, for every reply', () => {
 
@@ -203,7 +120,7 @@ test('the first report carries the read reply\'s high nibble plus one, 0x80 in i
 
 test('a file protocol session sends the open, one read, the device control and the close, and brings back the code pressed', async () => {
 
-  const fake = fileLearner();
+  const fake = fileLearner({ heard: PRESSED });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
   assert.equal(session.ending, 'heard');
@@ -237,7 +154,7 @@ test('a file protocol session sends the open, one read, the device control and t
 
 test('the same reports read as the command protocol\'s, from sequence 0, are refused as a report missing', async () => {
 
-  const fake = fileLearner();
+  const fake = fileLearner({ heard: PRESSED });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
   // The control: the option is what makes them a capture, not anything else about them.
@@ -250,7 +167,7 @@ test('a reply at the top of the protocol\'s band starts the reports at 8, and th
 
   // Thirteen reports' worth of words, so that the sequence passes 15 and wraps.
   const long = streamOf(FIRST_CYCLE, EDGES, [...NEC, 40_000, ...NEC, 40_000, ...NEC, 40_000, ...NEC], 1_000);
-  const fake = fileLearner({ replySequence: 0xb7, words: long });
+  const fake = fileLearner({ replySequence: 0xb7, heard: long });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
   assert.equal(session.firstSequence, 8);
@@ -264,7 +181,7 @@ test('a reply at the top of the protocol\'s band starts the reports at 8, and th
 
 test('an open refused ends the session there, the open the only request sent and nothing left to close', async () => {
 
-  const fake = fileLearner({ refuseOpen: true });
+  const fake = fileLearner({ heard: PRESSED, refuseOpen: true });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
   assert.equal(session.ending, 'start unanswered');
@@ -275,7 +192,7 @@ test('an open refused ends the session there, the open the only request sent and
 
 test('a session in which nothing is heard is stopped by the device control and closed', async () => {
 
-  const fake = fileLearner({ words: [] });
+  const fake = fileLearner({ heard: [] });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
   assert.equal(session.ending, 'nothing heard');
@@ -338,5 +255,164 @@ test('the rail\'s four reports are the dialect\'s, byte for byte, and the guard\
   assert.equal(onTheFileLearnRoute(other(17, 0x57, open)), false, 'mode W');
   assert.equal(onTheFileLearnRoute(other(7, 32, sent[1] as Uint8Array)), false, 'a read of 32 packets');
   assert.equal(onTheFileLearnRoute(other(7, 0x66, sent[2] as Uint8Array)), false, 'device control 0x66');
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The learn run on a Harmony 300 or 350, in the shipped state
+// ---------------------------------------------------------------------------------------------------
+
+/** What the fake was asked before a session: the identity file and `/sys/guid`, each pinged, opened, read and closed. */
+const JUDGED = [
+  'ping',
+  'open /sys/sysinfo',
+  'read /sys/sysinfo',
+  'close /sys/sysinfo',
+  'ping',
+  'open /sys/guid',
+  'read /sys/guid',
+  'close /sys/guid',
+];
+
+test('the Harmony 300 and 350 are learn units over the file protocol, with the skin their identity file states and the file write holds', () => {
+
+  assert.deepEqual(LEARN_UNITS['h300'], {
+    model: 'Harmony 300',
+    skin: 79,
+    architecture: 16,
+    protocol: 'file',
+  });
+  assert.deepEqual(LEARN_UNITS['h350'], {
+    model: 'Harmony 350',
+    skin: 104,
+    architecture: 16,
+    protocol: 'file',
+  });
+
+  // The file write's list of the same two units is the other reading of the same skins, so the two cannot drift apart.
+  for (const label of ['h300', 'h350']) {
+    const unit = LEARN_UNITS[label];
+    assert.deepEqual({ model: unit?.model, skin: unit?.skin }, FILE_FAMILY_UNITS[label], label);
+  }
+
+  // And every other learn unit speaks the command protocol.
+  assert.deepEqual(
+    Object.entries(LEARN_UNITS)
+      .filter(([, unit]) => unit.protocol === 'command')
+      .map(([label]) => label),
+    ['h650', 'h600', 'h700', 'h665', 'one_spare'],
+  );
+
+});
+
+test('a dry run on a Harmony 300 reads its identity file and /sys/guid and sends nothing else', async () => {
+
+  const fake = fileLearner({ heard: PRESSED });
+  const lines: string[] = [];
+  const result = await learnOneCode({
+    unit: 'h300',
+    permittedUnit: UNIT,
+    open: async () => fake.transport,
+    commit: false,
+    line: (text) => lines.push(text),
+  });
+
+  assert.equal(result.outcome.result, 'dry-run');
+  assert.equal(result.firmware, '1.4.0');
+  assert.equal(result.skin, 79);
+  assert.equal(result.session, undefined);
+  assert.deepEqual(fake.log, JUDGED);
+  // Every report sent was a ping, an open for reading, a read or a close: nothing that writes, and no device control.
+  assert.ok(fake.writes.every((report) => [0x00, FILE_OPEN, FILE_READ, FILE_CLOSE].includes(report[1] as number)));
+  assert.ok(lines.some((line) => line.startsWith('a learn opens /ir/ir_cap for reading')));
+  assert.equal(lines.at(-1), 'nothing sent: a dry run sends only reads');
+
+});
+
+test('a Harmony 300 whose /sys/guid is not the recorded unit is refused before the open of /ir/ir_cap', async () => {
+
+  for (const learn of [learnOneCode, learnAgreedCode]) {
+    const fake = fileLearner({ heard: PRESSED, guid: OTHER_UNIT });
+    const outcomes: string[] = [];
+
+    await assert.rejects(() => learn({
+      unit: 'h300',
+      permittedUnit: UNIT,
+      open: async () => fake.transport,
+      commit: true,
+      line: () => {},
+      session: QUICK,
+      onEvent: (event: { kind: string; outcome?: { result: string } }) => {
+        if (event.kind === 'outcome') outcomes.push(event.outcome?.result ?? '');
+      },
+    }), (error: unknown) => error instanceof LearnRunRefused && /not the unit/.test(error.message));
+
+    assert.deepEqual(fake.log, JUDGED, 'the two reads, and nothing after them');
+    assert.deepEqual(outcomes, ['refused']);
+  }
+
+});
+
+test('a Harmony 350 is refused as an h300, by the skin its identity file states, before anything but a read', async () => {
+
+  const fake = fileLearner({ heard: PRESSED, sysinfo: fileLearnSysinfo({ skin: 0x68 }) });
+
+  await assert.rejects(() => learnOneCode({
+    unit: 'h300',
+    permittedUnit: UNIT,
+    open: async () => fake.transport,
+    commit: true,
+    line: () => {},
+  }), /the remote states skin 104, and h300 is a Harmony 300, skin 79/);
+  assert.ok(!fake.log.includes('open /ir/ir_cap'));
+
+  // The same remote as the h350 it is passes the judgement, in a dry run.
+  const same = fileLearner({ heard: PRESSED, sysinfo: fileLearnSysinfo({ skin: 0x68 }) });
+  const result = await learnOneCode({
+    unit: 'h350',
+    permittedUnit: UNIT,
+    open: async () => same.transport,
+    commit: false,
+    line: () => {},
+  });
+
+  assert.equal(result.outcome.result, 'dry-run');
+
+});
+
+test('a committed learn on a Harmony 300 in the shipped state is refused by the file learn rail at the open, and nothing but reads reaches it', async () => {
+
+  const fake = fileLearner({ heard: PRESSED });
+  const result = await learnOneCode({
+    unit: 'h300',
+    permittedUnit: UNIT,
+    open: async () => guardFileProtocol(fake.transport),
+    commit: true,
+    line: () => {},
+    session: QUICK,
+  });
+
+  assert.equal(result.outcome.result, 'refused');
+  assert.match(result.refusal ?? '', /^the learn rail refused the start, so the remote never entered a session: writing is disabled/);
+  assert.deepEqual(fake.log, JUDGED);
+
+});
+
+test('the control: the file learner\'s remote learned through the command protocol is never read, judged or learned', async () => {
+
+  // The same fake behind a command protocol unit's run: the version request is not the file protocol, so it is
+  // refused, and the run ends before any session. What makes a Harmony 300 learn is the unit's protocol, not the fake.
+  const fake = fileLearner({ heard: PRESSED });
+
+  await assert.rejects(() => learnOneCode({
+    unit: 'h650',
+    permittedUnit: UNIT,
+    open: async () => fake.transport,
+    commit: true,
+    line: () => {},
+    session: QUICK,
+  }));
+  assert.ok(!fake.log.includes('open /ir/ir_cap'));
+  assert.ok(!fake.log.includes('start'));
 
 });

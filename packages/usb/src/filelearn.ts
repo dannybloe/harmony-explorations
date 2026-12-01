@@ -151,22 +151,38 @@ export function fileLearnDialect(): LearnDialect & { handle(): number | undefine
 }
 
 /**
- * One learn over the file protocol on the remote behind `transport`, the transport `openFileBasedRemote` returned: the
- * identity file and `/sys/guid` read, then the session, each of its four reports judged by `assertFileLearnAllowed`
- * and authorised for the guard before it is written. A refusal of the open is thrown as it came, nothing having been
- * sent that is not a read.
+ * What a learn over the file protocol is judged on, read off the remote behind `transport`: the identity file and
+ * `/sys/guid`, both reads, with the unit the caller names beside them. A learn of several sessions reads them once,
+ * before the first, and judges every session's reports against them, as `learnAgreedCode` reads and judges a remote
+ * once.
  */
-export async function learnOverFile(
+export async function readFileLearnFacts(
   transport: Transport,
   permittedUnit: Uint8Array,
+): Promise<FileLearnPermission> {
+
+  const sysinfo = await readSysInfo(transport);
+  const guid = await readFile(transport, '/sys/guid');
+
+  return {
+    sysinfo,
+    guid,
+    permittedUnit,
+  };
+
+}
+
+/**
+ * One session over the file protocol on the remote behind `transport`, judged against `facts` as read by
+ * `readFileLearnFacts`: each of its four reports judged by `assertFileLearnAllowed` and authorised for the guard
+ * before it is written. A refusal of the open is thrown as it came, nothing having been sent that is not a read.
+ */
+export async function runFileLearnSession(
+  transport: Transport,
+  facts: FileLearnPermission,
   options: Omit<LearnOptions, 'dialect' | 'learnEntries'> = {},
 ): Promise<LearnSession> {
 
-  const facts: FileLearnPermission = {
-    sysinfo: await readSysInfo(transport),
-    guid: await readFile(transport, '/sys/guid'),
-    permittedUnit,
-  };
   const dialect = fileLearnDialect();
 
   const channel: LearnChannel = {
@@ -179,5 +195,23 @@ export async function learnOverFile(
   };
 
   return runLearnSession(channel, { ...options, dialect });
+
+}
+
+/**
+ * One learn over the file protocol on the remote behind `transport`, the transport `openFileBasedRemote` returned: the
+ * identity file and `/sys/guid` read, then the session, each of its four reports judged by `assertFileLearnAllowed`
+ * and authorised for the guard before it is written. A refusal of the open is thrown as it came, nothing having been
+ * sent that is not a read.
+ */
+export async function learnOverFile(
+  transport: Transport,
+  permittedUnit: Uint8Array,
+  options: Omit<LearnOptions, 'dialect' | 'learnEntries'> = {},
+): Promise<LearnSession> {
+
+  const facts = await readFileLearnFacts(transport, permittedUnit);
+
+  return runFileLearnSession(transport, facts, options);
 
 }
