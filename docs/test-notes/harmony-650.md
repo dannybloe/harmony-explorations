@@ -781,6 +781,33 @@ definition on the unit, `KPN/TV6000COK`, does not fit this box: its Channel Down
 remote sends 56 kHz codes of another shape, and the box ignores it. **Not settled**: how many of the three presses the box
 took, and why the Flirc hears the 650's 56 kHz frames broken where the box takes them. The unit holds this configuration.
 
+## A learned command on its usual keys by its device's role, 1 December 2026
+
+The learned document with two changes, the lab's `work/learned-650/h650-learned-key.json`, made through the toolkit:
+TV kijken's Channel Up, which held the sequence Twice Mute, put back to its default, so it falls to the KPN's learned
+ChannelUp by the KPN's channel changing role; and a SkipForward, which the KPN's definition lacks, added to the KPN with
+the same learned code, so it lands on Skip in device mode and in TV kijken. Its build holds the build the unit held
+with one learned record more, the KPN's code 38, and the copy of the LG TV's Mute only the sequence sent left out.
+Written through the adoption record on the fast path, 15 blocks, every block read back as written, and the remote
+restarted. The bench test `packages/bench/irtests/done/650-learned-key.json`, "Harmony 650, a learned Channel Up on its
+usual keys by the KPN's role", run
+`reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json`, the 650 off
+the cable and pointed at the Flirc; the box was not watched.
+
+| step | heard |
+|---|---|
+| Watch TV | the LG TV's PowerOn, the KPN's PowerToggle, a Denon power on, the Denon's InputCbl/Sat, the LG TV's InputHdmi1 |
+| Channel Up three times | the learned code, named as the KPN's code 14 and 38 of the build alike, three presses; some frames broken |
+| Skip three times | the learned code; the verdict 2 of 3, frames broken |
+| Devices, KPN, Skip twice | the learned code, two presses |
+| All Off | the LG TV's PowerOff, a Denon power off, the KPN's PowerToggle |
+
+**Settled**: a learned command with a standard name lands on its usual key by its device's role on the unit, a name the
+definition has (ChannelUp, from TV kijken's Channel Up) and a name it lacks (SkipForward, from Skip in TV kijken and in
+device mode). The code is the record the box obeyed in the section above, so the box was not needed. **Not settled**:
+the monitor's verdict on the Denon's power on and off failed while it heard a Denon power code each time; not looked
+into. The unit holds this configuration.
+
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
 The removals setup with four changes, the lab's `work/three-runs-650/h650-three-runs.json`, written through the
