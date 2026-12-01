@@ -36,7 +36,7 @@
  * `packages/config/test/families/harmony-600-650-700/subscreens.test.ts`; `reference/architectures/harmony-600-650-700/compiler.md`,
  * "A page that opens another: the favourites page", the construct a subscreen is built as. Logitech's client was not
  * consulted: the question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on
- * application 0.4, one unit, one run; the 600, 665 and 700 build the same subscreens and have not run them.
+ * application 0.2, one unit, one run; the 600, 665 and 700 build the same subscreens and have not run them.
  *
  * The document carries the setup and no account; this file asserts equalities, counts and names.
  */

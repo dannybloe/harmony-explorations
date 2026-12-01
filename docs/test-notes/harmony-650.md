@@ -804,9 +804,9 @@ the cable and pointed at the Flirc; the box was not watched.
 
 **Settled**: a learned command with a standard name lands on its usual key by its device's role on the unit, a name the
 definition has (ChannelUp, from TV kijken's Channel Up) and a name it lacks (SkipForward, from Skip in TV kijken and in
-device mode). The code is the record the box obeyed in the section above, so the box was not needed. **Not settled**:
-the monitor's verdict on the Denon's power on and off failed while it heard a Denon power code each time; not looked
-into. The unit holds this configuration.
+device mode). The code is the record the box obeyed in the section above, so the box was not needed. The monitor's
+verdict on the Denon's power on and off failed because the bench test expected them by a command name only the Harmony Touch's documents give, under Denon AV Receiver; expected by their codes in the preview, the run's presses hold every verdict, `learned-key-runs.test.ts`; the bench test's file now expects them so. **Not settled**: why the Flirc hears the 650's
+56 kHz frames broken. The unit holds this configuration.
 
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 

@@ -47,7 +47,7 @@
  * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-650.md`; the codec's test of the build,
  * `packages/config/test/compose/alwayssend.test.ts`; `reference/config-format/state.md` for which moves a write fires;
  * `takeover650.test.ts`, whose walk this uses. Logitech's client was not consulted: the question is what a configuration
- * of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.4, one unit, one run each way.
+ * of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run each way.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and names.
  */

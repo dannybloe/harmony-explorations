@@ -40,7 +40,7 @@
  * `packages/config/test/families/harmony-600-650-700/help.test.ts`, and the reading it holds,
  * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help"; the bench test's own description.
  * Logitech's client was not consulted: the question is what a configuration of ours does on a remote. **Which
- * architectures**: the Harmony 650 on application 0.4, one unit, one run; the 600, 665 and 700 build the same help and
+ * architectures**: the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and 700 build the same help and
  * have not run it.
  *
  * The document carries the setup and no account; this file asserts equalities, counts and names.

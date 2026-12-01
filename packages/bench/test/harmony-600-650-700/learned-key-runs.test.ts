@@ -64,7 +64,7 @@
  * not watched; the box's taking the same record from device mode's Channel Up is the run before,
  * `learned-channel-up-runs.test.ts`. A learned command on the volume keys, which take the volume device's own keys by
  * the same rule and were not built here; any model but the 650. **Which architectures**: the Harmony 650 on
- * application 0.4, one unit, one run.
+ * application 0.2, one unit, one run.
  *
  * **Sources checked first**: the unit's test notes, "A learned command on its usual keys by its device's role"; the
  * codec's test of the same build on the reference, `packages/config/test/families/harmony-600-650-700/learnedkey.test.ts`,

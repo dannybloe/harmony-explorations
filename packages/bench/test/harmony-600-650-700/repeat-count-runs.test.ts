@@ -39,7 +39,7 @@
  * repeat count and an activity switched off"; `reference/config-format/infrared-records.md`, "Once, held and tail"; the
  * codec's rule for a device's count, `cataloguePressRepeats` in `packages/config/src/compose/cataloguecodes.ts`;
  * `tuned-commands-runs.test.ts`, whose reading of the log this follows. Logitech's client was not consulted: the
- * question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.4,
+ * question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on application 0.2,
  * one unit, one run each; the 600, 665 and 700 build the same records and have not sent them.
  *
  * The documents carry the setup and no account; this file asserts equalities and counts.

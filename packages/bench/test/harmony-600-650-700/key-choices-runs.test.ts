@@ -48,7 +48,7 @@
  * the build of a key choice, `packages/config/test/families/harmony-600-650-700/recipekeys.test.ts`, and of an activity
  * switched off, `toolkitattention.test.ts`; `packages/bench/test/harmony-one/one-key-choices-runs.test.ts`, the same
  * claims on the Harmony One. Logitech's client was not consulted: the question is what a configuration of ours does on a
- * remote. **Which architectures**: the Harmony 650 on application 0.4, one unit, one run; the 600, 665 and 700 build the
+ * remote. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run; the 600, 665 and 700 build the
  * same and have not run it.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and names.

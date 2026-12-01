@@ -48,7 +48,7 @@
  *
  * **What this does not show**: how many of the three presses the box took; why the Flirc hears the 650's frames broken;
  * a learned code on a screen button or as an input's step, which the codec's tests build and no run has sent; any model
- * but the 650. **Which architectures**: the Harmony 650 on application 0.4, one unit, one run.
+ * but the 650. **Which architectures**: the Harmony 650 on application 0.2, one unit, one run.
  *
  * **Sources checked first**: the unit's test notes; `learned-mute-predicted.test.ts`, the earlier learned code's
  * prediction; the codec's test of a learned code's build,
