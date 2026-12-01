@@ -1762,7 +1762,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    bench Harmony 650, the unit it was read for, and since 1 December 2026 the bench Harmony 600, whose 0.2 build runs
    the session byte for byte as the 650's, the bench Harmony 700 on 2.5 or 2.8 and the bench Harmony 665 on 0.5, which
    run it with their data moved, the 650's own 0.4 with them, and the spare Harmony One on 3.4, whose capture is the 0.2 builds'
-   instruction for instruction; this said the 650 alone. **Permission is not capability**, decisions 30 and 34: the
+   instruction for instruction; this said the 650 alone. **On the file family the same session runs behind
+   `/ir/ir_cap`** and has a rail of its own, `assertFileLearnAllowed` in `rails.ts`, behind the same two switches:
+   architecture 16, build 1.4.0, `/sys/guid` against the unit record, and four requests byte for byte, the open of
+   `/ir/ir_cap` for reading, one read of its handle, device control 6 with 6 on it and its close; the file write door
+   opens nothing there. **Permission is not capability**, decisions 30 and 34: the
    650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 run the same session, read on 1 December 2026 after this was
    written, `packages/usb/test/write/learn.test.ts`, and stay refused until the rail names them; this said they were
    not read for the session.

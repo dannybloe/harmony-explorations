@@ -1462,6 +1462,113 @@ export function assertLearnAllowed(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Learning a code over the file protocol: the Harmony 300 and 350, the same session behind /ir/ir_cap.
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The architectures a learn over the file protocol may be opened on: 16, the Harmony 300 and 350. Its own list beside
+ * `ARCHITECTURES_WITH_A_LEARN_TARGET`, since the two protocols' requests share no byte, and beside the file write's,
+ * since a learn opens a file for reading and writes none, `reference/usb-protocol/file-protocol.md`, "Learning a code".
+ */
+export const ARCHITECTURES_WITH_A_FILE_LEARN_TARGET: readonly number[] = [16];
+
+/**
+ * The builds whose session behind `/ir/ir_cap` is read, as the identity file states them in `fw_ver`: application 1.4,
+ * the Harmony 350's and the Harmony 300's build of it, `packages/usb/test/write/filelearn.test.ts`.
+ */
+export const FILE_LEARN_READ_ON: readonly string[] = ['1.4.0'];
+
+/** The one file a learn opens, the capture stream. */
+export const FILE_LEARN_PATH = '/ir/ir_cap';
+
+/**
+ * The four reports of a learn over the file protocol on `handle`, byte for byte and the rest of each report zero: the
+ * open of `/ir/ir_cap` for reading, one read of the handle asking for no packets, device control `0x06` with `0x06`
+ * on it, and its close. The open alone before a handle is known. Written out as bytes rather than built by the file
+ * protocol's encoder, which lives on the other side of the guard, so that the rail and the sender are two readings.
+ */
+export function fileLearnReports(handle: number | undefined): number[][] {
+
+  const path = [...new TextEncoder().encode(FILE_LEARN_PATH)];
+  const open = [0xff, 0x01, 0x00, 0x02, 0x80, ...path, 0x00, 0x80, 0x52, 0x00];
+  const onHandle = handle === undefined
+    ? []
+    : [
+      [0xff, 0x04, 0x00, 0x02, 0x01, handle, 0x01, 0x00],
+      [0xff, 0x06, 0x00, 0x02, 0x01, handle, 0x01, 0x06],
+      [0xff, 0x07, 0x00, 0x01, 0x01, handle],
+    ];
+
+  return [open, ...onHandle].map((bytes) => {
+    const report = new Array<number>(REPORT_SIZE).fill(0);
+    bytes.forEach((byte, at) => {
+      report[at] = byte;
+    });
+    return report;
+  });
+
+}
+
+/** What `assertFileLearnAllowed` judges a learn on, each read off the remote before the session. */
+export interface FileLearnPermission {
+  /** `/sys/sysinfo` as read off the remote and parsed. */
+  readonly sysinfo: ReadonlyMap<string, string>;
+  /** `/sys/guid` as read off the remote. */
+  readonly guid: Uint8Array;
+  /** The unit this learn is meant for, from the lab's `units/<label>.txt`, never from the remote. */
+  readonly permittedUnit: Uint8Array;
+}
+
+/**
+ * Throws unless `report` may be sent to the file based remote these facts were read off as part of a learn, on the
+ * handle the open answered, `handle`, undefined before it has.
+ *
+ * * **Both switches**, `HARMONY_ENABLE_WRITES` and `HARMONY_LEARN`, the command protocol's learn door: the hazard is
+ *   the same session.
+ * * **Architecture 16 and a build read**, off the identity file.
+ * * **The unit**, `/sys/guid` against the record, as the file write checks it.
+ * * **The four reports and no others**, `fileLearnReports`.
+ */
+export function assertFileLearnAllowed(
+  p: FileLearnPermission,
+  report: Uint8Array,
+  handle: number | undefined,
+): void {
+  if (!WRITES_ENABLED) {
+    throw new RailError(
+      'writing is disabled: this build is read only (set HARMONY_ENABLE_WRITES=1 knowing why)',
+    );
+  }
+  if (!LEARN_DOOR) {
+    throw new RailError(
+      'a learn session needs HARMONY_LEARN=1 as well as HARMONY_ENABLE_WRITES=1: it moves the remote '
+        + 'into a state no other path enters',
+    );
+  }
+  const stated = p.sysinfo.get('arch');
+  const architecture = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
+  if (!ARCHITECTURES_WITH_A_FILE_LEARN_TARGET.includes(architecture)) {
+    throw new RailError(`the remote states architecture ${stated ?? 'nothing'}, which has no file learn this may open`);
+  }
+  const build = p.sysinfo.get('fw_ver');
+  if (build === undefined || !FILE_LEARN_READ_ON.includes(build)) {
+    throw new RailError(
+      `the remote runs firmware ${build ?? 'unknown'}, and the learn behind ${FILE_LEARN_PATH} is read on `
+        + `${FILE_LEARN_READ_ON.join(', ')} only`,
+    );
+  }
+  assertUnitIsPermitted({ identityBlock: p.guid, permittedUnit: p.permittedUnit });
+  const exact = fileLearnReports(handle).some((allowed) => report.length === allowed.length
+    && allowed.every((byte, at) => report[at] === byte));
+  if (!exact) {
+    throw new RailError(
+      `a learn over the file protocol opens ${FILE_LEARN_PATH} for reading, reads its handle once, ends it with `
+        + 'device control 6 and closes it, and sends nothing else',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
 // The file based family's write path: the Harmony 300 and the Harmony 350, under decision 26.
 // ---------------------------------------------------------------------------------------------------
 

@@ -51,8 +51,11 @@
 import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { takeAuthorisation } from './authorise.ts';
 import {
+  FILE_LEARN_PATH,
   FILE_WRITE_DOOR,
   FILE_WRITE_PATHS,
+  LEARN_DOOR,
+  fileLearnReports,
   TOUCH_FILE_TRANSFER_DOOR,
   TOUCH_REQUEST_DOOR,
   TOUCH_REQUEST_PATH,
@@ -1286,6 +1289,14 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
         );
       }
 
+      // A learn: one of its four reports, authorised for exactly these bytes after `assertFileLearnAllowed` passed,
+      // with both of the learn's switches set. Judged again here by shape, on whatever handle the report names, so
+      // that an authorisation of anything else does not pass by this route.
+      if (authorised && WRITES_ENABLED && LEARN_DOOR && onTheFileLearnRoute(report)) {
+        await inner.write(report);
+        return;
+      }
+
       if (
         authorised
         && onTheFileWriteRoute(report)
@@ -1417,6 +1428,17 @@ export function modeLetters(report: Uint8Array): string[] {
 export function opensForReading(report: Uint8Array): boolean {
   const letters = modeLetters(report);
   return letters.length > 0 && letters.every((letter) => letter === 'R');
+}
+
+/**
+ * Whether a report is one of a learn's four on the file protocol, on the handle it names: `fileLearnReports`, whose
+ * open names `/ir/ir_cap` with `R` and nothing else.
+ */
+export function onTheFileLearnRoute(report: Uint8Array): boolean {
+  const handle = report[OFFSET_SERVICE] === FILE_SERVICE && report[OFFSET_COMMAND] !== FILE_OPEN ? report[5] : undefined;
+  return requestedPath(report) === FILE_LEARN_PATH || handle !== undefined
+    ? fileLearnReports(handle).some((allowed) => allowed.every((byte, at) => report[at] === byte))
+    : false;
 }
 
 /**

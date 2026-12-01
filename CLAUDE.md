@@ -494,7 +494,9 @@ transport:
   `0x80`, and stop learn `A3 0A 08 00`, only after the stop's answer. It writes data memory and a screen
   variable and no flash or settings, and the four never join the transport's list of reads, which would pass
   them for every caller. Any other command sent while a session is open ends it unanswered, so nothing else
-  is sent in one.
+  is sent in one. **On the Harmony 300 and 350** the same session runs behind `/ir/ir_cap` with a rail of its own,
+  `assertFileLearnAllowed`, behind the same two switches: architecture 16, build 1.4.0, `/sys/guid` against the unit
+  record, and four file requests byte for byte, the open for reading, one read, device control 6 and the close.
 * **A new architecture refuses writes by construction**, because the gate is
   `ARCHITECTURES_WITH_A_WRITE_TARGET` in `packages/usb/src/rails.ts` and it names the architectures a
   demonstration has been performed on, `[8, 9, 12, 14]`, arch 8 added for its first rehearsal as arch 9 was. Adding a read profile does not add a write target

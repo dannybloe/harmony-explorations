@@ -42,7 +42,12 @@ import {
   REPLY_ERROR,
   encodeFileRequest,
 } from './filepipe.ts';
-import { LearnError, type LearnDialect } from './learn.ts';
+import { authoriseReport } from './authorise.ts';
+import { readFile, readSysInfo } from './filepipe.ts';
+import { LearnError, runLearnSession } from './learn.ts';
+import type { LearnChannel, LearnDialect, LearnOptions, LearnSession } from './learn.ts';
+import { assertFileLearnAllowed, type FileLearnPermission } from './rails.ts';
+import type { Transport } from './transport.ts';
 
 /** The capture file, the one row of the Harmony 300 and 350's file table stored as a stream. */
 export const LEARN_FILE_PATH = '/ir/ir_cap';
@@ -93,7 +98,7 @@ function isReplyTo(report: Uint8Array, command: number): boolean {
  * A request that needs the handle before the open has answered throws `LearnError`; the session never asks for one
  * then, since an open unanswered ends it.
  */
-export function fileLearnDialect(): LearnDialect {
+export function fileLearnDialect(): LearnDialect & { handle(): number | undefined } {
 
   let handle: number | undefined;
   let firstSequence: number | undefined;
@@ -140,6 +145,39 @@ export function fileLearnDialect(): LearnDialect {
       return true;
     },
     firstSequence: () => firstSequence,
+    handle: () => handle,
   };
+
+}
+
+/**
+ * One learn over the file protocol on the remote behind `transport`, the transport `openFileBasedRemote` returned: the
+ * identity file and `/sys/guid` read, then the session, each of its four reports judged by `assertFileLearnAllowed`
+ * and authorised for the guard before it is written. A refusal of the open is thrown as it came, nothing having been
+ * sent that is not a read.
+ */
+export async function learnOverFile(
+  transport: Transport,
+  permittedUnit: Uint8Array,
+  options: Omit<LearnOptions, 'dialect' | 'learnEntries'> = {},
+): Promise<LearnSession> {
+
+  const facts: FileLearnPermission = {
+    sysinfo: await readSysInfo(transport),
+    guid: await readFile(transport, '/sys/guid'),
+    permittedUnit,
+  };
+  const dialect = fileLearnDialect();
+
+  const channel: LearnChannel = {
+    check: (report) => assertFileLearnAllowed(facts, report, dialect.handle()),
+    write: async (report) => {
+      authoriseReport(transport, report);
+      await transport.write(report);
+    },
+    read: (timeoutMs) => transport.read(timeoutMs),
+  };
+
+  return runLearnSession(channel, { ...options, dialect });
 
 }

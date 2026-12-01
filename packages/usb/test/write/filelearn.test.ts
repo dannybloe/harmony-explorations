@@ -67,6 +67,8 @@ import {
   requestedPath,
 } from '../../src/filepipe.ts';
 import { LEARN_FILE_PATH, LEARN_FILE_STOP, fileLearnDialect, firstFileLearnSequence } from '../../src/filelearn.ts';
+import { onTheFileLearnRoute } from '../../src/filepipe.ts';
+import { fileLearnReports } from '../../src/rails.ts';
 import { LearnError, captureOfReports, runLearnSession } from '../../src/learn.ts';
 import type { LearnChannel } from '../../src/learn.ts';
 import type { Transport } from '../../src/transport.ts';
@@ -310,5 +312,31 @@ test('on the transport openFileBasedRemote returns, the open is refused and the 
   assert.equal(session.disconnect?.during, 'start learn');
   assert.match(session.disconnect?.message ?? '', /ir_cap/);
   assert.deepEqual(sent, []);
+
+});
+
+test('the rail\'s four reports are the dialect\'s, byte for byte, and the guard\'s route takes those and no others', () => {
+
+  const dialect = fileLearnDialect();
+  const open = dialect.enter?.request() as Uint8Array;
+  const answer = new Uint8Array(64);
+  answer.set([FILE_SERVICE, FILE_OPEN, 0x80, 2, 1, HANDLE]);
+  dialect.enter?.answers(answer);
+
+  const sent = [open, dialect.start(), dialect.stop(), dialect.leave?.request() as Uint8Array];
+
+  assert.deepEqual(sent.map((report) => [...report]), fileLearnReports(HANDLE));
+  assert.ok(sent.every(onTheFileLearnRoute));
+
+  // The controls: another path, another mode, a read asking for packets, another device control parameter.
+  const other = (at: number, byte: number, from: Uint8Array): Uint8Array => {
+    const copy = Uint8Array.from(from);
+    copy[at] = byte;
+    return copy;
+  };
+  assert.equal(onTheFileLearnRoute(other(9, 0x78, open)), false, 'another path');
+  assert.equal(onTheFileLearnRoute(other(17, 0x57, open)), false, 'mode W');
+  assert.equal(onTheFileLearnRoute(other(7, 32, sent[1] as Uint8Array)), false, 'a read of 32 packets');
+  assert.equal(onTheFileLearnRoute(other(7, 0x66, sent[2] as Uint8Array)), false, 'device control 0x66');
 
 });
