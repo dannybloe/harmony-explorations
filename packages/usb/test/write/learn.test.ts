@@ -814,7 +814,7 @@ test('a learn run refuses a unit the library does not name before it opens anyth
     line: () => {},
   }), LearnRunRefused);
   assert.equal(opened, 0);
-  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650', 'h600', 'h700', 'h665']);
+  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650', 'h600', 'h700', 'h665', 'one_spare']);
 
 });
 

@@ -488,8 +488,8 @@ transport:
   ceiling at `0x3D0000` on arch 12 (Harmony One) because the stored application firmware sits inside the
   nominally writable region and at `0x870000` on arch 9 (Harmony 525) because the log area starts there.
 * **A learn session has its own rail**, decision 61: `assertLearnAllowed` and `HARMONY_LEARN=1` on top of
-  `HARMONY_ENABLE_WRITES=1`, the unit check, the arch 14 builds whose session is read (0.2, the 650's 0.4, the 665's 0.5, the 700's 2.5 and 2.8) only, and the
-  bench Harmony 650, 600, 700 and 665,
+  `HARMONY_ENABLE_WRITES=1`, the unit check, the builds whose session is read (on arch 14 0.2, the 650's 0.4, the 665's 0.5, the 700's 2.5 and 2.8; on arch 12
+  3.4) only, and the bench Harmony 650, 600, 700 and 665 and the spare Harmony One,
   and four reports byte for byte: the restart command's start learn `A3 0A 07 00`, the session's `0x70` and
   `0x80`, and stop learn `A3 0A 08 00`, only after the stop's answer. It writes data memory and a screen
   variable and no flash or settings, and the four never join the transport's list of reads, which would pass

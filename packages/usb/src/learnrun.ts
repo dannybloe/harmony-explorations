@@ -43,7 +43,8 @@ import { TransportError } from './transport.ts';
  * has to state and the architecture the remote is opened as: the Harmony 650 of the bench, the model the session was
  * read for on its 0.2 build, and the Harmony 600 of the bench, whose 0.2 build runs the same session byte for byte and
  * which reports skin 71, the Harmony 700 of the bench, skin 66, whose 2.8 build runs it with its data moved, and the
- * Harmony 665 of the bench, skin 75, whose 0.5 build runs it at the 650's 0.4 addresses.
+ * Harmony 665 of the bench, skin 75, whose 0.5 build runs it at the 650's 0.4 addresses; and the spare Harmony One,
+ * skin 54 by its release word, architecture 12, whose 3.4 runs it too. Never the everyday One, which has no record.
  *
  * **The architecture is the unit's and not the library's**: the session is one program on the Harmony 600, 650, 665
  * and 700 and on the Harmony One, `reference/architectures/harmony-one/usb.md`, "Learning a code", so the same run
@@ -60,6 +61,7 @@ export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
   h600: { model: 'Harmony 600', skin: 71, architecture: 14 },
   h700: { model: 'Harmony 700', skin: 66, architecture: 14 },
   h665: { model: 'Harmony 665', skin: 75, architecture: 14 },
+  one_spare: { model: 'Harmony One', skin: 54, architecture: 12 },
 };
 
 /**

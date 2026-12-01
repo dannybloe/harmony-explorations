@@ -1340,11 +1340,16 @@ test('writes.ts, remote.ts and protocol.ts build write misc selector 0x0A, the s
 
     const body = await readFile(new URL(name, src), 'utf8');
 
-    if (/LearnEntryRequest\(\)/.test(body)) callers.push(name);
+    // A module uses a builder by calling it or by handing it on as a function, as the session runner hands both to
+    // its dialect; an import line alone, which ends in a comma, is neither.
+    if (/LearnEntryRequest(\(\)|\))/.test(body)) callers.push(name);
   }
 
   assert.deepEqual(callers, ['learn.ts']);
-  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
+  // The Harmony 600 series and the Harmony One, whose builds were read to answer the restart command's learn entry
+  // points; never the 880 and 885, where that command gets no reply.
+  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14, 12]);
+  assert.ok(!ARCHITECTURES_WITH_A_LEARN_TARGET.includes(8));
   // The control: the selector list the decoder names does hold `0x0a`, so its absence above is the
   // builders' and not a pattern that cannot match.
   assert.match(text, /export const WRITE_MISC_SELECTORS[^;]*0x0a/);

@@ -1355,9 +1355,10 @@ export function assertSettingsWriteAllowed(
  * The architectures a learn session may be opened on. Its own list, like the settings write's, because
  * neither a flash demonstration nor any other path buys it: a session writes no flash and no settings,
  * only data memory, and it moves the remote into a state in which any command but the stop ends the
- * session and is lost, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+ * session and is lost, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". Arch 12, the
+ * Harmony One, runs the same session, `reference/architectures/harmony-one/usb.md`, "Learning a code".
  */
-export const ARCHITECTURES_WITH_A_LEARN_TARGET: readonly number[] = [14];
+export const ARCHITECTURES_WITH_A_LEARN_TARGET: readonly number[] = [14, 12];
 
 /**
  * The firmware builds a learn session may be opened on, per architecture: the 0.2 builds of the Harmony 600
@@ -1367,6 +1368,8 @@ export const ARCHITECTURES_WITH_A_LEARN_TARGET: readonly number[] = [14];
  */
 export const LEARN_READ_ON: Readonly<Record<number, readonly string[]>> = {
   14: ['0.2', '2.5', '2.8', '0.5', '0.4'],
+  // The Harmony One's 3.4, whose capture is the 0.2 builds' instruction for instruction, `learn.test.ts`.
+  12: ['3.4'],
 };
 
 /** The named door, beside `HARMONY_ENABLE_WRITES` rather than instead of it. */

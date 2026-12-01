@@ -13,7 +13,8 @@
  * * **The unit**, by the identity block, as every write path has it.
  * * **The architecture and the build**: the Harmony 600 and 650's platform on 0.2, the build the session was read in,
  *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and the 700's 2.5 and 2.8, the 665's
- *   0.5 and the 650's 0.4, which run the same session, `learn.test.ts`.
+ *   0.5 and the 650's 0.4, which run the same session, `learn.test.ts`; and the Harmony One on 3.4, which runs it
+ *   too, its builds listed under its own architecture so that 3.4 on the 600's platform is refused.
  * * **Four reports exactly**, `0x70` and `0x80` with the rest of the report zero, and around them the restart
  *   command's start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`, as Logitech's client sends them, decision
  *   61. Inside a session any other command ends it unanswered and is lost, so a payload byte or a length nibble is
@@ -91,8 +92,8 @@ test('in the shipped state the learn door is shut and the rail names the build f
   );
 
   // The lists the reference's write standing table is generated from: one architecture, one build.
-  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
-  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2', '2.5', '2.8', '0.5', '0.4'] });
+  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14, 12]);
+  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2', '2.5', '2.8', '0.5', '0.4'], 12: ['3.4'] });
 
 });
 
@@ -143,6 +144,8 @@ test('with both switches set, the four reports pass on a build the rail names on
     check('the drop of cached descriptors', p, on, internal.encodeRequest(0xa0, [0x02]));
     check('another unit on the cable', { ...p, identityBlock: another }, on, start);
     check('the Harmony One', { ...p, architecture: 12 }, on, start);
+    check('the Harmony One on 3.4', { ...p, architecture: 12 }, { firmware: '3.4' }, start);
+    check('the 650 on 3.4, the build of the One on another platform', p, { firmware: '3.4' }, start);
     check('the 650 on 0.4', p, { firmware: '0.4' }, start);
     check('the 665 on 0.5', p, { firmware: '0.5' }, start);
     check('the 700 on 2.8', p, { firmware: '2.8' }, start);
@@ -175,6 +178,8 @@ test('with both switches set, the four reports pass on a build the rail names on
     'the drop of cached descriptors: refused',
     'another unit on the cable: refused',
     'the Harmony One: refused',
+    'the Harmony One on 3.4: ALLOWED',
+    'the 650 on 3.4, the build of the One on another platform: refused',
     'the 650 on 0.4: ALLOWED',
     'the 665 on 0.5: ALLOWED',
     'the 700 on 2.8: ALLOWED',
