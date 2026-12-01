@@ -432,8 +432,9 @@ test('the learn page asks for each press, says to wait and then to press, asks a
       outcome,
     };
 
-    // Every session ran while the monitor's frame was heard, so the kept one's window holds it.
-    const always = { from: new Date(0), to: new Date(Date.now() + 600_000) };
+    // Every session ran while the monitor's frame was heard, and the remote heard it as it came, so the kept one's
+    // window holds it and pairs it with the press the remote heard.
+    const always = { from: new Date(0), to: new Date(Date.now() + 600_000), heardAt: new Date() };
     options.alongside?.(result, result.sessions.map(() => always));
     tell({ kind: 'outcome', outcome });
 
@@ -540,5 +541,282 @@ test('the learn page asks for each press, says to wait and then to press, asks a
   } finally {
     await browser?.close();
     await new Promise<void>((done) => server.close(() => done()));
+  }
+});
+
+/**
+ * A pretend learn for a learn step on the infrared page: one press asked for and heard, then a second that agrees,
+ * each step waiting until the test lets it go on through `next`. As in the learn page's test, no remote and no rail.
+ */
+function steppedLearn(): {
+  learn: (options: AgreedLearnAndFile) => Promise<AgreedLearnFiled>;
+  next: () => void;
+  heard: () => HeardFrame[];
+} {
+
+  const NEC = [9000, 4500];
+  for (const byte of [0x04, 0xfb, 0x08, 0xf7]) {
+    for (let bit = 0; bit < 8; bit += 1) NEC.push(560, (byte >> bit) & 1 ? 1690 : 560);
+  }
+  NEC.push(560);
+
+  const capture = {
+    carrierHz: 37999,
+    periodUs: 26.3,
+    edges: 342,
+    durations: NEC,
+    quietAfterUs: 0,
+    cutInAFlash: false,
+  };
+
+  let release: () => void = () => {};
+  const step = (): Promise<void> => new Promise<void>((done) => { release = done; });
+
+  const learn = async (options: AgreedLearnAndFile): Promise<AgreedLearnFiled> => {
+    const tell = (event: AgreedLearnEvent): void => options.onEvent?.(event);
+    const inSession = (session: number, event: LearnEvent): void => tell({ kind: 'session', session, event });
+
+    tell({ kind: 'press', press: 1, of: 2, message: 'Press 1 of 2.' });
+    inSession(1, { kind: 'phase', phase: 'waiting' });
+    inSession(1, { kind: 'attention', attention: 'wait', message: 'Wait: the remote is getting ready to listen.' });
+    await step();
+    inSession(1, { kind: 'attention', attention: 'press-now', message: 'Press the key on the original remote now.' });
+    await step();
+    inSession(1, { kind: 'outcome', outcome: { result: 'captured' } });
+    tell({ kind: 'compared', press: 1, agreesWith: [], message: 'Press 1 heard.' });
+    tell({ kind: 'press', press: 2, of: 2, message: 'Press 2 of 2.' });
+    inSession(2, { kind: 'phase', phase: 'waiting' });
+    inSession(2, { kind: 'attention', attention: 'wait', message: 'Wait: the remote is getting ready to listen.' });
+    await step();
+    inSession(2, { kind: 'outcome', outcome: { result: 'captured' } });
+    tell({ kind: 'compared', press: 2, agreesWith: [1], message: 'Press 2 agrees with press 1.' });
+
+    const session = (pressed: number) => ({
+      result: { firmware: '0.2', skin: 72, outcome: { result: 'captured' as const } },
+      press: pressed,
+    });
+    const outcome = {
+      result: 'agreed' as const,
+      message: 'Presses 1 and 2 agree; the code of press 2 is kept.',
+      capture,
+      agreed: [1, 2] as const,
+      kept: 2,
+      presses: 2,
+      sessions: 2,
+    };
+    const result = {
+      firmware: '0.2',
+      skin: 72,
+      sessions: [session(1), session(2)],
+      capture,
+      outcome,
+    };
+
+    // The remote heard the press the monitor heard, in each session's window.
+    const window = { from: new Date(0), to: new Date(Date.now() + 600_000), heardAt: new Date() };
+    options.alongside?.(result, [window, window]);
+    tell({ kind: 'outcome', outcome });
+
+    return {
+      result,
+      journal: '/lab/reads/x-h650-learn-journal.txt',
+      sessions: ['/lab/reads/x-h650-learn-1.json', '/lab/reads/x-h650-learn-2.json'],
+      record: '/lab/reads/x-h650-learn-run.json',
+    };
+  };
+
+  // The frame the monitor heard, the same NEC code, stamped a moment before it is asked for.
+  const heard = (): HeardFrame[] => [{
+    seq: 1,
+    at: new Date(Date.now() - 1000).toISOString(),
+    gapUs: undefined,
+    pulses: NEC.map((us, at) => ({ mark: at % 2 === 0, us })),
+    number: '20df10ef',
+    bits: 32,
+    matches: [],
+    guesses: [],
+    repeatOf: undefined,
+    bare: false,
+    unreadable: false,
+    compare: undefined,
+  }];
+
+  return {
+    learn,
+    next: () => release(),
+    heard,
+  };
+
+}
+
+/** A bench test of one learn step and a step after it, in a folder of the test's own. */
+function learnStepTest(): string {
+
+  const dir = mkdtempSync(join(tmpdir(), 'bench-irlearn-'));
+
+  writeFileSync(join(dir, 'learn-step.json'), JSON.stringify({
+    name: 'A learn step',
+    steps: [
+      {
+        instruction: 'Start learning → Spare One: Mute, at each press now',
+        learn: { unit: 'h650', sender: 'the spare One', command: 'LG TV Mute', number: '20DF10EF' },
+      },
+      { instruction: 'Press Off' },
+    ],
+  }));
+
+  return dir;
+
+}
+
+test('a learn step on the infrared page learns in the learn page\'s words, keeps the step open while it runs, and keeps the code on the step', irSkip, async () => {
+  // **What is tested is the infrared page**: that a step stating a learn offers Start learning, shows wait, press
+  // now, the press asked for and the comparison as the learn page does, holds Next while the learn runs, and shows
+  // the learn's outcome and verdict on the step once it ends; and that the run the server keeps has the learn on the
+  // step. The learn is handed in, `steppedLearn`; the routes are the learn page's own.
+  const dir = learnStepTest();
+  const pretend = steppedLearn();
+  let feed: (line: string) => void = () => {};
+  const source = { start(onLine: (line: string) => void) { feed = onLine; }, stop() {} };
+  const monitor = new IrMonitor(source, () => ({ match: () => [], guess: () => [] }), () => new Date(), undefined);
+  const runs = new IrSessions(monitor, () => new Date(), () => undefined, (run) => monitor.publish({ type: 'run', run }));
+  const learning = new LearnBench({
+    switches: { writes: true, learn: true },
+    enumerate: async () => [],
+    open: async () => {
+      throw new Error('the page test never opens a remote');
+    },
+    identity: () => new Uint8Array(64),
+    lab: () => '/lab',
+    listen: () => {},
+    heard: pretend.heard,
+    now: () => new Date(),
+    learn: pretend.learn,
+  });
+  const server = createServer(new Bench(deps()), WEB_ROOT, monitor, { runs, tests: dir }, learning);
+  await new Promise<void>((done) => server.listen(0, HOST, done));
+  const { port } = server.address() as AddressInfo;
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch({ executablePath: chrome as string });
+    const page = await browser.newPage();
+    const complaints: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') complaints.push(message.text());
+    });
+    page.on('pageerror', (error) => complaints.push(String(error)));
+    await page.goto(`http://127.0.0.1:${port}/ir.html`);
+    feed('+1000000');
+
+    const steps = page.locator('#run-steps li');
+    await until(async () => (await steps.count()) === 2, 'the checklist did not show before Start');
+    // The learn is a row of the checklist from the moment the test is picked.
+    assert.match(await steps.nth(0).textContent() ?? '', /· learn · LG TV Mute from the spare One as 20df10ef/);
+
+    await page.getByRole('button', { name: 'Start test' }).click();
+    await until(async () => await page.locator('#run-learn').isVisible(), 'the learn step showed no learn');
+    assert.match(await page.locator('#learn-what').textContent() ?? '', /^Learning LG TV Mute from the spare One on h650, which should read as 20df10ef\.$/);
+    const start = page.getByRole('button', { name: 'Start learning' });
+    await until(async () => await start.isVisible(), 'a bench that learns offered no Start learning');
+    assert.equal(await page.locator('#learn-off').isVisible(), false);
+
+    const shows = async (press: string, state: string): Promise<void> => {
+      await until(async () => (await page.locator('#learn-press').textContent() ?? '') === press
+        && (await page.locator('#learn-state').textContent() ?? '') === state,
+      `the page did not show "${press}" and "${state}"`);
+    };
+
+    await start.click();
+    await shows('Press 1 of 2.', 'Wait: do not press yet');
+    // The step stays open while its learn runs: Next and its box wait for the learn.
+    assert.equal(await page.locator('#run-next').isDisabled(), true);
+    assert.equal(await steps.nth(0).locator('input').isDisabled(), true);
+    assert.equal(await start.isDisabled(), true);
+    pretend.next();
+    await shows('Press 1 of 2.', 'Press the key now');
+    pretend.next();
+    await shows('Press 2 of 2.', 'Wait: do not press yet');
+    assert.equal(await page.locator('#learn-compared').textContent(), 'Press 1 heard.');
+    pretend.next();
+
+    // The outcome, on the step, as the run keeps it: kept, from which session, read as which number.
+    await until(async () => (await page.locator('#learn-outcome').textContent() ?? '').startsWith('Kept from'),
+      'the learn\'s outcome never showed on the step');
+    assert.match(await page.locator('#learn-outcome').textContent() ?? '',
+      /^Kept from session 2, reads as 20df10ef; the receiver heard 20df10ef in that session\. Presses 1 and 2 agree; the code of press 2 is kept\.$/);
+    await until(async () => /✓ learn · LG TV Mute from the spare One as 20df10ef: kept from session 2, reads as 20df10ef/
+      .test(await steps.nth(0).textContent() ?? ''), 'the step\'s verdict did not pass');
+    await until(async () => !(await page.locator('#run-next').isDisabled()), 'Next stayed held after the learn ended');
+
+    // The run the server keeps holds the learn on the step, with its files and the kept session.
+    const kept = await (await fetch(`http://127.0.0.1:${port}/api/ir/run`)).json() as {
+      steps: { learns: { result: string; keptSession: number; keptRecord: string; record: string }[] }[];
+    };
+    assert.equal(kept.steps[0]?.learns[0]?.result, 'agreed');
+    assert.equal(kept.steps[0]?.learns[0]?.keptSession, 2);
+    assert.equal(kept.steps[0]?.learns[0]?.keptRecord, '/lab/reads/x-h650-learn-2.json');
+    assert.equal(kept.steps[0]?.learns[0]?.record, '/lab/reads/x-h650-learn-run.json');
+
+    // The step after it learns nothing, and shows no learn.
+    await page.getByRole('button', { name: 'Done, next step' }).click();
+    await until(async () => (await steps.nth(1).getAttribute('class')) === 'current', 'Next did not move on');
+    assert.equal(await page.locator('#run-learn').isVisible(), false);
+
+    assert.deepEqual(complaints, [], 'the browser complained');
+  } finally {
+    await browser?.close();
+    await new Promise<void>((done) => server.close(() => done()));
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a learn step in a bench started without the learn switches says learning is off, offers no button, and the test runs on', irSkip, async () => {
+  const dir = learnStepTest();
+  const source = { start() {}, stop() {} };
+  const monitor = new IrMonitor(source, () => ({ match: () => [], guess: () => [] }), () => new Date(), undefined);
+  const runs = new IrSessions(monitor, () => new Date(), () => undefined, (run) => monitor.publish({ type: 'run', run }));
+  const learning = new LearnBench({
+    switches: { writes: true, learn: false },
+    enumerate: async () => [],
+    open: async () => {
+      throw new Error('the page test never opens a remote');
+    },
+    identity: () => undefined,
+    lab: () => undefined,
+    listen: () => {},
+    heard: () => [],
+    now: () => new Date(),
+  });
+  const server = createServer(new Bench(deps()), WEB_ROOT, monitor, { runs, tests: dir }, learning);
+  await new Promise<void>((done) => server.listen(0, HOST, done));
+  const { port } = server.address() as AddressInfo;
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch({ executablePath: chrome as string });
+    const page = await browser.newPage();
+    const complaints: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') complaints.push(message.text());
+    });
+    page.on('pageerror', (error) => complaints.push(String(error)));
+    await page.goto(`http://127.0.0.1:${port}/ir.html`);
+
+    const steps = page.locator('#run-steps li');
+    await until(async () => (await steps.count()) === 2, 'the checklist did not show before Start');
+    await page.getByRole('button', { name: 'Start test' }).click();
+    await until(async () => await page.locator('#learn-off').isVisible(), 'the step did not say learning is off');
+    assert.match(await page.locator('#learn-off').textContent() ?? '', /^Learning is off, so this step learns nothing; the rest of the test runs\. This bench was started without/);
+    assert.equal(await page.getByRole('button', { name: 'Start learning' }).count(), 0);
+    assert.equal(await page.locator('#run-next').isDisabled(), false);
+
+    await page.getByRole('button', { name: 'Done, next step' }).click();
+    await until(async () => (await steps.nth(1).getAttribute('class')) === 'current', 'the test did not run on');
+    assert.match(await steps.nth(0).textContent() ?? '', /✗ learn · LG TV Mute from the spare One as 20df10ef: no learn has ended in this step/);
+
+    assert.deepEqual(complaints, [], 'the browser complained');
+  } finally {
+    await browser?.close();
+    await new Promise<void>((done) => server.close(() => done()));
+    rmSync(dir, { recursive: true, force: true });
   }
 });

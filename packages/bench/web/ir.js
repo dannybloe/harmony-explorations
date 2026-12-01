@@ -595,13 +595,16 @@ function openLearnStep() {
 /** Whether a learn runs while a learn step is open, which keeps the step open. */
 const learnRunning = () => openLearnStep() !== undefined && learnView?.running === true;
 
-/** A learn the step kept, in a line: its outcome, the kept session, what the code reads as and what was heard. */
+/**
+ * A learn the step kept, in a line: a kept code by the session it came from, what it reads as and what the receiver
+ * heard in that session, then the learn's own sentence; any other ending in the learn page's words.
+ */
 function learnedLine(learned) {
-  const kept = learned.keptSession === undefined ? '' : `, kept from session ${learned.keptSession}`;
-  const numbers = learned.captureNumbers;
-  const reads = numbers === undefined ? '' : `, reads as ${numbers.length === 0 ? 'no number a reader names' : numbers.join(', ')}`;
+  if (learned.result !== 'agreed') return outcomeLine(learned);
+  const numbers = learned.captureNumbers ?? [];
+  const reads = numbers.length === 0 ? 'no number a reader names' : numbers.join(', ');
   const heard = learned.monitor?.number === undefined ? '' : `; the receiver heard ${learned.monitor.number} in that session`;
-  return `${outcomeLine(learned)}${kept}${reads}${heard}`;
+  return `Kept from session ${learned.keptSession ?? '?'}, reads as ${reads}${heard}. ${learned.message ?? ''}`.trim();
 }
 
 /** Follows the learn while a learn step is open, and stops by itself when none is. */
@@ -628,7 +631,9 @@ function followLearn() {
 function showLearn() {
   const step = openLearnStep();
   $('run-learn').hidden = step === undefined;
+  // Next and the open step's box wait while its learn runs, since the learn belongs to the step.
   $('run-next').disabled = learnRunning();
+  for (const box of $('run-steps').querySelectorAll('li.current input')) box.disabled = learnRunning();
   if (step === undefined) return;
 
   const learn = step.learn;

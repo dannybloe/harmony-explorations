@@ -11,13 +11,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AddressInfo } from 'node:net';
 
 import { Bench, createServer, HOST, IrMonitor, IrSessions, LearnBench, type BenchDeps } from '../../src/index.ts';
+import { runFilePath } from '../../src/irsession.ts';
 
 const WEB_ROOT = fileURLToPath(new URL('../../web/', import.meta.url));
 
@@ -513,6 +514,112 @@ test('the learn routes say when learning is off, refuse a start then, and a benc
     assert.equal((await getJson(`${base}/api/learn/stop`, { method: 'POST' })).running, false);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+
+});
+
+test('a learn started through the learn routes while a test\'s learn step is open is kept on that step, and in the run file the stop writes', async () => {
+
+  // The infrared page starts a learn through the learn page's own route, so a learn step adds no route and reaches
+  // the remote through the same gate; what the server adds is telling the test runs, which keep the learn on the step
+  // it was started in. The learn is handed in, no remote and no rail, and ends at once with a code kept.
+  const lab = mkdtempSync(join(tmpdir(), 'bench-learnstep-'));
+
+  try {
+    mkdirSync(join(lab, 'reads'));
+    writeFileSync(join(lab, 'learn-step.json'), JSON.stringify({
+      name: 'A learn step',
+      steps: [{
+        instruction: 'Start learning → Spare One: Mute, at each press now',
+        learn: { unit: 'h650', sender: 'the spare One', command: 'LG TV Mute', number: '20DF10EF' },
+      }],
+    }));
+
+    const silent = { start() {}, stop() {} };
+    const monitor = new IrMonitor(silent, () => ({ match: () => [], guess: () => [] }), () => new Date(), undefined);
+    const runs = new IrSessions(monitor, () => new Date('2026-10-01T06:00:00.000Z'), (run) => runFilePath(lab, run), () => {});
+    const capture = {
+      carrierHz: 37999,
+      periodUs: 26.3,
+      edges: 342,
+      durations: [9000, 4500, 560],
+      quietAfterUs: 0,
+      cutInAFlash: false,
+    };
+    const learning = new LearnBench({
+      switches: { writes: true, learn: true },
+      enumerate: async () => [],
+      open: async () => {
+        throw new Error('the test never opens a remote');
+      },
+      identity: () => new Uint8Array(64),
+      lab: () => lab,
+      listen: () => {},
+      heard: () => [],
+      now: () => new Date(),
+      learn: async () => {
+        const outcome = {
+          result: 'agreed' as const,
+          message: 'Presses 1 and 2 agree; the code of press 1 is kept.',
+          capture,
+          agreed: [1, 2] as const,
+          kept: 1,
+          presses: 2,
+          sessions: 2,
+        };
+        const session = (press: number) => ({
+          result: { firmware: '0.2', skin: 72, outcome: { result: 'captured' as const } },
+          press,
+        });
+
+        return {
+          result: { firmware: '0.2', skin: 72, sessions: [session(1), session(2)], capture, outcome },
+          journal: join(lab, 'reads', 'x-journal.txt'),
+          sessions: [join(lab, 'reads', 'x-learn-1.json'), join(lab, 'reads', 'x-learn-2.json')],
+          record: join(lab, 'reads', 'x-learn-run.json'),
+        };
+      },
+    });
+    const server = createServer(new Bench(deps()), WEB_ROOT, monitor, { runs, tests: lab }, learning);
+    await new Promise<void>((resolve) => server.listen(0, HOST, resolve));
+    const { port } = server.address() as AddressInfo;
+    const base = `http://${HOST}:${port}`;
+    const post = async (path: string, body: unknown): Promise<any> => (await fetch(base + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })).json();
+
+    try {
+      await post('/api/ir/run/start', { kind: 'test', test: 'learn-step' });
+      await post('/api/learn/start', { unit: 'h650' });
+
+      let view = await getJson(`${base}/api/learn`);
+
+      for (let tries = 0; tries < 100 && view.running; tries += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        view = await getJson(`${base}/api/learn`);
+      }
+
+      const step = (await getJson(`${base}/api/ir/run`)).steps[0];
+      assert.equal(step.learns.length, 1);
+      assert.equal(step.learns[0].unit, 'h650');
+      assert.equal(step.learns[0].result, 'agreed');
+      assert.equal(step.learns[0].keptSession, 1);
+      assert.equal(step.learns[0].keptRecord, join(lab, 'reads', 'x-learn-1.json'));
+      assert.equal(step.learns[0].record, join(lab, 'reads', 'x-learn-run.json'));
+      assert.equal(step.verdicts[0].expected, 'learn · LG TV Mute from the spare One as 20df10ef');
+
+      // The run file the stop writes holds the learn on its step.
+      const stopped = await post('/api/ir/run/stop', {});
+      const written = JSON.parse(readFileSync(stopped.file, 'utf8'));
+      assert.deepEqual(written.steps[0].learn, { unit: 'h650', sender: 'the spare One', command: 'LG TV Mute', number: '20DF10EF' });
+      assert.equal(written.steps[0].learns[0].keptRecord, join(lab, 'reads', 'x-learn-1.json'));
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
   }
 
 });
