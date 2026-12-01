@@ -97,7 +97,7 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
 ## Not checked
 
 * `bcdDevice` as the bus reports it on the 650 and 700[^unchecked].
-* Learning a code on a unit but the Harmony 650 on 0.2, and the session on the 650's 0.4 and the 665's 0.5, [below](#learning-a-code)[^unchecked].
+* Learning a code on a unit but the Harmony 650 on 0.2, [below](#learning-a-code)[^unchecked].
 * The settings read and write on the 650 and 700[^unchecked].
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent[^unchecked].
@@ -212,10 +212,10 @@ its configurations before it starts the entry,
 
 A remote learns a code by listening to the original remote through its own infrared receiver and handing the
 host what it heard, as times. What follows is the session as the firmware runs it, read in the Harmony 650's 0.2
-build, whose learning code is the Harmony 600's 0.2 byte for byte[^r-learn-same-600]. **The Harmony 700's 2.5 and 2.8
-run the same session**: the same instructions with their data moved, [below](#the-same-session-on-every-build-read)[^t-learn].
-The Harmony 650's 0.4 and the Harmony 665's 0.5 are not checked[^unchecked]. What was measured on a unit says so in
-its footnote, and every measurement is the Harmony 650's on 0.2.
+build, whose learning code is the Harmony 600's 0.2 byte for byte[^r-learn-same-600]. **The Harmony 650's 0.4, the
+Harmony 665's 0.5 and the Harmony 700's 2.5 and 2.8 run the same session**: the same instructions with their data
+moved, [below](#the-same-session-on-every-build-read)[^t-learn]. What was measured on a unit says so in its footnote,
+and every measurement is the Harmony 650's on 0.2.
 
 **The receiver listens only while a session is open.** `0x70` sets the command state to 5, the learning state,
 and the remote's main loop, seeing it, hands over to a loop of the session's own. That loop drives a port pin low,
@@ -296,7 +296,7 @@ its three key exit's variable 0 and 1, [its lists](compiler.md#the-firmwares-own
   remote clears the command state in the call that hands the endpoint `0xF0 0x70`, and the loop tests it as that call
   returns, where a host's next request comes a USB frame after the answer at the soonest[^t-learn].
 * **Read in the Harmony 650's 0.2 build.** The Harmony 600's 0.2 holds the same bytes over every routine named here
-  but three call targets in a neighbour of the queue that the path does not take; on the 2.5 and 2.8 builds the
+  but three call targets in a neighbour of the queue that the path does not take; on the 0.4, 0.5, 2.5 and 2.8 builds the
   session's loop, which never runs the interpreter and leaves only at state 0, and the routine that clears the state
   after an answer are the same instructions, [below](#the-same-session-on-every-build-read)[^t-learn]; the path from
   the arm through the interpreter to the leading list is not followed on them beyond the arm, which is the same on all
@@ -340,6 +340,7 @@ the same 64 bytes[^t-learn].
 | 600 and 650 0.2 | `0x0C21C` | `0x0C538` | `0x0CA62` | `0x150EC` | `0x154DC` | `0x1C1` |
 | 700 2.5 | `0x0C21C` | `0x0C538` | `0x0CA64` | `0x153EE` | `0x157DE` | `0x1C1` |
 | 700 2.8 | `0x0C2B2` | `0x0C5D4` | `0x0CB20` | `0x1638C` | `0x16E56` | `0xEC9` |
+| 650 0.4 and 665 0.5 | `0x0C2B2` | `0x0C5D4` | `0x0CB1E` | `0x1613A` | `0x16C04` | `0xEC9` |
 
 **Logitech's client**, [as it drives a session](../../usb-protocol/commands.md#a-learn-session-as-myharmony-drives-it),
 reads the words the same way with two differences from the firmware's own measure: it takes the first flash as its

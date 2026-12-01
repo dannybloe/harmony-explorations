@@ -119,15 +119,22 @@
  *   of 0.2 moved to `0x319` to `0x329`. The mode is written only in the main loop, `0x16250` to `0x16454`, the flag
  *   only at `0x090F4`, the command state only in the command layer, `0x0BCAE` to `0x0D400`, and its clearer `0x0BCAC`
  *   is called only from the start, `0x160EA`, and from the session loop's way out, `0x163F2`.
+ * * **The Harmony 665's 0.5 and the Harmony 650's 0.4**, which hold every routine here at the same addresses: the
+ *   capture at the same addresses again; `0x70`'s handler at `0x0C2B2`, the state 5 chain at `0x0C5D4`, the executor
+ *   at `0x0CB1E`, the routine after an answer at `0x0D372`; the session's loop at `0x1613A`, calling the arm at
+ *   `0x1616A`; the report arm at `0x16C04`. Command state `0xEC9`, sequence `0xED4`, top level mode `0x399`, flag
+ *   `0x1F2`, threshold `0x1F7`. On 0.5 the mode is written only in the main loop, `0x16006` to `0x16202`, the flag only
+ *   at `0x090F4` and the command state only in the command layer, `0x0BCAE` to `0x0D3EE`.
  *
- * In both the session's loop drives port G's bit 3 low, runs the hundred rounds of the timed wait with ten in its
+ * In all four the session's loop drives port G's bit 3 low, runs the hundred rounds of the timed wait with ten in its
  * count, arms the capture and leaves on port B's bit 1, the suspend, or the command state at 0, as 0.2's does; the
  * threshold is read from the same address, `0x01F480`, with 15 where it reads `0xFF`; Timer3 is set `0xEC` with bit 3
  * set and bit 6 cleared after it, `0xAC`, as on 0.2; and the stop is answered `0xF0 0x70`. **One routine differs in
- * its instructions and not in what it does**: the 2.5 and 2.8 report arm clears the bytes past the payload one at a
+ * its instructions and not in what it does**, on two of them: the 2.5 and 2.8 report arm clears the bytes past the payload one at a
  * time up to the 63rd where 0.2's counts down from 64, and writes the payload length into the report's last byte and
- * 64 into the endpoint's count as 0.2's does, from the same two buffers at `0x600` and `0x642` and the toggle `0x684`.
- * Logitech's client gives the 700, skin 66, the template the 600 and 650 have, `reference/usb-protocol/commands.md`.
+ * 64 into the endpoint's count as 0.2's does, from the same two buffers at `0x600` and `0x642` and the toggle `0x684`;
+ * the 0.4 and 0.5 report arm is 0.2's instructions. Logitech's client gives the 700, skin 66, its template, and the
+ * 600, 650 and 665 the same one, `reference/usb-protocol/commands.md`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -519,7 +526,7 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
 /**
  * Every build whose learn session is read, by the model, the skin its version block states and the firmware byte, with
  * the build as `readVersion` spells it. The header above holds the reading of each: the 0.2 builds byte for byte, the
- * 700's 2.5 and 2.8 the same instructions with their data moved.
+ * 700's 2.5 and 2.8, the 665's 0.5 and the 650's 0.4 the same instructions with their data moved.
  */
 const READ_BUILDS: readonly {
   readonly model: string;
@@ -531,6 +538,8 @@ const READ_BUILDS: readonly {
   { model: 'Harmony 600', skin: 71, firmware: 0x02, build: '0.2' },
   { model: 'Harmony 700', skin: 66, firmware: 0x25, build: '2.5' },
   { model: 'Harmony 700', skin: 66, firmware: 0x28, build: '2.8' },
+  { model: 'Harmony 665', skin: 75, firmware: 0x05, build: '0.5' },
+  { model: 'Harmony 650', skin: 72, firmware: 0x04, build: '0.4' },
 ];
 
 test('a session on every build the learn is read in sends the same four requests and brings back the same code', async () => {

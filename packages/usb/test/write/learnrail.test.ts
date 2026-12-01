@@ -12,9 +12,8 @@
  *   shipped state names the build flag.
  * * **The unit**, by the identity block, as every write path has it.
  * * **The architecture and the build**: the Harmony 600 and 650's platform on 0.2, the build the session was read in,
- *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The 700's 2.5 and 2.8 are read and run
- *   the same session, `learn.test.ts`, and stay refused until the rail names them; the 650's 0.4 and the 665's 0.5
- *   are not read for it.
+ *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The 700's 2.5 and 2.8, the 665's 0.5
+ *   and the 650's 0.4 are read and run the same session, `learn.test.ts`, and stay refused until the rail names them.
  * * **Four reports exactly**, `0x70` and `0x80` with the rest of the report zero, and around them the restart
  *   command's start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`, as Logitech's client sends them, decision
  *   61. Inside a session any other command ends it unanswered and is lost, so a payload byte or a length nibble is
