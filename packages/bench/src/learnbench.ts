@@ -5,7 +5,8 @@
  * **No learn logic of its own.** The learn is the SDK's, a code from two presses that agree, `learnAgreedCode`
  * through `learnAgreedAndFile`, with the events and the outcome an application gets, and a capture's numbers are the
  * codec's, `captureNumbers`. What is here is what a bench adds: which unit and which switches, the lab's record of the
- * unit, the Flirc's frame heard during each session, the comparison of the kept code with it, and the filing.
+ * unit, the Flirc's frames heard during each session and the press among them the remote heard, the comparison of the
+ * kept code with it, and the filing.
  *
  * **What reaches a remote from here** is a learn through `HarmonyRemote.learnCode`, behind the learn rail, and nothing
  * else: before a learn starts the page only enumerates, which opens nothing, and while one runs it does not even do
@@ -61,7 +62,10 @@ export interface LearnBenchDeps {
   readonly waitMs?: number;
 }
 
-/** What the monitor heard during a learn: its first frame that was a command of its own, and what named it. */
+/**
+ * The press the remote heard in a session, as the monitor heard it, `pressHeardBy`: the first frame of that press, and
+ * what named it.
+ */
 export interface MonitorHeard {
   readonly seq: number;
   readonly at: string;
@@ -91,7 +95,7 @@ export interface LearnOutcomeView {
   readonly disconnect?: Pick<LearnDisconnect, 'during' | 'operation' | 'atMs' | 'sinceLastReportMs'>;
   /** Stop learn unanswered or refused: the remote may still show "Ready to learn" until it is taken off the cable. */
   readonly stopLearn?: AgreedLearnOutcome['stopLearn'];
-  /** What the monitor heard during the kept press's session, where it heard a command. */
+  /** The kept press as the monitor heard it, `pressHeardBy` in its session, where the monitor heard it. */
   readonly monitor?: MonitorHeard;
   /** The numbers the kept code reads as, through the codec's own reader. */
   readonly captureNumbers?: readonly string[];
@@ -252,15 +256,18 @@ export class LearnBench {
     const from = this.started;
     const learn = this.deps.learn ?? learnAgreedAndFile;
 
-    // What the monitor heard while one session ran, and what its capture reads as, where it holds a code: what a
-    // capture that holds none reads as says nothing.
+    // What the monitor heard while one session ran: every frame with its moment, the evidence of the presses the
+    // remote missed, and the press the remote heard, paired by the moment it first reported a flash; and what its
+    // capture reads as, where it holds a code: what a capture that holds none reads as says nothing.
     const heardIn = (result: LearnRunResult, window: SessionWindow): Record<string, unknown> => {
-      const heard = firstCommandHeard(this.deps.heard(), window.from, window.to);
+      const frames = this.deps.heard();
+      const heard = pressHeardBy(frames, window);
       const read = result.capture === undefined || result.outcome.result !== 'captured'
         ? undefined
         : captureNumbers(result.capture);
 
       return {
+        monitorFrames: framesIn(frames, window),
         ...(heard === undefined ? {} : { monitor: heard }),
         ...(read === undefined ? {} : { captureNumbers: read }),
         ...agreement(read, heard),
@@ -277,7 +284,7 @@ export class LearnBench {
 
       if (result.capture === undefined || window === undefined) return {};
 
-      monitor = firstCommandHeard(this.deps.heard(), window.from, window.to);
+      monitor = pressHeardBy(this.deps.heard(), window);
       numbers = captureNumbers(result.capture);
 
       return {
@@ -426,20 +433,47 @@ function viewOf(outcome: AgreedLearnOutcome): LearnOutcomeView {
 }
 
 /**
- * The first frame the monitor heard from `from` to `to` that was a command of its own: not a repeat of a press before
- * it and not a frame nothing reads, since a camera's light or a stray repeat says nothing about the code learned.
+ * **How long after the remote's first report the monitor's line of the press it heard may come**, in milliseconds:
+ * half a second.
+ *
+ * The receiver beside the remote reports a frame once the frame has ended, and the remote reports a flash as it
+ * hears it, so the press the remote heard can reach the monitor's list after the remote's first report of it.
+ *
+ * @privateRemarks
+ * Measured on the bench Harmony 650 on 0.2, the three learns of two agreeing presses in `docs/test-notes/harmony-650.md`:
+ * in the seven sessions whose remote heard a press after it said to press, its first report came from 115 ms before
+ * the monitor's first frame of that press to 425 ms after it, inside the press's repeats. Those moments are the
+ * session's "press now" less three seconds plus its reports' moments, which puts each report a little later than it
+ * came, so the remote's lead is if anything larger. Within a session the presses began at least 2.3 seconds apart, so
+ * half a second reaches the press the remote heard and never the next one. Pairing with the first frame of the
+ * session, as the bench did before, picked a press the remote missed in four of those seven.
  */
-export function firstCommandHeard(
+export const MONITOR_LINE_AFTER_MS = 500;
+
+/**
+ * The press the remote heard in a session, as the monitor heard it: of the monitor's frames in the session's window
+ * that were a command of their own, not a repeat of a press before them and not a frame nothing reads, the last one
+ * that began no later than `MONITOR_LINE_AFTER_MS` after the remote first reported a flash. So the press the remote's
+ * heard moment falls in, or the last one before it.
+ *
+ * **Not the first frame of the session**: the remote misses presses, and every press it missed in a session came
+ * before the one it heard, which ends the session. Undefined for a session in which the remote heard nothing, since
+ * then no press is the one it heard, and where the monitor heard no command up to that moment.
+ */
+export function pressHeardBy(
   frames: readonly HeardFrame[],
-  from: Date,
-  to: Date,
+  window: SessionWindow,
 ): MonitorHeard | undefined {
 
-  const frame = frames.find((one) => {
-    const at = Date.parse(one.at);
+  const { from, to, heardAt } = window;
 
-    return at >= from.getTime() && at <= to.getTime() && one.repeatOf === undefined && !one.unreadable;
-  });
+  if (heardAt === undefined) return undefined;
+
+  const latest = Math.min(to.getTime(), heardAt.getTime() + MONITOR_LINE_AFTER_MS);
+  const commands = frames
+    .filter((one) => one.repeatOf === undefined && !one.unreadable)
+    .filter((one) => Date.parse(one.at) >= from.getTime() && Date.parse(one.at) <= latest);
+  const frame = commands.at(-1);
 
   if (frame === undefined) return undefined;
 
@@ -448,9 +482,52 @@ export function firstCommandHeard(
     at: frame.at,
     number: frame.number,
     bits: frame.bits,
-    names: [...new Set(frame.matches.map((one) => `${one.device} ${one.command ?? `code ${one.code}`}`))],
+    names: namesOf(frame),
   };
 
+}
+
+/**
+ * One frame the monitor heard during a session, as a session's record keeps it: when, what it read as, and whether it
+ * repeated a press before it or was a frame nothing reads. The durations stay in the monitor's own log.
+ */
+export interface MonitorFrame {
+  readonly seq: number;
+  readonly at: string;
+  readonly number?: string;
+  readonly bits?: number;
+  /** The press it repeats, by that press's `seq`. */
+  readonly repeatOf?: number;
+  readonly unreadable?: true;
+  readonly names: readonly string[];
+}
+
+/**
+ * Every frame the monitor heard in a session's window, oldest first: the record of each press during the session, so
+ * the presses the remote missed are on file beside the one it heard.
+ */
+export function framesIn(
+  frames: readonly HeardFrame[],
+  window: SessionWindow,
+): MonitorFrame[] {
+
+  return frames
+    .filter((one) => Date.parse(one.at) >= window.from.getTime() && Date.parse(one.at) <= window.to.getTime())
+    .map((one) => ({
+      seq: one.seq,
+      at: one.at,
+      ...(one.number === undefined ? {} : { number: one.number }),
+      ...(one.bits === undefined ? {} : { bits: one.bits }),
+      ...(one.repeatOf === undefined ? {} : { repeatOf: one.repeatOf }),
+      ...(one.unreadable ? { unreadable: true as const } : {}),
+      names: namesOf(one),
+    }));
+
+}
+
+/** What the bench remotes' configurations call a frame, `device command`, once each. */
+function namesOf(frame: HeardFrame): string[] {
+  return [...new Set(frame.matches.map((one) => `${one.device} ${one.command ?? `code ${one.code}`}`))];
 }
 
 /** Whether the capture reads as the monitor's number, where both have one. */

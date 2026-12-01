@@ -9,8 +9,9 @@
  * committed run through the guarded transport files the session's reports as they came, each with its moment, and the
  * capture, the code the fake was given; and a run whose remote leaves the bus at the stop, as the bench Harmony 650 did,
  * is filed with the moment and what passed before, sends nothing after, and is not thrown. A learn of two agreeing
- * presses files each session as a single learn is filed, with its number, its moments and its press, and a record of
- * the run naming every session's record and which two agreed.
+ * presses files each session as a single learn is filed, with its number, its moments, the moment the remote first
+ * reported a flash among them, and its press, and a record of the run naming every session's record and which two
+ * agreed.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -320,6 +321,8 @@ test('with both switches set, a learn of two agreeing presses files each session
           pressAfterMs: 1,
           print: () => {},
           alongside: () => ({ added: 'by the caller' }),
+          // The window each session is handed, with the moment the remote first reported a flash, as the page pairs it.
+          alongsideSession: (_result, window) => ({ windowHeardAt: window.heardAt?.toISOString() ?? null }),
         });
         console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line === 'start') }));
       `],
@@ -368,6 +371,18 @@ test('with both switches set, a learn of two agreeing presses files each session
     assert.ok(Date.parse(String(second['endedAt'])) >= Date.parse(String(second['startedAt'])));
     assert.equal(typeof second['pressNowAt'], 'string');
     assert.equal((second['reports'] as string[]).length, (second['reportsAtMs'] as number[]).length);
+
+    // The moment the remote first reported a flash, absolute as `startedAt` is, inside the session's window, and the
+    // same moment in the window the caller was handed; a session that heard nothing has none.
+    const heardAt = Date.parse(String(second['heardAt']));
+
+    assert.ok(heardAt >= Date.parse(String(second['startedAt'])) && heardAt <= Date.parse(String(second['endedAt'])));
+    assert.equal(second['windowHeardAt'], second['heardAt']);
+
+    const first = JSON.parse(readFileSync(filed.sessions[0]!, 'utf8')) as Record<string, unknown>;
+
+    assert.equal(first['heardAt'], undefined);
+    assert.equal(first['windowHeardAt'], null);
 
     // The journal holds both sessions' lines and the press each asked for.
     const journal = readFileSync(filed.journal, 'utf8');

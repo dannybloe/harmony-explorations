@@ -195,10 +195,20 @@ function sessionRecord(unit: string, result: LearnRunResult): Record<string, unk
 
 }
 
-/** When a session of a learn of two presses ran: from the end of the one before, or the run's start, to its own end. */
+/**
+ * When a session of a learn of two presses ran: from the end of the one before, or the run's start, to its own end,
+ * and the moment the remote first reported a flash in it, where it reported one.
+ */
 export interface SessionWindow {
   readonly from: Date;
   readonly to: Date;
+  /**
+   * When the session's first learn report arrived, by the host's clock: the moment the remote said it heard a flash.
+   * Absent for a session in which it heard nothing. The press it heard is the one the infrared monitor's frames are
+   * paired with, `pressHeardBy` in `learnbench.ts`, since the remote misses presses and every press it missed in a
+   * session came before the one it heard.
+   */
+  readonly heardAt?: Date;
 }
 
 /** What a filed learn of two agreeing presses needs: `LearnAndFile`'s fields, with that learn's events and records. */
@@ -238,8 +248,9 @@ export interface AgreedLearnFiled {
  * the two presses that agreed and which was kept, the kept capture, and whatever `alongside` adds.
  *
  * **The moments are the bench's**, taken as the learn's events arrive: when each session began, from the end of the
- * one before, and when the person was told to press, so a later reading can put the presses the monitor heard beside
- * the session they fell in.
+ * one before, when the person was told to press, `pressNowAt`, and when the remote first reported a flash, `heardAt`,
+ * so a later reading can put the presses the monitor heard beside the session they fell in, and pick out the one the
+ * remote heard.
  */
 export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<AgreedLearnFiled> {
 
@@ -260,9 +271,11 @@ export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<A
     appendFileSync(journal, `${line}\n`);
   };
 
-  // Each session's window and the moment its person was told to press, by session number, as the events come.
+  // Each session's window, the moment its person was told to press and the moment the remote first reported a flash,
+  // by session number, as the events come.
   const windows: SessionWindow[] = [];
   const pressNowAt: (Date | undefined)[] = [];
+  const heardAt: (Date | undefined)[] = [];
   let since = at;
 
   const watch = (event: AgreedLearnEvent): void => {
@@ -270,9 +283,23 @@ export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<A
       pressNowAt[event.session - 1] = new Date();
     }
 
+    // The first report that carries what the receiver heard, not start learn's answer or the stop's: the moment the
+    // remote heard the press it captured, taken as the report arrives, as `startedAt` and `pressNowAt` are.
+    const first = event.kind === 'session'
+      && event.event.kind === 'report'
+      && event.event.heard
+      && heardAt[event.session - 1] === undefined;
+
+    if (first) heardAt[event.session - 1] = new Date();
+
     if (event.kind === 'session' && event.event.kind === 'outcome') {
       const to = new Date();
-      windows[event.session - 1] = { from: since, to };
+      const heard = heardAt[event.session - 1];
+      windows[event.session - 1] = {
+        from: since,
+        to,
+        ...(heard === undefined ? {} : { heardAt: heard }),
+      };
       since = to;
     }
 
@@ -321,9 +348,16 @@ export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<A
   }
 
   // A session that ran past the last window seen, which only a learn that ended inside one leaves, ends now.
-  const windowOf = (index: number): SessionWindow => windows[index] ?? {
-    from: since,
-    to: new Date(),
+  const windowOf = (index: number): SessionWindow => {
+
+    const heard = heardAt[index];
+
+    return windows[index] ?? {
+      from: since,
+      to: new Date(),
+      ...(heard === undefined ? {} : { heardAt: heard }),
+    };
+
   };
 
   // Each session as a single learn files it, with its number, its moments and the press it counted as.
@@ -336,6 +370,7 @@ export async function learnAgreedAndFile(options: AgreedLearnAndFile): Promise<A
       startedAt: window.from.toISOString(),
       endedAt: window.to.toISOString(),
       ...(told === undefined ? {} : { pressNowAt: told.toISOString() }),
+      ...(window.heardAt === undefined ? {} : { heardAt: window.heardAt.toISOString() }),
       ...(one.press === undefined ? {} : { press: one.press }),
       ...(one.agreesWith === undefined ? {} : { agreesWith: one.agreesWith }),
       ...sessionRecord(unit, one.result),

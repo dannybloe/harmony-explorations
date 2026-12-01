@@ -97,7 +97,9 @@ const learning = new LearnBench({
   },
   lab: () => LAB,
   listen: () => monitor.start(),
-  heard: () => monitor.recent(),
+  // Every frame the monitor still holds, not the last 200 the page asks for: a learn of eight sessions of held keys
+  // can pass 200 frames, and each session's record lists every frame heard while it ran.
+  heard: () => monitor.recent(1000),
   now: () => new Date(),
 });
 
