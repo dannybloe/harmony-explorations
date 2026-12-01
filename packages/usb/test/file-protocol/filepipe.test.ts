@@ -31,6 +31,7 @@ import {
   FILE_WRITE,
   INERT_PATHS,
   OFFSET_HANDLE,
+  OFFSET_PARAMETER_COUNT,
   OFFSET_SIZE,
   READ_TERMINATOR,
   REPLY_ERROR,
@@ -414,6 +415,116 @@ describe('reading a file', () => {
     // The control: the same report with the mode R is a read.
     assert.equal(opensForReading(withMode('R')), true);
     assert.deepEqual(modeLetters(withMode('RW')), ['RW']);
+  });
+});
+
+/**
+ * The first report after the remote's USB layer starts, and the one resend of the ping that opens every read.
+ *
+ * **What the remote does**, read in the Harmony 350's 1.4.0 build, `h350_code` loaded at `0x9000`, and stated on
+ * `reference/usb-protocol/transport.md`, "The first report after the USB layer starts". A received command report is
+ * handed to the command layer only while a flag, `0x3C9`, is set: the routine for a finished transaction on endpoint 2,
+ * `0x1667A`, returns without touching the report when the flag is clear. The flag is set by the USB task at `0x165C0`
+ * when it hands the endpoint's buffer back to the hardware with its data toggle flipped, and only then; the set
+ * configuration request, `0x17AB2`, hands the buffer to the hardware through `0x16342` without setting it; and the USB
+ * start at `0x1631E` clears it, called once as the application starts, `0x15D06`, and again at `0x162F0` once a stay on
+ * a host has ended. So after a USB start the first report the host sends is taken by the hardware and dropped with no
+ * reply; the task then hands the buffer back and sets the flag, and the second report is answered. The same three
+ * pieces sit in the Harmony One's 3.4 and in the 600's, 650's, 665's and 700's builds, at their own addresses.
+ *
+ * **What the bench met**, `docs/test-notes/harmony-300.md` and `harmony-350.md`: the first request after a Harmony 300
+ * or 350 was put on the cable, or straight after its reboot, went unanswered again and again, "no reply to command 0x0
+ * within 5000 ms", and a second run answered. On this family that first request is the ping `readFile` opens with.
+ *
+ * **What Logitech's client does**, for the record and not as evidence of the remote: MyHarmony's identify template for
+ * skin 78 opens with five pings carrying a parameter, each waiting for no reply, before the first request whose answer
+ * it reads. A ping with a parameter is refused by the guard, so this library resends the bare ping instead, a read.
+ *
+ * The bound is `getVersion`'s, `packages/usb/test/transport/remote.test.ts`: once, only on silence, only on a transport
+ * no reply has come back on, and only the ping.
+ */
+describe('the opening ping is sent once more to a remote that has never answered', () => {
+  /**
+   * A remote whose USB layer has just started: the first report written to it is dropped unanswered and every later
+   * one reaches the pretend remote behind, which answers as the 1.4.0 build does.
+   */
+  const justStarted = (behind: Transport): Recording => {
+    const sent: Uint8Array[] = [];
+    let dropped = false;
+
+    return {
+      sent,
+      async write(report: Uint8Array): Promise<void> {
+
+        sent.push(Uint8Array.from(report));
+
+        if (!dropped) {
+          dropped = true;
+
+          return;
+        }
+
+        await behind.write(report);
+
+      },
+      read: (timeoutMs: number) => behind.read(timeoutMs),
+      close: () => behind.close(),
+    };
+  };
+  const sysinfo = 'arch 0x10\nskin 0x68\nfw_ver 1.4.0\n';
+  const pretend = (): FakeFileRemote => new FakeFileRemote({
+    sysinfo,
+    guid: new Uint8Array(64),
+    usercfg: new Uint8Array(0),
+  });
+
+  it('reads the file when the first ping is dropped, the ping sent twice and the same both times', async () => {
+
+    const remote = justStarted(pretend());
+    const bytes = await readFile(remote, '/sys/sysinfo');
+
+    assert.equal(Buffer.from(bytes).toString('ascii'), sysinfo);
+    assert.deepEqual(remote.sent.slice(0, 3).map((r) => r[1]), [FILE_PING, FILE_PING, FILE_OPEN]);
+    assert.deepEqual(remote.sent[0], remote.sent[1], 'the second ping is the same request, not a variant');
+    // The resend is the parameterless form, a read, and never the one their client sends, which the guard refuses.
+    assert.equal((remote.sent[0] ?? [])[OFFSET_PARAMETER_COUNT], 0, 'a bare ping, the one the guard passes');
+
+  });
+
+  it('pings a remote that never answers twice and no more, so silence still ends in an error', async () => {
+
+    const remote = fakeTransport([]);
+
+    await assert.rejects(() => readFile(remote, '/sys/sysinfo'), /no reply to command 0x0 within 5000 ms/);
+    assert.equal(remote.sent.length, 2, 'one ping and one resend');
+
+  });
+
+  it('sends no second ping on a transport the remote has answered on, so a later silence is reported', async () => {
+
+    // A file of no bytes, so the read is a ping, an open and a close, each answered once.
+    const remote = fakeTransport([
+      reply(FILE_PING),
+      reply(FILE_OPEN, { 5: 3, 7: 0, 8: 0, 9: 0, 10: 0 }),
+      reply(FILE_CLOSE),
+    ]);
+
+    await readFile(remote, '/sys/sysinfo');
+    const before = remote.sent.length;
+
+    await assert.rejects(() => readFile(remote, '/sys/sysinfo'), /no reply to command 0x0/);
+    assert.equal(remote.sent.length - before, 1, 'the silent ping is sent once');
+
+  });
+
+  it('does not resend a ping the remote answered wrongly', async () => {
+
+    const refused = reply(FILE_PING, { 2: REPLY_ERROR });
+    const remote = fakeTransport([refused]);
+
+    await assert.rejects(() => readFile(remote, '/sys/sysinfo'), /refused command 0x0/);
+    assert.equal(remote.sent.length, 1);
+
   });
 });
 

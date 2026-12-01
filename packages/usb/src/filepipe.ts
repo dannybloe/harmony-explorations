@@ -338,6 +338,20 @@ export const SYSINFO_FIELDS: readonly string[] = [
 
 const REPLY_TIMEOUT_MS = 5000;
 
+/**
+ * A request met with silence: nothing came back within the reply window. Its own class so that the ping's one resend
+ * can tell silence from a reply that came back wrong, which is never resent; the message is the one this file has
+ * always given, which callers and tests match.
+ */
+class NoFileReply extends TransportError {}
+
+/**
+ * The transports a reply has come back on, which is what bounds the ping's resend to a remote that has never answered.
+ * Keyed by the transport's identity and kept here rather than on the transport, for the reason `authorise.ts` keeps its
+ * record off it: nothing a caller holds can set or clear it.
+ */
+const answered = new WeakSet<Transport>();
+
 async function exchange(
   transport: Transport,
   command: number,
@@ -346,10 +360,15 @@ async function exchange(
   await transport.write(encodeFileRequest(command, params));
   const report = await transport.read(REPLY_TIMEOUT_MS);
   if (report === undefined) {
-    throw new TransportError(
+    throw new NoFileReply(
       `no reply to command 0x${command.toString(16)} within ${REPLY_TIMEOUT_MS} ms`,
     );
   }
+
+  // Any report at all counts, a refusal included: the remote has spoken on this transport, so a later silence is
+  // a different event and is reported as it is.
+  answered.add(transport);
+
   return expectFileReply(decodeFileReply(report), command);
 }
 
@@ -477,9 +496,27 @@ export async function readOpenFile(
  * `0x80` then the characters then a NUL, read out of Logitech's own encoder. The ping stays because
  * their client sends it and matching their session shape costs nothing; claiming the remote demands
  * it is a hardware fact this project measured the other way.
+ *
+ * **Sent a second time when the first draws no reply at all, once, and only on a transport no reply has come back on.**
+ * The remote's USB layer takes the first report after it starts and drops it unanswered, and answers from the second on,
+ * read in the Harmony 350's 1.4.0 build and in the command protocol's builds alike, `reference/usb-protocol/transport.md`,
+ * "The first report after the USB layer starts". On this family that first report is this ping, since every read of a
+ * file opens with one, so without the resend a remote put on the cable fails its first request every time it has
+ * restarted its USB layer. The bound is `getVersion`'s in `remote.ts`, for the same reasons: a bare ping is a pure read
+ * and changes nothing on a remote, so sending it twice cannot act; nothing else is resent, since a general retry would
+ * resend whatever it was given; and a remote that has already answered on this transport and then goes quiet is a
+ * different event, which is reported as it is.
  */
 export async function pingFileRemote(transport: Transport): Promise<FileReply> {
-  return exchange(transport, FILE_PING, []);
+
+  try {
+    return await exchange(transport, FILE_PING, []);
+  } catch (error: unknown) {
+    if (answered.has(transport) || !(error instanceof NoFileReply)) throw error;
+
+    return exchange(transport, FILE_PING, []);
+  }
+
 }
 
 /**
