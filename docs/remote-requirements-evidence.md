@@ -364,7 +364,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key.
 
-* **Harmony One**, open, waiting on its family: Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.
+* **Harmony One**, open, waiting on its family: Keys are mapped from roles and the Denon's volume was heard; the spare learns codes since its first learn, and whether the One's build lands a learned command with a standard name on its usual key by role is not checked.
 * **Harmony 600**, open, waiting on its family: Keys mapped from roles ran on the 600; a learned command with a standard name lands on its usual key by its device's role in the build the 600 shares with the 650, read back from the 650's reference build, and the KPN's Channel Up learned on the unit has not been given a key by its role and run.
 * **Harmony 650**, proven by `packages/bench/test/harmony-600-650-700/learned-key-runs.test.ts`, "the three steps heard 3, 3 and 2 presses of four frames, each first frame named as the learned record by the build alone but one of Skip's, 10, 7 and 7 frames whole and 2, 5 and 1 broken". Shown on a unit in `docs/test-notes/harmony-650.md#a-learned-command-on-its-usual-keys-by-its-devices-role-1-december-2026`.
 * **Harmony 665**, open, waiting on its family: Keys from roles ran on the 665, volume to the receiver and channels to the box; the KPN's Channel Up learned on the unit has not been given a key by its role and run.

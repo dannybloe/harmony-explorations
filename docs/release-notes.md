@@ -33,7 +33,7 @@ Not there yet: 44. Not known to be possible: 3.
 
 ### Activities
 
-* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.*
+* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys are mapped from roles and the Denon's volume was heard; the spare learns codes since its first learn, and whether the One's build lands a learned command with a standard name on its usual key by role is not checked.*
 * **R24** Include a pass through device in an activity. *The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.*
 * **R30** Add steps to an activity's start and end: commands, pauses, a sequence. *The One's build puts commands and pauses at an activity's start and end where Logitech's compile of a One puts them, and a step running one of the activity's sequences as a call of a copy of its list, which their software does not offer, the action queue's limit checked through the call; each is read back off the file, a sequence run taken over as a step running it, and on the spare a step running a sequence was heard at a start and at an end, a pause and a command as steps of their own at a start and a command at an end; no test holds the runs.*

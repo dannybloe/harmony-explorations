@@ -518,7 +518,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     17: open(BENCH, 'A device\'s repeat count is built from a document into every code of the device and read back off the file; a count of 5 on a device whose codes state 3 was heard on the spare as 5 frames; no test holds the run.'),
     18: open(SHARED_FAMILY, 'Nothing sets how a device tunes a channel number.'),
     19: open(SHARED, 'The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command\'s own code or a command taken away yet.'),
-    22: open(FAMILY, 'Keys are mapped from roles and the Denon\'s volume was heard; the learned command part does not exist for the One.'),
+    22: open(FAMILY, 'Keys are mapped from roles and the Denon\'s volume was heard; the spare learns codes since its first learn, and whether the One\'s build lands a learned command with a standard name on its usual key by role is not checked.'),
     24: open(FAMILY, 'The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.'),
     28: open(FAMILY, 'The menu follows the recipe\'s order, but an activity\'s device list always puts its started devices first and cannot be ordered.'),
     29: impossible(['reference/remotes/harmony-one/keys.md#every-key-on-the-drawing'], 'The One has one Activities key that opens the list and no keys that start an activity.'),
