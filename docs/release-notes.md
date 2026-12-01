@@ -213,7 +213,7 @@ Not there yet: 43. Not known to be possible: 2.
 
 ### Activities
 
-* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *The key map built from roles ran on the 650; a learned command landing on its usual key is not built, and no command has been learned on the unit.*
+* **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *The key map built from roles ran on the 650; a learned command landing on its usual key is not built, and codes learned on the unit have not yet been built into a device.*
 * **R23** Set each device's input in an activity, or leave it alone. *Inputs set per activity were heard on the 650, the Denon's and the LG's; no device with inputs was left alone in any activity run.*
 * **R24** Include a pass through device in an activity. *A pass through device composes as Logitech's does, but the test notes do not record it on the 650.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order and the toolkit moves an activity's devices, but the build fixes an activity's device list order, and neither has a test note.*

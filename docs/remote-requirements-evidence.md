@@ -366,7 +366,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Harmony One**, open, waiting on its family: Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.
 * **Harmony 600**, open, waiting on its family: Keys mapped from roles ran on the 600; a learned command landing on its usual key is not built, and no command has been learned on a unit.
-* **Harmony 650**, open, waiting on its family: The key map built from roles ran on the 650; a learned command landing on its usual key is not built, and no command has been learned on the unit.
+* **Harmony 650**, open, waiting on its family: The key map built from roles ran on the 650; a learned command landing on its usual key is not built, and codes learned on the unit have not yet been built into a device.
 * **Harmony 665**, open, waiting on its family: Keys from roles ran on the 665, volume to the receiver and channels to the box; learned commands cannot exist to land.
 * **Harmony 700**, open, waiting on its family: Keys from roles ran on the 700, volume to the receiver and channels to the box; learned commands cannot exist to land.
 * **Harmony 525**, open, waiting on its family: No activity key map from device roles is built for the 525.
