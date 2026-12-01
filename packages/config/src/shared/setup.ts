@@ -1583,7 +1583,9 @@ function composeSetupActivity(
    * since the activity screen's pad clicks itself on the Harmony One and the two copies are the same body on the 600
    * family, section 404; one list per binding, as Logitech's compiles bind one. **A step resolves to the list its
    * device's own map runs for its command**, `commandList`, the derivation a key chosen to send the command takes, and
-   * is sent as that list sends: the code that list sends at that list's quantity, the device's inter key delay.
+   * is sent as that list sends: the code that list sends at that list's quantity. On the Harmony 600, 650 and 700 a
+   * command's own list carries 1 whatever delay between commands the device states, so a sequence's steps are spaced
+   * by that and not by the device's delay, `reference/config-format/actions.md`; the other families are not checked.
    * Refused, as a build's refusal, where a step's list sends no
    * code, and where the sequence does not fit the remote's action queue, `assertQueueFits` in `composeSequence`: a
    * sequence too large hung a Harmony One, the `writing-a-config` skill.
