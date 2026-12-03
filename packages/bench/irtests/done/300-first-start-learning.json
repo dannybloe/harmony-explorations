@@ -1,0 +1,15 @@
+{
+  "name": "Harmony 300: the first Start learning after plugging in",
+  "summary": "Click Start learning once only; the KPN box's own remote held close to the 300's front end, press when the page says Press now.",
+  "description": "The bench Harmony 300 on the cable as the learner, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench after the file protocol's opening ping was given its one resend. The remote's USB layer drops the first report after it starts, read in the 350's 1.4.0 build (reference/usb-protocol/transport.md, \"The first report after the USB layer starts\"); before the resend the first Start learning on the 300 and 350 failed with no reply to command 0x0 and the second ran. Prediction: the first Start learning runs, the journal shows the ping sent twice when the remote had restarted its USB layer and once when it had not, and the step ends as the 300's first learn did: two presses that agree, a carrier of about 56 kHz, and a first frame that agrees with the 650's kept capture of the same key (reads/20261201T122219Z-h650-learn-run.json) by capturesAgree. A first Start learning that fails with no reply refutes the fix; record it and do not click again before it is read.",
+  "steps": [
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h300",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    }
+  ]
+}

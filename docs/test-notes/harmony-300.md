@@ -454,3 +454,15 @@ The two presses agree on their first frame and press 2, the shorter, is kept. Ag
 same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`: 137 flashes and pauses each, the
 first frames within 1 microsecond, the same carrier. At the bench the key had to be pressed several times, as reported
 there; how many presses each session saw before it heard one is not recorded.
+
+## The first Start learning after the opening ping's resend, 3 December 2026
+
+The bench restarted with the file protocol's opening ping resent once to a remote that has never answered,
+`reference/usb-protocol/transport.md`, "The first report after the USB layer starts". Bench test
+`packages/bench/irtests/done/300-first-start-learning.json`, the lab's
+`reads/20261203T093254Z-ir-test-harmony-300-the-first-start-learning-after-plugging-in.json`: **Start learning was
+clicked once and the learn ran**, `reads/20261203T093258Z-h300-learn-run.json`, firmware 1.4.0, skin 79, presses 1
+and 2 agreeing and press 2 kept. It was the first request this bench sent the remote since the bench started, and before the
+resend the first request on this unit had failed every time it was recorded. **What it does not settle**: the
+journal does not record the ping, so whether the first ping met silence and the second was answered, or the first
+was answered, is not known from this run.
