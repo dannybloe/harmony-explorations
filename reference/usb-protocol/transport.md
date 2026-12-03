@@ -70,10 +70,16 @@ and only on a connection the remote has never answered on[^t-first-report].
 
 **When the USB layer starts** is the application's own start, on every build read: a power on, a battery change,
 the restart that ends a configuration write and the restart after a hang. On the Harmony 600, 650, 665 and 700 and
-the Harmony 350 it starts again after a stay on a host has ended, by a path that checks two flags whose meaning is
-not read, so whether that happens after every stay is not checked; on the Harmony One the start is in the start up
-sequence alone[^r-first-report-builds]. So a remote put on the cable after a restart, and on those models after an
-earlier stay on a host, meets its first request with silence, however long it then sits on the cable before that
+the Harmony 350 the image also holds a start after a stay on a host has ended, by a path that checks two flags whose
+meaning is not read; on the Harmony One the start is in the start up sequence alone[^r-first-report-builds].
+**On a Harmony 300 a replug has not met silence**: one on 1.4.0, whose own image is not read, answered its first
+request at the first try after being unplugged and plugged in again three times, one replug recorded as a step of its
+own with the instruction to count to ten off the cable and two recalled afterwards, the resend ready and not
+needed[^r-first-report-replug]. What sets the path's flags, and whether a replug of the 600, 650, 665, 700 or 350
+meets silence, is not checked[^unchecked]. This said that a remote put on the cable after an earlier stay on a host
+meets its first request with silence<!--superseded-->, while saying just before it that whether the start follows
+every stay was not checked; the reading never settled it, since it had not read those flags. So a remote put on the
+cable after a restart meets its first request with silence, however long it then sits on the cable before that
 request comes. What looked like a remote dropping its first command after idling in USB mode on a Harmony One was
 this: it had restarted at the end of a sync and the request was the first since[^s155][^t-first-report].
 
@@ -196,4 +202,5 @@ differs between its application and its safe mode in one input flag, a different
 [^t-first-report]: Read in the firmware. [The test](../../packages/usb/test/file-protocol/filepipe.test.ts)
 [^r-first-report-builds]: Read in the firmware. The Harmony One 3.4 image loaded at `0x20000`, and the 600 0.2, 650 0.2, 650 0.4, 665 0.5, 700 2.8 and Harmony 350 1.4.0 application images loaded at `0x9000`, at the addresses in the table: each finished transaction routine compares `USTAT` with `0x10` and returns unless the flag is set; each hand back tests the buffer descriptor's `UOWN` at `0x410`, keeps its `DTS` bit, flips it with `BTG` and writes `0x88` in, then stores 1 in the flag; each set configuration arm writes `0x88` to `0x410` and nothing to the flag; each USB start clears the flag with the three bytes beside it. The 600's and 650's 0.2 builds are byte identical over their USB code, and the 650's 0.4 and the 665's 0.5 hold these routines at the same addresses. The path after a stay sets a pending flag while the remote is on a host, and once that flag is set and the on a host flag clear, and a bit of the verdict flags at `0x68B` on the 0.2 builds and `0x68E` on the others is clear, restarts the USB layer; on the Harmony 350 it runs the container validator at `0x16090` first.
 [^r-first-report-client]: Stated by Logitech, in their client. MyHarmony's driver resources, the identify templates: skins 54, 66 and 68 open with a command builder sending `E0 01` that reads no packet, skin 54 giving the version request a timeout of 40000 ms; skins 78, 86, 96 and 104 open with a ping carrying one byte parameter, a timeout of 2000 ms, a multiplier of 5 and no packet read, then the file system reset and a bare ping with a timeout of 10000 ms, under an operation builder that tries twice on an error.
+[^r-first-report-replug]: Measured on a unit. A Harmony 300 on 1.4.0, skin 79: in three learns over the file protocol, each begun after the remote was unplugged and plugged in again, the first two as recalled afterwards and the third with the replug a recorded step of its own, 23.8 seconds long, whose instruction was to count to ten off the cable, the learn's journal recorded the opening ping answered at the first try. The first two learns opened 2 and 9 seconds after their runs began, the third about 4 seconds after the replug step ended.
 [^r-first-report-same-connection]: Measured on a unit. A Harmony 650 on 0.2, after a 6 second drain of nothing, and a Harmony 665 on 0.5, each met the version request and its resend with three polls of 2000 ms of silence each; a new connection to the remote, opened between 17 and 42 seconds after the first request, was answered at once.

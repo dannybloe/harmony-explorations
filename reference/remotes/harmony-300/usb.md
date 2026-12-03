@@ -42,8 +42,18 @@ the write switch, [learning a code](../../usb-protocol/file-protocol.md#learning
 learns this way, [its features page](features.md#learning). This said the guard sent a remote nothing of a
 learn<!--superseded--> until the rail's route was built.
 
+## Its first request after a replug
+
+**A Harmony 300 unplugged and plugged in again has answered the first request it was sent**, at the first try,
+in three replugs: one recorded as a step of its own, with the instruction to count to ten off the cable, and two
+recalled afterwards[^r-first-report-replug]. Its own firmware image is not read, so whether it holds the path that
+restarts the USB layer after a stay on a host, and what that path's flags are on it, is not known; the bounded resend
+of the opening ping stays for the starts that do drop the first report,
+[the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts).
+
 ## Not checked
 
+* Whether a replug ever drops the 300's first request: three replugs were tried, one of them recorded, and none did; its own image is not read for the restart after a stay on a host[^unchecked].
 * The other files on `INERT_PATHS` on a 300.
 * What sets the skin 79 on a unit beyond the one byte of its `/sys/sku` record that the firmware reports, and why its `bcdDevice` says 78: the 1.4 image read states a constant `0x1104`, so a Harmony 300's own application is not that image, [the family's firmware.md](../../architectures/harmony-300-350/firmware.md#the-skin)[^unchecked].
 
@@ -53,4 +63,5 @@ learn<!--superseded--> until the rail's route was built.
 [^unchecked]: Not checked.
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 78, model 78, architecture 16: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close; its list of remotes gives skins 78 and 79 that template.
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^r-first-report-replug]: Measured on a unit. A Harmony 300 on 1.4.0, skin 79: in three learns over the file protocol, each begun after the remote was unplugged and plugged in again, the first two as recalled afterwards and the third with the replug a recorded step of its own, 23.8 seconds long, whose instruction was to count to ten off the cable, the learn's journal recorded the opening ping answered at the first try.
 [^d61]: Chosen by this project. [Decision 61](../../../docs/decisions.md#d61)

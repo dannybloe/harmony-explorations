@@ -1,0 +1,14 @@
+{
+  "name": "Harmony 300: unplug, wait, plug in, then Start learning",
+  "summary": "The replug as a step of its own, so the test record shows it came before the learn.",
+  "description": "The bench Harmony 300 on the cable, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench. The firmware reading of the Harmony 350's 1.4.0, which the 300 runs, restarts the USB layer after a stay on a host has ended, by a path that checks two flags whose meaning is not read, and a remote whose USB layer has just started drops the first report it is sent. Two earlier runs of a replug and a learn both had their opening ping answered at the first try, but their records do not show when the replug happened. Here the replug is step 1, with the remote off the cable for a count of ten, and the learn is step 2. The prediction from the reading is that the learn's journal says the first opening ping met silence and the second was answered. If it says the ping was answered at the first try, a replug of ten seconds does not restart the USB layer on this unit, or restarts it without dropping a report, and the reading's two flags are where to look. If the first Start learning fails, the resend did not help, and that is a fault of the resend.",
+  "steps": [
+    {
+      "instruction": "Unplug the 300 → count to ten → plug it in → Next"
+    },
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": { "unit": "h300", "sender": "the KPN box's own remote", "command": "ChannelUp" }
+    }
+  ]
+}

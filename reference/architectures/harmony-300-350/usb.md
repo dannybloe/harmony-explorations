@@ -39,9 +39,11 @@ family.
   stated size is its only end, packets padding with NUL. Logitech's client states it[^s198], and it was
   confirmed on a Harmony Touch[^s200][^s201].
 * **The first report after the USB layer starts goes unanswered**, read in the Harmony 350's 1.4.0, where the
-  layer starts as the remote starts up and again after a stay on a host has ended. On this family that report
-  is the ping every read of a file opens with, so `packages/usb` sends the ping a second time when the first
-  meets silence, [the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
+  layer starts as the remote starts up and, by a path whose flags are not read, after a stay on a host has ended;
+  a Harmony 300 unplugged and plugged in again answered its first request at the first try in three replugs, one
+  recorded and two recalled. On
+  this family that report is the ping every read of a file opens with, so `packages/usb` sends the ping a second
+  time when the first meets silence, [the transport page](../../usb-protocol/transport.md#the-first-report-after-the-usb-layer-starts)[^t-first-report].
 
 ## What the firmware does with a write
 

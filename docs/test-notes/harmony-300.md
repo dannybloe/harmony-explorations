@@ -489,3 +489,14 @@ Bench test `packages/bench/irtests/done/300-start-learning-after-replug.json`, r
 * **The carriers this family has measured on one key**, over every 300 and 350 learn filed: 56291, 56478, 56667, 56856
   and, on the broken press, 57252 Hz, steps of about 189 Hz. The tolerance is 2% since, decision 61, and the pair of
   this run is held in `packages/usb/test/write/learncapture.test.ts`.
+
+## The replug as a step of its own, 3 December 2026
+
+Bench test `packages/bench/irtests/done/300-replug-then-learn.json`, the lab's
+`reads/20261203T124907Z-ir-test-harmony-300-unplug-wait-plug-in-then-start-learning.json`: step 1, unplug, count to
+ten, plug in, ended 23.8 s into the test, the time off the cable itself not recorded; the learn, `reads/20261203T124935Z-h300-learn-run.json`, opened about 4 s
+later. **The journal says the opening ping was answered at the first try**, the third time after a replug; the two runs
+of the section above were each begun after a replug as well, by the account given at the bench. KPN Channel Up, three presses: press 2 came back with a
+first frame of 33 flashes and pauses where the code has 35, presses 1 and 3 agreed, 56478 and 56291 Hz, and press 1 was
+kept. The reference now says a 300 has answered its first request after three replugs, one recorded and two recalled,
+`reference/remotes/harmony-300/usb.md`; whether a replug ever drops it is not checked.
