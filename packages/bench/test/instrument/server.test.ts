@@ -604,6 +604,7 @@ test('the learn routes say when learning is off, refuse a start then, and a benc
       { unit: 'one_spare', model: 'Harmony One' },
       { unit: 'h300', model: 'Harmony 300' },
       { unit: 'h350', model: 'Harmony 350' },
+      { unit: 'touch', model: 'Harmony Touch' },
     ]);
     assert.equal(view.running, false);
 

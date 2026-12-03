@@ -29,11 +29,27 @@
  * close, each report judged by `assertFileLearnAllowed` on the same two switches before the guard is told it may pass.
  * What a run does around its sessions, the events, the outcome, the agreement of two presses and the limits, is one
  * program for both protocols, so a screen and a bench file a learn on either alike.
+ *
+ * **And on the Harmony Touch over the same file protocol, as Logitech's client drives it**: read and judged by its
+ * identity file alone, whose serial is the unit, and each session `runTouchLearnSession`, the same four requests with
+ * the client's waits and its giving up, each report judged by `assertTouchLearnAllowed`. A session its dialect gave up
+ * ends the learn, since the client starts no further one.
  */
-import { readFileLearnFacts, runFileLearnSession } from './filelearn.ts';
+import {
+  readFileLearnFacts,
+  readTouchLearnFacts,
+  runFileLearnSession,
+  runTouchLearnSession,
+} from './filelearn.ts';
 import { openingPingWasResent } from './filepipe.ts';
 import { readVersion } from './protocol.ts';
-import { RailError, assertUnitIsPermitted, type FileLearnPermission } from './rails.ts';
+import {
+  RailError,
+  assertUnitIsPermitted,
+  touchUnitIdentity,
+  type FileLearnPermission,
+  type TouchLearnPermission,
+} from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { LEARN_REPORT, captureOfReports, LearnError } from './learn.ts';
 import { capturesAgree, keptOf, notACode } from './learncapture.ts';
@@ -62,6 +78,9 @@ import { TransportError } from './transport.ts';
  * session behind `/ir/ir_cap` on their application 1.4, `reference/usb-protocol/file-protocol.md`, "Learning a code",
  * and whether either board carries a learning receiver is not known.
  *
+ * **And the Harmony Touch of the bench**, skin 99, architecture 17 as its identity file states it, over the file
+ * protocol as Logitech's client drives it, `reference/remotes/harmony-touch/usb.md`, "Learning a code".
+ *
  * **The architecture is the unit's and not the library's**: the session is one program on the Harmony 600, 650, 665
  * and 700 and on the Harmony One, `reference/architectures/harmony-one/usb.md`, "Learning a code", so the same run
  * serves a unit of either platform, and what differs is how the remote is opened, which decides how its reads are
@@ -80,6 +99,7 @@ export const LEARN_UNITS: Readonly<Record<string, LearnUnit>> = {
   one_spare: { model: 'Harmony One', skin: 54, architecture: 12, protocol: 'command' },
   h300: { model: 'Harmony 300', skin: 79, architecture: 16, protocol: 'file' },
   h350: { model: 'Harmony 350', skin: 104, architecture: 16, protocol: 'file' },
+  touch: { model: 'Harmony Touch', skin: 99, architecture: 17, protocol: 'touch' },
 };
 
 /**
@@ -325,13 +345,17 @@ async function learnUnobserved(
 /**
  * The model and skin a learn unit's version block or identity file has to state, the architecture it is opened as,
  * and the protocol its session goes over: `command`, the Harmony One's and the 600, 650, 665 and 700's `0x70` and
- * `0x80`, or `file`, the Harmony 300 and 350's `/ir/ir_cap`.
+ * `0x80`, `file`, the Harmony 300 and 350's `/ir/ir_cap`, or `touch`, the Harmony Touch's, the same requests as
+ * Logitech's client sends them.
  */
 interface LearnUnit {
   readonly model: string;
   readonly skin: number;
   readonly architecture: number;
-  readonly protocol: 'command' | 'file';
+  readonly protocol:
+    | 'command'
+    | 'file'
+    | 'touch';
 }
 
 /**
@@ -355,7 +379,10 @@ interface Learner {
 
 /** The learner for a unit's protocol, over the transport its open returned. */
 function learnerOf(unit: LearnUnit, transport: Transport): Learner {
-  return unit.protocol === 'file' ? fileLearner(transport) : commandLearner(transport, unit);
+  if (unit.protocol === 'file') return fileLearner(transport);
+  if (unit.protocol === 'touch') return touchLearner(transport);
+
+  return commandLearner(transport, unit);
 }
 
 /** A remote of the command protocol: a `HarmonyRemote`, its version block and identity block, and `learnCode`. */
@@ -428,6 +455,66 @@ function fileLearner(transport: Transport): Learner {
 
       // The facts carry the unit the run named, which `judge` held `/sys/guid` to; the rail holds it again per report.
       return runFileLearnSession(transport, facts, options);
+
+    },
+    close: () => transport.close(),
+  };
+
+}
+
+/**
+ * A Harmony Touch: its identity file read once, before the first session, the skin and the unit by its serial held to
+ * the run's unit, and every session judged against that read, `runTouchLearnSession`.
+ */
+function touchLearner(transport: Transport): Learner {
+
+  // Set by `judge`, which every run calls before its first session.
+  let facts: TouchLearnPermission | undefined;
+
+  return {
+    judge: async (run, unit) => {
+
+      facts = await readTouchLearnFacts(transport, run.permittedUnit);
+
+      const firmware = facts.sysinfo.get('fw_ver') ?? 'unknown';
+      const stated = facts.sysinfo.get('skin');
+      const skin = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
+      run.line(`firmware ${firmware}, skin ${Number.isNaN(skin) ? 'unknown' : skin}`);
+
+      if (skin !== unit.skin) {
+        throw new LearnRunRefused(
+          `the remote states skin ${stated === undefined ? 'nothing' : skin}, and ${run.unit} is a ${unit.model}, `
+            + `skin ${unit.skin}`,
+        );
+      }
+
+      // The unit by the identity file's serial, as the request channel compares it.
+      try {
+        assertUnitIsPermitted({ identityBlock: touchUnitIdentity(facts.sysinfo), permittedUnit: run.permittedUnit });
+      } catch (error: unknown) {
+        throw new LearnRunRefused(error instanceof Error ? error.message : String(error));
+      }
+
+      run.line(`the unit on the cable is the recorded ${run.unit}`);
+      run.line(openingPingWasResent(transport)
+        ? 'the first opening ping met silence and the second was answered'
+        : 'the opening ping was answered at the first try');
+      run.line('a learn opens /ir/ir_cap for reading and waits up to 40 s for a size of 0, reads its handle once and '
+        + 'waits for its reply and ten reports, pauses a second, sends device control 6 and reads until f0 70 for up '
+        + 'to 30 s, then closes the handle and waits up to 30 s; a wait that runs out or an answer that fails its '
+        + 'check ends the learn with nothing more sent, as Logitech\'s client does');
+
+      return {
+        firmware,
+        skin,
+      };
+
+    },
+    session: (_permittedUnit, options) => {
+
+      if (facts === undefined) throw new LearnError('the remote was not read and judged before the session');
+
+      return runTouchLearnSession(transport, facts, options);
 
     },
     close: () => transport.close(),
@@ -1084,6 +1171,18 @@ async function agreeUnobserved(
         });
       }
 
+      // A session its dialect gave up past those endings, a Harmony Touch's wait for a press run out, ends the learn
+      // too: Logitech's client starts no further session, and the capture file was left open.
+      if (result.session?.abandoned !== undefined) {
+        sessions.push({ result });
+        run.line(`the session was given up (${result.session.abandoned}), so no further session is started`);
+
+        return ended({
+          result: 'learn-screen-left',
+          message: AGREED_MESSAGES['learn-given-up'],
+        });
+      }
+
       if (outcome.result === 'captured' && result.capture !== undefined) {
         const capture = result.capture;
 
@@ -1150,8 +1249,8 @@ async function agreeUnobserved(
       if (outcome.stopLearn !== undefined) {
         // The Harmony 300 and 350 have no screen: what their session leaves is the capture file open, which the
         // remote's file protocol holds until the bus is suspended, so the person is told that instead.
-        const left = unit.protocol === 'file' ? 'learn-file-left' : 'learn-screen-left';
-        run.line(unit.protocol === 'file'
+        const left = unit.protocol === 'command' ? 'learn-screen-left' : 'learn-file-left';
+        run.line(unit.protocol !== 'command'
           ? 'the remote did not answer the close of /ir/ir_cap, so no further session is started'
           : 'the remote did not leave the learn screen, so no further session is started');
 
@@ -1185,6 +1284,8 @@ const AGREED_MESSAGES = {
     + 'Ready to learn until it is taken off the cable.',
   'learn-file-left': 'The remote did not answer the end of the learn, so no further press was asked for; take it off '
     + 'the cable before the next learn.',
+  'learn-given-up': 'Nothing whole was heard while the learn waited, so it was given up with nothing more sent; take '
+    + 'the remote off the cable before the next learn.',
 } as const;
 
 /** A disconnect in one sentence, as a run's refusal and the journal say it. */

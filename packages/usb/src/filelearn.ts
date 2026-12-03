@@ -57,7 +57,12 @@ import type {
   LearnOptions,
   LearnSession,
 } from './learn.ts';
-import { assertFileLearnAllowed, type FileLearnPermission } from './rails.ts';
+import {
+  assertFileLearnAllowed,
+  assertTouchLearnAllowed,
+  type FileLearnPermission,
+  type TouchLearnPermission,
+} from './rails.ts';
 import type { Transport } from './transport.ts';
 
 /** The capture file, the one row of the Harmony 300 and 350's file table stored as a stream. */
@@ -317,5 +322,55 @@ export async function learnOverFile(
   const facts = await readFileLearnFacts(transport, permittedUnit);
 
   return runFileLearnSession(transport, facts, options);
+
+}
+
+/**
+ * What a Harmony Touch's learn is judged on, read off the remote behind `transport`: the identity file, a read, with
+ * the unit the caller names beside it. A Touch refuses `/sys/guid`, so the identity file's serial is the unit. This
+ * read is the one thing sent around the learn that Logitech's client does not send there; the request channel reads
+ * the same file when a session opens.
+ */
+export async function readTouchLearnFacts(
+  transport: Transport,
+  permittedUnit: Uint8Array,
+): Promise<TouchLearnPermission> {
+
+  const sysinfo = await readSysInfo(transport);
+
+  return { sysinfo, permittedUnit };
+
+}
+
+/**
+ * One Harmony Touch learn session on the remote behind `transport`, judged against `facts` as read by
+ * `readTouchLearnFacts`: `touchLearnDialect` with the client's waits, `TOUCH_LEARN_WAITS`, unless the caller states its
+ * own, which a test does; each of the four reports judged by `assertTouchLearnAllowed` and authorised for the guard
+ * before it is written. A refusal of the open is thrown as it came, nothing having been sent that is not a read.
+ */
+export async function runTouchLearnSession(
+  transport: Transport,
+  facts: TouchLearnPermission,
+  options: Omit<LearnOptions, 'dialect' | 'learnEntries'> = {},
+): Promise<LearnSession> {
+
+  const dialect = touchLearnDialect();
+
+  const channel: LearnChannel = {
+    check: (report) => assertTouchLearnAllowed(facts, report, dialect.handle()),
+    write: async (report) => {
+      authoriseReport(transport, report);
+      await transport.write(report);
+    },
+    read: (timeoutMs) => transport.read(timeoutMs),
+  };
+
+  const session = {
+    ...TOUCH_LEARN_WAITS,
+    ...options,
+    dialect,
+  };
+
+  return runLearnSession(channel, session);
 
 }

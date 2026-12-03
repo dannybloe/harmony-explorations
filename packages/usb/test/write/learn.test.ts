@@ -195,7 +195,9 @@ import { readVersion } from '../../src/protocol.ts';
 import {
   ARCHITECTURES_WITH_A_FILE_LEARN_TARGET,
   ARCHITECTURES_WITH_A_LEARN_TARGET,
+  ARCHITECTURES_WITH_A_TOUCH_LEARN_TARGET,
   LEARN_READ_ON,
+  TOUCH_LEARN_SKINS,
 } from '../../src/rails.ts';
 import {
   startCaptureRequest,
@@ -630,8 +632,15 @@ test('the rail opens a session on no build the reading does not cover, and every
   // A unit is opened as the architecture its record states, which the rail has to name, and its skin is one a read
   // build of that architecture states, so a unit of another platform cannot be added with the wrong one. A unit of the
   // file protocol is the file learn rail's, whose architectures are its own list, and its skin is held to the file
-  // write's list in `filelearn.test.ts`.
+  // write's list in `filelearn.test.ts`. The Harmony Touch's is the Touch learn rail's, by its own list too.
   for (const [label, unit] of Object.entries(LEARN_UNITS)) {
+    if (unit.protocol === 'touch') {
+      assert.ok(ARCHITECTURES_WITH_A_TOUCH_LEARN_TARGET.includes(unit.architecture), `${label} is opened as ${unit.architecture}`);
+      assert.ok(TOUCH_LEARN_SKINS.includes(unit.skin), `${label} states skin ${unit.skin}`);
+      assert.ok(!ARCHITECTURES_WITH_A_LEARN_TARGET.includes(unit.architecture), `${label}'s architecture has a command learn`);
+      continue;
+    }
+
     if (unit.protocol === 'file') {
       assert.ok(ARCHITECTURES_WITH_A_FILE_LEARN_TARGET.includes(unit.architecture), `${label} is opened as ${unit.architecture}`);
       assert.ok(!ARCHITECTURES_WITH_A_LEARN_TARGET.includes(unit.architecture), `${label}'s architecture has a command learn`);
@@ -826,7 +835,7 @@ test('a learn run refuses a unit the library does not name before it opens anyth
     line: () => {},
   }), LearnRunRefused);
   assert.equal(opened, 0);
-  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650', 'h600', 'h700', 'h665', 'one_spare', 'h300', 'h350']);
+  assert.deepEqual(Object.keys(LEARN_UNITS), ['h650', 'h600', 'h700', 'h665', 'one_spare', 'h300', 'h350', 'touch']);
 
 });
 

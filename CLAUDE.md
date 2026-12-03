@@ -497,6 +497,9 @@ transport:
   is sent in one. **On the Harmony 300 and 350** the same session runs behind `/ir/ir_cap` with a rail of its own,
   `assertFileLearnAllowed`, behind the same two switches: architecture 16, build 1.4.0, `/sys/guid` against the unit
   record, and four file requests byte for byte, the open for reading, one read, device control 6 and the close.
+  **On the Harmony Touch** the same four go out as Logitech's client sends them, its waits and where it gives up,
+  `touchLearnDialect`, behind `assertTouchLearnAllowed` and the same two switches: architecture 17, skin 99, build
+  4.15.330, the unit by its identity file's serial against `units/touch.txt`.
 * **A new architecture refuses writes by construction**, because the gate is
   `ARCHITECTURES_WITH_A_WRITE_TARGET` in `packages/usb/src/rails.ts` and it names the architectures a
   demonstration has been performed on, `[8, 9, 12, 14]`, arch 8 added for its first rehearsal as arch 9 was. Adding a read profile does not add a write target

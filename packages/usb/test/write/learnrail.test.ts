@@ -33,6 +33,12 @@
  * **And the same learn over the file protocol**, the Harmony 300 and 350's, whose rail is `assertFileLearnAllowed` on
  * the same two switches and whose guard is the one `openFileBasedRemote` returns: the last tests run a code from two
  * presses that agree on the test kit's fake file learner through that guard, and the refusals before its open.
+ *
+ * **And the Harmony Touch's**, whose rail is `assertTouchLearnAllowed` on the same two switches: the same four reports
+ * byte for byte, a remote that states architecture 17, skin 99, the Touch's product id and build 4.15.330, and the
+ * unit by its identity file's serial as the request channel compares it. The fake file learner answers as a Touch with
+ * `touch`, and the run goes through the same guard, whose learn route is by the reports' shape and the authorisation,
+ * so it needs nothing of its own for a Touch.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1052,5 +1058,207 @@ test('with both switches set, a Harmony 300 whose close of /ir/ir_cap goes unans
       + 'the next learn.',
   );
   assert.deepEqual(result.log, [...FILE_JUDGED, ...FILE_SESSION]);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A learn on a Harmony Touch, as Logitech's client drives it, through the same guard
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The judgement of each case of a Touch's learn in turn, as `name: ALLOWED` or `name: refused by <class>: <message>`,
+ * defined in the script it is pasted into: `touchCheck` judges one report against an identity file, on the fake's
+ * handle, for the unit the fake's made up serial names.
+ */
+const TOUCH_JUDGE = `
+  const sysinfoOf = (text) => new Map(text.split('\\n').map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]));
+  const permittedUnit = rails.touchUnitIdentity(new Map([['serial_number', fake.TOUCH_SERIAL]]));
+  const four = rails.fileLearnReports(fake.FILE_LEARN_HANDLE).map((report) => Uint8Array.from(report));
+  const judged = [];
+  const touchCheck = (name, sysinfo, report, unit = permittedUnit) => {
+    try {
+      rails.assertTouchLearnAllowed({ sysinfo: sysinfoOf(sysinfo), permittedUnit: unit }, report, fake.FILE_LEARN_HANDLE);
+      judged.push(name + ': ALLOWED');
+    } catch (error) {
+      judged.push(name + ': refused by ' + error.constructor.name + ': ' + error.message);
+    }
+  };
+`;
+
+test('in the shipped state a Touch\'s learn is refused, the build flag named first', () => {
+
+  const output = withSwitches({}, `${TOUCH_JUDGE}
+    touchCheck('the open', fake.touchLearnSysinfo(), four[0]);
+    console.log(JSON.stringify(judged));
+  `);
+
+  const [row] = JSON.parse(output) as string[];
+
+  assert.match(row ?? '', /^the open: refused by RailError: writing is disabled.*HARMONY_ENABLE_WRITES=1/);
+
+});
+
+test('with writes enabled and the learn door shut, a Touch\'s learn is still refused, by the door', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1' }, `${TOUCH_JUDGE}
+    touchCheck('the open', fake.touchLearnSysinfo(), four[0]);
+    console.log(JSON.stringify(judged));
+  `);
+
+  const [row] = JSON.parse(output) as string[];
+
+  assert.match(row ?? '', /^the open: refused by RailError: a learn session needs HARMONY_LEARN=1/);
+
+});
+
+test('with both switches set, a Touch\'s four reports pass on the recorded unit on 4.15.330, and every other case is refused', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${TOUCH_JUDGE}
+    const own = fake.touchLearnSysinfo();
+    four.forEach((report, at) => touchCheck('report ' + at, own, report));
+    const otherUnit = rails.touchUnitIdentity(new Map([['serial_number', 'FAKE0043']]));
+    touchCheck('another unit', own, four[0], otherUnit);
+    touchCheck('a Harmony Elite', fake.touchLearnSysinfo({ skin: '0x6f' }), four[0]);
+    touchCheck('a hub\\'s architecture', fake.touchLearnSysinfo({ arch: '0x12' }), four[0]);
+    touchCheck('another product', fake.touchLearnSysinfo({ usb_product_id: '0xc124' }), four[0]);
+    touchCheck('build 4.15.250', fake.touchLearnSysinfo({ fw_ver: '4.15.250' }), four[0]);
+    touchCheck('packets of 32', fake.touchLearnSysinfo({ link_packet_length: '32' }), four[0]);
+    touchCheck('no serial', fake.touchLearnSysinfo({ serial_number: undefined }), four[0]);
+    const packets = Uint8Array.from(four[1]);
+    packets[7] = 32;
+    touchCheck('a read of 32 packets', own, packets);
+    const otherPath = Uint8Array.from(four[0]);
+    otherPath[9] = 0x78;
+    touchCheck('another path', own, otherPath);
+    const write = Uint8Array.from(four[0]);
+    write[17] = 0x57;
+    touchCheck('mode W', own, write);
+    const other = Uint8Array.from(four[2]);
+    other[7] = 0x07;
+    touchCheck('device control 7', own, other);
+    console.log(JSON.stringify(judged));
+  `);
+
+  const rows = JSON.parse(output) as string[];
+  const allowed = rows.filter((row) => row.endsWith(': ALLOWED'));
+
+  assert.deepEqual(allowed, ['report 0: ALLOWED', 'report 1: ALLOWED', 'report 2: ALLOWED', 'report 3: ALLOWED']);
+  assert.equal(rows.length, 15);
+
+  // Each refusal for the reason it is refused, so a check that refuses for the wrong reason does not pass.
+  const reason = (name: string): string => rows.find((row) => row.startsWith(`${name}: `)) ?? '';
+
+  assert.match(reason('another unit'), /refused by RailError: the remote on the cable is not the unit/);
+  for (const name of ['a Harmony Elite', 'a hub\'s architecture', 'another product']) {
+    assert.match(reason(name), /a Touch's learn is sent to a Harmony Touch alone/, name);
+  }
+  assert.match(reason('build 4.15.250'), /firmware 4\.15\.250/);
+  assert.match(reason('packets of 32'), /packet length of 32/);
+  assert.match(reason('no serial'), /no serial_number/);
+  for (const name of ['a read of 32 packets', 'another path', 'mode W', 'device control 7']) {
+    assert.match(reason(name), /sends nothing else/, name);
+  }
+
+});
+
+/**
+ * A learn of two agreeing presses on a Harmony Touch, run in a process of its own with both switches set against the
+ * fake file learner answering as a Touch, behind `guardFileProtocol`, the guard `openFileBasedRemote` puts in front of
+ * a remote. Defined in the script it is pasted into: `touchAgreed` runs one learn and returns what `fileAgreed` does.
+ */
+const TOUCH_AGREED = `
+  const press = (command) => fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.necFrame(0x04, command), 1000);
+  const touchAgreed = async (heardEach, extra = {}) => {
+    const learner = fake.fileLearner({ touch: true, heardEach, ...(extra.learner ?? {}) });
+    const events = [];
+    let result;
+    let refused;
+    try {
+      result = await run.learnAgreedCode({
+        unit: 'touch',
+        permittedUnit: rails.touchUnitIdentity(new Map([['serial_number', extra.serial ?? fake.TOUCH_SERIAL]])),
+        open: async () => internal.guardFileProtocol(learner.transport),
+        commit: true,
+        line: () => {},
+        onEvent: (event) => {
+          if (event.kind === 'session' && event.event.kind === 'outcome') events.push(event.session + ': ' + event.event.outcome.result);
+          if (event.kind === 'outcome') events.push('outcome: ' + event.outcome.result);
+        },
+        session: { ...fake.QUICK, listenMs: 5 },
+        pressAfterMs: 1,
+      });
+    } catch (error) {
+      refused = error.constructor.name + ': ' + error.message;
+    }
+    return {
+      ...(result === undefined ? {} : {
+        outcome: { ...result.outcome, capture: result.outcome.capture?.durations },
+      }),
+      ...(refused === undefined ? {} : { refused }),
+      events,
+      log: learner.log,
+      sent: learner.writes.map((report) => [...report]),
+      four: rails.fileLearnReports(fake.FILE_LEARN_HANDLE),
+      nec: fake.NEC,
+    };
+  };
+`;
+
+/** What the fake logs while a Touch's learn reads and judges it: the identity file alone, a Touch refusing /sys/guid. */
+const TOUCH_JUDGED = ['ping', 'open /sys/sysinfo', 'read /sys/sysinfo', 'close /sys/sysinfo'];
+
+test('with both switches set, a Harmony Touch learns a code from two presses that agree through the file protocol\'s guard, and nothing else is sent', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${TOUCH_AGREED}
+    console.log(JSON.stringify(await touchAgreed([press(0x08), press(0x08)])));
+  `);
+
+  const result = JSON.parse(output) as FileAgreed;
+
+  assert.deepEqual(result.events, ['1: captured', '2: captured', 'outcome: agreed']);
+  assert.deepEqual(result.outcome?.['capture'], result.nec, 'the code kept is the frame pressed');
+  assert.deepEqual(result.log, [...TOUCH_JUDGED, ...FILE_SESSION, ...FILE_SESSION]);
+
+  // Every report past the identity file's read is one of the rail's four, in their order, twice.
+  const learnReports = result.sent.slice(result.sent.length - 8);
+
+  assert.deepEqual(learnReports, [...result.four, ...result.four]);
+
+});
+
+test('with both switches set, a Touch\'s wait for a press that runs out ends the learn with no stop, no close and no further session', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${TOUCH_AGREED}
+    console.log(JSON.stringify(await touchAgreed([[], press(0x08), press(0x08)])));
+  `);
+
+  const result = JSON.parse(output) as FileAgreed;
+
+  assert.equal(result.outcome?.['result'], 'learn-screen-left');
+  assert.match(String(result.outcome?.['message']), /given up with nothing more sent/);
+  assert.deepEqual(result.log, [...TOUCH_JUDGED, 'open /ir/ir_cap', 'start']);
+
+});
+
+test('with both switches set, another Touch or a Harmony Elite never has /ir/ir_cap opened', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${TOUCH_AGREED}
+    console.log(JSON.stringify([
+      await touchAgreed([press(0x08), press(0x08)], { serial: 'FAKE0043' }),
+      await touchAgreed([press(0x08), press(0x08)], { learner: { sysinfo: fake.touchLearnSysinfo({ skin: '0x6f' }) } }),
+      await touchAgreed([press(0x08), press(0x08)], { learner: { sysinfo: fake.touchLearnSysinfo({ fw_ver: '4.15.250' }) } }),
+    ]));
+  `);
+
+  const [other, elite, build] = JSON.parse(output) as FileAgreed[];
+
+  assert.match(other?.refused ?? '', /^LearnRunRefused: the remote on the cable is not the unit/);
+  assert.deepEqual(other?.log, TOUCH_JUDGED);
+  assert.match(elite?.refused ?? '', /^LearnRunRefused: the remote states skin 111, and touch is a Harmony Touch, skin 99/);
+  assert.deepEqual(elite?.log, TOUCH_JUDGED);
+
+  // A build the learn is not sent on passes the run's judgement and is refused by the rail at the open.
+  assert.equal(build?.outcome?.['result'], 'refused');
+  assert.deepEqual(build?.log, TOUCH_JUDGED);
 
 });

@@ -1569,6 +1569,101 @@ export function assertFileLearnAllowed(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Learning a code on the Harmony Touch: the same four requests behind /ir/ir_cap, as Logitech's client sends them.
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The architecture a Harmony Touch's learn may be opened on, as the remote states it in its identity file: 17, the
+ * firmware's number, shared with the hubs, where Logitech's templates say 18,
+ * `reference/architectures/harmony-touch/README.md`. Its own list beside the file learn's, since the remote, its
+ * program and the check of the unit differ, though the four requests are the same bytes: one list per path.
+ */
+export const ARCHITECTURES_WITH_A_TOUCH_LEARN_TARGET: readonly number[] = [17];
+
+/**
+ * The skins a Harmony Touch's learn may be sent to: 99, the Touch's. A Harmony Elite, skin 111, runs the same image
+ * and is not on it, since decision 36 permits it reads only, as the request channel's read only list has it.
+ */
+export const TOUCH_LEARN_SKINS: readonly number[] = [99];
+
+/**
+ * The builds a Harmony Touch's learn may be sent on, as the identity file states them in `fw_ver`: 4.15.330, the
+ * production build whose `/ir/ir_cap` the reference reads and every recorded sync ran on,
+ * `reference/architectures/harmony-touch/api/names.md`. A list of its own beside the request channel's, which holds
+ * the same build today, so that a build added there for a request does not open a learn.
+ */
+export const TOUCH_LEARN_READ_ON: readonly string[] = ['4.15.330'];
+
+/** What `assertTouchLearnAllowed` judges a Touch's learn on, read off the remote before the session. */
+export interface TouchLearnPermission {
+  /** `/sys/sysinfo` as read off the remote and parsed, one field per name. A Touch refuses `/sys/guid`. */
+  readonly sysinfo: ReadonlyMap<string, string>;
+  /** The unit this learn is meant for, the lab's `units/touch.txt`, never from the remote. */
+  readonly permittedUnit: Uint8Array;
+}
+
+/**
+ * Throws unless `report` may be sent to the Harmony Touch these facts were read off as part of a learn, on the handle
+ * the open answered, `handle`, undefined before it has.
+ *
+ * * **Both switches**, `HARMONY_ENABLE_WRITES` and `HARMONY_LEARN`, as for every learn, the build flag first.
+ * * **Architecture 17, skin 99 and the Touch's product id**, off the identity file: a Harmony Elite is refused here.
+ * * **Build 4.15.330**, `TOUCH_LEARN_READ_ON`.
+ * * **The unit by its serial**, `assertTouchUnit`, as the request channel compares it: the identity file's
+ *   `serial_number` through `touchUnitIdentity` against the record, and a packet length of 64. A Touch refuses
+ *   `/sys/guid`, so the serial is the one thing on the cable that tells two apart.
+ * * **The four reports and no others**, `fileLearnReports`: the Harmony 300 and 350's bytes, which are the Touch's,
+ *   since Logitech's client sends a Touch the same four, `reference/remotes/harmony-touch/usb.md`, "Learning a code".
+ *
+ * What it does not judge is when each report goes: the order, the waits and where a learn gives up are the
+ * dialect's, `touchLearnDialect`, which follows Logitech's client.
+ */
+export function assertTouchLearnAllowed(
+  p: TouchLearnPermission,
+  report: Uint8Array,
+  handle: number | undefined,
+): void {
+  if (!WRITES_ENABLED) {
+    throw new RailError(
+      'writing is disabled: this build is read only (set HARMONY_ENABLE_WRITES=1 knowing why)',
+    );
+  }
+  if (!LEARN_DOOR) {
+    throw new RailError(
+      'a learn session needs HARMONY_LEARN=1 as well as HARMONY_ENABLE_WRITES=1: it moves the remote '
+        + 'into a state no other path enters',
+    );
+  }
+  const number = (field: string): number => Number.parseInt(p.sysinfo.get(field) ?? '', 16);
+  if (!ARCHITECTURES_WITH_A_TOUCH_LEARN_TARGET.includes(number('arch'))
+    || !TOUCH_LEARN_SKINS.includes(number('skin'))
+    || number('usb_product_id') !== TOUCH_PRODUCT_ID) {
+    throw new RailError(
+      `the remote states architecture ${p.sysinfo.get('arch') ?? 'nothing'}, skin ${p.sysinfo.get('skin') ?? 'nothing'} `
+        + `and product ${p.sysinfo.get('usb_product_id') ?? 'nothing'}, and a Touch's learn is sent to a Harmony `
+        + 'Touch alone: architecture 0x11, skin 0x63, product 0xc12b',
+    );
+  }
+  const build = p.sysinfo.get('fw_ver');
+  if (build === undefined || !TOUCH_LEARN_READ_ON.includes(build)) {
+    throw new RailError(
+      `the remote runs firmware ${build ?? 'unknown'}, and a Touch's learn behind ${FILE_LEARN_PATH} is sent on `
+        + `${TOUCH_LEARN_READ_ON.join(', ')} only`,
+    );
+  }
+  // The packet length and the unit, as the request channel judges them; its own build check holds the same build.
+  assertTouchUnit(p);
+  const exact = fileLearnReports(handle).some((allowed) => report.length === allowed.length
+    && allowed.every((byte, at) => report[at] === byte));
+  if (!exact) {
+    throw new RailError(
+      `a Touch's learn opens ${FILE_LEARN_PATH} for reading, reads its handle once, ends it with device control 6 `
+        + 'and closes it, and sends nothing else',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
 // The file based family's write path: the Harmony 300 and the Harmony 350, under decision 26.
 // ---------------------------------------------------------------------------------------------------
 

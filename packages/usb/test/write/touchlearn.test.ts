@@ -3,9 +3,9 @@
  * `runLearnSession` runs, against a fake that answers as the reference and the client state a Touch answers, with a
  * control that fails when the fake answers as a Harmony 300 does.
  *
- * **Nothing here has met a remote**, and no rail lets this dialect through: `assertFileLearnAllowed` names the
- * Harmony 300 and 350's architecture and build alone, and the guard `openFileBasedRemote` puts in front of a remote
- * refuses the open of `/ir/ir_cap` without its authorisation. The session runs here on the fake's own channel.
+ * **Nothing here has met a remote.** The rail of a Touch's learn is `assertTouchLearnAllowed`, behind both learn
+ * switches; in the shipped state it refuses the open, which a test below holds, and the runs with the switches set are
+ * `learnrail.test.ts`'s, in a process of their own. The sessions here run on the fake's own channel.
  *
  * ## What the code follows, stated by Logitech, in their client
  *
@@ -48,7 +48,16 @@ import {
   FILE_OPEN,
   FILE_READ,
 } from '../../src/filepipe.ts';
-import { TOUCH_LEARN_WAITS, fileLearnDialect, touchLearnDialect } from '../../src/filelearn.ts';
+import {
+  TOUCH_LEARN_WAITS,
+  fileLearnDialect,
+  readTouchLearnFacts,
+  runTouchLearnSession,
+  touchLearnDialect,
+} from '../../src/filelearn.ts';
+import { guardFileProtocol } from '../../src/filepipe.ts';
+import { RailError } from '../../src/index.ts';
+import { touchUnitIdentity } from '../../src/rails.ts';
 import { fileLearnReports } from '../../src/rails.ts';
 import { LearnError, captureOfReports, runLearnSession } from '../../src/learn.ts';
 import type { Transport } from '../../src/transport.ts';
@@ -58,6 +67,7 @@ import {
   FIRST_CYCLE,
   NEC,
   QUICK,
+  TOUCH_SERIAL,
   fileLearner,
   streamOf,
   touchReportsOf,
@@ -362,5 +372,20 @@ test('the fake\'s Touch reports run from 0 and pad to sequence 10, as the refere
   assert.equal(reports[0]?.[63], 2 + 2 * 3);
   assert.equal(reports.at(-1)?.[63], 2);
   assert.deepEqual(touchReportsOf([]), []);
+
+});
+
+test('in the shipped state a Touch\'s learn is refused by its rail at the open, and the remote is sent only the identity file\'s read', async () => {
+
+  const fake = fileLearner({ touch: true, heard: PRESSED });
+  const guarded = guardFileProtocol(fake.transport);
+  const unit = touchUnitIdentity(new Map([['serial_number', TOUCH_SERIAL]]));
+  const facts = await readTouchLearnFacts(guarded, unit);
+
+  await assert.rejects(
+    () => runTouchLearnSession(guarded, facts, QUICK),
+    (error: unknown) => error instanceof RailError && /HARMONY_ENABLE_WRITES=1/.test(error.message),
+  );
+  assert.deepEqual(fake.log, ['ping', 'open /sys/sysinfo', 'read /sys/sysinfo', 'close /sys/sysinfo']);
 
 });

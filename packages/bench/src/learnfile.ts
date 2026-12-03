@@ -473,13 +473,13 @@ export async function openSoleLearnRemote(unit: string): Promise<Transport> {
 
   if (about === undefined) throw new LearnRunRefused(`${unit} is not a unit a learn may be run on`);
 
-  if (about.protocol !== 'file') return openSoleHarmony();
+  if (about.protocol === 'command') return openSoleHarmony();
 
   const attached = await listFileBasedRemotes();
 
   if (attached.length !== 1) {
     throw new LearnRunRefused(
-      `${attached.length} remotes of the Harmony 300 and 350's family are attached; attach only the one to learn with`,
+      `${attached.length} remotes of the file based family are attached; attach only the one to learn with`,
     );
   }
 
