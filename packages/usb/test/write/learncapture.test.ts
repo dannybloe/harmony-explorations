@@ -25,8 +25,11 @@
  *   not at all in carrier; the Denon's two by at most 5 microseconds and 11 Hz. Two other codes with first frames as
  *   long differ from them by far more: the LG TV's VolumeUp from its Mute by 1128 microseconds in a pause, 564 against
  *   1692, and the KPN box's ChannelUp from its Mute in three places, by up to 320 microseconds, 330 against 650. So `AGREE_SHARE`, 15%, with a
- *   floor of `AGREE_US`, 100 microseconds, and `AGREE_CARRIER_SHARE`, 1%, take every pair of one code and refuse every
+ *   floor of `AGREE_US`, 100 microseconds, and `AGREE_CARRIER_SHARE`, 2%, take every pair of one code and refuse every
  *   other pair measured, the broken ones by their length.
+ * * The carrier on the Harmony 300 and 350, on 1.4.0: the KPN box's ChannelUp came back as 56291, 56478, 56667 and
+ *   56856 Hz over their learns, so two whole presses of one code lay 565 Hz apart, 1.0% of the lower and 2 Hz over the
+ *   1% the 650's learns had suggested; a learn on the 300 asked for two presses more because of it. 2% takes that pair.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -152,7 +155,7 @@ test('every two captures of one key agree: the nine of the LG TV\'s Mute, the si
 
   assert.equal(AGREE_SHARE, 0.15);
   assert.equal(AGREE_US, 100);
-  assert.equal(AGREE_CARRIER_SHARE, 0.01);
+  assert.equal(AGREE_CARRIER_SHARE, 0.02);
 
   for (const list of [LG_MUTE, KPN_MUTE, DENON_MUTE]) {
     for (const [one, other] of pairsOf(list)) {
@@ -226,9 +229,15 @@ test('the tolerances on either side: a share of the shorter or the floor, whiche
   assert.equal(capturesAgree(nec(frame), nec([9000, 4500, 660, 1690, 560])).agree, true);
   assert.equal(capturesAgree(nec(frame), nec([9000, 4500, 661, 1690, 560])).agree, false);
 
-  // The carrier: 1% of the lower.
-  assert.equal(capturesAgree(nec(frame, 38_000), nec(frame, 38_380)).agree, true);
-  assert.match(capturesAgree(nec(frame, 38_000), nec(frame, 38_381)).why ?? '', /the carriers differ/);
+  // The carrier: 2% of the lower.
+  assert.equal(capturesAgree(nec(frame, 38_000), nec(frame, 38_760)).agree, true);
+  assert.match(capturesAgree(nec(frame, 38_000), nec(frame, 38_761)).why ?? '', /the carriers differ/);
+
+  // The two carriers a Harmony 300 measured on two whole presses of the KPN box's ChannelUp, 565 Hz apart, agree.
+  assert.equal(capturesAgree(nec(frame, 56_291), nec(frame, 56_856)).agree, true);
+
+  // And the Plasma's carrier is still told from the LG TV's, 36.37 against 38.09 kHz.
+  assert.match(capturesAgree(nec(frame, 36_370), nec(frame, 38_090)).why ?? '', /the carriers differ/);
 
   // What follows the first frame is not compared.
   assert.equal(capturesAgree(nec(frame), nec([...frame, 40_000, 9000, 2250, 560])).agree, true);

@@ -466,3 +466,26 @@ and 2 agreeing and press 2 kept. It was the first request this bench sent the re
 resend the first request on this unit had failed every time it was recorded. **What it does not settle**: the
 journal does not record the ping, so whether the first ping met silence and the second was answered, or the first
 was answered, is not known from this run.
+
+## Start learning straight after a replug, 3 December 2026
+
+Bench test `packages/bench/irtests/done/300-start-learning-after-replug.json`, run twice, the lab's
+`reads/20261203T104330Z-ir-test-harmony-300-start-learning-straight-after-a-replug.json` and
+`reads/20261203T104415Z-...`, each with one learn, `reads/20261203T104332Z-h300-learn-run.json` and
+`reads/20261203T104424Z-h300-learn-run.json`, KPN Channel Up, firmware 1.4.0, skin 79.
+
+* **Both journals say the opening ping was answered at the first try.** The prediction, from the firmware's restart of
+  the USB layer after a stay on a host, was a first ping met with silence and a second answered; it did not hold. The
+  steps asked for the 300 to be unplugged and plugged in before Start learning; when that happened relative to each
+  learn is not recorded, the learn opening 2 seconds after the first test record began and 9 seconds after the second.
+  Nothing else in the bench sends the 300 a report: the bench's own reads go through `openHarmony`, which refuses the
+  file protocol.
+* **The first learn kept press 1 of two that agreed**, both at 56291 Hz.
+* **The second learn took four presses.** Press 1 came back with a first frame of 23 flashes and pauses where the code
+  has 35, its opening ragged and a pause of 90002 microseconds inside it. Presses 2 and 3 agreed in every flash and
+  pause but not in carrier, 56856 against 56291 Hz, 565 Hz or 1.0% of the lower, 2 Hz over the 1% tolerance the
+  Harmony 650's learns had set. Press 4, 56478 Hz, agreed with both and was kept. Press 3 was heard 2658 ms into its
+  session, before the page said Press now.
+* **The carriers this family has measured on one key**, over every 300 and 350 learn filed: 56291, 56478, 56667, 56856
+  and, on the broken press, 57252 Hz, steps of about 189 Hz. The tolerance is 2% since, decision 61, and the pair of
+  this run is held in `packages/usb/test/write/learncapture.test.ts`.

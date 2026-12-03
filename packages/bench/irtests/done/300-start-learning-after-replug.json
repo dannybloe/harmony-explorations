@@ -1,0 +1,15 @@
+{
+  "name": "Harmony 300: Start learning straight after a replug",
+  "summary": "Unplug the 300 and plug it back in first; then click Start learning once only.",
+  "description": "The bench Harmony 300 as the learner, in a bench restarted after a learn's journal began to say whether the opening ping met silence and was resent or was answered at the first try. The remote's USB layer starts again once a stay on a host has ended, read in the 350's 1.4.0 build, and drops the first report after it starts (reference/usb-protocol/transport.md, \"The first report after the USB layer starts\"); whether the two conditions gating that second start hold on every replug is not read. Prediction: the journal says the first opening ping met silence and the second was answered, the first Start learning runs, and the step ends with two presses that agree, as the 300's learns before it. A journal that says the ping was answered at the first try refutes the prediction for this replug and settles that the layer did not restart on it; a first Start learning that fails with no reply refutes the resend; record either and do not click again before it is read.",
+  "steps": [
+    {
+      "instruction": "Unplug the 300 → plug it in → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h300",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    }
+  ]
+}

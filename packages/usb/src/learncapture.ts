@@ -69,15 +69,21 @@ export const AGREE_SHARE = 0.15;
 export const AGREE_US = 100;
 
 /**
- * **How far two captures' carriers may differ and still agree**, as a share of the lower: 1%.
+ * **How far two captures' carriers may differ and still agree**, as a share of the lower: 2%.
  *
  * @privateRemarks
  * Measured on the bench Harmony 650 on 0.2: the nine LG captures' carriers within 5 Hz of each other at 38.09 kHz, the
- * Denon's two within 11 Hz, the KPN box's six to the hertz at 56.29 kHz, so 0.03% at most: 1% is thirty times that.
+ * Denon's two within 11 Hz, the KPN box's six to the hertz at 56.29 kHz, so 0.03% at most.
+ *
+ * The Harmony 300 and 350 on 1.4.0 spread far wider on one key: the KPN box's Channel Up came back as 56291, 56478,
+ * 56667 and 56856 Hz over their learns, steps of about 189 Hz, so two whole presses of one code lay 565 Hz or 1.0%
+ * apart. That is 2 Hz over 1%, and it cost a learn two extra presses; 2% takes that spread with room for one more
+ * step either side.
+ *
  * It does not tell the LG code from the Denon's, 38.09 and 38.01 kHz, 0.23% apart, which their first frames do; it
- * tells both from the Plasma's 36.37 kHz and the KPN box's 56.29 kHz.
+ * tells both from the Plasma's 36.37 kHz, 4.5% below, and the KPN box's 56.29 kHz.
  */
-export const AGREE_CARRIER_SHARE = 0.01;
+export const AGREE_CARRIER_SHARE = 0.02;
 
 /** The flashes and pauses of a capture's first frame: from its first flash to the first pause over `FRAME_GAP_US`. */
 export function firstFrame(capture: Pick<LearnCapture, 'durations'>): readonly number[] {

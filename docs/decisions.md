@@ -1786,9 +1786,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    not hear, a capture of a lone flash or a repeat frame alone, which holds no code, `notACode`, and a capture the
    decoder refuses do not count, and the person is asked to press again. Two captures agree on their first frames, the
    flashes and pauses up to the first pause over 20 ms: as many of them, each within 15% of the shorter or 100
-   microseconds, whichever is larger, and the carriers within 1%, `packages/usb/src/learncapture.ts`, chosen from the
+   microseconds, whichever is larger, and the carriers within 2%, `packages/usb/src/learncapture.ts`, chosen from the
    bench Harmony 650's learns, where every pair of one code fell within 6.0% and 32 microseconds and two other codes
-   of the same length differed by 320 microseconds or more. Of two that agree the shorter whole capture is kept, since
+   of the same length differed by 320 microseconds or more. The carriers' share said 1%, from the 650's learns, until a
+   learn on the Harmony 300 on 3 December 2026 brought back two whole presses of one code 565 Hz apart, 1.0%, and asked
+   for two presses more. Of two that agree the shorter whole capture is kept, since
    what follows the first frame is the repeats of a held key and was never compared. A learn gives up after four
    presses heard as codes with no two agreeing, or eight sessions, and keeps nothing; a stop ends it at any point. Each
    session tells the person to wait as it opens and to press three seconds after `0x70`, since on the bench six of
