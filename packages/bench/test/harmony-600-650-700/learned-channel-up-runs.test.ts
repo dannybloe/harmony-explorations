@@ -6,7 +6,7 @@
  * **What was run.** The learn, as a learn step of the bench test "Harmony 650, learning the KPN's Channel Up": two
  * presses that agree, the first kept, a 56291 hertz code of four frames, `learn-runs.test.ts`. The lab's
  * `work/learned-650/h650-learned-channel-up.json` is the document the unit held before, `h650-learned.json`, with two
- * changes made through the toolkit: the KPN's ChannelUp given `codeOfCapture` of that learn's kept capture, and device
+ * changes made through the toolkit: the KPN's ChannelUp given the code of that learn's kept capture with no held run, and device
  * mode's Channel Up, which the document before gave nothing, put back to its default, the KPN's ChannelUp. Each build is
  * kept beside its document as `.built.bin`, the one the sync wrote; `h650-learned-channel-up.preview.bin` is the same
  * document built before the sync, on the bench's list, so the monitor named the build's codes during the run. The bench
@@ -15,14 +15,16 @@
  *
  * **What it measured, each against something independent of it.**
  *
- * 1. **The document holds the learn's code**: its KPN ChannelUp is `codeOfCapture` of the learn run's kept capture, and
- *    nothing else of the document differs from the one before but device mode's Channel Up key.
+ * 1. **The document holds the learn's code**: its KPN ChannelUp is the learn run's kept capture word for word and the
+ *    50 ms closing pause, with no held run, and nothing else of the document differs from the one before but device
+ *    mode's Channel Up key. `codeOfCapture` of the same capture takes a held run from its last two frames, decision 61,
+ *    which this document does not hold, so a held key on it sends the capture once.
  * 2. **The build holds one record the build before did not**, and it plays the capture word for word. Every infrared
  *    record of both builds the sync wrote is compared by what it holds, its class, carrier, count of pointer groups and
  *    the words of every block, and exactly one of 359 differs, the KPN group's code 14, where the definition's ChannelUp
  *    was a 38 kHz code. It is class 1, its carrier `floor(1e9 / 56291)` nanoseconds, one pointer group of a first block
  *    alone, and that block's words read back here as flashes and pauses are the capture's durations and the closing pause
- *    `codeOfCapture` adds. The preview the monitor named from holds the same records as the build the unit holds.
+ *    of a code with no held run. The preview the monitor named from holds the same records as the build the unit holds.
  * 3. **Device mode's Channel Up sends it.** Walked by the takeover's model of the remote, `takeovermodel.ts`, which reads
  *    the configuration's own key maps: Devices, KPN, Channel Up sends the KPN group's code 14 in this build, and nothing
  *    in the build before.
@@ -103,7 +105,7 @@ const PREVIEW = 'work/learned-650/h650-learned-channel-up.preview.bin';
 const KPN_GROUP = 3;
 const CHANNEL_UP = 14;
 
-/** The closing pause `codeOfCapture` puts after the last flash, in microseconds. */
+/** The closing pause `codeOfCapture` puts after the last flash of a code with no held run, in microseconds. */
 const CLOSING_PAUSE_US = 50_000;
 
 /** The steps of the bench test after the preamble, as the walk reads them. */
@@ -209,8 +211,17 @@ test('the document gives the KPN\'s ChannelUp the learn\'s kept capture and devi
     const kpnAt = after.devices.findIndex((one) => one.name === 'KPN');
     const kpn = after.devices[kpnAt]!;
 
-    // The command holds the code `codeOfCapture` makes of the learn's kept capture, and held none before.
-    assert.deepEqual(kpn.commands?.['ChannelUp']?.code, recipe.codeOfCapture(keptCapture()));
+    // The command holds the learn's kept capture with no held run, and held none before.
+    const kept = keptCapture();
+
+    assert.deepEqual(kpn.commands?.['ChannelUp']?.code, {
+      learned: [...kept.durations, CLOSING_PAUSE_US],
+      periodNs: Math.floor(1e9 / kept.carrierHz),
+      source: 'learned',
+    });
+
+    // The codec now takes a held run from this capture, which the document given to the unit does not hold.
+    assert.notEqual(recipe.codeOfCapture(kept).held, undefined);
     assert.equal(before.devices[kpnAt]!.commands?.['ChannelUp'], undefined);
 
     // Device mode's Channel Up was given nothing in the document before, and states nothing now, so takes its default.

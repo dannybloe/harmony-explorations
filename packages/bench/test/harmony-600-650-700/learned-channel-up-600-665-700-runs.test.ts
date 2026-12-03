@@ -11,7 +11,8 @@
  * frames, a first frame of 35 flashes and pauses and three repeats of 33, 137 durations in all; at 56667 hertz on the
  * 600, 56291 on the 665 and 56106 on the 700. The lab's `work/learned-600/h600-learned-channel-up.json` is the 600's
  * activity keys setup, `work/activity-keys-600/h600-activity-keys.json`, with one change made through the toolkit,
- * `recipe.setDeviceCommand`: the KPN's ChannelUp given `recipe.codeOfCapture` of the unit's kept capture; the 665's and
+ * `recipe.setDeviceCommand`: the KPN's ChannelUp given the code of the unit's kept capture with no held run,
+ * `../learning/learnedchannelup.ts` claim 1; the 665's and
  * the 700's are the same change to theirs. Device mode's map was not touched, since the KPN's Channel Up key falls to its
  * ChannelUp by default. Each build written is kept beside its document as `.built.bin`, and the write's journals beside
  * that. One bench test ran all four units, `irtests/done/learned-channel-up-four.json`: per unit, Devices, KPN, Channel

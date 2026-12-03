@@ -9,10 +9,10 @@
  * **What was run.** The spare's first learn, a learn step of its learn test: two presses that agree, a 56291 hertz code
  * of four frames, a first frame of 35 flashes and pauses and three repeats of 33, 137 durations in all. The lab's
  * `work/learned-one/one-learned-channel-up.json` is the spare's removals setup, `work/removals-one/one-removals.json`,
- * with one change made through the toolkit, `recipe.setDeviceCommand`: the KPN's ChannelUp given
- * `recipe.codeOfCapture` of the kept capture. Device mode's map was not touched, since the KPN's Channel Up key falls to
- * its ChannelUp by default. The build written is kept beside the document as `.built.bin`, and the write's journals
- * beside that. The bench test `irtests/done/learned-channel-up-four.json` ran the spare last of four: Devices, KPN,
+ * with one change made through the toolkit, `recipe.setDeviceCommand`: the KPN's ChannelUp given the code of the kept
+ * capture with no held run, `../learning/learnedchannelup.ts` claim 1. Device mode's map was not touched, since the
+ * KPN's Channel Up key falls to its ChannelUp by default. The build written is kept beside the document as
+ * `.built.bin`, and the write's journals beside that. The bench test `irtests/done/learned-channel-up-four.json` ran the spare last of four: Devices, KPN,
  * Channel Up three times, then Channel Down, then a step at the box.
  *
  * **What it measured.** The KPN's group, 3, holds its ChannelUp at place 14 and its ChannelDown at 12, and one record of

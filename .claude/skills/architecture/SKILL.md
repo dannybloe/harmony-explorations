@@ -43,7 +43,7 @@ Read off each `package.json` as of `todo/done/todo-sequence.md` 7.3.10. "Run tim
 
 | package | what it is for | run time | development |
 |---|---|---|---|
-| `base` | what every package needs and nothing native: the model table, the trailer checksum, the key codes, the one byte comparison, the FHSDK's requirements and their statuses, the proofs the tests carry | nothing | `testkit` |
+| `base` | what every package needs and nothing native: the model table, the trailer checksum, the key codes, the one byte comparison, the room two measured infrared durations agree within, the FHSDK's requirements and their statuses, the proofs the tests carry | nothing | `testkit` |
 | `lab` | locates the private lab and the infrared archive, names the lab's images, skips a test cleanly without them; `./cli`, the one reader of a script's command line | nothing | `testkit` |
 | `usb` | the HID transport, the command protocol, the file protocol, the write rails and the file write | `base`, `node-hid` | `lab`, `testkit` |
 | `codec` | the one configuration codec: read, render, edit, compose, build, the Harmony Touch's documents included | `base`, `@mdi/font`, `opentype.js` | `lab`, `testkit`, `usb` |
@@ -185,7 +185,7 @@ the libraries built on it; there `export *` is the point:
 | `codec` | read, show devices, activities and screens, edit in place, start a build through the recipe and the registry, check before a write, infrared, a bench model's capabilities; the Harmony Touch as the namespace `harmonyTouch`, its view with no composer | `./node` (the disk), `./build` (composers and builders, off the main entry by plan 007), `./internal` (the format's parts) |
 | `usb` | find, open and read a remote, check a configuration; `RailError` and no other rail | `./rails` (whole), `./write` (its own list), `./internal`, `./protocol`, `./readwindow`, `./touchsession`, `./touchrecording`; `./models`, `./keys` and `./trailer` re-export `base` until FreeHarmony's half of 7.3.6 |
 | `corpus` | reading a configuration off a remote | `./read`, `./file`, `./write` (its own list) |
-| `base` | the model table, the trailer checksum, the key codes, `sameBytes`, the requirements and their statuses | `./models`, `./trailer`, `./keys`, `./bytes`, `./requirements`, `./proofs` (generated from the tests' proofs) |
+| `base` | the model table, the trailer checksum, the key codes, `sameBytes`, `durationsAgree`, the requirements and their statuses | `./models`, `./trailer`, `./keys`, `./bytes`, `./agreement`, `./requirements`, `./proofs` (generated from the tests' proofs) |
 | `bench`, `probe`, `silhouettes` | their own lists | `./internal` |
 | `lab` | the locators and the image table | `./cli`, `./ceiling` (the everyday tier's ceiling, a reporter of the test runner) |
 | `testkit` | none | `./touch-recording`, `./fake-touch-remote`, `./surface`, `./proof` |
@@ -259,7 +259,9 @@ call, with a thin script over it, and none is on a main entry:
 * **One copy of a small helper.** The byte comparison is `sameBytes` in `@freeharmony-sdk/base/bytes`, which the codec
   re-exports and the USB package's guards use; eight private copies went in 7.3.7, four of them on a rail. Before
   writing a helper, look for it in `base` and the codec's `support/`. `firstDifference` in `usb/src/blockwrite.ts`
-  answers another question, where two blocks differ, and is not a copy.
+  answers another question, where two blocks differ, and is not a copy. The room two measured infrared durations agree within is
+  `durationsAgree` in `@freeharmony-sdk/base/agreement`, which `usb`'s `capturesAgree` and the codec's `codeOfCapture`
+  both ask, for the same reason.
 * **A library's `src` holds what an application or another library calls.** A bench run's scaffold, the set a numbered
   step builds, a plan of keys to press, is an experiment and lives in the package's `experiments/` beside the `bin/`
   script that runs it: 7.3.1 moved nine set builders out of `remote/src` and six test plans out of `bench/src`, 3211 of
@@ -312,7 +314,7 @@ the check fail. A rule marked *no test* is held by this skill and review alone, 
 |---|---|
 | each package depends on exactly its table's packages, at run time and for development | `lab/test/dependencies.test.ts`: "each package depends on exactly the packages of its table, at run time and for its tests" (since 7.3.9) |
 | no cycle between packages at run time | the same file: "the packages stand on each other at run time with no cycle", and "the control: a cycle is found, and the test kit closes one through the tests of the packages it stands on" (since 7.3.9); `tsc --build` refuses a reference cycle |
-| `base` depends on nothing, its modules import nothing but the requirements their generated proofs | `base/test/base.test.ts`: "the package depends on nothing, and its tests on the test kit alone", "the six modules import nothing but the requirements their proofs, and the index only them" |
+| `base` depends on nothing, its modules import nothing but the requirements their generated proofs | `base/test/base.test.ts`: "the package depends on nothing, and its tests on the test kit alone", "the seven modules import nothing but the requirements their proofs, and the index only them" |
 | the codec's `src` does not load `usb` | `config/test/package/dependencies.test.ts`: "no file in the codec source imports @freeharmony-sdk/usb", "the codec states the base as a dependency and the transport only as a development one" |
 | what `src` loads is a run time dependency | `lab/test/dependencies.test.ts`: "what a library's src loads is a dependency it states for run time, but in the two packages listed" (since 7.3.9) |
 | no relative import across packages, none out of a library's `src` | the same file: "no file imports another package's files by a relative path, and no library src reaches out of its src", and its control (since 7.3.9) |

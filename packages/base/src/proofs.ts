@@ -1475,7 +1475,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 74, models: "every",
     test: "packages/base/test/base.test.ts",
-    title: "the six modules import nothing but the requirements their proofs, and the index only them",
+    title: "the seven modules import nothing but the requirements their proofs, and the index only them",
     bench: [],
   },
   {

@@ -333,6 +333,11 @@ Each of these is a way to write a configuration that the remote accepts and that
 * **A record is written class 1**, whatever its blocks hold, a code learned or kept as pulses included: only the
   class 1 player reads a block as duration words, and `irBuildRecord` in `packages/config/src/infrared/ir.ts`
   refuses any other class[^t-record-class].
+* **A learned code's record holds a held block where its capture ends in two alike frames**: the first block is the
+  capture closing on the pause in front of its last frame, and the held block that frame and that pause, so a held
+  key repeats it at the original remote's rhythm; otherwise the first block alone, closing on 50 milliseconds of
+  silence, and never a tail. The rule is this project's, [sending](../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^d61];
+  what a remote sends from such a held block is not measured[^unchecked].
 * **A block cannot be edited in place without checking who else names it**, since blocks are shared[^s61], and
   on class 5 bodies, symbol tables and symbols are all shared[^s82].
 * **The repeat rate of a held key is the held block's trailing gap**, per code, and the wait before the first
@@ -410,6 +415,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s349]: Measured in configurations. [Section 349](../../docs/findings.md#s349)
 [^s365b]: Read in the firmware. [Section 365](../../docs/findings.md#s365)
 [^unchecked]: Not checked.
+[^d61]: Chosen by this project. [Decision 61](../../docs/decisions.md#d61)
 [^t-350-held-key-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-885-infrared]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_infrared.py)

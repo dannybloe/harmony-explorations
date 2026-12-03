@@ -7,8 +7,11 @@
  *
  * **What each unit is held to, each against something independent of it.**
  *
- * 1. **The document holds the learn's code**: its KPN ChannelUp is `recipe.codeOfCapture` of the learn run's kept
- *    capture, the KPN stated no command of its own in the document before, and nothing else of the two differs.
+ * 1. **The document holds the learn's code**: its KPN ChannelUp is the learn run's kept capture word for word and the
+ *    50 ms closing pause, `LEARNED_CLOSING_PAUSE_US`, with no held run, the KPN stated no command of its own in the
+ *    document before, and nothing else of the two differs. That is the code with no held run; `recipe.codeOfCapture`
+ *    of each unit's kept capture takes a held run from its last two frames, decision 61, which the documents these units
+ *    were given do not hold, so a held key on them sends the capture once and a document made again would differ.
  * 2. **The document built again is the file the unit was given**, byte for byte, at the moment the committed write's
  *    journal states, so the family's builder is what made the bytes read below. A compiled family's build takes tens
  *    of seconds, so there this claim is in the slow tier.
@@ -18,7 +21,7 @@
  *    was. It is class 1, the one class whose player reads duration words, its carrier `floor(1e9 / hertz)`
  *    nanoseconds, one pointer group of a first block alone, and that block's words read back here as flashes and
  *    pauses, through the codec's own reader of a block, are the capture's durations and the closing pause
- *    `codeOfCapture` adds.
+ *    of a code with no held run.
  * 4. **Device mode's Channel Up sends that record**, by the unit's family's model of the remote, which reads the
  *    configuration's own key maps; the walk is the same in the build before, so it is the record behind the key that
  *    changed and not the key map.
@@ -90,7 +93,7 @@ export const ORIGINAL_LOG = 'kpn_channel_up_original_monitor_log';
 /** A silence longer than this before a frame starts another press, a fifth of a second; the header says why. */
 const BETWEEN_PRESSES_US = 200_000;
 
-/** The closing pause `codeOfCapture` puts after the last flash, in microseconds. */
+/** The closing pause `codeOfCapture` puts after the last flash of a code with no held run, in microseconds. */
 const CLOSING_PAUSE_US = 50_000;
 
 /** A pause longer than this inside a capture is the silence between two of its frames. */
@@ -239,9 +242,19 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
       const after = documentOf(unit.document) as unknown as Document;
       const kpnAt = after.devices.findIndex((one) => one.name === 'KPN');
 
-      // The command holds the code `codeOfCapture` makes of the learn's kept capture; the KPN stated no command before.
-      assert.deepEqual(after.devices[kpnAt]!.commands, { ChannelUp: { code: recipe.codeOfCapture(keptCapture(unit)) } });
+      // The command holds the learn's kept capture with no held run; the KPN stated no command before.
+      const kept = keptCapture(unit);
+      const firstRunAlone = {
+        learned: [...kept.durations, CLOSING_PAUSE_US],
+        periodNs: Math.floor(1e9 / kept.carrierHz),
+        source: 'learned',
+      };
+
+      assert.deepEqual(after.devices[kpnAt]!.commands, { ChannelUp: { code: firstRunAlone } });
       assert.equal(before.devices[kpnAt]!.name, 'KPN');
+
+      // The codec now takes a held run from this capture, which the document given to the unit does not hold.
+      assert.notEqual(recipe.codeOfCapture(kept).held, undefined);
       assert.equal(before.devices[kpnAt]!.commands, undefined);
 
       // With the command taken out, the two documents are the same.

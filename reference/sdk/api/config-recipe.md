@@ -1130,9 +1130,17 @@ function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode
 ```
 
 **A capture as the code a device's command holds**: the durations as captured, a flash of no length made one carrier
-cycle, the closing pause after the last flash, the carrier as its period in nanoseconds, `floor(1e9 / hertz)` as
-every record stores it, and the source [`CODE_LEARNED`](config.md#code_learned). Neither a held run nor a release: what the key sends while
-held and as it comes up is not in a capture of one press.
+cycle, the carrier as its period in nanoseconds, `floor(1e9 / hertz)` as every record stores it, and the source
+[`CODE_LEARNED`](config.md#code_learned).
+
+* **Where the capture's last two whole frames are alike**: `held` is the last frame and the pause in
+  front of it, and `learned` is the capture up to the end of that frame and then that same pause, so a key held down
+  repeats the original remote's last frame at the rhythm the original sent it. A capture that stopped in a flash,
+  `cutInAFlash`, has its unfinished last frame left out of both.
+* **Otherwise** `learned` is the whole capture and the closing pause [`LEARNED_CLOSING_PAUSE_US`](config.md#learned_closing_pause_us), and there is no
+  held run, so a held key sends it once.
+
+Never a release: what a key sends as it comes up is not in a capture of one press.
 
 Throws [`RecipeError`](config.md#recipeerror) for a carrier that is not a positive number of hertz up to a gigahertz, for a capture that holds
 no flash or does not end on one, and for a duration that is not a whole number of microseconds from 0, each naming
@@ -1251,11 +1259,17 @@ interface LearnedCapture {
   readonly carrierHz: number;
   /** Flash, pause, flash and so on, starting and ending with a flash, each a whole number of microseconds. */
   readonly durations: readonly number[];
+  /**
+   * True where the learn stopped while a flash was under way, so the capture's last frame is unfinished: `codeOfCapture`
+   * leaves it out of what a held key repeats. Absent is false.
+   */
+  readonly cutInAFlash?: boolean;
 }
 ```
 
-**What [`codeOfCapture`](#recipecodeofcapture) takes**: the carrier in hertz, and every flash and pause the receiver measured, in
-microseconds, from the first flash to the last. `@freeharmony-sdk/usb`'s `LearnCapture` is one.
+**What [`codeOfCapture`](#recipecodeofcapture) takes**: the carrier in hertz, every flash and pause the receiver measured, in microseconds,
+from the first flash to the last, and whether the learn stopped in a flash. `@freeharmony-sdk/usb`'s `LearnCapture`
+is one.
 
 ### `recipe.MemberChanges`
 

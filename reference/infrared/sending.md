@@ -8,7 +8,7 @@ simply shine: it flickers tens of thousands of times a second while it is "on", 
 receiver listens only for light flickering at that rate.
 
 This page is about all of that: how many times a press sends a code and where that number comes from,
-what a held key and a held power code send, how Logitech's compiler spells a block of durations, and how
+what a held key, a held learned key and a held power code send, how Logitech's compiler spells a block of durations, and how
 the processor makes the carrier. How the durations sit in a configuration is
 [infrared records](../config-format/infrared-records.md); what the number inside a code is,
 [Frames](frames.md); which family a code belongs to, [Families](families.md).
@@ -86,6 +86,39 @@ stating another count, and the 3989 codes whose definition differs from the tabl
 `MemorexO1 32 Bit`'s gap above all, follow the definition with no compile showing either. Left: the
 Yamaha DSP-A592's 4, whose count is refused, and 46 long toggle records the table writes one microsecond
 short at the end, which is the table's long toggle shape and not the count.[^s350]
+
+## What a learned key sends while it is held
+
+**A code learned off an original remote repeats its last frame while the key is held, where the capture shows
+one.**[^d61] A learn hears one press of the original remote, from its first flash to its last, and that press is
+itself an opening frame or none followed by one frame sent again and again for as long as the person held the key:
+six presses of a set top box's `Kreatel IP 22 Bit` key were each its opening frame and two or three copies of its
+repeat frame, the last copy 100015 to 100047 microseconds after the one before against the 100000 its family's
+definition states, and five presses of a `Toshiba 32 Bit` key, as a Harmony sends it, the frame and two repeat frames,
+the last 107862 to 107888 microseconds after the one before against the definition's 107865.[^t-learned-held] So a learned code is built from the capture in two
+parts:
+
+* **The held part is the capture's last frame and the pause in front of it**, one period of the original remote's
+  repeat, where the last two whole frames are alike: as many flashes and pauses, each within 15% of the shorter or
+  100 microseconds. It goes in the record's held block, which the remote plays again while the key stays down,
+  [once, held and tail](../config-format/infrared-records.md#once-held-and-tail).[^d61]
+* **The first part is the capture as heard**, closing on that same pause, so the first repeat follows the press at
+  the original's rhythm. It goes in the record's first block.[^d61]
+
+The frames are cut where a pause runs longer than the codec's frame reader ends a frame on, 8 milliseconds or four
+times the capture's median pause; a capture that stopped in the middle of a flash leaves its unfinished last frame
+out of both parts.[^d61] **Where the last two frames are not alike nothing repeats**, and the record is the capture
+alone with 50 milliseconds of silence after it, which a held key sends once: a frame and one repeat frame, which
+cannot show which of the two repeats; a broken or fading last frame; a lone frame; and a code whose repetition is two
+frames, a frame and its complement, as `Sharp 15 Bit` sends.[^d61] **No release part is ever built**, since a capture
+of one press cannot show what a key sends as it comes up.[^d61]
+
+This rule is this project's own: Logitech's client sends a learned code to Logitech's analysis service, which
+answers with a catalogue code whose family's definition supplies the first, held and release parts, and keeps a code
+it does not recognise as one run.[^d61] **What a remote sends from a learned code's held block while the key is held
+is not measured** on any model, nor whether a device obeys a repeat built so[^unchecked]; the Harmony 665's 0.5 record
+player is not read[^unchecked]. The Harmony Touch builds a learned code from its first part alone, as one repeat
+sequence, and what it sends while the key is held is not checked[^unchecked].
 
 ## Which block a catalogue code gets
 
@@ -385,6 +418,8 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^t-885-power]: Measured in configurations. [The test](../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)
 [^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
 [^d49]: Chosen by this project. [Decision 49](../../docs/decisions.md#d49)
+[^d61]: Chosen by this project. [Decision 61](../../docs/decisions.md#d61)
+[^t-learned-held]: Measured on a unit. [The test](../../packages/config/test/recipe/learning.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-650-repeat-count-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)

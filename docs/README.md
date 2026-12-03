@@ -557,7 +557,11 @@ packages/base/                  TS: what every other package needs and nothing n
                                 checksum, src/trailer.ts; and where each model keeps the key being
                                 pressed, src/keys.ts, shared with the key reader page; and the one
                                 byte comparison, src/bytes.ts, `sameBytes`, since todo/done/todo-sequence.md 7.3.7, which
-                                the codec re-exports and packages/usb's guards use; and the FHSDK's
+                                the codec re-exports and packages/usb's guards use; the room two
+                                measured durations of an infrared code agree within,
+                                src/agreement.ts, `durationsAgree`, which a learn's two presses in
+                                packages/usb and a learned code's repeating frames in the codec
+                                are both held to; and the FHSDK's
                                 requirements with every bench model's status and its evidence,
                                 src/requirements.ts, decision 33, held by test/requirements.test.ts
                                 and read by the codec's `capabilitiesOf`; a met there is derived

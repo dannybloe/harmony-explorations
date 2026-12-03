@@ -12,8 +12,8 @@
  * pauses and three repeats of 33, 137 durations in all; at 56291 hertz on the 300 and 56478 on the 350. The lab's
  * `work/learned-300/h300-learned-channel-up.json` is the 300's held input setup, `work/held-input-300/h300-held-input.json`,
  * and `work/learned-350/h350-learned-channel-up.json` the 350's held key setup, `work/held-key-350/h350-held-key.json`,
- * each with one change made through the toolkit, `recipe.setDeviceCommand`: the KPN's ChannelUp given
- * `recipe.codeOfCapture` of that unit's kept capture. Device mode's map was not touched, since the KPN's Channel Up key
+ * each with one change made through the toolkit, `recipe.setDeviceCommand`: the KPN's ChannelUp given the code of that
+ * unit's kept capture with no held run, `learnedchannelup.ts` claim 1. Device mode's map was not touched, since the KPN's Channel Up key
  * falls to its ChannelUp by default. Each build the sync wrote is kept beside its document as `.built.bin`, and the
  * sync's journals beside that. The bench tests `irtests/done/300-learned-channel-up.json` and
  * `irtests/done/350-learned-channel-up.json`: the device key that selects the KPN, VCR/Aux on the 300 and DVD/Music on
@@ -21,8 +21,9 @@
  *
  * **What it measured, each against something independent of it.**
  *
- * 1. **The document holds the learn's code**: its KPN ChannelUp is `codeOfCapture` of the learn run's kept capture,
- *    the KPN stated no command of its own before, and nothing else of the document differs from the one before.
+ * 1. **The document holds the learn's code**: its KPN ChannelUp is the learn run's kept capture word for word and the
+ *    50 ms closing pause, with no held run, the KPN stated no command of its own before, and nothing else of the
+ *    document differs from the one before.
  * 2. **The document built again here is the file the sync wrote**, byte for byte, 149711 bytes on the 300 and 125454
  *    on the 350, at the moment its committed journal states, so the family's builder is what made the bytes read below.
  * 3. **The build holds one record the build before did not**, and it plays the capture word for word. Every infrared
@@ -33,7 +34,7 @@
  *    `packages/config/src/shared/infrared.ts`, and a code held as pulses takes the same record shape as on the Harmony
  *    650: class 1, the one class whose player reads duration words, its carrier `floor(1e9 / hertz)` nanoseconds, one
  *    pointer group of a first block alone, and that block's words read back here as flashes and pauses, through the
- *    codec's own reader of a block, are the capture's durations and the closing pause `codeOfCapture` adds.
+ *    codec's own reader of a block, are the capture's durations and the closing pause of a code with no held run.
  * 4. **Device mode's Channel Up sends that record.** Walked by the family's model of the remote, `filemodel.ts`, which
  *    reads the configuration's own key maps, with the scan codes `reference/remotes/harmony-300/keys.md` and
  *    `reference/remotes/harmony-350/keys.md` give: the device key sends nothing, each Channel Up the KPN's code 13 and

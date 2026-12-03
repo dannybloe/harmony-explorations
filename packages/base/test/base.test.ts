@@ -29,22 +29,23 @@ function specifiers(source: string): string[] {
   return found;
 }
 
-test('the package holds exactly its six modules and its index', () => {
-  // Exact, so a module added here is a decision that shows up in this diff and gets asked whether it belongs.
-  assert.deepEqual(readdirSync(SRC).sort(), ['bytes.ts', 'index.ts', 'keys.ts', 'models.ts', 'proofs.ts', 'requirements.ts', 'trailer.ts']);
+test('the package holds exactly its seven modules and its index', () => {
+  // Exact, so a module added here is a decision that shows up in this diff and gets asked whether it belongs. The
+  // seventh, the room two measured durations agree within, joined because the USB package and the codec both need it.
+  assert.deepEqual(readdirSync(SRC).sort(), ['agreement.ts', 'bytes.ts', 'index.ts', 'keys.ts', 'models.ts', 'proofs.ts', 'requirements.ts', 'trailer.ts']);
 });
 
-test('the six modules import nothing but the requirements their proofs, and the index only them', () => {
+test('the seven modules import nothing but the requirements their proofs, and the index only them', () => {
   proves(74, 'every');
-  for (const name of ['bytes.ts', 'keys.ts', 'models.ts', 'proofs.ts', 'trailer.ts']) {
+  for (const name of ['agreement.ts', 'bytes.ts', 'keys.ts', 'models.ts', 'proofs.ts', 'trailer.ts']) {
     assert.deepEqual(specifiers(readFileSync(SRC + name, 'utf8')), [], name);
   }
   // The requirements derive a met from the proofs, generated data beside them, and import nothing else.
   assert.deepEqual(specifiers(readFileSync(SRC + 'requirements.ts', 'utf8')), ['./proofs.ts']);
   // The index may name a module more than once, for its values and for its types, `test/surface.test.ts`; still
   // the modules and nothing else, the byte comparison the fourth.
-  // The requirements, the fifth, are data, the proofs beside them their one import.
-  assert.deepEqual([...new Set(specifiers(readFileSync(SRC + 'index.ts', 'utf8')))], ['./models.ts', './trailer.ts', './keys.ts', './bytes.ts', './requirements.ts']);
+  // The requirements, the fifth, are data, the proofs beside them their one import; the agreement the seventh.
+  assert.deepEqual([...new Set(specifiers(readFileSync(SRC + 'index.ts', 'utf8')))], ['./models.ts', './trailer.ts', './keys.ts', './bytes.ts', './agreement.ts', './requirements.ts']);
 });
 
 test('the package depends on nothing, and its tests on the test kit alone', () => {

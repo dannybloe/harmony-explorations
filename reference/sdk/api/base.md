@@ -8,6 +8,35 @@ nothing.
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## Agreement
+
+When two measured durations of an infrared code are the same duration, the one room both a learn's two presses and a learned code's repeating frames are held to.
+
+### `AGREE_SHARE`
+
+```ts
+const AGREE_SHARE = 0.15
+```
+
+**How far two captures' durations may differ and still agree**, as a share of the shorter of the two: 15%.
+
+### `AGREE_US`
+
+```ts
+const AGREE_US = 100
+```
+
+**The least two durations may differ and still agree**, in microseconds, where the share gives less: 100.
+
+### `durationsAgree`
+
+```ts
+function durationsAgree(one: number, other: number): boolean
+```
+
+**Whether two measured durations agree**, in microseconds: they differ by no more than [`AGREE_SHARE`](#agree_share) of the shorter,
+or by no more than [`AGREE_US`](#agree_us) where that share is less.
+
 ## Bytes
 
 Whether two byte arrays hold the same bytes, the one copy.

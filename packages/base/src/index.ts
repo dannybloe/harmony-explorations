@@ -16,6 +16,10 @@
  * 33: data, which an application, the codec's capability answer and the generated documents all read. Its one
  * import is the sixth, `proofs.ts`, the proofs in the tests that make a requirement met, generated from the test
  * sources so an application can read them; its type is on this entry, and both are their own subpaths too.
+ *
+ * The seventh is the room two measured durations of an infrared code agree within, `agreement.ts`, which a learn's
+ * two presses and a learned code's repeating frames are both held to: the USB package and the codec need it alike and
+ * stand on each other at no point, as with the byte comparison.
  */
 
 // The model table: a skin to a model and what its hardware can do.
@@ -37,6 +41,9 @@ export { ARCH_8_PRODUCT, WATCH, WATCH_BY_SKIN } from './keys.ts';
 export type { Watch } from './keys.ts';
 // Bytes: whether two byte arrays hold the same bytes, the one copy.
 export { sameBytes } from './bytes.ts';
+// Agreement: when two measured durations of an infrared code are the same duration, the one room both a learn's two
+// presses and a learned code's repeating frames are held to.
+export { AGREE_SHARE, AGREE_US, durationsAgree } from './agreement.ts';
 // Requirements: what the FHSDK must do for an application, numbered for good, and each model's status on every
 // requirement with its evidence. The config package's `capabilitiesOf` joins these to a model's properties.
 export {

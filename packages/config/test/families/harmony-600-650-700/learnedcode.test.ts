@@ -20,8 +20,8 @@
  *
  * 1. **The KPN's group holds the capture as one class 1 record**: class 1, the one class whose player reads duration
  *    words; the carrier as `floor(1e9 / 56291)` nanoseconds, 17764, and the on time half of it; one pointer group with
- *    the first block alone, since a capture of one press states no held run and no release. It is the one record of
- *    the build at that carrier, so nothing else took the code.
+ *    the first block alone, since a capture of one frame shows nothing that repeats and no release. It is the one record
+ *    of the build at that carrier, so nothing else took the code.
  * 2. **The block plays the capture word for word.** Its words read back into flashes and pauses, each run of words of
  *    one kind one interval, are the capture's durations and the closing pause `codeOfCapture` adds, nothing joined
  *    and nothing rounded. Read off the block's words by this test, not by the builder's own writer, so the two ends are

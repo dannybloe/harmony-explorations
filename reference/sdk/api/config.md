@@ -323,9 +323,10 @@ type CutNamePlace =
 const LEARNED_CLOSING_PAUSE_US = 50_000
 ```
 
-**The silence `codeOfCapture` puts after a captured code's last flash**, in microseconds: 50 milliseconds. Chosen,
-not measured: meant to be long enough that a receiver takes the next code as a new one and short enough that a press
-does not hold the remote up. Whether it is either for a given device is not checked.
+**The silence `codeOfCapture` puts after a captured code's last flash where the code has no held run**, in
+microseconds: 50 milliseconds. Chosen, not measured: meant to be long enough that a receiver takes the next code as a
+new one and short enough that a press does not hold the remote up. Whether it is either for a given device is not
+checked. A code with a held run closes on the pause the capture measured in front of its last frame instead.
 
 ### `LeftOutActivity`
 

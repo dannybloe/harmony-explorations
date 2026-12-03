@@ -1286,7 +1286,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R74 Reading and building run in a browser or an app window, the USB half in the app's main process.
 
-* **Every remote**, proven by `packages/base/test/base.test.ts`, "the six modules import nothing but the requirements their proofs, and the index only them"; `packages/config/test/package/mainentry.test.ts`, "no module the codec's main entry reaches imports a Node module or names a Node global"; `packages/config/test/package/mainentryreads.test.ts`, "the main entry reads every family with no resource supplied, answering as the Node entry does".
+* **Every remote**, proven by `packages/base/test/base.test.ts`, "the seven modules import nothing but the requirements their proofs, and the index only them"; `packages/config/test/package/mainentry.test.ts`, "no module the codec's main entry reaches imports a Node module or names a Node global"; `packages/config/test/package/mainentryreads.test.ts`, "the main entry reads every family with no resource supplied, answering as the Node entry does".
 
 ### R75 An app depends on published packages, not on a checkout beside it.
 

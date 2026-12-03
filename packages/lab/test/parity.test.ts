@@ -212,7 +212,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // the KPN box's own remote heard during the 650's learn test, that test's run and the monitor's log. 1397 with the
   // same on the Harmony 350: its document, the bench run and the monitor's log. 1407 with the same on the Harmony 600,
   // 665 and 700 and the spare Harmony One: the four documents, the four before them, and the one run and its log.
-  assert.equal(Object.keys(pythonImages()).length, 1407, 'every fixture tests/lab.py names');
+  // 1409 with two learns a held key's repeat is taken from: the Harmony 650's Denon Mute with a broken middle frame and
+  // the Harmony Touch's KPN Channel Up stopped in a flash.
+  assert.equal(Object.keys(pythonImages()).length, 1409, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

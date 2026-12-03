@@ -1804,9 +1804,10 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    remote by the firmware reading.
 
    **A capture is kept as captured**, `codeOfCapture` in `packages/config/src/recipe/learning.ts`, R55: every flash and
-   pause as the receiver measured it, a closing pause of this project's choosing after the last flash, the carrier as
-   every record states it, and the source `learned`. Recognising a capture as a known kind and keeping it compactly is
-   R56 and a step of its own.
+   pause as the receiver measured it, a closing pause of this project's choosing after the last flash where the code
+   has no held run, the carrier as every record states it, and the source `learned`. Recognising a capture as a known
+   kind and keeping it compactly is R56 and a step of its own. This said the closing pause came after every capture
+   until a held run was taken from one, below.
 
    **What stays open.** The rail was written as a patch and not applied, applying it being the step that lets a
    session reach a remote, taken separately; it was applied on 30 November 2026 by the coordinating session after
@@ -1830,3 +1831,35 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    **The widening for start learn and stop learn was a patch as well**: it lets those two reports through byte for
    byte, the rest of the report zero, on the same builds and units. It was applied on 30 November 2026 by the
    coordinating session after reading it, with its tests.
+
+   **A held key repeats the capture's last frame**, decided on 3 December 2026 on a survey of every capture the bench
+   had filed. Until then a learned code had a first run alone, so a learned key held down on a Harmony One, 600, 650,
+   700, 300 or 350 sends the press once and nothing more, by the firmware reading of a record with no held block,
+   `reference/config-format/infrared-records.md`, "Once, held and tail"; a Volume or Channel key learned so does not
+   ramp. **The rule is ours, since Logitech's client offers none to copy**: in MyHarmony a learned code goes to
+   Logitech's analysis service, whose answer is a catalogue code, and the first, held and release parts then come from
+   that code's family definition; a code the service does not recognise is kept as one run, and the Harmony Touch's
+   documents hold such a raw code as one repeat sequence. So `codeOfCapture` takes it from the capture, following the
+   shape of a definition whose repetition is one frame, which every remote heard on the bench sends, an opening frame
+   or none and then one frame again at a fixed period; a code repeating a frame and its complement, as
+   `Sharp 15 Bit` does, ends in two unlike frames and gets none. It cuts the capture into frames at a pause longer than the codec's frame
+   reader ends a frame on, `segmentGapUs`, leaves the last frame out where the learn stopped in a flash, and where the
+   last two whole frames are alike, as many flashes and pauses each within 15% of the shorter or 100 microseconds, the
+   room two presses of a learn are held to, `durationsAgree` in `@freeharmony-sdk/base`, the held run is the last whole
+   frame followed by the pause in front of it, and the first run is the capture up to that frame's end closing on that
+   same pause in place of the chosen 50 ms, so the first repeat follows at the original remote's rhythm. Otherwise the
+   code is as before, with no held run. **Never a release run**: a capture of one press cannot show what a key sends as
+   it comes up. Over the 64 captures filed, on eight learning remotes, the held run is taken on 50 and declined on 14:
+   taken on 35 of the KPN box's 38, two of them stopped in a flash, on 6 of the Denon's 8, on 8 of the 17 of the LG
+   code, which a Harmony One sent, and on the Plasma's one; declined on the LG code's frame and one repeat frame, which
+   cannot show which of the two repeats, on a broken or fading frame, and on a lone frame, flash or fragment. Where it
+   is taken, its period, frame and pause, equals the repeat the code's definition in Logitech's catalogue states within
+   0.1% on the KPN box's and the LG code's, 100015 to 100095 microseconds against 100000 and 107862 to 107888 against
+   107865, and Logitech's compiled record of the Denon's within 0.6%. The survey written for the choice counted 49,
+   with the Harmony Touch's capture that stopped in a flash among those declined, before its unfinished frame was left
+   out. **Not measured**: what a held learned key sends on any unit, and whether a device obeys a held run built so;
+   the Harmony 665's 0.5 record player is not read; the Harmony Touch builds a learned code from its first run alone
+   and ignores a held run, and what it sends for a held key is not checked. The documents the bench units were sent
+   before this hold no held run. `packages/config/test/recipe/learning.test.ts` holds the rule on the filed captures
+   and `packages/config/test/families/learned-held.test.ts` the held block in the Harmony 650's, the One's and the
+   350's builds.

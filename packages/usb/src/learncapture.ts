@@ -17,6 +17,8 @@
  * Every constant below states the measurement it was chosen from. The captures behind them are filed in the lab's
  * `reads/` and read by `test/write/learncapture.test.ts`, which holds each constant on both sides.
  */
+import { durationsAgree } from '@freeharmony-sdk/base/agreement';
+
 import type { LearnCapture } from './learn.ts';
 
 /**
@@ -44,29 +46,12 @@ export const FRAME_GAP_US = 20_000;
 export const FEWEST_FLASHES_OF_A_CODE = 3;
 
 /**
- * **How far two captures' durations may differ and still agree**, as a share of the shorter of the two: 15%.
- *
- * @privateRemarks
- * Measured on the bench Harmony 650 on 0.2: nine whole captures of the LG TV's Mute differed pairwise by at most 32
- * microseconds in any one flash or pause, 6.0% of the shorter; six of the KPN box's Mute by at most 6, 1.9%; two of the
- * Denon's Mute by at most 5. Two different codes with first frames of the same length differed far more: the LG TV's
- * VolumeUp and ChannelPrev from its Mute by 1128 microseconds in a pause, 564 against 1692, and the KPN box's
- * ChannelUp from its Mute in three places, by up to 320 microseconds, 330 against 650 in a pause, 97% of the shorter.
- * Fifteen percent is more than twice the widest spread of one code and well under the narrowest difference between
- * two.
+ * **How far two captures' durations may differ and still agree**, `AGREE_SHARE` as a share of the shorter and
+ * `AGREE_US` in microseconds where the share gives less: 15% and 100. Each is `@freeharmony-sdk/base`'s, with the
+ * measurements it was chosen from, since the codec holds a learned code's repeating frames to the same room and the
+ * two packages share nothing but the base; re-exported here under the names they had.
  */
-export const AGREE_SHARE = 0.15;
-
-/**
- * **The least two durations may differ and still agree**, in microseconds, where the share gives less: 100.
- *
- * @privateRemarks
- * The receiver measures a flash from its first edge to its last, so where it catches the first edge a cycle late a
- * flash reads one carrier cycle short, 26 microseconds at 38 kHz; on the shortest durations measured, about 310 at the
- * KPN box's 56 kHz, 15% is 47, under two cycles. A hundred microseconds leaves room for that, and is under the
- * narrowest difference measured between two different codes, 320.
- */
-export const AGREE_US = 100;
+export { AGREE_SHARE, AGREE_US } from '@freeharmony-sdk/base/agreement';
 
 /**
  * **How far two captures' carriers may differ and still agree**, as a share of the lower: 2%.
@@ -121,7 +106,7 @@ export interface Agreement {
 
 /**
  * **Whether two captures are of one code**, judged on their first frames: the same count of flashes and pauses, each
- * pair within `AGREE_SHARE` of the shorter or `AGREE_US`, whichever is larger, and the carriers within
+ * pair within `AGREE_SHARE` of the shorter or `AGREE_US`, whichever is larger, `durationsAgree`, and the carriers within
  * `AGREE_CARRIER_SHARE` of the lower. What followed the first frame is not compared, since it is how long the key was
  * held, not what it sends.
  */
@@ -152,9 +137,8 @@ export function capturesAgree(
   for (let at = 0; at < a.length; at += 1) {
     const x = a[at] as number;
     const y = b[at] as number;
-    const room = Math.max(AGREE_SHARE * Math.min(x, y), AGREE_US);
 
-    if (Math.abs(x - y) > room) {
+    if (!durationsAgree(x, y)) {
       const what = at % 2 === 0 ? 'flash' : 'pause';
 
       return {

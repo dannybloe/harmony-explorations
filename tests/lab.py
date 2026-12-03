@@ -2002,6 +2002,11 @@ IMAGES = {
     'h650_learn_lg_volumeup_repeat_alone': 'reads/20261130T180049Z-h650-learn.json',
     'h650_learn_lg_volumeup': 'reads/20261130T170135Z-h650-learn.json',
     'h650_learn_kpn_channelup': 'reads/20261130T180311Z-h650-learn.json',
+    # Two more learns, for what a held key repeats, codeOfCapture: the bench Harmony 650's Denon Mute whose middle
+    # frame came back broken, frames of 99, 45, 13 and 99 flashes and pauses, and the Harmony Touch's KPN Channel Up
+    # stopped in a flash, seven frames, the last unfinished. packages/config/test/recipe/learning.test.ts.
+    'h650_learn_denon_mute_broken_middle': 'reads/20261201T094210Z-h650-learn-3.json',
+    'touch_learn_kpn_channel_up_cut': 'reads/20261203T165741Z-touch-learn-4.json',
 }
 
 _cache = {}
