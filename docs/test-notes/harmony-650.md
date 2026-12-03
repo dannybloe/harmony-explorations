@@ -986,6 +986,27 @@ read, the Flirc's firmware is outside this repository, and aim was never varied 
 remote pointed at the receiver and then at the box, or a second receiver or an oscilloscope on the lamp, would separate
 them.
 
+## The version request repeated from the moment it is plugged in, 3 December 2026
+
+Looking for the second silence on one connection that the 650 and the 665 had each met once, the 650 was read with
+`packages/usb/bin/read-version-repeat.ts --label h650 --wait-for-plug`, which waits for the remote to be listed, opens
+it at once and sends the bare version request and nothing else. Read only. Five runs, each journal in the lab's `reads/`
+as the name below with `-h650-version-repeat.txt`; two more journals, `20261203T154547Z` and `20261203T155103Z`, hold
+only their command line, from runs that refused to start because the remote was still on the cable.
+
+| journal | before it | requests | silent |
+|---|---|---|---|
+| `20261203T154441Z` | put on the cable, the first plug of the series | 10 on each of two connections, 2 s apart | the first only |
+| `20261203T154714Z` | replugged | 2 on each of two connections, 6 s apart, the first held back 6 s | none |
+| `20261203T154839Z` | replugged | 3 on one connection, 1 s apart | none |
+| `20261203T154910Z` | replugged | 3 on one connection, 1 s apart | none |
+| `20261203T155127Z` | batteries out and back in, then plugged in | 5 on each of two connections, 2 s apart | the first only |
+
+Every answer came 13 to 21 ms after its request, and every second request on a connection was answered. So the first
+request after a start was dropped as the firmware reading says, after the restart for certain; three replugs in a row
+were not met with it; and the double silence did not come back. What told the first plug from the replugs is not
+known. The script stays for when it happens again; the 665 was not run.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

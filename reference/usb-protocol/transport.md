@@ -75,8 +75,12 @@ meaning is not read; on the Harmony One the start is in the start up sequence al
 **On a Harmony 300 a replug has not met silence**: one on 1.4.0, whose own image is not read, answered its first
 request at the first try after being unplugged and plugged in again three times, one replug recorded as a step of its
 own with the instruction to count to ten off the cable and two recalled afterwards, the resend ready and not
-needed[^r-first-report-replug]. What sets the path's flags, and whether a replug of the 600, 650, 665, 700 or 350
-meets silence, is not checked[^unchecked]. This said that a remote put on the cable after an earlier stay on a host
+needed[^r-first-report-replug]. **On a Harmony 650 on 0.2 a replug met silence once in four**: the first
+request after it was put on the cable went unanswered on the first plug of a series and answered at once on the three
+replugs that followed, one with the request held back six seconds and two with it sent at once;
+after its batteries were taken out and put back the first request went unanswered again, and every later request on
+every run was answered[^r-version-repeat-650]. What sets the path's flags, so what told the first plug from the three
+after it, and whether a replug of the 600, 665, 700 or 350 meets silence, is not checked[^unchecked]. This said that a remote put on the cable after an earlier stay on a host
 meets its first request with silence<!--superseded-->, while saying just before it that whether the start follows
 every stay was not checked; the reading never settled it, since it had not read those flags. So a remote put on the
 cable after a restart meets its first request with silence, however long it then sits on the cable before that
@@ -131,7 +135,10 @@ What is left is a remote that answers nothing for a while: its main loop away fr
 that sends the answer, for longer than the host waited, or its command layer passing a version request over in some
 state the remote is in just then. Which of these, which work could keep the main loop away that long, how long a
 report waits on the cable while the remote does not take it, and whether the host's write waits with it, are not
-checked[^unchecked].
+checked[^unchecked]. **It has not come back when looked for**: on a Harmony 650 on 0.2, 40 version requests in
+five runs, up to ten on one connection and a second connection after it, met silence only as the first request after
+a start, and every second request on the same connection was answered, 13 to 21 milliseconds after it was
+sent[^r-version-repeat-650].
 
 ## Finding the descriptors in an image
 
@@ -225,4 +232,5 @@ differs between its application and its safe mode in one input flag, a different
 [^r-first-report-replug]: Measured on a unit. A Harmony 300 on 1.4.0, skin 79: in three learns over the file protocol, each begun after the remote was unplugged and plugged in again, the first two as recalled afterwards and the third with the replug a recorded step of its own, 23.8 seconds long, whose instruction was to count to ten off the cable, the learn's journal recorded the opening ping answered at the first try. The first two learns opened 2 and 9 seconds after their runs began, the third about 4 seconds after the replug step ended.
 [^r-first-report-same-connection]: Measured on a unit. A Harmony 650 on 0.2, after a 6 second drain of nothing, and a Harmony 665 on 0.5, each met the version request and its resend with three polls of 2000 ms of silence each; a new connection to the remote, opened between 17 and 42 seconds after the first request, was answered at once.
 [^r-same-connection-polled]: Read in the firmware. The Harmony 650's 0.2 application image loaded at `0x9000`: the USB start at `0x1548C` calls `0x194E4`, which clears `UCON` and the device state at `0x746`; the USB task at `0x155F2`, called from the main loop at `0x14FD0`, `0x14FE6` and `0x14FFE` and from the learn loop at `0x15112` and `0x15132`, switches the module on through `0x194D4` at `0x15622` while port B's bit 1 is high, calls the transaction service at `0x194FC` from `0x15702`, its only direct caller, which hands a finished transaction on any endpoint but 0 to `0x157EA` at `0x1958C`, the routine that drops a report on endpoint 2 OUT while the flag is clear, and then reaches the hand back at `0x15730` in the same pass. The 665's 0.5: the USB start at `0x16BB4` calls `0x1AAAA`, which clears `UCON`, and the transaction service at `0x1AAC2` is called only from the USB task at `0x16E2A`, ahead of the hand back at `0x16E58`. The Harmony 350's 1.4.0: the USB start at `0x1631E` calls `0x1A276`, which clears `UCON`, and the finished transaction routine at `0x1667A` is called only from `0x1A31E`, in the service whose only direct caller is `0x16592`, ahead of the hand back at `0x165C0`.
+[^r-version-repeat-650]: Measured on a unit. A Harmony 650 on 0.2, skin 72, read with the bare version request alone from the moment it was listed on the cable, five runs: ten requests 2 seconds apart on each of two connections, first request silent and the other 19 answered; two on each of two connections 6 seconds apart with the first held back 6 seconds, all answered; three 1 second apart on one connection, after each of two more replugs, all answered; and after the batteries were taken out and put back, five 2 seconds apart on each of two connections, first request silent and the other 9 answered. Every answer came 13 to 21 milliseconds after its request.
 [^x-hidapi-mac]: Stated by a third party. [hidapi's macOS backend, `mac/hid.c`, version 0.15.0, the one node-hid 3.4.0 carries](https://github.com/libusb/hidapi/blob/hidapi-0.15.0/mac/hid.c): the input report callback queues every report delivered to an open device, dropping the oldest past about thirty, whether or not a read is waiting; a read that times out returns nothing and changes nothing; opening a device creates and opens the system's handle and registers the callbacks, and sends no report and no request.
