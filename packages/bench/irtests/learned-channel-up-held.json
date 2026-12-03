@@ -1,0 +1,25 @@
+{
+  "name": "Harmony 650 and 300, a learned Channel Up held down",
+  "summary": "The KPN's learned Channel Up, now with a held part, held about two seconds and pressed once, on the 650 and then the 300.",
+  "description": "Each unit synced first from the terminal with its learned Channel Up remade by codeOfCapture with the held run of decision 61 (how a remote learns a code): work/learned-650/h650-learned-held.json and work/learned-300/h300-learned-held.json, each the document the unit last held with only the KPN's ChannelUp code changed. The held run is the capture's last frame and the pause before it, 85.3 ms, so a repeat every 100 ms. Prediction, by the firmware reading of the record player (reference/infrared/sending.md, 'What a learned key sends while it is held'): held about two seconds, the four frames of the press and then the repeat frame about every 100 ms until the key comes up, about twenty frames in all, no gap of 200 ms or more inside the hold; pressed once briefly, the four frames and at most one repeat. A held key that sends the four frames once and goes silent is the old record still on the unit, or a player that does not take the held block. The box itself is not needed.",
+  "steps": [
+    {
+      "instruction": "Harmony 650 off the cable, point at the receiver"
+    },
+    {
+      "instruction": "Devices → KPN → hold Channel Up about two seconds"
+    },
+    {
+      "instruction": "Channel Up once, briefly"
+    },
+    {
+      "instruction": "Harmony 300 off the cable, point at the receiver"
+    },
+    {
+      "instruction": "VCR/Aux (bottom right device key) → hold Channel Up about two seconds"
+    },
+    {
+      "instruction": "Channel Up once, briefly"
+    }
+  ]
+}
