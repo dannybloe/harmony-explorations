@@ -45,12 +45,13 @@ const NOT_BUILT: Record<string, number> = {
  * `settings` and `setSetting` judged by the model's family, `toolkitsettings.test.ts`, an activity's switch and its
  * attention mark, `markAttention` and `clearAttention` among them, `toolkitattention.test.ts`, and a device's favourite
  * channels, `favourites` and `setFavourites`, `toolkitfavourites.test.ts`, and a screen's subscreens, `addSubscreen`,
- * `setSubscreen`, `moveEntry` and `removeSubscreen`, `toolkitsubscreens.test.ts`.
+ * `setSubscreen`, `moveEntry` and `removeSubscreen`, `toolkitsubscreens.test.ts`, and a device made of learned commands,
+ * `learnedDevice` and `commandsToTeach`, `learneddevice.test.ts`.
  */
 const BUILT = [
-  'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands', 'create', 'devices',
-  'favourites', 'inputs', 'key',
-  'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
+  'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands', 'commandsToTeach',
+  'create', 'devices', 'favourites', 'inputs', 'key',
+  'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting',
   'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];

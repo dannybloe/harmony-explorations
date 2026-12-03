@@ -85,8 +85,8 @@ const TOUCH_TYPES = [
 
 /** The document toolkit, `recipe` on the main entry: the names that exist at run time. */
 const RECIPE_VALUES = [
-  'ChangeRefused', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands',
-  'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
+  'ChangeRefused', 'LEARNED_POWER_ON_DELAY_MS', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'codeOfCapture', 'commands',
+  'commandsToTeach', 'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'learnedDevice', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setLook', 'setScreen', 'setSequence',
   'setSetting', 'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];
@@ -95,7 +95,7 @@ const RECIPE_VALUES = [
 const RECIPE_TYPES = [
   'ActivityChanges', 'ActivityDeviceChoice', 'ActivityId', 'ActivityStep', 'ActivitySummary', 'Attention', 'AttentionKey', 'Change', 'CheckSources',
   'CommandChange', 'CommandCode', 'CommandSummary', 'CommandTuningAnswer', 'DeviceChanges', 'DeviceId', 'DeviceSettingsAnswer', 'DeviceSummary',
-  'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'LearnedCapture', 'MemberChanges', 'Movable',
+  'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'LearnedCapture', 'LearnedDevice', 'LearnedInputs', 'LearnedPower', 'MemberChanges', 'Movable',
   'NewActivity', 'NewDevice', 'NewSequence', 'NewSubscreen', 'Owner', 'Place', 'PressAnswer', 'Problem', 'ProblemCode', 'QuestionSources',
   'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'SavedDelayFound', 'SavedDelayKind', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
   'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind',

@@ -23,6 +23,7 @@ import { ArchiveError, type ArchiveProtocol } from './archive.ts';
 import { deviceOfRecord, type CatalogueCommand, type CatalogueSource } from './catalogue.ts';
 import { deviceDriving } from './driving.ts';
 import { canonicalJson } from '../container/ourrecord.ts';
+import { CODE_LEARNED } from '../recipe/learning.ts';
 import {
   CODE_FROM_A_CONFIGURATION,
   VARIANT_MARK,
@@ -162,7 +163,9 @@ export function carriedClashMessage(clash: { readonly device: RecipeDevice; read
  * `configuration/<n>`, with its codeset to match; and a second definition of a catalogue device, a variant a person
  * keeps beside the first, is carried under the catalogue device with the first number after `VARIANT_MARK` that no
  * other definition holds otherwise, `LG/OLED65G26LA#2`, its codeset numbered alike. A device already carrying the same
- * definition under a name is no clash, and the name is shared. Either name says nothing about the device:
+ * definition under a name is no clash, and the name is shared. A device made of learned commands, whose source is
+ * `learned`, is always given the next free place name, `learned/<n>`, with its codeset to match, clash or not. Either
+ * name says nothing about the device:
  * `catalogueEntryOf` reads the catalogue device back.
  */
 export function carriedName(
@@ -188,6 +191,21 @@ export function carriedName(
         || (typeof set === 'string' && one.definition.record['codeset'] === set && canonicalJson(one.definition.commands) !== commands)));
 
   };
+
+  // A device made of learned commands always takes a place name of its own, `learned/<n>`, the first no other device
+  // holds: its definition holds no command, so two of them with the same maker, model and power would otherwise read as
+  // one definition and share a codeset, where each sends codes of its own.
+  if (definition.source === CODE_LEARNED) {
+
+    const prefix = `${CODE_LEARNED}/`;
+    const taken = new Set(others.map((one) => one.device));
+    let n = 0;
+
+    while (taken.has(`${prefix}${n}`)) n++;
+
+    return named(`${prefix}${n}`, `${CODE_LEARNED} ${n}`);
+
+  }
 
   if (fits(device, codeset) || typeof codeset !== 'string') return { device, definition };
 

@@ -57,6 +57,7 @@ import {
   type FoundDevice,
 } from '../catalogue/search.ts';
 import { carriedName } from '../catalogue/carried.ts';
+import { CODE_LEARNED } from './learning.ts';
 import { canonicalJson } from '../container/ourrecord.ts';
 import { familyOfModel } from '../families/registry.ts';
 import { sha256Hex } from '../support/bytes.ts';
@@ -592,7 +593,7 @@ function definitionFrom(carried: CarriedDevice): RecipeDefinition {
 
 /**
  * **What the source an entry came from holds now**, `AtSource`: `not-from-a-catalogue` for an entry whose definition
- * names no source or one kept on a configuration's own codes; otherwise the catalogue device the entry is, fetched again
+ * names no source, one kept on a configuration's own codes or one made of learned commands; otherwise the catalogue device the entry is, fetched again
  * from the source among `sources` its definition names, and `same` where its record and commands are the entry's,
  * whatever release it was fetched at, or `different`, with what taking it would change, `Difference`, and the device
  * fetched, for `takeFromSource`. Refused as `fetchDevice` refuses, for a source not among those given, and by the
@@ -604,7 +605,7 @@ export async function atSource(entry: Entry, sources: readonly DeviceSource[]): 
 
   const definition = entry.device.definition;
 
-  if (definition.source === undefined || isKept(entry.device)) return { outcome: 'not-from-a-catalogue', differences: [] };
+  if (definition.source === undefined || isPlaced(entry.device)) return { outcome: 'not-from-a-catalogue', differences: [] };
 
   const found: FoundDevice = {
     source: definition.source,
@@ -1535,7 +1536,7 @@ export function notOnShelf(document: Recipe, shelf: readonly Entry[]): NotOnShel
 
     const near = sides
       .filter((one) => device.copiedFrom?.entry === one.entry.id
-        || (!isKept(one.mine!.content) && !isKept(one.theirs.content) && one.mine!.content.device === one.theirs.content.device)
+        || (!isPlaced(one.mine!.content) && !isPlaced(one.theirs.content) && one.mine!.content.device === one.theirs.content.device)
         || sharesCodes(one.mine!, one.theirs))
       .map((one) => ({ entry: one.entry, differences: differencesBetween(one.mine!, one.theirs) }))
       .sort((a, b) => a.differences.length - b.differences.length
@@ -1651,10 +1652,20 @@ function isKept(content: EntryDevice): boolean {
 }
 
 /**
+ * Whether a device's catalogue device and codeset are only a place name, which says nothing about the device: one kept
+ * on a configuration's own codes, `configuration/<n>`, or one made of learned commands, `learned/<n>`, `carriedName`.
+ * Neither is a catalogue device, so neither is fetched again from a source, and neither name is hashed or compared.
+ */
+function isPlaced(content: EntryDevice): boolean {
+  return isKept(content) || content.definition.source === CODE_LEARNED;
+}
+
+/**
  * **The fingerprint of a device's content**: the SHA-256 of the canonical JSON of the content and the protocol
  * definitions its codes are written in, sorted by name, and the layouts of its own map where an entry carries any, as
  * 64 hexadecimal digits. A device kept on a configuration's own codes is named by its place in that configuration,
- * which says nothing about the device, so its catalogue device and its record's codeset are left out of what is hashed.
+ * and one made of learned commands by its place among the document's learned devices, neither of which says anything
+ * about the device, so its catalogue device and its record's codeset are left out of what is hashed.
  * An entry carrying no layout is hashed as it was before layouts were kept, so its version stays.
  */
 function fingerprint(
@@ -1676,10 +1687,10 @@ function hashOf(value: unknown): string {
   return sha256Hex(new TextEncoder().encode(canonicalJson(value)));
 }
 
-/** The content as it is hashed and compared: a kept device without the names of its place. */
+/** The content as it is hashed and compared: a kept or learned device without the names of its place. */
 function hashedContent(content: EntryDevice): Record<string, unknown> {
 
-  if (!isKept(content)) return { ...content };
+  if (!isPlaced(content)) return { ...content };
 
   const { device: _device, ...rest } = content;
   const { codeset: _codeset, ...record } = content.definition.record;
@@ -1795,7 +1806,7 @@ function differencesBetween(mine: Side, theirs: Side): Difference[] {
   const b = theirs.content;
   const same = (x: unknown, y: unknown): boolean => canonicalJson(x ?? null) === canonicalJson(y ?? null);
 
-  if (!(isKept(a) && isKept(b)) && a.device !== b.device) out.push({ part: 'catalogue-device' });
+  if (!(isPlaced(a) && isPlaced(b)) && a.device !== b.device) out.push({ part: 'catalogue-device' });
   if (!same(recordOf(a), recordOf(b))) out.push({ part: 'record' });
   if (a.definition.source !== b.definition.source) out.push({ part: 'source' });
   if (a.definition.release !== b.definition.release) out.push({ part: 'release' });

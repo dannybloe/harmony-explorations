@@ -367,7 +367,7 @@ async function atSource(entry: Entry, sources: readonly DeviceSource[]): Promise
 ```
 
 **What the source an entry came from holds now**, [`AtSource`](#libraryatsource-type): `not-from-a-catalogue` for an entry whose definition
-names no source or one kept on a configuration's own codes; otherwise the catalogue device the entry is, fetched again
+names no source, one kept on a configuration's own codes or one made of learned commands; otherwise the catalogue device the entry is, fetched again
 from the source among `sources` its definition names, and `same` where its record and commands are the entry's,
 whatever release it was fetched at, or `different`, with what taking it would change, [`Difference`](#librarydifference), and the device
 fetched, for [`takeFromSource`](#librarytakefromsource). Refused as [`fetchDevice`](config.md#fetchdevice) refuses, for a source not among those given, and by the

@@ -118,6 +118,7 @@ import { isCutOf } from '../shared/cutnames.ts';
 import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
 import { CODE_FROM_A_CONFIGURATION, pulsesOfRun, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
+import { CODE_LEARNED } from './learning.ts';
 import {
   codeReadings, keycodeCarriers, keycodeKeys, keycodeReadingKinds, nearCarrier, readingKinds, recordKey, sameKind,
 } from '../infrared/stated.ts';
@@ -279,6 +280,17 @@ export interface TakeoverDevice {
    * Decision 50; R83.
    */
   readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
+  /**
+   * **What our record says of a device made of learned commands**, where the configuration is a build of ours and the
+   * document held such a device, `recipe.learnedDevice`: its maker and model as the person gave them and its kind as
+   * Logitech numbers it, where the record states one. No catalogue holds such a device, so none is offered,
+   * `catalogue`, and a takeover that chooses none for it keeps it on the codes the remote stored as a learned device
+   * again, `finishTakeover`. Absent for every other device.
+   *
+   * @privateRemarks
+   * R11; decision 52; decision 58.
+   */
+  readonly learned?: { readonly manufacturer?: string; readonly model?: string; readonly type?: number };
   /**
    * **The identifier the configuration gives it**, on the Harmony 600, 650 and 700, whose configurations name a
    * device's delay variables by it, `deviceIdentifiers`: what the remote keeps a delay saved on it for this device under,
@@ -1189,6 +1201,19 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
     const catalogue = deviceOf(device.name)?.catalogue;
 
     if (catalogue === undefined) return device;
+
+    // A device made of learned commands is in no catalogue, so there is nothing to fetch: what the record says of it is
+    // what the takeover gives it back as, a learned device kept on the codes the remote stored.
+    if (catalogue.source === CODE_LEARNED) {
+      return {
+        ...device,
+        learned: {
+          ...(catalogue.manufacturer === undefined ? {} : { manufacturer: catalogue.manufacturer }),
+          ...(catalogue.model === undefined ? {} : { model: catalogue.model }),
+          ...(catalogue.type === undefined ? {} : { type: catalogue.type }),
+        },
+      };
+    }
 
     // The device as a search would have found it, to fetch from the source it came from, `fetchDevice`. A definition
     // that states no source came from the archive, which is where a document's catalogue entry is named, and a

@@ -266,7 +266,8 @@ const CODE_LEARNED = 'learned'
 
 **The source of a code learned off a device's original remote**, [`RecipeLearnedCode.source`](#recipelearnedcode): what
 `codeOfCapture` writes on every code it makes, so the code says where it came from for as long as a document holds
-it, beside [`CODE_FROM_A_CONFIGURATION`](#code_from_a_configuration). Information, kept per code, which limits nothing.
+it, beside [`CODE_FROM_A_CONFIGURATION`](#code_from_a_configuration). Information, kept per code, which limits nothing. A device made of learned
+commands, `recipe.learnedDevice`, carries it as its definition's source too.
 
 ### `CutName`
 
@@ -3230,6 +3231,7 @@ interface OurRecord {
       readonly source?: string;
       readonly manufacturer?: string;
       readonly model?: string;
+      readonly type?: number;
     };
   }[];
   readonly activities: readonly { readonly name: string; readonly type: string }[];
@@ -3245,8 +3247,9 @@ the record's bytes in the configuration.
 * `checksum`: the SHA-256 of the document as it was built, over its canonical text, as 64 hex digits: what
   [`matchRecord`](#matchrecord) holds a document an application keeps against.
 * [`devices`](#devices): in the document's order, each its name and the catalogue device the document names for it, `entry` its
-  [`RecipeDevice.device`](#recipedevice), `source`, `manufacturer` and `model` where its carried definition states them; no
-  `catalogue` for a device kept on the codes a remote stored, which names none.
+  [`RecipeDevice.device`](#recipedevice), `source`, `manufacturer` and `model` where its carried definition states them, and `type`,
+  Logitech's number for its kind, for a device made of learned commands, `learned/<n>`, whose entry names no catalogue
+  device to look its kind up in; no `catalogue` for a device kept on the codes a remote stored, which names none.
 * [`activities`](#activities): in the document's order, each its name and its type, Logitech's word, `WatchTV`.
 
 ### `ourRecord`
@@ -5116,6 +5119,14 @@ interface TakeoverDevice {
    * the configuration names no maker and model, a compiled configuration's, whose devices are named by a person.
    */
   readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
+  /**
+   * **What our record says of a device made of learned commands**, where the configuration is a build of ours and the
+   * document held such a device, `recipe.learnedDevice`: its maker and model as the person gave them and its kind as
+   * Logitech numbers it, where the record states one. No catalogue holds such a device, so none is offered,
+   * `catalogue`, and a takeover that chooses none for it keeps it on the codes the remote stored as a learned device
+   * again, `finishTakeover`. Absent for every other device.
+   */
+  readonly learned?: { readonly manufacturer?: string; readonly model?: string; readonly type?: number };
   /**
    * **The identifier the configuration gives it**, on the Harmony 600, 650 and 700, whose configurations name a
    * device's delay variables by it, `deviceIdentifiers`: what the remote keeps a delay saved on it for this device under,

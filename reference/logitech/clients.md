@@ -72,6 +72,25 @@ view per screen and the conditions that move between them[^unchecked]. They are 
 statement of what Logitech asked its users, in what order, per device and per activity, and so a list of
 the settings a configuration must hold somewhere. Not read beyond that inventory[^unchecked].
 
+### A device its catalogue does not find
+
+**Where a search finds no device, MyHarmony has the person describe it and teach it.** It asks the person to
+be sure of the maker and the model, then which kind of device it is, which it turns into Logitech's numeric
+device type; then how the original remote switches it, one button for on and off, two buttons, or not at all;
+then, for a kind it asks inputs of, how the remote changes them, a button per input, one button stepping
+through them, or an on screen menu[^t-learned-device]. The kinds it asks inputs of are the televisions,
+projectors and monitors, the combinations with a DVD player or a VCR, the receivers, amplifiers and mini
+systems, and the audio and video switch; every other kind it gives none[^t-learned-device].
+
+**It names the first commands to teach itself, and the person cannot skip them**: `Power Toggle`, or
+`Power On` and `Power Off`, with a space, for the way the device is switched; `Input` and the input's name,
+with none, for each input a button of its own reaches; `InputNext` for inputs stepped through; and
+`ShowInputMenu`, `NextInput`, `PreviousInput` and `SelectInput` for an input menu. The device's power and inputs
+name those commands, and its power on delay is 3500 milliseconds[^t-learned-device]. What else to teach comes
+from the service, per kind of device, after those, and the reply that would show such a list was not
+captured[^unchecked]. It sends the device as one added with no match, with its kind, maker and model, and each
+taught command with its learned raw code[^t-learned-device].
+
 ## Harmony Desktop
 
 **Its native half is a transport and knows nothing else**: a HID channel with a read and a write, a
@@ -117,3 +136,4 @@ quotes them. The models they cover are [the product line](product-line.md).
 [^s202]: Stated by Logitech, in their client. [Section 202](../../docs/findings.md#s202)
 [^s198]: Stated by Logitech, in their client. [Section 198](../../docs/findings.md#s198)
 [^s200]: Measured on a unit. [Section 200](../../docs/findings.md#s200)
+[^t-learned-device]: Stated by Logitech, in their client. [The test](../../packages/config/test/recipe/learneddevice.test.ts)

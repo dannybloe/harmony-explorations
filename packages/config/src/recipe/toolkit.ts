@@ -89,6 +89,7 @@ import {
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { recordContentOf } from './record.ts';
+import { CODE_LEARNED } from './learning.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
@@ -294,10 +295,20 @@ export type CommandCode = RecipeCommandCode;
 
 export { codeOfCapture } from './learning.ts';
 export type { LearnedCapture } from './learning.ts';
+export {
+  commandsToTeach,
+  learnedDevice,
+  LEARNED_POWER_ON_DELAY_MS,
+} from './learneddevice.ts';
+export type {
+  LearnedDevice,
+  LearnedInputs,
+  LearnedPower,
+} from './learneddevice.ts';
 
 /**
  * A device as it is added: what the remote calls it and the definition a search fetched for it, or one built
- * from learned commands.
+ * from learned commands, `learnedDevice`.
  *
  * @privateRemarks
  * R10; R11.
@@ -305,6 +316,12 @@ export type { LearnedCapture } from './learning.ts';
 export interface NewDevice {
   readonly name: string;
   readonly device: CarriedDevice;
+  /**
+   * Commands the document adds to the device as it is added, each by its name with a code of its own, as
+   * `setDeviceCommand` would add them one by one: a device made of learned commands brings every command this way, since
+   * its definition holds none. Absent for a device whose commands are all its definition's.
+   */
+  readonly commands?: Readonly<Record<string, CommandCode>>;
 }
 
 /**
@@ -615,7 +632,12 @@ export interface DeviceSummary {
   readonly manufacturer?: string;
   readonly model?: string;
   readonly type?: string;
-  /** Whether any of its commands was learned rather than taken from a catalogue. */
+  /**
+   * Whether the device is made of commands learned off its original remote, its definition's source `learned`,
+   * `learnedDevice`, or any of its commands was learned rather than taken from a catalogue. For a device made of
+   * learned commands, `manufacturer` and `model` are the ones the person gave, since its entry, `learned/<n>`, is a
+   * place name.
+   */
   readonly learned: boolean;
   /**
    * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it
@@ -2368,6 +2390,36 @@ function carriedDefinition(carried: CarriedDevice, name: string, place: Place): 
 }
 
 /**
+ * The commands a device brings as it is added, `NewDevice.commands`, as the document holds them, each its code and
+ * nothing else stated: absent where none are given. Held to a record of names, each a name a command can have; the
+ * codes themselves are held by the document's own reader when the change is finished, as a code `setDeviceCommand`
+ * puts there is.
+ */
+function addedCommands(
+  given: NewDevice['commands'],
+  name: string,
+  place: Place,
+): Record<string, RecipeCommand> | undefined {
+
+  if (given === undefined) return undefined;
+
+  if (given === null || typeof given !== 'object' || Array.isArray(given)) {
+    throw new ChangeRefused('invalid', place, `the commands given for ${name} are no record of names and codes`);
+  }
+
+  const commands: Record<string, RecipeCommand> = {};
+
+  for (const [command, code] of Object.entries(given)) {
+    if (command === '' || command === '__proto__') throw new ChangeRefused('invalid', place, `${name} is given a command with no usable name`);
+    if (code === null || typeof code !== 'object') throw new ChangeRefused('invalid', place, `${name}'s ${command} is given no code`);
+    commands[command] = { code: plain(code) };
+  }
+
+  return Object.keys(commands).length === 0 ? undefined : commands;
+
+}
+
+/**
  * The definition a document keeps of a device given, `RecipeDefinition`: its record and commands as fetched, the
  * source the device came from, `CarriedDevice.source`, and the release it was fetched at where the source states one,
  * which `addDevice` and `refreshDevice` both write. Built member by
@@ -2471,6 +2523,9 @@ export function open(json: unknown): Recipe {
  * has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
  * source it came from.
  *
+ * **Commands given with the device**, `NewDevice.commands`, are the document's own, each with its code, as
+ * `setDeviceCommand` adds one: how a device made of learned commands, `learnedDevice`, brings every command it has.
+ *
  * **A second definition of a catalogue device the document already carries**, fetched at another release or from
  * another source and serving a build otherwise, is carried under a number of its own, `RecipeDevice.device`, so each
  * device is built with its own; the same definition is carried under the same name.
@@ -2496,11 +2551,13 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
   const protocols = protocolsWith(document, carried);
   const { id, document: counted } = givenId(document, 'device');
   const own = carriedName(document.devices, carried.entry, keptDefinition(carried));
+  const commands = addedCommands(device.commands, name, whole);
   const added: RecipeDevice = {
     id,
     name,
     device: own.device,
     definition: own.definition,
+    ...(commands === undefined ? {} : { commands }),
   };
   const next: Recipe = { ...counted, devices: [...counted.devices, added], ...stated('protocols', protocols.length === 0 ? undefined : protocols) };
   return { document: finished(next, whole), effects: [] };
@@ -4513,6 +4570,9 @@ export function move(document: Recipe, what: Movable, to: number): Change {
 // Questions
 // ---------------------------------------------------------------------------------------------------
 
+/** A value where it is a string, and nothing otherwise. */
+const stringOf = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+
 /** The devices, in the order the remote lists them. */
 export function devices(document: Recipe): DeviceSummary[] {
   opened(document);
@@ -4521,14 +4581,22 @@ export function devices(document: Recipe): DeviceSummary[] {
     // second definition's number is no part of either.
     const entry = catalogueEntryOf(one.device);
     const slash = entry.indexOf('/');
+    // A device made of learned commands is named by its place, `learned/<n>`, which says nothing of its maker or
+    // model: those are its record's, as the person gave them, `learnedDevice`.
+    const learnedWhole = one.definition?.source === CODE_LEARNED;
+    const record = one.definition?.record;
+    const maker = learnedWhole
+      ? { ...stated('manufacturer', stringOf(record?.['manufacturer'])), ...stated('model', stringOf(record?.['model'])) }
+      : slash < 0 ? {} : { manufacturer: entry.slice(0, slash), model: entry.slice(slash + 1) };
     return {
       id: one.id!,
       name: one.name,
       entry,
-      ...(slash < 0 ? {} : { manufacturer: entry.slice(0, slash), model: entry.slice(slash + 1) }),
-      // A command whose code the document states as learned pulses, decision 43; no definition marks one as learned
-      // yet, R11, so that is the only place a learned command can be.
-      learned: Object.values(one.commands ?? {}).some((command) => command.code !== undefined && 'learned' in command.code),
+      ...maker,
+      // A device whose definition is learned, `learnedDevice`, or one with a command whose code the document states as
+      // learned pulses, decision 43.
+      learned: learnedWhole
+        || Object.values(one.commands ?? {}).some((command) => command.code !== undefined && 'learned' in command.code),
       // As the document records it, and absent where it does not: a source is never guessed, decision 11.
       ...stated('source', one.definition?.source),
     };

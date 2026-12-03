@@ -20,6 +20,7 @@
 import { canonicalJson, type OurRecord, type OurRecordContent } from '../container/ourrecord.ts';
 import { sha256Hex } from '../support/bytes.ts';
 import { catalogueEntryOf, CODE_FROM_A_CONFIGURATION, type Recipe } from './recipe.ts';
+import { CODE_LEARNED } from './learning.ts';
 
 /**
  * **The checksum our record states for `document`**: the SHA-256 of its canonical JSON with each device's library note
@@ -63,8 +64,9 @@ function withoutLibraryNotes(document: unknown): unknown {
  * the build, and its devices and activities in its order. `document` is `held` read, `readRecipe`, where the fields are
  * found. A device states its catalogue device by its entry, `RecipeDevice.device` without the number a second definition
  * of one catalogue device is carried under, with the source, the manufacturer and
- * the model its carried definition states; a device kept on the codes a remote stored, `CODE_FROM_A_CONFIGURATION`,
- * names none. Every activity is listed, one the build leaves out among them, since the record is the document's.
+ * the model its carried definition states, and a device made of learned commands, `CODE_LEARNED`, its kind as well,
+ * the record's `deviceType`, since its entry, `learned/<n>`, names no catalogue device to look it up in; a device kept on
+ * the codes a remote stored, `CODE_FROM_A_CONFIGURATION`, names none. Every activity is listed, one the build leaves out among them, since the record is the document's.
  */
 export function recordContentOf(document: Recipe, held: unknown): OurRecordContent {
 
@@ -80,6 +82,9 @@ export function recordContentOf(document: Recipe, held: unknown): OurRecordConte
       return typeof value === 'string' && value !== '' ? { [key]: value } : {};
     };
 
+    // A learned device's kind, which a takeover gives it back by, `finishTakeover`.
+    const type = definition?.source === CODE_LEARNED ? definition.record['deviceType'] : undefined;
+
     return {
       name: device.name,
       catalogue: {
@@ -87,6 +92,7 @@ export function recordContentOf(document: Recipe, held: unknown): OurRecordConte
         ...(definition?.source === undefined ? {} : { source: definition.source }),
         ...stated('manufacturer'),
         ...stated('model'),
+        ...(typeof type === 'number' ? { type } : {}),
       },
     };
 

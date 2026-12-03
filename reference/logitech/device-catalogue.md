@@ -37,6 +37,9 @@ a named group such as `Volume` or `NavigationBasic` states no transport, while o
 states infrared, and the same command name can sit in a named group for one device and in the catch all
 for another[^s220]. The groups are in [the data model](data-model/model.md#what-a-devices-commands-are-called).
 
+**A device the catalogue does not hold is named by the client**, its power and input commands by names of
+its own, [as MyHarmony asks for them](clients.md#a-device-its-catalogue-does-not-find).
+
 **A device can be recognised from the codes it sends, because a code's number is specific.** Collect
 the numbers a configuration's codes for one device decode to and ask which codeset holds the most of
 them, and that codeset is the device[^s229]. Two things about the answer are the catalogue's own shape

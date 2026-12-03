@@ -81,6 +81,8 @@ import {
   type DriveStep,
 } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
+import { CODE_LEARNED } from './learning.ts';
+import { keptAsLearned } from './learneddevice.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { drivingStated, type StatedDriving } from '../compose/composecatalogue.ts';
 import { deviceModeLayout } from '../compose/devicemode.ts';
@@ -570,7 +572,9 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       words.get(device.index),
       carriedKeys !== 'asked',
     );
-    const carried = chosen ?? keptDevice(device, name, keptOf);
+    // A device our record names as made of learned commands, and for which none was chosen, is given back as one.
+    const kept = chosen === undefined ? keptDevice(device, name, keptOf) : undefined;
+    const carried = chosen ?? (device.learned === undefined ? kept! : keptAsLearned(kept!, name, device.learned));
 
     document = addDevice(document, { name, device: carried }).document;
     const id = document.devices.at(-1)!.id!;
@@ -2480,8 +2484,9 @@ function withDeviceKeysStated(
   }
 
   // The keys the remote leaves doing nothing that a build may bind, on a device of the catalogue or one kept with its
-  // digits named from its favourites' number sender, by the word each has on the printing.
-  const kept = own.chosen.source === CODE_FROM_A_CONFIGURATION;
+  // digits named from its favourites' number sender, by the word each has on the printing. A device given back as one
+  // made of learned commands is kept on its own codes too, `keptAsLearned`, its commands the document's.
+  const kept = own.chosen.source === CODE_FROM_A_CONFIGURATION || own.chosen.source === CODE_LEARNED;
   if ((kept && device.digits === undefined) || family.kind !== 'compiled') return out;
 
   // A favourite key holding a channel is bound, to the channel, which the document states apart, `withFavourites`. A

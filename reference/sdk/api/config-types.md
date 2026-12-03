@@ -3056,7 +3056,9 @@ interface RecipeDefinition {
   readonly commands: readonly { readonly name: string; readonly keycode: string }[];
   /**
    * **Where the definition came from**: the name of the source it was fetched from, as the search names a result's
-   * origin, `DeviceSource.name`. `archive` names `archiveSourceAt`'s results, Logitech's own device definitions. It is
+   * origin, `DeviceSource.name`. `archive` names `archiveSourceAt`'s results, Logitech's own device definitions;
+   * `learned` a device made of commands learned off its original remote, `recipe.learnedDevice`, whose codes are the
+   * document's own; `configuration` a device a takeover kept on the codes a remote stored. It is
    * the origin of every code of the definition, information that limits nothing. Written by `recipe.addDevice` and
    * `recipe.refreshDevice` from the device they are given. **Absent means not known**, as in a document saved before
    * the field existed: nothing fills it in by guessing, since a guess is exactly what the field is there to rule out.

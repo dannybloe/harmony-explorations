@@ -241,6 +241,18 @@ A sequence's id in its document.
 
 ## Changes
 
+### `recipe.activities`
+
+```ts
+function activities(document: Recipe): ActivitySummary[]
+```
+
+The activities, in the order of the activity menu, each with whether it is switched on, why a build and a sync
+leave it out where they do, switched off or using no device, and why it needs attention, where it
+does: an activity left out is listed, since it is still the document's.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.ActivitySummary`](#recipeactivitysummary).
+
 ### `recipe.addActivity`
 
 ```ts
@@ -270,6 +282,9 @@ it**, the source the device was fetched from, [`RecipeDefinition.source`](config
 says so for as long as the document holds it. Refused over the model's device count, under a name another device
 has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
 source it came from.
+
+**Commands given with the device**, [`NewDevice.commands`](#recipenewdevice), are the document's own, each with its code, as
+[`setDeviceCommand`](#recipesetdevicecommand) adds one: how a device made of learned commands, [`learnedDevice`](#recipelearneddevice), brings every command it has.
 
 **A second definition of a catalogue device the document already carries**, fetched at another release or from
 another source and serving a build otherwise, is carried under a number of its own, [`RecipeDevice.device`](config.md#recipedevice), so each
@@ -314,6 +329,60 @@ Not built yet: a label of a sequence's own on one of its entries, which the docu
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.NewSubscreen`](#recipenewsubscreen), [`recipe.Change`](#recipechange).
 
+### `recipe.check`
+
+```ts
+function check(document: Recipe, sources?: CheckSources): Problem[]
+```
+
+Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
+sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
+with the place it concerns.
+
+**Held to the model's places**, the ones [`keyNames`](#recipekeynames) lists and the build binds by: a key's choice on a
+word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
+a key the model's build takes no choice on; a held press or a double press where the model's build takes none,
+`keyFormsBuilt`, and a sequence on a key where it takes none, `keySequencesBuilt`; and a choice the model's family
+refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
+
+**Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
+archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,
+a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
+command, each naming a command its device does not have, is a problem at its place. Where nothing says which
+commands a device has, nothing is said of them: the device's own note says it carries no definition.
+
+**Held to each device's states**, where the document states its inputs or states: a step of an input or of a state
+that sets a value no state of the device offers, the person's states standing whole over the definition's, is
+`unknown-state` at the device, `unknownStateSteps`.
+
+**Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
+screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
+version 2 the model's build does not read is listed naming the model, since the build of another reads it.
+
+**Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
+[`Family.buildRefusals`](config-types.md#family), in the build's words: favourite channels a family writes none of, a screen entry of a command
+its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
+screen draws for another command too, a device key that leaves a long press alone, favourite channels more than the
+keypad has keys for and Watch TV with no device to end in, each where the family's build refuses it; and, over the
+limit, a sequence a key or a screen entry runs that pauses longer than one pause waits or is too large for the
+remote's action queue, `sequenceRefusals`, at the sequence or its step. Beside them the
+family's notes, which stop nothing: a label not judged
+for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
+channels.
+
+**Held to our record**, where the build carries one, [`CheckSources.record`](#recipechecksources): a document whose record
+would pass [`OUR_RECORD_MAX_BYTES`](config.md#our_record_max_bytes) is over the limit, and a record on a model none of whose firmware builds is read for
+one, the Harmony 665, is not built, as the build refuses both.
+
+**Held to the room the remote has**, where the caller gives the sources to build with, [`CheckSources.build`](#recipechecksources), and the
+document passes everything else: the check builds it once, and a configuration larger than the region its remote's
+write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
+`outgrownRoom`. Without those sources nothing is built and the size is not judged.
+
+Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.CheckSources`](#recipechecksources), [`recipe.Problem`](#recipeproblem).
+
 ### `recipe.clearAttention`
 
 ```ts
@@ -327,6 +396,31 @@ left as it is.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivityId`](#recipeactivityid), [`recipe.Change`](#recipechange).
 
+### `recipe.commands`
+
+```ts
+function commands(document: Recipe, device: DeviceId): CommandSummary[]
+```
+
+A device's commands, by name, in its definition's own order, then any the document's own commands of the device
+name that the definition does not, in the order they are stated. A command is changed where the document states a
+code for it, of either kind, and learned where that code is learned pulses, [`RecipeDevice.commands`](config.md#recipedevice); how it is
+sent is no change of its code. **A command taken away is listed, `removed`**, so it can be offered back; no key,
+screen or step offers it while it is. Refused, as a [`RecipeError`](config.md#recipeerror), for a device that carries no definition: its
+commands are in a catalogue and not in the document, and an empty list would say it has none.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.CommandSummary`](#recipecommandsummary).
+
+### `recipe.devices`
+
+```ts
+function devices(document: Recipe): DeviceSummary[]
+```
+
+The devices, in the order the remote lists them.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceSummary`](#recipedevicesummary).
+
 ### `recipe.EntryPlace`
 
 ```ts
@@ -338,6 +432,93 @@ interface EntryPlace {
 
 Where an entry of an owner's screen or of one of its subscreens is: the subscreen by its name, left out for the
 owner's own screen, and the entry's position on it, counted from 0.
+
+### `recipe.favourites`
+
+```ts
+function favourites(document: Recipe, device: DeviceId): Favourite[]
+```
+
+**A device's favourite channels, in order**, as the document states them, [`Recipe.favourites`](config.md#recipe): each channel's number
+as text and its name where it has one. Empty where the document states none for the device. What the document holds,
+on every model, whether or not its build writes them, which [`check`](#recipecheck) lists.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite).
+
+### `recipe.inputs`
+
+```ts
+function inputs(document: Recipe, device: DeviceId): string[]
+```
+
+The inputs a device can be switched to, by the names an activity chooses one by, in order: **the person's list where
+the document states one**, [`RecipeDevice.inputs`](config.md#recipedevice), and the definition's otherwise; none for a device whose inputs state
+no list, which is one that can only step through its inputs. Refused as [`commands`](#recipecommands) is for a device that carries no
+definition, unless the document states its list of inputs, which is then the whole answer.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid).
+
+### `recipe.key`
+
+```ts
+function key(document: Recipe, place: KeyPlace, sources?: QuestionSources): KeyAnswer
+```
+
+**What one key of an owner does**, before anything is built: every press the model has for it, each with what
+it does and whether that is the default, how a command is sent or a sequence's steps; or, with `press` given, that
+press alone. Read off the same maps the build binds by, `resolvedOf`. Where the owner's map does not bind the key, it
+answers no press and why; a key the model has no place of is refused, as [`ChangeRefused`](#recipechangerefused) naming the key.
+
+Refused as [`commands`](#recipecommands) refuses where a device carries no definition and no archive is given.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet; and a model no family builds for, which
+[`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.KeyAnswer`](#recipekeyanswer).
+
+### `recipe.keyNames`
+
+```ts
+function keyNames(document: Recipe): KeyPlaceSummary[]
+```
+
+**Every key of a document's model as data**: each place its family's maps name, keypad keys, number pad places,
+gestures and touch keys, in the family's order, with where it is, the presses it has on this model, whose map binds
+it, and whether a person's choice on it is built and why not, [`KeyPlaceSummary`](#recipekeyplacesummary). The places [`check`](#recipecheck) holds a
+document's choices to and [`keys`](#recipekeys) answers by, [`FamilyMaps.places`](config-types.md#familymaps), so an application drawing the remote shows what the
+build binds.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet, rather than an empty list that would say
+the model has no keys; and a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
+`properties.family`.
+
+A word here is the name the model's drawing carries for the key, `data-name`, so an application colours and finds
+the key on the drawing by it. [`setKey`](#recipesetkey) takes a choice on exactly the places listed here as built, for the presses
+listed and the kind of owner whose map binds it.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlaceSummary`](#recipekeyplacesummary).
+
+### `recipe.keys`
+
+```ts
+function keys(document: Recipe, owner: Owner, sources?: QuestionSources): KeyAnswer[]
+```
+
+**What every key of an owner does**, the default ones included: every place the owner's map can bind, bound or
+not, in the model's order, each with every press the model has for it; the whole map as the remote will have it,
+which is what an application shows on its drawing of the keypad. A place the owner's map cannot bind is not listed,
+[`keyNames`](#recipekeynames) lists it with why; asked for alone, [`key`](#recipekey) answers it with why. Not built yet, and refused, as [`key`](#recipekey) is.
+
+**A device's own map and an activity's are separate**, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md): a choice in a device's map,
+device mode's, changes that device's answer and no activity's, and the other way round.
+
+**A choice naming a device the document does not hold stops this owner's answer**, as a [`RecipeError`](config.md#recipeerror) naming the key
+and the device, since a press of a device that is not there has no id and no settings to answer; [`check`](#recipecheck) lists the
+same choice as `unknown-device`. Only that owner stops: [`key`](#recipekey) still answers the owner's other keys one at a time, and
+its screen and every other owner answer. A screen entry naming such a device never reaches a question, since the
+reader refuses the document.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.KeyAnswer`](#recipekeyanswer).
 
 ### `recipe.markAttention`
 
@@ -501,6 +682,28 @@ type SavedDelayKind = 'power on' | 'inter device';
 ```
 
 Which of a device's two delays a remote saved: the wait after switching it on, or the pause between devices.
+
+### `recipe.screen`
+
+```ts
+function screen(document: Recipe, owner: Owner, sources?: QuestionSources): ScreenAnswer
+```
+
+**What an owner's screen shows**: its entries in order, the family's default list or the one the document
+states whole, each entry marked accordingly. Not built yet, and refused, as [`key`](#recipekey) is.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.ScreenAnswer`](#recipescreenanswer).
+
+### `recipe.sequences`
+
+```ts
+function sequences(document: Recipe): SequenceSummary[]
+```
+
+The sequences, each with the activity it belongs to, in the document's order: the activities' in the menu's
+order and each activity's in its own. A step names its device by id.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.SequenceSummary`](#recipesequencesummary).
 
 ### `recipe.setActivity`
 
@@ -775,222 +978,6 @@ Not built yet: a label of a sequence's own on one of its entries, which the docu
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
 
-### `recipe.takeSavedDelays`
-
-```ts
-function takeSavedDelays(document: Recipe, found: readonly SavedDelayFound[]): Change
-```
-
-**The delays a remote saved, taken into the document**: each found delay that names a device of the document by its
-id becomes that device's own power on delay or delay between devices, [`setDevice`](#recipesetdevice) with the member in its timing, so
-the next configuration built states what the remote had saved and nothing is lost when the remote sweeps a value no
-device reads back. A found delay that names no device, or a device the document no longer holds, is left out, since
-there is no device to give it to.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.SavedDelayFound`](#recipesaveddelayfound), [`recipe.Change`](#recipechange).
-
-## Questions
-
-### `recipe.activities`
-
-```ts
-function activities(document: Recipe): ActivitySummary[]
-```
-
-The activities, in the order of the activity menu, each with whether it is switched on, why a build and a sync
-leave it out where they do, switched off or using no device, and why it needs attention, where it
-does: an activity left out is listed, since it is still the document's.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.ActivitySummary`](#recipeactivitysummary).
-
-### `recipe.check`
-
-```ts
-function check(document: Recipe, sources?: CheckSources): Problem[]
-```
-
-Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
-sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
-with the place it concerns.
-
-**Held to the model's places**, the ones [`keyNames`](#recipekeynames) lists and the build binds by: a key's choice on a
-word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
-a key the model's build takes no choice on; a held press or a double press where the model's build takes none,
-`keyFormsBuilt`, and a sequence on a key where it takes none, `keySequencesBuilt`; and a choice the model's family
-refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
-
-**Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
-archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,
-a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
-command, each naming a command its device does not have, is a problem at its place. Where nothing says which
-commands a device has, nothing is said of them: the device's own note says it carries no definition.
-
-**Held to each device's states**, where the document states its inputs or states: a step of an input or of a state
-that sets a value no state of the device offers, the person's states standing whole over the definition's, is
-`unknown-state` at the device, `unknownStateSteps`.
-
-**Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
-screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
-version 2 the model's build does not read is listed naming the model, since the build of another reads it.
-
-**Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
-[`Family.buildRefusals`](config-types.md#family), in the build's words: favourite channels a family writes none of, a screen entry of a command
-its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
-screen draws for another command too, a device key that leaves a long press alone, favourite channels more than the
-keypad has keys for and Watch TV with no device to end in, each where the family's build refuses it; and, over the
-limit, a sequence a key or a screen entry runs that pauses longer than one pause waits or is too large for the
-remote's action queue, `sequenceRefusals`, at the sequence or its step. Beside them the
-family's notes, which stop nothing: a label not judged
-for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
-channels.
-
-**Held to our record**, where the build carries one, [`CheckSources.record`](#recipechecksources): a document whose record
-would pass [`OUR_RECORD_MAX_BYTES`](config.md#our_record_max_bytes) is over the limit, and a record on a model none of whose firmware builds is read for
-one, the Harmony 665, is not built, as the build refuses both.
-
-**Held to the room the remote has**, where the caller gives the sources to build with, [`CheckSources.build`](#recipechecksources), and the
-document passes everything else: the check builds it once, and a configuration larger than the region its remote's
-write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
-`outgrownRoom`. Without those sources nothing is built and the size is not judged.
-
-Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.CheckSources`](#recipechecksources), [`recipe.Problem`](#recipeproblem).
-
-### `recipe.commands`
-
-```ts
-function commands(document: Recipe, device: DeviceId): CommandSummary[]
-```
-
-A device's commands, by name, in its definition's own order, then any the document's own commands of the device
-name that the definition does not, in the order they are stated. A command is changed where the document states a
-code for it, of either kind, and learned where that code is learned pulses, [`RecipeDevice.commands`](config.md#recipedevice); how it is
-sent is no change of its code. **A command taken away is listed, `removed`**, so it can be offered back; no key,
-screen or step offers it while it is. Refused, as a [`RecipeError`](config.md#recipeerror), for a device that carries no definition: its
-commands are in a catalogue and not in the document, and an empty list would say it has none.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.CommandSummary`](#recipecommandsummary).
-
-### `recipe.devices`
-
-```ts
-function devices(document: Recipe): DeviceSummary[]
-```
-
-The devices, in the order the remote lists them.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceSummary`](#recipedevicesummary).
-
-### `recipe.favourites`
-
-```ts
-function favourites(document: Recipe, device: DeviceId): Favourite[]
-```
-
-**A device's favourite channels, in order**, as the document states them, [`Recipe.favourites`](config.md#recipe): each channel's number
-as text and its name where it has one. Empty where the document states none for the device. What the document holds,
-on every model, whether or not its build writes them, which [`check`](#recipecheck) lists.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite).
-
-### `recipe.inputs`
-
-```ts
-function inputs(document: Recipe, device: DeviceId): string[]
-```
-
-The inputs a device can be switched to, by the names an activity chooses one by, in order: **the person's list where
-the document states one**, [`RecipeDevice.inputs`](config.md#recipedevice), and the definition's otherwise; none for a device whose inputs state
-no list, which is one that can only step through its inputs. Refused as [`commands`](#recipecommands) is for a device that carries no
-definition, unless the document states its list of inputs, which is then the whole answer.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid).
-
-### `recipe.key`
-
-```ts
-function key(document: Recipe, place: KeyPlace, sources?: QuestionSources): KeyAnswer
-```
-
-**What one key of an owner does**, before anything is built: every press the model has for it, each with what
-it does and whether that is the default, how a command is sent or a sequence's steps; or, with `press` given, that
-press alone. Read off the same maps the build binds by, `resolvedOf`. Where the owner's map does not bind the key, it
-answers no press and why; a key the model has no place of is refused, as [`ChangeRefused`](#recipechangerefused) naming the key.
-
-Refused as [`commands`](#recipecommands) refuses where a device carries no definition and no archive is given.
-
-Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet; and a model no family builds for, which
-[`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.KeyAnswer`](#recipekeyanswer).
-
-### `recipe.keyNames`
-
-```ts
-function keyNames(document: Recipe): KeyPlaceSummary[]
-```
-
-**Every key of a document's model as data**: each place its family's maps name, keypad keys, number pad places,
-gestures and touch keys, in the family's order, with where it is, the presses it has on this model, whose map binds
-it, and whether a person's choice on it is built and why not, [`KeyPlaceSummary`](#recipekeyplacesummary). The places [`check`](#recipecheck) holds a
-document's choices to and [`keys`](#recipekeys) answers by, [`FamilyMaps.places`](config-types.md#familymaps), so an application drawing the remote shows what the
-build binds.
-
-Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet, rather than an empty list that would say
-the model has no keys; and a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
-`properties.family`.
-
-A word here is the name the model's drawing carries for the key, `data-name`, so an application colours and finds
-the key on the drawing by it. [`setKey`](#recipesetkey) takes a choice on exactly the places listed here as built, for the presses
-listed and the kind of owner whose map binds it.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlaceSummary`](#recipekeyplacesummary).
-
-### `recipe.keys`
-
-```ts
-function keys(document: Recipe, owner: Owner, sources?: QuestionSources): KeyAnswer[]
-```
-
-**What every key of an owner does**, the default ones included: every place the owner's map can bind, bound or
-not, in the model's order, each with every press the model has for it; the whole map as the remote will have it,
-which is what an application shows on its drawing of the keypad. A place the owner's map cannot bind is not listed,
-[`keyNames`](#recipekeynames) lists it with why; asked for alone, [`key`](#recipekey) answers it with why. Not built yet, and refused, as [`key`](#recipekey) is.
-
-**A device's own map and an activity's are separate**, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md): a choice in a device's map,
-device mode's, changes that device's answer and no activity's, and the other way round.
-
-**A choice naming a device the document does not hold stops this owner's answer**, as a [`RecipeError`](config.md#recipeerror) naming the key
-and the device, since a press of a device that is not there has no id and no settings to answer; [`check`](#recipecheck) lists the
-same choice as `unknown-device`. Only that owner stops: [`key`](#recipekey) still answers the owner's other keys one at a time, and
-its screen and every other owner answer. A screen entry naming such a device never reaches a question, since the
-reader refuses the document.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.KeyAnswer`](#recipekeyanswer).
-
-### `recipe.screen`
-
-```ts
-function screen(document: Recipe, owner: Owner, sources?: QuestionSources): ScreenAnswer
-```
-
-**What an owner's screen shows**: its entries in order, the family's default list or the one the document
-states whole, each entry marked accordingly. Not built yet, and refused, as [`key`](#recipekey) is.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.ScreenAnswer`](#recipescreenanswer).
-
-### `recipe.sequences`
-
-```ts
-function sequences(document: Recipe): SequenceSummary[]
-```
-
-The sequences, each with the activity it belongs to, in the document's order: the activities' in the menu's
-order and each activity's in its own. A step names its device by id.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.SequenceSummary`](#recipesequencesummary).
-
 ### `recipe.settings`
 
 ```ts
@@ -1018,6 +1005,20 @@ a document is not built; and a model no family builds for, which [`capabilitiesO
 Every answer is the caller's own, so changing one changes no other and not the document.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.RemoteSettingAnswer`](#reciperemotesettinganswer).
+
+### `recipe.takeSavedDelays`
+
+```ts
+function takeSavedDelays(document: Recipe, found: readonly SavedDelayFound[]): Change
+```
+
+**The delays a remote saved, taken into the document**: each found delay that names a device of the document by its
+id becomes that device's own power on delay or delay between devices, [`setDevice`](#recipesetdevice) with the member in its timing, so
+the next configuration built states what the remote had saved and nothing is lost when the remote sweeps a value no
+device reads back. A found delay that names no device, or a device the document no longer holds, is left out, since
+there is no device to give it to.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.SavedDelayFound`](#recipesaveddelayfound), [`recipe.Change`](#recipechange).
 
 ### `recipe.unfilled`
 
@@ -1175,6 +1176,22 @@ original remote, which the definition then marks as learned. The document holds 
 
 Uses [`RecipeCommandCode`](config.md#recipecommandcode).
 
+### `recipe.commandsToTeach`
+
+```ts
+function commandsToTeach(
+  power: LearnedPower,
+  inputs?: LearnedInputs,
+): string[]
+```
+
+**The commands the client asks a person to teach first**, which it does not let the person skip, in its order: the
+power commands for the way the device is switched, then the inputs' commands for the way they are changed. The client
+asks for more after these, from a list its service supplies for the kind of device; that list is not held here, so an
+application chooses what else a person teaches and what it is called.
+
+Uses [`recipe.LearnedPower`](#recipelearnedpower), [`recipe.LearnedInputs`](#recipelearnedinputs).
+
 ### `recipe.DeviceChanges`
 
 ```ts
@@ -1251,6 +1268,15 @@ What a key does: a command of any device, a sequence, or nothing at all.
 
 Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.SequenceId`](#recipesequenceid).
 
+### `recipe.LEARNED_POWER_ON_DELAY_MS`
+
+```ts
+const LEARNED_POWER_ON_DELAY_MS = 3500
+```
+
+**The power on delay the client gives a device a person teaches**, in milliseconds: 3500, written on the device's
+power where no definition states one.
+
 ### `recipe.LearnedCapture`
 
 ```ts
@@ -1270,6 +1296,81 @@ interface LearnedCapture {
 **What [`codeOfCapture`](#recipecodeofcapture) takes**: the carrier in hertz, every flash and pause the receiver measured, in microseconds,
 from the first flash to the last, and whether the learn stopped in a flash. `@freeharmony-sdk/usb`'s `LearnCapture`
 is one.
+
+### `recipe.LearnedDevice` (type)
+
+```ts
+interface LearnedDevice {
+  readonly name: string;
+  readonly manufacturer: string;
+  readonly model: string;
+  /**
+   * Logitech's numeric device type, as the client resolves it from the kind of device a person chooses and the questions
+   * it asks of that kind: 1 a television, 2 a VCR, 4 a DVD player, 5 a stereo receiver, and the rest as the catalogue
+   * numbers them, `CatalogueDevice.deviceType`.
+   */
+  readonly type: number;
+  readonly power: LearnedPower;
+  /** Absent for a device with no inputs to change, and only given for a kind of device the client asks inputs of. */
+  readonly inputs?: LearnedInputs;
+  /** Every command by its name, each the code a learn caught, its source `learned`. */
+  readonly commands: Readonly<Record<string, RecipeLearnedCode>>;
+}
+```
+
+**A device made of learned commands, as a person describes it**: what the remote calls it, its maker and model as the
+person gives them, its kind as Logitech's numeric device type, how it is switched and how its inputs are changed, and
+its commands, each name with the code a learn caught, `recipe.codeOfCapture`. Every command the client asks for first,
+[`commandsToTeach`](#recipecommandstoteach), is among them.
+
+Uses [`recipe.LearnedPower`](#recipelearnedpower), [`recipe.LearnedInputs`](#recipelearnedinputs), [`RecipeLearnedCode`](config.md#recipelearnedcode).
+
+### `recipe.learnedDevice`
+
+```ts
+function learnedDevice(device: LearnedDevice): NewDevice
+```
+
+**A device made of learned commands, as `recipe.addDevice` takes it**: its definition, a record of the maker, model,
+kind, power, inputs and delays and no command of a codeset, its source `learned`, and its commands, each a code of the
+document's own. The module's header says what the record holds and why. `recipe.addDevice` refuses it where any device
+is refused: over the model's device count or under a name another device has.
+
+Throws [`RecipeError`](config.md#recipeerror), naming what is wrong, for a maker, model or command name that is empty, a type that is not a
+whole number from 1, a way of switching or of changing inputs the client does not offer, inputs for a kind of device
+the client asks none of or with no name, an empty name or one given twice, a command the client asks for first that
+has no code, and a code that is not held as pulses with the source `learned`, since a device of learned commands holds
+nothing else and a source is never guessed.
+
+Uses [`recipe.LearnedDevice`](#recipelearneddevice-type), [`recipe.NewDevice`](#recipenewdevice).
+
+### `recipe.LearnedInputs`
+
+```ts
+interface LearnedInputs {
+  readonly way:
+    | 'discrete'
+    | 'stepped';
+  readonly names: readonly string[];
+}
+```
+
+**How a learned device's inputs are changed**, as the client asks it, with the inputs' names in the order the person
+gives them: `discrete`, a button of the original remote reaches each input; `stepped`, one button steps from each input
+to the next. The client's third answer, an on screen menu, is not offered here, the module's header says why.
+
+### `recipe.LearnedPower`
+
+```ts
+type LearnedPower =
+  | 'toggle'
+  | 'discrete'
+  | 'none';
+```
+
+**How a learned device is switched on and off**, as the client asks it: `toggle`, one button of the original remote
+switches it both ways; `discrete`, one button switches it on and another off; `none`, the remote does not switch it,
+the client's answer "The remote doesn't turn the device on or off".
 
 ### `recipe.MemberChanges`
 
@@ -1314,13 +1415,19 @@ Uses [`recipe.ActivityDeviceChoice`](#recipeactivitydevicechoice).
 interface NewDevice {
   readonly name: string;
   readonly device: CarriedDevice;
+  /**
+   * Commands the document adds to the device as it is added, each by its name with a code of its own, as
+   * `setDeviceCommand` would add them one by one: a device made of learned commands brings every command this way, since
+   * its definition holds none. Absent for a device whose commands are all its definition's.
+   */
+  readonly commands?: Readonly<Record<string, CommandCode>>;
 }
 ```
 
 A device as it is added: what the remote calls it and the definition a search fetched for it, or one built
-from learned commands.
+from learned commands, [`learnedDevice`](#recipelearneddevice).
 
-Uses [`CarriedDevice`](config.md#carrieddevice).
+Uses [`CarriedDevice`](config.md#carrieddevice), [`recipe.CommandCode`](#recipecommandcode).
 
 ### `recipe.NewSequence`
 
@@ -1539,7 +1646,12 @@ interface DeviceSummary {
   readonly manufacturer?: string;
   readonly model?: string;
   readonly type?: string;
-  /** Whether any of its commands was learned rather than taken from a catalogue. */
+  /**
+   * Whether the device is made of commands learned off its original remote, its definition's source `learned`,
+   * `learnedDevice`, or any of its commands was learned rather than taken from a catalogue. For a device made of
+   * learned commands, `manufacturer` and `model` are the ones the person gave, since its entry, `learned/<n>`, is a
+   * place name.
+   */
   readonly learned: boolean;
   /**
    * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it

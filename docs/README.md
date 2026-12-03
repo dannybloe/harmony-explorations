@@ -417,6 +417,10 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 the flashes and pauses a remote's receiver heard, into the code a
                                 device's command holds, kept as captured with a closing pause, R55;
                                 `codeOfCapture` in the toolkit.
+                                src/recipe/learneddevice.ts makes a device the catalogue does not
+                                know from its maker, model, type and learned codes, with the power
+                                and input commands Logitech's client names, its definition's source
+                                `learned`, R11; `learnedDevice` and `commandsToTeach` in the toolkit.
                                 Our letters are drawn from the typeface in fonts/
                                 (Oxanium, with its OFL.txt) by src/drawing/typeface.ts on src/drawing/raster.ts, the
                                 one rasteriser for outlines, with opentype.js reading the font;

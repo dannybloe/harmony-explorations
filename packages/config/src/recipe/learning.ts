@@ -48,7 +48,8 @@ import { RecipeError, pulsesOfRun, type RecipeLearnedCode } from './recipe.ts';
 /**
  * **The source of a code learned off a device's original remote**, `RecipeLearnedCode.source`: what
  * `codeOfCapture` writes on every code it makes, so the code says where it came from for as long as a document holds
- * it, beside `CODE_FROM_A_CONFIGURATION`. Information, kept per code, which limits nothing.
+ * it, beside `CODE_FROM_A_CONFIGURATION`. Information, kept per code, which limits nothing. A device made of learned
+ * commands, `recipe.learnedDevice`, carries it as its definition's source too.
  */
 export const CODE_LEARNED = 'learned';
 

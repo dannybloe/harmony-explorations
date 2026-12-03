@@ -35,8 +35,9 @@
  * retired, and answered as such rather than refused, `OurRecordOfAnotherVersion`.
  *
  * The text holds `checksum`, the document's SHA-256 as 64 hex digits, `documentId` where the document has an id,
- * `devices`, each `{ name, catalogue? }` with `catalogue` as `{ entry, source?, manufacturer?, model? }`, and
- * `activities`, each `{ name, type }`, in the document's order.
+ * `devices`, each `{ name, catalogue? }` with `catalogue` as `{ entry, source?, manufacturer?, model?, type? }`, and
+ * `activities`, each `{ name, type }`, in the document's order. `type` is a device's kind as Logitech numbers it,
+ * stated for a device made of learned commands alone, whose kind no catalogue entry says.
  *
  * * **Why JSON**: a record is a few hundred bytes of names, and JSON holds a name in any script the person typed it in
  *   with nothing of ours to escape it. Canonical, its keys sorted, so the same content always gives the same bytes and a
@@ -113,8 +114,9 @@ export class OurRecordError extends Error {}
  * * `checksum`: the SHA-256 of the document as it was built, over its canonical text, as 64 hex digits: what
  *   `matchRecord` holds a document an application keeps against.
  * * `devices`: in the document's order, each its name and the catalogue device the document names for it, `entry` its
- *   `RecipeDevice.device`, `source`, `manufacturer` and `model` where its carried definition states them; no
- *   `catalogue` for a device kept on the codes a remote stored, which names none.
+ *   `RecipeDevice.device`, `source`, `manufacturer` and `model` where its carried definition states them, and `type`,
+ *   Logitech's number for its kind, for a device made of learned commands, `learned/<n>`, whose entry names no catalogue
+ *   device to look its kind up in; no `catalogue` for a device kept on the codes a remote stored, which names none.
  * * `activities`: in the document's order, each its name and its type, Logitech's word, `WatchTV`.
  *
  * @privateRemarks
@@ -133,6 +135,7 @@ export interface OurRecord {
       readonly source?: string;
       readonly manufacturer?: string;
       readonly model?: string;
+      readonly type?: number;
     };
   }[];
   readonly activities: readonly { readonly name: string; readonly type: string }[];
@@ -276,7 +279,12 @@ function contentOf(value: unknown): OurRecordContent {
 
     const catalogue = one['catalogue'];
     if (!isObject(catalogue)) throw wrong(`${what}'s catalogue is not an object`);
-    only(catalogue, `${what}'s catalogue`, ['entry', 'source', 'manufacturer', 'model']);
+    only(catalogue, `${what}'s catalogue`, ['entry', 'source', 'manufacturer', 'model', 'type']);
+
+    const type = catalogue['type'];
+    if (type !== undefined && (!Number.isInteger(type) || (type as number) < 0)) {
+      throw wrong(`${what}'s catalogue type is not a device type`);
+    }
 
     return {
       name: name(one['name'], `${what}'s name`),
@@ -285,6 +293,7 @@ function contentOf(value: unknown): OurRecordContent {
         ...optional(catalogue, 'source', what),
         ...optional(catalogue, 'manufacturer', what),
         ...optional(catalogue, 'model', what),
+        ...(type === undefined ? {} : { type: type as number }),
       },
     };
 

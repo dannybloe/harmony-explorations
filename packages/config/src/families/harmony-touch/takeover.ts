@@ -39,7 +39,14 @@ import { carriedCatalogue } from '../../catalogue/carried.ts';
 import { deviceDriving, type DeviceState } from '../../catalogue/driving.ts';
 import type { CarriedDevice } from '../../catalogue/search.ts';
 import { keycodeKeys, statedCode, statedProtocol } from '../../infrared/stated.ts';
-import { CODE_FROM_A_CONFIGURATION, DEFAULT_LANGUAGE, type Recipe, type RecipeSetting } from '../../recipe/recipe.ts';
+import {
+  CODE_FROM_A_CONFIGURATION,
+  DEFAULT_LANGUAGE,
+  runOfPulses,
+  type Recipe,
+  type RecipeLearnedCode,
+  type RecipeSetting,
+} from '../../recipe/recipe.ts';
 import type {
   Takeover,
   TakeoverActivity,
@@ -70,6 +77,7 @@ import {
   type SyncDocuments,
 } from './documents.ts';
 import { HARMONY_TOUCH_MODEL } from './fromnothing.ts';
+import { readTouchRaw } from './learned.ts';
 import { touchLanguageOfContext, touchLanguages } from './language.ts';
 import { readConfiguration, type ReadDevice } from './read.ts';
 import { TOUCH_DOCUMENT_IDS, touchDocumentOfSetup, touchSetupOfDocument, typedSetting } from './recipemaps.ts';
@@ -138,18 +146,41 @@ function stepsAt(key: string, actions: readonly FeatureAction[] | null | undefin
 
 }
 
-/** The commands of a device whose code our rhythm table writes, as a definition's commands, and the places of the rest. */
+/**
+ * The commands of a device whose code our rhythm table writes, as a definition's commands; those the documents hold as
+ * a raw code, a code learned off a remote, as codes held as pulses, the document's own, `own`; and the places of the
+ * rest. **A raw code is read by the engine's own grammar**, `readTouchRaw`, and only where the engine plays it, a command
+ * with no key code, `learned.ts`; a raw text the engine would stop reading part way is not kept. Its code is the first
+ * run the remote plays, at the carrier the text states, with no held run, since a Touch plays a raw code as one sequence,
+ * and its source is the configuration's, `CODE_FROM_A_CONFIGURATION`, as every code a takeover keeps: the documents say
+ * nothing of where it came from.
+ */
 function keptCommands(record: DeviceWithFeatures): {
   readonly commands: { name: string; keycode: string }[];
+  readonly own: Record<string, RecipeLearnedCode>;
   readonly notKept: number[];
 } {
 
   const commands: { name: string; keycode: string }[] = [];
+  const own: Record<string, RecipeLearnedCode> = {};
   const notKept: number[] = [];
 
   for (const [at, command] of listOf(record.Commands).entries()) {
 
     const keycode = command.KeyCode;
+    const raw = (keycode === null || keycode === undefined || keycode === '') && typeof command.Raw === 'string'
+      ? readTouchRaw(command.Raw)
+      : undefined;
+
+    if (raw !== undefined && !('refusal' in raw) && raw.train.length > 0 && typeof command.Name === 'string') {
+      own[command.Name] = {
+        learned: runOfPulses(raw.train),
+        periodNs: Math.floor(1e9 / raw.carrierHz),
+        source: CODE_FROM_A_CONFIGURATION,
+      };
+      continue;
+    }
+
     const code = typeof keycode === 'string' ? statedCode(keycode) : undefined;
     const row = code === undefined ? undefined : statedProtocol(code.family);
     const definition = row === undefined ? undefined : definitionOfRow(row, TRIAL_PROTOCOL_ID);
@@ -160,14 +191,15 @@ function keptCommands(record: DeviceWithFeatures): {
 
   }
 
-  return { commands, notKept };
+  return { commands, own, notKept };
 
 }
 
 /**
  * **A device kept on the codes the documents hold**, as a device of the catalogue is carried, `CarriedDevice`: its
  * record in the archive's shape, read back by the archive's own reader, `deviceDriving`, so it builds as a catalogue
- * device does, and every command whose code our rhythm table writes. Its source is the configuration's,
+ * device does, and every command whose code our rhythm table writes, with every raw code, a code learned off a remote,
+ * among the device's own commands, `own`, for `addDevice` to carry, `keptCommands`. Its source is the configuration's,
  * `CODE_FROM_A_CONFIGURATION`, and its entry `configuration/<place>`, as a compiled takeover names a kept
  * device. **The record's timing is the device's own defaults** where the documents state them, so the person's delays
  * are stated over them as a person's choice. What the archive's record holds no place for, a step forcing a state, an
@@ -178,6 +210,7 @@ function keptCommands(record: DeviceWithFeatures): {
  */
 export function keptTouchDevice(record: DeviceWithFeatures, place: number): {
   readonly device: CarriedDevice;
+  readonly own: Readonly<Record<string, RecipeLearnedCode>>;
   readonly notKept: readonly number[];
 } {
 
@@ -280,6 +313,7 @@ export function keptTouchDevice(record: DeviceWithFeatures, place: number): {
       definition: { record: definitionRecord, commands: kept.commands, source: CODE_FROM_A_CONFIGURATION },
       protocols: [],
     },
+    own: kept.own,
     notKept: kept.notKept,
   };
 
@@ -826,7 +860,12 @@ export function finishTouchTakeover(
   const counted: TakenOverDevice[] = [];
 
   // Each device's definition: the device chosen, or the documents' own kept, and the codes that are not kept.
-  const carried = new Map<number, { device: CarriedDevice; notKept: readonly number[]; name: string }>();
+  const carried = new Map<number, {
+    device: CarriedDevice;
+    own?: Readonly<Record<string, RecipeLearnedCode>>;
+    notKept: readonly number[];
+    name: string;
+  }>();
 
   for (const device of takeover.devices) {
 
@@ -935,12 +974,18 @@ export function finishTouchTakeover(
 
     for (const k of deviceIndices) {
       const one = carried.get(k)!;
-      document = addDevice(document, { name: one.name, device: one.device }).document;
+      // A device kept on the documents' codes brings its raw codes as commands of its own, `keptCommands`.
+      const own = one.own === undefined || Object.keys(one.own).length === 0 ? undefined : one.own;
+      document = addDevice(document, {
+        name: one.name,
+        device: one.device,
+        ...(own === undefined ? {} : { commands: own }),
+      }).document;
       const id = document.devices.at(-1)!.id!;
       idOf.set(k, id);
       names.set((items.devices[k] as SetupDevice).name, one.name);
       indexOfName.set(one.name, k);
-      commandsOf.set(one.name, new Set(one.device.definition.commands.map((command) => command.name.toLowerCase())));
+      commandsOf.set(one.name, new Set([...one.device.definition.commands.map((command) => command.name), ...Object.keys(own ?? {})].map((command) => command.toLowerCase())));
       if ((items.devices[k] as SetupDevice).power?.keptOnBetweenActivities === true) {
         document = setDevice(document, id, { keptOnBetweenActivities: true }).document;
       }
