@@ -347,3 +347,26 @@ skin 75. Its first Start learning got no reply to the version request or its res
 **It has the receiver**: both presses were heard and agree on their first frame, and press 2, the shorter, is kept.
 Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by
 `capturesAgree`: 137 flashes and pauses each, the first frames within 1 microsecond, the same carrier.
+
+
+## A learned code sent by the 665: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's activity keys setup, `work/activity-keys-665/h665-activity-keys.json`, with one change made through the toolkit (`setDeviceCommand`): the KPN's
+ChannelUp given `codeOfCapture` of the capture kept by its first learn, `reads/20261201T162246Z-h665-learn-run.json`, where the KPN definition's ChannelUp
+is the Toshiba 32 bit code 20FF00FF at about 38 kHz. The lab's `work/learned-665/h665-learned-channel-up.json`, built to 999540 bytes, written through the
+adoption record with `write-config.ts --adopted`: a clean dry run, every block matching the record, then the commit,
+16 blocks, the whole configuration read back identical, restarted. Device mode's Channel Up falls to the KPN's
+ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-four.json`, "The 600, 665, 700 and spare One, the KPN's
+Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json`, steps 3 and 4 and its step at the box.
+
+| step | heard |
+|---|---|
+| Devices, KPN, Channel Up three times, at the Flirc | three presses of first frames of 35 flashes and pauses, within 158, 19 and 18 microseconds of the box's own remote's first frame, each with three repeats |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench |
+
+**Settled**: a code the 665 learned, built into a device through the toolkit and written to it, is sent with the original
+remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
+change is the learned code's. The unit holds this configuration.

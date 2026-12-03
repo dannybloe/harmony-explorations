@@ -595,3 +595,26 @@ restart the run before ended with, and the sync ended in identify with nothing w
 rows were taken on 30 November 2026, each waiting until the remote was listed again, `timing-6-test-fast.log`,
 `timing-7-same-full.log` and `timing-8-same-fast.log`. So the spare holds the test setup. MyHarmony's own sync of this
 unit is not timed.
+
+
+## A learned code sent by the spare: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's removals setup, `work/removals-one/one-removals.json`, with one change made through the toolkit (`setDeviceCommand`): the KPN's
+ChannelUp given `codeOfCapture` of the capture kept by its first learn, `reads/20261201T162709Z-one_spare-learn-run.json`, where the KPN definition's ChannelUp
+is the Toshiba 32 bit code 20FF00FF at about 38 kHz. The lab's `work/learned-one/one-learned-channel-up.json`, built to 942713 bytes, written through the
+adoption record with `write-config.ts --adopted`: a clean dry run, every block matching the record, then the commit,
+14 blocks, the whole configuration read back identical, restarted. Device mode's Channel Up falls to the KPN's
+ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-four.json`, "The 600, 665, 700 and spare One, the KPN's
+Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json`, steps 7 and 8 and its step at the box.
+
+| step | heard |
+|---|---|
+| Devices, KPN, Channel Up three times, at the Flirc | three presses of first frames of 35 flashes and pauses, within 118, 18 and 18 microseconds of the box's own remote's first frame, each with three repeats |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench |
+
+**Settled**: a code the spare learned, built into a device through the toolkit and written to it, is sent with the original
+remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
+change is the learned code's. The unit holds this configuration.

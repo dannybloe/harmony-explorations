@@ -294,3 +294,26 @@ configuration region.
   `0x000000` and nothing past it, section 23.
 * **Data memory on this unit** was read live only from section 387 on. The map said "The 600 was not
   measured" for the 0.2 build's data memory until then, which was true when written.
+
+
+## A learned code sent by the 600: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's activity keys setup, `work/activity-keys-600/h600-activity-keys.json`, with one change made through the toolkit (`setDeviceCommand`): the KPN's
+ChannelUp given `codeOfCapture` of the capture kept by its first learn, `reads/20261201T161528Z-h600-learn-run.json`, where the KPN definition's ChannelUp
+is the Toshiba 32 bit code 20FF00FF at about 38 kHz. The lab's `work/learned-600/h600-learned-channel-up.json`, built to 786305 bytes, written through the
+adoption record with `write-config.ts --adopted`: a clean dry run, every block matching the record, then the commit,
+12 blocks, the whole configuration read back identical, restarted. Device mode's Channel Up falls to the KPN's
+ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-four.json`, "The 600, 665, 700 and spare One, the KPN's
+Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json`, steps 1 and 2 and its step at the box.
+
+| step | heard |
+|---|---|
+| Devices, KPN, Channel Up three times, at the Flirc | three presses of first frames of 35 flashes and pauses, within 45, 18 and 39 microseconds of the box's own remote's first frame; the second press's repeats ended in a frame of 27 flashes and pauses, which the run record took for a press of its own |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench; the Flirc, out of the 600's line, caught four short frames of 5 to 19 flashes and pauses and one of 67, named by nothing in this step |
+
+**Settled**: a code the 600 learned, built into a device through the toolkit and written to it, is sent with the original
+remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
+change is the learned code's. The unit holds this configuration.

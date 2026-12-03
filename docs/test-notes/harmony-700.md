@@ -184,3 +184,26 @@ measurement, no cause stated.
   entry, [accounts.md](accounts.md); `tests/logitech/test_product_capabilities.py` holds it since plan 009's step 3.4.
 * **The activity fill test** of `reference/how-a-harmony-works.md`, seventeen model records: whether a 700
   record was among them is not recorded.
+
+
+## A learned code sent by the 700: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's activity keys setup, `work/activity-keys-700/h700-activity-keys.json`, with one change made through the toolkit (`setDeviceCommand`): the KPN's
+ChannelUp given `codeOfCapture` of the capture kept by its first learn, `reads/20261201T162012Z-h700-learn-run.json`, where the KPN definition's ChannelUp
+is the Toshiba 32 bit code 20FF00FF at about 38 kHz. The lab's `work/learned-700/h700-learned-channel-up.json`, built to 1167468 bytes, written through the
+adoption record with `write-config.ts --adopted`: a clean dry run, every block matching the record, then the commit,
+18 blocks, the whole configuration read back identical, restarted. Device mode's Channel Up falls to the KPN's
+ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-four.json`, "The 600, 665, 700 and spare One, the KPN's
+Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json`, steps 5 and 6 and its step at the box.
+
+| step | heard |
+|---|---|
+| Devices, KPN, Channel Up three times, at the Flirc | three presses of first frames of 35 flashes and pauses, within 18, 75 and 21 microseconds of the box's own remote's first frame, each with three repeats |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench |
+
+**Settled**: a code the 700 learned, built into a device through the toolkit and written to it, is sent with the original
+remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
+change is the learned code's. The unit holds this configuration.
