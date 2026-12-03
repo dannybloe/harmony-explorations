@@ -32,5 +32,5 @@ reads, and a released package leaves it out; `@freeharmony-sdk/usb/write`, `/rai
 `/touchrecording` hold the write machinery, the checks every write passes, and the protocol's parts, and its
 `/models`, `/keys` and `/trailer` carry the base package's modules of those names;
 `@freeharmony-sdk/silhouettes/internal` holds what a model's geometry is written with, the shapes and the transforms
-of a path; and `@freeharmony-sdk/base`'s other subpaths, `/trailer`, `/keys`, `/bytes`, `/requirements` and `/proofs`, are its
-modules one at a time, the first four carried by its main entry whole.
+of a path; and `@freeharmony-sdk/base`'s other subpaths, `/trailer`, `/keys`, `/bytes`, `/agreement`, `/requirements` and `/proofs`,
+are its modules one at a time, the first five carried by its main entry whole.

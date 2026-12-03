@@ -134,10 +134,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 60, a new entry: a delay changed on the remote's own delay fixing menu wins there, a sync reads
 # it back for the application to offer, and each device of a document carries a number that stays with it. The digest
 # before it was 42fdb375.
-DECISIONS_DIGEST = "e80f4e4a9425a83a1f8ee43b36d2038c27052456f4a0bb631cdec7035ddfa946"
+# Repinned for decision 61, a new entry: learning a code is a path of its own behind a switch of its own, with the
+# paragraphs it gained as learning reached every unit, why two agreeing presses stay against Logitech's client, and a
+# held key repeating the capture's last frame. The digest before it was e80f4e4a.
+DECISIONS_DIGEST = "a247852ef28027cd865b931d0b5f51c7f56f5af45a6e992e49ff41f18fa48c26"
 
 SECTIONS = 436
-DECISIONS = 60
+DECISIONS = 61
 
 
 def anchor_problems(findings, decisions):

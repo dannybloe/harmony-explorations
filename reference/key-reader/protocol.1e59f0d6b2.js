@@ -173,6 +173,9 @@ export const READ_MISC_SELECTORS = [0x01, 0x06, 0x07, MISC_HARDWARE_FEATURE];
 export const WRITE_MISC_SELECTORS = [
     0x01, 0x02, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b,
 ];
+export const MISC_RESTART = 0x0a;
+export const RESTART_START_LEARN = 0x07;
+export const RESTART_STOP_LEARN = 0x08;
 export const ESCAPE_END_SESSION = 0x01;
 export const ESCAPE_RESET = 0x02;
 export const ESCAPE_RESET_ALT = 0x03;
