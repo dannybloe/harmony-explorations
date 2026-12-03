@@ -133,16 +133,17 @@ export function framesOfStep(
 export const BETWEEN_PRESSES_US = 250_000;
 
 /**
- * Frames split into presses where the silence before a frame is longer than `BETWEEN_PRESSES_US`. A code sent as
- * several frames a press, as a learned code of four frames is, comes out as one press of four, whatever the monitor
- * took each frame for, so a frame the receiver heard broken still counts in its press.
+ * Frames split into presses where the silence before a frame is longer than `betweenUs`, `BETWEEN_PRESSES_US` unless
+ * a caller states another. A code sent as several frames a press, as a learned code of four frames is, comes out as
+ * one press of four, whatever the monitor took each frame for, so a frame the receiver heard broken still counts in
+ * its press. A caller states another silence where a code's own pause or a quick finger comes near the quarter second.
  */
-export function pressesOf(frames: readonly LoggedFrame[]): LoggedFrame[][] {
+export function pressesOf(frames: readonly LoggedFrame[], betweenUs = BETWEEN_PRESSES_US): LoggedFrame[][] {
 
   const presses: LoggedFrame[][] = [];
 
   for (const frame of frames) {
-    if (presses.length === 0 || (frame.gapUs ?? Infinity) > BETWEEN_PRESSES_US) presses.push([frame]);
+    if (presses.length === 0 || (frame.gapUs ?? Infinity) > betweenUs) presses.push([frame]);
     else presses[presses.length - 1]!.push(frame);
   }
 

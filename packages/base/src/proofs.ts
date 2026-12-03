@@ -897,6 +897,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-600.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-700.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-665.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-one.md#the-first-learn-on-the-spare-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-300.md#the-first-learn-the-kpns-channel-up-1-december-2026", "docs/test-notes/harmony-350.md#the-first-learn-the-kpns-channel-up-1-december-2026"],
   },
   {
+    requirement: 55, models: ["harmony-600"],
+    test: "packages/config/test/families/harmony-600-650-700/learnedcode.test.ts",
+    title: "every Teletext entry of the three screens that show it, and the Denon's input 0 that TV kijken puts it on, reach the learned record",
+    bench: ["docs/test-notes/harmony-600.md#a-learned-code-sent-by-the-600-the-kpns-channel-up-as-it-learned-it-3-december-2026"],
+  },
+  {
     requirement: 55, models: ["harmony-650"],
     test: "packages/config/test/families/harmony-600-650-700/learnedcode.test.ts",
     title: "every Teletext entry of the three screens that show it, and the Denon's input 0 that TV kijken puts it on, reach the learned record",

@@ -1347,6 +1347,18 @@ IMAGES = {
     'h350_learned_channel_up_document': 'work/learned-350/h350-learned-channel-up.json',
     'h350_learned_channel_up_run': 'reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json',
     'h350_learned_channel_up_monitor_log': 'reads/20261203T1048Z-ir-monitor.jsonl',
+    # The code the Harmony 600, 665 and 700 and the spare Harmony One each learned there, given to the KPN's Channel Up,
+    # the documents before, and the one bench run of all four; its log is the 300's.
+    'h600_learned_channel_up_document': 'work/learned-600/h600-learned-channel-up.json',
+    'h665_learned_channel_up_document': 'work/learned-665/h665-learned-channel-up.json',
+    'h700_learned_channel_up_document': 'work/learned-700/h700-learned-channel-up.json',
+    'one_spare_learned_channel_up_document': 'work/learned-one/one-learned-channel-up.json',
+    'h600_activity_keys_document': 'work/activity-keys-600/h600-activity-keys.json',
+    'h665_activity_keys_document': 'work/activity-keys-665/h665-activity-keys.json',
+    'h700_activity_keys_document': 'work/activity-keys-700/h700-activity-keys.json',
+    'one_spare_removals_document': 'work/removals-one/one-removals.json',
+    'learned_channel_up_four_units_run': 'reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json',
+    'learned_channel_up_four_units_monitor_log': 'reads/20261203T1048Z-ir-monitor.jsonl',
     'kpn_channel_up_original_run': 'reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
     'kpn_channel_up_original_monitor_log': 'reads/20261201T1108Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.

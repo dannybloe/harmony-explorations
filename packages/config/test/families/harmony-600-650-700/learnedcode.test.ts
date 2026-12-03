@@ -403,6 +403,13 @@ test('every Teletext entry of the three screens that show it, and the Denon\'s i
     'docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026',
   ]);
 
+  // The same holds for the Harmony 600: this is its family's build, its key sent a learned code the box obeyed, and the
+  // one reader of a record is read in its 0.2 as in the 650's. Not for the 665 on 0.5 or the 700 on 2.8, whose builds
+  // nobody has read for that reader.
+  proves(55, ['harmony-600'], [
+    'docs/test-notes/harmony-600.md#a-learned-code-sent-by-the-600-the-kpns-channel-up-as-it-learned-it-3-december-2026',
+  ]);
+
 });
 
 test('the control: the reference\'s build reaches the same places from the same entries and input, where the definitions\' 38 kHz codes are', slow(), () => {

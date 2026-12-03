@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 45, of which 26 its own or its family's work, 5 the FHSDK's work alone and 14 a run on a unit alone.
+Open: 45, of which 27 its own or its family's work, 5 the FHSDK's work alone and 13 a run on a unit alone.
 
 ## The whole configuration
 
@@ -85,7 +85,7 @@ Open: 45, of which 26 its own or its family's work, 5 the FHSDK's work alone and
 ## Learning
 
 - [x] R54 Learn an infrared command from the original remote through the Harmony's own receiver.
-- [ ] R55 Use a learned code in a device, on any key or screen button, input commands included. (waits on a run on a unit)
+- [ ] R55 Use a learned code in a device, on any key or screen button, input commands included. (waits on the remote itself)
 - [ ] R56 Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. (waits on its family)
 
 ## Backup and restore

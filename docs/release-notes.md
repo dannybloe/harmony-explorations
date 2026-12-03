@@ -69,7 +69,7 @@ Not there yet: 44. Not known to be possible: 3.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the spare learned has not been given to a device and sent from it.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the spare learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a One as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record of 358 unchanged, and the spare sends it from device mode's Channel Up: three presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's. The KPN box changes channel on it. No test builds a learned code into a screen button's or an input's command for a One.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a Harmony One configuration.*
 
 ### Backup and restore
@@ -102,7 +102,7 @@ Not there yet: 44. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 47. Not known to be possible: 3.
+Not there yet: 46. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -161,7 +161,6 @@ Not there yet: 47. Not known to be possible: 3.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 600 configuration.*
 
 ### Status and identity
@@ -332,7 +331,7 @@ Not there yet: 45. Not known to be possible: 4.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a 665 as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record of 420 unchanged, and the 665 sends it from device mode's Channel Up: three presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's. The KPN box changes channel on it. The family's build of a learned code into a screen entry and an input's command is tested, but that the firmware reads a record the same whichever of them sends it is read in the 600's and 650's 0.2 alone, not in the 665's 0.5.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 665 configuration.*
 
 ### Status and identity
@@ -424,7 +423,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A capture of a learn becomes a code held as pulses, codeOfCapture, and such a code builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; the KPN's Channel Up the unit learned has not been given to a device and sent from it.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a 700 as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record of 420 unchanged, and the 700 sends it from device mode's Channel Up: three presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's. The KPN box changes channel on it. The family's build of a learned code into a screen entry and an input's command is tested, but that the firmware reads a record the same whichever of them sends it is read in the 600's and 650's 0.2 alone, not in the 700's 2.8.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 700 configuration.*
 
 ### Status and identity
