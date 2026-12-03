@@ -500,7 +500,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a 300 as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record unchanged, and the 300 sends it from device mode's Channel Up: four presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's, one repeat in sixteen reaching the receiver broken. Whether the KPN box takes it from the 300 is not checked, and no test builds a learned code into an input's command for a 300.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a 300 as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record unchanged, and the 300 sends it from device mode's Channel Up: four presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's, one repeat in sixteen reaching the receiver broken. The KPN box changes channel on it. No test builds a learned code into an input's command for a 300.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 300 configuration.*
 
 ### Backup and restore
