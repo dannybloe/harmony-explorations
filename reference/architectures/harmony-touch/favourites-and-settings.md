@@ -169,6 +169,20 @@ checked<!--superseded--> until then. What the account screen showed, and whether
 with that Context were not looked at, and a Context whose seven values differ from the remote's is not
 checked[^unchecked].
 
+### What `Language` holds
+
+**One of thirteen values, as Logitech's client writes them**: `en-US`, `da-DK`, `de-DE`, `es-ES`, `fi-FI`, `fr-FR`,
+`it-IT`, `nb-NO`, `nl-NL`, `pl-PL`, `pt-PT`, `ru-RU` and `sv-SE`, one for each language the screens have words in,
+each the language and the country the client pairs with it. The client offers these thirteen as the remote's language,
+keeps the one chosen as the account's remote language, and sends it to the remote in `setup.setlanguage` before every
+sync. It asks for one before a sync while the account holds none, and English is `en-US` in its
+list[^t-touch-language-client]. **The country is the client's pairing**: the
+screens read only the part before the hyphen, and the account's own country goes in `CountryCode`; choosing a language
+changes neither `CountryCode` nor `Locale` nor `KeyboardLocale`[^t-touch-language-client]. The screens take the part
+before the last hyphen and load the file of words of that name, so any country after a language they have words in
+gives the same screens[^t-touch-language-files]. That Logitech's service copies the account's remote language into
+`Language` is not in the client and is not checked[^unchecked].
+
 ## Pictures
 
 **Every picture is fetched again at every sync but the channel logos from the line up**, and in the one
@@ -446,6 +460,8 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
   service[^unchecked].
 * The other products that run the same firmware image, where the screens differ by skin[^unchecked].
 
+[^t-touch-language-client]: Stated by Logitech, in their client. [The test](../../../packages/config/test/families/harmony-touch/touch-language.test.ts)
+[^t-touch-language-files]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-language.test.ts)
 [^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
 [^t-touch-favourites]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-favourites.test.ts)
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)

@@ -23,6 +23,7 @@ import { emptyTouchDocuments } from './empty.ts';
 import { composeTouchFavourites, type OwnFavourites, type OwnPicture } from './favourites.ts';
 import type { Recipe } from '../../recipe/recipe.ts';
 import { buildTouchDocuments, ourBackground, readTouchDocument, type TouchAccount } from './fromnothing.ts';
+import { touchLanguages } from './language.ts';
 import { readConfiguration, type Configuration } from './read.ts';
 import { withoutTouchEntries, type TouchRemoval } from './remove.ts';
 import { composeTouchSettings, TOUCH_SETTINGS, type OwnSettings } from './settings.ts';
@@ -87,6 +88,9 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   buildsFavourites: true,
   // An activity's own icon, drawn into the activity's picture and its twin, which its activity list entry names.
   buildsActivityIcons: true,
+  // The languages a document may state for the screens' own words, the firmware's files in Latin letters, written into
+  // the Context's language, R94.
+  languages: touchLanguages,
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
   // of ours, or the one colour the document states for it, the same reading the build of Settings takes. Then the
   // picture and twin of each activity stating its own icon, each address once, since two activities of one icon name

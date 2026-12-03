@@ -39,7 +39,7 @@ import { carriedCatalogue } from '../../catalogue/carried.ts';
 import { deviceDriving, type DeviceState } from '../../catalogue/driving.ts';
 import type { CarriedDevice } from '../../catalogue/search.ts';
 import { keycodeKeys, statedCode, statedProtocol } from '../../infrared/stated.ts';
-import { CODE_FROM_A_CONFIGURATION, type Recipe, type RecipeSetting } from '../../recipe/recipe.ts';
+import { CODE_FROM_A_CONFIGURATION, DEFAULT_LANGUAGE, type Recipe, type RecipeSetting } from '../../recipe/recipe.ts';
 import type {
   Takeover,
   TakeoverActivity,
@@ -70,6 +70,7 @@ import {
   type SyncDocuments,
 } from './documents.ts';
 import { HARMONY_TOUCH_MODEL } from './fromnothing.ts';
+import { touchLanguageOfContext, touchLanguages } from './language.ts';
 import { readConfiguration, type ReadDevice } from './read.ts';
 import { TOUCH_DOCUMENT_IDS, touchDocumentOfSetup, touchSetupOfDocument, typedSetting } from './recipemaps.ts';
 import { TOUCH_SETTINGS } from './settings.ts';
@@ -787,8 +788,9 @@ function buttonsDiffering(
  * under the name the person gave or the documents' own, and kept on between activities where the documents keep it;
  * each activity under the name and type the person gave or the documents' own, with its devices, roles and inputs; and
  * every key, gesture, entry, sequence, step, delay, opening screen and the favourites' mark stated over what the family
- * derives where the documents hold otherwise, `touchDocumentOfSetup`; the settings rows a document states, typed.
- * Beside it, what could not be carried, `TakeoverLeft`, and where each device's codes come from, `TakenOverDevice`.
+ * derives where the documents hold otherwise, `touchDocumentOfSetup`; the settings rows a document states, typed; and
+ * the screens' language the Context states, where a document may state it and it is not English. Beside it, what could
+ * not be carried, `TakeoverLeft`, and where each device's codes come from, `TakenOverDevice`.
  *
  * **A device or an activity whose part refuses is left out with what uses it**, the rest taken over: the whole is tried
  * first, and where it refuses each device alone and then each activity with the devices kept, so one item the
@@ -908,6 +910,18 @@ export function finishTouchTakeover(
     else left.push({ left: 'field-not-stated', field: row.Name });
   }
 
+  // The screens' language, the part of the Context's `Language` before its hyphen, stated where it is one a document of
+  // the Touch is offered and not English, which a document leaves unstated; a language a document is not offered,
+  // Russian, is said, since a build of the document writes English in its place. A Context stating no language is
+  // read as English, the language a build then writes. R94.
+  const spoken = touchLanguageOfContext(documents.Context?.Language);
+  let language: string | undefined;
+
+  if (spoken !== undefined && spoken !== DEFAULT_LANGUAGE) {
+    if (touchLanguages().includes(spoken)) language = spoken;
+    else left.push({ left: 'field-not-stated', field: 'Language' });
+  }
+
   /** The document of the devices and activities given, and the setup the documents state for them. */
   const assemble = (deviceIndices: readonly number[], activityIndices: readonly number[]) => {
 
@@ -998,6 +1012,7 @@ export function finishTouchTakeover(
     });
 
     if (Object.keys(settings).length > 0) document = { ...document, settings };
+    if (language !== undefined) document = { ...document, language };
 
     const given: TouchSetup = { devices, activities };
     const catalogue = carriedCatalogue(document)!;

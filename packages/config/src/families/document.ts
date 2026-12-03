@@ -158,6 +158,17 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly buildsActivityIcons?: true;
   /**
+   * **The languages a document of this family may state for the remote's own words**, English first: the same member a
+   * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.
+   * The Harmony Touch's are the languages its firmware has the screens' words in, written in Latin letters, and its build
+   * writes the one a document states into the Context, `families/harmony-touch/language.ts`. Absent where the family's
+   * build writes no language.
+   *
+   * @privateRemarks
+   * R94; decision 49.
+   */
+  readonly languages?: () => readonly string[];
+  /**
    * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
    * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
    * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of

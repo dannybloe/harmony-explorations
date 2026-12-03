@@ -823,7 +823,8 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
 
 /**
  * **Who reads a language other than English**: the build of a model whose family has the remote's own words in it,
- * `Family.languages`, which draws them in that language; no other.
+ * `Family.languages`, which draws them in that language, or whose firmware has them and is told which,
+ * `DocumentFamily.languages`, the Harmony Touch's; no other.
  *
  * @privateRemarks
  * R94.
@@ -832,7 +833,7 @@ function languageReadBy(model: RecipeModel, language: string): readonly BuildKin
   try {
     const { family } = chooseByModel(model);
 
-    return family.kind === 'compiled' && family.languages?.().includes(language) === true ? [family.kind] : [];
+    return family.languages?.().includes(language) === true ? [family.kind] : [];
   } catch (error) {
     if (error instanceof NoFamilyError) return [];
     throw error;

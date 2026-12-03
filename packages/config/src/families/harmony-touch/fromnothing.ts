@@ -74,6 +74,7 @@ import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
 import type { Context, DeviceWithFeatures, Id, IrProtocol, Settings, SyncDocuments } from './documents.ts';
 import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX, favouritesOfDocument, OUR_FAVOURITES_SERVICE } from './favourites.ts';
+import { touchContextLanguage } from './language.ts';
 import { readConfiguration } from './read.ts';
 import { touchSetupOfDocument } from './recipemaps.ts';
 import { composeTouchContext, describeTouchContext, settingText, type OwnContext } from './settings.ts';
@@ -421,8 +422,9 @@ export function sixOfSetup(setup: TouchSetup, catalogue: TouchCatalogue, setting
  * **The six documents of a Harmony Touch's document**, decision 43, with no Logitech document as input: the setup, the
  * protocol ids and the settings `touchSetupOfDocument` reads off the document; each device's record written from the
  * catalogue `archive` gives, under the device's id, `catalogueOfDevices`; the tuning device's favourites address and key
- * from the account, `withTuningAddress`; and the six assembled by `sixOfSetup`. **This is the build an application
- * reaches**, through the family's `build` and `buildFromRecipe`.
+ * from the account, `withTuningAddress`; the screens' language, the document's in the Context's `Language`,
+ * `touchContextLanguage`; and the six assembled by `sixOfSetup`. **This is the build an application reaches**, through
+ * the family's `build` and `buildFromRecipe`.
  *
  * **Refuses** first a field of version 2 the Touch's build does not read, as not built, `refuseUnbuiltFields`, and then
  * whatever `touchSetupOfDocument`, the catalogue's writer, `withTuningAddress` and the composers refuse.
@@ -431,6 +433,18 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   // A field of version 2 the Touch's build does not read stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   document = recipeToBuild(document, 'buildTouchDocuments', 'document');
+
+  // The screens speak the document's language, English where it states none: the account's Context carries it in its
+  // `Language`, kept as the account holds it where it already speaks that language, so a document that changes nothing
+  // changes no byte of the Context, and otherwise in the form Logitech's client writes, `touchContextLanguage`.
+  const account: TouchAccount = {
+    ...options.account,
+    context: {
+      ...options.account.context,
+      Language: touchContextLanguage(document.language, options.account.context.Language),
+    },
+  };
+
   const parts = touchSetupOfDocument(document, options.archive);
   const written = catalogueOfDevices(
     document.devices.map((d, k) => ({
@@ -443,15 +457,15 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
     parts.protocols,
     options.archive,
   );
-  const catalogue = withTuningAddress(written, parts.setup, options.account);
+  const catalogue = withTuningAddress(written, parts.setup, account);
   const six = sixOfSetup(
     parts.setup,
     catalogue,
     settingsOfRows(parts.settings, document.model.name, parts.background),
-    options.account,
+    account,
   );
 
-  return { ...six, ...statedFavourites(document, parts.setup, options.account) };
+  return { ...six, ...statedFavourites(document, parts.setup, account) };
 
 }
 

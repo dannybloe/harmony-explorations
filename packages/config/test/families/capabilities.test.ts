@@ -84,7 +84,10 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-touch': {
     family: { name: 'the Harmony Touch', kind: 'document' }, favourites: 50, screen: { width: 240, height: 320 }, touch: true,
-    longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 }, languages: ['en'], references: ['reference/remotes/harmony-touch/display.md'],
+    longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 },
+    // The firmware's languages in Latin letters, English first, Russian not among them: `touch-language.test.ts`.
+    languages: ['en', 'da', 'de', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sv'],
+    references: ['reference/remotes/harmony-touch/display.md'],
   },
   // The set of decision 40: no model record and no family for either, so only what Logitech's product records say of
   // a long press is answered, yes for the Elite's skin and no for the hub's.

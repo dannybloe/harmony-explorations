@@ -131,7 +131,9 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   // An activity key stops the Harmony One's build, which has none, and the Touch's: it is read by the build of a model
   // whose family puts an activity on a stated key, the Harmony 600, 650 and 700's, `statedactivitykeys.test.ts`.
   ['activity key', { activity: { activityKey: 0 } }, 29, 'the activity Watch TV\'s activity key', false],
-  ['language', { top: { language: 'nl' } }, 94, 'the remote\'s language', false],
+  // A language other than English is read by the Touch's build, which writes it into the Context, and by no compiled
+  // family's while their lists hold English alone, `touch-language.test.ts`.
+  ['language', { top: { language: 'nl' } }, 94, 'the remote\'s language', true],
   ['favourites', { activity: { favourites: true } }, 45, 'the activity Watch TV\'s hold on the favourites', true],
   ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 90, 'the activity Watch TV\'s power order', true],
   // An activity's commands, pauses and sequences run at its start and end have no row here: the Harmony One's build

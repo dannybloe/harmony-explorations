@@ -1163,6 +1163,14 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly buildsActivityIcons?: true;
   /**
+   * **The languages a document of this family may state for the remote's own words**, English first: the same member a
+   * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.
+   * The Harmony Touch's are the languages its firmware has the screens' words in, written in Latin letters, and its build
+   * writes the one a document states into the Context, `families/harmony-touch/language.ts`. Absent where the family's
+   * build writes no language.
+   */
+  readonly languages?: () => readonly string[];
+  /**
    * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
    * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
    * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of
@@ -5595,9 +5603,10 @@ interface ModelProperties {
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /**
    * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
-   * letters, the first the one a document is in where it states none: the family's language files, `Family.languages`,
-   * English alone so far for every model a family builds screens for; left out for a model with no screen or no
-   * family.
+   * letters, the first the one a document is in where it states none: the family's languages, `Family.languages` and
+   * `DocumentFamily.languages`, the languages the Harmony Touch's firmware words its screens in, written in Latin
+   * letters, and English alone so far for every model whose screens a family draws; left out for a model with no screen
+   * or no family.
    */
   readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */

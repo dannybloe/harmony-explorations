@@ -79,9 +79,10 @@ export interface ModelProperties {
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /**
    * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
-   * letters, the first the one a document is in where it states none: the family's language files, `Family.languages`,
-   * English alone so far for every model a family builds screens for; left out for a model with no screen or no
-   * family.
+   * letters, the first the one a document is in where it states none: the family's languages, `Family.languages` and
+   * `DocumentFamily.languages`, the languages the Harmony Touch's firmware words its screens in, written in Latin
+   * letters, and English alone so far for every model whose screens a family draws; left out for a model with no screen
+   * or no family.
    */
   readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */
@@ -173,7 +174,7 @@ const REPORTED_ARCHITECTURE: Readonly<Partial<Record<BenchModelKey, number>>> = 
 
 /** The languages a document of the family may state, English first: the family's files, or English alone. */
 function languagesOf(family: AnyFamily): readonly string[] {
-  return family.kind === 'compiled' && family.languages !== undefined ? [...family.languages()] : [DEFAULT_LANGUAGE];
+  return family.languages === undefined ? [DEFAULT_LANGUAGE] : [...family.languages()];
 }
 
 /** A model's properties, from the model table, its family and the pages named. */
