@@ -2165,7 +2165,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # end to end against the fake remote with the write flags set, and name which of its steps a refusal sends.
         # 47 with the Harmony 665's skill and test notes, which name the block rehearsal and the block a first write
         # puts back unchanged.
-        self.assertEqual(len(must), 47, 'the withhold list should resolve to 47 paths, got %s'
+        # 49 with two pages naming addresses of the Harmony 350's infrared player that begin with a marker, a false
+        # positive withheld rather than the marker narrowed.
+        self.assertEqual(len(must), 49, 'the withhold list should resolve to 49 paths, got %s'
                          % sorted(must))
 
     def test_every_may_read_path_is_clean_of_the_write_path(self):
@@ -2309,7 +2311,10 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # the withhold list with its test; the list was re-read.
         # 56 with the Harmony 665's skill and test notes, which name the block rehearsal once the 665 went on the
         # writer's lists. Both went on the withhold list in the same commit; the list was re-read.
-        self.assertEqual(len(stating), 56,
+        # 58 with `reference/infrared/sending.md` and `reference/architectures/harmony-300-350/firmware.md`, whose
+        # addresses of the Harmony 350's infrared player begin with `0x1A4`; neither states the write path. Both went
+        # on the withhold list in the same commit; the list was re-read.
+        self.assertEqual(len(stating), 58,
                          'the number of files stating the write path moved, so re-read the withhold '
                          'list before restamping this: %s' % stating)
 
