@@ -390,3 +390,26 @@ within 5000 ms", the first request after the 350 was put on the cable, and its j
 later, ran. The 300's first attempt failed the same way, `reads/20261201T164716Z-h300-learn-journal.txt`, and the
 665's with "no reply to command 0x10 within 3 polls of 2000 ms"; the 650's dry run met the second earlier on 1 December
 2026. The 600, the 700 and the spare One answered their first request. Cause not known. The cause is read in the firmware since, the first report after the remote's USB layer starts going unanswered, and where it lives is `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
+
+## A learned code sent by the 350: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's held key setup, `work/held-key-350/h350-held-key.json`, with one change made through the toolkit
+(`setDeviceCommand`): the KPN's ChannelUp given `codeOfCapture` of the capture kept by the 350's first learn,
+`reads/20261201T165016Z-h350-learn-run.json`, where the KPN definition's ChannelUp is the Toshiba 32 bit code 20FF00FF
+at about 38 kHz. The lab's `work/learned-350/h350-learned-channel-up.json`, built to 125454 bytes against 125158 held,
+synced through the adoption record with `file-family-sync.ts --adopted h350`: a clean dry run, then the commit, written
+whole, read back identical, restarted. The KPN is the DVD/Music key's short press; its Channel Up key falls to its
+ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/350-learned-channel-up.json`, "Harmony 350, the KPN's Channel Up learned off its
+own remote", run `reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json`.
+
+| step | heard |
+|---|---|
+| DVD/Music, Channel Up three times, at the Flirc | three presses, as asked; each first frame of 35 flashes and pauses, within 48, 31 and 124 microseconds of the box's own remote's first frame as the same Flirc heard it in the 650's learn test; the first two presses with three repeats each, the third with one repeat and then two frames of 31 and 33 |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held; then nine short frames of 5 to 9 flashes and pauses between 9.6 and 13.6 seconds after it, named by nothing |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench |
+
+**Settled**: a code the 350 learned, built into a device through the toolkit and written to the 350, is sent by the
+350 with the original remote's shape and the KPN box obeys it. **Not settled**: where the nine short frames after
+Channel Down came from; they arrived before the step at the box began. The unit holds this configuration.

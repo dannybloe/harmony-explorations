@@ -1,0 +1,25 @@
+{
+  "name": "Harmony 350, the KPN's Channel Up learned off its own remote",
+  "summary": "The KPN's Channel Up given the code the 350 learned off the KPN box's own remote, pressed in the KPN's device mode at the receiver, then at the box.",
+  "description": "On the bench Harmony 350 holding its held key setup with one change, the lab's work/learned-350/h350-learned-channel-up.json: the KPN's ChannelUp is given the code the 350 learned off the KPN box's own remote, kept by its first learn run, reads/20261201T165016Z-h350-learn-run.json, where it was the KPN definition's Toshiba 32 bit code 20FF00FF at about 38 kHz, which the box does not take. The KPN is the bottom right device key's short press, DVD/Music. Predicted, from the 300's run of the same change: each Channel Up press sends four frames shaped 35, 33, 33, 33 flashes and pauses at about 56 kHz, 85 or 86 ms apart, the same frames as the box's own remote as the Flirc heard it, and the box goes one channel up per press. The control is Channel Down, still the KPN definition's Toshiba 32 bit code 20FF807F at about 38 kHz, which the monitor names and the box ignores.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the receiver"
+    },
+    {
+      "instruction": "DVD/Music (bottom right device key) → Channel Up → Channel Up → Channel Up"
+    },
+    {
+      "instruction": "Channel Down",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "ChannelDown"
+        }
+      ]
+    },
+    {
+      "instruction": "Point at the KPN box → Channel Up"
+    }
+  ]
+}
