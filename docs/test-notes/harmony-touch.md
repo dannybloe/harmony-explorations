@@ -1251,6 +1251,14 @@ finding on the remote's front before the first press.
   was lost on the cable, and why the session held three times the reports, is not known.
 * **The screen showed nothing of the learn**: the standard myharmony.com page with the computer logo throughout.
 
+**Then sent.** The kept capture given to the KPN's ChannelUp in the setup the unit held, the lab's
+`work/background-touch/touch-picture-back.json`, by `recipe.codeOfCapture` and `recipe.setDeviceCommand`, every other
+device unchanged: `work/learned-touch/touch-learned-channel-up.json`. Built, the KPN's ChannelUp is a learned raw code
+(a `Raw` text starting `F`) where it was Logitech's 32 bit definition. Synced through the adoption record with
+`touch-sync.ts --document ... --adopted touch`, a clean dry run first, finished and committed by the remote; kept
+exchanges in `reads/20261203T1702Z-touch-sync-document`. **At the box, device mode's Channel Up on the Touch changed
+the channel.** Not heard on the receiver; no test holds the run. The unit is left on that setup.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

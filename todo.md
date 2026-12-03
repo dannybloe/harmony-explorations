@@ -258,7 +258,8 @@ R54 to R57. The first target is devices that already exist in the catalogue; lea
   - [x] 8.4.11 Two presses of one code on the 300 lay 1.0% apart in carrier, over the 1% the 650's learns had set, and the learn asked for two presses more; the carriers now agree within 2% (decision 61, `docs/test-notes/harmony-300.md`)
   - [x] 8.4.12 Whether a replug drops the first request: not on the 300, three learns begun after a replug each had the opening ping answered at once; the 600, 650, 665, 700 and 350 are not checked (`reference/remotes/harmony-300/usb.md`)
   - [x] 8.4.13 A learned code given to a device and sent, on every model that learns: the KPN's Channel Up as each unit learned it, the box changing channel on the 650, 300, 350, 600, 665, 700 and spare One (each model's `docs/test-notes/`)
-  - [ ] 8.4.14 The Touch's learned Channel Up given to the KPN's ChannelUp, synced to the Touch and sent, the box changing channel (R55)
+  - [x] 8.4.14 The Touch's learned Channel Up given to the KPN's ChannelUp, synced to the Touch and sent, the box changing channel (R55): built as a learned raw code, synced and committed, the box changed channel (`docs/test-notes/harmony-touch.md`)
+  - [ ] 8.4.15 One learn per learning unit on the bench with the session brought in line with MyHarmony (its waits, stops and cancels; two agreeing presses kept, decision 61)
 
 ## 9. Settings
 

@@ -1796,7 +1796,12 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    session tells the person to wait as it opens and to press three seconds after `0x70`, since on the bench six of
    eight presses within about two seconds of Start were not heard. `learnOneCode` stays, one session alone, for
    measuring a single press. This said a learn was one session and its capture the code<!--superseded--> until those
-   learns showed a capture of one press can be broken in ways that still read as a code.
+   learns showed a capture of one press can be broken in ways that still read as a code. **It stays ours, against Logitech's client**, decided on 3 December 2026 when the learn was
+   set beside MyHarmony's: their client takes one press and has Logitech's analysis service judge it, starting a new
+   learn after a failure with no limit, and compares no two presses; with no service called, two presses that agree
+   are what judges a capture here. The rest of the session follows their client, and each place it does not is listed
+   with its reason in the lab's `work/takeover-650/learn-as-myharmony.md`, two of them because their way would strand a
+   remote by the firmware reading.
 
    **A capture is kept as captured**, `codeOfCapture` in `packages/config/src/recipe/learning.ts`, R55: every flash and
    pause as the receiver measured it, a closing pause of this project's choosing after the last flash, the carrier as

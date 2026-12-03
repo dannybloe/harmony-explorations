@@ -753,6 +753,16 @@ class ATypeScriptSampleLoopStatesItsPopulation(unittest.TestCase):
 #: Adding an entry here is a deliberate act with a reason attached, in the same spirit as
 #: `HARMONY_ODD_READ_EXPERIMENT` being a named door rather than a source edit.
 TYPESCRIPT_BOUNDS_WITH_A_REASON = {
+    # Not corpus totals: the waits of a learn session kept to Logitech's client's, on a fake clock that moves in steps
+    # of a second or more per poll, so a wait is known only to the step; each is a band with an upper bound beside it,
+    # or a control that the wait was kept rather than cut short.
+    ('packages/usb/test/write/learn.test.ts', 'entry.now()', '>=', 20000): 'a wait on a stepped fake clock, a band',
+    ('packages/usb/test/write/learn.test.ts', 'press.sentAt[2]!', '>=', 10000000): 'a wait on a stepped fake clock, a band',
+    ('packages/usb/test/write/learn.test.ts', 'between', '>=', 20000): 'a wait on a stepped fake clock, a band',
+    ('packages/usb/test/write/touchlearn.test.ts', "await secondsAfterStop(keeps, 'stop')", '>=', 30):
+        'a control that a wait was kept, on a stepped fake clock',
+    ('packages/usb/test/write/touchlearn.test.ts', "await secondsAfterStop(touchLearnDialect(), 'start')", '>=', 30):
+        'a control that a wait was kept, on a stepped fake clock',
     # Not a corpus total: the wait before "press now", 150 ms in the test's own learn, timed on the wall clock, which a
     # timer guarantees from below only; 140 leaves the clock's rounding.
     ('packages/usb/test/write/learnrail.test.ts', 'press.at - wait.at', '>=', 140):
@@ -1774,7 +1784,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 260 with `work/three-runs-650/`. 262 with `work/learned-650/` and the learn run its row names, 263 with the
         # second learn run that row names. 265 with `work/learned-300/` and the learn run its row names, 267 with
         # `work/learned-350/` and the learn run its row names.
-        self.assertEqual(len(named), 275, "lab paths the register names")
+        # 278 with `work/learned-touch/`, the Touch's setup with the KPN's Channel Up it learned, its base and its learn run.
+        self.assertEqual(len(named), 278, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1914,8 +1925,8 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 224 with `work/combined-650/` and `work/repeat-count-650/`. 225 with `work/removals-650/`.
         # 228 with the spare One's three bench run folders. 229 with `work/three-runs-650/`. 230 with `work/learned-650/`.
         # 231 with `work/learned-300/`. 232 with `work/learned-350/`.
-        self.assertEqual(len(rows), 236)
-        self.assertEqual(len(dict(rows)), 236, 'a duplicated path would make a query ambiguous')
+        self.assertEqual(len(rows), 237)
+        self.assertEqual(len(dict(rows)), 237, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

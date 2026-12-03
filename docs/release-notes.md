@@ -659,7 +659,7 @@ Not there yet: 35. Not known to be possible: 6.
 ### Learning
 
 * **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The Touch learns through its infrared window by the manual. Its program answers a read of its infrared capture name with the command protocol's learn reports, the capture taken first and sent at once from sequence 0 and padded to eleven, laid out as the 650's reader takes them, and Logitech's client drives it with the 300 and 350's template, four requests waiting for ten reports. The sender is the 300 and 350's, which follows that client's waits and checks, ends a learn with nothing more sent on a failed check and sends the stop and the close after a wait that runs out, as the client does, and the reader takes the first report's sequence as the client does; the rail lets a learn through on 4.15.330 for the unit record named, and no test holds a learn run on a unit yet.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A learned code composes into a device in tests, but none has been sent from the unit.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds into the Touch's device list as a learned raw code in place of Logitech's definition, and a sync through the adoption record delivered it, committed. The KPN box changes channel on it from device mode's Channel Up, seen at the box. The send was not heard on the receiver, and no test holds the run.*
 
 ### Backup and restore
 
