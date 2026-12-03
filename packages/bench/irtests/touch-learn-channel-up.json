@@ -1,0 +1,15 @@
+{
+  "name": "Harmony Touch learning the KPN's Channel Up",
+  "summary": "The KPN box's own remote held close to the Touch's front end; press only when the page says Press now.",
+  "description": "The bench Harmony Touch on the cable as the learner, on 4.15.330, in a bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench, the learn started from its step on this page: the first learn on a Touch, over the file protocol, sent as Logitech's client sends it (open /ir/ir_cap for reading, one read, device control 6, close, with the client's waits, giving the learn up where the client does). One learn step of two presses that agree: the KPN box's Channel Up from the box's own remote, held about 5 cm from the Touch's front end, where its infrared window is, and in the Flirc's view. What the Touch's screen shows during a learn is not read; note what it shows. Prediction, by the reference and the 650's learn of the same key, reads/20261201T122219Z-h650-learn-run.json: each session opens, the read is answered with its reply first and then the code at once, the first report numbered 0 and empty reports to sequence 10, the stop answered f0 70 and the close answered; the step ends with two presses that agree, a carrier of about 56 kHz, four frames a press of 35 flashes and pauses about 85 ms apart, and a first frame that agrees with the 650's kept capture by capturesAgree, each flash and pause within 15% or 100 microseconds. The unit of the Touch's words is not read: a carrier or durations that are scaled against the 650's are the answer to that question and not a fault of the run. A session given up (a reply that does not come first, an open that does not answer a size of 0, or a stop not answered within 30 s) ends the learn with the capture file left open; record the journal and take the Touch off the cable before anything else. Stopping the learn from the page sends the stop and the close, as the client's cancel does, and may come back as not captured rather than nothing heard.",
+  "steps": [
+    {
+      "instruction": "Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "touch",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    }
+  ]
+}
