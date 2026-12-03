@@ -1338,6 +1338,13 @@ IMAGES = {
     # remote.
     'h300_learn_kpn_channel_up_run': 'reads/20261201T164724Z-h300-learn-run.json',
     'h350_learn_kpn_channel_up_run': 'reads/20261201T165016Z-h350-learn-run.json',
+    # The code the Harmony 300 learned there, given to the KPN's Channel Up and sent by the unit, and the KPN box's own
+    # remote as the same receiver heard it during the Harmony 650's learn test of that key.
+    'h300_learned_channel_up_document': 'work/learned-300/h300-learned-channel-up.json',
+    'h300_learned_channel_up_run': 'reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+    'h300_learned_channel_up_monitor_log': 'reads/20261203T1048Z-ir-monitor.jsonl',
+    'kpn_channel_up_original_run': 'reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
+    'kpn_channel_up_original_monitor_log': 'reads/20261201T1108Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',

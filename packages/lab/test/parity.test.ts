@@ -208,8 +208,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // 650's run of a delay after an input change, a delay between commands, a key given a sequence and a device key given
   // nothing: the document, the bench run and the monitor's log. 1387 with the first learn on the Harmony 600, 700 and
   // 665 and the spare Harmony One, the four runs. 1389 with the first learn on the Harmony 300 and the 350, their two
-  // runs.
-  assert.equal(Object.keys(pythonImages()).length, 1389, 'every fixture tests/lab.py names');
+  // runs. 1394 with the code the 300 learned sent by the unit: its document, the bench run and the monitor's log, and
+  // the KPN box's own remote heard during the 650's learn test, that test's run and the monitor's log.
+  assert.equal(Object.keys(pythonImages()).length, 1394, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
