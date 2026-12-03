@@ -762,12 +762,30 @@ template and the Harmony 700's, which its list of remotes also gives skins 69 an
 665 among them[^r-client-learn]:
 
 1. the restart command with the start learn entry point, `0xA0 0x0A 0x07 0x00`, one acknowledgement `0xF0 0xA0`;
-2. `0x70`, waiting as long as it takes, in practice for the person to press a key, for two reports, from which it
-   takes the calibration, and then a second more;
+2. `0x70`, waiting up to 10,000,000 milliseconds, in practice for the person to press a key or cancel, for two
+   reports, from which it takes the calibration, and then a second more;
 3. `0x80`, reading every report until the one that opens `0xF0 0x70`;
 4. the restart command with the stop learn entry point, `0xA0 0x0A 0x08 0x00`, read until `0xF0 0xA0`. To a
-   Harmony One it sends a two byte request, `0xB2 0x00`, first, which its template says avoids a fault between
-   two requests with the same answer.
+   Harmony One it sends a two byte request, `0xB2 0x00`, after it, reading one packet and checking nothing, which
+   its template says avoids a fault between two requests with the same answer. This said the `0xB2 0x00` went
+   first<!--superseded-->, until the code that builds the session's list of requests was read: it adds the template's
+   extra request after the last of the four.
+
+Every request but `0x70` states no wait of its own, so it waits the runner's default, twenty
+seconds[^r-client-learn].
+
+**What ends the learn, and what does not.** A request whose answer fails its check ends the learn there: the
+check's error leaves the runner's loop, and nothing more is sent. A request that is not answered in time does not:
+the learn's own error handler takes the timeout, marks the operation cancelled and lets the rest of the list run, so
+after a `0x70` whose reports never came the client still sends `0x80` and stop learn, as it does after a person
+cancels. A person cancelling ends the request being waited for and the rest of the list follows, during `0x70` the
+stop and stop learn, during `0x80` stop learn at once[^r-client-learn].
+
+**The learn screen around it.** The client sends one press to Logitech's analysis service and takes the service's
+verdict. Where the service says the capture failed or was too short, the screen starts a new learn of its own
+accord, and after the third attempt it may keep the raw capture where the service allows it; on any other error but
+a lost connection it shows the error and starts a new learn, with no limit on how many. Nothing in the client
+compares two presses[^r-client-learn].
 
 The template writes the restart command's first byte as `0xA0`; the client's packet builder puts the payload's
 length in its low nibble, so what goes on the wire is `0xA3 0x0A 0x07 0x00` and `0xA3 0x0A 0x08 0x00`, as every
@@ -790,15 +808,26 @@ ends a session whose host has gone, are not read[^unchecked].
 **What can go wrong**, as far as read: any other command inside the session ends it with no reply[^s91]; reports
 come unasked, so a host that stops reading loses them[^s98]; MyHarmony gives up on a report out of sequence or
 with a non-zero low nibble, and on a first report it cannot calibrate from[^r-client-learn]; and the classic
-client waits after the stop because stopping can restart the remote[^s91b].
+client waits after the stop because stopping can restart the remote[^s91b]. MyHarmony's teach parser takes the first
+report's sequence as given and refuses a later one that does not follow; it refuses a first report that does not
+leave it calibrated, which takes the carrier's three words in that report, a third word of 2 or less, and a span no
+longer than the first word[^r-client-learn].
 
 ### What a sender would need
 
 **`packages/usb` has a sender, a reader and a rail of their own.** The session, `runLearnSession` in
-`packages/usb/src/learn.ts`, sends `0x70`, reads every report until a key has been heard and a moment after, sends
-`0x80` and reads until `0xF0 0x70`, and closes a session it opened with the stop whatever went wrong; the reader
-turns the reports into a carrier and flashes and pauses, refusing a stream that lost a report or words or does not
-open on the carrier's three words. The rail, `assertLearnAllowed` in `packages/usb/src/rails.ts`, lets the two reports
+`packages/usb/src/learn.ts`, sends `0x70`, reads until two reports have come and a second after, sends `0x80` and
+reads until `0xF0 0x70`, and closes a session it opened with the stop whatever went wrong, with MyHarmony's waits;
+the reader takes the first report's sequence as given and turns the reports into a carrier and flashes and pauses,
+refusing a stream that lost a report or words, whose first report does not hold the carrier's three words, or whose
+first flash counts fewer than three edges after its first, as MyHarmony refuses them. **Where it departs from
+MyHarmony**, each the library's own choice: it sends nothing after a start learn that goes unanswered, and on a
+cancel while `0x80` is answered it waits for that answer rather than sending stop learn into the session, both by
+the firmware reading above; it does not send the Harmony One's `0xB2 0x00`; it refuses a first word longer than about
+a cycle, a carrier slower than one cycle in 60 microseconds and a pause shorter than the flash before it, where the
+client passes the last over and leaves the rest to its service; it reads a long pause as the firmware spells it,
+where the client's sum goes wrong; and in place of the service's verdict it keeps a code once two presses agree,
+asking for at most four presses over at most eight sessions. The rail, `assertLearnAllowed` in `packages/usb/src/rails.ts`, lets the two reports
 and the two that bracket them, below, through, byte for byte and no others, on the builds the session was read in,
 behind a switch of its own on top of the one every write needs, and `HarmonyRemote` authorises each only after it;
 the four stay off the transport's list of reads. **The session is bracketed as MyHarmony brackets it**: start learn, `0xA3 0x0A 0x07 0x00`, goes
@@ -905,7 +934,7 @@ two requests is an inference from the 700's and the 510's templates and not read
 
 [^s19]: Read in the firmware. [Section 19](../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../tests/usb_protocol/test_usb_firmware.py)
-[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn templates of skin 54, the Harmony One, and skin 66, model 66, architecture 14, each four command builders with the bytes they send, the packets they wait for and their timeouts; its configuration's list of remotes, whose model 66 entry gives skins 66, 69, 71, 72, 73, 74 and 75 one set of templates, the learn template among them; and its teach parser, which takes a report's sequence from the high nibble of its second byte, refuses a non-zero low nibble, reads the words big endian up to the byte count in the last byte, takes the first three words as calibration and joins the rest into an interval string.
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn templates of skin 54, the Harmony One, and skin 66, model 66, architecture 14, each four command builders with the bytes they send, the packets they wait for and their timeouts; its configuration's list of remotes, whose model 66 entry gives skins 66, 69, 71, 72, 73, 74 and 75 one set of templates, the learn template among them; and its teach parser, which takes a report's sequence from the high nibble of its second byte, the first as given and every later one one more, refuses a non-zero low nibble, reads the words big endian up to the byte count in the last byte, takes the first report's first three words as calibration, refusing a first report that leaves it uncalibrated, a third word of 2 or less and a span no longer than the first word, and joins the rest into an interval string. Its operation runner: the default wait of a command, 20,000 milliseconds; the code that builds a template's list of requests, which adds a template's extra request after the last; the learn operation's error handler, which takes a command's timeout from the USB library, cancels and lets the list run on, where a failed check throws out of the runner's loop; and the cancel, which ends the command waited for. And its learn screen, decompiled from the client's own controls library: one press sent to the analysis service, a new learn started on the service's failure or a capture too short and on any error but a lost connection, the raw capture kept after the third attempt where the service allows it, and no comparison of two presses.
 [^r-learn-capture]: Read in the firmware. The Harmony One's 3.4 image: the capture path's first flash ends at `0x2B5DE`, which pushes through the report producer at `0x2B68E` the differences `0x243` less `0x241` and the capture register less `0x241`, then the count at `0x238`, or where that count is zero `0x245` twice and 1, `0x2B608` to `0x2B626`; later words are the elapsed time at `0x23A` with the capture register added, `0x2B662`, and a third byte above sixteen bits is spent as `0x8000`, `0x0000`, `0x8000`, `0x0000` per count, `0x2B558` and `0x2B430`.
 [^s210]: Measured on a unit. [Section 210](../../docs/findings.md#s210)
 [^s267]: Read in the firmware. [Section 267](../../docs/findings.md#s267)

@@ -76,8 +76,9 @@ differs is the remote's own half:
 
 * **The restart command is answered and does nothing.** Start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`,
   are answered `0xF0 0xA0` at once and bring up no screen, where the 600, 650 and 700 show "Ready to learn" and
-  "Command Received"; Logitech's client sends them anyway, and a two byte `0xB2 0x00` before stop learn, which nothing
-  in the firmware read needs[^t-learn][^s97].
+  "Command Received"; Logitech's client sends them anyway, and a two byte `0xB2 0x00` after stop learn, which nothing
+  in the firmware read needs[^t-learn][^s97]. This said before stop learn<!--superseded-->, until the code that builds
+  the client's list of requests was read.
 * **The session loop drives another pin and leaves by another one**: port B's bit 6 low while it runs, where those
   models drive port G's bit 3, and it leaves when port A's bit 4 reads high or the USB module is suspended, where
   they leave on port B's bit 1 reading low. What either pin is wired to is not read[^t-learn][^unchecked].

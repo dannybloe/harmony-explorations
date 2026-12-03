@@ -102,7 +102,9 @@ to learn its size, and has never read it"<!--superseded-->, until the rail's fir
 
 ## Learning a code
 
-**Not sent by this library**: no rail lets a learn through to a Touch. A learn is the file `/ir/ir_cap` opened for
+**This library's sender follows Logitech's client, and a rail of its own lets it through**, on build 4.15.330 for the
+unit record the caller names, behind both learn switches[^t-touch-learn-client]. This said not sent by this library, with no rail letting a learn through to a Touch<!--superseded-->, until that rail was applied. A learn
+is the file `/ir/ir_cap` opened for
 reading, read, ended by a device control and closed, the capture coming back as the command protocol's learn reports
 in the read's data, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the Touch
 with its skin 99 template, the same four requests as the Harmony 300 and 350's, byte for byte[^r-client-learn].
@@ -113,17 +115,23 @@ client puts it in[^t-touch-learn-client]:
 * **The open** is waited for forty seconds and must be answered with the handle and a size of 0.
 * **The read** is waited for 10,000,000 milliseconds, so in practice until a code is pointed at the remote or the
   person cancels. It takes eleven packets: the read's own reply first, checked as the reply, then ten learn reports,
-  the first taken as numbered from 0. The client then pauses a second.
+  the first one's sequence taken as given, which on a Touch is 0. The client then pauses a second.
 * **The device control** is waited for thirty seconds, the client reading until `F0 70`, and the reports that come
   before that answer are part of the code.
 * **The close** is waited for thirty seconds.
-* **On a wait that runs out or an answer that fails its check the client sends nothing more**, and nothing is retried.
-  A person cancelling sends the device control and the close.
+* **On an answer that fails its check the client sends nothing more.** On a wait that runs out it goes on: the
+  learn's own error handler takes the timeout and the rest of the template is sent, the device control and the close
+  after a read, the close after a device control; only an open left unanswered sends nothing more, having no handle for
+  the rest. A person cancelling ends the request waited for and the rest follows, the close at once when the device
+  control is being waited for. Nothing is retried within a learn. This said a wait that runs out ended the learn
+  with nothing more sent<!--superseded-->, until the error handler was read,
+  [learning a code](../../usb-protocol/file-protocol.md#learning-a-code).
 
 What differs from the Harmony 300 and 350 is the reports' numbering: a Touch sends the first as 0, where the two send
 it as the read reply's sequence plus one, [the Touch's names](../../architectures/harmony-touch/api/names.md#irir_cap-which-learns-a-code).
-So a reader that takes a 300's numbering refuses a Touch's code, and the other way round. What the remote shows during
-a learn and what else it changes are not read[^unchecked].
+The client takes either numbering as given, from the first report, and so does this library's reader; held to a
+300's numbering a Touch's code is refused, and the other way round. What the remote shows during a learn and what else
+it changes are not read[^unchecked].
 
 ## Not checked
 

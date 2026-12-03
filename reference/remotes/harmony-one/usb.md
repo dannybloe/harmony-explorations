@@ -45,7 +45,9 @@ before the One's session was read, and that the rail named architecture 14 alone
 the One. A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
 unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the One with a template of its own, skin 54's, which
 wraps the two in the restart command's start and stop learn entry points; this model does nothing with that
-command, so they change nothing on it, and before the stop it sends the two byte `0xB2 0x00`[^r-client-learn].
+command, so they change nothing on it, and after stop learn it sends the two byte `0xB2 0x00`[^r-client-learn]. This
+said before the stop<!--superseded-->, until the code that builds the template's list of requests was read: it adds
+that request after the last.
 Whether its screen changes for a session is not read[^unchecked].
 
 ## Not checked
@@ -57,5 +59,5 @@ Whether its screen changes for a session is not read[^unchecked].
 [^s57]: Measured on a unit. [Section 57](../../../docs/findings.md#s57)
 [^s226]: Measured on a unit. [Section 226](../../../docs/findings.md#s226)
 [^unchecked]: Not checked.
-[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 54, model 54, architecture 12: the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point after a two byte `0xB2 0x00`.
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 54, model 54, architecture 12: the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point, and a two byte `0xB2 0x00`, which the code that builds a template's list of requests adds after the last of them.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

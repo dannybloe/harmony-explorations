@@ -176,9 +176,17 @@ template for it for the Harmony 300, the Harmony 350 and the Harmony Touch alike
    of the file, read until a packet opening `0xF0 0x70`, waiting up to 30 seconds;
 4. close, waiting up to 30 seconds.
 
-Each answer is checked, the open's for a size of 0 and the read's first packet as the read's reply, and a request
-that times out or fails its check ends the learn with nothing more sent; nothing is retried. A person cancelling sends
-the device control and the close[^r-client-learn-file].
+Each answer is checked, the open's for a size of 0 and the read's first packet as the read's reply, and **an answer
+that fails its check ends the learn with nothing more sent**. **A request that is not answered in time does not**: the
+learn's own error handler takes the timeout, cancels, and the rest of the template is still sent, so after a read
+whose packets never came the device control and the close follow, and after a device control left unanswered the
+close. Only an open left unanswered sends nothing more, since every later request needs the handle its answer
+gives. A person cancelling ends the request being waited for and the rest follows: during the read the device control
+and the close, during the device control the close at once. Nothing is retried within a learn; the learn screen
+starts another learn of its own accord after an error, [learning infrared](commands.md#a-learn-session-as-myharmony-drives-it)[^r-client-learn-file].
+This said a request that timed out ended the learn with nothing more sent<!--superseded-->, until the learn's error
+handler was read: the timeout comes back from the USB library as an error that handler catches, where a failed check
+throws out of the loop that runs the template.
 
 **What comes back is the command protocol's learn reports**, [learning infrared](commands.md#learning-infrared):
 the client drops the read's first packet, its reply, and hands every other packet of the read and the device
@@ -208,8 +216,13 @@ ones after the code up to sequence 10, [the Touch's names](../architectures/harm
 What ends its capture and what the device control does there are not read[^unchecked].
 
 **The sender exists, and the guard lets it through on a route of its own.** `fileLearnDialect` in
-`packages/usb/src/filelearn.ts` gives the session's four requests and tells their answers apart, and
-`runLearnSession` runs it as it runs the command protocol's session[^t-filelearn]. The open is not on `INERT_PATHS`,
+`packages/usb/src/filelearn.ts` gives the session's four requests and tells their answers apart, with the client's
+checks and waits, the same for the Harmony 300, the 350 and the Touch, and `runLearnSession` runs it as it runs the
+command protocol's session: it stops after ten reports and a second, sends nothing more after a failed check, and
+sends the rest after a wait that runs out[^t-filelearn][^t-touch-learn-client]. **Where it departs from the client**: it
+refuses a first report after the read that is not the read's reply as it comes, where the client checks it once the
+eleven packets are in; and in place of Logitech's analysis service it keeps a code once two presses agree. This said
+only the Touch's sender kept the client's checks and waits<!--superseded-->, until the 300 and 350's took them too. The open is not on `INERT_PATHS`,
 since reading the name starts something, and the device control is not on the read allow list,
 `FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`, so on their own the transport `openFileBasedRemote`
 returns refuses both. A learn passes by a route of the guard's own, as the Harmony Touch's test switch has one:
@@ -223,13 +236,14 @@ remote by that route alone; the read and the close are reads, which the guard pa
 learn this way**, each with a learning receiver,
 [the 300's learning](../remotes/harmony-300/features.md#learning) and
 [the 350's](../remotes/harmony-350/features.md#learning). This paragraph said the remote is sent
-nothing<!--superseded--> until the route was built. **On a Harmony Touch the sender follows Logitech's client**:
-`touchLearnDialect` beside it sends the same four requests, takes the reports as numbered from 0, waits for the read's
-ten reports before its stop, keeps to the client's waits and gives the learn up wherever the client does,
-[the Touch's learning](../remotes/harmony-touch/usb.md#learning-a-code)[^t-touch-learn-client]. The rail's list does
-not name its architecture, so nothing lets it through to a Touch[^unchecked]. This paragraph said the name's handler
-had to be read first<!--superseded-->, until the plan became to put a Touch only in the states Logitech's client puts it
-in, with a run on a unit as the check.
+nothing<!--superseded--> until the route was built. **On a Harmony Touch the sender is the same**:
+`touchLearnDialect` beside it is that dialect, recording the first report's sequence as 0,
+[the Touch's learning](../remotes/harmony-touch/usb.md#learning-a-code)[^t-touch-learn-client]. A rail of its own,
+`assertTouchLearnAllowed`, lets the same four requests through on architecture 17, skin 99 and build 4.15.330, for the
+unit record the caller names by the identity file's serial, behind the same two switches[^t-touch-learn-client]. This
+paragraph said the name's handler had to be read first<!--superseded-->, until the plan became to
+put a Touch only in the states Logitech's client puts it in, with a run on a unit as the check, and that no rail let a
+learn through to a Touch<!--superseded-->, until that rail was applied.
 
 ## Not checked
 
@@ -264,7 +278,7 @@ in, with a run on a unit as the check.
 [^t-write-route]: Stated by Logitech, in their client. [The test](../../tests/logitech/test_file_family_write_route.py)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-touch-api-names]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_api_names.py)
-[^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close, waited for 30 seconds each as the device control is; and its learn action, which for this protocol drops the first packet of the first read, parses the rest as the command protocol's reports and pauses a second after them; and the loop that runs a template's commands, which sends nothing after a command that times out or fails its check, and a cancel, which sends the device control and the close.
+[^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close, waited for 30 seconds each as the device control is; and its learn action, which for this protocol drops the first packet of the first read, parses the rest as the command protocol's reports and pauses a second after them; and the code that runs a template's commands, where a failed check throws out of the loop and nothing more is sent, while a command's timeout comes back from the USB library as an error the learn's own handler catches, cancelling and letting the rest of the template run; a cancel ends the command waited for and the rest of the template runs.
 [^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-filelearn]: Read in the firmware. [The test](../../packages/usb/test/write/filelearn.test.ts)
 [^t-first-learns]: Measured on a unit. [The test](../../packages/bench/test/learning/first-learns-runs.test.ts)
