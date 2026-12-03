@@ -1228,6 +1228,29 @@ colour left out, `touch-picture-back.json`, synced the same way (`reads/20261129
 showed again. Seen by the person at the unit and compared with nothing. The unit is left on the test setup without
 favourites, our picture. No test holds this run.
 
+## The first learn: the KPN's Channel Up off the box's own remote, 3 December 2026
+
+The bench test "Harmony Touch learning the KPN's Channel Up", one learn step on the unit, in a bench started with
+`HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1`: the four file requests of `/ir/ir_cap` as Logitech's client sends them,
+`touchLearnDialect` behind `assertTouchLearnAllowed`, on 4.15.330. Journal and sessions in the lab's `reads/` as
+`20261203T165741Z-touch-learn-journal.txt`, `-run.json` and `-1.json` to `-4.json`. The infrared window took some
+finding on the remote's front before the first press.
+
+* **Two presses agree in four sessions.** Session 1 opened on words that are no carrier (1, 50431, 184), the start
+  of the code missed; session 2 gave a code; session 3 was refused, below; session 4 agreed with session 2, which was
+  kept.
+* **The kept capture is the 650's.** Carrier 56291 Hz, the same figure as the 650's learn of the same key off the
+  same remote (`20261201T122219Z-h650-learn-run.json`), and `capturesAgree` holds the two to agree. Its flashes and
+  pauses read 313 and 645 against the stored 325 and 650, so the Touch's words are microseconds as the 650's are.
+  69 flashes, two frames about 85 ms apart, stopped in a flash, as the dialect's reading predicted.
+* **Every session ended cleanly**: the open answered, the read's reply first and then the code at once, numbered from
+  0 and padded to sequence 10 (11 reports) on sessions 1, 2 and 4, the stop answered `f0 70` about a second later and
+  the close answered. Nothing was given up and the capture file was never left open.
+* **Session 3 brought 33 learn reports, and the second carried sequence 2**, so the reader refused it as a report
+  missing; the gap before it was 9 ms against 2 ms between the others. Whether the Touch skipped a number or a report
+  was lost on the cable, and why the session held three times the reports, is not known.
+* **The screen showed nothing of the learn**: the standard myharmony.com page with the computer logo throughout.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
