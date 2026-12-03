@@ -310,10 +310,13 @@ Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test
 
 | step | heard |
 |---|---|
-| Devices, KPN, Channel Up three times, at the Flirc | three presses of first frames of 35 flashes and pauses, within 45, 18 and 39 microseconds of the box's own remote's first frame; the second press's repeats ended in a frame of 27 flashes and pauses, which the run record took for a press of its own |
+| Devices, KPN, Channel Up three times, at the Flirc | three presses of four frames, first frames of 35 flashes and pauses within 45, 18 and 39 microseconds of the box's own remote's first frame; one pause between two repeats is 186 ms where the box's own remote leaves 86, as the 600's own capture holds it; the last repeat of the second press reached the Flirc as 27 flashes and pauses, differing from the original from its first flash, which the run record took for a press of its own |
 | Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
-| at the KPN box, Channel Up | the box went up a channel, as reported at the bench; the Flirc, out of the 600's line, caught four short frames of 5 to 19 flashes and pauses and one of 67, named by nothing in this step |
+| at the KPN box, Channel Up | the box went up a channel, as reported at the bench; the Flirc, out of the 600's line, caught five short frames of 15, 17, 19, 5 and 3 flashes and pauses and one of 67, which the document's codes name as the KPN's Pause, 20FF609F, late in the step; none of them the learned code |
 
 **Settled**: a code the 600 learned, built into a device through the toolkit and written to it, is sent with the original
 remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
-change is the learned code's. The unit holds this configuration.
+change is the learned code's. Held by `packages/bench/test/harmony-600-650-700/learned-channel-up-600-665-700-runs.test.ts`.
+
+This section first gave the box step as four short frames and one of 67 named by nothing; the run test reads five short
+frames and the 67 as the KPN's Pause. The unit holds this configuration.
