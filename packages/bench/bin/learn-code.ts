@@ -18,7 +18,10 @@
  * once the remote listens; and files each session in the lab's `reads/`, the reports as they came and the capture, a
  * record of the run naming its sessions and which two agreed, and the journal of every line it printed. With `--once`
  * it runs one session alone, `learnOneCode`, filed as before, to measure a single press. `--wait <seconds>` is how
- * long a session waits for a key, 30 when not given. Each session needs both switches, the unit the lab's record names
+ * long a session waits for a key; when not given it waits as Logitech's client does, until a key is pressed or the
+ * learn is stopped. **Ctrl-C stops the learn** the way the learn page's stop does: the session waiting is stopped and
+ * the remote taken out of the learn before the script ends, so a run is never left with the remote in a session; a
+ * second Ctrl-C ends the script at once. Each session needs both switches, the unit the lab's record names
  * and a build the session was read in, which `assertLearnAllowed` judges before each of its reports; a refusal at the
  * start is printed as the run's refusal, and the remote never entered a session.
  *
@@ -67,11 +70,21 @@ async function main(): Promise<void> {
 
   if (stored === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
 
+  // Ctrl-C asks the learn to stop, so the session's own stop and stop learn go out before the script ends; a second one
+  // is the ordinary interrupt.
+  const stopper = new AbortController();
+
+  process.once('SIGINT', () => {
+    process.stdout.write('\n>>> Stopping the learn.\n\n');
+    stopper.abort();
+  });
+
   const run = {
     unit,
     permittedUnit: unitIdentityFromText(stored),
     commit: cli.flag('commit'),
     lab: LAB,
+    stop: stopper.signal,
     ...(waitSeconds === undefined ? {} : { waitMs: waitSeconds * 1000 }),
     open: () => openSoleLearnRemote(unit),
   };

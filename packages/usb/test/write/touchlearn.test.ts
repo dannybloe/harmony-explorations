@@ -1,7 +1,9 @@
 /**
  * Learning a code on a Harmony Touch, as Logitech's client drives it: the dialect `touchLearnDialect` that
  * `runLearnSession` runs, against a fake that answers as the reference and the client state a Touch answers, with a
- * control that fails when the fake answers as a Harmony 300 does.
+ * control that fails when the fake answers as a Harmony 300 does. The Touch's dialect is the Harmony 300 and 350's,
+ * `fileLearnDialect`, but for the sequence it records, since the client runs one template for all three; where a test
+ * here holds the client's handling, it holds it of both.
  *
  * **Nothing here has met a remote.** The rail of a Touch's learn is `assertTouchLearnAllowed`, behind both learn
  * switches; in the shipped state it refuses the open, which a test below holds, and the runs with the switches set are
@@ -27,9 +29,18 @@
  * * **The device control is waited for thirty seconds**, reading packets until `F0 70`, which the same action parses,
  *   so reports past the ten come there.
  * * **The close is waited for thirty seconds** and checked as the open is, without the size.
- * * **A command that times out or fails its check ends the learn**: the task's loop sends nothing after it. There is
- *   no retry anywhere on the path.
- * * **A person cancelling** sends the device control and the close after it, the cancel's own commands.
+ * * **A command that fails its check ends the learn**: the check throws out of the task's loop, which sends nothing
+ *   after it. A failed check of the open or of the read's first packet is therefore a learn that stops there, and the
+ *   dialect's `refusesStart` is the read's.
+ * * **A command that times out does not**: the timeout comes back from the USB library as an error the learn's own
+ *   handler catches, which cancels the operation and goes on, so the commands after it are still sent, as after a
+ *   person's cancel. The device control and the close follow a read that timed out, and the close follows a device
+ *   control that timed out. The one exception is the open: a command after it needs the handle the open's answer
+ *   gives, and with no answer the task's loop throws before sending it. An earlier reading here took a timeout to end
+ *   the learn with nothing more sent, having missed that the learn's own handler catches it.
+ * * **A person cancelling** cancels the command waiting, and the rest of the template runs: during the read, the
+ *   device control and the close after it; during the device control, the close at once. There is no retry anywhere
+ *   on the path.
  *
  * And from the firmware, read before and already in `reference/architectures/harmony-touch/api/names.md`: the program
  * sends the code with the first report numbered 0 and pads with reports of no words to sequence 10. That is where the
@@ -49,7 +60,7 @@ import {
   FILE_READ,
 } from '../../src/filepipe.ts';
 import {
-  TOUCH_LEARN_WAITS,
+  FILE_LEARN_WAITS,
   fileLearnDialect,
   readTouchLearnFacts,
   runTouchLearnSession,
@@ -234,26 +245,47 @@ test('the stop waits for the ten reports of the read, as the client\'s read take
 
 });
 
-test('fewer than ten reports by the end of the wait is a wait run out: nothing more is sent', async () => {
+test('fewer than ten reports by the end of the wait is a wait run out: the stop and the close follow, and what came is kept', async () => {
 
+  const steps: string[] = [];
   const fake = fileLearner({ touch: true, heard: PRESSED });
   const short = spreadOut(fake, 0, 5);
-  const session = await runLearnSession(short.transport, { ...QUICK, dialect: touchLearnDialect() });
+  const session = await runLearnSession(short.transport, {
+    ...QUICK,
+    dialect: touchLearnDialect(),
+    onStep: (step: string) => steps.push(step),
+  });
 
-  assert.equal(session.abandoned, 'waiting');
+  assert.equal(session.abandoned, undefined);
   assert.equal(session.ending, 'heard', 'what came is kept, as heard');
   assert.equal(session.reports.length, 5);
-  assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ]);
+  assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
+  assert.ok(!steps.includes('heard'), 'the five never made the read\'s ten');
+
+  // The control: all eleven delivered, the ten are heard before the wait runs out.
+  const whole: string[] = [];
+  const all = fileLearner({ touch: true, heard: PRESSED });
+
+  await runLearnSession(all.channel, {
+    ...QUICK,
+    dialect: touchLearnDialect(),
+    onStep: (step: string) => whole.push(step),
+  });
+
+  assert.ok(whole.includes('heard'));
 
 });
 
-test('an open answered with a size other than 0 ends the learn there, the open the only request sent', async () => {
+test('an open answered with a size other than 0 ends the learn there, the open the only request sent, on the Touch and the 300 alike', async () => {
 
-  const fake = fileLearner({ touch: true, heard: PRESSED, openSize: 1 });
-  const session = await runLearnSession(fake.channel, { ...QUICK, dialect: touchLearnDialect() });
+  for (const touch of [true, false]) {
+    const fake = fileLearner({ touch, heard: PRESSED, openSize: 1 });
+    const dialect = touch ? touchLearnDialect() : fileLearnDialect();
+    const session = await runLearnSession(fake.channel, { ...QUICK, dialect });
 
-  assert.equal(session.ending, 'start unanswered');
-  assert.deepEqual(commands(fake.writes), [FILE_OPEN]);
+    assert.equal(session.ending, 'start unanswered', `touch ${touch}`);
+    assert.deepEqual(commands(fake.writes), [FILE_OPEN], `touch ${touch}`);
+  }
 
   // The control: the same open with a size of 0 goes on to the read.
   const zero = fileLearner({ touch: true, heard: PRESSED });
@@ -263,34 +295,48 @@ test('an open answered with a size other than 0 ends the learn there, the open t
 
 });
 
-test('a read refused, or a learn report before the read\'s reply, abandons the learn with nothing more sent', async () => {
+test('a read refused, or a learn report before the read\'s reply, ends the learn with nothing more sent, on the Touch and the 300 alike', async () => {
 
-  for (const options of [{ refuseRead: true }, { reportBeforeReply: true }]) {
-    const fake = fileLearner({ touch: true, heard: PRESSED, ...options });
-    const session = await runLearnSession(fake.channel, { ...QUICK, dialect: touchLearnDialect() });
+  for (const touch of [true, false]) {
+    for (const options of [{ refuseRead: true }, { reportBeforeReply: true }]) {
+      const fake = fileLearner({ touch, heard: PRESSED, ...options });
+      const dialect = touch ? touchLearnDialect() : fileLearnDialect();
+      const session = await runLearnSession(fake.channel, { ...QUICK, dialect });
+      const label = JSON.stringify({ touch, ...options });
 
-    assert.equal(session.ending, 'start unanswered', JSON.stringify(options));
-    assert.equal(session.abandoned, 'start');
-    assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ], 'no stop and no close');
-    assert.equal(session.other.length, 1, 'the report that refused the start is kept as unexpected');
+      assert.equal(session.ending, 'start unanswered', label);
+      assert.equal(session.abandoned, 'start', label);
+      assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ], `no stop and no close, ${label}`);
+      assert.equal(session.other.length, 1, `the report that refused the start is kept as unexpected, ${label}`);
+    }
   }
+
+  // The control: the read's reply first, and the session runs to its close.
+  const fine = fileLearner({ heard: PRESSED });
+  const session = await runLearnSession(fine.channel, { ...QUICK, dialect: fileLearnDialect() });
+
+  assert.equal(session.abandoned, undefined);
+  assert.deepEqual(commands(fine.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
 
 });
 
-test('nothing heard by the end of the wait abandons the learn with no stop and no close, where the 300\'s sends both', async () => {
+test('nothing heard by the end of the wait sends the stop and the close, on the Touch as on the 300, where a refused start sends neither', async () => {
 
-  const touch = fileLearner({ touch: true, heard: [] });
-  const session = await runLearnSession(touch.channel, { ...QUICK, dialect: touchLearnDialect() });
+  for (const touch of [true, false]) {
+    const fake = fileLearner({ touch, heard: [] });
+    const dialect = touch ? touchLearnDialect() : fileLearnDialect();
+    const session = await runLearnSession(fake.channel, { ...QUICK, dialect });
 
-  assert.equal(session.ending, 'nothing heard');
-  assert.equal(session.abandoned, 'waiting');
-  assert.deepEqual(commands(touch.writes), [FILE_OPEN, FILE_READ]);
+    assert.equal(session.ending, 'nothing heard', `touch ${touch}`);
+    assert.equal(session.abandoned, undefined, `touch ${touch}`);
+    assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE], `touch ${touch}`);
+  }
 
-  // The control: the 300's dialect stops and closes on the same silence.
-  const h300 = fileLearner({ heard: [] });
-  await runLearnSession(h300.channel, { ...QUICK, dialect: fileLearnDialect() });
+  // The control: the same silence after a read refused stops at the read.
+  const refused = fileLearner({ touch: true, heard: [], refuseRead: true });
+  await runLearnSession(refused.channel, { ...QUICK, dialect: touchLearnDialect() });
 
-  assert.deepEqual(commands(h300.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
+  assert.deepEqual(commands(refused.writes), [FILE_OPEN, FILE_READ]);
 
 });
 
@@ -316,18 +362,83 @@ test('a person cancelling sends the stop and the close, as the client\'s cancel 
 
 });
 
-test('a stop left unanswered abandons the learn with no close after it', async () => {
+test('a stop left unanswered is followed by the close, and the read\'s reports are kept', async () => {
 
   const fake = fileLearner({ touch: true, heard: PRESSED, answersStop: false });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: touchLearnDialect() });
 
   assert.equal(session.ending, 'stop unanswered');
-  assert.equal(session.abandoned, 'stopping');
-  assert.equal(session.stopLearn, undefined);
-  assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL]);
-
-  // The reports of the read are kept all the same.
+  assert.equal(session.abandoned, undefined);
+  assert.equal(session.stopLearn, 'answered');
+  assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
   assert.deepEqual(captureOfReports(session.reports, { firstSequence: 0 }).durations, NEC);
+
+  // The control: the stop answered, the session ends heard.
+  const answered = fileLearner({ touch: true, heard: PRESSED });
+  const heard = await runLearnSession(answered.channel, { ...QUICK, dialect: touchLearnDialect() });
+
+  assert.equal(heard.ending, 'heard');
+
+});
+
+/**
+ * A session over the fake whose stop is left unanswered, cancelled the moment the stop has been written or at the
+ * start, on a clock that moves a second a reading: how many seconds passed between the stop and the close.
+ */
+async function secondsAfterStop(dialect: ReturnType<typeof touchLearnDialect>, cancelAt: 'stop' | 'start') {
+
+  const fake = fileLearner({ touch: true, heard: PRESSED, answersStop: false });
+  const cancel = new AbortController();
+  let clock = 0;
+  let stoppedAt = 0;
+  let closedAt = 0;
+
+  const transport: Transport = {
+    write: async (report: Uint8Array) => {
+      await fake.transport.write(report);
+
+      if (report[1] === FILE_DEVCTRL) {
+        stoppedAt = clock;
+        if (cancelAt === 'stop') cancel.abort();
+      }
+
+      if (report[1] === FILE_CLOSE) closedAt = clock;
+    },
+    close: () => fake.transport.close(),
+    read: (timeoutMs: number) => fake.transport.read(timeoutMs),
+  };
+
+  const session = await runLearnSession(transport, {
+    ...QUICK,
+    ...FILE_LEARN_WAITS,
+    now: () => {
+      clock += 1_000;
+      return clock;
+    },
+    dialect,
+    signal: cancel.signal,
+    onStep: (step: string) => {
+      if (step === 'started' && cancelAt === 'start') cancel.abort();
+    },
+  });
+
+  assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
+  assert.equal(session.ending, 'stop unanswered');
+
+  return (closedAt - stoppedAt) / 1_000;
+
+}
+
+test('a cancel while the stop\'s answer is awaited moves on to the close at once, as the client cancels the device control', async () => {
+
+  assert.ok(await secondsAfterStop(touchLearnDialect(), 'stop') < 5, 'the cancel cut the stop\'s wait short');
+
+  // The controls: a dialect that does not cut the wait keeps to its thirty seconds, and so does a cancel that came
+  // before the stop, which is what sent it, as the client runs the device control as usual after a cancel of the read.
+  const keeps = { ...touchLearnDialect(), cancelEndsStopWait: false };
+
+  assert.ok(await secondsAfterStop(keeps, 'stop') >= 30);
+  assert.ok(await secondsAfterStop(touchLearnDialect(), 'start') >= 30);
 
 });
 
@@ -337,7 +448,9 @@ test('the waits are the client\'s, and a step\'s own wait is the one the session
 
   assert.equal(dialect.enter.waitMs, 40_000);
   assert.equal(dialect.leave.waitMs, 30_000);
-  assert.deepEqual(TOUCH_LEARN_WAITS, {
+  assert.equal(fileLearnDialect().enter.waitMs, 40_000, 'one template, the 300 and 350\'s too');
+  assert.equal(fileLearnDialect().leave.waitMs, 30_000);
+  assert.deepEqual(FILE_LEARN_WAITS, {
     waitMs: 10_000_000,
     listenMs: 1_000,
     stopWaitMs: 30_000,
@@ -349,7 +462,7 @@ test('the waits are the client\'s, and a step\'s own wait is the one the session
   let clock = 0;
   const session = await runLearnSession(fake.channel, {
     ...QUICK,
-    ...TOUCH_LEARN_WAITS,
+    ...FILE_LEARN_WAITS,
     learnEntryWaitMs: 3_600_000,
     now: () => {
       clock += 1_000;

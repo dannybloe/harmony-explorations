@@ -1,9 +1,9 @@
 /**
  * Learning an infrared code over the file protocol, the Harmony 300 and 350's: the four requests of the session and
- * how their answers are told, as a `LearnDialect` that `runLearnSession` runs. And the Harmony Touch's, the same four
- * requests with Logitech's client's checks and waits around them, `touchLearnDialect`, which no rail lets through
- * yet. The session in between, its waiting, its stop and a channel that fails, is `learn.ts`'s and is not written
- * again here.
+ * how their answers are told, as a `LearnDialect` that `runLearnSession` runs, with Logitech's client's checks and
+ * waits around them. And the Harmony Touch's, `touchLearnDialect`, the same dialect, since the client's learn template
+ * for the Touch is its template for the Harmony 300 and 350 but for the model it names. The session in between, its
+ * waiting, its stop and a channel that fails, is `learn.ts`'s and is not written again here.
  *
  * **What the remote does**, read in the Harmony 350's application 1.4 and in the Harmony 300's build of it, whose
  * routines here sit at the same addresses below `0x11356` and ten bytes lower above `0x11A90`,
@@ -108,15 +108,50 @@ export interface FileLearnDialect extends LearnDialect {
 }
 
 /**
- * The file protocol's learn session as a `LearnDialect`, one for each session, since it keeps the handle the open
- * answered and the sequence the read's reply gave.
+ * **The waits of a learn over the file protocol, Logitech's client's**, in milliseconds, for `LearnOptions`: the press
+ * waited for as long as its template waits for the read's packets, 10,000,000 milliseconds, about two hours and three
+ * quarters, so in practice until the person presses or cancels; one second of listening once the reports have come,
+ * the pause its learn action takes after the read's packets; and thirty seconds for the stop's answer, its template's
+ * wait for `F0 70`. The open's forty seconds and the close's thirty are the dialect's own, on its steps. One template
+ * serves the Harmony 300, the 350 and the Touch, so these are the waits of all three. Stated by Logitech, in their
+ * client.
+ */
+export const FILE_LEARN_WAITS = {
+  waitMs: 10_000_000,
+  listenMs: 1_000,
+  stopWaitMs: 30_000,
+} as const;
+
+/** How long Logitech's client waits for the answer to the open of the capture file, and to its close. */
+const FILE_OPEN_WAIT_MS = 40_000;
+const FILE_CLOSE_WAIT_MS = 30_000;
+
+/**
+ * The learn reports Logitech's client's read takes before it moves on to its stop: its eleven packets less the read's
+ * reply. Every session the bench Harmony 300 and 350 brought a press to sent sixteen or more before the stop's answer,
+ * so the press is heard by then.
+ */
+const FILE_READ_REPORTS = 10;
+
+/**
+ * The file protocol's learn session as a `LearnDialect`, as Logitech's client drives it, one for each session, since
+ * it keeps the handle the open answered and the sequence the read's reply gave. Run it with `FILE_LEARN_WAITS`.
  *
- * * start learn is the open of `/ir/ir_cap` with mode `R`, answered by an open's reply that is not the error marker;
- *   its handle goes into every later request.
+ * * start learn is the open of `/ir/ir_cap` with mode `R`, answered by an open's reply that is not the error marker
+ *   and states a size of 0, the four bytes from offset 7, which the client checks beside the service and the command;
+ *   its handle goes into every later request. Its wait is the client's forty seconds.
  * * the start is a read of the handle asking for no packets, as Logitech's client asks; the read's reply is taken
- *   aside and gives the first report's sequence, and the learn reports follow it.
- * * the stop is device control `0x06` with `0x06` on the handle, answered `0xF0 0x70`.
- * * stop learn is the close of the handle, answered by a close's reply.
+ *   aside and gives the first report's sequence, and the learn reports follow it. **The first report after the read
+ *   must be its reply**, the service, the read command and no error marker, which the client checks of the read's
+ *   first packet; anything else refuses the start, `refusesStart`, and the session ends with nothing more sent, as the
+ *   client's runner stops at a failed check.
+ * * the stop waits for the read's ten reports, `readsReports`, and comes after the session's second of listening.
+ * * the stop is device control `0x06` with `0x06` on the handle, answered `0xF0 0x70`. A cancel while its answer is
+ *   awaited ends that wait, `cancelEndsStopWait`, as the client cancels its active command and moves on to the close.
+ * * stop learn is the close of the handle, answered by a close's reply. Its wait is the client's thirty seconds.
+ *
+ * A wait for a press or for the stop's answer that runs out is followed by the stop and the close, as the client's
+ * runner goes on with its template after a command that timed out.
  *
  * A request that needs the handle before the open has answered throws `LearnError`; the session never asks for one
  * then, since an open unanswered ends it.
@@ -125,11 +160,25 @@ export function fileLearnDialect(): FileLearnDialect {
 
   let handle: number | undefined;
   let firstSequence: number | undefined;
+  let replied = false;
 
   const onHandle = (request: (open: number) => Uint8Array) => (): Uint8Array => {
     if (handle === undefined) throw new LearnError('the capture file has no handle: its open was not answered');
 
     return request(handle);
+  };
+
+  // The open's answer as the client checks it: an open's reply, not the error marker, with a size of 0.
+  const openAnswered = (report: Uint8Array): boolean => {
+    if (!isReplyTo(report, FILE_OPEN)) return false;
+
+    const size = report.subarray(OFFSET_SIZE, OFFSET_SIZE + 4);
+
+    if (size.length !== 4 || !size.every((byte) => byte === 0)) return false;
+
+    handle = report[OFFSET_HANDLE] as number;
+
+    return true;
   };
 
   return {
@@ -138,13 +187,8 @@ export function fileLearnDialect(): FileLearnDialect {
         { kind: 'string', value: LEARN_FILE_PATH },
         { kind: 'string', value: 'R' },
       ]),
-      answers: (report) => {
-        if (!isReplyTo(report, FILE_OPEN)) return false;
-
-        handle = report[OFFSET_HANDLE] as number;
-
-        return true;
-      },
+      answers: openAnswered,
+      waitMs: FILE_OPEN_WAIT_MS,
     },
     start: onHandle((open) => encodeFileRequest(FILE_READ, [
       { kind: 'byte', value: open },
@@ -157,104 +201,43 @@ export function fileLearnDialect(): FileLearnDialect {
     leave: {
       request: onHandle((open) => encodeFileRequest(FILE_CLOSE, [{ kind: 'byte', value: open }])),
       answers: (report) => isReplyTo(report, FILE_CLOSE),
+      waitMs: FILE_CLOSE_WAIT_MS,
     },
-    // The read's reply, the first report after the start: it carries the sequence the learn reports run on from. A
-    // read refused is not taken aside, so it is kept with the reports nobody expected and no report follows it.
+    // Until the read's reply has come, the first report must be it; after it, nothing refuses the start. A read
+    // refused with the error marker is not its reply, so it refuses the start.
+    refusesStart: (report) => !replied && !isReplyTo(report, FILE_READ),
+    // The read's reply, the first report after the start: it carries the sequence the learn reports run on from.
     aside: (report) => {
       if (!isReplyTo(report, FILE_READ)) return false;
 
+      replied = true;
       firstSequence ??= firstFileLearnSequence(report[OFFSET_SEQUENCE] as number);
 
       return true;
     },
     firstSequence: () => firstSequence,
+    readsReports: FILE_READ_REPORTS,
+    cancelEndsStopWait: true,
     handle: () => handle,
   };
 
 }
 
 /**
- * **The waits of a Harmony Touch's learn, Logitech's client's**, in milliseconds, for `LearnOptions`: the press waited
- * for as long as its template waits for the read's packets, 10,000,000 milliseconds, about two hours and three
- * quarters, so in practice until the person presses or cancels; one second of listening once the reports have come,
- * the pause its learn action takes after the read's packets; and thirty seconds for the stop's answer, its template's
- * wait for `F0 70`. The open's forty seconds and the close's thirty are the dialect's own, on its steps.
- */
-export const TOUCH_LEARN_WAITS = {
-  waitMs: 10_000_000,
-  listenMs: 1_000,
-  stopWaitMs: 30_000,
-} as const;
-
-/** How long Logitech's client waits for the answer to the Harmony Touch's open of the capture file, and to its close. */
-const TOUCH_OPEN_WAIT_MS = 40_000;
-const TOUCH_CLOSE_WAIT_MS = 30_000;
-
-/** The learn reports Logitech's client's read takes of a Harmony Touch, its eleven packets less the read's reply. */
-const TOUCH_READ_REPORTS = 10;
-
-/**
- * **The Harmony Touch's learn, as Logitech's client drives it**, a `LearnDialect` for `runLearnSession` with
- * `TOUCH_LEARN_WAITS`: the same four requests as the Harmony 300 and 350's, byte for byte, since the client's learn
- * template for skin 99 is its template for skins 78 and 104 but for the model it names, and the client's checks and
- * waits around them, `reference/remotes/harmony-touch/usb.md`, "Learning a code". Stated by Logitech, in their client;
- * the firmware's side of it is not read here, and the bench run is the check.
- *
- * What differs from `fileLearnDialect`, each the client's:
- *
- * * **The reports are numbered from 0.** The client takes the first report's sequence as given, and on a Touch the
- *   remote's program sends the code with the first report at 0, `reference/architectures/harmony-touch/api/names.md`;
- *   the read's reply is taken aside and says nothing about the sequence.
- * * **The open is answered with a size of 0**, the four bytes from offset 7, which the client checks beside the
- *   service, the command and a sequence byte that is not the error marker.
- * * **The first report after the read must be its reply**, the service, the read command and no error marker, which
- *   the client checks of the read's first packet; anything else refuses the start, `refusesStart`.
- * * **The stop waits for the read's ten reports**, `readsReports`: the client's read takes eleven packets, its reply and
- *   ten reports, before the pause of a second and the stop; reports past those come while the stop's answer is read.
- * * **It gives up where the client gives up**, `givesUp`: each of the client's four requests ends the learn when it
- *   times out or fails its check, so a refused start, a wait for a press that runs out and a stop left unanswered send
- *   nothing more. A person cancelling is a stop the caller asks for, sent with the close after it, as the client sends
- *   the device control and the close after a cancel.
- * * **Its own waits** on the open and the close, forty and thirty seconds, the client's.
+ * **The Harmony Touch's learn, as Logitech's client drives it**: `fileLearnDialect`, since the client's learn template
+ * for skin 99 is its template for skins 78 and 104 but for the model it names, with one difference that is the
+ * remote's and not the client's. **The reports are numbered from 0**: on a Touch the remote's program sends the code
+ * with the first report at 0, `reference/architectures/harmony-touch/api/names.md`, and the read's reply says nothing
+ * about the sequence, so the sequence the dialect records is 0 rather than one worked out from the reply. Stated by
+ * Logitech, in their client; the firmware's side of it is not read here, and the bench run is the check.
  */
 export function touchLearnDialect(): FileLearnDialect {
 
   const file = fileLearnDialect();
-  let replied = false;
-
-  // The open's answer as the client checks it: the file protocol's open reply, not the error marker, with a size of 0.
-  const openAnswered = (report: Uint8Array): boolean => {
-    const size = report.subarray(OFFSET_SIZE, OFFSET_SIZE + 4);
-
-    return size.length === 4 && size.every((byte) => byte === 0) && file.enter.answers(report);
-  };
 
   return {
-    enter: {
-      request: () => file.enter.request(),
-      answers: openAnswered,
-      waitMs: TOUCH_OPEN_WAIT_MS,
-    },
-    start: () => file.start(),
-    stop: () => file.stop(),
-    leave: {
-      request: () => file.leave.request(),
-      answers: (report) => file.leave.answers(report),
-      waitMs: TOUCH_CLOSE_WAIT_MS,
-    },
-    // Until the read's reply has come, the first report must be it; after it, nothing refuses the start.
-    refusesStart: (report) => !replied && !isReplyTo(report, FILE_READ),
-    aside: (report) => {
-      if (!isReplyTo(report, FILE_READ)) return false;
-
-      replied = true;
-
-      return true;
-    },
+    ...file,
     firstSequence: () => 0,
-    givesUp: true,
-    readsReports: TOUCH_READ_REPORTS,
-    handle: () => file.handle(),
   };
 
 }
@@ -283,7 +266,8 @@ export async function readFileLearnFacts(
 
 /**
  * One session over the file protocol on the remote behind `transport`, judged against `facts` as read by
- * `readFileLearnFacts`: each of its four reports judged by `assertFileLearnAllowed` and authorised for the guard
+ * `readFileLearnFacts`: `fileLearnDialect` with the client's waits, `FILE_LEARN_WAITS`, unless the caller states its
+ * own, which a test does; each of its four reports judged by `assertFileLearnAllowed` and authorised for the guard
  * before it is written. A refusal of the open is thrown as it came, nothing having been sent that is not a read.
  */
 export async function runFileLearnSession(
@@ -303,7 +287,13 @@ export async function runFileLearnSession(
     read: (timeoutMs) => transport.read(timeoutMs),
   };
 
-  return runLearnSession(channel, { ...options, dialect });
+  const session = {
+    ...FILE_LEARN_WAITS,
+    ...options,
+    dialect,
+  };
+
+  return runLearnSession(channel, session);
 
 }
 
@@ -344,7 +334,7 @@ export async function readTouchLearnFacts(
 
 /**
  * One Harmony Touch learn session on the remote behind `transport`, judged against `facts` as read by
- * `readTouchLearnFacts`: `touchLearnDialect` with the client's waits, `TOUCH_LEARN_WAITS`, unless the caller states its
+ * `readTouchLearnFacts`: `touchLearnDialect` with the client's waits, `FILE_LEARN_WAITS`, unless the caller states its
  * own, which a test does; each of the four reports judged by `assertTouchLearnAllowed` and authorised for the guard
  * before it is written. A refusal of the open is thrown as it came, nothing having been sent that is not a read.
  */
@@ -366,7 +356,7 @@ export async function runTouchLearnSession(
   };
 
   const session = {
-    ...TOUCH_LEARN_WAITS,
+    ...FILE_LEARN_WAITS,
     ...options,
     dialect,
   };

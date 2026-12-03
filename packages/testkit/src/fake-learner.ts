@@ -413,9 +413,10 @@ export function touchLearnSysinfo(changes: Record<string, string | undefined> = 
  * Touch sends when the stop comes before anything was heard is not stated by either, so the fake answers the stop and
  * sends nothing before it.
  *
- * The rest change one answer each, to test what the client does on it: `openSize`, the size the open of `/ir/ir_cap`
- * states, 0 unless given; `refuseRead`, the read's reply with the error marker and no reports; `reportBeforeReply`, the
- * first learn report sent before the read's reply; `answersStop` false, the stop left unanswered.
+ * The rest change one answer each, to test what the client does on it, a Harmony 300 or a Touch alike: `openSize`,
+ * the size the open of `/ir/ir_cap` states, 0 unless given; `refuseRead`, the read's reply with the error marker and
+ * no reports; `reportBeforeReply`, the first learn report sent before the read's reply; `answersStop` false, the stop
+ * left unanswered.
  */
 export function fileLearner(options: {
   readonly heard?: readonly number[];
@@ -553,16 +554,26 @@ export function fileLearner(options: {
       if (command === READ && learnOpen && handle === FILE_LEARN_HANDLE && !started) {
         log.push('start');
         started = true;
-        reply([FILE_SERVICE, READ, replySequence, 0]);
+
+        if (refuseRead) {
+          reply([FILE_SERVICE, READ, 0xff, 1, 1, 0x0b]);
+          return;
+        }
 
         // The press: each report opened with the counter, which then moves on by 0x10.
         const press = words();
+        const reports: Uint8Array[] = [];
         let counter = counterAfterStart(replySequence);
 
         for (let at = 0; at < press.length; at += 30) {
-          queue.push(learnReport(counter >> 4, press.slice(at, at + 30), counter & 0x0f));
+          reports.push(learnReport(counter >> 4, press.slice(at, at + 30), counter & 0x0f));
           counter = (counter + 0x10) & 0xff;
         }
+
+        if (reportBeforeReply && reports.length > 0) queue.push(reports.shift() as Uint8Array);
+
+        reply([FILE_SERVICE, READ, replySequence, 0]);
+        queue.push(...reports);
 
         return;
       }

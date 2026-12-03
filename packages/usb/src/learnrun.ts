@@ -32,8 +32,7 @@
  *
  * **And on the Harmony Touch over the same file protocol, as Logitech's client drives it**: read and judged by its
  * identity file alone, whose serial is the unit, and each session `runTouchLearnSession`, the same four requests with
- * the client's waits and its giving up, each report judged by `assertTouchLearnAllowed`. A session its dialect gave up
- * ends the learn, since the client starts no further one.
+ * the same waits and checks, Logitech's client's for all three models, each report judged by `assertTouchLearnAllowed`.
  */
 import {
   readFileLearnFacts,
@@ -273,7 +272,7 @@ type OwnWords = 'captured' | 'not-captured' | 'not-a-code' | 'disconnected';
 const MESSAGES: Readonly<Record<Exclude<LearnResult, OwnWords>, string>> = {
   'nothing-heard': 'Nothing was heard while the remote listened.',
   stopped: 'Stopped before anything was heard.',
-  'stop-unanswered': 'The remote did not answer the stop: it had already left the learn, and nothing more was sent to it.',
+  'stop-unanswered': 'The remote did not answer the stop: it had already left the learn.',
   'start-unanswered': 'The remote did not get ready to learn, and nothing more was sent to it.',
   'dry-run': 'The remote was checked, and nothing was sent to it.',
   refused: 'This remote was not asked to learn, and nothing but reads was sent to it.',
@@ -438,10 +437,10 @@ function fileLearner(transport: Transport): Learner {
       run.line(openingPingWasResent(transport)
         ? 'the first opening ping met silence and the second was answered'
         : 'the opening ping was answered at the first try');
-      run.line('a learn opens /ir/ir_cap for reading and reads its answer, then reads its handle once, reads the '
-        + 'reports until a key is pressed at the receiver and a moment after, then sends device control 6 on the '
-        + 'handle and reads until f0 70, then closes the handle and reads its answer; nothing else is sent while the '
-        + 'session is open');
+      run.line('a learn opens /ir/ir_cap for reading and waits up to 40 s for a size of 0, reads its handle once and '
+        + 'waits for its reply and ten reports, pauses a second, sends device control 6 and reads until f0 70 for up '
+        + 'to 30 s, then closes the handle and waits up to 30 s, as Logitech\'s client does; an answer that fails its '
+        + 'check ends the learn with nothing more sent, and a wait that runs out is followed by the rest');
 
       return {
         firmware,
@@ -501,8 +500,8 @@ function touchLearner(transport: Transport): Learner {
         : 'the opening ping was answered at the first try');
       run.line('a learn opens /ir/ir_cap for reading and waits up to 40 s for a size of 0, reads its handle once and '
         + 'waits for its reply and ten reports, pauses a second, sends device control 6 and reads until f0 70 for up '
-        + 'to 30 s, then closes the handle and waits up to 30 s; a wait that runs out or an answer that fails its '
-        + 'check ends the learn with nothing more sent, as Logitech\'s client does');
+        + 'to 30 s, then closes the handle and waits up to 30 s, as Logitech\'s client does; an answer that fails its '
+        + 'check ends the learn with nothing more sent, and a wait that runs out is followed by the rest');
 
       return {
         firmware,
@@ -1171,18 +1170,6 @@ async function agreeUnobserved(
         });
       }
 
-      // A session its dialect gave up past those endings, a Harmony Touch's wait for a press run out, ends the learn
-      // too: Logitech's client starts no further session, and the capture file was left open.
-      if (result.session?.abandoned !== undefined) {
-        sessions.push({ result });
-        run.line(`the session was given up (${result.session.abandoned}), so no further session is started`);
-
-        return ended({
-          result: 'learn-screen-left',
-          message: AGREED_MESSAGES['learn-given-up'],
-        });
-      }
-
       if (outcome.result === 'captured' && result.capture !== undefined) {
         const capture = result.capture;
 
@@ -1284,8 +1271,6 @@ const AGREED_MESSAGES = {
     + 'Ready to learn until it is taken off the cable.',
   'learn-file-left': 'The remote did not answer the end of the learn, so no further press was asked for; take it off '
     + 'the cable before the next learn.',
-  'learn-given-up': 'Nothing whole was heard while the learn waited, so it was given up with nothing more sent; take '
-    + 'the remote off the cable before the next learn.',
 } as const;
 
 /** A disconnect in one sentence, as a run's refusal and the journal say it. */

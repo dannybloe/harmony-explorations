@@ -331,9 +331,11 @@ test('with both switches set, a learn tells its caller each phase, what to do, e
     'identify',
     'waiting',
     'wait',
+    // The session listens once the two packets Logitech's client's start takes have come.
+    'heard',
     'heard',
     'listening',
-    ...Array(reports - 1).fill('heard'),
+    ...Array(reports - 2).fill('heard'),
     'stopping',
     'answer',
     'outcome',
@@ -495,9 +497,11 @@ test('with both switches set, a learn names start learn and stop learn as phases
     'answer',
     'waiting',
     'wait',
+    // The session listens once the two packets Logitech's client's start takes have come.
+    'heard',
     'heard',
     'listening',
-    ...Array(reports - 1).fill('heard'),
+    ...Array(reports - 2).fill('heard'),
     'stopping',
     'answer',
     'stop-learn',
@@ -931,7 +935,7 @@ const FILE_AGREED = `
           if (event.kind === 'session' && event.event.kind === 'outcome') events.push(event.session + ': ' + event.event.outcome.result);
           if (event.kind === 'outcome') events.push('outcome: ' + event.outcome.result);
         },
-        session: fake.QUICK,
+        session: { ...fake.QUICK, ...(extra.session ?? {}) },
         pressAfterMs: 1,
       });
     } catch (error) {
@@ -1045,7 +1049,11 @@ test('with both switches set, a Harmony 300 that is another unit, another model 
 test('with both switches set, a Harmony 300 whose close of /ir/ir_cap goes unanswered starts no further session, and the person is told to unplug it rather than of a screen it has not got', () => {
 
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${FILE_AGREED}
-    console.log(JSON.stringify(await fileAgreed([press(0x08), press(0x08)], { learner: { answersClose: false } })));
+    // The close is waited for the client's thirty seconds, on a clock that moves a second a reading, so the session's
+    // other waits are given in the same seconds.
+    let clock = 0;
+    const session = { now: () => (clock += 1000), waitMs: 60_000, listenMs: 2_000, stopWaitMs: 30_000 };
+    console.log(JSON.stringify(await fileAgreed([press(0x08), press(0x08)], { learner: { answersClose: false }, session })));
   `);
 
   const result = JSON.parse(output) as FileAgreed;
@@ -1226,7 +1234,7 @@ test('with both switches set, a Harmony Touch learns a code from two presses tha
 
 });
 
-test('with both switches set, a Touch\'s wait for a press that runs out ends the learn with no stop, no close and no further session', () => {
+test('with both switches set, a Touch\'s wait for a press that runs out is stopped and closed, and the press is asked for again', () => {
 
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${TOUCH_AGREED}
     console.log(JSON.stringify(await touchAgreed([[], press(0x08), press(0x08)])));
@@ -1234,9 +1242,10 @@ test('with both switches set, a Touch\'s wait for a press that runs out ends the
 
   const result = JSON.parse(output) as FileAgreed;
 
-  assert.equal(result.outcome?.['result'], 'learn-screen-left');
-  assert.match(String(result.outcome?.['message']), /given up with nothing more sent/);
-  assert.deepEqual(result.log, [...TOUCH_JUDGED, 'open /ir/ir_cap', 'start']);
+  // Logitech's client's runner sends the rest of its template after a command that timed out, the device control and
+  // the close, and the learn screen starts another learn; so the silent session ends as any nothing heard does.
+  assert.deepEqual(result.events, ['1: nothing-heard', '2: captured', '3: captured', 'outcome: agreed']);
+  assert.deepEqual(result.log, [...TOUCH_JUDGED, ...FILE_SESSION, ...FILE_SESSION, ...FILE_SESSION]);
 
 });
 

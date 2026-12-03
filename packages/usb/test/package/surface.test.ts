@@ -54,11 +54,12 @@ const TYPES = [
  */
 const WRITE_VALUES = [
   'ADOPTED_FILE_WRITE_MODELS', 'AGREE_CARRIER_SHARE', 'AGREE_SHARE', 'AGREE_US', 'BlockWriteError',
-  'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE', 'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON',
+  'CALIBRATION_TOLERANCE', 'CONFIG_REGION_BASE', 'FEWEST_FLASHES_OF_A_CODE', 'FILE_FAMILY_UNITS', 'FILE_LEARN_WAITS',
+  'FILE_RECORD_READ_ON',
   'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_FILE_PATH', 'LEARN_FILE_STOP', 'LEARN_MOST_PRESSES',
   'LEARN_MOST_SESSIONS', 'LEARN_REPORT',
   'LEARN_UNITS', 'LONGEST_PERIOD_US', 'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE',
-  'PRESS_AFTER_MS', 'TOUCH_LEARN_WAITS',
+  'PRESS_AFTER_MS',
   'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'capturesAgree',
   'carriesOurRecord', 'chunksFor', 'commandLearnDialect', 'decodeLearnReport', 'failureLine', 'fileLearnDialect',
   'firstDifference', 'firstFileLearnSequence', 'firstFrame',

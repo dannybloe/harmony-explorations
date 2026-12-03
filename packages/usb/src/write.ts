@@ -101,7 +101,7 @@ export type {
 export {
   LEARN_FILE_PATH,
   LEARN_FILE_STOP,
-  TOUCH_LEARN_WAITS,
+  FILE_LEARN_WAITS,
   fileLearnDialect,
   firstFileLearnSequence,
   touchLearnDialect,

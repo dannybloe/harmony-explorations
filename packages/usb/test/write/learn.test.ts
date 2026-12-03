@@ -184,6 +184,7 @@ import {
   CALIBRATION_TOLERANCE,
   LearnError,
   captureOfReports,
+  commandLearnDialect,
   decodeLearnReport,
   isLearnStopAnswer,
   runLearnSession,
@@ -506,6 +507,93 @@ test('a session in which nothing is heard is stopped, by the stop and by nothing
 
   assert.equal(session.ending, 'nothing heard');
   assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
+
+});
+
+/**
+ * The fake's transport, with the moment on a clock kept for each request written. The clock moves `step` milliseconds
+ * a reading, or `after` once that many requests have been written, so a wait of hours can follow one of seconds.
+ */
+function clocked(fake: ReturnType<typeof learner>, step: number, after?: { writes: number; step: number }) {
+
+  let clock = 0;
+  const sentAt: number[] = [];
+
+  const transport = {
+    ...fake.transport,
+    write: async (report: Uint8Array) => {
+      await fake.transport.write(report);
+      sentAt.push(clock);
+    },
+  };
+
+  const now = (): number => {
+    clock += after !== undefined && sentAt.length >= after.writes ? after.step : step;
+    return clock;
+  };
+
+  return { transport, now, sentAt };
+
+}
+
+test('with no waits given a session keeps Logitech\'s client\'s: twenty seconds for start learn and for the stop, and the press until it is cancelled', async () => {
+
+  // Start learn unanswered: given up after twenty seconds.
+  const silent = learner({ answersStartLearn: false });
+  const entry = clocked(silent, 1_000);
+  const unanswered = await runLearnSession(entry.transport, { pollMs: 0, now: entry.now });
+
+  assert.equal(unanswered.ending, 'start unanswered');
+  assert.ok(entry.now() >= 20_000 && entry.now() < 25_000, 'start learn was waited for twenty seconds');
+
+  // Nothing pressed: the stop goes after 10,000,000 milliseconds, the client's wait for the read, and not before.
+  const idle = learner();
+  const press = clocked(idle, 1_000, { writes: 2, step: 100_000 });
+  await runLearnSession(press.transport, { pollMs: 0, now: press.now });
+
+  assert.deepEqual(idle.log, ['start learn', 'start', 'stop', 'stop learn']);
+  assert.ok(press.sentAt[2]! >= 10_000_000 && press.sentAt[2]! < 10_500_000, `the stop at ${press.sentAt[2]}`);
+
+  // A stop left unanswered: stop learn follows twenty seconds after it.
+  const deaf = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0)), answersStop: false });
+  const stop = clocked(deaf, 1_000);
+  await runLearnSession(stop.transport, { pollMs: 0, listenMs: 0, now: stop.now });
+
+  const between = stop.sentAt[3]! - stop.sentAt[2]!;
+
+  assert.deepEqual(deaf.log, ['start learn', 'start', 'stop', 'stop learn']);
+  assert.ok(between >= 20_000 && between < 25_000, `stop learn ${between} ms after the stop`);
+
+});
+
+test('the command protocol\'s stop waits for the two packets the client\'s start takes, and no more', async () => {
+
+  const atHeard = async (readsReports?: number): Promise<number> => {
+    const fake = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0)) });
+    const dialect = readsReports === undefined ? commandLearnDialect(true) : { ...commandLearnDialect(true), readsReports };
+    let read = 0;
+    let count = -1;
+
+    await runLearnSession(fake.transport, {
+      ...QUICK,
+      listenMs: 0,
+      dialect,
+      onReport: (report: Uint8Array) => {
+        if (report[0] === 0x90) read += 1;
+      },
+      onStep: (step: string) => {
+        if (step === 'heard') count = read;
+      },
+    });
+
+    return count;
+  };
+
+  assert.equal(commandLearnDialect(true).readsReports, 2);
+  assert.equal(await atHeard(), 2);
+
+  // The control: a dialect waiting for one report is heard after the first.
+  assert.equal(await atHeard(1), 1);
 
 });
 
