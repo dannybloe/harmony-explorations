@@ -343,10 +343,45 @@ test('a first word shorter than a cycle, as the bench Harmony 650 reports it, is
 
 });
 
-test('a first flash of a single edge measures no carrier and is refused', () => {
+test('a first flash of fewer than three edges after its first is refused, as Logitech\'s client refuses it', () => {
 
-  // The firmware's spelling of it: its threshold twice and then 1.
-  assert.throws(() => captureOfReports(decoded(reportsOf([60, 60, 1, 4000, 560]))), /single edge/);
+  // The firmware's spelling of a single edge: its threshold twice and then 1.
+  assert.throws(() => captureOfReports(decoded(reportsOf([60, 60, 1, 4000, 560]))), /fewer than the three/);
+
+  // Two edges after the first, the cycle measured over one gap past the first cycle: the client asks for a third word
+  // over 2, so it is refused too.
+  assert.throws(() => captureOfReports(decoded(reportsOf([26, 52, 2, 4000, 560]))), /counted 2 edges/);
+
+  // The control: the same cycle over three edges after the first is a carrier.
+  assert.equal(captureOfReports(decoded(reportsOf([26, 78, 3, 4000, 560]))).carrierHz, 38462);
+
+});
+
+test('the carrier\'s three words are the first report\'s: a first report that holds fewer is refused, whatever follows it', () => {
+
+  const words = streamOf(FIRST_CYCLE, EDGES, NEC, 0);
+
+  assert.throws(() => captureOfReports(decoded(reportsOf(words, [2, 30]))), /first learn report brought 2 words/);
+
+  // The control: the same words with the three in the first report make the code.
+  assert.deepEqual(captureOfReports(decoded(reportsOf(words, [3, 30]))).durations, NEC);
+
+});
+
+test('without a sequence given, the first report\'s own is taken, as Logitech\'s client takes it, and every later one must follow', () => {
+
+  // Reports numbered from 5, as a remote whose counter ran on would number them.
+  const reports = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0), [10]).map((report, at) => {
+    const renumbered = Uint8Array.from(report);
+    renumbered[1] = (((5 + at) % 16) << 4) | (renumbered[1]! & 0x0f);
+    return renumbered;
+  });
+
+  assert.deepEqual(captureOfReports(decoded(reports)).durations, NEC);
+
+  // Held to 0, the first is out of sequence; and a later one out of order is refused either way.
+  assert.throws(() => captureOfReports(decoded(reports), { firstSequence: 0 }), /carries sequence 5 where 0 was due/);
+  assert.throws(() => captureOfReports(decoded([reports[0]!, reports[2]!])), /a report is missing/);
 
 });
 
@@ -355,6 +390,10 @@ test('a missing report or missing words refuse the capture rather than shift wha
   const reports = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0), [10]);
 
   assert.throws(() => captureOfReports(decoded([reports[0]!, reports[2]!])), /a report is missing/);
+
+  // The first report lost cannot be seen by its sequence, which is taken as given; it is refused by the carrier's
+  // words, which the second report does not open on.
+  assert.throws(() => captureOfReports(decoded(reports.slice(1))), /does not open on the carrier/);
 
   const missed = Uint8Array.from(reports[1]!);
   missed[1] = (missed[1]! & 0xf0) | 1;
@@ -990,7 +1029,7 @@ test('a committed run against the fake learner is refused by the rail in the shi
 
   // The rail sits in `HarmonyRemote`, not on the transport, so an unguarded fake meets it as a remote would. The run
   // that comes back with the code it heard is `learnrail.test.ts`'s, with the switches set.
-  const { transport, log } = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [2, 9]) });
+  const { transport, log } = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [3, 9]) });
   const result = await learnOneCode({
     unit: 'h650',
     permittedUnit: UNIT,

@@ -45,7 +45,8 @@
  * And from the firmware, read before and already in `reference/architectures/harmony-touch/api/names.md`: the program
  * sends the code with the first report numbered 0 and pads with reports of no words to sequence 10. That is where the
  * Touch differs from the Harmony 300 and 350, whose first report carries the read reply's high nibble plus one, 9 for
- * a reply of `0x80`; `filelearn.test.ts` holds that, and the control below holds that the two are not interchangeable.
+ * a reply of `0x80`; `filelearn.test.ts` holds that. A learn reads both from the first report's own sequence, as the
+ * client does, and a test below holds that the two numberings differ all the same.
  *
  * **Negative results**: the client sends no ping, no identity read and nothing on the request channel around a learn;
  * its waits are the only timing it imposes; and nothing in it reads what the remote shows during the learn.
@@ -144,23 +145,25 @@ test('the reports are numbered from 0 whatever sequence the read\'s reply carrie
 
 });
 
-test('the control: a remote answering as a Harmony 300 does is refused by the Touch\'s dialect, and the Touch by the 300\'s', async () => {
+test('a Touch\'s reports from 0 and a Harmony 300\'s from 9 make the same code as a learn reads them, and each held to the other\'s start is refused', async () => {
 
-  // The 300 numbers its reports on from the read's reply, 9 for 0x80.
   const as300 = fileLearner({ heard: PRESSED });
-  const read300 = await runLearnSession(as300.channel, { ...QUICK, dialect: touchLearnDialect() });
+  const read300 = await runLearnSession(as300.channel, { ...QUICK, dialect: fileLearnDialect() });
+  const asTouch = fileLearner({ touch: true, heard: PRESSED });
+  const readTouch = await runLearnSession(asTouch.channel, { ...QUICK, dialect: touchLearnDialect() });
 
+  // As a learn reads them, from the first report's own sequence, as Logitech's client does for all three models.
+  assert.deepEqual(captureOfReports(read300.reports).durations, NEC);
+  assert.deepEqual(captureOfReports(readTouch.reports).durations, NEC);
+
+  // The controls: held to the sequence the other model's dialect records, each is refused, so the two numberings
+  // differ and the reader is not passing anything whatever its number.
   assert.throws(
-    () => captureOfReports(read300.reports, { firstSequence: read300.firstSequence }),
+    () => captureOfReports(read300.reports, { firstSequence: readTouch.firstSequence }),
     (error: unknown) => error instanceof LearnError && /carries sequence 9 where 0 was due/.test(error.message),
   );
-
-  // And the other way round: the Touch's reports read by the 300's dialect, which expects 9.
-  const asTouch = fileLearner({ touch: true, heard: PRESSED });
-  const readTouch = await runLearnSession(asTouch.channel, { ...QUICK, dialect: fileLearnDialect() });
-
   assert.throws(
-    () => captureOfReports(readTouch.reports, { firstSequence: readTouch.firstSequence }),
+    () => captureOfReports(readTouch.reports, { firstSequence: read300.firstSequence }),
     (error: unknown) => error instanceof LearnError && /carries sequence 0 where 9 was due/.test(error.message),
   );
 

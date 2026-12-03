@@ -32,8 +32,10 @@
  * 2. **The file protocol's numbering is worked out again.** On the 300 and the 350 the learn reports do not count from
  *    0: the counter runs on from the sequence byte of the reply to the read that starts the session,
  *    `firstFileLearnSequence`. Each session filed that reply among its reports, so the first report's number is worked
- *    out here by the dialect the learn ran with, `fileLearnDialect`, and comes to 9 in all four sessions. Its control:
- *    the same reports counted from 0, as on the command protocol, are refused in all four, the first report out of
+ *    out here by the dialect the learn ran with, `fileLearnDialect`, and comes to 9 in all four sessions, the number
+ *    the remote put on each first report. A learn reads the reports from that first report's own number, as
+ *    Logitech's client does, so the dialect's working is checked against the remote here and not by the learn. Its
+ *    control: the same reports held to 0, as on the command protocol, are refused in all four, the first report out of
  *    sequence, so no capture is made.
  * 3. **The unit and its build**, as the journal wrote them when the run opened the remote, firmware and skin, are the
  *    run's and every session's: the 600 on 0.2 with skin 71, the 700 on 2.8 with skin 66, the 665 on 0.5 with skin 75,
@@ -91,6 +93,7 @@ import {
   AGREE_US,
   FRAME_GAP_US,
   capturesAgree,
+  decodeLearnReport,
   firstFrame,
   keptOf,
   type LearnCapture,
@@ -307,13 +310,10 @@ function placesApart(one: LearnCapture, other: LearnCapture): number[] {
 
 }
 
-/** Each press's capture, by its press number, judged again from its reports over the protocol the learn ran over. */
-function capturesOf(
-  run: FiledRun,
-  protocol: LearnProtocol,
-): Map<number, LearnCapture> {
+/** Each press's capture, by its press number, judged again from its reports as a learn judges them. */
+function capturesOf(run: FiledRun): Map<number, LearnCapture> {
 
-  const captured = sessionsOf(run, protocol).filter((one) => one.result === 'captured');
+  const captured = sessionsOf(run).filter((one) => one.result === 'captured');
 
   return new Map(captured.map((one) => [one.press!, one.capture!]));
 
@@ -325,7 +325,7 @@ for (const expected of RUNS) {
     + 'learn reports come out of its reports as filed and as the journal counted them', lab.skipWithoutLab(), () => {
 
     const run = runNamed(expected.lab);
-    const sessions = sessionsOf(run, expected.protocol);
+    const sessions = sessionsOf(run);
 
     assert.equal(run.unit, expected.unit);
     assert.deepEqual(sessions.map((one) => one.result), expected.sessions);
@@ -381,7 +381,7 @@ for (const expected of RUNS) {
   lab.skipWithoutLab(), () => {
 
     const run = runNamed(expected.lab);
-    const captures = capturesOf(run, expected.protocol);
+    const captures = capturesOf(run);
     const [first, second] = expected.agreed;
     const one = captures.get(first)!;
     const two = captures.get(second)!;
@@ -436,7 +436,7 @@ test('the Harmony 600\'s second press caught one frame of 33 flashes and pauses,
   + 'person was asked once more', lab.skipWithoutLab(), () => {
 
   const expected = RUNS[0]!;
-  const captures = capturesOf(runNamed(expected.lab), expected.protocol);
+  const captures = capturesOf(runNamed(expected.lab));
   const journal = journalOf(expected);
   const second = captures.get(2)!;
 
@@ -492,9 +492,17 @@ lab.skipWithoutLab(), () => {
       expected.model,
     );
 
-    // Counted from 0, as on the command protocol, the first learn report is out of sequence in every session, so no
-    // capture is made: the numbering is what lets the reports through, not something any count would pass.
-    const fromZero = records.map((record) => judged(record));
+    // A learn reads the reports from the first one's own sequence, as Logitech's client does; the dialect's working
+    // and the remote's numbering agree on every session.
+    assert.deepEqual(
+      records.map((record) => learnReportsOf(record).map(decodeLearnReport)[0]?.sequence),
+      firstSequences,
+      expected.model,
+    );
+
+    // Held to 0, as on the command protocol, the first learn report is out of sequence in every session, so no capture
+    // is made: the numbering is checked, not something any count would pass.
+    const fromZero = records.map((record) => judged(record, 0));
 
     const refused = records.map(() => ({
       result: 'not-captured',
@@ -566,7 +574,7 @@ test('the control: the seven kept Channel Ups agree with each other, and with no
     assert.deepEqual(byPlace, Array.from({ length: 14 }, () => [32, 33, 34]));
 
     // The 600's press of one frame agrees with none of the seven.
-    const single = capturesOf(runNamed(RUNS[0]!.lab), RUNS[0]!.protocol).get(2)!;
+    const single = capturesOf(runNamed(RUNS[0]!.lab)).get(2)!;
 
     assert.deepEqual(channelUps.map((one) => capturesAgree(single, one).agree), Array.from({ length: 7 }, () => false));
 

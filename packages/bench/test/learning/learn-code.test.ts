@@ -157,7 +157,8 @@ test('with both switches set, a committed run through the guarded transport file
         import { learnAndFile } from '${RUN.replaceAll('\\', '/')}';
         import * as fake from '${fake}';
         import { guardMutations } from '${internal}';
-        const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
+        // The carrier's three words in the first report, as the firmware appends them and the client reads them.
+        const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [3, 9]);
         const learner = fake.learner({ heard });
         const filed = await learnAndFile({
           unit: 'h650',

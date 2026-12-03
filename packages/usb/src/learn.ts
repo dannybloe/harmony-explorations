@@ -172,9 +172,11 @@ const PIECE = 0x8000;
 /** What `captureOfReports` is told beside the reports. */
 export interface CaptureOptions {
   /**
-   * The sequence the first report carries, 0 unless given: 0 on the command protocol, where the session's start clears
-   * the counter, and on the file protocol the number `firstFileLearnSequence` takes from the read's reply, since there
-   * the counter runs on from the protocol's own. A session states it, `LearnSession.firstSequence`.
+   * The sequence the first report is held to. **When not given, the first report's own**, as Logitech's client takes
+   * it, and every later one must follow on from it; a learn takes it so. Given, the first report must carry it too: 0
+   * on the command protocol, where the session's start clears the counter, and on the file protocol the number
+   * `firstFileLearnSequence` takes from the read's reply, since there the counter runs on from the protocol's own. A
+   * session states that number, `LearnSession.firstSequence`, for a caller that holds the remote to it.
    */
   readonly firstSequence?: number | undefined;
 }
@@ -198,9 +200,18 @@ export interface CaptureOptions {
  *   pieces, and they say how long the quiet lasted.
  *
  * **Refused**, each with its reason: a report out of sequence, which means one was lost; a report whose missed
- * nibble is not 0, which means words were; a stream that does not open on the carrier's three words, which means
- * the receiver caught the code after its start or heard something else first; a first flash of a single edge, which
- * measures no carrier; and a pause that comes out negative.
+ * nibble is not 0, which means words were; a first report that does not hold the carrier's three words, or a stream
+ * that does not open on them, which means the receiver caught the code after its start or heard something else
+ * first; a first flash of fewer than three edges after its first; and a pause that comes out negative.
+ *
+ * **Where Logitech's client draws the same lines**, read in its teach parser, MyHarmony decompiled, search terms
+ * `ProcessCalibration` and `DS6002`: it takes the first report's sequence as given and refuses a later one that does
+ * not follow, or any report whose missed nibble is not 0; it reads the first report's first three words as the carrier
+ * and refuses a first report that leaves it without them; and it refuses a third word under 3 and a span no longer
+ * than the first word. So a lost first report, which the client cannot see by its sequence, is refused here by the
+ * carrier's words, as it is there. What this reader refuses beyond the client's, a first word longer than a cycle, a
+ * cycle slower than `LONGEST_PERIOD_US` and a pause that comes out negative, the client leaves to Logitech's service
+ * or passes over.
  */
 export function captureOfReports(
   reports: readonly LearnReport[],
@@ -209,7 +220,8 @@ export function captureOfReports(
 
   if (reports.length === 0) throw new LearnError('the session brought no learn report: nothing was heard');
 
-  const first = options.firstSequence ?? 0;
+  // The first report's own sequence unless the caller holds it to one, as the client takes it.
+  const first = options.firstSequence ?? (reports[0] as LearnReport).sequence;
 
   reports.forEach((report, at) => {
     const due = (first + at) % 16;
@@ -227,16 +239,23 @@ export function captureOfReports(
     }
   });
 
-  const words = reports.flatMap((report) => [...report.words]);
+  // The carrier's three words are the first report's, as the client reads them; a first report without them is not
+  // the start of a capture.
+  const opening = (reports[0] as LearnReport).words.length;
 
-  if (words.length < 3) {
-    throw new LearnError(`the session brought ${words.length} words, fewer than the carrier's three`);
+  if (opening < 3) {
+    throw new LearnError(`the first learn report brought ${opening} words, fewer than the carrier's three`);
   }
 
+  const words = reports.flatMap((report) => [...report.words]);
   const [firstCycle, span, edges] = words as [number, number, number];
 
-  if (edges < 2) {
-    throw new LearnError('the first flash carried a single edge, so it measures no carrier');
+  // Three edges after the first at least, as the client asks of the third word: a cycle measured over a single gap
+  // after the first cycle is not believed, and the firmware's spelling of a single edge, its threshold twice and 1, is
+  // refused with it.
+  if (edges < 3) {
+    throw new LearnError(`the first flash counted ${edges} edges after its first, fewer than the three a carrier `
+      + 'is measured over');
   }
 
   // The first word is believed when it is no longer than about one cycle of the carrier the flash's span over its

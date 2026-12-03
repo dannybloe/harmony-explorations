@@ -152,14 +152,19 @@ test('a file protocol session sends the open, one read, the device control and t
 
 });
 
-test('the same reports read as the command protocol\'s, from sequence 0, are refused as a report missing', async () => {
+test('the same reports held to the command protocol\'s sequence 0 are refused as a report missing, and read from their own first make the code', async () => {
 
   const fake = fileLearner({ heard: PRESSED });
   const session = await runLearnSession(fake.channel, { ...QUICK, dialect: fileLearnDialect() });
 
-  // The control: the option is what makes them a capture, not anything else about them.
-  assert.throws(() => captureOfReports(session.reports), (error: unknown) =>
+  // The control: the sequence held to is what refuses them, not anything else about them.
+  assert.throws(() => captureOfReports(session.reports, { firstSequence: 0 }), (error: unknown) =>
     error instanceof LearnError && /carries sequence 9 where 0 was due/.test(error.message));
+
+  // And as a learn reads them, from the first report's own sequence, as Logitech's client does: the 9 the dialect
+  // worked out from the read's reply is the 9 the remote put on its first report.
+  assert.equal(session.reports[0]?.sequence, session.firstSequence);
+  assert.deepEqual(captureOfReports(session.reports).durations, NEC);
 
 });
 

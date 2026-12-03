@@ -210,7 +210,8 @@ test('with both switches set, the four reports pass on a build the rail names on
 test('with both switches set, a committed run through the guarded transport sends the two reports and comes back with the code', () => {
 
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
-    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
+    // The carrier's three words in the first report, as the firmware appends them and Logitech's client reads them.
+    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [3, 9]);
     const learner = fake.learner({ heard });
     const passed = [];
     const counting = {
@@ -410,7 +411,8 @@ test('with both switches set, a disconnect is an outcome with its moment, in wor
 test('with both switches set, a committed run sends start learn, the session and stop learn through the guarded transport, and comes back with the code', () => {
 
   const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
-    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
+    // The carrier's three words in the first report, as the firmware appends them and Logitech's client reads them.
+    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [3, 9]);
     const learner = fake.learner({ heard });
     const passed = [];
     const counting = {
