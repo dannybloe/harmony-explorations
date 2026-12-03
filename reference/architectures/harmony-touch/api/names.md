@@ -279,12 +279,15 @@ cable[^r-touch-learn]:
   too is not known;
 * it then sends them at once: a report of the three carrier words with sequence 0, the rest thirty words a report
   counting up from 1, and **reports with no words until the sequence reaches 10**, so a read is answered with at
-  least eleven reports, the count Logitech's client waits for[^r-client-learn-touch].
+  least eleven reports. Logitech's client's read waits for eleven packets, the read's own reply and ten reports, and
+  reads any after them while it waits for its stop's answer[^r-client-learn-touch]. This said eleven reports were the
+  count the client waits for<!--superseded-->, where its eleven packets count the reply too.
 
 **So the first report carries sequence 0 here, where on the Harmony 300 and 350 it follows the read reply's**,
 [learning a code](../../../usb-protocol/file-protocol.md#learning-a-code). What ends the capture thread, whether the
 read's own reply comes before the reports, and what device control `0x06` does on this name are not
-read[^unchecked].
+read[^unchecked]. Logitech's client expects the reply first: it checks the read's first packet as the reply and gives
+the learn up when it is not, [the Touch's learning](../../../remotes/harmony-touch/usb.md#learning-a-code)[^r-client-learn-touch].
 
 ### `/fw/otaupdate`, which takes a firmware package
 
@@ -322,4 +325,4 @@ library takes. Whether the write verifies or bounds the package is not read, onl
 [^t-touch-host]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_host.py)
 [^t-touch-recovery]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_recovery.py)
 [^r-touch-learn]: Read in the firmware. The native program `usr/bin/hal` of the production package, build 4.15.330: `/ir/ir_cap`'s table entry fills slots 0, 5 and 8 with `0x182C0`, `0x18350` and `0x18280`; the capture at `0x17CA8` starts a thread, waits for it and writes three words and then two for each flash through `0x170DC`, a time past sixteen bits in `0x8000` pieces; slot 5, from `0x18350`, sends the report of three words, then the rest thirty words a report with the sequence in the high nibble counting from 1, then reports of no words until the sequence reaches 10.
-[^r-client-learn-touch]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 99, the Harmony Touch: a read of the handle waiting for eleven packets.
+[^r-client-learn-touch]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 99, the Harmony Touch: a read of the handle waiting for eleven packets, the first checked as the read's reply, and its learn action, which drops that first packet; the device control's packets, read until `F070`, go to the same action.

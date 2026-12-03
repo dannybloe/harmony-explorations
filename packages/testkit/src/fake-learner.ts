@@ -317,6 +317,25 @@ export const FILE_LEARN_HANDLE = 3;
 const STOP = 0x06;
 
 /**
+ * The words of a press as a Harmony Touch sends them, by the reference: the three carrier words in a report of
+ * sequence 0, the rest thirty a report counting up from 1, then reports with no words until the sequence reaches 10;
+ * nothing at all when nothing was heard.
+ */
+export function touchReportsOf(words: readonly number[]): Uint8Array[] {
+
+  if (words.length === 0) return [];
+
+  const out = [learnReport(0, words.slice(0, 3))];
+
+  for (let at = 3; at < words.length; at += 30) out.push(learnReport(out.length, words.slice(at, at + 30)));
+
+  while (out.length <= 10) out.push(learnReport(out.length, []));
+
+  return out;
+
+}
+
+/**
  * The firmware's sequence counter `0x33B` across the start of a learn over the file protocol, step by step as the
  * reading has it: the read's reply carries `reply`; the start keeps the high nibble and sets the low nibble to `0xF`;
  * the read path adds one and puts `0x80` in its place past `0xBF`. Written out apart from `firstFileLearnSequence`,
@@ -340,6 +359,34 @@ export function fileLearnSysinfo(options: { readonly skin?: number; readonly bui
   return `arch 10\nskin ${(options.skin ?? 0x4f).toString(16)}\nfw_ver ${options.build ?? '1.4.0'}\nlink_packet_length 64\n`;
 }
 
+/** A made up serial of a Harmony Touch, for its identity file and the unit record made from it. */
+export const TOUCH_SERIAL = 'FAKE0042';
+
+/**
+ * The identity file of a Harmony Touch as the fake file learner serves it with `touch`: architecture 17, skin 99,
+ * product `0xc12b`, build 4.15.330, packets of 64 bytes and `TOUCH_SERIAL`, each field changed or, given undefined,
+ * left out by `changes`.
+ */
+export function touchLearnSysinfo(changes: Record<string, string | undefined> = {}): string {
+
+  const fields: Record<string, string | undefined> = {
+    arch: '0x11',
+    skin: '0x63',
+    usb_vendor_id: '0x046d',
+    usb_product_id: '0xc12b',
+    fw_ver: '4.15.330',
+    link_packet_length: '64',
+    serial_number: TOUCH_SERIAL,
+    ...changes,
+  };
+
+  return Object.entries(fields)
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `${name} ${value}`)
+    .join('\n');
+
+}
+
 /**
  * A Harmony 300 or 350 on 1.4 as far as a learn over the file protocol goes, answering as the reading in
  * `packages/usb/test/write/filelearn.test.ts` says: a bare ping; an open for reading of `/sys/sysinfo` or `/sys/guid`,
@@ -356,6 +403,19 @@ export function fileLearnSysinfo(options: { readonly skin?: number; readonly bui
  *
  * `writes` keeps every report it was sent, as sent, and `log` what each was, in words: `ping`, `open <path>`,
  * `read <path>`, `close <path>`, `open /ir/ir_cap`, `start`, `stop` and `close /ir/ir_cap`.
+ *
+ * **With `touch` it is a Harmony Touch on 4.15.330 instead**, as far as the reference and Logitech's client state
+ * one, `reference/architectures/harmony-touch/api/names.md`, "`/ir/ir_cap`, which learns a code", and
+ * `reference/remotes/harmony-touch/usb.md`, "Learning a code": the identity file `touchLearnSysinfo()` and no
+ * `/sys/guid`, which a Touch refuses; the read's reply first, which the client checks the read's first packet for;
+ * then the code at once, the three carrier words in a report of sequence 0, thirty words a report after it, and
+ * reports with no words until the sequence reaches 10; the stop answered `0xF0 0x70`, which the client reads to. What a
+ * Touch sends when the stop comes before anything was heard is not stated by either, so the fake answers the stop and
+ * sends nothing before it.
+ *
+ * The rest change one answer each, to test what the client does on it: `openSize`, the size the open of `/ir/ir_cap`
+ * states, 0 unless given; `refuseRead`, the read's reply with the error marker and no reports; `reportBeforeReply`, the
+ * first learn report sent before the read's reply; `answersStop` false, the stop left unanswered.
  */
 export function fileLearner(options: {
   readonly heard?: readonly number[];
@@ -365,21 +425,34 @@ export function fileLearner(options: {
   readonly replySequence?: number;
   readonly refuseOpen?: boolean;
   readonly answersClose?: boolean;
+  readonly touch?: boolean;
+  readonly openSize?: number;
+  readonly refuseRead?: boolean;
+  readonly reportBeforeReply?: boolean;
+  readonly answersStop?: boolean;
 } = {}) {
 
   const {
     replySequence = 0x80,
     refuseOpen = false,
     answersClose = true,
+    touch = false,
+    openSize = 0,
+    refuseRead = false,
+    reportBeforeReply = false,
+    answersStop = true,
   } = options;
 
   const writes: Uint8Array[] = [];
   const log: string[] = [];
   const queue: Uint8Array[] = [];
+  const sysinfo = options.sysinfo ?? (touch ? touchLearnSysinfo() : fileLearnSysinfo());
   const files = new Map<string, { handle: number; bytes: Uint8Array }>([
-    ['/sys/sysinfo', { handle: 20, bytes: new TextEncoder().encode(options.sysinfo ?? fileLearnSysinfo()) }],
-    ['/sys/guid', { handle: 7, bytes: options.guid ?? UNIT }],
+    ['/sys/sysinfo', { handle: 20, bytes: new TextEncoder().encode(sysinfo) }],
   ]);
+
+  // A Touch refuses `/sys/guid`, so the fake standing for one serves no such file.
+  if (!touch) files.set('/sys/guid', { handle: 7, bytes: options.guid ?? UNIT });
 
   // The file being read, by its handle, and how far; and whether the capture file is open, and read in this session.
   let reading: { path: string; handle: number; bytes: Uint8Array; at: number } | undefined;
@@ -439,7 +512,8 @@ export function fileLearner(options: {
           started = false;
           sessions += 1;
           // Two parameters: the handle, a byte, then the size, a u32.
-          reply([FILE_SERVICE, OPEN, replySequence, 2, 1, FILE_LEARN_HANDLE, 4, 0, 0, 0, 0]);
+          reply([FILE_SERVICE, OPEN, replySequence, 2, 1, FILE_LEARN_HANDLE, 4,
+            (openSize >>> 24) & 0xff, (openSize >>> 16) & 0xff, (openSize >>> 8) & 0xff, openSize & 0xff]);
           return;
         }
 
@@ -454,6 +528,25 @@ export function fileLearner(options: {
         const size = file.bytes.length;
         reply([FILE_SERVICE, OPEN, 0x80 | sequence, 2, 1, file.handle, 4,
           (size >>> 24) & 0xff, (size >>> 16) & 0xff, (size >>> 8) & 0xff, size & 0xff]);
+        return;
+      }
+
+      if (command === READ && learnOpen && handle === FILE_LEARN_HANDLE && !started && touch) {
+        log.push('start');
+        started = true;
+
+        if (refuseRead) {
+          reply([FILE_SERVICE, READ, 0xff, 1, 1, 0x0b]);
+          return;
+        }
+
+        const reports = touchReportsOf(words());
+
+        if (reportBeforeReply && reports.length > 0) queue.push(reports.shift() as Uint8Array);
+
+        reply([FILE_SERVICE, READ, replySequence, 0]);
+        queue.push(...reports);
+
         return;
       }
 
@@ -494,7 +587,7 @@ export function fileLearner(options: {
 
       if (command === DEVCTRL && learnOpen && handle === FILE_LEARN_HANDLE && report[7] === STOP) {
         log.push('stop');
-        reply([0xf0, 0x70]);
+        if (answersStop) reply([0xf0, 0x70]);
         return;
       }
 

@@ -337,6 +337,12 @@ export interface LearnBracketStep {
   request(): Uint8Array;
   /** True for the report that answers the request as it should be answered. */
   answers(report: Uint8Array): boolean;
+  /**
+   * How long the answer is waited for, in milliseconds: `LearnOptions.learnEntryWaitMs` unless given. A dialect that
+   * follows a client's waits step by step states them here, the Harmony Touch's 40 seconds for the open and 30 for the
+   * close.
+   */
+  readonly waitMs?: number;
 }
 
 /**
@@ -355,6 +361,19 @@ export interface LearnBracketStep {
  * * `aside` takes a report that is neither a learn report nor the stop's answer and says whether it is one of the
  *   dialect's own, so that it is not kept with the reports nobody expected, `LearnSession.other`.
  * * `firstSequence` is the sequence the session's first learn report is due to carry, once the dialect knows it.
+ * * `refusesStart` says whether a report read after the start refuses it, so the session gives up there: asked of
+ *   every report before anything else is made of it. Logitech's client checks the first packet after the Harmony
+ *   Touch's read and gives the learn up when it is not the read's reply.
+ * * `givesUp` says that the dialect's client sends nothing more once a wait runs out or the start is refused, where
+ *   this session otherwise sends the stop and stop learn: a wait for a press that runs out, a stop whose answer does
+ *   not come and a refused start end the session there, `LearnSession.abandoned`. Logitech's client does so on a
+ *   Harmony Touch, whose four requests it sends as commands that each end the learn when they time out or fail their
+ *   check. A stop the caller asks for is still sent, with stop learn after it, as that client sends the device control
+ *   and the close after a person cancels.
+ * * `readsReports` is how many learn reports must have come before the listening that leads to the stop begins: 1
+ *   unless given, so the first report is what was heard. Logitech's client reads a Harmony Touch's read reply and ten
+ *   reports before it pauses and sends its stop, so the Touch's dialect says 10, and the stop never comes while the
+ *   reports of the read are still on their way.
  */
 export interface LearnDialect {
   readonly enter?: LearnBracketStep;
@@ -363,6 +382,9 @@ export interface LearnDialect {
   readonly leave?: LearnBracketStep;
   aside?(report: Uint8Array): boolean;
   firstSequence?(): number | undefined;
+  refusesStart?(report: Uint8Array): boolean;
+  readonly givesUp?: boolean;
+  readonly readsReports?: number;
 }
 
 /**
@@ -530,6 +552,12 @@ export interface LearnSession {
    * told it.
    */
   readonly firstSequence?: number;
+  /**
+   * Where a dialect that gives up, `LearnDialect.givesUp`, ended the session with nothing more sent: its start refused,
+   * the wait for a press run out, or the stop's answer not come. Absent when the session ended as any other does. The
+   * remote is then left where the client whose dialect it is leaves it, and nothing here says more.
+   */
+  readonly abandoned?: 'start' | 'waiting' | 'stopping';
 }
 
 /**
@@ -550,6 +578,11 @@ export interface LearnSession {
  * capture file, the start is a read of its handle, the stop is the device control that asks for the end of the file
  * and stop learn is the close. An open refused or unanswered ends the session as start learn unanswered does, with
  * nothing open to close.
+ *
+ * **A dialect may give up where its client gives up**, `LearnDialect.givesUp`: then a refused start, a wait for a press
+ * that runs out and a stop whose answer does not come end the session with nothing more sent, `LearnSession.abandoned`,
+ * where otherwise the stop and stop learn follow. The Harmony Touch's, `touchLearnDialect`, follows Logitech's client
+ * this way; a stop the caller asks for is sent either way, with stop learn after it.
  *
  * **A channel that fails is an ending and not an error.** Wherever the session writes or reads, what the channel
  * throws is caught once and the session resolves with the ending `disconnected` and `LearnDisconnect`; nothing more is
@@ -601,6 +634,9 @@ export async function runLearnSession(
   let disconnect: LearnDisconnect | undefined;
   let stopLearn: LearnSession['stopLearn'];
   let stopLearnRefusal: string | undefined;
+  // Where a dialect that gives up gave up, and whether a report refused the start.
+  let abandoned: LearnSession['abandoned'];
+  let startRefused = false;
 
   const started = now();
   const since = (): number => now() - started;
@@ -673,6 +709,14 @@ export async function runLearnSession(
 
     if (copy === undefined) return false;
 
+    // A report that refuses the start, by the dialect, while a press is waited for: kept as unexpected, and the session
+    // goes no further. Once the stop is sent nothing refuses the start, as a client that sent its stop reads on.
+    if (phase === 'waiting' && dialect.refusesStart?.(copy) === true) {
+      startRefused = true;
+      other.push(copy);
+      return false;
+    }
+
     if (copy[0] === LEARN_REPORT) {
       reports.push(decodeLearnReport(copy));
       return true;
@@ -693,8 +737,9 @@ export async function runLearnSession(
   // else read on the way is kept in `other`, since it is no part of the session's capture.
   const answered = async (step: LearnBracketStep, first: boolean): Promise<boolean> => {
     const sent = now();
+    const waitFor = step.waitMs ?? learnEntryWaitMs;
 
-    while (disconnect === undefined && now() - sent < learnEntryWaitMs) {
+    while (disconnect === undefined && now() - sent < waitFor) {
       const copy = await readOne();
 
       if (copy === undefined) continue;
@@ -737,6 +782,7 @@ export async function runLearnSession(
     ...(stopLearn === undefined ? {} : { stopLearn }),
     ...(stopLearnRefusal === undefined ? {} : { stopLearnRefusal }),
     ...firstSequenceOf(),
+    ...(abandoned === undefined ? {} : { abandoned }),
   });
 
   // Start learn, the "Ready to learn" screen, before anything of the session. Its refusal is thrown as it came, the
@@ -810,11 +856,20 @@ export async function runLearnSession(
   try {
     const opened = now();
 
-    while (disconnect === undefined && reports.length === 0 && !stopAsked() && now() - opened < waitMs) {
+    // The press waited for: the first report, or as many as the dialect's client reads before it moves on.
+    const awaited = dialect.readsReports ?? 1;
+
+    while (
+      disconnect === undefined
+      && !startRefused
+      && reports.length < awaited
+      && !stopAsked()
+      && now() - opened < waitMs
+    ) {
       await take();
     }
 
-    if (disconnect === undefined && reports.length > 0) {
+    if (disconnect === undefined && !startRefused && reports.length >= awaited) {
       options.onStep?.('heard');
       phase = 'listening';
 
@@ -829,6 +884,23 @@ export async function runLearnSession(
   }
 
   if (disconnect !== undefined) return ended('disconnected');
+
+  // A dialect that gives up sends nothing more after a refused start, or after a wait for a press that ran out with
+  // nothing heard and no stop asked for, as its client does: the stop is not sent and stop learn is not either. A
+  // report that would not decode is not a wait run out, since the client reads on past it to its stop, so it takes the
+  // ordinary way below.
+  if (dialect.givesUp === true) {
+    if (startRefused) {
+      abandoned = 'start';
+      return ended('start unanswered');
+    }
+
+    // Reports that came short of the read are a wait run out as well; the record says what came, as heard.
+    if (reports.length < (dialect.readsReports ?? 1) && !stoppedEarly && failure === undefined) {
+      abandoned = 'waiting';
+      return ended(reports.length === 0 ? 'nothing heard' : 'heard');
+    }
+  }
 
   phase = 'stopping';
   options.onStep?.('stopping');
@@ -850,6 +922,15 @@ export async function runLearnSession(
   if (disconnect !== undefined) return ended('disconnected');
 
   options.onStep?.(stopAnswered ? 'stopped' : 'stop unanswered');
+
+  // And a stop left unanswered ends it there too, with no stop learn after it.
+  if (!stopAnswered && dialect.givesUp === true) {
+    abandoned = 'stopping';
+
+    if (failure !== undefined) throw failure;
+
+    return ended('stop unanswered');
+  }
 
   // An unanswered stop means, by the reading, that the session had already ended some other way and the remote is
   // idle, so stop learn is safe to send then too; inside a session it would only end it unanswered.

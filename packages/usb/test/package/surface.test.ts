@@ -58,12 +58,13 @@ const WRITE_VALUES = [
   'FRAME_GAP_US', 'FileWriteError', 'FileWriteStopped', 'LEARN_FILE_PATH', 'LEARN_FILE_STOP', 'LEARN_MOST_PRESSES',
   'LEARN_MOST_SESSIONS', 'LEARN_REPORT',
   'LEARN_UNITS', 'LONGEST_PERIOD_US', 'LearnError', 'LearnRunRefused', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE',
-  'PRESS_AFTER_MS',
+  'PRESS_AFTER_MS', 'TOUCH_LEARN_WAITS',
   'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'captureOfReports', 'capturesAgree',
   'carriesOurRecord', 'chunksFor', 'commandLearnDialect', 'decodeLearnReport', 'failureLine', 'fileLearnDialect',
   'firstDifference', 'firstFileLearnSequence', 'firstFrame',
   'isLearnStopAnswer', 'judgeCurrentContent', 'keptOf', 'learnAgreedCode', 'learnOneCode', 'neighbourBlocks',
-  'notACode', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'transfersFor', 'withEndMarker', 'writeBlock',
+  'notACode', 'readFileWriteFacts', 'reportCount', 'runLearnSession', 'touchLearnDialect', 'transfersFor',
+  'withEndMarker', 'writeBlock',
   'writeFileConfig', 'writeFileFamilyConfiguration',
 ];
 

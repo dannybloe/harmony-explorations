@@ -173,8 +173,12 @@ template for it for the Harmony 300, the Harmony 350 and the Harmony Touch alike
 2. a read of that handle, waiting as long as it takes, in practice for the person to press a key, for eleven
    packets;
 3. device control `0x06` on the handle with the subcommand `0x06`, which the template calls a request for the end
-   of the file, read until a packet opening `0xF0 0x70`;
-4. close.
+   of the file, read until a packet opening `0xF0 0x70`, waiting up to 30 seconds;
+4. close, waiting up to 30 seconds.
+
+Each answer is checked, the open's for a size of 0 and the read's first packet as the read's reply, and a request
+that times out or fails its check ends the learn with nothing more sent; nothing is retried. A person cancelling sends
+the device control and the close[^r-client-learn-file].
 
 **What comes back is the command protocol's learn reports**, [learning infrared](commands.md#learning-infrared):
 the client drops the read's first packet, its reply, and hands every other packet of the read and the device
@@ -219,9 +223,13 @@ remote by that route alone; the read and the close are reads, which the guard pa
 learn this way**, each with a learning receiver,
 [the 300's learning](../remotes/harmony-300/features.md#learning) and
 [the 350's](../remotes/harmony-350/features.md#learning). This paragraph said the remote is sent
-nothing<!--superseded--> until the route was built. **On a Harmony Touch the name's handler has to be read first**,
-as every new name on that model's read only route was before it was opened, and the rail's list does not name its
-architecture[^unchecked].
+nothing<!--superseded--> until the route was built. **On a Harmony Touch the sender follows Logitech's client**:
+`touchLearnDialect` beside it sends the same four requests, takes the reports as numbered from 0, waits for the read's
+ten reports before its stop, keeps to the client's waits and gives the learn up wherever the client does,
+[the Touch's learning](../remotes/harmony-touch/usb.md#learning-a-code)[^t-touch-learn-client]. The rail's list does
+not name its architecture, so nothing lets it through to a Touch[^unchecked]. This paragraph said the name's handler
+had to be read first<!--superseded-->, until the plan became to put a Touch only in the states Logitech's client puts it
+in, with a run on a unit as the check.
 
 ## Not checked
 
@@ -256,9 +264,10 @@ architecture[^unchecked].
 [^t-write-route]: Stated by Logitech, in their client. [The test](../../tests/logitech/test_file_family_write_route.py)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-touch-api-names]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_api_names.py)
-[^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close; and its learn action, which for this protocol drops the first packet of the first read and parses the rest as the command protocol's reports.
+[^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close, waited for 30 seconds each as the device control is; and its learn action, which for this protocol drops the first packet of the first read, parses the rest as the command protocol's reports and pauses a second after them; and the loop that runs a template's commands, which sends nothing after a command that times out or fails its check, and a cancel, which sends the device control and the close.
 [^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-filelearn]: Read in the firmware. [The test](../../packages/usb/test/write/filelearn.test.ts)
 [^t-first-learns]: Measured on a unit. [The test](../../packages/bench/test/learning/first-learns-runs.test.ts)
 [^r-touch-learn-link]: Read in the firmware. The Harmony Touch's native program, build 4.15.330, `/ir/ir_cap`'s read handler at `0x18350`.
+[^t-touch-learn-client]: Stated by Logitech, in their client. [The test](../../packages/usb/test/write/touchlearn.test.ts)
 [^d61]: Chosen by this project. [Decision 61](../../docs/decisions.md#d61)

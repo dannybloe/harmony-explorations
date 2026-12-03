@@ -658,7 +658,7 @@ Not there yet: 35. Not known to be possible: 6.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The Touch learns through its infrared window by the manual. Its program answers a read of its infrared capture name with the command protocol's learn reports, the capture taken first and sent at once from sequence 0 and padded to eleven, laid out as the 650's reader takes them; what ends the capture, the unit of its words and what the stop does there are not read, and nothing here opens the name.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The Touch learns through its infrared window by the manual. Its program answers a read of its infrared capture name with the command protocol's learn reports, the capture taken first and sent at once from sequence 0 and padded to eleven, laid out as the 650's reader takes them, and Logitech's client drives it with the 300 and 350's four requests, waiting for ten reports and giving the learn up on silence. The sender follows that client, its waits and where it gives up, and reads the reports from 0; the rail names no Touch and widening it is a patch not yet applied, the unit of the words is not read, and no learn has run on a Touch.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A learned code composes into a device in tests, but none has been sent from the unit.*
 
 ### Backup and restore

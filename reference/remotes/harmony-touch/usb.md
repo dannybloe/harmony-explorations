@@ -102,10 +102,28 @@ to learn its size, and has never read it"<!--superseded-->, until the rail's fir
 
 ## Learning a code
 
-**Not sent by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
-control and closed, the capture coming back as the command protocol's learn reports in the read's data,
-[learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the Touch with its skin 99 template, the same four requests as the Harmony 300 and 350's[^r-client-learn].
-The native program's handler for the name is not read, so what the remote shows and what else it changes are not known, and it is read before anything opens the name[^unchecked].
+**Not sent by this library**: no rail lets a learn through to a Touch. A learn is the file `/ir/ir_cap` opened for
+reading, read, ended by a device control and closed, the capture coming back as the command protocol's learn reports
+in the read's data, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the Touch
+with its skin 99 template, the same four requests as the Harmony 300 and 350's, byte for byte[^r-client-learn].
+
+**How their client drives it**, which is what a learn here follows so that the remote is only put in states their
+client puts it in[^t-touch-learn-client]:
+
+* **The open** is waited for forty seconds and must be answered with the handle and a size of 0.
+* **The read** is waited for 10,000,000 milliseconds, so in practice until a code is pointed at the remote or the
+  person cancels. It takes eleven packets: the read's own reply first, checked as the reply, then ten learn reports,
+  the first taken as numbered from 0. The client then pauses a second.
+* **The device control** is waited for thirty seconds, the client reading until `F0 70`, and the reports that come
+  before that answer are part of the code.
+* **The close** is waited for thirty seconds.
+* **On a wait that runs out or an answer that fails its check the client sends nothing more**, and nothing is retried.
+  A person cancelling sends the device control and the close.
+
+What differs from the Harmony 300 and 350 is the reports' numbering: a Touch sends the first as 0, where the two send
+it as the read reply's sequence plus one, [the Touch's names](../../architectures/harmony-touch/api/names.md#irir_cap-which-learns-a-code).
+So a reader that takes a 300's numbering refuses a Touch's code, and the other way round. What the remote shows during
+a learn and what else it changes are not read[^unchecked].
 
 ## Not checked
 
@@ -130,3 +148,4 @@ The native program's handler for the name is not read, so what the remote shows 
 [^t-touch-document-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-document-sync-runs.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 99, model 99, architecture 18: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close.
+[^t-touch-learn-client]: Stated by Logitech, in their client. [The test](../../../packages/usb/test/write/touchlearn.test.ts)

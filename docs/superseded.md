@@ -1022,3 +1022,5 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `lets no session through on a One yet` | the same | the same |
 | `so nothing is sent to a 600 yet` | the same | the same |
 | `those two through only once its widening is applied` | `packages/usb/src/rails.ts`, `LEARN_REPORTS`, and `packages/usb/test/write/learnrail.test.ts` | the rail lets start learn and stop learn through byte for byte beside `0x70` and `0x80` |
+| `least eleven reports, the count Logitech's client waits for` | `packages/usb/test/write/touchlearn.test.ts`, MyHarmony's learn template for skin 99 | the client's read of a Harmony Touch waits for eleven packets, the read's own reply and ten reports, and reads any after them with its stop |
+| `the name's handler has to be read first` | `packages/usb/test/write/touchlearn.test.ts`, `touchLearnDialect` | a learn on a Harmony Touch follows Logitech's client, its four requests, its waits and where it gives up, so the remote is put only in states that client puts it in; the run on a unit is the check, and no rail names a Touch yet |
