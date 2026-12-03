@@ -1428,6 +1428,12 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h300_learned_channel_up_document: 'work/learned-300/h300-learned-channel-up.json',
   h300_learned_channel_up_run: 'reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json',
   h300_learned_channel_up_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
+  // The code the Harmony 350 learned there, the same change on its held key setup: the document with the learned code
+  // and its build beside it, the bench run and the monitor's log, the same file as the 300's, whose session it shares;
+  // the document before is `h350_held_key_document`. Read by the same test.
+  h350_learned_channel_up_document: 'work/learned-350/h350-learned-channel-up.json',
+  h350_learned_channel_up_run: 'reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json',
+  h350_learned_channel_up_monitor_log: 'reads/20261203T1048Z-ir-monitor.jsonl',
   kpn_channel_up_original_run: 'reads/20261201T122206Z-ir-test-harmony-650-learning-the-kpn-s-channel-up.json',
   kpn_channel_up_original_monitor_log: 'reads/20261201T1108Z-ir-monitor.jsonl',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,

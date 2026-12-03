@@ -1772,8 +1772,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 256 with `work/removals-650/`.
         # 259 with `work/sequence-step-one/`, `work/combined-one/` and `work/removals-one/`, three bench runs on the spare One.
         # 260 with `work/three-runs-650/`. 262 with `work/learned-650/` and the learn run its row names, 263 with the
-        # second learn run that row names. 265 with `work/learned-300/` and the learn run its row names.
-        self.assertEqual(len(named), 265, "lab paths the register names")
+        # second learn run that row names. 265 with `work/learned-300/` and the learn run its row names, 267 with
+        # `work/learned-350/` and the learn run its row names.
+        self.assertEqual(len(named), 267, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1912,9 +1913,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 220 with `work/fast-sync-h650/` and `work/fast-sync-one/`. 221 with `work/sequence-step-650/`. 222 with `work/sequence-pause-first-650/`.
         # 224 with `work/combined-650/` and `work/repeat-count-650/`. 225 with `work/removals-650/`.
         # 228 with the spare One's three bench run folders. 229 with `work/three-runs-650/`. 230 with `work/learned-650/`.
-        # 231 with `work/learned-300/`.
-        self.assertEqual(len(rows), 231)
-        self.assertEqual(len(dict(rows)), 231, 'a duplicated path would make a query ambiguous')
+        # 231 with `work/learned-300/`. 232 with `work/learned-350/`.
+        self.assertEqual(len(rows), 232)
+        self.assertEqual(len(dict(rows)), 232, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
