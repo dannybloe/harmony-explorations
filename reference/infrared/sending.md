@@ -256,7 +256,8 @@ plays at 105 steps, 38095 Hz, the figure the software modulator's arithmetic giv
 plays at 71 steps, 56338 Hz, and so does a code learned at 56291 Hz, stored as 17764, its on time 36 steps of the
 71[^r-650-carrier]. A period from 65536 nanoseconds up is divided by four with the timer's prescaler set to match,
 read on the Harmony 700's 2.8 as well[^s92b]. The same rounding before the timer is found on the Harmony 600's 0.2,
-the 650's 0.4 and the 700's 2.8 and not read there[^r-650-carrier].
+the 650's 0.4, the 665's 0.5 and the 700's 2.8, and on the Harmony 350's 1.4 and the Harmony One's 3.4, and not read
+there[^r-650-carrier]. How each flash and pause is then timed is [below](#how-a-flash-and-a-pause-are-timed).
 
 The modulator works from a pair of values in data memory, read in the Harmony 700's 2.8 firmware:[^s13]
 
@@ -280,6 +281,22 @@ record's carrier goes to the PWM instead, above[^r-650-carrier]. Not checked on 
 
 *Where the division by 100 happens was written here as not established<!--superseded-->, the class 1 arm not doing
 it, until the Harmony 650's 0.2 was read to send a class 1 carrier through the PWM.*
+
+## How a flash and a pause are timed
+
+**On the Harmony One, 300, 350, 600, 650, 665 and 700 a record is played one stored duration at a time by a timer
+interrupt, and each switch of the lamp is timed from the moment the timer ran out, not from the moment the switch
+was made.**[^r-class1-word] When the timer counting a duration runs out, the interrupt handler takes the record's next
+word: a flash writes the carrier's on time into the PWM's duty, a pause clears the duty, six come off the word's duration,
+six microseconds if the timer counts microseconds as its setting implies, and the timer is loaded with that duration less the time it has already counted since it ran
+out. Where that time is already past, the handler takes the next word at once.[^r-class1-word]
+
+So a switch the handler makes late moves that one edge and no other: the flash or pause before it plays longer by
+the delay, the one after it shorter by the same amount, and the rest of the record keeps its schedule. The routine is
+the same instructions, its data moved, on the Harmony 600's and 650's 0.2, the 650's 0.4, the 665's 0.5, the 700's
+2.8 and the Harmony 350's 1.4, which the Harmony 300 runs as well; on the Harmony One's 3.4 it is the same with one
+test more, a flash's duty written only while port B bit 1 is set and zero otherwise.[^r-class1-word] What that line is
+on the One, and what can hold the interrupt off while a record plays and for how long, is not read.[^unchecked]
 
 ## How the Harmony 880 and 885 play a record
 
@@ -354,7 +371,8 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^s337]: Measured in configurations. [Section 337](../../docs/findings.md#s337)
 [^s320]: Measured in configurations. [Section 320](../../docs/findings.md#s320)
 [^s13]: Read in the firmware. [Section 13](../../docs/findings.md#s13)
-[^r-650-carrier]: Read in the firmware. The Harmony 650's 0.2 build: the record loader's class 1 arm at `0x165E4` writes the class to `0x3DD`, compares the period with 256000 at `0x16604` and nothing else, and keeps the period and the on time as two `u16` at `0x3E3`, the address `0x1289C` gives it; `0x126AE` points `0x3E7` at the same `0x3E3` and goes to the class dispatch at `0x11C8A`, which sends class 1 to `0x19650`. There each value has 125 added and is divided by 250 with the divide at `0x1A204`; the period's quotient less one is written to `PR2` at `0x1968A`, the on time's kept at `0x3DF` and written to `CCPR1L` at `0x19768` while a flash plays and cleared for a pause, with `CCP1CON` set to `0x0C`, PWM mode, at `0x196DA`. The instructions from the add of 125 to the call of the divide are at `0x19662` on the Harmony 600's 0.2, `0x1AA78` on the Harmony 650's 0.4 and `0x1AF3E` on the Harmony 700's 2.8.
+[^r-650-carrier]: Read in the firmware. The Harmony 650's 0.2 build: the record loader's class 1 arm at `0x165E4` writes the class to `0x3DD`, compares the period with 256000 at `0x16604` and nothing else, and keeps the period and the on time as two `u16` at `0x3E3`, the address `0x1289C` gives it; `0x126AE` points `0x3E7` at the same `0x3E3` and goes to the class dispatch at `0x11C8A`, which sends class 1 to `0x19650`. There each value has 125 added and is divided by 250 with the divide at `0x1A204`; the period's quotient less one is written to `PR2` at `0x1968A`, the on time's kept at `0x3DF` and written to `CCPR1L` at `0x19768` while a flash plays and cleared for a pause, with `CCP1CON` set to `0x0C`, PWM mode, at `0x196DA`. The instructions from the add of 125 to the call of the divide are at `0x19662` on the Harmony 600's 0.2, `0x1AA78` on the Harmony 650's 0.4, `0x1AC28` on the Harmony 665's 0.5, `0x1AF3E` on the Harmony 700's 2.8, `0x1A3F4` on the Harmony 350's 1.4 and `0x2D9EC` on the Harmony One's 3.4, each followed by its write to `PR2`.
+[^r-class1-word]: Read in the firmware. The word routine starts at `0x196EE` on the Harmony 600's and 650's 0.2, `0x1AB04` on the 650's 0.4, `0x1ACB4` on the 665's 0.5, `0x1AFCA` on the 700's 2.8, `0x1A480` on the Harmony 350's 1.4 and `0x2DA78` on the Harmony One's 3.4. On the 650's 0.2 it takes a word out of the buffer at `0x500`, ends the record when the buffer is empty, tests the word's top bit at `0x19764` and writes the on time with `MOVFF 0x3DF,CCPR1L` at `0x19768` for a flash or `CLRF CCPR1L` at `0x19772` for a pause, subtracts 6 at `0x19774`, stops timer 0 at `0x19780`, reads it, subtracts the duration from what it holds and writes the result back to `TMR0H` and `TMR0L` by `0x197A0`, sets `INTCON` bit 2, timer 0's overflow flag, at `0x197A8` where the subtraction leaves no borrow, the timer having already counted the whole duration, and starts the timer again. Timer 0 is set to `0x01` at `0x1A01A`, sixteen bits with a prescaler of 4, so it counts a microsecond if the instruction clock is the 250 ns the carrier's steps are counted in, which is inferred. Over 77 instructions, from 60 before the timer's read to 16 after it, with every address masked, the routine is the same on the 650's 0.2, 650's 0.4, 665's 0.5, 700's 2.8 and the 350's 1.4, and the 600's 0.2 is the 650's at the same addresses; the One's reads `PORTB` at `0x2DAF2` and writes zero to the duty unless bit 1 is set. Each build calls it from a routine its interrupt handler calls at `0x09828`, `0x20828` on the One, after testing `INTCON` bits 2 and 5, timer 0's overflow and its enable.
 [^t-record-class]: Read in the firmware. [The test](../../packages/config/test/infrared/recordclass.test.ts)
 [^s92]: Measured in configurations. [Section 92](../../docs/findings.md#s92)
 [^s92b]: Read in the firmware. [Section 92](../../docs/findings.md#s92)

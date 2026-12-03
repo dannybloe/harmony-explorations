@@ -746,8 +746,9 @@ the fast path, 14 blocks, every block read back as written, and the remote resta
 **Settled**: the 650 sends the learned code at the press, four frames a press at the original's spacing, and the
 first frame of the first press is within 64 microseconds, 23 on average, of the original remote's first frame as the
 Flirc heard both. **Not settled**: 6 of the 650's 12 frames reached the Flirc with a different count and elements as
-short as 34 microseconds, where every frame of the original remote and every frame of the capture is whole; whether the
-650 plays them so or the Flirc hears the 650's 56 kHz light so is not known, and whether the KPN box obeys them is not
+short as 34 microseconds, where every frame of the original remote in that run and every frame of the capture is whole; whether the
+650 plays them so or the Flirc hears the 650's 56 kHz light so is not known, the shape measured over every run in "The
+KPN's 56 kHz frames the Flirc hears broken" below, and whether the KPN box obeys them is not
 watched. The monitor's verdict failed, 1 of 3, since it took frames of 27, 23 and 41 for other presses. The unit holds
 this configuration.
 
@@ -779,7 +780,8 @@ remote", the 650 off the cable and pointed at the KPN box, run
 it was learned for. Before this write the key sent nothing, so the channel change is the learned code's. The KPN
 definition on the unit, `KPN/TV6000COK`, does not fit this box: its Channel Down is a 38 kHz NEC code where the box's own
 remote sends 56 kHz codes of another shape, and the box ignores it. **Not settled**: how many of the three presses the box
-took, and why the Flirc hears the 650's 56 kHz frames broken where the box takes them. The unit holds this configuration.
+took, and why the Flirc hears the 650's 56 kHz frames broken where the box takes them, measured over every run in "The
+KPN's 56 kHz frames the Flirc hears broken" below. The unit holds this configuration.
 
 ## A learned command on its usual keys by its device's role, 1 December 2026
 
@@ -806,7 +808,7 @@ the cable and pointed at the Flirc; the box was not watched.
 definition has (ChannelUp, from TV kijken's Channel Up) and a name it lacks (SkipForward, from Skip in TV kijken and in
 device mode). The code is the record the box obeyed in the section above, so the box was not needed. The monitor's
 verdict on the Denon's power on and off failed because the bench test expected them by a command name only the Harmony Touch's documents give, under Denon AV Receiver; expected by their codes in the preview, the run's presses hold every verdict, `learned-key-runs.test.ts`; the bench test's file now expects them so. **Not settled**: why the Flirc hears the 650's
-56 kHz frames broken. The unit holds this configuration.
+56 kHz frames broken, measured over every run in "The KPN's 56 kHz frames the Flirc hears broken" below. The unit holds this configuration.
 
 ## A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing, 1 December 2026
 
@@ -910,6 +912,79 @@ then or afterwards; the keys are not held for later. So the VolumeUps of the run
 last code, and its gaps measured the presses. **Not settled**: still whether the
 Denon's 4.0 seconds is felt; a run that keeps pressing past the start's last code is the bench test "Harmony 650, a
 device's wait, pressing on past the start".
+
+## The KPN's 56 kHz frames the Flirc hears broken, every run measured, 3 December 2026
+
+Every frame of the KPN box's 56 kHz code family in the monitor's logs, compared flash by flash and pause by pause with
+the stored frames of the records that send it, long or short: from the box's own remote in every learn step, from each
+bench remote sending the code it learned, and from the bench remotes sending Logitech's definition of the box's codes in
+the October and November runs. No remote was attached for this; it reads the lab's `reads/`. A broken frame has one of
+two shapes, and only one frame has both:
+
+* **Its start run together**: the first flash heard long and the first pause short by the same amount, up to 810
+  microseconds against about 400 and down to 139 against about 520; or the first flashes and the pauses between them
+  heard as one or two flashes of about 1 to 3 ms. From there the frame is whole and on time, and a repeat's silence
+  before it is the usual 85 to 87 ms. Of the 44 such frames 14 are the first frame of a press.
+* **Its flashes fading**: from some flash on, flashes heard short, most of them 34 to 160 microseconds and some up to
+  about 365, and the pauses between them uneven; the start whole. In 2 of the 19 December frames of this shape only the
+  last flash faded, in 12 seven flashes or more.
+
+| sender | build | what it sent | frames | whole | start run together | flashes fading |
+|---|---|---|---|---|---|---|
+| the box's own remote | | Channel Up and Mute, in every learn step on 1 and 3 December | 169 | 159 | 0 | 10 |
+| Harmony 650 | 0.2 | its learned Channel Up, three runs worded "point at the KPN box" | 44 | 32 | 12 | 0 |
+| Harmony 650 | 0.2 | its learned Mute, pointed at the Flirc | 12 | 6 | 0 | 6 |
+| Harmony 600 | 0.2 | its learned Channel Up, pointed at the receiver | 12 | 11 | 1 | 1, the same frame, from its seventh flash |
+| Harmony 665 | 0.5 | its learned Channel Up, pointed at the receiver | 12 | 12 | 0 | 0 |
+| Harmony 700 | 2.8 | its learned Channel Up, pointed at the receiver | 12 | 12 | 0 | 0 |
+| spare Harmony One | 3.4 | its learned Channel Up, pointed at the receiver | 12 | 12 | 0 | 0 |
+| Harmony 300 | 1.4.0 | its learned Channel Up, pointed at the receiver | 16 | 15 | 0 | 1 |
+| Harmony 350 | 1.4.0 | its learned Channel Up, pointed at the receiver | 12 | 11 | 0 | 1 |
+| Harmony 600 | 0.2 | Logitech's definition, October | 41 | 29 | 11 | not counted |
+| Harmony 650 | 0.2 | Logitech's definition, October | 46 | 32 | 12 | not counted |
+| Harmony 700 | 2.8 | Logitech's definition, October | 10 | 4 | 6 | not counted |
+| Harmony One | 3.4 | Logitech's definition, October and November | 23 | 23 | 0 | not counted |
+| Harmony 300 | 1.4.0 | Logitech's definition, October and November | 258 | 256 | 2 | not counted |
+
+The December rows count every frame heard in the steps that sent the code. The rows of Logitech's definition count the
+frames the comparison still recognised as this family, which leaves out most frames whose flashes faded, so they count
+no fading; the Harmony 300's October runs hold at least three such frames and one other broken frame the table leaves
+out, and one frame of 49 flashes and pauses among the 650's is counted in no column. The Harmony 300's run was
+recorded under "point at the KPN box", the wording before the test was changed, and was pointed at the receiver.
+
+**Measured**:
+
+* **A start run together never came from the box's own remote**, 0 of 169 frames; its first flash was never heard
+  longer than 504 microseconds.
+* **In December only the 650's Channel Up runs show it**, 12 of 44 frames, some in each of its four steps, against 1 of
+  12 on the 600 and none of the 665's, 700's, One's, 300's and 350's 64 frames. Those 650 runs are the only December
+  runs worded as pointed at the box, so sender and aim are one variable there. **In the October runs** it came from the
+  600, 650 and 700 at about a quarter of their frames, 29 of 97, against none of the One's 23 and 2 of the 300's 258.
+* **The learned record is not needed for it.** Logitech's definition of the box's codes broke the same way: on the 650 at
+  its learned code's rate, 12 of 46 against 12 of 44, and on the 600 and 700 in October at 11 of 41 and 6 of 10, where
+  their learned codes in December broke 1 of 12 and 0 of 12.
+* **The build does not predict it.** The Harmony 700 on 2.8 ran 6 of 10 frames together in October and 0 of 12 in
+  December, the Harmony 600 on 0.2, the 650's own program, 11 of 41 against 1 of 12. The player is the same instructions
+  on every build read, the Harmony One's with one test more, and each switch of the lamp is timed from when its timer ran
+  out, [sending](../../reference/infrared/sending.md#how-a-flash-and-a-pause-are-timed); so the shared player predicts
+  the same rate on every model, and what differs between these runs is not in it.
+* **A first flash heard short is common and named**: the first flash 290 to 340 microseconds and the first pause 590 to
+  630, inside the tolerance, in 8 of the box's own remote's 169 frames and 1 to 3 of 12 on the 350, 600, 665, 700 and
+  One in December, and in none of the 650's 56 December frames.
+* **Fading flashes are not particular to a Harmony**: the box's own remote reached the Flirc so in 10 of its 169 frames,
+  as the 650's learned Mute did in 6 of 12; whether they are the Flirc's or the light reaching it is not separated.
+* **It is not the monitor's split or its reading of the short pauses.** A broken frame arrives as one line of the
+  Flirc's own, so the monitor's split plays no part; and no frame whose flashes are still whole departs in its run of
+  short pauses: a frame departs at its start or where its flashes begin to fade. What the monitor does with this family
+  is its module's header, `packages/bench/src/irmonitor.ts`.
+
+**Not settled**: whether a start run together is the lamp, a switch the player made late while the remote did
+something else, or the Flirc's receiver at the start of a burst. A late switch gives the arithmetic of the long first
+flash, one flash longer and the next pause shorter by the same amount, and several late at once a merged start; a
+receiver holding its output on after a burst begins gives the same. Nothing that holds the player's interrupt off was
+read, the Flirc's firmware is outside this repository, and aim was never varied with sender held fixed. A run of one
+remote pointed at the receiver and then at the box, or a second receiver or an oscilloscope on the lamp, would separate
+them.
 
 ## Where the 650's work is planned
 
