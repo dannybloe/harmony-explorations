@@ -1242,7 +1242,9 @@ finding on the remote's front before the first press.
 * **The kept capture is the 650's.** Carrier 56291 Hz, the same figure as the 650's learn of the same key off the
   same remote (`20261201T122219Z-h650-learn-run.json`), and `capturesAgree` holds the two to agree. Its flashes and
   pauses read 313 and 645 against the stored 325 and 650, so the Touch's words are microseconds as the 650's are.
-  69 flashes, two frames about 85 ms apart, stopped in a flash, as the dialect's reading predicted.
+  69 flashes, four frames with pauses of about 85 ms between them, stopped in a flash, as the dialect's reading
+  predicted. This said two frames until the capture's pauses were counted: three pauses longer than 20 ms, 85369,
+  85356 and 85350 microseconds.
 * **Every session ended cleanly**: the open answered, the read's reply first and then the code at once, numbered from
   0 and padded to sequence 10 (11 reports) on sessions 1, 2 and 4, the stop answered `f0 70` about a second later and
   the close answered. Nothing was given up and the capture file was never left open.
