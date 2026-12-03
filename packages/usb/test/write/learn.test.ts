@@ -407,12 +407,6 @@ test('a missing report or missing words refuse the capture rather than shift wha
 // The session, against a fake learner
 // ---------------------------------------------------------------------------------------------------
 
-/**
- * A wait for an answer the fake learner gives at once, long enough that a machine busy with a whole suite cannot miss
- * it. A test of an answer that never comes keeps QUICK's waits, which have to run out.
- */
-const ANSWER_SURELY_MS = 5_000;
-
 test('a session sends start learn, 0x70, 0x80 and stop learn and nothing else, and reads every report until each answer', async () => {
 
   const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [4]);
@@ -428,10 +422,6 @@ test('a session sends start learn, 0x70, 0x80 and stop learn and nothing else, a
     read: (ms) => transport.read(ms),
   }, {
     ...QUICK,
-    // The fake answers the stop at once; QUICK's 40 ms of real time was missed under a whole suite's load, which
-    // read as a stop unanswered. A long wait costs nothing where the answer comes, and this test is about the answer.
-    stopWaitMs: ANSWER_SURELY_MS,
-    learnEntryWaitMs: ANSWER_SURELY_MS,
     onStep: (step) => steps.push(step),
   });
 
@@ -485,8 +475,6 @@ test('without the learn entries a session sends 0x70 and 0x80 alone, as before t
   const { transport, log } = learner({ heard });
   const session = await runLearnSession(transport, {
     ...QUICK,
-    // As above: the stop is answered at once, and the test needs the answer, not the wait.
-    stopWaitMs: ANSWER_SURELY_MS,
     learnEntries: false,
   });
 

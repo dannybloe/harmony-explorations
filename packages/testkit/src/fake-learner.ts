@@ -288,11 +288,17 @@ export function learner(options: {
 
 }
 
+/**
+ * Waits short enough for a test and long enough for a machine busy with the whole suite. The press is queued the moment
+ * the session starts, so 40 ms covers it. The stop's answer comes after the reports still to be read, ten on the file
+ * protocol, and 40 ms of real time to read them all was missed under a whole suite's load, the stop then reading as
+ * unanswered; so the waits for an answer are a second. A test of an answer that never comes waits that second out.
+ */
 export const QUICK = {
   waitMs: 40,
   listenMs: 5,
-  stopWaitMs: 40,
-  learnEntryWaitMs: 40,
+  stopWaitMs: 1_000,
+  learnEntryWaitMs: 1_000,
   pollMs: 1,
 };
 
