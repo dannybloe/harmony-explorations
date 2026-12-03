@@ -14,13 +14,19 @@
  * enters this repository. It is a demodulating receiver, so it reports the envelope and never the
  * carrier, and measured against a stored record it lengthens marks by about 50 microseconds and
  * shortens spaces by about 80. The tolerance below is set well outside that. **On the KPN box's 56 kHz
- * codes the bias is larger and the margin is gone**: over 1255 frames of that family named whole, pauses
- * are heard 133 microseconds short on the median and up to 250, the tolerance itself, and flashes 93
- * long on the median, so a frame with one pause heard a little shorter still is not named.
+ * codes the bias is larger, and the matcher takes the difference out before comparing**, `receiverBias`:
+ * over 1255 frames of that family named whole, pauses are heard 133 microseconds short on the median and
+ * up to 250, the tolerance itself, and flashes 93 long on the median. This said the margin was gone, and
+ * that a frame with one pause heard a little shorter still was not named, until the correction was
+ * measured and added; the numbers behind it are at `receiverBias`.
  *
  * **Two shapes of broken frame arrive from that family.** A frame whose start the receiver reports run
  * together, its first flash long and its first pause short by the same amount, or its first flashes
- * heard as one of 1 to 3 ms, is not named, rightly: the durations are not the record's. A frame whose
+ * heard as one of 1 to 3 ms, is not named, rightly: the durations are not the record's. The correction
+ * moves where that starts: a flash and the pause after it shifted together by up to 295 microseconds are
+ * now named, where 250 was the limit before, as 11 frames in the logs were, each the code the rest of its
+ * press was; a start run together further than that, as most of those the notes count were, by about 300 to 500,
+ * is still not named. A frame whose
  * flashes fade, heard mostly 34 to 160 microseconds long from some flash on, is not named either, unless
  * only its last flash faded: a flash heard at 144 against a stored 325 is inside the tolerance, so such
  * a frame is named whole, as 3 of the box's own remote's 169 frames in the learn steps were. No frame
@@ -73,7 +79,13 @@ import {
   type Container,
   type Pulse,
 } from '@freeharmony-sdk/config/node';
-import { irBlockWords, irHeaderPointers, mergedIntervals, pulsesOfWords } from '@freeharmony-sdk/config/internal';
+import {
+  irBlockWords,
+  irCarrier,
+  irHeaderPointers,
+  mergedIntervals,
+  pulsesOfWords,
+} from '@freeharmony-sdk/config/internal';
 
 /** Where the Flirc application keeps its tools on a Mac. `HARMONY_IRTOOLS` overrides it. */
 export const DEFAULT_IRTOOLS = '/Applications/Flirc.app/Contents/Resources/irtools';
@@ -146,10 +158,84 @@ const FRAME_GAP_US = 10000;
 /**
  * How far a captured duration may sit from the stored one and still match: the larger of 250
  * microseconds and a quarter of the stored value. The receiver's own bias is about 80, so this is
- * three times that, and a quarter keeps long headers from being held to an absolute figure.
+ * three times that, and a quarter keeps long headers from being held to an absolute figure. On a carrier
+ * of `HIGH_CARRIER_HZ` or more the heard duration is corrected first, `receiverBias`, and the tolerance
+ * is the same.
  */
 export function withinTolerance(stored: number, heard: number): boolean {
   return Math.abs(stored - heard) <= Math.max(250, stored / 4);
+}
+
+/** How much longer the receiver reports a flash, and how much shorter a pause, than the remote sent them. */
+export interface ReceiverBias {
+  readonly flashUs: number;
+  readonly pauseUs: number;
+}
+
+/** A carrier at or above this is corrected by `HIGH_CARRIER_BIAS` before a frame is compared. */
+export const HIGH_CARRIER_HZ = 50_000;
+
+/**
+ * **What the receiver adds on a 56 kHz carrier beyond what it adds on every other**, taken out of a heard
+ * frame before it is compared with a stored frame of such a carrier.
+ *
+ * Measured over the 85 monitor logs in the lab's `reads/`, 17473 frames, each compared with every stored
+ * frame of the bench's configurations, the Harmony Touch sets and the builds of every learned code, by
+ * the carrier of the record it was stored in:
+ *
+ * | carrier | frames named whole | flash, median (1st to 99th percentile; extremes) | pause, median (same) |
+ * |---|---|---|---|
+ * | 36 to 40 kHz and the Touch's | 13704 | +48 (+1 to +91; -248 to +180) | -76 (-113 to -32; -202 to +175) |
+ * | 56.1 to 56.7 kHz, the KPN box's | 1255 | +93 (-6 to +142; -181 to +215) | -133 (-169 to -25; -250 to +157) |
+ * | the same frames, corrected by 45 and 55 | 1255 | +48 (-51 to +97; -226 to +170) | -78 (-114 to +30; -195 to +212) |
+ *
+ * So the correction is the difference between the two medians, 45 for a flash and 57 for a pause, taken as
+ * 45 and 55: it moves the 56 kHz family to where every other family sits, which the tolerance has named
+ * through every bench run, rather than to zero, and its worst pause goes from 250 short, the tolerance
+ * itself, to 195, as the worst of the others is 202. Every carrier a record of the bench states is 36.2 to
+ * 40 kHz or 56.1 to 56.7, so the line at 50 kHz parts the two and nothing else. The bias is the same
+ * against a record learned off the box's own remote, whose frames are heard +101 and -134 on the median,
+ * as against Logitech's definition of the box's codes.
+ *
+ * **Why a correction and not a wider tolerance.** A correction shifts the heard frame, so the windows of
+ * two stored frames move together and overlap exactly as much as before: no heard frame can be named as
+ * two codes that could not be before. A wider floor widens both windows. The closest two codes of the
+ * family, two of the KPN's that differ only in a pause of 320 against 640 at two places, have windows
+ * that already overlap by 180 microseconds at those places; under the correction still 180, under a floor
+ * of 325 for that family 330. Sent as stored and heard with the family's median bias, the closest any of
+ * its codes comes to another's window is 122 microseconds outside it before and 77 after, a learned
+ * Channel Up against another of the KPN's codes that has 650 where it has 325 at one flash and the other
+ * way round at another: the bias made the long flash longer still and so further from the short one, and
+ * the correction gives back part of that. A floor of 325 leaves 47 and one of 350 leaves 22. Over the logs
+ * no frame is named as two codes, before or after.
+ *
+ * **What it changes.** 11 frames of that family are named that were not, every one a flash heard long
+ * and the pause after it short by about the same, 230 to 300 microseconds, each named as the code the
+ * other frames of its press were or, where none of them was named, as the same code as each other. No
+ * frame named before is lost, and no frame of another carrier is touched.
+ *
+ * **What it does not settle.** Only the KPN box's family, 56.1 to 56.7 kHz, was heard on a carrier this
+ * fast; between 40 and 56 kHz the configurations hold no record, so where the receiver's bias begins to
+ * grow is not measured, and 50 kHz only splits the carriers the bench holds. Why the receiver hears that
+ * family so is not known: the Flirc's firmware is outside this repository.
+ */
+export const HIGH_CARRIER_BIAS: ReceiverBias = { flashUs: 45, pauseUs: 55 };
+
+/** No correction: every carrier below `HIGH_CARRIER_HZ`, and a record whose carrier is not known. */
+export const NO_BIAS: ReceiverBias = { flashUs: 0, pauseUs: 0 };
+
+/** The correction for a stored frame's carrier, in hertz; none where the carrier is not known. */
+export function receiverBias(carrierHz: number | undefined): ReceiverBias {
+  return carrierHz !== undefined && carrierHz >= HIGH_CARRIER_HZ ? HIGH_CARRIER_BIAS : NO_BIAS;
+}
+
+/** A heard duration with the receiver's bias for a carrier taken out: a flash shortened, a pause lengthened. */
+export function correctedDuration(heard: Pulse, carrierHz: number | undefined): number {
+
+  const bias = receiverBias(carrierHz);
+
+  return heard.mark ? heard.us - bias.flashUs : heard.us + bias.pauseUs;
+
 }
 
 /** One line of `irtools listen --raw`, read. */
@@ -190,26 +276,49 @@ export function framesOfTrain(train: readonly Pulse[]): Pulse[][] {
   return out;
 }
 
-/** Whether a heard frame is a stored one: same number of durations, each within the tolerance. */
-export function sameFrame(stored: readonly Pulse[], heard: readonly Pulse[]): boolean {
+/**
+ * Whether a heard frame is a stored one: same number of durations, each within the tolerance.
+ *
+ * `carrierHz` is the stored frame's carrier, which decides the receiver's bias taken out of the heard
+ * frame first, `receiverBias`. Left out, nothing is taken out, which is also the right call for two
+ * frames that were both heard, since both then carry the bias.
+ */
+export function sameFrame(
+  stored: readonly Pulse[],
+  heard: readonly Pulse[],
+  carrierHz?: number,
+): boolean {
+
   // A trailing space is not part of what the receiver reports, so a stored frame ending in one is
   // compared without it.
   const s = stored[stored.length - 1]?.mark === false ? stored.slice(0, -1) : stored;
   const h = heard[heard.length - 1]?.mark === false ? heard.slice(0, -1) : heard;
   if (s.length !== h.length) return false;
-  return s.every((one, i) => one.mark === h[i]!.mark && withinTolerance(one.us, h[i]!.us));
+
+  return s.every((one, i) => {
+
+    const other = h[i]!;
+
+    return one.mark === other.mark && withinTolerance(one.us, correctedDuration(other, carrierHz));
+
+  });
+
 }
 
 /** Each heard duration against the stored one at the same position, for the comparison panel. */
 function compareWith(
-  stored: readonly Pulse[] | undefined, heard: readonly Pulse[],
+  stored: readonly Pulse[] | undefined,
+  heard: readonly Pulse[],
+  carrierHz: number | undefined,
 ): { stored: Pulse[]; within: boolean[] } | undefined {
   if (stored === undefined) return undefined;
   return {
     stored: [...stored],
     within: heard.map((one, i) => {
       const s = stored[i];
-      return s !== undefined && s.mark === one.mark && withinTolerance(s.us, one.us);
+      return s !== undefined
+        && s.mark === one.mark
+        && withinTolerance(s.us, correctedDuration(one, carrierHz));
     }),
   };
 }
@@ -228,6 +337,11 @@ export interface KnownCode {
   readonly opening: boolean;
   /** The stored durations, for the comparison panel. */
   readonly stored: Pulse[];
+  /**
+   * The carrier the record is sent at, in hertz, which decides the receiver's bias taken out before a heard
+   * frame is compared with it, `receiverBias`; undefined where the record states none that reads.
+   */
+  readonly carrierHz?: number | undefined;
 }
 
 /** A stored frame, whose command name is filled in once the catalogue has been read. */
@@ -353,8 +467,15 @@ export class CodeBook implements FrameBook {
           for (const [slot, train] of [sent.once, sent.held].entries()) {
             for (const [at, stored] of framesOfTrain(train).entries()) {
               this.frames.push({
-                config, device: d.name ?? `group ${group}`, group, code, command: command.name, repeat: slot === 1,
-                opening: slot === 0 && at === 0, stored,
+                config,
+                device: d.name ?? `group ${group}`,
+                group,
+                code,
+                command: command.name,
+                repeat: slot === 1,
+                opening: slot === 0 && at === 0,
+                stored,
+                carrierHz: command.protocol.archive.carrierHz,
               });
             }
           }
@@ -370,13 +491,24 @@ export class CodeBook implements FrameBook {
       const device = named.get(group) ?? `group ${group}`;
       for (const [code, address] of entry.addresses.entries()) {
         const blocks = irHeaderPointers(c, address);
+        // The record's own carrier, for the receiver's bias at it; a record whose carrier does not read is
+        // compared as every other carrier is.
+        const carrierHz = irCarrier(c, address)?.hertz;
         for (const [slot, block] of blocks.slice(0, 2).entries()) {
           if (!block) continue;
           const words = irBlockWords(c, block);
           if (!words) continue;
           for (const [at, stored] of framesOfTrain(pulsesOfWords(words)).entries()) {
             this.frames.push({
-              config, device, group, code, command: undefined, repeat: slot === 1, opening: slot === 0 && at === 0, stored,
+              config,
+              device,
+              group,
+              code,
+              command: undefined,
+              repeat: slot === 1,
+              opening: slot === 0 && at === 0,
+              stored,
+              carrierHz,
             });
           }
         }
@@ -476,7 +608,7 @@ export class CodeBook implements FrameBook {
     const out: KnownCode[] = [];
     const seen = new Set<string>();
     for (const one of this.frames) {
-      if (!sameFrame(one.stored, heard)) continue;
+      if (!sameFrame(one.stored, heard, one.carrierHz)) continue;
       const key = `${one.config}/${one.group}/${one.code}/${one.repeat}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -708,7 +840,7 @@ export class IrMonitor {
       repeatOf,
       bare: repeatOf === undefined && matches.length > 0 && !matches.some((one) => one.opening),
       unreadable: repeatOf === undefined && matches.length === 0 && decoded === undefined,
-      compare: compareWith(matches[0]?.stored, read.pulses),
+      compare: compareWith(matches[0]?.stored, read.pulses, matches[0]?.carrierHz),
     };
     if (repeatOf === undefined) this.press = frame;
     this.pendingGap = undefined;

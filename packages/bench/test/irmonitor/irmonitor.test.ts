@@ -18,11 +18,37 @@ import { join } from 'node:path';
 
 import type { Pulse } from '@freeharmony-sdk/config/node';
 
-import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipWithoutIrArchiveSample, skipWithoutLab, slow } from '@freeharmony-sdk/lab';
+import {
+  IR_ARCHIVE_SAMPLE,
+  LAB,
+  needing,
+  require_,
+  skipUnless,
+  skipWithoutIrArchiveSample,
+  skipWithoutLab,
+  slow,
+} from '@freeharmony-sdk/lab';
 
 import {
-  BENCH_CODESETS, CodeBook, frameNumber, knownCodeset, framesOfTrain, IrMonitor, parseListenLine, REPEAT_WINDOW_US, sameFrame, withinTolerance,
-  type FrameBook, type HeardFrame, type KnownCode, type LineSource, type MonitorEvent,
+  BENCH_CODESETS,
+  CodeBook,
+  correctedDuration,
+  frameNumber,
+  HIGH_CARRIER_BIAS,
+  knownCodeset,
+  framesOfTrain,
+  IrMonitor,
+  NO_BIAS,
+  parseListenLine,
+  receiverBias,
+  REPEAT_WINDOW_US,
+  sameFrame,
+  withinTolerance,
+  type FrameBook,
+  type HeardFrame,
+  type KnownCode,
+  type LineSource,
+  type MonitorEvent,
 } from '../../src/irmonitor.ts';
 
 /** An NEC frame as the receiver prints it: a 9 ms flash, a 4.5 ms pause, 32 bits and a closing flash. */
@@ -120,6 +146,157 @@ test('a frame matches a stored one of the same shape, and a trailing pause is no
   assert.equal(sameFrame(stored, parseListenLineOrThrow(necLine(OTHER))), false);
   assert.equal(sameFrame(stored, stored.slice(0, -2)), false, 'a shorter frame is not the same frame');
 });
+
+/**
+ * The KPN box's 56 kHz family, as `receiverBias` in `irmonitor.ts` argues it: the receiver hears its flashes 93
+ * microseconds long and its pauses 133 short on the median, against 48 and 78 on every other carrier, so the
+ * difference, 45 and 55, is taken out of a heard frame before it is compared with a record of that carrier.
+ *
+ * The frames are the family's as configurations store them, flashes of 325 or 650 and pauses of 320 or 640, written
+ * as one digit per duration, flash first, 1 for the short and 2 for the long. `KPN_CHANNEL_UP` is the KPN box's
+ * Channel Up as the Harmony 650's configuration stores it, and the same durations a learned capture of that key
+ * holds once rounded; `KPN_OTHER` is another of the box's codes in the Harmony 300's, the one closest to it: the
+ * same shape, 650 where Channel Up has 325 at the sixteenth flash and the other way round at the seventeenth.
+ */
+const KPN_HZ = 56303;
+const KPN_CHANNEL_UP = '12221122221111111111111111211211221';
+const KPN_OTHER = '12221122221111111111111111211221121';
+/** The family's median bias as the receiver hears it, over 1255 frames named whole. */
+const KPN_HEARD = { flashUs: 93, pauseUs: 133 };
+
+function kpnPulses(units: string): Pulse[] {
+  return [...units].map((unit, at) => {
+
+    const mark = at % 2 === 0;
+
+    return {
+      mark,
+      us: (mark ? 325 : 320) * Number(unit),
+    };
+
+  });
+}
+
+/** A stored frame as the receiver hears it with the family's median bias, with some durations heard otherwise. */
+function heardAs(stored: readonly Pulse[], otherwise: ReadonlyMap<number, number> = new Map()): Pulse[] {
+  return stored.map((one, at) => {
+
+    const biased = one.mark ? one.us + KPN_HEARD.flashUs : one.us - KPN_HEARD.pauseUs;
+
+    return {
+      mark: one.mark,
+      us: otherwise.get(at) ?? biased,
+    };
+
+  });
+}
+
+/**
+ * The same comparison as `sameFrame` with the correction, but with a floor of the test's choosing in place of 250:
+ * the controls below show that a rule wider than the monitor's would name what the monitor does not.
+ */
+function namedWithFloor(stored: readonly Pulse[], heard: readonly Pulse[], floor: number): boolean {
+  return stored.length === heard.length && stored.every((one, at) => {
+
+    const other = heard[at]!;
+    const corrected = correctedDuration(other, KPN_HZ);
+
+    return one.mark === other.mark && Math.abs(one.us - corrected) <= Math.max(floor, one.us / 4);
+
+  });
+}
+
+test('on a 56 kHz record a pause heard past 250 short is named, the receiver\'s larger bias there taken out', () => {
+
+  const stored = kpnPulses(KPN_CHANNEL_UP);
+
+  // The second duration is a pause of 640; heard 380, it is 260 short, past the tolerance itself.
+  const short = heardAs(stored, new Map([[1, 380]]));
+
+  assert.deepEqual(receiverBias(KPN_HZ), HIGH_CARRIER_BIAS);
+  assert.deepEqual(HIGH_CARRIER_BIAS, { flashUs: 45, pauseUs: 55 });
+  assert.equal(sameFrame(stored, heardAs(stored), KPN_HZ), true, 'the family heard with its median bias');
+  assert.equal(sameFrame(stored, short, KPN_HZ), true);
+
+  // The control: the rule as it was, which every other carrier and a record with none still get, does not name it.
+  assert.deepEqual(receiverBias(40000), NO_BIAS);
+  assert.deepEqual(receiverBias(undefined), NO_BIAS);
+  assert.equal(sameFrame(stored, short), false);
+  assert.equal(sameFrame(stored, short, 40000), false);
+
+  // The new limit: 305 short is named, 306 is not.
+  assert.equal(sameFrame(stored, heardAs(stored, new Map([[1, 335]])), KPN_HZ), true);
+  assert.equal(sameFrame(stored, heardAs(stored, new Map([[1, 334]])), KPN_HZ), false);
+
+});
+
+test('a 56 kHz frame whose start the receiver ran together is named up to a shift of 295 microseconds and not past it', () => {
+
+  const stored = kpnPulses(KPN_CHANNEL_UP);
+
+  // Run together: the first flash, 325, heard long and the first pause, 640, short by the same amount.
+  const runTogether = (by: number): Pulse[] => heardAs(stored, new Map([[0, 325 + by], [1, 640 - by]]));
+
+  assert.equal(sameFrame(stored, runTogether(295), KPN_HZ), true);
+  assert.equal(sameFrame(stored, runTogether(296), KPN_HZ), false);
+  // A shift of 460, a first flash heard at 785, as in the starts run together the notes describe.
+  assert.equal(sameFrame(stored, runTogether(460), KPN_HZ), false);
+
+  // The first three durations heard as one flash of 1.3 ms: a frame two durations short, which no tolerance names.
+  const merged = [{ mark: true, us: 1300 }, ...heardAs(stored).slice(3)];
+
+  assert.equal(sameFrame(stored, merged, KPN_HZ), false);
+  assert.equal(namedWithFloor(stored, merged, 5000), false);
+
+  // The controls: the rule as it was stops at 250, and a floor of 500 would name the start the notes describe.
+  assert.equal(sameFrame(stored, runTogether(251)), false);
+  assert.equal(namedWithFloor(stored, runTogether(460), 500), true);
+
+});
+
+test('the two codes of the 56 kHz family that come closest when heard are told apart, each heard with its bias', () => {
+
+  const channelUp = kpnPulses(KPN_CHANNEL_UP);
+  const other = kpnPulses(KPN_OTHER);
+  const heardUp = heardAs(channelUp);
+  const heardOther = heardAs(other);
+
+  // Each is named as itself and not as the other, under the correction and under the rule as it was.
+  assert.deepEqual(
+    [heardUp, heardOther].map((heard) => [channelUp, other].map((stored) => sameFrame(stored, heard, KPN_HZ))),
+    [[true, false], [false, true]],
+  );
+  assert.deepEqual(
+    [heardUp, heardOther].map((heard) => [channelUp, other].map((stored) => sameFrame(stored, heard))),
+    [[true, false], [false, true]],
+  );
+
+  // The control: a floor of 420 names each as both.
+  assert.deepEqual(
+    [heardUp, heardOther].map((heard) => [channelUp, other].map((stored) => namedWithFloor(stored, heard, 420))),
+    [[true, true], [true, true]],
+  );
+
+});
+
+test('the code book takes each record\'s carrier from the configuration, and corrects a 56 kHz one alone',
+  skipUnless('h650_devicelist_region'), () => {
+
+    const book = new CodeBook(require_, ['h650_devicelist_region']);
+    const stored = kpnPulses(KPN_CHANNEL_UP);
+    const short = heardAs(stored, new Map([[1, 380]]));
+
+    // The KPN's Channel Up as the 650's configuration stores it, at the family's carrier, named with a pause 260 short.
+    const named = book
+      .match(short)
+      .map((one) => [one.device, one.code, one.repeat, Math.round(one.carrierHz ?? 0)]);
+
+    assert.deepEqual(named, [['KPN', 49, false, KPN_HZ]]);
+
+    // The control: the same durations held to that record by the rule as it was are not named.
+    assert.equal(sameFrame(book.match(short)[0]!.stored, short), false);
+
+  });
 
 test('a stored train is cut into frames at every pause of ten milliseconds or more', () => {
   const frame = necPulses(VOLUME_UP);

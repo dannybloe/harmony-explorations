@@ -8,7 +8,8 @@
  * command a keycode, and the protocol definitions those keycodes are written in, so the codec's one reading of a
  * catalogue command, `waveformOfArchiveCommand`, renders each command as the configuration stores it. A frame is named
  * by every command whose first frame it is, as the monitor matches one, `sameFrame`: the same number of durations,
- * each within the receiver's tolerance.
+ * each within the receiver's tolerance once the receiver's bias at the command's carrier is taken out, the carrier its
+ * protocol definition states.
  *
  * **The toggle bit both ways.** A family with a toggle bit is stored twice, as stated and with the bit flipped, and the
  * remote alternates between the two, so each command is rendered both ways and a name says which way it was heard.
@@ -35,6 +36,8 @@ export interface DocumentCode {
   readonly command: string;
   readonly flipped: boolean;
   readonly frame: readonly Pulse[];
+  /** The carrier its protocol definition states, in hertz, for the receiver's bias at it. */
+  readonly carrierHz: number;
 }
 
 /** Every command of every device of `document` the codec renders, both ways where the bit can flip. */
@@ -67,6 +70,7 @@ export function documentCodes(document: DefinedDocument): DocumentCode[] {
           command: command.name,
           flipped,
           frame,
+          carrierHz: protocol.carrierHz,
         });
 
       }
@@ -80,7 +84,7 @@ export function documentCodes(document: DefinedDocument): DocumentCode[] {
 
 /** The codes `pulses` is the first frame of. */
 export function codesOf(codes: readonly DocumentCode[], pulses: readonly Pulse[]): DocumentCode[] {
-  return codes.filter((one) => sameFrame(one.frame, pulses));
+  return codes.filter((one) => sameFrame(one.frame, pulses, one.carrierHz));
 }
 
 /** The names a frame has in a document, `device command`, each once, in the document's order. */

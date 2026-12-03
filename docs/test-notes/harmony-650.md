@@ -986,6 +986,19 @@ read, the Flirc's firmware is outside this repository, and aim was never varied 
 remote pointed at the receiver and then at the box, or a second receiver or an oscilloscope on the lamp, would separate
 them.
 
+**The monitor takes this family's larger bias out since.** Over the 85 monitor logs the lab held, 17473 frames, each
+compared with every stored frame of the bench's configurations, the Harmony Touch's sets and the builds of the learned
+codes, by the carrier of the record: against records of 56.1 to 56.7 kHz 1255 frames were named whole, their flashes
+heard 93 microseconds long and their pauses 133 short on the median, against 48 and 76 over 13704 frames of every other
+carrier. The monitor now shortens a heard flash by the difference, 45, and lengthens a pause by 55, before comparing it
+with a record of 50 kHz or more, `receiverBias` in `packages/bench/src/irmonitor.ts`, where the reasoning is: the
+family's worst pause goes from 250 short, the tolerance itself, to 195. Under it 11 frames more are named and none
+fewer, each a flash heard long and the pause after it short by the same 230 to 300 microseconds, a start run together
+at its mildest: two each from the 600, 650 and 700 and two from the 300 sending Logitech's definition in October, and
+three heard in November with no run beside them; each is the code the rest of its press was, or where none of the rest
+was named, the same code as the frame beside it. No frame is named as two codes before or after. Every replayed run test
+of the bench gives the counts it gave before, since none of them reads those runs.
+
 ## The version request repeated from the moment it is plugged in, 3 December 2026
 
 Looking for the second silence on one connection that the 650 and the 665 had each met once, the 650 was read with
