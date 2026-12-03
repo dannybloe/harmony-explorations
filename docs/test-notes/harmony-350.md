@@ -406,10 +406,17 @@ own remote", run `reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-u
 
 | step | heard |
 |---|---|
-| DVD/Music, Channel Up three times, at the Flirc | three presses, as asked; each first frame of 35 flashes and pauses, within 48, 31 and 124 microseconds of the box's own remote's first frame as the same Flirc heard it in the 650's learn test; the first two presses with three repeats each, the third with one repeat and then two frames of 31 and 33 |
+| DVD/Music, Channel Up three times, at the Flirc | three presses, as asked, each four frames 85 or 86 ms apart shaped 35, 33, 33, 33 as the box's own remote's are; each first frame within 48, 31 and 124 microseconds of the original's as the same Flirc heard it in the 650's learn test; 11 of the 12 frames are the learned record's, the twelfth, the third press's second repeat, heard as 31 with its first 24 matching |
 | Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held; then nine short frames of 5 to 9 flashes and pauses between 9.6 and 13.6 seconds after it, named by nothing |
 | at the KPN box, Channel Up | the box went up a channel, as reported at the bench |
 
 **Settled**: a code the 350 learned, built into a device through the toolkit and written to the 350, is sent by the
-350 with the original remote's shape and the KPN box obeys it. **Not settled**: where the nine short frames after
-Channel Down came from; they arrived before the step at the box began. The unit holds this configuration.
+350 with the original remote's shape and the KPN box obeys it. Held by
+`packages/bench/test/harmony-300-350/learned-channel-up-runs.test.ts`, which rebuilds the document to the bytes the sync
+wrote and finds exactly one of 280 infrared records changed. **Not settled**: where the nine short frames after Channel
+Down came from. Frames of that shape, about a 240 microsecond flash, a 2570 pause, a 130 flash and a 13700 pause, are in
+28 monitor logs back to early October, sessions with no bench run among them, and 56 times in this session's log, the
+first well before this run, so they are probably not this configuration's.
+
+This section first gave the third press as one repeat and then two frames of 31 and 33, following the run record, which
+split that press in two; the monitor's log holds it as one press of four frames. The unit holds this configuration.
