@@ -352,6 +352,19 @@ class NoFileReply extends TransportError {}
  */
 const answered = new WeakSet<Transport>();
 
+/**
+ * The transports whose first opening ping met silence and whose second was answered, so that a caller's journal can
+ * say which happened. Without it a run that works on the first click cannot tell a dropped first report rescued by the
+ * resend from a first report that was answered, and those are the two outcomes the resend's reading predicts for a
+ * remote whose USB layer has and has not just started. Kept off the transport for the reason `answered` is.
+ */
+const resent = new WeakSet<Transport>();
+
+/** Whether this transport's opening ping met silence once and the resend was answered. */
+export function openingPingWasResent(transport: Transport): boolean {
+  return resent.has(transport);
+}
+
 async function exchange(
   transport: Transport,
   command: number,
@@ -514,7 +527,10 @@ export async function pingFileRemote(transport: Transport): Promise<FileReply> {
   } catch (error: unknown) {
     if (answered.has(transport) || !(error instanceof NoFileReply)) throw error;
 
-    return exchange(transport, FILE_PING, []);
+    const reply = await exchange(transport, FILE_PING, []);
+    resent.add(transport);
+
+    return reply;
   }
 
 }

@@ -42,6 +42,7 @@ import {
   expectFileReply,
   guardFileProtocol,
   modeLetters,
+  openingPingWasResent,
   opensForReading,
   parseSysInfo,
   readFile,
@@ -488,6 +489,7 @@ describe('the opening ping is sent once more to a remote that has never answered
     assert.deepEqual(remote.sent[0], remote.sent[1], 'the second ping is the same request, not a variant');
     // The resend is the parameterless form, a read, and never the one their client sends, which the guard refuses.
     assert.equal((remote.sent[0] ?? [])[OFFSET_PARAMETER_COUNT], 0, 'a bare ping, the one the guard passes');
+    assert.equal(openingPingWasResent(remote), true, 'the resend is on record for a caller to journal');
 
   });
 
@@ -510,6 +512,7 @@ describe('the opening ping is sent once more to a remote that has never answered
     ]);
 
     await readFile(remote, '/sys/sysinfo');
+    assert.equal(openingPingWasResent(remote), false, 'a ping answered at the first try is not a resend');
     const before = remote.sent.length;
 
     await assert.rejects(() => readFile(remote, '/sys/sysinfo'), /no reply to command 0x0/);

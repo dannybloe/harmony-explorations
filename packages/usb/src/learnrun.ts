@@ -31,6 +31,7 @@
  * program for both protocols, so a screen and a bench file a learn on either alike.
  */
 import { readFileLearnFacts, runFileLearnSession } from './filelearn.ts';
+import { openingPingWasResent } from './filepipe.ts';
 import { readVersion } from './protocol.ts';
 import { RailError, assertUnitIsPermitted, type FileLearnPermission } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
@@ -404,6 +405,12 @@ function fileLearner(transport: Transport): Learner {
       }
 
       run.line(`the unit on the cable is the recorded ${run.unit}`);
+
+      // Whether the remote dropped the first report of this connection, which its USB layer does after it starts:
+      // the one thing a run that works on the first click cannot otherwise show.
+      run.line(openingPingWasResent(transport)
+        ? 'the first opening ping met silence and the second was answered'
+        : 'the opening ping was answered at the first try');
       run.line('a learn opens /ir/ir_cap for reading and reads its answer, then reads its handle once, reads the '
         + 'reports until a key is pressed at the receiver and a moment after, then sends device control 6 on the '
         + 'handle and reads until f0 70, then closes the handle and reads its answer; nothing else is sent while the '

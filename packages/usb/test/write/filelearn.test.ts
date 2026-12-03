@@ -325,7 +325,45 @@ test('a dry run on a Harmony 300 reads its identity file and /sys/guid and sends
   // Every report sent was a ping, an open for reading, a read or a close: nothing that writes, and no device control.
   assert.ok(fake.writes.every((report) => [0x00, FILE_OPEN, FILE_READ, FILE_CLOSE].includes(report[1] as number)));
   assert.ok(lines.some((line) => line.startsWith('a learn opens /ir/ir_cap for reading')));
+  assert.ok(lines.includes('the opening ping was answered at the first try'));
   assert.equal(lines.at(-1), 'nothing sent: a dry run sends only reads');
+
+});
+
+test('a learn on a Harmony 300 whose USB layer has just started says in its journal that the opening ping was resent', async () => {
+
+  // The remote drops the first report after its USB layer starts, `reference/usb-protocol/transport.md`; this one drops
+  // the first report written to it and passes every later one to the pretend remote behind.
+  const fake = fileLearner({ heard: PRESSED });
+  let dropped = false;
+  const justStarted: Transport = {
+    read: (timeoutMs: number) => fake.transport.read(timeoutMs),
+    close: () => fake.transport.close(),
+    write: async (report: Uint8Array): Promise<void> => {
+
+      if (!dropped) {
+        dropped = true;
+
+        return;
+      }
+
+      await fake.transport.write(report);
+
+    },
+  };
+  const lines: string[] = [];
+
+  const result = await learnOneCode({
+    unit: 'h300',
+    permittedUnit: UNIT,
+    open: async () => justStarted,
+    commit: false,
+    line: (text) => lines.push(text),
+  });
+
+  assert.equal(result.outcome.result, 'dry-run');
+  assert.ok(lines.includes('the first opening ping met silence and the second was answered'));
+  assert.ok(!lines.includes('the opening ping was answered at the first try'));
 
 });
 
