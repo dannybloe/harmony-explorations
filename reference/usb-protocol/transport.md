@@ -108,10 +108,30 @@ identification a second time if it fails[^r-first-report-client]. Neither of tho
 `packages/usb`, the escape being a rail of its own and the ping with a parameter refused by the file protocol's
 guard, so it asks its opening read twice instead, which reaches the same state of the remote with reads alone.
 
-**Not explained by the reading**: a second version request sent six seconds after the first, on the same
-connection, has met silence as well, once on a Harmony 650 and once on a Harmony 665, where a new connection a
-little later was answered[^r-first-report-same-connection]. The reading says the second report is answered, so
-something more is going on there, on the host or on the remote, and what it is is not checked[^unchecked].
+**A second request on the same connection has met silence too, and neither side's reading loses it.** A second
+version request sent six seconds after the first, on the same connection, has met silence as well, once on a
+Harmony 650 and once on a Harmony 665, where a new connection a little later was
+answered[^r-first-report-same-connection]. What was read since narrows it:
+
+* **The remote passes the second report on.** On the Harmony 650's 0.2, the 665's 0.5 and the Harmony 350's 1.4.0
+  the remote serves its USB hardware from its main loop alone. The USB start switches the USB module off, and the
+  main loop's USB task switches it on again, which is when a host can see the remote at all; every finished
+  transaction is handled by that task, and in the same pass that drops the first report it hands the endpoint's
+  buffer back and arms the command layer, so the next report reaches the command layer at the task's next
+  pass[^r-same-connection-polled]. The Harmony 350, where nothing was seen to go silent past the first report, is
+  built the same way, so the reading does not tell it from the other two.
+* **A new connection is, to the remote, only a later report.** A host that asks again on the same connection, as
+  `packages/usb` does, sends the second request after its reads of the first have ended and leaves nothing waiting.
+  On macOS the HID library keeps every report the system delivers to an open connection whether or not a read is
+  waiting, so a reply that came between two reads would be read by the next one, and opening a connection sends the
+  remote no report and no request[^x-hidapi-mac]. What the operating system's own driver does when a connection is
+  opened is not checked[^unchecked]. So those runs do not tell a new connection from a later moment.
+
+What is left is a remote that answers nothing for a while: its main loop away from the USB task, or from the routine
+that sends the answer, for longer than the host waited, or its command layer passing a version request over in some
+state the remote is in just then. Which of these, which work could keep the main loop away that long, how long a
+report waits on the cable while the remote does not take it, and whether the host's write waits with it, are not
+checked[^unchecked].
 
 ## Finding the descriptors in an image
 
@@ -204,3 +224,5 @@ differs between its application and its safe mode in one input flag, a different
 [^r-first-report-client]: Stated by Logitech, in their client. MyHarmony's driver resources, the identify templates: skins 54, 66 and 68 open with a command builder sending `E0 01` that reads no packet, skin 54 giving the version request a timeout of 40000 ms; skins 78, 86, 96 and 104 open with a ping carrying one byte parameter, a timeout of 2000 ms, a multiplier of 5 and no packet read, then the file system reset and a bare ping with a timeout of 10000 ms, under an operation builder that tries twice on an error.
 [^r-first-report-replug]: Measured on a unit. A Harmony 300 on 1.4.0, skin 79: in three learns over the file protocol, each begun after the remote was unplugged and plugged in again, the first two as recalled afterwards and the third with the replug a recorded step of its own, 23.8 seconds long, whose instruction was to count to ten off the cable, the learn's journal recorded the opening ping answered at the first try. The first two learns opened 2 and 9 seconds after their runs began, the third about 4 seconds after the replug step ended.
 [^r-first-report-same-connection]: Measured on a unit. A Harmony 650 on 0.2, after a 6 second drain of nothing, and a Harmony 665 on 0.5, each met the version request and its resend with three polls of 2000 ms of silence each; a new connection to the remote, opened between 17 and 42 seconds after the first request, was answered at once.
+[^r-same-connection-polled]: Read in the firmware. The Harmony 650's 0.2 application image loaded at `0x9000`: the USB start at `0x1548C` calls `0x194E4`, which clears `UCON` and the device state at `0x746`; the USB task at `0x155F2`, called from the main loop at `0x14FD0`, `0x14FE6` and `0x14FFE` and from the learn loop at `0x15112` and `0x15132`, switches the module on through `0x194D4` at `0x15622` while port B's bit 1 is high, calls the transaction service at `0x194FC` from `0x15702`, its only direct caller, which hands a finished transaction on any endpoint but 0 to `0x157EA` at `0x1958C`, the routine that drops a report on endpoint 2 OUT while the flag is clear, and then reaches the hand back at `0x15730` in the same pass. The 665's 0.5: the USB start at `0x16BB4` calls `0x1AAAA`, which clears `UCON`, and the transaction service at `0x1AAC2` is called only from the USB task at `0x16E2A`, ahead of the hand back at `0x16E58`. The Harmony 350's 1.4.0: the USB start at `0x1631E` calls `0x1A276`, which clears `UCON`, and the finished transaction routine at `0x1667A` is called only from `0x1A31E`, in the service whose only direct caller is `0x16592`, ahead of the hand back at `0x165C0`.
+[^x-hidapi-mac]: Stated by a third party. [hidapi's macOS backend, `mac/hid.c`, version 0.15.0, the one node-hid 3.4.0 carries](https://github.com/libusb/hidapi/blob/hidapi-0.15.0/mac/hid.c): the input report callback queues every report delivered to an open device, dropping the oldest past about thirty, whether or not a read is waiting; a read that times out returns nothing and changes nothing; opening a device creates and opens the system's handle and registers the callbacks, and sends no report and no request.
