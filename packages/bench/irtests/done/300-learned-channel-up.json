@@ -1,0 +1,22 @@
+{
+  "name": "Harmony 300, the KPN's Channel Up learned off its own remote",
+  "summary": "The KPN's Channel Up given the code the 300 learned off the KPN box's own remote, pressed in the KPN's device mode at the receiver.",
+  "description": "On the bench Harmony 300 holding its held input setup with one change, the lab's work/learned-300/h300-learned-channel-up.json: the KPN's ChannelUp is given the code the 300 learned off the KPN box's own remote, 56291 Hz, 138 flashes and pauses, kept by its first learn run, reads/20261201T164724Z-h300-learn-run.json, where it was the Toshiba 32 bit code 20FF00FF of the KPN definition at about 38 kHz, which the box does not take. The KPN is the bottom right device key's short press. Predicted: each Channel Up press sends the learned code, four frames of 35 flashes and pauses at about 56 kHz about 85 ms apart, which the monitor names as no catalogue code; the frames heard are compared afterwards with the learned capture, flash by flash. No KPN box is on the bench, so whether the box takes it is not part of this run; the 650's learned copy of the same key was taken by the box. The control is Channel Down, still the KPN definition's Toshiba 32 bit code 20FF807F at about 38 kHz, which the monitor names. The Flirc heard half the learned frames of the 650 broken, so a broken frame is not a fault of the code.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the receiver"
+    },
+    {
+      "instruction": "VCR/Aux (bottom right device key) → Channel Up → Channel Up → Channel Up"
+    },
+    {
+      "instruction": "Channel Down",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "ChannelDown"
+        }
+      ]
+    }
+  ]
+}

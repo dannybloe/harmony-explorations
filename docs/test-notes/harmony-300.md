@@ -500,3 +500,30 @@ of the section above were each begun after a replug as well, by the account give
 first frame of 33 flashes and pauses where the code has 35, presses 1 and 3 agreed, 56478 and 56291 Hz, and press 1 was
 kept. The reference now says a 300 has answered its first request after three replugs, one recorded and two recalled,
 `reference/remotes/harmony-300/usb.md`; whether a replug ever drops it is not checked.
+
+## A learned code sent by the 300: the KPN's Channel Up as it learned it, 3 December 2026
+
+The unit's held input setup, `work/held-input-300/h300-held-input.json`, with one change made through the toolkit
+(`setDeviceCommand`): the KPN's ChannelUp given `codeOfCapture` of the capture kept by the 300's first learn,
+`reads/20261201T164724Z-h300-learn-run.json`, 56291 Hz, 138 flashes and pauses, where the KPN definition's ChannelUp is
+the Toshiba 32 bit code 20FF00FF at about 38 kHz. The lab's `work/learned-300/h300-learned-channel-up.json`, built to
+149711 bytes against 149415 held, synced through the adoption record with `file-family-sync.ts --adopted h300`: a clean
+dry run, then the commit, written whole, read back identical, restarted. The device mode map was not touched: the KPN's
+Channel Up key falls to its ChannelUp by default.
+
+Bench test `packages/bench/irtests/done/300-learned-channel-up.json`, "Harmony 300, the KPN's Channel Up learned off its
+own remote", run `reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json`, the
+300 off the cable and pointed at the Flirc; no KPN box was at the bench, so whether the box takes the code is not part
+of this run. The run's record carries step 1 as "point at the KPN box", the wording before the test was changed to the
+receiver.
+
+| step | heard |
+|---|---|
+| VCR/Aux, Channel Up three times | first frames of 35 flashes and pauses, the KPN code's count, at 35.7, 36.7, 37.8 and 38.7 seconds into the minute, each followed by repeats about 86 ms apart. Held flash by flash against the KPN box's own remote as the same Flirc heard it in the 650's learn test, three of the five first frames lie within 100 microseconds at every flash and pause; one differs in its first flash and pause only; one, a frame 86 ms after the second, differs from flash 20 on |
+| Channel Down | the KPN definition's ChannelDown, named by the monitor, verdict held |
+
+**Settled**: a code the 300 learned, built into a device through the toolkit and written to the 300, is sent by the
+300 with the original remote's shape. Before this write the key sent a 38 kHz code of another shape, so the 56 kHz
+frames are the learned code's. **Not settled**: four runs of first frames were heard where three presses were asked,
+which the record does not explain; the frame broken from flash 20 on is the same kind of break the Flirc showed on the
+650's learned frames, `todo.md` 8.4.8. The unit holds this configuration.
