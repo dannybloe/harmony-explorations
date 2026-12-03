@@ -307,7 +307,7 @@ test('a learn step is loaded with its unit, sender, command and number, and a ma
 
     // A unit the library may not learn on, words missing, a number the monitor would not write, a field no step reads.
     const broken: [unknown, RegExp][] = [
-      [{ ...LEARN, unit: 'h885_a' }, /learn\.unit is "h885_a", and a learn may run on h650, h600, h700, h665, one_spare, h300, h350$/],
+      [{ ...LEARN, unit: 'h885_a' }, /learn\.unit is "h885_a", and a learn may run on h650, h600, h700, h665, one_spare, h300, h350, touch$/],
       [{ ...LEARN, sender: ' ' }, /learn\.sender is not words a person reads/],
       [{ unit: 'h650', sender: 'the spare One' }, /learn\.command is not words a person reads/],
       [{ ...LEARN, number: '0x20DF906F' }, /learn\.number is "0x20DF906F"/],
