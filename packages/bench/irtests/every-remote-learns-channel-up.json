@@ -1,0 +1,71 @@
+{
+  "name": "Every learning remote learning the KPN's Channel Up, the learn as MyHarmony drives it",
+  "summary": "One learn per remote, the KPN box's own remote held close to each; swap the remote on the cable between steps.",
+  "description": "A check of the learn session brought in line with Logitech's client, MyHarmony: its waits, the stop and close after a wait that runs out, a cancel moving on, and the reader taking the first report's own sequence; two agreeing presses kept, decision 61 (how a remote learns a code). The bench started with HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1 make bench on that code. One learn step per learning unit, in the order the Touch, 300, 350, 600, 650, 665, 700 and spare One, each the KPN box's Channel Up from the box's own remote held about 5 cm from the remote's learning window and in the Flirc's view. Prediction, by every unit's earlier learn of the same key (each model's docs/test-notes): every step ends with two presses that agree, a carrier of about 56 kHz and a first frame agreeing with the 650's kept capture by capturesAgree; every session ends by its stop and, on the file protocol, its close; nothing is sent after a start that goes unanswered. The 300, 350 and Touch now read from the first report's own sequence where they were held to a number before; a session refused for a lost report is the reader's answer and not a fault of the run. Stopping a learn from the page sends what the client's cancel sends.",
+  "steps": [
+    {
+      "instruction": "Harmony Touch on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "touch",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 300 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h300",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 350 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h350",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 600 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h600",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 650 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h650",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 665 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h665",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "Harmony 700 on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "h700",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    },
+    {
+      "instruction": "spare Harmony One on the cable → Start learning → KPN remote: Channel Up each time the page says Press now",
+      "learn": {
+        "unit": "one_spare",
+        "sender": "the KPN box's own remote",
+        "command": "ChannelUp"
+      }
+    }
+  ]
+}
