@@ -13,7 +13,21 @@
  * rounded to whole milliseconds. Run as a program, the same way concordance is, so none of its code
  * enters this repository. It is a demodulating receiver, so it reports the envelope and never the
  * carrier, and measured against a stored record it lengthens marks by about 50 microseconds and
- * shortens spaces by about 80. The tolerance below is set well outside that.
+ * shortens spaces by about 80. The tolerance below is set well outside that. **On the KPN box's 56 kHz
+ * codes the bias is larger and the margin is gone**: over 1255 frames of that family named whole, pauses
+ * are heard 133 microseconds short on the median and up to 250, the tolerance itself, and flashes 93
+ * long on the median, so a frame with one pause heard a little shorter still is not named.
+ *
+ * **Two shapes of broken frame arrive from that family.** A frame whose start the receiver reports run
+ * together, its first flash long and its first pause short by the same amount, or its first flashes
+ * heard as one of 1 to 3 ms, is not named, rightly: the durations are not the record's. A frame whose
+ * flashes fade, heard mostly 34 to 160 microseconds long from some flash on, is not named either, unless
+ * only its last flash faded: a flash heard at 144 against a stored 325 is inside the tolerance, so such
+ * a frame is named whole, as 3 of the box's own remote's 169 frames in the learn steps were. No frame
+ * whose flashes are still whole departs in the run of short pauses in its middle, and each broken frame
+ * arrives as one line of the receiver's, so the split plays no part. The counts per remote, and what is
+ * not settled about the first shape, are in `docs/test-notes/harmony-650.md`, "The KPN's 56 kHz frames
+ * the Flirc hears broken".
  *
  * **Only `listen` is ever run.** The same tool has `sendir`, which transmits, and nothing here can
  * reach it: the argument list is a constant and no route takes arguments for it.
