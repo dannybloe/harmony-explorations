@@ -1444,6 +1444,14 @@ node packages/usb/bin/read-burst-probe.ts [--count 16384] [--stall-after N] [--s
                        calling an intermittent read failure unexplained, since the loss count is
                        predictable from the transfer rate and a queue depth of 31. All reads, and it
                        deliberately leaves the pipe dirty, so a failing run poisons the next one.
+node packages/usb/bin/read-version-repeat.ts --label <unit> [--wait-for-plug] [--attempts 10] [--interval 2000]
+                       the bare version request asked a fixed number of times at a fixed interval on
+                       one connection, then again on a new one, every send, write duration and reply
+                       journalled with its moment into the lab's reads/. With --wait-for-plug it is
+                       started with the remote off the cable and counts from the moment it appears.
+                       For telling a remote that stays silent for a while after its USB layer starts
+                       from silence that follows the connection, transport.md. Its logic is
+                       packages/usb/experiments/versionrepeat.ts. Opens the device, reads only.
 node packages/usb/bin/read-window.ts --address 0x... [--count 16] [--compare 0x...]
                        read one window of external flash and print it, and optionally read a
                        second and say whether they are identical. For a question about a

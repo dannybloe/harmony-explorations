@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.join(ROOT, 'src'))
 #: `bin` is here because of the bug in the module docstring, and `web` is not: it is a browser page,
 #: served as it is, and `packages/bench` deliberately has no DOM types so that a server file cannot
 #: reference `window` and typecheck. `experiments` because plan 013 decision 7 puts a package's
-#: experiments there, beside its scripts, and both packages that have one include it, which nothing
+#: experiments there, beside its scripts, and every package that has one includes it, which nothing
 #: held before this list named it. `examples` because the API guide on the website shows the examples of
 #: `packages/remote/examples`, which a test runs, so they have to typecheck like any other code.
 SOURCE_DIRECTORIES = ('src', 'test', 'bin', 'experiments', 'examples')
@@ -85,8 +85,8 @@ class TypeScriptProjects(unittest.TestCase):
         # and then it moves in the diff rather than being absorbed. 25 with `packages/base`, its `src`
         # and `test`; 26 with `packages/testkit`, its `src`; 28 with the `experiments` of
         # `packages/bench` and `packages/remote`; 29 with the `bin` of `packages/lab`; 30 with the `examples` of
-        # `packages/remote`, the API guide's.
-        self.assertEqual(found, 30, 'source directories claimed by a tsconfig')
+        # `packages/remote`, the API guide's; 31 with the `experiments` of `packages/usb`.
+        self.assertEqual(found, 31, 'source directories claimed by a tsconfig')
 
     def test_the_root_project_references_every_package(self):
         """`make ts` builds the root, so a package missing from it is a package nobody compiles.
