@@ -78,7 +78,7 @@ behind, which is why `packages/usb` refuses it[^s212].
 | drop the cached region descriptors, `WRITE_MISC` 0x02 | yes | `ARCHITECTURES_WITH_AN_INVALIDATE_TARGET` |
 | restart, the escape's 0x02 | yes | `ARCHITECTURES_WITH_A_RESET_TARGET` |
 | write a byte of data memory, `WRITE_MISC` 0x07 | no | `ARCHITECTURES_WITH_A_RAM_WRITE_TARGET` |
-| append to the settings store | yes, on builds 0.2 | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `SETTINGS_WRITE_READ_ON` |
+| append to the settings store | yes, on builds 0.2, 0.4, 0.5, 2.8 | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `SETTINGS_WRITE_READ_ON` |
 | open a learn session, `0x70` and `0x80` | yes, on builds 0.2, 2.5, 2.8, 0.5, 0.4 | `ARCHITECTURES_WITH_A_LEARN_TARGET`, `LEARN_READ_ON` |
 | ask safe mode to install the staged firmware | yes, at most 89088 bytes; from a running application on builds 2.5, 2.8, 0.5 | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `REINSTALL_MAX_IMAGE`, `STATUS_BYTE_READ_ON_APPLICATION` |
 
@@ -155,9 +155,10 @@ after the firmware has copied it, then erased and formatted both blocks, and sti
 carrying the value the setting holds writes nothing and answers success, and so does a write onto the
 block's last record, which the firmware follows with a copy and an erase[^s305]. It reaches a remote only
 through `HarmonyRemote.writeSettings`, behind `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`,
-and **only into the first five slots of each of a 0.2 build's two tables**, settings `0x00` to `0x13` and
-`0x18` to `0x2B`, on the 0.2 builds alone: narrower than the tables, whose sixth slots and whose other
-builds' slots it refuses[^t-store-shape].
+and **only into the delay slots the rail names for the remote's build**: the first five of each of a 0.2
+build's two tables, settings `0x00` to `0x13` and `0x18` to `0x2B`, and all eight of each of a 0.4, 0.5 or
+2.8 build's, `0x00` to `0x3F`, on those four builds alone. A 0.2 build's sixth slots, a setting past a
+build's tables and every other build, the Harmony 700's 2.5 among them, it refuses[^t-store-shape][^t-arch14-write].
 
 The Harmony One's handler reads no payload. **The transport's allow list passes `0x10` bare and the
 settings read `0x13 0xB2`, and nothing else in the family**, because keying on the high nibble had let

@@ -293,7 +293,8 @@ export interface SyncOutcome {
  * * `notRead`, why nothing was read: a firmware build whose store's shape nobody has read.
  *
  * **Clearing a saved value is not built.** It is a write to the remote's settings store, which has its own rail and is
- * permitted on the Harmony 600's and 650's 0.2 builds alone, for the first five slots of each table; a sync does not
+ * permitted on the 0.2 builds for the first five slots of each table and on the Harmony 650's 0.4, the Harmony 665's 0.5
+ * and the Harmony 700's 2.8 for all eight; a sync does not
  * widen it, and the remote's own sweep at its next start clears every value no device reads back, where the new
  * configuration has one.
  *

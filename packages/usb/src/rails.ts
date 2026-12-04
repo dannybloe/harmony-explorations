@@ -31,7 +31,7 @@ import {
 import { compareIntendedVersion } from './compatible.ts';
 import { sameUnit, unitIdentityFromSerial } from './identity.ts';
 import { checkFirmwareImage } from './firmware.ts';
-import { DELAY_SETTINGS, predictStoreAfter } from './settings.ts';
+import { delaySettingsOf, delayTablesOf, predictStoreAfter } from './settings.ts';
 import { TRAILER_CHECKSUM_OFFSET, trailerChecksum } from './trailer.ts';
 import type { SettingWrite } from './settings.ts';
 import type { Compatibility, StatedVersion } from './compatible.ts';
@@ -1274,12 +1274,28 @@ export function assertFirstWriteAllowed(): void {
 export const ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET: readonly number[] = [14];
 
 /**
- * The firmware builds whose settings write is read, per architecture: the 0.2 builds of the Harmony
- * 600 and 650, byte identical over the whole path, section 304. The Harmony 700's 2.8 reaches its own
- * append at `0x1186E`, which is not read, so it is refused.
+ * The firmware builds whose settings write is read, per architecture. The 0.2 builds of the Harmony 600 and 650
+ * are byte identical over the whole path, sections 304 and 305, and the write was sent to a Harmony 600. On the
+ * Harmony 650's 0.4, the Harmony 665's 0.5 and the Harmony 700's 2.8 the version handler, the parser, the
+ * executor, the reply and the store's whole manager are the 0.2 instructions with only data addresses and call
+ * targets moved, but for the gate's third range and the table picker's bounds; one instruction compares the
+ * command state with `0xB3` and the store's write has the same callers, so nothing else runs on a write there,
+ * `reference/architectures/harmony-600-650-700/usb.md`. The Harmony 700's 2.5 is not read, so it is refused.
+ * `SETTINGS_WRITE_SLOTS` names the same builds, and its test holds the two lists equal.
  */
 export const SETTINGS_WRITE_READ_ON: Readonly<Record<number, readonly string[]>> = {
-  14: ['0.2'],
+  14: ['0.2', '0.4', '0.5', '2.8'],
+};
+
+/**
+ * How many slots of each of its two delay tables a settings write may name on a build, counted from each table's
+ * first; the tables themselves are the build's, `delayTablesOf`. The 0.2 builds keep the first five of their
+ * six, the slots section 303 read the meaning of, as this rail has since section 305. 0.4, 0.5 and 2.8 take all
+ * eight of theirs, the bounds their table picker loads and their keyed save walks, which is the reading the 0.2
+ * builds' sixth slot also stands on: widening 0.2 to six is a decision about this table alone.
+ */
+export const SETTINGS_WRITE_SLOTS: Readonly<Record<number, Readonly<Record<string, number>>>> = {
+  14: { '0.2': 5, '0.4': 8, '0.5': 8, '2.8': 8 },
 };
 
 /** The named door, beside `HARMONY_ENABLE_WRITES` rather than instead of it. */
@@ -1298,8 +1314,10 @@ export const SETTINGS_WRITE_DOOR: boolean = process.env['HARMONY_SETTINGS_WRITE'
  *   between the store's blocks, which erases a block of internal program memory two blocks below the
  *   identity block, or the erase of both blocks behind a full store, which loses every saved setting: `predictStoreAfter` refuses any write that would fill the block, and any store not
  *   in the shape every unit here is in.
- * * **Only the delay settings**, `0x00` to `0x13` and `0x18` to `0x2B`, whose meaning is read, section
- *   303. The rest of the 255 are unread, and setting `0x80` is among them.
+ * * **Only the delay settings of the build's own tables**, the slots `SETTINGS_WRITE_SLOTS` names: on 0.2
+ *   `0x00` to `0x13` and `0x18` to `0x2B`, on 0.4, 0.5 and 2.8 `0x00` to `0x3F`. The same setting number names
+ *   a different slot on another build, which is why the set is the build's. The rest of the 255 are unread, and
+ *   setting `0x80` is among them.
  * * **At most eight writes**, two slots' worth, so a run is short enough to read back whole.
  */
 export function assertSettingsWriteAllowed(
@@ -1329,12 +1347,22 @@ export function assertSettingsWriteAllowed(
         + `${builds.join(', ') || 'no build'} only`,
     );
   }
+  // A name an object carries from its prototype is not a build.
+  const slotsOn = SETTINGS_WRITE_SLOTS[p.architecture] ?? {};
+  const slots = Object.hasOwn(slotsOn, remote.firmware) ? slotsOn[remote.firmware] : undefined;
+  if (slots === undefined) {
+    throw new RailError(`no slots are named for a settings write on firmware ${remote.firmware}`);
+  }
+  const permitted = delaySettingsOf(delayTablesOf(p.architecture, remote.firmware), slots);
   if (writes.length === 0 || writes.length > 8) {
     throw new RailError(`a settings write takes one to eight records, and this is ${writes.length}`);
   }
   for (const { setting, value } of writes) {
-    if (!DELAY_SETTINGS.includes(setting)) {
-      throw new RailError(`setting 0x${setting.toString(16)} is not a delay setting, and the others are unread`);
+    if (!permitted.includes(setting)) {
+      throw new RailError(
+        `setting 0x${setting.toString(16)} is not a delay setting a write may name on firmware `
+          + `${remote.firmware}, and the others are unread`,
+      );
     }
     if (!Number.isInteger(value) || value < 0 || value > 0xff) {
       throw new RailError(`a setting holds one byte, and ${value} is not one`);

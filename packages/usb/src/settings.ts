@@ -92,10 +92,20 @@ export function delayTablesOf(
 
 }
 
-/** Every setting the two tables hold, the power on delays' first. */
-export function delaySettingsOf(tables: DelayTables): number[] {
+/**
+ * Every setting the two tables hold, the power on delays' first, or those of each table's first `slots` slots.
+ * Throws a plain `Error` for more slots than the tables have, or fewer than none.
+ */
+export function delaySettingsOf(
+  tables: DelayTables,
+  slots: number = tables.slots,
+): number[] {
 
-  const span = tables.slots * 4;
+  if (!Number.isInteger(slots) || slots < 0 || slots > tables.slots) {
+    throw new Error(`the tables have ${tables.slots} slots each, and ${slots} is not a count of them`);
+  }
+
+  const span = slots * 4;
 
   return [
     ...Array.from({ length: span }, (_, i) => tables.powerOn + i),
@@ -103,17 +113,6 @@ export function delaySettingsOf(tables: DelayTables): number[] {
   ];
 
 }
-
-/**
- * The settings a settings write may name, which is narrower than every build's tables: the first five
- * slots of each of a 0.2 build's two tables, settings `0x00` to `0x13` and `0x18` to `0x2B`, the slots
- * whose meaning section 303 read and the range `assertSettingsWriteAllowed` permits on the one build it
- * permits. A 0.2 table's sixth slot and every slot of the other builds' tables are outside it.
- */
-export const DELAY_SETTINGS: readonly number[] = [
-  ...Array.from({ length: 5 * 4 }, (_, i) => 0x00 + i),
-  ...Array.from({ length: 5 * 4 }, (_, i) => 0x18 + i),
-];
 
 /**
  * The latest value of every setting in a read of flash page `0xFF`, or of the store alone when `page` is

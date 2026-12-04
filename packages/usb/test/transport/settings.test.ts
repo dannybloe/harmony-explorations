@@ -14,9 +14,15 @@
  * `0x00` and `0x20`, in routines otherwise the same instruction for instruction but for their RAM banks;
  * the keyed write walks a table's slots from its first to its last. A reader with one shape for every
  * build reports a 2.8 remote's seventh power on slot as an inter device delay and misses its inter
- * device table whole, so the reader takes the build's tables and refuses a build nobody read. The
- * settings write's rail is narrower than every build's tables and stays so: the first five slots of a
- * 0.2 build's two, the slots section 303 read the meaning of, on the 0.2 build alone.
+ * device table whole, so the reader takes the build's tables and refuses a build nobody read.
+ *
+ * **The settings write's rail takes the build's tables too.** On the Harmony 650's 0.4, the Harmony 665's 0.5
+ * and the Harmony 700's 2.8 the write's path is the 0.2 builds' with its data moved, read in
+ * `tests/harmony_600_650_700/test_arch14_write_target.py`, so the rail names those builds beside 0.2, and a
+ * write may name the first five slots of each of a 0.2 build's two tables, the slots section 303 read the
+ * meaning of, and all eight of each of a later build's, `SETTINGS_WRITE_SLOTS`. Setting `0x20` is a 0.2
+ * build's third inter device slot and a later build's first, so the set is judged in the build's shape, and a
+ * setting past a build's tables is refused on every build.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +30,6 @@ import assert from 'node:assert/strict';
 import { require_, skipUnless } from '@freeharmony-sdk/lab';
 import { HarmonyRemote, delaySlots, delayTablesOf, latestSettings } from '../../src/index.ts';
 import {
-  DELAY_SETTINGS,
   delaySettingsOf,
   isReadOnlyReport,
   ACTIVE_BLOCK_HEADER,
@@ -36,6 +41,7 @@ import {
   settingsReadRequest,
 } from '../../src/internal.ts';
 import { settingsWriteRequest } from '../../src/writes.ts';
+import { SETTINGS_WRITE_READ_ON, SETTINGS_WRITE_SLOTS } from '../../src/rails.ts';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -138,16 +144,29 @@ test('a 0.4, 0.5 or 2.8 store\'s slots are read in eight a table, its inter devi
     [['inter device', 0], ['inter device', 2]]);
 });
 
-test('a slot is cleared in its build\'s table, and the write rail\'s settings stay narrower than every build\'s tables', () => {
+test('a slot is cleared in its build\'s table, and a write may name five slots of a 0.2 table and all eight of a later build\'s', () => {
   assert.deepEqual(clearSlotWrites(EIGHT, 'inter device', 7).map((w) => w.setting), [0x3c, 0x3d, 0x3e, 0x3f]);
   assert.deepEqual(clearSlotWrites(SIX, 'inter device', 5).map((w) => w.setting), [0x2c, 0x2d, 0x2e, 0x2f]);
   assert.throws(() => clearSlotWrites(SIX, 'power on', 6), /no delay slot 6/);
   assert.throws(() => clearSlotWrites(EIGHT, 'power on', 8), /no delay slot 8/);
-  // The first five slots of each 0.2 table, and nothing of a sixth.
+  // The builds the rail names are the builds it names slots for, and each has tables this library reads.
+  assert.deepEqual(SETTINGS_WRITE_READ_ON, { 14: ['0.2', '0.4', '0.5', '2.8'] });
+  assert.deepEqual(Object.keys(SETTINGS_WRITE_SLOTS), ['14']);
+  assert.deepEqual(Object.keys(SETTINGS_WRITE_SLOTS[14]!), SETTINGS_WRITE_READ_ON[14]);
+  assert.deepEqual(SETTINGS_WRITE_SLOTS[14], { '0.2': 5, '0.4': 8, '0.5': 8, '2.8': 8 });
+  for (const [build, slots] of Object.entries(SETTINGS_WRITE_SLOTS[14]!)) {
+    assert.ok(slots <= delayTablesOf(14, build).slots, build);
+  }
+  // On 0.2 the first five slots of each table, and nothing of a sixth.
   const six = delaySettingsOf(SIX);
-  assert.equal(DELAY_SETTINGS.length, 40);
-  assert.ok(DELAY_SETTINGS.every((s) => six.includes(s)));
-  assert.deepEqual(six.filter((s) => !DELAY_SETTINGS.includes(s)), [0x14, 0x15, 0x16, 0x17, 0x2c, 0x2d, 0x2e, 0x2f]);
+  const five = delaySettingsOf(SIX, 5);
+  assert.equal(five.length, 40);
+  assert.ok(five.every((s) => six.includes(s)));
+  assert.deepEqual(six.filter((s) => !five.includes(s)), [0x14, 0x15, 0x16, 0x17, 0x2c, 0x2d, 0x2e, 0x2f]);
+  // On a later build every setting of its tables, 0x00 to 0x3F, and a count past the tables is no count.
+  assert.deepEqual(delaySettingsOf(EIGHT, 8), Array.from({ length: 64 }, (_, i) => i));
+  assert.throws(() => delaySettingsOf(SIX, 7), /6 slots each, and 7 is not a count of them/);
+  assert.throws(() => delaySettingsOf(EIGHT, -1), /8 slots each, and -1 is not a count of them/);
 });
 
 test('a settings read sends 0x13 0xB2 0x00 and the setting, and the transport classifies it as a read', () => {
@@ -328,12 +347,18 @@ const WRITE_CASES = `
   const copied = store.slice(); copied[usb.STORE_BLOCK_BYTES] = 0xfc;
   const p = { architecture: 14, identityBlock: unit, permittedUnit: unit };
   const six = usb.delayTablesOf(14, '0.2');
+  const eight = usb.delayTablesOf(14, '2.8');
   const clear = usb.clearSlotWrites(six, 'power on', 2);
   const cases = {
     'the whole of it': [p, { firmware: '0.2', store }, clear],
     'another unit': [{ ...p, identityBlock: other }, { firmware: '0.2', store }, clear],
     'arch 12': [{ ...p, architecture: 12 }, { firmware: '0.2', store }, clear],
-    'running 2.8': [p, { firmware: '2.8', store }, clear],
+    'running 2.5': [p, { firmware: '2.5', store }, clear],
+    'running 2.8, an eighth slot': [p, { firmware: '2.8', store }, usb.clearSlotWrites(eight, 'inter device', 7)],
+    'running 0.4, a seventh slot': [p, { firmware: '0.4', store }, usb.clearSlotWrites(eight, 'power on', 6)],
+    'running 0.5, a first slot': [p, { firmware: '0.5', store }, usb.clearSlotWrites(eight, 'inter device', 0)],
+    'running 0.5, past its tables': [p, { firmware: '0.5', store }, [{ setting: 0x40, value: 0xff }]],
+    'running toString': [p, { firmware: 'toString', store }, clear],
     'no writes': [p, { firmware: '0.2', store }, []],
     'nine writes': [p, { firmware: '0.2', store }, [...clear, ...clear, clear[0]]],
     'setting 0x80': [p, { firmware: '0.2', store }, [{ setting: 0x80, value: 0 }]],
@@ -350,7 +375,7 @@ const WRITE_CASES = `
 test('with writing disabled, or the settings door shut, every settings write case is refused', () => {
   for (const env of [{ HARMONY_ENABLE_WRITES: '', HARMONY_SETTINGS_WRITE: '1' }, { HARMONY_ENABLE_WRITES: '1', HARMONY_SETTINGS_WRITE: '' }]) {
     const lines = withEnv(env, WRITE_CASES).split('\n');
-    assert.equal(lines.length, 10);
+    assert.equal(lines.length, 15);
     const reason = env.HARMONY_ENABLE_WRITES === '1' ? 'needs HARMONY_SETTINGS_WRITE=1' : 'this build is read only';
     assert.ok(lines.every((line) => line.includes(': refused: ') && line.includes(reason)), lines.join('\n'));
   }
@@ -362,12 +387,18 @@ test('with both flags, each condition of the settings write refuses by itself an
     ['the whole of it', /^the whole of it: allowed$/],
     ['another unit', /: refused: the remote on the cable is not the unit/],
     ['arch 12', /: refused: architecture 12 has no settings store/],
-    ['running 2.8', /: refused: the remote runs firmware 2\.8, and the settings write is read on 0\.2 only/],
+    ['running 2.5', /: refused: the remote runs firmware 2\.5, and the settings write is read on 0\.2, 0\.4, 0\.5, 2\.8 only/],
+    // The later builds' tables, eight slots from 0x00 and 0x20, are theirs whole.
+    ['running 2.8, an eighth slot', /^running 2\.8, an eighth slot: allowed$/],
+    ['running 0.4, a seventh slot', /^running 0\.4, a seventh slot: allowed$/],
+    ['running 0.5, a first slot', /^running 0\.5, a first slot: allowed$/],
+    ['running 0.5, past its tables', /: refused: setting 0x40 is not a delay setting a write may name on firmware 0\.5/],
+    ['running toString', /: refused: the remote runs firmware toString, and the settings write is read on/],
     ['no writes', /: refused: a settings write takes one to eight records, and this is 0/],
     ['nine writes', /: refused: a settings write takes one to eight records, and this is 9/],
     ['setting 0x80', /: refused: setting 0x80 is not a delay setting/],
     // A 0.2 table's sixth slot is the remote's, and outside what the rail permits.
-    ['a sixth slot', /: refused: setting 0x14 is not a delay setting/],
+    ['a sixth slot', /: refused: setting 0x14 is not a delay setting a write may name on firmware 0\.2/],
     ['a value past a byte', /: refused: a setting holds one byte/],
     ['a store mid copy', /: refused: refusing the settings write: block 1 is not erased/],
   ];

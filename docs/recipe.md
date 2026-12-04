@@ -531,7 +531,7 @@ device keeps the identifier the remote's earlier configuration gave it, `TakenOv
 application hands to the sync, `SyncRequest.formerIdentifiers`, so a value saved under it is named by the document's
 device; no such identifier is built into a configuration of ours. `recipe.takeSavedDelays(document, found)` takes the
 found values into the document in one call, as the devices' own `timing`. Clearing a saved value is not offered: it is
-a write to the settings store, which has its own rail and is permitted on the 0.2 builds alone, and "Set to default"
+a write to the settings store, which has its own rail and is permitted on the 0.2, 0.4, 0.5 and 2.8 builds, and "Set to default"
 in the menu does not clear one either, since it saves the device's defaults, which then win as any saved value does. The pretend remote
 holds saved delays too, `PretendOptions.savedDelays`, and sweeps them as the remote does when a sync restarts it.
 On a Harmony Touch the favourite channels go to no other activity when the one showing them is left out, decision
