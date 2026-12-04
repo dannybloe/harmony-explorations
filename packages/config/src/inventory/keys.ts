@@ -301,6 +301,17 @@ export function pageScans(c: Container): number[][] {
  * On arch 14 the route only ever names centred labels, so the side comes from behaviour instead: the
  * help screens draw "No" at x 5 and "Yes" at x 97, and scan 9's action list is the one that differs per
  * screen while scan 34's is identical on all of them, which is what a retry and a finish look like.
+ *
+ * **Arch 14's top row had its sides the wrong way round, and its band started below a two line label's
+ * first line.** It read `left: 2, right: 8, from: 29`<!--superseded-->, the bottom row's side carried up
+ * without a measurement of its own, until a page of a Harmony 650 configuration showed a power on
+ * command under "Power Off". The reference holds the upper left screen key as scan 8 and the upper right
+ * as scan 2, `reference/architectures/harmony-600-650-700/compiler.md`, and the drawing agrees over all 22
+ * compiles: a page binding scan 8 without scan 2 draws its top row at the left edge, 73 of 73, one binding
+ * scan 2 without scan 8 draws a label off it, 11 of 11, and on 1292 top rows of two labels scan 8 now takes
+ * the left hand one. A two line label in that row starts at y 25, so the band starts at 23 and its first
+ * line is no longer lost, 733 of those labels. Every single item row and every centred activity label read
+ * the same either way, which is why the structural closure and the activity calibration never saw it.
  */
 export interface ScreenRow {
   left: number;
@@ -322,7 +333,7 @@ export const SCREEN_ROWS: Readonly<Record<number, readonly ScreenRow[]>> = {
     { left: 31, right: 30, from: 30, to: 52 },
   ],
   14: [
-    { left: 2, right: 8, from: 29, to: 55 },
+    { left: 8, right: 2, from: 23, to: 55 },
     { left: 9, right: 34, from: 73, to: 99 },
   ],
 };

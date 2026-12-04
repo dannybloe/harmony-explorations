@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ARCH14_FAMILY, LAB, load, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { ARCH14_FAMILY, ARCH14_22_FAMILY, LAB, load, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
 import {
   activities,
   deviceModeMaps,
@@ -996,9 +996,70 @@ test('a row with two items has two keys that do different things', skipWithoutLa
       }
     });
   }
-  assert.equal(twoItems, 1989, `${twoItems} rows draw two items`);
+  // 1989 until the top row of a Harmony 600, 650 or 700 had its band start at y 23 rather than 29, which
+  // brought two rows' first lines in.
+  assert.equal(twoItems, 1991, `${twoItems} rows draw two items`);
   assert.equal(twoItemsSame, 0, 'two items always mean two different actions');
   assert.equal(oneItemSame, 82, 'rows where one item means one action');
+});
+
+test('on a Harmony 600, 650 or 700 the top left screen key is scan 8 and takes the left hand label',
+  skipUnless(...ARCH14_22_FAMILY.full), () => {
+  // Which of the top row's two keys is the left one, held by the drawing and not by the row table. A left
+  // hand label starts at x 3 and a right hand one ends at x 125, `reference/architectures/harmony-600-650-700/
+  // compiler.md`. So a page that binds one of the top row's keys to an action list and not the other says
+  // which side that key is on: binding scan 8 alone, every label in the top row starts at x 3; binding
+  // scan 2 alone, a label stands off the left edge, which is that key's, while the left edge holds a page
+  // switch bound another way ("Commands", "Favorite Channels"). Then, on every top row drawing two labels,
+  // the one `keyLabels` gives scan 8 must be the one drawn at the left edge.
+  //
+  // The table read the row the other way round, `left: 2, right: 8`<!--superseded-->, until a Harmony 650 page put a power on
+  // command under "Power Off". Nothing caught it: the structural closure above compares a row's two keys
+  // without asking which is which, and the activity calibration reads centred labels that belong to both.
+  // With the old table this test fails on the first compile it reads. The band is held as well: a
+  // two line label in the top row starts at y 25, and the old band, from 29, lost its first line.
+  const TOP = SCREEN_ROWS[14]![0]!;
+  let eightAlone = 0;
+  let eightAloneLeft = 0;
+  let twoAlone = 0;
+  let twoAloneOffTheEdge = 0;
+  let twoItems = 0;
+  let twoLines = 0;
+  for (const name of ARCH14_22_FAMILY.full) {
+    const c = parse(require_(name));
+    const labels = keyLabels(c);
+    const drawn = screenStrings(c, characterMap(c));
+    const scans = pageScans(c);
+    modePages(c).forEach((page, index) => {
+      const bound = new Set(scans[index]);
+      const top = drawn.filter((one) => one.program === page.program && one.text.trim().length > 0
+        && one.y >= TOP.from && one.y < TOP.to);
+      if (top.length > 0 && bound.has(8) && !bound.has(2)) {
+        eightAlone += 1;
+        if (top.every((one) => one.x === 3)) eightAloneLeft += 1;
+      }
+      if (top.length > 0 && bound.has(2) && !bound.has(8)) {
+        twoAlone += 1;
+        if (top.some((one) => one.x !== 3)) twoAloneOffTheEdge += 1;
+      }
+      if (!bound.has(8) || !bound.has(2)) return;
+      const left = labels.get(`${index}:8`);
+      const right = labels.get(`${index}:2`);
+      if (left === undefined || right === undefined || left.text === right.text) return;
+      twoItems += 1;
+      const first = top.filter((one) => one.x === 3).sort((a, b) => a.y - b.y)[0];
+      assert.ok(first !== undefined && left.text.startsWith(first.text.trim()),
+        `${name} page ${index}: scan 8 is labelled ${JSON.stringify(left.text)}, the left edge draws `
+        + `${JSON.stringify(first?.text)}`);
+      if (left.text.includes(' ') && first!.y < 29) twoLines += 1;
+    });
+  }
+  assert.equal(eightAlone, 73, 'pages binding scan 8 and not scan 2, with a label in the top row');
+  assert.equal(eightAloneLeft, 73, 'every label of them starting at the left edge');
+  assert.equal(twoAlone, 11, 'pages binding scan 2 and not scan 8, with a label in the top row');
+  assert.equal(twoAloneOffTheEdge, 11, 'each with a label off the left edge');
+  assert.equal(twoItems, 1292, 'top rows drawing two labels, scan 8 taking the left hand one on each');
+  assert.equal(twoLines, 733, 'of them scan 8 labels on two lines, whose first line the old band lost');
 });
 
 // Named keys against bound keys, per architecture. Stated here so the numbers are visible without
