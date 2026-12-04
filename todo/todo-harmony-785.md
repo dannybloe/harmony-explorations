@@ -141,3 +141,9 @@ a real write, as on every unit. Load the `harmony-785` skill first.
 ### 3. Loose ends
 
 - [ ] What a log area entry is, one on unit A and 118 on unit B.
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] Where the firmware sits and what states its length and checksum (was part of todo.md 12.2.1)

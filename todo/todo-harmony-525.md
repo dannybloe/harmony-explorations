@@ -164,3 +164,12 @@ The open items of the preparation track, `todo/done/todo-prepare-525.md`, which 
 ### Composing for the 525
 
 - [ ] Whether the 0xFE fill above the state variable storage happens on the Harmony 525 too: unmeasured (was 1.3.2); read in the firmware (section 274): it fills from narrow + 2 * wide to 64; unmeasured on the remote
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] The Harmony 525's, outside the release: its service lists none and its manual names backlight timing and help; where either lives is not read
+- [ ] `irFrame` and `recordSent` read a class 5 record's body as a duration block and so read none of a Harmony 525's, 515's or 555's codes; only `recordKey` and `recordNumber` spell the body out
+- [ ] Measured, not built: spelled out, 145 more records frame (139 of `h525_config`'s 200, 6 of `h525_config_2`'s 107), nothing of another class moving; but those 6 are RC5 biphase codes the pulse distance reader takes for 9 to 12 bit frames, and `codeReadings` already keys them by that misreading, three codes as one (`reference/infrared/frames.md`); refusing a biphase train in `framesOfPulses` fixes them and moves records of a Samsung television and an 885's receiver, so the biphase reader is too permissive on some trains and the choice between the two readers comes first
+- [ ] Where the firmware sits and what states its length and checksum (was part of todo.md 12.2.1)

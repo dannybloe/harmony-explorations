@@ -33,3 +33,9 @@ Work for the Harmony 555 that no requirement names. The unit is read only: no de
 ### 4. Read only, with the remote
 
 - [ ] The processor's internal flash and EEPROM into the lab, as the 525's backup took, through a library script.
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] Where the firmware sits and what states its length and checksum (was part of todo.md 12.2.1)

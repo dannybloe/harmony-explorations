@@ -187,3 +187,10 @@ The open items of the compile track, `todo/done/todo-compile-885.md`, which is a
 
 - [ ] 11.1 Build the test setup with no Logitech file as input, every byte from one of our generators
 - [ ] 11.2 Write it to unit A and check it as in 5.1
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] Left: the 885, which no document builds
+- [ ] Where the firmware sits and what states its length and checksum (was part of todo.md 12.2.1)

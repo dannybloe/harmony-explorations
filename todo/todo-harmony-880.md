@@ -36,3 +36,9 @@ written to it. Load the `harmony-880` and `harmony-885` skills first.
 ### 4. What the flash holds
 
 - [ ] What the fourteen blocks from `0x0F0000` to `0x1D0000` are, which have no configuration's shape (`docs/test-notes/harmony-880.md`).
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] The records `make infrared-census` still reads no way outside the release models, on 27 November 2026 47 on four Harmony 880 configurations (45 of a 4900 and 4900 lead with 850 and 1700 cells, 2 at 37.2 kHz) and 8 on four Harmony 890 ones, not looked at

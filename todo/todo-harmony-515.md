@@ -138,3 +138,9 @@ a real write, as on every unit. Load the `harmony-515` and `harmony-525` skills 
 ### 3. Loose ends
 
 - [ ] Each key's scan code measured on the 515, and whether its matrix is the 525's (R43).
+
+### Parked from todo.md
+
+Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
+
+- [ ] Where the firmware sits and what states its length and checksum (was part of todo.md 12.2.1)
