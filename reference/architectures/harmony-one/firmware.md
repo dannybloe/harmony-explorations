@@ -50,6 +50,15 @@ packages keep the two parts in separate files instead[^s3].
 **The application a remote runs is the package's, byte for byte**, both the copy at `0x020000` and the
 stored copy at `0x3D0000`[^s88].
 
+## Saving the firmware as a file
+
+**The application to save is the copy in external flash at `0x020000`**, which the ordinary flash read
+reaches. Cut at the length its own header states, 60050 bytes at 3.4, it ends at `0x02EA92`, below the
+configuration at `0x040000`, so a saved copy holds nothing of the remote's setup, and it verifies
+whole[^s4][^s88]. The stored copy at `0x3D0000` is byte for byte the same[^s88], [memory](memory.md). The
+safe mode image, the flash programmer and the programmable logic image are images of their own in the
+processor's own flash, table above, and not part of the application[^s189].
+
 ## Safe mode, the bootloader and recovery
 
 * **Safe mode copies nothing over the application**, unlike the Harmony 525's, so entering it destroys
