@@ -1102,6 +1102,32 @@ checksum and our record the record's, answering **holds**. **The control**, the 
 600's record, `--adopted h600`: **not-the-unit**, a remote of skin 72 where the record is of a Harmony 600 of skin 71.
 Nothing was sent that changes a remote.
 
+## A sync meeting a remote that differs from its record, 4 December 2026
+
+The record the sync went through is the unit's first, its adoption, `adopted/h650.json.2026-11-19T075628177Z.before`,
+copied to `adopted/h650_older.json`; the unit held `h650-learned-device.json`'s build by then, so it differs from that
+record, and `check-record.ts --adopted h650_older` answered **differs**, its header not the record's.
+
+* **Stopped by default.** `write-config.ts --document ../lab/work/learned-650/h650-learned-device.json --adopted
+  h650_older --fast`, a dry run and then `--commit` with `HARMONY_ENABLE_WRITES=1`: both ended **differs, the remote
+  as-before**, the remote's header differing from the record's at `0x30004`, nothing erased. After the commit the record
+  was as before, and `check-record.ts --adopted h650` still answered **holds**.
+* **Asked to write.** With `--when-differs write` the same document built byte for byte to what the unit held, since
+  the script reran its last run's build at that run's stamp, and ended **nothing-to-write**. So the document before it,
+  `h650-learned-held.json`: a dry run, then `--commit` with `HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1`, journal
+  `h650-learned-held.json.sync-2026-12-04T115855261Z.log`. No backup was taken: the 15 blocks the write lands in, from
+  `0x30000`, were read off the remote so what lies past the new configuration in them went back as it was; each block
+  erased, written and read back byte for byte as written; the restart sent; ended **written, the remote
+  new-configuration**. The record returned kept the adoption's backup unchanged and gained what was written.
+  `check-record.ts --adopted h650_older` then answered **holds**, and against the record the unit held before,
+  `--adopted h650`, **differs**.
+
+The returned record is now `adopted/h650.json`, the one before it beside it as `h650.json.2026-12-04T120139000Z.before`,
+and `check-record.ts --adopted h650` answers **holds**. The unit holds `h650-learned-held.json`'s build, without the
+learned device. **Found on the way**: on the fast route `write-config.ts` takes a run that never read the whole
+configuration back for an unfinished one and builds again at its stamp, saying it "erased flash and never read the
+configuration back", which the fast route never does by design.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
