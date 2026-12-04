@@ -135,6 +135,10 @@ export const BENCH_CONFIGS: readonly string[] = [
   // changing role, and a SkipForward the KPN's definition lacks added with that learned code: its Skip key's record is
   // the capture word for word as well, at a place no other file on this list holds it.
   'work/learned-650/h650-learned-key.preview.bin',
+  // The same with its learned Channel Up given a held run, and one device added that the catalogue does not know, made
+  // of three codes the 650 learned off original remotes: its codes are captures word for word under a device no other
+  // file on this list holds, so they are named from this file by device and code number.
+  'work/learned-650/h650-learned-device.preview.bin',
 ];
 
 /**

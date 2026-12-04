@@ -1,0 +1,52 @@
+{
+  "name": "Harmony 650, a device made of learned codes",
+  "summary": "Old TV, a device the catalogue does not know, made of three codes the 650 learned off original remotes, used in its device mode.",
+  "description": "On the bench Harmony 650 synced first from the terminal through its adoption record with work/learned-650/h650-learned-device.json: the document of the held Channel Up test with one device added by recipe.learnedDevice and recipe.addDevice, Old TV, maker Acme, model X1, a television, power by one toggle, every code learned, a power on delay of 3.5 seconds. Its three codes are the 650's own filed learns, the same three the learned device test pins: Power Toggle the KPN box's Mute, Mute the LG television's Mute, Volume Up the Denon receiver's Mute. Predicted from the preview build beside the document, work/learned-650/h650-learned-device.preview.bin, where the monitor names them as Old_TV's codes: in Old TV's device mode the Mute key sends code 1, the LG's Mute; Volume Up sends code 2, the Denon's Mute; the screen's one entry, Power Toggle, sends code 3, the KPN's Mute, which the build stores a second time as code 0 for the device's power. Old TV has no Channel Up, so Channel Up in its mode sends nothing. The control: the KPN's Channel Down in the KPN's mode, unchanged. After the run the terminal reads the configuration back off the remote and a takeover is predicted to return Old TV as a learned device with its maker, model and type. The devices themselves are not watched.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Devices → Old TV → Mute",
+      "expect": [
+        {
+          "device": "Old_TV",
+          "code": 1,
+          "config": "work/learned-650/h650-learned-device.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Volume Up",
+      "expect": [
+        {
+          "device": "Old_TV",
+          "code": 2,
+          "config": "work/learned-650/h650-learned-device.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Power Toggle on the screen",
+      "expect": [
+        {
+          "device": "Old_TV",
+          "code": 3,
+          "config": "work/learned-650/h650-learned-device.preview.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Devices → KPN → Channel Down",
+      "expect": [
+        {
+          "device": "KPN",
+          "command": "ChannelDown"
+        }
+      ]
+    }
+  ]
+}
