@@ -293,9 +293,9 @@ R47 to R53. The remote's own settings rather than its devices and activities; Lo
     - [ ] 9.7.6.2 A language's letters beyond ASCII are not among the letters a configuration spells, `drawnLetters` counting the document's texts alone, and whether a translated word fits its place is not checked
   - [x] 9.7.3 A label a listed language's file lacks built in English and reported, `Built.untranslated`, each word once by its family, language and key
   - [x] 9.7.4 Accented letters: which our face holds and how the remote numbers them, on the One and the 650: 190 beyond ASCII drawn (Latin-1 and the 85 of Latin Extended-A Oxanium holds), a configuration spelling the document's own, at most 32; names in the name tree as Latin-1 or UTF-8; check and build agree on the One, 600, 650, 700, 300, 350 and Touch
-  - [ ] 9.7.5 The Harmony Touch: the code carried in the account description, its twelve languages in Latin letters offered, and one seen on the unit
+  - [x] 9.7.5 The Harmony Touch: the code carried in the account description, its twelve languages in Latin letters offered, and one seen on the unit
     - [x] 9.7.5.1 Built: the twelve offered and Russian not, the document's language written into the Context as MyHarmony writes it (`nl-NL`), the account's own kept where it already speaks the language so the reference keeps its fingerprint, and a takeover reading it back; the table held to the client's thirteen culture names and the firmware's thirteen files (`touch-language.test.ts`)
-    - [ ] 9.7.5.2 One language other than English synced to the unit and seen on its screens
+    - [x] 9.7.5.2 One language other than English synced to the unit and seen on its screens: Dutch, synced through the adoption record and committed, every fixed word on its screens seen in Dutch (`docs/test-notes/harmony-touch.md`)
 
 ## 10. Backup and restore
 
