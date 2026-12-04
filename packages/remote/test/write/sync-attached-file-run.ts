@@ -81,6 +81,11 @@ export interface FileScenario {
   readonly corruptAt?: number;
   /** The remote refuses the reboot. */
   readonly rebootFails?: boolean;
+  /**
+   * What a sync through a record does with a remote that differs from it, `SyncRequest.whenTheRemoteDiffers`: stop,
+   * the default, unless given.
+   */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
   /** Ask for a stop: before the sync starts, or at the event that enters a phase. */
   readonly stopAt?: 'start' | 'build' | 'backup' | 'write';
   /** The observer throws on every event. */
@@ -121,7 +126,7 @@ export interface FileRun {
 const wordsOf = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
     : event.kind === 'attention' ? `! ${event.attention}`
-      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
+      : `= ${event.outcome.result}`));
 
 /** A model's identity file as the stand in serves it. */
 function sysinfoOf(skin: number, firmware: string): string {
@@ -224,6 +229,7 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
       remote: { kind: 'attached', found, keeper: keeperFor(record) },
       sources: { builtAt },
       commit: scenario.commit ?? false,
+      ...(scenario.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: scenario.whenTheRemoteDiffers }),
       onEvent: (event) => {
         events.push(event);
         if (event.kind === 'phase' && event.phase === scenario.stopAt) stop.abort();

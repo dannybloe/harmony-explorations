@@ -70,7 +70,7 @@ user's remote yet, so writing a user's own remote is not built yet.
 ![The phases of a sync, in order. For a remote sent one configuration file: identify, check, build, backup, write,
 verify, restart. For a remote sent documents: identify, check, build, hand-over, write. From any phase the sync ends
 in one outcome, which leaves the remote holding the new configuration (written; failed: restart-owed; failed:
-restart-withheld, not reached by any model yet), as it was (nothing-to-write; dry-run; stopped; refused; failed) or
-needing its recovery (failed: write-unfinished; failed: neighbour-erased; failed: read-back-failed; failed:
-file-write-unfinished; failed: file-read-back-failed; failed: stopped-in-hand-over; failed:
+restart-withheld, not reached by any model yet), as it was (nothing-to-write; dry-run; stopped; refused; differs;
+failed) or needing its recovery (failed: write-unfinished; failed: neighbour-erased; failed: read-back-failed;
+failed: file-write-unfinished; failed: file-read-back-failed; failed: stopped-in-hand-over; failed:
 stopped-after-hand-over).](diagrams/sync.svg)

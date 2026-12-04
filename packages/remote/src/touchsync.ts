@@ -169,10 +169,12 @@ export const WRITE_ANSWERS = TOUCH_SYNC_REQUESTS[3] as string;
 
 /**
  * Said at the end of a refusal for a remote changed since its adoption record. Such a run committed what the remote
- * held under a tag of ours, so the record no longer matches it and every later sync through the same record would be
- * refused the same way: decision 47's answer is a new backup, which for a Touch is a new adoption.
+ * held under a tag of ours, so the record no longer matches it and every later sync through the same record would
+ * stop the same way: decision 47 as amended on 4 December 2026 leaves the choice to the application, a new backup,
+ * which for a Touch is a new adoption, or the same sync asked to write it all the same.
  */
-const ADOPT_AGAIN = 'the record no longer describes this remote, so it is adopted again before a sync through a record';
+const ADOPT_AGAIN = 'the record no longer describes this remote: a backup first, by adopting it again, or the same sync '
+  + 'asked to write it all the same';
 
 /** The two endings the remote queues, each answered as Logitech's client answers them. */
 export const FINISHED = 'proxy://Finished';
@@ -754,6 +756,14 @@ export interface TouchSyncOptions {
    *   cannot be undone, and the reference's order makes it the unexpected case: the six documents come first.
    */
   readonly holding?: ReadonlyMap<string, string | undefined>;
+  /**
+   * **A change handed up that the set also holds is answered by the set**, where the caller was asked to write a
+   * remote that differs from its record all the same, decision 47 as amended on 4 December 2026: the change made on the
+   * remote's own screens is committed as it is in the hand over, then replaced by the set's copy in the sync, which is
+   * what the application chose. Absent, such a clash stops the run after the hand over, so a set built from the
+   * remote's documents before that change never reverts it unasked.
+   */
+  readonly overwriteHandedUp?: boolean;
 }
 
 /** How a Touch's sync ended, why where it was refused, and what was sent. */
@@ -1212,7 +1222,7 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     // at the commit, the change made on the remote reverted, the trap for a set built from the remote's own
     // documents before that change. So stop here, before the sync request: the change is kept in the lab and committed on the
     // remote under a tag of ours, no sync is marked running, and the set is rebuilt from what was handed up.
-    if (prepared !== undefined) {
+    if (prepared !== undefined && options.overwriteHandedUp !== true) {
       const clashing = handedUp.filter((k) => prepared.entries.has(k) || favouritesClash(k, prepared));
       if (clashing.length > 0) {
         throw new Refusal(`the remote handed up ${clashing.map((k) => (k.includes(':') ? 'a favourites document' : k)).join(' and ')}, `
@@ -1337,11 +1347,10 @@ export async function answerTouchSync(run: TouchSyncRun): Promise<TouchSyncOutco
  * **A sync to a user's own Touch, through its adoption record**, decision 47: `answerTouchSync` with the record in
  * place of a label of `TOUCH_SYNC_UNITS`. The flags are asked first, as there; the unit the session compares with is
  * the record's, by the serial, `permittedUnit`; and `holding` says what the record says the remote holds, which the
- * run compares, `TouchSyncOptions.holding`. Not on any entry: `syncDocument` calls it with a judged record.
+ * run compares, `TouchSyncOptions.holding`, absent where the caller was asked to write a remote that differs all the
+ * same, decision 47 as amended on 4 December 2026. Not on any entry: `syncDocument` calls it with a judged record.
  */
-export async function answerAdoptedTouchSync(
-  run: Omit<TouchSyncRun, 'label'> & { readonly holding: ReadonlyMap<string, string | undefined> },
-): Promise<TouchSyncOutcome> {
+export async function answerAdoptedTouchSync(run: Omit<TouchSyncRun, 'label'>): Promise<TouchSyncOutcome> {
   assertTouchSyncAllowed();
   return answerOnTheCable(run);
 }

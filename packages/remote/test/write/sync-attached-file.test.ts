@@ -11,14 +11,16 @@
  * * **Through an adoption record** it writes as well and ends with the record to keep, which states what the remote
  *   now holds; the same document again through that record is written again, as the file write writes whatever the
  *   remote holds; a later one moves the record on; and the record the first sync was given no longer says what the
- *   remote holds, so a sync through it is refused with nothing written.
+ *   remote holds, so a sync through it stops with `differs` and nothing written, unless it is asked to write it all
+ *   the same, when it writes with no backup taken and returns a record of what it wrote.
  * * **A write stopped part way leaves the remote with no whole configuration**, `file-write-unfinished`, and the sync
  *   run again writes it, through the list's unit and through a record alike; a file that reads back otherwise is
  *   `file-read-back-failed`, a reboot not taken `restart-owed`, and a remote that does not answer is refused nothing
  *   and failed in `identify` with the remote as it was.
  * * **Each refusal, with where it fires relative to the open that erases**, and each with a control that passes: the
  *   switches off, before anything is opened; another unit on the cable, a remote holding a configuration nobody holds
- *   a copy of, a remote on a build nobody has read, each on the reads alone with nothing sent that changes the remote;
+ *   a copy of (through a record, the stop of a remote that differs from it), a remote on a build nobody has read, each
+ *   on the reads alone with nothing sent that changes the remote;
  *   a record's build not read, a damaged record, a label outside the list, a document of another model or printing and
  *   a keeper of another way, each before anything is opened.
  * * **The door adds nothing to the bench's list**, and `adoptionAnswer` answers the Harmony 300 and 350 as adopted and
@@ -75,6 +77,22 @@ function refusedAsItWas(run: FileRun, words: RegExp, opened: number): void {
   if (run.given !== undefined) assert.deepEqual(run.outcome.record, run.given, 'the record to keep is the one given');
 }
 
+/**
+ * Asserts a run through a record stopped at a remote that differs from it, as `refusedAsItWas` asserts a refusal, the
+ * write path's own account of what differed in the journal.
+ */
+function differsAsItWas(run: FileRun, words: RegExp): void {
+  assert.equal(run.outcome.result, 'differs', run.outcome.message);
+  assert.equal(run.outcome.remote, 'as-before');
+  assert.match(run.outcome.message ?? '', /holds something other than its record says/);
+  assert.ok(run.lines.some((line) => words.test(line)), run.lines.join('\n'));
+  assert.equal(run.opened, 1, 'how often the remote was opened');
+  assert.ok(onlyReads(run.sent), run.sent.join(', '));
+  assert.equal(run.erased, false);
+  assert.equal(run.unchanged, true);
+  assert.deepEqual(run.outcome.record, run.given, 'the record to keep is the one given');
+}
+
 test('a committed sync writes the Harmony 300 and 350 to a unit of the list: the reads, the reset, the open that erases, the write, the read back and the reboot', () => {
   const runs = runFileSyncCommittedAll([
     { commit: true },
@@ -96,7 +114,7 @@ test('a committed sync writes the Harmony 300 and 350 to a unit of the list: the
   assert.ok(runs[1]!.lines.some((line) => /skin 0x4f/.test(line)));
 });
 
-test('through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused', () => {
+test('through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record stops the sync', () => {
   // Both models have a bench unit that was adopted and synced through its record, the route tested here.
   proves(6, ['harmony-300'], ['docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record']);
   proves(6, ['harmony-350'], ['docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record']);
@@ -121,13 +139,26 @@ test('through a record each model is written, and the record returned says what 
   assert.equal(later.second?.outcome.result, 'written', later.second?.outcome.message);
   assert.notDeepEqual(later.second?.outcome.record?.written, later.outcome.record?.written);
   assert.equal(later.recordMatchesTheRemote, true);
-  // The record the first sync was given no longer says what the remote holds: refused before the open that erases,
-  // and the remote still holds the first sync's configuration.
-  assert.equal(stale.second?.outcome.result, 'refused');
+  // The record the first sync was given no longer says what the remote holds: the sync stops before the open that
+  // erases, and the remote still holds the first sync's configuration.
+  assert.equal(stale.second?.outcome.result, 'differs');
   assert.equal(stale.second?.outcome.remote, 'as-before');
-  assert.match(stale.second?.outcome.message ?? '', /neither the one its adoption record says it was left holding nor the one being written/);
+  assert.ok(stale.lines.some((line) => /neither the one its adoption record says it was left holding nor the one being written/.test(line)));
   assert.deepEqual(stale.second?.outcome.record, stale.given);
   assert.equal(stale.holdsTheBuild, true);
+});
+
+test('through a stale record a sync asked to write a remote that differs writes it with no backup taken, and the record it returns says what it wrote', () => {
+  const [stale] = runFileSyncCommittedAll([
+    { commit: true, keeper: 'adopted-file', then: 'stale', whenTheRemoteDiffers: 'write' },
+  ]) as [FileRun];
+  assert.equal(stale.second?.outcome.result, 'written', stale.second?.outcome.message);
+  assert.deepEqual(stale.second?.words, WRITTEN);
+  assert.ok(stale.lines.some((line) => /another configuration than its record says, and the write was asked to go on all the same/.test(line)), stale.lines.join('\n'));
+  // The backup is the adoption's still, and the record says what the remote holds now.
+  assert.deepEqual(stale.second?.outcome.record?.backup, stale.given!.backup);
+  assert.notEqual(stale.second?.outcome.record?.written, undefined);
+  assert.equal(stale.recordMatchesTheRemote, true);
 });
 
 test('a write stopped part way leaves no whole configuration, and the sync run again writes it, through the list and through a record', () => {
@@ -212,13 +243,14 @@ test('another unit on the cable is refused on the reads, through the list and th
 test('a remote holding a configuration nobody holds a copy of is refused on the reads, through the list and through a record; holding the copy is the control', async () => {
   const listed = await runFileSync({ remoteHolds: 'other' });
   refusedAsItWas(listed, /neither the backup nor the one being written/, 1);
+  // Through a record the remote differs from it, and the sync stops there.
   const adopted = await runFileSync({ remoteHolds: 'other', keeper: 'adopted-file' });
-  refusedAsItWas(adopted, /neither the one its adoption record says it was left holding nor the one being written/, 1);
+  differsAsItWas(adopted, /neither the one its adoption record says it was left holding nor the one being written/);
   // The words a person is shown name no lab, which is the bench's word, where the remote is a user's own.
   assert.doesNotMatch(adopted.outcome.message ?? '', /\blab\b/);
-  // Committed, the same refusal comes before the open that erases.
+  // Committed, the same stop comes before the open that erases.
   const [committed] = runFileSyncCommittedAll([{ commit: true, keeper: 'adopted-file', remoteHolds: 'other' }]) as [FileRun];
-  refusedAsItWas(committed, /changed since the record/, 1);
+  differsAsItWas(committed, /changed since the record/);
   // The controls: holding the copy, a dry run each, and the committed writes above. A remote holding no whole
   // configuration, as a stopped write leaves it, is written too, the test of a stopped write.
   assert.equal((await runFileSync({})).outcome.result, 'dry-run');

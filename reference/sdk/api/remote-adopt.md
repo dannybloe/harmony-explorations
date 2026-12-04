@@ -173,14 +173,14 @@ interface AdoptionRecord {
    */
   readonly unit: string;
   /**
-   * What the remote held when it was adopted, read twice and identical. A sync replaces it only where it found the
-   * remote holding something else and took a whole backup before writing, `recordWithBackup`: from then on it is what
-   * the remote held just before that write.
+   * What the remote held when it was adopted, read twice and identical. No sync replaces it: a backup is the adoption's
+   * alone, taken again by adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing.
    */
   readonly backup: AdoptedContent;
   /**
    * What the last sync through this record left on the remote, where a sync has written one and it differs from the
-   * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
+   * backup; absent, the remote holds the backup. A sync stops at a remote that holds anything else, unless asked to
+   * write it all the same, `SyncRequest.whenTheRemoteDiffers`.
    */
   readonly written?: AdoptedContent;
   /**
@@ -310,6 +310,8 @@ Uses [`AdoptionRecord`](#adoptionrecord).
 
 ## Why a remote is not adopted, as data
 
+Whether the remote on the cable is still the record's unit and holds what the record says, read only: what tells an application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own.
+
 ### `AdoptionError`
 
 ```ts
@@ -353,3 +355,105 @@ Why a remote is not adopted, or not written through its record; the same words f
   [`adoptTouch`](remote-write.md#adopttouch) adopts it by a sync that changes nothing and a read back of each document.
 * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
   that do not match their digest.
+
+### `AttachedToCheck`
+
+```ts
+interface AttachedToCheck {
+  readonly kind: 'attached';
+  readonly found: FoundRemote;
+  /**
+   * Open a remote whose configuration is in flash; absent, the one found is opened through `openHarmony`. A test hands
+   * in a stand in. The remote is closed when the check ends, however it ends.
+   */
+  readonly openFlash?: () => Promise<AdoptionReader & { close(): Promise<void> }>;
+  /**
+   * Open a Harmony 300, 350 or Touch; absent, the one found is opened through the file protocol's guard. Closed when
+   * the check ends.
+   */
+  readonly openFile?: () => Promise<Transport>;
+}
+```
+
+A remote found on the cable, to be checked against its record. Which way it is read is taken from the record's
+model, and the remote found has to be of that way: a configuration in flash, or a remote of the file based family.
+
+Uses [`FoundRemote`](usb.md#foundremote), [`AdoptionReader`](#adoptionreader), [`Transport`](usb.md#transport).
+
+### `CheckableRemote`
+
+```ts
+type CheckableRemote = AttachedToCheck | PretendRemote;
+```
+
+The remote a check is asked of: one found on the cable or a pretend one.
+
+Uses [`AttachedToCheck`](#attachedtocheck), [`PretendRemote`](remote-write.md#pretendremote-type).
+
+### `holdsWhatItsRecordSays`
+
+```ts
+async function holdsWhatItsRecordSays(
+  remote: CheckableRemote,
+  given: AdoptionRecord,
+  options: RecordCheckOptions = {},
+): Promise<RecordHeld>
+```
+
+**Whether the remote holds what its adoption record says**, read only: the remote on the cable opened, read and
+closed, or a pretend one asked, and the answer, [`RecordHeld`](#recordheld), with a sentence a screen can show. The header says what
+is read per model. The record is read back first, [`readAdoptionRecord`](#readadoptionrecord).
+
+Throws, as a read throws: [`AdoptionError`](#adoptionerror) for a damaged record; [`ReadError`](remote.md#readerror) for a read that fails, a remote found
+that is not of the way the record's model is read, a Harmony Touch on a power source but `usb`, or one that is
+running a sync; and [`RailError`](usb.md#railerror) for a Harmony Touch where the switches its request rail needs are not set.
+
+Uses [`CheckableRemote`](#checkableremote), [`AdoptionRecord`](#adoptionrecord), [`RecordCheckOptions`](#recordcheckoptions), [`RecordHeld`](#recordheld).
+
+### `RecordCheckOptions`
+
+```ts
+interface RecordCheckOptions {
+  /** Each line of what the check read and found, as it happens. */
+  readonly journal?: (line: string) => void;
+}
+```
+
+What [`holdsWhatItsRecordSays`](#holdswhatitsrecordsays) takes beside the remote and the record.
+
+### `RecordHeld`
+
+```ts
+interface RecordHeld {
+  readonly answer: RecordHeldAnswer;
+  readonly message: string;
+}
+```
+
+The answer of [`holdsWhatItsRecordSays`](#holdswhatitsrecordsays): one of [`RecordHeldAnswer`](#recordheldanswer), and a sentence for a person.
+
+Uses [`RecordHeldAnswer`](#recordheldanswer).
+
+### `RecordHeldAnswer`
+
+```ts
+type RecordHeldAnswer =
+  | 'holds'
+  | 'differs'
+  | 'not-the-unit'
+  | 'unfinished';
+```
+
+What [`holdsWhatItsRecordSays`](#holdswhatitsrecordsays) answers, each with a sentence a screen can show:
+
+* `holds`: the remote on the cable is the record's unit and holds what the record says, the backup or what the last
+  sync through it wrote. A sync through the record writes it.
+* `differs`: it is the record's unit and holds something else, changed since by another program or a hand on its own
+  keys. A sync through the record stops there unless asked to write it all the same; a backup first is the
+  adoption, which makes a new record.
+* `not-the-unit`: the remote on the cable is another unit, or another model, than the record was taken of. A sync
+  through the record refuses it whatever it is asked.
+* `unfinished`: something begun through the record did not end whole, and what it left is what the record expects:
+  on a configuration in flash a sync that stopped part way, which the same document synced again finishes; on a
+  Harmony 300 or 350 a file that is not a whole configuration, as a write that stopped part way leaves it, which a
+  sync writes whole; on a Harmony Touch a read back its adoption left queued, which the adoption takes up first.

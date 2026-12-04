@@ -46,6 +46,7 @@ export {
   FILE_RECORD_READ_ON,
   FileWriteError,
   FileWriteStopped,
+  RecordNotHeld,
   carriesOurRecord,
   chunksFor,
   judgeCurrentContent,

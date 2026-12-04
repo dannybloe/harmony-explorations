@@ -31,10 +31,11 @@ const TYPES = [
 const ADOPT = new URL('../../src/adopt.ts', import.meta.url);
 const ADOPT_VALUES = [
   'ADOPTABLE_MODELS', 'ADOPTION_RECORD_KIND', 'ADOPTION_RECORD_VERSION', 'AdoptionError', 'adoptFileBasedRemote',
-  'adoptRemote', 'leftOutOfBackup', 'readAdoptionRecord',
+  'adoptRemote', 'holdsWhatItsRecordSays', 'leftOutOfBackup', 'readAdoptionRecord',
 ];
 const ADOPT_TYPES = [
-  'AdoptedContent', 'AdoptedDocument', 'AdoptedPicture', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord', 'LeftOutOfBackup',
+  'AdoptedContent', 'AdoptedDocument', 'AdoptedPicture', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord',
+  'AttachedToCheck', 'CheckableRemote', 'LeftOutOfBackup', 'RecordCheckOptions', 'RecordHeld', 'RecordHeldAnswer',
 ];
 
 /**

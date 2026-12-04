@@ -359,13 +359,13 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 6, models: ["harmony-300"],
     test: "packages/remote/test/write/sync-attached-file.test.ts",
-    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused",
+    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record stops the sync",
     bench: ["docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record"],
   },
   {
     requirement: 6, models: ["harmony-350"],
     test: "packages/remote/test/write/sync-attached-file.test.ts",
-    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused",
+    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record stops the sync",
     bench: ["docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record"],
   },
   {

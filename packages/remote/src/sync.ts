@@ -102,6 +102,7 @@ import {
   FILE_FAMILY_UNITS,
   FILE_RECORD_READ_ON,
   FileWriteStopped,
+  RecordNotHeld,
   blocksDiffering,
   chunksFor,
   writeFileFamilyConfiguration,
@@ -126,16 +127,14 @@ import {
   readAdoptionRecord,
   recordAfterDocuments,
   recordAfterWrite,
-  recordWithBackup,
-  regionContent,
-  type AdoptedContent,
   type AdoptedDocument,
   type AdoptionReader,
   type AdoptionReason,
   type AdoptionRecord,
 } from './adoption.ts';
 import {
-  ADOPTED_CONFIG_WRITE_MODELS, CONFIG_WRITE_MODELS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
+  ADOPTED_CONFIG_WRITE_MODELS, CONFIG_WRITE_MODELS, ConfigWriteRefusal, ConfigWriteStopped, RemoteDiffers, identityOf,
+  writeConfiguration,
   type AdoptedConfigWriteModelName, type ConfigWriteResult, type ConfigWriteStep, type ConfigWriteUnit, type SavedDelaysRead,
   type UnitRecords,
 } from './writeconfig.ts';
@@ -160,7 +159,8 @@ export type SyncPhase =
   // The document checked, and what the remote is given built from it, before the remote is touched. For a Harmony
   // Touch the build includes the set its documents are delivered as and the answerer's gate over that set.
   | 'check' | 'build'
-  // What the remote holds read and compared with the backup, which a write needs to exist first.
+  // What the remote holds read and compared with the backup or what the last sync wrote, as its keeper states it: the
+  // phase keeps its name, though no sync takes a backup of its own.
   | 'backup'
   // **A Harmony Touch's own changes handed up**, each kept in the folder before its answer, and written back to it
   // under a tag of ours. Not a backup, though it keeps what the remote holds: the remote commits what it handed up,
@@ -187,12 +187,6 @@ export type SyncEvent =
   | { readonly kind: 'phase'; readonly phase: SyncPhase }
   | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
   | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
-  // **A whole backup taken off a remote that did not hold what its adoption record says**, on the fast path of a write
-  // into flash, `SyncRequest.checks`: what the remote held, read twice and identical before anything was erased, as an
-  // adoption reads it, for the application to keep beside the record, since the write goes on from it and what the
-  // remote held is gone once the write is whole. From the moment the write begins, the record the sync returns holds it
-  // as its backup, `recordWithBackup`; a sync that ends before then returns the record it was given.
-  | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 
 /**
@@ -432,6 +426,11 @@ export type SyncState = keyof typeof SYNC_STATES;
  * * `dry-run`: everything up to the first write was done and nothing was sent, `commit` being false.
  * * `stopped`: a stop was asked and honoured, so the remote is as it was.
  * * `refused`: a check or a rail refused before anything was written.
+ * * `differs`: a sync through an adoption record found the remote holding something other than its record says, and
+ *   was asked to stop there, `SyncRequest.whenTheRemoteDiffers`, so nothing was written. Something else changed the
+ *   remote since, another program or a hand on its own keys; the application decides what follows, a backup first,
+ *   `adoptRemote`, or the same sync asked to write it all the same. On a Harmony Touch the remote's own changes it
+ *   handed up are committed as they are on every sync, so it holds what it held.
  * * `failed`: something went wrong on the cable, in the remote or in its keeper; `remote` says what that left, as it
  *   was before anything changed, needing its recovery part way, or, for flash and a file, the new configuration whole
  *   with only the restart owed, and `state` what is owed. A Harmony Touch swaps a set in only at its commit, so a
@@ -447,6 +446,7 @@ export const SYNC_ENDINGS = {
     { result: 'dry-run', remote: 'as-before' },
     { result: 'stopped', remote: 'as-before' },
     { result: 'refused', remote: 'as-before' },
+    { result: 'differs', remote: 'as-before' },
     { result: 'failed', remote: 'as-before' },
     { result: 'failed', remote: 'needs-recovery', state: 'write-unfinished' },
     { result: 'failed', remote: 'needs-recovery', state: 'neighbour-erased' },
@@ -461,6 +461,7 @@ export const SYNC_ENDINGS = {
     { result: 'dry-run', remote: 'as-before' },
     { result: 'stopped', remote: 'as-before' },
     { result: 'refused', remote: 'as-before' },
+    { result: 'differs', remote: 'as-before' },
     { result: 'failed', remote: 'as-before' },
     { result: 'failed', remote: 'needs-recovery', state: 'stopped-in-hand-over' },
     { result: 'failed', remote: 'needs-recovery', state: 'stopped-after-hand-over' },
@@ -580,10 +581,12 @@ export interface DocumentKeeper {
 /**
  * **The keeper of a user's own remote**: its adoption record in place of a label of the libraries' list.
  * Every rail of a write stays as it is, and the record adds its own refusals on top of them, `AdoptedConfigWrite`
- * says which: the unit on the cable has to be the record's, by the same comparison the list's units take; it has to
- * hold the configuration the record says it was left holding, and the blocks the write erases as the record has them;
- * its model has to be one of `ADOPTED_CONFIG_WRITE_MODELS`
- * and its firmware build one whose write end was read, the build refused before anything is opened.
+ * says which: the unit on the cable has to be the record's, by the same comparison the list's units take; its model
+ * has to be one of `ADOPTED_CONFIG_WRITE_MODELS` and its firmware build one whose write end was read, the build
+ * refused before anything is opened. **It has to hold the configuration the record says it was left holding**, and
+ * the blocks the write erases as the record has them; where it does not, the sync ends `differs` with nothing
+ * written, unless the request asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`, and the full
+ * sequence, `SyncRequest.checks`, refuses it whatever the request says. No sync takes a backup of its own.
  *
  * **What the record holds after a sync is the outcome's**, `SyncOutcome.record`: every sync through a record ends with
  * the record to keep from then on, which states what the remote was left holding. The application replaces the one
@@ -626,8 +629,9 @@ export interface AdoptedKeeper {
  * before anything is opened; on the cable the remote has to state the record's skin and a build that was read, and its
  * `/sys/guid` has to be the record's unit; and **the remote has to hold what the record says**, the backup or what the
  * last sync through it wrote, compared before the open for writing erases it, or else hold no whole configuration, as
- * a write that stopped part way leaves it. A document for another printing than the record's is refused before
- * anything is opened.
+ * a write that stopped part way leaves it. A remote holding anything else ends the sync `differs` before that open,
+ * unless the request asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`, when the file is written with
+ * no backup taken. A document for another printing than the record's is refused before anything is opened.
  *
  * **What the record holds after a sync is the outcome's**, `SyncOutcome.record`, as for `AdoptedKeeper`: once the new
  * configuration has read back whole, the record states it.
@@ -653,8 +657,10 @@ export interface AdoptedFileKeeper {
  * acts; and **the remote has to hold what the record says**, judged twice, `TouchSyncOptions.holding`: by what it
  * hands up, since anything handed up is a change made on its own screens since, which stops the run before the sync
  * starts; and by the tag it reports for each document of the record as it asks for it, a difference answering the
- * rest of the sync unchanged so it commits nothing of the set. Either ends `refused` with the remote holding what it
- * held, and the record as it was.
+ * rest of the sync unchanged so it commits nothing of the set. Either ends `differs` with the remote holding what it
+ * held, and the record as it was. **Asked to write it all the same**, `SyncRequest.whenTheRemoteDiffers`, neither is
+ * compared and the set is delivered, a change handed up answered by the set's copy where the set holds that document;
+ * no backup is taken.
  *
  * **What the record holds after a sync is the outcome's**, `SyncOutcome.record`, as for `AdoptedKeeper`: after a sync
  * that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
@@ -740,14 +746,36 @@ export interface SyncRequest {
   /**
    * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
    * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
-   * that say which configuration the remote holds and compares them with the record, and where they differ takes a
-   * whole backup first and says so, `backup-taken`, rather than refusing, and the record it returns once the write has
-   * begun holds that backup as its own; `full` compares every block of the
-   * configuration the record holds and refuses a remote that differs. After the first erase, `fast` reads back each
-   * block it wrote and not the whole configuration again, so the `verify` phase reads nothing. Read only through an
-   * adoption record into flash:a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   * that say which configuration the remote holds and compares them with the record, and where they differ does what
+   * `whenTheRemoteDiffers` says; `full` compares every block of the configuration the record holds and refuses a remote
+   * that differs. After the first erase, `fast` reads back each block it wrote and not the whole configuration again,
+   * so the `verify` phase reads nothing. Read only through an adoption record into flash: a unit of the libraries'
+   * list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
    */
   readonly checks?: 'full' | 'fast';
+  /**
+   * **What a sync through an adoption record does with a remote that does not hold what its record says**: `stop`, the
+   * default, ends the sync `differs` with nothing written, so the application can offer the person a backup first and
+   * decide; `write` writes it all the same. **No sync takes a backup of its own**: the backup is the adoption's,
+   * `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, a call of its own, and whether the remote still holds what
+   * its record says is asked beforehand of `holdsWhatItsRecordSays`, which reads only.
+   *
+   * * **Into flash**, on the fast path, `checks`: with `write`, the blocks the write lands in are read off the remote
+   *   and the bytes past the new configuration in a block it erases are written back as they were, so nothing outside
+   *   the configuration changes; the record returned states what the remote then holds. The full sequence refuses a
+   *   remote that differs whatever this says.
+   * * **A Harmony 300 or 350**: with `write`, a remote holding a whole configuration that is neither the record's nor
+   *   the one being written is written over.
+   * * **A Harmony Touch**: with `write`, the record's tags are not compared, and the remote's own changes it hands up
+   *   are committed as on any sync, then the set is answered over them.
+   *
+   * Read only through an adoption record: the bench units of the libraries' lists are written as they always are. The
+   * unit on the cable is held to the record's identity whatever this says.
+   *
+   * @privateRemarks
+   * Decision 47 as amended on 4 December 2026.
+   */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
 }
 
 /**
@@ -825,6 +853,15 @@ export interface PretendOptions {
   readonly heldSources?: BuildSources;
   /** Fail the next sync or read where this says, and that one only, `PretendFailure`. */
   readonly failIn?: PretendFailure;
+  /**
+   * **A remote changed since its adoption record was last written**, by another program or a hand on its own keys: a
+   * sync to it ends `differs` with nothing written, as a sync through a record ends on a remote that differs, unless
+   * the request asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`, or, into flash, asks for the full
+   * sequence, `SyncRequest.checks`, which refuses it; and `holdsWhatItsRecordSays` answers `differs` for it. Into flash
+   * its stamp is what changed, so the fast compare reports its ranges up to the stamp, as the write path reports them. It stays so until a committed sync writes it all the same. A pretend remote keeps no record and a
+   * sync to it is given none, so this is how a screen of a remote that differs is built and tried with nothing attached.
+   */
+  readonly differs?: boolean;
   /**
    * A Harmony Touch's own abort: the next sync that reaches the write is aborted by the remote, which deletes what it
    * had gathered and keeps the set it held, `failed` with the remote as it was. Once, as `failIn` is.
@@ -906,6 +943,13 @@ const NAMES_A_SWITCH = /\bHARMONY_[A-Z_]+/;
 export const SWITCHED_OFF = 'the switches this process was started with do not let this sync change the remote, so nothing '
   + 'that changes it was sent';
 
+/**
+ * What a `differs` outcome says to a person, on every model: the remote was changed since its record was last written,
+ * and nothing was written. What differed, in the write path's own words, is in the journal.
+ */
+export const REMOTE_DIFFERS = 'the remote holds something other than its record says, changed since it was last synced, '
+  + 'so nothing was written';
+
 /** The first of a list of problems and how many more there are, as one sentence. */
 const firstOf = (list: readonly string[], noun: 'problem' | 'reason', of: string): string => {
   const more = list.length - 1;
@@ -932,6 +976,12 @@ interface Reporter {
    * which is refused with `SWITCHED_OFF` and keeps the rail's words in the journal, `NAMES_A_SWITCH` says why.
    */
   readonly refusedBy: (error: unknown) => SyncOutcome;
+  /**
+   * A remote that does not hold what its adoption record says, met where the request asked to stop there: `differs`
+   * with the remote as it was, in `REMOTE_DIFFERS`' words, and the write path's own account of what differed in the
+   * journal.
+   */
+  readonly differs: (detail: string) => SyncOutcome;
   readonly stopped: (before: string) => SyncOutcome;
   /** Whether a stop has been asked, read afresh each time since it can be asked at any moment. */
   readonly asked: () => boolean;
@@ -1016,6 +1066,10 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
       if (!(error instanceof RailError) || !NAMES_A_SWITCH.test(words)) return end({ result: 'refused', remote: 'as-before', message: words });
       say(`the rail refused: ${words}`);
       return end({ result: 'refused', remote: 'as-before', message: SWITCHED_OFF });
+    },
+    differs: (detail) => {
+      say(`the remote differs from its record: ${detail}`);
+      return end({ result: 'differs', remote: 'as-before', message: REMOTE_DIFFERS });
     },
     stopped: (before) => end({ result: 'stopped', remote: 'as-before', message: `stopped before ${before}, with nothing written` }),
     asked: () => request.stop?.aborted === true,
@@ -1262,10 +1316,6 @@ async function intoFlash(
     if (step.step === 'identified') {
       at = 'backup';
       r.say(`the remote on the cable is ${step.unit}`);
-    } else if (step.step === 'backing-up') {
-      // A whole backup read off the remote before anything is erased, which is the backup phase's work as the compare is.
-      if (r.phase() !== 'backup') r.enter('backup');
-      r.emit({ kind: 'progress', phase: 'backup', done: step.done, total: step.total });
     } else if (step.step === 'comparing') {
       if (r.phase() !== 'backup') r.enter('backup');
       r.emit({ kind: 'progress', phase: 'backup', done: step.done, total: step.total });
@@ -1314,8 +1364,9 @@ async function intoFlash(
   } catch (error) {
     if (error instanceof ConfigWriteStopped) return r.stopped('the write');
     if (!began) {
-      // Nothing that changes the remote was sent: a refusal of the write or of a rail, or a failure while the unit
-      // was identified or what it holds was read.
+      // Nothing that changes the remote was sent: a remote that differs from its record where the request asked to stop
+      // there, a refusal of the write or of a rail, or a failure while the unit was identified or what it holds was read.
+      if (error instanceof RemoteDiffers) return r.differs(said(error));
       if (error instanceof ConfigWriteRefusal || error instanceof RailError) return r.refusedBy(error);
       const phase = at === 'identify' ? 'identify' : 'backup';
       return r.end({ result: 'failed', remote: 'as-before', phase, message: `${FLASH_FAILED[phase]}: ${said(error)}` });
@@ -1465,8 +1516,9 @@ async function intoFile(
   } catch (error) {
     if (error instanceof FileWriteStopped) return r.stopped('the write');
     if (!began) {
-      // Nothing that erases was sent: a refusal of the write or of a rail, or a failure while the unit was identified
-      // or what it holds was read.
+      // Nothing that erases was sent: a remote that differs from its record where the request asked to stop there, a
+      // refusal of the write or of a rail, or a failure while the unit was identified or what it holds was read.
+      if (error instanceof RecordNotHeld) return r.differs(said(error));
       if (error instanceof RailError) return r.refusedBy(error);
       const phase = at === 'identify' ? 'identify' : 'backup';
       return r.end({ result: 'failed', remote: 'as-before', phase, message: `${FILE_FAILED[phase]}: ${said(error)}` });
@@ -1624,7 +1676,7 @@ async function deliverDocuments(
     // Through an adoption record, the remote was found changed since: the run delivered nothing, and what it committed
     // is what the remote held, its own changes under a tag of ours, so no sync is left running and nothing is owed.
     r.emit({ kind: 'attention', attention: 'safe-to-unplug', message: ATTENTION['safe-to-unplug'] });
-    return r.refused(outcome.reason ?? 'the remote no longer holds what the adoption record says');
+    return r.differs(outcome.reason ?? 'the remote no longer holds what the adoption record says');
   }
   if (outcome.ending === 'aborted') {
     // The remote's own abort deletes the set it was gathering and reloads the one it held before it is queued,
@@ -1677,6 +1729,8 @@ function setOf(r: Reporter, built: Extract<Built, { kind: 'documents' }>, addres
 interface PretendState {
   holds: Recipe | undefined;
   failIn: PretendFailure | undefined;
+  /** Whether it differs from its record, `PretendOptions.differs`, until a committed sync writes it all the same. */
+  differs: boolean;
   aborts: boolean;
   readonly powerSource: TouchPowerSource;
   readonly stepMs: number;
@@ -1702,6 +1756,27 @@ function stateOf(remote: PretendRemote): PretendState {
   const state = PRETEND.get(remote);
   if (state === undefined) throw new TypeError('a pretend remote comes through pretendRemote: this one was put together by hand');
   return state;
+}
+
+/**
+ * **What a pretend remote says of itself to `holdsWhatItsRecordSays`**: the skin it reports, its identity block, and
+ * whether it differs from its record, `PretendOptions.differs`. Not on any entry: the pretend's state stays in this
+ * module, and the check asks it here. Throws `TypeError` for a pretend remote put together by hand, as a sync does.
+ */
+export function pretendRecordFacts(remote: PretendRemote): {
+  readonly skin: number;
+  readonly identity: Uint8Array;
+  readonly differs: boolean;
+} {
+
+  const state = stateOf(remote);
+
+  return {
+    skin: state.skin,
+    identity: Uint8Array.from(state.identity),
+    differs: state.differs,
+  };
+
 }
 
 /** The moment a pretend remote's first configuration is built at, where `PretendOptions.heldSources` names none. */
@@ -1743,6 +1818,7 @@ export function pretendRemote(options: PretendOptions): PretendRemote {
   const state: PretendState = {
     holds: options.holds,
     failIn: options.failIn,
+    differs: options.differs === true,
     aborts: options.aborts === true,
     powerSource: options.powerSource ?? 'usb',
     stepMs,
@@ -1807,7 +1883,49 @@ const PRETEND_FAILS = {
   restart: 'the remote did not take the restart',
   check: 'the document was refused by its check',
   build: 'the document could not be built',
+  // What the write path's own account of a remote that differs from its record says, in its form.
+  differs: 'the remote holds another configuration than its record says, changed since it was last synced',
 } as const;
+
+/**
+ * **A pretend remote that differs from its record**, `PretendOptions.differs`, met where the real write path meets one:
+ * with the request asking to stop there, the write path's refusal of it, thrown, which the stage every path shares
+ * turns into `differs`; asked to write it all the same, nothing, and the write goes on. Into flash, `held` given, the
+ * compare is reported as the real one reports it: on the fast path the ranges of the configuration's identity up to its
+ * stamp, `identityOf`, and on the full sequence every block of the configuration, which ends in the refusal of a
+ * backup not current, whatever the request says of a remote that differs.
+ */
+function pretendDiffers(
+  state: PretendState,
+  request: SyncRequest,
+  held?: { readonly bytes: Uint8Array; readonly blockSize: number; readonly onStep: (step: ConfigWriteStep) => void },
+): void {
+
+  if (!state.differs) return;
+
+  if (held !== undefined && request.checks === 'full') {
+
+    const total = Math.ceil(held.bytes.length / held.blockSize);
+
+    for (let done = 1; done < total; done += 1) held.onStep({ step: 'comparing', done, total });
+
+    throw new ConfigWriteRefusal(`${PRETEND_FAILS.differs}. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, and nothing `
+      + 'was written.');
+  }
+
+  if (request.whenTheRemoteDiffers === 'write') return;
+
+  if (held === undefined) throw new RecordNotHeld(PRETEND_FAILS.differs);
+
+  const known = identityOf(held.bytes);
+  const ranges = 'none' in known ? [] : known.ranges;
+  const upTo = ranges.findIndex((range) => range.what === 'stamp');
+
+  for (let k = 0; k <= upTo; k += 1) held.onStep({ step: 'comparing', done: k + 1, total: ranges.length });
+
+  throw new RemoteDiffers(PRETEND_FAILS.differs);
+
+}
 
 /** Made up addresses for a pretend Harmony Touch's set, one per configuration document, each keyed by its name. */
 const PRETEND_ADDRESSES: Readonly<Record<string, string>> = Object.fromEntries(
@@ -1862,6 +1980,8 @@ function pretendFlashWrite(
     region.set(held, 0);
     const target = Uint8Array.from(region);
     target.set(bytes, 0);
+    // A remote changed since its record is found by the compare, before anything is erased, in a dry run as in a commit.
+    pretendDiffers(state, request, { bytes: held, blockSize, onStep });
     const blocks = blocksDiffering(region, target, 0, blockSize);
     if (blocks.length === 0) return { outcome: 'nothing to write', blocks };
     for (let done = 1; done <= blocks.length; done += 1) {
@@ -1876,9 +1996,11 @@ function pretendFlashWrite(
     // The one point a stop is honoured, as in the real write: every block compared and nothing changed.
     if (request.stop?.aborted === true) throw new ConfigWriteStopped('stopped before anything was written');
     onStep({ step: 'writing', done: 0, total: blocks.length });
-    // From the first erase the remote holds no document of ours whole until the write is read back.
+    // From the first erase the remote holds no document of ours whole until the write is read back, and what it holds
+    // is what the write through its record goes on to say.
     state.region = region;
     state.holds = undefined;
+    state.differs = false;
     const failAt = failIn === 'write' || failIn === 'neighbour' ? Math.floor(blocks.length / 2) : -1;
     for (const [k, block] of blocks.entries()) {
       await pause(state);
@@ -1958,9 +2080,11 @@ function pretendFileWrite(
     await pause(state);
     if (failIn === 'backup') throw new Error(PRETEND_FAILS.backup);
     const held = state.region;
+    pretendDiffers(state, request);
     onStep({
       step: 'compared',
-      holds: held === undefined ? 'no configuration' : byteUtil.sameBytes(held, bytes) ? 'this configuration' : 'the backup',
+      holds: held === undefined ? 'no configuration' : byteUtil.sameBytes(held, bytes) ? 'this configuration'
+        : state.differs ? 'another configuration' : 'the backup',
     });
     const chunks = chunksFor(bytes).length;
     if (!request.commit) return { written: false, bytes: bytes.length, chunks };
@@ -1969,9 +2093,11 @@ function pretendFileWrite(
     // The write reads what the remote holds once more, the reads its rail judges, before the open for writing.
     read('reading', state.region);
     onStep({ step: 'writing', done: 0, total: chunks });
-    // The open erases the whole file before the remote answers it, so from here it holds no configuration of ours.
+    // The open erases the whole file before the remote answers it, so from here it holds no configuration of ours, and
+    // nothing of what it held that differed from its record.
     state.region = undefined;
     state.holds = undefined;
+    state.differs = false;
     const failAt = failIn === 'write' ? Math.ceil(chunks / 2) : -1;
     for (let done = 1; done <= chunks; done += 1) {
       await pause(state);
@@ -2036,6 +2162,13 @@ function pretendAnswer(
       await pause(state);
       if (failIn === 'hand-over') return actedAndStopped(report, 'hand over', 0, 0);
       report('sync: hand over, request list 1, 1 answered');
+      // A remote changed since its record hands its own changes up, which stops the run here with nothing delivered
+      // and those changes committed, as the real answerer stops when it compares what the remote holds.
+      if (state.differs && request.whenTheRemoteDiffers !== 'write') {
+        const reason = PRETEND_FAILS.differs;
+        report(`sync: refused, ${reason}`);
+        return { ending: 'refused', reason, acted: true, stage: 'hand over', lists: 1, answered: 1, handedUp: [], notHeld: true };
+      }
       report('sync: started');
       await pause(state);
       if (aborts) {
@@ -2063,6 +2196,7 @@ function pretendAnswer(
       }
       report('sync: finished');
       state.holds = request.document;
+      state.differs = false;
       return { ending: 'finished', acted: true, stage: 'sync', lists: lists.length, answered: lists.reduce((a, b) => a + b, 0), handedUp: [] };
     },
   };
@@ -2293,11 +2427,6 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   r.say(`built a configuration of ${built.bytes.length} bytes for skin ${built.skin}, stamped ${builtAt}`);
   // The record from the moment a committed write is about to begin: the one judged, stating this build's moment.
   const begun = adoption === undefined ? undefined : { ...adoption, builtAt };
-  // The same once the write has begun, from the record a fresh backup made where the write took one, so a rerun after
-  // a stop compares the blocks it left with what the remote held just before this write, and recognises its own.
-  const begunFrom = (taken: AdoptionRecord | undefined): AdoptionRecord => (taken === undefined
-    ? begun!
-    : { ...taken, builtAt });
 
   // What the remote is given is kept first, before a committed write opens anything, and after the last moment a stop
   // asked during the build is honoured, so a stopped sync keeps nothing. A keep that throws ends the sync `failed` in
@@ -2363,26 +2492,14 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     return r.refused(`the new configuration is ${built.bytes.length} bytes, and the region a ${record.model} is written `
       + `into holds ${held.length}, so no write takes it`);
   }
-  // What the remote holds once the write is whole: the new configuration over what it held, the record's copy, or on
-  // the fast path the whole backup the write took where the remote did not hold that copy, whose bytes past the
-  // configuration are then what the write left there.
+  // What the remote holds once the write is whole: the new configuration over what it held, the record's copy, or, where
+  // the remote differed and the request asked to write it all the same, that copy with the blocks the write lands in as
+  // the remote held them, `onDiffering`. The record keeps its backup either way: a sync takes none of its own.
   let after = Uint8Array.from(held);
   after.set(built.bytes, 0);
-  // **The record a fresh backup makes**, where the write took one: the record with that backup in place of its own, so
-  // a restore goes back to what the remote held just before this write and not to what it held when it was adopted.
-  // Stated from the moment the write begins, in the record it returns then and once it is whole; a sync that ends
-  // before the first erase left the remote as it was and returns the record it was given, as every such sync does.
-  // `recordWithBackup` says what becomes of the backup it replaces.
-  let backedUp: AdoptionRecord | undefined;
-  const onFreshBackup = (region: Uint8Array): void => {
+  const onDiffering = (region: Uint8Array): void => {
     after = Uint8Array.from(region);
     after.set(built.bytes, 0);
-    backedUp = recordWithBackup(record, region);
-    r.emit({
-      kind: 'backup-taken',
-      message: BACKUP_TAKEN,
-      backup: regionContent(record, region),
-    });
   };
   return intoFlash(r, request, async (onStep) => writeConfiguration({
     ...common,
@@ -2394,17 +2511,11 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
       ...(record.builtAt === undefined ? {} : { unfinished: true }),
     },
     checks: request.checks ?? 'fast',
-    onFreshBackup,
+    whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop',
+    onDiffering,
     onStep,
-  }), () => r.record(recordAfterWrite(backedUp ?? record, after)), () => r.record(begunFrom(backedUp)));
+  }), () => r.record(recordAfterWrite(record, after)), () => r.record(begun!));
 }
-
-/**
- * What `backup-taken` says to a person: the remote was changed since it was last written through the record, by another
- * program or by a hand on its own keys, and what it held was kept before it was written over.
- */
-const BACKUP_TAKEN = 'The remote held a configuration this record did not leave on it, so all of it was backed up before '
-  + 'it was written over.';
 
 /**
  * A sync to an attached Harmony 300 or 350, a remote that keeps its configuration as a file: the document checked and
@@ -2527,6 +2638,7 @@ async function syncAttachedFile(request: SyncRequest, remote: AttachedRemote): P
       firmware: record.firmware,
     },
     backup: bytesOfContent(heldBy(record)),
+    whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop',
     onStep,
   })), () => r.record(recordAfterWrite(record, built.bytes)));
 
@@ -3058,10 +3170,16 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
       const listed = keeper as DocumentKeeper;
       return answerTouchSync({ ...common, label: listed.label, permittedUnit: listed.permittedUnit });
     }
+    // What the record says the remote holds is compared unless the request asked to write a remote that differs all
+    // the same, `SyncRequest.whenTheRemoteDiffers`, when what it hands up is answered by the set as well; the unit is
+    // the record's either way.
+    const compared = request.whenTheRemoteDiffers === 'write'
+      ? { overwriteHandedUp: true }
+      : { holding: new Map(adopted.documents.map((d) => [d.key, d.etag])) };
     return answerAdoptedTouchSync({
       ...common,
       permittedUnit: unitIdentityFromText(adopted.record.unit),
-      holding: new Map(adopted.documents.map((d) => [d.key, d.etag])),
+      ...compared,
     });
   };
 

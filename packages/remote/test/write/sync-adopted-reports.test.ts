@@ -55,7 +55,7 @@ function syncsOf(model: 'Harmony One' | 'Harmony 650'): { first: Paths; again: P
   for (const run of runs) {
     assert.equal(run.outcome.result, 'written', run.outcome.message);
     assert.equal(run.holdsTheLastBuild, true);
-    assert.deepEqual(run.backupsTaken, []);
+    assert.equal(run.keptTheBackup, true);
   }
   const [firstFull, firstFast, againFull, againFast] = runs;
   return {

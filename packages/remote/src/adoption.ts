@@ -258,14 +258,14 @@ export interface AdoptionRecord {
    */
   readonly unit: string;
   /**
-   * What the remote held when it was adopted, read twice and identical. A sync replaces it only where it found the
-   * remote holding something else and took a whole backup before writing, `recordWithBackup`: from then on it is what
-   * the remote held just before that write.
+   * What the remote held when it was adopted, read twice and identical. No sync replaces it: a backup is the adoption's
+   * alone, taken again by adopting the remote again, and `holdsWhatItsRecordSays` tells whether that is worth doing.
    */
   readonly backup: AdoptedContent;
   /**
    * What the last sync through this record left on the remote, where a sync has written one and it differs from the
-   * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
+   * backup; absent, the remote holds the backup. A sync stops at a remote that holds anything else, unless asked to
+   * write it all the same, `SyncRequest.whenTheRemoteDiffers`.
    */
   readonly written?: AdoptedContent;
   /**
@@ -498,14 +498,6 @@ export function favouritesOf(record: AdoptionRecord): readonly AdoptedDocument[]
   return record.favourites === undefined ? undefined : documentsOf(record.favourites);
 }
 
-/**
- * Bytes read off the remote of a record whose backup is a region, as the record holds bytes: at the address its backup
- * names, as base64 with their digest. A whole backup the fast path of a write took, `SyncEvent` `backup-taken`.
- */
-export function regionContent(record: AdoptionRecord, bytes: Uint8Array): AdoptedContent {
-  return contentOf(record.backup, bytes);
-}
-
 /** What a record says its remote holds now: what the last sync wrote, or the backup. */
 export function heldBy(record: AdoptionRecord): AdoptedContent {
   return record.written ?? record.backup;
@@ -513,7 +505,7 @@ export function heldBy(record: AdoptionRecord): AdoptedContent {
 
 /**
  * The record after a write that left `bytes` on the remote: the same record with `written` stating them, or without
- * it where they are the backup again. The backup is the record's own, `recordWithBackup` being what replaces it.
+ * it where they are the backup again. The backup is the record's own, and nothing but an adoption makes one.
  */
 export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
 
@@ -526,31 +518,6 @@ export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): Ado
   return {
     ...rest,
     written: contentOf(record.backup, bytes),
-  };
-
-}
-
-/**
- * **The record once a sync took a whole backup off its remote**, because the remote did not hold what the record says:
- * the backup replaced by `bytes`, what the remote held just before the write, and `written` and `builtAt` gone, since
- * the remote holds that backup and no write through this record has begun on it yet. So a restore from the record goes
- * back to what the remote held just before the write, and the next sync compares with it.
- *
- * @privateRemarks
- * **The backup it replaces is not handed out again.** It is what the remote held when it was adopted, or the one an
- * earlier sync took this way, and the remote no longer held it: something else had written the remote since, so putting
- * it back would undo that as well. The caller holds it still, in the record it gave the sync, which its keeper was also
- * handed before anything was opened; keeping that record or dropping it is the application's choice, as it is for any
- * record a sync returns a new one for. The new backup was handed over as it was read, `backup-taken`, before anything
- * was erased.
- */
-export function recordWithBackup(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
-
-  const { written: _, builtAt: __, ...rest } = record;
-
-  return {
-    ...rest,
-    backup: contentOf(record.backup, bytes),
   };
 
 }
@@ -662,7 +629,7 @@ function readsDiffer(): AdoptionError {
  * Read `length` bytes of flash from `from` in windows a read asks for, each asked for again on a failure as a read
  * is, `readFlashWindow`.
  */
-async function readSpan(
+export async function readSpan(
   reader: ConfigReader,
   from: number,
   length: number,

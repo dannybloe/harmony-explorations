@@ -63,6 +63,8 @@ export interface FileFamilyScenario {
    * 350 of skin 0x68 on build 1.4.0, with any of these stated otherwise; `filler` is an identity of filler.
    */
   readonly adopted?: { readonly model?: string; readonly skin?: number; readonly firmware?: string; readonly filler?: boolean };
+  /** Through an adoption record, what a remote that differs from it gets, `AdoptedFileFamilyWrite.whenTheRemoteDiffers`. */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
   /** Ask for a stop before the run starts, which a commit honours after its judgement. */
   readonly stop?: boolean;
 }
@@ -116,6 +118,7 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
         identity: scenario.adopted.filler === true ? new Uint8Array(64).fill(0xee) : guidFor(1),
         firmware: scenario.adopted.firmware ?? '1.4.0',
       },
+      ...(scenario.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: scenario.whenTheRemoteDiffers }),
     };
   try {
     const { container: written, ...rest } = await writeFileFamilyConfiguration({

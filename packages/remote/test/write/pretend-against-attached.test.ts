@@ -45,7 +45,10 @@
  * written, written with an activity switched off, whose outcome names it on both sides, a dry run, a power source but usb in a dry run and a commit, no answer when opened in a dry run and a
  * commit, a stop before the sync, while it builds and once the hand over began, a screen that throws, a remote of
  * another model, the remote's own abort, and a failure in the hand over and once the sync started, one of these an
- * answer that never came. **The refusals the
+ * answer that never came. **The ending an adoption record adds, a remote that differs from its record**, is reached
+ * through a record on the attached side and by `PretendOptions.differs` on the pretend one, in a test of its own: into
+ * flash on the fast path and on the full sequence, for a file stopping and asked to write it all the same, and for the
+ * Harmony Touch by what it hands up; the cases above go through the bench's keepers, which hold no record. **The refusals the
  * pretend remote never produces are not compared here**, since it has no rail, no keeper and no unit to refuse: a
  * wrong unit on the cable, a unit the library does not list, the write flags or the request flags missing, a backup
  * that is not what the remote holds, a keeper of the wrong kind or one that fails, a taken folder, an address the
@@ -67,7 +70,9 @@ import {
 } from '../../src/write.ts';
 import { BUILT_AT, HELD_AT, SYNC_MODELS, emptySetup, runSync, runSyncCommittedAll, type SyncScenario } from './sync-attached-run.ts';
 import { ACCOUNT, runTouchSync, runTouchSyncCommittedAll, switchedOffTouchDocument, type TouchScenario } from './sync-attached-touch-run.ts';
-import { runFileSync, runFileSyncCommittedAll, type FileRun, type FileScenario } from './sync-attached-file-run.ts';
+import { LATER_AT, runFileSync, runFileSyncCommittedAll, type FileRun, type FileScenario } from './sync-attached-file-run.ts';
+import { runAdopted } from './sync-adopted-run.ts';
+import { runChainsCommitted } from './adopt-touch-run.ts';
 
 const ONE: RecipeModel = { name: 'Harmony One', skin: 54 };
 const TOUCH: RecipeModel = { name: 'Harmony Touch', skin: 99 };
@@ -95,7 +100,7 @@ interface Reported {
 const wordsOf = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
     : event.kind === 'attention' ? `! ${event.attention}`
-      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
+      : `= ${event.outcome.result}`));
 
 /** How a pretend run is asked: where it stops, whether its screen throws, and whether the same sync runs again after. */
 interface PretendRun {
@@ -106,6 +111,8 @@ interface PretendRun {
   readonly stopAt?: 'start' | 'backup' | 'write' | 'build' | 'hand-over';
   readonly observerThrows?: boolean;
   readonly again?: boolean;
+  readonly checks?: 'fast' | 'full';
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
 }
 
 /** One sync to a pretend remote as the attached runs make theirs, and the same sync again where asked. */
@@ -117,6 +124,8 @@ async function pretend(asked: PretendRun): Promise<Reported> {
     if (asked.stopAt === 'start') stop.abort();
     const outcome = await syncDocument({
       document: asked.document, remote, sources: asked.sources, commit: asked.commit ?? false,
+      ...(asked.checks === undefined ? {} : { checks: asked.checks }),
+      ...(asked.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: asked.whenTheRemoteDiffers }),
       onEvent: (event) => {
         events.push(event);
         if (event.kind === 'phase' && event.phase === asked.stopAt) stop.abort();
@@ -252,6 +261,12 @@ const ONE_UNREACHED = ['failed new-configuration restart-withheld'];
  * to write, since the file write writes whatever the remote holds, and the three states of blocks part written.
  */
 const FILE_ONLY = ['failed needs-recovery file-write-unfinished', 'failed needs-recovery file-read-back-failed'];
+
+/**
+ * The ending a sync reaches only through an adoption record, which no bench keeper holds: a remote that differs from
+ * its record, reached on both sides by the test of its own below.
+ */
+const THROUGH_A_RECORD = ['differs as-before'];
 const FLASH_ONLY = [
   'nothing-to-write as-before', 'failed needs-recovery write-unfinished', 'failed needs-recovery neighbour-erased',
   'failed needs-recovery read-back-failed', ...ONE_UNREACHED,
@@ -269,8 +284,8 @@ test('a sync to a pretend Harmony One reports what a sync to an attached one rep
   }
   // Every ending a write into flash has, by the source's own list, reached on both sides, but the one no model a
   // document builds for reaches; and that one is still on the list, so it is not reached because it went.
-  assert.deepEqual([...reached].sort(), endings('compiled', [...ONE_UNREACHED, ...FILE_ONLY]));
-  assert.ok([...ONE_UNREACHED, ...FILE_ONLY].every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
+  assert.deepEqual([...reached].sort(), endings('compiled', [...ONE_UNREACHED, ...FILE_ONLY, ...THROUGH_A_RECORD]));
+  assert.ok([...ONE_UNREACHED, ...FILE_ONLY, ...THROUGH_A_RECORD].every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
 
   // The control: the same comparison, run on the failing write with the pretend remote told to fail in the read back
   // instead, has to fail, and on the event words.
@@ -329,8 +344,10 @@ test('a sync to a pretend Harmony Touch reports what a sync to an attached one r
     benchFree(one.name, ours, attached[k]!);
     reached.add(ending(ours.outcome));
   }
-  // Every ending an answered sync has, by the source's own list, reached on both sides.
-  assert.deepEqual([...reached].sort(), endings('document'));
+  // Every ending an answered sync has, by the source's own list, reached on both sides, but the one a record adds,
+  // reached by the test of its own below.
+  assert.deepEqual([...reached].sort(), endings('document', THROUGH_A_RECORD));
+  assert.ok(THROUGH_A_RECORD.every((one) => SYNC_ENDINGS.document.map(ending).includes(one)));
   // The case with an activity switched off compares outcomes that name it, so the two sides agree on a statement made,
   // not on an absent one; every other case's outcome names none.
   const off = TOUCH_CASES.findIndex((one) => one.name === 'written, an activity switched off');
@@ -406,7 +423,7 @@ test('a sync to a pretend Harmony 300 or 350 reports what a sync to an attached 
   }
   // Every ending of the compiled kind a file's sync can reach, by the source's own list, reached on both sides; the
   // ones it cannot are flash's, reached by the Harmony One's cases, and still on the list.
-  assert.deepEqual([...reached].sort(), endings('compiled', FLASH_ONLY));
+  assert.deepEqual([...reached].sort(), endings('compiled', [...FLASH_ONLY, ...THROUGH_A_RECORD]));
   assert.ok(FLASH_ONLY.every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
 
   // The control: the same comparison, run on the failing write with the pretend remote told to fail in the read back
@@ -418,4 +435,66 @@ test('a sync to a pretend Harmony 300 or 350 reports what a sync to an attached 
     assert.deepEqual(error.actual, ours.words, 'the comparison failed on the event words');
     return true;
   });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A remote that differs from its record
+// ---------------------------------------------------------------------------------------------------
+
+/** An outcome without the record it carries, which a sync through a record carries and a pretend sync, given none, does not. */
+const withoutRecord = (outcome: SyncOutcome): Omit<SyncOutcome, 'record'> => {
+
+  const { record: _, ...rest } = outcome;
+
+  return rest;
+
+};
+
+/** The attached side's words for the full sequence's refusal, which name the address and the bytes its compare found. */
+const NOT_CURRENT_THEIRS = /the remote differs from the adoption record's copy[\s\S]*nothing was written\./;
+const NOT_CURRENT_OURS = 'the remote holds another configuration than its record says, changed since it was last '
+  + 'synced. So the backup is not this unit\'s current content, and nothing was written.';
+
+test('a sync to a pretend remote that differs from its record reports what a sync through a record to an attached one reports, reaching the ending a record adds on each kind', async () => {
+  // Into flash, the record's copy against a remote whose stamp moved: the fast path stops at the stamp's range, and the
+  // full sequence refuses after comparing the blocks before the one holding it, whatever the request says.
+  const one = { model: ONE, holds: oneDocument(), heldSources: { builtAt: HELD_AT }, differs: true } as const;
+  const fast = await runAdopted({ checks: 'fast', changedAt: 'stamp' });
+  const full = await runAdopted({ changedAt: 'stamp' });
+  // A file, the record's copy against a remote holding the same setup built at another moment.
+  const H350_OTHER = { model: H350, holds: emptySetup(H350), heldSources: { builtAt: LATER_AT }, differs: true } as const;
+  const file = await runFileSync({ keeper: 'adopted-file', remoteHolds: 'other' });
+  const fileWrite = await runFileSync({ keeper: 'adopted-file', remoteHolds: 'other', whenTheRemoteDiffers: 'write' });
+  // A Harmony Touch whose Settings were changed on its own screens, handed up before the sync starts.
+  const touch = runChainsCommitted([[{ action: 'adopt' }, { action: 'sync', handsUp: 'Settings' }]])[0]![1]!;
+
+  const cases: readonly { readonly name: string; readonly attached: Reported; readonly pretend: PretendRun }[] = [
+    { name: 'into flash, the fast path', attached: fast, pretend: onePretend(one, { commit: false, checks: 'fast' }) },
+    { name: 'into flash, the full sequence', attached: full, pretend: onePretend(one, { commit: false, checks: 'full' }) },
+    { name: 'a file', attached: file, pretend: filePretend(H350_OTHER, { commit: false }) },
+    { name: 'a file, asked to write it all the same', attached: fileWrite,
+      pretend: filePretend(H350_OTHER, { commit: false, whenTheRemoteDiffers: 'write' }) },
+    { name: 'a Harmony Touch', attached: { words: touch.words, outcome: touch.sync! }, pretend: touchPretend({ differs: true }) },
+  ];
+  const reached = new Set<string>();
+  for (const one of cases) {
+    const ours = await pretend(one.pretend);
+    assert.deepEqual(ours.words, one.attached.words, one.name);
+    const theirs = withoutRecord(one.attached.outcome);
+    const mine = withoutRecord(ours.outcome);
+    if (one.name.endsWith('full sequence')) {
+      assert.deepEqual({ ...mine, message: around(mine.message, NOT_CURRENT_OURS) }, { ...theirs, message: around(theirs.message, NOT_CURRENT_THEIRS) }, one.name);
+    } else {
+      assert.deepEqual(mine, theirs, one.name);
+    }
+    benchFree(one.name, ours, one.attached);
+    reached.add(ending(ours.outcome));
+  }
+  assert.deepEqual([...reached].sort(), ['differs as-before', 'dry-run as-before', 'refused as-before']);
+
+  // The control: the same pretend remote not differing reaches the compare's end and a dry run, so the words above are
+  // the differing remote's.
+  const holding = await pretend(onePretend({ ...one, differs: false }, { commit: false, checks: 'fast' }));
+  assert.equal(holding.outcome.result, 'dry-run');
+  assert.notDeepEqual(holding.words, fast.words);
 });

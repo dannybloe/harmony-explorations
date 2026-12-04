@@ -328,9 +328,16 @@ function holdsAConfiguration(asRead: Uint8Array): boolean {
 /**
  * What the remote holds before the write, judged against the two things the caller can restore. Through an adoption
  * record the copy compared is the one the record says the remote was left holding, its backup or what the last sync
- * wrote, so a match there is `what its record says` and never `the backup`.
+ * wrote, so a match there is `what its record says` and never `the backup`. **`another configuration`** is a whole
+ * configuration that is neither, met through an adoption record whose write was asked to go on all the same,
+ * `AdoptedFileFamilyWrite.whenTheRemoteDiffers`; no other write passes it.
  */
-export type CurrentContent = 'the backup' | 'what its record says' | 'this configuration' | 'no configuration';
+export type CurrentContent =
+  | 'the backup'
+  | 'what its record says'
+  | 'this configuration'
+  | 'no configuration'
+  | 'another configuration';
 
 /**
  * Throws unless erasing what the remote holds now loses nothing the lab cannot put back.
@@ -384,12 +391,33 @@ export function judgeCurrentContent(
 }
 
 /**
- * `judgeCurrentContent`, with the refusal worded for a user's own remote where `adopted`: the copy a sync holds is the
- * one its adoption record says the remote was left holding, and the lab is the bench's word, so the same refusal says
- * that instead. The judgement itself is the same function on the same bytes.
+ * **A user's own Harmony 300 or 350 that does not hold what its adoption record says**: a whole configuration that is
+ * neither the record's nor the one being written, met where the write was asked to stop there,
+ * `AdoptedFileFamilyWrite.whenTheRemoteDiffers`. Nothing was sent that changes the remote. A `RailError`, so a caller
+ * that handles every refusal handles this one; a class of its own, so a caller that offers a backup and the choice to
+ * write anyway can tell it apart.
+ *
+ * @privateRemarks
+ * Decision 47 as amended on 4 December 2026.
+ */
+export class RecordNotHeld extends RailError {}
+
+/**
+ * How the adoption door judges what a remote holds: whether it is a user's own remote, and what its write does with a
+ * whole configuration that is neither the record's nor the one being written. A bench unit's write is never given one.
+ */
+interface AdoptedJudgement {
+  readonly whenTheRemoteDiffers: 'stop' | 'write';
+}
+
+/**
+ * `judgeCurrentContent`, with the refusal worded for a user's own remote where `adopted` is given: the copy a sync
+ * holds is the one its adoption record says the remote was left holding, and the lab is the bench's word, so the same
+ * refusal says that instead, as a `RecordNotHeld`; or, where the write was asked to go on all the same, `another
+ * configuration`. The judgement itself is the same function on the same bytes.
  */
 function judgedAgainst(
-  adopted: boolean,
+  adopted: AdoptedJudgement | undefined,
   current: Uint8Array,
   backup: Uint8Array,
   container: Uint8Array,
@@ -397,12 +425,14 @@ function judgedAgainst(
 
   try {
     const judged = judgeCurrentContent(current, backup, container);
-    return adopted && judged === 'the backup' ? 'what its record says' : judged;
+    return adopted !== undefined && judged === 'the backup' ? 'what its record says' : judged;
   } catch (error: unknown) {
-    if (!adopted || !(error instanceof RailError) || !error.message.startsWith('the remote holds')) throw error;
-    throw new RailError(`the remote holds a ${current.length} byte configuration that is neither the one its adoption `
-      + 'record says it was left holding nor the one being written, so it was changed since the record; opening its '
-      + 'configuration file for writing would erase it');
+    const differs = error instanceof RailError && error.message.startsWith('the remote holds');
+    if (adopted === undefined || !differs) throw error;
+    if (adopted.whenTheRemoteDiffers === 'write') return 'another configuration';
+    throw new RecordNotHeld(`the remote holds a ${current.length} byte configuration that is neither the one its `
+      + 'adoption record says it was left holding nor the one being written, so it was changed since the record; '
+      + 'opening its configuration file for writing would erase it');
   }
 
 }
@@ -590,6 +620,19 @@ export async function writeFileConfig(
   transport: Transport,
   request: FileConfigWrite,
 ): Promise<FileWriteResult> {
+  return writeFileConfigAs(transport, request, undefined);
+}
+
+/**
+ * `writeFileConfig`, and for a user's own remote judged as the adoption door judges it, `judgedAgainst`: the one place a
+ * whole configuration that is neither the record's nor the one being written may be written over, where the write was
+ * asked to go on all the same. Not exported, so no bench caller can pass the door's judgement.
+ */
+async function writeFileConfigAs(
+  transport: Transport,
+  request: FileConfigWrite,
+  adopted: AdoptedJudgement | undefined,
+): Promise<FileWriteResult> {
   const log = request.log ?? ((): void => undefined);
 
   // 0. **A run that stopped after its open leaves `/cfg/usercfg` open for writing**, and the firmware
@@ -622,8 +665,11 @@ export async function writeFileConfig(
   assertRecordReadOn(facts.sysinfo, request.container);
   log(`the unit matches its record, and the container is ${request.container.length} bytes with `
     + `checksum 0x${container.storedChecksum.toString(16).padStart(4, '0')}`);
-  const before = judgeCurrentContent(facts.current, request.backup, request.container);
-  log(`the remote holds ${before}, so nothing the lab cannot restore is erased`);
+  const before = judgedAgainst(adopted, facts.current, request.backup, request.container);
+  log(before === 'another configuration'
+    ? 'the remote holds another configuration than its record says, and the write was asked to go on all the same, '
+      + 'so it is erased with no copy kept'
+    : `the remote holds ${before}, so nothing the lab cannot restore is erased`);
 
   const sequence = new SequenceCounter();
 
@@ -876,6 +922,17 @@ export interface AdoptedFileUnit {
  */
 export interface AdoptedFileFamilyWrite extends Omit<FileFamilyWrite, 'unit' | 'permittedUnit'> {
   readonly adopted: AdoptedFileUnit;
+  /**
+   * **What the write does with a remote holding a whole configuration that is neither the record's nor the one being
+   * written**, a remote changed since the record. Absent, `stop`: refused with `RecordNotHeld`, nothing sent that
+   * changes it. `write`: written over all the same, with no copy kept, since the backup is the adoption's and whether to
+   * write a remote that differs is the application's choice. Every other judgement stands: the unit, the skin, the
+   * build and our record.
+   *
+   * @privateRemarks
+   * Decision 47 as amended on 4 December 2026.
+   */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
 }
 
 /** The label an adopted unit goes by in the account, which no unit of `FILE_FAMILY_UNITS` has. */
@@ -966,6 +1023,10 @@ export async function writeFileFamilyConfiguration(
   const configPath = request.container.name;
   // The door this write came through: the library's list, or an adoption record. Asked once, here.
   const adopted = 'adopted' in request ? request.adopted : undefined;
+  // How the door judges what the remote holds, for a user's own remote only.
+  const judgement: AdoptedJudgement | undefined = 'adopted' in request
+    ? { whenTheRemoteDiffers: request.whenTheRemoteDiffers ?? 'stop' }
+    : undefined;
 
   // The unit, from the library's list and from nothing the caller says but its label, before anything else; or the
   // adopted unit, judged on everything its record says before anything else, decision 47.
@@ -1038,10 +1099,11 @@ export async function writeFileFamilyConfiguration(
       say(`/sys/guid matches ${unit.record}`);
       tell(request.onStep, { step: 'identified', unit: adopted === undefined ? unit.label : `the adopted ${unit.model}` });
       assertRecordReadOn(facts.sysinfo, container);
-      before = judgedAgainst(adopted !== undefined, facts.current, backup, container);
+      before = judgedAgainst(judgement, facts.current, backup, container);
       say(`the remote holds ${before}`);
       tell(request.onStep, { step: 'compared', holds: before });
     } catch (error: unknown) {
+      if (error instanceof RecordNotHeld) throw new RecordNotHeld(`refused: ${error.message}`);
       if (error instanceof RailError) throw new RailError(`refused: ${error.message}`);
       throw error;
     }
@@ -1063,7 +1125,7 @@ export async function writeFileFamilyConfiguration(
     }
 
     request.onCommit?.();
-    const written = await writeFileConfig(transport, {
+    const written = await writeFileConfigAs(transport, {
       path,
       container,
       permittedUnit,
@@ -1071,7 +1133,7 @@ export async function writeFileFamilyConfiguration(
       reboot,
       log: say,
       ...(request.onStep === undefined ? {} : { onStep: request.onStep }),
-    });
+    }, judgement);
     say(`verified: ${written.readBackLength} bytes read back identical, check answered ${written.checkAnswer}`
       + `${written.rebooted ? ', reboot sent' : ', no reboot sent'}`);
     return { ...planned, written };

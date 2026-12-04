@@ -532,7 +532,6 @@ type SyncEvent =
   | { readonly kind: 'phase'; readonly phase: SyncPhase }
   | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
   | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
-  | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 ```
 
@@ -636,6 +635,7 @@ const SYNC_ENDINGS = {
     { result: 'dry-run', remote: 'as-before' },
     { result: 'stopped', remote: 'as-before' },
     { result: 'refused', remote: 'as-before' },
+    { result: 'differs', remote: 'as-before' },
     { result: 'failed', remote: 'as-before' },
     { result: 'failed', remote: 'needs-recovery', state: 'write-unfinished' },
     { result: 'failed', remote: 'needs-recovery', state: 'neighbour-erased' },
@@ -650,6 +650,7 @@ const SYNC_ENDINGS = {
     { result: 'dry-run', remote: 'as-before' },
     { result: 'stopped', remote: 'as-before' },
     { result: 'refused', remote: 'as-before' },
+    { result: 'differs', remote: 'as-before' },
     { result: 'failed', remote: 'as-before' },
     { result: 'failed', remote: 'needs-recovery', state: 'stopped-in-hand-over' },
     { result: 'failed', remote: 'needs-recovery', state: 'stopped-after-hand-over' },

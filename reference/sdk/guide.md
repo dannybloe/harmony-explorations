@@ -1797,13 +1797,14 @@ every check above it refuses unless:
   established before anything is erased. By default, `checks: 'fast'`, a sync reads the few bytes that say which
   configuration the remote holds, its header, its stamp, its checksum and the record of ours inside it, and compares
   them with the record, and of each block it erases it also compares the bytes past the configuration, which no
-  checksum covers. A remote changed since, by Logitech's software or by another application, differs there: the sync
-  then reads the whole region twice, refuses unless the two reads are identical, hands that backup over as a
-  `backup-taken` event for the application to keep, and writes from it; once the write has begun, the record the sync
-  returns holds that backup in place of the one it had, so a restore from it goes back to what the remote held just
-  before the write, and the record the application gave the sync is the only one still holding the old backup. A
-  record that states too little to compare that way, or a write through it that is not yet whole, is compared block
-  by block. Once it writes, a fast sync
+  checksum covers. A remote changed since, by Logitech's software or by another application, differs there, and **the
+  sync takes no backup of its own**: by default, `whenTheRemoteDiffers: 'stop'`, it ends `differs` before anything is
+  erased, with the remote as it was, so the application can offer the person a backup first, which is adopting the
+  remote again, and decide; asked to write it all the same, `whenTheRemoteDiffers: 'write'`, it reads the blocks the
+  write lands in as the remote holds them, writes, and puts back what lies past the new configuration in those blocks
+  as the remote held it, and the record it returns keeps the adoption's backup and states what it wrote. A record
+  that states too little to compare that way, or a write through it that is not yet whole, is compared block by
+  block. Once it writes, a fast sync
   reads back each block it wrote and compares it, and stops at the first that does not read back as written, before
   the next is erased; it does not read the whole configuration back again after the last, so its `verify` phase reads
   nothing, and on a model, firmware build and flash part whose erases were measured staying inside their block it
@@ -1821,7 +1822,15 @@ that build is the bytes the stopped write was sending, so the blocks it left par
 So the application keeps the `builtAt` of a sync beside the record until a sync through it ends written or with
 nothing to write; with `checks: 'full'` a rerun at another moment is refused, with the remote as the stopped write
 left it, wherever the stopped write had already sent bytes the two moments differ in, and with the default fast checks
-it takes a whole backup of what the stopped write left and writes from that.
+it ends `differs`, unless it is asked to write it all the same.
+
+**Whether a remote still holds what its record says** is asked on its own, with reads alone:
+`holdsWhatItsRecordSays`, on `@freeharmony-sdk/remote/adopt`, given the remote as a sync is given it and the record,
+answers `holds`, `differs`, `not-the-unit` or `unfinished`, each with a sentence a screen can show. It reads what that
+model's sync reads to decide the same: into flash the few bytes the fast sync compares, of a Harmony 300 or 350 its
+configuration file whole, and of a Harmony Touch the tags it reports for its activity, device and protocol lists and
+its context and the account it is provisioned on, which needs the Touch's two switches as its sync does. So an
+application can tell before a sync whether a backup is worth making, and a pretend remote answers it too.
 
 **An application asks before it offers any of this**: `adoptionAnswer`, given the skin a remote enumerates with,
 says whether the SDK adopts it and writes it, and if not why, in a word for the code and a sentence for the person:
@@ -2012,8 +2021,10 @@ anything acts, and **still holds what the record says**, judged in two ways: any
 change made on it since, so the sync stops after the hand over, before the sync itself, with nothing delivered; and
 each document the remote asks for has to carry the tag the record has for it, so a remote synced by Logitech's
 software since is answered as unchanged for the rest of that sync and nothing of the set reaches it. Both end
-refused with the remote as it was. The record the sync returns states the documents delivered, with their bodies
-and tags, and the next sync goes through it.
+`differs` with the remote as it was. Asked to write it all the same, `whenTheRemoteDiffers: 'write'`, neither is
+judged and the set is delivered, a change handed up then answered with the set's copy where the set holds that
+document; no backup is taken. The record the sync returns states the documents delivered, with their bodies and
+tags, and the next sync goes through it.
 
 **A Harmony 300 or 350 keeps its configuration as a file**, and a sync puts the whole file on it. Neither model is
 found by `listHarmony` or opened by `openHarmony`, which refuse the family; `listFileBasedRemotes` finds one and
@@ -2024,7 +2035,8 @@ record, its identity, and the copy of the configuration file it holds now. A use
 configuration file twice, and is synced through as `keeper: { kind: 'adopted-file', record, keep }`. Opening the
 file for writing erases it before the remote answers, so **everything is checked before that open**: the unit, the
 firmware build, and that the remote holds the backup, the record's configuration, this configuration already or no
-configuration at all; anything else is refused with nothing written. The file is written whole every time, so a
+configuration at all; anything else is refused with nothing written, and through a record ends `differs`, unless the
+sync is asked to write it all the same, `whenTheRemoteDiffers: 'write'`, when the file is written with no copy kept. The file is written whole every time, so a
 sync that stopped part way is finished by any later sync, at any moment, and a sync never ends with nothing to write.
 
 <!-- example:packages/remote/examples/adopt-touch.ts -->

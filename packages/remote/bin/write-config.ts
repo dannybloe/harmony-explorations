@@ -10,6 +10,7 @@
  *   ... --as-is                   write the file's own stamp, for putting a compile back unchanged
  *   ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does
  *   ... --document <file> --adopted <unit> [--fast] [--commit]   the same through the unit's adoption record
+ *   ... --document <file> --adopted <unit> --fast --when-differs write [--commit]   a remote that differs, written
  *
  * **`--document` is the sync an application calls, on the bench**: the document is a recipe as the toolkit keeps
  * one; it is checked, built and written by `syncDocument` on `@freeharmony-sdk/remote/write`, which hands the configuration
@@ -20,9 +21,12 @@
  * controls are the configuration write's and are refused with a document.
  *
  * **`--fast` is the sync an application makes through an adoption record**, `SyncRequest.checks`: the remote's
- * identity read in place of every block, and where it differs a whole backup first. Without it a sync through the
- * record runs the full sequence, as the bench always has; it is refused without `--adopted`, since a unit of the list
- * is written with the full sequence only.
+ * identity read in place of every block, and where it differs the sync stops with nothing written. Without it a sync
+ * through the record runs the full sequence, as the bench always has; it is refused without `--adopted`, since a unit
+ * of the list is written with the full sequence only. **`--when-differs write`** is the choice an application makes
+ * for a remote that differs from its record, `SyncRequest.whenTheRemoteDiffers`: written all the same, with no backup
+ * taken; `stop`, the default, ends the sync there. It goes with `--fast`, since the full sequence refuses whatever it
+ * is told.
  *
  * **Every write stamps the configuration at the moment of writing**: the build
  * timestamp and the clock records, since a restart puts the remote's clock back to that stamp
@@ -119,8 +123,9 @@ const cli = commandLine({
     '       ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does',
     '       ... --document <file> --adopted <unit> [--commit]   the same through the unit\'s adoption record',
     '       ... --document <file> --adopted <unit> --fast [--commit]   the same with the checks an application makes',
+    '       ... --document <file> --adopted <unit> --fast --when-differs <stop|write> [--commit]   what a remote that differs from its record gets',
   ].join('\n'),
-  values: ['config', 'document', 'dump', 'adopted'],
+  values: ['config', 'document', 'dump', 'adopted', 'when-differs'],
   flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast'],
 });
 
@@ -416,6 +421,7 @@ async function main(): Promise<void> {
   }
   if (cli.value('adopted') !== undefined) fail('--adopted syncs a document, so it goes with --document');
   if (cli.flag('fast')) fail('--fast is a sync through an adoption record, so it goes with --document and --adopted');
+  if (cli.value('when-differs') !== undefined) fail('--when-differs is a sync through an adoption record, so it goes with --document and --adopted');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
   appendFileSync(journalPath, `# ${cli.argv.slice(1).join(' ')}\n`);
@@ -551,6 +557,16 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     fail('--fast is a sync through an adoption record, so it goes with --adopted');
   }
 
+  // **What a remote that differs from its record gets**, `SyncRequest.whenTheRemoteDiffers`: the sync stops there unless
+  // asked to write it all the same. Only the fast path meets one, since the full sequence refuses whatever it is told.
+  const whenDiffers = cli.value('when-differs');
+  if (whenDiffers !== undefined && whenDiffers !== 'stop' && whenDiffers !== 'write') {
+    fail(`--when-differs takes stop or write, not ${whenDiffers}`);
+  }
+  if (whenDiffers !== undefined && !cli.flag('fast')) {
+    fail('--when-differs is what the fast path does with a remote that differs from its record, so it goes with --fast');
+  }
+
   const recordPath = adoptedUnit === undefined ? undefined : join(LAB ?? '<no lab>', 'adopted', `${adoptedUnit}.json`);
 
   if (recordPath !== undefined && !existsSync(recordPath)) {
@@ -634,13 +650,13 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     sources: { builtAt },
     commit: cli.flag('commit'),
     checks: cli.flag('fast') ? 'fast' : 'full',
+    ...(whenDiffers === undefined ? {} : { whenTheRemoteDiffers: whenDiffers }),
     // What a screen would show, printed beside the account and marked, and kept out of the journal, which is
     // the account's alone.
     onEvent: (event) => {
       if (event.kind === 'phase') process.stdout.write(`  [event] phase ${event.phase}\n`);
       else if (event.kind === 'progress') process.stdout.write(`  [event] ${event.phase} ${event.done} of ${event.total}\n`);
       else if (event.kind === 'attention') process.stdout.write(`  [event] ${event.attention}: ${event.message}\n`);
-      else if (event.kind === 'backup-taken') process.stdout.write(`  [event] backup taken: ${event.message}\n`);
       else process.stdout.write(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}\n`);
     },
     journal: (line) => say(`${line}\n`),

@@ -7,7 +7,7 @@
  *     node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> --commit
  *   node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
  *   node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]
- *   node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--commit]
+ *   node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--when-differs <stop|write>] [--commit]
  *
  * **Four modes, and a way through a record.**
  *
@@ -70,7 +70,9 @@
  *   the favourites documents the record holds back onto the remote, each answered 200 with the record's copy in place
  *   of the 304 that keeps the remote's own, `AdoptedDocumentKeeper.restoreFavourites`; without it the remote keeps its
  *   favourites as they are. Refused before anything is opened where the record holds none, or the document's set
- *   never makes the remote ask for one.
+ *   never makes the remote ask for one. **`--when-differs write`** delivers the set to a remote that no longer holds
+ *   what its record says, a tag another computer left or a change made on its screens, with no backup taken,
+ *   `SyncRequest.whenTheRemoteDiffers`; `stop`, the default, ends the sync there with nothing delivered.
  *
  * **Without `--commit`, `--unchanged` and `--set` open nothing.** They print the mode, and for a set the gate's verdict, which a commit
  * would meet first, the answers by kind and how many tags are stated; whether the lab holds the unit record and
@@ -160,9 +162,9 @@ const cli = commandLine({
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt --take-up [--commit]',
-    '       node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--when-differs <stop|write>] [--commit]',
   ].join('\n'),
-  values: ['set', 'document', 'account', 'archive', 'adopted'],
+  values: ['set', 'document', 'account', 'archive', 'adopted', 'when-differs'],
   flags: ['unchanged', 'commit', 'adopt', 'force', 'take-up', 'restore-favourites'],
 });
 
@@ -289,6 +291,13 @@ async function syncTheDocument(documentFile: string): Promise<void> {
   // Narrowed for the unit record's keeper, which the refusal above gives an account file whenever no record is named.
   if (adoptedKeeper === undefined && account === undefined) fail('--document needs --account <lab file> without --adopted');
 
+  // **What a remote that differs from its record gets**, `SyncRequest.whenTheRemoteDiffers`: the sync stops there
+  // unless asked to deliver the set all the same.
+  const whenDiffers = cli.value('when-differs');
+  if (whenDiffers !== undefined && whenDiffers !== 'stop' && whenDiffers !== 'write') {
+    fail(`--when-differs takes stop or write, not ${whenDiffers}`);
+  }
+
   const outcome = await syncDocument({
     document,
     remote: {
@@ -312,13 +321,13 @@ async function syncTheDocument(documentFile: string): Promise<void> {
       ...(archivePath === undefined ? {} : { archive: archiveAt(archivePath) }),
     },
     commit,
+    ...(whenDiffers === undefined ? {} : { whenTheRemoteDiffers: whenDiffers }),
     // What a screen would show, printed beside the account and marked, and kept out of the journal, which is the
     // account's alone.
     onEvent: (event) => {
       if (event.kind === 'phase') console.log(`  [event] phase ${event.phase}`);
       else if (event.kind === 'progress') console.log(`  [event] ${event.phase} ${event.done} of ${event.total}`);
       else if (event.kind === 'attention') console.log(`  [event] ${event.attention}: ${event.message}`);
-      else if (event.kind === 'backup-taken') console.log(`  [event] backup taken: ${event.message}`);
       else console.log(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}`);
     },
     journal: say,
@@ -467,6 +476,9 @@ async function main(): Promise<void> {
     fail('one of --unchanged, --set <lab folder>, --document <lab file> or --adopt, not two and not none');
   }
   if (cli.value('adopted') !== undefined && documentFile === undefined) fail('--adopted goes with --document');
+  if (cli.value('when-differs') !== undefined && cli.value('adopted') === undefined) {
+    fail('--when-differs is what a sync through an adoption record does with a remote that differs from it, so it goes with --document and --adopted');
+  }
   if (cli.flag('restore-favourites') && cli.value('adopted') === undefined) {
     fail('--restore-favourites puts back the favourites an adoption record holds, so it goes with --document and --adopted');
   }

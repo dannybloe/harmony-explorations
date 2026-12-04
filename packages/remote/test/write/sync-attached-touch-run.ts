@@ -209,7 +209,7 @@ export function favouritesTouchDocument(): Recipe {
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
     : event.kind === 'attention' ? `! ${event.attention}`
-      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
+      : `= ${event.outcome.result}`));
 
 /**
  * The Harmony Touch's reference document with two keys of its first device's own map given a double press, which no key

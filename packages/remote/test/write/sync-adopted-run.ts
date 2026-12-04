@@ -19,7 +19,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { buildFromRecipe, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import { CLOCK_RECORD_SLOT, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
@@ -56,14 +55,29 @@ export interface AdoptedScenario {
    * leave a configuration the remote's own start check passes, each of what the fast path reads: `stamp`, base slot
    * 3's clock record restamped a minute on; `checksum`, the trailer checksum's stored word alone; `covered`, a byte in
    * a block the write leaves alone, with the trailer checksum recomputed over it, as a program that changed the
-   * configuration and saved it properly would leave it, but keeping its stamp.
+   * configuration and saved it properly would leave it, but keeping its stamp; and `pastTheBuild`, with the test setup
+   * held and the empty setup synced, a byte of the held configuration just past where the build ends, in the build's
+   * last block, with the checksum recomputed as for `covered`, so a write lands in the block that holds it and leaves
+   * it past its own configuration.
    */
-  readonly changedAt?: 'untouched' | 'written' | 'remains' | 'stamp' | 'checksum' | 'covered';
+  readonly changedAt?:
+    | 'untouched'
+    | 'written'
+    | 'remains'
+    | 'stamp'
+    | 'checksum'
+    | 'covered'
+    | 'pastTheBuild';
   /**
    * The checks a sync through the record makes, `SyncRequest.checks`: the full sequence unless given, which every
    * scenario written before the fast path was, so each states what the full sequence does.
    */
   readonly checks?: 'full' | 'fast';
+  /**
+   * What a sync through the record does with a remote that differs from it on the fast path,
+   * `SyncRequest.whenTheRemoteDiffers`: stop, the default, unless given.
+   */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
   /** One character of the stored record's backup changed, as storage that damaged it would. */
   readonly damaged?: boolean;
   /** The document synced is a Harmony Touch's, for a keeper that holds an adoption record. */
@@ -124,12 +138,10 @@ export interface AdoptedRun {
   readonly second?: { readonly words: string[]; readonly outcome: SyncOutcome };
   readonly third?: { readonly words: string[]; readonly outcome: SyncOutcome };
   /**
-   * Whether the record the first sync returned holds, as its backup, the whole backup that sync handed over in its
-   * `backup-taken` event, byte for byte; undefined where it handed none over. `secondKeptItsBackup` the same of the
-   * second sync.
+   * Whether every record the syncs returned, and the one the first handed its keeper, holds the backup of the record
+   * the first was given, as it was stored: a sync takes no backup of its own, so none of them carries another.
    */
-  readonly firstKeptItsBackup?: boolean;
-  readonly secondKeptItsBackup?: boolean;
+  readonly keptTheBackup: boolean;
   /** The record the sync was given, after its JSON round trip. */
   readonly given: AdoptionRecord;
   /** The stand in's calls, consecutive reads folded, of the syncs and not of the adoption. */
@@ -156,8 +168,6 @@ export interface AdoptedRun {
   /** How many bytes the syncs read off the remote's flash, and in how many reads. */
   readonly bytesRead: number;
   readonly readCount: number;
-  /** The whole backups the syncs handed over, `backup-taken`, each whether it is what the remote held as its sync began. */
-  readonly backupsTaken: readonly boolean[];
   /**
    * How many bytes the first sync read off the flash in its write phase, from its first erase to the read back of the
    * whole configuration: the reads around each erase and each block's own read back.
@@ -169,12 +179,17 @@ export interface AdoptedRun {
   readonly flashReports: { readonly sent: number; readonly answered: number };
   /** The blocks the syncs erased, by address, in order. */
   readonly erases: readonly number[];
+  /**
+   * Of `changedAt: 'pastTheBuild'`, the byte changed: as the remote held it when synced, as the record's copy holds it,
+   * and as the remote holds it at the end.
+   */
+  readonly pastTheBuild?: { readonly synced: number; readonly record: number; readonly after: number };
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
     : event.kind === 'attention' ? `! ${event.attention}`
-      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
+      : `= ${event.outcome.result}`));
 
 /** The SDK's reference test setups, by the model each is for: the Harmony One's is the one the guide's examples start from. */
 const TEST_SETUPS: Readonly<Partial<Record<keyof typeof SYNC_MODELS, string>>> = {
@@ -263,6 +278,16 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     onRemote[leftAlone * blockSize + 7] = onRemote[leftAlone * blockSize + 7]! ^ 0xa5;
     restampChecksum(onRemote);
   }
+  // Just past the end of the build, in its last block, inside the configuration held and so under its checksum.
+  const pastAt = built.length + 3;
+  if (scenario.changedAt === 'pastTheBuild') {
+    const sameBlock = Math.floor(pastAt / blockSize) === Math.floor((built.length - 1) / blockSize);
+    if (!sameBlock || pastAt >= held.length - TRAILER_CHECKSUM_OFFSET) {
+      throw new Error('the byte past the build is not in its last block inside the configuration held');
+    }
+    onRemote[pastAt] = onRemote[pastAt]! ^ 0xa5;
+    restampChecksum(onRemote);
+  }
   // What the remote holds when it is synced, which a sync that sends nothing leaves as it is.
   const before = Uint8Array.from(flash);
 
@@ -312,9 +337,6 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     await erase(p, address);
   };
   const lines: string[] = [];
-  const backupsTaken: boolean[] = [];
-  // The backups handed over, as the events carried them, in order.
-  const taken: Uint8Array[] = [];
   // Where the first sync's write phase begins and ends in the remote's reads, by the phases it reports.
   const writePhase: { start?: number; end?: number } = {};
   const verifyPhase: { start?: number; end?: number } = {};
@@ -328,8 +350,6 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     builtAt: string,
   ): Promise<{ words: string[]; outcome: SyncOutcome }> => {
     const events: SyncEvent[] = [];
-    // What the remote holds as this sync begins, which a backup it hands over has to be.
-    const holding = Uint8Array.from(flash);
     const outcome = await syncDocument({
       document,
       remote: {
@@ -351,19 +371,13 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       sources: { builtAt },
       commit: scenario.commit ?? false,
       checks: scenario.checks ?? 'full',
+      ...(scenario.whenTheRemoteDiffers === undefined ? {} : { whenTheRemoteDiffers: scenario.whenTheRemoteDiffers }),
       onEvent: (event) => {
         events.push(event);
         if (event.kind === 'phase' && event.phase === 'write') writePhase.start ??= remote.reads.length;
         if (event.kind === 'phase' && event.phase === 'verify') writePhase.end ??= remote.reads.length;
         if (event.kind === 'phase' && event.phase === 'verify') verifyPhase.start ??= remote.reads.length;
         if (event.kind === 'phase' && event.phase === 'restart') verifyPhase.end ??= remote.reads.length;
-        // Whether the backup handed over is what the remote held as this sync began, over the whole region it covers.
-        if (event.kind === 'backup-taken') {
-          const backup = bytesOfContent(event.backup);
-          taken.push(backup);
-          backupsTaken.push(backup.length === bytesOfContent(adopted.backup).length
-            && backup.every((b, i) => b === holding[base + i]));
-        }
       },
       journal: (line) => lines.push(line),
     });
@@ -371,7 +385,6 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   };
 
   const first = await once(firstDocument, given, BUILT_AT);
-  const firstTook = taken.at(0);
   failing = false;
   const afterFirst = Uint8Array.from(flash);
   const secondAt = scenario.then === 'same' ? BUILT_AT : LATER_AT;
@@ -380,10 +393,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const through = scenario.then === 'stale' ? given : scenario.then === 'kept' ? keptRecord! : first.outcome.record!;
   const handed = keptRecord;
   const nextAt = scenario.then === 'stale' ? LATER_AT : secondAt;
-  const takenBefore = taken.length;
   const next = scenario.then === undefined ? undefined
     : await once(secondDocument, through, nextAt);
-  const secondTook = taken.length > takenBefore ? taken.at(-1) : undefined;
   const third = next === undefined || scenario.third !== true ? undefined
     : await once(secondDocument, next.outcome.record!, nextAt);
   // A record that states the moment of a write not yet whole is built at that moment, whatever moment was given.
@@ -392,18 +403,18 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
 
   // The record the application would keep at the end: the last sync's.
   const returned = (third ?? next ?? first).outcome.record;
-  const secondRecord = next?.outcome.record;
+  // Every record a sync returned or handed its keeper, each against the backup of the record the first was given.
+  const records = [first, next, third]
+    .map((run) => run?.outcome.record)
+    .concat(keptRecord)
+    .filter((record) => record !== undefined);
+  const backupGiven = JSON.stringify(given.backup);
   const now = flash.subarray(base, base + bytesOfContent(adopted.backup).length);
   return {
     ...first,
     ...(next === undefined ? {} : { second: next }),
     ...(third === undefined ? {} : { third }),
-    ...(firstTook === undefined ? {} : {
-      firstKeptItsBackup: first.outcome.record !== undefined && sameBytes(bytesOfContent(first.outcome.record.backup), firstTook),
-    }),
-    ...(secondTook === undefined ? {} : {
-      secondKeptItsBackup: secondRecord !== undefined && sameBytes(bytesOfContent(secondRecord.backup), secondTook),
-    }),
+    keptTheBackup: records.every((record) => JSON.stringify(record.backup) === backupGiven),
     given,
     calls: remote.calls,
     lines,
@@ -420,7 +431,6 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     statedSkin: statedSkinOf(flash.subarray(base)),
     bytesRead: remote.reads.reduce((n, read) => n + read.count, 0),
     readCount: remote.reads.length,
-    backupsTaken,
     writePhaseBytes: writePhase.start === undefined ? 0 : remote.reads
       .slice(writePhase.start, writePhase.end ?? remote.reads.length)
       .reduce((n, read) => n + read.count, 0),
@@ -429,6 +439,13 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       .reduce((n, read) => n + read.count, 0),
     erases,
     flashReports: { ...remote.reports },
+    ...(scenario.changedAt !== 'pastTheBuild' ? {} : {
+      pastTheBuild: {
+        synced: before[base + pastAt]!,
+        record: bytesOfContent(given.backup)[pastAt]!,
+        after: flash[base + pastAt]!,
+      },
+    }),
   };
 
 }

@@ -64,10 +64,10 @@ import {
 } from './touchsync.ts';
 
 /** `harmony.engine?getconfighash`, the read that says no sync is running and which tags four documents hold. */
-const CONFIG_HASH = TOUCH_READ_REQUESTS[1] as string;
+export const CONFIG_HASH = TOUCH_READ_REQUESTS[1] as string;
 
 /** The documents whose tags `getconfighash` reports, in its order. */
-const HASHED = ['ActivityList', 'DeviceList', 'ProtocolList', 'Context'];
+export const HASHED = ['ActivityList', 'DeviceList', 'ProtocolList', 'Context'];
 
 /** The two modes whose resource put is the one read, `api/proxy.md` "`proxy.resource?put`". */
 const READ_BACK_MODES: readonly number[] = [0, 1];
@@ -147,7 +147,7 @@ export interface TouchReadBack {
 }
 
 /** The text a `getconfighash` answer carries its tags in, after `result=`; undefined when the answer has none. */
-function hashOf(text: string): string | undefined {
+export function hashOf(text: string): string | undefined {
   const body = text.startsWith('Response,') ? text.slice('Response,'.length) : undefined;
   if (body === undefined) return undefined;
   try {
@@ -159,7 +159,7 @@ function hashOf(text: string): string | undefined {
 }
 
 /** The numbers a configuration document's address carries, by the word before each. */
-function numbersOf(address: string): { account?: string; remote?: string } {
+export function numbersOf(address: string): { account?: string; remote?: string } {
   const account = /\/Account\/([0-9]+)\//.exec(address)?.[1];
   const remote = /\/Remote\/([0-9]+)\//.exec(address)?.[1];
   return {

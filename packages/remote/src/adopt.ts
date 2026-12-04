@@ -1,6 +1,7 @@
 /**
  * `@freeharmony-sdk/remote/adopt`: adopting a user's own remote, its identity and its whole configuration region read
- * twice into a record the application keeps, and a stored record read back.
+ * twice into a record the application keeps, a stored record read back, and whether a remote still holds what its
+ * record says.
  *
  * **Reads only**, so it is not a write subpath; a sync through the record is on `./write`, and so is the adoption of
  * a Harmony Touch, `adoptTouch`, whose documents cannot be read and which is adopted by a sync. **Off the main entry**,
@@ -26,3 +27,14 @@ export type { AdoptedContent, AdoptedDocument, AdoptedPicture, AdoptionRecord } 
 // Why a remote is not adopted, as data.
 export { AdoptionError } from './adoption.ts';
 export type { AdoptionReason } from './adoption.ts';
+
+// Whether the remote on the cable is still the record's unit and holds what the record says, read only: what tells an
+// application whether a new backup, an adoption again, is worth making before a sync, which takes none of its own.
+export { holdsWhatItsRecordSays } from './recordheld.ts';
+export type {
+  AttachedToCheck,
+  CheckableRemote,
+  RecordCheckOptions,
+  RecordHeld,
+  RecordHeldAnswer,
+} from './recordheld.ts';

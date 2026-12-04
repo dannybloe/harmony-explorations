@@ -129,7 +129,7 @@ async function sync(document: Recipe, remote: ReturnType<typeof pretendRemote>, 
   const words = events.map((event) => (event.kind === 'phase' ? event.phase
     : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
       : event.kind === 'attention' ? `! ${event.attention}`
-      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
+      : `= ${event.outcome.result}`));
   return { words, lines, outcome };
 }
 

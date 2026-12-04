@@ -25,6 +25,7 @@ export {
   CONFIG_WRITE_UNITS,
   ConfigWriteRefusal,
   ConfigWriteStopped,
+  RemoteDiffers,
   writeConfiguration,
 } from './writeconfig.ts';
 export type {

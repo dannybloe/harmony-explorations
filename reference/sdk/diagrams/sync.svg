@@ -1,4 +1,4 @@
-<!-- drawn by graphviz 15.1.1 from sync.dot, sha256 65a7c6b1d09fb9ec91ad58854733c42271947dba53b8c9f74f3536edf9b43180. Generated: do not edit. -->
+<!-- drawn by graphviz 15.1.1 from sync.dot, sha256 5fdf9c80a8b059d73b081596849a625e890c3c2d030b00e9aa3437515ea2761e. Generated: do not edit. -->
 <!-- Title: sync Pages: 1 -->
 <svg
  viewBox="0.00 0.00 819.00 1011.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -212,31 +212,34 @@
 <!-- left_as_before -->
 <g id="node15" class="node">
 <title>left_as_before</title>
-<polygon fill="#ffffff" stroke="none" points="359.25,-208 359.25,-242 491.25,-242 491.25,-208 359.25,-208"/>
-<polygon fill="none" stroke="#57606a" points="359.25,-208 359.25,-242 491.25,-242 491.25,-208 359.25,-208"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-225.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">the remote as it was</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-215.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">as&#45;before</text>
-<polygon fill="none" stroke="#57606a" points="359.25,-174 359.25,-208 491.25,-208 491.25,-174 359.25,-174"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-191.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">nothing&#45;to&#45;write</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-181.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">a configuration file only</text>
-<polygon fill="none" stroke="#57606a" points="359.25,-140 359.25,-174 491.25,-174 491.25,-140 359.25,-140"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-157.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">dry&#45;run</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-147.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
-<polygon fill="none" stroke="#57606a" points="359.25,-106 359.25,-140 491.25,-140 491.25,-106 359.25,-106"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-123.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">stopped</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-113.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
-<polygon fill="none" stroke="#57606a" points="359.25,-72 359.25,-106 491.25,-106 491.25,-72 359.25,-72"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-89.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">refused</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-79.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
-<polygon fill="none" stroke="#57606a" points="359.25,-38 359.25,-72 491.25,-72 491.25,-38 359.25,-38"/>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-55.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">failed</text>
-<text xml:space="preserve" text-anchor="start" x="365.25" y="-45.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
+<polygon fill="#ffffff" stroke="none" points="359.25,-225 359.25,-259 491.25,-259 491.25,-225 359.25,-225"/>
+<polygon fill="none" stroke="#57606a" points="359.25,-225 359.25,-259 491.25,-259 491.25,-225 359.25,-225"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-242.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">the remote as it was</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-232.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">as&#45;before</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-191 359.25,-225 491.25,-225 491.25,-191 359.25,-191"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-208.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">nothing&#45;to&#45;write</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-198.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">a configuration file only</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-157 359.25,-191 491.25,-191 491.25,-157 359.25,-157"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-174.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">dry&#45;run</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-123 359.25,-157 491.25,-157 491.25,-123 359.25,-123"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-140.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">stopped</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-130.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-89 359.25,-123 491.25,-123 491.25,-89 359.25,-89"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-106.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">refused</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-55 359.25,-89 491.25,-89 491.25,-55 359.25,-55"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-72.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">differs</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-62.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
+<polygon fill="none" stroke="#57606a" points="359.25,-21 359.25,-55 491.25,-55 491.25,-21 359.25,-21"/>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-38.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">failed</text>
+<text xml:space="preserve" text-anchor="start" x="365.25" y="-28.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#57606a">either kind</text>
 </g>
 <!-- outcome&#45;&gt;left_as_before -->
 <g id="edge14" class="edge">
 <title>outcome&#45;&gt;left_as_before</title>
-<path fill="none" stroke="#57606a" d="M425.25,-317.07C425.25,-300.18 425.25,-277.54 425.25,-254.14"/>
-<polygon fill="#57606a" stroke="#57606a" points="427.7,-254.35 425.25,-247.35 422.8,-254.35 427.7,-254.35"/>
+<path fill="none" stroke="#57606a" d="M425.25,-317.07C425.25,-304.33 425.25,-288.33 425.25,-271.19"/>
+<polygon fill="#57606a" stroke="#57606a" points="427.7,-271.21 425.25,-264.21 422.8,-271.21 427.7,-271.21"/>
 </g>
 <!-- left_needs_recovery -->
 <g id="node16" class="node">

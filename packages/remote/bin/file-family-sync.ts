@@ -3,7 +3,7 @@
  * calls, under decision 26 and, through a record, decision 47.
  *
  *   node packages/remote/bin/file-family-sync.ts --unit h350 --backup <lab file> --document <lab file>
- *   node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <lab file>
+ *   node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <lab file> [--when-differs <stop|write>]
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1 node packages/remote/bin/file-family-sync.ts ... --commit
  *
  * **What `write-config.ts --document` is for the Harmony One, 600, 650 and 700, and `touch-sync.ts --document` for
@@ -21,7 +21,9 @@
  * * `--adopted <unit>`: the unit's adoption record, the lab's `adopted/<unit>.json`, as `adopt-remote.ts --unit` kept
  *   it or a sync last returned it. The record replaces the unit list and the backup: the remote is compared with what
  *   the record says it holds. After a sync that ended written, the record returned is kept in its place and the old one
- *   beside it with the moment as `.before`, as an application stores `outcome.record`.
+ *   beside it with the moment as `.before`, as an application stores `outcome.record`. A remote holding something else
+ *   stops the sync, unless `--when-differs write` asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`,
+ *   with no backup taken.
  *
  * **Without `--commit` it is a dry run**: the build, then the remote opened through the file protocol's read only door
  * and every read and judgement a commit makes, the identity file, `/sys/guid` and the configuration file, with nothing
@@ -54,10 +56,10 @@ import { SYNC_STATES, syncDocument, type RemoteKeeper } from '../src/write.ts';
 const cli = commandLine({
   usage: [
     'usage: node packages/remote/bin/file-family-sync.ts --unit <h350|h300> --backup <lab file> --document <lab file> [--archive <checkout>]',
-    '       node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <lab file> [--archive <checkout>]',
+    '       node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <lab file> [--archive <checkout>] [--when-differs <stop|write>]',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1 ... --commit',
   ].join('\n'),
-  values: ['unit', 'backup', 'adopted', 'document', 'archive'],
+  values: ['unit', 'backup', 'adopted', 'document', 'archive', 'when-differs'],
   flags: ['commit'],
 });
 
@@ -118,6 +120,16 @@ async function main(): Promise<void> {
 
   if (recordPath !== undefined && !existsSync(recordPath)) {
     fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${adoptedUnit}`);
+  }
+
+  // **What a remote that differs from its record gets**, `SyncRequest.whenTheRemoteDiffers`: the sync stops there
+  // unless asked to write it all the same. A unit of the list has no record to differ from.
+  const whenDiffers = cli.value('when-differs');
+  if (whenDiffers !== undefined && whenDiffers !== 'stop' && whenDiffers !== 'write') {
+    fail(`--when-differs takes stop or write, not ${whenDiffers}`);
+  }
+  if (whenDiffers !== undefined && adoptedUnit === undefined) {
+    fail('--when-differs is what a sync through an adoption record does with a remote that differs from it, so it goes with --adopted');
   }
 
   let keeper: RemoteKeeper;
@@ -195,6 +207,7 @@ async function main(): Promise<void> {
       ...(archivePath === undefined ? {} : { archive: archiveAt(archivePath) }),
     },
     commit,
+    ...(whenDiffers === undefined ? {} : { whenTheRemoteDiffers: whenDiffers }),
     stop: stop.signal,
     // What a screen would show, printed beside the account and marked, and kept out of the journal, which is the
     // account's alone.
@@ -202,7 +215,6 @@ async function main(): Promise<void> {
       if (event.kind === 'phase') process.stdout.write(`  [event] phase ${event.phase}\n`);
       else if (event.kind === 'progress') process.stdout.write(`  [event] ${event.phase} ${event.done} of ${event.total}\n`);
       else if (event.kind === 'attention') process.stdout.write(`  [event] ${event.attention}: ${event.message}\n`);
-      else if (event.kind === 'backup-taken') process.stdout.write(`  [event] backup taken: ${event.message}\n`);
       else process.stdout.write(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}\n`);
     },
     journal: say,

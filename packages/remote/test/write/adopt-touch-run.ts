@@ -53,9 +53,15 @@ import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { touchReadBackDocumentOf } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote, PretendTouchEngine } from '@freeharmony-sdk/testkit/fake-touch-remote';
 
-import { AdoptionError, type AdoptedPicture, type AdoptionRecord } from '../../src/adopt.ts';
+import {
+  AdoptionError,
+  holdsWhatItsRecordSays,
+  type AdoptedPicture,
+  type AdoptionRecord,
+  type RecordHeld,
+} from '../../src/adopt.ts';
 import { HAND_OVER, PROVISIONING, READ_LIST, SYNC, WRITE_ANSWERS, type RemoteRequest } from '../../src/touchsync.ts';
-import { adoptTouch, syncDocument, type RemoteKeeper, type SyncOutcome, type TouchSyncOutcome } from '../../src/write.ts';
+import { adoptTouch, syncDocument, type RemoteKeeper, type SyncEvent, type SyncOutcome, type TouchSyncOutcome } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
 import { ACCOUNT, ADDRESSES, switchedOffTouchDocument } from './sync-attached-touch-run.ts';
 import { TOUCH_FLAGS, failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
@@ -128,9 +134,22 @@ export function favouritesAddresses(): Readonly<Record<string, string>> {
 
 }
 
-/** One step of a chain: an adoption, a take up of the chain's last record, or a sync through it. */
+/** A sync's event as a short word, as the other runners of a sync give them. */
+const wordOf = (event: SyncEvent): string => (event.kind === 'phase' ? event.phase
+  : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
+    : event.kind === 'attention' ? `! ${event.attention}`
+      : `= ${event.outcome.result}`);
+
+/**
+ * One step of a chain: an adoption, a take up of the chain's last record, a sync through it, or the check of whether the
+ * remote holds what it says, `holdsWhatItsRecordSays`.
+ */
 export interface Step {
-  readonly action: 'adopt' | 'take-up' | 'sync';
+  readonly action:
+    | 'adopt'
+    | 'take-up'
+    | 'sync'
+    | 'check';
   /** The document whose read back stops after its put: the request list that would hand it over fails. */
   readonly readBackStops?: string;
   /** A sync's build takes the account from the record rather than being handed one. */
@@ -161,6 +180,10 @@ export interface Step {
   readonly record?: 'last' | 'first' | 'firmware-not-read' | 'damaged' | 'without-settings' | 'without-bodies';
   /** The keeper the record is handed in: the Touch's own, the default, or the keeper of a write into flash. */
   readonly keeper?: 'adopted-document' | 'adopted';
+  /** A sync asked to write a remote that differs from its record all the same, `SyncRequest.whenTheRemoteDiffers`. */
+  readonly writeWhenItDiffers?: boolean;
+  /** From this step on, the provisioning read states another account than the record's addresses name. */
+  readonly otherAccount?: boolean;
 }
 
 /** What a step did. */
@@ -192,6 +215,12 @@ export interface StepRun {
   readonly opened: number;
   /** The tags the pretend Touch holds once the step is over, by document. */
   readonly tags: Record<string, string | undefined>;
+  /** The lines a sync's journal was given, in order; empty for an adoption. */
+  readonly lines: string[];
+  /** A sync's events as short words, as the other runners give them; empty for an adoption. */
+  readonly words: string[];
+  /** A check's answer, `holdsWhatItsRecordSays`. */
+  readonly held?: RecordHeld;
 }
 
 const OK = (mime: string, result: unknown = null): string =>
@@ -315,13 +344,19 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
   let serial = SERIAL;
   let skin = '0x63';
   let firmware = '4.15.330';
+  let accountId = '1';
 
   for (const step of steps) {
 
     serial = step.serial ?? serial;
     skin = step.skin ?? skin;
     firmware = step.firmware ?? firmware;
+    if (step.otherAccount === true) accountId = '3';
     if (step.retagged !== undefined) held.set(ADDRESSES[step.retagged]!, ANOTHER_TAG);
+    // A check reads the tags off the engine, `getconfighash`, so another computer's tag is left there too.
+    if (step.retagged !== undefined && step.action === 'check') {
+      engine.stored.set(step.retagged, { ...engine.stored.get(step.retagged), etag: ANOTHER_TAG });
+    }
     const handUp: RemoteRequest[] = step.handsUp === undefined ? []
       : [{ verb: 'PUT', uri: ADDRESSES[step.handsUp]!, resource: handedUpSettings() }];
 
@@ -366,7 +401,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
           return toEngine(line);
         }
         if (line.startsWith('Content-Length: ')) return GATHERING;
-        if (line === PROVISIONING) return OK(PROVISIONING, { accountId: '1', activeRemoteId: 2, mode: 0, se: true });
+        if (line === PROVISIONING) return OK(PROVISIONING, { accountId, activeRemoteId: 2, mode: 0, se: true });
         if (line === HAND_OVER) return OK(HAND_OVER);
         if (line === SYNC) {
           started = true;
@@ -416,10 +451,21 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     };
     const base = mkdtempSync(join(tmpdir(), 'adopt-touch-'));
     const run: { -readonly [K in keyof StepRun]?: StepRun[K] } = {};
+    const lines: string[] = [];
+    const words: string[] = [];
 
     try {
 
-      if (step.action === 'adopt' || step.action === 'take-up') {
+      if (step.action === 'check') {
+        const found: FoundRemote = {
+          vendorId: 0x046d, productId: TOUCH_PRODUCT, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: TOUCH_RELEASE,
+        };
+        run.held = await holdsWhatItsRecordSays(
+          { kind: 'attached', found, openFile: open },
+          recordFor(step, records),
+          { journal: (line) => lines.push(line) },
+        );
+      } else if (step.action === 'adopt' || step.action === 'take-up') {
         const adopted = await adoptTouch({
           open,
           folder: join(base, 'run'),
@@ -457,8 +503,9 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
             ? { builtAt: '2026-11-14T10:00:00' }
             : { builtAt: '2026-11-14T10:00:00', account: account as never },
           commit: step.commit ?? true,
-          onEvent: () => undefined,
-          journal: () => undefined,
+          ...(step.writeWhenItDiffers === true ? { whenTheRemoteDiffers: 'write' as const } : {}),
+          onEvent: (event) => words.push(wordOf(event)),
+          journal: (line) => lines.push(line),
         });
         Object.assign(run, { sync: outcome, ...(outcome.record === undefined ? {} : { record: outcome.record }) });
         if (outcome.record !== undefined && outcome.result === 'written') records.push(outcome.record);
@@ -483,7 +530,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     const tags = Object.fromEntries(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [d, held.get(ADDRESSES[d]!)]));
     const readBack = { asked: engine.asked.slice(askedBefore), puts };
     const queued = engine.queue.map((q) => q.uri);
-    runs.push({ ...run, written, answers, favouritesAnswered, readBack, queued, opened, tags });
+    runs.push({ ...run, written, answers, favouritesAnswered, readBack, queued, opened, tags, lines, words });
 
   }
 

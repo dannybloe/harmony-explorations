@@ -18,7 +18,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The write subpath: the names that exist at run time. */
 const WRITE_VALUES = [
-  'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'DocumentsNotReadError', 'RECOVERY', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS', 'TouchReadBackRefusal', 'TouchReadBackStopped',
+  'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'DocumentsNotReadError', 'RECOVERY', 'RemoteDiffers', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS', 'TouchReadBackRefusal', 'TouchReadBackStopped',
   'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'clearTouchReadBack', 'prepareSet', 'pretendFileReader', 'pretendReader', 'pretendRemote', 'readBackTouchDocument', 'readHeld', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
 ];
 

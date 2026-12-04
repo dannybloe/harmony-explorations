@@ -11,7 +11,8 @@
  * and a serial that tells no unit apart, before anything acts, and nothing without the request switches; a sync
  * through the record delivers the set and returns a record of what the remote now holds, which the next sync goes
  * through; the remote has to be the record's unit, by its serial, and still hold what the record says, by the tags it
- * reports and by what it hands up, or nothing is delivered; and a record is judged before anything is opened.
+ * reports and by what it hands up, or the sync stops with nothing delivered, unless it is asked to write it all the
+ * same, when the set is delivered with no backup taken; and a record is judged before anything is opened.
  *
  * **And the favourites documents**, against a pretend Touch that holds the user's, the tuning device's and a line up and
  * asks for each with no tag in every sync down, as the bench unit's syncs ask: the adoption answers each 304 and reads
@@ -136,6 +137,9 @@ const chains = runChainsCommitted([
     { action: 'sync', accountFromRecord: true, document: 'no-favourites-activity' },
     { action: 'sync', accountFromRecord: true, document: 'favourites' },
   ],
+  // 19 and 20: the remote changed since the record as in 6 and 7, and the sync asked to write it all the same.
+  [{ action: 'adopt' }, { action: 'sync', retagged: 'ActivityList', writeWhenItDiffers: true }],
+  [{ action: 'adopt' }, { action: 'sync', handsUp: 'Settings', writeWhenItDiffers: true }],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -318,29 +322,49 @@ test('another Touch on the cable is refused before anything acts; the record\'s 
   assert.equal(chains[0]![1]!.sync?.result, 'written');
 });
 
-test('a remote changed since the record is refused with nothing delivered: by a tag it reports, and by what it hands up before the sync starts', () => {
+test('a remote changed since the record stops the sync with nothing delivered: by a tag it reports, and by what it hands up before the sync starts', () => {
   const [adopt, retagged] = chains[6]!;
-  assert.deepEqual([retagged!.sync?.result, retagged!.sync?.remote], ['refused', 'as-before']);
-  assert.match(retagged!.sync?.message ?? '', /ActivityList under another tag than the adoption record says/);
+  assert.deepEqual([retagged!.sync?.result, retagged!.sync?.remote], ['differs', 'as-before']);
+  assert.match(retagged!.sync?.message ?? '', /holds something other than its record says/);
+  assert.ok(retagged!.lines.some((line) => /ActivityList under another tag than the adoption record says/.test(line)));
   // The rest of the sync answered unchanged: nothing of the set reached the remote, and it holds what it held.
   assert.deepEqual(statusesOfTheSix(retagged!), SIX.map(() => '304'));
   assert.deepEqual({ ...retagged!.tags, ActivityList: FIRST_TAGS['ActivityList'] }, FIRST_TAGS);
   assert.deepEqual(retagged!.record, adopt!.record);
 
   const [, handedUp] = chains[7]!;
-  assert.deepEqual([handedUp!.sync?.result, handedUp!.sync?.remote], ['refused', 'as-before']);
-  assert.match(handedUp!.sync?.message ?? '', /handed up Settings/);
+  assert.deepEqual([handedUp!.sync?.result, handedUp!.sync?.remote], ['differs', 'as-before']);
+  assert.ok(handedUp!.lines.some((line) => /handed up Settings/.test(line)));
   // Stopped after the hand over and before the sync request.
   assert.ok(acted(handedUp!));
   assert.ok(!handedUp!.written.some((line) => line.endsWith('vnd.logitech.sync')));
   assert.deepEqual(statusesOfTheSix(handedUp!), ['200']);
-  // Its own change committed under a tag of ours, so the record kept no longer matches the remote, and both refusals
-  // say the remote is adopted again rather than leaving the application to retry through a record that cannot pass.
+  // Its own change committed under a tag of ours, so the record kept no longer matches the remote, and both say the
+  // two ways on rather than leaving the application to retry through a record that cannot pass.
   assert.deepEqual(handedUp!.record, chains[7]![0]!.record);
-  for (const refused of [retagged!, handedUp!]) {
-    assert.match(refused.sync?.message ?? '', /it is adopted again before a sync through a record/);
+  for (const stopped of [retagged!, handedUp!]) {
+    assert.ok(stopped.lines.some((line) => /a backup first, by adopting it again, or the same sync asked to write it all the same/.test(line)));
   }
   // The control is the first sync of the first chain, which nothing changed before.
+});
+
+test('a remote changed since the record is written all the same where the sync is asked to, with no backup taken', () => {
+  // The same two changes as above, the sync asked to write a remote that differs: the set is delivered, and the
+  // record it returns keeps the adoption's backup and states what the remote holds now.
+  const [adopt, retagged] = chains[19]!;
+  const [adoptToo, handedUp] = chains[20]!;
+  for (const [adopted, run] of [[adopt!, retagged!], [adoptToo!, handedUp!]] as const) {
+    assert.deepEqual([run.sync?.result, run.sync?.remote], ['written', 'new-configuration'], run.sync?.message);
+    assert.deepEqual(run.record?.backup, adopted.record?.backup);
+    const written = documentsOf(run.record!.written!);
+    assert.deepEqual(Object.fromEntries(written.map((d) => [d.key, d.etag])), run.tags);
+  }
+  // Every one of the six delivered where another computer had left the activities under another tag.
+  assert.deepEqual(statusesOfTheSix(retagged!), SIX.map(() => '200'));
+  // The change handed up is committed in the hand over and the set answered after it, Settings included.
+  assert.ok(acted(handedUp!));
+  assert.ok(handedUp!.written.some((line) => line.endsWith('vnd.logitech.sync')));
+  assert.equal(statusesOfTheSix(handedUp!).length, SIX.length + 1);
 });
 
 test('a record is judged before anything is opened: a build nobody read, a damaged record, one without an address of each document, one in the keeper of a write into flash', () => {
