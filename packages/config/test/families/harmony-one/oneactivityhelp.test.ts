@@ -3,8 +3,9 @@
  * `reference/architectures/harmony-one/compiler.md`, "An activity's help".
  *
  * **What was read.** Help pressed while an activity runs is bound in the activity's own key map, base slot 9, tag
- * `0xA6`, straight to `0x7E` its attempt screen, on all 63 activities of the eighteen English compiles; the Dutch
- * compile's one activity draws its help in Dutch and is not read. Each chain is the power off help's template,
+ * `0xA6`, straight to `0x7E` its attempt screen, on all 63 activities of the eighteen English compiles and on the Dutch
+ * compile's one. The chains are found by that structure, and what each question sends is read by it on all 64; the
+ * Dutch chain's words are not ours, so its description refuses at its first question. Each chain is the power off help's template,
  * `helpScreens`: the attempt screen, the "If not" question and four screens a question, titled with the activity's
  * name, asking "Is the X on?", "Is the X set to the Y input?", or where the catalogue reaches an input through states
  * of the device's own, "Is the TV Screen set to HDMI1?", with no "input"; and one screen, "Ensure the X is on." with
@@ -13,9 +14,9 @@
  * over the 63: 129 a device's power, 110 an input (34 of them a state), 23 "Ensure" screens; 219 sent unasked.
  *
  * **What the start predicts.** The questions are the activity's start read by the shared `describeActivityHelp`, the
- * Harmony 600 family's reader: the codes and the order on 63 of 63 chains, powers whose on and off are one command
- * first, then the rest, then the devices with no power command, then the inputs, each in the start's order. Which are
- * sent unasked is predicted on 56: the PlayStation 3, whose off is the long press version of its on, is not sent
+ * Harmony 600 family's reader: the codes and the order on 64 of 64 chains, the Dutch one among them, powers whose on
+ * and off are one command first, then the rest, then the devices with no power command, then the inputs, each in the
+ * start's order. Which are sent unasked is predicted on 57: the PlayStation 3, whose off is the long press version of its on, is not sent
  * unasked on six (the Off help rule of the Harmony 600 family, `describeOffHelp`, holds it there; on `one_config` it
  * is sent unasked all the same), and on `one_config_unprogrammed` a television whose on and off are two codes is not
  * either, with nothing in the configuration to say why. The codes are compared, not the lists: Logitech's questions
@@ -68,7 +69,10 @@ import {
 } from '../../../src/families/harmony-one/helpscreens.ts';
 import '../../../src/support/resources.node.ts';
 
-/** Every compile's activity help, `checkOneActivityHelp` summed over its chains, with its activities. */
+/** The one Harmony One compile in Dutch, whose screens draw Logitech's Dutch words. */
+const DUTCH = 'one_friend_asfound_config';
+
+/** Every English compile's activity help, `checkOneActivityHelp` summed over its chains, with its activities. */
 const READ: Readonly<Record<string, { activities: number; chains: number; questions: number; inputs: number; screens: number; lists: number }>> = {
   one_config: { activities: 8, chains: 8, questions: 35, inputs: 15, screens: 144, lists: 1112 },
   one_config_unprogrammed: { activities: 1, chains: 1, questions: 3, inputs: 2, screens: 14, lists: 108 },
@@ -85,7 +89,6 @@ const READ: Readonly<Record<string, { activities: number; chains: number; questi
   harvest_one_families_1: { activities: 0, chains: 0, questions: 0, inputs: 0, screens: 0, lists: 0 },
   harvest_one_families_2: { activities: 0, chains: 0, questions: 0, inputs: 0, screens: 0, lists: 0 },
   harvest_one_families_3: { activities: 0, chains: 0, questions: 0, inputs: 0, screens: 0, lists: 0 },
-  one_friend_asfound_config: { activities: 1, chains: 0, questions: 0, inputs: 0, screens: 0, lists: 0 },
   one_friend_legacy_sync_config: { activities: 3, chains: 3, questions: 12, inputs: 4, screens: 51, lists: 394 },
   phase7_before: { activities: 2, chains: 2, questions: 9, inputs: 4, screens: 40, lists: 312 },
   phase7_after: { activities: 2, chains: 2, questions: 9, inputs: 4, screens: 40, lists: 312 },
@@ -165,11 +168,11 @@ function picturesOf(c: Container, mode: number): { at: string; bytes: string }[]
 
 }
 
-test('Logitech\'s activity help on all nineteen Harmony One compiles: 63 chains on the 63 activities of the eighteen in English, each rebuilt byte for byte from a description, 262 questions, 110 of them an input, 1105 screens and 8542 lists; the Dutch compile\'s one activity is not read',
+test('Logitech\'s activity help on all nineteen Harmony One compiles: 63 chains on the 63 activities of the eighteen in English, each rebuilt byte for byte from a description, 262 questions, 110 of them an input, 1105 screens and 8542 lists; the Dutch compile\'s one chain is found by its structure and refused at its first question\'s Dutch words',
      slow(skipUnless(...ONE_FAMILY.full)), () => {
 
   const totals = { activities: 0, chains: 0, questions: 0, inputs: 0, screens: 0, lists: 0 };
-  for (const name of ONE_FAMILY.full) {
+  for (const name of ONE_FAMILY.full.filter((one) => one !== DUTCH)) {
     const c = compile(name);
     const rows = checkOneActivityHelp(c);
     const got = {
@@ -184,11 +187,19 @@ test('Logitech\'s activity help on all nineteen Harmony One compiles: 63 chains 
     for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] += got[key];
   }
 
-  assert.deepEqual(totals, { activities: 64, chains: 63, questions: 262, inputs: 110, screens: 1105, lists: 8542 });
+  assert.deepEqual(totals, { activities: 63, chains: 63, questions: 262, inputs: 110, screens: 1105, lists: 8542 });
+
+  // The Dutch compile's one activity has its chain, found by the Help binding and the attempt screen it enters, and
+  // its description reads a question's device and input out of the words, which are Logitech's Dutch and not ours.
+  const dutch = compile(DUTCH);
+
+  assert.equal(new Set(activityBindings(dutch).map((one) => one.activity)).size, 1);
+  assert.equal(oneActivityHelpChains(dutch).length, 1);
+  assert.throws(() => checkOneActivityHelp(dutch), /mode 42 asks 'Staat uw Tv Philips aan\?'/);
 
 });
 
-test('what each question of Logitech\'s 63 chains sends is what the activity\'s start sends, in the start\'s order by describeActivityHelp, on 63 of 63; which are sent unasked on 56, the other seven named, 219 questions in all and something on every chain',
+test('what each question of Logitech\'s 64 chains sends, the Dutch compile\'s one among them, is what the activity\'s start sends, in the start\'s order by describeActivityHelp, on 64 of 64; which are sent unasked on 57, the other seven named, 220 questions in all and something on every chain',
      slow(skipUnless(...ONE_FAMILY.full)), () => {
 
   const codesDiffer: string[] = [];
@@ -210,18 +221,18 @@ test('what each question of Logitech\'s 63 chains sends is what the activity\'s 
     }
   }
 
-  assert.equal(chains, 63);
+  assert.equal(chains, 64);
   assert.deepEqual(codesDiffer, []);
   assert.deepEqual(resentDiffers.sort(), RESENT_OTHERWISE);
 
-  // 219 of the 262 questions are sent unasked, and every chain sends something unasked, so none of Logitech's has
+  // 219 of the English chains' 262 questions are sent unasked and one of the Dutch chain's, and every chain sends something unasked, so none of Logitech's has
   // the shape of the power off help with nothing to send, which keeps the "If not" question out.
-  assert.equal(unasked, 219);
-  assert.equal(sendingUnasked, 63);
+  assert.equal(unasked, 220);
+  assert.equal(sendingUnasked, 64);
 
 });
 
-test('on Logitech\'s 63 chains every number but the chain\'s own lists, modes and sends is the power off help\'s for the same role, but the "Ensure" timer of the 23 holding an "Ensure" screen; every screen is touched through the power off help\'s page of its kind; and a question draws the start up screen\'s picture, the same bytes',
+test('on Logitech\'s 63 English chains every number but the chain\'s own lists, modes and sends is the power off help\'s for the same role, but the "Ensure" timer of the 23 holding an "Ensure" screen; every screen is touched through the power off help\'s page of its kind; and a question draws the start up screen\'s picture, the same bytes',
      slow(skipUnless(...ONE_FAMILY.full)), () => {
 
   let chains = 0;
@@ -229,7 +240,9 @@ test('on Logitech\'s 63 chains every number but the chain\'s own lists, modes an
   for (const name of ONE_FAMILY.full) {
     const c = compile(name);
     const found = oneActivityHelpChains(c);
-    if (found.length === 0) continue;
+    // The Dutch compile's power off help is described out of its words, which are not ours, so it has no roles to
+    // hold its chain's numbers against.
+    if (found.length === 0 || name === DUTCH) continue;
     const off = describeOneHelpScreens(c, takeApart(c));
     const offRoles = helpNumbering(off).roles;
     const offScreens = off.spec.screens;
@@ -269,12 +282,18 @@ test('on Logitech\'s 63 chains every number but the chain\'s own lists, modes an
 
 });
 
-test('a blinded input rebuilds every chain of the two compiles a step walks: no byte of an activity\'s help outside its description reaches the build',
+test('a blinded input rebuilds every chain of the English compiles of the two a step walks, the Dutch compile\'s chain being refused at its words: no byte of an activity\'s help outside its description reaches the build',
      skipUnless(...sampled(ONE_FAMILY)), () => {
 
   for (const name of sampled(ONE_FAMILY)) {
     const c = compile(name);
     for (const chain of oneActivityHelpChains(c)) {
+      // The Dutch chain is found by its structure and described out of its words, which are Logitech's Dutch.
+      if (name === DUTCH) {
+        assert.throws(() => describeOneActivityHelp(c, takeApart(c), chain), /asks 'Staat uw Tv Philips aan\?'/);
+        continue;
+      }
+
       const first = describeOneActivityHelp(c, takeApart(c), chain);
       const blinded = c.blob.slice();
       const flipped = [...first.structure].filter((at) => !first.described.has(at)).sort((a, b) => a - b);

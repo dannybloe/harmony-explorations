@@ -42,7 +42,7 @@ import {
 import { HELP_HIT_PARTS, hitPageAreasOf } from '../../../src/families/harmony-one/hitpages.ts';
 import { buildTemplateScreens, centred, font, wrapLines } from '../../../src/families/harmony-one/screentemplate.ts';
 import {
-  ATTEMPT_LINE, helpFixedRows, HELP_TITLE, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneHelpScreens, describeOneHelpScreens,
+  attemptLine, helpFixedRows, helpTitle, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneHelpScreens, describeOneHelpScreens,
   helpNumbering, helpScreens, numberedHelpScreens, oneHelpScreenModes, withOneHelpChain, withOneHelpScreens,
 } from '../../../src/families/harmony-one/helpscreens.ts';
 import { speller, textGlyphs } from '../../../src/shared/spelling.ts';
@@ -57,7 +57,7 @@ test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, 
   const lettered = parse(ONE.composedLook!.letterDonor(parse(require_('harvest_one_two_devices')), ONE.choices).bytes);
   const d = describeOneHelpScreens(lettered, takeApart(lettered));
   const spell = speller(lettered);
-  assert.equal(spell(d.spec.fonts.body, ATTEMPT_LINE).width, 177);
+  assert.equal(spell(d.spec.fonts.body, attemptLine()).width, 177);
   const lines = helpFixedRows().map((row) => wrapLines(row, QUESTION_WIDTH, (line) => spell(d.spec.fonts.body, line).width));
   assert.deepEqual(lines, OURS);
   // Built in place: one line more, the attempt line's second, drawn inline, three bytes (the paragraph keeps its
@@ -65,7 +65,7 @@ test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, 
   const out = withOneHelpChain(lettered);
   assert.equal(out.blob.length - lettered.blob.length, 3);
   const [attempt, ifNot] = oneHelpScreenModes(out).modes as [number, number];
-  const drawn = (mode: number): string[] => textsOf(out, mode).filter((one) => one.word !== HELP_TITLE).map((one) => `${one.word} ${one.x},${one.y}`);
+  const drawn = (mode: number): string[] => textsOf(out, mode).filter((one) => one.word !== helpTitle()).map((one) => `${one.word} ${one.x},${one.y}`);
   assert.deepEqual(drawn(attempt), [
     'Attemping to fix the 29,37', 'problem... 59,49', 'Keep the remote pointed to 9,162', 'your system. 50,174',
   ]);
@@ -73,7 +73,7 @@ test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, 
   assert.deepEqual(checkOneHelpScreens(out), { devices: 2, screens: 10, lists: 76, described: 660, structure: 2368 });
   // The engine still refuses a text that would start off the screen, for every builder through it: a line centred
   // on the screen and wider than it, which the help screens no longer draw unwrapped.
-  const screen = { name: 'Too Wide', own: [], chrome: [], pages: [{ list: [], parts: [font('body'), centred(`${ATTEMPT_LINE} and more`, 100)] }] };
+  const screen = { name: 'Too Wide', own: [], chrome: [], pages: [{ list: [], parts: [font('body'), centred(`${attemptLine()} and more`, 100)] }] };
   assert.throws(() => buildTemplateScreens(lettered, { fonts: { body: d.spec.fonts.body }, screens: [{ mode: 0, leads: [0], pictures: [], numbers: [] }], homes: new Map() }, [screen]),
     (error: Error) => error instanceof ScreenRecordError && /'Attemping to fix the problem\.\.\. and more' is \d+ pixels wide and would start at x -\d+, off the screen/.test(error.message));
   // And the wrap refuses a piece of a question wider than 171 on its own, which no compile shows broken.
@@ -122,7 +122,7 @@ const DUTCH = 'one_friend_asfound_config';
 
 /** The lines `helpFixedRows` gives are drawn in on every English compile, which the wrap at 171 has to give back. */
 const LOGITECH = [
-  [ATTEMPT_LINE], ['Keep the remote pointed to', 'your system.'], ['Did that fix the problem?'],
+  [attemptLine()], ['Keep the remote pointed to', 'your system.'], ['Did that fix the problem?'],
   ['If not, the remote will ask you', 'questions to help correct the', 'problem.'], ['Nothing to do'],
 ];
 /** The same rows wrapped in our letters, the test setup's donor lettered in ours. */
@@ -189,12 +189,14 @@ test('the power off help of the sixteen English compiles of skin 54 is rebuilt b
   assert.deepEqual(totals, { devices: 75, screens: 332, lists: 2589 });
 });
 
-test('beyond the sixteen, both European compiles rebuild the same way, and the Dutch compile is refused, its attempt screen drawing other words',
+test('beyond the sixteen, both European compiles rebuild the same way, and the Dutch compile is found by its structure and refused at its first question\'s words',
      skipUnless(...Object.keys(EUROPEAN), DUTCH), () => {
   for (const [name, want] of Object.entries(EUROPEAN)) assert.deepEqual(checkOneHelpScreens(parse(require_(name))), want, name);
-  // No language branch: the attempt screen is found by its English words, and the Dutch compile draws its own.
+  // No language branch: the attempt screen is found by the Help binding's value map, the Dutch compile's too, and a
+  // question's device is read out of its words, which there are Logitech's Dutch.
+  assert.deepEqual(oneHelpScreenModes(parse(require_(DUTCH))).modes, [111, 114, 73, 43, 100, 51, 81, 44, 56]);
   assert.throws(() => checkOneHelpScreens(parse(require_(DUTCH))),
-    (error: Error) => error instanceof ScreenRecordError && /holds 0 power off attempt screens, not one/.test(error.message));
+    (error: Error) => error instanceof ScreenRecordError && /mode 114 asks 'Staat uw Tv Philips uit\?', not whether a device is off/.test(error.message));
 });
 
 /** Every text a mode's page and chrome draw, in order, with its font and its width in that font. */
@@ -227,7 +229,7 @@ test('every text of the power off help sits by the rules on all eighteen English
     for (const mode of oneHelpScreenModes(c).modes) {
       const all = textsOf(c, mode);
       const title = all.filter((t) => t.y === 4);
-      assert.deepEqual(title.map((t) => `${t.word} ${t.x}`), [`${HELP_TITLE} 6`, `${HELP_TITLE} 6`], `${name} mode ${mode}`);
+      assert.deepEqual(title.map((t) => `${t.word} ${t.x}`), [`${helpTitle()} 6`, `${helpTitle()} 6`], `${name} mode ${mode}`);
       const body = all.filter((t) => t.y !== 4 && t.y !== 201);
       const keys = all.filter((t) => t.y === 201);
       // The keys' words centred on their half: "Yes" on the left and "No" on the right, "OK" alone on the right.
@@ -236,7 +238,7 @@ test('every text of the power off help sits by the rules on all eighteen English
         assert.equal(key.x, left + Math.floor((88 - key.width) / 2), `${name} mode ${mode}: ${key.word}`);
       }
       const centredX = (t: { width: number }) => Math.floor((176 - t.width) / 2);
-      if (body[0]?.word === ATTEMPT_LINE) {
+      if (body[0]?.word === attemptLine()) {
         assert.deepEqual(body.map((t) => [t.x, t.y]), [[centredX(body[0]), 43], [centredX(body[1]!), 162], [centredX(body[2]!), 174]], `${name} mode ${mode}`);
       } else if (body.length === 4) {
         // The "If not" question, a block of five rows centred on y 143 with its second row blank.

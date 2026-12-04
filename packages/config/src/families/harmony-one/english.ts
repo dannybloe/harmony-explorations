@@ -2,7 +2,8 @@
  * **The Harmony One's own words in English**, `OneWords`: the words every English compile of Logitech's draws on
  * these screens, measured on the sixteen English compiles of skin 54 and both European ones (sections 406 to 418),
  * so a configuration of ours draws what a person who owns a Harmony One knows. One is reproduced as drawn rather
- * than as meant: code 16's "Battery Trickle\Charge", whose backslash the Dutch compile suggests was a line break.
+ * than as meant: code 16's "Battery Trickle\Charge", whose backslash the Dutch compile suggests was a line break; and
+ * the power off help's "Attemping to fix the problem...", spelled as Logitech's compiles draw it.
  *
  * @privateRemarks
  * R94; decision 49.
@@ -21,6 +22,8 @@ export const ONE_ENGLISH: OneWords = {
   no: 'No',
   exit: 'Exit',
   activityMenuTitle: 'My Activities',
+  deviceListTitle: 'Devices',
+  starting: 'Starting',
   startupLines: ['Keep the remote pointed at', 'your system.'],
   optionsTitle: 'Options',
   dateAndTime: 'Date and Time',
@@ -39,12 +42,14 @@ export const ONE_ENGLISH: OneWords = {
   minuteTitle: 'Minute',
   timeOfDayTitle: 'Time of Day',
   sensitivitySet: 'Screen sensitivity is set to',
+  sensitivityLevels: ['Very Low', 'Low', 'Medium', 'High', 'Very High'],
   months: [
     'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
     'December',
   ],
   am: 'AM',
   pm: 'PM',
+  days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   statusTitle: (code) => `System Message: ${code}`,
   statusLines: [
     ['Go to Website', 'to update settings'],
@@ -86,6 +91,9 @@ export const ONE_ENGLISH: OneWords = {
   learning: 'Learning...',
   firmwareUpgrade: 'Firmware upgrade in progress',
   chargingProblem: ['Charging problem.', 'Contact customer support:', 'http://supportinfo.', 'harmonyremote.com'],
+  helpTitle: 'PowerOff',
+  helpAttemptLine: 'Attemping to fix the problem...',
+  helpNothing: 'Nothing to do',
   helpAttempt: 'Keep the remote pointed to your system.',
   helpFixed: 'Did that fix the problem?',
   helpIfNot: 'If not, the remote will ask you questions to help correct the problem.',
@@ -132,6 +140,8 @@ export const ONE_ENGLISH: OneWords = {
     'It\'s that easy!', 'You can now enjoy your', 'entertainment system', 'with one-touch Activity', 'control.',
     'Press Exit now.',
   ],
+  assistantTitle: 'PowerOff:',
+  assistantHead: 'Remote Assistant:',
   assistantHideQuestion: ['Do you want to hide the', 'Remote Assistant?'],
   assistantHidden: [
     'To hide the remote assistant,', 'use the software to update', 'the display settings for your', 'remote.',

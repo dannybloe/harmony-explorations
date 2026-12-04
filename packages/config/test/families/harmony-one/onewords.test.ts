@@ -1,8 +1,8 @@
 /**
  * **The Harmony One's language file holds exactly the words the family's builders ask**, decision 49: the remote's own
  * words a build draws come from a file per language, `families/harmony-one/words.ts` for the shape and `english.ts`
- * for the English, and the builders state none themselves but the few a reader finds screens by, which `words.ts`
- * lists and which stay English beside their readers.
+ * for the English, and the builders state none themselves: no reader finds a screen by one of them,
+ * `onereadersbystructure.test.ts`, so every word the remote draws is translated.
  *
  * **The claims, and why each is believed.**
  *
@@ -39,7 +39,7 @@ test('every word the builders ask is in the English file, and every word the fil
 
   assert.deepEqual(asked.filter((key) => !keys.includes(key)), [], 'asked by the builders and not in the file');
   assert.deepEqual(keys.filter((key) => !asked.includes(key)), [], 'in the file and asked by no builder');
-  assert.equal(asked.length, 73);
+  assert.equal(asked.length, 82);
 
 });
 

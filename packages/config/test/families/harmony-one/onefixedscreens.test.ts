@@ -72,18 +72,20 @@ test('the 23 fixed screens past the firmware\'s ten of the sixteen English compi
   }
 });
 
-test('beyond the sixteen, as section 434 has it, the European factory compile rebuilds on its twenty four hour clock, the programmed one is refused for its Options and the Dutch one for its words, none any longer for a Year picker offering a leap year; a build year of 2027 asks for the two screens a leap year brings, and 2030 is refused for a digit the compile\'s font set does not hold',
+test('beyond the sixteen, as section 434 has it, the European factory compile rebuilds on its twenty four hour clock, the programmed one is refused for its Options and the Dutch one, found by its structure, at its words, none any longer for a Year picker offering a leap year; a build year of 2027 asks for the two screens a leap year brings, and 2030 is refused for a digit the compile\'s font set does not hold',
      skipUnless('one_config', 'one_config_unprogrammed', 'one_friend_asfound_config', 'harvest_one_two_devices'), () => {
   // Built in 2023 and in 2013, their Year pickers offer 2024 and 2012, with a Day 29 picker and a second Month
   // picker leading February to it. Section 434 builds those two, so the leap year no longer refuses them. The
   // European two hold no Time of Day picker, section 405, which is the twenty four hour form, `TwelveHourClock`: the
   // factory compile rebuilds through it, `onetwentyfourhours.test.ts`, and the programmed one's Options binds a page key
-  // to no list. The Dutch one draws no English title.
+  // to no list. The Dutch one's 25 are found by their structure, as the leap year's 25 are, and its Options draws
+  // its Dutch words in a program the template's English does not lay out.
   assert.equal(oneFixedScreenModes(parse(require_('one_config_unprogrammed'))).length, 24);
   assert.throws(() => checkOneFixedScreens(parse(require_('one_config'))),
     (error: Error) => error instanceof ScreenRecordError && /Options's page 1's list's binding of tag 0xb2 calls no list/.test(error.message));
-  assert.throws(() => oneFixedScreenModes(parse(require_('one_friend_asfound_config'))),
-    (error: Error) => error instanceof ScreenRecordError && /holds 0 screens of the look of Options, not one/.test(error.message));
+  assert.equal(oneFixedScreenModes(parse(require_('one_friend_asfound_config'))).length, 25);
+  assert.throws(() => checkOneFixedScreens(parse(require_('one_friend_asfound_config'))),
+    (error: Error) => error instanceof ScreenRecordError && /Options's page 1's arm 1, instruction 4, is not a jump/.test(error.message));
   const c = parse(require_('harvest_one_two_devices'));
   const d = describeOneFixedScreens(c, takeApart(c));
   assert.equal(d.spec.year, 2026);

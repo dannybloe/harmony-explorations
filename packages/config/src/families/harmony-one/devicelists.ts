@@ -60,7 +60,8 @@
  * with its rows in the activity's order. **Our look draws every list's rows in ours**, `devicelook.ts`: its row box
  * and the device type's icon, which the description carries as pictures like any other.
  *
- * English only, skin 54 and the European skin 59; the Dutch compile is refused by its words. The Harmony One alone,
+ * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
+ * European skin 59; the Dutch compile is read and refused at its words. The Harmony One alone,
  * the One family's; the Harmony 600, 650 and 700 lay their device lists out in corners, section 294, built by
  * `families/harmony-600-650-700/devicelist.ts`. Read only towards hardware: the result is pieces.
  */
@@ -94,7 +95,7 @@ import { type ValueReader, blobReader, fontThatSpells, speller, textGlyphs } fro
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { SCREEN_ROW_PITCH } from '../../inventory/touch.ts';
-import { valueMaps } from '../../container/valuemap.ts';
+import { type ValueMap, valueMaps } from '../../container/valuemap.ts';
 import {
   type HitPart, hitPageAreasOf, hitPageRunOf, namedHitPages, oneHitPagesPlace, whole, withOneHitPages, withoutHitPages,
 } from './hitpages.ts';
@@ -117,11 +118,10 @@ import { ONE_WORDS } from './words.ts';
 export const DEVICE_LIST_ROWS = 3;
 
 /**
- * The list's title, the chrome's, and the left key's words, Logitech's English on every English compile. The title
- * stays English here whatever the language, since `titledDeviceLists` finds the lists by it; the keys' words are the
- * language's.
+ * The list's title, the chrome's, and the left key's words, Logitech's English on every English compile, all the
+ * language's; `titledDeviceLists` finds the lists by the idle list's own title, whatever its words.
  */
-const TITLE = 'Devices';
+const title = (): string => ONE_WORDS.deviceListTitle;
 const idleWord = (): string => ONE_WORDS.activitiesKey;
 const runningWords = (): readonly [string, string] => ONE_WORDS.currentActivityKey;
 /** The rows the left key's words sit on: one line at 202, two lines at 196 and 207. */
@@ -238,7 +238,7 @@ export function deviceListScreen(shape: DeviceListShape): TemplateScreen<DeviceL
     [TAG_HEADER, HEADER],
   ];
   // The chrome queues a list of the list's own, made inside `chrome`, so its role is given here.
-  const head = chrome<DeviceListFont>(TITLE, pages, { title: 'title', count: 'count' });
+  const head = chrome<DeviceListFont>(title(), pages, { title: 'title', count: 'count' });
   for (const part of head) if (part.op === 'queue' && part.step.kind === 'owns') roled(part.step, 'chrome list');
   return {
     name: 'Device List',
@@ -305,13 +305,13 @@ export interface OneDeviceList {
  */
 export function oneDeviceLists(c: Container): OneDeviceList[] {
   const { menus: rowed } = deviceListMenus(c);
-  // A configuration with no device has no row to find a list by, so its lists are found by their title: the empty One,
-  // section 434. Every compile of Logitech's has a device, so this reads none of theirs.
-  const menus = rowed.length > 0 ? rowed : titledDeviceLists(c);
-  if (menus.length === 0) return [];
   const roles = oneValueMapRoles(c);
   const record = roles.records.get('devices');
   const map = record === undefined ? undefined : valueMaps(c)?.[record];
+  // A configuration with no device has no row to find a list by, so its lists are found by the idle list's title: the
+  // empty One, section 434. Every compile of Logitech's has a device, so this reads none of theirs.
+  const menus = rowed.length > 0 ? rowed : titledDeviceLists(c, map, roles.idle);
+  if (menus.length === 0) return [];
   if (map === undefined) throw new ScreenRecordError('no value map reads as the Devices record');
   const cases = map.entries.flatMap(([key, target]) => {
     const queued = caseQueued(c, target);
@@ -335,26 +335,32 @@ export function oneDeviceLists(c: Container): OneDeviceList[] {
 }
 
 /**
- * The device lists of a configuration with no device, by their look: every mode whose first page calls a chrome
- * drawing the list's title, "Devices", at the title's place, `TITLE_AT`. On a configuration with a device the rows
- * find the lists, `deviceListMenus`, and this is not asked; a device page is titled by its device's name and the
- * activity menu "My Activities", so on the empty One, section 434, the two lists of no row are the only
- * modes titled so.
+ * The device lists of a configuration with no device: the idle list, the mode the Devices record's case for no activity
+ * enters, and every mode whose first page calls a chrome drawing the same title as the idle list's at the title's
+ * place, `TITLE_AT`. On a configuration with a device the rows find the lists, `deviceListMenus`, and this is not
+ * asked; a device page is titled by its device's name and the activity menu by its own title, so on the empty One,
+ * section 434, the two lists of no row are the only modes titled so. **By the idle list's own title and never by a
+ * word**, so a configuration in any language reads alike, R94: until R94 the title had to be "Devices", and on every
+ * build of ours the two find the same lists, `test/families/harmony-one/onereadersbystructure.test.ts`.
  */
-function titledDeviceLists(c: Container): number[] {
+function titledDeviceLists(c: Container, record: ValueMap | undefined, idle: number | undefined): number[] {
+  const target = record?.entries.find(([key]) => key === idle)?.[1];
+  const queued = target === undefined ? undefined : caseQueued(c, target);
+  if (queued?.opcode !== ENTER_MODE) return [];
   const map = characterMap(c);
   if (map === undefined) return [];
-  const out: number[] = [];
-  (modeRecords(c) ?? []).forEach((record, mode) => {
-    const first = record.pages[0];
-    if (first === undefined) return;
+  const titleOf = (mode: number): string | undefined => {
+    const first = modeRecords(c)?.[mode]?.pages[0];
+    if (first === undefined) return undefined;
     const call = (screenProgram(c, first.program) ?? []).find((one) => one.opcode === SCREEN_CALL);
     const titled = (call === undefined ? [] : screenProgram(c, call.targets[0] as number) ?? [])
       .find((one) => (one.opcode === SCREEN_TEXT_AT || one.opcode === SCREEN_TEXT_INLINE) && one.operands[0] === TITLE_AT[0] && one.operands[1] === TITLE_AT[1]);
     const glyphs = titled === undefined ? undefined : textGlyphs(c, titled);
-    if (glyphs !== undefined && decode(glyphs, map) === TITLE) out.push(mode);
-  });
-  return out;
+    return glyphs === undefined ? undefined : decode(glyphs, map);
+  };
+  const idleTitle = titleOf(queued.operand);
+  if (idleTitle === undefined) return [];
+  return (modeRecords(c) ?? []).flatMap((_, mode) => (titleOf(mode) === idleTitle ? [mode] : []));
 }
 
 // ---------------------------------------------------------------------------------------------------------

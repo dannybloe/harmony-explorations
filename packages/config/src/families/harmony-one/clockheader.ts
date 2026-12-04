@@ -21,7 +21,7 @@
  *   the hour and a colon ending at x 156, and the minute's two digits from x 158. On the sixteen English
  *   compiles of skin 54 the hour is on a twelve hour clock, 0 and 12 drawing "12:", and on both European
  *   compiles of skin 59 on a twenty four hour clock, "00:" to "23:"; what decides it is not read, so it is the
- *   description's, `hours`.
+ *   description's, `hours`. The days are the language's words, `OneWords.days`.
  *
  * Which entry each of the four is differs between compiles, three orders over the nineteen, so it is the
  * description's; the four are laid out contiguously in entry order, each as `screentemplate.ts`' program
@@ -43,8 +43,9 @@
  *
  * The Harmony One alone, the One family's: no other model's screen draws a clock (`CLAUDE.md`), and the
  * Harmony 600 family's corner program, sections 369 and 374, is the sending mark's shape at another place, encoded
- * there by `families/harmony-600-650-700/empty.ts`' `cornerProgram`; whether one encoder serves both is left to plan 007. English only. Read only towards hardware: the result
- * is pieces.
+ * there by `families/harmony-600-650-700/empty.ts`' `cornerProgram`; whether one encoder serves both is left to plan 007. The days are read as
+ * whatever the program draws, R94; rebuilt byte for byte from Logitech's English compiles. Read only towards hardware:
+ * the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
 import { archSlot } from '../../container/gspm.ts';
@@ -61,6 +62,7 @@ import {
   type TemplateProgramsDescribed, type TemplateProgramsSpec, buildTemplatePrograms, describeTemplatePrograms, font,
   k, named, owns, pictureOf, text, withTemplatePrograms,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 /** The one font the clock's words are drawn in; a number the configuration chose, 15 to 17 on the nineteen. */
 export type ClockHeaderFont = 'clock';
@@ -126,8 +128,6 @@ const gauge = (): ClockPart => each(GAUGE, LEVELS, (level) => [pictureOf(level, 
 const stepping = (frameOf: (second: number) => number): ClockPart =>
   each(CLOCK_SECOND, 60, (second) => [pictureOf(FRAME + frameOf(second), ...GAUGE_AT)]);
 
-/** The days as the weekday counts them, from Sunday, section 322. */
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** The hour's word: on a twelve hour clock 0 and 12 are "12:", on a twenty four hour clock two digits. */
 const hourWord = (hour: number, hours: 12 | 24): string =>
   (hours === 12 ? `${hour % 12 === 0 ? 12 : hour % 12}:` : `${String(hour).padStart(2, '0')}:`);
@@ -169,7 +169,8 @@ function clockHeaderPrograms(hours: 12 | 24): TemplateProgram<ClockHeaderFont>[]
     {
       name: 'the clock',
       parts: [pictureOf(FACE, ...FACE_AT), {
-        ...each(CLOCK_WEEKDAY, 7, (day) => word(DAYS[day] as string, { endAt: DAY_ENDS })),
+        // The days as the weekday counts them, from Sunday, section 322, in the language's words.
+        ...each(CLOCK_WEEKDAY, 7, (day) => word(ONE_WORDS.days[day] as string, { endAt: DAY_ENDS })),
         then: [{
           ...each(CLOCK_HOUR, 24, (hour) => word(hourWord(hour, hours), { endAt: HOUR_ENDS })),
           then: [each(CLOCK_MINUTE, 60, (minute) => word(String(minute).padStart(2, '0'), MINUTE_AT))],
@@ -266,9 +267,10 @@ export function oneClockHeaderEntries(c: Container): { addresses: number[]; entr
 
 /**
  * Whether the clock at `clock` is on a twelve or a twenty four hour clock, read off the word its first hour
- * arm draws, "12:" or "00:", after checking its first day arm draws "Sun". The words' glyph codes are taken
- * through `read`, so they are among the bytes a description reads; a Sunday other than "Sun" is another
- * language and refused, as is a midnight that is neither.
+ * arm draws, "12:" or "00:", the hour switch being the join of the weekday's. The words' glyph codes are taken
+ * through `read`, so they are among the bytes a description reads; a midnight that is neither is refused. The day's
+ * word is read through `read` too and not judged: it is the language's, and until R94 a Sunday other than "Sun" was
+ * refused as another language than English, which is what kept the Dutch compile's clock from reading.
  */
 export function oneClockHours(c: Container, clock: number, read: ValueReader = blobReader(c)): 12 | 24 {
   const map = characterMap(c);
@@ -283,7 +285,6 @@ export function oneClockHours(c: Container, clock: number, read: ValueReader = b
     return { word: decode(Uint8Array.from(codes), map), join: jump.targets[0] as number };
   };
   const day = firstWord(clock);
-  if (day.word !== DAYS[0]) throw new ScreenRecordError(`the clock draws Sunday as "${day.word}", another language than English`);
   const midnight = firstWord(day.join).word;
   if (midnight === hourWord(0, 12)) return 12;
   if (midnight === hourWord(0, 24)) return 24;

@@ -208,14 +208,14 @@ test('on the sixteen English compiles of skin 54 the tour\'s eleven screens and 
   assert.deepEqual(got, LEFT_OUT);
 });
 
-test('of the three compiles beyond the sixteen, the European factory compile has its tour and Assistant left out, read on its twenty four hour clock, and the other two are refused, by the fixed screens\' description and the tour\'s finder',
+test('of the three compiles beyond the sixteen, the European factory compile has its tour and Assistant left out, read on its twenty four hour clock, and the other two are refused by the fixed screens\' description',
      skipUnless(...BEYOND), () => {
   // The European two are read on their twenty four hour clock, which holds no Time of Day picker, since section 434
   // reads their second Month picker as the leap year's: the factory one goes through, and the programmed one's Options
   // binds a page key to no list.
   assert.ok(withoutTourAndAssistant(containerOf('one_config_unprogrammed')).container.blob.length > 0);
   assert.throws(() => withoutTourAndAssistant(containerOf('one_config')), /Options's page 1's list's binding of tag 0xb2 calls no list/);
-  assert.throws(() => withoutTourAndAssistant(containerOf('one_friend_asfound_config')), /holds 0 screens of the look of Tour Another Activity, not one/);
+  assert.throws(() => withoutTourAndAssistant(containerOf('one_friend_asfound_config')), /Options's page 1's arm 1, instruction 4, is not a jump/);
 });
 
 test('where a screen that stays draws text by reference into the sixteen, dropping them without first drawing the texts away is refused by the step each compile walked is recorded for, the drop on eleven and the Options step on three of all sixteen in the slow tier, the pair on a step, and the real sequence goes through on every one walked',

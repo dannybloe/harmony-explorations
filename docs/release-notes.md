@@ -65,7 +65,7 @@ Not there yet: 44. Not known to be possible: 3.
 * **R51** The kind of help, Smart or Full. *Nothing chooses between Smart and Full help on the One.*
 * **R52** The clock: the right time, how it is shown, and read back. *A write stamps the time and the clock reads over USB, but its format is no choice and the time after a write is unchecked.*
 * **R53** A slideshow of the user's pictures. *Nothing builds a slideshow of the user's pictures for the One.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the One's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named, and the words a reader finds screens by stay English beside them.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the One's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
 
 ### Learning
 

@@ -174,7 +174,7 @@ function inTestLanguage(name: string) {
 for (const [name, model, languages, english, given, lacking] of [
   // Two words each whose English is drawn once, by that word alone, and how many other words the build asks the
   // language for, each named once as lacking.
-  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }, 32],
+  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }, 38],
   ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, FOUR_SLOT_ENGLISH, { offTitle: 'Zz Off', terminateEntry: 'Zz End' }, 18],
 ] as const) {
   test(`a ${model} document in a language its family lists builds in it: the language's words where it has them, the English ones where it lacks them, each lacking one named`, () => {

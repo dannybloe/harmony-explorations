@@ -104,14 +104,17 @@ test('the tour\'s 11 screens and the Remote Assistant\'s 5 of the sixteen Englis
   }
 });
 
-test('beyond the sixteen, the European compiles rebuild too, the everyday One\'s with the tour alone since its wiring keeps no Remote Assistant, and the Dutch compile is refused for its words',
+test('beyond the sixteen, the European compiles rebuild too, the everyday One\'s with the tour alone since its wiring keeps no Remote Assistant, and the Dutch compile is found by its structure and refused at its words',
      skipUnless('one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'), () => {
   // The everyday One's tour builds the three lists below it, the off lists of channel 7 and the page keys and
   // what leaving the tour runs, 24 bytes of which 5 are read; the factory file's sixteen the five's 13.
   assert.deepEqual(checkOneTourScreens(parse(require_('one_config'))), { screens: 11, lists: 69, described: 471, structure: 2819 });
   assert.deepEqual(checkOneTourScreens(parse(require_('one_config_unprogrammed'))), { screens: 16, lists: 111, described: 800, structure: 3955 });
+  // The Dutch compile's sixteen are found by their structure, and its first tour screen draws its Dutch lines in
+  // another program than the template's English ones.
+  assert.equal(oneTourScreenModes(parse(require_('one_friend_asfound_config'))).modes.length, 16);
   assert.throws(() => checkOneTourScreens(parse(require_('one_friend_asfound_config'))),
-    (error: Error) => error instanceof ScreenRecordError && /holds 0 screens of the look of Tour Another Activity, not one/.test(error.message));
+    (error: Error) => error instanceof ScreenRecordError && /Tour Another Activity's page 1, instruction 8, is not a font/.test(error.message));
 });
 
 test('on all eighteen English compiles the tour\'s eleven are laid out in one order and the wiring decides the Remote Assistant: its ladder on 17 with all five screens, the welcome and "Devices Off" the ladder\'s own, and on the everyday One\'s none of the five and no ladder',

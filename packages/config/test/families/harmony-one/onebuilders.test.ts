@@ -33,7 +33,7 @@ import { saveEdits } from '../../../src/edit/edit.ts';
 import { SCREEN_TEXT_AT, SCREEN_TEXT_INLINE } from '../../../src/screens/screen.ts';
 import { ONE } from '../../../src/families/harmony-one/index.ts';
 import { ONE_BUILT, OneBuildError, oneBuiltBytes, withOneBuilders, withOneComposedBuilders } from '../../../src/families/harmony-one/builders.ts';
-import { ATTEMPT_LINE, NO, YES, checkOneHelpScreens, oneHelpScreenModes, withOneHelpChain } from '../../../src/families/harmony-one/helpscreens.ts';
+import { attemptLine, NO, YES, checkOneHelpScreens, oneHelpScreenModes, withOneHelpChain } from '../../../src/families/harmony-one/helpscreens.ts';
 import { characterMap, decode } from '../../../src/screens/text.ts';
 import { textGlyphs } from '../../../src/shared/spelling.ts';
 import { oneFixedScreenModes } from '../../../src/families/harmony-one/fixedscreens.ts';
@@ -172,7 +172,7 @@ test('on that compile lettered in ours the help screens break the attempt line, 
   assert.deepEqual(textsOf(all, ifNot).slice(0, 4), [
     'Did that fix the problem? 16,119', 'If not, the remote will ask 13,143', 'you questions to help correct 4,155', 'the problem. 51,167',
   ]);
-  assert.equal(ATTEMPT_LINE, 'Attemping to fix the problem...');
+  assert.equal(attemptLine(), 'Attemping to fix the problem...');
 });
 
 test('a composed device with a power variable gets its four questions after the chain\'s own, numbered from the chain, and the result reads and rebuilds as a chain of three; one with none is not asked about; one the chain asks about already, or whose catalogue states no power type, is refused',

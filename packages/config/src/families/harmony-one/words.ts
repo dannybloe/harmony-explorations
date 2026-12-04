@@ -12,11 +12,12 @@
  * any number of lines. Words are taken in Latin letters only, and never copied from Logitech's translations of these
  * screens, which are theirs.
  *
- * **Not every fixed word is here.** A word a reader also finds a screen by, on Logitech's compiles and on ours, stays
- * one constant beside that reader, since reading a configuration is not building one: the device lists' title
- * "Devices" and the working screen's, "Starting" before an activity's name, the help's "PowerOff" and its two lines
- * found by their words, the Remote Assistant's title and first line, the sensitivity levels a confirmation is named by
- * and the clock's days.
+ * **Every fixed word is here, and no reader finds a screen by one.** The family's readers find each screen, font and
+ * name by the configuration's structure, its lists, records, handlers and the places things are drawn, so a
+ * configuration built in any language reads as an English one does, `test/families/harmony-one/onereadersbystructure.test.ts`.
+ * Until R94 readers picked a screen, a font or a refusal by these words in English: the device lists' title,
+ * "Starting", the help's title and two lines, the Remote Assistant's title, first line and four second lines, the
+ * tour's eleven first lines, the five levels and the seven days.
  *
  * **The builders take their words from `ONE_WORDS`**, which answers each word in the language the build speaks at the
  * moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so a
@@ -55,6 +56,10 @@ export interface OneWords {
   readonly exit: string;
   /** The activity menu's title. */
   readonly activityMenuTitle: string;
+  /** The device lists' title. */
+  readonly deviceListTitle: string;
+  /** What an activity's start up screen draws before its name, as one title with it. */
+  readonly starting: string;
   /** The two lines every start up screen draws under its title. */
   readonly startupLines: Lines2;
   /** Options: its title and its rows. */
@@ -78,10 +83,14 @@ export interface OneWords {
   readonly timeOfDayTitle: string;
   /** A sensitivity confirmation's line above the level chosen. */
   readonly sensitivitySet: string;
+  /** The five sensitivity levels, the picker's order, Very Low first; a confirmation draws its level's. */
+  readonly sensitivityLevels: Lines5;
   /** The Month picker's twelve, January first. */
   readonly months: readonly [string, string, string, string, string, string, string, string, string, string, string, string];
   readonly am: string;
   readonly pm: string;
+  /** The clock's days along the top of the screen, Sunday first, as the weekday counts them. */
+  readonly days: Lines7;
   /** A status screen's title, by its code. */
   readonly statusTitle: (code: number) => string;
   /** Each status code's lines, in code order, thirty, centred as a block. */
@@ -95,6 +104,11 @@ export interface OneWords {
   readonly learning: string;
   readonly firmwareUpgrade: string;
   readonly chargingProblem: Lines4;
+  /** The power off help's title on every screen of it, the name of the state Help is pressed in. */
+  readonly helpTitle: string;
+  /** The attempt screen's first line, and the screen a household with nothing to switch off gets beside it. */
+  readonly helpAttemptLine: string;
+  readonly helpNothing: string;
   /** The power off help's paragraphs, each wrapped at the questions' width, and its questions about a device. */
   readonly helpAttempt: string;
   readonly helpFixed: string;
@@ -130,6 +144,9 @@ export interface OneWords {
   readonly tourArrows: Lines4;
   readonly tourOffButton: Lines5;
   readonly tourEasy: Lines6;
+  /** The Remote Assistant's title on every screen of it, and the first line each draws. */
+  readonly assistantTitle: string;
+  readonly assistantHead: string;
   /** The Remote Assistant's screens' lines under its first, each a block centred on the screen. */
   readonly assistantHideQuestion: readonly string[];
   readonly assistantHidden: readonly string[];

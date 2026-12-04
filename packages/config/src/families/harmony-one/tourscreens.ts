@@ -53,22 +53,21 @@
  * the wiring's; section 412 named them all by index and built none. Which shape the OK takes is the one setting
  * read here, `onToTour`, off one opcode.
  *
- * English only; skin 54 and the European skin 59, whose tour and assistant are skin 54's. Read only towards
- * hardware: the result is pieces.
+ * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles; skin 54 and the
+ * European skin 59, whose tour and assistant are skin 54's. Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
 import type { ContainerLayout } from '../../assembly/frame.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { ACTION_LIST_TABLE_SLOT, archSlot } from '../../container/gspm.ts';
 import { modeRecords, taggedList } from '../../container/sections.ts';
-import { SCREEN_CALL, screenProgram } from '../../screens/screen.ts';
-import { characterMap, decode } from '../../screens/text.ts';
+import { SCREEN_CALL, SCREEN_DRAW_IMAGE, SCREEN_FILL, screenProgram } from '../../screens/screen.ts';
 import { ScreenRecordError, assertRebuilt, withModeRecords } from '../../compose/screenrecords.ts';
-import { type ValueReader, blobReader, textGlyphs } from '../../shared/spelling.ts';
+import { type ValueReader, blobReader } from '../../shared/spelling.ts';
 import {
   ARROWS, ASSISTANT_ON, BAND, type BuiltTemplateScreens, CALL, CLICK, ENTER, type Entry, HEADER, LIGHT_5_OFF, LIGHT_7_OFF, LIST, MAP,
   PAGE_KEYS_OFF, type Part, SCREEN_WIDTH, SWALLOW, type Step, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TEST, TIMER_CANCEL, TIMER_START,
-  TITLE_AT, type TemplateScreen, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, centred, chrome,
+  type TemplateScreen, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, centred, chrome,
   describeTemplateScreens, font as fontPart, k, leftHalf, owns, picture, press, rightHalf, text, write,
 } from './screentemplate.ts';
 import { describeOneWiring } from './wiring.ts';
@@ -202,24 +201,15 @@ const TOUR = perLanguage((): readonly TourScreen[] => [
     [picture(68, 148), ...lines(ONE_WORDS.tourEasy, [34, 56, 67, 78, 89, 111]), ...exit()]),
 ]);
 
-/**
- * What each tour screen draws first in the tour's font, which is how `oneTourScreenModes` finds it: English whatever
- * the language, as the reader's own, since it finds Logitech's screens and ours by these.
- */
-const TOUR_FIRST_LINES: readonly string[] = ['To select another Activity,', 'Use the Help button if your', 'Selecting the Watch TV',
-  'Look on the screen for', 'Help asks you questions to', 'The Harmony remote uses', 'Activities are what you', 'Welcome to your',
-  'Use the arrow buttons on', 'To turn off your', 'It\'s that easy!'];
-
 // ---------------------------------------------------------------------------------------------------------
 // The Remote Assistant.
 
 /**
- * The assistant's chrome's title, drawn twice as section 411's chromes draw theirs, and its first line: English
- * whatever the language, since `oneTourScreenModes` finds the assistant's screens by these two.
+ * The assistant's chrome's title, drawn twice as section 411's chromes draw theirs, and what every assistant screen
+ * draws first under it, both the language's words; `oneTourScreenModes` finds the screens by the wiring and the lists.
  */
-const ASSISTANT_TITLE = 'PowerOff:';
-/** What every assistant screen draws first under its title. */
-const ASSISTANT_HEAD = 'Remote Assistant:';
+const assistantTitle = (): string => ONE_WORDS.assistantTitle;
+const assistantHead = (): string => ONE_WORDS.assistantHead;
 /** The y of the words of the keys below the screen. */
 const KEYS_Y = 201;
 /** The assistant's lines: twelve apart, the block centred on y 111. */
@@ -243,10 +233,10 @@ function assistant(
     name,
     own: [...ARROWS, [TAG_ENTER, owns(TIMER_START, ...lists)], [TAG_LEAVE, owns(TIMER_CANCEL, ...leave)], ...keys,
       [TAG_HEADER, HEADER]],
-    chrome: chrome<TourScreenFont>(ASSISTANT_TITLE, 1, { title: 'title', count: 'title' }),
+    chrome: chrome<TourScreenFont>(assistantTitle(), 1, { title: 'title', count: 'title' }),
     pages: [{
       list,
-      parts: [{ op: 'chrome' }, font('body'), ...[ASSISTANT_HEAD, ...rows].map((row, r) => centred(row, top + LINE_PITCH * r)),
+      parts: [{ op: 'chrome' }, font('body'), ...[assistantHead(), ...rows].map((row, r) => centred(row, top + LINE_PITCH * r)),
         font('ok'), ...below],
     }],
   };
@@ -343,62 +333,91 @@ function readOnToTour(c: Container, mode: number, read: ValueReader): { onToTour
 // Which mode each screen is.
 
 /**
- * The mode each screen is, and whether the configuration keeps the Remote Assistant. The tour's screens are
- * found by look: one page, a chrome that is opcode 1 and a return, and the first line in the tour's font. The
- * assistant's by its chrome's title "PowerOff:" at 6, 4 and the line after "Remote Assistant:"; its two
- * "Devices Off" screens told apart by the wiring, whose ladder names the one it enters, `assistantDevicesOff`,
- * and the welcome checked against the wiring's `assistantWelcome`. Whether the assistant is there at all is the
- * wiring's `startupAssistant`, and a configuration whose wiring keeps no assistant and still holds one of its
- * screens is refused, as is one holding a screen other than once.
+ * **What tells each tour screen from the others**, read off the template rather than written a second time: where the
+ * first picture of its page is drawn, and whether its right arrow turns the page. The picture's place alone tells
+ * ten of the eleven apart; the two drawing theirs at 3, 118, "Another Activity" and "Activities", differ by the arrow.
+ */
+function tourSignature(parts: readonly TourPart[], right: Step): string {
+  const first = parts.find((part): part is Extract<TourPart, { op: 'picture' }> => part.op === 'picture');
+  return `${first?.x} ${first?.y} ${right.kind === 'owns'}`;
+}
+
+/**
+ * **The mode each screen is, and whether the configuration keeps the Remote Assistant**, found by structure and never
+ * by the words the screens draw, so a configuration in any language is read alike, R94.
+ *
+ * * **The tour's eleven**: the one page modes whose chrome is the tour's, a rectangle over the whole screen and a
+ *   return, each told from the others by where its page draws its first picture and whether its right arrow enters a
+ *   screen, `tourSignature`.
+ * * **The assistant's five** through the wiring and the lists that link them: the welcome and "Devices Off" are the
+ *   screens the start's ladder enters, `assistantWelcome` and `assistantDevicesOff`; the welcome's OK enters "Devices
+ *   Off Again", "Devices Off"'s OK the question whether to hide the assistant, and that question's Yes "Hidden".
+ *   Whether the assistant is there at all is the wiring's `startupAssistant`.
+ *
+ * Until R94 the tour's screens were found by their first lines in English and the assistant's by the title
+ * "PowerOff:", the line "Remote Assistant:" and the line after it; on the eighteen English compiles and every build of
+ * ours the two find the same modes, `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch
+ * compile only this one finds them. A configuration holding a screen other than once is refused.
  */
 export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeApart(c)): { modes: number[]; assistant: boolean; tour: boolean } {
-  const map = characterMap(c);
-  if (map === undefined) throw new ScreenRecordError('the configuration draws no text this can read');
+
   const wiring = describeOneWiring(layout);
   const withAssistant = wiring.settings.startupAssistant;
-  const words = (address: number): string[] => (screenProgram(c, address) ?? []).flatMap((one) => {
-    const glyphs = textGlyphs(c, one);
-    return glyphs === undefined ? [] : [decode(glyphs, map)];
-  });
+  const records = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
+  const templates = TOUR();
+  const signatures = templates.map((one) => tourSignature(one.pages[0]?.parts ?? [], (one.own.find(([tag]) => tag === press(47)) as Entry)[1]));
   const found = new Map<string, number[]>();
   const add = (name: string, mode: number): void => { found.set(name, [...(found.get(name) ?? []), mode]); };
-  (modeRecords(c) ?? []).forEach((record, mode) => {
+
+  // What a binding enters: its own `0x7E`, or the one in the list it calls.
+  const enters = (entry: { opcode: number; operand: number } | undefined): number | undefined => {
+    if (entry === undefined) return undefined;
+    if (entry.opcode === 0x7e) return entry.operand;
+    return entry.opcode === CALL ? lists[entry.operand]?.find((one) => one.opcode === 0x7e)?.operand : undefined;
+  };
+
+  records.forEach((record, mode) => {
     if (record.pages.length !== 1) return;
-    const program = (record.pages[0] as { program: number }).program;
-    const call = (screenProgram(c, program) ?? []).find((one) => one.opcode === SCREEN_CALL);
+    const program = screenProgram(c, (record.pages[0] as { program: number }).program) ?? [];
+    const call = program.find((one) => one.opcode === SCREEN_CALL);
     const chromeProgram = call === undefined ? undefined : screenProgram(c, call.targets[0] as number);
-    if (chromeProgram === undefined) return;
-    const page = words(program);
-    if (chromeProgram.length === 3 && chromeProgram[0]?.opcode === 1) {
-      const at = TOUR_FIRST_LINES.findIndex((line) => page.includes(line));
-      if (at >= 0) add(ONE_TOUR_SCREENS[at] as string, mode);
-      return;
-    }
-    const titled = chromeProgram.find((one) => one.operands[0] === TITLE_AT[0] && one.operands[1] === TITLE_AT[1]);
-    if (titled === undefined || words(call?.targets[0] as number)[0] !== ASSISTANT_TITLE || page[0] !== ASSISTANT_HEAD) return;
-    // Each told apart by its second line, in English: the words this reader finds Logitech's screens and ours by.
-    const line = page[1];
-    if (line === 'Do you want to hide the') add('Assistant Hide Question', mode);
-    else if (line === 'To hide the remote assistant,') add('Assistant Hidden', mode);
-    else if (line === 'Welcome to your remote.') add('Assistant Welcome', mode);
-    else if (line === 'Ensure all your devices are') add(mode === wiring.modes['assistantDevicesOff'] ? 'Assistant Devices Off' : 'Assistant Devices Off Again', mode);
+    if (chromeProgram?.length !== 3 || chromeProgram[0]?.opcode !== 1) return;
+    const picture = program.find((one) => one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL);
+    const right = record.entries.find((one) => one.tag === press(47));
+    const at = signatures.indexOf(`${picture?.operands[0]} ${picture?.operands[1]} ${enters(right) !== undefined}`);
+    if (at >= 0) add(ONE_TOUR_SCREENS[at] as string, mode);
   });
-  if (!withAssistant) {
-    const held = ONE_ASSISTANT_SCREENS.filter((name) => found.has(name));
-    if (held.length > 0) throw new ScreenRecordError(`the wiring keeps no Remote Assistant and the configuration holds ${held.join(', ')}`);
+
+  if (withAssistant) {
+    // The OK or Yes of an assistant screen, touch 49, and the screen it enters.
+    const ok = (mode: number | undefined): number | undefined => {
+      const page = mode === undefined ? undefined : records[mode]?.pages[0];
+      return enters(page === undefined ? undefined : taggedList(c, page.list)?.entries.find((one) => one.tag === press(49)));
+    };
+    const welcome = wiring.modes['assistantWelcome'];
+    const devicesOff = wiring.modes['assistantDevicesOff'];
+    const question = ok(devicesOff);
+    const linked: readonly (readonly [string, number | undefined])[] = [
+      ['Assistant Hide Question', question], ['Assistant Hidden', ok(question)], ['Assistant Welcome', welcome],
+      ['Assistant Devices Off', devicesOff], ['Assistant Devices Off Again', ok(welcome)],
+    ];
+    for (const [name, mode] of linked) if (mode !== undefined) add(name, mode);
+  } else if (ONE_TOUR_SCREENS.every((name) => !found.has(name))) {
     // Ours without the tour as well, section 421: none of the eleven, which no compile of Logitech's is.
-    if (ONE_TOUR_SCREENS.every((name) => !found.has(name))) return { modes: [], assistant: false, tour: false };
+    return { modes: [], assistant: false, tour: false };
   }
+
   const names = [...ONE_TOUR_SCREENS, ...(withAssistant ? ONE_ASSISTANT_SCREENS : [])];
   const modes = names.map((name) => {
     const at = found.get(name) ?? [];
     if (at.length !== 1) throw new ScreenRecordError(`the configuration holds ${at.length} screens of the look of ${name}, not one`);
     return at[0] as number;
   });
-  if (withAssistant && modes[names.indexOf('Assistant Welcome')] !== wiring.modes['assistantWelcome']) {
-    throw new ScreenRecordError('the Remote Assistant\'s welcome is not the screen the wiring\'s ladder enters');
-  }
+  if (new Set(modes).size !== modes.length) throw new ScreenRecordError('two of the tour\'s and the Remote Assistant\'s screens are one mode');
+
   return { modes, assistant: withAssistant, tour: true };
+
 }
 
 // ---------------------------------------------------------------------------------------------------------

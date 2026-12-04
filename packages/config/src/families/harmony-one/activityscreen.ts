@@ -97,7 +97,7 @@ import {
   withHitPage,
 } from './menus.ts';
 import {
-  DEVICES_WORD, KEY_WORD_Y as DEVICES_Y, SIGNAL_AT, startupLines, STARTUP_TAGS, STARTUP_TITLE_WORD, STARTUP_TITLE_Y,
+  devicesWord as devicesKeyWord, KEY_WORD_Y as DEVICES_Y, SIGNAL_AT, startupLines, STARTUP_TAGS, startupTitleWord, STARTUP_TITLE_Y,
   withOneActivityScreensRebuilt,
 } from './activityscreens.ts';
 
@@ -537,11 +537,11 @@ export function oneStartTitle(
   const set = (fontSets(c) ?? [])[font];
   if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
 
-  const widthOf = (name: string): number => textWidth(c, set, codesFor(map, c, set, `${STARTUP_TITLE_WORD} ${name}`, font));
+  const widthOf = (name: string): number => textWidth(c, set, codesFor(map, c, set, `${startupTitleWord()} ${name}`, font));
   const fits = (name: string): boolean => widthOf(name) <= SCREEN_WIDTH;
   const name = fits(label) ? label : longestCut(label, fits) ?? label;
 
-  return { name, title: `${STARTUP_TITLE_WORD} ${name}`, width: widthOf(name) };
+  return { name, title: `${startupTitleWord()} ${name}`, width: widthOf(name) };
 
 }
 
@@ -647,7 +647,7 @@ export function buildOneActivityScreens(
   });
   // The working screen's title, the name as drawn.
   const title = spelled(fonts.title, drawnName);
-  const devicesWord = spelled(fonts.devices, DEVICES_WORD);
+  const devicesWord = spelled(fonts.devices, devicesKeyWord());
   const devicesX = Math.floor((DEVICES_CENTRE_TWICE - width(fonts.devices, devicesWord)) / 2);
   const perPage = PAD_HITS.length;
   const pagedRows = (own: readonly ScreenRowOf[]): ScreenRowOf[][] => (own.length === 0 ? [[]]
@@ -1118,20 +1118,19 @@ export function activityRowFont(c: Container): number {
 }
 
 /**
- * The font "Devices" is drawn in: the font the idle device list's own page draws it in, where every
- * configuration with a device draws the word, measured on the 64 activities' working screens, which draw it
- * in that font on all of them.
+ * The font a composed working screen draws "Devices" in, the key below it on the right: the font the idle device list
+ * draws its title in, at the title's place, `MODE_TITLE_X` and `MODE_TITLE_Y`, through its chrome. **Found by that
+ * place and not by the word**, so a configuration in any language reads alike, R94: until R94 it was the font the idle
+ * list drew the word "Devices" in, and on the eighteen English compiles and every build of ours the two are the same
+ * fonts, `test/families/harmony-one/onereadersbystructure.test.ts`. Refused where the list draws its title in other
+ * than one font.
  */
 function devicesFont(c: Container, devicesMode: number): number {
   const fonts = new Set<number>();
   for (const page of modeRecords(c)?.[devicesMode]?.pages ?? []) {
-    for (const one of drawnTexts(c, page.program)) if (one.text === DEVICES_WORD) fonts.add(one.font);
+    for (const one of drawnTexts(c, page.program)) if (one.x === MODE_TITLE_X && one.y === MODE_TITLE_Y) fonts.add(one.font);
   }
-  for (const record of modeRecords(c) ?? []) {
-    if (fonts.size > 0) break;
-    for (const page of record.pages) for (const one of drawnTexts(c, page.program)) if (one.text === DEVICES_WORD && one.y === DEVICES_Y) fonts.add(one.font);
-  }
-  if (fonts.size !== 1) throw new ComposeError(`the config draws "${DEVICES_WORD}" in ${fonts.size} fonts, not one`);
+  if (fonts.size !== 1) throw new ComposeError(`the idle device list draws its title in ${fonts.size} fonts, not one`);
   return [...fonts][0] as number;
 }
 

@@ -61,7 +61,8 @@
  * breaks the attempt line, which our letters make wider; the attempt screen's other words and the "If not" question
  * are each one paragraph flowed by the same wrap.
  *
- * English only; skin 54 and the European skin 59. The Harmony One alone, the One family's; the Harmony 600,
+ * Found by structure in any language, R94, a question read back in the sentences of the language spoken, and rebuilt
+ * byte for byte from Logitech's English compiles; skin 54 and the European skin 59. The Harmony One alone, the One family's; the Harmony 600,
  * 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`, requirement R44.
  * Read only towards hardware: the result is pieces.
  */
@@ -115,13 +116,12 @@ type HelpScreen = TemplateScreen<HelpScreenFont>;
 const font = (which: HelpScreenFont): HelpPart => fontPart(which);
 
 /**
- * The chrome's title on every one of these screens: the name of the state Help is pressed in. English whatever the
- * language, as the attempt screen's first line and "Nothing to do" are, since `oneHelpScreenModes` finds the screens
- * by these three; every other word here is the language's, `ONE_WORDS`.
+ * The chrome's title on every one of these screens, the name of the state Help is pressed in, and the attempt screen's
+ * first line, as Logitech spells it in English: the language's words, as every other word here is, `ONE_WORDS`.
+ * `oneHelpScreenModes` finds the screens by the lists that reach and link them, not by these.
  */
-export const HELP_TITLE = 'PowerOff';
-/** The attempt screen's first line, as Logitech spells it, which is how `oneHelpScreenModes` finds it. */
-export const ATTEMPT_LINE = 'Attemping to fix the problem...';
+export const helpTitle = (): string => ONE_WORDS.helpTitle;
+export const attemptLine = (): string => ONE_WORDS.helpAttemptLine;
 /**
  * The attempt screen's other words and the "If not" question's, each **one paragraph** wrapped at 171 pixels as a
  * question is, `block`, rather than the lines Logitech drew: the greedy wrap of each paragraph in Logitech's letters
@@ -209,8 +209,8 @@ export interface HelpChainKind {
   readonly asks: 'off' | 'on';
 }
 
-/** The power off help's kind, the one every configuration holds. */
-export const POWER_OFF_HELP: HelpChainKind = { title: HELP_TITLE, asks: 'off' };
+/** The power off help's kind, the one every configuration holds, titled in the language spoken. */
+export const powerOffHelp = (): HelpChainKind => ({ title: helpTitle(), asks: 'off' });
 
 /** What leaves a chain of `kind`, bound to Help on every question and run by every touch area that leaves. */
 const leavesOf = (kind: HelpChainKind): Step => (kind.asks === 'off' ? LEAVES : TO_WORKING);
@@ -227,7 +227,7 @@ function question(
   no: Step,
   yes: Step,
   words: readonly HelpPart[],
-  title: string = HELP_TITLE,
+  title: string = helpTitle(),
 ): HelpScreen {
   return {
     name,
@@ -304,14 +304,14 @@ export interface HelpDevice {
 }
 
 /** The screen a household with no device to turn off gets beside the attempt screen, `harvest_one_families_1`. */
-export const NOTHING_LINE = 'Nothing to do';
+const nothingLine = (): string => ONE_WORDS.helpNothing;
 
 /**
  * Every row of these screens whose words are the template's own, a line or a paragraph, every one but the questions
  * about a device: what the questions' wrap at 171 pixels breaks, `block`, into Logitech's own lines in Logitech's
  * letters on all eighteen English compiles and into lines of its own in ours.
  */
-export const helpFixedRows = (): readonly string[] => [ATTEMPT_LINE, attemptText(), fixedText(), ifNotText(), NOTHING_LINE];
+export const helpFixedRows = (): readonly string[] => [attemptLine(), attemptText(), fixedText(), ifNotText(), nothingLine()];
 
 /**
  * The two questions a device's screens ask, "Is" and "Now is": the power off help whether it is off, an activity's
@@ -338,13 +338,13 @@ function askedWords(one: HelpDevice, kind: HelpChainKind): { is: string; now: st
  * television and a set top box, link and send exactly so, by the list each touch area and handler runs; its words are
  * Dutch, so its bytes are not rebuilt here.
  */
-export function helpScreens(devices: readonly HelpDevice[], kind: HelpChainKind = POWER_OFF_HELP): HelpScreen[] {
+export function helpScreens(devices: readonly HelpDevice[], kind: HelpChainKind = powerOffHelp()): HelpScreen[] {
   const { title } = kind;
   const leaves = leavesOf(kind);
   const leaveHelp = tap(leaves);
   const words = (one: HelpDevice): { is: string; now: string } => askedWords(one, kind);
   // The first line a block of its own centred on y 43, so in our letters it breaks into two lines around it.
-  const attemptParts: HelpPart[] = [{ op: 'chrome' }, font('body'), block([ATTEMPT_LINE], ATTEMPT_Y),
+  const attemptParts: HelpPart[] = [{ op: 'chrome' }, font('body'), block([attemptLine()], ATTEMPT_Y),
     block([attemptText()], ATTEMPT_CENTRE), picture(...ATTEMPT_PICTURE)];
   const attempt = (enter: Step, leave: Step): HelpScreen => ({
     name: ATTEMPT_SCREEN,
@@ -367,10 +367,10 @@ export function helpScreens(devices: readonly HelpDevice[], kind: HelpChainKind 
     return [attemptSendingNothing(), {
       name: NOTHING_SCREEN,
       own: questionOwn(owns(QUESTION_START, named(LIST, 'light 7 on')), owns(QUESTION_CANCEL, named(LIST, 'light 7 off'))),
-      chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
+      chrome: chrome<HelpScreenFont>(title, 1, { title: 'title', count: 'title' }),
       pages: [{
         list: [[YES, LEAVE_HELP]],
-        parts: [{ op: 'chrome' }, font('body'), block([NOTHING_LINE]), font('ok'),
+        parts: [{ op: 'chrome' }, font('body'), block([nothingLine()]), font('ok'),
           rightHalf(ONE_WORDS.ok, KEYS_Y), picture(...QUESTION_PICTURE)],
       }],
     }];
@@ -455,58 +455,53 @@ export interface HelpChain {
 }
 
 /**
- * The mode each screen is, found the way the configuration links them. The attempt screen by look: the one page
- * screen whose chrome is titled "PowerOff" at 6, 4 and whose page first draws "Attemping to fix the problem...".
- * Then by the lists: the attempt screen's enter list enters the "If not" question; its No enters the first
- * device's first question, or, where the attempt screen enters nothing, the first timer it starts does, `timerEnters`,
- * which enters "Nothing to do" where the chain asks about no device; a first question's No the question after a resend, whose No enters the first question
- * again and whose Yes the device's "Did that fix the problem?"; and that one's No, or the first question's Yes,
- * the next device's first question, until both run the value map. Refused: no attempt screen or two, a link that
- * is not a list holding one entering, a screen reached twice, or a screen titled "PowerOff" left out of the chain.
+ * **The mode each screen is, found the way the configuration reaches and links them**, never by the words they draw,
+ * so a configuration in any language is read alike, R94. The attempt screen as Help reaches it while no activity runs:
+ * the one handler set whose Help, tag `0xA6`, looks a value map up, and that map's case for 0 a queued `0x7E`,
+ * `reference/architectures/harmony-one/compiler.md`, "The power off help". Then by the lists: the attempt screen's
+ * enter list enters the "If not" question; its No enters the first device's first question, or, where the attempt
+ * screen enters nothing, the first timer it starts does, `timerEnters`, which enters "Nothing to do" where the chain
+ * asks about no device, the screen whose page binds OK alone; a first question's No the question after a resend, whose
+ * No enters the first question again and whose Yes the device's "Did that fix the problem?"; and that one's No, or the
+ * first question's Yes, the next device's first question, until both run the value map. Refused: no handler set
+ * reaching the attempt screen so or two, a link that is not a list holding one entering, a screen reached twice, or a
+ * one page screen titled as the attempt screen is, at 6, 4, left out of the chain.
+ *
+ * Until R94 the attempt screen was found by its English title "PowerOff" and first line, and "Nothing to do" by its
+ * words; on the eighteen English compiles and every build of ours the two find the same modes,
+ * `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile only this one finds them.
  */
 export function oneHelpScreenModes(c: Container): HelpChain {
-  const map = characterMap(c);
-  if (map === undefined) throw new ScreenRecordError('the configuration draws no text this can read');
+
   const records = modeRecords(c) ?? [];
-  const words = (address: number): string[] => (screenProgram(c, address) ?? []).flatMap((one) => {
-    const glyphs = textGlyphs(c, one);
-    return glyphs === undefined ? [] : [decode(glyphs, map)];
+  const attempts = (handlerSets(c)?.addresses ?? []).flatMap((address) => {
+    const help = taggedList(c, address)?.entries.find((one) => one.tag === HELP_TAG);
+    if (help?.opcode !== MAP_OPCODE) return [];
+    const target = valueMaps(c)?.[help.operand >> 8]?.entries.find(([key]) => key === 0)?.[1];
+    const queued = target === undefined ? undefined : caseQueued(c, target);
+    return queued?.opcode === ENTER_MODE ? [queued.operand] : [];
   });
-  // The one page screens titled "PowerOff" by their chrome, as section 411's chromes draw a title.
-  const titled = new Set<number>();
-  let attempt: number[] = [];
-  let nothing: number[] = [];
-  records.forEach((record, mode) => {
-    if (record.pages.length !== 1) return;
-    const program = (record.pages[0] as { program: number }).program;
-    const call = (screenProgram(c, program) ?? []).find((one) => one.opcode === SCREEN_CALL);
-    if (call === undefined) return;
-    const title = (screenProgram(c, call.targets[0] as number) ?? []).find((one) => textGlyphs(c, one) !== undefined);
-    if (title === undefined || title.operands[0] !== TITLE_AT[0] || title.operands[1] !== TITLE_AT[1]) return;
-    if (decode(textGlyphs(c, title) as Uint8Array, map) !== HELP_TITLE) return;
-    titled.add(mode);
-    // The first line or lines: the attempt line is one line in Logitech's letters and two in ours, `block`.
-    const drawn = words(program);
-    if (opensWith(drawn, ATTEMPT_LINE)) attempt = [...attempt, mode];
-    if (opensWith(drawn, NOTHING_LINE)) nothing = [...nothing, mode];
-  });
-  if (attempt.length !== 1) throw new ScreenRecordError(`the configuration holds ${attempt.length} power off attempt screens, not one`);
-  const start = attempt[0] as number;
-  const chain = walkHelpChain(c, start, { nothing });
-  const left = [...titled].filter((mode) => !chain.modes.includes(mode));
-  if (left.length > 0) throw new ScreenRecordError(`modes ${left.join(', ')} are titled ${HELP_TITLE} and are not in the chain`);
+  if (attempts.length !== 1) throw new ScreenRecordError(`the configuration holds ${attempts.length} power off attempt screens, not one`);
+  const start = attempts[0] as number;
+  const chain = walkHelpChain(c, start, {});
+
+  // Every one page screen titled as the attempt screen is belongs to its chain.
+  const title = chromeTitle(c, start);
+  const left = records.flatMap((_, mode) => (title !== undefined && !chain.modes.includes(mode) && chromeTitle(c, mode) === title ? [mode] : []));
+  if (left.length > 0) throw new ScreenRecordError(`modes ${left.join(', ')} are titled ${title} and are not in the chain`);
 
   return chain;
+
 }
 
 /**
  * **A chain walked from its attempt screen**, `start`, by the lists that link its screens, `oneHelpScreenModes`' walk
- * and `oneActivityHelpChains`': `nothing` the modes that draw "Nothing to do", which only the power off help holds, and
- * `leave` the mode an activity's help leaves for, its working screen, whose enter is leaving help as running the value
- * map is on the power off help. Refused: a link that is not a list holding one entering, a screen reached twice.
+ * and `oneActivityHelpChains`': `leave` the mode an activity's help leaves for, its working screen, whose enter is
+ * leaving help as running the value map is on the power off help, absent on the power off help. Refused: a link that
+ * is not a list holding one entering, a screen reached twice.
  */
-function walkHelpChain(c: Container, start: number, options: { nothing?: readonly number[]; leave?: number }): HelpChain {
-  const { nothing = [], leave } = options;
+function walkHelpChain(c: Container, start: number, options: { leave?: number }): HelpChain {
+  const { leave } = options;
   const records = modeRecords(c) ?? [];
   const lists = c.actionLists() ?? [];
 
@@ -545,11 +540,12 @@ function walkHelpChain(c: Container, start: number, options: { nothing?: readonl
   // The first device's first question, where the chain asks about a device; undefined where it asks about none.
   let next: number | undefined;
   if (into.length === 0) {
-    // An attempt screen that enters nothing: what its first timer enters is "Nothing to do", found by its look, where
-    // the chain asks about no device, and otherwise the first device's first question, where none is sent unasked.
+    // An attempt screen that enters nothing: what its first timer enters is "Nothing to do" where the power off help
+    // asks about no device, the one screen of it whose page binds OK alone, and otherwise the first device's first
+    // question, where none is sent unasked.
     const reached = timerEnters(c, enterOf(start), `mode ${start}'s enter handler`);
-    if (nothing.includes(reached)) {
-      if (nothing.length !== 1) throw new ScreenRecordError(`the power off help asks about no device and holds ${nothing.length} "${NOTHING_LINE}" screens, not one`);
+    const binds = taggedList(c, records[reached]?.pages[0]?.list ?? 0)?.entries ?? [];
+    if (leave === undefined && binds.length === 1 && binds[0]?.tag === YES) {
       modes.push(reached);
     } else {
       if (chromeTitle(c, reached) !== chromeTitle(c, start)) {
@@ -611,28 +607,24 @@ export const HELP_TAG = HELP_KEY;
 
 /**
  * **Every activity's own help a configuration holds**, in base slot 9's order: each handler set binding Help, tag
- * `0xA6`, straight to `0x7E` a one page screen that first draws "Attemping to fix the problem..." and is not titled
- * "PowerOff", that set being the activity's own (the idle set reaches the power off help through a value map instead);
- * then the chain walked from that attempt screen as the power off help's is, `walkHelpChain`, leaving for the screen
- * Help on its first screen after the attempt enters, the activity's working screen. Refused: an attempt screen two
- * sets reach, and whatever the walk refuses.
+ * `0xA6`, straight to `0x7E` a one page screen with a title at 6, 4 and no page list, as an attempt screen is, that set
+ * being the activity's own (the idle set reaches the power off help through a value map instead); then the chain
+ * walked from that attempt screen as the power off help's is, `walkHelpChain`, leaving for the screen Help on its
+ * first screen after the attempt enters, the activity's working screen. Refused: an attempt screen two sets reach, and
+ * whatever the walk refuses. Until R94 an attempt screen was told by its first line in English and by a title other
+ * than "PowerOff"; the two find the same chains on the eighteen English compiles and every build of ours,
+ * `test/families/harmony-one/onereadersbystructure.test.ts`.
  */
 export function oneActivityHelpChains(c: Container): OneActivityHelpChain[] {
 
-  const map = characterMap(c);
   const records = modeRecords(c) ?? [];
   const lists = c.actionLists() ?? [];
   const sets = handlerSets(c)?.addresses ?? [];
-  if (map === undefined) return [];
 
+  // An attempt screen's look: one page, a title, and no page list.
   const opens = (mode: number): boolean => {
     const page = records[mode]?.pages.length === 1 ? records[mode]?.pages[0] : undefined;
-    if (page === undefined || chromeTitle(c, mode) === undefined || chromeTitle(c, mode) === HELP_TITLE) return false;
-    const drawn = (screenProgram(c, page.program) ?? []).flatMap((one) => {
-      const glyphs = textGlyphs(c, one);
-      return glyphs === undefined ? [] : [decode(glyphs, map)];
-    });
-    return opensWith(drawn, ATTEMPT_LINE);
+    return page !== undefined && chromeTitle(c, mode) !== undefined && (taggedList(c, page.list)?.entries.length ?? 0) === 0;
   };
   const chains: OneActivityHelpChain[] = [];
   const reached = new Set<number>();
@@ -718,9 +710,38 @@ function timerEnters(
  */
 function nameOf(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
   const whole = questionOf(c, mode, read, at);
-  const found = /^Is the (.+) off\?$/.exec(whole);
-  if (found === null) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is off`);
-  return found[1] as string;
+  const found = filledIn(ONE_WORDS.helpIsOff, 1, whole);
+  if (found === undefined) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is off`);
+  return found[0] as string;
+}
+
+/**
+ * **What a question of the language spoken holds where its device, input or value goes**, `form` being the word that
+ * makes the question from `count` of them, `OneWords.helpIsOff` and the rest, or undefined where `text` is not that
+ * question: each place matched as short as it can be but the last, as long as it can. So the questions are read in
+ * the words they were built in, English outside every build and the document's inside one, as the builders draw them.
+ */
+function filledIn(form: (...names: string[]) => string, count: number, text: string): string[] | undefined {
+
+  // Each place marked by a character no word holds, 1 to `count`, and matched in the order the words put them.
+  const marks = Array.from({ length: count }, (_, k) => String.fromCharCode(1 + k));
+  const order: number[] = [];
+  const pattern = form(...marks)
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/[\u0001-\u0002]/g, (mark) => {
+      order.push(mark.charCodeAt(0) - 1);
+      return order.length === count ? '(.+)' : '(.+?)';
+    });
+  const found = new RegExp(`^${pattern}$`).exec(text);
+  if (found === null || order.length !== count) return undefined;
+
+  const out: string[] = [];
+  order.forEach((place, group) => {
+    out[place] = found[group + 1] as string;
+  });
+
+  return out;
+
 }
 
 /**
@@ -729,22 +750,22 @@ function nameOf(c: Container, mode: number, read: ValueReader, at: Set<number>):
  */
 function askedOf(c: Container, mode: number, read: ValueReader, at: Set<number>): { name: string; input?: string; state?: true } {
   const whole = questionOf(c, mode, read, at);
-  const input = /^Is the (.+?) set to the (.+) input\?$/.exec(whole);
-  if (input !== null) return { name: input[1] as string, input: input[2] as string };
+  const input = filledIn(ONE_WORDS.helpIsSet, 2, whole);
+  if (input !== undefined) return { name: input[0] as string, input: input[1] as string };
   // A state of the catalogue's and its value, with no "input": the name is the device's and the state's together.
-  const state = /^Is the (.+?) set to (.+)\?$/.exec(whole);
-  if (state !== null) return { name: state[1] as string, input: state[2] as string, state: true };
-  const on = /^Is the (.+) on\?$/.exec(whole);
-  if (on === null) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is on or set to an input`);
-  return { name: on[1] as string };
+  const state = filledIn(ONE_WORDS.helpIsAt, 2, whole);
+  if (state !== undefined) return { name: state[0] as string, input: state[1] as string, state: true };
+  const on = filledIn(ONE_WORDS.helpIsOn, 1, whole);
+  if (on === undefined) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is on or set to an input`);
+  return { name: on[0] as string };
 }
 
 /** The device an activity's "Ensure the Kodi is on." names, read as `askedOf` reads a question. */
 function ensuredOf(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
   const whole = questionOf(c, mode, read, at);
-  const found = /^Ensure the (.+) is on\.$/.exec(whole);
-  if (found === null) throw new ScreenRecordError(`mode ${mode} says '${whole}', not to ensure a device is on`);
-  return found[1] as string;
+  const found = filledIn(ONE_WORDS.helpEnsureOn, 1, whole);
+  if (found === undefined) throw new ScreenRecordError(`mode ${mode} says '${whole}', not to ensure a device is on`);
+  return found[0] as string;
 }
 
 /** A question's lines joined, read through `read`, every offset read collected in `at`: `nameOf`'s and `askedOf`'s. */
@@ -790,11 +811,6 @@ function titleRead(c: Container, mode: number, read: ValueReader, at: Set<number
   return decode(codes, map);
 }
 
-/** Whether the first of `drawn`'s lines, one or more, are `text` wrapped. */
-function opensWith(drawn: readonly string[], text: string): boolean {
-  return drawn.some((_, k) => joinLines(drawn.slice(0, k + 1)) === text);
-}
-
 /** The blob offset of the glyph codes a text drawn by reference points at. */
 function glyphsOffset(c: Container, one: ScreenInstruction): number {
   if (one.opcode !== SCREEN_TEXT_AT) throw new ScreenRecordError('not a text drawn by reference');
@@ -810,7 +826,7 @@ function glyphsOffset(c: Container, one: ScreenInstruction): number {
 export interface OneHelpScreensSpec extends TemplateScreensSpec<HelpScreenFont> {
   /** The devices the chain asks about, in its order: the name its questions draw, and whether it is resent unasked. */
   devices: HelpDevice[];
-  /** Which help the chain is, an activity's by its name; absent is the power off help, `POWER_OFF_HELP`. */
+  /** Which help the chain is, an activity's by its name; absent is the power off help, `powerOffHelp`. */
   kind?: HelpChainKind;
 }
 
@@ -943,7 +959,7 @@ export function checkOneActivityHelp(c: Container, read?: ValueReader): { title:
     const built = buildOneHelpScreens(c, described.spec);
     assertRebuilt(layOutContainer(withOneHelpScreens(layout, built, described.place)).bytes, c, described.regions);
     return {
-      title: described.spec.kind?.title ?? HELP_TITLE,
+      title: described.spec.kind?.title ?? helpTitle(),
       questions: described.spec.devices.length,
       inputs: described.spec.devices.filter((one) => one.input !== undefined).length,
       screens: built.screens.length,

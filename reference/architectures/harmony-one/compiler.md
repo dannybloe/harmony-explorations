@@ -174,7 +174,7 @@ the indices the description reads[^s418]. Which of them the firmware itself ente
 
 Code 9's status screen, Options, the screen sensitivity picker and its five confirmations, the Year, Month, Day
 (28, 30 and 31 days), Hour, Minute and Time of Day pickers, and seven blank screens[^s411].
-`fixedscreens.ts` finds each by its look, describes which mode it is, its hit pages, pictures, fonts by role,
+`fixedscreens.ts` finds each by its structure, [no screen is found by a word](#no-screen-is-found-by-a-word), describes which mode it is, its hit pages, pictures, fonts by role,
 the build year and the configuration's numbers (list indices, modes, timers, base slot 11 programs, value maps,
 state variables), and generates the rest; the 531 lists the screens name directly are built at the described
 indices, and so are the 154 below them the wiring does not build[^s411][^s418]. The other 53 below them are the
@@ -309,7 +309,9 @@ pages on each of the sixteen English compiles of skin 54, each screen page the s
 hit pages in every compile are those 23 and two named by setup screens alone, a device page's six commands with
 both page keys and the generic help screen's, mode 69 on the compile of two devices, which the device pages and
 the help screens build[^s405][^s429]. Rebuilt byte for byte with the table on the sixteen; 1898 bytes of pages
-and the table's `1 + 3 * pages`, 1986 on the compile of two devices.
+and the table's `1 + 3 * pages`, 1986 on the compile of two devices. The Dutch compile's are rebuilt too, its
+screens found by their structure, [no screen is found by a word](#no-screen-is-found-by-a-word), a hit page
+drawing no word[^t-one-hit-pages].
 
 | what | rule, measured on all nineteen Harmony One compiles |
 |---|---|
@@ -554,9 +556,10 @@ fixed screens', titled "PowerOff". A chain of n devices is 4n + 2 screens: the a
 question, and per device its first question, the question after a resend, the first question again and its "Did
 that fix the problem?"; with no device, the attempt screen and "Nothing to do", which a three second timer the
 attempt starts enters (one compile). The devices in the chain are those with a power state variable. Found by
-the attempt screen's look and then the lists that link the screens; the Help key of the idle handler set reaches
-the attempt screen through a value map on `CurrentLocation`, its case for 0 a queued `0x7E`. Rebuilt byte for
-byte on the sixteen and both European compiles; the Dutch one refused. **A chain none of whose devices is sent
+structure and then the lists that link the screens: the Help key of the idle handler set reaches the attempt screen
+through a value map on `CurrentLocation`, its case for 0 a queued `0x7E`, and "Nothing to do" is the screen reached
+whose page binds Yes alone[^t-readers-by-structure]. Rebuilt byte for byte on the sixteen and both European
+compiles; the Dutch one is found and refused at its first question, whose words are Dutch. **A chain none of whose devices is sent
 unasked**, every device a toggle, is 4n + 1 screens: no "If not" question, the attempt screen the one a chain of no
 device has, sending nothing, and the three second timer it starts entering the first device's first question where
 it would enter "Nothing to do", then each device's four questions as above, the first resending nothing as it comes
@@ -591,7 +594,9 @@ own, "Ensure the X is on." with OK alone. A question's No sends again what the a
 attempt sends again what is sent unasked, and every way out, Help on a question too, enters the activity's working
 screen, where the power off help's runs its value map. Over the 63: 262 questions, 129 a device's power, 110 an input
 (34 of them a state of the device's own) and 23 "Ensure" screens, 219 sent unasked; 1105 screens and 8542 lists. The
-Dutch compile's one activity draws its help in Dutch and is not read[^unchecked].
+Dutch compile's one activity has its chain too, found the same way, Help entering a screen of one page with a title
+and no list on the page; what each of its questions sends is read off it as on the 63, and its words, which are
+Dutch, are not described[^t-one-activity-help].
 
 **The activity's start predicts the questions**, read by the reader the Harmony 600, 650, 665 and 700's help is read
 with, [an activity's Help](../harmony-600-650-700/compiler.md#an-activitys-help): what each question sends and the
@@ -764,6 +769,23 @@ word in the font its program selected, and its form by the first copy rule, whic
 Read, not built: each text's place, its font, the fonts and the character map. A configuration lettered in this
 project's letters holds both blanks in every set, drawn alike, so the joiner is not told from the space there.
 The Dutch compile rebuilds too, its title joined after "Bezig met starten"[^s406].
+
+### No screen is found by a word
+
+Every screen this page names can be told by its structure alone, so a configuration in any language is read
+alike: the device lists of a configuration with no device as the modes titled like the list the Devices record's
+idle case enters; an activity's start up screen by its title ending in the name of one of its working screens; the
+power off help's attempt screen by the Help binding's value map, as above, and an activity's by Help entering a
+screen of one page with a title and no page list; a tour screen by its chrome and the place of the first picture it
+draws, and the Remote Assistant's five by the start's ladder and the touches between them; the clock pickers by the
+field their `0x29` handler selects, `1F EF00 | field`, Screen Sensitivity by its five buttons each sending the touch
+panel a level, `3F F5vv`, each confirmation as the screen its level's button enters, Options as the one its Back
+enters and Time of Day as the one a minute enters where that is not Options. On the eighteen English compiles and
+two builds of ours, each finds exactly the screens drawing the English word they were found by before, 889 finds
+of a screen by a word over the eighteen, a confirmation found by two; on a build in a language whose every word
+differs from English, the same screens as on the English build[^t-readers-by-structure]. The Dutch compile is read
+by all of them, 44 finds, none of them by an English word, and its rebuild is refused at its
+words[^t-readers-by-structure].
 
 ### The font sets Logitech's compiles hold
 
@@ -989,6 +1011,8 @@ described there.
 [^s415]: Measured in configurations. [Section 415](../../../docs/findings.md#s415)
 [^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
 [^t-one-activity-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivityhelp.test.ts)
+[^t-one-hit-pages]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehitpages.test.ts)
+[^t-readers-by-structure]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onereadersbystructure.test.ts)
 [^s420]: Measured in configurations. [Section 420](../../../docs/findings.md#s420)
 [^s397]: Measured in configurations. [Section 397](../../../docs/findings.md#s397)
 [^s271]: Measured in configurations. [Section 271](../../../docs/findings.md#s271)

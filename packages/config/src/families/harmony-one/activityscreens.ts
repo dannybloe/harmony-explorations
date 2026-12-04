@@ -58,7 +58,8 @@
  * numbering, the description's. One structural difference is described, as on the device pages: our pages select the
  * pad font before every pad, `selectEach`.
  *
- * English only, skin 54 and the European skin 59; the Dutch compile is refused by its words. The Harmony One alone,
+ * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
+ * European skin 59; the Dutch compile is read and refused at its words. The Harmony One alone,
  * the One family's; the Harmony 600, 650 and 700 draw their activities' screens with `screenrecords.ts`. An
  * activity's help screen and its own device list, the other two modes an activity enters, are not built here; the
  * device list is `devicelists.ts`', section 424. Read
@@ -119,11 +120,11 @@ export const STARTUP_TAGS: readonly number[] = [
 const STARTUP_KEYS: readonly number[] = STARTUP_TAGS.filter((tag) => tag >= 0x80);
 
 /**
- * The start up screen's title, "Starting" and the name, centred on this row; its two fixed lines, in the language's
- * words, and their rows. "Starting" stays English whatever the language, since `readStartup` reads an activity's name
- * off the title after it.
+ * The start up screen's title, "Starting" and the name, centred on this row; its two fixed lines, and their rows: all
+ * in the language's words. `readStartup` reads an activity's name off the title by the names its working screens draw,
+ * not by the word before it.
  */
-export const STARTUP_TITLE_WORD = 'Starting';
+export const startupTitleWord = (): string => ONE_WORDS.starting;
 export const STARTUP_TITLE_Y = 124;
 export const startupLines = (): readonly (readonly [string, number])[] => [
   [ONE_WORDS.startupLines[0], 179],
@@ -134,12 +135,12 @@ export const SIGNAL_AT: readonly [number, number] = [57, 33];
 export const ICON_AT: readonly [number, number] = [57, 67];
 
 /**
- * The words of the keys below a working screen, Logitech's English on every English compile, and their row. Favorites
- * is the language's; Devices stays English whatever the language, since `activityscreen.ts`' `devicesFont` finds the font it
- * is drawn in by the word.
+ * The words of the keys below a working screen, Logitech's English on every English compile, and their row, both the
+ * language's; `activityscreen.ts`' `devicesFont` finds the font Devices is drawn in by the device list's title, not by
+ * the word.
  */
 export const favouritesWord = (): string => ONE_WORDS.favouritesKey;
-export const DEVICES_WORD = 'Devices';
+export const devicesWord = (): string => ONE_WORDS.devicesKey;
 export const KEY_WORD_Y = 202;
 
 /** A page's own number ends where the "/" starts, both on the counter's row, section 293. */
@@ -251,7 +252,7 @@ function fontRoles(screen: ActivityScreen, at: number): ActivityScreenFont[] {
 
 /** The start up screen as a template screen, section 423's shape. */
 function startupScreen(screen: ActivityStartup, at: number): TemplateScreen<ActivityScreenFont> {
-  const title = `${STARTUP_TITLE_WORD}${screen.joined ? TITLE_JOINER : ' '}${screen.name}`;
+  const title = `${startupTitleWord()}${screen.joined ? TITLE_JOINER : ' '}${screen.name}`;
   const across = { in: [0, SCREEN_WIDTH] as const };
   return {
     name: `Starting ${screen.name}`,
@@ -321,7 +322,7 @@ function workingScreen(screen: ActivityWorking, at: number): TemplateScreen<Acti
         parts: [
           { op: 'chrome' },
           ...(hasLeftKey(screen) ? [font(role('favourites', at)), leftHalf(screen.back ?? favouritesWord(), KEY_WORD_Y)] : []),
-          font(role('devices', at)), rightHalf(DEVICES_WORD, KEY_WORD_Y), ...padParts, ...counter,
+          font(role('devices', at)), rightHalf(devicesWord(), KEY_WORD_Y), ...padParts, ...counter,
         ],
       };
     }),
@@ -444,18 +445,26 @@ function chromeTitle(c: Container, program: readonly ScreenInstruction[], what: 
   return title;
 }
 
-/** What a start up screen draws that is not a number: the name in its title, after "Starting". */
-function readStartup(c: Container, mode: number, read: ValueReader, at: Set<number>): ActivityStartup {
+/**
+ * What a start up screen draws that is not a number: the name in its title, after "Starting". **Found by the names the
+ * working screens draw**, `names`, and not by the word before it, so a title in any language reads alike, R94: the
+ * longest of them the title ends in, after a blank or Logitech's title joiner and a word before that. Every start up
+ * screen's name is a working screen's on all eighteen English compiles and on every build of ours, which draws one text
+ * for both, `buildOneActivityScreens`. Until R94 the name was what followed "Starting", which refused the Dutch
+ * compile's "Bezig met starten".
+ */
+function readStartup(c: Container, mode: number, read: ValueReader, at: Set<number>, names: readonly string[]): ActivityStartup {
   const what = `the start up screen, mode ${mode},`;
   const page = modeRecords(c)?.[mode]?.pages[0];
   const program = page === undefined ? undefined : screenProgram(c, page.program);
   if (program === undefined) throw new ScreenRecordError(`${what} does not read`);
   const title = spelledBy(c, read, at, what)(chromeTitle(c, program, what));
-  const joiner = title.charAt(STARTUP_TITLE_WORD.length);
-  if (!title.startsWith(STARTUP_TITLE_WORD) || (joiner !== ' ' && joiner !== TITLE_JOINER)) {
-    throw new ScreenRecordError(`${what} is titled '${title}', not '${STARTUP_TITLE_WORD}' and a name`);
-  }
-  return { kind: 'start up', name: title.slice(STARTUP_TITLE_WORD.length + 1), joined: joiner === TITLE_JOINER };
+  const name = [...names].sort((a, b) => b.length - a.length).find((one) => {
+    const joiner = title.charAt(title.length - one.length - 1);
+    return title.length > one.length + 1 && title.endsWith(one) && (joiner === ' ' || joiner === TITLE_JOINER);
+  });
+  if (name === undefined) throw new ScreenRecordError(`${what} is titled '${title}', which ends in the name of no working screen`);
+  return { kind: 'start up', name, joined: title.charAt(title.length - name.length - 1) === TITLE_JOINER };
 }
 
 /**
@@ -583,9 +592,12 @@ export function describeOneActivityScreens(
   const { startups, workings, subscreens } = oneActivityScreenModes(c);
   const names = new Set<number>();
   const modes = [...startups, ...workings, ...subscreens].sort((a, b) => a - b);
-  const found = modes.map((mode) => (startups.includes(mode)
-    ? readStartup(c, mode, read, names)
-    : readWorking(c, mode, read, names, subscreens.includes(mode))));
+  // The working screens first, since a start up screen's name is read by theirs.
+  const others = new Map(modes
+    .filter((mode) => !startups.includes(mode))
+    .map((mode) => [mode, readWorking(c, mode, read, names, subscreens.includes(mode))]));
+  const workingNames = workings.map((mode) => (others.get(mode) as ActivityWorking).name);
+  const found = modes.map((mode) => others.get(mode) ?? readStartup(c, mode, read, names, workingNames));
   const roles = [...new Set(found.flatMap((one, k) => fontRoles(one, k)))];
   const d: TemplateScreensDescribed<ActivityScreenFont> = describeTemplateScreens(c, layout, found.map((one, k) => activityTemplateScreen(one, k)), modes, roles, read);
   for (const at of names) d.described.add(at);

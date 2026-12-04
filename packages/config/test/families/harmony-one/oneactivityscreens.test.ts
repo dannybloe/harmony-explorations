@@ -77,7 +77,7 @@ const ENGLISH = Object.keys(ACTIVITIES);
 const SKIN_54 = ENGLISH.filter((name) => name !== 'one_config' && name !== 'one_config_unprogrammed');
 const DUTCH = 'one_friend_asfound_config';
 
-test('the activity screens of the fourteen English Harmony One compiles that hold an activity are rebuilt byte for byte from a description, 63 activities\' start up and working screens (the four compiles of devices alone hold none and contribute nothing), and the Dutch compile is refused by its words',
+test('the activity screens of the fourteen English Harmony One compiles that hold an activity are rebuilt byte for byte from a description, 63 activities\' start up and working screens (the four compiles of devices alone hold none and contribute nothing), and the Dutch compile is read by its structure and refused at its words',
      skipUnless(...ENGLISH, DUTCH), () => {
   assert.equal(SKIN_54.length, 16);
   const tally = {
@@ -128,8 +128,16 @@ test('the activity screens of the fourteen English Harmony One compiles that hol
     activities: 63, favourites: 8, wholeScreen: 22, sequencePads: 8, pauses: 60, picturePads: 14, pictureOnlyPads: 6, joined: 63, selectEach: 0,
     longest: 4, padless: ['one_config Chromecast'], shortBeforeLast: ['one_config Bluetooth 1', 'one_config TV kijken 2'],
   });
-  // Refused by its words before any byte is compared: the template spells Logitech's English. No language branch.
-  assert.throws(() => checkOneActivityScreens(parse(require_(DUTCH))), /is titled 'Bezig met starten.*', not 'Starting' and a name/);
+  // Read by its structure, its start up screen by the working screen's name its title ends in, and refused at its
+  // words before any byte is compared: the build spells the English "Devices" key in a font that holds the letters
+  // of Logitech's Dutch. No language branch.
+  const dutch = parse(require_(DUTCH));
+  const startups = describeOneActivityScreens(dutch, takeApart(dutch)).spec.screens
+    .filter((one) => one.kind === 'start up')
+    .map((one) => one.name);
+
+  assert.deepEqual(startups, ['TV kijken']);
+  assert.throws(() => checkOneActivityScreens(dutch), /font 5 has no glyph for 'D'/);
 });
 
 test('the working screens the One family\'s working record enters are the inventory\'s activity screens on every compile with an activity, and one start up screen stands beside each',

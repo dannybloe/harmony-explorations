@@ -57,7 +57,7 @@ test('the clock header of the sixteen English compiles of skin 54 is rebuilt byt
   for (const name of NAMES) assert.deepEqual(checkOneClockHeader(parse(require_(name))), ON_THE_SIXTEEN, name);
 });
 
-test('beyond the sixteen, both European compiles rebuild on a twenty four hour clock, 21 bytes longer for twelve more hours held inline, and the Dutch compile is refused for its days',
+test('beyond the sixteen, both European compiles rebuild on a twenty four hour clock, 21 bytes longer for twelve more hours held inline, and the Dutch compile is read, its days its own words, and refused where our letters meet its fonts',
      skipUnless(...BEYOND), () => {
   for (const name of ['one_config', 'one_config_unprogrammed']) {
     const c = parse(require_(name));
@@ -67,8 +67,9 @@ test('beyond the sixteen, both European compiles rebuild on a twenty four hour c
     assert.equal(buildOneClockHeader(c, d.spec).inline.size, 31, name);
     assert.deepEqual(checkOneClockHeader(c), { ...ON_THE_SIXTEEN, structure: 3579 }, name);
   }
-  assert.throws(() => checkOneClockHeader(parse(require_('one_friend_asfound_config'))),
-    (error: Error) => error instanceof ScreenRecordError && /draws Sunday as "zo", another language than English/.test(error.message));
+  // The day is read as whatever word the program draws, Dutch "zo" included, so the Dutch compile's header is
+  // described; its rebuild spells the days in our words, and its fonts hold the letters of its own.
+  assert.throws(() => checkOneClockHeader(parse(require_('one_friend_asfound_config'))), /font 16 has no glyph for 'S'/);
 });
 
 test('on all nineteen compiles the four programs are base slot 11 entries 0 to 3, in three orders, and on the eighteen that describe laid out one after another in entry order and each in the order its reader reads it',

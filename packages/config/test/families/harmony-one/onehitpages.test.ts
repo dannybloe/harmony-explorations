@@ -310,7 +310,7 @@ test('the head\'s three pages are indices 0, 1 and 2 on all sixteen and the othe
   assert.throws(() => tamper((d) => { d.place.runs.pop(); }), differs);
 });
 
-test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the two European ones all but the Time of Day picker\'s, the everyday One\'s the Remote Assistant\'s question too; the Dutch one is refused by the fixed screens\' finder and the European two, read on their twenty four hour clock, by the rebuild, which differs from theirs',
+test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the two European ones all but the Time of Day picker\'s, the everyday One\'s the Remote Assistant\'s question too; the Dutch one rebuilds byte for byte, its screens found by their structure, and the European two, read on their twenty four hour clock, are refused by the rebuild, which differs from theirs',
      skipUnless(...EUROPEAN, DUTCH), () => {
   const missing = [...EUROPEAN, DUTCH].map((name) => {
     const forms = new Set(touchPages(load(name))!.records.map((page) => pageForm(page.areas)));
@@ -322,5 +322,7 @@ test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the 
   // picker, so the European two are described; their table does not rebuild as built, and why is not read.
   assert.throws(() => checkOneHitPages(load('one_config')), /the built records differ from the configuration's/);
   assert.throws(() => checkOneHitPages(load('one_config_unprogrammed')), /the built records differ from the configuration's/);
-  assert.throws(() => checkOneHitPages(load(DUTCH)), /0 screens of the look of Options/);
+  // The Dutch compile's screens are found by their structure, its words being no part of a hit page, so its table is
+  // described and rebuilt as the sixteen's are, with 24 bytes read where theirs read 23; which byte is not looked at.
+  assert.deepEqual(checkOneHitPages(load(DUTCH)), { pages: 23, areas: 125, stated: 34, described: 24, structure: 2116 });
 });

@@ -76,7 +76,8 @@
  * the tour and the Remote Assistant, which need them too (section 412); this module keeps the twenty three
  * screens, how each is found and the build year.
  *
- * English only; skin 54, the Harmony One the spare reports. Read only towards hardware: the result is pieces.
+ * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles; skin 54, the
+ * Harmony One the spare reports. Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece } from '../../assembly/frame.ts';
@@ -84,9 +85,8 @@ import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { ACTION_LIST_INDEX_OPCODE, eventMap, modeRecords, taggedList } from '../../container/sections.ts';
 import { ENTER_MODE as ENTER_OPCODE } from '../../inventory/inventory.ts';
 import { SCREEN_CALL, SCREEN_DRAW_IMAGE, SCREEN_FILL, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE, screenProgram } from '../../screens/screen.ts';
-import { characterMap, decode } from '../../screens/text.ts';
 import { ScreenRecordError, assertRebuilt, recordReading, withModeRecords } from '../../compose/screenrecords.ts';
-import { type ValueReader, blobReader, textGlyphs } from '../../shared/spelling.ts';
+import { type ValueReader, blobReader } from '../../shared/spelling.ts';
 import { dropModePages } from '../../shared/dropmodes.ts';
 import type { PieceTarget } from '../../assembly/statetables.ts';
 import {
@@ -290,9 +290,10 @@ export function leapYearOffered(year: number): number | undefined {
 }
 
 /**
- * The five screen sensitivity levels in the order the picker shows them, and what each writes. The words stay English
- * whatever the language, since each names its confirmation screen and `oneFixedScreenModes` finds a confirmation by
- * the level it draws; every other word here is the language's, `ONE_WORDS`.
+ * The five screen sensitivity levels in the order the picker shows them, each by its English name, which names its
+ * confirmation screen in a description, and what it writes. The words drawn for them are the language's,
+ * `OneWords.sensitivityLevels` in the same order; `oneFixedScreenModes` finds a confirmation by the level its button
+ * sends and not by the word it draws.
  */
 export const ONE_SENSITIVITY_LEVELS: readonly (readonly [string, number])[] = [
   ['Very Low', 0xf508], ['Low', 0xf50c], ['Medium', 0xf500], ['High', 0xf504], ['Very High', 0xf507]];
@@ -426,13 +427,13 @@ function optionsScreen(tour: boolean): FixedScreen {
  */
 function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedScreen[] {
   const leap = leapYearOffered(year);
-  const confirmation = (level: string): FixedScreen => ({
+  const confirmation = (level: string, word: string): FixedScreen => ({
     name: `Sensitivity ${level}`,
     own: [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_7_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, LIGHT_7_OFF)], SCAN_38, [TAG_HEADER, HEADER]],
     chrome: chrome(undefined, 1),
     pages: [{
       list: [[press(49), owns(CLICK, to('Options'))]],
-      parts: [{ op: 'chrome' }, font('body'), centred(ONE_WORDS.sensitivitySet, 105), centred(level, 117),
+      parts: [{ op: 'chrome' }, font('body'), centred(ONE_WORDS.sensitivitySet, 105), centred(word, 117),
         font('ok'), text(ONE_WORDS.ok, { in: [HALF, HALF] }, 201)],
     }],
   });
@@ -466,9 +467,10 @@ function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedS
     optionsScreen(tour),
     picker('Screen Sensitivity', ONE_WORDS.sensitivityTitle,
       [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_5_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)], SCAN_38, [TAG_HEADER, HEADER]],
-      SENSITIVITY.map(([word, writes]) => ({ word, step: owns(CLICK, k(0x3f, writes), to(`Sensitivity ${word}`)) })), sensitivityButtons, 'item',
+      SENSITIVITY.map(([level, writes], i) => ({ word: ONE_WORDS.sensitivityLevels[i] as string, step: owns(CLICK, k(0x3f, writes), to(`Sensitivity ${level}`)) })),
+      sensitivityButtons, 'item',
       'Options'),
-    ...SENSITIVITY.map(([level]) => confirmation(level)),
+    ...SENSITIVITY.map(([level], i) => confirmation(level, ONE_WORDS.sensitivityLevels[i] as string)),
     picker('Year', ONE_WORDS.yearTitle,
       [...ARROWS,
         [TAG_ENTER, owns(TIMER_START, ...yearHead, owns(k(0x77, 3), k(BAND, 0xf776), k(0x07, 0xfff7)), LIGHT_5_ON)],
@@ -584,56 +586,115 @@ export function oneFixedScreenModes(c: Container): number[] {
   });
 }
 
-/** The modes of each look the fixed screens are found by, `oneFixedScreenModes`, the blank screens numbered in mode order. */
+/** The clock's fields as a picker's `0x29` handler selects them, `1F EF00 | field`, by the picker each names. */
+const PICKER_OF_FIELD: Readonly<Record<number, string>> = { [FIELD.year]: 'Year', [FIELD.month]: 'Month', [FIELD.day]: 'Day', [FIELD.hour]: 'Hour', [FIELD.minute]: 'Minute' };
+
+/**
+ * **The modes of each look the fixed screens are found by**, `oneFixedScreenModes`, the blank screens numbered in mode
+ * order: by structure and never by a word they draw, so a configuration in any language is read alike, R94.
+ *
+ * * **Code 9's screen** by the event map.
+ * * **The clock pickers** by tag `0x29`, which the firmware runs as the clock ticks over and no other screen binds: the
+ *   field its handler's list selects, `1F EF00 | field`, names Year, Month, Day, Hour or Minute, and a Day picker is
+ *   named by how many days its pages offer, every page's buttons but its Back.
+ * * **Screen Sensitivity** as the one page screen whose page binds five buttons each sending the touch panel a level,
+ *   `3F F5vv`; **each confirmation** as the screen the button sending its level enters, named by that level,
+ *   `ONE_SENSITIVITY_LEVELS`; and **Options** as the screen its Back enters.
+ * * **Time of Day** as the screen a minute of the Minute picker enters, where that is not Options: on a twenty four
+ *   hour clock a minute sets the clock and goes back to Options, and there is no Time of Day.
+ * * **The blank screens** as the seven modes of one page whose chrome draws only a picture and no title and whose own
+ *   key map binds the arrows, the two handlers and scan 38.
+ *
+ * Until R94 they were found by their English titles, "Options", "Year" and the rest, by "Screen sensitivity is set
+ * to" and the level after it; on the eighteen English compiles and every build of ours the two find the same modes,
+ * `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile only this one finds them.
+ */
 function fixedLooks(c: Container): Map<string, number[]> {
-  const map = characterMap(c);
-  if (map === undefined) throw new ScreenRecordError('the configuration draws no text this can read');
+
   const all = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
   const status = eventMap(c)?.entries.get(DISPLAY_TEST_CODE);
   if (status === undefined) throw new ScreenRecordError(`the event map names no screen for code ${DISPLAY_TEST_CODE}`);
   const found = new Map<string, number[]>();
   const add = (name: string, mode: number): void => { found.set(name, [...(found.get(name) ?? []), mode]); };
   add('LCD Module Failed', status);
-  const words = (address: number): string[] => (screenProgram(c, address) ?? []).flatMap((one) => {
-    const glyphs = textGlyphs(c, one);
-    return glyphs === undefined ? [] : [decode(glyphs, map)];
-  });
+
+  // What a binding runs, its own instruction or the list it calls, and the mode it enters, if any.
+  const body = (entry: { opcode: number; operand: number }): readonly { opcode: number; operand: number }[] =>
+    (entry.opcode === ACTION_LIST_INDEX_OPCODE ? lists[entry.operand] ?? [] : [entry]);
+  const entered = (entry: { opcode: number; operand: number }): number | undefined =>
+    body(entry).find((one) => one.opcode === ENTER_OPCODE)?.operand;
+  const pageList = (mode: number, page = 0) => taggedList(c, all[mode]?.pages[page]?.list ?? 0)?.entries ?? [];
+
+  const sensitivity: number[] = [];
   all.forEach((record, mode) => {
     if (mode === status || record.pages.length === 0) return;
+
+    // A clock picker, by the field its `0x29` handler selects.
+    const clock = record.entries.find((one) => one.tag === TAG_CLOCK);
+    if (clock !== undefined) {
+      const field = body(clock).find((one) => one.opcode === BAND && (one.operand & 0xff00) === 0xef00)?.operand;
+      const picker = field === undefined ? undefined : PICKER_OF_FIELD[field & 0xff];
+      if (picker === 'Day') add(`Day ${record.pages.reduce((sum, _, p) => sum + pageList(mode, p).length - 1, 0)}`, mode);
+      else if (picker !== undefined) add(picker, mode);
+      return;
+    }
+
+    // Screen Sensitivity: one page whose five buttons each send the touch panel a level.
+    const levels = pageList(mode).filter((entry) => body(entry).some((one) => one.opcode === SENSITIVITY_OPCODE && (one.operand & 0xff00) === SENSITIVITY_BAND));
+    if (record.pages.length === 1 && levels.length === SENSITIVITY.length) {
+      sensitivity.push(mode);
+      return;
+    }
+
+    // A blank screen: its one picture, or the fill a background made one is, section 425, and no title.
     const first = screenProgram(c, (record.pages[0] as { program: number }).program) ?? [];
     const call = first.find((one) => one.opcode === SCREEN_CALL);
     const chromeProgram = call === undefined ? undefined : screenProgram(c, call.targets[0] as number);
     if (chromeProgram === undefined) return;
-    const titled = chromeProgram.find((one) => (one.opcode === SCREEN_TEXT_AT || one.opcode === SCREEN_TEXT_INLINE)
+    const titled = chromeProgram.some((one) => (one.opcode === SCREEN_TEXT_AT || one.opcode === SCREEN_TEXT_INLINE)
       && one.operands[0] === TITLE_AT[0] && one.operands[1] === TITLE_AT[1]);
-    const title = titled === undefined ? undefined : decode(textGlyphs(c, titled) as Uint8Array, map);
-    const page = words((record.pages[0] as { program: number }).program);
-    if (title === undefined) {
-      const at = page.indexOf('Screen sensitivity is set to');
-      if (at >= 0) add(`Sensitivity ${page[at + 1]}`, mode);
-      const tags = record.entries.map((one) => one.tag).sort((a, b) => a - b).join(',');
-      // Its one picture, or the fill a background made one is, section 425.
-      const drawn = chromeProgram[0]?.opcode;
-      const bare = first.length === 2 && chromeProgram.length === 3 && (drawn === SCREEN_DRAW_IMAGE || drawn === SCREEN_FILL);
-      if (bare && record.pages.length === 1 && tags === [TAG_ENTER, TAG_LEAVE, press(38), press(46), press(47)].join(',')) {
-        add('blank', mode);
-      }
-      return;
+    const tags = record.entries.map((one) => one.tag).sort((a, b) => a - b).join(',');
+    const drawn = chromeProgram[0]?.opcode;
+    const bare = first.length === 2 && chromeProgram.length === 3 && (drawn === SCREEN_DRAW_IMAGE || drawn === SCREEN_FILL);
+    if (!titled && bare && record.pages.length === 1 && tags === [TAG_ENTER, TAG_LEAVE, press(38), press(46), press(47)].join(',')) {
+      add('blank', mode);
     }
-    if (title === 'Day') {
-      const last = words((record.pages[record.pages.length - 1] as { program: number }).program);
-      const days = [28, 29, 30, 31].find((d) => last.includes(String(d)) && !last.includes(String(d + 1)));
-      if (days !== undefined) add(`Day ${days}`, mode);
-      return;
-    }
-    // A screen's English title, which is its name: the words this reader finds Logitech's screens and ours by.
-    if (['Options', 'Screen Sensitivity', 'Year', 'Month', 'Hour', 'Minute', 'Time of Day'].includes(title)) add(title, mode);
   });
+
+  // Screen Sensitivity's buttons name its confirmations by the level each sends, and its Back enters Options.
+  for (const mode of sensitivity) {
+    add('Screen Sensitivity', mode);
+    for (const entry of pageList(mode)) {
+      const sent = body(entry).find((one) => one.opcode === SENSITIVITY_OPCODE && (one.operand & 0xff00) === SENSITIVITY_BAND)?.operand;
+      const to = entered(entry);
+      if (to === undefined) continue;
+      const level = sent === undefined ? undefined : SENSITIVITY.find(([, writes]) => writes === sent);
+      if (sent !== undefined && level === undefined) throw new ScreenRecordError(`Screen Sensitivity sends level 0x${sent.toString(16)}, which is none of the five`);
+      add(level === undefined ? 'Options' : `Sensitivity ${level[0]}`, to);
+    }
+  }
+
+  // Time of Day: where the first minute, scan 48, goes, where that is not Options.
+  const minute = found.get('Minute') ?? [];
+  const options = found.get('Options') ?? [];
+  if (minute.length === 1) {
+    const first = pageList(minute[0] as number).find((entry) => entry.tag === press(FIRST_BLOCK));
+    const to = first === undefined ? undefined : entered(first);
+    if (to !== undefined && !options.includes(to)) add('Time of Day', to);
+  }
+
   const blanks = found.get('blank') ?? [];
   if (blanks.length !== 7) throw new ScreenRecordError(`the configuration holds ${blanks.length} blank screens of this look, not 7`);
   blanks.forEach((mode, i) => found.set(`Blank ${i + 1}`, [mode]));
+
   return found;
+
 }
+
+/** The instruction that sends the touch panel a level, `3F F5vv`, its band in the operand's high byte. */
+const SENSITIVITY_OPCODE = 0x3f;
+const SENSITIVITY_BAND = 0xf500;
 
 /**
  * The clock's hours by the Hour picker's look, read off a configuration: four pages of hours on a twenty four hour clock,
