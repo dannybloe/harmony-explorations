@@ -176,7 +176,11 @@ wherever it sat, so a block opening with a gap gave no frame at all: 411 records
 infrared record of one Harmony 350 configuration. It skips a leading gap and still closes the frame on a
 later one.[^s266] In practice **one reading is returned rather than two**: 257 of 257 biphase records
 give exactly one, and no record reads both as a biphase frame and as a pulse distance one, 0 of
-3838.[^s266] One set of timings accounts for every record of each family, 105 of 105 `Magnavox 13 Bit`,
+3838.[^s266] That count is over the records stored as duration blocks; a Harmony 525's class 5 body,
+spelled out of its symbol table as its player does, is outside it, and 6 of the 107 records of one such
+configuration read both ways: 13 bit biphase codes at half cells of 880 microseconds, the RC5 family, which
+the pulse distance reading takes for frames of 9 to 12 bits worth `0x10`, `0x80` and `0x400`, so three
+different codes read as one number there.[^r-class5-both] One set of timings accounts for every record of each family, 105 of 105 `Magnavox 13 Bit`,
 65 of 65 `Microsoft 30 Bit` and 56 of 56 `Kreatel IP 22 Bit`, and all 226 rebuild their own pulses byte
 for byte.[^s266] `Microsoft 30 Bit` reads the polarity the other way up, which is RC-6's own
 convention.[^s266]
@@ -326,6 +330,7 @@ off a stored train instead of off a definition.[^s231]
 [^s133]: Measured in configurations. [Section 133](../../docs/findings.md#s133)
 [^s163]: Measured in configurations. [Section 163](../../docs/findings.md#s163)
 [^s164]: Measured in configurations. [Section 164](../../docs/findings.md#s164)
+[^r-class5-both]: Measured in configurations. Every record of two Harmony 525 configurations spelled out through its symbol table and read by both readers: 139 of the first's 200 and 6 of the second's 107 read as one pulse distance frame, and the second's 6 read as a biphase frame too.
 [^t-irframe]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
 [^s161]: Measured in configurations. [Section 161](../../docs/findings.md#s161)
 [^s133b]: Stated by Logitech, by their service. [Section 133](../../docs/findings.md#s133)

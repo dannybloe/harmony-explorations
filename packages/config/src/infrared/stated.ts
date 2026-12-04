@@ -560,8 +560,10 @@ function recordReadings(c: Container, record: number): CodeReading[] {
 /**
  * **Every way a block's first frame reads**: as a frame whose bit is the length of a flash or a pause,
  * `framesOfPulses`, where it reads exactly one way, and otherwise as every row of the rhythm table at `periodNs`
- * whose own encoder gives the frame back word for word, `rowReading` and `pulseRowReading`. No record reads both ways,
- * `reference/infrared/frames.md`, so the order decides nothing, but for one case: a code its family sends as fields of
+ * whose own encoder gives the frame back word for word, `rowReading` and `pulseRowReading`. No record stored as a
+ * duration block reads both ways, `reference/infrared/frames.md`, so there the order decides nothing; a Harmony 525's
+ * class 5 body spelled out is outside that, and 6 of one configuration's records are RC5 biphase codes this reads by
+ * the frame reader's misreading, three codes as one number, the same page. Otherwise the order decides only one case: a code its family sends as fields of
  * other widths, which the frame reader reads as one frame through the separator, reads as its fields where a row reads
  * it so, `fieldReadings`. A block whose first frame is one of two it sends reads as both, `blockFrameValues`.
  *
