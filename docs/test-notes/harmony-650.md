@@ -1126,7 +1126,8 @@ The returned record is now `adopted/h650.json`, the one before it beside it as `
 and `check-record.ts --adopted h650` answers **holds**. The unit holds `h650-learned-held.json`'s build, without the
 learned device. **Found on the way**: on the fast route `write-config.ts` takes a run that never read the whole
 configuration back for an unfinished one and builds again at its stamp, saying it "erased flash and never read the
-configuration back", which the fast route never does by design.
+configuration back", which the fast route never does by design. Corrected after this run: `stoppedAfterErase` in
+`packages/remote/src/stamp.ts` counts a run whose every written block read back as finished.
 
 ## Where the 650's work is planned
 

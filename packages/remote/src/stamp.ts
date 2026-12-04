@@ -41,6 +41,11 @@ export function stampForWrite(bytes: Uint8Array, when: Date): { bytes: Uint8Arra
 /**
  * Whether a write journal records a run that erased flash and never read its configuration back.
  *
+ * **A run is read back in one of two ways**: the full sequence reads the whole configuration back, and the fast route
+ * of a sync through an adoption record reads back each block it wrote and never the whole, by design. Either finished
+ * run is no reason to build again at its stamp; until the second was counted, every fast run looked unfinished to the
+ * next, which then rebuilt at that run's stamp and reported it as a rerun of a write that had finished.
+ *
  * **This is what keeps "rerun it with the same arguments" true now that a write stamps.** A run that
  * stops part way leaves its blocks holding either its own bytes or erased flash, and the rerun
  * recognises that state only against the same bytes. A fresh stamp would differ from them in the
@@ -49,5 +54,7 @@ export function stampForWrite(bytes: Uint8Array, when: Date): { bytes: Uint8Arra
  * anything, and a rerun after such a journal writes that file as it is.
  */
 export function stoppedAfterErase(journal: string): boolean {
-  return /^erasing 0x/m.test(journal) && !/reads back byte for byte identical/.test(journal);
+  return /^erasing 0x/m.test(journal)
+    && !/reads back byte for byte identical/.test(journal)
+    && !/every block written read back byte for byte as written/.test(journal);
 }

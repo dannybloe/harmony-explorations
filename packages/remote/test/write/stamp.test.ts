@@ -40,6 +40,9 @@ test('only a run that erased and never read its configuration back makes the nex
     assert.equal(stoppedAfterErase(erased), true);
     assert.equal(stoppedAfterErase(`${erased}the whole configuration reads back byte for byte `
       + 'identical to the file.\n'), false);
+    // The fast route reads back each block it wrote and never the whole configuration; that run finished too.
+    assert.equal(stoppedAfterErase(`${erased}every block written read back byte for byte as written, so the `
+      + 'configuration is not read back whole\n'), false);
     assert.equal(stoppedAfterErase(`${head}dry run: nothing was written.\n`), false);
     assert.equal(stoppedAfterErase(`${head}reading 0x30000 off the remote to compare\n`), false);
   });
