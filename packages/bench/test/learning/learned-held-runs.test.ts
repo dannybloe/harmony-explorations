@@ -1,0 +1,542 @@
+/**
+ * **A learned code with a held part repeats its last frame while the key is held**, on a Harmony 650 and a Harmony
+ * 300: the KPN box's Channel Up, learned off the box's own remote, given the held run of decision 61 ("A held key
+ * repeats the capture's last frame"), synced to each bench unit through its adoption record and held down for about
+ * two seconds on the infrared monitor, then pressed once briefly. One file for both, since the change is one change to
+ * each unit's learned Channel Up document and the run is one bench test of both, `UNITS`.
+ *
+ * **What was run.** The lab's `work/learned-650/h650-learned-held.json` and `work/learned-300/h300-learned-held.json`,
+ * each the unit's learned Channel Up document, `h650-learned-channel-up.json` and `h300-learned-channel-up.json`, with
+ * the KPN's ChannelUp made again by `recipe.codeOfCapture` from the same kept capture, so that it now carries a held
+ * run. On the 650 that is not the document the unit held last, which was `h650-learned-key.json`, the same learned code
+ * on TV kijken's keys; the run presses the KPN's Channel Up in device mode, which both documents give the learned
+ * code. Each build the sync wrote is kept beside its document as `.built.bin`, with the sync's journals. The bench test
+ * `irtests/done/learned-channel-up-held.json`, "Harmony 650 and 300, a learned Channel Up held down": on each unit, the
+ * KPN's device mode, Channel Up held about two seconds, then Channel Up once, briefly. Its steps name no expectation,
+ * so the run judged nothing; it still holds the presses the monitor split the frames into, held below as filed.
+ *
+ * **What it measured, each against something independent of it.**
+ *
+ * 1. **The document holds the capture's code with its held part**: the KPN's ChannelUp is `recipe.codeOfCapture` of
+ *    the unit's kept learn, a first run of the capture's 137 flashes and pauses closing on the pause before its last
+ *    frame, 85342 microseconds on the 650's and 85341 on the 300's, and a held run of that last frame, 33 flashes and
+ *    pauses, and the same pause. Nothing else of the document differs from the one before, whose code closed on 50 ms
+ *    and held nothing.
+ * 2. **The document built again is the file the sync wrote**, byte for byte, at the moment its committed journal
+ *    states, 958833 bytes on the 650 and 149787 on the 300. The 650's build takes about twenty seconds, so that half
+ *    is in the slow tier.
+ * 3. **The build holds one record the build before did not**, the KPN's ChannelUp, now with a held block. Every
+ *    infrared record of both builds is compared by what it holds, and exactly one differs. It is class 1 at the
+ *    capture's carrier with one pointer group; its first block's words read back as the first run and its held
+ *    block's as the held run, through the codec's own reader of a block; the build before held no held block there.
+ * 4. **Device mode's Channel Up sends that record**, walked by each family's model of the remote: on the 650 the KPN's
+ *    code 14 by `takeovermodel.ts`, on the 300 its code 13 by `filemodel.ts`.
+ * 5. **The hold heard 25 frames on each unit and the brief press 6**, from the monitor's log, a second file written by
+ *    another path than the run: every frame inside its step, no silence over 89 ms inside either, and each frame
+ *    starting within 1.1 ms of the held part's length, 100.0 ms, after the one before, as the held block played over
+ *    and over predicts; the receiver states a silence to the millisecond. From the first flash to the last the hold
+ *    lasted 2412 ms on the 650 and 2411 ms on the 300, the brief press 513 and 516 ms. Every frame is named from its
+ *    pulses against the unit's build alone, as the learned record or as nothing, a frame heard broken: on the 650 the
+ *    hold 13 whole and 12 broken, the brief press 4 and 2, its first frame broken; on the 300 the hold 18 whole and 7
+ *    broken, the brief press 5 and 1. The steps around them, each unit's first, hold no frame, so the log's 62 frames
+ *    of the run are these four steps'.
+ *
+ * **The prediction**, the bench test's description and `reference/infrared/sending.md`, "What a learned key sends
+ * while it is held": held about two seconds, the four frames of the press and then the repeat about every 100 ms,
+ * about twenty frames in all, with no gap of 200 ms or more; pressed briefly, the four frames and at most one repeat.
+ * Measured: the hold as predicted on both, 25 frames; the brief press 6 frames on both, the four and two repeats. No
+ * file records how long the key was down, so this file says nothing of why.
+ *
+ * **The control**: the same key with the code before, which has no held block, in each unit's earlier run of it,
+ * "Harmony 650, the KPN's Channel Up learned off its own remote" and the 300's twin: every press four frames, three
+ * presses on the 650 and four on the 300, the code sent once a press whatever the hold.
+ *
+ * **What would have falsified it**: a hold that sent the four frames and went silent, which is the old record or a
+ * player that does not take the held block; a silence of 200 ms or more inside the hold; a frame named as any other
+ * code of the build; a second record differing between the builds.
+ *
+ * **What this does not show**: whether the KPN box obeys the repeat, since the box was not watched; why a brief press
+ * sent two repeats; the other models, whose players are not measured holding a learned code. **Which architectures**:
+ * the Harmony 650 on application 0.2 and the European Harmony 300 on 1.4.0, one unit and one run each.
+ *
+ * **Sources checked first**: the units' test notes and the learned Channel Up runs tests of each,
+ * `harmony-600-650-700/learned-channel-up-runs.test.ts` and `harmony-300-350/learned-channel-up-runs.test.ts`, whose
+ * helpers for a run, a build and the monitor's log this uses; decision 61 and `packages/config/test/recipe/learning.test.ts`
+ * for the held run; `reference/infrared/sending.md` for what a held key sends. Logitech's client was not consulted: the
+ * question is what a configuration of ours does on a remote.
+ *
+ * The documents carry the setup and no account; this file asserts equalities, counts and names.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+
+import { buildFromRecipe, parse, recipe, type Container } from '@freeharmony-sdk/config/node';
+import {
+  irBlockWords,
+  irCarrier,
+  irClass,
+  irGroupCount,
+  irGroups,
+  irHeaderPointers,
+  mergedIntervals,
+  pulsesOfWords,
+} from '@freeharmony-sdk/config/internal';
+import * as lab from '@freeharmony-sdk/lab';
+import type { LearnCapture } from '@freeharmony-sdk/usb/write';
+
+import {
+  builtOf,
+  codesOfFrame,
+  documentOf,
+  framesOfStep,
+  lengthOf,
+  loggedFrames,
+  pressesOf,
+  runOf,
+  startsOf,
+  text,
+  walkedCodes,
+  type LoggedFrame,
+} from '../harmony-600-650-700/runs650.ts';
+import { Remote, type Key, type Send } from '../harmony-300-350/filemodel.ts';
+
+const RUN = 'learned_held_run';
+const LOG = 'learned_held_monitor_log';
+
+/** A silence longer than this before a frame starts another press, a fifth of a second. */
+const BETWEEN_PRESSES_US = 200_000;
+
+/** How far a frame's start may fall from the held part's length after the one before: the receiver's millisecond. */
+const PERIOD_SLACK_US = 1100;
+
+/** The closing pause `codeOfCapture` gives a code with no held run, in microseconds. */
+const CLOSING_PAUSE_US = 50_000;
+
+/** What one step of the run heard, from the log, by the unit's build. */
+interface Heard {
+  readonly frames: number;
+  /** From the first flash of the first frame to the last flash of the last, in milliseconds, by the receiver. */
+  readonly spanMs: number;
+  /** Every silence before a frame after the first, as the receiver stated it, sorted. */
+  readonly gaps: readonly number[];
+  readonly whole: number;
+  readonly broken: number;
+  /** Whether the first frame is the record's opening frame, by the build alone. */
+  readonly opens: boolean;
+  /** The presses the run's own record split the step into, as filed. */
+  readonly recorded: number;
+}
+
+/** One unit's half of the run: its lab files, where its steps are, and what each claim measured on it. */
+interface Unit {
+  readonly model: string;
+  readonly document: string;
+  readonly before: string;
+  readonly learn: string;
+  /** The place of the KPN's ChannelUp in both builds, `group.code`. */
+  readonly learned: string;
+  /** The last pause of the kept capture as the code holds it. */
+  readonly pauseUs: number;
+  readonly stamp: string;
+  readonly bytes: number;
+  readonly slowBuild: boolean;
+  readonly groups: readonly number[];
+  /** The family's walk of device mode's Channel Up on a build. */
+  readonly walk: (c: Container) => readonly (readonly string[])[];
+  readonly walked: readonly (readonly string[])[];
+  /** The run's step that held Channel Up and the one that pressed it briefly, with their instructions. */
+  readonly heldStep: number;
+  readonly briefStep: number;
+  readonly instructions: readonly [string, string];
+  readonly held: Heard;
+  readonly brief: Heard;
+  /** The unit's earlier run of the same key with the code before: its run, its log and the step pressing it. */
+  readonly earlier: {
+    readonly run: string;
+    readonly log: string;
+    readonly step: number;
+    readonly presses: readonly number[];
+  };
+}
+
+/** The 300's key names, at the scan codes `reference/remotes/harmony-300/keys.md` gives them. */
+const SCANS_300: Readonly<Record<string, number>> = {
+  VcrAux: 4,
+  ChannelUp: 55,
+};
+
+/** The 300's device key for the KPN and its Channel Up, walked from the start up by the family's model. */
+function walk300(c: Container): string[][] {
+
+  const remote = new Remote(c, (key: Key) => (typeof key === 'number' ? key : SCANS_300[key]!));
+  const code = (one: Send): string => `${one.group}.${one.code}`;
+
+  assert.deepEqual(remote.start(), [], 'the start up sends nothing');
+
+  return [
+    remote.act({ short: 'VcrAux' }).map(code),
+    remote.act({ press: 'ChannelUp' }).map(code),
+  ];
+
+}
+
+/** The 650's Devices, KPN and Channel Up, walked by the takeover's model. */
+function walk650(c: Container): string[][] {
+  return walkedCodes(c, [{
+    keys: ['Devices', 'KPN', 'Channel Up'],
+    presses: [{
+      device: 'KPN',
+      key: 'ChannelUp',
+    }],
+  }]).map((step) => [...step.sent]);
+}
+
+const UNITS: readonly Unit[] = [
+  {
+    model: 'Harmony 650',
+    document: 'h650_learned_held_document',
+    before: 'h650_learned_channel_up_document',
+    learn: 'h650_learn_kpn_channel_up_run',
+    learned: '3.14',
+    pauseUs: 85342,
+    stamp: '2026-12-04T10:07:42',
+    bytes: 958833,
+    slowBuild: true,
+    groups: [66, 65, 120, 39, 12, 57],
+    walk: walk650,
+    walked: [['3.14']],
+    heldStep: 1,
+    briefStep: 2,
+    instructions: [
+      'Devices → KPN → hold Channel Up about two seconds',
+      'Channel Up once, briefly',
+    ],
+    held: {
+      frames: 25,
+      spanMs: 2412,
+      gaps: [85000, 86000],
+      whole: 13,
+      broken: 12,
+      opens: true,
+      recorded: 21,
+    },
+    brief: {
+      frames: 6,
+      spanMs: 513,
+      gaps: [85000, 86000],
+      whole: 4,
+      broken: 2,
+      opens: false,
+      recorded: 3,
+    },
+    earlier: {
+      run: 'h650_learned_channel_up_run',
+      log: 'h650_learned_channel_up_monitor_log',
+      step: 1,
+      presses: [4, 4, 4],
+    },
+  },
+  {
+    model: 'Harmony 300',
+    document: 'h300_learned_held_document',
+    before: 'h300_learned_channel_up_document',
+    learn: 'h300_learn_kpn_channel_up_run',
+    learned: '3.13',
+    pauseUs: 85341,
+    stamp: '2026-12-04T10:22:09',
+    bytes: 149787,
+    slowBuild: false,
+    groups: [51, 51, 47, 45, 63, 47, 5, 26],
+    walk: walk300,
+    walked: [[], ['3.13']],
+    heldStep: 4,
+    briefStep: 5,
+    instructions: [
+      'VCR/Aux (bottom right device key) → hold Channel Up about two seconds',
+      'Channel Up once, briefly',
+    ],
+    held: {
+      frames: 25,
+      spanMs: 2411,
+      gaps: [85000, 86000, 87000, 89000],
+      whole: 18,
+      broken: 7,
+      opens: true,
+      recorded: 14,
+    },
+    brief: {
+      frames: 6,
+      spanMs: 516,
+      gaps: [86000, 88000],
+      whole: 5,
+      broken: 1,
+      opens: true,
+      recorded: 3,
+    },
+    earlier: {
+      run: 'h300_learned_channel_up_run',
+      log: 'h300_learned_channel_up_monitor_log',
+      step: 1,
+      presses: [4, 4, 4, 4],
+    },
+  },
+];
+
+/** The part of a document read here: each device's name and the commands it states, and the rest as data. */
+interface Document {
+  readonly devices: {
+    readonly name: string;
+    commands?: Record<string, { code?: Record<string, unknown> }>;
+  }[];
+}
+
+/** A learned code as the document holds it. */
+interface LearnedCode {
+  readonly learned: readonly number[];
+  readonly held?: readonly number[];
+  readonly periodNs: number;
+  readonly source: string;
+}
+
+/** One infrared record as what it holds: its class, carrier, count of pointer groups and every block's words. */
+interface HeldRecord {
+  readonly class: number | undefined;
+  readonly periodNs: number | undefined;
+  readonly groups: number;
+  readonly blocks: readonly (readonly number[] | null)[];
+}
+
+/** Every record of every infrared group of a build, by group and place, as what it holds. */
+function heldRecords(c: Container): HeldRecord[][] {
+  return (irGroups(c) ?? []).map((group) => group.addresses.map((address) => ({
+    class: irClass(c, address),
+    periodNs: irCarrier(c, address)?.periodNs,
+    groups: irGroupCount(c, address),
+    blocks: irHeaderPointers(c, address).map((pointer) => (pointer === 0 ? null : irBlockWords(c, pointer) ?? null)),
+  })));
+}
+
+/** A block's words read back as flashes and pauses: words of one kind side by side one interval, the end dropped. */
+function durationsOf(words: readonly number[]): number[] {
+  return mergedIntervals(pulsesOfWords(words)).map((one) => one.us);
+}
+
+/** A unit's kept capture, as its learn run filed it. */
+const keptCapture = (unit: Unit): LearnCapture => (JSON.parse(text(unit.learn)) as { capture: LearnCapture }).capture;
+
+/** The KPN's ChannelUp of a document. */
+function channelUpOf(name: string): LearnedCode {
+
+  const document = documentOf(name) as unknown as Document;
+  const kpn = document.devices.find((one) => one.name === 'KPN');
+
+  return kpn?.commands?.['ChannelUp']?.code as unknown as LearnedCode;
+
+}
+
+/** The committed write's journal beside a unit's document: the one whose command line ends in the flag. */
+function journal(unit: Unit): string {
+
+  const document = lab.imagePath(unit.document)!;
+  const found = readdirSync(dirname(document))
+    .filter((one) => one.startsWith(`${basename(document)}.sync-`))
+    .map((one) => readFileSync(join(dirname(document), one), 'utf8'))
+    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
+
+  assert.equal(found.length, 1, 'one committed write');
+
+  return found[0]!;
+
+}
+
+/** What one step heard, measured from the log against the unit's build. */
+function heardIn(unit: Unit, at: number): Heard & { readonly periods: readonly number[] } {
+
+  const run = runOf(RUN);
+  const frames = framesOfStep(loggedFrames(LOG), run, at);
+  const built = builtOf(unit.document);
+  const named = frames.map((frame) => codesOfFrame(built, frame, true));
+  const starts = startsOf(frames);
+  const last = frames.at(-1)!;
+
+  return {
+    frames: frames.length,
+    spanMs: Math.round((starts.at(-1)! + lengthOf(last.pulses)) / 1000),
+    gaps: [...new Set(frames.slice(1).map((frame) => frame.gapUs!))].sort((a, b) => a - b),
+    whole: named.filter((codes) => isDeepStrictEqual(codes, [unit.learned])).length,
+    broken: named.filter((codes) => codes.length === 0).length,
+    opens: isDeepStrictEqual(codesOfFrame(built, frames[0]!), [unit.learned]),
+    recorded: run.steps[at]!.presses.length,
+    periods: starts.slice(1).map((start, k) => start - starts[k]!),
+  };
+
+}
+
+for (const unit of UNITS) {
+
+  test(`${unit.model}: the document gives the KPN's ChannelUp the kept capture's code with its held part, the last frame and the pause before it, and differs from the one before in nothing else`,
+    lab.skipUnless(unit.document, unit.before, unit.learn), () => {
+
+      const kept = keptCapture(unit);
+      const code = channelUpOf(unit.document);
+      const was = channelUpOf(unit.before);
+
+      // The toolkit's own code of the capture, word for word.
+      assert.deepEqual(code, recipe.codeOfCapture(kept));
+      assert.equal(kept.durations.length, 137);
+
+      // The first run is the capture closing on the pause before its last frame; the held run is that frame and pause.
+      const lastFrame = kept.durations.slice(-33);
+
+      assert.deepEqual(code.learned, [...kept.durations, unit.pauseUs]);
+      assert.deepEqual(code.held, [...lastFrame, unit.pauseUs]);
+      assert.equal(kept.durations.at(-34), unit.pauseUs);
+
+      // The code before was the same capture closing on 50 ms, with no held run.
+      assert.deepEqual(was.learned, [...kept.durations, CLOSING_PAUSE_US]);
+      assert.equal(was.held, undefined);
+
+      // With the KPN's ChannelUp taken out of both, the two documents are the same.
+      const without = (name: string): Document => {
+
+        const copy = structuredClone(documentOf(name)) as unknown as Document;
+        delete copy.devices.find((one) => one.name === 'KPN')!.commands!['ChannelUp'];
+
+        return copy;
+
+      };
+
+      assert.deepEqual(without(unit.document), without(unit.before));
+
+    });
+
+  const buildSkip = lab.skipUnless(unit.document);
+
+  test(`${unit.model}: the document built again is the file the unit was given, byte for byte, at the moment its journal states`,
+    unit.slowBuild ? lab.needing(buildSkip, lab.slow()) : buildSkip, () => {
+
+      const stamp = /stamped (\S+)/.exec(journal(unit))?.[1];
+      assert.equal(stamp, unit.stamp);
+
+      const built = buildFromRecipe(JSON.parse(text(unit.document)), { builtAt: stamp });
+      assert.equal(built.kind, 'configuration');
+
+      const bytes = (built as { bytes: Uint8Array }).bytes;
+      const written = builtOf(unit.document);
+
+      assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(written))], [unit.bytes, true]);
+
+    });
+
+  test(`${unit.model}: the build has one record the build before did not, the KPN's ChannelUp, its first block the first run and its held block the held run`,
+    lab.skipUnless(unit.document, unit.before), () => {
+
+      const now = heldRecords(parse(builtOf(unit.document)));
+      const was = heldRecords(parse(builtOf(unit.before)));
+
+      assert.deepEqual(now.map((group) => group.length), unit.groups);
+      assert.deepEqual(was.map((group) => group.length), unit.groups);
+
+      const differing = now.flatMap((group, g) => group
+        .map((record, r) => [g, r, record] as const)
+        .filter(([, r, record]) => !isDeepStrictEqual(record, was[g]![r]))
+        .map(([at, r]) => `${at}.${r}`));
+
+      assert.deepEqual(differing, [unit.learned]);
+
+      // Class 1 at the code's carrier, one pointer group, a first block and a held block, read back as the two runs.
+      const code = channelUpOf(unit.document);
+      const [group, place] = unit.learned.split('.').map(Number) as [number, number];
+      const record = now[group]![place]!;
+
+      assert.equal(record.class, 1);
+      assert.equal(record.periodNs, code.periodNs);
+      assert.equal(record.groups, 1);
+      assert.deepEqual(durationsOf(record.blocks[0]!), code.learned);
+      assert.deepEqual(durationsOf(record.blocks[1]!), code.held);
+      assert.equal(record.blocks[2], null);
+
+      // The build before held the first block alone.
+      assert.deepEqual(was[group]![place]!.blocks.slice(1), [null, null]);
+
+    });
+
+  test(`${unit.model}: device mode's Channel Up sends the KPN's ChannelUp, the learned record`,
+    lab.skipUnless(unit.document), () => {
+
+      assert.deepEqual(unit.walk(parse(builtOf(unit.document))), unit.walked);
+
+    });
+
+  test(`${unit.model}: held, ${unit.held.frames} frames, each starting the held part's 100 ms after the one before; pressed briefly, ${unit.brief.frames}; each frame the learned record or heard broken`,
+    lab.skipUnless(unit.document, RUN, LOG), () => {
+
+      const run = runOf(RUN);
+
+      assert.deepEqual([unit.heldStep, unit.briefStep].map((at) => run.steps[at]!.instruction), unit.instructions);
+
+      // The steps name no expectation, so the run judged nothing.
+      assert.deepEqual(run.steps.map((step) => step.expect), run.steps.map(() => []));
+      assert.deepEqual(run.steps.flatMap((step) => step.verdicts), []);
+
+      const held = heardIn(unit, unit.heldStep);
+      const brief = heardIn(unit, unit.briefStep);
+
+      // One press each by the silence between frames, which never passes 89 ms inside either.
+      for (const at of [unit.heldStep, unit.briefStep]) {
+        assert.equal(pressesOf(framesOfStep(loggedFrames(LOG), run, at), BETWEEN_PRESSES_US).length, 1);
+      }
+
+      const { periods: heldPeriods, ...heldMeasured } = held;
+      const { periods: briefPeriods, ...briefMeasured } = brief;
+
+      assert.deepEqual(heldMeasured, unit.held);
+      assert.deepEqual(briefMeasured, unit.brief);
+
+      // Every frame starts the held part's length after the one before, to the receiver's millisecond.
+      const period = lengthOf(channelUpOf(unit.document).held!.map((us, k) => ({
+        mark: k % 2 === 0,
+        us,
+      })));
+      const off = [...heldPeriods, ...briefPeriods].map((us) => Math.abs(us - period));
+
+      assert.equal(Math.round(period / 100), 1000);
+      assert.ok(off.every((us) => us <= PERIOD_SLACK_US), `periods off by ${off.join(', ')} microseconds`);
+
+    });
+
+}
+
+test('the run\'s steps around the four hold no frame, and the log holds 62 frames inside the run, all of the four',
+  lab.skipUnless(RUN, LOG), () => {
+
+    const run = runOf(RUN);
+    const log = loggedFrames(LOG);
+    const inside = run.steps.map((_, at) => framesOfStep(log, run, at).length);
+
+    assert.deepEqual(inside, [0, 25, 6, 0, 25, 6]);
+
+    const started = Date.parse(run.startedAt);
+    const ended = Date.parse(run.endedAt!);
+
+    assert.equal(log.filter((frame) => Date.parse(frame.at) >= started && Date.parse(frame.at) < ended).length, 62);
+
+  });
+
+for (const unit of UNITS) {
+
+  test(`${unit.model}: the control, the same key with the code before, which has no held block, sent four frames a press in the unit's earlier run`,
+    lab.skipUnless(unit.before, unit.earlier.run, unit.earlier.log), () => {
+
+      const frames: LoggedFrame[] = framesOfStep(loggedFrames(unit.earlier.log), runOf(unit.earlier.run), unit.earlier.step);
+      const presses = pressesOf(frames, BETWEEN_PRESSES_US);
+
+      assert.deepEqual(presses.map((press) => press.length), unit.earlier.presses);
+      assert.equal(channelUpOf(unit.before).held, undefined);
+
+    });
+
+}

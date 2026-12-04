@@ -441,6 +441,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 11, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts",
+    title: "the build the unit was given is taken over as Old TV, learned, Acme X1 of type 1, its keys and screen sending its codes, and finished as learned/0 with its three commands",
+    bench: ["docs/test-notes/harmony-650.md#a-device-made-of-learned-codes-4-december-2026", "packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts"],
+  },
+  {
     requirement: 12, models: "every",
     test: "packages/config/test/recipe/toolkitchanges.test.ts",
     title: "on both references a device renamed follows it into every field that names it, and renamed back is the document before",

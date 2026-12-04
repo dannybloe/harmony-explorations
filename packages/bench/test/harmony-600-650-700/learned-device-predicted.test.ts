@@ -1,6 +1,6 @@
 /**
  * The bench test of a device the catalogue does not know, made of codes the Harmony 650 learned, "Harmony 650, a device
- * made of learned codes", `irtests/learned-device-650.json`, held against the infrared monitor's naming before the run:
+ * made of learned codes", `irtests/done/learned-device-650.json`, held against the infrared monitor's naming before the run:
  * whether a press of each of its three codes can meet its step's expectation at all.
  *
  * **What the files are.** The lab's `work/learned-650/h650-learned-device.json` is the 650's held Channel Up document
@@ -18,8 +18,8 @@
  * Denon's Mute from the same log, frames 16 to 18, three frames of 99 flashes and pauses, heard while it learned
  * `reads/20261130T180217Z-h650-learn.json`; and the KPN's Mute from `reads/20261201T1008Z-ir-monitor.jsonl`, frames 10
  * to 13, the four frames `learned-mute-predicted.test.ts` holds too. They stand in for the 650's own sending, which no run
- * has heard yet: the 650 plays what its receiver measured, which sits within the monitor's tolerance of what the Flirc
- * heard of the original.
+ * had heard when this was written: the 650 plays what its receiver measured, which sits within the monitor's tolerance
+ * of what the Flirc heard of the original.
  *
  * **What is claimed.** Through the monitor's own line reader and its naming from the preview build alone, the opening
  * frame of each press is the opening frame of Old TV's code for it, the LG's Mute code 1, the Denon's code 2 and the
@@ -28,7 +28,7 @@
  * Old TV was added, the learned Channel Up's, names none of the frames as Old TV's.
  *
  * **What it does not show**: what the remote sends, and whether a takeover of what it holds returns Old TV as learned.
- * Those are the run's.
+ * Those are the run's, `learned-device-runs.test.ts`.
  *
  * **Which architectures**: architecture 14, the Harmony 650 alone.
  */

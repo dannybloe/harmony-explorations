@@ -540,7 +540,7 @@ this configuration.
 
 ## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
 
-The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+The bench test `packages/bench/irtests/done/every-remote-learns-channel-up.json`, "Every learning remote learning the
 KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
 held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
 the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
@@ -565,3 +565,32 @@ places and part at flash 11, 308 microseconds in the 650's and 625 in this one; 
 pauses in the same time. Press 1 here is the 650's form. The 33 form is the one the 600's press 2 of its first learn
 caught, `reads/20261201T161528Z-h600-learn-2.json`, which agrees with this kept code, and so does the 350's press 1 of
 the same bench test. So the KPN box's remote sends its Channel Up in two forms; why is not measured. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## A learned Channel Up held down, 4 December 2026
+
+The lab's `work/learned-300/h300-learned-held.json` is the unit's learned Channel Up document,
+`work/learned-300/h300-learned-channel-up.json`, the one it held, with the KPN's ChannelUp made again by `codeOfCapture`
+from the same kept capture, `reads/20261201T164724Z-h300-learn-run.json`, so that it carries the held run of decision
+61: the capture's last frame, 33 flashes and pauses, and the pause before it, 85341 microseconds, a repeat every 100.0
+ms. Synced through the adoption record with `file-family-sync.ts --adopted h300`: built to 149787 bytes, written whole,
+149783 read back identical, the end marker the remote does not serve left out, restarted. The unit holds this
+configuration.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-held.json`, "Harmony 650 and 300, a learned Channel Up held
+down", the 300's half after the 650's, pointed at the Flirc; run
+`reads/20261204T092055Z-ir-test-harmony-650-and-300-a-learned-channel-up-held-down.json`, frames in
+`reads/20261204T0657Z-ir-monitor.jsonl`. The steps name no expectation, so the run judged nothing; its record still
+lists the presses the monitor split the frames into, 14 and 3.
+
+| step | heard, by the receiver |
+|---|---|
+| VCR/Aux, Channel Up held about two seconds | 25 frames over 2411 ms, every silence 85 to 89 ms, each frame starting 99.0 to 100.3 ms after the one before; 18 named as the learned record by the build, 7 heard broken, the first frame whole |
+| Channel Up once, briefly | 6 frames over 516 ms, silences of 86 and 88 ms; 5 whole, 1 broken, the first frame whole |
+
+**Settled**: the 300 on 1.4.0 plays a learned code's held block again and again while the key is held, at the held
+part's rhythm. With the code before, which had no held block, every press of the same key in the run of 3 December
+was four frames. **Measured against the prediction**: the hold as predicted, about twenty frames predicted and 25
+heard; the brief press 6 frames, the four and two repeats, where at most one repeat was predicted, as on the 650. No
+file records how long the key was down, so why is not known. Held by
+`packages/bench/test/learning/learned-held-runs.test.ts`, which also builds the document again to the bytes the sync
+wrote and finds exactly one infrared record changed, the KPN's ChannelUp, now with a held block.

@@ -423,7 +423,7 @@ split that press in two; the monitor's log holds it as one press of four frames.
 
 ## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
 
-The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+The bench test `packages/bench/irtests/done/every-remote-learns-channel-up.json`, "Every learning remote learning the
 KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
 held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
 the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the

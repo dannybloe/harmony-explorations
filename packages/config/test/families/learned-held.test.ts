@@ -28,10 +28,11 @@
  *    frame's first pause moved from one cell to two, so its last two frames are unlike, builds the same record with no
  *    held block, its first block closing on the 50 milliseconds a code with no held run closes on.
  *
- * **What is not claimed**: what a remote sends from the held block while the key is down, which no bench run has
- * measured for a learned code. The firmware reading is that a record's held block repeats for as long as the key is
- * down, `reference/infrared/sending.md`; on the Harmony 665's 0.5 that player is not read, and the Harmony Touch builds
- * a learned code from its first run alone and ignores a held run.
+ * **What is not claimed**: what a remote sends from the held block while the key is down. The firmware reading is that
+ * a record's held block repeats for as long as the key is down, `reference/infrared/sending.md`, and a run on a Harmony
+ * 650 and a Harmony 300 heard it so with a learned code, `packages/bench/test/learning/learned-held-runs.test.ts`; on
+ * the Harmony 665's 0.5 that player is not read, and the Harmony Touch builds a learned code from its first run alone
+ * and ignores a held run.
  *
  * **Which architectures**: the builds of the Harmony 600, 650 and 700's family, the Harmony One's and the Harmony 300
  * and 350's, each run on one model's reference.

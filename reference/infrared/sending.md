@@ -115,8 +115,16 @@ of one press cannot show what a key sends as it comes up.[^d61]
 
 This rule is this project's own: Logitech's client sends a learned code to Logitech's analysis service, which
 answers with a catalogue code whose family's definition supplies the first, held and release parts, and keeps a code
-it does not recognise as one run.[^d61] **What a remote sends from a learned code's held block while the key is held
-is not measured** on any model, nor whether a device obeys a repeat built so[^unchecked]; the Harmony 665's 0.5 record
+it does not recognise as one run.[^d61]
+
+**A Harmony 650 on 0.2 and a Harmony 300 on 1.4.0 play a learned code's held part again and again while the key is
+held**, each repeat starting the held part's length after the one before, about 100 ms for a set top box's code: held
+about two seconds, the code's four frames and then its last frame over and over, 25 frames on each. The same key with
+a code of no held part sent its four frames once a press.[^t-learned-held-runs] This page said what a remote sends
+from a learned code's held block while the key is held was not measured<!--superseded--> until a run on those two
+models. A brief press on both sent the four frames and two repeats; how long the key was down is not recorded, so the
+count of repeats a tap sends is not settled[^unchecked]. Whether a device obeys a repeat built so is not
+checked[^unchecked], nor the other models' players with a learned held part[^unchecked]; the Harmony 665's 0.5 record
 player is not read[^unchecked]. The Harmony Touch builds a learned code from its first part alone, as one repeat
 sequence, and what it sends while the key is held is not checked[^unchecked].
 
@@ -421,5 +429,6 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^d61]: Chosen by this project. [Decision 61](../../docs/decisions.md#d61)
 [^t-learned-held]: Measured on a unit. [The test](../../packages/config/test/recipe/learning.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
+[^t-learned-held-runs]: Measured on a unit. [The test](../../packages/bench/test/learning/learned-held-runs.test.ts)
 [^t-650-repeat-count-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)

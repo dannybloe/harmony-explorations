@@ -173,6 +173,13 @@ back as the infrared monitor heard them[^r-650-learn]; the session is
 [its own](usb.md#learning-a-code)[^t-learn]. This said learning on a 650 was not checked<!--superseded--> until the first learns
 on a unit.
 
+**A learned code plays as it was learned, and a held one repeats**: a learned code with a held part, held down, sends
+its frames and then its last frame over and over at the original remote's rhythm,
+[what a learned key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^t-learned-held-runs].
+**A device the catalogue does not know, made only of learned codes**, its definition marked learned, plays them from
+its device mode keys and its screen, and the configuration holding it is read back as a learned device with its maker,
+model and kind[^t-650-learned-device].
+
 ## Not checked
 
 * The device limit the remote enforces, if any, beyond the eight Logitech compiles[^unchecked].
@@ -229,4 +236,6 @@ on a unit.
 [^s345b]: Measured in configurations. [Section 345](../../../docs/findings.md#s345)
 [^s340d]: Measured on a unit. [Section 340](../../../docs/findings.md#s340)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^t-learned-held-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-runs.test.ts)
+[^t-650-learned-device]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts)
 [^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning LG, Denon, Panasonic and KPN codes from their own remotes, each kept capture read back as the code the infrared monitor heard from the same press.

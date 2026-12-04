@@ -74,6 +74,8 @@ reader serves it once it is told where the reports' sequence starts, [learning a
 Its setup guide says nothing of learning, **and it has the receiver**: a 300 on 1.4.0 learns through this library, a
 code learned off a device's original remote agreeing with a Harmony 650's capture of the same key.[^r-300-learn] This said whether
 it carries the receiver was not checked<!--superseded--> until a learn on a unit.
+A learned code with a held part, held down, sends its frames and then its last frame over and over at the original
+remote's rhythm, [what a learned key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^t-learned-held-runs].
 
 ## Not checked
 
@@ -93,4 +95,5 @@ it carries the receiver was not checked<!--superseded--> until a learn on a unit
 [^t-harmony-350-slots-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_slots.py)
 [^t-noscreen-favourites]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^t-learned-held-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-runs.test.ts)
 [^r-300-learn]: Measured on a unit. A Harmony 300 on 1.4.0 learning a KPN code from the box's own remote over the file protocol, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 1 microsecond.

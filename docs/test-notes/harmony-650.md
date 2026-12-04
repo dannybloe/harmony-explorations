@@ -1022,7 +1022,7 @@ known. The script stays for when it happens again; the 665 was not run.
 
 ## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
 
-The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+The bench test `packages/bench/irtests/done/every-remote-learns-channel-up.json`, "Every learning remote learning the
 KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
 held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
 the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
@@ -1032,6 +1032,67 @@ This unit's learn, `reads/20261204T085356Z-h650-learn-run.json` with its two ses
 skin 72: press 1, 71 learn reports, 137 flashes and pauses in four frames, and press 2, 58 learn reports, 103 in three,
 both at 56291 Hz, agree, and press 2, the shorter, is kept. Against this unit's own earlier kept capture of the same key,
 `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`, the first frames within 5 microseconds. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## A learned Channel Up held down, 4 December 2026
+
+The lab's `work/learned-650/h650-learned-held.json` is the learned Channel Up document, `h650-learned-channel-up.json`,
+with the KPN's ChannelUp made again by `codeOfCapture` from the same kept capture,
+`reads/20261201T122219Z-h650-learn-run.json`, so that it carries the held run of decision 61: the capture's last
+frame, 33 flashes and pauses, and the pause before it, 85342 microseconds, a repeat every 100.0 ms. It is not the
+document the unit held last, `h650-learned-key.json`, which also put the learned code on TV kijken's keys; the run
+presses the KPN's Channel Up in device mode, which both give the learned code. Synced through the adoption record:
+a clean dry run, then the commit, 958833 bytes, the whole configuration read back identical, restarted.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-held.json`, "Harmony 650 and 300, a learned Channel Up held
+down", the 650's half first, pointed at the Flirc; run
+`reads/20261204T092055Z-ir-test-harmony-650-and-300-a-learned-channel-up-held-down.json`, frames in
+`reads/20261204T0657Z-ir-monitor.jsonl`. The steps name no expectation, so the run judged nothing; its record still
+lists the presses the monitor split the frames into, 21 and 3.
+
+| step | heard, by the receiver |
+|---|---|
+| Devices, KPN, Channel Up held about two seconds | 25 frames over 2412 ms, every silence 85 or 86 ms, each frame starting 99.2 to 101.0 ms after the one before; 13 named as the learned record by the build, 12 heard broken, the first frame whole |
+| Channel Up once, briefly | 6 frames over 513 ms, the same silences; 4 whole, 2 broken, the first frame broken |
+
+**Settled**: the 650 on 0.2 plays a learned code's held block again and again while the key is held, at the held
+part's rhythm, and a held key no longer sends the four frames once. With the code before, which had no held block,
+every press of the same key in the run of 1 December was four frames. **Measured against the prediction**: the hold
+as predicted, about twenty frames predicted and 25 heard; the brief press 6 frames, the four and two repeats, where
+at most one repeat was predicted. No file records how long the key was down, so why is not known. The broken frames
+are the shapes "The KPN's 56 kHz frames the Flirc hears broken" describes. The hold is frames 195 to 219 of the log:
+the receiver's silence before frame 195 is 49 seconds and every silence after it up to frame 219 is 85 or 86 ms; a
+grouping by the host's clock that starts at frame 200 leaves out the press's own first frames. Held by
+`packages/bench/test/learning/learned-held-runs.test.ts`, which also builds the document again to the bytes the sync
+wrote and finds exactly one infrared record changed, the KPN's ChannelUp, now with a held block.
+
+## A device made of learned codes, 4 December 2026
+
+The lab's `work/learned-650/h650-learned-device.json` is the held Channel Up document above with one device added
+through the toolkit, `learnedDevice` and `addDevice`: Old TV, maker Acme, model X1, a television, power by one toggle,
+a power on delay of 3.5 seconds, its three codes this unit's own filed learns made into codes by `codeOfCapture`:
+Power Toggle the KPN box's Mute, Mute the LG television's Mute, Volume Up the Denon receiver's Mute. Synced through the
+adoption record on the fast route: a clean dry run, then the commit, 982749 bytes, every block read back as written,
+restarted. The unit holds this configuration.
+
+Bench test `packages/bench/irtests/done/learned-device-650.json`, "Harmony 650, a device made of learned codes", run
+`reads/20261204T093451Z-ir-test-harmony-650-a-device-made-of-learned-codes.json`, pointed at the Flirc, frames in the
+same monitor log. Every verdict held:
+
+| step | heard |
+|---|---|
+| Devices, Old TV, Mute | the LG's NEC Mute and 22 repeat frames, named Old TV's code 1, heard at 13.19 s; five of the repeats came after the next step was marked started |
+| Volume Up | the Denon's Mute, five frames, named Old TV's code 2, heard at 17.26 s |
+| Power Toggle on the screen | the KPN's Mute, six frames, named Old TV's code 3 and code 0, the same capture kept a second time for the device's power, heard at 21.63 s |
+| Channel Up | nothing, as predicted: Old TV has no Channel Up |
+| Devices, KPN, Channel Down | the KPN definition's ChannelDown, heard at 37.23 s |
+
+A takeover of the build the sync wrote, which every block's read back shows is what the unit holds, reads our record
+as Old TV learned, Acme X1 of type 1, and finishes it as `learned/0`, source learned, with PowerToggle, VolumeMute and
+VolumeUp kept as read off the configuration. **Settled**: a device the catalogue does not know, made of codes the 650
+learned off original remotes, is built, written to the 650, sent from its device mode keys and screen, and read back
+as learned. Held by `packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts`, which judges every verdict
+again with the bench's judge, Old TV's also on presses named afresh from the preview build alone, and holds that each
+of Old TV's expectations fails on the other steps' presses. The devices themselves were not watched.
 
 ## Where the 650's work is planned
 
