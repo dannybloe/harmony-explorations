@@ -1,0 +1,67 @@
+{
+  "name": "Harmony One, Help in an activity",
+  "summary": "Help pressed in TV kijken, Muziek and Film kijken: the attempt, the questions, No and Yes, and Help on a question.",
+  "description": "On the spare Harmony One holding its test setup built with every activity's help, the one-test reference built with activityHelp true, synced through its adoption record with --fast. Predicted, from the build as read back: every help screen is titled with the activity's name, in the look of the power off help, Yes on the left key below the screen and No on the right. TV kijken: Help shows 'Attemping to fix the problem...' (Logitech's spelling) and sends the LG TV's power on, the Denon's power on, the LG TV's HDMI 1 and the Denon's CBL/SAT, then 'Did that fix the problem? If not, the remote will ask you questions to help correct the problem.'. No: 'Is the KPN on?', nothing sent, the KPN's power being a toggle. No: the KPN's power code once, 'Now is the KPN on?'. Yes: 'Did that fix the problem?'. No: 'Is the LG TV on?', its power on sent on entering. Yes: 'Is the Denon on?', its power on sent on entering. Yes: 'Is the LG TV set to the HDMI 1 input?', HDMI 1 sent on entering. Yes: 'Is the Denon set to the CBL/SAT input?', CBL/SAT sent on entering. Yes: back to TV kijken's own screen, nothing sent. Muziek: every command of its start toggles, so Help shows the attempt and sends nothing, then 'Did that fix the problem?'; Yes: back to Muziek's screen. Film kijken: Help sends the Plasma's power on, the Denon's power on, the Plasma's HDMI 2 and the Denon's Media Player, then 'Did that fix the problem?'; No: 'Is the Kodi on?', nothing sent; Help: back to Film kijken's screen, nothing sent. Under every question the picture of the activity's start up screen. Nothing is judged by the monitor beyond the codes; what each screen shows is checked by eye. If Help in an activity shows the power off help titled PowerOff, or nothing, the build on the remote is not the one with the help and the run stops there.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off"
+    },
+    {
+      "instruction": "Activities, TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Activities, Muziek, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Activities, Film kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "Off"
+    }
+  ]
+}

@@ -91,6 +91,13 @@ export const ONE_ENGLISH: OneWords = {
   helpIfNot: 'If not, the remote will ask you questions to help correct the problem.',
   helpIsOff: (device) => `Is the ${device} off?`,
   helpNowOff: (device) => `Now is the ${device} off?`,
+  helpIsOn: (device) => `Is the ${device} on?`,
+  helpNowOn: (device) => `Now is the ${device} on?`,
+  helpIsSet: (device, input) => `Is the ${device} set to the ${input} input?`,
+  helpNowSet: (device, input) => `Now is the ${device} set to the ${input} input?`,
+  helpIsAt: (device, value) => `Is the ${device} set to ${value}?`,
+  helpNowAt: (device, value) => `Now is the ${device} set to ${value}?`,
+  helpEnsureOn: (device) => `Ensure the ${device} is on.`,
   tourAnotherActivity: [
     'To select another Activity,', 'simply press the Activities', 'button.', 'Press the right arrow to', 'continue.',
   ],

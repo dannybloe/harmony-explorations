@@ -128,8 +128,13 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
     letters: drawnLetters(recipe, oneDrawing(sources.archive)),
   });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
+  // Every activity's own help only where the sources ask for it, `RecipeSources.activityHelp` true: on the Harmony One it
+  // is built on request until it has run on a remote, so a document builds as it did before it was built.
   return composeSetup(asLaidOut(recipe, skin), {
-    donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
+    donor: donor.bytes,
+    builtAt: sources.builtAt,
+    ...(sources.archive === undefined ? {} : { archive: sources.archive }),
+    ...(sources.activityHelp === true ? { activityHelp: true } : {}),
   }).bytes;
 }
 

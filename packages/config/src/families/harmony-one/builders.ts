@@ -142,8 +142,15 @@ import { buildOneActivityMenu, describeOneActivityMenu, withOneActivityMenu } fr
 import { buildOneDevicePages, describeOneDevicePages, withOneDevicePages } from './devicepages.ts';
 import { buildOneDeviceLists, describeOneDeviceLists, withOneDeviceLists } from './devicelists.ts';
 import { buildOneActivityScreenSet, describeOneActivityScreens, withOneActivityScreenSet } from './activityscreens.ts';
-import { buildOneHelpScreens, describeOneHelpScreens, withOneHelpChain, withOneHelpScreens } from './helpscreens.ts';
-import type { ComposedBuildersOptions, ComposedDeviceNote } from '../family.ts';
+import {
+  buildOneHelpScreens,
+  describeOneHelpScreens,
+  withOneActivityHelp,
+  withOneActivityHelpRebuilt,
+  withOneHelpChain,
+  withOneHelpScreens,
+} from './helpscreens.ts';
+import type { ComposedActivityHelp, ComposedBuildersOptions, ComposedDeviceNote } from '../family.ts';
 import { buildOneWiring, describeOneWiring } from './wiring.ts';
 import { ONE_STATE_TABLES } from './statetables.ts';
 import { withCentredPadLabels } from './centring.ts';
@@ -236,11 +243,20 @@ const SCREENS: Readonly<Record<ScreenBuilt, (c: Container) => ScreenBuild>> = {
     return { ...d, layout: withOneClockHeader(layout, buildOneClockHeader(c, d.spec), d.place) };
   },
   // The chain as the configuration holds it. On the composed path the composed devices' screens are added first,
-  // `withOneHelpChain`, so what this describes there, and what the attribution describes, is the whole chain.
+  // `withOneHelpChain`, so what this describes there, and what the attribution describes, is the whole chain. Then
+  // every activity's own chain, each one at a time where it sits, `withOneActivityHelpRebuilt`: none on a configuration
+  // whose activities were not given their help.
   'help screens': (c) => {
     const layout = takeApart(c);
     const d = describeOneHelpScreens(c, layout);
-    return { ...d, layout: withOneHelpScreens(layout, buildOneHelpScreens(c, d.spec), d.place) };
+    const off = layOutContainer(withOneHelpScreens(layout, buildOneHelpScreens(c, d.spec), d.place)).container;
+    const activities = withOneActivityHelpRebuilt(off);
+    return {
+      described: new Set([...d.described, ...activities.described]),
+      structure: new Set([...d.structure, ...activities.structure]),
+      regions: [...d.regions, ...activities.regions],
+      layout: takeApart(activities.container),
+    };
   },
   // The menu as the configuration holds it: on the composed path every row was put on by building the menu again,
   // `withOneActivityMenuRow`, so this rebuilds the same bytes, and the attribution describes it the same way.
@@ -326,14 +342,18 @@ function building<T>(what: OneBuilt, run: () => T): T {
  * length in our letters). The pictures are not among them, `ONE_REBUILT`: named, they are passed over.
  */
 export function withOneBuilders(
-  c: Container, composed: readonly ComposedDeviceNote[] = [], parts: readonly OneBuilt[] = ONE_REBUILT,
+  c: Container,
+  composed: readonly ComposedDeviceNote[] = [],
+  parts: readonly OneBuilt[] = ONE_REBUILT,
+  activityHelp?: ComposedActivityHelp,
 ): { container: Container; built: OneBuilt[] } {
   let out = c;
   for (const what of SCREEN_BUILT) {
     if (!parts.includes(what)) continue;
-    // The help screens grow by the composed devices' questions, `withOneHelpChain`; every other set is described
-    // and rebuilt where it sits.
-    out = building(what, () => (what === 'help screens' ? withOneHelpChain(out, composed)
+    // The help screens grow by the composed devices' questions, `withOneHelpChain`, and by every activity's own help
+    // where it is asked for, `withOneActivityHelp`, the activities' chains already there rebuilt first; every other set
+    // is described and rebuilt where it sits.
+    out = building(what, () => (what === 'help screens' ? withAllHelp(out, composed, activityHelp)
       : layOutContainer(SCREENS[what](out).layout).container));
   }
   if (parts.includes('wiring')) {
@@ -357,6 +377,24 @@ export function withOneBuilders(
 }
 
 /**
+ * The help screens on the composed path: the power off help with the composed devices' questions, every activity's
+ * chain the configuration holds built again where it sits, and a chain for every activity `activityHelp` names, after
+ * the activity screens' start up screens whose pictures its questions draw were laid out by the activity composer.
+ */
+function withAllHelp(
+  c: Container,
+  composed: readonly ComposedDeviceNote[],
+  activityHelp: ComposedActivityHelp | undefined,
+): Container {
+
+  const held = withOneActivityHelpRebuilt(withOneHelpChain(c, composed)).container;
+  if (activityHelp === undefined) return held;
+
+  return withOneActivityHelp(held, activityHelp.activities, activityHelp.names).container;
+
+}
+
+/**
  * `Family.composedBuilders` for the One family: the welcome tour and the Remote Assistant left out first unless the
  * choice keeps them, `withoutTourAndAssistant`, section 421, and then every builder, `withOneBuilders`,
  * so each describes the configuration as it will be: Options in its one page, no tour for the tour's builder to read
@@ -371,7 +409,7 @@ export function withOneComposedBuilders(
   // already, so neither step runs on it, section 435.
   const ours = options.donorOfOurs === true;
   const start = choices.welcomeTour || ours ? c : building('tour and Remote Assistant', () => withoutTourAndAssistant(c).container);
-  const built = withOneBuilders(start, composed);
+  const built = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
   if (choices.logitechPictures || ours) return built;
   const container = building('pictures', () => withOnePictures(built.container, choices).container);
   return { container, built: [...built.built, 'pictures'] };

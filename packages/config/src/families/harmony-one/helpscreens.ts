@@ -9,9 +9,12 @@
  * not, the remote will ask you questions to help correct the problem." and, on No, one device at a time: "Is the
  * Denon AVR-X4800H off?"; No sends that device's power off again and asks "Now is the Denon AVR-X4800H off?", and
  * No there sends it again and asks the first question again, until Yes; Yes goes on to "Did that fix the
- * problem?", whose No goes on to the next device. Yes on any "Did that fix the problem?" leaves help. An activity's
- * own help, titled with the activity's name and asking whether each device is on and set to its input, is the same
- * kind of screen and is not built here.
+ * problem?", whose No goes on to the next device. Yes on any "Did that fix the problem?" leaves help. **An activity's
+ * own help**, Help pressed while the activity runs, is the same chain of the same template titled with the activity's
+ * name, asking whether each device is on and set to its input and sending the activity's start again where the power
+ * off help sends the off, every way out entering the activity's working screen: read on every activity of Logitech's
+ * compiles, `oneActivityHelpChains` and `describeOneActivityHelp`, and built, on request, by `withOneActivityHelp`
+ * further down.
  *
  * **The screens, per configuration of n devices in the chain**, measured on the eighteen English compiles: the
  * attempt screen, the "If not" question, and per device four, its first question ("Is"), the question after a
@@ -59,14 +62,19 @@
  * are each one paragraph flowed by the same wrap.
  *
  * English only; skin 54 and the European skin 59. The Harmony One alone, the One family's; the Harmony 600,
- * 650 and 700 are the four slot family, whose help is not built anywhere yet, requirement R44.
+ * 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`, requirement R44.
  * Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece } from '../../assembly/frame.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { parse } from '../../container/gspm.ts';
-import { modePages, modeRecords, pageListCopies, stateRecords, taggedList } from '../../container/sections.ts';
+import { HANDLER_TAG_ENTER, handlerSets, modePages, modeRecords, pageListCopies, stateRecords, taggedList } from '../../container/sections.ts';
+import { valueMaps } from '../../container/valuemap.ts';
+import { ENTER_MODE } from '../../inventory/instructions.ts';
+import { activityBindings, caseQueued } from '../../inventory/activities.ts';
+import { describeActivityHelp, withHandlerEntry } from '../../shared/activityhelp.ts';
+import { oneValueMapRoles } from './caseprograms.ts';
 import {
   SCREEN_CALL, SCREEN_DRAW_IMAGE, SCREEN_END, SCREEN_FILL, SCREEN_RETURN, SCREEN_SELECT_FONT, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE,
   type ScreenInstruction, screenProgram,
@@ -92,7 +100,7 @@ import {
 } from './hitpages.ts';
 import {
   ARROWS, BAND, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, type Part, type Step, TAG_ENTER,
-  TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, TITLE_AT, type TemplateScreen, type TemplateScreensDescribed,
+  TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, TITLE_AT, n, type TemplateScreen, type TemplateScreensDescribed,
   type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens, font as fontPart, k,
   joinLines, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, wrapLines, wrapped, wrapsWithin,
 } from './screentemplate.ts';
@@ -168,24 +176,64 @@ const QUESTION_START = named(TIMER_START, 'question timer');
 const QUESTION_CANCEL = named(TIMER_CANCEL, 'question timer');
 const ATTEMPT_START = named(TIMER_START, 'attempt timer');
 const ATTEMPT_CANCEL = named(TIMER_CANCEL, 'attempt timer');
+/** The timer an activity's "Ensure the Kodi is on." screen starts and cancels, another than the questions'. */
+const ENSURE_START = named(TIMER_START, 'ensure timer');
+const ENSURE_CANCEL = named(TIMER_CANCEL, 'ensure timer');
 const LEAVES = named(MAP, 'map');
+/**
+ * **What leaves an activity's help**: the enter of the activity's working screen, bound straight to Help on every
+ * question and run by every touch area that leaves, where the power off help runs the value map, `LEAVES`.
+ */
+const TO_WORKING = named(ENTER, 'mode working');
 /** The enter of the screen named `screen`, whose mode is that screen's. */
 const to = (screen: string): Step => named(ENTER, `mode ${screen}`);
-/** Device `i`'s power off lists, `count` of them, in its order. */
+/** Device `i`'s power off lists, `count` of them, in its order; on an activity's help, question `i`'s sends. */
 const offLists = (i: number, count: number): Step[] => Array.from({ length: count }, (_, k) => named(LIST, `off ${i} ${k}`));
+/** What question `i` sends, unasked or on No: its lists, and the wait after them where it has one, `HelpDevice.wait`. */
+const sendsOf = (one: HelpDevice, i: number): Step[] => [
+  ...offLists(i, one.offLists),
+  ...(one.wait === true ? [named(n(0x7c, 'pause'), `wait ${i}`)] : []),
+];
 
-/** A question's own key map: the arrows swallowed, its handlers, Help's value map, and the header handler. */
-function questionOwn(enter: Step, leave: Step): Entry[] {
-  return [...ARROWS, [TAG_ENTER, enter], [TAG_LEAVE, leave], [HELP_KEY, LEAVES], [TAG_HEADER, HEADER]];
+/**
+ * **Which help a chain is**: the power off help, titled "PowerOff" and asking whether each device is off, or an
+ * activity's own, titled with the activity's name and asking whether each device is on and set to its input. The two
+ * are one template on Logitech's compiles but for these words and what leaves help, `leavesOf`; findings section 415
+ * for the power off help, and `reference/architectures/harmony-one/compiler.md`, "An activity's help", for an
+ * activity's.
+ */
+export interface HelpChainKind {
+  /** The chrome's title on every screen of the chain. */
+  readonly title: string;
+  /** What each question asks: whether the device is off, or whether it is on or set to its input. */
+  readonly asks: 'off' | 'on';
 }
 
-/** A question screen: its chrome titled "PowerOff", its words above the picture, "Yes" and "No" below it. */
-function question(name: string, own: readonly Entry[], no: Step, yes: Step, words: readonly HelpPart[]): HelpScreen {
+/** The power off help's kind, the one every configuration holds. */
+export const POWER_OFF_HELP: HelpChainKind = { title: HELP_TITLE, asks: 'off' };
+
+/** What leaves a chain of `kind`, bound to Help on every question and run by every touch area that leaves. */
+const leavesOf = (kind: HelpChainKind): Step => (kind.asks === 'off' ? LEAVES : TO_WORKING);
+
+/** A question's own key map: the arrows swallowed, its handlers, Help bound to what leaves, and the header handler. */
+function questionOwn(enter: Step, leave: Step, leaves: Step = LEAVES): Entry[] {
+  return [...ARROWS, [TAG_ENTER, enter], [TAG_LEAVE, leave], [HELP_KEY, leaves], [TAG_HEADER, HEADER]];
+}
+
+/** A question screen: its chrome titled `title`, its words above the picture, "Yes" and "No" below it. */
+function question(
+  name: string,
+  own: readonly Entry[],
+  no: Step,
+  yes: Step,
+  words: readonly HelpPart[],
+  title: string = HELP_TITLE,
+): HelpScreen {
   return {
     name,
     own,
     // The chrome's count font is never selected on a screen of one page, so the title role stands in for it.
-    chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
+    chrome: chrome<HelpScreenFont>(title, 1, { title: 'title', count: 'title' }),
     pages: [{
       list: [[NO, no], [YES, yes]],
       parts: [{ op: 'chrome' }, font('body'), ...words, font('ok'), leftHalf(ONE_WORDS.yes, KEYS_Y), rightHalf(ONE_WORDS.no, KEYS_Y),
@@ -226,9 +274,33 @@ export interface HelpDevice {
   resend: boolean;
   /**
    * How many lists the device's power off is sent as: one on 79 of the 80 chain entries of the eighteen English
-   * compiles, two on `compiled_protocols_2`'s Samsung DVD. Each is a list of the configuration's, named by index.
+   * compiles, two on `compiled_protocols_2`'s Samsung DVD. Each is a list of the configuration's, named by index. On
+   * an activity's help, how many lists the question sends: its device's power on, or each step of its input.
    */
   offLists: number;
+  /**
+   * On an activity's help, the input the question asks about, "Is the Sony TV set to the HDMI 2 input?", where the
+   * question is about an input rather than the device's power; absent on every question of the power off help.
+   */
+  input?: string;
+  /**
+   * On an activity's help, where the question names a state of the catalogue's and its value rather than an input, "Is
+   * the TV Screen set to HDMI1?", as Logitech's compiler asks where the catalogue reaches an input through states of the
+   * device's own: the state's name joined to the device's is `name`, its value `input`, and the question carries no
+   * "input". Logitech's form only: a configuration of ours asks one question per input in the document's words.
+   */
+  state?: true;
+  /**
+   * On an activity's help, a device the activity switches on with no power command: one screen, "Ensure the Kodi is
+   * on.", with OK alone, which sends nothing and goes on to the next question, in place of the four. Logitech's form
+   * only: a configuration of ours asks nothing about such a device, as the Harmony 600, 650 and 700's do not.
+   */
+  ensure?: true;
+  /**
+   * On an activity's help, a wait after the question's sends, a `0x7C` of the configuration's, wherever they are sent:
+   * Logitech's compiler puts the device's wait after an input there, as the activity's start has it.
+   */
+  wait?: true;
 }
 
 /** The screen a household with no device to turn off gets beside the attempt screen, `harvest_one_families_1`. */
@@ -240,6 +312,17 @@ export const NOTHING_LINE = 'Nothing to do';
  * letters on all eighteen English compiles and into lines of its own in ours.
  */
 export const helpFixedRows = (): readonly string[] => [ATTEMPT_LINE, attemptText(), fixedText(), ifNotText(), NOTHING_LINE];
+
+/**
+ * The two questions a device's screens ask, "Is" and "Now is": the power off help whether it is off, an activity's
+ * whether it is on, or set to the input or the state's value the question names.
+ */
+function askedWords(one: HelpDevice, kind: HelpChainKind): { is: string; now: string } {
+  if (kind.asks === 'off') return { is: ONE_WORDS.helpIsOff(one.name), now: ONE_WORDS.helpNowOff(one.name) };
+  if (one.input === undefined) return { is: ONE_WORDS.helpIsOn(one.name), now: ONE_WORDS.helpNowOn(one.name) };
+  if (one.state === true) return { is: ONE_WORDS.helpIsAt(one.name, one.input), now: ONE_WORDS.helpNowAt(one.name, one.input) };
+  return { is: ONE_WORDS.helpIsSet(one.name, one.input), now: ONE_WORDS.helpNowSet(one.name, one.input) };
+}
 
 /**
  * The template's screens for a chain asking about `devices`, in the order a description lists them: the attempt
@@ -255,14 +338,18 @@ export const helpFixedRows = (): readonly string[] => [ATTEMPT_LINE, attemptText
  * television and a set top box, link and send exactly so, by the list each touch area and handler runs; its words are
  * Dutch, so its bytes are not rebuilt here.
  */
-export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
+export function helpScreens(devices: readonly HelpDevice[], kind: HelpChainKind = POWER_OFF_HELP): HelpScreen[] {
+  const { title } = kind;
+  const leaves = leavesOf(kind);
+  const leaveHelp = tap(leaves);
+  const words = (one: HelpDevice): { is: string; now: string } => askedWords(one, kind);
   // The first line a block of its own centred on y 43, so in our letters it breaks into two lines around it.
   const attemptParts: HelpPart[] = [{ op: 'chrome' }, font('body'), block([ATTEMPT_LINE], ATTEMPT_Y),
     block([attemptText()], ATTEMPT_CENTRE), picture(...ATTEMPT_PICTURE)];
   const attempt = (enter: Step, leave: Step): HelpScreen => ({
     name: ATTEMPT_SCREEN,
     own: [...ARROWS, [TAG_ENTER, enter], [TAG_LEAVE, leave], [TAG_HEADER, HEADER]],
-    chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
+    chrome: chrome<HelpScreenFont>(title, 1, { title: 'title', count: 'title' }),
     pages: [{ list: [], parts: attemptParts }],
   });
   // The attempt screen that sends nothing: on entering, the three second timer and then its own; on leaving, its own
@@ -273,6 +360,8 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   // No device: nothing to resend and no question to ask, so "Nothing to do" is the other screen. `harvest_one_families_1`
   // alone, one compile.
   if (devices.length === 0) {
+    // An activity with nothing to ask gets no help at all, so no chain of that kind is ever empty.
+    if (kind.asks !== 'off') throw new ScreenRecordError(`an activity's help asks about no device: ${title}`);
     // "Nothing to do" starts the questions' timer and lights channel 7, and switches it off through the off list the
     // other screens build.
     return [attemptSendingNothing(), {
@@ -291,31 +380,50 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   const names = devices.map((_, i) => helpScreenNames(i));
   // A chain none of whose devices is sent unasked has the attempt screen that sends nothing and no "If not" question,
   // and its timer goes on to the first device, as Logitech's one such compile does; why it leaves the question out is
-  // not read.
-  const opening: HelpScreen[] = resent === 0 ? [attemptSendingNothing()] : [
+  // not read. An activity's help keeps the "If not" question whatever it resends, the attempt screen then sending
+  // nothing: a choice of ours, since every activity's chain on Logitech's compiles resends something, and the shape that
+  // sends nothing would need a three second timer and a list of its own per activity to reach the first question.
+  const opening: HelpScreen[] = resent === 0 && kind.asks === 'off' ? [attemptSendingNothing()] : [
     // The power off lists of every device resent unasked, in the chain's order, then the "If not" question entered.
-    attempt(owns(SEVEN, ...devices.flatMap((one, i) => (one.resend ? offLists(i, one.offLists) : [])), to(IF_NOT_SCREEN), ATTEMPT_START),
+    attempt(owns(SEVEN, ...devices.flatMap((one, i) => (one.resend ? sendsOf(one, i) : [])), to(IF_NOT_SCREEN), ATTEMPT_START),
       owns(SEVEN_LIST, ATTEMPT_CANCEL)),
-    question(IF_NOT_SCREEN, questionOwn(owns(ENTER_1, ENTER_2, QUESTION_START, ENTER_1, ENTER_2), owns(SEVEN, SEVEN_LIST, QUESTION_CANCEL, LEAVE_1, LEAVE_2)),
-      tap(SEVEN, SEVEN_LIST, to(names[0]!.first)), LEAVE_HELP, [block(ifNot())]),
+    question(IF_NOT_SCREEN, questionOwn(owns(ENTER_1, ENTER_2, QUESTION_START, ENTER_1, ENTER_2), owns(SEVEN, SEVEN_LIST, QUESTION_CANCEL, LEAVE_1, LEAVE_2), leaves),
+      tap(SEVEN, SEVEN_LIST, to(names[0]!.first)), leaveHelp, [block(ifNot())], title),
   ];
   return [
     ...opening,
-    ...devices.flatMap(({ name, resend, offLists: count }, i) => {
+    ...devices.flatMap((one, i): HelpScreen[] => {
+      const { resend } = one;
       const own = names[i] as HelpScreenNames;
       // The device after this one's first question, or leaving help after the last.
-      const next = i === n - 1 ? LEAVE_HELP : tap(to((names[i + 1] as HelpScreenNames).first));
+      const next = i === n - 1 ? leaveHelp : tap(to((names[i + 1] as HelpScreenNames).first));
+      // A device switched on with no power command: one screen asking the person to see to it, OK going on, which
+      // starts a timer of its own and lights channel 7 as "Nothing to do" does, through the lists the questions light
+      // it by.
+      if (one.ensure === true) {
+        return [{
+          name: own.first,
+          own: questionOwn(owns(ENSURE_START, ENTER_2), owns(ENSURE_CANCEL, LEAVE_2), leaves),
+          chrome: chrome<HelpScreenFont>(title, 1, { title: 'title', count: 'title' }),
+          pages: [{
+            list: [[YES, next]],
+            parts: [{ op: 'chrome' }, font('body'), block([ONE_WORDS.helpEnsureOn(one.name)]), font('ok'),
+              rightHalf(ONE_WORDS.ok, KEYS_Y), picture(...QUESTION_PICTURE)],
+          }],
+        }];
+      }
+      const asks = words(one);
       // Every first question runs a second pair of the remote's lists before the timer, as "If not" does; a device
       // resent unasked is resent again as its first question comes up, its lists between the two pairs. No
       // resends them on every question and goes on to the screen after.
-      const first = owns(ENTER_1, ENTER_2, ...(resend ? offLists(i, count) : []), QUESTION_START, ENTER_1, ENTER_2);
-      const sendAgain = (screen: string): Step => tap(...offLists(i, count), to(screen));
+      const first = owns(ENTER_1, ENTER_2, ...(resend ? sendsOf(one, i) : []), QUESTION_START, ENTER_1, ENTER_2);
+      const sendAgain = (screen: string): Step => tap(...sendsOf(one, i), to(screen));
       const fixed = tap(to(own.fixed));
       return [
-        question(own.first, questionOwn(first, LEAVE_PLAIN), sendAgain(own.now), next, asked(ONE_WORDS.helpIsOff(name))),
-        question(own.now, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.again), fixed, asked(ONE_WORDS.helpNowOff(name))),
-        question(own.again, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.now), fixed, asked(ONE_WORDS.helpIsOff(name))),
-        question(own.fixed, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), next, LEAVE_HELP, [block([fixedText()])]),
+        question(own.first, questionOwn(first, LEAVE_PLAIN, leaves), sendAgain(own.now), next, asked(asks.is), title),
+        question(own.now, questionOwn(ENTER_PLAIN, LEAVE_PLAIN, leaves), sendAgain(own.again), fixed, asked(asks.now), title),
+        question(own.again, questionOwn(ENTER_PLAIN, LEAVE_PLAIN, leaves), sendAgain(own.now), fixed, asked(asks.is), title),
+        question(own.fixed, questionOwn(ENTER_PLAIN, LEAVE_PLAIN, leaves), next, leaveHelp, [block([fixedText()])], title),
       ];
     }),
   ];
@@ -343,7 +451,7 @@ export interface HelpChain {
    * Per device in the chain's order: the mode of its first question, which its name is read off, and whether
    * that question's enter list resends the power off list its No resends, `HelpDevice.resend`.
    */
-  firsts: { mode: number; resend: boolean; offLists: number }[];
+  firsts: { mode: number; resend: boolean; offLists: number; ensure?: true; wait?: true }[];
 }
 
 /**
@@ -360,7 +468,6 @@ export function oneHelpScreenModes(c: Container): HelpChain {
   const map = characterMap(c);
   if (map === undefined) throw new ScreenRecordError('the configuration draws no text this can read');
   const records = modeRecords(c) ?? [];
-  const lists = c.actionLists() ?? [];
   const words = (address: number): string[] => (screenProgram(c, address) ?? []).flatMap((one) => {
     const glyphs = textGlyphs(c, one);
     return glyphs === undefined ? [] : [decode(glyphs, map)];
@@ -385,6 +492,23 @@ export function oneHelpScreenModes(c: Container): HelpChain {
   });
   if (attempt.length !== 1) throw new ScreenRecordError(`the configuration holds ${attempt.length} power off attempt screens, not one`);
   const start = attempt[0] as number;
+  const chain = walkHelpChain(c, start, { nothing });
+  const left = [...titled].filter((mode) => !chain.modes.includes(mode));
+  if (left.length > 0) throw new ScreenRecordError(`modes ${left.join(', ')} are titled ${HELP_TITLE} and are not in the chain`);
+
+  return chain;
+}
+
+/**
+ * **A chain walked from its attempt screen**, `start`, by the lists that link its screens, `oneHelpScreenModes`' walk
+ * and `oneActivityHelpChains`': `nothing` the modes that draw "Nothing to do", which only the power off help holds, and
+ * `leave` the mode an activity's help leaves for, its working screen, whose enter is leaving help as running the value
+ * map is on the power off help. Refused: a link that is not a list holding one entering, a screen reached twice.
+ */
+function walkHelpChain(c: Container, start: number, options: { nothing?: readonly number[]; leave?: number }): HelpChain {
+  const { nothing = [], leave } = options;
+  const records = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
 
   // The list a binding calls, or a refusal.
   const called = (entry: { opcode: number; operand: number } | undefined, what: string) => {
@@ -403,7 +527,9 @@ export function oneHelpScreenModes(c: Container): HelpChain {
     if (enters.length === 0 && !list.some((one) => one.opcode === MAP_OPCODE)) {
       throw new ScreenRecordError(`mode ${mode}'s touch area ${tag.toString(16)} neither enters a mode nor runs a value map`);
     }
-    return enters[0]?.operand;
+    // Entering the screen an activity's help leaves for is leaving, as the value map is on the power off help.
+    const entered = enters[0]?.operand;
+    return entered === leave ? undefined : entered;
   };
   const must = (mode: number | undefined, what: string): number => {
     if (mode === undefined) throw new ScreenRecordError(`${what} leaves help where the chain goes on`);
@@ -426,7 +552,9 @@ export function oneHelpScreenModes(c: Container): HelpChain {
       if (nothing.length !== 1) throw new ScreenRecordError(`the power off help asks about no device and holds ${nothing.length} "${NOTHING_LINE}" screens, not one`);
       modes.push(reached);
     } else {
-      if (!titled.has(reached)) throw new ScreenRecordError(`the attempt screen's timer enters mode ${reached}, which is not titled ${HELP_TITLE}`);
+      if (chromeTitle(c, reached) !== chromeTitle(c, start)) {
+        throw new ScreenRecordError(`the attempt screen's timer enters mode ${reached}, which is not titled as the attempt screen is`);
+      }
       next = reached;
     }
   } else {
@@ -436,6 +564,15 @@ export function oneHelpScreenModes(c: Container): HelpChain {
   }
   while (next !== undefined) {
     const first = next;
+    // An activity's "Ensure the Kodi is on.": a screen whose page binds OK alone, which goes on.
+    const binds = taggedList(c, records[first]?.pages[0]?.list ?? 0)?.entries ?? [];
+    if (leave !== undefined && binds.length === 1 && binds[0]?.tag === YES) {
+      modes.push(first);
+      firsts.push({ mode: first, resend: false, offLists: 0, ensure: true });
+      if (modes.length > records.length) throw new ScreenRecordError('the help goes round in a loop');
+      next = target(first, YES);
+      continue;
+    }
     const now = must(target(first, NO), `mode ${first}'s No`);
     const again = must(target(now, NO), `mode ${now}'s No`);
     const fixed = must(target(now, YES), `mode ${now}'s Yes`);
@@ -452,18 +589,95 @@ export function oneHelpScreenModes(c: Container): HelpChain {
     const off = no.filter((one) => one.opcode === 0x7f).map((one) => one.operand);
     if (off.length === 0) throw new ScreenRecordError(`mode ${first}'s No resends no list`);
     const sent = enterOf(first).filter((one) => one.opcode === 0x7f).map((one) => one.operand);
-    firsts.push({ mode: first, resend: off.every((list) => sent.includes(list)), offLists: off.length });
+    const wait = no.some((one) => one.opcode === PAUSE_OPCODE);
+    firsts.push({ mode: first, resend: off.every((list) => sent.includes(list)), offLists: off.length, ...(wait ? { wait } : {}) });
     if (modes.length > records.length) throw new ScreenRecordError('the power off help goes round in a loop');
     next = after;
   }
-  if (new Set(modes).size !== modes.length) throw new ScreenRecordError('the power off help reaches one screen twice');
-  const left = [...titled].filter((mode) => !modes.includes(mode));
-  if (left.length > 0) throw new ScreenRecordError(`modes ${left.join(', ')} are titled ${HELP_TITLE} and are not in the chain`);
+  if (new Set(modes).size !== modes.length) throw new ScreenRecordError('the help reaches one screen twice');
   return { modes, firsts };
+}
+
+/** An activity's help as a configuration holds it: its chain, the handler set that reaches it, and where it leaves for. */
+export interface OneActivityHelpChain extends HelpChain {
+  /** The base slot 9 entry whose Help, its tag `0xA6`, enters the attempt screen straight: the activity's own. */
+  set: number;
+  /** The activity's working screen, which Help on every question and every way out of the chain enters. */
+  working: number;
+}
+
+/** The tag Help's release raises, scan 38, as a handler set binds it. */
+export const HELP_TAG = HELP_KEY;
+
+/**
+ * **Every activity's own help a configuration holds**, in base slot 9's order: each handler set binding Help, tag
+ * `0xA6`, straight to `0x7E` a one page screen that first draws "Attemping to fix the problem..." and is not titled
+ * "PowerOff", that set being the activity's own (the idle set reaches the power off help through a value map instead);
+ * then the chain walked from that attempt screen as the power off help's is, `walkHelpChain`, leaving for the screen
+ * Help on its first screen after the attempt enters, the activity's working screen. Refused: an attempt screen two
+ * sets reach, and whatever the walk refuses.
+ */
+export function oneActivityHelpChains(c: Container): OneActivityHelpChain[] {
+
+  const map = characterMap(c);
+  const records = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
+  const sets = handlerSets(c)?.addresses ?? [];
+  if (map === undefined) return [];
+
+  const opens = (mode: number): boolean => {
+    const page = records[mode]?.pages.length === 1 ? records[mode]?.pages[0] : undefined;
+    if (page === undefined || chromeTitle(c, mode) === undefined || chromeTitle(c, mode) === HELP_TITLE) return false;
+    const drawn = (screenProgram(c, page.program) ?? []).flatMap((one) => {
+      const glyphs = textGlyphs(c, one);
+      return glyphs === undefined ? [] : [decode(glyphs, map)];
+    });
+    return opensWith(drawn, ATTEMPT_LINE);
+  };
+  const chains: OneActivityHelpChain[] = [];
+  const reached = new Set<number>();
+
+  sets.forEach((address, set) => {
+    const help = taggedList(c, address)?.entries.find((one) => one.tag === HELP_TAG);
+    if (help?.opcode !== 0x7e || !opens(help.operand)) return;
+    const start = help.operand;
+    if (reached.has(start)) throw new ScreenRecordError(`two handler sets enter the attempt screen, mode ${start}`);
+    reached.add(start);
+    // The screen after the attempt, "If not" or the first question where nothing is sent unasked, and where Help on it
+    // goes: the activity's working screen.
+    const enter = records[start]?.entries.find((one) => one.tag === TAG_ENTER);
+    const body = enter?.opcode === CALL_OPCODE ? lists[enter.operand] ?? [] : [];
+    const into = body.find((one) => one.opcode === 0x7e)?.operand ?? timerEnters(c, body, `mode ${start}'s enter handler`);
+    const out = records[into]?.entries.find((one) => one.tag === HELP_TAG);
+    if (out?.opcode !== 0x7e) throw new ScreenRecordError(`Help on mode ${into} enters no screen, where an activity's help leaves for its own`);
+    chains.push({ ...walkHelpChain(c, start, { leave: out.operand }), set, working: out.operand });
+  });
+
+  return chains;
+
+}
+
+/**
+ * The title a one page mode's chrome draws at 6, 4, as section 411's chromes draw one, or undefined where it draws
+ * none there.
+ */
+function chromeTitle(c: Container, mode: number): string | undefined {
+  const map = characterMap(c);
+  const record = modeRecords(c)?.[mode];
+  if (map === undefined || record?.pages.length !== 1) return undefined;
+  const program = (record.pages[0] as { program: number }).program;
+  const call = (screenProgram(c, program) ?? []).find((one) => one.opcode === SCREEN_CALL);
+  if (call === undefined) return undefined;
+  const title = (screenProgram(c, call.targets[0] as number) ?? []).find((one) => textGlyphs(c, one) !== undefined);
+  if (title === undefined || title.operands[0] !== TITLE_AT[0] || title.operands[1] !== TITLE_AT[1]) return undefined;
+  return decode(textGlyphs(c, title) as Uint8Array, map);
 }
 
 /** The value map opcode, `MAP`'s. */
 const MAP_OPCODE = 0x72;
+
+/** A per device wait, `0x7C`, its operand `(group << 8) | tenths`. */
+const PAUSE_OPCODE = 0x7c;
 
 /** The band a timer is started by, `TIMER_START`'s: `1F EBnn` starts timer `nn`. */
 const TIMER_START_BAND = 0xeb;
@@ -503,6 +717,38 @@ function timerEnters(
  * and "off?" taken off. `at` collects every offset read. Refused where the lines are not that question.
  */
 function nameOf(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
+  const whole = questionOf(c, mode, read, at);
+  const found = /^Is the (.+) off\?$/.exec(whole);
+  if (found === null) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is off`);
+  return found[1] as string;
+}
+
+/**
+ * What an activity's question asks, read as `nameOf` reads a device's name: "Is the Sony TV on?" gives the device,
+ * "Is the Sony TV set to the HDMI 1/MHL input?" the device and the input. Refused where the lines are neither.
+ */
+function askedOf(c: Container, mode: number, read: ValueReader, at: Set<number>): { name: string; input?: string; state?: true } {
+  const whole = questionOf(c, mode, read, at);
+  const input = /^Is the (.+?) set to the (.+) input\?$/.exec(whole);
+  if (input !== null) return { name: input[1] as string, input: input[2] as string };
+  // A state of the catalogue's and its value, with no "input": the name is the device's and the state's together.
+  const state = /^Is the (.+?) set to (.+)\?$/.exec(whole);
+  if (state !== null) return { name: state[1] as string, input: state[2] as string, state: true };
+  const on = /^Is the (.+) on\?$/.exec(whole);
+  if (on === null) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is on or set to an input`);
+  return { name: on[1] as string };
+}
+
+/** The device an activity's "Ensure the Kodi is on." names, read as `askedOf` reads a question. */
+function ensuredOf(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
+  const whole = questionOf(c, mode, read, at);
+  const found = /^Ensure the (.+) is on\.$/.exec(whole);
+  if (found === null) throw new ScreenRecordError(`mode ${mode} says '${whole}', not to ensure a device is on`);
+  return found[1] as string;
+}
+
+/** A question's lines joined, read through `read`, every offset read collected in `at`: `nameOf`'s and `askedOf`'s. */
+function questionOf(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
   const map = characterMap(c);
   const page = modeRecords(c)?.[mode]?.pages[0];
   if (map === undefined || page === undefined) throw new ScreenRecordError(`mode ${mode} draws no question`);
@@ -520,10 +766,28 @@ function nameOf(c: Container, mode: number, read: ValueReader, at: Set<number>):
     });
     return decode(codes, map);
   });
-  const whole = joinLines(lines);
-  const found = /^Is the (.+) off\?$/.exec(whole);
-  if (found === null) throw new ScreenRecordError(`mode ${mode} asks '${whole}', not whether a device is off`);
-  return found[1] as string;
+  return joinLines(lines);
+}
+
+/**
+ * The title a mode's chrome draws, read through `read` so that its glyph codes are the description's, as `nameOf` reads
+ * a name: an activity's help is titled with the activity's name, the one value of its chrome that is words. The chrome
+ * draws it twice, the second time by reference to the first, so the first is the one read. Refused where the chrome
+ * draws no title.
+ */
+function titleRead(c: Container, mode: number, read: ValueReader, at: Set<number>): string {
+  const map = characterMap(c);
+  const page = modeRecords(c)?.[mode]?.pages[0];
+  const call = page === undefined ? undefined : (screenProgram(c, page.program) ?? []).find((one) => one.opcode === SCREEN_CALL);
+  const title = call === undefined ? undefined : (screenProgram(c, call.targets[0] as number) ?? []).find((one) => textGlyphs(c, one) !== undefined);
+  if (map === undefined || title === undefined) throw new ScreenRecordError(`mode ${mode}'s chrome draws no title`);
+  const glyphs = textGlyphs(c, title) as Uint8Array;
+  const from = title.opcode === SCREEN_TEXT_INLINE ? title.start + 3 : glyphsOffset(c, title);
+  const codes = Uint8Array.from(glyphs, (_, j) => {
+    at.add(from + j);
+    return read(from + j);
+  });
+  return decode(codes, map);
 }
 
 /** Whether the first of `drawn`'s lines, one or more, are `text` wrapped. */
@@ -546,6 +810,8 @@ function glyphsOffset(c: Container, one: ScreenInstruction): number {
 export interface OneHelpScreensSpec extends TemplateScreensSpec<HelpScreenFont> {
   /** The devices the chain asks about, in its order: the name its questions draw, and whether it is resent unasked. */
   devices: HelpDevice[];
+  /** Which help the chain is, an activity's by its name; absent is the power off help, `POWER_OFF_HELP`. */
+  kind?: HelpChainKind;
 }
 
 /** Where the screens and the hit pages they name sat: the template engine's place, and the touch map's pages. */
@@ -562,7 +828,7 @@ export interface OneHelpScreensDescribed extends Omit<TemplateScreensDescribed<H
  */
 function helpHitParts(screen: HelpScreen): readonly HitPart[] {
   if (screen.name === ATTEMPT_SCREEN) return HELP_HIT_PARTS.attempt;
-  if (screen.name === NOTHING_SCREEN) return HELP_HIT_PARTS.nothing;
+  if (screen.name === NOTHING_SCREEN || screen.pages[0]?.list.length === 1) return HELP_HIT_PARTS.nothing;
   return HELP_HIT_PARTS.question;
 }
 
@@ -577,7 +843,43 @@ export function describeOneHelpScreens(c: Container, layout: ContainerLayout, re
   const { modes, firsts } = oneHelpScreenModes(c);
   const named = new Set<number>();
   const devices = firsts.map(({ mode, resend, offLists }): HelpDevice => ({ name: nameOf(c, mode, read, named), resend, offLists }));
-  const d = describeTemplateScreens(c, layout, helpScreens(devices), modes, HELP_SCREEN_FONTS, read);
+  return describedChain(c, layout, modes, devices, undefined, read, named);
+}
+
+/**
+ * **An activity's own help read off a configuration**, as `describeOneHelpScreens` reads the power off help: the chain
+ * `chain` names, `oneActivityHelpChains`, its title, the activity's name, read off its chrome, and each question's
+ * device and input off its first question, all three the description's words; then `describeTemplateScreens` against
+ * the template those make, and the hit pages it names.
+ */
+export function describeOneActivityHelp(
+  c: Container,
+  layout: ContainerLayout,
+  chain: OneActivityHelpChain,
+  read: ValueReader = blobReader(c),
+): OneHelpScreensDescribed {
+
+  const named = new Set<number>();
+  const title = titleRead(c, chain.modes[0] as number, read, named);
+  const devices = chain.firsts.map(({ mode, resend, offLists, ensure, wait }): HelpDevice => (ensure === true
+    ? { name: ensuredOf(c, mode, read, named), resend, offLists, ensure }
+    : { ...askedOf(c, mode, read, named), resend, offLists, ...(wait === true ? { wait } : {}) }));
+
+  return describedChain(c, layout, chain.modes, devices, { title, asks: 'on' }, read, named);
+
+}
+
+/** The description of a chain of either kind at `modes`, its words read at `named`, with the hit pages it names. */
+function describedChain(
+  c: Container,
+  layout: ContainerLayout,
+  modes: readonly number[],
+  devices: readonly HelpDevice[],
+  kind: HelpChainKind | undefined,
+  read: ValueReader,
+  named: ReadonlySet<number>,
+): OneHelpScreensDescribed {
+  const d = describeTemplateScreens(c, layout, helpScreens(devices, kind), [...modes], HELP_SCREEN_FONTS, read);
   for (const at of named) d.described.add(at);
   // The hit pages the screens name, by the index each page's record leads with: their areas and headers are this
   // builder's, the table the hit pages builder's, `hitpages.ts`, which builds it over every page.
@@ -590,7 +892,8 @@ export function describeOneHelpScreens(c: Container, layout: ContainerLayout, re
     for (let k = from; k < page.start + page.length; k += 1) d.structure.add(k);
     d.regions.push({ from, to: page.start + page.length, what: `a help screen's hit page ${index}` });
   });
-  return { ...d, spec: { ...d.spec, devices }, place: { ...d.place, hits: oneHitPagesPlace(c, layout) } };
+  const spec: OneHelpScreensSpec = kind === undefined ? { ...d.spec, devices: [...devices] } : { ...d.spec, devices: [...devices], kind };
+  return { ...d, spec, place: { ...d.place, hits: oneHitPagesPlace(c, layout) } };
 }
 
 /** The screens built, and each hit page they name as its run, by the index its pages lead with. */
@@ -616,7 +919,7 @@ function helpHitPages(screens: readonly HelpScreen[], leads: readonly (readonly 
 
 /** The screens built from a description, in mode order, and their hit pages; everything but the description's numbers and names is generated. */
 export function buildOneHelpScreens(c: Container, spec: OneHelpScreensSpec): BuiltOneHelpScreens {
-  const screens = helpScreens(spec.devices);
+  const screens = helpScreens(spec.devices, spec.kind);
   return { ...buildTemplateScreens(c, spec, screens), hits: helpHitPages(screens, spec.screens.map((one) => one.leads)) };
 }
 
@@ -627,6 +930,27 @@ export function withOneHelpScreens(
   // The hit pages first: `withModeRecords` makes every piece afresh, so the hit pages' place, read off `layout`,
   // names pieces only `layout` holds, as `withOneDeviceLists` does.
   return withModeRecords(withOneHitPages(layout, { runs: built.hits }, place.hits), built, place);
+}
+
+/**
+ * Every activity's help described, built and put back, one chain at a time, and every byte compared with the
+ * configuration's, as `checkOneHelpScreens` checks the power off help; per chain what it holds.
+ */
+export function checkOneActivityHelp(c: Container, read?: ValueReader): { title: string; questions: number; inputs: number; screens: number; lists: number; described: number }[] {
+  return oneActivityHelpChains(c).map((chain) => {
+    const layout = takeApart(c);
+    const described = describeOneActivityHelp(c, layout, chain, read);
+    const built = buildOneHelpScreens(c, described.spec);
+    assertRebuilt(layOutContainer(withOneHelpScreens(layout, built, described.place)).bytes, c, described.regions);
+    return {
+      title: described.spec.kind?.title ?? HELP_TITLE,
+      questions: described.spec.devices.length,
+      inputs: described.spec.devices.filter((one) => one.input !== undefined).length,
+      screens: built.screens.length,
+      lists: built.lists.size,
+      described: described.described.size,
+    };
+  });
 }
 
 /** Describe, build and put back, and compare every byte with the configuration's. */
@@ -666,7 +990,7 @@ export function helpNumbering(d: OneHelpScreensDescribed): HelpNumbering {
 /** `helpNumbering` without its refusal: a chain of no device read too, the attempt screen and "Nothing to do". */
 function chainNumbering(d: OneHelpScreensDescribed): HelpNumbering {
   const roles = new Map<string, number>();
-  const own = helpScreens(d.spec.devices).map((screen, s) => {
+  const own = helpScreens(d.spec.devices, d.spec.kind).map((screen, s) => {
     const numbers = (d.spec.screens[s] as OneHelpScreensSpec['screens'][number]).numbers;
     const slots = templateNumberSlots(screen);
     if (slots.length !== numbers.length) throw new ScreenRecordError(`${screen.name} takes ${slots.length} numbers and its description holds ${numbers.length}`);
@@ -781,17 +1105,22 @@ function firstQuestionPage(c: Container, nothing: number): { container: Containe
  * questions that name it wrap at `QUESTION_WIDTH`, and otherwise the longest start of it with `..` after it that does,
  * `longestCut`, reported by the build as a cut. The wrap refuses only a piece wider than a line on its own, which no
  * compile shows broken, so that is the one width a name is cut for here; a name its device list row draws whole has
- * no such piece, since the row's lines are narrower than a question's.
+ * no such piece, since the row's lines are narrower than a question's. `asks` gives the questions that name it, the power
+ * off help's two where not given, an activity's help's "on" or input questions otherwise.
  *
  * @privateRemarks
  * Decision 54.
  */
-function helpQuestionName(c: Container, font: number, name: string): string {
+function helpQuestionName(
+  c: Container,
+  font: number,
+  name: string,
+  asks: (name: string) => readonly string[] = (one) => [ONE_WORDS.helpIsOff(one), ONE_WORDS.helpNowOff(one)],
+): string {
 
   const spell = speller(c);
   const widthOf = (line: string): number => spell(font, line).width;
-  const fits = (text: string): boolean => [ONE_WORDS.helpIsOff(text), ONE_WORDS.helpNowOff(text)]
-    .every((question) => wrapsWithin(question, QUESTION_WIDTH, widthOf));
+  const fits = (text: string): boolean => asks(text).every((question) => wrapsWithin(question, QUESTION_WIDTH, widthOf));
 
   if (fits(name)) return name;
 
@@ -800,7 +1129,7 @@ function helpQuestionName(c: Container, font: number, name: string): string {
     owner: 'device',
     name,
     place: 'help-question',
-    drawn: wrapLines(ONE_WORDS.helpIsOff(cut), QUESTION_WIDTH, widthOf),
+    drawn: wrapLines(asks(cut)[0] as string, QUESTION_WIDTH, widthOf),
   });
 
   return cut;
@@ -944,17 +1273,9 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
 
   // 2. Room: the new lists as built, then each new screen with stand ins for its programs.
   const first = buildTemplateScreens(c, specOf(d), template);
-  const fresh = [...first.lists.keys()].filter((index) => index >= firstList).sort((a, b) => a - b);
-  if (fresh.length !== nextList - firstList || fresh.some((index, k) => index !== firstList + k)) {
-    throw new ScreenRecordError('the new screens\' lists are not the next free indices in order');
-  }
-  const appended = appendActionLists(c, fresh.map((index) => {
-    const bytes = (first.lists.get(index) as ContainerPiece).bytes;
-    return Array.from({ length: bytes[0] as number }, (_, k): [number, number] =>
-      [(bytes[1 + 3 * k] as number) | ((bytes[2 + 3 * k] as number) << 8), bytes[3 + 3 * k] as number]);
-  }));
-  if (appended.first !== firstList) throw new ScreenRecordError(`the new lists start at ${appended.first}, not ${firstList}`);
-  let grown = parse(appended.bytes);
+  const room = withNewHelpLists(c, first, firstList, nextList - firstList);
+  const { fresh } = room;
+  let grown = room.container;
   // A chain of no device's two screens become the attempt screen and "If not", or the first device's first question
   // where none is sent unasked, whose page binds No as well as Yes:
   // each held page's list and its copy grown to the built ones first, the copy before the list since the pool sits
@@ -984,22 +1305,11 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
       grown = parse(grown.blob);
     }
   }
-  for (let s = held; s < template.length; s += 1) {
-    const screen = first.screens[s] as BuiltScreen;
-    const ownBytes = screen.own.bytes;
-    if (ownBytes.length !== 1 + 4 * (ownBytes[0] as number)) throw new ScreenRecordError(`${(template[s] as HelpScreen).name}'s own key map is not in the narrow form`);
-    const entries = Array.from({ length: ownBytes[0] as number }, (_, k) => ({
-      tag: ownBytes[1 + 4 * k] as number,
-      operand: (ownBytes[2 + 4 * k] as number) | ((ownBytes[3 + 4 * k] as number) << 8),
-      opcode: ownBytes[4 + 4 * k] as number,
-    }));
-    grown = appendMode(grown, modeOf(s), entries, [(screen.lists[0] as ContainerPiece).bytes], (_, headAt) => ({
-      // The stand in chrome returns at once, and the page calls it and ends, so the record reads as a Harmony One
-      // page whose chrome the built one replaces.
-      head: { length: 1, build: () => Uint8Array.of(SCREEN_RETURN) },
-      pages: [{ length: 5, build: () => Uint8Array.of(SCREEN_CALL, headAt & 0xff, (headAt >> 8) & 0xff, headAt >> 16, SCREEN_END) }],
-    }), { copies: [screen.copies[0] as Uint8Array], leads: (specOf(d).screens[s] as OneHelpScreensSpec['screens'][number]).leads });
-  }
+  grown = withHelpStandIns(grown, first, template, {
+    from: held,
+    modeOf,
+    leadsOf: (s) => (specOf(d).screens[s] as OneHelpScreensSpec['screens'][number]).leads,
+  });
 
   // 3. Built over the grown configuration and put in place: the chain's own screens where the description of the
   // chain as it was finds them, the stand ins where `recordReading` reads them.
@@ -1022,6 +1332,81 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
 }
 
 /**
+ * The lists `first` built that a configuration does not hold yet, `count` of them from `firstList` on, appended to base
+ * slot 10 as built. Refused unless they are the next free indices in order, which is how the numbering gave them.
+ */
+function withNewHelpLists(
+  c: Container,
+  first: BuiltTemplateScreens,
+  firstList: number,
+  count: number,
+): { container: Container; fresh: number[] } {
+
+  const fresh = [...first.lists.keys()].filter((index) => index >= firstList).sort((a, b) => a - b);
+  if (fresh.length !== count || fresh.some((index, k) => index !== firstList + k)) {
+    throw new ScreenRecordError('the new screens\' lists are not the next free indices in order');
+  }
+
+  const appended = appendActionLists(c, fresh.map((index) => {
+    const bytes = (first.lists.get(index) as ContainerPiece).bytes;
+    return Array.from({ length: bytes[0] as number }, (_, k): [number, number] =>
+      [(bytes[1 + 3 * k] as number) | ((bytes[2 + 3 * k] as number) << 8), bytes[3 + 3 * k] as number]);
+  }));
+  if (appended.first !== firstList) throw new ScreenRecordError(`the new lists start at ${appended.first}, not ${firstList}`);
+
+  return { container: parse(appended.bytes), fresh };
+
+}
+
+/**
+ * Each screen of `template` from `from` on appended at `modeOf(s)`, `appendMode`, with its own key map, page list and
+ * copy as `first` built them and a stand in program that calls a stand in chrome, so the records have their final
+ * shape before the screens are built over them; each page touched through `leadsOf(s)`.
+ */
+function withHelpStandIns(
+  c: Container,
+  first: BuiltTemplateScreens,
+  template: readonly HelpScreen[],
+  options: { from: number; modeOf: (s: number) => number; leadsOf: (s: number) => readonly number[] },
+): Container {
+
+  const { from, modeOf, leadsOf } = options;
+  let grown = c;
+
+  for (let s = from; s < template.length; s += 1) {
+    const screen = first.screens[s] as BuiltScreen;
+    const ownBytes = screen.own.bytes;
+    if (ownBytes.length !== 1 + 4 * (ownBytes[0] as number)) throw new ScreenRecordError(`${(template[s] as HelpScreen).name}'s own key map is not in the narrow form`);
+    const entries = Array.from({ length: ownBytes[0] as number }, (_, k) => ({
+      tag: ownBytes[1 + 4 * k] as number,
+      operand: (ownBytes[2 + 4 * k] as number) | ((ownBytes[3 + 4 * k] as number) << 8),
+      opcode: ownBytes[4 + 4 * k] as number,
+    }));
+    grown = appendMode(grown, modeOf(s), entries, [(screen.lists[0] as ContainerPiece).bytes], (_, headAt) => ({
+      // The stand in chrome returns at once, and the page calls it and ends, so the record reads as a Harmony One
+      // page whose chrome the built one replaces.
+      head: { length: 1, build: () => Uint8Array.of(SCREEN_RETURN) },
+      pages: [{ length: 5, build: () => Uint8Array.of(SCREEN_CALL, headAt & 0xff, (headAt >> 8) & 0xff, headAt >> 16, SCREEN_END) }],
+    }), { copies: [screen.copies[0] as Uint8Array], leads: [...leadsOf(s)] });
+  }
+
+  return grown;
+
+}
+
+/**
+ * What a program draws as a picture, in order, each as the template takes it: a picture as the piece `reading` finds at
+ * its address, and a fill, the background `OneChoices.backgroundFill` draws, as `fillTarget`.
+ */
+function drawnTargets(reading: ReturnType<typeof recordReading>, program: readonly ScreenInstruction[]): PieceTarget[] {
+  return program
+    .filter((one) => (one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL))
+    .map((one) => (one.opcode === SCREEN_FILL
+      ? fillTarget(one.operands[2] as number, one.operands[3] as number, ((one.operands[4] as number) << 8) | (one.operands[5] as number))
+      : reading.targetOf(u24(one.operands, 2))));
+}
+
+/**
  * `withOneHelpChain`'s last step on a chain of no device: the two screens it held no
  * longer read as the template they were described by, "Nothing to do"'s page list holding the "If not" question's two
  * bindings now, so every screen of the chain is read where it sits by `recordReading`, as the stand ins are, and its
@@ -1038,10 +1423,7 @@ function firstChainBuilt(
   const frames = template.map((screen, s) => reading.frame(screen.name, modeOf(s)));
   const places = template.map((screen, s) => reading.placeOf(screen.name, frames[s] as ReturnType<typeof reading.frame>));
   for (const index of lists) reading.list(index, 'the power off help');
-  const drawn = (program: readonly ScreenInstruction[]): PieceTarget[] => program
-    .filter((one) => (one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL)).map((one) => (one.opcode === SCREEN_FILL
-      ? fillTarget(one.operands[2] as number, one.operands[3] as number, ((one.operands[4] as number) << 8) | (one.operands[5] as number))
-      : reading.targetOf(u24(one.operands, 2))));
+  const drawn = (program: readonly ScreenInstruction[]): PieceTarget[] => drawnTargets(reading, program);
   const picturesOf = (s: number): PieceTarget[] => {
     const page = (frames[s] as ReturnType<typeof reading.frame>).pages[0];
     return [...drawn(page?.chrome?.program ?? []), ...drawn(page?.program ?? [])];
@@ -1058,4 +1440,307 @@ function firstChainBuilt(
   const place: ModeRecordsPlace = { screens: places, lists: reading.lists, lengths: reading.lengths, inline: reading.inline };
   const hits = helpHitPages(template, spec.screens.map((one) => one.leads));
   return layOutContainer(withOneHelpScreens(layout, { ...built, hits }, { ...place, hits: oneHitPagesPlace(c, layout) })).container;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// An activity's own help, built from a document.
+
+/** An activity as its help is built from a document, `withOneActivityHelp`. */
+export interface OneHelpActivity {
+  /** The activity's value, the case its working screen's value map holds, `composeSetupParts`' `activityValues`. */
+  readonly value: number;
+  /** Its name, which titles every screen of its help as it titles its working screen. */
+  readonly name: string;
+  /** Each device of the activity by the document's name, with the input the document sets it to, if any. */
+  readonly devices: readonly { readonly device: string; readonly input?: string | undefined }[];
+}
+
+/** What `withOneActivityHelp` built for one activity: its key map, the attempt screen Help enters, and the questions. */
+export interface BuiltOneActivityHelp {
+  readonly value: number;
+  readonly set: number;
+  readonly attempt: number;
+  /** Each question's first words, in the chain's order. */
+  readonly questions: readonly string[];
+}
+
+/** A question of an activity's help as built from a document: the device asked about and the lists it sends. */
+export interface OneActivityHelpQuestion {
+  readonly device: HelpDevice;
+  /** The lists No sends, and the attempt where the question is sent unasked: each one a list holding a `0x7D`. */
+  readonly lists: readonly number[];
+}
+
+/**
+ * **The questions an activity's help asks, built from its start**, `describeActivityHelp`, in the document's words, as
+ * the Harmony 600, 650 and 700's are, `fourSlotHelpQuestions`: one per device switched on, those whose power toggles
+ * first, "Is the LG TV on?", and **one per input the document sets**, "Is the LG TV set to the HDMI 1 input?", where
+ * Logitech's compiler asks one per state the input reaches. Each sends the lists the start's transition sends, and is
+ * sent unasked unless a resend would undo it, a toggling power or an input reached by stepping. A device switched on
+ * with no power command, and an input whose transition sends nothing, are asked nothing: Logitech's "Ensure" screen is
+ * not built, as the Harmony 600, 650 and 700's is not.
+ *
+ * Measured against Logitech's compiles of the Harmony One, `reference/architectures/harmony-one/compiler.md`, "An
+ * activity's help": the start gives the chain's codes and order on every activity of theirs.
+ *
+ * `names` maps a device's label, as the configuration names its variables, to the name the document gives it.
+ */
+export function oneActivityHelpQuestions(
+  c: Container,
+  set: number,
+  activity: OneHelpActivity,
+  names: ReadonlyMap<string, string>,
+): OneActivityHelpQuestion[] {
+
+  const described = describeActivityHelp(c, set);
+  const nameOf = (label: string): string => {
+    const name = names.get(label);
+    if (name === undefined) throw new ScreenRecordError(`no device of the document is the configuration's ${label}`);
+    return name;
+  };
+  const questions: OneActivityHelpQuestion[] = [];
+
+  for (const power of described.powers) {
+    if (power.sends.length === 0) continue;
+    questions.push({
+      device: {
+        name: nameOf(power.device),
+        resend: !power.toggles,
+        offLists: power.sends.length,
+      },
+      lists: power.sends,
+    });
+  }
+
+  for (const input of described.inputs) {
+    const lists = input.parts.flatMap((part) => part.sends);
+    if (lists.length === 0) continue;
+    const name = nameOf(input.device);
+    const stated = activity.devices.find((one) => one.device === name)?.input;
+    if (stated === undefined) throw new ScreenRecordError(`the activity's start sets the ${name}'s input and the document names none`);
+    // One question resends all its lists or none: an input one of whose steps a resend would undo is not sent unasked.
+    const resend = !input.parts.some((part) => part.toggles && part.sends.length > 0);
+    questions.push({
+      device: {
+        name,
+        resend,
+        offLists: lists.length,
+        input: stated,
+      },
+      lists,
+    });
+  }
+
+  return questions;
+
+}
+
+/**
+ * **Every activity's own help, in a configuration of ours**, built as Logitech's compiler builds it on the Harmony One,
+ * `reference/architectures/harmony-one/compiler.md`, "An activity's help": per activity a chain of the power off help's
+ * template, `helpScreens`, titled with the activity's name and asking whether each device is on and set to its input,
+ * `oneActivityHelpQuestions`, every way out entering the activity's working screen; and Help in the activity's own key
+ * map, tag `0xA6`, bound to enter its attempt screen, `withHandlerEntry`. An activity whose help would ask nothing is
+ * left as it is.
+ *
+ * Each chain is numbered from the power off help's by role, as `withOneHelpChain` numbers a composed device's questions:
+ * the remote's lists and the timers are the values the power off help's screens hold, on Logitech's compiles too; the
+ * modes are the next free ones and the lists of its own the next free base slot 10 indices; each screen is touched
+ * through the power off help's page of its kind, and draws the power off help's pictures but for a question's, which is
+ * the picture the activity's start up screen draws, as Logitech's draw a copy of it. Then made room for and built as
+ * `withOneHelpChain` builds a new screen, and read back by `oneActivityHelpChains`. Activities in the order given, each
+ * on the configuration the one before left.
+ *
+ * Refused: an activity with no key map or no working screen, one whose key map binds Help already, a power off help
+ * that asks about no device, which holds no question to number one by, and whatever the numbering or the builder
+ * refuses.
+ *
+ * `names` maps a device's label to the document's name for it, as `oneActivityHelpQuestions` takes it.
+ */
+export function withOneActivityHelp(
+  c: Container,
+  activities: readonly OneHelpActivity[],
+  names: ReadonlyMap<string, string>,
+): { container: Container; built: BuiltOneActivityHelp[] } {
+
+  let current = c;
+  const built: BuiltOneActivityHelp[] = [];
+
+  for (const activity of activities) {
+    const one = withOneActivityChain(current, activity, names);
+    if (one === undefined) continue;
+    current = one.container;
+    built.push(one.built);
+  }
+
+  return { container: current, built };
+
+}
+
+/** `withOneActivityHelp` for one activity, or undefined where its help would ask nothing. */
+function withOneActivityChain(
+  c: Container,
+  activity: OneHelpActivity,
+  names: ReadonlyMap<string, string>,
+): { container: Container; built: BuiltOneActivityHelp } | undefined {
+
+  const what = `activity ${activity.value}, ${activity.name},`;
+  const set = activityBindings(c).find((one) => one.activity === activity.value)?.set;
+  if (set === undefined) throw new ScreenRecordError(`${what} has no key map to build its help on`);
+  const own = taggedList(c, handlerSets(c)?.addresses[set] as number);
+  if (own === undefined) throw new ScreenRecordError(`${what} has a key map that does not read`);
+  if (own.entries.some((one) => one.tag === HELP_TAG)) throw new ScreenRecordError(`${what} binds Help already`);
+  const working = workingScreenOf(c, activity.value, what);
+  const startup = startupScreenOf(c, set, what);
+
+  const asked = oneActivityHelpQuestions(c, set, activity, names);
+  if (asked.length === 0) return undefined;
+
+  // The power off help, which every configuration of ours holds, numbers the chain: every role but its modes and its
+  // devices' lists.
+  const d = describeOneHelpScreens(c, takeApart(c));
+  if (d.spec.devices.length === 0) {
+    throw new ScreenRecordError(`the power off help asks about no device, so it holds no question ${what}'s help could be numbered by`);
+  }
+  const roles = new Map([...helpNumbering(d).roles].filter(([role]) => !role.startsWith('mode ') && !role.startsWith('off ')));
+  roles.set('mode working', working);
+
+  // Each device asked about by the name its questions draw, cut where a piece of it is wider than a line on its own.
+  const kind: HelpChainKind = { title: activity.name, asks: 'on' };
+  const devices = asked.map((one): HelpDevice => {
+    const name = helpQuestionName(c, d.spec.fonts.body, one.device.name, (named) => {
+      const words = askedWords({ ...one.device, name: named }, kind);
+      return [words.is, words.now];
+    });
+    return { ...one.device, name };
+  });
+  const template = helpScreens(devices, kind);
+
+  const firstMode = (modeRecords(c) ?? []).length;
+  const firstList = (c.actionLists() ?? []).length;
+  const modeOf = (s: number): number => firstMode + s;
+  template.forEach((screen, s) => roles.set(`mode ${screen.name}`, modeOf(s)));
+  asked.forEach((one, i) => one.lists.forEach((list, k) => roles.set(`off ${i} ${k}`, list)));
+  let nextList = firstList;
+  const owned = template.map((screen) => Array.from(
+    { length: templateNumberSlots(screen).filter((slot) => slot.kind === 'owns').length },
+    () => nextList++,
+  ));
+  const numbers = numberedHelpScreens(template, roles, owned);
+
+  // The attempt screen touched through the power off help's attempt page, and every question through the page of its
+  // last device's first question, the one page every question of a chain is touched through.
+  const offScreens = d.spec.screens;
+  const offAttempt = offScreens[0] as OneHelpScreensSpec['screens'][number];
+  const offQuestion = offScreens[offScreens.length - 4] as OneHelpScreensSpec['screens'][number];
+  const leadsOf = (s: number): readonly number[] => (s === 0 ? offAttempt.leads : offQuestion.leads);
+
+  // The pictures, read off whichever configuration the screens are built over: the power off help's attempt screen's
+  // for the attempt, and for a question its background and the picture the start up screen draws under its title.
+  const specOver = (on: Container, layout: ContainerLayout): OneHelpScreensSpec => {
+    const reading = recordReading(on, layout, blobReader(on));
+    const drawnOn = (mode: number, part: 'chrome' | 'page'): PieceTarget[] => {
+      const page = reading.frame(`mode ${mode}`, mode).pages[0];
+      return drawnTargets(reading, (part === 'chrome' ? page?.chrome?.program : page?.program) ?? []);
+    };
+    const icon = drawnOn(startup, 'page');
+    if (icon.length !== 1) throw new ScreenRecordError(`${what}'s start up screen draws ${icon.length} pictures under its title, not one`);
+    const attemptPictures = [...drawnOn(offAttempt.mode, 'chrome'), ...drawnOn(offAttempt.mode, 'page')];
+    const questionPictures = [...drawnOn(offQuestion.mode, 'chrome'), ...icon];
+    return {
+      fonts: d.spec.fonts,
+      homes: reading.homes(),
+      devices,
+      kind,
+      screens: template.map((_, s) => ({
+        mode: modeOf(s),
+        leads: [...leadsOf(s)],
+        pictures: s === 0 ? attemptPictures : questionPictures,
+        numbers: numbers[s] as number[],
+      })),
+    };
+  };
+
+  // Room: the new lists as built, then every screen with stand ins for its programs.
+  const first = buildTemplateScreens(c, specOver(c, takeApart(c)), template);
+  const room = withNewHelpLists(c, first, firstList, nextList - firstList);
+  const grown = withHelpStandIns(room.container, first, template, { from: 0, modeOf, leadsOf });
+
+  // Built over the grown configuration and put in place of the stand ins, read where they sit, as `firstChainBuilt`
+  // puts a chain whose every screen is new; the hit pages they name built as the power off help's own.
+  const layout = takeApart(grown);
+  const spec = specOver(grown, layout);
+  const reading = recordReading(grown, layout, blobReader(grown));
+  const places = template.map((screen, s) => reading.placeOf(screen.name, reading.frame(screen.name, modeOf(s))));
+  for (const index of room.fresh) reading.list(index, `${what}'s help`);
+  const screens = buildTemplateScreens(grown, spec, template);
+  const place: ModeRecordsPlace = { screens: places, lists: reading.lists, lengths: reading.lengths, inline: reading.inline };
+  const hits = helpHitPages(template, spec.screens.map((one) => one.leads));
+  const laid = layOutContainer(withOneHelpScreens(layout, { ...screens, hits }, { ...place, hits: oneHitPagesPlace(grown, layout) })).container;
+
+  // Help in the activity's own key map, entering the attempt screen straight, as on Logitech's compiles.
+  const container = parse(withHandlerEntry(laid, set, { tag: HELP_TAG, operand: modeOf(0), opcode: ENTER_MODE }));
+
+  return {
+    container,
+    built: {
+      value: activity.value,
+      set,
+      attempt: modeOf(0),
+      questions: devices.map((one) => askedWords(one, kind).is),
+    },
+  };
+
+}
+
+/** The working screen activity `value` ends its start on: the case its value holds in the record of the working screens. */
+function workingScreenOf(c: Container, value: number, what: string): number {
+  const record = oneValueMapRoles(c).records.get('working');
+  const cases = record === undefined ? undefined : valueMaps(c)?.[record];
+  const target = cases?.entries.find(([held]) => held === value)?.[1];
+  const queued = target === undefined ? undefined : caseQueued(c, target);
+  if (queued?.opcode !== ENTER_MODE) throw new ScreenRecordError(`${what} has no working screen to leave its help for`);
+  return queued.operand;
+}
+
+/** The start up screen an activity's enter list enters first, `ONE_START`, whose picture the help's questions draw. */
+function startupScreenOf(c: Container, set: number, what: string): number {
+  const enter = taggedList(c, handlerSets(c)?.addresses[set] as number)?.entries.find((one) => one.tag === HANDLER_TAG_ENTER);
+  const body = enter?.opcode === CALL_OPCODE ? c.actionLists()?.[enter.operand] : undefined;
+  const startup = body?.[0]?.opcode === ENTER_MODE ? body[0].operand : undefined;
+  if (startup === undefined) throw new ScreenRecordError(`${what}'s enter list enters no start up screen first`);
+  return startup;
+}
+
+/**
+ * **Every activity's help the configuration holds, built again where it sits**, one chain at a time, each described
+ * off the configuration the one before left and put back, as `checkOneActivityHelp` does without the comparison: what
+ * the builders run over a configuration whose chains are there already, Logitech's or ours. With what the descriptions
+ * span and read, by offset: a chain rebuilt is the same length as the one it replaces, so every chain's offsets are the
+ * configuration's.
+ */
+export function withOneActivityHelpRebuilt(c: Container): {
+  container: Container;
+  described: Set<number>;
+  structure: Set<number>;
+  regions: { from: number; to: number; what: string }[];
+} {
+
+  let current = c;
+  const described = new Set<number>();
+  const structure = new Set<number>();
+  const regions: { from: number; to: number; what: string }[] = [];
+
+  // The chains are found once, on the configuration as it is: a rebuild keeps every mode and set where it was.
+  for (const chain of oneActivityHelpChains(c)) {
+    const layout = takeApart(current);
+    const d = describeOneActivityHelp(current, layout, chain);
+    for (const at of d.described) described.add(at);
+    for (const at of d.structure) structure.add(at);
+    regions.push(...d.regions);
+    current = layOutContainer(withOneHelpScreens(layout, buildOneHelpScreens(current, d.spec), d.place)).container;
+  }
+
+  return { container: current, described, structure, regions };
+
 }

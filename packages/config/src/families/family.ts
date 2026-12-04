@@ -1137,8 +1137,8 @@ export interface RecipeSources {
   /** Where the codes of a device the recipe names by its catalogue entry come from; absent, a recipe naming one is refused. */
   readonly archive?: CatalogueSource;
   /**
-   * False leaves every activity's Help out and Off's Help with it, `BuildSources.activityHelp`; a family that builds
-   * none never reads it.
+   * False leaves every activity's Help out and Off's Help with it, `BuildSources.activityHelp`; on the Harmony One
+   * only true builds an activity's help, and a family that builds none never reads it.
    */
   readonly activityHelp?: boolean;
   /** False leaves the remote's own delay fixing out, `BuildSources.delayFixing`; a family that builds none never reads it. */
@@ -1154,6 +1154,33 @@ export interface ComposedBuildersOptions {
    * already, so no step turning Logitech's into ours runs.
    */
   readonly donorOfOurs?: boolean;
+  /**
+   * Every activity's own help asked for, `AssembleOptions.activityHelp` true: the setup's activities as their help is
+   * built from them, and the document's name for each device by the label the configuration gives it. Absent, a family
+   * whose builders build an activity's help builds none. The Harmony One's builders read it.
+   *
+   * @privateRemarks
+   * R44.
+   */
+  readonly activityHelp?: ComposedActivityHelp;
+}
+
+/** The activities whose help a builder on the composed path builds, `ComposedBuildersOptions.activityHelp`. */
+export interface ComposedActivityHelp {
+  /** In the setup's order. */
+  readonly activities: readonly ComposedActivityNote[];
+  /** The document's name for each device, by its label in the configuration, the stem of its variables' names. */
+  readonly names: ReadonlyMap<string, string>;
+}
+
+/** An activity as a builder of its help is told of it: what the configuration does not say. */
+export interface ComposedActivityNote {
+  /** The activity's value, the case its working screen's value map holds. */
+  readonly value: number;
+  /** The setup's name for it, which titles its screens. */
+  readonly name: string;
+  /** Each device of the activity by the setup's name, with the input the setup sets it to, if any. */
+  readonly devices: readonly { readonly device: string; readonly input?: string | undefined }[];
 }
 
 /**

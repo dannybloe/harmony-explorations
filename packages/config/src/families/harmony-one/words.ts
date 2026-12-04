@@ -101,6 +101,19 @@ export interface OneWords {
   readonly helpIfNot: string;
   readonly helpIsOff: (device: string) => string;
   readonly helpNowOff: (device: string) => string;
+  /** An activity's help: a device's power asked, and asked again after a resend, the device as named. */
+  readonly helpIsOn: (device: string) => string;
+  readonly helpNowOn: (device: string) => string;
+  /** An activity's help: a device's input asked, and asked again after a resend, both as named. */
+  readonly helpIsSet: (device: string, input: string) => string;
+  readonly helpNowSet: (device: string, input: string) => string;
+  /**
+   * An activity's help as Logitech's compiler words a state of its catalogue's, the device's and the state's names
+   * together and the value with no "input", and a device with no power command; built only where their compiles are.
+   */
+  readonly helpIsAt: (device: string, value: string) => string;
+  readonly helpNowAt: (device: string, value: string) => string;
+  readonly helpEnsureOn: (device: string) => string;
   /** The welcome tour's screens: each one's lines at the margin, and the words drawn on its pictures. */
   readonly tourAnotherActivity: Lines5;
   readonly tourHelpButton: Lines4;

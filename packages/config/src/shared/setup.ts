@@ -84,7 +84,9 @@ export interface AssembleOptions {
   /**
    * False leaves every activity's Help out on a donor of ours, and the Help with none running, Off's Help, with it,
    * `BuildSources.activityHelp`. A donor of Logitech's keeps
-   * its own help either way, and a family whose assembly builds none never reads it.
+   * its own help either way, and a family whose assembly builds none never reads it. **`composeSetup` reads it the other
+   * way round**: only true asks the family's builders for every activity's help, `ComposedBuildersOptions.activityHelp`,
+   * which is how the Harmony One's is built, on request until it has run on a remote.
    */
   readonly activityHelp?: boolean;
   /**
@@ -2024,7 +2026,20 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   // the donor's part.
   const builders = target.family.composedBuilders;
   if (builders !== undefined) {
-    const built = builders(c, parts.devicesComposed, choices, { donorOfOurs: ours !== undefined });
+    // Every activity's own help where the options ask for it, told what the configuration does not say: each
+    // activity's value, name and inputs, and the setup's name for each device.
+    const activityHelp = options.activityHelp !== true ? undefined : {
+      activities: setup.activities.map((activity, k) => ({
+        value: parts.activityValues[k] as number,
+        name: activity.name,
+        devices: activity.devices.map((one) => ({ device: one.device, input: one.input })),
+      })),
+      names: new Map(setup.devices.map((one) => [nameOfLabel(one.name), one.name])),
+    };
+    const built = builders(c, parts.devicesComposed, choices, {
+      donorOfOurs: ours !== undefined,
+      ...(activityHelp === undefined ? {} : { activityHelp }),
+    });
     c = built.container;
     note('built', built.built.join(', '));
   }

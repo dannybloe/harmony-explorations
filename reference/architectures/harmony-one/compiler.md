@@ -580,6 +580,58 @@ and 2589 lists over the sixteen.
 | inline or by reference | the fixed screens' rule in mode order |
 | a hit page | one per kind[^s429], built with the screens: the attempt screen three stated rectangles, codes 48 to 50; every question the message (1257, 2791, 1369, 1292), the left key (Yes, 49), the right key (No, 50) and the question (1257, 2791, 885, 2470, 51); "Nothing to do" the message, the right key (OK, 49) and the question's rectangle; then the edges. 32 pages, 2657 bytes, over the sixteen; also named by the activities' own help screens |
 
+### An activity's help
+
+**Help pressed while an activity runs asks about that activity's devices, in the power off help's screens**: the
+attempt screen, the "If not" question and four screens a question, each titled with the activity's name, on all 63
+activities of the eighteen English compiles[^t-one-activity-help]. A question asks "Is the LG TV on?", "Is the LG TV
+set to the HDMI 1 input?", or, where the catalogue reaches an input through states of the device's own, "Is the TV
+Screen set to HDMI1?" with no "input"; a device the activity switches on with no power command gets one screen of its
+own, "Ensure the X is on." with OK alone. A question's No sends again what the activity's start sends that device, the
+attempt sends again what is sent unasked, and every way out, Help on a question too, enters the activity's working
+screen, where the power off help's runs its value map. Over the 63: 262 questions, 129 a device's power, 110 an input
+(34 of them a state of the device's own) and 23 "Ensure" screens, 219 sent unasked; 1105 screens and 8542 lists. The
+Dutch compile's one activity draws its help in Dutch and is not read[^unchecked].
+
+**The activity's start predicts the questions**, read by the reader the Harmony 600, 650, 665 and 700's help is read
+with, [an activity's Help](../harmony-600-650-700/compiler.md#an-activitys-help): what each question sends and the
+order, on 63 of 63: the devices whose power on and off is one command first, then the other powers, then the devices
+with no power command, then the inputs, each in the start's order. Compared by the codes sent, not by the lists:
+Logitech's questions send the device's own command list where the start sends a copy of it, some with another wait.
+Which are sent unasked, a power that is not a toggle and an input none of whose steps toggles, holds on 56 of 63. The
+seven others: a PlayStation 3 whose off is the long press version of its on, not sent unasked on six compiles and
+sent unasked on a seventh, and on one compile a television whose on and off are two codes, not sent unasked with
+nothing in the configuration to say why[^t-one-activity-help].
+
+| what | rule, on the 63 |
+|---|---|
+| how Help reaches it | the activity's own key map, base slot 9, tag `0xA6` bound straight to `0x7E` the attempt screen |
+| the screens | the power off help's template, `helpScreens`, with the activity's name for "PowerOff" and the working screen's mode where the power off help leaves through the value map |
+| the numbers | every number that is not the chain's own lists, modes or sends, the remote's lists and the timers, is the value the power off help's chain holds for the same role; the "Ensure" screen's timer apart, one in each of the 23 chains holding one |
+| the hit pages | the attempt screen and every question touched through the power off help's page of the same kind |
+| the pictures | the power off help's on the attempt screen and behind a question; under a question, at 57, 67, the same bytes as the picture the activity's start up screen draws there, stored as a copy of its own |
+
+### An activity's help, built
+
+**Every activity of a configuration built from a document gets its help where the build asks for it**,
+`RecipeSources.activityHelp` true: built through the power off help's template from the activity's start, in our
+letters, and read back by the reader above as the same shape, every byte rebuilt by the builders' own
+check[^t-one-activity-help]. **A build that does not ask is the file it was**, byte for byte, until a build with it has
+run on a remote[^t-one-activity-help]. Where it differs from Logitech's, by choice:
+
+* **One question per input, in the document's words**, "Is the LG TV set to the HDMI 1 input?", as the Harmony 600,
+  650, 665 and 700's are, [an activity's Help, built](../harmony-600-650-700/compiler.md#an-activitys-help-built).
+* **An input is sent unasked only where none of its steps toggles**, since one question sends all of its steps again
+  or none.
+* **No "Ensure" screen**: a device with no power command and an input that sends nothing are not asked about, and an
+  activity with nothing to ask gets no help.
+* **The "If not" question stays** in a chain that sends nothing unasked, where the power off help leaves it out; every
+  chain of Logitech's sends something unasked, so there is none to compare.
+* **A question draws the start up screen's own picture**, named rather than copied.
+
+**What it costs**: the Harmony One test setup, five activities asking 21 questions on 94 screens, grows from 960405
+to 982977 bytes[^t-one-activity-help]. No build with it has run on a remote[^unchecked].
+
 ## The screen program table and the value maps
 
 On the Harmony One the screen program table, base slot 11, is generated and every case program is built,
@@ -888,8 +940,10 @@ described there.
 * The insertion order behind the stored order of a device mode's own key map, the one page order resting on 6
   modes on which one page and swallowed arrows coincide; whether the compiler ever puts pads on a page other than
   six to a page in the command order[^unchecked].
-* An activity's own help screen, which is not rebuilt; the insertion order behind the start up screen's stored
-  order[^unchecked].
+* The insertion order behind the start up screen's stored order[^unchecked]. This item named an activity's own help
+  as not rebuilt<!--superseded--> until it was read and built, [an activity's help](#an-activitys-help).
+* Why an activity's help does not send a PlayStation 3 unasked on six compiles and does on a seventh, and one
+  television on one compile, [an activity's help](#an-activitys-help)[^unchecked].
 * Whether the firmware ever enters the device list nothing in the configuration enters, and why its scan 55 list
   maps once per other list[^unchecked].
 * Whether the firmware takes the hit map from the status container while it draws that container's screens,
@@ -934,6 +988,7 @@ described there.
 [^s402]: Measured in configurations. [Section 402](../../../docs/findings.md#s402)
 [^s415]: Measured in configurations. [Section 415](../../../docs/findings.md#s415)
 [^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
+[^t-one-activity-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivityhelp.test.ts)
 [^s420]: Measured in configurations. [Section 420](../../../docs/findings.md#s420)
 [^s397]: Measured in configurations. [Section 397](../../../docs/findings.md#s397)
 [^s271]: Measured in configurations. [Section 271](../../../docs/findings.md#s271)

@@ -50,7 +50,7 @@ Not there yet: 44. Not known to be possible: 3.
 * **R41** Show every screen as the remote will draw it, before writing. *One screens render, but no test note compares a rendered screen with what the spare drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Letters, inks, box colours, the colour keys' shades and icons are choices; a background picture of the user's own and a theme are not.*
 * **R43** Draw the remote's face and know which key is which. *The One is drawn with every key named, but six keys, among them Activities, Help and Off, have no measured scan code.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Only the power off help with nothing running is built; an activity's help and the advanced help with delay fixing are not.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *The power off help with nothing running is built, and every activity's own help where a build asks for it, read back as Logitech's is read and not yet run on a One; a build that does not ask leaves the activities' help out. The advanced help and its delay fixing are not built.*
 
 ### Favourites
 

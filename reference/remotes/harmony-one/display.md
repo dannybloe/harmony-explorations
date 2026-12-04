@@ -101,6 +101,11 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
   code for on and off, it sends nothing while attempting and goes straight to the first device's question after
   three seconds, without "Did that fix the problem?"[^t-help-all-toggles]. Every question is answered through the
   keys below the screen, "Yes" the left and "No" the right[^s429].
+* **Help pressed in an activity** runs the same screens titled with the activity's name: while attempting it sends
+  some of the activity's commands again, and then asks per device "Is the LG TV on?" and "Is the LG TV set to the
+  HDMI 1 input?", each No sending that command again; every way out returns to the activity's own
+  screen[^t-one-activity-help]. [The compiler page](../../architectures/harmony-one/compiler.md#an-activitys-help)
+  has the rules.
 * **Safe mode** lists five images, each with a checksum and a version[^s190]; [firmware.md](firmware.md).
 
 ## The clock and the strip along the top
@@ -233,6 +238,7 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
 
 [^t-one-twenty-four-hours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onetwentyfourhours.test.ts)
 [^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
+[^t-one-activity-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivityhelp.test.ts)
 [^t-one-title-width]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onedevicepages.test.ts)
 [^t-pad-looks]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/padlooks.test.ts)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
