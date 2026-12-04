@@ -114,6 +114,26 @@ What a config's wrapper states, field name to value, exactly as it states it.
 
 Enumerating is not opening. The `list` functions only ask what is attached, and [`openHarmony`](#openharmony) claims a device, refusing the file based family, the tunnelled family and a remote in its bootloader, each of which a `list` and an `is` function names.
 
+### `firmwareStateOfProduct`
+
+```ts
+function firmwareStateOfProduct(found: Pick<FoundRemote, 'product' | 'release'>): FirmwareState | undefined
+```
+
+**The firmware state a remote's product string states, read off the bus without opening the remote**: Logitech's
+application string `Harmony Remote T-a.b.c` carries the software type before the dash, 0 running and 4 in safe
+mode, and the version after it, `1.4.0` on a Harmony 350, set against the newest Logitech names for the skin
+`bcdDevice` carries, [`firmwareAgainstNewest`](base.md#firmwareagainstnewest). Two strings name a recovery role with no version: `Harmony Safe Mode!`,
+a Harmony 525 in safe mode, and `Harmony Bootloader`, a Harmony 885 whose bootloader is resident. Undefined for any
+other string, or none.
+
+**The string is the image's, not a measurement of the application**: the Harmony 555 carries the Harmony 525's
+`0-3.0.0` under an application of its own, [`reference/remotes/harmony-555/usb.md`](../../remotes/harmony-555/usb.md). So for a remote this library opens,
+[`firmwareState`](#firmwarestate) on its version block is the reading to prefer; this is for the Harmony 300 and 350, which
+[`openHarmony`](#openharmony) does not open, and for a remote that enumerates as its bootloader.
+
+Uses [`FoundRemote`](#foundremote), [`FirmwareState`](#firmwarestate-type).
+
 ### `FoundRemote`
 
 ```ts

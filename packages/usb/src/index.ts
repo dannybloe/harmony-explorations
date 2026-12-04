@@ -23,6 +23,7 @@
 // and `openHarmony` claims a device, refusing the file based family, the tunnelled family and a remote in its
 // bootloader, each of which a `list` and an `is` function names.
 export {
+  firmwareStateOfProduct,
   isFileBasedRemote,
   isHarmony,
   isMicrochipBootloader,

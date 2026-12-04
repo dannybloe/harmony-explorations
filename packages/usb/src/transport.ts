@@ -9,7 +9,8 @@
 
 import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { takeAuthorisation } from './authorise.ts';
-import { isReadOnlyReport } from './protocol.ts';
+import { firmwareAgainstNewest } from '@freeharmony-sdk/base/models';
+import { type FirmwareState, isReadOnlyReport, SOFTWARE_TYPE_NAMES } from './protocol.ts';
 
 /** No remote found, more than one found where one was asked for, or a remote that could not be opened. */
 export class TransportError extends Error {}
@@ -329,6 +330,51 @@ export interface FoundRemote {
   readonly manufacturer: string | undefined;
   /** `bcdDevice`, which carries the skin id in its low byte. See `skinId`. */
   readonly release: number | undefined;
+}
+
+/**
+ * **The firmware state a remote's product string states, read off the bus without opening the remote**: Logitech's
+ * application string `Harmony Remote T-a.b.c` carries the software type before the dash, 0 running and 4 in safe
+ * mode, and the version after it, `1.4.0` on a Harmony 350, set against the newest Logitech names for the skin
+ * `bcdDevice` carries, `firmwareAgainstNewest`. Two strings name a recovery role with no version: `Harmony Safe Mode!`,
+ * a Harmony 525 in safe mode, and `Harmony Bootloader`, a Harmony 885 whose bootloader is resident. Undefined for any
+ * other string, or none.
+ *
+ * **The string is the image's, not a measurement of the application**: the Harmony 555 carries the Harmony 525's
+ * `0-3.0.0` under an application of its own, `reference/remotes/harmony-555/usb.md`. So for a remote this library opens,
+ * `firmwareState` on its version block is the reading to prefer; this is for the Harmony 300 and 350, which
+ * `openHarmony` does not open, and for a remote that enumerates as its bootloader.
+ *
+ * @privateRemarks
+ * R69. The product strings per model are in each `reference/remotes/<model>/usb.md`.
+ */
+export function firmwareStateOfProduct(found: Pick<FoundRemote, 'product' | 'release'>): FirmwareState | undefined {
+
+  const product = found.product?.trim();
+  if (product === 'Harmony Safe Mode!') return withoutVersion('safe mode');
+  if (product === 'Harmony Bootloader') return withoutVersion('bootloader');
+
+  const stated = /^Harmony Remote (\d+)-(\d+(?:\.\d+)*)$/.exec(product ?? '');
+  if (stated === null) return undefined;
+
+  const type = Number(stated[1]);
+  const version = stated[2]!;
+  const mode = SOFTWARE_TYPE_NAMES[type] ?? `software type ${type}`;
+  if (type !== 0) {
+    return { mode, running: false, againstNewest: { kind: 'unknown', running: version, why: `the remote is in ${mode}, so its version is not the application's` } };
+  }
+  const skin = found.release === undefined ? undefined : skinId(found.release);
+  const againstNewest = skin === undefined
+    ? { kind: 'unknown' as const, running: version, why: 'the remote states no skin on the bus' }
+    : firmwareAgainstNewest(skin, version);
+
+  return { mode, running: true, againstNewest };
+
+}
+
+/** A recovery role a product string names with no version. */
+function withoutVersion(mode: string): FirmwareState {
+  return { mode, running: false, againstNewest: { kind: 'unknown', running: undefined, why: `the remote is in ${mode} and states no version` } };
 }
 
 /**

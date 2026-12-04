@@ -511,7 +511,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Nothing reports safe mode or the bootloader for this family, and nothing sets its version against the 1.4.0 Logitech's list names.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, the software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
 * **R71** Bring a stuck remote back. *A battery pull recovered the unit; nothing recovers a stuck 300, whose safe mode image is a different, unread build.*
 
 ### Logitech's service
@@ -587,7 +587,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode shows in the product string and identity file, but nothing reports the state or sets the version against the 1.4.0 Logitech's list names.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, safe mode by its software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
 * **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; recovering through safe mode is not offered.*
 
 ### Logitech's service

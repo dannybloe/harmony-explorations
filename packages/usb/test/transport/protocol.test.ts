@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { exportedNames } from '../package/entries.ts';
 
-import { ProtocolError, architectureFromVersion, firmwareState, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
+import { ProtocolError, architectureFromVersion, firmwareState, firmwareStateOfProduct, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
 import {
   COMMAND_NAMES,
   encodeVersionBlock,
@@ -662,5 +662,28 @@ test('a version block states its firmware state: the mode by the software type, 
   assert.equal(safe.againstNewest.kind, 'unknown');
   // A software type nobody has seen is named by its number.
   assert.equal(firmwareState(readVersion(encodeVersionBlock({ firmware: 0x34, architecture: 12, softwareType: 9, skin: 54 }))).mode, 'software type 9');
+
+});
+
+test('a product string states the firmware state off the bus: the software type before the dash, the version after it against the newest for the skin bcdDevice carries, and the two recovery strings with no version', () => {
+
+  // A Harmony 350 running 1.4.0, bcdDevice 0x1104, skin 104: the newest Logitech names.
+  assert.deepEqual(firmwareStateOfProduct({ product: 'Harmony Remote 0-1.4.0', release: 0x1104 }),
+    { mode: 'application', running: true, againstNewest: { kind: 'newest', running: '1.4.0', newest: '1.4.0' } });
+  // A Harmony 300 whose bcdDevice names the family's base skin 78: the same version the list names for both.
+  assert.equal(firmwareStateOfProduct({ product: 'Harmony Remote 0-1.4.0', release: 0x1078 })?.againstNewest.kind, 'newest');
+  // A Harmony 600 on 0.2.0: the list names 0.3.
+  assert.equal(firmwareStateOfProduct({ product: 'Harmony Remote 0-0.2.0', release: 0x1071 })?.againstNewest.kind, 'newer exists');
+
+  // The controls: the 350 in safe mode, software type 4, is not compared; the two strings with no version name
+  // their role; a string of no Harmony's form, or none, is no state.
+  const safe = firmwareStateOfProduct({ product: 'Harmony Remote 4-1.4.0', release: 0x1104 });
+  assert.equal(safe?.mode, 'safe mode');
+  assert.equal(safe?.running, false);
+  assert.equal(safe?.againstNewest.kind, 'unknown');
+  assert.equal(firmwareStateOfProduct({ product: 'Harmony Safe Mode!', release: 0x0916 })?.mode, 'safe mode');
+  assert.equal(firmwareStateOfProduct({ product: 'Harmony Bootloader', release: undefined })?.mode, 'bootloader');
+  assert.equal(firmwareStateOfProduct({ product: 'Harmony Keyboard', release: 0x1104 }), undefined);
+  assert.equal(firmwareStateOfProduct({ product: undefined, release: 0x1104 }), undefined);
 
 });

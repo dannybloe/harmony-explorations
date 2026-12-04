@@ -360,7 +360,7 @@ model because that is how the firmware differs: only the Harmony One's seeks tha
 type FirmwareAgainstNewest =
   | { readonly kind: 'newer exists'; readonly running: string; readonly newest: string }
   | { readonly kind: 'newest'; readonly running: string; readonly newest: string }
-  | { readonly kind: 'unknown'; readonly running: string; readonly why: string };
+  | { readonly kind: 'unknown'; readonly running: string | undefined; readonly why: string };
 ```
 
 What a remote's firmware is against the newest Logitech names for its skin, [`firmwareAgainstNewest`](#firmwareagainstnewest).

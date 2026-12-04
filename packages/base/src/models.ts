@@ -341,7 +341,7 @@ export const NEWEST_FIRMWARE_BY_SKIN: Readonly<Record<number, string>> = {
 export type FirmwareAgainstNewest =
   | { readonly kind: 'newer exists'; readonly running: string; readonly newest: string }
   | { readonly kind: 'newest'; readonly running: string; readonly newest: string }
-  | { readonly kind: 'unknown'; readonly running: string; readonly why: string };
+  | { readonly kind: 'unknown'; readonly running: string | undefined; readonly why: string };
 
 /**
  * **Whether a newer firmware exists for a remote**, its skin and the version it runs set against

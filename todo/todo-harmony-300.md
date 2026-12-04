@@ -90,7 +90,7 @@ Open: 34, of which 20 its own or its family's work, 6 the FHSDK's work alone and
 
 ## Firmware
 
-- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the FHSDK and its family)
+- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on its family)
 - [ ] R71 Bring a stuck remote back. (waits on its family and the remote itself)
 
 ## Logitech's service
