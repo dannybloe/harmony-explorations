@@ -28,8 +28,8 @@
  * build's to judge and refuse, and a check runs on documents whose definitions it has not judged yet. The count is then
  * a letter or two over what is drawn, the same for check and build, since both ask this.
  *
- * **The remote's own words are not here**: they come from the family's language file, which is English and holds
- * printable ASCII alone.
+ * **The remote's own words are counted beside them**, from the family's language file in the document's language,
+ * where the family hands its files over, `DrawnTextSources.words`; English holds printable ASCII alone.
  *
  * The rule is the same on both screen families; what differs between them is which command each hard key takes, so
  * which commands a page shows, and that is the family's own table, `Family.deviceModeKeys`, which each family passes.
@@ -56,6 +56,12 @@ export interface DrawnTextSources {
   readonly catalogue: CatalogueSource | undefined;
   /** Which command each hard key takes in device mode on the family's remotes, `Family.deviceModeKeys`. */
   readonly hardKeys: readonly HardKey[];
+  /**
+   * The family's language files by language code, `ONE_LANGUAGES` or `FOUR_SLOT_LANGUAGES`: the remote's own words,
+   * whose letters beyond ASCII a build in the document's language spells too, `drawnLetters`. Left out, only the
+   * document's texts are counted.
+   */
+  readonly words?: Readonly<Record<string, object>>;
 }
 
 /**
@@ -164,13 +170,28 @@ function knownDevicePageLabels(device: RecipeDevice, sources: DrawnTextSources):
 }
 
 /**
- * **The letters beyond ASCII a build of `recipe` spells**, `lettersOf` over the texts it draws, `drawnTexts`: the ones
- * the font table of the configuration it builds on gives a code beside printable ASCII. A document whose drawn texts are
- * ASCII alone gives none, which leaves its build as it was. Asked before anything is built, so every builder finds the
- * letters of the texts it draws; a letter only a text no screen draws holds takes no code.
+ * **The letters beyond ASCII a build of `recipe` spells**, `lettersOf` over the texts it draws, `drawnTexts`, and over
+ * the remote's own words in the document's language, `sources.words`: the ones the font table of the configuration it
+ * builds on gives a code beside printable ASCII. A document whose drawn texts are ASCII alone, in English, gives none,
+ * which leaves its build as it was. Asked before anything is built, so every builder finds the letters of the texts it
+ * draws; a letter only a text no screen draws holds takes no code.
+ *
+ * **Every word of the language's file is counted, not only those a build draws**: which of the family's words a
+ * configuration draws is the builders' to know, and a letter a word the build leaves out holds costs one code of the
+ * `LETTER_CODES_BEYOND_ASCII`. Without the words, a build in a language whose words hold an accent stopped partway,
+ * its speller finding no code for the letter.
  */
 export function drawnLetters(recipe: Recipe, sources: DrawnTextSources): string[] {
-  return lettersOf(drawnTexts(recipe, sources));
+  const file = sources.words?.[recipe.language ?? 'en'];
+  return lettersOf([...drawnTexts(recipe, sources), ...(file === undefined ? [] : wordsIn(file))]);
+}
+
+/** Every string a language's file holds, its lists and nested tables walked. */
+function wordsIn(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(wordsIn);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(wordsIn);
+  return [];
 }
 
 /**

@@ -47,6 +47,7 @@ import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
 import { ONE_START } from './start.ts';
+import { ONE_LANGUAGES } from './words.ts';
 
 /**
  * The configuration `recipe` describes, stating `skin`. The European Harmony One, skin 59, is laid out as skin 54, the
@@ -68,7 +69,14 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   recipe = recipeToBuild(recipe, 'the Harmony One\'s fromRecipe', 'compiled');
   const choices = oneRecipeChoices(recipe, 'the Harmony One\'s fromRecipe');
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
-    return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
+    // The language's own words, the menu titles and the off screen among them, are drawn by the empty configuration
+    // too, so its font table spells their letters beyond ASCII, `drawnLetters`; none for English, which keeps its bytes.
+    return buildEmptyOneConfiguration({
+      skin,
+      builtAt: sources.builtAt,
+      choices,
+      letters: drawnLetters(recipe, oneDrawing(sources.archive)),
+    }).bytes;
   }
   // More letters beyond ASCII in the texts the screens draw than a configuration has codes for, or two it draws alike,
   // in the words `check` lists them with.
@@ -131,7 +139,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
  * shows. Asked by the build and by `Family.buildRefusals`, so the two count the same letters, `drawnLetters`.
  */
 export function oneDrawing(catalogue: CatalogueSource | undefined): DrawnTextSources {
-  return { catalogue, hardKeys: ONE_HARD_KEYS };
+  return { catalogue, hardKeys: ONE_HARD_KEYS, words: ONE_LANGUAGES };
 }
 
 /**

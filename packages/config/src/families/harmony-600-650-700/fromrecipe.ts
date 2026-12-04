@@ -47,6 +47,7 @@ import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
 import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
 import { ourStateColours, subscreenColourRefusal, withStateLook } from './statelook.ts';
+import { FOUR_SLOT_LANGUAGES } from './words.ts';
 
 /**
  * The configuration `recipe` describes, stating `skin`. A printing the family's builders do not lay out themselves is
@@ -73,7 +74,14 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // Assistant switched on is built by the assembly; a document of no device builds the off form, `assistant.ts`.
   const choices = fourSlotRecipeChoices(recipe, OUR_FOUR_SLOT_CHOICES, route);
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
-    return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
+    // The language's own words, the off screen's title among them, are drawn by the empty configuration too, so its
+    // font table spells their letters beyond ASCII, `drawnLetters`; none for English, which keeps its bytes.
+    return buildEmptyFourSlotConfiguration({
+      skin,
+      builtAt: sources.builtAt,
+      choices,
+      letters: drawnLetters(recipe, fourSlotDrawing(sources.archive)),
+    }).bytes;
   }
   // More letters beyond ASCII in the texts the screens draw than a configuration has codes for, in the words `check`
   // lists it with, before any name is judged on a configuration that could not spell them.
@@ -146,7 +154,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
  * page shows. Asked by the build and by `Family.buildRefusals`, so the two count the same letters, `drawnLetters`.
  */
 export function fourSlotDrawing(catalogue: CatalogueSource | undefined): DrawnTextSources {
-  return { catalogue, hardKeys: HARD_KEYS };
+  return { catalogue, hardKeys: HARD_KEYS, words: FOUR_SLOT_LANGUAGES };
 }
 
 /**

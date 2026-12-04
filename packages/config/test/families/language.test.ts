@@ -217,3 +217,28 @@ test('a document stating English builds byte for byte what the one stating no la
     assert.deepEqual(Buffer.from(stated.bytes), Buffer.from(none.bytes), name);
   }
 });
+
+for (const [name, model, languages, given] of [
+  ['one-empty', 'Harmony One', ONE_LANGUAGES, { activityMenuTitle: 'Zz Ménu' }],
+  ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, { offTitle: 'Zz Arrêt' }],
+] as const) {
+  test(`a ${model} document in a language whose words hold a letter beyond ASCII gives that letter a code and draws the word whole`, () => {
+
+    // The remote's own words are counted with the document's texts for the letters a configuration spells,
+    // `drawnLetters`: where they were not, a document of ASCII names in a language whose words hold an accent built
+    // a configuration whose character map has no code for that letter. The empty document draws no text of its own,
+    // so the letter can only have come from the language's words.
+    withLanguage<OneWords | FourSlotWords>(languages, given, () => {
+      const { document, errors } = inTestLanguage(name);
+      assert.deepEqual(errors, []);
+      const built = buildFromRecipe(document, SOURCES);
+      assert.equal(built.kind, 'configuration');
+      const c = parse((built as { bytes: Uint8Array }).bytes);
+      const word = Object.values(given)[0]!;
+      const letter = [...word].find((one) => one.codePointAt(0)! > 0x7e)!;
+      assert.ok([...characterMap(c)!.codes.values()].includes(letter), `${model} gives ${letter} a code`);
+      assert.ok(textsDrawn(c).has(word), `${model} draws ${word}`);
+    });
+
+  });
+}
