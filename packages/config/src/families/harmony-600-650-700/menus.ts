@@ -83,15 +83,37 @@ export function fourSlotTemplate(c: Container, keysLike: string | undefined): Fo
       keyMode: undefined };
   }
 
+  const keyRow = keysLike === undefined ? rows[0] : rows.find((row) => row.label === keysLike);
+
+  // A page with no counter, the fonts its title and its labels are drawn in, kept in case no page has one.
+  let uncounted: { titleFont: number; labelFont: number } | undefined;
+
   // The fonts, from the first device mode page whose program has the measured shape.
   for (const mode of deviceModes) {
     for (const page of records[mode]?.pages ?? []) {
       const program = screenProgram(c, page.program);
-      if (program === undefined || program.length < 14) continue;
+      if (program === undefined) continue;
       const opcodes = program.map((one) => one.opcode);
       const texts = (from: number, count: number): boolean => opcodes.slice(from, from + count)
         .every((opcode) => opcode === SCREEN_TEXT_AT || opcode === SCREEN_TEXT_INLINE);
       const suffix = program.slice(-4);
+
+      // A device whose whole screen fits one page draws no page counter, so its page reads the title's font select
+      // and the title, the labels' font select and the labels, then the bottom word, as a page of ours does: measured
+      // on a build of the empty setup given one device of four entries or fewer, whose only page has no counter and
+      // which no page of the counted shape below could give fonts. Kept and used only where no page has a counter,
+      // since only a counted page says which font the counter is drawn in.
+      const suffixed = FOUR_SLOT_SUFFIX_OPCODES.every((opcode, k) => suffix[k]?.opcode === opcode)
+        && texts(program.length - 2, 1) && suffix[3]?.opcode === SCREEN_END;
+      const labels = program.length - 4 - 6;
+      if (uncounted === undefined && suffixed && labels > 0
+          && FOUR_SLOT_PREFIX.every((opcode, k) => opcodes[k] === opcode)
+          && opcodes[3] === SCREEN_SELECT_FONT && texts(4, 1)
+          && opcodes[5] === SCREEN_SELECT_FONT && texts(6, labels)) {
+        uncounted = { titleFont: program[3]?.operands[0] as number, labelFont: program[5]?.operands[0] as number };
+      }
+
+      if (program.length < 14) continue;
       // The counter's font select is left out where the counter is drawn in the title's font, as on a page of
       // ours, which carries one plain 14; Logitech's pages draw the two in two sets. Section 377.
       const own = opcodes[5] === SCREEN_SELECT_FONT ? 1 : 0;
@@ -100,7 +122,6 @@ export function fourSlotTemplate(c: Container, keysLike: string | undefined): Fo
           || opcodes[8 + own] !== SCREEN_SELECT_FONT
           || !FOUR_SLOT_SUFFIX_OPCODES.every((opcode, k) => suffix[k]?.opcode === opcode)
           || !texts(program.length - 2, 1) || suffix[3]?.opcode !== SCREEN_END) continue;
-      const keyRow = keysLike === undefined ? rows[0] : rows.find((row) => row.label === keysLike);
       if (keyRow === undefined) {
         throw new ComposeError(`no device list row is labelled ${keysLike}, so there is no key map to copy`);
       }
@@ -116,6 +137,25 @@ export function fourSlotTemplate(c: Container, keysLike: string | undefined): Fo
       };
     }
   }
+
+  // No page has a counter, so the counter is drawn in the title's font, as on a page of ours and as `describedFonts`
+  // gives where no page is held at all.
+  if (uncounted !== undefined) {
+    if (keyRow === undefined) {
+      throw new ComposeError(`no device list row is labelled ${keysLike}, so there is no key map to copy`);
+    }
+    return {
+      chrome: builtChrome(chrome),
+      device: chrome,
+      titleFont: uncounted.titleFont,
+      counterFont: uncounted.titleFont,
+      labelFont: uncounted.labelFont,
+      single: chrome.single,
+      crossed: chrome.crossed,
+      keyMode: keyRow.mode,
+    };
+  }
+
   throw new ComposeError('no device mode page has the shape its fonts are read from');
 }
 
