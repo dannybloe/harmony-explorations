@@ -13,6 +13,8 @@ The read, and what each model's read needs.
 
 What a running Harmony One holds of the settings a person changes on it, read off its data memory.
 
+A remote's firmware saved as a file of its own, cut by its header's length and checked whole by its checksum.
+
 ### `ConfigRead`
 
 ```ts
@@ -72,6 +74,80 @@ What a config read needs from a remote, and deliberately nothing more.
 Narrower than [`HarmonyRemote`](usb.md#harmonyremote) on purpose. It makes the pipeline testable against a plain object
 that serves bytes from a file, and it means this module cannot reach a write path even by
 mistake, because no write method exists on the type it holds.
+
+### `FIRMWARE_PLACES`
+
+```ts
+const FIRMWARE_PLACES: Readonly<Record<number, FirmwarePlace>>
+```
+
+**Where each architecture keeps its application**, by the architecture its version block reports: 12 the Harmony
+One, 14 the Harmony 600, 650, 665 and 700. The reference's firmware pages hold the reads behind each.
+
+Uses [`FirmwarePlace`](#firmwareplace).
+
+### `FirmwareCheckError`
+
+```ts
+class FirmwareCheckError extends Error {}
+```
+
+An image read whole that is no firmware the remote would run: its header's checksum does not verify.
+
+### `FirmwarePlace`
+
+```ts
+interface FirmwarePlace {
+  /** Which memory: external flash, read by its address, or the processor's own, read by page and offset. */
+  readonly memory: 'external' | 'internal';
+  /** Where the application's header is: a flash address, or a program address in the processor's own flash. */
+  readonly start: number;
+  /** Where the place ends, in the same space; an image stating a length past it is refused. */
+  readonly end: number;
+}
+```
+
+Where an architecture keeps the application it runs.
+
+### `FirmwareReader`
+
+```ts
+interface FirmwareReader {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** Bytes of flash, as `HarmonyRemote.readFlash` gives them. */
+  readFlash(address: number, count: number): Promise<Uint8Array>;
+  /** Bytes of the processor's own flash, page `0xFE` or `0xFF`, as `HarmonyRemote.readInternalMemory` gives them. */
+  readInternalMemory(subSelector: 0xfe | 0xff, offset: number, count: number): Promise<Uint8Array>;
+}
+```
+
+What a firmware read needs of a remote, and nothing more: no write method is on it.
+
+### `FirmwareReadOptions`
+
+```ts
+interface FirmwareReadOptions {
+  /** How many bytes one read asks for; even, and at most what a page holds past an offset. Default 16384. */
+  chunkBytes?: number;
+  /** Told each time a read is asked again after it went unanswered. */
+  onRetry?: (retry: WindowRetry) => void;
+  /** Told after each read, with the bytes read so far and the image's length. */
+  onProgress?: (read: number, total: number) => void;
+}
+```
+
+What a firmware read may be told.
+
+Uses [`WindowRetry`](usb-types.md#windowretry).
+
+### `FirmwareReadRefusal`
+
+```ts
+class FirmwareReadRefusal extends Error {}
+```
+
+A read refused before the image is read: a model whose firmware this does not read, or a header past its place.
 
 ### `LiveSettingsReader`
 
@@ -208,6 +284,22 @@ class ReadError extends Error {}
 A read that cannot go on: a remote the read does not know, a configuration whose header, length, end marker or
 checksum is wrong, or fewer bytes than were asked for. Nothing is handed back when it is thrown.
 
+### `readFirmware`
+
+```ts
+async function readFirmware(
+  reader: FirmwareReader,
+  options: FirmwareReadOptions = {},
+): Promise<SavedFirmware>
+```
+
+**Read a remote's firmware off it**, [`SavedFirmware`](#savedfirmware): its version first, which says where the application is,
+[`FIRMWARE_PLACES`](#firmware_places); then the image's header; then the image, at the length the header states. Refused with
+[`FirmwareReadRefusal`](#firmwarereadrefusal) after the version where the model's place is not known, and after the header where it has no
+header or states a length past the place; [`FirmwareCheckError`](#firmwarecheckerror) where the image read whole does not verify.
+
+Uses [`FirmwareReader`](#firmwarereader), [`FirmwareReadOptions`](#firmwarereadoptions), [`SavedFirmware`](#savedfirmware).
+
 ### `readOneLiveSettings`
 
 ```ts
@@ -277,3 +369,20 @@ interface RemoteProfile {
 ```
 
 Everything that differs between the kinds of remote a configuration is read off, one profile per product id.
+
+### `SavedFirmware`
+
+```ts
+interface SavedFirmware {
+  /** The architecture the remote reported, which chose the place. */
+  readonly architecture: number;
+  /** The firmware version the remote's version block reports, which in safe mode is safe mode's own. */
+  readonly reported: string;
+  /** The version the image's own header states. */
+  readonly version: string;
+  /** The image, exactly the length its header states, its checksum verifying. */
+  readonly bytes: Uint8Array;
+}
+```
+
+A remote's firmware, read and verified.

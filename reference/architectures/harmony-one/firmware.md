@@ -55,7 +55,7 @@ stored copy at `0x3D0000`[^s88].
 **The application to save is the copy in external flash at `0x020000`**, which the ordinary flash read
 reaches. Cut at the length its own header states, 60050 bytes at 3.4, it ends at `0x02EA92`, below the
 configuration at `0x040000`, so a saved copy holds nothing of the remote's setup, and it verifies
-whole[^s4][^s88]. The stored copy at `0x3D0000` is byte for byte the same[^s88], [memory](memory.md). The
+whole[^s4][^s88][^t-firmware-read]. The stored copy at `0x3D0000` is byte for byte the same[^s88], [memory](memory.md). The
 safe mode image, the flash programmer and the programmable logic image are images of their own in the
 processor's own flash, table above, and not part of the application[^s189].
 
@@ -245,6 +245,7 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s4]: Read in the firmware. [Section 4](../../../docs/findings.md#s4)
 [^s87]: Read in the firmware. [Section 87](../../../docs/findings.md#s87)
 [^s88]: Measured on a unit. [Section 88](../../../docs/findings.md#s88)
+[^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
 [^s192]: Read in the firmware. [Section 192](../../../docs/findings.md#s192)
 [^s243]: Read in the firmware. [Section 243](../../../docs/findings.md#s243)

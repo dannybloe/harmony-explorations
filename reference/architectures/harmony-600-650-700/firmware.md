@@ -146,7 +146,7 @@ on into page `0xFF`, which the internal memory read reaches. Cut at the length i
 ends below `0xFF` `+0xBC00` on every build read, so below the settings store at `+0xEC00` and the identity
 block at `+0xF400`: a saved copy holds neither the remote's identity nor a setting it saved, and nothing of
 the configuration, which is in external flash. Cut that way, the application verifies whole on a Harmony 600
-and a Harmony 650 at 0.2, a Harmony 665 at 0.5 and a Harmony 700 at 2.8[^r-firmware-cut].
+and a Harmony 650 at 0.2, a Harmony 665 at 0.5 and a Harmony 700 at 2.8[^t-firmware-read].
 
 **The staging region is not a copy of what runs.** It holds a stored copy of the application on the 600,
 nothing of one on the 650 and the 665, and on the 700 the image last staged, which runs only once an install
@@ -154,7 +154,7 @@ has taken it, [memory](memory.md)[^s281b][^s297][^t-harmony-665].
 
 **A copy in the processor's flash can fail its own checksum.** A Harmony 700 that arrived stuck in safe mode
 held 2.5 at `0x9000` with one page differing from the image staged beside it, and the copy verified only after
-the reinstall[^s295][^r-firmware-cut]. The header's checksum is the safe mode image's own test of an
+the reinstall[^s295][^t-firmware-read]. The header's checksum is the safe mode image's own test of an
 application, so a saved copy is checked whole the same way before it is kept as firmware.
 
 ## Not checked
@@ -320,4 +320,4 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
-[^r-firmware-cut]: Measured on a unit. The two internal pages read off each model, the Harmony 600's, 650's and 665's, and the Harmony 700's as it arrived, after its reinstall and after its install of 2.8, joined and cut at `0x9000` by the length the header states, then checked by `checkFirmwareImage` in `packages/usb/src/firmware.ts`: 70336 bytes at 0.2 on the 600 and the 650, 75968 at 0.5 on the 665, 76672 at 2.8 on the 700, all verifying, and 71552 at 2.5 on the 700, failing as it arrived and verifying after the reinstall.
+[^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)

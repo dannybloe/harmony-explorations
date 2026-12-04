@@ -18,13 +18,14 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry's names that exist at run time. */
 const VALUES = [
-  'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES', 'PROFILES', 'ReadError', 'profileFor', 'readConfig', 'readOneLiveSettings',
+  'FIRMWARE_PLACES', 'FirmwareCheckError', 'FirmwareReadRefusal', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES', 'PROFILES',
+  'ReadError', 'profileFor', 'readConfig', 'readFirmware', 'readOneLiveSettings',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */
 const TYPES = [
-  'ConfigRead', 'ConfigReader', 'LiveSettingsReader', 'OneLiveAddresses', 'OneLiveSettings', 'ReadOptions', 'ReadProgress',
-  'RemoteProfile',
+  'ConfigRead', 'ConfigReader', 'FirmwarePlace', 'FirmwareReadOptions', 'FirmwareReader', 'LiveSettingsReader',
+  'OneLiveAddresses', 'OneLiveSettings', 'ReadOptions', 'ReadProgress', 'RemoteProfile', 'SavedFirmware',
 ];
 
 /** The adoption subpath, `./adopt`, an explicit list like the main entry's: its module also holds what the sync shares. */
