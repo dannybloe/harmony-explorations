@@ -47,6 +47,11 @@ drop[^t-cache-drop]. Its restart is 2.8's[^s298].
 * **The settings command family** carries the 0.2 builds' gate plus a third range of command states,
   `0xD0` to `0xD6`[^s304], and a charger control, [usb.md](usb.md)[^s384]. Its settings write is the 0.2
   builds' path with its data moved, the store's tables eight slots each[^t-arch14-write].
+* **Which transitions a state write fires**: on 2.5 and 2.8 alike, the 0.2 builds' walk instruction for instruction,
+  every match firing, `-2` on any write and `-3` on a change, the action queue forty instructions; 2.5 with its
+  data where 0.2's is, the walker at `0x16412`, and 2.8 with its data moved, the walker at `0x17A8E`, adding the
+  skip of a record whose count reads `0xFFFFFF`,
+  [state.md](../../config-format/state.md#which-transitions-a-write-fires)[^t-transition-walk].
 
 **Logitech's software update service answers 404 for skin 66**[^s295]; the 2.8 package comes from a repair
 site. MyHarmony takes a different route for this family, whose file name is unread, and whether Logitech
@@ -87,6 +92,7 @@ an install copies is the architecture's, [its firmware.md](../../architectures/h
 [^s299]: Read in the firmware. [Section 299](../../../docs/findings.md#s299)
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
+[^t-transition-walk]: Read in the firmware. [The test](../../../tests/firmware/test_transition_walker.py)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^s34]: Read in the firmware. [Section 34](../../../docs/findings.md#s34)
 [^s310]: Read in the firmware. [Section 310](../../../docs/findings.md#s310)

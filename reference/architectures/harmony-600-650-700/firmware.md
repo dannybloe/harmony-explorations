@@ -43,7 +43,7 @@ Read on each build named. Where a build is missing it is not read.
 | `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
 | `0x07` with low byte `0xF4`: command state `0x0B` to `0x0C`, after which `WRITE_MISC`'s executor answers | 650 0.2 at `0x0D268`, 700 2.8 at `0x0D404` | [^r-restart-ack] |
 | state variable storage sized from `narrow + 2 * wide`, everything above painted `0xFE` at boot | 700 2.8, 600 0.2; the bound check also on 650 0.2 | [^s276] |
-| state transition walker: every transition tested in record order and every match fired, `-2` on any write and `-3` on a change; a fired instruction runs next; the action queue holds 40 | 600 and 650 0.2, one routine; located on 650 0.4 and 700 2.8 | [^s332] |
+| state transition walker: every transition tested in record order and every match fired, `-2` on any write and `-3` on a change; a fired instruction runs next; the action queue holds 40 | 600 and 650 0.2, one routine, the walker at `0x1613E`; 650 0.4 and 665 0.5 at `0x17866`, 700 2.5 at `0x16412` and 2.8 at `0x17A8E`, the same instructions with their data moved, and on 0.4, 0.5 and 2.8 a record whose count reads `0xFFFFFF` walked not at all. This row said located on 650 0.4 and 700 2.8<!--superseded--> until they were compared | [^s332], [^t-transition-walk] |
 | configuration validator: `GSPM` at 0, `LWJL` at `0x5B`, `PTYY` at `end_addr`, and the trailer checksum only while setting `0x80`'s bit 0 is set | 600 and 650 0.2; 700 2.8, gated on `0x3A9` | [^s354] |
 | status screen routine and the five codes it is asked for | 600 and 650 0.2 | [^s355] |
 | the infrared queue: the `0x7C`, `0x7D` and `0x67` arms, the worker, the scan, the picker and the tick; a send's quantity waited after its code and before its device's next, two in a row for a device added, not folded; a delay between devices silencing every device while it runs | 650 0.2; the same bytes on 600 0.2; the fold's test found in the worker on 650 0.4, 665 0.5 and 700 2.8, whose scan, picker and tick are [section 236's](../../config-format/actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second) | [^r-650-send-wait] |
@@ -265,6 +265,7 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^s297b]: Read in the firmware. [Section 297](../../../docs/findings.md#s297)
 [^s276]: Read in the firmware. [Section 276](../../../docs/findings.md#s276)
 [^s332]: Read in the firmware. [Section 332](../../../docs/findings.md#s332)
+[^t-transition-walk]: Read in the firmware. [The test](../../../tests/firmware/test_transition_walker.py)
 [^s354]: Read in the firmware. [Section 354](../../../docs/findings.md#s354)
 [^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)

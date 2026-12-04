@@ -50,6 +50,13 @@ routine past the write, the table picker's bounds of eight slots a table, where 
 settings write on 0.5 is the 0.2 builds' path with its data moved, from the parser to the reply and the append's
 codes.[^t-arch14-write]
 
+**Which transitions a state write fires is 0.4's and 0.2's**: the walker at `0x17866` and the setter at `0x17A9C`
+are at 0.4's addresses, the action queue, its append and the list call at their own, and all of it is the 0.2
+builds' walk instruction for instruction with its data moved, plus 0.4's skip of a record whose count reads
+`0xFFFFFF`, [state.md](../../config-format/state.md#which-transitions-a-write-fires). So `-2` fires on every write
+and `-3` on a change on the 665 as on the 650, and a device's input sent every time does on it what it does
+there.[^t-transition-walk]
+
 ## Not checked
 
 * The bootloader, and what the safe mode image does with the status byte.[^unchecked]
@@ -60,6 +67,7 @@ codes.[^t-arch14-write]
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
+[^t-transition-walk]: Read in the firmware. [The test](../../../tests/firmware/test_transition_walker.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^t-classifier]: Read in the firmware. [The test](../../../tests/firmware/test_findings.py)
 [^t-slot-0]: Read in the firmware. [The test](../../../tests/firmware/test_base_slot_0_unread.py)

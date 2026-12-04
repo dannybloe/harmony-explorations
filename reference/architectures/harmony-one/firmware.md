@@ -113,6 +113,18 @@ later[^s19][^t-usb-firmware].
 state variable is at `0x284`, and while a flash write is in progress the dispatch goes to a two entry chain
 accepting `0x40` and `0xF0`, at `0x26752`[^s19][^t-usb-firmware].
 
+## A state write's walk
+
+**The 3.4 application walks a variable's transitions as the Harmony 600 and 650's 0.2 builds do**, instruction for
+instruction with its data moved, [state.md](../../config-format/state.md#which-transitions-a-write-fires): every
+transition tested in record order and every match fired, `-2` and `-3` on `from` and on `to` alike, a lead byte with
+bit 7 ending the walk, each match appended to the action queue of forty instructions, an all zero instruction
+dropped, and what one instruction appended run next. The walker is at `0x2A37A` and the setter at `0x2A598`, called
+from the dispatcher's arm at `0x24F86`, which copies the silent flag `0xE24` for it and clears the flag when it
+returns; the append is at `0x24CD6`, its limit test at `0x24B00`, the ring `0xE29` to `0xEA0`, and the main loop's
+pop at `0x24DCC` and rotation at `0x24E08`. It has no skip for a count of `0xFFFFFF`, as 0.2 has none, and its
+setter toggles no port pin around the walk as the arch 14 setter does[^t-transition-walk].
+
 ## The configuration's constants
 
 What the firmware does with two things a configuration states as numbers: the `0x3F` instructions of band `0xC0`
@@ -230,6 +242,7 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s408]: Read in the firmware. [Section 408](../../../docs/findings.md#s408)
 [^s19]: Read in the firmware. [Section 19](../../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../../tests/usb_protocol/test_usb_firmware.py)
+[^t-transition-walk]: Read in the firmware. [The test](../../../tests/firmware/test_transition_walker.py)
 [^unchecked]: Not checked.
 [^s106]: Read in the firmware. [Section 106](../../../docs/findings.md#s106)
 [^s44]: Read in the firmware. [Section 44](../../../docs/findings.md#s44)

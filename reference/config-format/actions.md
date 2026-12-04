@@ -98,7 +98,10 @@ key press, a state change, a display band announcement and an action queued by t
 the same forty slots a running activity occupies[^s238]. On arch 14 the host queues one through command
 state `0x34`[^s326]. **On arch 8 an instruction whose three bytes are all zero is never pushed at all**: both
 instruction pushes test for it before they test for room, and the event push writes opcode `0x1F`, so
-`0x00 0x0000` from a list takes no slot there, [below](#opcodes-below-0x65-the-operand-is-a-second-opcode-field)[^t-885-actions].
+`0x00 0x0000` from a list takes no slot there, [below](#opcodes-below-0x65-the-operand-is-a-second-opcode-field)[^t-885-actions]. **So does the instruction append of the
+Harmony One's 3.4 and of the Harmony 600, 650, 665 and 700's 0.2, 0.4, 0.5, 2.5 and 2.8**, the one a list call and a
+state transition both go through, its all zero test before its room test; whether that holds for every other push
+into the ring on those builds is not read[^t-transition-walk].
 
 So a configuration states an implicit demand, the deepest its own lists go, and a configuration whose demand
 exceeds forty is one the remote accepts and silently does less than[^s238]:
@@ -777,6 +780,7 @@ where what the band does is not read[^unchecked],
 [^t-885-log]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_log_area.py)
 [^t-885-log-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_log_area.py)
 [^t-885-actions]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_actions.py)
+[^t-transition-walk]: Read in the firmware. [The test](../../tests/firmware/test_transition_walker.py)
 [^t-arch9-band]: Read in the firmware. [The test](../../packages/config/test/container/actions.test.ts)
 [^t-885-actions-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_actions.py)
 [^t-885-queue]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_queue.py)

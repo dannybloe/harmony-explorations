@@ -97,7 +97,7 @@ the reader[^s60]:
 +0x00  u16  first           the value the variable holds when the config is generated
 +0x02  u16  max             the highest value this variable takes
 +0x04  u16  count           how many transitions follow, not how many values there are
-+0x06  u8   not established
++0x06  u8   the count's high byte, as the firmware reads it
 +0x07       transition[count], eight bytes each
 ```
 
@@ -113,7 +113,9 @@ and a transition
 
 So a record is `7 + 8 * count` bytes, and consecutive records end exactly where the next begins with none
 overrunning[^s60]. The lead byte is `0x00` on 569 of 569 transitions over fourteen configurations[^s277]
-and on 895 of 895 over the thirteen arch 14 compiles[^s332]; it is not an enable bit[^s277].
+and on 895 of 895 over the thirteen arch 14 compiles[^s332]; it is not an enable bit[^s277]. The firmware reads
+`count` and the byte at `+0x06` as one 24 bit count, low byte first, on every build whose walk is read; that
+byte stood here as not established until the walk was compared across the builds[^t-transition-walk].
 
 **`first` is the value the variable holds when the configuration is generated**[^s130]. For
 `CurrentActivityState` that is the idle value, because no activity is running while a configuration is
@@ -151,10 +153,14 @@ in one[^s86].
 
 ### Which transitions a write fires
 
-Read in the firmware on the Harmony 600 and 650's 0.2 builds, whose walker and setters are byte
-identical[^s332]. The sentinels and the silent flag's skip were read on the Harmony One 3.4 too[^s277b];
-the rest is not read there, and on the 650's 0.4 and the Harmony 700's 2.8 the walker is located and not
-compared[^unchecked].
+Read in the firmware on every build a configuration is written to on the Harmony One and the Harmony 600, 650,
+665 and 700, and the same on each: the 600 and 650's 0.2, whose walker and setters are byte identical[^s332], and,
+compared with it instruction for instruction, the 650's 0.4, the 665's 0.5, the 700's 2.5 and 2.8, and the One's
+3.4[^t-transition-walk]. So a transition written `from -2` fires on every write of its value on all of these
+models, the value already held included, which is what sending a device's input every time rests on. This said
+that on the One only the sentinels and the silent flag's skip were read[^s277b], and that on the 650's 0.4 and
+the Harmony 700's 2.8 the walker is located and not compared<!--superseded-->, until the comparison was made; the
+665's 0.5 was not located then. The Harmony 525 and the Harmony 300 and 350 are not checked[^unchecked].
 
 * The setter reads the old value, stores the new one, and walks the variable's record unless the silent
   flag is set (`0x07 0xFFFF` just before the write). A silent write stores and fires no transition.
@@ -172,6 +178,14 @@ compared[^unchecked].
 
 A nonzero lead byte below bit 7 takes a different arm, which pushes the instruction a computed number of
 times; no configuration examined has one, and its meaning is not read[^s332].
+
+**What differs between the builds is none of the above**[^t-transition-walk]. The walker reads `count` and the
+byte after it as one 24 bit number on every build, and **the 650's 0.4, the 665's 0.5 and the 700's 2.8 walk
+nothing when all three bytes are `0xFF`**, as an erased record reads; 0.2, 2.5 and the One's 3.4 have no such
+test. A record a compiler writes never has that count. Otherwise the builds differ in where the code and the
+data sit, and the One's walk lacks a port pin the arch 14 setter toggles around it and the watchdog clear in the
+queue's rotation. The ring is 120 bytes, forty instructions, on all of them. Each build's addresses are in the
+test.
 
 ### Variables 0 to 6 are the clock
 
@@ -1017,6 +1031,7 @@ and does not recognise the Harmony 880 and 885's append.
 [^s277]: Measured in configurations. [Section 277](../../docs/findings.md#s277)
 [^s60]: Measured in configurations. [Section 60](../../docs/findings.md#s60)
 [^s332]: Read in the firmware. [Section 332](../../docs/findings.md#s332)
+[^t-transition-walk]: Read in the firmware. [The test](../../tests/firmware/test_transition_walker.py)
 [^s130]: Measured in configurations. [Section 130](../../docs/findings.md#s130)
 [^s86]: Measured in configurations. [Section 86](../../docs/findings.md#s86)
 [^s277b]: Read in the firmware. [Section 277](../../docs/findings.md#s277)

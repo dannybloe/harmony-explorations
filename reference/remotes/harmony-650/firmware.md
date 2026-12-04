@@ -61,6 +61,15 @@ The entry points and the restart sit at the Harmony 665's 0.5 addresses; the set
 `0x216` bytes and the status byte's store and start up routine `0x1B0` bytes lower than 0.5's, each followed in
 0.4's own image.[^t-cache-drop][^t-status-byte]
 
+## Which transitions a state write fires, in 0.4
+
+**0.4 fires the same transitions as 0.2**: every transition of a variable's record is tested in order and every
+match fires, `-2` on any write and `-3` on a change, and the walk, its setters, the action queue's forty places
+and the list call are 0.2's instruction for instruction with their data moved, the walker at `0x17866` and the
+setter at `0x17A9C`, [state.md](../../config-format/state.md#which-transitions-a-write-fires). One thing is
+added: a record whose count reads `0xFFFFFF`, as an erased one would, is not walked. So a device's input sent
+every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[^t-transition-walk]
+
 ## Safe mode and recovery
 
 * The 650's 0.2 safe mode image carries part of the reinstall routine the Harmony 700 uses: the status
@@ -78,8 +87,9 @@ The entry points and the restart sit at the Harmony 665's 0.5 addresses; the set
 
 ## Not checked
 
-* The 0.4 package's validator and clock routines[^unchecked]. Its walker, toggle update, pixel loop and
-  queued program run are located and not compared[^s332][^s365][^s367][^s369].
+* The 0.4 package's validator and clock routines[^unchecked]. Its toggle update, pixel loop and queued program
+  run are located and not compared[^s365][^s367][^s369]; this listed its walker too until the walk was
+  compared, above.
 * Whether the 0.4 build differs from 0.2 in anything a person sees[^unchecked].
 * What the 650's safe mode does with a status byte of 2, end to end[^unchecked].
 * How a 650 behaves in safe mode, and how it is entered[^unchecked].
@@ -95,7 +105,7 @@ The entry points and the restart sit at the Harmony 665's 0.5 addresses; the set
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
-[^s332]: Read in the firmware. [Section 332](../../../docs/findings.md#s332)
+[^t-transition-walk]: Read in the firmware. [The test](../../../tests/firmware/test_transition_walker.py)
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)
 [^s367]: Read in the firmware. [Section 367](../../../docs/findings.md#s367)
 [^s369]: Read in the firmware. [Section 369](../../../docs/findings.md#s369)
