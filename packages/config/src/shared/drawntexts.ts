@@ -105,6 +105,14 @@ type DevicePageLabel =
  * the build refuses before drawing.
  */
 function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): DevicePageLabel[] {
+  return knownDevicePageLabels(device, sources) ?? [];
+}
+
+/**
+ * `devicePageLabels`, or undefined where they cannot be told: no catalogue given, or a device the catalogue does not
+ * hold or cannot lay out, which the build refuses for that before drawing anything.
+ */
+function knownDevicePageLabels(device: RecipeDevice, sources: DrawnTextSources): DevicePageLabel[] | undefined {
 
   // A stated screen draws its entries, and so do the subscreens its entries open, R36: a command its label or its name, an
   // entry opening a subscreen the subscreen's name.
@@ -136,7 +144,7 @@ function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): Devi
 
   const at = device.device.indexOf('/');
 
-  if (sources.catalogue === undefined || at <= 0) return [];
+  if (sources.catalogue === undefined || at <= 0) return undefined;
 
   const learned = learnedCodesOf(device);
   const entry = {
@@ -149,7 +157,7 @@ function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): Devi
     return catalogueScreenNames(sources.catalogue, entry, sources.hardKeys).map((command) => ({ text: command, command }));
   } catch (error) {
     // A device the catalogue cannot lay out is refused by the build for that, in its own words, before any page.
-    if (error instanceof ArchiveError || error instanceof ComposeError) return [];
+    if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
     throw error;
   }
 
@@ -190,7 +198,8 @@ export function lettersRefusal(recipe: Recipe, sources: DrawnTextSources): Build
 }
 
 /**
- * **The labels of a device's own pages a screen family's build cannot draw**, one refusal per label, at the entry of
+ * **The labels of a device's own pages a screen family's build cannot draw**, and a device whose pages would draw none,
+ * which neither family's build can compose. One refusal per label, at the entry of
  * the device's stated screen or at the command whose name a page draws where the device states none, in the words the
  * build refuses with before anything is composed. Every label is judged for a character our faces do not draw,
  * `undrawnCharactersRefusal`: past it the Harmony One's composer meets the speller's refusal in the middle of
@@ -221,7 +230,24 @@ export function devicePageLabelRefusals(
   const refused: BuildRefusal[] = [];
 
   for (const device of recipe.devices) {
-    for (const one of devicePageLabels(device, sources)) {
+    const labels = knownDevicePageLabels(device, sources);
+
+    // A device whose pages would draw nothing: every command it has is taken by a hard key, or its stated screen is
+    // empty. Both screen families' builds need one entry at least on a device's page and stop in the middle of composing
+    // without one, so it is refused here, before anything is built, in words the person can act on.
+    if (labels !== undefined && labels.length === 0) {
+      refused.push({
+        owner: { device: device.name },
+        code: 'not-on-this-model',
+        message: device.screen === undefined
+          ? `device ${device.name}'s own screen would show nothing, since every command it has is on a key, `
+            + 'and a device\'s screen needs one entry at least: give it a command a key does not take, or state its screen'
+          : `device ${device.name}'s own screen is stated empty, and a device's screen needs one entry at least`,
+      });
+      continue;
+    }
+
+    for (const one of labels ?? []) {
       const why = undrawnCharactersRefusal(one.text) ?? laidOut?.(one.text);
       if (why === undefined) continue;
 

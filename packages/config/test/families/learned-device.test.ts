@@ -433,3 +433,45 @@ test('Harmony 650: the device made of three codes the bench unit learned off ori
   assert.deepEqual(tv.learned, { manufacturer: 'Acme', model: 'X1', type: 1 });
 
 });
+
+/**
+ * **A device whose own screen would show nothing**: an amplifier taught only its Mute and its two volume commands, no
+ * power, each taken by a hard key on both screen families, so the device's page has no entry, which neither family's
+ * build composes; it stopped in the middle of composing, "a device page has at least one row" on the Harmony One and "a
+ * device mode needs at least one command on its screen" on the Harmony 650, while the check said nothing. The check
+ * and the build now refuse it alike, naming the device, `devicePageLabelRefusals`. The control: the same amplifier
+ * taught its power toggle too builds, the power toggle on its screen.
+ */
+function amplifier(power: 'none' | 'toggle') {
+
+  const names = [...(power === 'toggle' ? ['Power Toggle'] : []), 'Mute', 'VolumeUp', 'VolumeDown'];
+
+  return recipe.learnedDevice({
+    name: 'Old Amp',
+    manufacturer: 'Acme',
+    model: 'A1',
+    type: 4,
+    power,
+    commands: Object.fromEntries(names.map((name, k) => [name, codeOf(k)])),
+  });
+
+}
+
+for (const reference of ['one-empty', 'h650-empty']) {
+  test(`${reference}: a learned device whose every command a key takes is refused by the check and the build alike, naming it; taught its power toggle too, it builds`, () => {
+
+    const empty = recipe.open(JSON.parse(readFileSync(new URL(`${reference}.json`, REFERENCES), 'utf8')));
+    const bare = recipe.addDevice(empty, amplifier('none')).document;
+    const problems = recipe.check(bare).filter((one) => one.severity === 'error');
+
+    assert.deepEqual(problems.map((one) => [one.code, one.place]), [['not-on-this-model', { kind: 'device', device: bare.devices[0]!.id }]]);
+    assert.match(problems[0]!.message, /^device Old Amp's own screen would show nothing/);
+    assert.throws(() => built(bare), /device Old Amp's own screen would show nothing/);
+
+    const powered = recipe.addDevice(empty, amplifier('toggle')).document;
+
+    assert.deepEqual(recipe.check(powered).filter((one) => one.severity === 'error'), []);
+    assert.ok(built(powered).length > 0);
+
+  });
+}
