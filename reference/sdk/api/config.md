@@ -885,7 +885,7 @@ larger **except** at 100, where it pushes a second entry instead. No inline powe
 in Logitech's configurations of the Harmony 880 and 885, the Harmony 525 or the Harmony One exceeds 100,
 and a larger one spelled out would be a length change and not a byte
 edit. Logitech's compiler does write a single `0x7C` above 100 for a sequence's pause on the Harmony
-One, and the Harmony 350's factory configuration holds one of 170 in its activity's start,
+One, and the configuration a Harmony 350 arrived with holds one of 170 in its activity's start,
 but whether the remote honours one is unmeasured, so a caller asking for one here is asking for something
 this function cannot honestly do. The same configuration spells that television's own power on delay as
 two instructions, 100 and 70, which `powerOnInstructions` does not report and this does not edit.

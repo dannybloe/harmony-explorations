@@ -1645,8 +1645,8 @@ test('a block states its copies without being decoded', skipUnless('one_config')
  * its 130 records and every one is 3, across all three of its non-empty device groups.
  *
  * **One container, so this is a fifth architecture agreeing rather than a fifth measurement.** A
- * factory configuration names no device the live service can be asked about, so there is no stated
- * number to score the 3 against, unlike the six device groups of the compiled pair above.
+ * previous owner's configuration names its devices as that owner did, and nothing ties them to an entry
+ * the live service can be asked about, so there is no stated number to score the 3 against, unlike the six device groups of the compiled pair above.
  */
 test('a Harmony 350 states a send count too, and it is three',
   skipUnless('h350_config'), () => {

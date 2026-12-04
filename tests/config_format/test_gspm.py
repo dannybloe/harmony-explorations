@@ -3297,7 +3297,7 @@ class TestTheHarmony350SlotMapIsPartialAndRefusesTheRest(unittest.TestCase):
 
         Eight groups of the base layout's own shape and 130 records, read by the reader that was
         written for four other architectures with no change. The empty groups are asserted too,
-        because a factory configuration having five of them is what the count would otherwise hide.
+        because a configuration of three devices having five of them is what the count would otherwise hide.
         """
         lab.require('h350_config')
         c = gspm.parse(lab.load('h350_config'))

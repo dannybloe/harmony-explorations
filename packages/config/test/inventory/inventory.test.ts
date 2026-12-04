@@ -1820,12 +1820,19 @@ test('a device mode whose own map binds every key to nothing is read as its scre
   }
 });
 
-test('the factory config\'s one activity agrees with its one device\'s stated map',
+test('the one television config\'s one activity agrees with its one device\'s stated map',
      skipUnless('one_config_unprogrammed'), () => {
   // The calibration case of section 271: one device and one activity, so the two maps can be compared
   // with nothing else in the way. A reader picking the wrong mode would have to agree on all 24 by
   // luck.
+  //
+  // It was called the factory configuration of a Harmony One until its one device was read: a television
+  // named TV, started by an activity named Watch TV. No remote leaves the factory set up for somebody's
+  // television, so it is a compile of Logitech's service, the smallest in the corpus, and the two names
+  // are asserted because they are what settles that.
   const c = parse(require_('one_config_unprogrammed'));
+  assert.deepEqual(devices(c).map((one) => one.name), ['TV']);
+  assert.deepEqual(activities(c).map((one) => one.name), ['Watch TV']);
   const maps = deviceModeMaps(c);
   assert.equal(maps.length, 1);
   const map = maps[0] as (typeof maps)[number];
@@ -2029,7 +2036,7 @@ test('every activity binding reaches all three lifecycle handlers, and a release
 test('an activity menu is several pages, which one specimen could not have shown',
      skipUnless(...USER_CONFIGS), () => {
   // P7 of `reference/config-format/activities-and-devices.md` was **wrong** and this is what it should have said. The
-  // factory configuration has one activity and therefore one menu page, and the prediction took that
+  // one television configuration has one activity and therefore one menu page, and the prediction took that
   // for the structure. Adding an activity may mean adding a page, which is the problem section 239
   // hit from the other side with a seventh device needing a third row of the device list.
   let containersWithOnePage = 0;

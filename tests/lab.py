@@ -1821,7 +1821,7 @@ IMAGES = {
     'h350_config': 'harmony-350-config.bin',
     # The programmed Harmony 350, read off the remote by this project rather than by concordance,
     # section 262: four devices, one activity and five favourite channels chosen before the read.
-    # Its pair with the factory configuration is what named the number sender.
+    # Its pair with the configuration the remote arrived with is what named the number sender.
     'h350_programmed_config': 'harmony-350-programmed-config.bin',
     # The same remote with the Playstation 3 removed and nothing else changed, section 263: a one
     # device differential, which named raw slot 6 and settled the device to group mapping.

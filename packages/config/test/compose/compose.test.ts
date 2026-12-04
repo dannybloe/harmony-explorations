@@ -4342,7 +4342,7 @@ test('renumbering refuses a position it cannot express', skipUnless('one_config'
  * hold the same record and would only repeat `one_spare_20260830`.
  *
  * The record number differs four ways, which is the point of reading it off the walk rather than
- * carrying one: 3 on a factory configuration, 5 on the three Logitech compiled for us, 11 on the
+ * carrying one: 3 on the one compiled for a single television, 5 on the three Logitech compiled for us, 11 on the
  * everyday Harmony One and 13 on the spare and the calibration account.
  */
 const ACTIVITY_SCREEN_RECORDS: Readonly<Record<string, number>> = {

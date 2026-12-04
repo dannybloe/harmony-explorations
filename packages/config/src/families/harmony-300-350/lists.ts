@@ -50,7 +50,7 @@ export const NUMBER_SENDER_BAND = 0xf3;
 
 /**
  * The longest one `0x7C` wait of a power on delay, in tenths: a delay past it is split, the rest last. The Knoll's 250
- * tenths are three waits, 100, 100 and 50, and the factory configuration's 170 two, `sends.ts`.
+ * tenths are three waits, 100, 100 and 50, and the 170 of the configuration the remote arrived with two, `sends.ts`.
  */
 export const POWER_ON_WAIT_MAX = 100;
 

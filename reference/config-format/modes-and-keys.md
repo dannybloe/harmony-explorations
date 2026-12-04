@@ -335,7 +335,7 @@ the configuration's own `0x1F` ever selects[^s272]:
 15 of 15 user configurations on all four architectures, and the prefix length moves with neither the
 device count nor the activity count[^s272][^s273]. On the Harmony 600, 650 and 700 the left over entry is
 the **idle** entry, the one the `0xFE` indirection names when no activity runs, and its Help bindings
-are the idle ones above[^s333]. On a Harmony One's factory configuration it is installed from the boot
+are the idle ones above[^s333]. On a Harmony One configuration compiled for one television and one activity it is installed from the boot
 chain and binds the Devices key, which is consistent with its being the idle map there too[^s272]; its bindings send infrared codes in 6 of the 15 and not in the other 9[^s272].
 
 How an activity is numbered and where its entry goes is
@@ -582,7 +582,7 @@ on 29 of 29 pages, bound to opcode `0x72`; an activity menu page has both, on 6 
 entries. **A key with no rectangle is not enabled**, which is what the right one is in device mode. The
 left one is labelled "Activities" there and "Options" in an activity, with "Devices" on the right, and its
 `0x72` maps a state variable's value rather than turning a page, variable 35 in one user configuration
-and 40 in the factory one, so where it goes depends on what is running[^s275].
+and 40 in one compiled for a single television, so where it goes depends on what is running[^s275].
 
 **The geometry is not user data.** Two Harmony Ones with entirely different configurations carry the
 same 35 rectangle sizes and share 70 of 70 distinct records; only the number of pages differs[^s125].

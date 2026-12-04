@@ -1,6 +1,6 @@
 # Predictions for a programmed Harmony 350, written before the configuration was read
 
-The bench Harmony 350 held its factory configuration, which exercises almost nothing: three device
+The bench Harmony 350 held the configuration it arrived with, which exercises almost nothing: three device
 groups, one hundred and thirty infrared records, no favourites, and nine of its fifteen container
 slots that nothing here could name. It was programmed on the test account by copying the settings
 of the bench Harmony 600, so the two remotes now carry the same equipment.
@@ -66,7 +66,7 @@ Five right or partly right, three wrong.
 
 | | outcome |
 |---|---|
-| P1, larger than the factory file | **wrong**. 83840 bytes against 121251. A factory configuration carries codes for equipment nobody owns |
+| P1, larger than the file it arrived with | **wrong**. 83840 bytes against 121251. This explained it as a factory configuration carrying codes for equipment nobody owns; the file it arrived with is a previous owner's compile of three devices, and why it is the larger is not read |
 | P2, four devices named | right, and the name lengths are the four names given, in their order |
 | P3, two devices with no codes | **half right**. The Chromecast has none, the Playstation has 59, which is the half this document flagged as most likely wrong |
 | P4, the k-th device is the k-th non-empty group | supported and not settled. The digit tables put the set top box on the group its position predicts, and the other three are unresolved |

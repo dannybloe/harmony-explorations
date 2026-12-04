@@ -23,8 +23,8 @@
  *   variable's number, a map's number and a timer's number masked since those are renumbered between compiles; and
  *   every other map, every state record and every infrared record is the first's.
  *
- * **A second calibration, on a device of ours**: the KPN composed from the catalogue onto the factory configuration's
- * free key has whole digit records, which its digit keys send, and none of the one block copies Logitech's compile
+ * **A second calibration, on a device of ours**: the KPN composed from the catalogue onto the free key of the
+ * configuration the remote arrived with, has whole digit records, which its digit keys send, and none of the one block copies Logitech's compile
  * holds for the KPN; so the composer appends ten copies and their send lists, and each copy is Logitech's KPN copy
  * of the same digit word for word. That is the copy rule `sequence.ts` measured on the Harmony 650 holding on the
  * Harmony 350 too.
@@ -202,7 +202,7 @@ test('every list of the result is one of Logitech\'s compile with favourites, an
 
 test('on a KPN of ours the device composer makes the ten digit copies, each Logitech\'s KPN copy of the same digit word for word, and the favourites use them',
   needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless('h350_config')), () => {
-    // The factory configuration's bottom left key is free, and it holds no favourites.
+    // The configuration the remote arrived with has its bottom left key free, and it holds no favourites.
     const factory = parse(require_('h350_config'));
     const device = composeNoScreenDevice(factory, archiveAt(IR_ARCHIVE_SAMPLE!), { ...KPN, place: 2 });
     const out = composeNoScreenFavourites(parse(device.bytes), archiveAt(IR_ARCHIVE_SAMPLE!), { ...KPN, channels: CHANNELS });

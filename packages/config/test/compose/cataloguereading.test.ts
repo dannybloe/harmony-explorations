@@ -19,7 +19,7 @@
  * and the one such code each of the Sony RDR-GXD500 and the Rosen 0602-2XX-8. **Those three families
  * state the right width in their names** and write values wider than it, so they confirm the definition's
  * route and its masking, not a width the name got wrong. That reading is checked against Logitech only as
- * trains: the factory configuration of the Harmony 350 holds `Philips RC5Ex`, whose name states no width,
+ * trains: the configuration the Harmony 350 arrived with holds `Philips RC5Ex`, whose name states no width,
  * and the definition's build at 3 is each of its 30 records; a contributed Harmony 880 configuration, not
  * a fixture here, holds `Russound 9 Bit Quad`. Every other admitted family is composed from the definition
  * alone, no container in the lab holding a code of it that only the definition reads.
@@ -210,7 +210,7 @@ test('joinedGaps joins a chunked gap and leaves two half cells and a short space
     assert.deepEqual(joinedGaps(ended), ended);
   });
 
-test('the Harmony 350\'s factory configuration holds 30 records of `Philips RC5Ex`, a family only the definition reads, each the definition\'s build at 3',
+test('the configuration the Harmony 350 arrived with holds 30 records of `Philips RC5Ex`, a family only the definition reads, each the definition\'s build at 3',
   needing(skipWithoutIrArchiveSample(), skipUnless('h350_config')), () => {
     const protocols = archiveProtocolsByName(archiveAt(IR_ARCHIVE_SAMPLE!));
     const protocol = protocols.get('Philips RC5Ex')!;

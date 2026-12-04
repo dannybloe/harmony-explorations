@@ -41,8 +41,8 @@ instructions, `0x7A n` and then `0x1F`, which is what named the slot their chann
 
 The three configurations are lab fixtures, `h350_config`, `h350_programmed_config` and
 `h350_three_devices_config`, named in `tests/lab.py` and `packages/lab`, and outside every corpus wide
-total by decision, section 194. The archive calls the first the factory configuration; it held three
-devices a previous owner had named, section 261.
+total by decision, section 194. The archive called the first the factory configuration; it is the configuration the unit arrived with,
+three devices a previous owner had named and compiled, section 261.
 
 ## The first writes, todo-compile-350 1.7
 

@@ -276,7 +276,7 @@ test('the Harmony 350 carries three biphase groups and no pulse distance reader 
  * Arch 16's number sender, named by a differential rather than by a shape, section 262.
  *
  * **The pair is the instrument.** The bench Harmony 350 was read twice by this library, once holding
- * the factory configuration and once after Danny put four devices, one activity and five favourite
+ * the configuration it arrived with, a previous owner's, and once after Danny put four devices, one activity and five favourite
  * channels on it through Logitech's service. Exactly one slot goes from a count of zero to a count of
  * one across that pair, and base slot 16 is defined as one record per device that takes a number
  * rather than one per channel, so five channels on one device is precisely the count of one it
@@ -301,7 +301,7 @@ test('the Harmony 350 states a number sender, and only the programmed one does',
   // single byte holding a count of zero, which `reference/config-format/state.md` is explicit is not the same
   // answer as a NULL slot, and that is what makes this a differential rather than a slot appearing.
   assert.equal(archSlot(16, 16), 11);
-  assert.equal(factory.sectionLength(11), 1, 'the factory configuration does not declare the slot');
+  assert.equal(factory.sectionLength(11), 1, 'the configuration it arrived with does not declare the slot');
   assert.equal(numberSenders(factory)?.records.length, 0, 'the factory sends no numbers');
   assert.equal(numberSenders(programmed)?.records.length, 1,
     'one record per device that takes a number, not one per channel');
@@ -455,7 +455,7 @@ test('the two arch 16 remotes state their favourite channels, and group 1 is the
 /**
  * What a device costs the Harmony 350's container, section 263.
  *
- * **A three container differential, and the arithmetic is the claim.** The factory configuration holds
+ * **A three container differential, and the arithmetic is the claim.** The configuration it arrived with holds
  * three devices, the programmed one four, and the third the same four with the Playstation removed. Two
  * slots move with the device count and their lengths are exact functions of it: raw 6 is devices plus
  * one and raw 8 is devices times two, on all three.

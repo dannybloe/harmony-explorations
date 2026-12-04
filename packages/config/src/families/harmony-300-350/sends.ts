@@ -9,7 +9,7 @@
  * pair is a second shape beside it, section 278: so the cancel is this compile generation's, and the plain pair
  * is not composed. Why a send cancels the timers is not read; a device key's press starts two timers that switch
  * its pin, `keys.ts`, and a send stops them. The waits: the Knoll's 250 tenths are three, 100, 100 and 50, and
- * the factory configuration's 170 are 100 and 70, `reference/architectures/harmony-300-350/memory.md` "A
+ * the 170 of the configuration the remote arrived with are 100 and 70, `reference/architectures/harmony-300-350/memory.md` "A
  * device's power on delay"; every other device's is one wait of 100 or less.
  *
  * Only the device composer's half is built. What the shared input composer asks is refused for good, since this

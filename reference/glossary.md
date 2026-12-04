@@ -111,11 +111,15 @@ devices there are, what every key and screen does, which infrared codes are sent
 switches on. Logitech's service compiles it and a host writes it into the remote's flash; a remote without
 one is inert, [the configuration file](config-format/README.md).
 
-**user configuration**, **safe mode configuration**, **factory configuration** (this project's names). The
-configuration a person's own setup compiled to; the small one the remote keeps for safe mode, which is
-also where its status screens come from; and the one a remote left the factory with, which on a Harmony
-One holds one device and one activity, [Activities and
-devices](config-format/activities-and-devices.md#the-seven-structures-in-the-order-a-builder-touches-them).
+**user configuration**, **safe mode configuration** (this project's names). The configuration a person's
+own setup compiled to, and the small one the remote keeps for safe mode, which is also where its status
+screens come from and which a firmware image carries from the factory, so the reference also calls it the
+factory container, [the header records](config-format/header-records.md).
+
+*A third name, factory configuration, stood here for a Harmony One configuration of one device and one
+activity until that device was read to be a television named TV: it is a compile of Logitech's
+service, [Activities and
+devices](config-format/activities-and-devices.md#the-seven-structures-in-the-order-a-builder-touches-them).*
 
 **firmware** (standard). The program built into the remote, which reads the configuration and acts on it.
 It is the authority on what a configuration field means, since what it does with a byte is what that byte

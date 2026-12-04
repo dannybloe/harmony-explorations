@@ -254,7 +254,7 @@ function beforeTheSend(c: Container): { touch: Map<string, number>; key: Map<str
 
 test('in Logitech\'s compiles for a Harmony One every screen command clicks before it sends and no key command does, and this project\'s own write is the exception',
   skipUnless('one_config', 'one_config_unprogrammed', 'one_spare_after_sync', 'calibration_one', 'one_spare_plus_lg_region'), () => {
-    // Measured. The unprogrammed One is the factory configuration, the spare after its sync and the
+    // Measured. The unprogrammed One, compiled for one television, the spare after its sync and the
     // calibration record are Logitech's compiles, and `one_config` is a configuration grown by hand,
     // so the click is the compiler's rule across both eras and not one owner's choice.
     const EXPECTED: Record<string, [number, number]> = {

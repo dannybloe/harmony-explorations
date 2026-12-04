@@ -133,15 +133,20 @@ that an application does not have to know the order these readers run in.
 **An activity is not a list of commands.** It is a statement of what the room should look like, and the
 commands come out of the gap between that and what the remote believes the room looks like now.
 
-The structures below were first read off a Harmony One's factory configuration, which holds exactly one
-device and one activity, the smallest form of every structure an activity needs, and each rule, P1 to P9,
+The structures below were first read off a Harmony One configuration Logitech compiled for one
+television and one activity, the smallest form of every structure an activity needs, and each rule, P1 to P9,
 was then scored against the corpus[^unchecked]. Where a rule held only on some architectures, it says
 which.
+
+*This page called that configuration a Harmony One's factory configuration<!--superseded--> until its one device
+was read: a television named TV with infrared codes of its own, which an activity named Watch TV starts,
+and no remote leaves the factory set up for somebody's television. It is a compile of Logitech's service
+like any other, and the smallest one in the corpus[^t-inventory].*
 
 ### 1. A value of the activity counter
 
 The configuration has one state variable that counts activities, named `CurrentActivityState` by its own
-name tree. **An activity is a value of it.** The factory configuration's variable takes two values: the
+name tree. **An activity is a value of it.** That configuration's variable takes two values: the
 activity is 0, and 1 is the idle value, meaning no activity is running[^s120].
 
 **How an activity is numbered**, over all fifteen user configurations[^s273]. The variable takes the
@@ -195,10 +200,10 @@ new activity the new maximum, and leave the idle value where it is[^unchecked].
 Base slot 9. The activity's own keypad map, in a table that is a fixed per model prefix the configuration
 never selects, one entry per activity, and exactly one more,
 [Modes and keys](modes-and-keys.md#what-an-entry-is-a-fixed-prefix-one-per-activity-and-one-more)[^s272].
-The factory configuration has 9 entries, of which 7 are the prefix, 1 is this activity and 1 is the left
+The one television configuration has 9 entries, of which 7 are the prefix, 1 is this activity and 1 is the left
 over[^s272].
 
-The factory activity's entry is a tagged list of 29 entries: three lifecycle handlers on tags 1, 2 and 5,
+Its activity's entry is a tagged list of 29 entries: three lifecycle handlers on tags 1, 2 and 5,
 one binding for the Devices key, one for a help screen, and 24 keys that send an infrared
 code[^unchecked].
 
@@ -262,7 +267,7 @@ undo[^s273].
 enter list does not name the codes the activity sends. It writes the **device's** state variables, and
 the code goes out because that variable's transition runs a list that sends it[^t-inventory].
 
-The factory activity's enter list, in order[^unchecked]:
+The one television activity's enter list, in order[^unchecked]:
 
 1. enter a screen mode that binds every key to a list that does nothing, which is the "starting" screen
 2. cancel all four running timers
@@ -307,7 +312,7 @@ it from the device's list. On the Harmony 600, 650 and 700 it is a **state varia
 there is no inline delay to inherit and `powerOnDelayReach` reports no pairs there[^t-inventory]. The
 encoding is [Actions](actions.md#0x7c-is-a-per-device-delay-in-tenths-of-a-second).
 
-The factory activity has one device with a ten second delay and sends it three further commands, so the
+The one television activity has one device with a ten second delay and sends it three further commands, so the
 delay is felt[^unchecked].
 
 *The check that can fail*: `powerOnDelayReach` reports, per activity and device, how many further commands
@@ -420,19 +425,19 @@ of 11, Harmony 600 and 700 13 of 13**[^s125].
 
 ## What an activity shares with a device, and must not duplicate
 
-**The per key action lists are the device's**, not the activity's. In the factory configuration all 24
+**The per key action lists are the device's**, not the activity's. In the one television configuration all 24
 keys that send a code hold the same command as the device's own map, with none differing and none
 missing; the device's map carries 6 keys the activity does not[^s271]. Across the corpus 1343 of 1676
 activity key bindings are identical to a binding in the device's own map[^unchecked].
 
-**How much of a device's map an activity reuses varies**, and the factory configuration is at one
+**How much of a device's map an activity reuses varies**, and the one television configuration is at one
 extreme: across the eight activities of one Harmony One configuration the share runs from 35 of 35 down
 to 4 of 29[^unchecked]. So "reference what the devices already put there" is right about the corpus as a
 whole and would leave a builder badly wrong about an activity that is mostly its own bindings.
 
 **The infrared codes are entirely the device's.** An activity adds nothing to the infrared records.
 
-**Most of the action lists it reaches are shared machinery.** The factory activity reaches 109 action lists
+**Most of the action lists it reaches are shared machinery.** The one television activity reaches 109 action lists
 and only **28** of them are reached by nothing else; across the corpus an activity owns between 10 and 29
 exclusively. The rest are the backlight, the I2C work and the helper chains that every activity and every
 device page runs[^unchecked].
@@ -443,7 +448,7 @@ put there.
 
 ## Not checked
 
-* The anatomy figures of the factory configuration's activity, and the sharing counts across the corpus,
+* The anatomy figures of the one television configuration's activity, and the sharing counts across the corpus,
   that carry no other footnote above: no test holds them[^unchecked].
 * What adding an activity does to a running remote, and whether Logitech's compiler renumbers activities
   on a full compile, which would decide between the readings left for the three configurations whose idle
@@ -460,6 +465,7 @@ put there.
 [^t-arch8-devices]: Measured in configurations. [The test](../../packages/config/test/inventory/arch8devicelist.test.ts)
 [^t-side-keys]: Measured in configurations. [The test](../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)
 [^unchecked]: Not checked.
+
 [^s273]: Measured in configurations. [Section 273](../../docs/findings.md#s273)
 [^s274]: Read in the firmware. [Section 274](../../docs/findings.md#s274)
 [^s272]: Measured in configurations. [Section 272](../../docs/findings.md#s272)
