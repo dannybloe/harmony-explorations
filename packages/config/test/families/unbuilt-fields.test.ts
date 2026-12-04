@@ -23,8 +23,9 @@
  * **And so is an activity screen entry's label of its own**: by the Harmony Touch's build and by the build of a model
  * whose compiled family draws it, the Harmony One's and the Harmony 650's, and by none of the 350's, whose build it stops.
  * **And so is how a command is sent, value by value**: all five by the Harmony One's and the 650's build, the count,
- * the hold, the lead in, how long a held key waits and how fast it repeats, the count alone by the 350's, and none of
- * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
+ * the hold, the lead in, how long a held key waits and how fast it repeats, the count, the wait and the pace by the
+ * 350's, and the hold alone by the Touch's, each family stating what it builds, `Family.buildsSending` and
+ * `DocumentFamily.buildsSending`.
  * **And so is a device's timing, member by member**: the members its documents carry by the Touch's build, and by the
  * build of a model whose compiled family keeps a place for a member, the power on delay, the delay between commands,
  * the input delay and the repeat count on the Harmony One's, the delay between devices as well on the 650's, and the
@@ -674,13 +675,14 @@ test('a subscreen and the entry opening it are read by the build of a model whos
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {
   // Per model, the values its family states it builds: all five on the Harmony One and the 650, the count and a held
-  // key's wait and pace on the 350, none on the Touch, whose composer writes nothing of how one command is sent.
+  // key's wait and pace on the 350, and the hold alone on the Touch, which writes it on the steps of the device's own
+  // lists, `families/harmony-touch/hold.ts`.
   const every = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
   const built: readonly (readonly [typeof ONE | typeof H650 | typeof H350 | typeof TOUCH, 'compiled' | 'document', readonly string[]])[] = [
     [ONE, 'compiled', every],
     [H650, 'compiled', every],
     [H350, 'compiled', ['copies', 'heldDelayMs', 'heldPaceMs']],
-    [TOUCH, 'document', []],
+    [TOUCH, 'document', ['holdMs']],
   ];
   for (const [model, kind, values] of built) {
     const read = readRecipe(document(model, SENDING));

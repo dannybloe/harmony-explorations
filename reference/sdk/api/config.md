@@ -1167,6 +1167,16 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly buildsActivityIcons?: true;
   /**
+   * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
+   * `RecipeSending`: the same member a compiled family carries, `Family.buildsSending`, so the reader's table of who
+   * reads what, `VERSION_TWO`, the guard over it and `check` ask it the same way of every model. The Harmony Touch's
+   * states `holdMs` alone, written as the `Duration` of each step of the device's own lists that sends the command, and
+   * its build refuses a hold on a command a key, a screen entry, a sequence, an activity's own step or a channel's digit
+   * also sends, since no `Duration` reaches the engine there, `families/harmony-touch/hold.ts`. A value it does not
+   * state is refused as not built. The question is the registry's, `buildsSending`.
+   */
+  readonly buildsSending?: readonly RecipeSendingValue[];
+  /**
    * **The languages a document of this family may state for the remote's own words**, English first: the same member a
    * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.
    * The Harmony Touch's are the languages its firmware has the screens' words in, written in Latin letters, and its build
@@ -1200,7 +1210,7 @@ A family whose remotes are given documents. Every change returns the whole set, 
 documents it changed in place of the ones it was given and every other as given, so a caller never merges.
 Each member refuses what the family's composer or reader refuses, with that refusal.
 
-Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`DocumentTakeoverTools`](config-types.md#documenttakeovertools), [`TakenOver`](#takenover).
+Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal), [`RecipeSendingValue`](config-types.md#recipesendingvalue), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`DocumentTakeoverTools`](config-types.md#documenttakeovertools), [`TakenOver`](#takenover).
 
 ### `DocumentTypes`
 
@@ -3933,7 +3943,9 @@ command, its own, a power step and an input step sending it. How long a held key
 fast it then repeats are the lengths of the record's first block and of its held block,
 [`reference/config-format/infrared-records.md`](../../config-format/infrared-records.md), "Once, held and tail", so they land on the records that repeat while
 held and not on a power step, which the remote never repeats; a family builds them only where its remote's record
-player has been read, and a build of any other refuses a document stating one.
+player has been read, and a build of any other refuses a document stating one. **The Harmony Touch builds the hold
+alone**, as the `Duration` of each step of the device's own lists that sends the command, the only place its engine
+reads one, and refuses a hold on a command anything else also sends, [`families/harmony-touch/hold.ts`](../../../packages/config/src/families/harmony-touch/hold.ts).
 
 ### `RecipeSequence`
 

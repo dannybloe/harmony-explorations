@@ -297,15 +297,16 @@ export function buildsScreenCircles(family: AnyFamily): boolean {
 
 /**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
- * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
- * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,
- * so the reader's table of who reads what, `VERSION_TWO`, and every build's guard over it cannot come apart.
+ * `RecipeSending`: a family's where it states the value, `Family.buildsSending` for a compiled family and
+ * `DocumentFamily.buildsSending` for a document family, the Harmony Touch's stating a hold alone, which its build writes
+ * on the steps of a device's own lists. The one place the question is answered, so the reader's table of who reads
+ * what, `VERSION_TWO`, and every build's guard over it cannot come apart.
  *
  * @privateRemarks
  * R89.
  */
 export function buildsSending(family: AnyFamily, value: RecipeSendingValue): boolean {
-  return family.kind === 'compiled' && (family.buildsSending ?? []).includes(value);
+  return (family.buildsSending ?? []).includes(value);
 }
 
 /**

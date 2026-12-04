@@ -31,11 +31,13 @@
  * marks read are found by asking the table of each member alone and must be exactly the members with a read case; a
  * channel tuning is read whole, so each of its five members has a case of its own.
  *
- * **Four cases take care**, each because a rule of the build stands in front of the field: a hold on the favourites
+ * **Five cases take care**, each because a rule of the build stands in front of the field: a hold on the favourites
  * given to a second activity alone is refused by the rule that one activity holds them, so the case moves the hold and
  * the opening screens with it; a sequence needs an id, the toolkit's form; a double press exists only on a gesture, so
  * the activity's case is a swipe; and a favourite channel's name exists only on a channel, so that case states the
- * channel without the name in the reference it compares with, `base`, and the name in its own. The account names a
+ * channel without the name in the reference it compares with, `base`, and the name in its own; and a command's hold is
+ * built only where the device's own lists alone send the command, so that case states the device's own screen empty in
+ * the reference it compares with. The account names a
  * household, without which the remote is asked for no favourites and the build refuses favourite channels.
  *
  * **What it does not settle.** That the change reaches the remote as the person meant: this says the documents differ,
@@ -159,6 +161,16 @@ const CASES: Case[] = [
   })),
   { row: 'device screen', label: 'a device screen of one entry', expect: 'read', where: 'the device Blu-ray\'s screen', change: (d) => { device(d, 'Blu-ray').screen = [{ device: 'Blu-ray', command: 'Stop' }]; } },
   { row: 'device commands', label: 'a command\'s own sending', expect: 'not read', where: 'the device Blu-ray\'s command Stop\'s copies', change: (d) => { device(d, 'Blu-ray').commands = { Stop: { sending: { copies: 5 } } }; } },
+  {
+    // A command's hold, read where the device's own lists alone send the command: its own screen, which lists every
+    // command, stated empty in the case's reference, so the power off list is the one place PowerOff is sent.
+    row: 'device commands',
+    label: 'a command\'s hold',
+    expect: 'read',
+    where: 'the device Blu-ray\'s command PowerOff\'s holdMs',
+    base: (d) => { device(d, 'Blu-ray').screen = []; },
+    change: (d) => { device(d, 'Blu-ray').commands = { PowerOff: { sending: { holdMs: 1500 } } }; },
+  },
   {
     // A command of the definition taken away: no build reads the mark yet, so a build that took no notice of it would
     // still send the command the person took away.
@@ -295,7 +307,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [30, 20, 5]);
+  assert.deepEqual(counts, [31, 20, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -329,5 +341,5 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [30, 20, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [31, 20, 5]);
 });

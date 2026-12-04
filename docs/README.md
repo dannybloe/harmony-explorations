@@ -461,6 +461,11 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 converts and what toolkitkeys.test.ts, onerecipekeys.test.ts and
                                 fromrecipe.test.ts read, and test/references/touch-test.json is the
                                 converter's output.
+                                Its hold.ts writes a document's hold on a command as the Duration
+                                of each step of the device's own lists that sends it, and refuses
+                                one a key, an entry, a sequence, an activity's step or a channel's
+                                digits also send, R89; tested in
+                                test/families/harmony-touch/touch-command-hold.test.ts.
                                 Its engine.ts models what the remote's engine sends for a press,
                                 and when, from the documents, todo/done/todo-touch.md 7.1, moved from
                                 packages/bench in todo/done/todo-sequence.md 7.3.1 as knowledge about the remote; the

@@ -126,7 +126,8 @@ it, and neither is fixed behaviour no document changes.
 * **Channel tuning beyond what the clients offer**: keys sent before a two or three digit channel, which
   neither client names, and keys sent before the digits. The clients offer the padding and the number then OK.
 * **A code held for a set time on any step of a device's own lists**, the step's `Duration`: an input's, a
-  state value's or the channel tuning's for a number past ten or a hundred as well as the power steps, where Harmony Desktop offers one on a power
+  state value's, the channel tuning's for a number past ten or a hundred, or any feature's start, finish, next or
+  previous list as well as the power steps, where Harmony Desktop offers one on a power
   step only and no screen of MyHarmony offers one. This said any step of a sequence or an activity's
   start<!--superseded-->, which carry no `Duration` the engine reads,
   [devices and infrared](../../architectures/harmony-touch/devices-and-infrared.md#delays-a-device-states). This is not

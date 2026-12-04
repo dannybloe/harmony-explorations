@@ -17,7 +17,7 @@
  */
 
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
-import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
+import type { BuildRefusal, Recipe, RecipeSendingValue } from '../recipe/recipe.ts';
 import type { Takeover, TakeoverDocuments } from '../recipe/takeover.ts';
 import type { TakeoverChoices, TakenOver } from '../recipe/takenover.ts';
 import type {
@@ -157,6 +157,19 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    * R27; decision 49.
    */
   readonly buildsActivityIcons?: true;
+  /**
+   * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
+   * `RecipeSending`: the same member a compiled family carries, `Family.buildsSending`, so the reader's table of who
+   * reads what, `VERSION_TWO`, the guard over it and `check` ask it the same way of every model. The Harmony Touch's
+   * states `holdMs` alone, written as the `Duration` of each step of the device's own lists that sends the command, and
+   * its build refuses a hold on a command a key, a screen entry, a sequence, an activity's own step or a channel's digit
+   * also sends, since no `Duration` reaches the engine there, `families/harmony-touch/hold.ts`. A value it does not
+   * state is refused as not built. The question is the registry's, `buildsSending`.
+   *
+   * @privateRemarks
+   * R89.
+   */
+  readonly buildsSending?: readonly RecipeSendingValue[];
   /**
    * **The languages a document of this family may state for the remote's own words**, English first: the same member a
    * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.

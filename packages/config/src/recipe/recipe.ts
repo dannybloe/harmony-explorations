@@ -444,7 +444,9 @@ export function catalogueEntryOf(name: string): string {
  * fast it then repeats are the lengths of the record's first block and of its held block,
  * `reference/config-format/infrared-records.md`, "Once, held and tail", so they land on the records that repeat while
  * held and not on a power step, which the remote never repeats; a family builds them only where its remote's record
- * player has been read, and a build of any other refuses a document stating one.
+ * player has been read, and a build of any other refuses a document stating one. **The Harmony Touch builds the hold
+ * alone**, as the `Duration` of each step of the device's own lists that sends the command, the only place its engine
+ * reads one, and refuses a hold on a command anything else also sends, `families/harmony-touch/hold.ts`.
  *
  * @privateRemarks
  * R89; decision 49.
@@ -931,8 +933,8 @@ function sequencesReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
- * **Who reads one value of a command's sending**, `RecipeSending`: the build of a model whose compiled family builds
- * that value, `buildsSending`, and no other, so a value is refused per value where its family does not build it, and
+ * **Who reads one value of a command's sending**, `RecipeSending`: the build of a model whose family builds that value,
+ * `buildsSending`, a compiled family's or the Harmony Touch's, and no other, so a value is refused per value where its family does not build it, and
  * by every build of a model no family serves. Told by the family and not by its kind, as the settings are.
  *
  * @privateRemarks

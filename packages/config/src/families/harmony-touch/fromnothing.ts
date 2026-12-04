@@ -64,11 +64,22 @@
  * else does, so this folder is the Touch's own. Which architectures: the Harmony Touch alone, firmware 4.15.330; its
  * firmware reports 17 and Logitech's templates file it under 18. **Nothing here sends anything.**
  */
+import { ArchiveError } from '../../catalogue/archive.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DeviceState } from '../../catalogue/driving.ts';
 import { encodePng } from '../../screens/png.ts';
 import { colourChannels } from '../../support/colour.ts';
-import { readRecipe, type Recipe, type RecipeDevice, type RecipeLearnedCode, recipeToBuild } from '../../recipe/recipe.ts';
+import {
+  readRecipe,
+  RecipeError,
+  type BuildRefusal,
+  type Recipe,
+  type RecipeDevice,
+  type RecipeLearnedCode,
+  recipeToBuild,
+} from '../../recipe/recipe.ts';
+import { NotBuiltError } from '../../support/contract.ts';
+import { ComposeError } from '../../support/refusal.ts';
 import { resource } from '../../support/resources.ts';
 import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
@@ -76,9 +87,10 @@ import type { Context, DeviceWithFeatures, Id, IrProtocol, Settings, SyncDocumen
 import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX, favouritesOfDocument, OUR_FAVOURITES_SERVICE } from './favourites.ts';
 import { touchContextLanguage } from './language.ts';
 import { readConfiguration } from './read.ts';
-import { touchSetupOfDocument } from './recipemaps.ts';
+import { touchSetupOfDocument, type TouchDocumentParts } from './recipemaps.ts';
 import { composeTouchContext, describeTouchContext, settingText, type OwnContext } from './settings.ts';
-import { composeTouchSetup, type TouchCatalogue, type TouchSetup } from './setup.ts';
+import { composeSetupDevice, composeTouchSetup, type TouchCatalogue, type TouchSetup } from './setup.ts';
+import { touchCommandHolds, touchHoldRefusalsOf, withTouchHolds } from './hold.ts';
 
 const refuse = (message: string): never => {
   throw new ComposeRefusal(message);
@@ -446,17 +458,7 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   };
 
   const parts = touchSetupOfDocument(document, options.archive);
-  const written = catalogueOfDevices(
-    document.devices.map((d, k) => ({
-      entry: d.device,
-      id: parts.setup.devices[k]!.id,
-      ...learnedOfDevice(d),
-      ...(d.states === undefined ? {} : { states: d.states }),
-      ...(d.alwaysSendInput === true ? { alwaysSendInput: true as const } : {}),
-    })),
-    parts.protocols,
-    options.archive,
-  );
+  const written = documentCatalogue(document, parts, options.archive);
   const catalogue = withTuningAddress(written, parts.setup, account);
   const six = sixOfSetup(
     parts.setup,
@@ -465,7 +467,69 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
     account,
   );
 
-  return { ...six, ...statedFavourites(document, parts.setup, account) };
+  // A command held for a time, written on the steps of its device's own lists where nothing else sends it, and refused
+  // in the words the check lists it with where something does, R89; a document holding nothing keeps the list as built.
+  const records = six.DeviceList!.DevicesWithFeatures;
+  const hold = touchHoldRefusalsOf(document, parts.setup, records)[0];
+  if (hold !== undefined) refuse(hold.message);
+  const held = withTouchHolds(document, records);
+  const deviceList = held === records ? six.DeviceList! : { ...six.DeviceList!, DevicesWithFeatures: held };
+
+  return {
+    ...six,
+    DeviceList: deviceList,
+    ...statedFavourites(document, parts.setup, account),
+  };
+
+}
+
+/**
+ * Each document device's record written from its catalogue entry under the id the setup gives it, with its codes held
+ * as pulses, its states and its input sent every time, `catalogueOfDevices`, in the document's order.
+ */
+function documentCatalogue(document: Recipe, parts: TouchDocumentParts, archive: CatalogueSource): TouchCatalogue {
+
+  const devices = document.devices.map((d, k) => ({
+    entry: d.device,
+    id: parts.setup.devices[k]!.id,
+    ...learnedOfDevice(d),
+    ...(d.states === undefined ? {} : { states: d.states }),
+    ...(d.alwaysSendInput === true ? { alwaysSendInput: true as const } : {}),
+  }));
+
+  return catalogueOfDevices(devices, parts.protocols, archive);
+
+}
+
+/**
+ * **What the Harmony Touch's build refuses about a command held for a time**, for `check`: `touchHoldRefusalsOf` judged
+ * on the setup the build reads off the document and each device's record as the build writes it, so a document refused
+ * here is one the build refuses, in the same words. Nothing where the document holds no command for a time, where no
+ * catalogue is given, or where the setup or a record cannot be made, which the build refuses on first and `check`
+ * lists from its own rule.
+ *
+ * @privateRemarks
+ * R89; R78.
+ */
+export function touchHoldRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined || touchCommandHolds(recipe).length === 0) return [];
+
+  try {
+    const document = recipeToBuild(recipe, 'the Harmony Touch\'s documents', 'document');
+    const parts = touchSetupOfDocument(document, catalogue);
+    const written = documentCatalogue(document, parts, catalogue);
+    const records = parts.setup.devices.map((device, k) => composeSetupDevice(device, written.devices[k]!));
+
+    return touchHoldRefusalsOf(document, parts.setup, records);
+  } catch (error) {
+    const refused = error instanceof ComposeError
+      || error instanceof ArchiveError
+      || error instanceof NotBuiltError
+      || error instanceof RecipeError;
+    if (refused) return [];
+    throw error;
+  }
 
 }
 

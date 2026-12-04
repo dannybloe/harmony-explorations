@@ -22,7 +22,7 @@ import type { SyncDocuments } from './documents.ts';
 import { emptyTouchDocuments } from './empty.ts';
 import { composeTouchFavourites, type OwnFavourites, type OwnPicture } from './favourites.ts';
 import type { Recipe } from '../../recipe/recipe.ts';
-import { buildTouchDocuments, ourBackground, readTouchDocument, type TouchAccount } from './fromnothing.ts';
+import { buildTouchDocuments, ourBackground, readTouchDocument, touchHoldRefusals, type TouchAccount } from './fromnothing.ts';
 import { touchLanguages } from './language.ts';
 import { readConfiguration, type Configuration } from './read.ts';
 import { withoutTouchEntries, type TouchRemoval } from './remove.ts';
@@ -83,7 +83,12 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...touchHeldNameRefusals(recipe),
     // An input sent every time that the engine cannot be made to send so, as the build refuses it.
     ...touchAlwaysSendRefusals(recipe, catalogue),
+    // A command held for a time that something other than its device's own lists also sends, as the build refuses it.
+    ...touchHoldRefusals(recipe, catalogue),
   ],
+  // A command's hold, written as the Duration of each step of its device's own lists that sends it, `hold.ts`; the
+  // other values of how one command is sent have no form per command in the documents, R89.
+  buildsSending: ['holdMs'],
   // The favourite channels of the device the favourites activity tunes, written into the three favourites documents.
   buildsFavourites: true,
   // An activity's own icon, drawn into the activity's picture and its twin, which its activity list entry names.
