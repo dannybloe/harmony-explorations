@@ -118,6 +118,16 @@ export interface FourSlotWords {
   readonly fixPromptsOff: string;
   /** The screen after the offers are turned off, above OK. */
   readonly fixNoMore: string;
+  /**
+   * The Remote Assistant, `assistant.ts`: its title; what an activity's screen says, centred above the lower corners;
+   * what the screen after All Off says; the lower left key that turns it off, on two lines; and the word under the
+   * centre key, which leaves it.
+   */
+  readonly assistantTitle: string;
+  readonly assistantActivity: string;
+  readonly assistantOff: string;
+  readonly assistantTurnOff: readonly [string, string];
+  readonly assistantExit: string;
 }
 
 /**

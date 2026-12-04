@@ -869,6 +869,10 @@ export interface EmptyFourSlotOptions {
  * it. This reads every piece out of one `FourSlotChoices` the way those tests do, and the letters are blended
  * as the choices say. `test/families/harmony-600-650-700/emptyfourslot.test.ts` holds it byte for byte to the tests'
  * own assembly.
+ *
+ * **The Remote Assistant is left out whatever the choices say**: an empty configuration has no device for its screens
+ * to speak of and no device list to draw them in, `assistant.ts`, so its wiring is the off form. A setup composed onto
+ * it gets the Assistant from the assembly, after its devices and activities, where the choices switch it on.
  */
 export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): EmptyConfiguration {
   const choices = options.choices ?? FOUR_SLOT_CHOICES;
@@ -880,7 +884,10 @@ export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): 
     skin: options.skin,
     builtAt: options.builtAt,
     inks: choices.letterInks,
-    settings: choices.settings,
+    settings: {
+      ...choices.settings,
+      remoteAssistant: false,
+    },
     look: {
       idleColour,
       barColour: choices.barColour,

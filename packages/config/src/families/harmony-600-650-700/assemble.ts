@@ -109,6 +109,7 @@ import {
 import { fourSlotRecipeChoices } from './settings.ts';
 import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
 import { withFourSlotDelayMenu, withFourSlotDelaySaves } from './delayfixing.ts';
+import { withFourSlotRemoteAssistant } from './assistant.ts';
 import {
   type BuiltHelpCounters,
   countingOf,
@@ -272,11 +273,15 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   c = parse(layOutContainer(withPictures(layout, describePictures(layout), buildPictures())).bytes);
   note('pictures');
 
-  // 9. The wiring, with the settings.
+  // 9. The wiring, with the settings. On a donor of ours the Remote Assistant goes in last, step 12e, with the screens
+  //    and lists its gate calls, so the wiring is built here in the off form and built again there.
   layout = takeApart(c);
   const wiring = describeWiring(layout);
   if (wiringModelOfSkin(skin) !== wiring.model) throw new AssemblyError('the wiring reads another model than the skin names');
-  const built = buildWiring({ ...wiring, settings });
+  const built = buildWiring({
+    ...wiring,
+    settings: ours ? { ...settings, remoteAssistant: false } : settings,
+  });
   c = parse(layOutContainer(withWiring(layout, built)).bytes);
   note('wiring', JSON.stringify(settings));
 
@@ -367,6 +372,17 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
       c = offer.container;
       note('fix offer', `${offer.built.offers.length} offers, modes ${offer.built.offers[0]?.mode} to ${offer.built.noMore}`);
     }
+  }
+
+  // 12e. The Remote Assistant, where the settings switch it on, on a donor of ours: a screen per activity and one after
+  //      All Off, each telling a person to press Help, so it goes in after Help and is refused where the options leave
+  //      Help out. A Logitech donor keeps its own.
+  if (ours && settings.remoteAssistant) {
+    if (options.activityHelp === false) throw new AssemblyError('the Remote Assistant asks for Help, which the options leave out');
+    const assistant = withFourSlotRemoteAssistant(c);
+    c = assistant.container;
+    const { activities, variable } = assistant.built;
+    note('remote assistant', `${activities.length} activity screens and Off's, variable ${variable}`);
   }
 
   // 13. Placement and the frame.

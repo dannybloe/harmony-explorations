@@ -30,10 +30,11 @@
  * **A glow time of 0 is taken and not checked.** The range is the timer's, sixteen bits from 0, `glowTimeRefusal`;
  * what the remote does with a screen lit for no seconds has not been seen on any of the three models. Not checked.
  *
- * **What is not built.** Every configuration of ours leaves the Assistant out, since the lists its gate calls are not
- * built, `wiring.ts`, so `RemoteAssistant` switched on waits on R50, which the toolkit and the build say rather than
- * the assembly failing on a list it does not have. A setup assembled onto one of Logitech's compiles carries theirs,
- * which is why `everyValue` lets that route take it.
+ * **What is built.** `RemoteAssistant` switched on builds the Assistant, its screens, chains and gate, `assistant.ts`,
+ * on every configuration of ours that holds a device; one of no device builds the off form, for the reason that
+ * module's header gives. Full help switched on waits on R51, which the toolkit and the build say rather than the
+ * assembly failing on what it does not have. A setup assembled onto one of Logitech's compiles carries their
+ * Assistant, which is why `everyValue` lets that route take every value.
  *
  * **Which architectures**: arch 14, the Harmony 600, 650 and 700, whose wiring is one catalogue, `wiring.ts`.
  */
@@ -57,9 +58,8 @@ import { glowTimeRefusal } from './wiring.ts';
 /** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
 const LONGEST_GLOW_TIME = 0xffff;
 
-/** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50 and Full help R51. */
+/** The requirement a yes or no setting switched on waits on, the module header: Full help, R51. */
 const ON_WAITS: Readonly<Record<string, number>> = {
-  RemoteAssistant: 50,
   FullHelp: 51,
 };
 
@@ -76,7 +76,7 @@ const DEFAULTS = FOUR_SLOT_CHOICES.settings;
 /**
  * **The Harmony 600, 650 and 700's settings as their family states them**: the three rows with the defaults the
  * family's builders use, and the kind of help, Smart by default; the build's own judgement of a value, `glowTimeRefusal`
- * for the light and true or false for the other three; the values not built yet, the Assistant on and Full help; and
+ * for the light and true or false for the other three; the value not built yet, Full help on; and
  * no row named as not built, since MyHarmony offers these models these three and no other,
  * `reference/remotes/harmony-650/features.md`, and the help a build makes is the Smart kind. No member of the family's choices is
  * named as one the settings set, since the three sit inside its `settings` rather than at the top, where
@@ -161,7 +161,7 @@ export function fourSlotChoicesRefusal(recipe: Recipe, defaults: FourSlotChoices
  * **What the family's builders compose a document with**: its own choices over `defaults`, `fourSlotDocumentChoices`,
  * with the three wiring settings its remote settings set, each through the family's judgement, `statedSettings`,
  * refusing what the toolkit's check lists. `route` names the build in a refusal; `everyValue` is for a setup assembled
- * onto one of Logitech's compiles, which carries the Assistant.
+ * onto one of Logitech's compiles, which carries their Assistant.
  */
 export function fourSlotRecipeChoices(
   recipe: Recipe,

@@ -308,7 +308,7 @@ test('section 333: an activity composed on a Harmony 650, 600 and 700 binds no H
     newModesBindingHelp: 0, assistantVariableTouched: 0, logitechHelpBindings: 8 });
 });
 
-test('with MyHarmony\'s Remote Assistant off, Logitech\'s compile drops its six screens and the seven deferred steps leading there, and nothing else changes in count',
+test('with MyHarmony\'s Remote Assistant off, Logitech\'s compile drops its six screens and the seven deferred steps leading there, and its named variables and activities stay the same',
   skipUnless('h650_favourites_base', 'h650_assistant_off_config'), async () => {
     // Section 345. The same setup on the Harmony 650's test record, read off the
     // remote after MyHarmony's sync with the Assistant on, and compiled by Logitech with it off.
@@ -336,6 +336,7 @@ test('with MyHarmony\'s Remote Assistant off, Logitech\'s compile drops its six 
     assert.deepEqual([on.assistantScreens, on.listsEnteringThem, on.deferredSteps], [6, 6, 7]);
     assert.deepEqual([off.assistantScreens, off.listsEnteringThem, off.deferredSteps], [0, 0, 0]);
     assert.deepEqual([on.modes - off.modes, on.lists - off.lists], [6, 26]);
+    // The named ones: the Assistant's own variable has no name, so the totals differ by one, `assistant.test.ts`.
     assert.equal(off.variables, on.variables);
     assert.deepEqual(off.activities, on.activities);
   });

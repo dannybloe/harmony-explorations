@@ -25,8 +25,9 @@
  *   colour's words, and the contrast is written into no document of the remote's.
  * * **The same holds for the Harmony One and the Harmony 650**, whose families state their settings too: the One's
  *   screen light, Assistant at start and tour, and the 600, 650 and 700's glow time, tilt sensor and Remote Assistant,
- *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the tour
- *   or an Assistant, is not built with its requirement in all three. `settings` answers each family's three, the
+ *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the One's
+ *   tour or its Assistant, is not built with its requirement in all three; the 600, 650 and 700's Remote Assistant on
+ *   builds, as the off form where the document holds no device. `settings` answers each family's three, the
  *   reference's stated values as the person's.
  * * **A setting stated among the choices is refused, by the check and the build in the same words**, on the Harmony
  *   One and the Harmony 650: it is a choice the family does not make, a member of the 650's choices' `settings` among
@@ -417,8 +418,8 @@ test('the change, the check and the build agree on every setting of the Harmony 
   assert.deepEqual(one.counted, { ok: 10, invalid: 28, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
-  // The glow time from 0; the tilt sensor both ways; the Assistant on and Full help not built.
-  assert.deepEqual(four.counted, { ok: 6, invalid: 18, 'not built R50': 1, 'not built R51': 1, 'not-on-this-model': 3 });
+  // The glow time from 0; the tilt sensor and the Assistant both ways; Full help on not built.
+  assert.deepEqual(four.counted, { ok: 7, invalid: 18, 'not built R51': 1, 'not-on-this-model': 3 });
 });
 
 /**

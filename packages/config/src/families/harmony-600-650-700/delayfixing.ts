@@ -118,6 +118,7 @@ import { FOUR_SLOT_WORDS } from './words.ts';
 import { arch14Starts } from './start.ts';
 import { buildScreenTexts, describeScreenTexts, withScreenTexts } from './screentexts.ts';
 import { idleScreenChrome } from './activityscreen.ts';
+import { TWO_LINE_RISE } from './devicemode.ts';
 import { RUNNABLE_SCREEN_PROGRAMS } from './backgrounds.ts';
 
 /** `0x7A`: the interpreter's accumulator takes the operand, here a device's key. */
@@ -935,6 +936,12 @@ export interface ScreenWords {
   /** Centred above the lower corners, broken onto at most three lines. */
   readonly lines: string;
   readonly left?: string;
+  /**
+   * The lower left corner's word on two lines, where `left` holds one: the second line where `left` sits and the first
+   * `TWO_LINE_RISE` above it, as every two line corner label of these models is drawn, `fourSlotLabelLines`. The
+   * Remote Assistant's "Turn off Assistant" is the one such corner on a screen of this kind, `assistant.ts`.
+   */
+  readonly leftLines?: readonly [string, string];
   readonly right?: string;
   /** The base slot 11 program drawing a working value between the lower corners. */
   readonly value?: number;
@@ -1016,6 +1023,9 @@ export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords):
     ...(words.value === undefined ? [] : [{ op: 'queue', program: words.value } as const]),
     { op: 'font', font: look.labelFont },
   ];
+  if (words.left !== undefined && words.leftLines !== undefined) {
+    throw new ComposeError('a lower left corner holds one word or two lines, not both');
+  }
   if (words.left !== undefined) {
     parts.push({
       op: 'text',
@@ -1025,6 +1035,16 @@ export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords):
       role: 'label',
     });
   }
+  // Two lines, the lower where a one line word sits, the upper a line's height above it.
+  words.leftLines?.forEach((line, k) => {
+    parts.push({
+      op: 'text',
+      x: FOUR_SLOT_LEFT_X,
+      y: lowerY - TWO_LINE_RISE * (1 - k),
+      codes: look.codesOf(line, look.labelFont),
+      role: 'label',
+    });
+  });
   if (words.right !== undefined) {
     parts.push({
       op: 'text',

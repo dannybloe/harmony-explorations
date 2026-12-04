@@ -902,10 +902,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R50 The Remote Assistant and the "Starting Activity" message on or off.
 
 * **Harmony One**, open, waiting on its family: The assistant at start is a setting that answers not built when switched on, since a build of ours holds no Assistant; the assistant after an activity starts and the Starting screen cannot be switched.
-* **Harmony 600**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a start message is not offered.
-* **Harmony 650**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.
-* **Harmony 665**, open, waiting on its family: The family builds the Assistant off; the setting switched on answers not built, and the starting message is not built.
-* **Harmony 700**, open, waiting on its family: The 700 is built with the Assistant off, unobserved on the unit; the setting switched on answers not built, and the starting message is not built.
+* **Harmony 600**, open, waiting on its family: The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 600 no unit has run it. No compile of Logitech's switches the "Starting Activity" message, which every start shows.
+* **Harmony 650**, open, waiting on its family: The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 650 its bench test is written and not run. No compile of Logitech's switches the "Starting Activity" message, which every start shows.
+* **Harmony 665**, open, waiting on its family: The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 665 no unit has run it. No compile of Logitech's switches the "Starting Activity" message, which every start shows.
+* **Harmony 700**, open, waiting on its family: The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 700 no unit has run it. No compile of Logitech's switches the "Starting Activity" message, which every start shows.
 * **Harmony 525**, open, waiting on its family: The manual offers the Remote Assistant switch on the 525, and nothing composes it.
 * **Harmony 515**, open, waiting on its family: Nothing composes the 515's Remote Assistant switch.
 * **Harmony 885**, open, waiting on its family: The 885's manual offers both; nothing composes or switches either.

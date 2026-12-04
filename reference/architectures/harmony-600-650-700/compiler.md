@@ -185,7 +185,7 @@ carried rather than built[^s360]:
 | list | what it is | on |
 |---|---|---|
 | `start.reset` | `[07 FFF3, a call per saved delay, 07 FFF2]`, each call four lists reading one delay back from the settings store[^s303] | 23 of 23 |
-| `assistantGate` | four lists, the Remote Assistant's branch on its variable and the tour's mark | 20 with the Assistant on |
+| `assistantGate` | four lists, the Remote Assistant's branch on its variable and the tour's mark, [above](#the-welcome-tour-and-the-remote-assistant) | 20 with the Assistant on |
 | `allOff` | entry 1's binding of scan 6, read as All Off's, eight lists of Help's that may offer a "Fix it now" wizard, every other path selecting the idle entry | 23 of 23 |
 
 None of the three is off in any Logitech compile[^s360], and MyHarmony's client offers only the Assistant
@@ -828,7 +828,7 @@ in the configuration[^s358].
 Every place row holds on the 22 byte for byte, 16070 draws on screens built here: firmware 542, fixed line
 403, corner page 14325, two row list 528, activity menu 272[^s358].
 
-**Not built**: help, the Remote Assistant and the delay screens, the one text programs no page draws,
+**Not built by this pass**: help, the Remote Assistant and the delay screens, which builders of their own draw, the one text programs no page draws,
 which the two delay countdowns reach, the welcome tour and the thirty status screens, 44300 draws over the
 22. Their texts keep their glyph codes and places as read; their form is generated, since a reference may
 cross between a built and a left out screen either way[^s358].
@@ -857,14 +857,49 @@ called by `startTour` and, with the Remote Assistant on, by the Assistant's gate
 calls[^s357][^s286]. Leaving the start list out as well needs those three lists changed and the mark
 variable dropped from base slot 13[^s357].
 
-**The Remote Assistant is a branch on one variable**[^s333]. Its screen's "Turn off Assistant" writes 1
-into the variable the chain before the working screen tests, and enters the working screen. Over the
-thirteen compiles that chain is `[1F FB00, 7F [71 80vv, 7E assistant, 7E working]]` on 37 activities of 12
-configurations, `vv` one unnamed variable per configuration seeded 0, maximum 1, no transition, written only
-ever 1 and never reset; each such configuration also has one shared "If any devices are still On"
-assistant screen. One Harmony 600 compile has no chain, no assistant screen and no such
-variable[^s333]. **What MyHarmony's `RemoteAssistant` setting changes is not established**: every saved
-settings reply gives `true`, so no compile with it `false` exists to compare[^s333b].
+**The Remote Assistant is a branch on one variable**[^s333], and MyHarmony's `RemoteAssistant` setting switches
+it[^t-assistant]. With it on, every start of an activity ends on a screen titled "Remote Assistant" instead of the
+activity's own: "If any devices are not setup correctly, press "Help" now.", with "Turn off Assistant" on the lower
+left key and "Exit" under the screen. Picking the running activity again shows it again. After All Off, and when the
+remote wakes with nothing running, a second screen says "If any devices are still On press "Help" now.". Neither
+screen binds Help, so Help there is the Help of what is running. "Exit" goes on to the activity's own screen, or to
+the activity menu after All Off; "Turn off Assistant" does the same and writes 1 into the variable, which stops both
+screens[^t-assistant], until the remote starts again and seeds its variables afresh[^unchecked].
+
+On the 21 compiles of Logitech's with it on, Harmony 600 skin 71, Harmony 650 skin 72, Harmony 665 skin 75 and
+Harmony 700 skin 66, 69 activities, it is stored the same way[^t-assistant]:
+
+* **one variable**, unnamed, starting at 0, highest value 1, no transition; on the Harmony 700 it is the variable the
+  wiring's leaving of USB tests, on 7 of 7;
+* **the gate**, the wiring's `assistantGate`, four lists: `[1F FB00, 7F t1]`, `t1 = [71 80|a, 7F g2, 72 location]`,
+  `g2 = [1F FB00, 7F t2]` and `t2 = [71 80|mark, 7F tour, 7E Off screen]`, so while the variable is 0 and the tour
+  has run it enters the Off screen, and otherwise it maps the location as the off form does at once;
+* **per activity two lists**, `[1F FB00, 7F branch]` and `branch = [71 80|a, 7E Assistant screen, 7E working]`,
+  called by the deferred list's second instruction, `[3F D000, 7F outer]`, and by tag 5's second to last;
+* **per activity a screen**, one page, its own list binding the key under the screen, `0x99`, to entering the working
+  screen and its page binding the lower left key, `0x89`, to `[a := 1, 7E working]`;
+* **the Off screen**, `0x99` mapping the location and `0x89` running `[a := 1, 72 location]`;
+* **one copy of each screen's turning off list that nothing names**, six on a setup of five activities, which a
+  configuration of ours leaves out.
+
+**Where it is off**, on 4 compiles, Harmony 600 skin 73, two compiles of the test record's Harmony 650 and a Harmony
+650 another owner compiled in French, 17 activities: every deferred list is `[3F D000, 7E working]`, tag 5 ends
+entering the working screen itself, and the quiet list, the idle resume and the idle entry's second step map the
+location directly; none of the lists or screens above exists[^t-assistant]. This said **what MyHarmony's
+`RemoteAssistant` setting changes is not established**: every saved settings reply gives `true`,
+so no compile with it `false` exists to compare<!--superseded-->[^s333b],
+until section 345 compiled one account's setup with it off and on[^s345]. **The setting costs 26 lists, 6 screens and 1 variable** on that pair; section 345 counted the named
+variables, 79 and 79, and wrote that the count does not move, which is true of the names only, since the Assistant's
+variable has none: the totals are 113 and 112[^t-assistant].
+
+**Built**: a configuration of ours with `RemoteAssistant` on holds the Assistant in this form on the Harmony 600, 650,
+665 and 700, without the copies nothing names, so the Harmony 650's test setup costs 20 lists, in Logitech's words
+drawn in our look; one of no device holds the off form, since the screens speak of devices that are on and are drawn
+in the device list's fonts[^t-assistant]. No unit has run it[^unchecked].
+
+**The "Starting Activity" screen is not switched by anything read.** Every activity's enter list opens with its start
+up screen on every compile, with the Assistant on or off[^s290][^t-assistant], and MyHarmony offers these models
+three remote settings, the screen light, the tilt sensor and the Remote Assistant, and none for it[^s360b].
 
 ## The delay step before every command
 
@@ -1512,6 +1547,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^d22]: Chosen by this project. [Decision 22](../../../docs/decisions.md#d22)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
 [^s333b]: Stated by Logitech, by their service. [Section 333](../../../docs/findings.md#s333)
+[^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)
 [^s333c]: Read in the firmware. [Section 333](../../../docs/findings.md#s333)
 [^s287]: Measured in configurations. [Section 287](../../../docs/findings.md#s287)
 [^s319]: Measured in configurations. [Section 319](../../../docs/findings.md#s319)

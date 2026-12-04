@@ -69,7 +69,8 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const route = 'the Harmony 600, 650 and 700\'s fromRecipe';
   recipe = recipeToBuild(recipe, route, 'compiled');
   // The document's choices with the wiring settings its remote settings set, judged first as the toolkit's check judges
-  // them, so the Remote Assistant switched on is not built rather than an assembly failing on a list it does not have.
+  // them, so Full help switched on is not built rather than an assembly failing on what it does not have. The Remote
+  // Assistant switched on is built by the assembly; a document of no device builds the off form, `assistant.ts`.
   const choices = fourSlotRecipeChoices(recipe, OUR_FOUR_SLOT_CHOICES, route);
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;

@@ -1,0 +1,43 @@
+{
+  "name": "Harmony 650, the Remote Assistant built by us",
+  "summary": "The test setup built with the Remote Assistant on: the Off screen after All Off, the Assistant screen after Watch TV and on picking it again, Exit, Help from the Assistant screen, and Turn off Assistant.",
+  "description": "On the bench Harmony 650 holding the test setup built with the Remote Assistant on, the h650-test reference with RemoteAssistant true, the lab's work/remote-assistant/h650-assistant.json, written through the adoption record. Predicted, each screen checked by eye and the codes by the monitor. All Off: the power codes of the devices on, then a screen titled 'Remote Assistant' over the idle colour, 'If any devices are still On press \"Help\" now.' in the middle, 'Turn off Assistant' lower left and 'Exit' on the bottom line. Exit: the activity menu, nothing sent. Watch TV (TV kijken): its start's codes as in the runs before, then the same title over the activity's colour with 'If any devices are not setup correctly, press \"Help\" now.' in place of the activity's own screen. Exit: TV kijken's own screen, nothing sent. Watch TV again: nothing new for the start beyond what picking a running activity sends in the runs before, and the Assistant screen again. Help: TV kijken's help as in the run 'Harmony 650, Help in an activity', its attempt sending the LG TV's and the Denon's power on and their inputs, then 'Did that fix the problem?'. Yes: out of the help, the screen it ends on read by eye. Watch TV again: the Assistant screen. Turn off Assistant: TV kijken's own screen, nothing sent. Watch TV again: TV kijken's own screen at once, no Assistant. All Off: the power codes and the activity menu, no Off screen, since the Assistant stays off until the remote restarts. If the first All Off shows the activity menu and no Off screen, the variable was not 0 or the tour had not been marked, and the run stops there.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Turn off Assistant"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

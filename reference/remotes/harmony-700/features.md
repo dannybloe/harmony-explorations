@@ -87,7 +87,7 @@ not checked[^unchecked].
 |---|---|
 | how long the screen stays lit, "Glow Timing"; Logitech's service gives a default of 20 | [^x-manual], [^t-capabilities] |
 | tilt sensor: the remote "senses when you pick it up"; Logitech's service gives it on by default | [^x-manual], [^t-capabilities] |
-| Remote Assistant, on by default by Logitech's service[^t-capabilities]. On every Logitech compile for the 700 the Assistant's "Turn off Assistant" key writes a variable to 1, and leaving "USB Connected" restores the running activity's keys only while that variable is 0; none with the Assistant off has been read | [^s382] |
+| Remote Assistant, on by default by Logitech's service[^t-capabilities]. On every Logitech compile for the 700 the Assistant's "Turn off Assistant" key writes a variable to 1, and leaving "USB Connected" restores the running activity's keys only while that variable is 0; none with the Assistant off has been read. A configuration of ours with the setting on builds the Assistant on that same variable | [^s382]; [^t-assistant] |
 | leave devices on when switching activities: Logitech's service states `LeaveDevicesPoweredOn`; how it compiles is read on the Harmony 650 | [^t-capabilities], [^s340] |
 
 ## Learning
@@ -123,3 +123,4 @@ of the same key[^r-700-learn].
 [^s340]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^r-700-learn]: Measured on a unit. A Harmony 700 on 2.8 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 10 microseconds.
+[^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)

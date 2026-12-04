@@ -2,7 +2,8 @@
  * **The Harmony 600, 650 and 700's own words in English**, `FourSlotWords`: the words every English compile of
  * Logitech's draws on these screens, measured on 22 compiles (sections 336, 356 and 357), so a configuration of ours
  * draws what a person who owns one of these remotes knows. The delay fixing menu's short words are those its screens
- * show; its sentences, and those of All Off's offer, are ours.
+ * show; its sentences, and those of All Off's offer, are ours. The Remote Assistant's are Logitech's, as every compile
+ * of theirs with it on draws them in English, `assistant.ts`.
  *
  * @privateRemarks
  * R94; decision 49.
@@ -70,4 +71,9 @@ export const FOUR_SLOT_ENGLISH: FourSlotWords = {
   fixPrompts: 'Stop offering to fix delays at All Off?',
   fixPromptsOff: 'Stop',
   fixNoMore: 'All Off will not offer to fix delays again.',
+  assistantTitle: 'Remote Assistant',
+  assistantActivity: 'If any devices are not setup correctly, press "Help" now.',
+  assistantOff: 'If any devices are still On press "Help" now.',
+  assistantTurnOff: ['Turn off', 'Assistant'],
+  assistantExit: 'Exit',
 };
