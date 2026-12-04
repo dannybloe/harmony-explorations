@@ -25,15 +25,17 @@
 // The model table: a skin to a model and what its hardware can do.
 export {
   architectureHasTouch,
+  firmwareAgainstNewest,
   hasLongPress,
   modelForSkin,
   MODELS_BY_SKIN,
   MODELS_WITHOUT_A_SKIN,
+  NEWEST_FIRMWARE_BY_SKIN,
   OUT_OF_TRANSPORT_REACH,
   SKINS_WITH_A_LONG_PRESS,
   SKINS_WITHOUT_A_MODEL_RECORD,
 } from './models.ts';
-export type { Model, MotionSensor, Panel } from './models.ts';
+export type { FirmwareAgainstNewest, Model, MotionSensor, Panel } from './models.ts';
 // The trailer checksum: the configuration container's trailer checksum, the one copy.
 export { TRAILER_CHECKSUM_OFFSET, TRAILER_CHECKSUM_SEED, trailerChecksum } from './trailer.ts';
 // Keys: where a running remote keeps the key being pressed, per model.

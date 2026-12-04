@@ -15,7 +15,9 @@ import {
   SKINS_WITHOUT_A_MODEL_RECORD,
   OUT_OF_TRANSPORT_REACH,
   SKINS_WITH_A_LONG_PRESS,
+  NEWEST_FIRMWARE_BY_SKIN,
   architectureHasTouch,
+  firmwareAgainstNewest,
   hasLongPress,
   modelForSkin,
 } from '../src/index.ts';
@@ -207,4 +209,30 @@ test('no model this library describes offers a long press, and the list is why',
   // Nor on a skin nobody has: the whole list is skins above every number this table holds.
   assert.ok(Math.min(...SKINS_WITH_A_LONG_PRESS) > Math.max(...described));
   assert.equal(hasLongPress(undefined), false);
+});
+
+test('whether a newer firmware exists is the version a remote runs against the newest Logitech names for its skin, and unknown where the list does not describe it', () => {
+
+  // The table is the list's entries a remote or a package read here does not contradict, `NEWEST_FIRMWARE_BY_SKIN`.
+  assert.deepEqual(Object.keys(NEWEST_FIRMWARE_BY_SKIN).map(Number), [54, 66, 71, 72, 75, 78, 79, 104]);
+
+  // A Harmony 650 on 0.2 has a newer one, 0.4; on 0.4 it has the newest; the 600's 0.3 is newer than its 0.2.
+  assert.deepEqual(firmwareAgainstNewest(72, '0.2'), { kind: 'newer exists', running: '0.2', newest: '0.4' });
+  assert.deepEqual(firmwareAgainstNewest(72, '0.4'), { kind: 'newest', running: '0.4', newest: '0.4' });
+  assert.equal(firmwareAgainstNewest(71, '0.2').kind, 'newer exists');
+  assert.equal(firmwareAgainstNewest(54, '3.4').kind, 'newest');
+  assert.equal(firmwareAgainstNewest(66, '2.5').kind, 'newer exists');
+
+  // Compared part by part as numbers: 0.10 is not older than 0.9, and a missing part is a zero.
+  assert.equal(firmwareAgainstNewest(104, '1.4').kind, 'newest');
+  assert.equal(firmwareAgainstNewest(104, '1.3.9').kind, 'newer exists');
+  assert.equal(firmwareAgainstNewest(72, '0.10').kind, 'unknown');
+
+  // The Harmony 515, skin 67, runs 3.4 where the list names 1.2: left out, so unknown and not "newest".
+  assert.equal(firmwareAgainstNewest(67, '3.4').kind, 'unknown');
+  // A regional twin the list does not name is not given its twin's version.
+  assert.equal(firmwareAgainstNewest(69, '2.5').kind, 'unknown');
+  // A remote ahead of the list says the list does not describe it.
+  assert.match((firmwareAgainstNewest(54, '3.5') as { why: string }).why, /newer than the 3.4/);
+
 });

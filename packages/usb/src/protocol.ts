@@ -17,6 +17,8 @@
  *     read an empty report and conclude the device is broken.
  */
 
+import { firmwareAgainstNewest, type FirmwareAgainstNewest } from '@freeharmony-sdk/base/models';
+
 /**
  * A reply that does not have the shape its command gives it, or a request that cannot be built: an argument that
  * does not fit its field, such as an address past 24 bits, a count past 16 bits, a payload too long, or a value that
@@ -932,6 +934,41 @@ export function readVersion(fields: Uint8Array): VersionReading {
     skin: at(5),
     platform: at(6),
   };
+}
+
+/** What a remote's version block says of its firmware, `firmwareState`. */
+export interface FirmwareState {
+  /** Logitech's name for the software type, `SOFTWARE_TYPE_NAMES`, or `software type N` for one nobody has seen. */
+  readonly mode: string;
+  /** Whether the remote runs its application, software type 0, rather than safe mode or another recovery role. */
+  readonly running: boolean;
+  /** The version it runs against the newest Logitech names for its skin, `firmwareAgainstNewest`. */
+  readonly againstNewest: FirmwareAgainstNewest;
+}
+
+/**
+ * **The firmware state a version block states**: the mode the remote is in, by field 4's low nibble, the one field that
+ * says which on every architecture read, and whether a newer firmware exists for its skin, by the version it reports
+ * against the newest Logitech names, `NEWEST_FIRMWARE_BY_SKIN` in the base package.
+ *
+ * In any mode but the application the comparison is unknown: a remote in safe mode reports the version of whatever is
+ * answering, which on the Harmony 525 is the safe mode image's own generation, so it says nothing of the application.
+ * A remote in its bootloader is not reached by this at all: the Harmony 880, 885 and 785 enumerate as another device
+ * there, which `listHarmony` names and `openHarmony` refuses.
+ *
+ * @privateRemarks
+ * R69.
+ */
+export function firmwareState(reading: VersionReading): FirmwareState {
+
+  const mode = reading.softwareTypeName ?? `software type ${reading.softwareType}`;
+  const running = reading.softwareType === 0;
+  const againstNewest: FirmwareAgainstNewest = running
+    ? firmwareAgainstNewest(reading.skin, reading.firmware)
+    : { kind: 'unknown', running: reading.firmware, why: `the remote is in ${mode}, so its version is not the application's` };
+
+  return { mode, running, againstNewest };
+
 }
 
 /**

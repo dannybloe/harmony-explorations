@@ -354,6 +354,30 @@ Whether an architecture has a touch panel in any model this table knows.
 The question a reader of base slot 17 wants answered, and it is per architecture rather than per
 model because that is how the firmware differs: only the Harmony One's seeks that slot as a hit map.
 
+### `FirmwareAgainstNewest` (type)
+
+```ts
+type FirmwareAgainstNewest =
+  | { readonly kind: 'newer exists'; readonly running: string; readonly newest: string }
+  | { readonly kind: 'newest'; readonly running: string; readonly newest: string }
+  | { readonly kind: 'unknown'; readonly running: string; readonly why: string };
+```
+
+What a remote's firmware is against the newest Logitech names for its skin, [`firmwareAgainstNewest`](#firmwareagainstnewest).
+
+### `firmwareAgainstNewest`
+
+```ts
+function firmwareAgainstNewest(skin: number, running: string): FirmwareAgainstNewest
+```
+
+**Whether a newer firmware exists for a remote**, its skin and the version it runs set against
+[`NEWEST_FIRMWARE_BY_SKIN`](#newest_firmware_by_skin), the versions compared part by part as numbers, so `0.10` is newer than `0.9` and `1.4`
+is `1.4.0`. Unknown where the list names nothing for the skin, and where the remote runs a version newer than the
+list's, which says the list does not describe that remote rather than that it is ahead.
+
+Uses [`FirmwareAgainstNewest`](#firmwareagainstnewest-type).
+
 ### `hasLongPress`
 
 ```ts
@@ -450,6 +474,26 @@ type MotionSensor = 'tilt' | 'motion' | 'none';
 ```
 
 Whether a model senses movement, and how the table distinguishes two generations of it.
+
+### `NEWEST_FIRMWARE_BY_SKIN`
+
+```ts
+const NEWEST_FIRMWARE_BY_SKIN: Readonly<Record<number, string>>
+```
+
+**The newest firmware Logitech names for a skin**, as MyHarmony's version list states it,
+[`reference/logitech/update-service.md`](../../logitech/update-service.md) ("MyHarmony's own version list"): the version a remote of that skin is offered.
+Stated by Logitech; the images the list points at are no longer served, so a version here newer than a remote's is
+a newer firmware that exists, not one this library can fetch.
+
+**Only the entries nothing read here contradicts.** The list names 1.2 for skins 67 and 68, which it calls the
+Harmony 510, and a Harmony 515, skin 67, runs an application 3.4, [`reference/remotes/harmony-515/firmware.md`](../../remotes/harmony-515/firmware.md),
+so the list's version for those two skins is not the version a remote reports and they are left out. The rest agree
+with a remote or a package of Logitech's where one was read: the Harmony One's 3.4, the 650's 0.4, the 665's 0.5,
+the 700's 2.8 and the 350's 1.4.0. The Harmony 600's 0.3 is newer than any 0.2 read here and was never seen in an
+image. Skins of remotes this library serves none of (the Harmony 200's, the list's Olive and Ravenswood and the
+Ultimate Hub's) are left out, and a regional twin the list does not name, the Harmony One's 59 and the 700's 69 among
+them, is not given its twin's version.
 
 ### `OUT_OF_TRANSPORT_REACH`
 

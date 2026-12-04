@@ -316,6 +316,40 @@ function architectureFromVersion(fields: Uint8Array): number | undefined
 
 The architecture a remote states in its own version block, or undefined if the block is too short.
 
+### `FirmwareState` (type)
+
+```ts
+interface FirmwareState {
+  /** Logitech's name for the software type, `SOFTWARE_TYPE_NAMES`, or `software type N` for one nobody has seen. */
+  readonly mode: string;
+  /** Whether the remote runs its application, software type 0, rather than safe mode or another recovery role. */
+  readonly running: boolean;
+  /** The version it runs against the newest Logitech names for its skin, `firmwareAgainstNewest`. */
+  readonly againstNewest: FirmwareAgainstNewest;
+}
+```
+
+What a remote's version block says of its firmware, [`firmwareState`](#firmwarestate).
+
+Uses [`FirmwareAgainstNewest`](base.md#firmwareagainstnewest-type).
+
+### `firmwareState`
+
+```ts
+function firmwareState(reading: VersionReading): FirmwareState
+```
+
+**The firmware state a version block states**: the mode the remote is in, by field 4's low nibble, the one field that
+says which on every architecture read, and whether a newer firmware exists for its skin, by the version it reports
+against the newest Logitech names, [`NEWEST_FIRMWARE_BY_SKIN`](base.md#newest_firmware_by_skin) in the base package.
+
+In any mode but the application the comparison is unknown: a remote in safe mode reports the version of whatever is
+answering, which on the Harmony 525 is the safe mode image's own generation, so it says nothing of the application.
+A remote in its bootloader is not reached by this at all: the Harmony 880, 885 and 785 enumerate as another device
+there, which [`listHarmony`](#listharmony) names and [`openHarmony`](#openharmony) refuses.
+
+Uses [`VersionReading`](#versionreading), [`FirmwareState`](#firmwarestate-type).
+
 ### `HarmonyRemote`
 
 ```ts

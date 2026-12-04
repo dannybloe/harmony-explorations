@@ -83,7 +83,7 @@ Not there yet: 44. Not known to be possible: 3.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block shows running or safe mode, but nothing knows whether a newer firmware exists.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
 * **R71** Bring a stuck remote back. *Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.*
 
 ### Logitech's service
@@ -171,7 +171,7 @@ Not there yet: 46. Not known to be possible: 3.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode and the bootloader are not checked on a 600, and Logitech's version list is not in the libraries.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech's list names, which no image of Logitech's read here holds.*
 * **R70** Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18. *Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.*
 * **R71** Bring a stuck remote back. *The reinstall request was never sent to a 600, and its safe mode is not checked.*
 
@@ -254,7 +254,7 @@ Not there yet: 37. Not known to be possible: 2.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read, but safe mode was never entered on a 650 and nothing knows whether a newer version exists.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4, but safe mode was never entered on a 650.*
 * **R70** Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18. *The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.*
 * **R71** Bring a stuck remote back. *No recovery has been tried on a 650, and it has no staged application to reinstall.*
 
@@ -341,7 +341,7 @@ Not there yet: 45. Not known to be possible: 4.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5; safe mode was never entered on a 665, and nothing knows whether a newer version exists.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; safe mode was never entered on a 665.*
 * **R70** Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18. *Decision 18 allows staging Logitech's own image on a remote of this architecture, but no package of Logitech's for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.*
 * **R71** Bring a stuck remote back. *No recovery has been tried on a 665, and its flash holds no staged application to reinstall.*
 
@@ -434,7 +434,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode was recognised on this unit, but nothing tells whether a newer firmware exists.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.*
 
 ### Logitech's service
 
@@ -511,7 +511,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Nothing reports safe mode or the bootloader for this family, nor whether newer firmware exists.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Nothing reports safe mode or the bootloader for this family, and nothing sets its version against the 1.4.0 Logitech's list names.*
 * **R71** Bring a stuck remote back. *A battery pull recovered the unit; nothing recovers a stuck 300, whose safe mode image is a different, unread build.*
 
 ### Logitech's service
@@ -587,7 +587,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode shows in the product string and identity file, but nothing reports the state or a newer version.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode shows in the product string and identity file, but nothing reports the state or sets the version against the 1.4.0 Logitech's list names.*
 * **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; recovering through safe mode is not offered.*
 
 ### Logitech's service

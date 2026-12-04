@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 47, of which 22 its own or its family's work, 9 the FHSDK's work alone and 16 a run on a unit alone.
+Open: 47, of which 22 its own or its family's work, 8 the FHSDK's work alone and 17 a run on a unit alone.
 
 ## The whole configuration
 
@@ -105,7 +105,7 @@ Open: 47, of which 22 its own or its family's work, 9 the FHSDK's work alone and
 
 ## Firmware
 
-- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the FHSDK)
+- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on a run on a unit)
 - [x] R70 Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18.
 - [x] R71 Bring a stuck remote back.
 

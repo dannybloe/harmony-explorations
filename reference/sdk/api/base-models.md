@@ -8,12 +8,15 @@ The table of models alone, for a page that loads one module at a time. Every nam
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
 * `architectureHasTouch`: documented on [`@freeharmony-sdk/base`](base.md#architecturehastouch).
+* `FirmwareAgainstNewest`: documented on [`@freeharmony-sdk/base`](base.md#firmwareagainstnewest-type).
+* `firmwareAgainstNewest`: documented on [`@freeharmony-sdk/base`](base.md#firmwareagainstnewest).
 * `hasLongPress`: documented on [`@freeharmony-sdk/base`](base.md#haslongpress).
 * `Model`: documented on [`@freeharmony-sdk/base`](base.md#model).
 * `modelForSkin`: documented on [`@freeharmony-sdk/base`](base.md#modelforskin).
 * `MODELS_BY_SKIN`: documented on [`@freeharmony-sdk/base`](base.md#models_by_skin).
 * `MODELS_WITHOUT_A_SKIN`: documented on [`@freeharmony-sdk/base`](base.md#models_without_a_skin).
 * `MotionSensor`: documented on [`@freeharmony-sdk/base`](base.md#motionsensor).
+* `NEWEST_FIRMWARE_BY_SKIN`: documented on [`@freeharmony-sdk/base`](base.md#newest_firmware_by_skin).
 * `OUT_OF_TRANSPORT_REACH`: documented on [`@freeharmony-sdk/base`](base.md#out_of_transport_reach).
 * `Panel`: documented on [`@freeharmony-sdk/base`](base.md#panel).
 

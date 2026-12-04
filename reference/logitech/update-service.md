@@ -112,6 +112,13 @@ skins[^x-versiondb]:
 firmware images it points at answer 404[^unchecked]. For the Harmony 600 the list names 0.3, a version
 newer than the 0.2 [its firmware page](../remotes/harmony-600/firmware.md) describes.
 
+**The list's version for a skin is not always the version a remote of that skin reports.** For skins 67 and 68 it
+names 1.2, as the Harmony 510, and a Harmony 515, which reports skin 67, runs an application 3.4, [its firmware
+page](../remotes/harmony-515/firmware.md). The other entries for the remotes this project reads agree with a remote or
+a package of Logitech's where one was read: the Harmony One's 3.4, the 650's 0.4, the 665's 0.5, the 700's 2.8 and
+the 350's 1.4.0. So whether a newer firmware exists is answered from the list for those skins and the 600's and 300's,
+skins 67 and 68 left out and a regional skin the list does not name given no answer[^t-newest-firmware].
+
 ## Not checked
 
 * Whether a firmware image the list names was ever needed before MyHarmony would program a
@@ -121,4 +128,5 @@ newer than the 0.2 [its firmware page](../remotes/harmony-600/firmware.md) descr
 [^s196]: Stated by Logitech, by their service. [Section 196](../../docs/findings.md#s196)
 [^x-versiondb]: Stated by Logitech. [MyHarmony's firmware version list](https://files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml)
 [^unchecked]: Not checked.
+[^t-newest-firmware]: Stated by Logitech. [The test](../../packages/base/test/models.test.ts)
 [^s196b]: Stated by Logitech, in their client. [Section 196](../../docs/findings.md#s196)

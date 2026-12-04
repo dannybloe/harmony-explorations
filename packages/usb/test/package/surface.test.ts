@@ -24,7 +24,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 const VALUES = [
   'COMPARABLE_FIELDS', 'CompatibilityError', 'HarmonyRemote', 'LOGITECH_VENDOR', 'ProtocolError', 'RailError',
   'RemoteError', 'TOUCH_POWER_SOURCES', 'TransportError', 'UnitIdentityError', 'VERSION_FIELD_NAMES', 'architectureFromVersion',
-  'compareIntendedVersion', 'compareIntendedVersionAgainstBlock', 'delaySlots', 'delayTablesOf', 'identifiesAUnit',
+  'compareIntendedVersion', 'compareIntendedVersionAgainstBlock', 'delaySlots', 'delayTablesOf', 'firmwareState', 'identifiesAUnit',
   'isFileBasedRemote', 'isHarmony', 'isMicrochipBootloader', 'isTunnelledRemote', 'latestSettings',
   'listFileBasedRemotes', 'listHarmony', 'listMicrochipBootloaders', 'listTunnelledRemotes', 'openFileBasedRemote',
   'openHarmony', 'parseSysInfo', 'readFile', 'readSysInfo', 'readTouchPowerSource', 'readVersion', 'sameUnit', 'skinId',
@@ -33,7 +33,7 @@ const VALUES = [
 
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
-  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FileReadOptions', 'FoundRemote',
+  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FileReadOptions', 'FirmwareState', 'FoundRemote',
   'RemoteOptions', 'RemoteSelector', 'StatedVersion', 'TouchPowerSource', 'Transport', 'VersionReading',
 ];
 

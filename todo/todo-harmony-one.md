@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 44, of which 27 its own or its family's work, 6 the FHSDK's work alone and 11 a run on a unit alone.
+Open: 44, of which 27 its own or its family's work, 5 the FHSDK's work alone and 12 a run on a unit alone.
 
 ## The whole configuration
 
@@ -104,7 +104,7 @@ Open: 44, of which 27 its own or its family's work, 6 the FHSDK's work alone and
 
 ## Firmware
 
-- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the FHSDK)
+- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on a run on a unit)
 - [ ] R71 Bring a stuck remote back. (waits on its family)
 
 ## Logitech's service

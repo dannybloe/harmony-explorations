@@ -105,7 +105,7 @@ Open: 45, of which 26 its own or its family's work, 5 the FHSDK's work alone and
 
 ## Firmware
 
-- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the FHSDK and the remote itself)
+- [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the remote itself)
 - [ ] R70 Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18. (waits on the remote itself)
 - [ ] R71 Bring a stuck remote back. (waits on the remote itself)
 

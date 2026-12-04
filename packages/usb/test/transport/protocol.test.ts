@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 
 import { exportedNames } from '../package/entries.ts';
 
-import { ProtocolError, architectureFromVersion, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
+import { ProtocolError, architectureFromVersion, firmwareState, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
 import {
   COMMAND_NAMES,
+  encodeVersionBlock,
   COMMAND_STATES,
   ERASE_FLASH,
   GET_VERSION,
@@ -643,4 +644,23 @@ test('a hardware feature reply carries its value high byte first, as the Harmony
     assert.deepEqual([...reply.bytes], [0x0b, 0x2c]);
     assert.equal(reply.word, 2860);
   }
+});
+
+test('a version block states its firmware state: the mode by the software type, and whether a newer firmware exists by its version against the newest Logitech names for its skin', () => {
+
+  // A Harmony 650, skin 72, running its application 0.2: Logitech names 0.4.
+  const h650 = firmwareState(readVersion(encodeVersionBlock({ firmware: 0x02, architecture: 14, skin: 72 })));
+  assert.deepEqual(h650, { mode: 'application', running: true, againstNewest: { kind: 'newer exists', running: '0.2', newest: '0.4' } });
+  // A Harmony One, skin 54, on 3.4, the newest.
+  assert.equal(firmwareState(readVersion(encodeVersionBlock({ firmware: 0x34, architecture: 12, skin: 54 }))).againstNewest.kind, 'newest');
+
+  // The control: the same Harmony One block in safe mode, software type 4, is not compared, since what answers in
+  // safe mode is not the application.
+  const safe = firmwareState(readVersion(encodeVersionBlock({ firmware: 0x34, architecture: 12, softwareType: 4, skin: 54 })));
+  assert.equal(safe.mode, 'safe mode');
+  assert.equal(safe.running, false);
+  assert.equal(safe.againstNewest.kind, 'unknown');
+  // A software type nobody has seen is named by its number.
+  assert.equal(firmwareState(readVersion(encodeVersionBlock({ firmware: 0x34, architecture: 12, softwareType: 9, skin: 54 }))).mode, 'software type 9');
+
 });

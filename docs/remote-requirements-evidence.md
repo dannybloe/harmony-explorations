@@ -1210,17 +1210,17 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists.
 
-* **Harmony One**, open, waiting on the FHSDK: The version block shows running or safe mode, but nothing knows whether a newer firmware exists.
-* **Harmony 600**, open, waiting on the FHSDK and the remote itself: Safe mode and the bootloader are not checked on a 600, and Logitech's version list is not in the libraries.
-* **Harmony 650**, open, waiting on the FHSDK and the remote itself: The version is read, but safe mode was never entered on a 650 and nothing knows whether a newer version exists.
-* **Harmony 665**, open, waiting on the FHSDK and the remote itself: The version block names a running application 0.5; safe mode was never entered on a 665, and nothing knows whether a newer version exists.
-* **Harmony 700**, open, waiting on the FHSDK: Safe mode was recognised on this unit, but nothing tells whether a newer firmware exists.
-* **Harmony 525**, open, waiting on the FHSDK: Safe mode is told apart by the version block measured on the unit, but nothing says whether newer firmware exists.
+* **Harmony One**, open, waiting on a run on a unit: The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.
+* **Harmony 600**, open, waiting on the remote itself: Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech's list names, which no image of Logitech's read here holds.
+* **Harmony 650**, open, waiting on the remote itself: The version is read and firmwareState sets it against the newest Logitech's list names, 0.4, but safe mode was never entered on a 650.
+* **Harmony 665**, open, waiting on the remote itself: The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; safe mode was never entered on a 665.
+* **Harmony 700**, open, waiting on a run on a unit: Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.
+* **Harmony 525**, open, waiting on the FHSDK: Safe mode is told apart by the version block measured on the unit, but Logitech's version list names no firmware for its skin, so whether a newer one exists is not known.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: Nothing tells a 515 in safe mode from a running one by its own measurement, and safe mode must not be entered to find out.
-* **Harmony 885**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in the images and never seen from an 885 in that state, and no list of firmware versions is held.
-* **Harmony 785**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in both units' bootloader images, which are different builds, and never seen from a 785 in that state; no list of firmware versions is held.
-* **Harmony 300**, open, waiting on the FHSDK and its family: Nothing reports safe mode or the bootloader for this family, nor whether newer firmware exists.
-* **Harmony 350**, open, waiting on the FHSDK and its family: Safe mode shows in the product string and identity file, but nothing reports the state or a newer version.
+* **Harmony 885**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in the images and never seen from an 885 in that state, and Logitech's version list names no firmware for its skin.
+* **Harmony 785**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in both units' bootloader images, which are different builds, and never seen from a 785 in that state; Logitech's version list names no firmware for its skin.
+* **Harmony 300**, open, waiting on the FHSDK and its family: Nothing reports safe mode or the bootloader for this family, and nothing sets its version against the 1.4.0 Logitech's list names.
+* **Harmony 350**, open, waiting on the FHSDK and its family: Safe mode shows in the product string and identity file, but nothing reports the state or sets the version against the 1.4.0 Logitech's list names.
 * **Harmony Touch**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
