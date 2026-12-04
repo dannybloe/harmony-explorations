@@ -19,9 +19,9 @@
  *    300 and 350 build the six a key or the power sends in six, since no activity uses the television and so nothing
  *    switches it to an input.
  * 2. **Its keys and screen in device mode**, as each family gives a device of its kind: on the screen families the
- *    volume, mute, channel and menu keys send their commands and the screen holds the inputs and `Power Toggle`, which
- *    is on the screen because the catalogue's power commands are, sorted with the inputs since the client's name has a
- *    space where the catalogue's has none, `SCREEN_FIRST` in `compose/devicemode.ts`; the One's screen draws an input's
+ *    volume, mute, channel and menu keys send their commands and the screen holds `Power Toggle` and the inputs, the
+ *    power toggle first where the catalogue's power commands go, the client's name with its space listed beside the
+ *    catalogue's, `SCREEN_FIRST` in `compose/devicemode.ts`; the One's screen draws an input's
  *    command name whole and the 600, 650, 665 and 700 split it at its word, `Input HDMI1`. On the Harmony 300 and 350
  *    the power key sends the power command too, and those remotes have no screen.
  * 3. **The takeover reads it back as a learned device**: the record of ours names it learned with its maker, model and
@@ -142,10 +142,10 @@ interface Setup {
 }
 
 const SCREEN_KEYS = ['ChannelUp', 'Menu', 'Mute', 'VolumeDown', 'VolumeUp'];
-const FOUR_SLOT_SCREEN = ['Input HDMI1', 'Input HDMI2', 'Power Toggle'];
+const FOUR_SLOT_SCREEN = ['Power Toggle', 'Input HDMI1', 'Input HDMI2'];
 
 const SETUPS: readonly Setup[] = [
-  { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['InputHDMI1', 'InputHDMI2', 'Power Toggle'], keys: SCREEN_KEYS },
+  { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['Power Toggle', 'InputHDMI1', 'InputHDMI2'], keys: SCREEN_KEYS },
   { name: 'Harmony 600', reference: 'h600-five', makeRoom: 'Kodi', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   { name: 'Harmony 650', reference: 'h650-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS },
   { name: 'Harmony 665', reference: 'h665-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },

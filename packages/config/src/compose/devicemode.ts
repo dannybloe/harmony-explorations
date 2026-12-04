@@ -63,9 +63,15 @@ export interface HardKey {
  * against Aspect and Timer, Eject against Subtitle, and List against everything after Teletext. The four
  * symbols are read off the Harmony 650's own PlayStation 3, a user configuration rather than a catalogue
  * compile.
+ *
+ * **The power commands of a device made of learned codes** carry the names Logitech's client gives them, with a space,
+ * `Power Toggle`, `Power On` and `Power Off` (`reference/logitech/clients.md`), where the catalogue's carry none. They
+ * are the same three commands, so they take the catalogue's power commands' place, first; without them here the
+ * learned power toggle sorted among the rest, after the inputs. That place is ours: no compile of a device made of
+ * learned codes has been read for it.
  */
 export const SCREEN_FIRST: readonly string[] = [
-  'PowerToggle', 'PowerOn', 'PowerOff', 'Teletext', 'List', 'Home', 'Eject', 'Subtitle', 'Aspect',
+  'PowerToggle', 'PowerOn', 'PowerOff', 'Power Toggle', 'Power On', 'Power Off', 'Teletext', 'List', 'Home', 'Eject', 'Subtitle', 'Aspect',
   'Timer', 'Return', 'NextDisc', 'PreviousDisc', 'Triangle', 'Circle', 'Square', 'Cross',
 ];
 
