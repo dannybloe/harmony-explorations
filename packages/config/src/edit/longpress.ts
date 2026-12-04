@@ -33,7 +33,10 @@
  * list would change with it. Same length, through `applyEdits`, which restamps the trailer.
  *
  * **Scope, decision 16**: read on Logitech's compiles for the Harmony One and the Harmony 600, 650 and 700, whose
- * families state `Family.longPressPowerKeys`; every other family refuses.
+ * families state `Family.longPressPowerKeys`; every other family refuses. The refusal is for want of a case, not a
+ * reading against one: none of the lab's eight compiles for the Harmony 880 and 885 holds a long press version, and
+ * of its five for the Harmony 300 and 350 one does, a PlayStation's power off, whose short press is its power on key
+ * and so would be left as it is, the case the Harmony 600's PlayStation is.
  *
  * @privateRemarks
  * R14. The measurement behind the reader and the keys is this module's test,
