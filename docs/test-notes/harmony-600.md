@@ -320,3 +320,16 @@ change is the learned code's. Held by `packages/bench/test/harmony-600-650-700/l
 
 This section first gave the box step as four short frames and one of 67 named by nothing; the run test reads five short
 frames and the 67 as the KPN's Pause. The unit holds this configuration.
+
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+This unit's learn, `reads/20261204T085250Z-h600-learn-run.json` with its two session files and journal, firmware 0.2,
+skin 71: two presses, 72 learn reports each, 137 flashes and pauses in four frames at 56291 Hz each, agree, and press 1
+is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by
+`capturesAgree`, the first frames within 1 microsecond. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.

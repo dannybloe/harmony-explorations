@@ -420,3 +420,27 @@ first well before this run, so they are probably not this configuration's.
 
 This section first gave the third press as one repeat and then two frames of 31 and 33, following the run record, which
 split that press in two; the monitor's log holds it as one press of four frames. The unit holds this configuration.
+
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+This unit's learn, `reads/20261204T085139Z-h350-learn-run.json` with its four session files and journal, firmware 1.4.0,
+skin 104:
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 87 learn reports | 56291 Hz, 169 flashes and pauses, five frames, a first frame of 33 |
+| 2 | 65 learn reports | 56856 Hz, 129 flashes and pauses, four frames, a first frame of 27 |
+| 3 | 73 learn reports | 56291 Hz, 137 flashes and pauses, four frames, a first frame of 35 |
+| 4 | 58 learn reports | 56291 Hz, 103 flashes and pauses, three frames, a first frame of 35 |
+
+Every session's learn reports start at 9. Press 1 is the other form of the KPN remote's Channel Up, the one the 300
+kept in the same bench test, `docs/test-notes/harmony-300.md`; press 2 is the usual form's first 27 flashes and pauses
+with the rest of the frame missing. Presses 3 and 4 agree and press 4, the shorter, is kept; against the 650's kept
+capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`, the first frames
+within 2 microseconds. Press 3's first report came before the page said Press now. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.

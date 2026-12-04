@@ -207,3 +207,50 @@ Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test
 **Settled**: a code the 700 learned, built into a device through the toolkit and written to it, is sent with the original
 remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
 change is the learned code's. The unit holds this configuration.
+
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+**The 700 kept a code at its seventh and eighth learn of eight**, all on firmware 2.8, skin 66, each in the lab's
+`reads/` as `<stamp>-h700-learn-run.json` with its session files and journal:
+
+| learn | sessions | what came of it |
+|---|---|---|
+| `20261204T085510Z` | 8 | press 1 captured; sessions 2 to 7 refused; session 8 stopped, nothing heard |
+| `20261204T085605Z` | 6 | sessions 1 to 5 refused; session 6 stopped, nothing heard |
+| `20261204T085958Z` | 8 | all eight refused, the learn ending with no two presses that agree |
+| `20261204T090047Z` | 4 | sessions 1 to 3 refused; session 4 stopped, nothing heard |
+| `20261204T090105Z` | 3 | sessions 1 and 2 refused; session 3 stopped, nothing heard |
+| `20261204T090318Z` | 1 | no press; the session's stop answered 73162 ms after it opened, nothing heard |
+| `20261204T090434Z` | 2 | the two agree, press 2 kept; the 700 covered and the room's LED lighting off, per the person |
+| `20261204T090455Z` | 2 | the two agree, press 1 kept; all lights on and the 700 not covered, per the person |
+
+The first two are the bench test's 700 step. By the person, the 700 was then restarted and the bench test started again,
+`reads/20261204T085942Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`,
+whose 700 step holds the next three; the last three are filed by no step of either record.
+
+* **Every refused session, 24 of them, for one reason**: "the first flash counted 1 edges after its first, fewer than
+  the three a carrier is measured over". Each opened on a value twice and then 1: (60, 60, 1) in 23, and (17, 17, 1)
+  in session 5 of the first learn. `reference/architectures/harmony-600-650-700/usb.md` says a flash of a single edge
+  gives a fixed value twice and then 1, and that a flash ends when no edge has come for 60 microseconds where the
+  byte it reads gives that; the 17 is not explained by it.
+* **The one press captured among them**, the first learn's press 1, has a whole first frame that agrees with the 650's
+  kept capture within 12 microseconds, at 56106 Hz, and two later frames that last as long, 14703 and 14699
+  microseconds against the first's 14700, but hold 69 and 66 flashes where the first holds 18, 103 of them 0
+  microseconds long.
+* **The two that kept a code** agree with the 650's kept capture of the same key,
+  `reads/20261201T122219Z-h650-learn-run.json`, by `capturesAgree`: 090455Z's press 1, 103 flashes and pauses at
+  56291 Hz, within 6 microseconds; 090434Z's press 2, 103 at 57377 Hz, within 58, its first flash 250 microseconds
+  where its press 1's was 308 and counted 15 edges after its first where press 1's counted 18, which gives the higher
+  carrier, 1.9% over press 1's and inside the 2% the comparison allows.
+
+**Not known**: what broke these sessions, and what ended it. Both the covered learn and the uncovered one after it kept
+a code, so neither the cover nor the light is shown to matter. In nine of the refused sessions the first learn report
+came before the page said Press now, but so it did in three captured sessions of learns that agreed, 090455Z's press 2
+among them and one each on the 350 and the spare One, so a report before Press now is no sign of light the remote
+heard alone. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.

@@ -2197,6 +2197,27 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // a flash, seven frames, the last unfinished. `packages/config/test/recipe/learning.test.ts`.
   h650_learn_denon_mute_broken_middle: 'reads/20261201T094210Z-h650-learn-3.json',
   touch_learn_kpn_channel_up_cut: 'reads/20261203T165741Z-touch-learn-4.json',
+  // Every learning unit's learn of the KPN box's Channel Up once the session was brought in line with Logitech's
+  // client: each unit's run, the Harmony 700's eight in order, the Harmony 300's attempt that went unanswered, and the
+  // two records of the bench test. Read by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+  touch_myharmony_learn_run: 'reads/20261204T084655Z-touch-learn-run.json',
+  h300_myharmony_learn_run: 'reads/20261204T084914Z-h300-learn-run.json',
+  h300_myharmony_learn_unanswered_journal: 'reads/20261204T084859Z-h300-learn-journal.txt',
+  h350_myharmony_learn_run: 'reads/20261204T085139Z-h350-learn-run.json',
+  h600_myharmony_learn_run: 'reads/20261204T085250Z-h600-learn-run.json',
+  h650_myharmony_learn_run: 'reads/20261204T085356Z-h650-learn-run.json',
+  h665_myharmony_learn_run: 'reads/20261204T085433Z-h665-learn-run.json',
+  one_spare_myharmony_learn_run: 'reads/20261204T085824Z-one_spare-learn-run.json',
+  h700_myharmony_learn_run_1: 'reads/20261204T085510Z-h700-learn-run.json',
+  h700_myharmony_learn_run_2: 'reads/20261204T085605Z-h700-learn-run.json',
+  h700_myharmony_learn_run_3: 'reads/20261204T085958Z-h700-learn-run.json',
+  h700_myharmony_learn_run_4: 'reads/20261204T090047Z-h700-learn-run.json',
+  h700_myharmony_learn_run_5: 'reads/20261204T090105Z-h700-learn-run.json',
+  h700_myharmony_learn_run_6: 'reads/20261204T090318Z-h700-learn-run.json',
+  h700_myharmony_learn_run_7: 'reads/20261204T090434Z-h700-learn-run.json',
+  h700_myharmony_learn_run_8: 'reads/20261204T090455Z-h700-learn-run.json',
+  myharmony_learns_test_run: 'reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
+  myharmony_learns_test_run_again: 'reads/20261204T085942Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
 };
 
 /**

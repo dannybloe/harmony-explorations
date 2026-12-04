@@ -618,3 +618,17 @@ Channel Up each learned off its own remote", run `reads/20261203T143534Z-ir-test
 **Settled**: a code the spare learned, built into a device through the toolkit and written to it, is sent with the original
 remote's shape and the KPN box obeys it. Before this write the key sent a 38 kHz code the box ignores, so the channel
 change is the learned code's. The unit holds this configuration.
+
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+The spare's learn, `reads/20261204T085824Z-one_spare-learn-run.json` with its two session files and journal, firmware
+3.4, skin 54: two presses, 70 and 71 learn reports, 137 flashes and pauses in four frames at 56478 Hz each, agree, and
+press 1 is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees
+by `capturesAgree`, the first frames within 2 microseconds. Press 2's first report came before the page said Press now.
+A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.

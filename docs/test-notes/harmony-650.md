@@ -1020,6 +1020,19 @@ request after a start was dropped as the firmware reading says, after the restar
 were not met with it; and the double silence did not come back. What told the first plug from the replugs is not
 known. The script stays for when it happens again; the 665 was not run.
 
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+This unit's learn, `reads/20261204T085356Z-h650-learn-run.json` with its two session files and journal, firmware 0.2,
+skin 72: press 1, 71 learn reports, 137 flashes and pauses in four frames, and press 2, 58 learn reports, 103 in three,
+both at 56291 Hz, agree, and press 2, the shorter, is kept. Against this unit's own earlier kept capture of the same key,
+`reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`, the first frames within 5 microseconds. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

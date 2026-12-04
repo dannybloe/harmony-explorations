@@ -537,3 +537,31 @@ microseconds of the original; the bench run's own record split the second press 
 fifth first frame is that press's last repeat, compared with the wrong frame of the original. It also gave the capture
 as 138 flashes and pauses, which counts the closing pause `codeOfCapture` adds; the capture holds 137. The unit holds
 this configuration.
+
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+**A first Start learning went unanswered**: the bench's record says no reply came to the first request within 5000 ms,
+and the attempt filed a journal of its opening line alone, `reads/20261204T084859Z-h300-learn-journal.txt`; nothing was
+sent after it. Why is not known, `reference/usb-protocol/transport.md`, "The first report after the USB layer starts".
+Start learning was pressed again, by the account given at the bench, and the learn ran,
+`reads/20261204T084914Z-h300-learn-run.json` with its three session files and journal, firmware 1.4.0, skin 79:
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 47 learn reports | 56478 Hz, 75 flashes and pauses, three frames, a first frame of 35 |
+| 2 | 56 learn reports | 56856 Hz, 101 flashes and pauses, three frames, a first frame of 33 |
+| 3 | 59 learn reports | 56478 Hz, 101 flashes and pauses, three frames, a first frame of 33 |
+
+Every session's learn reports start at 9. Presses 2 and 3 agree and press 2 is kept. **The kept code does not agree with
+the 650's kept capture of the same key**, `reads/20261201T122219Z-h650-learn-run.json`: its first frame holds 33 flashes
+and pauses where the 650's holds 35. The two frames last as long, 14686 microseconds each, agree in their first 20
+places and part at flash 11, 308 microseconds in the 650's and 625 in this one; the rest of each is other flashes and
+pauses in the same time. Press 1 here is the 650's form. The 33 form is the one the 600's press 2 of its first learn
+caught, `reads/20261201T161528Z-h600-learn-2.json`, which agrees with this kept code, and so does the 350's press 1 of
+the same bench test. So the KPN box's remote sends its Channel Up in two forms; why is not measured. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.

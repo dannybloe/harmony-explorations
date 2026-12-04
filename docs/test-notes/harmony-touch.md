@@ -1261,6 +1261,28 @@ device unchanged: `work/learned-touch/touch-learned-channel-up.json`. Built, the
 exchanges in `reads/20261203T1702Z-touch-sync-document`. **At the box, device mode's Channel Up on the Touch changed
 the channel.** Not heard on the receiver; no test holds the run. The unit is left on that setup.
 
+## The learn as MyHarmony drives it, the KPN's Channel Up, 4 December 2026
+
+The bench test `packages/bench/irtests/every-remote-learns-channel-up.json`, "Every learning remote learning the
+KPN's Channel Up, the learn as MyHarmony drives it", one learn step per learning unit, the KPN box's own remote
+held close each time, after the learn session was brought in line with Logitech's client: its waits, the stop and
+the close after a wait that runs out, a cancel moving on to the rest, and the file and Touch readers taking the
+first report's own sequence. Record `reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json`.
+
+This unit's learn, `reads/20261204T084655Z-touch-learn-run.json` with its two session files and journal, firmware
+4.15.330, skin 99:
+
+| session | heard | the capture |
+|---|---|---|
+| 1 | 11 learn reports, numbered 0 to 10 | 56478 Hz, 103 flashes and pauses, three frames, stopped in a flash |
+| 2 | 11 learn reports, numbered 0 to 10 | 56478 Hz, 171 flashes and pauses, five frames, stopped in a flash |
+
+Both sessions were captured at the first try, where the first learn above took four. The two presses agree and press 1,
+the shorter, is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it
+agrees by `capturesAgree`, the first frames within 2 microseconds. The reply to the read that opens each session carries
+what the 300's carries, from which the 300's numbering starts at 9; the Touch's reports start at 0 all the same, and the
+learn reads both from the first report's own number. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
