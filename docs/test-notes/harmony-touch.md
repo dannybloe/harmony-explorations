@@ -1343,6 +1343,16 @@ sent its held part, a frame of 33, over and over and no frame of 35 again. Held 
 `packages/bench/test/learning/learned-held-touch-runs.test.ts`, which also holds the document, the set and the sync's
 first answers.
 
+## Whether it holds what its record says, 4 December 2026
+
+`HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/check-record.ts --adopted touch`,
+`holdsWhatItsRecordSays` on the unit alone on the cable: its identity the record's, architecture 0x11, skin 0x63,
+firmware 4.15.330, then `getconfighash`, 62 bytes written and 284 answered, the tags of its activity, device and
+protocol lists and its context the record's, and the provisioning read, 56 bytes written and 383 answered, answering
+**holds**. **The control**, the record from before the held run's sync, `touch.json.2026-12-04T103334823Z.before`,
+copied beside it for the run and removed after: **differs**, the four tags not the record's, which is that sync's new
+DeviceList. The provisioning read is not sent once the tags differ. Nothing else was sent.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

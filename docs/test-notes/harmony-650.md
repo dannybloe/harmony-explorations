@@ -1094,6 +1094,14 @@ as learned. Held by `packages/bench/test/harmony-600-650-700/learned-device-runs
 again with the bench's judge, Old TV's also on presses named afresh from the preview build alone, and holds that each
 of Old TV's expectations fails on the other steps' presses. The devices themselves were not watched.
 
+## Whether it holds what its record says, 4 December 2026
+
+`node packages/remote/bin/check-record.ts --adopted h650`, `holdsWhatItsRecordSays` on the unit alone on the cable,
+reading only: it reported architecture 14, skin 72, firmware 0.2, the unit the record's, and its header, stamp,
+checksum and our record the record's, answering **holds**. **The control**, the same unit against the bench Harmony
+600's record, `--adopted h600`: **not-the-unit**, a remote of skin 72 where the record is of a Harmony 600 of skin 71.
+Nothing was sent that changes a remote.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

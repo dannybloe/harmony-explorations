@@ -1567,6 +1567,13 @@ node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [
                        exchange (the request, the answer's bytes as they arrived, the decoded text) in
                        the lab's `reads/` and prints lengths, the status and a picture's signature and
                        size, never a file's content. Unrun on a remote.
+node packages/remote/bin/check-record.ts --adopted <unit>
+                       ask the one remote attached whether it still holds what the lab's adoption
+                       record `adopted/<unit>.json` says, through `holdsWhatItsRecordSays`, the call
+                       an application makes before a sync (decision 47 as amended). Reads only: flash
+                       and files through the read routes; a Harmony Touch through its read tier's two
+                       requests, which need HARMONY_ENABLE_WRITES=1 **and** HARMONY_TOUCH_REQUESTS=1.
+                       Prints what it read and the answer, holds, differs, not-the-unit or unfinished.
 node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> [--commit]
 node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
                        drive a Harmony Touch's sync down end to end through the answerer,
