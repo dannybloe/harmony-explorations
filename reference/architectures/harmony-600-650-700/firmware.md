@@ -34,7 +34,7 @@ Read on each build named. Where a build is missing it is not read.
 | external flash eraser, SPI `0xD8`, 64 KiB | the same five | [^s281c], [^t-arch14-write] |
 | cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
 | restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
-| settings store read and write, `0x13 0xB2` and `0x14 0xB3` | 600 and 650 0.2; 700 2.8 reaches its own append, unread; 665 0.5 carries 2.8's, [its firmware page](../../remotes/harmony-665/firmware.md) | [^s304], [^s305] |
+| settings store read and write, `0x13 0xB2` and `0x14 0xB3`: the version handler, the parser, the executor, the reply and the store's manager | 600 and 650 0.2; 650 0.4, 665 0.5 and 700 2.8, the same instructions with their data moved but for the gate's third range and the table picker's bounds, each build's addresses in the test. This row said 2.8's append was unread until the path was followed in it | [^s304], [^s305], [^t-arch14-write] |
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
 | update status byte, `WRITE_MISC` selector 6 | 650 0.4, 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |

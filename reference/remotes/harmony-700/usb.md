@@ -47,10 +47,13 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 
 **Read in the 2.8 image and not tried on a 700**:
 
-* **The settings read and write**, `0x13 0xB2` and `0x14 0xB3`: the 2.8 build reaches its own append, which
-  is unread, [the architecture's firmware.md](../../architectures/harmony-600-650-700/firmware.md). It
-  carries the 0.2 builds' gate plus a third range of command states, `0xD0` to `0xD6`, with executors of
-  their own[^s304]. Logitech's template for skin 66 carries `0xB2` only as the firmware update status
+* **The settings read and write**, `0x13 0xB2` and `0x14 0xB3`: on 2.8 the write's whole path is the 0.2
+  builds' with its data moved, the executor at `0x0CDC0` calling the store's write at `0x1186E` and that the
+  append at `0x116B8`, and the store's tables are eight slots each where 0.2's are six,
+  [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md)[^t-arch14-write]. It carries the
+  0.2 builds' gate plus a third range of command states, `0xD0` to `0xD6`, with executors of their own[^s304].
+  *Corrected:* this said the 2.8 append was unread, and named `0x1186E` as the append, which is the write that
+  calls it. Logitech's template for skin 66 carries `0xB2` only as the firmware update status
   read, `B2 06 00`, and none carries `0xB3`[^s305].
 * **The charger commands**, a version request with command state `0x1D`, `0x1E` or `0x18` to `0x1C`: `0x1D`
   switches charging on, `0x1E` off, and `0x18` to `0x1C` read the charger flags back[^s384]. The transport
@@ -94,6 +97,7 @@ carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#th
 [^s386]: Measured on a unit. [Section 386](../../../docs/findings.md#s386)
 [^s299]: Read in the firmware. [Section 299](../../../docs/findings.md#s299)
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
 [^s305]: Stated by Logitech, in their client. [Section 305](../../../docs/findings.md#s305)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
 [^r-battery-700]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent twice to a Harmony 700, which answered 2682 mV both times; a multimeter on the cells gave 2.55 V with them out of the remote, so the two numbers were not taken under the same conditions. The 130 mV difference was not looked into and no cause is stated.

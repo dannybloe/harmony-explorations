@@ -45,7 +45,8 @@ drop[^t-cache-drop]. Its restart is 2.8's[^s298].
   chooses between two setters, and drives `LATG` bit 0 by pulses, cleared at level 0, where the 0.2 build
   uses a PWM; which light it is is not established[^s392].
 * **The settings command family** carries the 0.2 builds' gate plus a third range of command states,
-  `0xD0` to `0xD6`[^s304], and a charger control, [usb.md](usb.md)[^s384].
+  `0xD0` to `0xD6`[^s304], and a charger control, [usb.md](usb.md)[^s384]. Its settings write is the 0.2
+  builds' path with its data moved, the store's tables eight slots each[^t-arch14-write].
 
 **Logitech's software update service answers 404 for skin 66**[^s295]; the 2.8 package comes from a repair
 site. MyHarmony takes a different route for this family, whose file name is unread, and whether Logitech
@@ -85,6 +86,7 @@ an install copies is the architecture's, [its firmware.md](../../architectures/h
 [^x-versiondb]: Stated by Logitech, in their client. [MyHarmony's version list](https://files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml)
 [^s299]: Read in the firmware. [Section 299](../../../docs/findings.md#s299)
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^s34]: Read in the firmware. [Section 34](../../../docs/findings.md#s34)
 [^s310]: Read in the firmware. [Section 310](../../../docs/findings.md#s310)

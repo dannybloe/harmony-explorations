@@ -105,7 +105,8 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
 * `bcdDevice` as the bus reports it on the 650 and 700[^unchecked].
 * Learning a code on a unit on the Harmony 650's 0.4 or the Harmony 700's 2.5, the two builds the rail names that no
   learn has run on, [below](#learning-a-code)[^unchecked].
-* The settings read and write on the 650 and 700[^unchecked].
+* The settings read and write sent to a 650, 665 or 700: read in their builds' firmware and sent to a Harmony 600
+  alone[^unchecked].
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent[^unchecked].
 * `WRITE_MISC` selector `0x0A` on a remote. What is measured is the screen of a Harmony 650 changing to the
@@ -123,12 +124,21 @@ parser and 54 an executor[^s304]. Read so far:
 | request | what it does | evidence |
 |---|---|---|
 | `0x13 0xB2 hi lo` | read setting `lo` of the settings store, the latest record winning | [^s304] |
-| `0x14 0xB3 hi lo value` | write it, appending a record to the two 1 KiB blocks from internal `0x01EC00` | [^s304] |
+| `0x14 0xB3 hi lo value` | write it, appending a record to the two 1 KiB blocks from internal `0x01EC00` | [^s304], [^t-arch14-write] |
 | `0x14 0xB1 hi lo byte` | write a byte anywhere in data memory, twelve bits of address, at parse time and unchecked | [^s304] |
 | `0x13 0xB0 hi lo` | read a byte of data memory | [^s304] |
 | `0x12 0xB9 byte` | write the byte to data memory `0x200` | [^s304] |
 | `0x11 0xBD` | program `0xFFFE` into internal `0x01F6C0` when that word's bit 0 is set | [^s304] |
 | `0x14 0x34 opcode hi lo` | push the action instruction `opcode` with operand `hi lo` onto the forty slot action queue, at parse time, through the push the configuration's own instructions take; on the 600 and 650 0.2, the 650 0.4 and the 700 2.5 and 2.8; read and never sent | [^s326] |
+
+**The settings write is the same on every build read but the Harmony 700's 2.5.** On the Harmony 650's 0.4, the
+Harmony 665's 0.5 and the Harmony 700's 2.8 the version handler, the switch that parses the request, the executor,
+the reply and the store's whole manager, from the append through the copy, the erase and the format to the keyed save
+and the purge, are the 0.2 builds' instructions with only data addresses and call targets moved. Two things differ,
+and neither touches a write: the gate takes a third range of command states, and the table picker loads the bounds
+of eight slots a table where 0.2 loads six. On each of those builds one instruction compares the command state with
+`0xB3`, and the store's write has the same nine callers, so no flag, restart or second store hangs off the
+path[^t-arch14-write]. The 2.5 build's command layer is not read for it[^unchecked].
 
 `hi` must be 0 for `0xB2` and `0xB3`: both store routines refuse a setting of `0xFF` or more[^s304]. A
 settings read answers seven bytes, `0xF0 0x11 0xB2 0x01 0x01 0x01 value`, **measured on a Harmony 600**
@@ -393,6 +403,7 @@ once[^r-client-learn-66][^t-learn].
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^t-store-shape]: Read in the firmware. [The test](../../../packages/usb/test/transport/settings.test.ts)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
 [^s98]: Read in the firmware. [Section 98](../../../docs/findings.md#s98)
 [^r-learn-same-600]: Read in the firmware. The Harmony 650's 0.2 build against the Harmony 600's 0.2, compared byte for byte over the capture code from `0x09010` to `0x094A4`, the command layer from `0x0BC00` to `0x0D2A0`, the USB mode loop from `0x150DA` to `0x15170`, the report arm from `0x154DC` to `0x15600` and the USB service from `0x15740` to `0x15910`: no byte differs.
 [^r-learn-armed]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop's mode 1, which the main loop selects at `0x1508C` while the command state is 5, calls `0x090EC` once as it enters, which clears the capture's state and its flags and enables `CCP2` as a capture through `0x0904C`, then runs the capture's step at `0x09108` on every pass, and `0x09266` disables the capture as it leaves at `0x15164`. The one routine that appends a word to a report buffer, `0x0926E`, returns at once unless the command state at `0x1C1` is 5.

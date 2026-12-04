@@ -46,7 +46,9 @@ relocate set aside, about 97 in 100 of their instructions agree, and most of the
 addresses; the section seeker is one that moved.[^r-against-04] **The settings store routines are the Harmony 700's 2.8's**, the version request's gate
 with its third range `0xD0` to `0xD6` and the executors of `0x13 0xB2` and `0x14 0xB3` at 2.8's addresses, and the
 store's manager instruction for instruction; against the 0.2 builds the manager differs in three constants of one
-routine past the write, where 2.8 differs the same way.[^r-settings]
+routine past the write, the table picker's bounds of eight slots a table, where 2.8 differs the same way. So the
+settings write on 0.5 is the 0.2 builds' path with its data moved, from the parser to the reply and the append's
+codes.[^t-arch14-write]
 
 ## Not checked
 
@@ -62,5 +64,4 @@ routine past the write, where 2.8 differs the same way.[^r-settings]
 [^t-classifier]: Read in the firmware. [The test](../../../tests/firmware/test_findings.py)
 [^t-slot-0]: Read in the firmware. [The test](../../../tests/firmware/test_base_slot_0_unread.py)
 [^r-against-04]: Read in the firmware. The 0.5 application and the Harmony 650's 0.4 package decoded from `0x9010` to their ends and aligned as sequences of instructions, each with its call target, its `MOVFF` addresses and its banked register set aside: 97.2 percent of the two sequences match. The cache drop, the restart, the status byte's arm and the light levels' fallback sit at the same addresses in both, while the routines the drop's erase and the status byte's arm call, the settings store's lookup and write and the status byte's store and start up routine, sit `0x216` and `0x1B0` bytes higher in 0.5; the section seeker and the header seek, at `0x10B72` and `0x10B5A` in 0.4, are at `0x18D1C` and `0x18D04` in 0.5. The larger differing runs start around `0xD892`, `0x108CA`, `0x18A74` and `0x19FCE` in 0.4.
-[^r-settings]: Read in the firmware. The 0.5 application: the gate at `0x0BCD8` holds 2.8's three ranges, the executors of `0xB2` and `0xB3` are at `0x0CDA6` and `0x0CDC0` calling the lookup at `0x101BA` and the write at `0x104CC`, and the 1306 instructions from `0x0FA2C` equal 2.8's from `0x10DCE` with only addresses moved; against the Harmony 600's 0.2 from `0x0D276` the literals at `0x0DDDA`, `0x0DDE6` and `0x0DDF4`, 24, 44 and 20, read 32, 60 and 28 in 0.5 and in 2.8.
 [^unchecked]: Not checked.

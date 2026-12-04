@@ -46,8 +46,9 @@ Each of these has been sent to a 650 and its answer measured:
 * **The restart**, the escape's `0x02`: off the bus in about 2 seconds, back in about 8[^s282].
 
 The settings read and write, `0x13 0xB2` and `0x14 0xB3`, follow a code path that is byte identical to
-the 600's 0.2[^s304][^s305]; neither has been sent to a 650[^unchecked], and the reply shape is measured
-on the 600[^s304b]. The firmware reinstall and the staging write have never been sent to a 650,
+the 600's 0.2[^s304][^s305], and on the 0.4 package the same path with its data moved, the executor at
+`0x0CDC0` calling the store's write at `0x102B6`, and the store's tables eight slots each[^t-arch14-write];
+neither has been sent to a 650[^unchecked], and the reply shape is measured on the 600[^s304b]. The firmware reinstall and the staging write have never been sent to a 650,
 [firmware.md](firmware.md), and a data memory write, `WRITE_MISC` selector `0x07`, is refused on this
 architecture, [the architecture's write standing](../../architectures/harmony-600-650-700/usb.md#write-standing).
 
@@ -104,3 +105,4 @@ the three words that measure the carrier open every session, measured with two l
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn template of skin 66, model 66, architecture 14, the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point; and its configuration's list of remotes, whose model 66 entry gives skins 66, 69 and 71 to 75 that template.
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)

@@ -91,7 +91,9 @@ latest record for a setting wins[^s282].
 * **An erase at exactly `0x030000` after a cache drop** may update setting `0x80`, clearing its bit 0;
   where that bit is already clear it writes nothing[^s282].
 
-A host reads and writes the store with a version request carrying a payload, [usb.md](usb.md).
+A host reads and writes the store with a version request carrying a payload, [usb.md](usb.md). The store's manager,
+the append, the copy to the other block, the erase and the format, is the same on the 0.2, 0.4, 0.5 and 2.8
+builds, its data moved and its blocks at the same two addresses[^t-arch14-write].
 
 ### The identity block and the records after it
 
@@ -188,6 +190,7 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
 [^s297]: Measured on a unit. [Section 297](../../../docs/findings.md#s297)
 [^s282]: Read in the firmware. [Section 282](../../../docs/findings.md#s282)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
 [^s88]: Read in the firmware. [Section 88](../../../docs/findings.md#s88)
 [^s24]: Measured on a unit. [Section 24](../../../docs/findings.md#s24)
 [^s353]: Measured in configurations. [Section 353](../../../docs/findings.md#s353)
