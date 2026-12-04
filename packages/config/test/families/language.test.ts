@@ -19,6 +19,18 @@
  *    R94, the control that the test language's file is what lets it through.
  * 4. **A document in English builds byte for byte as before**: the references' fingerprints,
  *    `test/recipe/references.test.ts`, and here the same document stating English and stating none.
+ * 5. **A language's letters beyond ASCII are spelled**: its words are counted with the document's texts for the
+ *    letters a configuration's font table spells, `drawnLetters`, the empty document's build included.
+ * 6. **Every word of every language a family lists fits its place**: each listed language builds the family's
+ *    empty document, and in the slow tier its test setup, with every text the screens draw inside the screen, read off
+ *    the rendering of every variant of every page, `renderVariants`. The languages are the FHSDK's own files, decision
+ *    49, so this is held by a test over the files and not by the check on a document. A word too wide for its place
+ *    fails in one of two ways, both measured with a word of forty W's put in each word's place on the two empty
+ *    documents: the build stops on the place's own refusal, on 1 of the Harmony 650's 43 words held as one string and
+ *    10 of the Harmony One's 39, or it builds and the word runs past the screen's edge, on 10 and 9; the controls are
+ *    one of each. English draws nothing past the edge on the empty documents and the test setups of the One, 600,
+ *    650 and 700. Words neither build draws, the help's, the delay menu's and the Assistant's on an empty document,
+ *    are judged only where the test setup draws them.
  *
  * The test words are this test's own, in ASCII, and no translation of anybody's. Scope: the Harmony One and the Harmony
  * 600, 650 and 700, the two families that draw their own words; the 650's empty configuration stands for its family.
@@ -29,9 +41,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { slow } from '@freeharmony-sdk/lab';
+
 import { buildFromRecipe, capabilitiesOf, NotBuiltError, recipe } from '../../src/node.ts';
 import { parse, type Container } from '../../src/container/gspm.ts';
-import { modeRecords } from '../../src/container/sections.ts';
+import { modePages, modeRecords } from '../../src/container/sections.ts';
+import { blankScreen, renderVariants } from '../../src/screens/render.ts';
 import { screenProgram } from '../../src/screens/screen.ts';
 import { characterMap, decode } from '../../src/screens/text.ts';
 import { textGlyphs } from '../../src/shared/spelling.ts';
@@ -242,3 +257,65 @@ for (const [name, model, languages, given] of [
 
   });
 }
+
+/**
+ * Every text a page of `c` draws past the screen's left or right edge, over every variant of every page, as its place
+ * and width: a text pictures paint over afterwards is never seen and is left out.
+ */
+function pastTheEdge(c: Container): string[] {
+
+  const width = blankScreen(c)!.width;
+  const past = new Set<string>();
+  for (const program of new Set(modePages(c).map((page) => page.program))) {
+    renderVariants(c, program, 64, (text) => {
+      if (text.covered || text.width === 0) return;
+      if (text.x < 0 || text.x + text.width > width) past.add(`${text.width} pixels wide at x ${text.x} in font ${text.font}`);
+    });
+  }
+
+  return [...past];
+
+}
+
+/** `name`'s document built in `language`, the bytes parsed. */
+function builtIn(name: string, language: string): Container {
+
+  const json = reference(name);
+  json.language = language;
+  const built = buildFromRecipe(recipe.open(json), SOURCES);
+  assert.equal(built.kind, 'configuration', `${name} in ${language}`);
+
+  return parse((built as { bytes: Uint8Array }).bytes);
+
+}
+
+for (const [names, model, tier] of [
+  [['one-empty', 'h650-empty'], 'empty documents', {}],
+  [['one-test', 'h650-test', 'h600-five', 'h700-test-bright'], 'test setups', slow()],
+] as const) {
+  test(`every language the Harmony One and the Harmony 600, 650 and 700 list builds their ${model} with every text inside the screen`, tier, () => {
+    for (const name of names) {
+      const listed = Object.keys(name.startsWith('one') ? ONE_LANGUAGES : FOUR_SLOT_LANGUAGES);
+      assert.ok(listed.includes('en'), `${name}'s family lists English`);
+      for (const language of listed) {
+        assert.deepEqual(pastTheEdge(builtIn(name, language)), [], `${name} in ${language} draws nothing past the edge`);
+      }
+    }
+  });
+}
+
+test('the control: a word too wide for its place stops the build at its place or is seen past the screen\'s edge', () => {
+
+  const wide = 'W'.repeat(40);
+  // A title of the Harmony One's menus builds and runs past the edge, which the measure sees.
+  withLanguage<OneWords>(ONE_LANGUAGES, { activityMenuTitle: wide }, () => {
+    assert.equal(pastTheEdge(builtIn('one-empty', TEST)).length, 1);
+  });
+  // The Harmony 650's Off title stops the build at the start up screen's own refusal.
+  withLanguage<FourSlotWords>(FOUR_SLOT_LANGUAGES, { offTitle: wide }, () => {
+    assert.throws(() => builtIn('h650-empty', TEST), /does not fit/);
+  });
+  // The same document in English draws nothing past the edge, so the one counted above is the wide word's.
+  assert.deepEqual(pastTheEdge(builtIn('one-empty', 'en')), []);
+
+});
