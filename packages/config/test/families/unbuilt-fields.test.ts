@@ -802,9 +802,12 @@ test('the toolkit\'s check lists each field the build of the document\'s model d
   assert.deepEqual(recipe.check(ids).filter((one) => one.severity === 'error'), []);
   for (const model of [ONE, TOUCH]) {
     const opened = recipe.open(document(model, DEFINITION_WITH_A_SOURCE));
+    // Only the guard's words for a field the build does not read: the same code also says that a Harmony One device
+    // whose every command is on a key would have an empty screen of its own, which this document's one device is and
+    // which is no claim about its definition's source.
     const unread = recipe
       .check(opened)
-      .filter((one) => one.code === 'not-on-this-model');
+      .filter((one) => one.code === 'not-on-this-model' && one.message.endsWith('build does not read yet'));
 
     assert.deepEqual(unread, [], `a definition's source on the ${model.name}`);
   }
