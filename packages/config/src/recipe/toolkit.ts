@@ -95,7 +95,7 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -634,7 +634,8 @@ export interface DeviceSummary {
   readonly type?: string;
   /**
    * Whether the device is made of commands learned off its original remote, its definition's source `learned`,
-   * `learnedDevice`, or any of its commands was learned rather than taken from a catalogue. For a device made of
+   * `learnedDevice`, or any of its commands was learned off its original remote; a code a takeover kept from a
+   * configuration is not one, `CODE_FROM_A_CONFIGURATION`, though it too is held as pulses. For a device made of
    * learned commands, `manufacturer` and `model` are the ones the person gave, since its entry, `learned/<n>`, is a
    * place name.
    */
@@ -707,6 +708,19 @@ export interface SequenceSummary {
   readonly activity: ActivityId;
   readonly name: string;
   readonly steps: readonly SequenceStep[];
+}
+
+/**
+ * **Whether a command's code was learned off an original remote**: a code held as pulses, `RecipeLearnedCode`, that
+ * was not kept from a configuration other software built. A takeover keeps every code it cannot name in the catalogue
+ * as pulses marked `CODE_FROM_A_CONFIGURATION`, so counting every code held as pulses called a whole setup taken over
+ * from a remote learned, and an application showing the mark showed it on every device. A code with no source is
+ * counted, since pulses a person states are what a learn gives and nothing says they came from elsewhere.
+ */
+function learnedOffARemote(code: RecipeCommandCode | undefined): boolean {
+
+  return code !== undefined && 'learned' in code && code.source !== CODE_FROM_A_CONFIGURATION;
+
 }
 
 /**
@@ -4593,10 +4607,9 @@ export function devices(document: Recipe): DeviceSummary[] {
       name: one.name,
       entry,
       ...maker,
-      // A device whose definition is learned, `learnedDevice`, or one with a command whose code the document states as
-      // learned pulses, decision 43.
-      learned: learnedWhole
-        || Object.values(one.commands ?? {}).some((command) => command.code !== undefined && 'learned' in command.code),
+      // A device whose definition is learned, `learnedDevice`, or one with a command learned off its original remote,
+      // `learnedOffARemote`.
+      learned: learnedWhole || Object.values(one.commands ?? {}).some((command) => learnedOffARemote(command.code)),
       // As the document records it, and absent where it does not: a source is never guessed, decision 11.
       ...stated('source', one.definition?.source),
     };
@@ -4672,7 +4685,7 @@ export function commands(document: Recipe, device: DeviceId): CommandSummary[] {
     return {
       name,
       changed: code !== undefined,
-      learned: code !== undefined && 'learned' in code,
+      learned: learnedOffARemote(code),
       removed: removed.has(name),
     };
   };

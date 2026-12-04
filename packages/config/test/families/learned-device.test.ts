@@ -30,6 +30,10 @@
  *    codes are kept and marked as read off a configuration, since the record says where the device came from and
  *    nothing of each code. **The control**: the same document built without our record is taken over as a device kept
  *    on the remote's codes, `configuration/<n>`, with no maker, model or kind of its own.
+ * 4. **A code kept from a configuration is not a learned one**: the toolkit's summary calls Old TV learned and none of
+ *    the setup's other devices, all taken over on codes held as pulses; and in the control no device and no command of
+ *    the television is learned. It called every one learned while it counted any code held as pulses, so a whole setup
+ *    taken over from a remote read as learned devices.
  *
  * **On the Harmony Touch**, whose remote is given documents and carries no record of ours: the device's documents name
  * its maker, model and kind, its power with the client's `Power Toggle`, its inputs with `InputHDMI1` and `InputHDMI2`,
@@ -293,7 +297,8 @@ for (const setup of SETUPS) {
     assert.equal(back.definition?.record['manufacturer'], 'Acme');
     assert.equal(back.definition?.record['model'], 'X1');
     assert.equal(back.definition?.record['deviceType'], 1);
-    assert.equal(recipe.devices(done.document).find((one) => one.name === 'Old TV')?.learned, true);
+    // Old TV alone: the setup's other devices come back on codes kept from the build, which are not learned ones.
+    assert.deepEqual(recipe.devices(done.document).filter((one) => one.learned).map((one) => one.name), ['Old TV']);
     assert.equal(Object.keys(back.commands ?? {}).length, setup.built.length);
     assert.ok(Object.values(back.commands ?? {}).every((command) => command.code?.source === 'configuration'));
 
@@ -313,6 +318,14 @@ for (const setup of SETUPS) {
     assert.match(back.device, /^configuration\/\d+$/);
     assert.equal(back.definition?.source, 'configuration');
     assert.equal(back.definition?.record['deviceType'], 0);
+
+    // 4. Codes kept from a configuration are not learned ones: every device taken over here holds its codes as pulses
+    // read off the build, and the toolkit calls none of them learned, nor any command of the television.
+    const summaries = recipe.devices(done.document);
+
+    assert.deepEqual(summaries.filter((one) => one.learned).map((one) => one.name), []);
+    assert.ok(Object.values(back.commands ?? {}).every((command) => command.code !== undefined && 'learned' in command.code));
+    assert.deepEqual(recipe.commands(done.document, back.id!).filter((one) => one.learned).map((one) => one.name), []);
 
   });
 

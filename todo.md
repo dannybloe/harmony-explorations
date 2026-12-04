@@ -261,6 +261,7 @@ R54 to R57. The first target is devices that already exist in the catalogue; lea
   - [x] 8.4.13 A learned code given to a device and sent, on every model that learns: the KPN's Channel Up as each unit learned it, the box changing channel on the 650, 300, 350, 600, 665, 700 and spare One (each model's `docs/test-notes/`)
   - [x] 8.4.14 The Touch's learned Channel Up given to the KPN's ChannelUp, synced to the Touch and sent, the box changing channel (R55): built as a learned raw code, synced and committed, the box changed channel (`docs/test-notes/harmony-touch.md`)
   - [x] 8.4.15 One learn per learning unit on the bench with the session brought in line with MyHarmony (its waits, stops and cancels; two agreeing presses kept, decision 61): every unit kept a code from two agreeing presses, the 300 the KPN remote's other form; the 700 refused 24 sessions before two learns kept the code, what broke them not known (each model's `docs/test-notes/`, `packages/bench/test/learning/myharmony-learns-runs.test.ts`)
+- [x] 8.5 A code kept from a configuration is not a learned one: after a takeover every device and command read as learned, since the toolkit's `learned` counted any code held as pulses; only a code learned off an original remote, or a device made of them, counts (R11): done, `learnedOffARemote` in the toolkit, `learned-device.test.ts` claim 4
 
 ## 9. Settings
 

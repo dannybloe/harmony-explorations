@@ -1648,7 +1648,8 @@ interface DeviceSummary {
   readonly type?: string;
   /**
    * Whether the device is made of commands learned off its original remote, its definition's source `learned`,
-   * `learnedDevice`, or any of its commands was learned rather than taken from a catalogue. For a device made of
+   * `learnedDevice`, or any of its commands was learned off its original remote; a code a takeover kept from a
+   * configuration is not one, `CODE_FROM_A_CONFIGURATION`, though it too is held as pulses. For a device made of
    * learned commands, `manufacturer` and `model` are the ones the person gave, since its entry, `learned/<n>`, is a
    * place name.
    */
