@@ -1267,6 +1267,17 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    on bench units only; the bench script that adopts refuses any unit that is not on the list, so the door is tried
    on nothing else.
 
+   **Amended on 4 December 2026: the backup is its own call and the sync never takes one.** Three calls, each on its
+   own: the adoption, which reads the whole backup, at onboarding and whenever the person asks for a backup; a read
+   only call that says whether the remote still holds what the record says, from the few bytes the fast sync already
+   compares, so the application can tell whether a new backup is worth making; and the sync, which writes and takes no
+   backup of its own. **The application decides what to do with that answer**, for example to offer the person a
+   backup first; so a sync may write a remote that differs from its record when the application asks it to. This
+   replaces the clause above that a sync through a record refuses unless the remote still holds what the record says
+   "or else a new backup is taken first"; every other clause stands, the unit check against the record's identity
+   above all. The ground: an application keeps a backup from the onboarding and knows whether it has one, so making
+   one inside every sync that meets a changed remote is a choice the person should make, not the library.
+
    **The everyday Harmony One stays excluded while the libraries are developed.** It is a user's own remote and the
    adoption door would take it; this project tests that door on the bench units only, and changing that is a decision
    of its own.
