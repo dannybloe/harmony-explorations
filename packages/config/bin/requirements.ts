@@ -112,6 +112,18 @@ function typescriptArguments(call: ts.CallExpression): Arguments {
   return { requirement: Number(number.text), models: proven, bench: records };
 }
 
+/** The text of string literals joined by `+`, or undefined where any part is not a literal. */
+function joinedLiterals(node: ts.Node): string | undefined {
+  if (ts.isParenthesizedExpression(node)) return joinedLiterals(node.expression);
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (!ts.isBinaryExpression(node) || node.operatorToken.kind !== ts.SyntaxKind.PlusToken) return undefined;
+
+  const left = joinedLiterals(node.left);
+  const right = joinedLiterals(node.right);
+
+  return left === undefined || right === undefined ? undefined : left + right;
+}
+
 /** The title of the test a node stands in, the nearest `test(...)` or `it(...)` around it, or undefined outside any. */
 function enclosingTitle(node: ts.Node, source: ts.SourceFile): string | undefined {
   for (let at: ts.Node | undefined = node.parent; at !== undefined; at = at.parent) {
@@ -124,6 +136,9 @@ function enclosingTitle(node: ts.Node, source: ts.SourceFile): string | undefine
     const title = at.arguments[0];
     if (title === undefined) continue;
     if (ts.isStringLiteral(title) || ts.isNoSubstitutionTemplateLiteral(title)) return title.text;
+    // A long title written as literals joined by `+` is the joined text, the title the runner shows.
+    const joined = joinedLiterals(title);
+    if (joined !== undefined) return joined;
     // A title built in a loop is kept as its source reads, so a reader sees which test it is.
     if (ts.isTemplateExpression(title)) return title.getText(source).slice(1, -1);
   }

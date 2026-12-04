@@ -238,7 +238,7 @@ channels and commands changed on the remote are not checked[^unchecked].
 * The device and activity limits as the remote enforces them; the favourites' limit is
   the remote's code, never tried on one[^unchecked].
 * Which keys take a long press[^unchecked].
-* Learning, gestures and every setting on a unit but the screen brightness and the timeout, and every item beyond
+* Gestures and every setting on a unit but the screen brightness and the timeout, and every item beyond
   Logitech's software above[^unchecked].
 
 [^unchecked]: Not checked.

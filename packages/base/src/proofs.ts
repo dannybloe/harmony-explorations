@@ -909,6 +909,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-touch.md#the-learn-as-myharmony-drives-it-the-kpns-channel-up-4-december-2026"],
   },
   {
+    requirement: 55, models: ["harmony-touch"],
+    test: "packages/bench/test/learning/learned-held-touch-runs.test.ts",
+    title: "held, 24 frames in two bursts of 18 and 6, the first part whole each time, 35, 33 and 33, every frame starting the first part's period after the one before; pressed briefly, the first part once",
+    bench: ["docs/test-notes/harmony-touch.md#a-learned-channel-up-held-down-4-december-2026"],
+  },
+  {
     requirement: 55, models: ["harmony-600"],
     test: "packages/config/test/families/harmony-600-650-700/learnedcode.test.ts",
     title: "every Teletext entry of the three screens that show it, and the Denon's input 0 that TV kijken puts it on, reach the learned record",

@@ -425,11 +425,14 @@ transport:
   **The rail compares them itself**: until section 225 it took a boolean and every caller passed true,
   and a rail that asks a caller a question is a rail the caller answers. **A config read off a remote
   states none of the six**, having no header, so the gate has something to compare only for a config
-  that arrived as a file or that we built. **Through an adoption record the backup is the record's.** On
-  the fast path, `checks: 'fast'`, it is shown current by the configuration's header, stamp, checksum
-  and our record read off the remote, and the bytes past the configuration in a block the write erases
-  are still compared; where they differ, the whole region is read twice and identical first, handed
-  over as `backup-taken`, and the record the sync returns holds it.
+  that arrived as a file or that we built. **Through an adoption record the backup is the record's, and a sync
+  never takes one**, decision 47 as amended on 4 December 2026. On the fast path, `checks: 'fast'`, the
+  remote is shown to hold what its record says by the configuration's header, stamp, checksum and our
+  record read off it, and the bytes past the configuration in a block the write erases; where it
+  differs, the sync stops before anything is erased, `differs`, unless the application chose to write
+  anyway, `whenTheRemoteDiffers: 'write'`, and then the bytes past the configuration are read off the
+  remote and written back as they were. Whether a remote holds its record is its own read only call,
+  `holdsWhatItsRecordSays`; a backup is the adoption's, at onboarding or when the person asks.
 * **A config write is the eight step sequence both working implementations use, and it is not ours to
   invent**, sections 245 and 246: drop the remote's cached region descriptors before the first erase,
   `WRITE_MISC` selector `0x02`, and restart the remote at the end, the escape's `0x02`. Both are behind

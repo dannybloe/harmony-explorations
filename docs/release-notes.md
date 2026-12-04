@@ -608,7 +608,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ## Harmony Touch
 
-Not there yet: 33. Not known to be possible: 6.
+Not there yet: 32. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -653,10 +653,6 @@ Not there yet: 33. Not known to be possible: 6.
 
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Two settings were changed on the unit and a document takes its family's defaults; reading settings off the unit, the vibration and the tutorial are not done.*
 * **R52** The clock: the right time, how it is shown, and read back. *The remote keeps time from every sync, but the answerer sends no clock write and the 12 or 24 hour form is untried.*
-
-### Learning
-
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds into the Touch's device list as a learned raw code in place of Logitech's definition, and a sync through the adoption record delivered it, committed. The KPN box changes channel on it from device mode's Channel Up, seen at the box. The send was not heard on the receiver, and no test holds the run.*
 
 ### Backup and restore
 

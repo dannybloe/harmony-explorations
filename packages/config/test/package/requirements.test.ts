@@ -55,6 +55,8 @@ test('a TypeScript proof is found with its test\'s title, and each argument read
     "describe('a group', () => {",
     "  it('writes Pronto Hex', { skip: false }, async () => { proves(20, 'every'); });",
     '});',
+    "test('a long title, '",
+    "  + 'joined', () => { proves(3, ['harmony-touch']); });",
     'for (const name of NAMES) {',
     '  test(`${name} reads`, () => { proves(2, [\'harmony-one\']); });',
     '}',
@@ -64,17 +66,20 @@ test('a TypeScript proof is found with its test\'s title, and each argument read
   assert.deepEqual(scan.proofs, [
     { requirement: 1, models: ['harmony-650'], test: 'packages/x/test/a.test.ts', title: 'reads the configuration', bench: ['docs/test-notes/harmony-650.md#memory-as-read'] },
     { requirement: 20, models: 'every', test: 'packages/x/test/a.test.ts', title: 'writes Pronto Hex', bench: [] },
+    // A title written as literals joined by `+` is the joined text.
+    { requirement: 3, models: ['harmony-touch'], test: 'packages/x/test/a.test.ts', title: 'a long title, joined', bench: [] },
     // A title built in a loop is kept as its source reads.
     { requirement: 2, models: ['harmony-one'], test: 'packages/x/test/a.test.ts', title: '${name} reads', bench: [] },
   ]);
 });
 
-test('the control: a TypeScript proof that cannot be read is a fault, and a call through another name is no proof', () => {
+test('the control: a TypeScript proof that cannot be read is a fault, a title joined with a name is no title, and a call through another name is no proof', () => {
   const source = [
     "test('one', () => { proves(NUMBER, ['harmony-650']); });",
     "test('two', () => { proves(1, MODELS); });",
     "test('three', () => { proves(1, ['harmony-650'], [PATH]); });",
     "proves(1, ['harmony-650']);",
+    "test('five' + NAME, () => { proves(1, ['harmony-650']); });",
     "test('four', () => { proof.proves(1, ['harmony-650']); const text = \"proves(1, ['harmony-one'])\"; });",
   ].join('\n');
   const scan = proofsInTypeScript('packages/x/test/b.test.ts', source);
@@ -84,6 +89,7 @@ test('the control: a TypeScript proof that cannot be read is a fault, and a call
     'packages/x/test/b.test.ts:2: a proof whose models are not a list of keys written out, or \'every\'',
     'packages/x/test/b.test.ts:3: a proof whose bench records are not a list of paths written out',
     'packages/x/test/b.test.ts:4: a proof outside any test',
+    'packages/x/test/b.test.ts:5: a proof outside any test',
   ]);
 });
 
