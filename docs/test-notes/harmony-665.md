@@ -383,3 +383,38 @@ This unit's learn, `reads/20261204T085433Z-h665-learn-run.json` with its two ses
 skin 75: two presses, 54 and 58 learn reports, 103 flashes and pauses in three frames at 56291 Hz each, agree, and
 press 1 is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees
 by `capturesAgree`, the first frames within 4 microseconds. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## A learned Channel Up held down, 4 December 2026
+
+The lab's `work/learned-665/h665-learned-held.json` is the learned Channel Up document, `h665-learned-channel-up.json`,
+with the KPN's ChannelUp made again by `codeOfCapture` from the same kept capture,
+`reads/20261201T162246Z-h665-learn-run.json`, so that it carries the held run of decision 61: the capture's last frame,
+33 flashes and pauses, and the pause before it, 85379 microseconds, a repeat every 100.1 ms; the first part is the
+capture as heard, four frames, closing on that pause. Synced through the adoption record on the fast route: a clean
+dry run, then the commit, 999616 bytes stamped 2026-12-04T10:44:13, 14 blocks erased and written, every block read
+back as written, restarted. The unit holds this configuration.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-held-665-touch.json`, "Harmony 665 and Touch, a learned
+Channel Up held down", the 665's half first, pointed at the Flirc; run
+`reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json`, frames in
+`reads/20261204T0942Z-ir-monitor.jsonl`. The steps name no expectation, so the run judged nothing; its record lists
+each step as one press.
+
+| step | heard, by the receiver |
+|---|---|
+| Devices, KPN, Channel Up held about two seconds | 25 frames over 2410 ms, every silence 85 or 86 ms, each frame starting 99.2 to 100.3 ms after the one before; all 25 named as the learned record by the build |
+| Channel Up once, briefly | 5 frames over 413 ms, the same silences, all 5 named |
+
+Counted by the receiver's own silences: the hold is the log's frames 1 to 25, the first of the log, and the brief
+press frames 26 to 30, after a silence of 3.3 seconds. **The first frame of each press has 35 flashes and pauses and
+every frame after it 33**, which is the code as built and not the receiver breaking frames: the record's first block
+holds the box's own remote's first frame of 35 and three repeats of 33, and its held block the last of them, so the
+hold is the four frames and then the held frame 21 times, and every frame was named whole.
+
+**Settled**: the 665 on 0.5 plays a learned code's held block again and again while the key is held, at the held
+part's rhythm, as the 650 on 0.2 and the 300 on 1.4.0 do. With the code before, which had no held block, every press
+of the same key in the run of 3 December was four frames. **Measured against the prediction**: the hold as predicted,
+25 frames; the brief press 5 frames, the four and one repeat, where the 650 and the 300 sent two and two were
+predicted from them. No file records how long the key was down, so why is not known. Held by
+`packages/bench/test/learning/learned-held-runs.test.ts`, which also builds the document again to the bytes the sync
+wrote and finds exactly one infrared record changed, the KPN's ChannelUp, now with a held block.

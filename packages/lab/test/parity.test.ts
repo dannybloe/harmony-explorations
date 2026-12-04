@@ -218,8 +218,10 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // the Harmony 300's unanswered attempt and the bench test's two records. 1450 with the Harmony Touch synced in Dutch:
   // its document, the set kept, the two journals, the record the sync went through and eighteen files of the run. 1457
   // with the learned Channel Up held down on the Harmony 650 and 300 and a device of learned codes on the 650: three
-  // documents, two bench runs and the monitor's log under two names.
-  assert.equal(Object.keys(pythonImages()).length, 1457, 'every fixture tests/lab.py names');
+  // documents, two bench runs and the monitor's log under two names. 1467 with the same held down on the Harmony 665
+  // and the Harmony Touch: the 665's document, the Touch's learn, document, kept set, journal and three files of its
+  // sync, and the one bench run of both with the monitor's log.
+  assert.equal(Object.keys(pythonImages()).length, 1467, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

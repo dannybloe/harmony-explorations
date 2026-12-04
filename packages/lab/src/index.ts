@@ -2257,6 +2257,21 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_language_sync_answers_7: 'reads/20261204T0926Z-touch-sync-document/017-answers-request.txt',
   touch_language_sync_answers_8: 'reads/20261204T0926Z-touch-sync-document/019-answers-request.txt',
   touch_language_sync_reply_1: 'reads/20261204T0926Z-touch-sync-document/007-answers-answer.txt',
+  // The KPN's learned Channel Up given its held run on the Harmony 665 and the Harmony Touch, held down and pressed
+  // briefly: the 665's document with its build beside it; the Touch's learn whose kept capture the code was made of, its
+  // document, the set its build kept, the commit's journal, the first request list and write of answers of its sync and
+  // the run's outcome; and the one bench run of both with the monitor's log. Read by
+  // `packages/bench/test/learning/learned-held-runs.test.ts` and `learned-held-touch-runs.test.ts` beside it.
+  h665_learned_held_document: 'work/learned-665/h665-learned-held.json',
+  touch_learn_kpn_channel_up_run: 'reads/20261203T165741Z-touch-learn-run.json',
+  touch_learned_held_document: 'work/learned-touch/touch-learned-held.json',
+  touch_learned_held_set: 'work/learned-touch/touch-learned-held.json.built-set.json',
+  touch_learned_held_journal: 'work/learned-touch/touch-learned-held.json.sync-2026-12-04T103306339Z.log',
+  touch_learned_held_sync_outcome: 'reads/20261204T1033Z-touch-sync-document/outcome.json',
+  touch_learned_held_sync_list_1: 'reads/20261204T1033Z-touch-sync-document/006-request-list-answer.txt',
+  touch_learned_held_sync_answers_1: 'reads/20261204T1033Z-touch-sync-document/007-answers-request.txt',
+  learned_held_665_touch_run: 'reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json',
+  learned_held_665_touch_monitor_log: 'reads/20261204T0942Z-ir-monitor.jsonl',
 };
 
 /**

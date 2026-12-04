@@ -117,16 +117,26 @@ This rule is this project's own: Logitech's client sends a learned code to Logit
 answers with a catalogue code whose family's definition supplies the first, held and release parts, and keeps a code
 it does not recognise as one run.[^d61]
 
-**A Harmony 650 on 0.2 and a Harmony 300 on 1.4.0 play a learned code's held part again and again while the key is
-held**, each repeat starting the held part's length after the one before, about 100 ms for a set top box's code: held
-about two seconds, the code's four frames and then its last frame over and over, 25 frames on each. The same key with
-a code of no held part sent its four frames once a press.[^t-learned-held-runs] This page said what a remote sends
-from a learned code's held block while the key is held was not measured<!--superseded--> until a run on those two
-models. A brief press on both sent the four frames and two repeats; how long the key was down is not recorded, so the
-count of repeats a tap sends is not settled[^unchecked]. Whether a device obeys a repeat built so is not
-checked[^unchecked], nor the other models' players with a learned held part[^unchecked]; the Harmony 665's 0.5 record
-player is not read[^unchecked]. The Harmony Touch builds a learned code from its first part alone, as one repeat
-sequence, and what it sends while the key is held is not checked[^unchecked].
+**A Harmony 650 on 0.2, a Harmony 300 on 1.4.0 and a Harmony 665 on 0.5 play a learned code's held part again and
+again while the key is held**, each repeat starting the held part's length after the one before, about 100 ms for a
+set top box's code: held about two seconds, the code's four frames and then its last frame over and over, 25 frames on
+each. The same key with a code of no held part sent its four frames once a press.[^t-learned-held-runs] This page said
+what a remote sends from a learned code's held block while the key is held was not measured<!--superseded--> until a
+run on the 650 and the 300, and then that the 665's was not known until a run on a 665; its 0.5 record player is still
+not read in the firmware[^unchecked]. A brief press sent the four frames and two repeats on the 650 and the 300 and the
+four frames and one repeat on the 665; how long the key was down is not recorded, so the count of repeats a tap sends
+is not settled[^unchecked].
+
+**A Harmony Touch on 4.15.330 plays a learned code's first part again and again, whole, while the key is held, and
+never its held part.** It builds a learned code from its first part alone, as one repeat sequence, so held about two
+seconds it sent a set top box's code of three frames over and over, the code's first frame, of its opening form,
+starting every repeat, each frame starting the length of the one before and its pause after it, so the silence between
+two repeats is the first part's own closing pause and the Touch adds none the receiver hears, to its millisecond;
+pressed briefly, the three frames once.[^t-learned-held-touch-runs] This page said what a Touch sends while the key is
+held was not checked<!--superseded--> until a run on a unit. So on a Touch a learned code's first part is also what repeats, and a
+code whose first frame differs from its repeats sends that first frame again each time round. Whether a device obeys
+a repeat built so, on any model, is not checked[^unchecked], nor the other models' players with a learned held
+part[^unchecked].
 
 ## Which block a catalogue code gets
 
@@ -430,5 +440,6 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^t-learned-held]: Measured on a unit. [The test](../../packages/config/test/recipe/learning.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-learned-held-runs]: Measured on a unit. [The test](../../packages/bench/test/learning/learned-held-runs.test.ts)
+[^t-learned-held-touch-runs]: Measured on a unit. [The test](../../packages/bench/test/learning/learned-held-touch-runs.test.ts)
 [^t-650-repeat-count-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)

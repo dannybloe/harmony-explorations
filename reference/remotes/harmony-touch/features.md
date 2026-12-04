@@ -47,6 +47,9 @@ Logitech's client waits for ten of those reports before it stops the learn, ends
 when an answer fails its check, and sends the stop and the close after a wait that runs out, [learning a
 code](usb.md#learning-a-code).[^r-touch-learn-client] This said it gave a learn up with nothing more sent when a wait
 ran out<!--superseded-->, until the client's error handler was read. What ends its capture is not read.[^unchecked]
+**A learned code is sent as its first part alone, and a held key repeats that whole**: held down, it sends the first
+part again and again, its own closing pause between, and never the held part another Harmony repeats, [what a learned
+key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^t-learned-held-touch-runs].
 
 ## Favourite channels
 
@@ -265,5 +268,6 @@ channels and commands changed on the remote are not checked[^unchecked].
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^t-touch-beyond-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
 [^t-touch-beyond-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
+[^t-learned-held-touch-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-touch-runs.test.ts)
 [^r-touch-learn]: Read in the firmware. The Harmony Touch's native program, build 4.15.330, `/ir/ir_cap`'s read handler at `0x18350` and the capture at `0x17CA8`.
 [^r-touch-learn-client]: Stated by Logitech, in their client. MyHarmony's learn template for skin 99 and the code that runs a template's commands: the read takes eleven packets, its reply and ten reports; a command that fails its check ends the learn, and a command's timeout is caught by the learn's own error handler, which cancels and lets the rest of the template run.

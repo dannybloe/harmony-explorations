@@ -23,6 +23,8 @@ instructions with their data moved, at the addresses the Harmony 650's 0.4 holds
 serve it, [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#the-same-session-on-every-build-read).[^t-learn]
 Its setup manual says nothing of learning, **and it has the receiver**: a 665 on 0.5 learns through this library, a
 code learned off its own remote agreeing with a Harmony 650's capture of the same key.[^r-665-learn]
+A learned code with a held part, held down, sends its frames and then its last frame over and over at the original
+remote's rhythm, [what a learned key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^t-learned-held-runs].
 
 ## Not checked
 
@@ -33,4 +35,5 @@ code learned off its own remote agreeing with a Harmony 650's capture of the sam
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^t-learned-held-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-runs.test.ts)
 [^r-665-learn]: Measured on a unit. A Harmony 665 on 0.5 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 1 microsecond.

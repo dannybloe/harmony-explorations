@@ -293,7 +293,8 @@ export interface LearnedCommandCode {
  * the remote builds the durations from a family and a number, and a held key repeats the family's own
  * repeat sequence. A raw code is one repeat sequence with no start and no finish, `devices-and-infrared.md`,
  * "The packet", so as the engine is read a held key replays the whole recording, its closing silence
- * included; how the native program plays the repeat sequence is not checked.
+ * included, which a held learned code on a unit did, `reference/infrared/sending.md`, "What a learned key sends
+ * while it is held"; how the native program plays the repeat sequence is not read.
  *
  * **How many times a press sends the code is the device's count and not the recording's**: a Touch repeats
  * a code `PressMinRepeats` times, 3 when null, and never reads a definition's own count. A recording of a

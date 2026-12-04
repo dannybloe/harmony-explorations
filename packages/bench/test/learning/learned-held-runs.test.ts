@@ -1,69 +1,83 @@
 /**
- * **A learned code with a held part repeats its last frame while the key is held**, on a Harmony 650 and a Harmony
- * 300: the KPN box's Channel Up, learned off the box's own remote, given the held run of decision 61 ("A held key
- * repeats the capture's last frame"), synced to each bench unit through its adoption record and held down for about
- * two seconds on the infrared monitor, then pressed once briefly. One file for both, since the change is one change to
- * each unit's learned Channel Up document and the run is one bench test of both, `UNITS`.
+ * **A learned code with a held part repeats its last frame while the key is held**, on a Harmony 650, a Harmony 300
+ * and a Harmony 665: the KPN box's Channel Up, learned off the box's own remote, given the held run of decision 61 ("A
+ * held key repeats the capture's last frame"), synced to each bench unit through its adoption record and held down for
+ * about two seconds on the infrared monitor, then pressed once briefly. One file for the three, since the change is one
+ * change to each unit's learned Channel Up document, `UNITS`. The 650 and the 300 ran in one bench test, the 665 in a
+ * second with the Harmony Touch, whose half is `learned-held-touch-runs.test.ts` beside this file: a Touch holds
+ * documents and no configuration, and plays a learned code otherwise.
  *
- * **What was run.** The lab's `work/learned-650/h650-learned-held.json` and `work/learned-300/h300-learned-held.json`,
- * each the unit's learned Channel Up document, `h650-learned-channel-up.json` and `h300-learned-channel-up.json`, with
- * the KPN's ChannelUp made again by `recipe.codeOfCapture` from the same kept capture, so that it now carries a held
- * run. On the 650 that is not the document the unit held last, which was `h650-learned-key.json`, the same learned code
- * on TV kijken's keys; the run presses the KPN's Channel Up in device mode, which both documents give the learned
- * code. Each build the sync wrote is kept beside its document as `.built.bin`, with the sync's journals. The bench test
- * `irtests/done/learned-channel-up-held.json`, "Harmony 650 and 300, a learned Channel Up held down": on each unit, the
- * KPN's device mode, Channel Up held about two seconds, then Channel Up once, briefly. Its steps name no expectation,
- * so the run judged nothing; it still holds the presses the monitor split the frames into, held below as filed.
+ * **What was run.** The lab's `work/learned-650/h650-learned-held.json`, `work/learned-300/h300-learned-held.json` and
+ * `work/learned-665/h665-learned-held.json`, each the unit's learned Channel Up document, `h650-learned-channel-up.json`,
+ * `h300-learned-channel-up.json` and `h665-learned-channel-up.json`, with the KPN's ChannelUp made again by
+ * `recipe.codeOfCapture` from the same kept capture, so that it now carries a held run. On the 650 that is not the
+ * document the unit held last, which was `h650-learned-key.json`, the same learned code on TV kijken's keys; the run
+ * presses the KPN's Channel Up in device mode, which both documents give the learned code. Each build the sync wrote is
+ * kept beside its document as `.built.bin`, with the sync's journals; the 665's went on the fast route, every block read
+ * back as written. The bench tests `irtests/done/learned-channel-up-held.json`, "Harmony 650 and 300, a learned Channel
+ * Up held down", and `irtests/done/learned-channel-up-held-665-touch.json`, "Harmony 665 and Touch, a learned Channel Up
+ * held down": on each unit, the KPN's device mode, Channel Up held about two seconds, then Channel Up once, briefly.
+ * Their steps name no expectation, so the runs judged nothing; they still hold the presses the monitor split the frames
+ * into, held below as filed.
  *
  * **What it measured, each against something independent of it.**
  *
  * 1. **The document holds the capture's code with its held part**: the KPN's ChannelUp is `recipe.codeOfCapture` of
  *    the unit's kept learn, a first run of the capture's 137 flashes and pauses closing on the pause before its last
- *    frame, 85342 microseconds on the 650's and 85341 on the 300's, and a held run of that last frame, 33 flashes and
- *    pauses, and the same pause. Nothing else of the document differs from the one before, whose code closed on 50 ms
- *    and held nothing.
+ *    frame, 85342 microseconds on the 650's, 85341 on the 300's and 85379 on the 665's, and a held run of that last
+ *    frame, 33 flashes and pauses, and the same pause. Nothing else of the document differs from the one before, whose
+ *    code closed on 50 ms and held nothing.
  * 2. **The document built again is the file the sync wrote**, byte for byte, at the moment its committed journal
- *    states, 958833 bytes on the 650 and 149787 on the 300. The 650's build takes about twenty seconds, so that half
- *    is in the slow tier.
+ *    states, 958833 bytes on the 650, 149787 on the 300 and 999616 on the 665. The 650's and the 665's builds take
+ *    about twenty seconds or more, so those halves are in the slow tier.
  * 3. **The build holds one record the build before did not**, the KPN's ChannelUp, now with a held block. Every
  *    infrared record of both builds is compared by what it holds, and exactly one differs. It is class 1 at the
  *    capture's carrier with one pointer group; its first block's words read back as the first run and its held
  *    block's as the held run, through the codec's own reader of a block; the build before held no held block there.
- * 4. **Device mode's Channel Up sends that record**, walked by each family's model of the remote: on the 650 the KPN's
- *    code 14 by `takeovermodel.ts`, on the 300 its code 13 by `filemodel.ts`.
- * 5. **The hold heard 25 frames on each unit and the brief press 6**, from the monitor's log, a second file written by
- *    another path than the run: every frame inside its step, no silence over 89 ms inside either, and each frame
- *    starting within 1.1 ms of the held part's length, 100.0 ms, after the one before, as the held block played over
- *    and over predicts; the receiver states a silence to the millisecond. From the first flash to the last the hold
- *    lasted 2412 ms on the 650 and 2411 ms on the 300, the brief press 513 and 516 ms. Every frame is named from its
- *    pulses against the unit's build alone, as the learned record or as nothing, a frame heard broken: on the 650 the
- *    hold 13 whole and 12 broken, the brief press 4 and 2, its first frame broken; on the 300 the hold 18 whole and 7
- *    broken, the brief press 5 and 1. The steps around them, each unit's first, hold no frame, so the log's 62 frames
- *    of the run are these four steps'.
+ * 4. **Device mode's Channel Up sends that record**, walked by each family's model of the remote: on the 650 and the
+ *    665 the KPN's code 14 by `takeovermodel.ts`, on the 300 its code 13 by `filemodel.ts`.
+ * 5. **The hold heard 25 frames on each unit, the brief press 6 on the 650 and the 300 and 5 on the 665**, from the
+ *    monitor's log, a second file written by another path than the run: every frame inside its step, no silence over
+ *    89 ms inside either, and each frame starting within 1.1 ms of the held part's length after the one before, 100024,
+ *    100022 and 100066 microseconds, as the held block played over and over predicts; the receiver states a silence to
+ *    the millisecond. From the first flash to the last the hold lasted 2412 ms on the 650, 2411 ms on the 300 and 2410 on
+ *    the 665, the brief press 513, 516 and 413 ms. Every frame is named from its pulses against the unit's build alone,
+ *    as the learned record or as nothing, a frame heard broken: on the 650 the hold 13 whole and 12 broken, the brief
+ *    press 4 and 2, its first frame broken; on the 300 the hold 18 whole and 7 broken, the brief press 5 and 1; on the
+ *    665 every frame whole, 25 and 5. The steps around them, each unit's first, hold no frame, so the 650 and 300 log's
+ *    62 frames of the run are those four steps', and the 665 and Touch log's 57 frames are its four steps'.
+ * 6. **On the 665 every frame after a press's first is heard with 33 flashes and pauses and the first with 35**, and
+ *    that is the frames as sent and not the receiver breaking them: the record's first block cuts into frames of 35,
+ *    33, 33 and 33, the box's own remote's first frame and three repeats, and its held block into one of 33, the
+ *    capture's last; the hold heard 35 and then 24 of 33, the brief press 35 and four of 33, every one named whole.
  *
- * **The prediction**, the bench test's description and `reference/infrared/sending.md`, "What a learned key sends
+ * **The prediction**, the bench tests' descriptions and `reference/infrared/sending.md`, "What a learned key sends
  * while it is held": held about two seconds, the four frames of the press and then the repeat about every 100 ms,
- * about twenty frames in all, with no gap of 200 ms or more; pressed briefly, the four frames and at most one repeat.
- * Measured: the hold as predicted on both, 25 frames; the brief press 6 frames on both, the four and two repeats. No
- * file records how long the key was down, so this file says nothing of why.
+ * about twenty frames in all, with no gap of 200 ms or more; pressed briefly, the four frames and at most one repeat on
+ * the 650 and the 300, and on the 665, by those two, the four and two repeats. Measured: the hold as predicted on all
+ * three, 25 frames; the brief press 6 frames on the 650 and the 300, the four and two repeats, and 5 on the 665, the
+ * four and one. No file records how long the key was down, so this file says nothing of why.
  *
  * **The control**: the same key with the code before, which has no held block, in each unit's earlier run of it,
- * "Harmony 650, the KPN's Channel Up learned off its own remote" and the 300's twin: every press four frames, three
- * presses on the 650 and four on the 300, the code sent once a press whatever the hold.
+ * "Harmony 650, the KPN's Channel Up learned off its own remote", the 300's twin and the 665's steps of "The 600,
+ * 665, 700 and spare One, the KPN's Channel Up each learned off its own remote": every press four frames, three
+ * presses on the 650, four on the 300 and three on the 665, the code sent once a press whatever the hold.
  *
  * **What would have falsified it**: a hold that sent the four frames and went silent, which is the old record or a
  * player that does not take the held block; a silence of 200 ms or more inside the hold; a frame named as any other
- * code of the build; a second record differing between the builds.
+ * code of the build; a second record differing between the builds; on the 665 a frame of 35 after a press's first.
  *
  * **What this does not show**: whether the KPN box obeys the repeat, since the box was not watched; why a brief press
- * sent two repeats; the other models, whose players are not measured holding a learned code. **Which architectures**:
- * the Harmony 650 on application 0.2 and the European Harmony 300 on 1.4.0, one unit and one run each.
+ * sent two repeats on two models and one on the third; the other models, whose players are not measured holding a
+ * learned code. **Which architectures**: the Harmony 650 on application 0.2, the European Harmony 300 on 1.4.0 and the
+ * Harmony 665 on 0.5, one unit and one run each.
  *
  * **Sources checked first**: the units' test notes and the learned Channel Up runs tests of each,
- * `harmony-600-650-700/learned-channel-up-runs.test.ts` and `harmony-300-350/learned-channel-up-runs.test.ts`, whose
- * helpers for a run, a build and the monitor's log this uses; decision 61 and `packages/config/test/recipe/learning.test.ts`
- * for the held run; `reference/infrared/sending.md` for what a held key sends. Logitech's client was not consulted: the
- * question is what a configuration of ours does on a remote.
+ * `harmony-600-650-700/learned-channel-up-runs.test.ts`, `harmony-300-350/learned-channel-up-runs.test.ts` and
+ * `harmony-600-650-700/learned-channel-up-600-665-700-runs.test.ts`, whose helpers for a run, a build and the monitor's
+ * log this uses; decision 61 and `packages/config/test/recipe/learning.test.ts` for the held run;
+ * `reference/infrared/sending.md` for what a held key sends. Logitech's client was not consulted: the question is what
+ * a configuration of ours does on a remote.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and names.
  */
@@ -101,10 +115,16 @@ import {
   walkedCodes,
   type LoggedFrame,
 } from '../harmony-600-650-700/runs650.ts';
+import { framesOfTrain } from '../../src/irmonitor.ts';
 import { Remote, type Key, type Send } from '../harmony-300-350/filemodel.ts';
 
+/** The bench run of the 650 and the 300 and the monitor's log it was filed from. */
 const RUN = 'learned_held_run';
 const LOG = 'learned_held_monitor_log';
+
+/** The bench run of the 665 and the Touch and its log; the Touch's half is `learned-held-touch-runs.test.ts`. */
+const RUN_665 = 'learned_held_665_touch_run';
+const LOG_665 = 'learned_held_665_touch_monitor_log';
 
 /** A silence longer than this before a frame starts another press, a fifth of a second. */
 const BETWEEN_PRESSES_US = 200_000;
@@ -140,10 +160,15 @@ interface Unit {
   readonly learned: string;
   /** The last pause of the kept capture as the code holds it. */
   readonly pauseUs: number;
+  /** How long the held part lasts, its frame and that pause, in microseconds: about 100 ms, the box's repeat. */
+  readonly heldUs: number;
   readonly stamp: string;
   readonly bytes: number;
   readonly slowBuild: boolean;
   readonly groups: readonly number[];
+  /** The bench run that held the key down on this unit, and the monitor's log of it. */
+  readonly run: string;
+  readonly log: string;
   /** The family's walk of device mode's Channel Up on a build. */
   readonly walk: (c: Container) => readonly (readonly string[])[];
   readonly walked: readonly (readonly string[])[];
@@ -202,10 +227,13 @@ const UNITS: readonly Unit[] = [
     learn: 'h650_learn_kpn_channel_up_run',
     learned: '3.14',
     pauseUs: 85342,
+    heldUs: 100024,
     stamp: '2026-12-04T10:07:42',
     bytes: 958833,
     slowBuild: true,
     groups: [66, 65, 120, 39, 12, 57],
+    run: RUN,
+    log: LOG,
     walk: walk650,
     walked: [['3.14']],
     heldStep: 1,
@@ -246,10 +274,13 @@ const UNITS: readonly Unit[] = [
     learn: 'h300_learn_kpn_channel_up_run',
     learned: '3.13',
     pauseUs: 85341,
+    heldUs: 100022,
     stamp: '2026-12-04T10:22:09',
     bytes: 149787,
     slowBuild: false,
     groups: [51, 51, 47, 45, 63, 47, 5, 26],
+    run: RUN,
+    log: LOG,
     walk: walk300,
     walked: [[], ['3.13']],
     heldStep: 4,
@@ -281,6 +312,53 @@ const UNITS: readonly Unit[] = [
       log: 'h300_learned_channel_up_monitor_log',
       step: 1,
       presses: [4, 4, 4, 4],
+    },
+  },
+  {
+    model: 'Harmony 665',
+    document: 'h665_learned_held_document',
+    before: 'h665_learned_channel_up_document',
+    learn: 'h665_learn_kpn_channel_up_run',
+    learned: '3.14',
+    pauseUs: 85379,
+    heldUs: 100066,
+    stamp: '2026-12-04T10:44:13',
+    bytes: 999616,
+    slowBuild: true,
+    groups: [65, 65, 120, 41, 60, 12, 57],
+    run: RUN_665,
+    log: LOG_665,
+    walk: walk650,
+    walked: [['3.14']],
+    heldStep: 1,
+    briefStep: 2,
+    instructions: [
+      'Devices → KPN → hold Channel Up about two seconds',
+      'Channel Up once, briefly',
+    ],
+    held: {
+      frames: 25,
+      spanMs: 2410,
+      gaps: [85000, 86000],
+      whole: 25,
+      broken: 0,
+      opens: true,
+      recorded: 1,
+    },
+    brief: {
+      frames: 5,
+      spanMs: 413,
+      gaps: [85000, 86000],
+      whole: 5,
+      broken: 0,
+      opens: true,
+      recorded: 1,
+    },
+    earlier: {
+      run: 'learned_channel_up_four_units_run',
+      log: 'learned_channel_up_four_units_monitor_log',
+      step: 2,
+      presses: [4, 4, 4],
     },
   },
 ];
@@ -355,8 +433,8 @@ function journal(unit: Unit): string {
 /** What one step heard, measured from the log against the unit's build. */
 function heardIn(unit: Unit, at: number): Heard & { readonly periods: readonly number[] } {
 
-  const run = runOf(RUN);
-  const frames = framesOfStep(loggedFrames(LOG), run, at);
+  const run = runOf(unit.run);
+  const frames = framesOfStep(loggedFrames(unit.log), run, at);
   const built = builtOf(unit.document);
   const named = frames.map((frame) => codesOfFrame(built, frame, true));
   const starts = startsOf(frames);
@@ -472,9 +550,9 @@ for (const unit of UNITS) {
     });
 
   test(`${unit.model}: held, ${unit.held.frames} frames, each starting the held part's 100 ms after the one before; pressed briefly, ${unit.brief.frames}; each frame the learned record or heard broken`,
-    lab.skipUnless(unit.document, RUN, LOG), () => {
+    lab.skipUnless(unit.document, unit.run, unit.log), () => {
 
-      const run = runOf(RUN);
+      const run = runOf(unit.run);
 
       assert.deepEqual([unit.heldStep, unit.briefStep].map((at) => run.steps[at]!.instruction), unit.instructions);
 
@@ -487,7 +565,7 @@ for (const unit of UNITS) {
 
       // One press each by the silence between frames, which never passes 89 ms inside either.
       for (const at of [unit.heldStep, unit.briefStep]) {
-        assert.equal(pressesOf(framesOfStep(loggedFrames(LOG), run, at), BETWEEN_PRESSES_US).length, 1);
+        assert.equal(pressesOf(framesOfStep(loggedFrames(unit.log), run, at), BETWEEN_PRESSES_US).length, 1);
       }
 
       const { periods: heldPeriods, ...heldMeasured } = held;
@@ -503,7 +581,7 @@ for (const unit of UNITS) {
       })));
       const off = [...heldPeriods, ...briefPeriods].map((us) => Math.abs(us - period));
 
-      assert.equal(Math.round(period / 100), 1000);
+      assert.equal(period, unit.heldUs);
       assert.ok(off.every((us) => us <= PERIOD_SLACK_US), `periods off by ${off.join(', ')} microseconds`);
 
     });
@@ -523,6 +601,46 @@ test('the run\'s steps around the four hold no frame, and the log holds 62 frame
     const ended = Date.parse(run.endedAt!);
 
     assert.equal(log.filter((frame) => Date.parse(frame.at) >= started && Date.parse(frame.at) < ended).length, 62);
+
+  });
+
+test('Harmony 665: each press\'s first frame is heard with 35 flashes and pauses and every frame after it with 33, '
+  + 'as the record\'s first block and its held block are built: the frames as sent',
+  lab.skipUnless('h665_learned_held_document', RUN_665, LOG_665), () => {
+
+    const unit = UNITS.find((one) => one.model === 'Harmony 665')!;
+    const [group, place] = unit.learned.split('.').map(Number) as [number, number];
+    const record = heldRecords(parse(builtOf(unit.document)))[group]![place]!;
+
+    // The frames of a block cut where the monitor's own matcher cuts a stored record, at a pause of 10 ms or more.
+    const counts = (words: readonly number[]): number[] => framesOfTrain(mergedIntervals(pulsesOfWords(words)))
+      .map((frame) => frame.length);
+
+    assert.deepEqual(counts(record.blocks[0]!), [35, 33, 33, 33]);
+    assert.deepEqual(counts(record.blocks[1]!), [33]);
+
+    // Heard: the first block's four frames and the held block over and over, and the brief press the four and one.
+    const run = runOf(RUN_665);
+    const heard = [unit.heldStep, unit.briefStep].map((at) => framesOfStep(loggedFrames(LOG_665), run, at)
+      .map((frame) => frame.pulses.length));
+
+    assert.deepEqual(heard, [
+      [35, ...Array<number>(24).fill(33)],
+      [35, ...Array<number>(4).fill(33)],
+    ]);
+
+  });
+
+test('the 665 and Touch run\'s steps around the four hold no frame, and its log\'s 57 frames all fall inside the four',
+  lab.skipUnless(RUN_665, LOG_665), () => {
+
+    const run = runOf(RUN_665);
+    const log = loggedFrames(LOG_665);
+    const inside = run.steps.map((_, at) => framesOfStep(log, run, at).length);
+
+    // The 665's hold and brief press, then the Touch's, whose two steps `learned-held-touch-runs.test.ts` reads.
+    assert.deepEqual(inside, [0, 25, 5, 0, 24, 3]);
+    assert.equal(log.length, 57);
 
   });
 

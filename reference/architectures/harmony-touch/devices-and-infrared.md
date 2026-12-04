@@ -183,9 +183,11 @@ convention of theirs and not something the remote requires.
 **A raw code is one run and nothing else**, the repeat sequence alone[^t-touch-engine]. So a code of
 several runs, as another Harmony's record holds one with a run repeated while the key is held, a run sent
 when it is let go, or a second group a toggling code alternates with, has no place in a raw code but for one
-run, and what that run should be is a choice: a raw text cannot state the held run apart. What a Touch does
-when such a code is sent as its first run alone, whether the device answers as it did to the remote the code
-came from, is not checked[^unchecked].
+run, and what that run should be is a choice: a raw text cannot state the held run apart. Held, a Touch plays that
+one run again and again, whole, the silence it ends on the pause between,
+[what a learned key sends while it is held](../../infrared/sending.md#what-a-learned-key-sends-while-it-is-held)[^t-learned-held-touch-runs].
+Whether the device answers such a code sent as its first run alone as it did to the remote the code came from is not
+checked[^unchecked].
 
 **The packet goes to the native program as `/ir/ir_send`**, with the device's `ControlPort` as the ports it
 goes out on and a key latency; a held key sends `/ir/ir_send` again with no packet, and a release sends it
@@ -448,6 +450,7 @@ and `ParentDeviceManufacturer`, `ParentDeviceModel` and `IsMultiCode`[^t-touch-e
 [^t-touch-devices-service]: Stated by Logitech, by their service. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
 [^t-touch-devices-catalogue]: Stated by Logitech, in their catalogue. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_devices.py)
+[^t-learned-held-touch-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-touch-runs.test.ts)
 [^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
 [^t-touch-device-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-device-runs.test.ts)
 [^t-touch-activity-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-activity-runs.test.ts)

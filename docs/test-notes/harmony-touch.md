@@ -1299,6 +1299,50 @@ Afterwards the unplugged unit's own screens were looked at: every word that is n
 the menu, the activity and device lists and the settings. Whether the unit was restarted before the look is not
 recorded. Nothing was heard on the infrared monitor. English was not put back, so the unit is left speaking Dutch. Held by `packages/remote/test/touch/touch-language-runs.test.ts`.
 
+## A learned Channel Up held down, 4 December 2026
+
+The lab's `work/learned-touch/touch-learned-held.json` is the Dutch document, `touch-dutch.json`, with the KPN's
+ChannelUp made again by `codeOfCapture` from the capture of the first learn above,
+`reads/20261203T165741Z-touch-learn-run.json`, so that it carries the held run of decision 61. That capture stopped in
+a flash, four frames of which the fourth is unfinished, so the held run is the third frame, the last whole one, 33
+flashes and pauses, and the pause in front of it, 85356 microseconds; the first part is the first three frames, 35, 33
+and 33, closing on that pause, 104 flashes and pauses where the code before held the whole capture and 50 ms, 138.
+The Touch builds a learned code from its first part alone: the set the build kept differs from the Dutch set in the
+DeviceList alone, and there in the KPN's ChannelUp's raw text alone, which reads as the first part. Synced with
+`touch-sync.ts --document ../lab/work/learned-touch/touch-learned-held.json --adopted touch`, a dry run and then
+`--commit`, run `reads/20261204T1033Z-touch-sync-document/`: finished and committed, the DeviceList 200 and the other
+five documents 304, 17 answers over eight request lists, nothing handed up. The record the sync went through is beside
+`adopted/touch.json` as `touch.json.2026-12-04T103334823Z.before`. The unit holds this set.
+
+Bench test `packages/bench/irtests/done/learned-channel-up-held-665-touch.json`, "Harmony 665 and Touch, a learned
+Channel Up held down", the Touch's half second, pointed at the Flirc; run
+`reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json`, frames in
+`reads/20261204T0942Z-ir-monitor.jsonl`. The steps name no expectation, so the run judged nothing.
+
+| step | heard, by the receiver |
+|---|---|
+| Devices, KPN, Channel Up held about two seconds | 24 frames in two bursts: 18 over 1709 ms, a silence of 417 ms, then 6 over 515 ms; every other silence 85 or 86 ms; the flashes and pauses 35, 33 and 33 six times over, then twice; 22 named as the set's frame at their place, 2 heard broken |
+| Channel Up once, briefly | 3 frames, 35, 33 and 33, over 215 ms, all named |
+
+Counted by the receiver's own silences: the log's frames 31 to 48 and 49 to 54 for the hold and 55 to 57 for the brief
+press, the first after a silence of 31 seconds, which agrees with a grouping by the host's clock. The run's record puts
+both bursts of the hold inside the step that held the key and the three frames inside the brief press's step, so the
+second burst is not the brief press. Why the hold broke off for 417 ms and went on for two more repeats no file
+records: how long the key was down, and whether it was let go, is not written anywhere. Both broken frames have their
+start run together, the first flash heard long and the first pause short by about the same, 591 and 332 microseconds
+in a frame of 33 and 718 and 205 in a frame of 35, where the whole frames hear about 420 and 504, and are whole and on
+time from there: the first shape of "The KPN's 56 kHz frames the Flirc hears broken" in the Harmony 650's notes.
+
+**Settled**: held, the Touch on 4.15.330 sends a learned code's first part again and again, whole, a frame of 35
+opening every repeat, and never its held part; each frame starts within 1.1 ms of the first part's own frame and pause
+after the one before, the start of a repeat included, so the silence between repeats is the first part's closing
+pause, each repeat starting 298.7 to 300.7 ms after the one before against the first part's 300.1 ms. Pressed
+briefly, the first part once. **Measured against the prediction**: the second of its two answers, the first part again and again.
+**The control** is the same run's Harmony 665, the same key and code made the same way, which after its four frames
+sent its held part, a frame of 33, over and over and no frame of 35 again. Held by
+`packages/bench/test/learning/learned-held-touch-runs.test.ts`, which also holds the document, the set and the sync's
+first answers.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

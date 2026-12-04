@@ -1,0 +1,25 @@
+{
+  "name": "Harmony 665 and Touch, a learned Channel Up held down",
+  "summary": "The KPN's learned Channel Up with a held run, held down and pressed briefly on the 665 and the Touch.",
+  "description": "Each unit synced first from the terminal through its adoption record: work/learned-665/h665-learned-held.json and work/learned-touch/touch-learned-held.json, the 665 the document it last held and the Touch its Dutch document with only the KPN's ChannelUp remade by codeOfCapture from the kept capture it was made from, which now gives it the held run of decision 61 (how a remote learns a code): the capture's last frame and the pause before it, about 85.3 ms. On the 665 the first part is the capture as heard, four frames, and the held part its last frame; on the Touch the capture held four frames, so the first part is three and the held part the fourth. What either sends while the key is held is not read: the 665's 0.5 record player is not read, and the Touch builds a learned code from its first part alone (reference/infrared/sending.md, 'What a learned key sends while it is held'). Prediction by the 650 and the 300, which ran the same: on the 665, held about two seconds, the press's frames and then the repeat frame about every 100 ms until the key comes up, no gap of 200 ms or more; pressed briefly, the press's frames and two repeats, as both of those sent. On the Touch, held, the first part once and nothing more, or the first part again and again; which one is what this measures. The box itself is not needed.",
+  "steps": [
+    {
+      "instruction": "Harmony 665 off the cable, point at the receiver"
+    },
+    {
+      "instruction": "Devices → KPN → hold Channel Up about two seconds"
+    },
+    {
+      "instruction": "Channel Up once, briefly"
+    },
+    {
+      "instruction": "Harmony Touch off the cable, point at the receiver"
+    },
+    {
+      "instruction": "Devices → KPN → hold Channel Up about two seconds"
+    },
+    {
+      "instruction": "Channel Up once, briefly"
+    }
+  ]
+}
