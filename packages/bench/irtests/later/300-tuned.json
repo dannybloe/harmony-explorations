@@ -1,0 +1,28 @@
+{
+  "name": "Harmony 300, two commands tuned",
+  "summary": "Info sent as a count of three, Volume Up repeating later and slower when held.",
+  "description": "On the bench Harmony 300 holding its test setup with the learned Channel Up and commands tuned in the document (work/tuned-bench/h300-tuned.json), synced through its adoption record with --fast. Predicted: Info gives the Philips television's Info with a count of 3, read from the run file against the built code; a tap of Volume Up gives the Denon's frames as untuned, and holding it gives the first repeat 600 ms after the first frame and the next ones 200 ms apart. Nothing is judged by the monitor; the run file is read for the counts and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Info"
+    },
+    {
+      "instruction": "Volume Up, a short tap"
+    },
+    {
+      "instruction": "Hold Volume Up for three seconds"
+    },
+    {
+      "instruction": "Off"
+    }
+  ]
+}

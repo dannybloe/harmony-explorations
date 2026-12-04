@@ -1,0 +1,47 @@
+{
+  "name": "Harmony 600, three commands tuned and the Plasma's input sent again",
+  "summary": "Info sent three times a press, Volume Up repeating later and slower when held, Play held for a second, and Watch a Movie pressed twice sending the Plasma's HDMI 2 again.",
+  "description": "On the bench Harmony 600 holding its test setup with the learned Channel Up and commands tuned in the document (work/tuned-bench/h600-tuned.json), synced through its adoption record with --fast. Predicted, as heard on the Harmony 650: Info gives the KPN box's frame and then three short repeat frames, where untuned it gives the frame and one; a tap of Volume Up gives the Denon's three frames, as untuned, and holding it gives the first repeat 600 ms after the first frame and the next ones 200 ms apart, where untuned they come about 398 and 133 ms. Play gives Kodi's frame and repeat frames for about one second, the fewest that last it, never less. The second press of Watch a Movie, with Film kijken running, sends the Plasma's HDMI 2 again, which is 'always send the input', and the Denon's Media Player, which has a code of its own and goes on every start. Nothing but the second press is judged by the monitor; the run file is read for the counts and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Info"
+    },
+    {
+      "instruction": "Volume Up, a short tap"
+    },
+    {
+      "instruction": "Hold Volume Up for three seconds"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done"
+    },
+    {
+      "instruction": "Play"
+    },
+    {
+      "instruction": "Watch a Movie",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputMediaPlayer"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off"
+    }
+  ]
+}

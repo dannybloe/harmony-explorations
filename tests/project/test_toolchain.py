@@ -1786,8 +1786,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # `work/learned-350/` and the learn run its row names.
         # 278 with `work/learned-touch/`, the Touch's setup with the KPN's Channel Up it learned, its base and its learn run.
         # 279 with `work/saved-delay-clear/`, the settings write's reading on the later builds. 281 with `work/backup-apart/` and `work/longpress-650/`, a brief and a script.
-        # 282 with `work/remote-assistant/`, the brief for building the Remote Assistant.
-        self.assertEqual(len(named), 282, "lab paths the register names")
+        # 282 with `work/remote-assistant/`, the brief for building the Remote Assistant. 283 with `work/tuned-bench/`.
+        self.assertEqual(len(named), 283, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1928,9 +1928,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 228 with the spare One's three bench run folders. 229 with `work/three-runs-650/`. 230 with `work/learned-650/`.
         # 231 with `work/learned-300/`. 232 with `work/learned-350/`.
         # 238 with `work/saved-delay-clear/`. 240 with `work/backup-apart/` and `work/longpress-650/`.
-        # 241 with `work/remote-assistant/`.
-        self.assertEqual(len(rows), 241)
-        self.assertEqual(len(dict(rows)), 241, 'a duplicated path would make a query ambiguous')
+        # 241 with `work/remote-assistant/`. 242 with `work/tuned-bench/`.
+        self.assertEqual(len(rows), 242)
+        self.assertEqual(len(dict(rows)), 242, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
