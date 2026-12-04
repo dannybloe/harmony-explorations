@@ -1785,7 +1785,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # second learn run that row names. 265 with `work/learned-300/` and the learn run its row names, 267 with
         # `work/learned-350/` and the learn run its row names.
         # 278 with `work/learned-touch/`, the Touch's setup with the KPN's Channel Up it learned, its base and its learn run.
-        self.assertEqual(len(named), 278, "lab paths the register names")
+        # 279 with `work/saved-delay-clear/`, the settings write's reading on the later builds. 281 with `work/backup-apart/` and `work/longpress-650/`, a brief and a script.
+        self.assertEqual(len(named), 281, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1925,8 +1926,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 224 with `work/combined-650/` and `work/repeat-count-650/`. 225 with `work/removals-650/`.
         # 228 with the spare One's three bench run folders. 229 with `work/three-runs-650/`. 230 with `work/learned-650/`.
         # 231 with `work/learned-300/`. 232 with `work/learned-350/`.
-        self.assertEqual(len(rows), 237)
-        self.assertEqual(len(dict(rows)), 237, 'a duplicated path would make a query ambiguous')
+        # 238 with `work/saved-delay-clear/`. 240 with `work/backup-apart/` and `work/longpress-650/`.
+        self.assertEqual(len(rows), 240)
+        self.assertEqual(len(dict(rows)), 240, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
@@ -2178,7 +2180,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # puts back unchanged.
         # 49 with two pages naming addresses of the Harmony 350's infrared player that begin with a marker, a false
         # positive withheld rather than the marker narrowed.
-        self.assertEqual(len(must), 49, 'the withhold list should resolve to 49 paths, got %s'
+        # 50 with the read only check of an adoption record's test, which names the calls that change a remote to hold
+        # that the check sends none.
+        self.assertEqual(len(must), 50, 'the withhold list should resolve to 50 paths, got %s'
                          % sorted(must))
 
     def test_every_may_read_path_is_clean_of_the_write_path(self):
@@ -2325,7 +2329,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # 58 with `reference/infrared/sending.md` and `reference/architectures/harmony-300-350/firmware.md`, whose
         # addresses of the Harmony 350's infrared player begin with `0x1A4`; neither states the write path. Both went
         # on the withhold list in the same commit; the list was re-read.
-        self.assertEqual(len(stating), 58,
+        # 59 with `packages/remote/test/write/record-held.test.ts`, which names the flash write among the calls the
+        # read only check of an adoption record never sends. It went on the withhold list; the list was re-read.
+        self.assertEqual(len(stating), 59,
                          'the number of files stating the write path moved, so re-read the withhold '
                          'list before restamping this: %s' % stating)
 
