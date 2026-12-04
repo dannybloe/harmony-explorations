@@ -99,7 +99,11 @@ Which of the held and double forms a button map can bind is the map's question,
   `nl`, with English standing in for any word that file lacks, and read it again at the end of every sync, so a sync
   that changes it changes the screens' words; the country is not read. Which thirteen values Logitech's client writes
   is [favourites and settings](../../architectures/harmony-touch/favourites-and-settings.md#what-language-holds)[^t-touch-language-files].
-  That the screens show the new language after such a sync is not checked on a unit[^unchecked].
+  **A sync that changes the Context's `Language` alone turns the screens' words to that language**: after a sync whose
+  only change among the six documents was `nl-NL` in place of `en-US`, with no `setup.setlanguage` sent, every fixed word of the menu, the
+  activity and device lists and the settings showed in Dutch; seen at the remote, and compared with no picture of the
+  Dutch words[^t-touch-language-run]. This said that the screens showing the new language after such a sync was not
+  checked on a unit<!--superseded--> until that run.
 * **The colours of the text are fixed, and nothing darkens the background behind it**: the screens draw their
   text in colours their own code states, white on the activity list, and the only setting they act on for the look is
   the background picture, which they swap when it changes; no setting names a colour or a theme. A dark layer is drawn
@@ -171,5 +175,6 @@ screen, field by field, is [favourites-and-settings.md](../../architectures/harm
 [^t-touch-empty-screens]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_empty_screens.py)
 [^r-touch-fixed-colours]: Read in the firmware. The screens' source in the 4.15.330 root file system, its style module: the text colours are constants there, the one handler of a changed setting reloads the background picture and sets it as the screens' background, and the settings the screens read are ten names, the background, the two brightnesses, the timeout, the clock's form, the lock, the edit lock, the activity press time and three of the vibration and tilt, none of them a colour. The dark layers are a constant of 60% black on the footer and 40% black on dialogues.
 [^t-touch-language-files]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-language.test.ts)
+[^t-touch-language-run]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-language-runs.test.ts)
 [^r-touch-languages]: Read in the firmware. The screens' source in the 4.15.330 root file system holds one file of texts per language in its common folder, thirteen of them, the Dutch one with as many entries as the English one.
 [^t-touch-features-run]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-features-runs.test.ts)

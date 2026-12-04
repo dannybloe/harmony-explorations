@@ -1557,6 +1557,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 94, models: ["harmony-touch"],
+    test: "packages/remote/test/touch/touch-language-runs.test.ts",
+    title: "the Context answered states nl-NL where the record's states en-US, and the two differ in the language alone",
+    bench: ["packages/remote/test/touch/touch-language-runs.test.ts", "docs/test-notes/harmony-touch.md#the-screens-in-dutch-4-december-2026"],
+  },
+  {
     requirement: 95, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/always-send-input-runs.test.ts",
     title: "on the second press of Watch a Movie the Plasma's HDMI 2 is heard with the setting on and not with it off, the Denon's Media Player both ways",

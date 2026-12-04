@@ -1328,6 +1328,16 @@ IMAGES = {
     'h650_learned_key_document': 'work/learned-650/h650-learned-key.json',
     'h650_learned_key_run': 'reads/20261201T140258Z-ir-test-harmony-650-a-learned-channel-up-on-its-usual-keys-by-the-kpn-s-role.json',
     'h650_learned_key_monitor_log': 'reads/20261201T1356Z-ir-monitor.jsonl',
+    # The KPN's learned Channel Up given its held run, on the Harmony 650 and the Harmony 300, held down and pressed
+    # briefly: each unit's document, the one bench run of both and the monitor's log.
+    'h650_learned_held_document': 'work/learned-650/h650-learned-held.json',
+    'h300_learned_held_document': 'work/learned-300/h300-learned-held.json',
+    'learned_held_run': 'reads/20261204T092055Z-ir-test-harmony-650-and-300-a-learned-channel-up-held-down.json',
+    'learned_held_monitor_log': 'reads/20261204T0657Z-ir-monitor.jsonl',
+    # A device made of codes the Harmony 650 learned, Old TV, sent from its device mode; its log is the held run's.
+    'h650_learned_device_document': 'work/learned-650/h650-learned-device.json',
+    'h650_learned_device_run': 'reads/20261204T093451Z-ir-test-harmony-650-a-device-made-of-learned-codes.json',
+    'h650_learned_device_monitor_log': 'reads/20261204T0657Z-ir-monitor.jsonl',
     # The first learn on each of four more models, the KPN box's Channel Up off its own remote: the run of the bench
     # Harmony 600, the Harmony 700, the Harmony 665 and the spare Harmony One.
     'h600_learn_kpn_channel_up_run': 'reads/20261201T161528Z-h600-learn-run.json',
@@ -2028,6 +2038,32 @@ IMAGES = {
     'h700_myharmony_learn_run_8': 'reads/20261204T090455Z-h700-learn-run.json',
     'myharmony_learns_test_run': 'reads/20261204T084649Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
     'myharmony_learns_test_run_again': 'reads/20261204T085942Z-ir-test-every-learning-remote-learning-the-kpn-s-channel-up-the-learn-as-myharmony-drives-it.json',
+    # The bench Harmony Touch synced in Dutch through its adoption record: the document stating the language nl, the
+    # set its build kept, the two journals, the record the sync went through, and the run's folder.
+    # Read by `packages/remote/test/touch/touch-language-runs.test.ts`.
+    'touch_language_document': 'work/learned-touch/touch-dutch.json',
+    'touch_language_set': 'work/learned-touch/touch-dutch.json.built-set.json',
+    'touch_language_dry_run_journal': 'work/learned-touch/touch-dutch.json.sync-2026-12-04T092649721Z.log',
+    'touch_language_journal': 'work/learned-touch/touch-dutch.json.sync-2026-12-04T092657097Z.log',
+    'touch_language_record_before': 'adopted/touch.json.2026-12-04T092723906Z.before',
+    'touch_language_sync_outcome': 'reads/20261204T0926Z-touch-sync-document/outcome.json',
+    'touch_language_sync_handover_list': 'reads/20261204T0926Z-touch-sync-document/003-request-list-answer.txt',
+    'touch_language_sync_handover_answers': 'reads/20261204T0926Z-touch-sync-document/004-answers-request.txt',
+    'touch_language_sync_list_1': 'reads/20261204T0926Z-touch-sync-document/006-request-list-answer.txt',
+    'touch_language_sync_list_2': 'reads/20261204T0926Z-touch-sync-document/008-request-list-answer.txt',
+    'touch_language_sync_list_3': 'reads/20261204T0926Z-touch-sync-document/009-request-list-answer.txt',
+    'touch_language_sync_list_4': 'reads/20261204T0926Z-touch-sync-document/011-request-list-answer.txt',
+    'touch_language_sync_list_5': 'reads/20261204T0926Z-touch-sync-document/013-request-list-answer.txt',
+    'touch_language_sync_list_6': 'reads/20261204T0926Z-touch-sync-document/015-request-list-answer.txt',
+    'touch_language_sync_list_7': 'reads/20261204T0926Z-touch-sync-document/016-request-list-answer.txt',
+    'touch_language_sync_list_8': 'reads/20261204T0926Z-touch-sync-document/018-request-list-answer.txt',
+    'touch_language_sync_answers_1': 'reads/20261204T0926Z-touch-sync-document/007-answers-request.txt',
+    'touch_language_sync_answers_3': 'reads/20261204T0926Z-touch-sync-document/010-answers-request.txt',
+    'touch_language_sync_answers_4': 'reads/20261204T0926Z-touch-sync-document/012-answers-request.txt',
+    'touch_language_sync_answers_5': 'reads/20261204T0926Z-touch-sync-document/014-answers-request.txt',
+    'touch_language_sync_answers_7': 'reads/20261204T0926Z-touch-sync-document/017-answers-request.txt',
+    'touch_language_sync_answers_8': 'reads/20261204T0926Z-touch-sync-document/019-answers-request.txt',
+    'touch_language_sync_reply_1': 'reads/20261204T0926Z-touch-sync-document/007-answers-answer.txt',
 }
 
 _cache = {}

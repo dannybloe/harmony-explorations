@@ -215,8 +215,11 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // 1409 with two learns a held key's repeat is taken from: the Harmony 650's Denon Mute with a broken middle frame and
   // the Harmony Touch's KPN Channel Up stopped in a flash. 1427 with every learning unit's learn of the KPN's Channel
   // Up once the session followed Logitech's client: nine runs that kept a code, six of the Harmony 700's that did not,
-  // the Harmony 300's unanswered attempt and the bench test's two records.
-  assert.equal(Object.keys(pythonImages()).length, 1427, 'every fixture tests/lab.py names');
+  // the Harmony 300's unanswered attempt and the bench test's two records. 1450 with the Harmony Touch synced in Dutch:
+  // its document, the set kept, the two journals, the record the sync went through and eighteen files of the run. 1457
+  // with the learned Channel Up held down on the Harmony 650 and 300 and a device of learned codes on the 650: three
+  // documents, two bench runs and the monitor's log under two names.
+  assert.equal(Object.keys(pythonImages()).length, 1457, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

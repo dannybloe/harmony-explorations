@@ -1283,6 +1283,22 @@ agrees by `capturesAgree`, the first frames within 2 microseconds. The reply to 
 what the 300's carries, from which the 300's numbering starts at 9; the Touch's reports start at 0 all the same, and the
 learn reads both from the first report's own number. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
 
+## The screens in Dutch, 4 December 2026
+
+`touch-sync.ts --document ../lab/work/learned-touch/touch-dutch.json --adopted touch`, a dry run and then `--commit`,
+through the adoption record. The document is the test setup stating the language `nl`; the build wrote `nl-NL` into
+the Context, which differs from the Context the record says the unit held, `en-US`, in that field alone, and the same
+document stating English builds the record's Context. Built 8 documents and 4 pictures, 12 answers. The run, `reads/20261204T0926Z-touch-sync-document/`, finished and was
+committed: the Context 200, the other five documents 304 under the tags the previous sync through the record gave them,
+the user's and the device's favourites 200, the line up and seven pictures 304, the finish, 17 answers over eight
+request lists, nothing handed up. The session sent no `setup.setlanguage`, which Logitech's client sends before a sync,
+so the Context's `Language` was the screens' only source. The record the sync returned is `adopted/touch.json`, the one
+it went through beside it as `touch.json.2026-12-04T092723906Z.before`.
+
+Afterwards the unplugged unit's own screens were looked at: every word that is not a name the person gave was in Dutch,
+the menu, the activity and device lists and the settings. Whether the unit was restarted before the look is not
+recorded. Nothing was heard on the infrared monitor. English was not put back, so the unit is left speaking Dutch. Held by `packages/remote/test/touch/touch-language-runs.test.ts`.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

@@ -980,7 +980,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: A document states a language and the 785's list holds English alone; nothing writes a 785's fixed words from a language file.
 * **Harmony 300**, impossible: The 300 has no screen, so it shows no words. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen, so it shows no words. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, open, waiting on a run on a unit: The firmware words its own screens in thirteen languages and takes one from the Context's language; a document states one of the twelve in Latin letters, Russian the one not offered, and the build writes it into the Context as Logitech's client writes it, nl-NL for Dutch, keeping the account's own value where it already speaks that language, and a takeover reads it back; no language but English has been synced to the unit and seen on its screens.
+* **Harmony Touch**, proven by `packages/remote/test/touch/touch-language-runs.test.ts`, "the Context answered states nl-NL where the record's states en-US, and the two differ in the language alone". Shown on a unit in `packages/remote/test/touch/touch-language-runs.test.ts`, `docs/test-notes/harmony-touch.md#the-screens-in-dutch-4-december-2026`.
 * **Harmony Elite**, unknown: Which languages an Elite's screens come in, and what chooses one, is not known.
 * **Harmony Hub**, impossible: A hub has no screen to show words on. `reference/architectures/harmony-touch/remote-and-hub.md#the-remotes-own-screen-engine`.
 

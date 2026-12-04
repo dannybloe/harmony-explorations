@@ -609,7 +609,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ## Harmony Touch
 
-Not there yet: 34. Not known to be possible: 6.
+Not there yet: 33. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -654,7 +654,6 @@ Not there yet: 34. Not known to be possible: 6.
 
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Two settings were changed on the unit and a document takes its family's defaults; reading settings off the unit, the vibration and the tutorial are not done.*
 * **R52** The clock: the right time, how it is shown, and read back. *The remote keeps time from every sync, but the answerer sends no clock write and the 12 or 24 hour form is untried.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *The firmware words its own screens in thirteen languages and takes one from the Context's language; a document states one of the twelve in Latin letters, Russian the one not offered, and the build writes it into the Context as Logitech's client writes it, nl-NL for Dutch, keeping the account's own value where it already speaks that language, and a takeover reads it back; no language but English has been synced to the unit and seen on its screens.*
 
 ### Learning
 
