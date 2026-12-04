@@ -1,0 +1,16 @@
+{
+  "name": "Harmony 650, the Plasma's power keys send the long press version",
+  "summary": "The Plasma's Power On and Power Off in device mode, each pressed once briefly.",
+  "description": "The unit holds work/learned-650/h650-learned-held.json's build, synced through its adoption record. In that build the Plasma's power steps are long press versions, records 63 (on) and 64 (off) of group 1, seven frames each, where an ordinary press of the same code sends three (records 45 and 44); device mode's Power On and Power Off point at the long press versions, as pointPowerKeysAtLongPress would point a Logitech compile's (it finds nothing to change in this build). The function's edit of Power Off on a Logitech compile has never been heard on a unit; Power On's was seen to switch the Panasonic plasma on (reference/remotes/harmony-650/behaviour.md). Prediction: each press sends seven frames of the Plasma's code, about 134.6 ms apart, and nothing more; three frames would mean the ordinary press. If the plasma itself is at the bench, Power On switches it on and Power Off switches it off.",
+  "steps": [
+    {
+      "instruction": "Harmony 650 off the cable, point at the receiver"
+    },
+    {
+      "instruction": "Devices → Plasma → Power On"
+    },
+    {
+      "instruction": "Power Off"
+    }
+  ]
+}

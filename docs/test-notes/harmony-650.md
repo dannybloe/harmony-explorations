@@ -1129,6 +1129,28 @@ configuration back for an unfinished one and builds again at its stamp, saying i
 configuration back", which the fast route never does by design. Corrected after this run: `stoppedAfterErase` in
 `packages/remote/src/stamp.ts` counts a run whose every written block read back as finished.
 
+## The Plasma's power keys send the long press version, 4 December 2026
+
+The unit holds `h650-learned-held.json`'s build. In it the Plasma's power steps are long press versions, records 63
+(on) and 64 (off) of group 1, seven frames each, where an ordinary press of the same code is three, records 45 and 44;
+`longPressVersions` lists both, and `pointPowerKeysAtLongPress` finds nothing to change, since our build points device
+mode's Power On and Power Off at them already. Bench test `packages/bench/irtests/done/650-plasma-power-long-press.json`,
+"Harmony 650, the Plasma's power keys send the long press version", run
+`reads/20261204T121910Z-ir-test-harmony-650-the-plasma-s-power-keys-send-the-long-press-version.json`, frames in
+`reads/20261204T1218Z-ir-monitor.jsonl`. A first try heard nothing: the receiver's program refused to listen with
+"version >= 4.6.x required" while the Flirc reports 4.10.7, and listened after the bench was started again; why is not
+recorded.
+
+| key | heard |
+|---|---|
+| Devices, Plasma, Power On | 7 frames of `400401007c7d`, 48 bits, each named the Plasma's PowerOn, 123 to 141 ms apart by the host's clock |
+| Power Off | 7 frames of `40040100fcfd`, 48 bits, each named the Plasma's PowerOff, 131 to 137 ms apart |
+
+**Settled**: on the 650 on 0.2 the long press version of a power off command is sent whole from device mode, seven
+frames, as the long press version of power on was seen to switch the Panasonic plasma on. This is the record
+`pointPowerKeysAtLongPress` points a Logitech compile's Power Off at; that edit itself, on a compile, has not been
+written to a unit. No television was at the bench, so neither was seen to switch.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
