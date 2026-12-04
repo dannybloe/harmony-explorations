@@ -770,8 +770,8 @@ export interface SyncRequest {
    * * **A Harmony Touch**: with `write`, the record's tags are not compared, and the remote's own changes it hands up
    *   are committed as on any sync, then the set is answered over them.
    *
-   * Read only through an adoption record: the bench units of the libraries' lists are written as they always are. The
-   * unit on the cable is held to the record's identity whatever this says.
+   * Read only through an adoption record: a sync to a unit on the libraries' own lists of writable units is written as
+   * it always is. The unit on the cable is held to the record's identity whatever this says.
    *
    * @privateRemarks
    * Decision 47 as amended on 4 December 2026.

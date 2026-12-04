@@ -119,9 +119,8 @@ interface TouchSyncOptions {
   readonly holding?: ReadonlyMap<string, string | undefined>;
   /**
    * **A change handed up that the set also holds is answered by the set**, where the caller was asked to write a
-   * remote that differs from its record all the same, decision 47 as amended on 4 December 2026: the change made on the
-   * remote's own screens is committed as it is in the hand over, then replaced by the set's copy in the sync, which is
-   * what the application chose. Absent, such a clash stops the run after the hand over, so a set built from the
+   * remote that differs from its record all the same: the change made on the remote's own screens is committed as it
+   * is in the hand over, then replaced by the set's copy in the sync, which is what the application chose. Absent, such a clash stops the run after the hand over, so a set built from the
    * remote's documents before that change never reverts it unasked.
    */
   readonly overwriteHandedUp?: boolean;
