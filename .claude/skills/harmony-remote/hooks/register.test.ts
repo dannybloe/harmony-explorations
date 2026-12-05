@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { bandColour, bar, bounce, BOUNCE, isWholeRun, configOf, modelName, testCounts, testLabel, testLine, usbStates, usbRemotes, bandRows, productOfUnit, fileWriteUnit, UNDER, writeLine, writeProgress, fileWriteLine } from './register'
+import { bandColour, bar, bounce, BOUNCE, isWholeRun, configOf, modelName, testCounts, testLabel, testLine, todoLine, todoProgress, usbStates, usbRemotes, bandRows, productOfUnit, fileWriteUnit, UNDER, writeLine, writeProgress, fileWriteLine } from './register'
 
 const usb650 = '+-o Harmony Remote  <class IOUSBHostDevice>\n  "idProduct" = 49442\n  "idVendor" = 1133\n'
 const hid650 = '+-o IOHIDInterface\n  "Product" = "Harmony Remote 0-0.2.0"\n  "VendorID" = 1133\n  "ProductID" = 49442\n'
@@ -211,4 +211,18 @@ test('every unit record label in use names its remote, and the 350 writer names 
   expect(productOfUnit('touch')).toBe(0xc12b)
   expect(productOfUnit('somebody_else')).toBe(undefined)
   expect(fileWriteUnit(fileRun)).toBe('h350')
+})
+
+test('todo progress counts ticked checkboxes at any depth against all of them', () => {
+  const text = [
+    '# Todo', '', '- [x] 1. Done', '  - [x] 1.1 Done too', '  - [ ] 1.2 Open', '- [X] 2. Ticked in capitals',
+    '- [ ] 3. Open', '* [x] 4. Another bullet', 'A line about [x] that is no item', '- a plain item',
+  ].join('\n')
+  expect(todoProgress(text)).toEqual({ done: 4, total: 6 })
+  expect(todoLine(todoProgress(text))).toBe('Todo: 4/6 (66%)')
+})
+
+test('a todo with nothing in it shows no line, and a finished one shows 100%', () => {
+  expect(todoLine(todoProgress(''))).toBe(null)
+  expect(todoLine({ done: 3, total: 3 })).toBe('Todo: 3/3 (100%)')
 })

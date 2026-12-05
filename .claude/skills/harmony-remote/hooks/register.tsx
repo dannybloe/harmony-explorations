@@ -19,6 +19,8 @@ const tests = atom({ plugin: 'harmony-remote', key: 'tests' } as const, null)
 // The frame of the bouncing block, advanced on its own faster clock while a run with no total shows.
 const tick = atom({ plugin: 'harmony-remote', key: 'tick' } as const, 0)
 const theme = atom({ plugin: 'harmony-remote', key: 'theme' } as const, '')
+// How far the plan of record is ticked off, todo.md alone, or null when the session's folder holds none.
+const todo = atom({ plugin: 'harmony-remote', key: 'todo' } as const, null)
 
 // Blue on a light theme and the theme's own orange on a dark one. A theme of "auto" follows the
 // terminal, which a plugin cannot see, so it gets the orange: the theme key resolves per theme and
@@ -393,6 +395,25 @@ export function testLine(counts: { done: number; failed: number }, total: number
   return `Tests running: [${bar(share)}] ${Math.floor(share * 100)}%${failed}`
 }
 
+/**
+ * How many of todo.md's checkboxes are ticked, out of all of them. A checkbox is a list item opening
+ * with `[ ]`, `[x]` or `[X]` at any depth, so a sub item counts as one item like its parent, the way
+ * the file is read: one line, one item.
+ */
+export function todoProgress(text: string): { done: number; total: number } {
+  const boxes = text.match(/^[ \t]*[-*+] \[[ xX]\]/gm) ?? []
+  const done = boxes.filter((box) => /\[[xX]\]$/.test(box)).length
+  return { done, total: boxes.length }
+}
+
+/** The band's todo line, `Todo: 78/100 (78%)`, or null for a file with no checkbox. */
+export function todoLine(progress: { done: number; total: number }): string | null {
+  if (progress.total === 0) return null
+  // Rounded down, so 100% means every item is ticked rather than all but a few.
+  const percent = Math.floor((progress.done / progress.total) * 100)
+  return `Todo: ${progress.done}/${progress.total} (${percent}%)`
+}
+
 const quote = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`
 
 export const register: Register = (on) => {
@@ -408,6 +429,7 @@ export const register: Register = (on) => {
     const text = await read($, line)
     const raw = await read($, tests)
     const testText = raw === null ? null : raw.replace(BOUNCE, bounce(await read($, tick)))
+    const todoText = await read($, todo)
     if (e.props.hasSurvey || text === null) return next(e)
     const { Box, Text } = $.ui.resolve(e)
     const colour = bandColour(await read($, theme))
@@ -421,6 +443,11 @@ export const register: Register = (on) => {
             <Text color={colour} bold={/STOPPED/.test(row)} dimColor={!row.startsWith(UNDER) && /not answering/.test(row)} wrap="truncate-end">{row.startsWith(UNDER) ? '↳ ' + row.slice(UNDER.length) : row}</Text>
           </Box>
         ))}
+        {todoText === null ? null : (
+          <Box paddingLeft={2}>
+            <Text color={colour} wrap="truncate-end">{todoText}</Text>
+          </Box>
+        )}
         {testText === null ? null : (
           <Box paddingLeft={2}>
             <Text color={colour} bold={/FAILED/.test(testText)} wrap="truncate-end">{testText}</Text>
@@ -454,6 +481,17 @@ export const register: Register = (on) => {
     let run: { label: string; file: string; elapsed: string } | undefined
     let runEndedPolls = 0
     let lastTests: string | null = null
+    let lastTodo: string | null = null
+
+    // The plan of record at the session's root, read on every poll: a tick is an edit to one file, and
+    // reading it costs less than watching it.
+    const todoFile = `${(await $.session.root()).replace(/\/$/, '')}/todo.md`
+    const pollTodo = async (): Promise<void> => {
+      const text = todoLine(todoProgress(await sh(`[ -f ${quote(todoFile)} ] && cat ${quote(todoFile)}`)))
+      if (text === lastTodo) return
+      lastTodo = text
+      await update($, todo, () => text)
+    }
 
     // Each command's count at the end of its last run, in a file rather than the mod's own store so a
     // total can be seeded from a run the mod did not watch, in another session or before it loaded.
@@ -561,6 +599,7 @@ export const register: Register = (on) => {
           activities.push({ product: readable.length === 1 ? readable[0]!.product : undefined, text: 'reading flash' })
         }
         await pollTests()
+        await pollTodo()
         // One line per remote, with what is under way on it beneath it.
         const text = bandRows(remotes, activities).join('\n')
         if (text !== last) {
