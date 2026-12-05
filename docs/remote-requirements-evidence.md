@@ -1033,7 +1033,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on its family: Nothing keeps a learned code in a 785 configuration.
 * **Harmony 300**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 300 configuration.
 * **Harmony 350**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 350 configuration.
-* **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-learned.test.ts`, "at four per cent of jitter 876 of 1679 codes come back as their row and value, 8 wrong and 681 raw".
+* **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-learned.test.ts`, "at four per cent of jitter 890 of 1678 codes come back as their row and value, 9 wrong and 669 raw".
 * **Harmony Elite**, open, waiting on its family: A captured code is recognised by the library, but no test does so for this model.
 * **Harmony Hub**, open, waiting on its family: A captured code is recognised by the library, but no test does so for this model.
 

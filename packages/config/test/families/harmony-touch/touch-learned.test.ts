@@ -32,9 +32,12 @@
  * **What this scores and what it does not.** The recordings are rendered by the table's own encoder and identified
  * against the same table, so the calibration scores how well the recognition stands up to jitter, and not how it
  * does on real recordings, of which none is in hand. The tolerance, `LEARNED_TOLERANCE`, was chosen against these
- * same cases, with no cases held out. At four per cent 876 of the 1679 codes, about 52 per cent, come back as their
- * row and value, and 681, about 41 per cent, go raw. **The counts move with the seed**: seed 1, the one asserted,
- * gives 876 right and 8 wrong, and seeds 2 and 3 give 883 and 7, and 893 and 10, measured once and not asserted.
+ * same cases, with no cases held out. At four per cent 890 of the 1678 codes, about 53 per cent, come back as their
+ * row and value, and 669, about 40 per cent, go raw. **The counts move with the seed**: seed 1, the one asserted,
+ * gives 890 right and 9 wrong, and seeds 2 and 3 give 892 and 7, and 881 and 9, measured once and not asserted.
+ * They move with the order the rows are walked in as well, since one random sequence runs through all of them, so
+ * the rows are walked by name rather than in the table's order, which follows how many codes each row was
+ * measured over and changes when the table is generated again.
  *
  * An answer is scored four ways: **right**, the row and the value; **the same lamp**, another row or value whose
  * rendering is the original frame to within five per cent on every interval, which is a rhythm a recording
@@ -163,7 +166,11 @@ function calibration(jitter: number): { cases: Case[]; noWidth: number; notRende
   const cases: Case[] = [];
   let noWidth = 0;
   let notRenderable = 0;
-  for (const row of PROTOCOLS) {
+  // The rows in the order of their names and carriers, not the table's, which is sorted by how many codes each was
+  // measured over: one random sequence runs through every row, so a count moving in the table would otherwise hand
+  // every row after it other codes.
+  const rows = [...PROTOCOLS].sort((a, b) => a.family.localeCompare(b.family) || a.periodNs - b.periodNs);
+  for (const row of rows) {
     const bits = statedCode(`G:${row.family}:()(0x0)():3`)?.bits;
     if (bits === undefined) { noWidth += 1; continue; }
     let made = 0;
@@ -215,37 +222,38 @@ const AT_JITTER = calibration(JITTER);
 
 test('the calibration renders three codes of every row whose name states a width and that renders', () => {
   // 681 rows: 75 whose name states no width, 46 that render no code alone (the whole record shapes, and cell
-  // tables whose width is not a whole number of cells), and 560 rendered three times, less one code of one row
-  // that renders as silence alone at that value.
+  // tables whose width is not a whole number of cells), and 560 rendered three times, less two codes that send
+  // nothing at their values.
   assert.equal(PROTOCOLS.length, 681);
   assert.equal(AT_JITTER.noWidth, 75);
   assert.equal(AT_JITTER.notRenderable, 46);
-  assert.equal(AT_JITTER.cases.length, 1679);
-  // By shape: 291 biphase codes, 156 of a table of four or sixteen cells, which no reader reads, and 1232 of
+  assert.equal(AT_JITTER.cases.length, 1678);
+  // By shape: 291 biphase codes, 156 of a table of four or sixteen cells, which no reader reads, and 1231 of
   // two cells, a table of two one bit cells among them.
   assert.equal(AT_JITTER.cases.filter((c) => c.row.biphase !== undefined).length, 291);
   assert.equal(AT_JITTER.cases.filter((c) => c.row.cells !== undefined && c.row.cells.bits > 1).length, 156);
 });
 
-test('at four per cent of jitter 876 of 1679 codes come back as their row and value, 8 wrong and 681 raw', () => {
+test('at four per cent of jitter 890 of 1678 codes come back as their row and value, 9 wrong and 669 raw', () => {
   proves(56, ['harmony-touch']);
-  // 876 of 1679 right, 99 the same lamp under another name or the other way up, 8 wrong: 8 of the 983 codes
+  // 890 of 1678 right, 96 the same lamp under another name or the other way up, 9 wrong: 9 of the 995 codes
   // answered with a row of the table. The rest are refused and go raw or get a row of our own. By shape, two
-  // cells: 759 right, 77 the same lamp, 8 wrong, 14 a row of our own, 374 raw; biphase: 117, 22, 0, 1, 151; the
+  // cells: 758 right, 78 the same lamp, 8 wrong, 14 a row of our own, 373 raw; biphase: 132, 18, 1, 0, 140; the
   // 156 codes of a table of four or sixteen cells all raw.
   assert.deepEqual(scores(AT_JITTER.cases), {
-    right: 876, 'the same lamp': 99, wrong: 8, 'a row of our own': 15, raw: 681,
+    right: 890, 'the same lamp': 96, wrong: 9, 'a row of our own': 14, raw: 669,
   });
 });
 
 test('with no jitter the same codes come back right more often, and wrong no less often', () => {
   // The control for the count above: the same codes unmoved. More come back right and fewer as the same lamp,
   // and the wrong ones do not fall. Unmoved, all ten are codes of four rows whose own row was no candidate,
-  // since no reading the readers propose fits it: a seven bit row, under the readers' eight; a row opening on a
-  // silence, whose first bit a recording cannot hold; one with a long opening mark; and one whose lead in ends in
-  // a pair that reads as one more bit. A neighbouring row renders each recording within tolerance.
+  // since no reading the readers propose fits it: a seven bit row, Hitachi 7 Bit, under the readers' eight; a row
+  // opening on a silence, whose first bit a recording cannot hold, AudioAnalogue 14 Bit; one with a long opening
+  // mark, Sim2 17 Bit; and one whose lead in ends in a pair that reads as one more bit, Proceed 17 Bit. A
+  // neighbouring row renders each recording within tolerance.
   assert.deepEqual(scores(calibration(0).cases), {
-    right: 985, 'the same lamp': 42, wrong: 10, 'a row of our own': 12, raw: 630,
+    right: 989, 'the same lamp': 41, wrong: 10, 'a row of our own': 11, raw: 627,
   });
 });
 

@@ -132,8 +132,8 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   // The three confirmed twice over, named rather than counted, since agreement between two independent
   // routes is the strongest thing this table has and losing one silently is the risk.
   assert.deepEqual(PROTOCOLS.filter((one) => one.source === 'both').map((one) => one.family),
-                   ['Toshiba 32 Bit', 'Sharp 48 Bit 2', 'Logitech 24 Bit', 'Microsoft 30 Bit',
-                    'Kreatel IP 22 Bit', 'Sony 12 Bit', 'Pioneer 32 Bit', 'PanasonicV2 48 Bit',
+                   ['Toshiba 32 Bit', 'Sharp 48 Bit 2', 'Microsoft 30 Bit', 'Kreatel IP 22 Bit',
+                    'Logitech 24 Bit', 'Sony 12 Bit', 'Pioneer 32 Bit', 'PanasonicV2 48 Bit',
                     'Sony 15 Bit']);
   // And they agree **exactly**, not within a band, which is what makes it a confirmation.
   for (const one of PROTOCOLS.filter((p) => p.source === 'both')) {
@@ -197,7 +197,9 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   assert.deepEqual(MEASURED.filter((one) => one.spread > 0).map((one) => one.family), []);
   // So every measured entry reproduces every code of its own rows to the microsecond, all 37 of them.
   assert.equal(MEASURED.filter((one) => one.exact === one.codes).length, 37);
-  assert.equal(MEASURED.reduce((n, one) => n + one.codes, 0), 3017);
+  // 3017 until the table was generated again and counted Kreatel IP 22 Bit's device in all three compiled samples and
+  // Microsoft 30 Bit's in both that hold it, where it had counted one each: 112 and 65 more codes.
+  assert.equal(MEASURED.reduce((n, one) => n + one.codes, 0), 3194);
 
   // **A family whose codes share their first frame with a sibling's is still its own entry**, which is
   // what the generator joining on the whole code bought. `Pioneer 32 Bit 2` and `Pioneer 32 Bit Dual`
@@ -600,7 +602,9 @@ test('twenty nine measured entries state their whole block, and the counts are p
     ['MemorexO1 32 Bit', 3, 3],
     ['MemorexV2 32 Bit', 38, 38],
     ['MemorexV2 32 Bit Dual', 2, 2],
-    ['Microsoft 30 Bit', 65, 213],
+    // Microsoft 30 Bit was 65 of 213 while the table held one of the two compiled samples that carry the
+    // Microsoft device; generated again it holds both, and the second rebuilds its blocks as the first does.
+    ['Microsoft 30 Bit', 130, 278],
     ['PanasonicV2 48 Bit', 12, 16],
     ['Philips RC5 13 Bit Toggle', 51, 51],
     ['Philips RECS80 11 Bit', 34, 35],
@@ -749,8 +753,10 @@ test('the held block is measured per family, and it is what a held key repeats',
   const held = MEASURED.filter((one) => one.held !== undefined)
     .map((one) => [one.family, one.heldExact, one.heldOf] as const);
   assert.equal(held.length, 29, 'families with a measured held block');
-  assert.equal(held.reduce((n, one) => n + one[1]!, 0), 2153, 'held blocks rebuilt word for word');
-  assert.equal(held.reduce((n, one) => n + one[2]!, 0), 2200, 'records carrying one');
+  // 2153 of 2200 until the table was generated again with Microsoft 30 Bit's second compiled sample, whose
+  // 54 held blocks all rebuild.
+  assert.equal(held.reduce((n, one) => n + one[1]!, 0), 2207, 'held blocks rebuilt word for word');
+  assert.equal(held.reduce((n, one) => n + one[2]!, 0), 2254, 'records carrying one');
 
   // Three shapes worth naming, because each is a different sentence about the protocol. Toshiba
   // repeats with its ditto frame alone, no copy of the payload in it at all, 517 of 517.

@@ -311,7 +311,7 @@ test('a biphase frame can carry two same sign intervals in a row, and that is th
   //
   // It keeps them apart. All four biphase families measured here do the same thing on one bit value or
   // the other, whichever leaves the lead in adjacent to a like half, and every one of them reproduces
-  // **every** record it was measured over to the microsecond: 533 records between them. So the emitter's
+  // **every** record it was measured over to the microsecond: 710 records between them. So the emitter's
   // output is the stored form and no merge is wanted.
   const train = pulsesOfStatedCode('3B Technology 27 Bit', 27, 0n)!;
   const adjacent = (pulses: readonly { mark: boolean; us: number }[]) =>
@@ -329,7 +329,9 @@ test('a biphase frame can carry two same sign intervals in a row, and that is th
     assert.equal(row.exact, row.codes, `${row.family} reproduces every record it was measured over`);
     records += row.codes;
   }
-  assert.equal(records, 533);
+  // 533 until the table was generated again and counted Kreatel IP 22 Bit and Microsoft 30 Bit in every compiled
+  // sample holding their devices rather than in one.
+  assert.equal(records, 710);
 });
 
 /**

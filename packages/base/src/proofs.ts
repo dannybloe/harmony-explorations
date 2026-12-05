@@ -929,7 +929,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 56, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-learned.test.ts",
-    title: "at four per cent of jitter 876 of 1679 codes come back as their row and value, 8 wrong and 681 raw",
+    title: "at four per cent of jitter 890 of 1678 codes come back as their row and value, 9 wrong and 669 raw",
     bench: [],
   },
   {
