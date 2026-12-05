@@ -137,7 +137,9 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 61, a new entry: learning a code is a path of its own behind a switch of its own, with the
 # paragraphs it gained as learning reached every unit, why two agreeing presses stay against Logitech's client, and a
 # held key repeating the capture's last frame. The digest before it was e80f4e4a.
-DECISIONS_DIGEST = "a247852ef28027cd865b931d0b5f51c7f56f5af45a6e992e49ff41f18fa48c26"
+# Repinned for decision 47 amended: the backup is the adoption's own call and a sync never takes one, and a read
+# only call says whether a remote still holds what its record says. The digest before it was a247852e.
+DECISIONS_DIGEST = "e14dda28e8fd7c2e38a9573ed7ed7fced71317e4f1452c93b70d3c0d5c7f75a6"
 
 SECTIONS = 436
 DECISIONS = 61
