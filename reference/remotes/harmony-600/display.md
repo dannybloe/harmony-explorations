@@ -65,8 +65,8 @@ blank and Terminate Entry 10 to 13. The thirty screens of the status codes follo
 Website / to update settings" first[^s347].
 
 **"Turning system off"**, the Off screen, did not show on any run of a configuration of this project's
-stating model number 73, and showed very briefly after a start with the same file stating 71, one
-sighting[^s392]; [behaviour.md](behaviour.md) has the runs.
+stating model number 73; with the same file stating 71 it shows briefly on All Off and not on leaving the
+cable[^r-off-screen-71]; [behaviour.md](behaviour.md) has the runs.
 
 ## How this project draws for the 600
 
@@ -99,6 +99,7 @@ unblended, which agrees with the panel showing shades between black and white[^s
 [^s326]: Read in the firmware. [Section 326](../../../docs/findings.md#s326)
 [^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)
 [^s357]: Measured in configurations. [Section 357](../../../docs/findings.md#s357)
+[^r-off-screen-71]: Measured on a unit. A Harmony 600 on 0.2 holding this project's six device file built for model number 71, which differs from the file stating 73 in that byte, the build time and the checksum: two runs unplugged with the screen watched, one straight after a restart sent over USB, showed no "Turning system off"; All Off pressed with an activity running showed it briefly, one run. The model number is not fetched through the 0.2 build's section seeker[^s392], so how the remote reads it is not known.
 [^s392]: Measured on a unit. [Section 392](../../../docs/findings.md#s392)
 [^d20]: Chosen by this project. [Decision 20](../../../docs/decisions.md#d20)
 [^s388]: Measured on a unit. [Section 388](../../../docs/findings.md#s388)

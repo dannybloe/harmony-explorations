@@ -33,10 +33,12 @@ feature of the Harmony 600 to control devices one-by-one."[^x-manual]
   command at least that device's power on delay[^s391].
 * **"Turning system off"**, the Off screen, did not show on leaving the cable or on All Off, on any run of
   a file of this project's stating model number 73, whether the mark it waits for was at 1 or at
-  0[^s387][^s391]. With the same file stating 71, the number the remote reports, it showed very briefly
-  after a start, one sighting, with All Off not reported on[^s392]. Three readings were open before that
-  sighting, the model number, a light the 600's configurations set lower than the 650's, and a slower
-  panel; the sighting favours the number without excluding a screen too brief to see[^s392].
+  0[^s387][^s391]. **With the same file stating 71, the number the remote reports, it shows briefly on All
+  Off, and not on leaving the cable**, also not when the cable is pulled straight after a restart[^r-off-screen-71].
+  This said it showed "very briefly after a start", with All Off not reported on, one sighting<!--superseded-->,
+  until the runs that watched both moments[^s392]. So the model number decides it on a unit, against the slower
+  panel the earlier sighting could not exclude; how the remote reads the number is not known, since the 0.2 build's
+  section seeker is never asked for it[^s392].
 
 ## Help
 
@@ -73,8 +75,8 @@ that read zero; those are variables of another kind and say nothing about the co
 * The IR status indicator, and the introduction tour after a sync, both seen only on the 650[^unchecked].
 * Advanced help's screens on a 600, and which of its actions saves a delay[^unchecked].
 * What the 600 shows after a configuration fails validation[^unchecked].
-* Why "Turning system off" shows with one model number and was not seen with the other, and whether it
-  shows on All Off with 71[^s392].
+* Why "Turning system off" shows with one model number and was not seen with the other, and why with 71 it
+  shows on All Off and not on leaving the cable[^r-off-screen-71].
 * Whether the remote counts devices at all; it ran six[^s390].
 
 [^s74]: Read in the firmware. [Section 74](../../../docs/findings.md#s74)
@@ -84,6 +86,7 @@ that read zero; those are variables of another kind and say nothing about the co
 [^s389]: Measured on a unit. [Section 389](../../../docs/findings.md#s389)
 [^s391]: Measured on a unit. [Section 391](../../../docs/findings.md#s391)
 [^s387]: Measured on a unit. [Section 387](../../../docs/findings.md#s387)
+[^r-off-screen-71]: Measured on a unit. A Harmony 600 on 0.2 holding this project's six device file built for model number 71, which differs from the file stating 73 in that byte, the build time and the checksum: two runs unplugged with the screen watched, one straight after a restart sent over USB, showed no "Turning system off"; All Off pressed with an activity running showed it briefly, one run. The model number is not fetched through the 0.2 build's section seeker[^s392], so how the remote reads it is not known.
 [^s392]: Measured on a unit. [Section 392](../../../docs/findings.md#s392)
 [^s303]: Measured on a unit. [Section 303](../../../docs/findings.md#s303)
 [^unchecked]: Not checked.

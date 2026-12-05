@@ -106,7 +106,10 @@ its inputs, so the device count binds first on every configuration measured[^s33
 * **The Remote Assistant** is shown after a sync and when an activity starts, can be turned off for a
   while from its own screen, and is back after the next sync[^x-manual]. MyHarmony offers
   `RemoteAssistant` as a setting for the 650 as for the 600 and 700[^s345][^s292]; switched off, Logitech's
-  compile holds no Assistant screens at all, below.
+  compile holds no Assistant screens at all, below. A configuration of this project's with it on showed the
+  Assistant screen after a start and after All Off, and Help from it was the running activity's; after "Turn off
+  Assistant" All Off showed the Assistant screen again, with no restart between, which the reading of Logitech's
+  compiles does not predict; why is not read[^r-assistant-run].
 
 ## Sequences
 
@@ -239,4 +242,5 @@ model and kind[^t-650-learned-device].
 [^t-learned-held-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-runs.test.ts)
 [^t-650-learned-device]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts)
 [^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning LG, Denon, Panasonic and KPN codes from their own remotes, each kept capture read back as the code the infrared monitor heard from the same press.
+[^r-assistant-run]: Measured on a unit. A Harmony 650 on 0.2 holding this project's test setup built with `RemoteAssistant` on: All Off with nothing running, Watch TV twice, Help and Yes, Turn off Assistant, Watch TV and All Off, the screens reported by eye and the codes heard on an infrared receiver, one run.
 [^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)

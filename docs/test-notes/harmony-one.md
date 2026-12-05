@@ -632,3 +632,28 @@ The spare's learn, `reads/20261204T085824Z-one_spare-learn-run.json` with its tw
 press 1 is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees
 by `capturesAgree`, the first frames within 2 microseconds. Press 2's first report came before the page said Press now.
 A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## The firmware read off the spare, 5 December 2026
+
+`packages/remote/bin/read-firmware.ts --label one-spare`, through `readFirmware`: 60050 bytes from external flash at
+`0x020000`, version 3.4 by its header and by the remote, checksum verified, in 2.0 s, filed as
+`reads/20261205T1440Z-one-spare-firmware.bin` with its description. Byte for byte `firmware/derived/one-3.4-code-base0x20000.bin`.
+All reads.
+
+## Help in an activity, built by us, 5 December 2026
+
+The test setup, `packages/config/test/references/one-test.json` copied to `work/help-one/one-test-help.json`, synced
+through the adoption record with `--fast --activity-help`, 15 blocks, journal beside the document; before it the tuned
+setup of the same session. Bench test `packages/bench/irtests/done/one-activity-help.json`, "Harmony One, Help in an
+activity", run `reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json`. Each step's note is the screen at
+the start of that step, so the result of the press before; Off at the end was pressed after the run had stopped.
+
+| activity | heard and seen |
+|---|---|
+| TV kijken | Help: the LG's and the Denon's power on, the LG's HDMI 1 and the Denon's CBL/SAT, then "Did that fix the problem? If not...". No: "Is the KPN on?", nothing sent. No: the KPN's power once, "Now is the KPN on?". Yes: "Did that fix the problem?". No: the LG's power on, "Is the LG TV on?". Yes: the Denon's power, "Is the Denon on?". Yes: HDMI 1, "Is the LG set to HDMI 1?". Yes: CBL/SAT, "Is the Denon set to CBL/SAT?". Yes: TV kijken's own screen, nothing sent |
+| Muziek | Help: nothing sent, every command of its start a toggle, "Did that fix the problem?". Yes: Muziek's screen |
+| Film kijken | Help: the Plasma's power on, the Denon's power on, the Plasma's HDMI 2 and the Denon's Media Player, "Did that fix the problem?". No: "Is the Kodi on?", nothing sent. Help: Film kijken's screen, nothing sent |
+
+Every help screen was titled with the activity's name, in orange, reported afterwards. The picture under each question
+was not reported on. **Settled**: an activity's help built from a document runs on the spare One as predicted from the
+build, question for question and code for code.

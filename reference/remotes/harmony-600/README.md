@@ -40,9 +40,9 @@ and 73 in the other, in base slot 1[^s318], and a remote reporting 71 has run a 
 73[^s387]. The 0.2 build's section seeker is never asked for base slot 1, so the remote does not fetch
 the number that way; a read bypassing the seeker is not ruled out[^s392].
 
-A configuration of this project's states the number the remote reports[^d23]. With 71 the 600 showed
-"Turning system off" briefly after a start, which no run of a file stating 73 had shown; that was one
-sighting, and it does not prove the number is the cause[^s392b], [behaviour.md](behaviour.md).
+A configuration of this project's states the number the remote reports[^d23]. With 71 the 600 shows
+"Turning system off" briefly on All Off, which no run of a file stating 73 showed, and not on leaving the
+cable[^r-off-screen-71], [behaviour.md](behaviour.md).
 
 ## Key numbers
 
@@ -93,7 +93,7 @@ are the 600's own:
 [^s318]: Measured in configurations. [Section 318](../../../docs/findings.md#s318)
 [^s387]: Measured on a unit. [Section 387](../../../docs/findings.md#s387)
 [^d23]: Chosen by this project. [Decision 23](../../../docs/decisions.md#d23)
-[^s392b]: Measured on a unit. [Section 392](../../../docs/findings.md#s392)
+[^r-off-screen-71]: Measured on a unit. A Harmony 600 on 0.2 holding this project's six device file built for model number 71, which differs from the file stating 73 in that byte, the build time and the checksum: two runs unplugged with the screen watched, one straight after a restart sent over USB, showed no "Turning system off"; All Off pressed with an activity running showed it briefly, one run. The model number is not fetched through the 0.2 build's section seeker[^s392], so how the remote reads it is not known.
 [^s23]: Measured on a unit. [Section 23](../../../docs/findings.md#s23)
 [^s17]: Measured in configurations. [Section 17](../../../docs/findings.md#s17)
 [^t-keypad]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_keypad.py)

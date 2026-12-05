@@ -1151,6 +1151,46 @@ frames, as the long press version of power on was seen to switch the Panasonic p
 `pointPowerKeysAtLongPress` points a Logitech compile's Power Off at; that edit itself, on a compile, has not been
 written to a unit. No television was at the bench, so neither was seen to switch.
 
+## The Remote Assistant built by us, 5 December 2026
+
+The test setup built with `RemoteAssistant` on, `work/remote-assistant/h650-assistant.json`, synced through the
+adoption record with `--fast`. The first dry run ended **differs**: the configuration was the record's, but past it, at
+`0x120000` in the last block the write erases, the remote held `0xb1` where the record holds `0x00`. Erased flash reads
+`0xFF`, so the record's zeros there are no reading of the remote. With `--when-differs write` the 16 blocks the write
+lands in were read off the remote, so what lay past the new configuration went back as it was; written, journal
+`h650-assistant.json.sync-2026-12-05T140140658Z.log`. Bench test `packages/bench/irtests/done/650-remote-assistant.json`, "Harmony
+650, the Remote Assistant built by us", run `reads/20261205T140542Z-ir-test-harmony-650-the-remote-assistant-built-by-us.json`.
+The screens were reported afterwards, the run file holding no notes.
+
+| step | predicted | seen or heard |
+|---|---|---|
+| All Off, nothing running | the Remote Assistant screen, "If any devices are still On press "Help" now." | that screen; nothing sent |
+| Watch TV, and Watch TV again | its start, then the Assistant screen in place of the activity's | the start's five codes and the Assistant screen; again, the two inputs and the Assistant screen |
+| Help, then Yes | TV kijken's help sending the LG's and the Denon's power and inputs; the screen after Yes not predicted | those four codes; after Yes, TV kijken's own screen |
+| Turn off Assistant, Watch TV, All Off | the activity's own screen, then All Off with no Assistant until a restart | the inputs on Watch TV, the three power codes on All Off, and **the Assistant screen again** after All Off; the screen after Watch TV was not reported |
+
+**Settled**: our build's Assistant screens show after a start and after All Off, and Help from the Assistant screen is
+the running activity's help. **Not as predicted**: after "Turn off Assistant", with no restart between, All Off showed
+the Assistant screen again, where the reading of Logitech's compiles has the lower left key write 1 into the Assistant's
+variable and stop both screens (`compiler.md`, "The welcome tour and the Remote Assistant"). Why our build shows it is
+not read; whether the press reached that key is not recorded either.
+
+## The Remote Assistant screen without blended letters, again, 5 December 2026
+
+Section 370's control, `work/fonts-8-2/h650-8-2-bright-config.bin`, one bit letters and no blending, written again over
+the Remote Assistant build above, through `--config` against a region read taken just before,
+`reads/20261205T1416Z-h650-assistant-on-region.bin`, 15 blocks, read back whole and identical, restarted. Bench test
+`packages/bench/irtests/done/650-8-2-6-control.json`, run
+`reads/20261205T142430Z-ir-test-harmony-650-the-remote-assistant-screen-without-blended-letters.json`. On the cable after
+the restart the Assistant screen showed for about two seconds before the USB screen; its bottom bar was not looked at.
+Off the cable, after All Off twice: "Exit" on a white background, nothing behind it, the letters visibly one bit.
+
+This repeats the first control's result. It does not settle section 370's question, since the blended file written
+back afterwards never showed "your system" behind "Exit" again either: one sighting, two candidates, still watched.
+
+**The unit now holds this control file**, which its adoption record does not know: `check-record.ts --adopted h650`
+would answer differs, and the next sync through the record needs `--when-differs write`.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

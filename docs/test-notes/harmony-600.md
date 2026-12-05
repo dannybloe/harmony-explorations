@@ -64,8 +64,9 @@ format's header records page until plan 009's step 4.1.
   library's device limit raised for that one build; the library still refuses a sixth device for a 600.
 * **The screen light**: 20 s was noted at the bench for the screen going dark under a configuration of
   this project's, sections 387, 389 and 391.
-* **"Turning system off"**: not seen on any run of a file stating 73; seen once, very briefly after a
-  boot, with the six device file built for skin 71, with All Off not reported on, section 392.
+* **"Turning system off"**: not seen on any run of a file stating 73. With the six device file built for skin 71 it
+  was seen once briefly after a boot, with All Off not reported on, section 392; on 5 December 2026 the same file
+  showed it briefly on All Off and not on leaving the cable, twice, one of them straight after a restart, below.
 * **The saved delay that won**, section 303: the KPN box's power on delay raised from 15 tenths to 45 in
   the configuration, written as two blocks and read back identical, was not heard, because the remote's
   settings store already held a saved value for that delay and the configuration copies a saved value
@@ -333,3 +334,28 @@ This unit's learn, `reads/20261204T085250Z-h600-learn-run.json` with its two ses
 skin 71: two presses, 72 learn reports each, 137 flashes and pauses in four frames at 56291 Hz each, agree, and press 1
 is kept. Against the 650's kept capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by
 `capturesAgree`, the first frames within 1 microsecond. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## The firmware read off the unit, 5 December 2026
+
+`packages/remote/bin/read-firmware.ts --label h600`, through `readFirmware`: 70336 bytes from internal program memory at
+`0x9000`, version 0.2 by its header and by the remote, checksum verified, in 2.3 s, filed as
+`reads/20261205T1307Z-h600-firmware.bin` with its description. Byte for byte `firmware/derived/600-0.2-code-base0x9000-COMPLETE.bin`.
+All reads.
+
+## The Off screen with model number 71, again, 5 December 2026
+
+`work/h600-from-nothing/setup6-71-600-blended.bin`, the six device file built for model number 71, written through
+`--config` against a region read taken just before, `reads/20261205T1320Z-h600-tuned-on-region-region.bin` (11 blocks,
+read back whole and identical, restarted). Bench test `packages/bench/irtests/done/600-off-model-71.json`, "Harmony 600,
+the Off screen with model 71", run `reads/20261205T133208Z-ir-test-harmony-600-the-off-screen-with-model-71.json`.
+
+* **Leaving the cable**: no "Turning system off", the activity list right. The first unplug after the write was not
+  watched, so the remote was plugged in again and watched as it left. Then, to watch the moment section 392's sighting
+  came at, a fresh region read, `reads/20261205T1340Z-h600-model71-on-region.bin`, and the restart alone, `--restart-only`
+  against it: unplugged after the restart, no "Turning system off" either.
+* **Watch TV**: the LG's, the KPN box's and the Denon's power, the Denon's CBL/SAT and the LG's HDMI 1, as predicted.
+* **All Off**: the three power codes, and "Turning system off" showed briefly.
+
+**Settled on this unit**: with 71 the Off screen shows on All Off and not on leaving the cable; with 73 it showed on
+neither. Section 392's single sighting "after a boot" was not reproduced after a restart. How the remote reads the
+number is not known. **The unit now holds this file**, which its adoption record does not know.
