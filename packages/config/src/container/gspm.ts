@@ -162,7 +162,11 @@ export const END_MARKER_LENGTH = 4;
 /** An empty frame: cookie, a three byte zero length, then the terminator five bytes in. */
 export const EMPTY_FRAME_LENGTH = 5;
 
-/** Section slot 1 is a seven byte record that states the architecture twice over. */
+/**
+ * Base slot 1 is a seven byte record that states the architecture twice over. Raw slot 1 too on every architecture
+ * but arch 10, which is why a reader that does not know the architecture yet looks there first; and the one slot a
+ * container built from nothing writes for itself.
+ */
 export const ARCH_RECORD_SLOT = 1;
 /**
  * Where arch 10 (Harmony 890 and 895) keeps it instead, because it has no base slot 0.
@@ -253,7 +257,19 @@ export class KeyRecord {
   }
 }
 
-/** Base slot 10 is a table of addresses of action lists. `docs/findings.md` section 17. */
+/**
+ * Base slot 0, the name tree: the frame behind the `0xFEED` cookie. Raw slot 0 too on every architecture that has
+ * one, and arch 10 (Harmony 890 and 895) has none.
+ */
+export const NAME_TREE_SLOT = 0;
+/** Base slot 5, the infrared table, whose reader is `infrared/ir.ts`. */
+export const IR_TABLE_SLOT = 5;
+/** Base slot 7, the image table, the font sets `screens/font.ts` reads. */
+export const IMAGE_TABLE_SLOT = 7;
+/**
+ * Base slot 10 is a table of addresses of action lists, and everything that runs points at one of its lists.
+ * `docs/findings.md` section 17.
+ */
 export const ACTION_LIST_TABLE_SLOT = 10;
 /**
  * Base slot 8, the key press bindings, whose section opens with one ordinary action list.
@@ -492,6 +508,14 @@ export class Container {
    * in the same six slots per architecture across the corpus and in no others.
    *
    * Returns undefined when the section is not this shape, or when there is no blob to read.
+   *
+   * **A section that states its own form is never recognised by its length**: raw slot 0 where it reads as the name
+   * tree's frame, `frameLength`. A frame opens with `0xED`, 237, and a tree of 710 bytes makes a section of 712,
+   * which is one count byte and 237 pointers exactly. A Harmony 650 setup of three devices and one activity met
+   * that length part way through its build: the census then took the tree for a table, a relocation rewrote three
+   * bytes of it that happened to read as an address above the insertion, the frame's length among them, and the
+   * next step found no name tree. The cookie and the terminator it validates say what the section is, and the
+   * length agreeing with a count is chance.
    */
   pointerArray(slot: number): number[] | undefined {
     return this.pointerArrayAt(slot)?.values;
@@ -514,6 +538,10 @@ export class Container {
     if (length === undefined || section === undefined || this.blob.length === 0) return undefined;
     const off = this.blobOffsetOf(section.address);
     if (off === undefined) return undefined;
+    // The name tree's frame is no table whatever its length comes to, `pointerArray` says why. `frameLength` is read
+    // off raw slot 0 alone and only where the cookie and the terminator both hold, so on an architecture whose raw
+    // slot 0 is something else it is undefined and this passes.
+    if (slot === 0 && this.frameLength !== undefined) return undefined;
     // A table with no entry is its count alone, zero, and only a caller that knows the section is a table
     // may take it as one: 222 sections of one or two zero bytes over the lab's 153 containers are not
     // tables, or not known to be, while a configuration with no device holds an empty infrared table, section 376.

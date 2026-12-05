@@ -4,9 +4,8 @@ The FreeHarmony SDK is a set of TypeScript libraries for building an application
 remotes without Logitech's service: it creates and changes the setup of a remote, says what every key will do,
 checks the setup, builds the files the remote runs from it, sends them to a remote and reads back what a remote
 holds. A sync runs against a pretend remote, which answers as a remote on the cable does, against the remotes on the
-libraries' own list, the ones its writes are proven on, and against a user's own Harmony One, 600, 650 or 700
-through a record the application takes of it first; that last has been run against stand ins for a remote and not
-yet on a remote itself. Everything else on this site is what those libraries are built on: how a Harmony works, what each model is,
+libraries' own list, the ones its writes are proven on, and against a user's own Harmony One, 600, 650, 665, 700, 300, 350 or Touch
+through a record the application takes of it first. Everything else on this site is what those libraries are built on: how a Harmony works, what each model is,
 and how its files and its cable work.
 
 An application holds one **document** per remote: plain data, the same shape for every model, that goes to disk and

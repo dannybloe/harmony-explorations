@@ -4,6 +4,8 @@
  * `archSlot`. Re-exported whole by `gspm.ts`, so every name keeps its path.
  */
 import { GspmError } from './gspm.ts';
+// A type only: `gspm.ts` re-exports this module whole, and a type import is erased, so it closes no cycle.
+import type { Container } from './gspm.ts';
 
 /**
  * The pointer table is one table across architectures, with per architecture insertions rather
@@ -218,4 +220,50 @@ export function archSlot(architecture: number, base: number): number {
     throw new GspmError(`architecture ${architecture} has no base slot ${base}`);
   }
   return slot;
+}
+
+/**
+ * **The raw slot a base slot sits at in `c`, or undefined where the container has no such section**: one that states
+ * no architecture, an architecture with no slot map or without that base slot, which `archSlot` refuses loudly, and
+ * a slot past the end of the container's own pointer table.
+ *
+ * **One copy, where five readers each kept their own**, and the copies differed in two ways. Three caught every
+ * error and two only `GspmError`: the narrow catch is kept, since `GspmError` is all `archSlot` throws and an error
+ * nobody expected should stay loud. Three bounded the answer by the pointer table and two did not: the bound is kept,
+ * since the two that lacked it, the tables' readers and the list census of the assembly, each go on to read
+ * `c.sections[slot]` and answer undefined for a section that is not there, which is the same answer one step later.
+ */
+export function rawSlotOf(c: Container, base: number): number | undefined {
+
+  if (c.architecture === undefined) return undefined;
+
+  let slot: number;
+
+  try {
+    slot = archSlot(c.architecture, base);
+  } catch (error) {
+    if (error instanceof GspmError) return undefined;
+    throw error;
+  }
+
+  return slot < c.sections.length ? slot : undefined;
+
+}
+
+/**
+ * Where a base slot's section starts in `c`'s bytes, or undefined where the container has no such section,
+ * `rawSlotOf`, where its pointer is NULL, or where it points outside the bytes.
+ */
+export function sectionStartOf(c: Container, base: number): number | undefined {
+
+  const slot = rawSlotOf(c, base);
+
+  if (slot === undefined) return undefined;
+
+  const section = c.sections[slot];
+
+  if (section === undefined || section.isNull) return undefined;
+
+  return c.blobOffsetOf(section.address);
+
 }

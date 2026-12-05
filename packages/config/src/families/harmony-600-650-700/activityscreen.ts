@@ -22,7 +22,7 @@ import {
   pageRecordDifference, partsDifference, wayBackKeyMap,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
-import { archSlot, Container, type Instruction, parse } from '../../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
   activities, ACTIVITY_STATE_NAME, activityBindings, activityNames, caseQueued, compilerCaseOrder, compilerTagOrder,
   ENTER_MODE,
@@ -38,7 +38,7 @@ import {
 import { handlerSets, modeRecords, modeTable, type TaggedEntry, taggedList } from '../../container/sections.ts';
 import { activityKeyedMaps, type ActivityMaps, nextActivityValue } from '../../shared/activities.ts';
 import { arch14Starts, type Arch14Starts } from './start.ts';
-import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts';
+import { ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
   activityMenus, appendValueMapCase, caseProgram, type ComposeActivityRowOptions, type ComposeActivityScreenOptions,
@@ -219,7 +219,7 @@ export function composeFourSlotActivityRow(
   // page puts the row on the top row, so two buttons either way.
   const scans = [...(FOUR_SLOT_ROWS[full ? 0 : layout.used] as readonly number[])];
   const rowLists = 2 * scans.length;
-  const actionSlot = archSlot(14, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(14, ACTION_LIST_TABLE_SLOT);
   const actionTable = c.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const rowList = actionTable.values.length;

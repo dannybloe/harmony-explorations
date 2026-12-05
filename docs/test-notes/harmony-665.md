@@ -9,8 +9,9 @@ this file is our unit only.
 
 A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
 write target since decision 56; one block of its own configuration was written back unchanged, then configurations of
-ours written whole, and last its own configuration as found put back, below. **It holds that configuration now, and
-its adoption record in the lab no longer matches it**, the last section. Its application 0.5 is read, below, and its cache
+ours written whole, its own configuration as found put back, and since then learned codes and tuned commands synced through
+its record, below. **It holds the tuned test setup now, and its adoption record is the one the last sync returned**, the
+last section. Its application 0.5 is read, below, and its cache
 drop and restart are the builds' already written on, so the configuration writer names the Harmony 665 on 0.5 and the
 unit as `h665`, and the block rehearsal names it too, both comparing against its configuration region read, below.
 Its identity record is `h665` in the lab's `units/`, and the two GUIDs live only in `units/h665.txt`.
@@ -304,8 +305,8 @@ byte, so everything from `0x030000` to the top of the part is what it was before
 
 **The adoption record no longer matches the remote.** The lab's `adopted/h665.json` was moved on by the combined
 sync and states that document's region, `h665_combined_on` byte for byte, and this write went around it: its copy
-differs from what the remote holds in the 14 blocks this write changed. The unit is to be adopted again, `adopt-remote.ts --unit h665 --force`, before the
-next write through the door.
+differs from what the remote holds in the 14 blocks this write changed. The unit was adopted again, `adopt-remote.ts --unit h665 --force`, before the
+next write through the door, in the section after the next.
 
 ## The activity keys a person chose, 26 November 2026
 

@@ -38,7 +38,8 @@ and a Harmony Elite with its Harmony Hub.
   each of them has run a configuration we built ourselves from scratch, without copying anything from a
   Logitech file.
   The Harmony 665 runs on the same platform as the 600, 650 and 700, with a firmware version of its own, 0.5;
-  we have read its configuration and its memory and not written it.
+  we have read its configuration and its memory, it has run a configuration we built ourselves, written through the
+  record taken of its configuration, and its own configuration has been put back.
 * The Harmony 525 can be read completely, and we have written its own configuration back to it. Logitech
   no longer builds configurations for this model at all. The Harmony 515 and 555 run on the same platform, each
   with firmware of its own; we have read their configurations and firmware and written neither yet.

@@ -12,10 +12,13 @@
  * original does not return. The byte accounting needs it and the decoder is the only place that
  * can produce it without a second copy of the encoding rules.
  */
-import { Container, GspmError, archSlot } from '../container/gspm.ts';
+import { Container, GspmError, IMAGE_TABLE_SLOT, archSlot } from '../container/gspm.ts';
 import { u16, u24, u8 } from '../support/bytes.ts';
 
-export const IMAGE_TABLE_SLOT = 7;
+// The image table's base slot is the container's one name for it, `container/gspm.ts`, handed on from here, the
+// table's reader, which is where the tests of the fonts take it from.
+export { IMAGE_TABLE_SLOT };
+
 export const IMAGE_SET_HEADER = 3;
 export const IMAGE_END = 0x00;
 export const IMAGE_SKIP = 0x80;

@@ -105,8 +105,9 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
 * `bcdDevice` as the bus reports it on the 650 and 700[^unchecked].
 * Learning a code on a unit on the Harmony 650's 0.4 or the Harmony 700's 2.5, the two builds the rail names that no
   learn has run on, [below](#learning-a-code)[^unchecked].
-* The settings read and write sent to a 650, 665 or 700: read in their builds' firmware and sent to a Harmony 600
-  alone[^unchecked].
+* The settings read and write sent to a 650 or a 665: read in their builds' firmware and not sent to either. Sent to a
+  Harmony 600 on 0.2 and to a Harmony 700 on 2.8, where a saved delay was cleared and the store read back as
+  predicted[^r-700-settings-clear][^unchecked].
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent[^unchecked].
 * `WRITE_MISC` selector `0x0A` on a remote. What is measured is the screen of a Harmony 650 changing to the
@@ -417,3 +418,4 @@ once[^r-client-learn-66][^t-learn].
 [^s357]: Measured in configurations. [Section 357](../../../docs/findings.md#s357)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)
+[^r-700-settings-clear]: Measured on a unit. A Harmony 700 on 2.8 with a power on delay saved through its delay fixing menu: the settings store read, four records of `0xFF` appended by the write for the slot, the store read back equal to the store predicted from the write on every byte, the remote's own lookup answering `0xFF` for the four settings, and a fresh read showing no saved delay.

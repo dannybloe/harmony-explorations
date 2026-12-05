@@ -7,12 +7,12 @@
 import type { DelayDefaults, SendShape } from '../families/family.ts';
 import { u24 } from '../support/bytes.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, Container, parse } from '../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, parse } from '../container/gspm.ts';
 import { DEVICE_QUANTITY_DEFAULT } from '../inventory/inventory.ts';
 import { relocate } from '../edit/relocate.ts';
 import { ACTION_LIST_INDEX_OPCODE, STATE_RECORD_HEADER, STATE_VALUE_LENGTH } from '../container/sections.ts';
 import {
-  ACTION_TABLE_SLOT, appendNarrowStateVariable, ComposeError, deviceNameRefusal, nameOfLabel, restamped,
+  appendNarrowStateVariable, ComposeError, deviceNameRefusal, nameOfLabel, restamped,
 } from './core.ts';
 import { appendTableEntries, type ComposeCommand, composeIrGroup, type ComposePowerStep, fillIrGroup } from './infrared.ts';
 
@@ -308,7 +308,7 @@ export function composeDeviceFor(
   const deviceSends = shape.device(parse(group.bytes), group.group, device, delayDefaults);
   let current = deviceSends.container;
 
-  const actionSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   const actionTable = current.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   // Each list is `u8 count` and three bytes per instruction. Every record gets a send list, the power

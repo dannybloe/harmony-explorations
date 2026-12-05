@@ -24,7 +24,7 @@
  */
 import type { Container } from '../../container/gspm.ts';
 import type { ContainerPiece, PieceRef } from '../../assembly/frame.ts';
-import { countedTable, layOutContainer } from '../../assembly/frame.ts';
+import { countedTable, densePieces, layOutContainer } from '../../assembly/frame.ts';
 import { placePieces } from '../../assembly/placer.ts';
 import { encodeGlyph } from '../../screens/font.ts';
 import {
@@ -714,16 +714,8 @@ function emptyScreenRecords(
   }, spelling);
 }
 
-/** The pieces of a table numbered from 0, refused where an index has nothing. */
-function dense(what: string, byIndex: ReadonlyMap<number, ContainerPiece>): ContainerPiece[] {
-  const out: ContainerPiece[] = [];
-  for (let k = 0; k < byIndex.size; k += 1) {
-    const one = byIndex.get(k);
-    if (one === undefined) throw new EmptyConfigurationError(`${what} ${k} has nothing, and its table names every index below its count`);
-    out.push(one);
-  }
-  return out;
-}
+/** What a table numbered with a gap is refused with: this builder's own error, which `densePieces` throws for it. */
+const refusedTable = (message: string): Error => new EmptyConfigurationError(message);
 
 /** Options for the whole empty configuration: the skeleton's, the family's settings and its look. */
 export interface EmptyConfigurationOptions extends EmptyOptions {
@@ -800,8 +792,16 @@ export function buildEmptyConfiguration(options: EmptyConfigurationOptions): Emp
     entriesOf[k]!,
   ]);
 
-  const listPieces = dense('action list', lists);
-  const sets = dense('base slot 9 entry', wiring.entries);
+  const listPieces = densePieces(
+    'action list',
+    lists,
+    refusedTable,
+  );
+  const sets = densePieces(
+    'base slot 9 entry',
+    wiring.entries,
+    refusedTable,
+  );
   const programs = [cornerPieces[0]!, ...numbered.programs];
   const tables: (ContainerPiece | undefined)[] = new Array(20).fill(undefined);
   tables[0] = states.nameTree;

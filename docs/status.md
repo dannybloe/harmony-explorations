@@ -164,7 +164,7 @@ and step 3 is done as far as the firmware can take it. **This section is a statu
 summary of what is known**: that is [the reference](../reference/README.md), and the arguments are
 `docs/findings.md`'s 436<!--fact:findings_sections--> sections. Section numbers below are the pointer into them.
 
-**The read path works, and flash has been written on five units**, the first in section 222:
+**The read path works, and flash has been written on eight units**, the first in section 222:
 one 64 KiB block of the spare Harmony One's own configuration, erased and put back unchanged on 30
 August 2026, verified over the block and over the whole configuration. This said "one write has been
 performed" long after it stopped being true; the spare Harmony One, the Harmony 525 and the Harmony 650
@@ -174,12 +174,12 @@ installed by its own safe mode image, section 297, which is the one write outsid
 region, decision 18, and then had one configuration block written back unchanged, section 300, and its Denon's power on delay
 raised and put back, section 301, the change heard by an infrared receiver both ways; and the Harmony
 600 had one configuration block written back unchanged after a full backup, section 302, and its KPN box's power on
-delay raised and put back, section 303, which landed and was overridden by a delay saved on the remote. `GET_VERSION`, `READ_MISC`
+delay raised and put back, section 303, which landed and was overridden by a delay saved on the remote; the Harmony 665 and both bench Harmony 885s have been written since, `docs/test-notes/harmony-665.md` and `docs/test-notes/harmony-885.md`. `GET_VERSION`, `READ_MISC`
 and `READ_FLASH` run from our own host code on both bench architectures, a config read matches each
 unit's lab dump byte for byte, and the four remotes this library could open when this sentence was written are fully read and verified
 against their backups: user config, application firmware, safe mode, and the internal pages where the architecture
 serves them, no differences. What is
-verified is that each backup is faithful; **restoring from one has never been tried.**
+verified is that each backup is faithful; **restoring firmware or an internal page from one has never been tried**, while a configuration has been restored from its backup: the Harmony 665's own, as found, was put back whole, `docs/test-notes/harmony-665.md`.
 
 **The file based family is written too, through its own railed path**, decision 26: the bench Harmony 300 and 350
 take a whole configuration as a file, `/cfg/usercfg`, and each has been given its own back after other files. As of
@@ -196,7 +196,7 @@ application calls, read back identical and heard on the infrared monitor; throug
 empty configuration and a bench document that left an input alone and stated a device screen, heard as well, and last
 its own configuration as found was put back, `docs/test-notes/harmony-665.md`.
 
-**The Harmony Touch is described from its own reading, thirty five syncs of ours have run on it, thirty three committed, twenty of them changing what it does and one more delivering a set built from a recipe that nobody has heard it play, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
+**The Harmony Touch is described from its own reading, sixty five syncs of ours have run on it, sixty three committed, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
 is Logitech's documents rather than a file, fetched by the remote through the computer during a sync, and both
 directions of a sync are recorded, `packages/usb/test/touch/touch-sync-both-ways.test.ts`. The documents are described
 field by field in [its platform pages](../reference/architectures/harmony-touch/README.md) and read by the codec,
@@ -280,7 +280,12 @@ and all five code families of our definitions, the first time the remote played 
 families; the other nine tests were left out by decision, since what the set changes against 8.6 is its definitions
 and records, not which code sits under which key. A band at the foot of every screen was consistent with our
 background. The put back delivered the remote's own six, `packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts`. With it
-`todo/done/todo-touch.md` is done.
+`todo/done/todo-touch.md` is done. Since then the unit has been adopted through a record holding its six documents and
+its three favourites documents read back, synced through that record with the account taken from it, a set of
+Logitech's taken over from the record and synced, a code learned off another remote delivered and heard, held and not
+held, and its screens set to Dutch, all in `docs/test-notes/harmony-touch.md`. The sync count above is those syncs
+counted by hand from the test notes: every run of `touch-sync.ts` that answered requests and finished, an adoption's
+sync that changes nothing included, and no read back, take up or learn.
 
 ## What is still open
 
@@ -375,8 +380,8 @@ every one.*
   **There is a second route that needs no write**,
   section 123: the 525 implements infrared learning, so pointing the original equipment's own remote
   at it and matching the capture against the class 5 records section 82 read names the command, and
-  the config already binds a scan code to it. `0x70` is still a command that changes a remote's
-  state rather than reading it, so `READ_ONLY_COMMANDS` refuses it and nothing here has sent one. **The refusal is that allow list and not the write flag**, which this said until 29 August 2026: no method sends `0x70`, no rail mentions it, and `HARMONY_ENABLE_WRITES=1` would enable nothing, so whoever implements learning has to add the command, its classification and a rail rather than lift a switch. Neither of Logitech's own applications has
+  the config already binds a scan code to it. `0x70` is a command that changes a remote's
+  state rather than reading it, so `READ_ONLY_COMMANDS` refuses it. **The refusal is that allow list and not the write flag**, which this said until 29 August 2026. Learning has its own rail since decision 61 (a learn session's own switches and rail): `assertLearnAllowed` and `HARMONY_LEARN=1` on top of the write flag, and a learn has run on the bench Harmony 650, 600, 700 and 665, the spare Harmony One, the Harmony 350 and the Harmony Touch, `packages/usb/src/rails.ts`. Neither of Logitech's own applications has
   it either, checked on 9 August 2026: a host names buttons and the firmware resolves the name to
   hardware, so no host ever held the map. `reference/logitech/service.md`.
   **Arch 9 sits below both and needs no census**, section 89: the 525 senses on a single line like
@@ -470,8 +475,8 @@ number to recompute. Answered entries are corrected in place below rather than d
   the rhythm table, sections 157 to 169, and the block spelling matches Logitech's own generator byte
   for byte, section 174. What learning still needs is the tail shape, section 152; the storage class
   is class 1, the one class whose player reads durations. And a capture to turn into timings: the
-  session per model is read, `reference/usb-protocol/commands.md` and `file-protocol.md`, and
-  nothing sends it.
+  session per model is read, `reference/usb-protocol/commands.md` and `file-protocol.md`, and a learned code
+  has been built and sent on the Harmony 665 and others, so what is left is the encoder's tail shape above.
 * Activity semantics. **Closed**: the accumulator machine is read, section 34, the screen
   interpreter is read, section 40, and a binding table entry is an activity's handler set in the four
   hop chain that starts it, sections 120 and 121, all fifty activities named.

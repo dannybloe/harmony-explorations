@@ -62,6 +62,10 @@ import { canonicalJson } from '../container/ourrecord.ts';
 import { familyOfModel } from '../families/registry.ts';
 import { sha256Hex } from '../support/bytes.ts';
 import { NotBuiltError } from '../support/contract.ts';
+import { copyOf } from '../support/copy.ts';
+// What the toolkit's changes and these share, one copy of each: a device by its id, a changed document checked and
+// of its own, and the definition kept of a device fetched.
+import { deviceOf, finished, keptDefinition } from './changes.ts';
 import {
   catalogueEntryOf,
   CODE_FROM_A_CONFIGURATION,
@@ -308,7 +312,7 @@ export function open(json: unknown): Entry {
 
   validEntry(json as Entry);
 
-  return plain(json as Entry);
+  return copyOf(json as Entry);
 
 }
 
@@ -479,7 +483,7 @@ export function putOnShelf(
     ...(layouts === undefined ? {} : { layouts }),
   };
 
-  return { entry: plain(entry), document: noting(document, device, entry) };
+  return { entry: copyOf(entry), document: noting(document, device, entry) };
 
 }
 
@@ -560,7 +564,7 @@ export function fromCatalogue(carried: CarriedDevice, options: { readonly name?:
 
   const content: EntryDevice = {
     device: carried.entry,
-    definition: definitionFrom(carried),
+    definition: keptDefinition(carried),
   };
   const protocols = protocolsOf(content, carried.protocols);
   const stated = (key: 'manufacturer' | 'model'): string => (typeof record[key] === 'string' ? record[key] : '');
@@ -577,18 +581,8 @@ export function fromCatalogue(carried: CarriedDevice, options: { readonly name?:
 
   validEntry(entry);
 
-  return plain(entry);
+  return copyOf(entry);
 
-}
-
-/** The definition an entry keeps of a device a catalogue fetched: its record, commands, source and release. */
-function definitionFrom(carried: CarriedDevice): RecipeDefinition {
-  return {
-    record: carried.definition.record,
-    commands: carried.definition.commands,
-    source: carried.source,
-    ...(carried.release === undefined ? {} : { release: carried.release }),
-  };
 }
 
 /**
@@ -659,11 +653,11 @@ export function takeFromSource(entry: Entry, carried: CarriedDevice): Entry {
     throw new RecipeError(`${entry.name} is ${entry.device.device} in the catalogue, and what was fetched is ${String(carried?.entry)}: another catalogue device is another entry`);
   }
 
-  const content: EntryDevice = { ...entry.device, definition: definitionFrom(carried) };
+  const content: EntryDevice = { ...entry.device, definition: keptDefinition(carried) };
   const protocols = protocolsOf(content, [...carried.protocols, ...entry.protocols]
     .filter((one, at, all) => all.findIndex((other) => other['name'] === one['name']) === at));
 
-  return plain({
+  return copyOf({
     ...entry,
     version: fingerprint(content, protocols, entry.layouts),
     device: content,
@@ -690,7 +684,7 @@ export const SOURCE_NAME = 'library';
  */
 export function shelfSource(entries: readonly Entry[]): DeviceSource {
 
-  const held = entries.map((entry) => plain(entry));
+  const held = entries.map((entry) => copyOf(entry));
 
   return {
     name: SOURCE_NAME,
@@ -790,7 +784,7 @@ export function duplicate(entry: Entry, name: string): Entry {
 
   validEntry(entry);
 
-  return plain({
+  return copyOf({
     ...entry,
     id: newEntryId(),
     name: named(name),
@@ -808,7 +802,7 @@ export function rename(entry: Entry, name: string): Entry {
 
   validEntry(entry);
 
-  return plain({ ...entry, name: named(name) });
+  return copyOf({ ...entry, name: named(name) });
 
 }
 
@@ -1889,17 +1883,6 @@ function sharesCodes(mine: Side, theirs: Side): boolean {
 // Helpers
 // ---------------------------------------------------------------------------------------------------
 
-/** A document's device by its id, or the refusal naming the id. */
-function deviceOf(document: Recipe, device: DeviceId): RecipeDevice {
-
-  const found = document.devices.find((one) => one.id === device);
-
-  if (found === undefined) throw new ChangeRefused('unknown', { kind: 'device', device }, `the document holds no device ${String(device)}`);
-
-  return found;
-
-}
-
 /** Refuse an entry that does not check, naming its first problem, at `place`. */
 function valid(entry: Entry, place: Place): void {
 
@@ -1957,25 +1940,6 @@ function named(name: string): string {
 
   return name;
 
-}
-
-/** A changed document read as the toolkit reads one, refused at `place` in the reader's words where it does not read. */
-function finished(next: Recipe, place: Place): Recipe {
-
-  try {
-    readRecipe(next);
-  } catch (error) {
-    if (error instanceof RecipeError) throw new ChangeRefused('invalid', place, error.message);
-    throw error;
-  }
-
-  return plain(next);
-
-}
-
-/** A copy of plain data, sharing nothing with the value given. */
-function plain<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
 }
 
 /**

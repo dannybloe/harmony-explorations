@@ -8,7 +8,9 @@
 import { STATE_WRITE_BASE, stateVariableSite } from '../container/actions.ts';
 import { u16 as u16le, u24 } from '../support/bytes.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, Container, parse, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '../container/gspm.ts';
+import {
+  ACTION_LIST_TABLE_SLOT, archSlot, Container, NAME_TREE_SLOT, parse, TRAILER_CHECKSUM_OFFSET, trailerChecksum,
+} from '../container/gspm.ts';
 import { deviceIds, firmwareStateVariableMax, stateVariables } from '../inventory/inventory.ts';
 import { relocate } from '../edit/relocate.ts';
 import { SCREEN_END, SCREEN_QUEUE_INSTRUCTION, screenProgram } from '../screens/screen.ts';
@@ -29,9 +31,6 @@ import {
 import { ComposeError } from '../support/refusal.ts';
 
 export { ComposeError };
-
-/** The action list table's base slot, whose lists are what everything that runs points at. */
-export const ACTION_TABLE_SLOT = 10;
 
 /** One past the highest variable a state write can name: the index is the opcode's low seven bits,
  *  `actions.ts`, so 128 is where the write becomes an instruction of a different band. */
@@ -106,7 +105,7 @@ export function renumberStateVariables(c: Container, from: number, by: 1 | -1 = 
   // The action lists. `actionLists` gives the parsed instructions and `actionListSites` gives the
   // matching offsets, both off the same pointer table, so the two are index for index.
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
-  const listTable = c.pointerArrayAt(archSlot(c.architecture, ACTION_TABLE_SLOT));
+  const listTable = c.pointerArrayAt(archSlot(c.architecture, ACTION_LIST_TABLE_SLOT));
   const lists = c.actionLists();
   if (listTable === undefined || lists === undefined) {
     throw new ComposeError('base slot 10 does not read as lists');
@@ -257,7 +256,7 @@ export function nameOfLabel(label: string): string {
  */
 export function appendNameNode(c: Container, name: string, variable: number): Uint8Array {
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
-  const treeSection = c.sections[archSlot(c.architecture, 0)];
+  const treeSection = c.sections[archSlot(c.architecture, NAME_TREE_SLOT)];
   if (treeSection === undefined || c.frameLength === undefined) {
     throw new ComposeError('the container has no name tree to put the label in');
   }
@@ -380,7 +379,7 @@ export function appendActionLists(
   c: Container, bodies: readonly (readonly [number, number])[][], at?: number,
 ): { bytes: Uint8Array; first: number } {
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
-  const slot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const slot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   const table = c.pointerArrayAt(slot);
   if (table === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const writers = bodies.map((body) => {

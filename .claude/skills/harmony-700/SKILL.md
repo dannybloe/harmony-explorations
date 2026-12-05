@@ -90,8 +90,14 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: the 700 once, `docs/test-notes/harmony-700.md`, "Adopted and written through its record"; after it the
+Done so far: adopted and written through its record, then more syncs, a learn and a saved delay cleared over USB on 2.8; the end of `docs/test-notes/harmony-700.md` says what it holds now. After the first write the
 remote stopped answering on the cable until it was restarted off the cable, which that section records.
+
+**A delay the remote saved may override the configuration's.** Read the store with `read-settings.ts --product 0xc122`
+and clear a saved slot with `write-settings.ts --unit h700 --table 'power on' --key <key>`, read only without `--commit`;
+`--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The clear ran on the bench 700 on 2.8 and the
+store read back as predicted, `docs/test-notes/harmony-700.md`, "A saved delay cleared over USB". The rail is
+`assertSettingsWriteAllowed` and names the builds 0.2, 0.4, 0.5 and 2.8, so the 700's 2.5 is refused.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first.

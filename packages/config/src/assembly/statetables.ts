@@ -69,7 +69,9 @@
  * Read only towards hardware, like everything in this package. The result is pieces in memory.
  */
 import { Writer } from '../container/emit.ts';
-import { CLOCK_FIELD_COUNT, FRAME_COOKIE, FRAME_END, actionListBytes, clockRecordFields } from '../container/gspm.ts';
+import {
+  CLOCK_FIELD_COUNT, FRAME_COOKIE, FRAME_END, NAME_TREE_SLOT, actionListBytes, clockRecordFields,
+} from '../container/gspm.ts';
 import { u16, u24, u8 } from '../support/bytes.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef, SectionPlacement } from './frame.ts';
 import { compilerCaseOrder } from '../inventory/inventory.ts';
@@ -94,9 +96,6 @@ import { VALUE_MAP_KEY_WIDTH, VALUE_MAP_RANGE_BYTES, VALUE_MAP_SLOT } from '../c
 
 /** A refusal, named so a caller can tell a bad description from a bug. */
 export class StateTablesError extends Error {}
-
-/** Base slot 0, the name tree. */
-export const NAME_TREE_SLOT = 0;
 
 /**
  * What a family's state tables hold that another family's do not, which `buildStateTables` and

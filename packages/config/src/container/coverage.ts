@@ -26,10 +26,10 @@
  */
 import { BINDING_SLOT, CLOCK_RECORD_LENGTH, CLOCK_SECTION_LENGTH, Container,
   EMPTY_FRAME_LENGTH, FRAME_END_LENGTH, INSTRUCTION_LENGTH, SECTION_ITEM_SIZE, SECTION_TABLE_OFFSET,
-  archRecordExtent, archSlot }
+  archRecordExtent }
   from './gspm.ts';
 import { fontSets, glyphs } from '../screens/font.ts';
-import { SLOT_MAPS } from './slots.ts';
+import { rawSlotOf, SLOT_MAPS } from './slots.ts';
 import { type BytesMemo, memoOverBytes } from './memo.ts';
 import {
   PICTURE_BANK_BIAS,
@@ -234,15 +234,7 @@ function readClaims(c: Container, refusals: string[]): Claim[] {
     add(c.markerOffset + 4, keyRecord.length, 'key-table');
   }
 
-  const slot = (base: number): number | undefined => {
-    if (c.architecture === undefined) return undefined;
-    try {
-      const s = archSlot(c.architecture, base);
-      return s < c.sections.length ? s : undefined;
-    } catch {
-      return undefined;
-    }
-  };
+  const slot = (base: number): number | undefined => rawSlotOf(c, base);
 
   // Slot 0 states its own length, which is what makes it the only section whose extent is read
   // rather than inferred. **The terminator sits outside that length**, so the frame is

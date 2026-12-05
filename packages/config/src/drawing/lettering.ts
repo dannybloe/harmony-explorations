@@ -29,7 +29,6 @@
  *
  * It sits apart from `fonttable.ts` because `text.ts` needs the alphabet and `fonttable.ts` needs `text.ts`.
  */
-import type { Glyph } from '../screens/font.ts';
 import { rgb565, rgbTo565 } from '../screens/png.ts';
 import { renderFace, type FaceSpec, type RenderedFace } from './typeface.ts';
 
@@ -370,14 +369,6 @@ function blendedRows(
     if (cover < 1 && (colour === inks.shadowed || colour === inks.plain)) return (colour & 0x1f) < 0x1f ? colour + 1 : colour - 1;
     return colour;
   }));
-}
-
-/** The glyph `letterRows` draws, as `glyphAt` would decode it, less the address and length it has none of yet. */
-export function letterGlyph(
-  face: LetterFace, character: string, lettering: Lettering, inks: LetterInks, background?: number,
-): Glyph {
-  const rows = letterRows(face, character, lettering, inks, background);
-  return { address: 0, width: rows[0]!.length, rows, length: 0 };
 }
 
 /**

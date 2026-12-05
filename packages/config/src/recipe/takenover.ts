@@ -2299,6 +2299,96 @@ function withNothingWhereUnbound(
 
 }
 
+/** What a key of the remote's map comes to in the document: nothing to state, left out and reported, or a command stated on a key. */
+type DeviceKeyVerdict =
+  | 'nothing-to-state'
+  | 'left-out'
+  | { readonly key: string; readonly command: string };
+
+/** What the walk over a device's own map is given, `withEachDeviceKey`. */
+interface DeviceKeyWalk {
+  readonly document: Recipe;
+  readonly device: TakeoverDevice;
+  /** The device's keys as read, which the caller has already told from a map not read. */
+  readonly keys: readonly TakeoverKey[];
+  readonly id: DeviceId;
+  readonly chosenOf: ReadonlyMap<number, Chosen>;
+  /** Where a key left out is reported, `device-key-left-out`. */
+  readonly left: TakeoverLeft[];
+  /**
+   * Whether a build gives the key the same already, and what to state where it does not: asked only for a key running
+   * one code of a device the document holds, `target`, that has a name for it there, `names`.
+   */
+  readonly judge: (key: TakeoverKey, target: Chosen, names: readonly string[]) => DeviceKeyVerdict;
+}
+
+/**
+ * **Each key of a device's own map, walked once for both ways a device's keys are stated**, `withDeviceKeys` and
+ * `withDeviceKeysStated`. What the two share is here: a key of a device's map runs one code, so a key the remote has
+ * run several is left out; a key sending to a device that was itself left out is passed over, said once already with
+ * that device; the names the document's device has for the code, `namesOfStep`, a key with none being left out; and
+ * the statement, `setKey`, a refusal of which leaves the key out too. What they differ in is whether a build gives the
+ * key the same already, which is the caller's to say, `judge`.
+ */
+function withEachDeviceKey(walk: DeviceKeyWalk): Recipe {
+
+  const {
+    device,
+    keys,
+    id,
+    chosenOf,
+    left,
+    judge,
+  } = walk;
+
+  let out = walk.document;
+
+  for (const key of keys) {
+
+    const leftOut = (): void => {
+      left.push({
+        left: 'device-key-left-out',
+        device: device.index,
+        scan: key.scan,
+        ...(key.key === undefined ? {} : { key: key.key }),
+      });
+    };
+
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
+
+    // A key of a device that was left out is said once already, with the device.
+    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
+
+    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
+
+    if (target === undefined || names.length === 0) {
+      leftOut();
+      continue;
+    }
+
+    const verdict = judge(key, target, names);
+
+    if (verdict === 'nothing-to-state') continue;
+
+    if (verdict === 'left-out') {
+      leftOut();
+      continue;
+    }
+
+    try {
+      out = setKey(out, { owner: { device: id }, key: verdict.key }, { device: target.id, command: verdict.command }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      leftOut();
+    }
+
+  }
+
+  return out;
+
+}
+
 /**
  * **A device's own map in device mode, stated in the document**: each key of the remote's map held against what a build
  * of the document gives the same key of the device, `keys` asked for the device, the way an activity's keys are,
@@ -2337,49 +2427,29 @@ function withDeviceKeys(
     return notCompared();
   }
 
-  let out = document;
+  // A key the model's device map has no place for, or one it does not build a choice on, is left out; a key the build
+  // gives this command already states nothing; any other states the first name the document's device has for the code.
+  const out = withEachDeviceKey({
+    document,
+    device,
+    keys: device.keys,
+    id,
+    chosenOf,
+    left,
+    judge: (key, target, names) => {
+      const answer = key.key === undefined ? undefined : answers.get(key.key);
 
-  for (const key of device.keys) {
+      if (answer === undefined || answer.why !== undefined) return 'left-out';
 
-    const leftOut = (): void => {
-      left.push({
-        left: 'device-key-left-out',
-        device: device.index,
-        scan: key.scan,
-        ...(key.key === undefined ? {} : { key: key.key }),
-      });
-    };
+      const built = answer.presses.find((one) => one.press === 'short')?.action;
+      const same = built !== undefined
+        && 'device' in built
+        && built.device === target.id
+        && names.includes(built.command);
 
-    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
-    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
-
-    // A key of a device that was left out is said once already, with the device.
-    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
-
-    const answer = key.key === undefined ? undefined : answers.get(key.key);
-    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
-
-    if (answer === undefined || answer.why !== undefined || target === undefined || names.length === 0) {
-      leftOut();
-      continue;
-    }
-
-    const built = answer.presses.find((one) => one.press === 'short')?.action;
-    const same = built !== undefined
-      && 'device' in built
-      && built.device === target.id
-      && names.includes(built.command);
-
-    if (same) continue;
-
-    try {
-      out = setKey(out, { owner: { device: id }, key: answer.key }, { device: target.id, command: names[0]! }).document;
-    } catch (error) {
-      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
-      leftOut();
-    }
-
-  }
+      return same ? 'nothing-to-state' : { key: answer.key, command: names[0]! };
+    },
+  });
 
   const sending = new Set(device.keys.flatMap((key) => (key.key === undefined ? [] : [key.key])));
 
@@ -2436,52 +2506,29 @@ function withDeviceKeysStated(
   // The command the build lays on each key of the family's table by name, the first of the key's the device has, as the
   // composers lay it, `deviceModeLayout`; a key outside the table keeps the one the takeover named.
   const table = family.kind === 'compiled' ? deviceModeLayout(commands, family.deviceModeKeys).keys : new Map<number, string>();
-  let out = document;
 
-  for (const key of device.keys) {
+  // A key sending the command the build lays on it by name, or the device's own toggle on its power key, states
+  // nothing; a key with no word on the printing is left out; any other states the laid command where the code has that
+  // name, and otherwise the first name the document's device has for the code.
+  let out = withEachDeviceKey({
+    document,
+    device,
+    keys: device.keys,
+    id,
+    chosenOf,
+    left,
+    judge: (key, target, names) => {
+      const self = target.id === id;
+      const command = key.command === undefined ? undefined : table.get(key.scan) ?? key.command;
+      const laid = command !== undefined && names.includes(command);
+      const power = key.command === undefined && names.some((name) => toggles.has(name));
 
-    const leftOut = (): void => {
-      left.push({
-        left: 'device-key-left-out',
-        device: device.index,
-        scan: key.scan,
-        ...(key.key === undefined ? {} : { key: key.key }),
-      });
-    };
+      if (self && (laid || power)) return 'nothing-to-state';
+      if (key.key === undefined) return 'left-out';
 
-    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
-    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
-
-    // A key of a device that was left out is said once already, with the device.
-    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
-
-    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
-
-    if (target === undefined || names.length === 0) {
-      leftOut();
-      continue;
-    }
-
-    const self = target.id === id;
-    const command = key.command === undefined ? undefined : table.get(key.scan) ?? key.command;
-    const laid = command !== undefined && names.includes(command);
-    const power = key.command === undefined && names.some((name) => toggles.has(name));
-
-    if (self && (laid || power)) continue;
-
-    if (key.key === undefined) {
-      leftOut();
-      continue;
-    }
-
-    try {
-      out = setKey(out, { owner: { device: id }, key: key.key }, { device: target.id, command: laid ? command : names[0]! }).document;
-    } catch (error) {
-      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
-      leftOut();
-    }
-
-  }
+      return { key: key.key, command: laid ? command : names[0]! };
+    },
+  });
 
   // The keys the remote leaves doing nothing that a build may bind, on a device of the catalogue or one kept with its
   // digits named from its favourites' number sender, by the word each has on the printing. A device given back as one

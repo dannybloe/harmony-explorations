@@ -14,7 +14,7 @@ import {
   fourSlotPageList, idleDeviceList, menuPageBytes, menuPageContent, menuPageParts, pageRecordDifference,
   partsDifference,
 } from './menus.ts';
-import { archSlot, Container, type Instruction, parse, SCAN_MASK } from '../../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, type Instruction, parse, SCAN_MASK } from '../../container/gspm.ts';
 import {
   caseQueued, compilerTagOrder, deviceListRowMode, deviceModeMarker,
   ENTER_MODE, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, MAP_VALUE_OPCODE,
@@ -27,7 +27,7 @@ import {
   type TaggedEntry, taggedList,
 } from '../../container/sections.ts';
 import { arch14Starts, type Arch14Starts, LOCATION_STATE_NAME } from './start.ts';
-import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts';
+import { ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import { ACTIVITY_MENU_MARKER_VALUE } from '../../shared/menus.ts';
 import { valueMaps } from '../../container/valuemap.ts';
@@ -357,7 +357,7 @@ export function composeActivityDeviceList(c: Container, activity: number): Compo
 
   // 1. The row lists, one per row on the pages and another per row on their pool copies, appended to
   // base slot 10 the way `composeFourSlotDeviceScreen` appends its own: page rows first, then the copies'.
-  const actionSlot = archSlot(c.architecture as number, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture as number, ACTION_LIST_TABLE_SLOT);
   const actionTable = c.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const rowList = actionTable.values.length;

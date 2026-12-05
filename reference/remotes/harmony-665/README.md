@@ -8,7 +8,9 @@ architecture 14,[^t-harmony-665] whose shared facts are stated once in
 
 **What has been measured on a unit is its identity, its configuration, its external flash and the processor's own
 flash**: what it reports on the cable, the model record of a configuration read off it, what its 2 MiB of flash hold,
-and its application.[^t-harmony-665]
+and its application.[^t-harmony-665] **A configuration built by this library from a document has also run on it**: written through
+the record taken of its configuration, it was heard sending what the document states, a command tuned with a repeat
+count, a held delay and pace or a hold among them.[^t-665-tuned-runs]
 **Its face is the [Harmony 700's](../harmony-700/README.md)** apart from the logo, by a person's comparison of the
 two,[^t-models] so its drawing is the 700's with its own model number, [keys.md](keys.md). **Its application, a 0.5
 build, is read out of the processor's own flash**, and holds the cache drop, the restart and the section seeker a
@@ -63,3 +65,4 @@ twin of it is known.[^unchecked]
 [^unchecked]: Not checked.
 [^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^t-665-tuned-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts)

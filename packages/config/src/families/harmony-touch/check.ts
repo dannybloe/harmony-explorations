@@ -751,7 +751,8 @@ export function readerRaises(documents: SyncDocuments): Finding[] {
  * The rule's name stays `screens raise` for all four: the fault is the same, a raise in the screens, and only
  * the cost differs, which each finding's message names.
  *
- * **And the labels, names and pictures chapter 8 composes**, refused wherever they raise even when the cost is
+ * **And the labels, names and pictures our own composers write** into a device, an activity and its screen and
+ * sequences, refused wherever they raise even when the cost is
  * one screen, since a set of ours should not break a screen either: a device's `Name`, a screen entry's
  * `TextOnRemote` and a sequence's `Name`. **The other screen raises are not refused**, each costing one screen,
  * one key or one timer, by choice; the lab note lists them and the reference names them as not refused.

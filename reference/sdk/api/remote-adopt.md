@@ -1,7 +1,9 @@
 # `@freeharmony-sdk/remote/adopt`
 
 <!-- introduction -->
-
+Adopting a user's own remote: its identity and its whole configuration read twice into a record the application keeps,
+a stored record read back, and whether a remote still holds what its record says. It reads only; a sync through the
+record is on [`@freeharmony-sdk/remote/write`](remote-write.md).
 <!-- /introduction -->
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->

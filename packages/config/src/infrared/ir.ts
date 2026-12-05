@@ -19,11 +19,10 @@
  * `irPulses` and this module's `irFrame` are gone; `irframe.ts` is the frame decoder and `index.ts`
  * exports it now, which it did not while a wrong function of the same name was exported from here.
  */
-import { Container, GspmError, archSlot } from '../container/gspm.ts';
+import { Container, GspmError, IR_TABLE_SLOT, archSlot } from '../container/gspm.ts';
 import type { Instruction } from '../container/gspm.ts';
 import { u16, u24, u8 } from '../support/bytes.ts';
 
-export const IR_TABLE_SLOT = 5;
 export const IR_POINTER_LENGTH = 3;
 /** Bytes from a record's start to the byte its pointer lands on, seven in all 2858 records. */
 export const IR_RECORD_POINTER_BIAS = 7;
@@ -83,7 +82,6 @@ export const IR_GROUP_COUNT_AT = 11;
    * fallback when `irHeaderLength` cannot answer, and every other caller reads the count.
    */
 export const IR_HEADER_LENGTH = IR_HEADER_BASE + IR_HEADER_GROUP;
-export const IR_BLOCK_POINTERS = [12, 15];
 export const IR_BLOCK_TERMINATOR = 0;
 /** Bounds the walk so a record of an undecoded class runs off the end rather than to the end. */
 export const IR_BLOCK_LIMIT = 8192;

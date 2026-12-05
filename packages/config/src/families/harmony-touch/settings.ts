@@ -62,6 +62,7 @@
 import type { FamilySetting, FamilySettings } from '../settings.ts';
 import type { RecipeSetting } from '../../recipe/recipe.ts';
 import { contrastWithWhite, WHITE_TEXT_CONTRAST } from '../../support/colour.ts';
+import { copyOf } from '../../support/copy.ts';
 import { ComposeRefusal } from './compose.ts';
 import type { Context, Settings } from './documents.ts';
 
@@ -122,7 +123,6 @@ const refuse = (message: string): never => {
   throw new ComposeRefusal(message);
 };
 
-const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /**
@@ -138,7 +138,7 @@ export function composeTouchSettings(description: OwnSettings, held: Settings): 
   if (!isObject(held) || !Array.isArray(held.Settings)) refuse('the Settings the remote holds states no list of rows');
   const names = Object.keys(description.values ?? {});
   if (names.length === 0) refuse('the description changes no row');
-  const out = copy(held) as Settings & { Settings: { Name?: unknown; Values?: unknown }[] };
+  const out = copyOf(held) as Settings & { Settings: { Name?: unknown; Values?: unknown }[] };
   for (const name of names) {
     const value = description.values[name];
     if (NOT_COMPOSED[name] !== undefined) refuse(`${name} is not changed here: ${NOT_COMPOSED[name]}`);
@@ -169,7 +169,13 @@ export function composeTouchSettings(description: OwnSettings, held: Settings): 
  */
 export function describeTouchContext(held: Context): OwnContext {
   if (!isObject(held)) refuse('the Context the remote holds is not a JSON object');
-  return Object.fromEntries(CONTEXT_FIELDS_READ.map((f) => [f, copy((held as Record<string, unknown>)[f] ?? null)])) as OwnContext;
+
+  const fields = Object.fromEntries(CONTEXT_FIELDS_READ.map((f) => {
+    return [f, copyOf((held as Record<string, unknown>)[f] ?? null)];
+  }));
+
+  return fields as OwnContext;
+
 }
 
 /**
@@ -214,8 +220,19 @@ export function composeTouchContext(description: OwnContext, held: Context): Con
 
   // The held document's own order, the seven replaced where they stand and appended where it lacks one.
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(h)) out[k] = (CONTEXT_FIELDS_READ as readonly string[]).includes(k) ? copy(description[k as ContextFieldRead]) : copy(v);
-  for (const f of CONTEXT_FIELDS_READ) if (!(f in out)) out[f] = copy(description[f]);
+
+  for (const [k, v] of Object.entries(h)) {
+    const read = (CONTEXT_FIELDS_READ as readonly string[]).includes(k);
+
+    out[k] = read ? copyOf(description[k as ContextFieldRead]) : copyOf(v);
+  }
+
+  for (const f of CONTEXT_FIELDS_READ) {
+    if (!(f in out)) {
+      out[f] = copyOf(description[f]);
+    }
+  }
+
   return out as Context;
 }
 

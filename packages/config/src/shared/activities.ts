@@ -12,7 +12,9 @@ import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { u24 } from '../support/bytes.ts';
 import { applyEdits } from '../edit/edit.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, Container, type Instruction, parse, SCAN_MASK } from '../container/gspm.ts';
+import {
+  ACTION_LIST_TABLE_SLOT, archSlot, Container, type Instruction, NAME_TREE_SLOT, parse, SCAN_MASK,
+} from '../container/gspm.ts';
 import {
   activities, ACTIVITY_STATE_NAME, caseQueued, devices, deviceVariables, ENTER_MODE, firmwareStateVariableMax,
   infraredGroupsPerList, INPUT_PROPERTY, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, MAP_VALUE_OPCODE, POWER_PROPERTY,
@@ -24,7 +26,7 @@ import {
   modeRecords, nameNodes, stateTable, taggedList,
 } from '../container/sections.ts';
 import {
-  ACTION_TABLE_SLOT, activityNameRefusal, ComposeError, HANDLER_TAG_RESUME, restamped, STATE_WRITE_LIMIT,
+  activityNameRefusal, ComposeError, HANDLER_TAG_RESUME, restamped, STATE_WRITE_LIMIT,
 } from './core.ts';
 import { appendTableEntries } from './infrared.ts';
 import { valueMaps } from '../container/valuemap.ts';
@@ -364,7 +366,7 @@ export function composeActivityFor(
   // otherwise report a device value as the activity. The select list is one instruction and is
   // what a menu row runs.
   let current = c;
-  const actionSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   const actionTable = current.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const firstList = actionTable.values.length;
@@ -540,7 +542,7 @@ export function composeActivityFor(
   // this is a relocation and not another poke.
   const node = (nameNodes(current) ?? [])
     .find((one: NameNode) => one.name.startsWith(ACTIVITY_STATE_NAME));
-  const treeSection = current.sections[archSlot(c.architecture, 0)];
+  const treeSection = current.sections[archSlot(c.architecture, NAME_TREE_SLOT)];
   if (node === undefined || treeSection === undefined || current.frameLength === undefined) {
     throw new ComposeError('the container has no name tree to state the activity count in');
   }

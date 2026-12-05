@@ -33,9 +33,9 @@
 import { joinedGaps } from '../catalogue/archive.ts';
 import { hexOf, u24 } from '../support/bytes.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, Container, parse } from '../container/gspm.ts';
+import { archSlot, Container, IR_TABLE_SLOT, parse } from '../container/gspm.ts';
 import {
-  IR_BLOCK_LIMIT, IR_CLASS_STREAM, IR_POINTERS_PER_GROUP, IR_PULSE_MAX, IR_TABLE_SLOT, irBuildBlock, irBuildRecord, irGroups,
+  IR_BLOCK_LIMIT, IR_CLASS_STREAM, IR_POINTERS_PER_GROUP, IR_PULSE_MAX, irBuildBlock, irBuildRecord, irGroups,
   type IrPulse,
 } from '../infrared/ir.ts';
 import { type Pulse } from '../infrared/irframe.ts';

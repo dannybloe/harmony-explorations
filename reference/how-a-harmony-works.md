@@ -284,7 +284,8 @@ is running, and a device page has none of its own.
   The Help key's own "Select device" screen is a further list of devices, reached only from Help,
   [the compiler page](architectures/harmony-600-650-700/compiler.md).
 
-The evidence is on the Harmony 600, 650 and 700, and **not checked on any other model**. On thirteen of
+The evidence is on the Harmony 600, 650 and 700, and **not checked on any other model but the Harmony One**, whose
+activity help, built from a document, was pressed through question for question and code for code as the build predicts[^t-one-activity-help-runs]. On thirteen of
 Logitech's configurations for them every activity and the nothing running state bind Help, and none of 83
 device modes does[^s333]; the firmware's key walk sends a press from a device page down to the running
 entry[^s333b]. On a Harmony 650, Help on a device page with nothing running resent power off to the
@@ -334,3 +335,4 @@ devices and then asked "Did that fix the problem?", as that predicts[^s335]. Hel
 [^t-long-press-c]: Measured in configurations. [The test](../tests/harmony_300_350/test_harmony_350_long_press.py)
 [^t-harmony-300-group-4-send-u]: Measured on a unit. [The test](../tests/harmony_300_350/test_harmony_300_group_4_send.py)
 [^x-manual-525]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
+[^t-one-activity-help-runs]: Measured on a unit. [The test](../packages/bench/test/harmony-one/one-activity-help-runs.test.ts)

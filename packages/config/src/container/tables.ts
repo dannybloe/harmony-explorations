@@ -15,7 +15,7 @@
  * the same sentence could be written today about the three unused infrared encoding classes, and it
  * would be just as true and just as temporary.
  */
-import { Container, GspmError, POINTER_SIZE, archSlot } from './gspm.ts';
+import { Container, POINTER_SIZE, rawSlotOf } from './gspm.ts';
 import type { Instruction } from './gspm.ts';
 // Types only: `frame.ts` imports this module, and a type import is erased, so it closes no cycle.
 import type { ContainerPiece, PieceRef } from '../assembly/frame.ts';
@@ -35,32 +35,18 @@ export const TOUCH_AREA_LENGTH = 12;
  * copies of one layout.
  */
 export const TOUCH_AREA_SELF_AT = 9;
-/** The firmware runs at most this many timers at once, however many the config describes. */
-export const TIMER_SLOTS_IN_RAM = 4;
 export const TIMER_KIND_SCHEDULED = 0x01;
 export const NUMBER_SENDER_SLOT = 16;
 /**
- * The bytes the consumer reads in sequence before it indexes anything, and the closure for the
- * layout: `1 + 3 + 1 + 3 + 3 + 3` is exactly where the first of the three fixed offsets sits, so the
- * record is one structure rather than two that happen to be adjacent. Section 39.
+ * First digit, middle digits, last digit, at fixed byte offsets in the record. The first sits right after the
+ * fourteen bytes the consumer reads in sequence before it indexes anything, `1 + 3 + 1 + 3 + 3 + 3`, which is the
+ * closure for the layout: the record is one structure rather than two that happen to be adjacent. Section 39.
  */
-export const NUMBER_SENDER_HEADER = 14;
-/** First digit, middle digits, last digit, at fixed byte offsets in the record. */
 export const NUMBER_SENDER_DIGIT_TABLES = [14, 17, 20] as const;
 export const NUMBER_SENDER_DIGITS = 10;
 /** `0x14 + 3`, the last of the three pointers plus its own width. */
 export const NUMBER_SENDER_RECORD_LENGTH = 23;
 export const NUMBER_SENDER_TABLE_LENGTH = 3 * NUMBER_SENDER_DIGITS;
-
-function slotOf(c: Container, base: number): number | undefined {
-  if (c.architecture === undefined) return undefined;
-  try {
-    return archSlot(c.architecture, base);
-  } catch (error) {
-    if (error instanceof GspmError) return undefined;
-    throw error;
-  }
-}
 
 export interface Timer {
   address: number;
@@ -83,7 +69,7 @@ export interface Table<T> {
  * `{ u8 kind; u24 duration; u24 instruction }`.
  */
 export function timers(c: Container): Table<Timer> | undefined {
-  const slot = slotOf(c, TIMER_SLOT);
+  const slot = rawSlotOf(c, TIMER_SLOT);
   if (slot === undefined) return undefined;
   const table = countedPointers(c, slot, 1);
   if (table === undefined) return undefined;
@@ -201,7 +187,7 @@ export interface NumberSender {
  * channels rather than as a remote nobody has read.
  */
 export function numberSenders(c: Container): Table<NumberSender> | undefined {
-  const slot = slotOf(c, NUMBER_SENDER_SLOT);
+  const slot = rawSlotOf(c, NUMBER_SENDER_SLOT);
   if (slot === undefined) return undefined;
   const table = countedPointers(c, slot, 1);
   if (table === undefined) return undefined;
@@ -288,7 +274,7 @@ export const PARAMETER_BODY_ARCHITECTURES: ReadonlySet<number> = new Set([8, 9, 
 export function parameterGroups(c: Container): ParameterGroup[] | undefined {
   if (c.architecture === undefined) return undefined;
   if (!PARAMETER_BODY_ARCHITECTURES.has(c.architecture)) return undefined;
-  const slot = slotOf(c, PARAMETER_SLOT);
+  const slot = rawSlotOf(c, PARAMETER_SLOT);
   if (slot === undefined || slot >= c.sections.length) return undefined;
   const section = c.sections[slot];
   if (section === undefined || section.isNull) return undefined;
@@ -476,7 +462,7 @@ export interface TouchPage {
  * gate removes.
  */
 export function touchMapStart(c: Container): number | undefined {
-  const slot = slotOf(c, TOUCH_MAP_SLOT);
+  const slot = rawSlotOf(c, TOUCH_MAP_SLOT);
   if (slot === undefined) return undefined;
   const section = c.sections[slot];
   if (section === undefined || section.address === 0) return undefined;
@@ -485,7 +471,7 @@ export function touchMapStart(c: Container): number | undefined {
 
 export function touchPages(c: Container): Table<TouchPage> | undefined {
   if (c.architecture !== TOUCH_MAP_ARCHITECTURE) return undefined;
-  const slot = slotOf(c, TOUCH_MAP_SLOT);
+  const slot = rawSlotOf(c, TOUCH_MAP_SLOT);
   if (slot === undefined) return undefined;
   const table = countedPointers(c, slot, 1);
   if (table === undefined) return undefined;

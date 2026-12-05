@@ -44,7 +44,9 @@ import { instructionSites } from '../../assembly/assemble.ts';
 import { START_TIMER_BAND, STATE_BAND, stateVariableSite } from '../../container/actions.ts';
 import { u8, u16 } from '../../support/bytes.ts';
 import { Writer } from '../../container/emit.ts';
-import { archSlot, type Container, type Instruction, parse } from '../../container/gspm.ts';
+import {
+  ACTION_LIST_TABLE_SLOT, archSlot, type Container, type Instruction, NAME_TREE_SLOT, parse,
+} from '../../container/gspm.ts';
 import {
   devices, firmwareStateVariableMax, SELECT_BINDING_SET_MASK, SEND_INFRARED, stateVariables,
 } from '../../inventory/inventory.ts';
@@ -55,7 +57,7 @@ import {
   ACTION_LIST_INDEX_OPCODE, assertStateTableConsistent, nameNodes, NAME_LEVEL_STATE_VARIABLE, STATE_RECORD_HEADER,
   STATE_TABLE_HEADER, STATE_VALUE_LENGTH, stateRecords, stateTable, taggedListBytes, taggedListExtent,
 } from '../../container/sections.ts';
-import { ACTION_TABLE_SLOT, ComposeError, nameOfLabel, orderNameTree, renumberStateVariables, restamped } from '../../shared/core.ts';
+import { ComposeError, nameOfLabel, orderNameTree, renumberStateVariables, restamped } from '../../shared/core.ts';
 import { HELD, instructionsAt, keyMaps, mapOfGroup, PRESS, RELEASE } from './devices.ts';
 import { DEVICE_KEYS, KEY_MAP_SLOT, KEY_TIMERS, LONG_PRESS_GROUP_BASE, START_UP_SLOT, TIMER_SLOT } from './keys.ts';
 
@@ -170,7 +172,7 @@ export function withoutNoScreenDevice(c: Container, name: string): RemovedNoScre
   const key = DEVICE_KEYS[group % LONG_PRESS_GROUP_BASE];
   if (key === undefined) throw new ComposeError(`group ${group} is no device key's`);
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
-  const listSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const listSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
 
   // The key's bindings: a long press device's held event; a short press device's press and release, refused with a
   // long press device on the same key, which would be left on a key that selects nothing when let go.
@@ -331,7 +333,7 @@ export function withoutNoScreenDevice(c: Container, name: string): RemovedNoScre
   // 4. The name: its node cut from the tree, the frame's length lowered.
   {
     const node = (nameNodes(current) ?? []).find((one) => one.level === NAME_LEVEL_STATE_VARIABLE && one.name === power.name);
-    const tree = current.sections[archSlot(c.architecture, 0)];
+    const tree = current.sections[archSlot(c.architecture, NAME_TREE_SLOT)];
     const treeAt = tree === undefined ? undefined : current.blobOffsetOf(tree.address);
     if (node === undefined || treeAt === undefined || current.frameLength === undefined) throw new ComposeError(`${power.name} is not in the name tree`);
     const out = excise(current, node.start, node.length).bytes;

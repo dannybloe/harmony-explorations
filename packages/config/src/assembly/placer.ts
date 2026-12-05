@@ -88,16 +88,17 @@
  * Read only towards hardware, like everything in this package. The result is a layout in memory.
  */
 import type { ContainerLayout, ContainerPiece, SectionPlacement } from './frame.ts';
-import { ARCHITECTURE_SLOT, FIRST_NULL_SLOT, LayoutError } from './frame.ts';
-import { BASE_SLOT_COUNT, CLOCK_RECORD_SLOT } from '../container/gspm.ts';
-import { taggedListExtent } from '../container/sections.ts';
-
-/** The base slots whose table has something parked in front of it on a Logitech compile. */
-export const INFRARED_SLOT = 5;
-export const GLYPH_SLOT = 7;
-export const HANDLER_SET_SLOT = 9;
-export const ACTION_LIST_SLOT = 10;
-export const PARAMETER_GROUP_SLOT = 15;
+import { FIRST_NULL_SLOT, LayoutError } from './frame.ts';
+import {
+  ACTION_LIST_TABLE_SLOT,
+  ARCH_RECORD_SLOT,
+  BASE_SLOT_COUNT,
+  CLOCK_RECORD_SLOT,
+  IMAGE_TABLE_SLOT,
+  IR_TABLE_SLOT,
+} from '../container/gspm.ts';
+import { HANDLER_TABLE_SLOT, taggedListExtent } from '../container/sections.ts';
+import { PARAMETER_SLOT } from '../container/tables.ts';
 
 /**
  * The kinds of loose piece the placer has a rule for, in `coverage.ts`'s owner vocabulary, which is
@@ -217,20 +218,20 @@ export function placePieces(input: UnplacedContainer): Placement {
   // hold, which on every compile is the tail of the table: the lists numbered after the body's.
   const inTableOrder = (slot: number, kind: string): ContainerPiece[] =>
     named(table(slot)).filter((piece) => take(piece, kind));
-  const groups = inTableOrder(INFRARED_SLOT, 'slot-5-group');
+  const groups = inTableOrder(IR_TABLE_SLOT, 'slot-5-group');
 
   // Base slot 7: each font set after its own glyphs, the sets in the table's order. A glyph two sets
   // name goes with the first, though no compile here shares one.
   const glyphs: ContainerPiece[] = [];
-  for (const set of named(table(GLYPH_SLOT))) {
+  for (const set of named(table(IMAGE_TABLE_SLOT))) {
     if (!loose.has(set)) continue;
     for (const glyph of named(set)) if (take(glyph, 'slot-7-glyph')) glyphs.push(glyph);
     if (take(set, 'slot-7-set')) glyphs.push(set);
   }
 
-  const actionTable = named(table(ACTION_LIST_SLOT));
+  const actionTable = named(table(ACTION_LIST_TABLE_SLOT));
   const lists = actionTable.filter((piece) => take(piece, 'slot-10-list'));
-  const parameterGroups = inTableOrder(PARAMETER_GROUP_SLOT, 'slot-15-group');
+  const parameterGroups = inTableOrder(PARAMETER_SLOT, 'slot-15-group');
 
   // In front of base slot 9: the mode pages' own lists. The ones that call a loose action list go
   // in the order of the list they call, which is the order the compiler numbered those lists in;
@@ -255,8 +256,8 @@ export function placePieces(input: UnplacedContainer): Placement {
 
   // The sections, with what is parked in front of each.
   const before = new Map<number, ContainerPiece[]>([
-    [INFRARED_SLOT, groups], [GLYPH_SLOT, glyphs], [HANDLER_SET_SLOT, pageListOrder],
-    [ACTION_LIST_SLOT, lists], [PARAMETER_GROUP_SLOT, parameterGroups],
+    [IR_TABLE_SLOT, groups], [IMAGE_TABLE_SLOT, glyphs], [HANDLER_TABLE_SLOT, pageListOrder],
+    [ACTION_LIST_TABLE_SLOT, lists], [PARAMETER_SLOT, parameterGroups],
   ]);
   const sections: (SectionPlacement | undefined)[] = [];
   for (let slot = 0; slot < BASE_SLOT_COUNT; slot += 1) {
@@ -265,7 +266,7 @@ export function placePieces(input: UnplacedContainer): Placement {
       sections.push(undefined);
       continue;
     }
-    const generated = slot === ARCHITECTURE_SLOT || slot === CLOCK_RECORD_SLOT;
+    const generated = slot === ARCH_RECORD_SLOT || slot === CLOCK_RECORD_SLOT;
     if (generated && input.tables[slot] !== undefined) {
       throw new LayoutError(`base slot ${slot} is the frame's own, so its table is not given`);
     }

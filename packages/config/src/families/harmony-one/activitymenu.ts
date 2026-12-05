@@ -86,7 +86,7 @@ import {
   ARROWS, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIGHT_5_OFF, LIGHT_7_OFF, LIST, MAP, PAGE_KEYS_OFF,
   type Part, type Step, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, type TemplateScreen,
   type TemplateScreensDescribed, type TemplateScreensSpec, banded, buildTemplateScreens, chrome, describeTemplateScreens,
-  font, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, text, write,
+  font, leftHalf, named, owns, picture, press, rightHalf, templateSlotRoles, text, write,
 } from './screentemplate.ts';
 import { ONE_WORDS } from './words.ts';
 
@@ -376,21 +376,9 @@ export function checkOneActivityMenu(c: Container, read?: ValueReader): {
 // ---------------------------------------------------------------------------------------------------------
 // Numbering by role, for a menu the configuration does not hold yet.
 
-/**
- * The role of each number a template takes, in the order it takes them, `templateNumberSlots`' walk: a number
- * step's own, and a list or a state write by `ROLE`. A list of the menu's own reached a second time is a page list's
- * copy, which runs lists of its own, so its role takes " copy". Refuses a step with no role.
- */
+/** The role of each number a template takes, in the order it takes them, by this module's `ROLE`: `templateSlotRoles`. */
 function slotRoles(screen: TemplateScreen<ActivityMenuFont>): { role: string; list: boolean }[] {
-  const seen = new Set<Step>();
-  return templateNumberSlots(screen).map((slot) => {
-    const role = slot.kind === 'number' ? slot.role : ROLE.get(slot);
-    if (role === undefined) throw new ScreenRecordError(`the activity menu takes a number with no role, ${slot.kind}`);
-    if (slot.kind !== 'owns') return { role, list: false };
-    const again = seen.has(slot);
-    seen.add(slot);
-    return { role: again ? `${role} copy` : role, list: true };
-  });
+  return templateSlotRoles(screen, ROLE, 'the activity menu');
 }
 
 /**

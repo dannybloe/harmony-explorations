@@ -4,7 +4,7 @@
  */
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, Container, type Instruction, parse } from '../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, type Instruction, parse } from '../container/gspm.ts';
 import {
   activities, ACTIVITY_STATE_NAME, allOffList, caseQueued, deviceVariables, handlerSetRoles, MAP_VALUE_OPCODE, stateVariables,
 } from '../inventory/inventory.ts';
@@ -14,7 +14,7 @@ import { excise, relocate } from '../edit/relocate.ts';
 import { pointers } from '../edit/growth.ts';
 import { SCREEN_END, screenProgram } from '../screens/screen.ts';
 import { ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, taggedList } from '../container/sections.ts';
-import { ACTION_TABLE_SLOT, appendActionLists, ComposeError, restamped } from './core.ts';
+import { appendActionLists, ComposeError, restamped } from './core.ts';
 
 /*
  * ---- Switching a device off, section 280 ----
@@ -87,7 +87,7 @@ export function joinPowerOff(c: Container, variable: number): JoinedPowerOff {
 
   const write = new Writer(3).u16(0).u8(STATE_WRITE_BASE + variable).bytes;
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
-  const actionSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   // With fewer than two devices the all off step is its own, and the enter lists keep their indices,
   // since it appends its one list at the table's end.
   let current = allOff === undefined ? parse(firstPowerOffs(c, variable)) : c;
@@ -358,7 +358,7 @@ export function keepDeviceOn(c: Container, variable: number): KeptOn {
     throw new ComposeError(`no activity's start switches variable ${variable} off`);
   }
 
-  const actionSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   const table = c.pointerArrayAt(actionSlot);
   if (table === undefined) throw new ComposeError('base slot 10 does not read');
   // Every cut, as a blob offset and the list it shortens, highest offset first.

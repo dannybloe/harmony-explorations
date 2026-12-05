@@ -512,14 +512,22 @@ export interface NoScreenSetupFromNothing extends NoScreenSetupRequest {
   readonly builtAt: string;
   /** The archive's zone in whole hours, `EMPTY_ZONE_HOURS` unless given. */
   readonly zoneHours?: number;
+  /**
+   * The skin the configuration is built for, where the caller knows it apart from the setup: a build from a document
+   * hands over the one the registry chose the family by, for which the model's name is enough, so a document that
+   * states no skin builds. The setup's own where absent.
+   */
+  readonly skin?: number;
 }
 
 /**
  * A whole setup built from nothing, step 6 of plan 011: the empty configuration for the
  * setup's skin, `buildEmptyNoScreenConfiguration`, with every device, the activity and the favourite channels
  * composed onto it by `composeNoScreenSetup`. **Nothing goes in but the setup, its keys, a moment and the infrared
- * catalogue**: no Logitech container, which `noscreenattribution.test.ts` checks. The skin is the setup's,
- * refused where the setup states none, since the architecture record states it, `infraredGroupsOf`.
+ * catalogue**: no Logitech container, which `noscreenattribution.test.ts` checks. The skin is the request's where
+ * it gives one, `NoScreenSetupFromNothing.skin`, and otherwise the setup's, refused where neither states one, since
+ * the architecture record states it, `infraredGroupsOf`. A setup that states another skin than the one built for is
+ * refused by the composer, as on any configuration.
  *
  * **Then event `0xFF` is bound**, decision 28: the entry that makes a Harmony 300 send from groups 4 to 7, so the
  * file serves a Harmony 300 and a Harmony 350 alike. It is put in last, `withAcknowledgingEntry`, onto an empty
@@ -531,7 +539,10 @@ export function buildNoScreenSetup(archive: CatalogueSource, request: NoScreenSe
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   const recipe = recipeToBuild(request.recipe, 'buildNoScreenSetup', 'compiled');
-  const skin = recipe.model.skin;
+  // The caller's skin first: a document made by an application names its model and states no skin, and the build
+  // that calls this has already chosen the family, and so the skin, by that name.
+  const skin = request.skin ?? recipe.model.skin;
+
   if (skin === undefined) throw new ComposeError('the setup states no skin, so the model the configuration is built for is not known');
   const empty = emptyNoScreenForComposing({
     skin, builtAt: request.builtAt, ...(request.zoneHours === undefined ? {} : { zoneHours: request.zoneHours }),

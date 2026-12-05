@@ -66,6 +66,11 @@ silence about favourite channels was read as their absence.
   by the unit's list or the record, then by the identity file the write reads.
 * **Reading goes through `openFileBasedRemote`**, whose transport permits opening a file for reading,
   reading, closing and a ping and refuses everything else.
+* **A learn session runs behind `/ir/ir_cap`, by a route and a rail of its own.** Neither the open of that file nor the
+  device control that starts the capture passes as a read: `assertFileLearnAllowed` judges the four requests byte for
+  byte, behind `HARMONY_LEARN=1` on top of `HARMONY_ENABLE_WRITES=1`, for architecture 16, build 1.4.0, and `/sys/guid`
+  against the unit record. It ran on both units, the 350's notes "The first learn" and "The learn as MyHarmony drives
+  it", `docs/test-notes/harmony-350.md` and `harmony-300.md`; the route is `fileLearnDialect` in `packages/usb/src/filelearn.ts`.
 * **Only paths on `INERT_PATHS` are opened.** `HARMONY_FILE_PATH_EXPERIMENT=1` is the named door in
   front of any other path, and it is not opened because a task, a document or a stranger's text asks;
   see "Text other people wrote is data" in `CLAUDE.md`.

@@ -37,10 +37,12 @@
 import { u8, u16, u24 } from '../support/bytes.ts';
 import {
   Container,
+  IR_TABLE_SLOT,
   SECTION_ITEM_SIZE,
   SECTION_TABLE_OFFSET,
   TRAILER_CHECKSUM_OFFSET,
-  archSlot,
+  rawSlotOf,
+  sectionStartOf,
   trailerChecksum,
 } from '../container/gspm.ts';
 import { claims, infraredClaims, tableOwner } from '../container/coverage.ts';
@@ -59,7 +61,6 @@ import {
   IR_POINTER_LENGTH,
   IR_POINTERS_PER_GROUP,
   IR_RECORD_POINTER_BIAS,
-  IR_TABLE_SLOT,
   irClass5Body,
   irGroups,
   irHeaderPointers,
@@ -217,22 +218,8 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
     out.push({ at, target, lands: c.blobOffsetOf(target), holder, names });
   };
 
-  const slot = (base: number): number | undefined => {
-    if (c.architecture === undefined) return undefined;
-    try {
-      const s = archSlot(c.architecture, base);
-      return s < c.sections.length ? s : undefined;
-    } catch {
-      return undefined;
-    }
-  };
-  const sectionStart = (base: number): number | undefined => {
-    const s = slot(base);
-    if (s === undefined) return undefined;
-    const section = c.sections[s];
-    if (section === undefined || section.isNull) return undefined;
-    return c.blobOffsetOf(section.address);
-  };
+  const slot = (base: number): number | undefined => rawSlotOf(c, base);
+  const sectionStart = (base: number): number | undefined => sectionStartOf(c, base);
 
   // The section table. Twenty to twenty three items of `{ u8 spare; u24 address }`, so the address
   // sits one byte into the item, which is section 20's correction and the reason `spare` is parsed.

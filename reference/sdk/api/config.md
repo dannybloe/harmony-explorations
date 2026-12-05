@@ -4170,6 +4170,14 @@ class Container {
    * in the same six slots per architecture across the corpus and in no others.
    *
    * Returns undefined when the section is not this shape, or when there is no blob to read.
+   *
+   * **A section that states its own form is never recognised by its length**: raw slot 0 where it reads as the name
+   * tree's frame, `frameLength`. A frame opens with `0xED`, 237, and a tree of 710 bytes makes a section of 712,
+   * which is one count byte and 237 pointers exactly. A Harmony 650 setup of three devices and one activity met
+   * that length part way through its build: the census then took the tree for a table, a relocation rewrote three
+   * bytes of it that happened to read as an address above the insertion, the frame's length among them, and the
+   * next step found no name tree. The cookie and the terminator it validates say what the section is, and the
+   * length agreeing with a count is chance.
    */
   pointerArray(slot: number): number[] | undefined;
   /**

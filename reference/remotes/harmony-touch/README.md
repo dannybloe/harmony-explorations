@@ -12,8 +12,8 @@ it, its identity and a radio query, and nothing else answers without the named d
 its own the transport may open for reading, its power source, which the library's answerer reads before a sync, refusing unless the
 remote is on USB power from a computer's port, [usb.md](usb.md#what-this-library-does-with-a-touch); that name's
 open is a plain read by its firmware, and a unit on `usb` answered that name and a line feed[^t-touch-power-read][^t-touch-power-unit]. Requests to its
-software go through a rail of their own, which answers a sync in place of Logitech's server: thirty five syncs
-of this project have run on one unit and thirty three were committed, [answering a
+software go through a rail of their own, which answers a sync in place of Logitech's server: sixty five syncs
+of this project have run on one unit and sixty three were committed, [answering a
 sync](../../architectures/harmony-touch/answering-a-sync.md)[^d29][^t-touch-document-sync]. Its configuration
 is not reachable as a file[^s200], and Logitech's service does not compile one for it[^s202]: it is a set of
 documents a sync delivers, [the platform's pages](../../architectures/harmony-touch/README.md#the-files). So the

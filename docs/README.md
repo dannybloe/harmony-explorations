@@ -23,7 +23,7 @@ todo.md                         THE sequence, and the only place it lives, of th
                                 of us adds, ticks or removes an item. It replaced docs/roadmap.md
                                 on 6 September 2026, which was doing four jobs and carried 1121 of
                                 its 2404 lines as three separate accounts of what to do next
-todo/                           a checklist per bench remote, todo-<model key>.md, nine: the
+todo/                           a checklist per bench remote, todo-<model key>.md, sixteen: the
                                 requirements possible on that remote by subject, a box each, ticked
                                 where a test proves it, generated between its markers by make
                                 requirements-write; the header and the part for the remote's own
@@ -124,6 +124,9 @@ reference/config-format/relocation.md
                                 implied positions and the three restamped fields. The survey behind
                                 edit.ts's refusal to change a length, and since section 172 also the
                                 spec of relocate.ts, the separate entry point that performs it
+docs/plans/003-how-an-activity-is-built.md
+                                the plan itself, status open, which chapter 1 of the sequence worked out;
+                                two files carry the number 003, this plan and its anatomy beside it
 docs/plans/003-how-an-activity-is-built-anatomy.md
                                 the anatomy of an activity, written from the factory Harmony One's
                                 single activity and then scored against a second and third specimen.
@@ -255,6 +258,9 @@ docs/lab-register.md            the lab, artefact by artefact: what each thing i
                                 and that every artefact in the lab has a row, which is the check the
                                 directory level one could not make
 docs/concordance-notes.md       the two concordance defects, with patches
+docs/two-repositories.md        the argument for the two repositories, moved out of `CLAUDE.md` word for
+                                word so that it is read when needed: where the line between library and
+                                product runs, the measurements behind it and the licence reasoning
 bin/setup-ghidra.sh             build or refresh the Ghidra project
 bin/lab-register-hook.py        prints the lab register's rows for a path at the moment that path is
                                 opened, and interrupts the first touch of each directory so it cannot
@@ -279,6 +285,15 @@ bin/full-run-hook.py           refuses a whole test suite, `make all` and its li
                                 suite or a push was asked for. Added 23 November 2026 after the rule
                                 that a change is checked by its touched tests was written down six
                                 times and lost each time. Fails open by design
+bin/check-publishable.py        refuses to let anything unpublishable into this public repository: it
+                                checks the staged content, not only the names, so a firmware image, a
+                                config dump or a stranger's account details renamed to something
+                                innocuous or added with `git add -f` is still caught. Run by hand or by
+                                the commit hook, and the Makefile calls it
+bin/check-partial-lab.py        runs the suite against a deliberately incomplete lab holding one sample
+                                and fails on any test that passed with a skipped subtest, the case
+                                `make test-nolab` cannot see, since a loop that skips half its samples
+                                keeps its claim and reports a pass. `make test-partial` calls it
 pyrightconfig.json              what pyright checks and, at length, what it deliberately does not
 mkdocs.yml                      the reference website, todo/done/todo-reference.md 7.1: built from reference/
                                 alone, the navigation of plan 009 section 1, every link check at
@@ -288,11 +303,16 @@ tools/site/                     what that build needs: hooks.py publishes docs/f
                                 per section under archive/ and sends every other link that leaves
                                 reference/ to the file on GitHub; requirements.txt pins MkDocs,
                                 Material and all they pull in, by hash, with the check of each
+.claude/skills/harmony-remote/   a plugin with hooks, tracked in git: a band above the prompt saying whether a
+                                Harmony remote is on USB and ready and how far a configuration write to
+                                it has got. It holds no skill file
 .agents/skills/                 the project skills, as relative symlinks into .claude/skills/, so a
                                 second agent runs the same rituals rather than a copy of them. Not
-                                every skill is: this said "all eleven" until `todo/done/todo-sequence.md` 7.3.9, when
-                                the per remote skills had long been missing, so the directory's own
-                                listing is the list. `py-lsp` and `ts-lsp` are there too, as real
+                                every skill is: this said "all eleven" until `todo/done/todo-sequence.md` 7.3.9, and the
+                                per remote skills were missing from it until they were linked
+                                too, so the directory's own listing is the list; `harmony-remote`
+                                under `.claude/skills/` is a plugin with hooks and no skill, so
+                                it is not linked. `py-lsp` and `ts-lsp` are there too, as real
                                 tracked directories rather than symlinks, which this said they
                                 deliberately were not until 29 August 2026. They are a hand
                                 maintained second copy of files that point into node_modules, so
@@ -341,7 +361,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 statetables, firmwaresections, ourrecord, wiringparts,
                                 attribution); and
                                 src/support/, what everything leans on (bytes, deflate, the
-                                resources and their Node supplier). ./internal carries the
+                                resources and their Node supplier, and copy.ts, the one copy of
+                                a document's value the changes hand back). ./internal carries the
                                 modules of container, inventory, infrared, catalogue, screens,
                                 edit and support, ./build those of drawing, compose and assembly.
                                 A module split by subject re-exports its parts whole, so its
@@ -405,6 +426,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 document, its id, its checksum and each device's catalogue device
                                 and activity's type, and matches a record read against a document
                                 kept, decision 52; src/container/ourrecord.ts encodes and reads it.
+                                src/recipe/changes.ts holds what the toolkit and the library
+                                share of a change, its refusal and how one is finished.
                                 src/recipe/library.ts is a person's own device library, the
                                 namespace `library` on the main entry, decision 58: an entry is a
                                 whole device definition, copied onto a document and never pointed
@@ -1255,12 +1278,16 @@ make lab-check     what the lab register already says about a path, PATH_ARG=<la
                    re-derived something the lab held, and the last two happened in the session that
                    fixed the sixth, each having checked the paths it meant to open and then followed
                    a name into one it had not, sections 209 and 213
+make lab-progress  where the lab excavation stands, per want list tag of `docs/lab-excavation.md`,
+                   recomputed from the register, so that no document has to carry a count of it
 make ghidra        build or refresh the Ghidra project
 make ts            typecheck and test the TypeScript packages, the slow tier included
 make ts-test       the TypeScript tests without the slow tier, `slow()` in packages/lab, and each family's
                    per compile tests on its pair, `sampled()`: what a step runs
 make ts-test-all   all of them, the slow tier's corpus wide compositions and family censuses included,
                    and every compile of each family: before a push
+make ts-typecheck  the TypeScript typecheck of every package alone, which `make ts` runs before the
+                   tests; the test runner strips types and does not check them, so both are wanted
 make audit         check the npm dependency tree for known vulnerabilities
 make release-pack  compile base, usb, codec, corpus and silhouettes to JavaScript with declarations, stage each
                    as the folder its tarball is made from (compiled code, the codec's fonts, the licence, a
@@ -1298,6 +1325,9 @@ make model-diagram the entity diagram alone as a one page PDF beside the .mmd, l
                    `brew install graphviz`, and there is deliberately no fallback layout: the tool
                    drew its own until 30 August 2026, and a hand written layout engine kept beside a
                    real one is two copies of the same derivation with the unwatched copy rotting
+make model-cluster one cluster of the data model drawn as a PDF the way `make model-pdf` draws the
+                   whole, CLUSTER=core|activity|buttons|catalogue, a row of `CLUSTERS` in the tool;
+                   `make model-activity` is the activity cluster alone
 make catalogue     what Logitech's device catalogue says about the devices our own configs drive:
                    which device each group is, and the command name behind every button. Needs the
                    archive checkout and the lab, no network, and deliberately not in `make all`, since
@@ -1353,8 +1383,8 @@ make takeover-census  every configuration Logitech's software built that the lab
                    repository for a copy of the output
 make analyze       ask Logitech's own analyser what a code in the corpus is and compare it with ours,
                    which is the only second opinion available on `irframe.ts` for a code no calibration
-                   account generated. Needs HARMONY_LOGITECH_EMAIL and HARMONY_LOGITECH_PASSWORD and
-                   refuses without them. Never in `make all`. ANALYZE_ARGS=--config h600_config --limit 25
+                   account generated. Needs MYHARMONY_EMAIL and MYHARMONY_PASSWORD, or the lab's
+                   work/myharmony/credentials.env, and refuses without them. Never in `make all`. ANALYZE_ARGS=--config h600_config --limit 25
 make render        draw a config's screens as PNG files, into the lab and never into the repository.
                    RENDER_ARGS=--config one_config --page 45, or --sheet for every page, or
                    --undrawn to paint the pixels nothing reached. The check that fails differently
@@ -1418,10 +1448,16 @@ make bench         start the bench instrument on 127.0.0.1:8731, Ctrl-C to stop.
                    page asks for the key at least twice, each time after a wait; no replug is
                    needed between learns
 make probe         structural report about an attached remote; PROBE_ARGS=--file <config>
+make watch-columns report the keypad column of every key pressed on an attached remote, read only and
+                   long running, so not in `make all`; WATCH_ARGS=--product 0xc122. A remote on USB
+                   does not run its keypad scan, so the column is the quarter of the key code that
+                   cable gives, `packages/usb/bin/watch-columns.ts`
 make site          build the reference website into site/, strict: any broken link, anchor or page
                    missing from the navigation fails it. SITE_STRICT=false prints the same warnings
                    and builds anyway, for as long as todo/done/todo-reference.md chapters 3 and 4 run. Its
                    environment is made once under ~/.cache, never inside the checkout
+make site-offline  the same site with every link an explicit .html file and the search index inlined,
+                   so site/index.html opens in a browser straight from disk with no server
 make all           the everyday run: the checks, the repository's rules (tests/project), test-rails and the
                    TypeScript tests
 make test-rails    the nine Python files that read a source of packages/usb and hold a number in it to the
@@ -1446,9 +1482,68 @@ tools/facts.py         [--write] [--list]   the document checks behind `make fac
 tools/reference_guards.py [--counts] [--pin]   the five guards of reference/ (no bench, no person,
                        no copy of Logitech's database, footnotes well formed, links resolve), their
                        counts per folder, and --pin to shrink the list tests/project/test_reference.py holds
+tools/archive_digest.py [--write]   print the digest of the freeze of `docs/findings.md` and `docs/decisions.md`,
+                       and with `--write` add the allowed anchors and correct the link targets of moved
+                       files: the one script allowed to touch them. The digest removes the anchors and
+                       blanks every link target, so what is left is the archive's wording
+tools/_bootstrap.py    imported by the wrappers above, not run: puts `src/` on the path so they work
+                       without installation
 tools/usbdesc.py       <file> <base> [--raw] [--json]
 tools/usbprobe.py      [--json]   reads a CONNECTED remote, enumeration only, needs pyusb
 node packages/usb/bin/list-remotes.ts    the same question over HID, also enumeration only
+node packages/config/bin/build-recipe.ts --setup <recipe.json> --out <file or folder> --built-at <time> [--archive <checkout> | --no-archive] [--account <file>]
+                       build a configuration from a recipe alone, `buildFromRecipe`, for whichever
+                       remote the recipe names: a file for a compiled family, or for a Harmony Touch a
+                       folder of its six documents and its pictures. The archive is needed only for a
+                       device the recipe does not carry. Opens no remote; sending is the write scripts'
+                       work, behind their rails. It is how a test setup is built for a bench run.
+node packages/config/bin/carry-codes.ts --setup <recipe.json> --out <recipe.json> [--archive <checkout>]
+                       copy every device's definition and the protocol definitions its commands use out
+                       of the infrared archive into the recipe, so a build of that copy needs no
+                       archive. Opens no remote.
+node packages/config/bin/compare-setup.ts --a <config> --b <config> [--records] [--menu-order]
+                       two configurations of the same setup compared by what a person sees and hears:
+                       every key and screen item in every activity, device mode and the idle state,
+                       the differences grouped by kind. Record level differences are counted and only
+                       listed with `--records`. It is how our build is held against Logitech's compile
+                       of the same setup.
+node packages/config/bin/compose-device.ts --in <config> --out <file> --manufacturer <m> --model <m> --label <name> --commands <list>
+                       put a device out of Logitech's catalogue into a configuration, screen page and
+                       all, and print every check to read before the result goes near a remote, the
+                       number of erase blocks it would cost included. It is the checklist's phase 9 in
+                       one command, `docs/adding-a-device.md`. Writes a file and nothing else.
+node packages/config/bin/compose-activity.ts --in <config> --out <file> --label <name> --targets <list> [--keys <list> | --roles <list>]
+                       the same job for an activity: keypad map, state transitions and menu row, from
+                       keys or from roles the way Logitech's compiler builds one, with every check
+                       printed. It refuses to write an activity without both halves, what the remote
+                       runs and what starts it. Writes a file and nothing else.
+node packages/config/bin/compose-no-screen-setup.ts --donor <config> --setup <recipe.json> --out <file> [--take-out <names>]
+node packages/config/bin/compose-no-screen-setup.ts --from-nothing --setup <recipe.json> --keys <keys> --out <file>
+                       a whole setup composed as a Harmony 300 or 350 configuration, onto a donor with
+                       some of its devices taken out, or from nothing. Writes a file for the write
+                       scripts to install.
+node packages/config/bin/empty-no-screen.ts --out <file> [--skin 104] [--built-at <time>]
+                       the Harmony 300 or 350 configuration with no device and no activity, built from
+                       nothing: no Logitech file, no setup, no archive.
+node packages/config/bin/empty-one.ts --out <file> [--built-at <time>] [--setup <recipe.json>] [--screens <directory>]
+                       the empty Harmony One built from nothing and written to a file, with its screens
+                       drawn to look at before it goes near a remote; with `--setup` a setup composed
+                       onto it.
+node packages/config/bin/rebase.ts --in <config> --base 0x30000 --out <file>
+                       link a container for another flash address, `rebase` in `relocate.ts`: prints how
+                       many fields moved and any that name flash outside the new base, and refuses a
+                       result that does not parse there. Writes a file and nothing else.
+node packages/config/bin/set-delay.ts --in <config> --group 0 --tenths 100 --out <file>
+                       write a container with one device's power on delay changed, in every copy a key
+                       reaches, for the write path to install. The smallest end to end exercise of
+                       the editor: no length change, trailer checksum recomputed by `applyEdits`.
+node packages/config/bin/set-timer.ts --in <config> --timer 1 --seconds 20 --out <file>
+                       the same shape for one timer's duration, which is where a Harmony 600, 650 or
+                       700's `GlowTime`, the screen light, lands. A duration the firmware would clamp
+                       is refused rather than written.
+node packages/config/bin/skip-tour.ts --in <config> --out <file>
+                       write a container whose ten screen introduction tour is skipped, which a Harmony
+                       650 otherwise opens after every write and needs pressed through.
 node packages/<name>/bin/<script>.ts --help   any script's usage, printed before it does anything
 node packages/usb/bin/read-burst-probe.ts [--count 16384] [--stall-after N] [--stall-ms MS]
                        the positive control for a dropped chunk, section 223: read one window report
@@ -1488,6 +1583,10 @@ node packages/usb/bin/read-battery.ts
                        reads detail 0 and the data memory byte it is built from, as an agreement
                        check. Refused on arch 9, whose executor answers only selector 1. First
                        sent to a Harmony 650, section 340. Opens the device.
+node packages/usb/bin/watch-columns.ts --product 0xc122
+                       report the keypad column of every key pressed on a connected remote, which is
+                       what a remote on USB gives of a key press, `make watch-columns`. Reads only.
+                       Opens the device.
 node packages/usb/bin/read-file-identity.ts [--product 0xc12b] [--raw] [--record <label>]
                        read the identity of a remote in the **file based** family: open
                        `/sys/sysinfo` for reading, read it, close it. A different door from
@@ -1513,7 +1612,8 @@ node packages/usb/bin/write-file-config.ts --unit h350 --config <file> --backup 
                        reset, the open for writing (which erases the configuration before it is
                        answered), the chunks, the check, the flush, the close, a read back compared
                        byte for byte, and the reboot. A file read off a remote has its end marker put
-                       back. Every line is journalled beside `--config`. Unrun on a remote.
+                       back. Every line is journalled beside `--config`. Run on a bench Harmony 350 and 300,
+                       `docs/test-notes/harmony-350.md`.
 node packages/remote/bin/file-family-sync.ts --unit h350 --backup <file> --document <file> [--commit]
 node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <file> [--commit]
                        sync a document to a Harmony 350 or 300 through `syncDocument`, the function an
@@ -1524,7 +1624,8 @@ node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <file> 
                        adoption record, which is replaced by the record a written sync returns.
                        Without `--commit` a dry run that reads only; `--commit` needs
                        HARMONY_ENABLE_WRITES=1 **and** HARMONY_FILE_WRITE=1. The document has to be in
-                       the lab; the journal and the built configuration go beside it. Unrun on a remote.
+                       the lab; the journal and the built configuration go beside it. Run on a bench Harmony
+                       350 and 300, `docs/test-notes/harmony-350.md`.
 node packages/usb/bin/touch-request.ts --request provisioning|confighash [--commit]
                        ask a Harmony Touch one of the two reads its request channel carries,
                        `todo/done/todo-touch.md` 6.4. Without `--commit` it opens nothing and prints the reports
@@ -1533,7 +1634,7 @@ node packages/usb/bin/touch-request.ts --request provisioning|confighash [--comm
                        lab's `units/touch.txt`; it opens a session through `touchsession.ts`, whose rail
                        is `assertTouchRequestAllowed` and whose route on the transport decodes the
                        request name off the bytes it sends, and keeps the answer in the lab's `reads/`.
-                       Unrun on a remote.
+                       Run on the bench Harmony Touch, `docs/test-notes/harmony-touch.md`.
 node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab folder>] [--commit]
                        send a Harmony Touch one step of the request rail's recovery tier, by hand,
                        after a write has gone wrong, decision 29: the abort of a sync, the delete of
@@ -1544,7 +1645,8 @@ node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab
                        the reports. `--commit` needs HARMONY_ENABLE_WRITES=1, HARMONY_TOUCH_REQUESTS=1
                        **and** HARMONY_TOUCH_RECOVERY=1 and the lab's `units/touch.txt`; `delete`
                        also needs `--backup`, a lab folder holding a file, checked before anything
-                       else. Keeps the answer in the lab's `reads/`. Unrun on a remote.
+                       else. Keeps the answer in the lab's `reads/`. Run on the bench Harmony Touch, to recover a
+                       sync by abort and restart, `docs/test-notes/harmony-touch.md`.
 node packages/remote/bin/touch-read-back.ts [--clear] --document <name or address> [--commit]
                        read one stored document back off the bench Harmony Touch, decision 51, through
                        `readBackTouchDocument` in `src/touchreadback.ts`: a resource put that names one
@@ -1556,7 +1658,7 @@ node packages/remote/bin/touch-read-back.ts [--clear] --document <name or addres
                        and prints the document, the steps and the flags, never the line or a tag.
                        `--commit` needs HARMONY_ENABLE_WRITES=1 **and** HARMONY_TOUCH_REQUESTS=1 and the
                        lab's `units/touch.txt`, and keeps every exchange and the document in the lab's
-                       `reads/`. Unrun on a remote.
+                       `reads/`. Run on the bench Harmony Touch, `docs/test-notes/harmony-touch.md`.
 node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [--file <name>] [--commit]
                        one step of a staged try of the bench Harmony Touch's file transfer, decision 57,
                        the one request that returns a file's contents, for the stored pictures no other
@@ -1571,7 +1673,8 @@ node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [
                        HARMONY_TOUCH_FILE_TRANSFER=1 and the lab's `units/touch.txt`; it keeps every
                        exchange (the request, the answer's bytes as they arrived, the decoded text) in
                        the lab's `reads/` and prints lengths, the status and a picture's signature and
-                       size, never a file's content. Unrun on a remote.
+                       size, never a file's content. Run on the bench Harmony Touch, no picture came back,
+                       `docs/test-notes/harmony-touch.md`.
 node packages/remote/bin/check-record.ts --adopted <unit>
                        ask the one remote attached whether it still holds what the lab's adoption
                        record `adopted/<unit>.json` says, through `holdsWhatItsRecordSays`, the call
@@ -1853,6 +1956,26 @@ node packages/remote/bin/harvest.ts --record <id> --model <skin> --label <name> 
                        `work/harvest/<label>/`, the devices removed again. Never touches a remote. Without
                        `--commit` it only reads; with it, three account writes, each behind the lab
                        client's own door. Load the `gathering-logitech` skill first.
+node packages/remote/bin/build-setup.ts --setup <file> --record <id> --model <skin> --label <name> --stage devices|activities|options|favourites|steps|compile [--commit]
+                       the counterpart of `harvest.ts`: put a setup on a remote record of a test account
+                       and have Logitech compile it, leaving the setup in place, for a compile used as
+                       a compare base. One stage per run, so each kind of account write is looked at
+                       before the next; the stages `remove` and `resave` change what is there. Never
+                       touches a remote. Without `--commit` it only reads. Load the `gathering-logitech`
+                       and `myharmony-service` skills first.
+node packages/remote/bin/harvest-list.ts [--second 20] [--out <lab path>]
+                       the device list for a family harvest: for every infrared family the composer
+                       cannot write, a catalogue device whose codes hold it, chosen greedily, so a
+                       Logitech compile of those devices shows how their compiler lays each family
+                       out. Reads the archive and writes a list; no network, no remote.
+node packages/usb/bin/write-settings.ts --unit <label> --table 'power on' --key 0x0edc [--commit]
+                       empty one saved delay slot in the settings store of a Harmony 600, 650, 665 or
+                       700 over USB, so the configuration's own value for that delay applies again
+                       at the next start. Without `--commit` it reads only and files the store in
+                       the lab as the backup a write needs; `--commit` needs HARMONY_ENABLE_WRITES=1
+                       **and** HARMONY_SETTINGS_WRITE=1, sends four settings writes, reads the store
+                       back and compares it byte for byte with the one it predicted; a difference
+                       exits 2. The only script behind that rail.
 node packages/probe/bin/probe.ts [--product 0xc122] [--file <config>]
                        the contribution probe: a few kilobytes of JSON describing a config's
                        shape and nothing of its contents, meant to be published. Opens the

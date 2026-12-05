@@ -41,10 +41,10 @@
  * the Harmony 650's skins alone, the One family's on every Harmony One, and nothing for a configuration no
  * family serves. Read only towards hardware: the result is pieces.
  */
-import type { Container } from '../container/gspm.ts';
+import { type Container, IMAGE_TABLE_SLOT } from '../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef } from '../assembly/frame.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
-import { FONT_TABLE_COUNT_WIDTH, IMAGE_TABLE_SLOT, encodeGlyph, fontSets, glyphOf, type FontSet, type Glyph } from '../screens/font.ts';
+import { FONT_TABLE_COUNT_WIDTH, encodeGlyph, fontSets, glyphOf, type FontSet, type Glyph } from '../screens/font.ts';
 import { Writer } from '../container/emit.ts';
 import { characterMap, type CharacterMap } from '../screens/text.ts';
 import {

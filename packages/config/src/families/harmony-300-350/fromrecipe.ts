@@ -31,7 +31,17 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
   const refused = noScreenBuildRefusals(recipe, skin, sources.archive)[0];
   if (refused !== undefined) throw new ComposeError(refused.message);
 
-  return buildNoScreenSetup(sources.archive, { recipe, keys: devicePlacesOf(recipe), builtAt: sources.builtAt }).bytes;
+  // The skin handed in is the one the registry chose this family by, from the model's name where the document states
+  // no skin. It is passed on rather than read off the document again, which a document created by name does not hold.
+  const built = buildNoScreenSetup(sources.archive, {
+    recipe,
+    keys: devicePlacesOf(recipe),
+    builtAt: sources.builtAt,
+    skin,
+  });
+
+  return built.bytes;
+
 }
 
 /**

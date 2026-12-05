@@ -101,6 +101,7 @@
 import {
   ARCH_RECORD_CONSTANT,
   ARCH_RECORD_LENGTH,
+  ARCH_RECORD_SLOT,
   BASE_SLOT_COUNT,
   CLOCK_COOKIE,
   CLOCK_END,
@@ -274,8 +275,6 @@ export function formatWord(pointerCount: number): number {
   return pointerCount << 8;
 }
 
-/** Base slot 1, the architecture record: the slot the frame writes itself. */
-export const ARCHITECTURE_SLOT = 1;
 /** Base slots 18 and 19 are NULL in every container of arch 8, 9, 12 and 14. */
 export const FIRST_NULL_SLOT = 18;
 
@@ -321,6 +320,41 @@ export interface ContainerPiece {
 export type PieceRef =
   | { at: number; to: ContainerPiece; offset: number }
   | { at: number; address: number };
+
+/**
+ * The pieces of a table numbered from 0, in the table's order: what a builder that numbers its lists or its entries
+ * as it makes them hands the frame, which takes a table's pieces as a list. Refused where an index below the count
+ * has nothing, since a table names every index below its count, and where the numbering holds more pieces than
+ * `count`, one of them past the table's end. With no `count` the numbering's own size is the count, and then only a
+ * gap can refuse.
+ *
+ * **The refusal is the caller's to make**, `refusal`: each family's builder throws an error of its own, by which
+ * whoever called it tells what was refused, and a shared helper that threw one error for all three would take that
+ * away. `what` names one piece in the message, "action list" or "base slot 9 entry".
+ *
+ * Here rather than in a family, since the Harmony 300 and 350's, the Harmony 600, 650 and 700's and the Harmony One's
+ * builders from nothing each number their tables this way, and nothing in it is any one's.
+ */
+export function densePieces(
+  what: string,
+  byIndex: ReadonlyMap<number, ContainerPiece>,
+  refusal: (message: string) => Error,
+  count: number = byIndex.size,
+): ContainerPiece[] {
+
+  const out: ContainerPiece[] = [];
+
+  for (let k = 0; k < count; k += 1) {
+    const one = byIndex.get(k);
+    if (one === undefined) throw refusal(`${what} ${k} has nothing, and its table names every index below its count`);
+    out.push(one);
+  }
+
+  if (byIndex.size !== count) throw refusal(`${byIndex.size} ${what}s where the numbering holds ${count}`);
+
+  return out;
+
+}
 
 /**
  * A table of a count and three byte addresses, the shape of base slots 5, 7, 9, 10, 11, 12, 14 and 15,
@@ -502,7 +536,7 @@ export function layOutContainer(layout: ContainerLayout): LaidOut {
   // The two generated sections, as pieces like any other so the section table can name them.
   const fields = stampFields(layout.builtAt);
   const generated = new Map<number, ContainerPiece>([
-    [ARCHITECTURE_SLOT, {
+    [ARCH_RECORD_SLOT, {
       bytes: architectureRecord(layout.architecture, layout.skin), refs: [], owner: 'slot-1-arch' }],
     [CLOCK_RECORD_SLOT, { bytes: buildTimestampSection(fields), refs: [], owner: 'slot-3-clock' }],
   ]);
@@ -745,7 +779,7 @@ export function takeApart(c: Container): ContainerLayout {
   if (bank === undefined) throw new LayoutError('the picture bank has no stated start');
   const keyStart = c.markerOffset + END_MARKER_LENGTH;
   const keyEnd = keyTableEnd(c, profile, keyStart);
-  const archRaw = archSlot(architecture, ARCHITECTURE_SLOT);
+  const archRaw = archSlot(architecture, ARCH_RECORD_SLOT);
   const clockRaw = archSlot(architecture, CLOCK_RECORD_SLOT);
   // Each generated section is its own length and no more. On arch 12 and 14 the next table follows
   // it directly, so this is the same range as up to the next table; on the Harmony 300 and 350 the

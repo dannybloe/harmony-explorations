@@ -113,7 +113,7 @@ import {
   ARROWS, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, lightOff,
   type Part, type Step, SWALLOW, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, type TemplateScreen,
   type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens,
-  font, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, text,
+  font, leftHalf, named, owns, picture, press, rightHalf, templateSlotRoles, text,
 } from './screentemplate.ts';
 import { ONE_WORDS } from './words.ts';
 
@@ -595,21 +595,9 @@ export function checkOneDevicePages(c: Container, read?: ValueReader): {
 // ---------------------------------------------------------------------------------------------------------
 // Numbering by role, for a device the configuration does not hold yet.
 
-/**
- * The role of each number a device's template takes, in the order it takes them, `templateNumberSlots`' walk: a
- * number step's own, and a list or a state write by `ROLE`. A list of the device's own reached a second time is a
- * page list's copy, which runs lists of its own, so its role takes " copy". Refuses a step with no role.
- */
+/** The role of each number a device's template takes, in the order it takes them, by this module's `ROLE`: `templateSlotRoles`. */
 function slotRoles(screen: TemplateScreen<DevicePageFont>): { role: string; list: boolean }[] {
-  const seen = new Set<Step>();
-  return templateNumberSlots(screen).map((slot) => {
-    const role = slot.kind === 'number' ? slot.role : ROLE.get(slot);
-    if (role === undefined) throw new ScreenRecordError(`a device page takes a number with no role, ${slot.kind}`);
-    if (slot.kind !== 'owns') return { role, list: false };
-    const again = seen.has(slot);
-    seen.add(slot);
-    return { role: again ? `${role} copy` : role, list: true };
-  });
+  return templateSlotRoles(screen, ROLE, 'a device page');
 }
 
 /** The role of each number a device's template takes, in the order its description holds them. */

@@ -24,7 +24,7 @@
  */
 import { AssemblyError } from '../shared/setup.ts';
 import { u16, u8 } from '../support/bytes.ts';
-import { ACTION_LIST_TABLE_SLOT, BINDING_SLOT, GspmError, INSTRUCTION_LENGTH, archSlot, parse, type Container } from '../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, BINDING_SLOT, INSTRUCTION_LENGTH, parse, rawSlotOf, type Container } from '../container/gspm.ts';
 import {
   ACTION_LIST_INDEX_OPCODE, handlerSets, modePages, modeRecords, pageListCopies, stateRecords, taggedListExtent,
 } from '../container/sections.ts';
@@ -115,17 +115,8 @@ export function instructionSites(c: Container, opcode: number): InstructionSite[
   // The two sections read by slot, each through `archSlot`: base slot 10 and base slot 8 are raw slots 11 and 9 on
   // the Harmony One, which inserts a NULL at raw slot 8, so reading raw slots 10 and 8 there walked base slot 9's
   // handler sets as if they were action lists and the inserted NULL as the leading list, section 421.
-  const rawSlot = (base: number): number | undefined => {
-    if (c.architecture === undefined) return undefined;
-    try {
-      return archSlot(c.architecture, base);
-    } catch (error) {
-      if (error instanceof GspmError) return undefined;
-      throw error;
-    }
-  };
-  const tableSlot = rawSlot(ACTION_LIST_TABLE_SLOT);
-  const leadSlot = rawSlot(BINDING_SLOT);
+  const tableSlot = rawSlotOf(c, ACTION_LIST_TABLE_SLOT);
+  const leadSlot = rawSlotOf(c, BINDING_SLOT);
 
   // The action lists, through the table, so a list two entries share is walked once.
   const table = (tableSlot === undefined ? undefined : c.pointerArray(tableSlot)) ?? [];

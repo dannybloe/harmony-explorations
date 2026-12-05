@@ -58,8 +58,8 @@
  * Read only towards hardware: the result is pieces.
  */
 import { type MenuPart, menuPartsBytes } from './screenparts.ts';
-import { type Container, type Instruction, archSlot } from '../container/gspm.ts';
-import { ACTION_TABLE_SLOT, type ValueReader, textValues } from './compose.ts';
+import { ACTION_LIST_TABLE_SLOT, type Container, type Instruction, archSlot } from '../container/gspm.ts';
+import { type ValueReader, textValues } from './compose.ts';
 import { type ContainerLayout, type ContainerPiece, type PieceRef, layOutContainer, takeApart } from '../assembly/frame.ts';
 import { MODE_PAGE_POINTERS, type ModePage, type ModeRecord, type TaggedList, modePages, modeRecords, pageListCopies, taggedList } from '../container/sections.ts';
 import { SCREEN_CALL, type ScreenInstruction, screenProgram } from '../screens/screen.ts';
@@ -220,7 +220,7 @@ export function recordReading(c: Container, layout: ContainerLayout, read: Value
   const copies = pageListCopies(c);
   const actionLists = c.actionLists() ?? [];
   if (c.architecture === undefined) throw new ScreenRecordError('the configuration states no architecture');
-  const listAddresses = c.pointerArrayAt(archSlot(c.architecture, ACTION_TABLE_SLOT))?.values ?? [];
+  const listAddresses = c.pointerArrayAt(archSlot(c.architecture, ACTION_LIST_TABLE_SLOT))?.values ?? [];
   const structure = new Set<number>();
   const addresses = { read: new Set<number>(), built: new Set<number>() };
   const regions: RecordReading['regions'] = [];

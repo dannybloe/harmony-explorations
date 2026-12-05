@@ -7,8 +7,8 @@ something was Logitech's own client, which fetched each answer from Logitech's s
 Logitech's would have to produce to answer a sync itself.
 
 **Everything here is read in the remote's firmware, production build 4.15.330, and measured in recorded
-syncs of Logitech's client; the preview build's engine was not read for this page. Thirty five syncs answered by a
-program of this project have run on one remote, thirty three of them committed**; what they measured is marked where
+syncs of Logitech's client; the preview build's engine was not read for this page. Sixty five syncs answered by a
+program of this project have run on one remote, sixty three of them committed**; what they measured is marked where
 it stands, and the rest of the rules below are what the firmware does with an answer, not what a remote was seen to
 do with one of ours. Where a rule has only been seen to hold for Logitech's own answers, the page says so. The test
 behind the firmware footnotes asserts, function by function, the names and constants each rule rests on; the order
@@ -662,9 +662,9 @@ Whether these are enough to know a whole configuration arrived is not settled[^u
 ## Not checked
 
 * Everything here is one firmware build and, for the measured side, the three syncs recorded by Logitech's
-  client and thirty five answered by this project, two stopped, the first at the favourites and the twenty second
-  on a USB read timeout inside its first write of answers, and the other thirty three
-  committed. The syncs of ours that delivered documents with 200 delivered the remote's own six, or one of them
+  client and sixty five answered by this project, two stopped, the first at the favourites and the twenty second
+  on a USB read timeout inside its first write of answers, and the other sixty three
+  committed. Of the syncs of ours that delivered documents with 200, those before the first through an adoption record delivered the remote's own six, or one of them
   with one value changed, or three with a device of ours added or taken out, or two with an activity of ours added
   or taken out, or the user's favourites document and one picture at an address the remote held, or the settings
   with two values changed and a context composed by us equal in content to the remote's, or four with an activity

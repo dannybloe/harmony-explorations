@@ -18,7 +18,7 @@ import {
   fourSlotTemplate, fourSlotWayBacks, growFourSlotMenu, menuLayout, openFourSlotMenuPage, wayBackKeyMap,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
-import { archSlot, Container, parse, SCAN_MASK } from '../../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, parse, SCAN_MASK } from '../../container/gspm.ts';
 import {
   ENTER_MODE,
   KEY_EVENT_PRESS, KEY_EVENT_SHIFT,
@@ -28,7 +28,7 @@ import { SCREEN_DRAW_IMAGE, SCREEN_SELECT_FONT, SCREEN_TEXT_INLINE } from '../..
 import {
   ACTION_LIST_INDEX_OPCODE, modePages, modeRecords, modeTable, taggedList, taggedListPools,
 } from '../../container/sections.ts';
-import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts';
+import { ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import { appendMode, type ModeProgram } from '../../shared/modes.ts';
 import {
@@ -543,7 +543,7 @@ export function composeFourSlotDeviceScreen(
   // configurations 300 row lists are bound 300 times, none twice and none shared between a page and
   // its copy. The Harmony One composer shares one, and that is measured to work there; here the
   // compiler's own shape is the one with nothing left to find out.
-  const actionSlot = archSlot(c.architecture as number, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture as number, ACTION_LIST_TABLE_SLOT);
   const actionTable = c.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const rowList = actionTable.values.length;

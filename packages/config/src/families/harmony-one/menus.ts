@@ -76,9 +76,7 @@ export const MODE_TITLE_WIDTH = 120;
  */
 export const DEVICE_ROW_FONT = 9;
 
-export const MENU_ROW_FONT = 7;
-
-/** A menu row's label is left aligned at this x; the third row's label and background y. */
+/** A menu row's label is left aligned at this x. */
 export const MENU_LABEL_X = 0x3f;
 
 /**
@@ -94,10 +92,6 @@ export const MENU_LABEL_X = 0x3f;
  * line ends, and the device lists' measured line is taken for it.
  */
 export const MENU_LABEL_WIDTH = 101;
-
-export const MENU_ROW3_LABEL_Y = 0xa5;
-
-export const MENU_ROW3_BG: readonly [number, number] = [0x06, 0x92];
 
 /**
  * The first row of a device list page, section 240: its background, the device icon drawn a pixel

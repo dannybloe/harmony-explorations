@@ -88,7 +88,7 @@ user configuration commented out[^s198].
 there was nothing left to read without it<!--superseded--> with two files read, until the power source's open was read
 in the firmware. What the remote asks for during
 a sync goes through `/sys/hlapi`, which is not on `INERT_PATHS`, so the library reaches it only through the
-request rail above, writing a request line and reading its answer[^d29]; that rail has answered thirty five
+request rail above, writing a request line and reading its answer[^d29]; that rail has answered sixty five
 syncs on one unit, [answering a sync](../../architectures/harmony-touch/answering-a-sync.md)[^t-touch-document-sync],
 and read each of the six stored configuration documents back off it[^t-touch-read-back-runs]. **An answer's data
 packets are numbered upwards across the session**, so a long one carries a packet numbered `0xFE`, the byte that

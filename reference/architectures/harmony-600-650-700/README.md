@@ -14,7 +14,7 @@ same number.
 | Harmony 600 | [harmony-600](../../remotes/harmony-600/README.md) |
 | Harmony 650 | [harmony-650](../../remotes/harmony-650/README.md) |
 | Harmony 700 | [harmony-700](../../remotes/harmony-700/README.md) |
-| Harmony 665 | [harmony-665](../../remotes/harmony-665/README.md): read on a unit, its identity, a configuration and its external flash; its face is the 700's[^t-harmony-665][^t-models] |
+| Harmony 665 | [harmony-665](../../remotes/harmony-665/README.md): read on a unit, its identity, a configuration, its external flash and its processor's own flash, and written and heard with a configuration built from a document; its face is the 700's[^t-harmony-665][^t-665-tuned-runs][^t-models] |
 
 **The three share one face**: the same keys in the same places and the same form factor, with only the
 model number near the bottom differing[^t-models]. The three manuals give the same dimensions and
@@ -159,6 +159,7 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^unchecked]: Not checked.
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-665-tuned-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts)
 [^t-harmony-665-compile]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/harmony665.test.ts)
 [^x-manual-700-2009]: Stated by Logitech, in the manual. [The Harmony 700 user manual, 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html)
 [^s390]: Measured on a unit. [Section 390](../../../docs/findings.md#s390)

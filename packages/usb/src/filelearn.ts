@@ -298,24 +298,6 @@ export async function runFileLearnSession(
 }
 
 /**
- * One learn over the file protocol on the remote behind `transport`, the transport `openFileBasedRemote` returned: the
- * identity file and `/sys/guid` read, then the session, each of its four reports judged by `assertFileLearnAllowed`
- * and authorised for the guard before it is written. A refusal of the open is thrown as it came, nothing having been
- * sent that is not a read.
- */
-export async function learnOverFile(
-  transport: Transport,
-  permittedUnit: Uint8Array,
-  options: Omit<LearnOptions, 'dialect' | 'learnEntries'> = {},
-): Promise<LearnSession> {
-
-  const facts = await readFileLearnFacts(transport, permittedUnit);
-
-  return runFileLearnSession(transport, facts, options);
-
-}
-
-/**
  * What a Harmony Touch's learn is judged on, read off the remote behind `transport`: the identity file, a read, with
  * the unit the caller names beside it. A Touch refuses `/sys/guid`, so the identity file's serial is the unit. This
  * read is the one thing sent around the learn that Logitech's client does not send there; the request channel reads

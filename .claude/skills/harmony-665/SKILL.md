@@ -104,11 +104,18 @@ combined document, `h665_combined_on`:
     HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
       --config ../lab/work/adoption-665/h665-asfound-restore.bin --as-is --dump h665_combined_on --commit
 
-So the unit holds its own configuration again, the whole region from `0x030000` equal to `h665_config_region`, and
-**the adoption record `adopted/h665.json` is stale**: it states the combined document's region, which differs from the
-remote in 14 blocks. Adopt the unit again, `adopt-remote.ts --unit h665 --force`, since the script keeps an existing record otherwise, before the next write through the door. Its
+So the unit held its own configuration again, the whole region from `0x030000` equal to `h665_config_region`, and the
+adoption record was stale until the unit was adopted again, `adopt-remote.ts --unit h665 --force`, which the script
+needs since it keeps an existing record otherwise. That was done, and the unit has since taken more documents through
+its record: activity keys a person chose, a learned code, and a tuned test setup synced with `--fast`. **It now holds
+the tuned test setup, and the record is the one the last sync returned**, the end of `docs/test-notes/harmony-665.md`. Its
 keys were pressed for their column, `watch-columns.ts`, the 600's census button for button; which variable of 0.5
 holds a pressed key is not established, since a remote on the cable runs no keypad handler.
+
+**A delay the remote saved may override the configuration's.** `write-settings.ts --unit h665 --table 'power on' --key <key>`
+clears a slot, read only without `--commit`; `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`.
+The rail names the 665's build 0.5, and the clear has not been sent to this unit; it ran on the 600 and the 700, the
+`harmony-600` and `harmony-700` skills.
 
 A bench test is a file in `packages/bench/irtests/` run on the infrared monitor, as the `harmony-650` skill's section 3
 gives it, named `665-`. **Take the order of an expectation from the remote, not from another model's prediction**: on

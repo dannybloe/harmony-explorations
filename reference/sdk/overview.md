@@ -64,8 +64,8 @@ itself. From whichever phase it reached, a sync ends in one outcome. The outcome
 it was, holding the new configuration, or needing to be put right; and a failure that leaves something owed names a
 state, which says whether the remote may be unplugged and what puts it right. One of those endings, a restart
 withheld by a check, is not reached by any model yet. A sync takes a remote on the cable or a pretend one, which
-answers as a remote on the cable does, and it writes only the remotes on the libraries' own list. That list holds no
-user's remote yet, so writing a user's own remote is not built yet.
+answers as a remote on the cable does, and it writes the remotes on the libraries' own list and, through a record the
+application took of it first, a user's own Harmony One, 600, 650, 665, 700, 300, 350 or Touch.
 
 ![The phases of a sync, in order. For a remote sent one configuration file: identify, check, build, backup, write,
 verify, restart. For a remote sent documents: identify, check, build, hand-over, write. From any phase the sync ends

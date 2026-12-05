@@ -69,8 +69,8 @@ import { EVENT_MAP_SLOT, HANDLER_TABLE_SLOT } from '../../container/sections.ts'
 import { TIMER_KIND_SCHEDULED, TIMER_RECORD_LENGTH, TIMER_SLOT } from '../../container/tables.ts';
 import { LOG_AREAS, buildLogArea, buildParameterBlock, type LogAreaRegion } from '../../assembly/firmwaresections.ts';
 import {
-  ONE, WiringError, buildEventMap, checkRange, compareWiring, decode, emptySymbols, encode, encodeEntry, encodeList, lookup,
-  namedBy, orderOf, piece, tableTargets, tablePiece, tie, withWiring,
+  ONE, WiringError, buildEventMap, checkRange, compareWiring, decode, decodeEntry, decodeList, emptySymbols, encode,
+  encodeEntry, encodeList, lookup, namedBy, orderOf, piece, tableTargets, tablePiece, tie, withWiring,
   type BuiltWiring, type DeviceTimer, type EntryTemplate, type SymbolKind, type Symbols, type WiringChecked, type WiringInstruction,
 } from '../../assembly/wiringparts.ts';
 
@@ -1038,22 +1038,14 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
     if (activityKeys[scan] !== null) generated.entries.set(`activityKey${scan}`, activityKeys[scan]!);
   }
 
-  const readList = (body: readonly WiringInstruction[], bytes: Uint8Array): void => {
-    body.forEach((ins, k) => {
-      const at = 1 + 3 * k;
-      decode(ins, u16(bytes, at), u8(bytes, at + 2), symbols, generated);
-    });
-  };
-  const readEntry = (template: EntryTemplate, bytes: Uint8Array): void => {
-    const stride = template.wide ? 5 : 4;
-    const head = template.wide ? 2 : 1;
-    orderOf(template).forEach((tag, k) => {
-      const at = head + stride * k + stride - 3;
-      decode(template.bindings.get(tag)!, u16(bytes, at), u8(bytes, at + 2), symbols, generated);
-    });
-  };
-
-  readList(cat.lead, leadPiece.bytes);
+  // A list and an entry are read back by the readers that sit beside their encoders, `assembly/wiringparts.ts`,
+  // the ones the Harmony One's wiring reads through too, so how either is stored is stated once for both families.
+  decodeList(
+    cat.lead,
+    leadPiece.bytes,
+    symbols,
+    generated,
+  );
   firmware.forEach((p, k) => {
     const t = cat.timers[k]!;
     decode(t.instruction, u16(p.bytes, 4), u8(p.bytes, 6), symbols, generated);
@@ -1068,7 +1060,12 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
       if (index === undefined) continue;
       const p = listPieces[index];
       if (p === undefined) throw new WiringError(`list ${name} would be action list ${index}, which the table does not hold`);
-      readList(body, p.bytes);
+      decodeList(
+        body,
+        p.bytes,
+        symbols,
+        generated,
+      );
       pending.delete(name);
       progress = true;
     }
@@ -1076,7 +1073,12 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
       const template = entriesPending[k]!;
       const index = typeof template.index === 'number' ? template.index : symbols.entries.get(template.index);
       if (index === undefined) continue;
-      readEntry(template, entryPieces[index]!.bytes);
+      decodeEntry(
+        template,
+        entryPieces[index]!.bytes,
+        symbols,
+        generated,
+      );
       entriesPending.splice(k, 1);
       progress = true;
     }

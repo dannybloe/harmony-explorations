@@ -13,6 +13,8 @@ they change when the code does, and a page that no longer matches the code stops
 | [`@freeharmony-sdk/config/node`](config-node.md) | the main entry whole, and what reads the disk; for Node |
 | [`@freeharmony-sdk/remote`](remote.md) | reading a remote's configuration |
 | [`@freeharmony-sdk/remote/read`](remote-read.md) | the reader alone, without the USB package, for a page that reads through a transport of its own |
+| [`@freeharmony-sdk/remote/adopt`](remote-adopt.md) | adopting a user's own remote into a record the application keeps, reading a stored record back, and asking whether a remote still holds what its record says |
+| [`@freeharmony-sdk/remote/logitech`](remote-logitech.md) | Logitech's service as an optional source of devices, for a search and a fetch; reaches the network |
 | [`@freeharmony-sdk/remote/write`](remote-write.md) | syncing a document to a remote, the pretend remote, and the write paths under them |
 | [`@freeharmony-sdk/usb`](usb.md) | finding a remote on the cable and opening it to read; for Node |
 | [`@freeharmony-sdk/base`](base.md) | the table of models, key codes and the list of requirements |

@@ -14,7 +14,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { IMAGES, PARSEABLE_EXCLUDED, load, skipUnless, skipWithoutLab, require_ } from '@freeharmony-sdk/lab';
+// Our letters and pictures are drawn from the font and icon files the Node resources supply, which the empty
+// configurations of the last test are built with.
+import '../../src/support/resources.node.ts';
 import { parse, type Container } from '../../src/index.ts';
+import { buildEmptyFourSlotConfiguration, buildEmptyNoScreenConfiguration } from '../../src/build.ts';
+import { appendNameNode } from '../../src/shared/core.ts';
 import {
   ACTION_LIST_TABLE_SLOT,
   ARCH_RECORD_SLOT,
@@ -36,6 +41,7 @@ import {
   keyListCapacity,
   keyListHash,
   recoverFlashBase,
+  pointers,
   trailerChecksum,
   TRAILER_CHECKSUM_SEED,
   TRAILER_CHECKSUM_OFFSET,
@@ -1003,3 +1009,61 @@ test('every key list after the end marker is stored in the bucket order of a has
     assert.equal(tied.length, 33);
     assert.deepEqual(failing((count) => keyListCapacity(count) * 2), tied.map(({ name }) => name));
   });
+
+// ---------------------------------------------------------------------------------------------------------------
+// The name tree's frame is never a table of addresses, whatever its length
+//
+// A counted table is recognised by its length: a count, then three bytes for each. The name tree is a frame, which
+// says so itself with a cookie and a terminator, and its first byte is 0xED, 237. So a tree of exactly 710 bytes
+// makes a section of 712, one count byte and 237 addresses, and by length alone it reads as a table. A Harmony 650
+// document of three devices and one activity reached that length part way through its build: the census of
+// addresses then held 237 fields inside the tree, a relocation rewrote one that happened to read as an address
+// above the insertion, the frame's own length among its three bytes, and the next step found no name tree.
+//
+// No lab: the two empty configurations are built from nothing, the Harmony 650's, where it was met, and the Harmony
+// 350's, another family's and another architecture's whose raw slot 0 is the frame as well. Each is grown by one
+// name node sized to bring its frame to 710.
+//
+// The control, run with the frame's guard in `pointerArrayAt` switched off: both read slot 0 as a table of 237, list
+// it among their table slots, and hold 237 census fields inside the tree.
+
+test('a name tree whose length happens to read as a counted table is still a frame, and the census holds no field in it', () => {
+
+  /** The length at which a frame's section is one count byte, the cookie's first, and that many addresses. */
+  const COINCIDENCE = 710;
+
+  const empties: readonly (readonly [string, Uint8Array])[] = [
+    ['Harmony 650', buildEmptyFourSlotConfiguration({ skin: 72, builtAt: '2026-10-23T12:00:00' }).bytes],
+    ['Harmony 350', buildEmptyNoScreenConfiguration({ skin: 104, builtAt: '2026-10-23T12:00:00' }).bytes],
+  ];
+
+  for (const [model, bytes] of empties) {
+
+    const empty = parse(bytes);
+
+    assert.ok(empty.frameLength !== undefined && empty.frameLength < COINCIDENCE, `${model}: the empty tree is a frame`);
+
+    // A node is a tag, a length and four bytes of header before its name, seven bytes in all, `appendNameNode`.
+    const name = 'x'.repeat(COINCIDENCE - empty.frameLength - 7);
+    const grown = parse(appendNameNode(empty, name, 0));
+    const tree = grown.blobOffsetOf(grown.sections[0]!.address)!;
+    const length = grown.sectionLength(0)!;
+
+    // The coincidence itself, stated in the bytes: the section is exactly a count of 237 and 237 addresses.
+    assert.equal(grown.frameLength, COINCIDENCE, model);
+    assert.equal(grown.blob[tree], 0xed, model);
+    assert.equal(length, 1 + 3 * 0xed, model);
+
+    // And it is not read as one, by the reader, by the list of table slots or by the census a relocation rewrites by.
+    assert.equal(grown.pointerArrayAt(0), undefined, model);
+    assert.equal(grown.pointerArraySlots.includes(0), false, model);
+
+    const refusals: string[] = [];
+    const inside = pointers(grown, refusals).filter((field) => field.at >= tree && field.at < tree + length);
+
+    assert.deepEqual(refusals, [], model);
+    assert.deepEqual(inside, [], model);
+
+  }
+
+});

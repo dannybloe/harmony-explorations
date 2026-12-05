@@ -91,7 +91,7 @@ it was kept out of a public checkout until the repository's client existed. Impo
   write needs a go-ahead of its own.
 
 The repository side has two make targets that reach the service and take credentials from
-`HARMONY_LOGITECH_EMAIL` and `HARMONY_LOGITECH_PASSWORD` instead: `make analyze` (their analyser
+`MYHARMONY_EMAIL` and `MYHARMONY_PASSWORD`, or the lab's `work/myharmony/credentials.env`, instead: `make analyze` (their analyser
 against our decoder) and `make emitcheck` (build a code from their catalogue, ask their analyser to
 read it back). Both refuse without credentials and are **never in `make all`**.
 

@@ -13,7 +13,7 @@ import {
   MENU_ROW1_LABEL_Y, MENU_ROW_PITCH, MODE_TITLE_WIDTH, MODE_TITLE_X, paginate, pictureDrawnAt, withHitPage,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
-import { archSlot, Container, type Instruction, parse, SCAN_MASK } from '../../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, archSlot, Container, type Instruction, parse, SCAN_MASK } from '../../container/gspm.ts';
 import {
   activityBindings, activityNames, activityScreens, type ActivityScreens, BEEP_OPCODE, ENTER_MODE, SCREEN_ITEM_BEEP,
   SELECT_BINDING_SET, SELECT_BINDING_SET_MASK,
@@ -28,7 +28,7 @@ import {
   modeTable, pageListCopies, type TaggedEntry, taggedList, taggedListPools,
 } from '../../container/sections.ts';
 import { SILENT_WRITE } from '../../shared/activities.ts';
-import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts';
+import { ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
   ACTIVITY_MENU_MARKER_VALUE, appendValueMapCase, type ComposeActivityRowOptions, type ComposeActivityScreenOptions,
@@ -382,7 +382,7 @@ export function composeOneActivityRow(
   // 1. The row's action list: beep, select the activity's keypad map, clear the device mode marker.
   // The marker's **variable** is read off the config and only its value is ours, since which
   // variable it is differs per configuration, section 239.
-  const actionSlot = archSlot(12, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(12, ACTION_LIST_TABLE_SLOT);
   const actionTable = current.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
   const rowList = actionTable.values.length;
@@ -874,7 +874,7 @@ export function composeOneActivityScreen(
   let devicesList = lists.findIndex((list) => list?.length === 2
     && list[0]?.opcode === BEEP_OPCODE && list[1]?.opcode === ENTER_MODE
     && list[1]?.operand === devicesMenu);
-  const actionSlot = archSlot(12, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(12, ACTION_LIST_TABLE_SLOT);
   if (devicesList < 0) {
     const table = current.pointerArrayAt(actionSlot);
     if (table === undefined) throw new ComposeError('base slot 10 does not read as a table');

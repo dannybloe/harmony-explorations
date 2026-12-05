@@ -8,9 +8,9 @@ import { instructionSites } from '../assembly/assemble.ts';
 import { layOutContainer } from '../assembly/frame.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { Writer } from '../container/emit.ts';
-import { archSlot, type Container, parse } from '../container/gspm.ts';
+import { archSlot, type Container, IR_TABLE_SLOT, parse } from '../container/gspm.ts';
 import {
-  IR_HEADER_BASE, IR_POINTERS_PER_GROUP, IR_TABLE_SLOT, irBlockLength, irBlockWords, irGroups, irHeaderLength,
+  IR_HEADER_BASE, IR_POINTERS_PER_GROUP, irBlockLength, irBlockWords, irGroups, irHeaderLength,
   irHeaderPointers, irRecordStart,
 } from '../infrared/ir.ts';
 import { devices, SEND_INFRARED } from '../inventory/inventory.ts';

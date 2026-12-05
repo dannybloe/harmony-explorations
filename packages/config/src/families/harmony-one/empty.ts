@@ -59,7 +59,7 @@
  * Read only towards hardware: the result is bytes in memory.
  */
 import type { Container } from '../../container/gspm.ts';
-import { type ContainerPiece, countedTable, layOutContainer, takeApart } from '../../assembly/frame.ts';
+import { type ContainerPiece, countedTable, densePieces, layOutContainer, takeApart } from '../../assembly/frame.ts';
 import type { BuiltScreen } from '../../compose/screenrecords.ts';
 import type { PieceTarget } from '../../assembly/statetables.ts';
 import { type BlendedSet, checkBlendedLetters, withBlendedLetters } from '../../drawing/blending.ts';
@@ -181,17 +181,8 @@ export interface EmptyOneConfiguration {
   lists: ReadonlyMap<number, ContainerPiece>;
 }
 
-/** The pieces of a table numbered from 0, refused where an index has nothing or where one is past the count. */
-function dense(what: string, byIndex: ReadonlyMap<number, ContainerPiece>, count: number): ContainerPiece[] {
-  const out: ContainerPiece[] = [];
-  for (let k = 0; k < count; k += 1) {
-    const one = byIndex.get(k);
-    if (one === undefined) throw new EmptyOneError(`${what} ${k} has nothing, and its table names every index below its count`);
-    out.push(one);
-  }
-  if (byIndex.size !== count) throw new EmptyOneError(`${byIndex.size} ${what}s where the numbering holds ${count}`);
-  return out;
-}
+/** What a table numbered with a gap or past its count is refused with: this builder's own error, which `densePieces` throws for it. */
+const refusedTable = (message: string): Error => new EmptyOneError(message);
 
 /** Add `from` into `into`, refusing an index two builders built differently: a list two sets reach is built alike by each, section 432. */
 function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, ContainerPiece>, what: string): void {
@@ -302,7 +293,12 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   merge(lists, firmware.lists, 'list');
   merge(lists, numbering.wiring.lists, 'list');
   for (const one of [fixed.lists, status.lists, clock.lists, help.lists, menu.screens.lists, deviceLists.screens.lists]) merge(lists, one, 'list');
-  const listPieces = dense('list', lists, numbering.nextList);
+  const listPieces = densePieces(
+    'list',
+    lists,
+    refusedTable,
+    numbering.nextList,
+  );
 
   // The touch map, every hit page once at the index the numbering gave it.
   const runs = new Map<number, ContainerPiece[]>();
@@ -372,7 +368,11 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
       entries[k] as ContainerPiece,
     ];
   });
-  const sets = dense('base slot 9 entry', wiring.wiring.entries, wiring.wiring.entries.size);
+  const sets = densePieces(
+    'base slot 9 entry',
+    wiring.wiring.entries,
+    refusedTable,
+  );
   const programs = clock.programs.flat();
 
   const laid = layOutOneSkeleton(skeleton, {

@@ -1027,6 +1027,38 @@ export function templateNumberSlots<F extends string>(screen: TemplateScreen<F>)
 }
 
 /**
+ * The role of each number a template takes, in the order it takes them, `templateNumberSlots`' walk: a number step's
+ * own, `named`, and a list or a state write by `roles`. A list of the screen's own reached a second time is a page
+ * list's copy, which runs lists of its own, so its role takes " copy". Refuses a step with no role, saying which
+ * screen, `what`, took it.
+ *
+ * **The table is the caller's and handed in**, never one kept here: the activity menu, the device lists and the
+ * device pages each tag their own steps, and a constant step one of them tags, an off list among them, is shared
+ * with the others, which must not read the role it has there. So the walk is written once and each of the three
+ * keeps its table to itself.
+ */
+export function templateSlotRoles<F extends string>(
+  screen: TemplateScreen<F>,
+  roles: WeakMap<Step, string>,
+  what: string,
+): { role: string; list: boolean }[] {
+
+  const seen = new Set<Step>();
+
+  return templateNumberSlots(screen).map((slot) => {
+    const role = slot.kind === 'number' ? slot.role : roles.get(slot);
+    if (role === undefined) throw new ScreenRecordError(`${what} takes a number with no role, ${slot.kind}`);
+    if (slot.kind !== 'owns') return { role, list: false };
+
+    const again = seen.has(slot);
+    seen.add(slot);
+
+    return { role: again ? `${role} copy` : role, list: true };
+  });
+
+}
+
+/**
  * Where a template screen draws each picture the description supplies, in the order it takes them: the builder's own
  * walk with a stand in for every picture, read back off the programs it made. So a caller can carry pictures from one
  * form of a screen to another by place, as Options without the Remote Assistant's and the Tutorial's rows needs,

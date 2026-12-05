@@ -86,7 +86,13 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: the 650 once, `docs/test-notes/harmony-650.md`, "Adopted and written through its record".
+Done so far: adopted and written through its record, then many more syncs through it; the end of `docs/test-notes/harmony-650.md` says what it holds now, from "Adopted and written through its record" on.
+
+**A delay the remote saved may override the configuration's.** `read-settings.ts` reads the store and
+`write-settings.ts --unit h650 --table 'power on' --key <key>` clears a slot, read only without `--commit`; `--commit`
+needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The rail, `assertSettingsWriteAllowed`, names the
+650's build 0.4 since its settings path was read; the clear itself has been sent to the 600 on 0.2 and the 700 on 2.8,
+the `harmony-600` and `harmony-700` skills.
 
 **When a write stops part way, rerun it with exactly the same arguments.** The rerun recognises the half
 written blocks and writes the file the stopped run saved. Do not unplug the remote or take its

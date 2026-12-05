@@ -77,7 +77,7 @@ as the Harmony 650's in `harmony-650` with the 600's names.
        HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \
          node packages/usb/bin/write-settings.ts --unit h600 --table 'power on' --key <key> --commit
 
-   The 600 is the only unit this has been sent to, `docs/test-notes/harmony-600.md`. The store's layout
+   This has been sent to the 600 on its build 0.2 and to the 700 on 2.8, `docs/test-notes/harmony-600.md` and `docs/test-notes/harmony-700.md`; the same script takes the 650, 665 and 700 and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
    is `reference/architectures/harmony-600-650-700/memory.md`.
 
 **Through an adoption record, the route an application takes**, decision 47. No region read is registered
@@ -103,7 +103,7 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: the 600 once, `docs/test-notes/harmony-600.md`, "Adopted and written through its record". **The unit
+Done so far: adopted and written through its record, then more syncs through it, and the unit's settings store cleared of a saved delay; the end of `docs/test-notes/harmony-600.md` says what it holds now, from "Adopted and written through its record" on. **The unit
 reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or

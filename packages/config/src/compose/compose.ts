@@ -32,7 +32,6 @@ export {
   SILENT_WRITE,
 } from '../shared/activities.ts';
 export {
-  ACTION_TABLE_SLOT,
   appendActionLists,
   appendNarrowStateVariable,
   ComposeError,

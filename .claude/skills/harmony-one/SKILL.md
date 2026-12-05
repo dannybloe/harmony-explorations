@@ -115,7 +115,7 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: the spare Harmony One, twice, `docs/test-notes/harmony-one.md`, "The spare adopted and written through its record".
+Done so far: the spare Harmony One adopted and written through its record, then more syncs through it; the end of `docs/test-notes/harmony-one.md` says what it holds now, from "The spare adopted and written through its record" on.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its battery out first.

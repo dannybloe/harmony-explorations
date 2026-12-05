@@ -72,6 +72,7 @@ import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.
 import { rawOfLearned, rhythmOfLearned, type LearnedRaw, type LearnedRow } from './learned.ts';
 import type { Pulse } from '../../infrared/irframe.ts';
 import { statedProtocol, type StatedCode, type StatedItem } from '../../infrared/stated.ts';
+import { copyOf } from '../../support/copy.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import type { StatedProtocol } from '../../infrared/protocols.ts';
 
@@ -436,7 +437,6 @@ const listIn = (doc: unknown, field: string): readonly unknown[] | undefined => 
   const list = isRecord(doc) ? doc[field] : undefined;
   return Array.isArray(list) ? list : undefined;
 };
-const copyOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const deviceIdOf = (entry: unknown): string => (isRecord(entry) && isRecord(entry['Device']) ? idText(entry['Device']['Id-'] as Id) : '');
 
 /**

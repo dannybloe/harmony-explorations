@@ -94,7 +94,7 @@
  * Decision 15 and decision 11 apply as for `driving.ts`: what is composed here is Logitech's data and
  * a composed device carries it.
  */
-import { Container, type Instruction, archSlot, parse } from '../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, Container, type Instruction, archSlot, parse } from '../container/gspm.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { ACTION_LIST_INDEX_OPCODE, STATE_RECORD_HEADER, STATE_VALUE_LENGTH, stateTable } from '../container/sections.ts';
 import { DEVICE_QUANTITY, INPUT_PROPERTY, SEND_INFRARED, deviceVariables, stateVariables } from '../inventory/inventory.ts';
@@ -104,7 +104,7 @@ import { sendsOf } from '../families/registry.ts';
 import type { ListBody } from '../families/family.ts';
 import { Writer } from '../container/emit.ts';
 import {
-  ACTION_TABLE_SLOT, ComposeError, type ComposeActivityTarget, type ComposedDevice, SILENT_WRITE,
+  ComposeError, type ComposeActivityTarget, type ComposedDevice, SILENT_WRITE,
   STATE_WRITE_LIMIT, activityPowerTargets, appendNarrowStateVariable, appendTableEntries, restamped,
 } from './compose.ts';
 import type { DeviceDriving, DeviceState, DriveStep } from '../catalogue/driving.ts';
@@ -573,7 +573,7 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   };
 
   const table = stateTable(c);
-  const actionSlot = archSlot(c.architecture, ACTION_TABLE_SLOT);
+  const actionSlot = archSlot(c.architecture, ACTION_LIST_TABLE_SLOT);
   const actionTable = c.pointerArrayAt(actionSlot);
   if (table === undefined || actionTable === undefined) throw new ComposeError('base slots 10 and 13 do not read');
   if (table.count + variables.length > STATE_WRITE_LIMIT) {

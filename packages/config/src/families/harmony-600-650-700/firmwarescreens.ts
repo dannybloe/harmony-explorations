@@ -421,14 +421,6 @@ export function buildFirmwareScreens(spec: FirmwareScreensSpec, c: Container): B
   return { screens: built, lists, inline, homes: spec.homes };
 }
 
-/** Every piece `buildFirmwareScreens` made, for a caller counting what it generated. */
-export function builtFirmwarePieces(built: BuiltFirmwareScreens): ContainerPiece[] {
-  return [
-    ...built.screens.flatMap((one) => [one.own, ...one.programs, ...one.records, ...one.lists, one.entry]),
-    ...built.lists.values(),
-  ];
-}
-
 /** A layout with the firmware screens swapped for the built ones, where the configuration's sat, `withModeRecords`. */
 export function withFirmwareScreens(
   layout: ContainerLayout, built: BuiltFirmwareScreens, place: FirmwareScreensDescribed['place'],

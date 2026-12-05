@@ -110,7 +110,7 @@ import {
   touchMapStart,
   touchPages,
 } from './tables.ts';
-import { archSlot } from './gspm.ts';
+import { archSlot, rawSlotOf, sectionStartOf } from './gspm.ts';
 import type { Instruction } from './gspm.ts';
 
 /** Bytes of the container frame: the cookie, the two `u32`s, the trailer and the end marker. */
@@ -255,22 +255,8 @@ export function rebuilds(c: Container): Rebuild[] {
   const at = (address: number, owner: string, w: Writer): void =>
     framed(c.blobOffsetOf(address), owner, w);
 
-  const slot = (base: number): number | undefined => {
-    if (c.architecture === undefined) return undefined;
-    try {
-      const s = archSlot(c.architecture, base);
-      return s < c.sections.length ? s : undefined;
-    } catch {
-      return undefined;
-    }
-  };
-  const sectionStart = (base: number): number | undefined => {
-    const s = slot(base);
-    if (s === undefined) return undefined;
-    const section = c.sections[s];
-    if (section === undefined || section.isNull) return undefined;
-    return c.blobOffsetOf(section.address);
-  };
+  const slot = (base: number): number | undefined => rawSlotOf(c, base);
+  const sectionStart = (base: number): number | undefined => sectionStartOf(c, base);
 
   // The header, eleven bytes: cookie, end address, and the format word's own three. The fourth
   // byte of `formatRaw` is section slot 0's spare, and the table below owns it. Writing a `u32`

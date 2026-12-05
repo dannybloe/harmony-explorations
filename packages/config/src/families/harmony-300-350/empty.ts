@@ -62,7 +62,7 @@
  * Both models alike but for the skin and the infrared allocation, decision 28. Read only towards hardware: the result
  * is bytes in memory, and the write is `packages/usb/bin/write-file-config.ts`'s.
  */
-import { countedTable, type ContainerPiece, layOutContainer } from '../../assembly/frame.ts';
+import { countedTable, type ContainerPiece, densePieces, layOutContainer } from '../../assembly/frame.ts';
 import { BASE_SLOT_COUNT, type Container, parse } from '../../container/gspm.ts';
 import { taggedListBytes } from '../../container/sections.ts';
 import { ComposeError, restamped } from '../../shared/core.ts';
@@ -148,17 +148,6 @@ export interface EmptyNoScreenConfiguration {
   readonly lists: ReadonlyMap<number, ContainerPiece>;
 }
 
-/** The pieces of a table numbered from 0, refusing a gap, since the table names every index below its count. */
-function dense(byIndex: ReadonlyMap<number, ContainerPiece>): ContainerPiece[] {
-  const out: ContainerPiece[] = [];
-  for (let k = 0; k < byIndex.size; k += 1) {
-    const one = byIndex.get(k);
-    if (one === undefined) throw new ComposeError(`list ${k} has nothing, and the action list table names every index below its count`);
-    out.push(one);
-  }
-  return out;
-}
-
 /** Add `from` into `into`, refusing an index given twice: the start up's and the send events' lists are kept apart. */
 function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, ContainerPiece>): void {
   for (const [index, piece] of from) {
@@ -237,7 +226,11 @@ function emptyConfiguration(options: EmptyNoScreenOptions, acknowledging: boolea
   const lists = new Map<number, ContainerPiece>();
   merge(lists, noScreenStartUpLists(startUp));
   merge(lists, noScreenSendEventLists(sendEvents));
-  const listPieces = dense(lists);
+  const listPieces = densePieces(
+    'action list',
+    lists,
+    (message) => new ComposeError(message),
+  );
 
   // The key table: the send events' four entries, in the order Logitech's compiler would store them with nothing
   // else in the table, which is its hash map's order at the smallest size, `inCompilerOrder`; then the entry binding

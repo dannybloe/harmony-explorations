@@ -1,7 +1,9 @@
 # `@freeharmony-sdk/remote/logitech`
 
 <!-- introduction -->
-
+Logitech's service as a source of devices, beside the archive's and a person's own library, for `findDevices` and
+`fetchDevice`. It is optional: it reaches the network and needs the person's own sign in, so an application that never
+hands it to a search works the same.
 <!-- /introduction -->
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->

@@ -564,6 +564,9 @@ The functions are in the namespace `library` of the config package's main entry:
 `library.copyOnto` for the two directions, `library.compare`, `library.behind` and `library.notOnShelf` for what
 differs, `library.duplicate`, `library.rename` and `library.replace`, `library.fromCatalogue` for a device a catalogue
 fetched, `library.atSource` and `library.takeFromSource` for a newer one there, and `library.shelfSource` for a search.
+To add a device from the shelf to a document, an application uses `library.copyOnto`, which lays the entry's key layout
+and notes the entry the device was copied from; `recipe.addDevice` given an entry's device adds the device alone,
+without either, so `library.notOnShelf` then reports a layout difference.
 [The API reference](api/config-library.md) has each of them.
 
 ## Changing a key, a screen and an activity
@@ -1621,7 +1624,9 @@ export async function readRemote(
 ```
 <!-- /example -->
 
-What the configuration holds is then read with the config package. The pretend remote is on the write subpath,
+For an application the one call to read what a remote holds is `readHeld`, which chooses the read by how the model
+keeps its configuration and gives the whole container for the Harmony One, 600, 650, 665, 700, 300 and 350; the steps above
+are what it does, shown one at a time. What the configuration holds is then read with the config package. The pretend remote is on the write subpath,
 `@freeharmony-sdk/remote/write`, so an application that only reads still imports that subpath to try its reading
 screens with nothing attached. A Harmony Touch keeps documents rather than a configuration, which no read gives
 back: they are read back into its adoption record by `adoptTouch`, which is a write, and `readHeld` given that record,
@@ -1810,7 +1815,7 @@ every check above it refuses unless:
   nothing, and on a model, firmware build and flash part whose erases were measured staying inside their block it
   reads no block around an erase. `checks: 'full'` compares every block of the configuration the record holds and every block the
   write erases, refuses a remote changed since, reads around every erase and reads the whole configuration back;
-* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, the Harmony
+* **its model is one the SDK writes through a record**: the Harmony One, 600, 650, 665 and 700 into flash, the Harmony
   300 and 350 as a file, below, and the Harmony Touch by an answered sync, below;
 * **its firmware build is one whose write end was read**, checked against the record before the remote is opened
   and against the remote before anything is sent, with a refusal that says which builds are read.
@@ -2145,8 +2150,8 @@ export function adoptedTouch(
 **What is still not possible.** A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
 says so; a Harmony Touch on such a build is not adopted either, since adopting one is a sync. A sync through a
-record has been run on a Harmony One, a Harmony 600, a Harmony 650, a Harmony 700 and a Harmony Touch; for the
-Harmony 300 and 350 every sync through a record so far is against stand ins for the remote.
+record has been run on a Harmony One, a Harmony 600, a Harmony 650, a Harmony 665, a Harmony 700, a Harmony 300, a
+Harmony 350 and a Harmony Touch.
 
 **The two printings of a model are one remote.** A document of either printing of a Harmony One, 600, 650 or 700, the
 model sold in Europe under the same name with "EMEA" added, checks, builds and syncs for a remote of either: the

@@ -56,6 +56,7 @@
  * returned. **Nothing here sends anything.**
  */
 import type { ActivityList, DeviceList, Id, MapList, ProtocolList, SyncDocuments } from './documents.ts';
+import { copyOf } from '../../support/copy.ts';
 import { idText, kindOf } from './documents.ts';
 import { FAVOURITES_ROLES, mapIdentifier, readConfiguration } from './read.ts';
 import { ComposeRefusal } from './compose.ts';
@@ -82,7 +83,6 @@ export interface NamedRemoval {
 
 type Json = Record<string, unknown>;
 const isRecord = (x: unknown): x is Json => typeof x === 'object' && x !== null && !Array.isArray(x);
-const copyOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const listIn = (doc: unknown, field: string): Json[] | undefined => {
   const list = isRecord(doc) ? doc[field] : undefined;
   return Array.isArray(list) ? (list as Json[]) : undefined;

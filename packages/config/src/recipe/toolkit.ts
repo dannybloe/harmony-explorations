@@ -88,17 +88,19 @@ import {
 } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
+import { ChangeRefused, deviceOf, finished, keptDefinition } from './changes.ts';
 import { recordContentOf } from './record.ts';
 import { CODE_LEARNED } from './learning.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
+import { copyOf } from '../support/copy.ts';
 import {
   activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
-  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
+  type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
   type RecipeSubscreen, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
   type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
 } from './recipe.ts';
@@ -253,31 +255,8 @@ export interface Problem {
   readonly message: string;
 }
 
-/**
- * Why a change is refused: `unknown`, it names something the document does not hold; `over-limit`, it would put more
- * on the model than the model takes; `invalid`, what it was given makes no sense, or would leave the document naming
- * what is gone; `not-on-this-model`, the model does not have the thing at all, as its family's places or its
- * capabilities say: a held press on a Harmony One, a gesture in a device's own map, a screen on a remote without one.
- *
- * **Not on this model is not "not built"**: a function nobody has written refuses as `NotBuiltError`, naming the
- * requirement it waits on, and an application may offer it later; what a model lacks it never offers on that model.
- */
-export type RefusalReason = 'unknown' | 'over-limit' | 'invalid' | 'not-on-this-model';
-
-/**
- * A change that cannot be made, `RefusalReason`. The document is as it was, since nothing changes in place.
- */
-export class ChangeRefused extends RecipeError {
-  readonly reason: RefusalReason;
-  readonly place: Place;
-
-  constructor(reason: RefusalReason, place: Place, message: string) {
-    super(message);
-    this.name = 'ChangeRefused';
-    this.reason = reason;
-    this.place = place;
-  }
-}
+export { ChangeRefused } from './changes.ts';
+export type { RefusalReason } from './changes.ts';
 
 // ---------------------------------------------------------------------------------------------------
 // What a person chooses
@@ -1175,6 +1154,26 @@ interface Resolved {
 }
 
 /**
+ * **What a document resolved to, kept for as long as the document exists.** A document never changes: every change
+ * returns a document of its own, and its type lets nothing be written into one. So what a document resolved to stays
+ * true of it, and it is resolved once. Without this every question would resolve every map of the document again to
+ * answer for one owner, so an application drawing every owner's keys, or asking `key` for each key of one owner, would
+ * pay for the whole document once per question: twelve times for the seven devices and five activities of a test
+ * setup, where it pays once.
+ *
+ * **Only where no archive is given.** With an archive, a device that carries no definition is answered from it, and
+ * an archive is the caller's object, whose contents can move between two questions with nothing here to see it; an
+ * answer kept across that would be the earlier archive's. A document that carries its definitions, which is every
+ * document an application makes, never asks the archive.
+ *
+ * **What is kept is never handed out**: every answer is made new from it, `Answerer`, so a caller changing an answer
+ * changes nothing here. A refusal is not kept, since it is thrown before anything is. A weak map, so what is kept goes
+ * when the document does. **A caller that writes into a document in place**, around its type, is answered for the
+ * document as it was when first asked.
+ */
+const resolvedDocuments = new WeakMap<Recipe, Resolved>();
+
+/**
  * **The one route to a document's maps for every question**: the model's family's maps, and `resolveMaps` over them,
  * the function the build calls, so what an application is shown of a key is what is built, decision 43. Nothing here
  * derives a map, a default or a place of its own; `test/recipe/toolkitkeys.test.ts` holds the questions to what
@@ -1186,6 +1185,12 @@ interface Resolved {
  * not only those that use it.
  */
 function resolvedOf(document: Recipe, contract: string, sources: QuestionSources | undefined): Resolved {
+
+  // Asked before and kept: only ever for a document that resolved, with no archive, so nothing below would refuse it.
+  const kept = sources?.archive === undefined ? resolvedDocuments.get(document) : undefined;
+
+  if (kept !== undefined) return kept;
+
   opened(document);
   const { skin, maps } = mapsToAnswer(document, contract);
   if (sources?.archive === undefined) {
@@ -1193,7 +1198,12 @@ function resolvedOf(document: Recipe, contract: string, sources: QuestionSources
     if (bare !== undefined) throw new RecipeError(`${bare.name} carries no definition, so its commands are not in the document`);
   }
   const catalogue = carriedCatalogue(document, sources?.archive) ?? NO_CATALOGUE;
-  return { model: document.model.name, places: maps.places(skin), maps: resolveMaps(maps, skin, document, catalogue), catalogue };
+  const resolved = { model: document.model.name, places: maps.places(skin), maps: resolveMaps(maps, skin, document, catalogue), catalogue };
+
+  if (sources?.archive === undefined) resolvedDocuments.set(document, resolved);
+
+  return resolved;
+
 }
 
 /** The resolved owner an `Owner` addresses, by its position in the document, which is the resolved maps' order too. */
@@ -1418,53 +1428,6 @@ function keptHighest(before: Recipe, after: Recipe): Recipe {
 // What the changes share
 // ---------------------------------------------------------------------------------------------------
 
-/** A copy of plain data through JSON, which a recipe is by definition, so the copy loses nothing and shares nothing. */
-const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
-/**
- * **A change's new document, checked and of its own.** Checked as `readRecipe` checks a document read off disk, so a
- * change never returns a document that would not open again, and what the reader refuses, a pause that is no whole
- * number, a timing member the catalogue has no name for, a power order that misses a device, is refused here as
- * `invalid` at `place`, the one reading of what a recipe may hold rather than a second copy of its rules. Then copied
- * whole, so the returned document shares no object with the document given or with anything a caller passed in: a
- * caller changing one never sees it in the other.
- */
-function finished(next: Recipe, place: Place): Recipe {
-  try {
-    readRecipe(next);
-  } catch (error) {
-    if (error instanceof RecipeError) throw new ChangeRefused('invalid', place, inWords(error.message, next));
-    throw error;
-  }
-  return plain(next);
-}
-
-/**
- * **The reader's sentence in a person's words.** The reader reads a file, where a position is all there is, so it says
- * "device 3's timing"; a person changing a document gave an id and sees names, so the position becomes the device's
- * name, an activity's sequence by its position its name, and favourites by their position the device that holds them.
- * And where the reader says a field stating nothing "is said by leaving it out", a file's way of putting it, the person
- * is told what the document holds instead. A sentence naming no position is left as it is.
- */
-function inWords(message: string, document: Recipe): string {
-  return message
-    .replace(/^device ([0-9]+)\b/, (all, n: string) => document.devices[Number(n) - 1]?.name ?? all)
-    .replace(/^activity ([0-9]+)\b/, (all, n: string) => {
-      const activity = document.activities[Number(n) - 1];
-      return activity?.id === undefined ? all : `activity ${activity.id}`;
-    })
-    .replace(/^activity (.+?)'s sequence ([0-9]+)\b/, (all, owner: string, n: string) => {
-      const sequence = document.activities.find((one) => one.name === owner)?.sequences?.[Number(n) - 1];
-      return sequence === undefined ? all : `activity ${owner}'s sequence ${sequence.name}`;
-    })
-    .replace(/^favourites ([0-9]+)\b/, (all, n: string) => {
-      const held = document.favourites?.[Number(n) - 1];
-      return held === undefined ? all : `${held.device}'s favourites`;
-    })
-    .replace(/ states nothing, which is said by leaving it out$/, ' states nothing, and a document states a record only where it holds something')
-    .replace(/ is empty, which is said by leaving it out$/, ' is empty, and a document states a list only where it holds something');
-}
-
 /**
  * Hold a document to having come through `create` or `open`: every device, activity and sequence has an id. A recipe
  * written by hand has none, and addressing its devices by position would give an address that moves with the next
@@ -1479,13 +1442,6 @@ function opened(document: Recipe): void {
     const sequence = (one.sequences ?? []).find((s) => s.id === undefined);
     if (sequence !== undefined) throw new RecipeError(`activity ${one.name}'s sequence ${sequence.name} has no id: a document comes through recipe.open or recipe.create`);
   }
-}
-
-/** The device with an id, or the refusal naming it. */
-function deviceOf(document: Recipe, id: DeviceId): RecipeDevice {
-  const found = document.devices.find((one) => one.id === id);
-  if (found === undefined) throw new ChangeRefused('unknown', { kind: 'device', device: id }, `the document holds no device ${id}`);
-  return found;
 }
 
 /** The activity with an id, or the refusal naming it. */
@@ -2426,26 +2382,11 @@ function addedCommands(
   for (const [command, code] of Object.entries(given)) {
     if (command === '' || command === '__proto__') throw new ChangeRefused('invalid', place, `${name} is given a command with no usable name`);
     if (code === null || typeof code !== 'object') throw new ChangeRefused('invalid', place, `${name}'s ${command} is given no code`);
-    commands[command] = { code: plain(code) };
+    commands[command] = { code: copyOf(code) };
   }
 
   return Object.keys(commands).length === 0 ? undefined : commands;
 
-}
-
-/**
- * The definition a document keeps of a device given, `RecipeDefinition`: its record and commands as fetched, the
- * source the device came from, `CarriedDevice.source`, and the release it was fetched at where the source states one,
- * which `addDevice` and `refreshDevice` both write. Built member by
- * member, so a source stated inside what was given is not the one kept: the search's word for where it fetched is.
- */
-function keptDefinition(carried: CarriedDevice): RecipeDefinition {
-  return {
-    record: carried.definition.record,
-    commands: carried.definition.commands,
-    source: carried.source,
-    ...(carried.release === undefined ? {} : { release: carried.release }),
-  };
 }
 
 /** The document's protocol definitions with a device's added: one a device already brought is kept as it is. */
@@ -2521,7 +2462,7 @@ export function open(json: unknown): Recipe {
   // refuses, a key running a sequence the activity does not name, and opening it unchecked would hand back a document
   // that does not open a second time, where opening is meant to be safe on every load.
   readRecipe(opened);
-  return plain(opened);
+  return copyOf(opened);
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -4638,7 +4579,7 @@ export function activities(document: Recipe): ActivitySummary[] {
     enabled: one.enabled !== false,
     ...stated('leftOut', leftOutBecause(one)),
     // Each reason the caller's own, so changing one changes neither the document nor another answer.
-    attention: plain(one.attention ?? []),
+    attention: copyOf(one.attention ?? []),
   }));
 }
 

@@ -8,7 +8,7 @@
  */
 import {
   activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
-  type RecipeTarget, recipeTarget, recipeToBuild, screenAndSubscreenEntries, SENDING_VALUES, type StatedKey, statedKeys,
+  type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
@@ -42,10 +42,9 @@ import {
 } from '../compose/activityroles.ts';
 import {
   cataloguePowerRefusal, cataloguePressRefusal, catalogueSendingRefusal, type CommandSending, drivingStated, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
-  type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
+  type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, learnedCodesOf,
   type CatalogueScreenEntry, type StatedDriving,
 } from '../compose/composecatalogue.ts';
-import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
 import { inputDelayRefusal, inputPlan, inputPlanWaits, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import { alwaysSendRefusals } from '../compose/alwayssend.ts';
@@ -552,50 +551,6 @@ function catalogueScreenOf(
     };
   });
 }
-
-/**
- * A device's commands and those of them its own screen shows, by the family's keys, or undefined where it cannot be
- * read: for a family judging the labels its activity's screen draws of them.
- */
-export function deviceScreenOf(
-  setup: Recipe,
-  catalogue: CatalogueSource,
-  hardKeys: readonly HardKey[],
-  name: string,
-): DeviceScreenRead | undefined {
-
-  const device = setup.devices.find((one) => one.name === name);
-  const at = device?.device.indexOf('/') ?? -1;
-  if (device === undefined || at <= 0) return undefined;
-
-  const learned = learnedCodesOf(device);
-  // A person's driving over the catalogue's, since a repeat count they state decides which codes compose.
-  const stated = statedDrivingOf(device);
-  const entry = {
-    manufacturer: device.device.slice(0, at),
-    model: device.device.slice(at + 1),
-    ...(learned === undefined ? {} : { learned }),
-    ...(stated === undefined ? {} : { stated }),
-  };
-  let read: DeviceScreenRead | undefined;
-  try {
-    read = {
-      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model, learned, stated).map((one) => one.name)),
-      // A screen the person stated, R35, is what the device's pages show, in place of the catalogue's layout.
-      screen: new Set(device.screen === undefined
-        ? catalogueScreenCommands(catalogue, entry, hardKeys)
-        : screenAndSubscreenEntries(device).flatMap((one) => (!isSubscreenEntry(one.item) && one.item.device === name ? [one.item.command] : []))),
-    };
-  } catch (error) {
-    if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
-  }
-
-  return read;
-
-}
-
-/** A device's commands and those its own screen shows, as `deviceScreenOf` reads them. */
-type DeviceScreenRead = { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> };
 
 /** Whether two lists of `c` send the same codes in the same order, `infraredCodesPerList`. */
 function sameSends(c: Container, one: number, other: number): boolean {

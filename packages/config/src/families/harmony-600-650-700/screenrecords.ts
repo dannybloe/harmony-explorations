@@ -515,17 +515,6 @@ export function buildScreenRecords(spec: ScreenRecordsSpec, c: Container): Built
   return { screens, rowLists, inline, homes: spec.homes };
 }
 
-/** Every piece `buildScreenRecords` made, for a caller counting what it generated. */
-export function builtScreenPieces(built: BuiltScreenRecords): ContainerPiece[] {
-  return [
-    ...SCREEN_RECORD_KINDS.flatMap((kind) => {
-      const one = built.screens[kind];
-      return [one.own, ...one.programs, ...one.records, ...one.lists, one.entry];
-    }),
-    ...built.rowLists.values(),
-  ];
-}
-
 /**
  * A layout with the three screen records swapped for the built ones, where the configuration's sat:
  * `withModeRecords` over the three, in `SCREEN_RECORD_KINDS` order.

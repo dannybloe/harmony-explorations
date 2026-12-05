@@ -46,6 +46,7 @@
 import { encodePng, readPng } from '../../screens/png.ts';
 import { rasterise } from '../../drawing/raster.ts';
 import { oxanium } from '../../drawing/typeface.ts';
+import { copyOf } from '../../support/copy.ts';
 import { resource } from '../../support/resources.ts';
 import { favouriteChannel, type RecipeFavourites } from '../../recipe/recipe.ts';
 import { ACTIVITY_PICTURE_BOX, ACTIVITY_PICTURE_TWIN_BOX } from './activitypicture.ts';
@@ -98,8 +99,6 @@ const refuse = (message: string): never => {
   throw new ComposeRefusal(message);
 };
 
-const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-
 /** The one favourites activity of a configuration, with all three of its documents present, or a refusal. */
 function theFavourites(documents: SyncDocuments): ReadFavourites {
   const all = readConfiguration(documents).favourites;
@@ -136,7 +135,7 @@ export function composeTouchFavourites(description: OwnFavourites, documents: Sy
   });
   if (new Set(numbers).size !== numbers.length) refuse('two of the remote\'s favourites share a channel number, which its screens refuse');
 
-  const user = copy(f.user!) as ContentUser & { preferences: Record<string, Record<string, { stations: { id: string }[] }>> };
+  const user = copyOf(f.user!) as ContentUser & { preferences: Record<string, Record<string, { stations: { id: string }[] }>> };
   const stations = user.preferences[profileKey]![serviceId]!.stations;
   const byNumber = new Map<string, { id: string }>(stations.map((s, i) => [numbers[i]!, s]));
   const channels = f.service?.channels ?? [];

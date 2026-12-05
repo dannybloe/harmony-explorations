@@ -36,11 +36,11 @@
  * A select already pointing at a set smoothed for one background, one a font step added, `ExtraFontSet`, is
  * left as it is: its letters are right where they are drawn, and a copy of a copy would blend twice.
  */
-import { type Container, parse } from '../container/gspm.ts';
+import { type Container, IMAGE_TABLE_SLOT, parse } from '../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef } from '../assembly/frame.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { SCREEN_SELECT_FONT, reachablePrograms } from '../screens/screen.ts';
-import { IMAGE_TABLE_SLOT, encodeGlyph, fontSets, glyphOf } from '../screens/font.ts';
+import { encodeGlyph, fontSets, glyphOf } from '../screens/font.ts';
 import { characterMap } from '../screens/text.ts';
 import { letterRows, type OxaniumWeight } from './lettering.ts';
 import { UNDRAWN, renderVariants, type TextDrawn } from '../screens/render.ts';

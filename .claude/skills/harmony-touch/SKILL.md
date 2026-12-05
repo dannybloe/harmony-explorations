@@ -133,8 +133,9 @@ and land the answer in the reference afterwards with its source.
   the flags the write of `1` does; reading it is a plain read on the Touch's product id, `readTouchSwitch`. `put`,
   the short spelling, any folder but `resources` and any file name outside the plain form are refused, and a
   Harmony Elite's channel refuses the tier. The try is `packages/remote/bin/touch-file-transfer.ts`, one step per
-  run, `runTouchFileTransferStep` in `packages/remote/src/touchfiletransfer.ts`; how a picture's bytes come back is
-  not read, and the try measures it. Not run on a remote.
+  run, `runTouchFileTransferStep` in `packages/remote/src/touchfiletransfer.ts`; the try ran on the bench unit and no
+  picture's bytes come back: the answer ends at the first zero byte, the ninth of a PNG, while a text file comes back
+  whole and the resources index lists every stored picture by name, tag and type, `docs/test-notes/harmony-touch.md`.
 * **Adoption, the door an application writes a user's own Touch through**, decision 47, has a bench route in the
   same script: `touch-sync.ts --adopt [--force]`, the sync that changes nothing, which keeps the record in the lab's
   `adopted/touch.json` and refuses a unit that is not `units/touch.txt` before anything acts; then

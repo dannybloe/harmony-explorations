@@ -70,7 +70,7 @@ import { SCREEN_ITEM_BEEP } from '../inventory/inventory.ts';
 import { familyOf, sendsOf, traitsOf } from '../families/registry.ts';
 import type { Container, Instruction } from '../container/gspm.ts';
 import { parse } from '../container/gspm.ts';
-import { archSlot } from '../container/gspm.ts';
+import { ACTION_LIST_TABLE_SLOT, IR_TABLE_SLOT, archSlot } from '../container/gspm.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import { ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, handlerSets, taggedList } from '../container/sections.ts';
 import {
@@ -83,12 +83,12 @@ import {
   stateVariables,
 } from '../inventory/inventory.ts';
 import {
-  IR_HEADER_BASE, IR_HEADER_GROUP, IR_PULSE_MARK, IR_TABLE_SLOT, irBlockLength, irBuildRecord, irCarrier,
+  IR_HEADER_BASE, IR_HEADER_GROUP, IR_PULSE_MARK, irBlockLength, irBuildRecord, irCarrier,
   irGroupCount, irGroups, irHeaderPointers, irRecordStart,
 } from '../infrared/ir.ts';
 import { assertQueueFits, queueRun, runOver } from '../container/queue.ts';
 import type { ListBody, SendShape } from '../families/family.ts';
-import { ACTION_TABLE_SLOT, ComposeError, appendActionLists, restamped } from './compose.ts';
+import { ComposeError, appendActionLists, restamped } from './compose.ts';
 import { relocate } from '../edit/relocate.ts';
 import { Writer } from '../container/emit.ts';
 import { EditError } from '../edit/edit.ts';
@@ -762,7 +762,7 @@ function sequenceSends(given: Container, sequence: Omit<ComposeSequence, 'copies
   // the device's inter key delay, and a new one otherwise. The Harmony One compile made its own for the
   // eighteen commands no list sent at that amount and shared one per command between every step and copy.
   const existing = shape.sendLists(c);
-  const table = c.pointerArrayAt(archSlot(architecture, ACTION_TABLE_SLOT));
+  const table = c.pointerArrayAt(archSlot(architecture, ACTION_LIST_TABLE_SLOT));
   if (table === undefined) throw new ComposeError('base slot 10 does not read as a table');
   let next = table.values.length;
   const sendLists = new Map<string, number>();

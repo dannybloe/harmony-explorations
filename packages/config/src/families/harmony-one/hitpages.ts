@@ -102,7 +102,6 @@ export const RIGHT_KEY_AREA: HitRectangle = { x: 2406, width: 1150, y: 271, heig
 /** The pixel row of the top row of buttons, and the three rows a button sits on, a row pitch apart. */
 const BUTTON_ROWS: readonly number[] = [38, 38 + SCREEN_ROW_PITCH, 38 + 2 * SCREEN_ROW_PITCH];
 /** A button's picture is 50 rows high, and its rectangle is 807 panel units: the same fifty rows. */
-export const BUTTON_ROWS_HIGH = 50;
 const BUTTON_HEIGHT = 807;
 /** The bottom edge of the top row's rectangle in panel units; each row below is one `LIST_ROW_PITCH` lower. */
 const TOP_BUTTON_BOTTOM = 3016;
