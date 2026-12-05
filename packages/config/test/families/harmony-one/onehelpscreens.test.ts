@@ -13,6 +13,10 @@
  * **A chain whose devices are all toggles** has no "If not" question, and the one compile of Logitech's holding one is
  * Dutch, so it is not rebuilt byte for byte: it is taken over and built, and our chain and Logitech's are held screen
  * for screen by what each handler and touch area runs, `chainShape`, which no word and no number of either enters.
+ * The takeover's one activity gets its own help in that build, as every activity of a build does, and its help sends
+ * the television's input unasked, so it takes an "If not" question and the list after `07 FFFB`, which the power off
+ * help of toggles holds no number for: it is numbered from the wiring's `lights`, as a chain of no device is for its
+ * first devices, and read back as a chain of the activity's, three questions on fourteen screens.
  *
  * Every figure is exact, and the populations are literals in this file.
  */
@@ -42,8 +46,8 @@ import {
 import { HELP_HIT_PARTS, hitPageAreasOf } from '../../../src/families/harmony-one/hitpages.ts';
 import { buildTemplateScreens, centred, font, wrapLines } from '../../../src/families/harmony-one/screentemplate.ts';
 import {
-  attemptLine, helpFixedRows, helpTitle, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneHelpScreens, describeOneHelpScreens,
-  helpNumbering, helpScreens, numberedHelpScreens, oneHelpScreenModes, withOneHelpChain, withOneHelpScreens,
+  attemptLine, helpFixedRows, helpTitle, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneActivityHelp, checkOneHelpScreens,
+  describeOneHelpScreens, helpNumbering, helpScreens, numberedHelpScreens, oneHelpScreenModes, withOneHelpChain, withOneHelpScreens,
 } from '../../../src/families/harmony-one/helpscreens.ts';
 import { speller, textGlyphs } from '../../../src/shared/spelling.ts';
 import { listsBelow } from './screenlists.ts';
@@ -467,6 +471,11 @@ test('Logitech\'s one compile whose devices are both toggles, the Dutch one, tak
   const built = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' });
   assert.equal(built.kind, 'configuration');
   const ours = parse((built as { bytes: Uint8Array }).bytes);
+
+  // The activity's own help, built where the power off help of two toggles holds no number for the list after
+  // `07 FFFB`: read back as one chain, the attempt screen, the "If not" question and four screens for each of its
+  // three questions, both devices' powers and the television's input.
+  assert.deepEqual(checkOneActivityHelp(ours).map((one) => [one.questions, one.inputs, one.screens]), [[3, 1, 14]]);
 
   // Ours read as a chain: nine screens, the attempt screen and four per device, neither device sent unasked.
   const chain = oneHelpScreenModes(ours);

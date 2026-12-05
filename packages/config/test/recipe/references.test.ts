@@ -23,7 +23,8 @@
  * so the test builds those with it left out, `activityHelp` false, and states each document as it was then, without the
  * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name; those with devices ran
  * before a device's identifier was the first of ours plus its number, so each delay variable's name is taken one lower,
- * `IDENTIFIERS_FROM_ZERO`. Measured on
+ * `IDENTIFIERS_FROM_ZERO`. The Harmony One's two ran before its build gave every activity its own help by default, so
+ * the test builds those with it left out too, `BEFORE_ONE_HELP`; a One document states no kind of help. Measured on
  * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
  * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and on
  * 26 November 2026 the Harmony 665's test setup and its empty configuration, both synced. The Harmony
@@ -151,6 +152,13 @@ const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
 const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright']);
 
 /**
+ * The references a Harmony One ran before its build gave every activity its own help by default: built with the help
+ * left out. A One document states no kind of help among its settings, so nothing is taken out of it. The empty One
+ * holds no activity, so leaving the help out moves no byte of it; it is named because it ran before as well.
+ */
+const BEFORE_ONE_HELP: ReadonlySet<string> = new Set(['one-empty', 'one-test']);
+
+/**
  * The references a remote ran while a Harmony 600, 650, 665 or 700 build made a device's identifier the first of ours
  * plus its number less one, before the delay fixing made it the first plus the number so that no device saves under key
  * 0. Only the names of the delay variables carry the identifier, eight digits in the name tree, so the file as run is
@@ -258,7 +266,7 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
       document = stated.document;
     }
     // A synced one is built as the sync built it: from the document as the toolkit opens it, with our record.
-    const helpLeftOut = beforeHelp ? { activityHelp: false } : {};
+    const helpLeftOut = beforeHelp || BEFORE_ONE_HELP.has(r.name) ? { activityHelp: false } : {};
     const built = r.synced === true
       ? buildFromRecipe(recipe.open(document), { builtAt: r.builtAt, account: ACCOUNT as never, ...helpLeftOut })
       : buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false, ...helpLeftOut });

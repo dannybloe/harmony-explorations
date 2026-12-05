@@ -359,8 +359,13 @@ test('the document built at the moment the sync\'s journal states is what the re
     assert.equal(blank, 16);
     const after = lab.require_(WRITTEN);
     const differing = (builtAt: string): number => {
-      // Our record left out: the sync ran before a build carried one, so the bytes the remote held have none.
-      const built = buildFromRecipe(document, { builtAt, record: false });
+      // Our record left out: the sync ran before a build carried one, so the bytes the remote held have none. Every
+      // activity's own help left out too: the sync ran before the Harmony One's build made it by default.
+      const built = buildFromRecipe(document, {
+        builtAt,
+        record: false,
+        activityHelp: false,
+      });
       assert.equal(built.kind, 'configuration');
       const bytes = (built as { bytes: Uint8Array }).bytes;
       assert.equal(bytes.length, 905173);

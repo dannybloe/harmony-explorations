@@ -13,7 +13,7 @@
  * own help**, Help pressed while the activity runs, is the same chain of the same template titled with the activity's
  * name, asking whether each device is on and set to its input and sending the activity's start again where the power
  * off help sends the off, every way out entering the activity's working screen: read on every activity of Logitech's
- * compiles, `oneActivityHelpChains` and `describeOneActivityHelp`, and built, on request, by `withOneActivityHelp`
+ * compiles, `oneActivityHelpChains` and `describeOneActivityHelp`, and built by `withOneActivityHelp`
  * further down.
  *
  * **The screens, per configuration of n devices in the chain**, measured on the eighteen English compiles: the
@@ -654,9 +654,18 @@ export function oneActivityHelpChains(c: Container): OneActivityHelpChain[] {
  * none there.
  */
 function chromeTitle(c: Container, mode: number): string | undefined {
+  return modeRecords(c)?.[mode]?.pages.length !== 1 ? undefined : firstPageTitle(c, mode);
+}
+
+/**
+ * The title the chrome of a mode's first page draws at 6, 4, or undefined where it draws none there: `chromeTitle`
+ * without its demand of one page, for a screen of several pages such as an activity's working screen, whose pages all
+ * call the one chrome.
+ */
+function firstPageTitle(c: Container, mode: number): string | undefined {
   const map = characterMap(c);
   const record = modeRecords(c)?.[mode];
-  if (map === undefined || record?.pages.length !== 1) return undefined;
+  if (map === undefined || record === undefined || record.pages.length === 0) return undefined;
   const program = (record.pages[0] as { program: number }).program;
   const call = (screenProgram(c, program) ?? []).find((one) => one.opcode === SCREEN_CALL);
   if (call === undefined) return undefined;
@@ -1620,9 +1629,30 @@ function withOneActivityChain(
   }
   const roles = new Map([...helpNumbering(d).roles].filter(([role]) => !role.startsWith('mode ') && !role.startsWith('off ')));
   roles.set('mode working', working);
+  // A power off help none of whose devices is sent unasked, every device a toggle, has no "If not" question and an
+  // attempt screen that sends nothing, so it holds no number for the roles only those take, the list after `07 FFFB`
+  // among them, while an activity's help that sends something unasked takes them. Those roles are the wiring's own
+  // lists on every English compile holding a device, findings section 435, `FIRST_DEVICE_HELP_LISTS`, as a chain of no
+  // device is numbered for its first devices, so a missing one is taken from the wiring by its catalogue name.
+  const missing = Object.entries(FIRST_DEVICE_HELP_LISTS).filter(([role]) => !roles.has(role));
+  if (missing.length > 0) {
 
+    const wiring = describeOneWiring(takeApart(c));
+    for (const [role, name] of missing) {
+      const index = wiring.lists[name];
+      if (index === undefined) throw new ScreenRecordError(`the configuration holds no list ${name}, ${what}'s help's ${role}`);
+      roles.set(role, index);
+    }
+
+  }
+
+  // Titled with the activity's name as its working screen's title draws it, the same chrome at the same place: cut
+  // short where that title cuts it, so no screen of the activity draws a name too wide for the title's place. The
+  // working screen's composer reports the cut, decision 54, and the help draws the one text its screens agree on.
+  const title = firstPageTitle(c, working);
+  if (title === undefined) throw new ScreenRecordError(`${what}'s working screen draws no title to title its help with`);
   // Each device asked about by the name its questions draw, cut where a piece of it is wider than a line on its own.
-  const kind: HelpChainKind = { title: activity.name, asks: 'on' };
+  const kind: HelpChainKind = { title, asks: 'on' };
   const devices = asked.map((one): HelpDevice => {
     const name = helpQuestionName(c, d.spec.fonts.body, one.device.name, (named) => {
       const words = askedWords({ ...one.device, name: named }, kind);

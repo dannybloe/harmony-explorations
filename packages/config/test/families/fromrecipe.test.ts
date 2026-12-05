@@ -354,8 +354,9 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   // than a line of its help's questions, and an activity's name wider than its start up screen with "Starting" before
   // it, its working screen's title and its menu row. The device page's title holds 120 pixels from its place, where the
   // strip along the top begins, so it draws fourteen A's and the dots. The activity's name is drawn as one text on its
-  // start up screen, its working screen's title and its menu row, cut where any of them cuts it, here the menu row's
-  // line of 101 pixels, so a reader still finds the activity by the text its screens agree on.
+  // start up screen, its working screen's title, its menu row and the titles of its own help, which take the working
+  // screen's, cut where any of them cuts it, here the menu row's line of 101 pixels, so a reader still finds the
+  // activity by the text its screens agree on, and no place draws the twenty A's whole.
   const long = 'A'.repeat(20);
   const one = buildFromRecipe(named('one-test', long, long), { builtAt: BUILT_AT });
   assert.equal(one.kind, 'configuration');

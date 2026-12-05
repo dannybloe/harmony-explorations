@@ -128,13 +128,16 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
     letters: drawnLetters(recipe, oneDrawing(sources.archive)),
   });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
-  // Every activity's own help only where the sources ask for it, `RecipeSources.activityHelp` true: on the Harmony One it
-  // is built on request until it has run on a remote, so a document builds as it did before it was built.
+  // Every activity's own help unless the sources leave it out, `RecipeSources.activityHelp` false, as the Harmony 600,
+  // 650, 665 and 700's build reads the same field: since a build with it ran on a Harmony One, question for question
+  // and code for code, `reference/architectures/harmony-one/compiler.md`, "An activity's help, built", R44. The
+  // composer reads the option the other way round, building the help only where it is true, since it also composes
+  // onto Logitech's compiles, which carry help of their own; so the default is decided here, where the donor is ours.
   return composeSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes,
     builtAt: sources.builtAt,
     ...(sources.archive === undefined ? {} : { archive: sources.archive }),
-    ...(sources.activityHelp === true ? { activityHelp: true } : {}),
+    activityHelp: sources.activityHelp !== false,
   }).bytes;
 }
 

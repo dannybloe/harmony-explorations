@@ -28,11 +28,13 @@
  * draw its pictures, but for the picture under a question, which is the picture the activity's start up screen draws,
  * the same bytes, so a question of ours draws the start up screen's own.
  *
- * **What is built**, `withOneActivityHelp`, on request, `RecipeSources.activityHelp` true: per activity of a document
- * the questions `oneActivityHelpQuestions` makes from its start, one per input in the document's words as the Harmony
- * 600, 650 and 700's are, and no "Ensure" screen; read back by the same reader, `oneActivityHelpChains` and
- * `describeOneActivityHelp`, and rebuilt byte for byte by the builders' own check, `oneBuiltBytes`. A document built
- * without the request builds as it did, its reference's fingerprint.
+ * **What is built**, `withOneActivityHelp`, by default, as on the Harmony 600, 650, 665 and 700, and left out where
+ * `RecipeSources.activityHelp` is false: per activity of a document the questions `oneActivityHelpQuestions` makes
+ * from its start, one per input in the document's words as the Harmony 600, 650 and 700's are, and no "Ensure" screen;
+ * read back by the same reader, `oneActivityHelpChains` and `describeOneActivityHelp`, and rebuilt byte for byte by the
+ * builders' own check, `oneBuiltBytes`. A document built with it left out builds as it did before the help was built,
+ * the fingerprint the test setup's reference held until then. The composer itself, `composeSetup`, builds it only where
+ * asked, since it composes onto Logitech's compiles too; the One's build from a document asks unless told not to.
  *
  * Every figure is exact. Sources checked before the work: the reference's pages for both families, findings sections
  * 405, 415, 429 and 430, and the One family's power off help and its test; Logitech's client was not needed, every
@@ -410,19 +412,34 @@ test('the test setup\'s five activities built with their help read back as five 
 
 });
 
-test('a document built without asking for the activities\' help is its reference\'s build, and asking for it changes the file: the control',
+test('a document built as it comes carries every activity\'s help and is its reference\'s build, the same as asking for it, and leaving it out is the build from before the help: the control',
      slow(), () => {
 
   const plain = buildFromRecipe(ONE_TEST(), { builtAt: REFERENCE.builtAt, account: ACCOUNT as never });
   assert.equal(builtDigest(plain), REFERENCE.sha256);
 
-  const asked = buildFromRecipe(ONE_TEST(), { builtAt: REFERENCE.builtAt, account: ACCOUNT as never, activityHelp: true });
-  assert.notEqual(builtDigest(asked), REFERENCE.sha256);
-  assert.equal(oneActivityHelpChains(parse((asked as { bytes: Uint8Array }).bytes)).length, 5);
-  assert.equal(oneActivityHelpChains(parse((plain as { bytes: Uint8Array }).bytes)).length, 0);
+  // Asking for it is the default, byte for byte.
+  const asked = buildFromRecipe(ONE_TEST(), {
+    builtAt: REFERENCE.builtAt,
+    account: ACCOUNT as never,
+    activityHelp: true,
+  });
+  assert.equal(builtDigest(asked), REFERENCE.sha256);
 
-  // What the help costs the test setup, the figure the reference quotes.
-  const sizes = [plain, asked].map((one) => (one as { bytes: Uint8Array }).bytes.length);
+  // Left out, the build is the one the reference held before the help was built by default, the fingerprint the
+  // spare Harmony One's test setup ran at, so the help is the whole of what moved it.
+  const leftOut = buildFromRecipe(ONE_TEST(), {
+    builtAt: REFERENCE.builtAt,
+    account: ACCOUNT as never,
+    activityHelp: false,
+  });
+  assert.equal(builtDigest(leftOut), 'ac4be8b8cf1f7b4e13d0b3bbcfafc90fbf518dbd4271fd9d7608efc1d7d40c65');
+
+  assert.equal(oneActivityHelpChains(parse((plain as { bytes: Uint8Array }).bytes)).length, 5);
+  assert.equal(oneActivityHelpChains(parse((leftOut as { bytes: Uint8Array }).bytes)).length, 0);
+
+  // What the help costs the test setup, the figure the reference quotes: without it, then with it.
+  const sizes = [leftOut, plain].map((one) => (one as { bytes: Uint8Array }).bytes.length);
   assert.deepEqual(sizes, [960405, 982977]);
 
 });

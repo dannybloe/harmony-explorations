@@ -618,11 +618,15 @@ nothing in the configuration to say why[^t-one-activity-help].
 
 ### An activity's help, built
 
-**Every activity of a configuration built from a document gets its help where the build asks for it**,
-`RecipeSources.activityHelp` true: built through the power off help's template from the activity's start, in our
-letters, and read back by the reader above as the same shape, every byte rebuilt by the builders' own
-check[^t-one-activity-help]. **A build that does not ask is the file it was**, byte for byte, until a build with it has
-run on a remote[^t-one-activity-help]. Where it differs from Logitech's, by choice:
+**Every activity of a configuration built from a document gets its help**, as on the Harmony 600, 650, 665 and 700,
+[an activity's Help, built](../harmony-600-650-700/compiler.md#an-activitys-help-built): built through the power off
+help's template from the activity's start, in our letters, and read back by the reader above as the same shape, every
+byte rebuilt by the builders' own check[^t-one-activity-help]. A build ran on a Harmony One question for question and
+code for code, each screen titled with the activity's name[^t-one-activity-help-runs]. A build with it left out,
+`activityHelp` false, is the file a build made before the help was built, byte for byte[^t-one-activity-help]. This
+said the help was built only where a build asked for it, and that a build that does not ask is the file it
+was<!--superseded-->, until a build with it had run on a remote and the help became the default. Where it differs from
+Logitech's, by choice:
 
 * **One question per input, in the document's words**, "Is the LG TV set to the HDMI 1 input?", as the Harmony 600,
   650, 665 and 700's are, [an activity's Help, built](../harmony-600-650-700/compiler.md#an-activitys-help-built).
@@ -633,9 +637,16 @@ run on a remote[^t-one-activity-help]. Where it differs from Logitech's, by choi
 * **The "If not" question stays** in a chain that sends nothing unasked, where the power off help leaves it out; every
   chain of Logitech's sends something unasked, so there is none to compare.
 * **A question draws the start up screen's own picture**, named rather than copied.
+* **Titled with the activity's name as its working screen's title draws it**, cut short with `..` where that title
+  cuts it, so a name too wide for the title's place is drawn whole on no screen of the activity[^t-fromrecipe-cut].
+* **Numbered from the power off help where every device is a toggle too**: that help has no "If not" question and
+  sends nothing, so it holds no number for the list after `07 FFFB`, and an activity's help that sends something
+  unasked takes it from the wiring, the list it is on every English compile holding a device, as a chain of no device
+  is numbered for its first devices[^t-help-all-toggles].
 
 **What it costs**: the Harmony One test setup, five activities asking 21 questions on 94 screens, grows from 960405
-to 982977 bytes[^t-one-activity-help]. No build with it has run on a remote[^unchecked].
+to 982977 bytes[^t-one-activity-help]. This said no build with it had run on a remote<!--superseded--> until one
+did[^t-one-activity-help-runs].
 
 ## The screen program table and the value maps
 
@@ -1011,6 +1022,8 @@ described there.
 [^s415]: Measured in configurations. [Section 415](../../../docs/findings.md#s415)
 [^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
 [^t-one-activity-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivityhelp.test.ts)
+[^t-fromrecipe-cut]: Measured in configurations. [The test](../../../packages/config/test/families/fromrecipe.test.ts)
+[^t-one-activity-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-activity-help-runs.test.ts)
 [^t-one-hit-pages]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehitpages.test.ts)
 [^t-readers-by-structure]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onereadersbystructure.test.ts)
 [^s420]: Measured in configurations. [Section 420](../../../docs/findings.md#s420)

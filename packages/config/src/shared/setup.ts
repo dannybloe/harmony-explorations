@@ -86,7 +86,9 @@ export interface AssembleOptions {
    * `BuildSources.activityHelp`. A donor of Logitech's keeps
    * its own help either way, and a family whose assembly builds none never reads it. **`composeSetup` reads it the other
    * way round**: only true asks the family's builders for every activity's help, `ComposedBuildersOptions.activityHelp`,
-   * which is how the Harmony One's is built, on request until it has run on a remote.
+   * since it composes onto Logitech's compiles too, which carry help of their own. The Harmony One's build from a
+   * recipe, which composes onto a donor of ours, passes true unless its sources say false, so the help is built there
+   * by default as on the Harmony 600, 650, 665 and 700.
    */
   readonly activityHelp?: boolean;
   /**

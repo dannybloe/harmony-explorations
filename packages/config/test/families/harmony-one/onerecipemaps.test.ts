@@ -26,8 +26,9 @@
  *
  * **What is compared**: every place both maps bind, the 37 keypad keys, for each device and each activity, each short
  * press, since the One has no other; and that no device mode or activity set of either build binds a scan outside those
- * 37 but the activities' own code 55, which their screens bind beside the keypad. The places no device's or activity's
- * map binds are in neither answer.
+ * 37 but the activities' own code 55, which their screens bind beside the keypad, and Help, scan 38, which every
+ * activity's map binds to its own help since the Harmony One's build gives every activity its help by default. The
+ * places no device's or activity's map binds are in neither answer.
  *
  * **Where the two sides use separate code, it is held equal here**: whether a screen item is drawn as a name the
  * refinements look for, `oneDrawsName` over the built pad's lines against `oneScreenEntryDraws` over a command's name,
@@ -383,13 +384,16 @@ test('one-test: each activity\'s map as the maps answer it is the map the build 
   });
 });
 
-/** Nothing either map binds escapes the comparison: no device mode binds a scan outside the 37, and each activity code 55 alone. */
-test('one-test: the build binds no scan outside the 37 places in a device mode, and code 55 alone in an activity', slow(), () => {
+/**
+ * Nothing either map binds escapes the comparison: no device mode binds a scan outside the 37, and each activity Help,
+ * scan 38, entering its own help, and code 55 alone.
+ */
+test('one-test: the build binds no scan outside the 37 places in a device mode, and Help and code 55 alone in an activity', slow(), () => {
   assert.deepEqual(boundOutside(oneTest().c), {
     'device LG TV': [], 'device Plasma': [], 'device Denon': [], 'device KPN': [], 'device Kodi': [], 'device Switch': [],
     'device Sony HT': [],
-    'activity TV kijken': [55], 'activity Film kijken': [55], 'activity Muziek': [55], 'activity Kodi kijken': [55],
-    'activity Plasma kijken': [55],
+    'activity TV kijken': [38, 55], 'activity Film kijken': [38, 55], 'activity Muziek': [38, 55],
+    'activity Kodi kijken': [38, 55], 'activity Plasma kijken': [38, 55],
   });
 });
 
@@ -501,8 +505,13 @@ test('made up: a device whose stated screen holds two entries is built, and the 
 });
 
 /** Nothing either map binds escapes the comparison on the made up document either. */
-test('made up: the build binds no scan outside the 37 places in a device mode, and code 55 alone in an activity', slow(), () => {
-  assert.deepEqual(boundOutside(madeUp().c), { 'device Player': [], 'device Amp': [], 'activity Film': [55], 'activity Radio': [55] });
+test('made up: the build binds no scan outside the 37 places in a device mode, and Help and code 55 alone in an activity', slow(), () => {
+  assert.deepEqual(boundOutside(madeUp().c), {
+    'device Player': [],
+    'device Amp': [],
+    'activity Film': [38, 55],
+    'activity Radio': [38, 55],
+  });
 });
 
 /**

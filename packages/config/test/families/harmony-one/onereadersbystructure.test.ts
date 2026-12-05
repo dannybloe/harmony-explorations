@@ -260,7 +260,9 @@ const FOUND: Readonly<Record<string, number>> = {
   phase7_before: 45,
   phase7_after: 45,
   'one-empty': 24,
-  'one-test': 33,
+  // Five more than the build before every activity got its own help by default: each of the five activities' help
+  // attempt screens draws the attempt line, `helpAttemptLine`.
+  'one-test': 38,
 };
 
 test('on every English Harmony One compile and both references, each reader finds by structure exactly the screens that draw the word it found them by, every word on some screen, the pair on a step and in the slow tier all eighteen, 889 finds of a screen by a word',

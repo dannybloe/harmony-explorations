@@ -447,11 +447,11 @@ interface BuildSources {
    * **Whether every activity carries Help, pressed and let go**, true where not given: on a model whose family builds
    * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start, and
    * Off's Help, the help with no activity running, asking after each device All Off switches off. False leaves both
-   * out, for a build compared with a file that was written before builds made them. **On the Harmony One it is built
-   * only where true**: each activity's own help, the attempt that sends its start again and a question per device it
-   * switches on and per input it sets, in the power off help's engine and chrome, while a build that does not ask
-   * stays the file it was until a build of it has run on a remote. A model whose family builds no help is built the
-   * same either way.
+   * out, for a build compared with a file that was written before builds made them. **On the Harmony One** it is each
+   * activity's own help, the attempt that sends its start again and a question per device it switches on and per input
+   * it sets, in the power off help's engine and chrome, built by default as on the other four since a build with it
+   * ran on a Harmony One; false leaves it out, for a build compared with a file written before builds made it. A model
+   * whose family builds no help is built the same either way.
    */
   readonly activityHelp?: boolean;
   /**

@@ -124,10 +124,9 @@ const cli = commandLine({
     '       ... --document <file> --adopted <unit> [--commit]   the same through the unit\'s adoption record',
     '       ... --document <file> --adopted <unit> --fast [--commit]   the same with the checks an application makes',
     '       ... --document <file> --adopted <unit> --fast --when-differs <stop|write> [--commit]   what a remote that differs from its record gets',
-    '       ... --document <file> ... --activity-help   built with every activity\'s help, which the Harmony One builds on request only',
   ].join('\n'),
   values: ['config', 'document', 'dump', 'adopted', 'when-differs'],
-  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast', 'activity-help'],
+  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast'],
 });
 
 /**
@@ -431,7 +430,6 @@ async function main(): Promise<void> {
   }
   if (cli.value('adopted') !== undefined) fail('--adopted syncs a document, so it goes with --document');
   if (cli.flag('fast')) fail('--fast is a sync through an adoption record, so it goes with --document and --adopted');
-  if (cli.flag('activity-help')) fail('--activity-help says how a document is built, so it goes with --document');
   if (cli.value('when-differs') !== undefined) fail('--when-differs is a sync through an adoption record, so it goes with --document and --adopted');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
@@ -658,9 +656,9 @@ async function syncTheDocument(documentPath: string): Promise<void> {
       found: attached[0] as (typeof attached)[number],
       keeper,
     },
-    // The Harmony One builds every activity's help only when asked, `BuildSources.activityHelp`, until it has run on a
-    // remote; the other families build it whatever this says.
-    sources: cli.flag('activity-help') ? { builtAt, activityHelp: true } : { builtAt },
+    // Every activity's help is built by default on every model that has it, `BuildSources.activityHelp`, the Harmony One
+    // among them, so the script states nothing about it.
+    sources: { builtAt },
     commit: cli.flag('commit'),
     checks: cli.flag('fast') ? 'fast' : 'full',
     ...(whenDiffers === undefined ? {} : { whenTheRemoteDiffers: whenDiffers }),

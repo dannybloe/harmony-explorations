@@ -13,9 +13,9 @@
   "name": "one-test",
   "about": "The Harmony One test setup",
   "builtAt": "2026-10-24T10:23:01",
-  "sha256": "ac4be8b8cf1f7b4e13d0b3bbcfafc90fbf518dbd4271fd9d7608efc1d7d40c65",
-  "size": 960405,
-  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since decision 53 a colour key's entry carries its word on its circle by default, which no remote has run; with its sixteen colour key entries stated as showing nothing as well, it is that build again. Its document states the screen's sounds on, no sensitivity sent and a twelve hour clock among its settings since those became settings, which moves the record alone",
+  "sha256": "68c9b3c96aa1bd63c198c9e8a330ff4c953d5a76acc34ffd5cd33db11dfe1e9e",
+  "size": 982977,
+  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since decision 53 a colour key's entry carries its word on its circle by default, which no remote has run; with its sixteen colour key entries stated as showing nothing as well, it is that build again. Its document states the screen's sounds on, no sensitivity sent and a twelve hour clock among its settings since those became settings, which moves the record alone. Since every activity is given its own help by default, the build carries five chains of it, 94 screens; the same document built with the help and our record, at the moment of its write, ran on the spare Harmony One question for question and code for code, docs/test-notes/harmony-one.md; with the help left out as well it is the build this describes",
   "benchFile": "work/one-track/empty/setup-on-empty.bin",
   "stampedAt": "2026-10-24T10:23:01"
  },

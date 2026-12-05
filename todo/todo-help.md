@@ -32,7 +32,7 @@ covered here yet.
 
 ## The Harmony One
 
-- [ ] 7 The Harmony One: an activity's own help screen, built from a description; the One's compile track composes none, and the power off help is built already, section 415
+- [x] 7 The Harmony One: an activity's own help screen, built from a description; the One's compile track composes none, and the power off help is built already, section 415
   - [x] 7.1 Read on the 63 activities of Logitech's 18 English One compiles, 262 questions, each chain rebuilt byte for byte from a description, the start predicting what each sends on 63 and which are sent unasked on 56; built from a document when `activityHelp` is asked for, one question per power and per input in the document's words, read back by the same reader; a build that does not ask is its reference's fingerprint (`compiler.md`, "An activity's help" and "An activity's help, built")
   - [x] 7.2 Run `one-activity-help.json` on the spare Harmony One with the test setup built with the help: every question in the predicted order and every code at its predicted step, TV kijken's, Muziek's and Film kijken's, each screen titled with the activity's name in orange (`docs/test-notes/harmony-one.md`)
-  - [ ] 7.3 Built by default on the One, as on the 600, 650, 665 and 700, once 7.2 has run: the One's references take new fingerprints
+  - [x] 7.3 Built by default on the One, as on the 600, 650, 665 and 700, once 7.2 has run: the One's references take new fingerprints; built, `activityHelp` false the way out as on the 600 family, the test setup's reference moving from 960405 to 982977 bytes in the help alone (`compiler.md`, "An activity's help, built")

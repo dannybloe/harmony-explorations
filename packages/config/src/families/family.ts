@@ -1138,7 +1138,7 @@ export interface RecipeSources {
   readonly archive?: CatalogueSource;
   /**
    * False leaves every activity's Help out and Off's Help with it, `BuildSources.activityHelp`; on the Harmony One
-   * only true builds an activity's help, and a family that builds none never reads it.
+   * false leaves every activity's own help out, and a family that builds none never reads it.
    */
   readonly activityHelp?: boolean;
   /** False leaves the remote's own delay fixing out, `BuildSources.delayFixing`; a family that builds none never reads it. */

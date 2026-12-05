@@ -242,9 +242,12 @@ function builtWithMuziek(change: (activity: Record<string, unknown>) => void): C
   const document = structuredClone(documentOf(DOCUMENT)) as unknown as { activities: Record<string, unknown>[] };
   change(document.activities.find((one) => one['name'] === 'Muziek')!);
 
+  // Every activity's own help left out, as in the file the spare was given, which was built before the Harmony One's
+  // build made it by default.
   const built = buildFromRecipe(document, {
     builtAt: BUILT_AT,
     record: false,
+    activityHelp: false,
   });
   assert.equal(built.kind, 'configuration');
 

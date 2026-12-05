@@ -228,10 +228,13 @@ test('without key choices the test setup builds to the fingerprint its reference
  * test setup drew the circle alone, and moved both: measured once when they were repinned, the same two documents with
  * their sixteen colour key entries stated as showing nothing build to those two by scan fingerprints again, 905173
  * bytes each, so the word for a key still builds what its scan built and decision 53's default is the whole difference.
+ * The Harmony One's build giving every activity its own help by default moved both again, from 959365 bytes each to
+ * 981937: measured once when they were repinned, the same two documents built with `activityHelp` false build to the
+ * fingerprints before, `b42a06b9...` and `089f42c8...`, so the help is the whole of that difference.
  */
 const BY_WORD_SHA256 = {
-  chosen: 'b42a06b9e33e1e86b031dd7696a460644222c1649443c3e0a05bfb6c401695bb',
-  nothing: '089f42c8058de935d614883ee40b611a2ac87a482db15f8d95a6fe5213d777db',
+  chosen: '08e07725f63418a054d634f0850a2dc5218ada457ec52d2cc3c6e9d4ba3190bb',
+  nothing: 'ae7ae3d5cb9793b2ea1eaec8dbfcf414c06c2b86860bc0529182819ba791382d',
 };
 const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [], cutNames: [], untranslated: [] });
 
