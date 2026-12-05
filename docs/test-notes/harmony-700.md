@@ -279,3 +279,17 @@ the reverse. The Plasma's input came 6163 ms after its own power on and the Deno
 order in a test of its own. **Settled on this unit**: every tuned value as the document states it, and R95 met on the
 700. The unit holds this configuration. Held by
 `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`.
+
+## A saved delay cleared over USB, 5 December 2026
+
+A power on delay saved through the delay fixing menu of the tuned build the unit holds: Help held, Yes, the KPN box,
+Change Delay, Power On Delay, "+" once, Done. The store read with `read-settings.ts`: power on slot 0, key `0x0004`,
+20 tenths, nothing else saved. A first read before the save found no saved delays at all. Then
+`write-settings.ts --unit h700 --table 'power on' --key 0x0004`, a dry run and the commit, behind
+`HARMONY_SETTINGS_WRITE=1`: four records of `0xFF` appended for settings `0x00` to `0x03`, each answered
+`f0 11 b3 01 01 01 00`, the store read back agreeing with the prediction on 2048 of 2048 bytes and the remote's lookup
+answering `0xff 0xff 0xff 0xff`; a fresh read showed no saved delays. Store before and after and the journal:
+`reads/20261205T1830Z-h700-settings-before.bin`, `-after.bin`, `-journal.txt`.
+
+**Settled**: the clear, sent until now on the 600's build 0.2 alone, works on 2.8 as read. No configuration was written
+between the save and the clear. The unit holds the tuned configuration and no saved delay.

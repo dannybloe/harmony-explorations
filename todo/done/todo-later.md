@@ -1,6 +1,6 @@
 # Todo: later
 
-**Archived:** dissolved: its open items went to [todo.md](../../todo.md) chapters 2 to 11, the checklists' own parts, [todo-help.md](../todo-help.md), [todo-logitech.md](../todo-logitech.md), [todo-loose-ends.md](../todo-loose-ends.md) and [todo-fh.md](../todo-fh.md), or were duplicates of items there.
+**Archived:** dissolved: its open items went to [todo.md](../../todo.md) chapters 2 to 11, the checklists' own parts, [todo-help.md](todo-help.md), [todo-logitech.md](../todo-logitech.md), [todo-loose-ends.md](../todo-loose-ends.md) and [todo-fh.md](../todo-fh.md), or were duplicates of items there.
 
 Everything that has to be done eventually for the library and FreeHarmony to be complete, and that is
 not on the route to a configuration built entirely by us for the Harmony 650. That route is

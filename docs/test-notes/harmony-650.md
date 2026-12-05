@@ -1191,6 +1191,64 @@ back afterwards never showed "your system" behind "Exit" again either: one sight
 **The unit now holds this control file**, which its adoption record does not know: `check-record.ts --adopted h650`
 would answer differs, and the next sync through the record needs `--when-differs write`.
 
+## Power Off pointed at the long press version, written and heard, 5 December 2026
+
+The unit's region read first, `reads/20261205T1740Z-h650-chapter7-base-region.bin`, registered as `h650_chapter7_base`, and
+the compile built from it with `pointPowerKeysAtLongPress` applied, `work/chapter7-bench/h650-panasonic-power-off-long-press.bin`,
+written with `write-config.ts --config --dump h650_chapter7_base`, read back whole and identical, restarted. Bench test
+`packages/bench/irtests/done/650-power-off-long-press.json`, "Harmony 650, Power Off in device mode pointed at the long press
+version", run `reads/20261205T174841Z-ir-test-harmony-650-power-off-in-device-mode-pointed-at-the-long-press-version.json`.
+
+| key, in the Panasonic's device mode | the compile before | heard |
+|---|---|---|
+| Power On | the long press version, seven frames | `400401007c7d`, seven frames |
+| Power Off | the short press, three frames | `40040100fcfd`, **seven frames**, the long press version |
+
+**Settled**: the function's edit on a Logitech compile reaches the remote, Power Off sending the whole long press version.
+No television was at the bench.
+
+## The Remote Assistant's variable after Turn off Assistant, 5 December 2026
+
+The Remote Assistant build written again through the adoption record with `--when-differs write`, the unit holding the
+control file above, `work/remote-assistant/h650-assistant.json.sync-2026-12-05T175154300Z.log`. Its variable is 71 in this
+build, read over USB at data memory `0xE57` with `read-ram.ts`, a read only. Bench test
+`packages/bench/irtests/done/650-assistant-variable.json`, run
+`reads/20261205T175536Z-ir-test-harmony-650-the-remote-assistant-s-variable-after-turn-off-assistant.json`.
+
+| moment | variable 71 | screen |
+|---|---|---|
+| after the write and restart | 0 | the Assistant's "If any devices are still..." |
+| Watch TV, then Turn off Assistant | 1 | TV kijken's own screen |
+| All Off | 1 | the activity menu, no Assistant |
+| Watch TV, All Off again | not read | TV kijken's screen, then the menu |
+| after the batteries came out | 0, the clock back at the build's stamp | the Assistant screen again |
+
+**Settled**: Turn off Assistant writes 1 and it holds through All Off and further starts until the remote starts afresh,
+which seeds 0 again, as the reading of Logitech's compiles has it. The earlier sighting of the Assistant after All Off
+(the section before last) is not reproduced; whether that press reached the key was not recorded.
+
+## A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held, 5 December 2026
+
+The subscreens and tuned setup with four more commands tuned, `work/chapter7-bench/h650-chapter7-tuned.json`: the KPN's 1
+and Teletext at `copies: 5`, the Plasma's HDMI 1 at `copies: 5` with `leadInMs: 2000`, the Plasma's Mute at `holdMs: 1000`.
+Synced through the adoption record with `--fast --when-differs write`, the remote holding bytes past the configuration at
+`0x130000` the record does not know; 18 blocks, read back identical, restarted. Bench test
+`packages/bench/irtests/done/650-chapter7-tuned.json`, run
+`reads/20261205T180816Z-ir-test-harmony-650-a-lead-in-a-count-from-a-key-a-sequence-and-a-screen-entry-and-the-plasma-s-mute-held.json`,
+frames 853 to 903 of `reads/20261204T1218Z-ir-monitor.jsonl`.
+
+| what | predicted from the build | heard |
+|---|---|---|
+| Plasma kijken's start, the Plasma's HDMI 1 | five frames, its first about 1.95 s later than untuned | five frames, 8.507 s after the Plasma's power on, where every earlier untuned start of this activity on the unit took 6.465 to 6.637 s |
+| 1, from its key | six frames | six |
+| Radio, the sequence | the 1's six frames, a pause of 2 s, the 2's two | six, then the 2 2.67 s after the 1's first frame, two frames |
+| Teletext, from a screen entry | six frames | six |
+| the Plasma's Mute, a tap | eight frames in 1049 ms, no held block | eight, the last starting 909.5 ms after the first by the receiver, 917 by the host |
+| All Off | the Plasma's power off, seven frames, and the KPN's power | those |
+
+**Settled on this unit**: a count sent by a key, a sequence and a screen entry, a lead in on an activity's start, and a
+hold on a tap, each as the document states it. The unit holds this configuration.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

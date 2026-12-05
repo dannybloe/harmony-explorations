@@ -864,7 +864,10 @@ left key and "Exit" under the screen. Picking the running activity again shows i
 remote wakes with nothing running, a second screen says "If any devices are still On press "Help" now.". Neither
 screen binds Help, so Help there is the Help of what is running. "Exit" goes on to the activity's own screen, or to
 the activity menu after All Off; "Turn off Assistant" does the same and writes 1 into the variable, which stops both
-screens[^t-assistant], until the remote starts again and seeds its variables afresh[^unchecked].
+screens[^t-assistant], until the remote starts again and seeds its variables afresh: on a Harmony 650 holding a
+build of ours with the Assistant on, the variable read 0 over USB after the write, 1 after "Turn off Assistant" and
+still 1 after All Off, which showed the activity menu and no Assistant, a further start and All Off showing none
+either, and 0 again after the batteries came out, the Assistant's screen back[^r-assistant-variable].
 
 On the 21 compiles of Logitech's with it on, Harmony 600 skin 71, Harmony 650 skin 72, Harmony 665 skin 75 and
 Harmony 700 skin 66, 69 activities, it is stored the same way[^t-assistant]:
@@ -1547,6 +1550,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^d22]: Chosen by this project. [Decision 22](../../../docs/decisions.md#d22)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
 [^s333b]: Stated by Logitech, by their service. [Section 333](../../../docs/findings.md#s333)
+[^r-assistant-variable]: Measured on a unit. A Harmony 650 on 0.2, the variable read at data memory `0xE10` plus its number through the data memory read the clock is read with, between the steps of a run whose screens were noted and whose codes were heard on an infrared receiver; the values were read by hand and are held by no test.
 [^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)
 [^s333c]: Read in the firmware. [Section 333](../../../docs/findings.md#s333)
 [^s287]: Measured in configurations. [Section 287](../../../docs/findings.md#s287)

@@ -418,3 +418,38 @@ test('the Harmony 600\'s store read back after the clear is the prediction, byte
   assert.deepEqual(delaySlots(latestSettings(after), SIX).map((s) => [s.table, s.slot, s.key, s.value]),
     [['inter device', 2, 0x0e26, 15]]);
 });
+
+test('the Harmony 700\'s store read back after the clear is the prediction, byte for byte, and holds no saved delay',
+     skipUnless('h700_settings_before_clear', 'h700_settings_after_clear', 'h700_settings_clear_journal'), () => {
+
+  // The bench Harmony 700 on 2.8, its first settings write: the power on delay the remote had saved for one device,
+  // two seconds in slot 0 of its 2.8 table, cleared with four writes, and the two blocks read back afterwards. The
+  // same comparison `write-settings.ts` made on the bench, made again here out of the filed bytes in the build's
+  // eight slot tables.
+  const before = require_('h700_settings_before_clear');
+  const after = require_('h700_settings_after_clear');
+
+  assert.deepEqual(delaySlots(latestSettings(before), EIGHT).map((s) => [s.table, s.slot, s.key, s.value]),
+    [['power on', 0, 0x0004, 20]]);
+
+  const writes = clearSlotWrites(EIGHT, 'power on', 0);
+  const predicted = predictStoreAfter(before, writes);
+
+  assert.deepEqual(writes.map((w) => [w.setting, w.value]), [[0x00, 0xff], [0x01, 0xff], [0x02, 0xff], [0x03, 0xff]]);
+  assert.deepEqual([predicted.appended, predicted.freeBefore, after.length], [4, 491, 2048]);
+  assert.deepEqual([...after], [...predicted.after]);
+  assert.deepEqual(delaySlots(latestSettings(after), EIGHT), []);
+
+  // Writing the values it now holds appends nothing.
+  assert.equal(predictStoreAfter(after, writes).appended, 0);
+
+  // The journal's own verdicts, each a whole line; the journal also holds the unit's identity, which is not compared.
+  const journal = new TextDecoder().decode(require_('h700_settings_clear_journal')).split('\n');
+
+  assert.deepEqual([
+    'sent 4 of 4 writes',
+    'read back against the prediction: 2048 of 2048 bytes agree',
+    'the slot is empty, on the store\'s bytes and through the remote\'s own lookup',
+  ].map((line) => journal.includes(line)), [true, true, true]);
+
+});

@@ -1789,7 +1789,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 282 with `work/remote-assistant/`, the brief for building the Remote Assistant. 283 with `work/tuned-bench/`.
         # 284 with `work/always-send-firmware/`. 285 with `work/help-one/`. 286 with `work/touch-hold/`. 287 with `work/one-readers-by-structure/`.
         # 288 with `work/chapter7-bench/`, the preparation of a bench session for chapter 7.
-        self.assertEqual(len(named), 288, "lab paths the register names")
+        # 289 with `work/review-2026-12-05/`, a review round's reports.
+        self.assertEqual(len(named), 289, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1930,9 +1931,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 228 with the spare One's three bench run folders. 229 with `work/three-runs-650/`. 230 with `work/learned-650/`.
         # 231 with `work/learned-300/`. 232 with `work/learned-350/`.
         # 238 with `work/saved-delay-clear/`. 240 with `work/backup-apart/` and `work/longpress-650/`.
-        # 241 with `work/remote-assistant/`. 242 with `work/tuned-bench/`. 243 with `work/always-send-firmware/`. 244 with `work/help-one/`. 245 with `work/touch-hold/`. 246 with `work/one-readers-by-structure/`. 247 with `work/chapter7-bench/`.
-        self.assertEqual(len(rows), 247)
-        self.assertEqual(len(dict(rows)), 247, 'a duplicated path would make a query ambiguous')
+        # 241 with `work/remote-assistant/`. 242 with `work/tuned-bench/`. 243 with `work/always-send-firmware/`. 244 with `work/help-one/`. 245 with `work/touch-hold/`. 246 with `work/one-readers-by-structure/`. 247 with `work/chapter7-bench/`. 248 with `work/review-2026-12-05/`.
+        self.assertEqual(len(rows), 248)
+        self.assertEqual(len(dict(rows)), 248, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

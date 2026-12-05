@@ -280,6 +280,8 @@ const H650_DUMPS = new Set([
   // With the test setup built with the Remote Assistant on, after its run: the compare base for the
   // control of the Remote Assistant screen without blended letters.
   'h650_assistant_on',
+  // Holding the one bit letters control file: the compare base for the Panasonic's Power Off pointed at its long press.
+  'h650_chapter7_base',
 ]);
 
 /**

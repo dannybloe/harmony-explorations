@@ -1297,6 +1297,8 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_11_2_4_base: '20261013T0605Z-h650-11-2-4-base-region.bin',
   h650_11_2_4_look_base: '20261013T0637Z-h650-11-2-4-look-base-region.bin',
   h650_assistant_on: '20261205T1416Z-h650-assistant-on-region.bin',
+  // The bench Harmony 650 holding the one bit letters control, read before the Panasonic's Power Off compile was written.
+  h650_chapter7_base: '20261205T1740Z-h650-chapter7-base-region.bin',
   // The bench Harmony 700's region before its empty configuration was written, section 382.
   h700_before_empty: '20261013T1617Z-h700-before-empty-region.bin',
   // The same with the empty configuration on it, section 383: the compare base for putting the original back.
@@ -2298,6 +2300,51 @@ export const IMAGES: Readonly<Record<string, string>> = {
   one_spare_tuned_run: 'reads/20261205T144452Z-ir-test-harmony-one-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
   one_spare_help_run: 'reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json',
   tuned_and_help_monitor_log: 'reads/20261204T1218Z-ir-monitor.jsonl',
+  // The bench session of the Harmony 650, 350, Touch and 700 after the tuned commands: the 650's Panasonic television
+  // with Power Off pointed at its long press version, the compile as written with its committed write's journal and the
+  // run; the Remote Assistant's build and the run that read its variable over USB, the reads not filed; the 650's tuned
+  // setup with a lead in, counts from a key, a sequence and a screen entry and a hold, its document and run; the 350's
+  // KPN Channel Down at a count of five, its document and run; the Touch's Blu-ray Power Off held two seconds and the
+  // LG TV's favourites again, then the remote's own favourites put back, each document with its set, journal and the
+  // files of its sync, and the three runs; and the Harmony 700's saved delay cleared, the store before and after and the
+  // journal. A build a sync made is found beside its document and is not named here. Every frame is in
+  // `tuned_and_help_monitor_log`. Read by `packages/bench/test/harmony-600-650-700/power-off-long-press-runs.test.ts`,
+  // `assistant-variable-runs.test.ts` and `lead-in-and-counts-runs.test.ts` beside it,
+  // `packages/bench/test/harmony-300-350/count-350-runs.test.ts`, `packages/bench/test/harmony-touch/touch-hold-and-favourites-runs.test.ts`,
+  // `packages/config/test/families/harmony-600-650-700/assistant.test.ts` and `packages/usb/test/transport/settings.test.ts`.
+  h650_power_off_long_press_compile: 'work/chapter7-bench/h650-panasonic-power-off-long-press.bin',
+  h650_power_off_long_press_journal: 'work/chapter7-bench/h650-panasonic-power-off-long-press.bin.write-2026-12-05T174149962Z.log',
+  h650_power_off_long_press_run: 'reads/20261205T174841Z-ir-test-harmony-650-power-off-in-device-mode-pointed-at-the-long-press-version.json',
+  h650_assistant_offline_build: 'work/chapter7-bench/h650-assistant.offline.bin',
+  h650_assistant_variable_run: 'reads/20261205T175536Z-ir-test-harmony-650-the-remote-assistant-s-variable-after-turn-off-assistant.json',
+  h650_lead_in_document: 'work/chapter7-bench/h650-chapter7-tuned.json',
+  h650_lead_in_run: 'reads/20261205T180816Z-ir-test-harmony-650-a-lead-in-a-count-from-a-key-a-sequence-and-a-screen-entry-and-the-plasma-s-mute-held.json',
+  h350_count_document: 'work/chapter7-bench/h350-chapter7-count.json',
+  h350_count_run: 'reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json',
+  touch_hold_document: 'work/chapter7-bench/touch-chapter7.json',
+  touch_hold_set: 'work/chapter7-bench/touch-chapter7.json.built-set.json',
+  touch_hold_journal: 'work/chapter7-bench/touch-chapter7.json.sync-2026-12-05T181410909Z.log',
+  touch_hold_sync_outcome: 'reads/20261205T1814Z-touch-sync-document/outcome.json',
+  touch_hold_sync_list_1: 'reads/20261205T1814Z-touch-sync-document/006-request-list-answer.txt',
+  touch_hold_sync_answers_1: 'reads/20261205T1814Z-touch-sync-document/007-answers-request.txt',
+  touch_hold_sync_favourites_user: 'reads/20261205T1814Z-touch-sync-document/010-answers-request.txt',
+  touch_hold_sync_favourites_device: 'reads/20261205T1814Z-touch-sync-document/012-answers-request.txt',
+  touch_hold_sync_favourites_service: 'reads/20261205T1814Z-touch-sync-document/014-answers-request.txt',
+  touch_hold_run: 'reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json',
+  touch_favourites_names_run: 'reads/20261205T181831Z-ir-test-harmony-touch-the-favourites-names-in-the-edit-list-and-07-tapped.json',
+  touch_favourites_back_document: 'work/chapter7-bench/touch-favourites-back.json',
+  touch_favourites_back_set: 'work/chapter7-bench/touch-favourites-back.json.built-set.json',
+  touch_favourites_back_journal: 'work/chapter7-bench/touch-favourites-back.json.sync-2026-12-05T182454727Z.log',
+  touch_favourites_back_sync_outcome: 'reads/20261205T1824Z-touch-sync-document/outcome.json',
+  touch_favourites_back_sync_list_1: 'reads/20261205T1824Z-touch-sync-document/006-request-list-answer.txt',
+  touch_favourites_back_sync_answers_1: 'reads/20261205T1824Z-touch-sync-document/007-answers-request.txt',
+  touch_favourites_back_sync_favourites_user: 'reads/20261205T1824Z-touch-sync-document/010-answers-request.txt',
+  touch_favourites_back_sync_favourites_device: 'reads/20261205T1824Z-touch-sync-document/012-answers-request.txt',
+  touch_favourites_back_sync_favourites_service: 'reads/20261205T1824Z-touch-sync-document/014-answers-request.txt',
+  touch_favourites_back_run: 'reads/20261205T182603Z-ir-test-harmony-touch-its-own-favourites-put-back.json',
+  h700_settings_before_clear: '20261205T1830Z-h700-settings-before.bin',
+  h700_settings_after_clear: '20261205T1830Z-h700-settings-after.bin',
+  h700_settings_clear_journal: '20261205T1830Z-h700-settings-journal.txt',
 };
 
 /**
@@ -2407,7 +2454,10 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     'h650_tilt_off_config', 'h650_milestone_5_1_base', 'h650_test_config',
     'h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_steps_config', 'one_steps_config', 'h300_dvdr_config', 'h350_stepped_config', 'h350_held_input_config', 'h650_5_2_5_base',
     'h650_6_2_13_base', 'h650_7_1_base', 'h650_7_1_stopped',
-    'h650_7_1_probe', 'h650_7_5_base', 'h650_10_5_base', 'h650_9_1_2_base', 'h650_stuck_9_1_2', 'h650_freeze_a_base', 'h650_9_1_2_fixed_base', 'h650_bright_base', 'h650_8_2_base', 'h650_8_2_6_base', 'h650_8_2_6_after', 'h650_8_2_6_control', 'h650_empty_base', 'h650_empty_blended_base', 'h650_11_2_3_base', 'h650_11_2_4_base', 'h650_11_2_4_look_base', 'h650_assistant_on', 'h700_before_empty', 'h700_empty_on', 'h700_before_setup', 'h700_six_on', 'h700_seven_on', 'h700_bright_on', 'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on', 'h600_setup5_on', 'h600_setup6_on', 'h600_tuned_on', 'h600_model71_on',
+    'h650_7_1_probe', 'h650_7_5_base', 'h650_10_5_base', 'h650_9_1_2_base', 'h650_stuck_9_1_2', 'h650_freeze_a_base', 'h650_9_1_2_fixed_base', 'h650_bright_base', 'h650_8_2_base', 'h650_8_2_6_base', 'h650_8_2_6_after', 'h650_8_2_6_control', 'h650_empty_base', 'h650_empty_blended_base', 'h650_11_2_3_base', 'h650_11_2_4_base', 'h650_11_2_4_look_base', 'h650_assistant_on', 'h650_chapter7_base', 'h700_before_empty', 'h700_empty_on', 'h700_before_setup', 'h700_six_on', 'h700_seven_on', 'h700_bright_on', 'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on', 'h600_setup5_on', 'h600_setup6_on', 'h600_tuned_on', 'h600_model71_on',
+    // The Harmony 650's Panasonic compile with Power Off pointed at its long press version, `h650_panasonic_config`
+    // plus two known bytes and the write's stamp, and the Remote Assistant's build of the test setup, a build of ours.
+    'h650_power_off_long_press_compile', 'h650_assistant_offline_build',
     // External flash of the bench Harmony 700 from 0x000000, kept for the staged application at its
     // start. The container at 0x020000 is byte for byte `h700_gspm`, the embedded config the 2.8
     // package carries as its region 3, so counting it would count that one twice. Section 295.

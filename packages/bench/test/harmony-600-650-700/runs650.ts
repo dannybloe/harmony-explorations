@@ -3,8 +3,8 @@
  * start and end steps, keys chosen, a repeat count, a removal and learned codes: a run, a document and the monitor's log
  * by their lab names, the build kept beside a document, each heard press as the codes of the build it is, a step held to
  * the takeover walk of that build, the codes an action list sends, the frames the log holds inside each step, and those
- * frames split into presses by the silence between them; and for a tuned command, the record a press is, its first block,
- * its held block and the count read back off it, with the lengths and paces a run's frames are held to, the committed
+ * frames split into presses by the silence between them; and for a tuned command, the record a press is or the record at
+ * a place, its first block, its held block, its lead in and the count read back off it, with the lengths and paces a run's frames are held to, the committed
  * write's journal beside a document, and a document with its tunings taken out.
  *
  * **A press is matched from its pulses against the build alone**, `CodeBook` over the one configuration, so the names
@@ -312,8 +312,24 @@ export function recordOf(built: Uint8Array, pulses: readonly Pulse[]): StoredRec
   assert.equal(codes.size, 1, 'one code of the build');
 
   const [group, code] = [...codes][0]!.split('.').map(Number);
+
+  return recordAt(built, group!, code!);
+
+}
+
+/**
+ * The record of a build at a place, `group.code`, read whole the way `recordOf` reads one. For a code whose opening
+ * frame two records share, a long press version and the ordinary press of the same command, or a key's record and a
+ * sequence's one block copy of it, where a frame cannot say which it is and the caller names the place.
+ */
+export function recordAt(
+  built: Uint8Array,
+  group: number,
+  code: number,
+): StoredRecord {
+
   const c: Container = parse(built);
-  const address = irGroups(c)![group!]!.addresses[code!]!;
+  const address = irGroups(c)![group]!.addresses[code]!;
   const [once, held] = irHeaderPointers(c, address);
   const block = (pointer: number | undefined): Pulse[] => (pointer ? pulsesOfWords(irBlockWords(c, pointer)!) : []);
 
@@ -332,6 +348,11 @@ export function fromFirstMark(block: readonly Pulse[]): number {
 
   return lengthOf(block.slice(lead));
 
+}
+
+/** A block's lead in, the silence before its first mark, in microseconds: a record's own wait before it sends. */
+export function leadInOf(block: readonly Pulse[]): number {
+  return lengthOf(block.slice(0, block.findIndex((one) => one.mark)));
 }
 
 /** A block's frames as their numbers of durations: on an NEC code a frame 67 long and a repeat frame 3. */

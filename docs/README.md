@@ -28,8 +28,8 @@ todo/                           a checklist per bench remote, todo-<model key>.m
                                 where a test proves it, generated between its markers by make
                                 requirements-write; the header and the part for the remote's own
                                 work below the list are written by hand and kept. Beside them the
-                                files of abilities too long for a few lines (todo-help.md and
-                                todo-logitech.md), todo-loose-ends.md, and todo-fh.md, the
+                                file of abilities too long for a few lines (todo-logitech.md; the
+                                help's, todo-help.md, is done and in todo/done/), todo-loose-ends.md, and todo-fh.md, the
                                 FreeHarmony items kept for reference. todo/done/ holds the finished
                                 tracks under the names they always had, so a mention such as
                                 "todo/done/todo-compile-650 3.9" still finds it, each with one

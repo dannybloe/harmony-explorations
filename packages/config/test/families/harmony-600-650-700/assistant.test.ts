@@ -254,3 +254,22 @@ test('a document of no device with the Remote Assistant on builds the off form, 
   assert.deepEqual(c.blob, parse(off.bytes).blob);
 
 });
+
+// The build the bench Harmony 650 was given when its Assistant's variable was read over USB, made offline from the same
+// document before the session. The reading of that variable is by address: on the 650's 0.2 build a variable the state
+// table keeps narrow sits at data memory 0xE10 plus its number, `reference/architectures/harmony-600-650-700/memory.md`,
+// so the reader's variable and the table's count of narrow variables are what put the read at 0xE57. The run is
+// `packages/bench/test/harmony-600-650-700/assistant-variable-runs.test.ts`.
+test('the build the bench Harmony 650 ran when its Assistant\'s variable was read holds the Assistant on variable 71, narrow, so at 0xE57 on 0.2',
+  skipUnless('h650_assistant_offline_build'), () => {
+
+    const c = containerOf('h650_assistant_offline_build');
+    const read = fourSlotRemoteAssistant(c);
+    const table = stateTable(c)!;
+
+    assert.equal(read?.variable, 71);
+    assert.deepEqual([table.count, table.narrow, table.wide], [104, 72, 32]);
+    assert.ok(read!.variable < table.narrow, 'a narrow variable');
+    assert.equal(0xe10 + read!.variable, 0xe57);
+
+  });

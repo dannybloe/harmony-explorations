@@ -329,7 +329,7 @@ added[^r-touch-empty-favourites]. Not checked on a unit[^unchecked].
 | `services.<service>.dialPositions` | one per favourite: |
 | `station` | which station it is |
 | `number` | **the channel number that is sent**, as text of digits |
-| `name` | the name, before the line up's short name, shown in the list favourites are reordered and removed in and on no tile |
+| `name` | the name, before the line up's short name; on no tile, and on a unit not in the list favourites are reordered and removed in either, below |
 | `image` | an uploaded logo, shown in place of the station's |
 | `added` | true for a channel added by hand: its number, name and picture come from here alone and it gets no station logo |
 | `device_profile_uri` | nothing, it occurs nowhere in the remote's software |
@@ -341,12 +341,15 @@ is filled from the line up: the number, the short name, and the station's logo[^
 **A channel with no picture shows its number in the picture's place.** Each tile on the favourites screen is drawn
 from the dial position its station finds: the channel's own uploaded picture, or else the station's logo, and where
 the remote holds neither, the dial number in a large face where the picture would be. Under every tile the number
-again, small. The name is drawn on no tile; it is the text of the list the favourites are reordered and removed
-in[^r-touch-channel-tile]. So a channel added by hand with no `image`, which asks for no picture, is a tile showing
+again, small. The name is drawn on no tile[^r-touch-channel-tile]. So a channel added by hand with no `image`, which asks for no picture, is a tile showing
 its number twice[^r-touch-channel-tile]. **On a unit a channel added by hand as 7 with the name News showed 7 twice, large
 and small, and no name**, beside two more in the order of the documents, and a tap from no activity started the
 favourites activity and then sent the number padded to the three digits the device's tuning stated, 0, 0 and
-7[^t-touch-features-run]. The list the name is drawn in was not looked at[^unchecked].
+7[^t-touch-features-run]. **Nor does the list favourites are reordered and removed in show it**: with the same three
+channels synced again, the name News in the device's favourites document, that list showed the rows 7, 123 and 07, the
+numbers, and 07 tapped from no activity sent 0, 0 and 7[^t-touch-favourites-edit-list]. This said the name is that
+list's text<!--superseded-->, from a reading of the edit list's menu items in the firmware; which field that list draws a
+channel added by hand from is not read.
 
 **Two dial positions with one station, or two with one number, are read as one.** For a channel added by hand the
 details shown and sent are those of the first dial position naming its station; the add screen refuses a number a
@@ -476,11 +479,12 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
 [^t-touch-settings-defaults]: Stated by Logitech, by their service. [The test](../../../packages/config/test/families/harmony-touch/touch-setting-defaults.test.ts)
 [^t-touch-no-favourites-activity]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-no-favourites-activity.test.ts)
 [^t-touch-document-favourites]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-document-favourites.test.ts)
-[^r-touch-channel-tile]: Read in the firmware. The screens' `newChannelImage` in `opt/luadraws/juniper/style.lua`, which takes the dial position from `getFavoriteDialPositionDetails` in `opt/luadraws/appscommon/harmony.lua`, draws a label of the dial number where the picture's path resolves to nothing, and adds the small number label under the tile on the favourites screen; the name is the text of `newMenuItem` in the edit list beside it.
+[^r-touch-channel-tile]: Read in the firmware. The screens' `newChannelImage` in `opt/luadraws/juniper/style.lua`, which takes the dial position from `getFavoriteDialPositionDetails` in `opt/luadraws/appscommon/harmony.lua`, draws a label of the dial number where the picture's path resolves to nothing, and adds the small number label under the tile on the favourites screen.
 [^r-touch-empty-favourites]: Read in the firmware. `getStations` and `getContentDeviceDialPositions` in `opt/luadraws/appscommon/favoritesmanager.lua` give an empty table for a service holding no list, and the favourites screen of `opt/luadraws/juniper/favoritechannel.lua`, for a list of length 0, shows `noFavoritesScreen` with an `add` entry in its menu; `updateInfoFromContentUser` takes the first service key under the profile key whatever its list holds.
 [^r-touch-dial-twice]: Read in the firmware. `getFavoriteDialPositionDetails` in `opt/luadraws/appscommon/harmony.lua` returns at the first added dial position with the station; `findDuplicate` and `removeEntryInDialPosition` in `opt/luadraws/juniper/favoritechannel.lua` compare the number and act on the first match.
 
 [^t-touch-empty]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-empty-runs.test.ts)
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
 [^t-touch-empty-reading]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-empty.test.ts)
+[^t-touch-favourites-edit-list]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-hold-and-favourites-runs.test.ts)
 [^t-touch-features-run]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-features-runs.test.ts)

@@ -1353,6 +1353,43 @@ protocol lists and its context the record's, and the provisioning read, 56 bytes
 copied beside it for the run and removed after: **differs**, the four tags not the record's, which is that sync's new
 DeviceList. The provisioning read is not sent once the tags differ. Nothing else was sent.
 
+## The Blu-ray's Power Off held two seconds, and the favourites looked at and tapped, 5 December 2026
+
+The Dutch learned setup the unit held, `work/learned-touch/touch-learned-held.json`, with the Blu-ray's PowerOff at
+`holdMs: 2000` and the Blu-ray's own screen stated without PowerOff, so only its power off list sends it, and the LG
+TV's three favourites of the first favourites run again, 7 named News, 123 and 07: `work/chapter7-bench/touch-chapter7.json`,
+8 documents and 4 pictures, synced through the adoption record, committed, `reads/20261205T1814Z-touch-sync-document`.
+
+Bench test `packages/bench/irtests/done/touch-command-hold.json`, "Harmony Touch, the Blu-ray's Power Off held two seconds",
+run `reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json`. The remote was already in
+Watch a Blu-ray, so Off came first and then the start:
+
+| step | predicted | heard or seen |
+|---|---|---|
+| Off, twice in the run | the Sony code `0xF4B47` for about 2 s, where untuned it sends three frames | 44 frames, the last starting 1.934 s and 1.944 s after the first |
+| Devices, Blu-ray | no PowerOff on its page | none |
+
+Bench test `packages/bench/irtests/done/touch-favourites-names-and-07.json`, "Harmony Touch, the favourites' names in the
+edit list, and 07 tapped", run `reads/20261205T181831Z-ir-test-harmony-touch-the-favourites-names-in-the-edit-list-and-07-tapped.json`:
+
+| step | predicted | heard or seen |
+|---|---|---|
+| the list favourites are reordered and removed in | News on the first row | **7, 123 and 07**: the numbers, the name not shown here either |
+| Favourites, 07, from Off | Watch TV started, then 0, 0, 7 to the LG TV | the LG TV's and the Denon's power, the Denon's TV audio, the LG TV's HDMI 1, then 0, 0, 7 |
+
+Seven unreadable fragments of 5 to 29 flashes and pauses at the end of that run are a phone camera photographing the
+screen, not codes. The photographs show the Dutch progress screens of Watch a Blu-ray and Watch TV: the activity's
+name, ours, fits; the firmware's own Dutch lines below it, "Wordt uitgeschakeld", "Bezig met starten..", "Richt de
+afstandsbediening op uw apparaten terwijl...", run past the right edge and off the bottom. Whether the line scrolls,
+and whether the English lines fit, was not looked at.
+
+Then the remote's own favourites put back: `work/chapter7-bench/touch-favourites-back.json`, the learned setup with no
+favourites stated, synced through the record with `--restore-favourites`, the three favourites documents the adoption
+read back answered 200 with the set, committed, `reads/20261205T1824Z-touch-sync-document`. Bench test
+`packages/bench/irtests/done/touch-own-favourites-back.json`, "Harmony Touch, its own favourites put back", run
+`reads/20261205T182603Z-ir-test-harmony-touch-its-own-favourites-put-back.json`: the provider's channels with their
+pictures again. **The unit is left holding** the learned Dutch setup with its own favourites.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

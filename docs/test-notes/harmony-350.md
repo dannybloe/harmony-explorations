@@ -444,3 +444,20 @@ kept in the same bench test, `docs/test-notes/harmony-300.md`; press 2 is the us
 with the rest of the frame missing. Presses 3 and 4 agree and press 4, the shorter, is kept; against the 650's kept
 capture of the same key, `reads/20261201T122219Z-h650-learn-run.json`, it agrees by `capturesAgree`, the first frames
 within 2 microseconds. Press 3's first report came before the page said Press now. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+## The KPN's Channel Down sent five times a press, 5 December 2026
+
+The learned Channel Up setup the unit held, `work/learned-350/h350-learned-channel-up.json`, with the KPN box's Channel Down
+at `copies: 5`, `work/chapter7-bench/h350-chapter7-count.json`, 125660 bytes, written through the adoption record by
+`file-family-sync.ts --adopted h350`, read back identical less the end marker, rebooted, journal
+`h350-chapter7-count.json.sync-2026-12-05T181143307Z.log`. Bench test `packages/bench/irtests/done/350-count.json`, "Harmony
+350, the KPN's Channel Down sent five times a press", run
+`reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json`.
+
+| key, in DVD/Music | untuned | heard |
+|---|---|---|
+| Channel Down, a short tap | the frame and one repeat, two frames | `20ff807f`, six frames, twice |
+| Channel Up, the learned code | four frames | four frames, unchanged |
+
+**Settled on this unit**: a count larger than what a tap sends untuned is heard as stated on the file based family,
+which the 300's count of 3 against its untuned three could not show. The unit holds this configuration.

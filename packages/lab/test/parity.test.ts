@@ -224,8 +224,12 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // under the tuned setup and under the six device file for model number 71, and the Harmony 650 under its Remote
   // Assistant setup, each the compare base a ready made file was written against. 1485 with commands tuned on the
   // Harmony 600, 665 and 700, the spare Harmony One and the Harmony 300, and the One's activity Help: six documents,
-  // eight bench runs and the one monitor's log of them all.
-  assert.equal(Object.keys(pythonImages()).length, 1485, 'every fixture tests/lab.py names');
+  // eight bench runs and the one monitor's log of them all. 1486 with the Harmony 650's region under the one bit letters
+  // control, the compare base of its Power Off compile. 1519 with the bench session after it on the Harmony 650, 350,
+  // Touch and 700: the 650's Power Off compile, its journal and run, the Remote Assistant's build and run, and the
+  // tuned setup's document and run; the 350's document and run; the Touch's two documents, each with its set, journal
+  // and the files of its sync, and three runs; and the 700's settings store before and after a clear, with its journal.
+  assert.equal(Object.keys(pythonImages()).length, 1519, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -329,7 +333,9 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // once a television whose input holds a key joined it, kept out the same way. 195 with the same record once its
   // activity was saved again with that television changing channels as well. 198 with the bench Harmony 880's
   // configuration and its whole flash read twice, out of the totals like the 785s'. 201 with those three bench region
-  // reads of the Harmony 600 and 650, each a container already counted plus a build of ours.
-  assert.equal(names.length, 201,'each one a container already counted, that container plus a known '
+  // reads of the Harmony 600 and 650, each a container already counted plus a build of ours. 202 with the 650's read
+  // under the one bit letters control. 204 with the 650's Panasonic compile with Power Off pointed at its long press
+  // version, a container already counted plus a known edit, and the Remote Assistant's build, a build of ours.
+  assert.equal(names.length, 204,'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });
