@@ -1,0 +1,19 @@
+{
+  "name": "Harmony 300, the Denon's held Volume Up, tuned, on its device key",
+  "summary": "Volume Up on the Denon repeating later and slower when held, reached through the DVD key.",
+  "description": "On the bench Harmony 300 holding the tuned setup (work/tuned-bench/h300-tuned.json), as synced for the two commands run, nothing written since. That run's Watch TV ended in the Philips television's map, which sends Volume Up to the television, so the Denon's tuned Volume Up is reached here through the Denon's own device key, DVD, place 2 with a short press. Predicted, as heard on the Harmony 650, 600, 665 and 700: the press's frames, then the first repeat 600 ms after the first frame and the next ones 200 ms apart, where untuned they come about 398 and 133 ms. Nothing is judged by the monitor; the run file is read for the counts and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "DVD"
+    },
+    {
+      "instruction": "Hold Volume Up for three seconds"
+    },
+    {
+      "instruction": "Off"
+    }
+  ]
+}

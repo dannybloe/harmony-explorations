@@ -220,8 +220,10 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // with the learned Channel Up held down on the Harmony 650 and 300 and a device of learned codes on the 650: three
   // documents, two bench runs and the monitor's log under two names. 1467 with the same held down on the Harmony 665
   // and the Harmony Touch: the 665's document, the Touch's learn, document, kept set, journal and three files of its
-  // sync, and the one bench run of both with the monitor's log.
-  assert.equal(Object.keys(pythonImages()).length, 1467, 'every fixture tests/lab.py names');
+  // sync, and the one bench run of both with the monitor's log. 1470 with three bench region reads, the Harmony 600
+  // under the tuned setup and under the six device file for model number 71, and the Harmony 650 under its Remote
+  // Assistant setup, each the compare base a ready made file was written against.
+  assert.equal(Object.keys(pythonImages()).length, 1470, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -324,7 +326,8 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // once a DVD recorder joined it, kept out like the two compiles of activity steps. 194 with the Harmony 350's record
   // once a television whose input holds a key joined it, kept out the same way. 195 with the same record once its
   // activity was saved again with that television changing channels as well. 198 with the bench Harmony 880's
-  // configuration and its whole flash read twice, out of the totals like the 785s'.
-  assert.equal(names.length, 198,'each one a container already counted, that container plus a known '
+  // configuration and its whole flash read twice, out of the totals like the 785s'. 201 with those three bench region
+  // reads of the Harmony 600 and 650, each a container already counted plus a build of ours.
+  assert.equal(names.length, 201,'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });

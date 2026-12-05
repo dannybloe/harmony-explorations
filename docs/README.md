@@ -1813,6 +1813,12 @@ node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page f
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.
+node packages/remote/bin/read-firmware.ts --label <name> [--compare <lab file> [--at 0x9000]] [--product <id>]
+                       reads the application firmware a Harmony One, 600, 650, 665 or 700 runs off it
+                       through `readFirmware`, refused unless its checksum verifies, and files it in
+                       the lab's reads/ with a description beside it; with --compare, says whether an
+                       earlier lab file of the same image holds the same bytes from --at. Where each
+                       model keeps it is each architecture's firmware.md. All reads; opens the device.
 node packages/remote/bin/read-one-settings.ts
                        reads what a running Harmony One holds of its own settings, the screen's
                        sounds, the touch panel's level, the Assistant at the next start and the

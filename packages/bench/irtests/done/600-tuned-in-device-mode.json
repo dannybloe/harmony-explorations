@@ -1,0 +1,25 @@
+{
+  "name": "Harmony 600, the KPN box's Info and the Denon's held Volume Up, tuned, in device mode",
+  "summary": "Info on the KPN box sent as three copies, and Volume Up on the Denon repeating later and slower when held.",
+  "description": "On the bench Harmony 600 holding the tuned setup (work/tuned-bench/h600-tuned.json), as synced for the earlier tuned run, nothing written since. That run's activity reached Kodi's Info and the LG TV's volume, which carry no tuning, so the two tuned commands are reached here through device mode. Predicted, as heard on the Harmony 650: the KPN box's Info gives its frame and then three short repeat frames, where untuned it gives the frame and one; holding the Denon's Volume Up gives the first repeat 600 ms after the first frame and the next ones 200 ms apart, where untuned they come about 398 and 133 ms. Nothing is judged by the monitor; the run file is read for the counts and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Centre key under Devices, choose KPN"
+    },
+    {
+      "instruction": "Info"
+    },
+    {
+      "instruction": "Centre key, then Centre key under Devices, choose Denon"
+    },
+    {
+      "instruction": "Hold Volume Up for three seconds"
+    },
+    {
+      "instruction": "Centre key under Activity"
+    }
+  ]
+}

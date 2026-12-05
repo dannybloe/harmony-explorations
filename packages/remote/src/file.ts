@@ -178,3 +178,70 @@ export function fileRegion(
   }
   return { ...names, directory };
 }
+
+/** The names a firmware read is filed under, apart from a configuration's and a region's by their ending. */
+export function firmwareFileNames(label: string, when: Date): FileNames {
+
+  const base = `${stamp(when)}-${slug(label)}`;
+
+  return { config: `${base}-firmware.bin`, sidecar: `${base}-firmware.json` };
+
+}
+
+/** What a firmware read carries beside the image, for its sidecar. */
+export interface FirmwareFiling {
+  readonly bytes: Uint8Array;
+  readonly architecture: number;
+  /** The version the remote's version block reports. */
+  readonly reported: string;
+  /** The version the image's own header states. */
+  readonly version: string;
+  readonly versionBlock: Uint8Array;
+  readonly productId: number;
+  readonly model: string;
+  readonly durationMs: number;
+}
+
+/**
+ * File a firmware read into the lab, the image plus a sidecar. The image is Logitech's code, so like every
+ * other read it stays in the lab and is never published.
+ */
+export function fileFirmware(
+  labRoot: string,
+  read: FirmwareFiling,
+  label: string,
+  when: Date,
+): FiledRead {
+
+  const directory = join(labRoot, READS_DIR);
+  mkdirSync(directory, { recursive: true });
+  const names = firmwareFileNames(label, when);
+  const sidecar = {
+    label,
+    kind: 'firmware',
+    read_at: when.toISOString(),
+    length: read.bytes.length,
+    version: read.version,
+    reported: read.reported,
+    duration_ms: Math.round(read.durationMs),
+    remote: {
+      product_id: `0x${read.productId.toString(16)}`,
+      model: read.model,
+      architecture: read.architecture,
+      version_block: Buffer.from(read.versionBlock).toString('hex'),
+    },
+  };
+
+  try {
+    writeFileSync(join(directory, names.config), read.bytes, { flag: 'wx' });
+    writeFileSync(join(directory, names.sidecar), `${JSON.stringify(sidecar, null, 2)}\n`, { flag: 'wx' });
+  } catch (err) {
+    if (err instanceof Error && 'code' in err && err.code === 'EEXIST') {
+      throw new FileError(`${names.config} already exists; a read from this minute is already filed`);
+    }
+    throw err;
+  }
+
+  return { ...names, directory };
+
+}

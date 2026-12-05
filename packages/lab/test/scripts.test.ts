@@ -58,9 +58,10 @@ test('the scan found the scripts, rather than nothing', () => {
   // added or removed, so a script that appears or goes shows in this diff. 88 with `config/bin/takeovercensus.ts` and
   // the module it reads its comparison from, 89 with `remote/bin/touch-read-back.ts`, 90 with
   // `remote/bin/touch-file-transfer.ts`, 91 with `remote/bin/read-one-settings.ts`, 92 with `bench/bin/learn-code.ts`,
-  // 93 with `usb/bin/read-version-repeat.ts`, 94 with `remote/bin/check-record.ts`.
+  // 93 with `usb/bin/read-version-repeat.ts`, 94 with `remote/bin/check-record.ts`, 95 with
+  // `remote/bin/read-firmware.ts`.
   const all = scripts();
-  assert.equal(all.length, 94);
+  assert.equal(all.length, 95);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 
