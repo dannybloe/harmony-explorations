@@ -120,16 +120,23 @@ function labFile(path: string): Uint8Array {
 /** A capture as the lab's learn page filed it. */
 const filed = (name: string): LearnCapture => (JSON.parse(text(name)) as { capture: LearnCapture }).capture;
 
-/** The committed write's journal beside the document: the one whose command line ends in the flag. */
+/**
+ * The committed write's journal beside the document: the one whose command line ends in the flag and
+ * which wrote. A later commit through a second adoption record of the same unit found the remote
+ * holding another configuration than that record said and wrote nothing, so a commit alone is not a
+ * write.
+ */
 function committedJournal(): string {
 
   const document = lab.imagePath(DOCUMENT)!;
   const found = readdirSync(dirname(document))
     .filter((one) => one.startsWith(`${basename(document)}.sync-`))
+    .sort()
     .map((one) => readFileSync(join(dirname(document), one), 'utf8'))
-    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
+    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'))
+    .filter((one) => one.includes('sync: written'));
 
-  assert.equal(found.length, 1, 'one committed write');
+  assert.equal(found.length, 1, 'one committed write that wrote');
 
   return found[0]!;
 

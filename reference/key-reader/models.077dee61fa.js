@@ -85,6 +85,37 @@ export const SKINS_WITH_A_LONG_PRESS = [98, 99, 100, 101, 102, 104, 105, 107, 10
 export function hasLongPress(skin) {
     return skin !== undefined && SKINS_WITH_A_LONG_PRESS.includes(skin);
 }
+export const NEWEST_FIRMWARE_BY_SKIN = {
+    54: '3.4',
+    66: '2.8',
+    71: '0.3',
+    72: '0.4',
+    75: '0.5',
+    78: '1.4.0',
+    79: '1.4.0',
+    104: '1.4.0',
+};
+export function firmwareAgainstNewest(skin, running) {
+    const newest = NEWEST_FIRMWARE_BY_SKIN[skin];
+    if (newest === undefined)
+        return { kind: 'unknown', running, why: `Logitech's list names no firmware for skin ${skin}` };
+    const order = compareVersions(running, newest);
+    if (order < 0)
+        return { kind: 'newer exists', running, newest };
+    if (order === 0)
+        return { kind: 'newest', running, newest };
+    return { kind: 'unknown', running, why: `the remote runs ${running}, newer than the ${newest} Logitech's list names` };
+}
+function compareVersions(a, b) {
+    const left = a.split('.').map(Number);
+    const right = b.split('.').map(Number);
+    for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+        const difference = (left[i] ?? 0) - (right[i] ?? 0);
+        if (difference !== 0)
+            return difference;
+    }
+    return 0;
+}
 export function modelForSkin(skin) {
     return skin === undefined ? undefined : MODELS_BY_SKIN[skin];
 }

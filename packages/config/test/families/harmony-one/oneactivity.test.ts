@@ -171,28 +171,25 @@ test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s O
       if (pads.flat().some((one) => one.label === '')) { tally.picturePads += 1; continue; }
       // A page short of six before the last, which a list of rows does not state.
       if (pads.slice(0, -1).some((one) => one.length < PAD_PLACES.length)) { tally.gaps += 1; continue; }
-      // The builder takes the fonts of the words it draws from the words the compile draws in English, "Devices" first,
-      // so a compile whose screens are in another language, the Dutch one, is refused for the word it does not find.
-      let built: ReturnType<typeof buildOneActivityScreens>;
-      try {
-        built = buildOneActivityScreens(c, fresh, activity.name as string, pads.flat(), {});
-      } catch (error) {
-        if (!(error instanceof ComposeError) || !/draws "Devices" in 0 fonts/.test(error.message)) throw error;
-        tally.notEnglish += 1;
-        continue;
-      }
+      // The builder finds the fonts it draws in by the screens' structure, so a compile whose screens are in another
+      // language, the Dutch one, is built too; until R94 it was refused for drawing no "Devices". Our words are never
+      // Logitech's translations, so such a compile's activity can match in everything but the words, and is counted
+      // apart from the rest when the words are all that differs.
+      const built = buildOneActivityScreens(c, fresh, activity.name as string, pads.flat(), {});
       const b = parse(built.bytes);
       const theirs = [shapeOf(c, working, { working, startup }), shapeOf(c, startup, { working, startup })];
       const ours = [shapeOf(b, built.mode, { working: built.mode, startup: built.startupMode }),
         shapeOf(b, built.startupMode, { working: built.mode, startup: built.startupMode })];
       if (theirs.some((one) => one.instructionOne > 0)) tally.instructionOne += 1;
       const strip = (one: ReturnType<typeof shapeOf>) => JSON.stringify({ record: one.record, pages: one.pages });
+      const wordless = (one: ReturnType<typeof shapeOf>) => strip(one).replace(/(text at \d+) \\"[^"\\]*\\"/g, '$1');
       if (theirs.every((one, k) => strip(one) === strip(ours[k]!))) tally.same += 1;
+      else if (theirs.every((one, k) => wordless(one) === wordless(ours[k]!))) tally.notEnglish += 1;
       else tally.other.push(`${name} ${activity.name}`);
     }
   }
   assert.deepEqual(tally, {
-    activities: 64, same: 52, favourites: 8, gaps: 2, picturePads: 1, notLettered: 0, notEnglish: 1, instructionOne: 13, other: [],
+    activities: 64, same: 52, favourites: 8, gaps: 2, picturePads: 1, notLettered: 0, notEnglish: 1, instructionOne: 14, other: [],
   });
 });
 
@@ -356,7 +353,7 @@ test('an activity our builder composes onto each Logitech One compile walked, th
   proves(21, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   // Section 402's method: each compile lettered in ours, as `composeSetup` letters its donor, and an activity built
   // onto it under a fresh number. Its pads do not matter here, so it has none.
-  const tally = { compiles: 0, theirs: 0, notLettered: [] as string[], notEnglish: [] as string[] };
+  const tally = { compiles: 0, theirs: 0, notLettered: [] as string[] };
   const walked = sampled(ONE_FAMILY, [...WITH_ACTIVITIES, ...WITHOUT_ACTIVITIES]);
   for (const name of walked) {
     let c: Container;
@@ -384,15 +381,9 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     const entries = checkOneCasePrograms(c).entries;
     let fresh = 0;
     while (values.includes(fresh) || fresh === idle) fresh += 1;
-    // A compile whose screens are in another language is refused for the English word the builder takes a font from.
-    let built: ReturnType<typeof buildOneActivityScreens>;
-    try {
-      built = buildOneActivityScreens(c, fresh, 'Test', [], {});
-    } catch (error) {
-      if (!(error instanceof ComposeError) || !/draws "Devices" in 0 fonts/.test(error.message)) throw error;
-      tally.notEnglish.push(name);
-      continue;
-    }
+    // A compile whose screens are in another language is built onto as the English ones are, since the builder finds
+    // its fonts by the screens' structure; until R94 it was refused for drawing no "Devices".
+    const built = buildOneActivityScreens(c, fresh, 'Test', [], {});
     const b = parse(built.bytes);
     // Ours: the same four records, the two under Devices entering the idle device list, which the One family then
     // points at a list of the activity's own, `withOneActivityDeviceList`, section 424, working its working screen,
@@ -410,15 +401,14 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     tally.compiles += 1;
   }
   // One compile of two devices has no single device mode header to letter by, refused by the letterer and not composed
-  // onto; the Dutch compile is lettered, since our letters hold its "ë", and its activity's cases are counted, but the
-  // builder finds no "Devices" on its screens to take a font from and refuses it. The 64 of theirs are section 402's.
+  // onto; the Dutch compile is lettered, since our letters hold its "ë", and composed onto like the rest. The 64 of
+  // theirs are section 402's.
   // A tally of all nineteen, so asserted when the slow tier walks all nineteen.
   if (walked.length === ONE_FAMILY.full.length) {
     assert.deepEqual(tally, {
-      compiles: 17,
+      compiles: 18,
       theirs: 64,
       notLettered: ['harvest_one_families_1'],
-      notEnglish: ['one_friend_asfound_config'],
     });
   } else {
     assert.equal(tally.compiles, walked.length, 'the pair are both lettered and composed onto');

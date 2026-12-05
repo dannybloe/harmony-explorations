@@ -162,6 +162,8 @@ interface Unit {
   readonly pauseUs: number;
   /** How long the held part lasts, its frame and that pause, in microseconds: about 100 ms, the box's repeat. */
   readonly heldUs: number;
+  /** How many committed writes of the document wrote; the last is the one its build file holds. */
+  readonly writes: number;
   readonly stamp: string;
   readonly bytes: number;
   readonly slowBuild: boolean;
@@ -228,7 +230,9 @@ const UNITS: readonly Unit[] = [
     learned: '3.14',
     pauseUs: 85342,
     heldUs: 100024,
-    stamp: '2026-12-04T10:07:42',
+    // Written again through a second adoption record of the unit, and the build file is that write.
+    writes: 2,
+    stamp: '2026-12-04T12:58:55',
     bytes: 958833,
     slowBuild: true,
     groups: [66, 65, 120, 39, 12, 57],
@@ -275,6 +279,7 @@ const UNITS: readonly Unit[] = [
     learned: '3.13',
     pauseUs: 85341,
     heldUs: 100022,
+    writes: 1,
     stamp: '2026-12-04T10:22:09',
     bytes: 149787,
     slowBuild: false,
@@ -322,6 +327,7 @@ const UNITS: readonly Unit[] = [
     learned: '3.14',
     pauseUs: 85379,
     heldUs: 100066,
+    writes: 1,
     stamp: '2026-12-04T10:44:13',
     bytes: 999616,
     slowBuild: true,
@@ -415,18 +421,25 @@ function channelUpOf(name: string): LearnedCode {
 
 }
 
-/** The committed write's journal beside a unit's document: the one whose command line ends in the flag. */
+/**
+ * The journal of the last committed write beside a unit's document that wrote, which is the write the
+ * build file beside it holds: each commit rebuilds that file. The Harmony 650's document was written a
+ * second time through a second adoption record of the unit, which found the remote holding another
+ * configuration than the record said and was asked to write all the same, so its file is that write's.
+ */
 function journal(unit: Unit): string {
 
   const document = lab.imagePath(unit.document)!;
   const found = readdirSync(dirname(document))
     .filter((one) => one.startsWith(`${basename(document)}.sync-`))
+    .sort()
     .map((one) => readFileSync(join(dirname(document), one), 'utf8'))
-    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
+    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'))
+    .filter((one) => one.includes('sync: written'));
 
-  assert.equal(found.length, 1, 'one committed write');
+  assert.equal(found.length, unit.writes, 'the committed writes that wrote');
 
-  return found[0]!;
+  return found.at(-1)!;
 
 }
 

@@ -160,12 +160,14 @@ const model = (key: string): BenchModel => BENCH_MODELS.find((one) => one.key ==
 test('a checklist ticks what is proven, says what an open one waits on, marks what is unknown, leaves out the impossible and the FHSDK\'s own', () => {
   const text = checklist(model('harmony-one'), PROOFS, undefined);
   const lines = text.split('\n');
-  // R1 is proven on the One, R69 open, R40 unknown, R29 impossible: the One has no activity keys.
+  // R1 is proven on the One, R65 open, R40 unknown, R29 impossible: the One has no activity keys.
   assert.ok(lines.includes('- [x] R1 Read the configuration off the remote, whole and checked.'));
-  // An open one says whose work is missing: R69, knowing whether a newer firmware exists, which nothing does, waits on
-  // the FHSDK alone, R46, a favourite with an icon, which the One's family does not build, on the family, R10 on the FHSDK and the
-  // One's family, and R41, whose screens render, only on a run on a unit.
-  assert.ok(lines.some((line) => line.startsWith('- [ ] R69 ') && line.endsWith(' (waits on the FHSDK)')));
+  // An open one says whose work is missing: R65, the battery level, which nothing reads, waits on the FHSDK alone, R69,
+  // the firmware state, built and not yet run on the One, on a run on a unit, R46, a favourite with an icon, which the
+  // One's family does not build, on the family, R10 on the FHSDK and the One's family, and R41, whose screens render,
+  // only on a run on a unit.
+  assert.ok(lines.some((line) => line.startsWith('- [ ] R65 ') && line.endsWith(' (waits on the FHSDK)')));
+  assert.ok(lines.some((line) => line.startsWith('- [ ] R69 ') && line.endsWith(' (waits on a run on a unit)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R46 ') && line.endsWith(' (waits on its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R10 ') && line.endsWith(' (waits on the FHSDK and its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R41 ') && line.endsWith(' (waits on a run on a unit)')));
