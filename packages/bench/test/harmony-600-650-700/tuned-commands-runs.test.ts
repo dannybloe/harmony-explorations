@@ -53,20 +53,15 @@
  * "How many times a press sends a code" and the stated hold; `reference/config-format/infrared-records.md`, "Once, held
  * and tail"; the codec's reader of a record's count, `irSendsPerPress`. Logitech's client was not consulted: the
  * question is what a configuration of ours does on a remote. **Which architectures**: the Harmony 650 on application
- * 0.4, one unit, one run; the 600, 665 and 700 build the same records and have not sent them.
+ * 0.4, one unit, one run. The 600, the 665 and the 700 sent the same records in a later session,
+ * `tuned-commands-600-665-700-runs.test.ts`.
  *
  * The documents carry the setup and no account; this file asserts equalities, counts and lengths.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { irGroups, parse, type Container, type Pulse } from '@freeharmony-sdk/config/node';
-import {
-  irBlockWords,
-  irHeaderPointers,
-  irSendsPerPress,
-  pulsesOfWords,
-} from '@freeharmony-sdk/config/internal';
+import { parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 
 import { CodeBook, framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
@@ -78,10 +73,15 @@ import {
   builtOf,
   documentOf,
   framesOfPress,
+  fromFirstMark,
   heardCodes,
+  hostMs,
   lengthOf,
   loggedFrames,
+  ms,
+  recordOf,
   runOf,
+  shapes,
   startsOf,
   walkedCodes,
   type LoggedFrame,
@@ -115,55 +115,6 @@ const TAP = 3;
 const HOLD = 4;
 const PLAY = 6;
 const LAST = 7;
-
-/** A record of a build: its first block and its held block, and the count of a press read off the two. */
-interface StoredRecord {
-  readonly once: readonly Pulse[];
-  readonly held: readonly Pulse[];
-  readonly count: number | undefined;
-}
-
-/** The record of a build whose opening frame `pulses` is: one code of the build, read whole. */
-function recordOf(built: Uint8Array, pulses: readonly Pulse[]): StoredRecord {
-
-  const book = new CodeBook((name) => (name === 'built' ? built : undefined), ['built']);
-  const codes = new Set(book
-    .match(pulses)
-    .filter((one) => one.opening)
-    .map((one) => `${one.group}.${one.code}`));
-  assert.equal(codes.size, 1, 'one code of the build');
-
-  const [group, code] = [...codes][0]!.split('.').map(Number);
-  const c: Container = parse(built);
-  const address = irGroups(c)![group!]!.addresses[code!]!;
-  const [once, held] = irHeaderPointers(c, address);
-  const block = (pointer: number | undefined): Pulse[] => (pointer ? pulsesOfWords(irBlockWords(c, pointer)!) : []);
-
-  return {
-    once: block(once),
-    held: block(held),
-    count: irSendsPerPress(c, address),
-  };
-
-}
-
-/** A block's length from its first mark, its lead in left out, in microseconds. */
-function fromFirstMark(block: readonly Pulse[]): number {
-
-  const lead = block.findIndex((one) => one.mark);
-
-  return lengthOf(block.slice(lead));
-
-}
-
-/** A block's frames as their numbers of durations: a frame long, a repeat frame three. */
-const shapes = (block: readonly Pulse[]): number[] => framesOfTrain(block).map((one) => one.length);
-
-/** Microseconds as milliseconds to a tenth. */
-const ms = (us: number): number => Math.round(us / 100) / 10;
-
-/** The moment the host heard a frame, in milliseconds. */
-const hostMs = (frame: { readonly at: string }): number => Date.parse(frame.at);
 
 /** The press of a run's step, by its place among the steps after the preamble. */
 const pressOf = (run: Run, step: number, at = 0): RunPress => run.steps[step + 1]!.presses[at]!;

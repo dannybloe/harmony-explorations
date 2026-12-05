@@ -222,8 +222,10 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // and the Harmony Touch: the 665's document, the Touch's learn, document, kept set, journal and three files of its
   // sync, and the one bench run of both with the monitor's log. 1470 with three bench region reads, the Harmony 600
   // under the tuned setup and under the six device file for model number 71, and the Harmony 650 under its Remote
-  // Assistant setup, each the compare base a ready made file was written against.
-  assert.equal(Object.keys(pythonImages()).length, 1470, 'every fixture tests/lab.py names');
+  // Assistant setup, each the compare base a ready made file was written against. 1485 with commands tuned on the
+  // Harmony 600, 665 and 700, the spare Harmony One and the Harmony 300, and the One's activity Help: six documents,
+  // eight bench runs and the one monitor's log of them all.
+  assert.equal(Object.keys(pythonImages()).length, 1485, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

@@ -69,10 +69,11 @@ import { buildFromRecipe, devices, irGroups, parse, type Container, type Pulse }
 import { irBlockWords, irHeaderPointers, pulsesOfWords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 
-import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
+import { sameFrame } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
 import { codesOf, documentCodes, namesOf, type DefinedDocument } from '../irmonitor/documentcodes.ts';
 import { Remote, type Key, type Send } from './filemodel.ts';
+import { AS_STATED, sendsOf, type HeardSend } from './sends300.ts';
 
 const DOCUMENT = 'h300_held_input_document';
 const RUN = 'h300_held_input_run';
@@ -83,10 +84,6 @@ const scanOf = (key: Key): number => (typeof key === 'number' ? key : SCANS[key]
 
 /** The steps after the preamble: Off, Watch TV, Off. */
 const PRESSES = ['Power', 'WatchTV', 'Power'] as const;
-
-/** Where the remote keeps a record's code as stated and with its toggle bit flipped: its pointer groups 0 and 3. */
-const AS_STATED = 0;
-const FLIPPED = 3;
 
 const text = (name: string): string => new TextDecoder().decode(lab.require_(name));
 const documentOf = (): DefinedDocument & Record<string, unknown> => JSON.parse(text(DOCUMENT));
@@ -114,71 +111,6 @@ function written(): Uint8Array {
   assert.ok(existsSync(path), 'the build is beside the document in the lab');
 
   return new Uint8Array(readFileSync(path));
-
-}
-
-/** A record's first block, as stated or flipped, cut into its frames. */
-function blockFrames(c: Container, group: number, code: number, slot: number): Pulse[][] {
-
-  const pointer = irHeaderPointers(c, irGroups(c)![group]!.addresses[code]!)[slot];
-  const words = pointer ? irBlockWords(c, pointer) : undefined;
-
-  return words === undefined ? [] : framesOfTrain(pulsesOfWords(words));
-
-}
-
-/** One send heard: the frames of one record's block, the codes it can be, and which way the toggle bit went. */
-interface HeardSend {
-  readonly codes: string[];
-  readonly frames: number;
-  readonly flipped: boolean;
-  readonly pulses: (readonly Pulse[])[];
-}
-
-/**
- * A step's frames as the sends of the file they are. A frame is every record whose block holds a frame of its shape,
- * either way; a frame joins the send before it where a record of both holds more frames than that send has, and once
- * all are read a send of several frames is a record whose block holds exactly as many.
- */
-function sendsOf(c: Container, frames: readonly (readonly Pulse[])[]): HeardSend[] {
-
-  const groups = irGroups(c)!;
-  const stored = groups.flatMap((group, at) => group.addresses.flatMap((_, code) => [AS_STATED, FLIPPED]
-    .map((slot) => ({
-      key: `${at}.${code}`,
-      flipped: slot === FLIPPED,
-      frames: blockFrames(c, at, code, slot),
-    }))));
-  const count = new Map(stored.map((one) => [one.key, one.frames.length]));
-  const out: { codes: Set<string>; frames: number; flipped: boolean; pulses: (readonly Pulse[])[] }[] = [];
-
-  for (const pulses of frames) {
-
-    const matching = stored.filter((one) => one.frames.some((frame) => sameFrame(frame, pulses)));
-    const last = out.at(-1);
-    const shared = last === undefined ? [] : [...last.codes]
-      .filter((key) => matching.some((one) => one.key === key) && count.get(key)! > last.frames);
-
-    if (last !== undefined && shared.length > 0) {
-      last.codes = new Set(shared);
-      last.frames += 1;
-      last.pulses.push(pulses);
-      continue;
-    }
-
-    out.push({
-      codes: new Set(matching.map((one) => one.key)),
-      frames: 1,
-      flipped: matching.length > 0 && matching.every((one) => one.flipped),
-      pulses: [pulses],
-    });
-
-  }
-
-  return out.map((one) => ({
-    ...one,
-    codes: [...one.codes].filter((key) => one.frames === 1 || count.get(key) === one.frames),
-  }));
 
 }
 

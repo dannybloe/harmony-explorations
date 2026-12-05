@@ -1581,6 +1581,18 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#a-devices-input-sent-on-every-start-heard-both-ways-28-november-2026"],
   },
   {
+    requirement: 95, models: ["harmony-600", "harmony-665", "harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts",
+    title: "the Plasma's input was sent again on a start that put it on the input it was on, on the 600, the 665 and the 700 alike",
+    bench: ["packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts"],
+  },
+  {
+    requirement: 95, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts",
+    title: "Harmony One: Film kijken chosen again while it runs sent the Plasma's HDMI 2 and the Denon's Media Player, where the build before predicts the Media Player alone",
+    bench: ["packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts"],
+  },
+  {
     requirement: 95, models: ["harmony-touch"],
     test: "packages/bench/test/harmony-touch/touch-always-send-runs.test.ts",
     title: "on the switch to Watch a Blu-ray the LG TV's HDMI 1 is heard with the setting on and not with it off, the Blu-ray's power on and the Denon's Blu-ray input both ways",

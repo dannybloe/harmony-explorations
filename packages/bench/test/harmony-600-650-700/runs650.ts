@@ -3,7 +3,9 @@
  * start and end steps, keys chosen, a repeat count, a removal and learned codes: a run, a document and the monitor's log
  * by their lab names, the build kept beside a document, each heard press as the codes of the build it is, a step held to
  * the takeover walk of that build, the codes an action list sends, the frames the log holds inside each step, and those
- * frames split into presses by the silence between them.
+ * frames split into presses by the silence between them; and for a tuned command, the record a press is, its first block,
+ * its held block and the count read back off it, with the lengths and paces a run's frames are held to, the committed
+ * write's journal beside a document, and a document with its tunings taken out.
  *
  * **A press is matched from its pulses against the build alone**, `CodeBook` over the one configuration, so the names
  * the monitor gave it at the bench take no part; a press is named again by the document's own definitions through
@@ -13,13 +15,23 @@
  * a switch varies from run to run on these remotes.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
-import type { Container, Pulse } from '@freeharmony-sdk/config/node';
-import { SEND_INFRARED } from '@freeharmony-sdk/config/internal';
+import { irGroups, parse, type Container, type Pulse } from '@freeharmony-sdk/config/node';
+import {
+  SEND_INFRARED,
+  irBlockWords,
+  irCarrier,
+  irClass,
+  irGroupCount,
+  irHeaderPointers,
+  irSendsPerPress,
+  pulsesOfWords,
+} from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 
-import { CodeBook } from '../../src/irmonitor.ts';
+import { CodeBook, framesOfTrain } from '../../src/irmonitor.ts';
 import type { Run, RunPress } from '../../src/irsession.ts';
 import { documentCodes, namesOf, type DefinedDocument } from '../irmonitor/documentcodes.ts';
 import { groupOf, walk, type Step } from '../takeover/takeoverbench.ts';
@@ -276,5 +288,177 @@ export function listCodes(c: Container, lists: readonly number[]): string[] {
   return lists.flatMap((list) => (actions[list] ?? [])
     .filter((one) => one.opcode === SEND_INFRARED)
     .map((one) => `${one.operand >> 8}.${one.operand & 0xff}`));
+
+}
+
+/** A record of a build: its first block and its held block, and the count of a press read off the two. */
+export interface StoredRecord {
+  readonly once: readonly Pulse[];
+  readonly held: readonly Pulse[];
+  readonly count: number | undefined;
+}
+
+/**
+ * The record of a build whose opening frame `pulses` is: one code of the build, read whole, through the codec's own
+ * readers of a record's pointers, its blocks and its count.
+ */
+export function recordOf(built: Uint8Array, pulses: readonly Pulse[]): StoredRecord {
+
+  const book = new CodeBook((name) => (name === 'built' ? built : undefined), ['built']);
+  const codes = new Set(book
+    .match(pulses)
+    .filter((one) => one.opening)
+    .map((one) => `${one.group}.${one.code}`));
+  assert.equal(codes.size, 1, 'one code of the build');
+
+  const [group, code] = [...codes][0]!.split('.').map(Number);
+  const c: Container = parse(built);
+  const address = irGroups(c)![group!]!.addresses[code!]!;
+  const [once, held] = irHeaderPointers(c, address);
+  const block = (pointer: number | undefined): Pulse[] => (pointer ? pulsesOfWords(irBlockWords(c, pointer)!) : []);
+
+  return {
+    once: block(once),
+    held: block(held),
+    count: irSendsPerPress(c, address),
+  };
+
+}
+
+/** A block's length from its first mark, its lead in left out, in microseconds. */
+export function fromFirstMark(block: readonly Pulse[]): number {
+
+  const lead = block.findIndex((one) => one.mark);
+
+  return lengthOf(block.slice(lead));
+
+}
+
+/** A block's frames as their numbers of durations: on an NEC code a frame 67 long and a repeat frame 3. */
+export const shapes = (block: readonly Pulse[]): number[] => framesOfTrain(block).map((one) => one.length);
+
+/** Microseconds as milliseconds to a tenth. */
+export const ms = (us: number): number => Math.round(us / 100) / 10;
+
+/** The moment the host heard a frame, in milliseconds. */
+export const hostMs = (frame: { readonly at: string }): number => Date.parse(frame.at);
+
+/** The average of the intervals between consecutive starts from `from` on, in the starts' unit. */
+export function pace(starts: readonly number[], from: number): number {
+
+  const intervals = starts
+    .slice(from + 1)
+    .map((one, at) => one - starts[from + at]!);
+
+  return intervals.reduce((sum, one) => sum + one, 0) / intervals.length;
+
+}
+
+/** One infrared record as what it holds: its class, carrier, count of pointer groups and every block's words. */
+export interface HeldRecord {
+  readonly class: number | undefined;
+  readonly periodNs: number | undefined;
+  readonly onNs: number | undefined;
+  readonly groups: number;
+  readonly blocks: readonly (readonly number[] | null)[];
+}
+
+/** Every record of every infrared group of a build, by group and place, as what it holds. */
+export function heldRecords(c: Container): HeldRecord[][] {
+  return (irGroups(c) ?? []).map((group) => group.addresses.map((address) => {
+
+    const carrier = irCarrier(c, address);
+    const blocks = irHeaderPointers(c, address)
+      .map((pointer) => (pointer === 0 ? null : irBlockWords(c, pointer) ?? null));
+
+    return {
+      class: irClass(c, address),
+      periodNs: carrier?.periodNs,
+      onNs: carrier?.onNs,
+      groups: irGroupCount(c, address),
+      blocks,
+    };
+
+  }));
+}
+
+/**
+ * The committed write's journal beside a document, the one whose command line ends in the flag: a dry run beside it
+ * writes a journal too, and one that never reached the remote leaves its own.
+ */
+export function committedJournal(document: string): string {
+
+  const path = lab.imagePath(document)!;
+  const found = readdirSync(dirname(path))
+    .filter((one) => one.startsWith(`${basename(path)}.sync-`))
+    .map((one) => readFileSync(join(dirname(path), one), 'utf8'))
+    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
+
+  assert.equal(found.length, 1, 'one committed write');
+
+  return found[0]!;
+
+}
+
+/** The moment the committed write stamped its build with, as its journal states it. */
+export function stampOf(document: string): string {
+
+  const stamp = /stamped (\S+)/.exec(committedJournal(document))?.[1];
+  assert.ok(stamp !== undefined, 'the journal states the stamp');
+
+  return stamp;
+
+}
+
+/** A device of a document as far as tuning reads it: its name, its commands and the setting on its input. */
+interface TunedDevice {
+  name: string;
+  alwaysSendInput?: boolean;
+  commands?: Record<string, { sending?: Record<string, number> }>;
+}
+
+/**
+ * What a document tunes: each command's `sending` as `device command` and its values, and each device stating
+ * `alwaysSendInput`, in the document's order.
+ */
+export function tuningsOf(document: unknown): { sending: [string, Record<string, number>][]; alwaysSendInput: string[] } {
+
+  const devices = (document as { devices: TunedDevice[] }).devices;
+  const sending = devices.flatMap((device) => Object
+    .entries(device.commands ?? {})
+    .filter(([, command]) => command.sending !== undefined)
+    .map(([name, command]): [string, Record<string, number>] => [`${device.name} ${name}`, command.sending!]));
+  const alwaysSendInput = devices
+    .filter((device) => device.alwaysSendInput === true)
+    .map((device) => device.name);
+
+  return { sending, alwaysSendInput };
+
+}
+
+/**
+ * A document with what it tunes taken out, and its description, which says what it is for: every command's `sending`,
+ * a command left with nothing then, a device's commands left with none, and `alwaysSendInput`. Held against the
+ * document a tuned one was made from, it shows the two differ in their tunings alone.
+ */
+export function untunedOf(document: unknown): unknown {
+
+  const copy = structuredClone(document) as { about?: unknown; devices: TunedDevice[] };
+  delete copy.about;
+
+  for (const device of copy.devices) {
+
+    delete device.alwaysSendInput;
+
+    for (const [name, command] of Object.entries(device.commands ?? {})) {
+      delete command.sending;
+      if (Object.keys(command).length === 0) delete device.commands![name];
+    }
+
+    if (device.commands !== undefined && Object.keys(device.commands).length === 0) delete device.commands;
+
+  }
+
+  return copy;
 
 }

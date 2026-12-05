@@ -254,3 +254,28 @@ a code, so neither the cover nor the light is shown to matter. In nine of the re
 came before the page said Press now, but so it did in three captured sessions of learns that agreed, 090455Z's press 2
 among them and one each on the 350 and the spare One, so a report before Press now is no sign of light the remote
 heard alone. A learn writes no configuration, so the unit holds the one it held. Held by `packages/bench/test/learning/myharmony-learns-runs.test.ts`.
+
+
+## Three commands tuned and the Plasma's input sent again, 5 December 2026
+
+The test setup with the KPN box's Info at `copies: 3`, the Denon's Volume Up at `heldDelayMs: 600` and `heldPaceMs: 200`,
+Kodi's Play at `holdMs: 1000`, and the Plasma's input sent on every start, the lab's `work/tuned-bench/h700-tuned.json`,
+synced through the adoption record with `--fast`. The document is the one before with those four alone, and the build
+differs from the build before in three infrared records and the Plasma's input state. Bench test
+`packages/bench/irtests/done/700-tuned-and-always-send.json`, its keys in device mode for the tuned commands, run
+`reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json`, every frame in the monitor's log `reads/20261204T1218Z-ir-monitor.jsonl`.
+
+| command | the build | heard |
+|---|---|---|
+| Info at a count of 3 | the frame and three repeat frames, where the build before stores the frame and one | four frames, 106.8, 214.7 and 323.5 ms after the first |
+| the Denon's Volume Up held | a first block of 600 ms and a held block of 200, where the build before waits 398.4 and paces 132.8 | the first repeat 596.9 ms after the press, then every 198.9 ms by the receiver, 199.9 by the host |
+| Kodi's Play held a second on one press | ten frames, the fewest that last the second; nine would be 970.8 ms | ten frames, the tenth 971.5 ms after the first |
+| Watch a Movie pressed again while Film kijken runs | the Plasma's HDMI 2 sent again, then the Denon's Media Player | those two, once |
+
+**Not as the walk of the build predicts**: at Watch a Movie from off this unit sent the Plasma's HDMI 2 before the Denon's
+Media Player, where the walk is sure of the reverse; the 665 did the same and the 600, coming from Kodi kijken, sent
+the reverse. The Plasma's input came 6163 ms after its own power on and the Denon's
+5041 ms after its own. No cause is known; the test holds that step as a set and pins the
+order in a test of its own. **Settled on this unit**: every tuned value as the document states it, and R95 met on the
+700. The unit holds this configuration. Held by
+`packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`.

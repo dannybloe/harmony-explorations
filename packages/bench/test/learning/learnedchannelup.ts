@@ -54,21 +54,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { buildFromRecipe, devices, parse, recipe, type Container } from '@freeharmony-sdk/config/node';
-import {
-  irBlockWords,
-  irCarrier,
-  irClass,
-  irGroupCount,
-  irGroups,
-  irHeaderPointers,
-  mergedIntervals,
-  pulsesOfWords,
-} from '@freeharmony-sdk/config/internal';
+import { mergedIntervals, pulsesOfWords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 
@@ -79,9 +68,11 @@ import {
   codesOfFrame,
   documentOf,
   framesOfStep,
+  heldRecords,
   loggedFrames,
   pressesOf,
   runOf,
+  stampOf,
   text,
   type LoggedFrame,
 } from '../harmony-600-650-700/runs650.ts';
@@ -129,6 +120,12 @@ export interface LearnedChannelUpUnit {
   readonly stamp: string;
   readonly bytes: number;
   readonly slowBuild: boolean;
+  /**
+   * True where the file the unit was given was built with every activity's own help left out, so building it again
+   * leaves it out too, `activityHelp` false: the spare Harmony One's was written before its build gave every activity
+   * its help by default, `reference/architectures/harmony-one/compiler.md`, "An activity's help, built".
+   */
+  readonly withoutActivityHelp?: boolean;
   /** Each infrared group's count of records. */
   readonly groups: readonly number[];
   /** The family's walk of a build, every code each of its actions sends as `group.code`, and what it walks to. */
@@ -155,34 +152,6 @@ interface Document {
   }[];
 }
 
-/** One infrared record as what it holds: its class, carrier, count of pointer groups and every block's words. */
-interface HeldRecord {
-  readonly class: number | undefined;
-  readonly periodNs: number | undefined;
-  readonly onNs: number | undefined;
-  readonly groups: number;
-  readonly blocks: readonly (readonly number[] | null)[];
-}
-
-/** Every record of every infrared group of a build, by group and place, as what it holds. */
-function heldRecords(c: Container): HeldRecord[][] {
-  return (irGroups(c) ?? []).map((group) => group.addresses.map((address) => {
-
-    const carrier = irCarrier(c, address);
-    const blocks = irHeaderPointers(c, address)
-      .map((pointer) => (pointer === 0 ? null : irBlockWords(c, pointer) ?? null));
-
-    return {
-      class: irClass(c, address),
-      periodNs: carrier?.periodNs,
-      onNs: carrier?.onNs,
-      groups: irGroupCount(c, address),
-      blocks,
-    };
-
-  }));
-}
-
 /**
  * A block's words read back as flashes and pauses, through the codec's readers: each word a pulse, words of one kind
  * side by side one interval, as a time longer than a word is spelt over several, and the closing zero word dropped.
@@ -193,21 +162,6 @@ function durationsOf(words: readonly number[]): number[] {
 
 /** A unit's learn's kept capture, as its run filed it. */
 const keptCapture = (unit: LearnedChannelUpUnit): LearnCapture => (JSON.parse(text(unit.learn)) as { capture: LearnCapture }).capture;
-
-/** The committed write's journal beside a unit's document: the one whose command line ends in the flag. */
-function journal(unit: LearnedChannelUpUnit): string {
-
-  const document = lab.imagePath(unit.document)!;
-  const found = readdirSync(dirname(document))
-    .filter((one) => one.startsWith(`${basename(document)}.sync-`))
-    .map((one) => readFileSync(join(dirname(document), one), 'utf8'))
-    .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
-
-  assert.equal(found.length, 1, 'one committed write');
-
-  return found[0]!;
-
-}
 
 /** Frames split into presses at a fifth of a second of silence. */
 const pressesAt = (frames: readonly LoggedFrame[]): LoggedFrame[][] => pressesOf(frames, BETWEEN_PRESSES_US);
@@ -270,10 +224,14 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
   test(`${unit.model}: the document built again is the file the unit was given, byte for byte, at the moment its journal states`,
     unit.slowBuild ? lab.needing(buildSkip, lab.slow()) : buildSkip, () => {
 
-      const stamp = /stamped (\S+)/.exec(journal(unit))?.[1];
+      const stamp = stampOf(unit.document);
       assert.equal(stamp, unit.stamp);
 
-      const built = buildFromRecipe(JSON.parse(text(unit.document)), { builtAt: stamp });
+      // Built as the unit's file was, with the help left out where that file had none, `withoutActivityHelp`.
+      const built = buildFromRecipe(JSON.parse(text(unit.document)), {
+        builtAt: stamp,
+        ...(unit.withoutActivityHelp === true ? { activityHelp: false } : {}),
+      });
       assert.equal(built.kind, 'configuration');
 
       const bytes = (built as { bytes: Uint8Array }).bytes;

@@ -656,4 +656,29 @@ the start of that step, so the result of the press before; Off at the end was pr
 
 Every help screen was titled with the activity's name, in orange, reported afterwards. The picture under each question
 was not reported on. **Settled**: an activity's help built from a document runs on the spare One as predicted from the
-build, question for question and code for code.
+build, question for question and code for code. **One step not as the walk predicts**: at the start of Muziek the walk, from the file's starting
+values, predicts the Sony home theatre's Function key three times and the remote sent none; the rest of the start was as
+walked, and the subscreens run on this unit did send the three. That fits the remote keeping its state values across a
+write, which nothing read. Held by `packages/bench/test/harmony-one/one-activity-help-runs.test.ts`, which also builds the
+document again to the bytes the sync wrote and holds each of the fourteen typed screen notes to the screen the walk is on.
+
+
+## Three commands tuned and the Plasma's input sent again, 5 December 2026
+
+The test setup with the KPN box's Info at `copies: 3`, the Denon's Volume Up at `heldDelayMs: 600` and `heldPaceMs: 200`,
+the Denon's Mute at `holdMs: 1000`, and the Plasma's input sent on every start, the lab's `work/tuned-bench/one-tuned.json`,
+synced through the adoption record with `--fast`. The build differs from the build before in three infrared records and
+the Plasma's input state. Bench test `packages/bench/irtests/done/one-tuned-and-always-send.json`, run
+`reads/20261205T144452Z-ir-test-harmony-one-three-commands-tuned-and-the-plasma-s-input-sent-again.json`, every frame in
+the monitor's log `reads/20261204T1218Z-ir-monitor.jsonl`.
+
+| command | the build | heard |
+|---|---|---|
+| Info at a count of 3 | the frame and three repeat frames | four frames, 107.9, 216.7 and 324.6 ms after the first |
+| the Denon's Volume Up held | a first block of 600 ms and a held block of 200 | the first repeat 598 ms after the press, then every 199.1 ms by the receiver, 204 by the host; tapped, three frames either way |
+| the Denon's Mute held a second on one press | eight frames, the fewest that last the second; seven would be 941.3 ms | eight frames, the eighth 933.5 ms after the first |
+| Film kijken pressed again while it runs | the Plasma's HDMI 2 sent again, then the Denon's Media Player | those two |
+
+**Settled on this unit**: every tuned value as the document states it, and R95 met on the One. It was written again
+afterwards for the help run, so it no longer holds this file. Held by
+`packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts`.

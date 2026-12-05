@@ -2082,6 +2082,29 @@ IMAGES = {
     'touch_learned_held_sync_answers_1': 'reads/20261204T1033Z-touch-sync-document/007-answers-request.txt',
     'learned_held_665_touch_run': 'reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json',
     'learned_held_665_touch_monitor_log': 'reads/20261204T0942Z-ir-monitor.jsonl',
+    # Commands tuned in a document, on the bench Harmony 600, 665 and 700, the spare Harmony One and the Harmony 300: the
+    # KPN box's Info sent as a count of three (the Philips television's on the 300), the Denon's held Volume Up waiting
+    # 600 ms and repeating every 200 ms, Kodi's Play held a second (the Denon's Mute on the One) and the Plasma's input
+    # sent on every start, each document with its build beside it, and the bench runs on each; and the spare Harmony One
+    # built with every activity's Help, its document and run. One monitor's log holds every frame of all of them. Read by
+    # `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`,
+    # `packages/bench/test/harmony-300-350/tuned-commands-300-runs.test.ts`,
+    # `packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts` and `one-activity-help-runs.test.ts` beside it.
+    'h600_tuned_document': 'work/tuned-bench/h600-tuned.json',
+    'h665_tuned_document': 'work/tuned-bench/h665-tuned.json',
+    'h700_tuned_document': 'work/tuned-bench/h700-tuned.json',
+    'h300_tuned_document': 'work/tuned-bench/h300-tuned.json',
+    'one_spare_tuned_document': 'work/tuned-bench/one-tuned.json',
+    'one_spare_help_document': 'work/help-one/one-test-help.json',
+    'h600_tuned_run': 'reads/20261205T131128Z-ir-test-harmony-600-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+    'h600_tuned_device_mode_run': 'reads/20261205T131645Z-ir-test-harmony-600-the-kpn-box-s-info-and-the-denon-s-held-volume-up-tuned-in-device-mode.json',
+    'h665_tuned_run': 'reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+    'h700_tuned_run': 'reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+    'h300_tuned_run': 'reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json',
+    'h300_tuned_denon_key_run': 'reads/20261205T143738Z-ir-test-harmony-300-the-denon-s-held-volume-up-tuned-on-its-device-key.json',
+    'one_spare_tuned_run': 'reads/20261205T144452Z-ir-test-harmony-one-three-commands-tuned-and-the-plasma-s-input-sent-again.json',
+    'one_spare_help_run': 'reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json',
+    'tuned_and_help_monitor_log': 'reads/20261204T1218Z-ir-monitor.jsonl',
 }
 
 _cache = {}

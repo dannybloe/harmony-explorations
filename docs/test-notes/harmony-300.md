@@ -594,3 +594,27 @@ heard; the brief press 6 frames, the four and two repeats, where at most one rep
 file records how long the key was down, so why is not known. Held by
 `packages/bench/test/learning/learned-held-runs.test.ts`, which also builds the document again to the bytes the sync
 wrote and finds exactly one infrared record changed, the KPN's ChannelUp, now with a held block.
+
+
+## Two commands tuned, 5 December 2026
+
+The test setup with the Philips television's Info at `copies: 3` and the Denon's Volume Up at `heldDelayMs: 600` and
+`heldPaceMs: 200`, the lab's `work/tuned-bench/h300-tuned.json`, synced through the adoption record. The build differs
+from the build before in two infrared records and the clock. Two bench tests: `packages/bench/irtests/done/300-tuned.json`,
+in which Volume Up in Watch TV went to the Philips, since the 300's Watch TV ends in the television's map and a
+television keeps its own volume, and `300-tuned-denon-key.json`, the Denon's Volume Up held on its own device key. Runs
+`reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json` and
+`reads/20261205T143738Z-ir-test-harmony-300-the-denon-s-held-volume-up-tuned-on-its-device-key.json`, every frame in the
+monitor's log `reads/20261204T1218Z-ir-monitor.jsonl`.
+
+| command | the build | heard |
+|---|---|---|
+| the Denon's Volume Up held, on its own key | a first block of 600 ms and a held block of 200, where the build before waits 398.4 and paces 132.8 | sixteen frames, the first repeat 596.0 ms after the press, then every 199.1 ms by the receiver, 200.7 by the host |
+| the Philips's Info at a count of 3 | three frames of the tuned record | three frames, 107.2 and 214.3 ms after the first |
+| the Philips's Volume Up, untuned | its own pace | tapped, three frames; held in the first run, twenty seven frames 107.2 ms apart |
+
+**Not shown**: the count of 3, since the Philips's untuned codes send three frames on a tap too, so the count is not told
+from a press; a count check needs a code whose tap sends fewer frames than the count. The last Off sent the Philips's
+PowerToggle twice, 5393 ms apart, the second with its toggle bit flipped; the second run's Off was the Denon's power off,
+the first run having left it on. **Settled on this unit**: the held key's wait and pace as stated. The unit holds this
+configuration. Held by `packages/bench/test/harmony-300-350/tuned-commands-300-runs.test.ts`.

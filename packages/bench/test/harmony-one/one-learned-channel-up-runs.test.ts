@@ -89,6 +89,8 @@ learnedChannelUpTests({
   stamp: '2026-12-03T15:28:54',
   bytes: 942713,
   slowBuild: true,
+  // The file on the spare was built before the Harmony One's build gave every activity its help by default.
+  withoutActivityHelp: true,
   groups: [65, 65, 120, 39, 12, 57],
   walk: (c: Container) => walkedCodes(c, STEPS).map((step) => step.sent),
   walked: [[], ['3.14'], ['3.12']],

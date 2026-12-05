@@ -102,6 +102,18 @@ export {
   type ActivityHelpRead,
   type HelpQuestionRead,
 } from './families/harmony-600-650-700/help.ts';
+// **An activity's Help as a Harmony One configuration holds it**, read by structure: each activity's chain of screens,
+// the handler set whose Help enters it and the working screen it leaves for, its title and the devices its questions
+// ask about, and the tags of the keys that answer it. Beside the build that writes it, so a caller can hold what a
+// remote did on its Help to what the file states.
+export {
+  HELP_TAG as ONE_HELP_TAG,
+  NO as ONE_HELP_NO,
+  YES as ONE_HELP_YES,
+  describeOneActivityHelp,
+  oneActivityHelpChains,
+  type OneActivityHelpChain,
+} from './families/harmony-one/helpscreens.ts';
 // **The remote's own delay fixing as a Harmony 600, 650, 665 or 700 configuration holds it**: the save records, the
 // restore at start and the menu Help held opens, read by structure, and the delays a remote saved held against a
 // configuration about to be written, which a sync reports. Beside the build that writes them.

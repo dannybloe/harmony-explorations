@@ -40,7 +40,8 @@
  *
  * **What this does not show**: a count per press, which the document did not state; a tuned command sent by Watch TV,
  * a favourite or an input, which the run did not press; the Harmony 300, which runs the same configuration and the
- * same player and was not heard; how long the person held each key, which nothing records.
+ * same player and was heard in a later session, `tuned-commands-300-runs.test.ts`; how long the person held each key,
+ * which nothing records.
  *
  * **Sources checked first**: the unit's test notes, `docs/test-notes/harmony-350.md`; the 650's tuned run,
  * `tuned-commands-runs.test.ts`, whose reading of the log this follows; `reference/infrared/sending.md`, how a held key
@@ -53,23 +54,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildFromRecipe, irGroups, parse, type Container, type Pulse } from '@freeharmony-sdk/config/node';
-import { irBlockWords, irHeaderPointers, pulsesOfWords } from '@freeharmony-sdk/config/internal';
+import { buildFromRecipe, parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 
-import { CodeBook, framesOfTrain } from '../../src/irmonitor.ts';
 import type { Run, RunPress } from '../../src/irsession.ts';
 import {
   PREAMBLE,
   builtOf,
   documentOf,
   framesOfPress,
+  fromFirstMark,
   heardCodes,
   heardNames,
+  hostMs,
   lengthOf,
   loggedFrames,
+  ms,
+  pace,
+  recordOf,
   runOf,
+  shapes,
   startsOf,
+  type StoredRecord,
 } from '../harmony-600-650-700/runs650.ts';
 import { Remote, type Action, type Key } from './filemodel.ts';
 
@@ -97,64 +103,8 @@ const TAP = 1;
 const HOLD = 2;
 const DOWN = 3;
 
-/** A record's first block and held block. */
-interface StoredRecord {
-  readonly once: readonly Pulse[];
-  readonly held: readonly Pulse[];
-}
-
-/** The record of a build whose opening frame `pulses` is: one code of the build, read whole. */
-function recordOf(built: Uint8Array, pulses: readonly Pulse[]): StoredRecord {
-
-  const book = new CodeBook((name) => (name === 'built' ? built : undefined), ['built']);
-  const codes = new Set(book
-    .match(pulses)
-    .filter((one) => one.opening)
-    .map((one) => `${one.group}.${one.code}`));
-  assert.equal(codes.size, 1, 'one code of the build');
-
-  const [group, code] = [...codes][0]!.split('.').map(Number);
-  const c: Container = parse(built);
-  const address = irGroups(c)![group!]!.addresses[code!]!;
-  const [once, held] = irHeaderPointers(c, address);
-  const block = (pointer: number | undefined): Pulse[] => (pointer ? pulsesOfWords(irBlockWords(c, pointer)!) : []);
-
-  return {
-    once: block(once),
-    held: block(held),
-  };
-
-}
-
-/** A block's length from its first mark, its lead in left out, in microseconds. */
-function fromFirstMark(block: readonly Pulse[]): number {
-
-  const lead = block.findIndex((one) => one.mark);
-
-  return lengthOf(block.slice(lead));
-
-}
-
-/** A block's frames as their numbers of durations. */
-const shapes = (block: readonly Pulse[]): number[] => framesOfTrain(block).map((one) => one.length);
-
-/** Microseconds as milliseconds to a tenth. */
-const ms = (us: number): number => Math.round(us / 100) / 10;
-
-/** The moment the host heard a frame, in milliseconds. */
-const hostMs = (frame: { readonly at: string }): number => Date.parse(frame.at);
-
 /** The press of a run's step, by its place among the steps after the preamble. */
 const pressOf = (run: Run, step: number, at = 0): RunPress => run.steps[step + 1]!.presses[at]!;
-
-/** The average of the intervals between consecutive starts from `from` on. */
-function pace(starts: readonly number[], from: number): number {
-
-  const intervals = starts.slice(from + 1).map((one, at) => one - starts[from + at]!);
-
-  return intervals.reduce((sum, one) => sum + one, 0) / intervals.length;
-
-}
 
 /** The lab's document built with nothing tuned: the Denon's commands taken out, as the test setup states them. */
 function untunedBuild(): Uint8Array {
