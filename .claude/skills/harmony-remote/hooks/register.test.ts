@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { bandColour, bar, bounce, BOUNCE, isWholeRun, configOf, modelName, testCounts, testLabel, testLine, todoLine, todoProgress, usbStates, usbRemotes, bandRows, productOfUnit, fileWriteUnit, UNDER, writeLine, writeProgress, fileWriteLine } from './register'
+import { bandColour, bar, bounce, BOUNCE, isWholeRun, configOf, modelName, testCounts, testLabel, testLine, TESTS, todoLine, todoProgress, usbStates, usbRemotes, bandRows, productOfUnit, fileWriteUnit, UNDER, writeLine, writeProgress, fileWriteLine } from './register'
 
 const usb650 = '+-o Harmony Remote  <class IOUSBHostDevice>\n  "idProduct" = 49442\n  "idVendor" = 1133\n'
 const hid650 = '+-o IOHIDInterface\n  "Product" = "Harmony Remote 0-0.2.0"\n  "VendorID" = 1133\n  "ProductID" = 49442\n'
@@ -225,4 +225,15 @@ test('todo progress counts ticked checkboxes at any depth against all of them', 
 test('a todo with nothing in it shows no line, and a finished one shows 100%', () => {
   expect(todoLine(todoProgress(''))).toBe(null)
   expect(todoLine({ done: 3, total: 3 })).toBe('Todo: 3/3 (100%)')
+})
+
+test('a test run is found by its runner, and a server with a flag that starts with --test is not one', () => {
+  // pgrep reads the pattern as an extended regular expression, which JavaScript reads the same way here.
+  const isRun = (args: string): boolean => new RegExp(TESTS).test(args)
+  expect(isRun('node --experimental-strip-types --test packages/usb/test/a.test.ts')).toBe(true)
+  expect(isRun('/usr/local/bin/node --test')).toBe(true)
+  expect(isRun('make test-nolab')).toBe(true)
+  expect(isRun('python3 -m unittest tests.project.test_reference')).toBe(true)
+  expect(isRun('node node_modules/ts-node/dist/bin.js server/server.ts --mode production --testhooks --offset 2')).toBe(false)
+  expect(isRun('make bench')).toBe(false)
 })

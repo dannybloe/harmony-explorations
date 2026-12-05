@@ -303,8 +303,9 @@ export function configOf(args: string, cwd: string): string | undefined {
 }
 
 // A test run of this repository: make's test targets, pnpm's test script, Python's unittest and Node's
-// own runner. The brackets keep the pattern from matching the shell that runs pgrep, as above.
-const TESTS = 'mak[e]( -[^ ]+)* (all|test|ts-test|ts|test-nolab)( |$)|pnp[m]( [^ ]+)* test|-m unittes[t]|nod[e]( [^ ]+)* --tes[t]'
+// own runner. The brackets keep the pattern from matching the shell that runs pgrep, as above. Node's flag is
+// matched whole: another project's server started with `--testhooks` kept the band showing a run for hours.
+export const TESTS = 'mak[e]( -[^ ]+)* (all|test|ts-test|ts|test-nolab)( |$)|pnp[m]( [^ ]+)* test|-m unittes[t]|nod[e]( [^ ]+)* --tes[t]( |=|$)'
 
 /**
  * How many tests a run's output says have finished, and how many failed. The measure is whatever the
