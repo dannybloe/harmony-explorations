@@ -1,0 +1,31 @@
+{
+  "name": "Harmony 650, a lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held",
+  "summary": "Plasma kijken's start sending the Plasma's HDMI 1 after a two second lead in and five times, the KPN's 1 five times from its key and from the Radio sequence, its Teletext five times from a screen entry, and the Plasma's Mute held a second on a tap.",
+  "description": "On the bench Harmony 650 holding the lab's work/chapter7-bench/h650-chapter7-tuned.json, the subscreens and tuned test setup (work/subscreens-650/h650-subscreens-tuned.json) with four more commands tuned, written through the adoption record. Read in the build, by the takeover walk and the records: Plasma kijken is alone on Activities 3/3, its screen Teletext top left, DVR top right, Aspect bottom left and Radio bottom right. Its start sends the Plasma's PowerOn (record 1.63, seven frames), the KPN's power (3.38, two frames) and the Plasma's HDMI 1 (1.31): untuned a 50 ms lead in and three frames, tuned a 2000 ms lead in and five frames, so its first frame comes about 1.95 s later than in an untuned start (the walk puts the untuned send 5.5 to 6.1 s after the press). 1 (Number1) sends the KPN's 1 (3.1): the frame and five repeat frames, six frames in 697 ms, where untuned it is the frame and one, two frames in 266 ms; a tap shorter than that gives six. Radio runs the sequence: the KPN's 1 as its one block copy (3.39), the same six frames with no lead in and no held block, a pause of 2 s, then the KPN's 2 (3.40), two frames. Teletext sends the KPN's Teletext (3.36), six frames as the 1. Mute (VolumeMute, the Plasma's, Plasma kijken giving the Plasma volume) sends the Plasma's Mute (1.39): eight frames in 1049 ms and no held block whatever the finger does, where untuned it is three frames in 443 ms and repeats while held. All Off: the Plasma's PowerOff (seven frames) and the KPN's power. Nothing is judged by the monitor; the run file and the monitor's log are read for the counts and the silences.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "More Activities → page 3/3 → Plasma kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "1, a short tap"
+    },
+    {
+      "instruction": "Radio, wait for the 2"
+    },
+    {
+      "instruction": "Teletext"
+    },
+    {
+      "instruction": "Mute, a short tap"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

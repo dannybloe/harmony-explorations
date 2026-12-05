@@ -1,0 +1,28 @@
+{
+  "name": "Harmony 650, the Remote Assistant's variable after Turn off Assistant",
+  "summary": "The Assistant build written again; its variable 71 read over USB before and after Turn off Assistant, and again after All Off, with what the screen shows after All Off.",
+  "description": "On the bench Harmony 650 holding the lab's work/remote-assistant/h650-assistant.json, the test setup with the Remote Assistant on, written again through the adoption record. Read in the built file: fourSlotRemoteAssistant gives variable 71, the state table's narrow is 72, so the variable is one byte at data 0xE10 + 71 = 0xE57 on build 0.2 (reference/architectures/harmony-600-650-700/memory.md). The person's session reads it at each 'On the cable' step with packages/usb/bin/read-ram.ts --product 0xc122 --address 0xE57 --count 1, and may read the clock at 0xE10, count 7, beside it, which a restart puts back to the build's stamp. Predicted: 0 after the write and its restart; Watch TV starts TV kijken and shows the Assistant screen; Turn off Assistant (lower left) writes 1 and shows TV kijken's own screen; read, 1. Then All Off: by the reading of Logitech's compile no Assistant screen. Last time the Assistant screen showed again here; if it does, the read after it says why: 0 means something set the variable back, 1 means the gate showed the screen with the variable at 1. The steps on the cable send nothing; the monitor judges nothing.",
+  "steps": [
+    {
+      "instruction": "On the cable, read the variable"
+    },
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Turn off Assistant"
+    },
+    {
+      "instruction": "On the cable, read the variable"
+    },
+    {
+      "instruction": "Off the cable, All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "On the cable, read the variable"
+    }
+  ]
+}

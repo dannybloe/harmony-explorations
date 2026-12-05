@@ -1,0 +1,22 @@
+{
+  "name": "Harmony Touch, the favourites' names in the edit list, and 07 tapped",
+  "summary": "The two loose ends of the favourites run: the name each favourite shows in the list it is reordered and removed in, and the third tile, 07, tapped from Off.",
+  "description": "On the bench Harmony Touch holding the lab's work/chapter7-bench/touch-chapter7.json, which states the LG TV's favourites of the first run again, 7 named News, 123 and 07 (the check notes that 7 and 07 both send 0 0 7), synced through the adoption record. Look: the firmware draws the name on no tile, so the tiles show 7, 123 and 07, each number twice; the list favourites are reordered and removed in shows each favourite's name before the line up's short name, so News for the first, and for 123 and 07, which state none, the number or nothing, which is what the look settles. Tap: 07 from Off starts Watch TV, the engine sending the LG TV's and the Denon's power on, the Denon's TV audio input and the LG TV's HDMI 1, then 0, 0 and 7 to the LG TV. The screens are in Dutch. Only the digits are judged by eye on the monitor.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off"
+    },
+    {
+      "instruction": "Open the list where favourites are reordered and removed, read each row"
+    },
+    {
+      "instruction": "Favourites → 07, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    }
+  ]
+}

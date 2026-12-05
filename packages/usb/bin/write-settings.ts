@@ -55,8 +55,12 @@ const cli = commandLine({
   flags: ['commit'],
 });
 
-/** The units whose firmware's settings write is read: the two 0.2 builds. */
-const UNITS = ['h600', 'h650'];
+/**
+ * The units whose firmware's settings write is read: the 600 and 650 on 0.2, the 665 on 0.5 and the 700 on 2.8, the builds
+ * `SETTINGS_WRITE_READ_ON` in the rails names, which checks the build read off the remote whatever this list says. The
+ * 665 and 700 joined once the write was read on their builds as the 0.2 path with eight slots a table.
+ */
+const UNITS = ['h600', 'h650', 'h665', 'h700'];
 
 class Refusal extends Error {}
 

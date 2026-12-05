@@ -1,0 +1,19 @@
+{
+  "name": "Harmony Touch, the Blu-ray's Power Off held two seconds",
+  "summary": "A command's hold built as Duration on the press step of the device's own power off list, heard at Off.",
+  "description": "On the bench Harmony Touch holding the lab's work/chapter7-bench/touch-chapter7.json, the set it held (work/learned-touch/touch-learned-held.json, screens in Dutch) with the Blu-ray's PowerOff at holdMs 2000 and the Blu-ray's own screen stated as the derived one without PowerOff, so nothing but its power off list sends it, synced through the adoption record. Read in the build with the engine's model: Watch a Blu-ray sends the LG TV's, the Denon's and the Blu-ray's power on, the Denon's Blu-ray input, the LG TV's HDMI 2, then the Blu-ray's Stop and TopMenu; Off sends the LG TV's and the Denon's power off and the Blu-ray's PowerOff held 2000 ms. The Blu-ray is a Sony BDP-S6500, Sony 20 bit, three frames a press untuned; held, the same frame for about two seconds, about forty frames 45 ms apart. The Blu-ray's device page lists Home, PowerToggle, PowerOn, ChapterPrev, ChapterNext, Open/Close, Subtitle, Audio, Favorite, Netflix, Options, PopUp, TopMenu and no PowerOff. Nothing is judged by the monitor; the run file and the log are read for the frames.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch a Blu-ray, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Devices → Blu-ray, look for PowerOff on its page"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Harmony Touch, its own favourites put back",
+  "summary": "After the favourites runs, the remote's own three favourites documents put back from the adoption record, looked at.",
+  "description": "On the bench Harmony Touch after a sync of the lab's work/chapter7-bench/touch-favourites-back.json through the adoption record with --restore-favourites: the set it held before this session with no favourites stated, so the six documents answer as built and the three favourites documents the adoption read back, the remote's own, are answered 200 (checked offline: the set of 10 answers grows to 13, none refused). Predicted: the favourites screen shows the remote's own favourites again, the provider's channels with their logos, in place of 7, 123 and 07; nothing is sent. Seen by eye only.",
+  "steps": [
+    {
+      "instruction": "Off the cable"
+    },
+    {
+      "instruction": "Favourites, look at the tiles"
+    }
+  ]
+}
