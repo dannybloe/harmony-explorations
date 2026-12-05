@@ -79,8 +79,12 @@
  *   silence inside the code, on a Harmony 350, 29 of 29 in the M-CR612's. A Barco 6300 projector and a Samsung TV of
  *   `Magnavox 13 Bit`, whose codes `Philips 13 Bit` reads too at complementary numbers, hold every key read both ways in
  *   the code set of their model, 24 and 76, which states the family; the six and three keys they miss are numbers the
- *   frame reader reads, and each key is held under its `Magnavox 13 Bit` reading, never its complement. **The control**:
- *   chosen as the Yamaha player, a device of another family, neither holds a key read both ways.
+ *   frame reader reads, and each key is held under its `Magnavox 13 Bit` reading, never its complement. A Philips
+ *   amplifier of a Harmony One compile, the 70FA930/00S, `Philips 13 Bit` with three inputs of the long toggle family,
+ *   holds 44 of its 45 keys in its own code set, 40 of them read both ways; 12 of the 44 are its inputs and standby,
+ *   which the archive writes as three copies of one code, `keycodeOfOneCopy`, and read without that they looked absent.
+ *   The one key left reads as 20 under one family alone and matches no command. **The control**: chosen as the Yamaha
+ *   player, a device of another family, none of the three holds a key read both ways.
  * * **An activity whose name our build cut short with `..`**, on the Harmony 650 and the Harmony One: the remote draws
  *   the cut, and a takeover of a configuration with no record reads that, which is the control; with our record the
  *   takeover finds the record's entry the drawn name is a cut of and gives the activity the whole name and the type the
@@ -1986,7 +1990,7 @@ async function fitOf(image: string, name: string, entry: string) {
 
 }
 
-test('Logitech\'s compiles hold a device whose codes are stated in fields, or read both ways by two families, against the catalogue device of its model', needing(skipUnless('compiled_protocols', 'compiled_protocols_2', 'h700_power_hold_compile', 'h350_config'), skipWithoutIrArchiveSample()), async () => {
+test('Logitech\'s compiles hold a device whose codes are stated in fields, or read both ways by two families, against the catalogue device of its model', needing(skipUnless('compiled_protocols', 'compiled_protocols_2', 'h700_power_hold_compile', 'h350_config', 'harvest_one_families_2'), skipWithoutIrArchiveSample()), async () => {
 
   const both = (keys: readonly string[]) => keys.filter((key) => key.includes('|'));
 
@@ -2015,13 +2019,20 @@ test('Logitech\'s compiles hold a device whose codes are stated in fields, or re
 
   assert.deepEqual([halvesOf(barco), halvesOf(samsung)], [[24, 0], [76, 0]]);
 
+  // A code set writing an input or the standby as three copies of one code holds it, read as the one copy.
+  const amplifier = await fitOf('harvest_one_families_2', 'Philips 70FA930/00S', 'Philips/70FA930_00S');
+
+  assert.deepEqual([amplifier.fit.held, amplifier.fit.of, both(amplifier.device.numbers).length], [44, 45, 40]);
+  assert.deepEqual(amplifier.fit.missing, ['20']);
+
   // The control: chosen as a device of another family, the Yamaha player, neither holds a key read both ways.
   const crossed = [
     await fitOf('h700_power_hold_compile', 'Barco 6300', 'Yamaha/DVD-S501'),
     await fitOf('compiled_protocols', 'Samsung TV', 'Yamaha/DVD-S501'),
+    await fitOf('harvest_one_families_2', 'Philips 70FA930/00S', 'Yamaha/DVD-S501'),
   ];
 
-  assert.deepEqual(crossed.map((one) => both(one.device.numbers).length - both(one.fit.missing).length), [0, 0]);
+  assert.deepEqual(crossed.map((one) => both(one.device.numbers).length - both(one.fit.missing).length), [0, 0, 0]);
 
 });
 

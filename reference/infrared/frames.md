@@ -232,6 +232,13 @@ keys as the pair too, so a device can be chosen for them.[^t-recordnumber] Two b
 the key: a second frame that is the first with its low bits inverted, the Sharp families' copy, whose keycode's first
 number is the command;[^t-recordnumber] and more than two distinct frames.
 
+**A code Logitech writes as identical copies keys as the one copy.**[^t-recordnumber] Logitech's catalogue writes
+some commands as one code several times over, `(0x144C_0x144C_0x144C)`, or a long toggle's three fields three times,
+a Philips amplifier's inputs and standby among them. A configuration Logitech
+compiled from them stores the code once, so its record reads as the copy's number, and a keycode of copies keys as
+the copy; copies that differ are read as any other keycode is. Read as they are written, those commands key as
+nothing, and the amplifier's inputs and standby looked absent from its own code set.[^t-recordnumber]
+
 **A code whose bit is a pause's length is read through its family's row where the frame reader reads it no
 way.**[^t-recordnumber] Two kinds of code reach that route. A code whose bits are all one value has one pause
 length, and a reader that does not know the family needs two to tell a set bit from a clear one: `Logitech

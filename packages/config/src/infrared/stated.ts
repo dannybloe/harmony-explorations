@@ -21,7 +21,7 @@
  * code's number through the same rows and the same encoders a build of the code goes through: one derivation for the
  * reading and the building. `keycodeKeys` writes a catalogue keycode in the same keys.
  */
-import { fieldsKey, keycodeFrameKey, keycodeNumbers } from '../catalogue/catalogue.ts';
+import { fieldsKey, keycodeFrameKey, keycodeNumbers, keycodeOfOneCopy } from '../catalogue/catalogue.ts';
 import type { Container } from '../container/gspm.ts';
 import { irCarrier, irHeaderPointers, irSentWords } from './ir.ts';
 import { pulsesOfWords } from './irda.ts';
@@ -927,7 +927,9 @@ export function biphaseNumber(train: readonly Pulse[], periodNs: number): bigint
 export function keycodeKeys(keycode: string): string[] {
 
   const out = new Set(keycodeNumbers(keycode));
-  const read = statedCode(keycode);
+
+  // A code written out as copies of itself is rendered once: its record stores it once.
+  const read = statedCode(keycodeOfOneCopy(keycode));
 
   if (read === undefined) return [...out];
 

@@ -216,6 +216,27 @@ export function codeKey(hex: string): string {
 }
 
 /**
+ * **A keycode written out as identical copies of one code, as that one code**: each slot whose value is the same copy
+ * written several times over, every copy opening on its `0x`, `(0x144C_0x144C_0x144C)` or
+ * `(0x7_1x0_2xD8C0_0x7_1x0_2xD8C0_0x7_1x0_2xD8C0)`, given back as the copy alone; every other slot as it is. Logitech's
+ * archive writes 189 commands so, over twelve families, among them a Philips amplifier's inputs and standby in
+ * `Philips 13 Bit` and `Philips Hurd 16 Bit LongToggle`, and a configuration Logitech compiled from them stores each as
+ * the code once, which reads back as the one copy's number, `packages/config/test/recipe/takeover.test.ts`. Slots whose
+ * copies differ, a Sharp pair or a code with words between its values, are left as they are.
+ */
+export function keycodeOfOneCopy(keycode: string): string {
+
+  return keycode.replace(/\(([^()]*)\)/g, (whole, inside: string) => {
+
+    const copies = inside.split(/_(?=0x)/);
+
+    return copies.length > 1 && copies.every((one) => one === copies[0]) ? `(${copies[0]!})` : whole;
+
+  });
+
+}
+
+/**
  * **The numbers a command's keycode spells**, each as `codeKey` writes one, in the keycode's order: what a code read
  * off a configuration, `irFrame`, is held against. One reader, since a keycode has two forms and a reader of one
  * alone loses the other without failing:
@@ -232,21 +253,24 @@ export function codeKey(hex: string): string {
  *   data or `Philips RC5Ex`'s two parts. **The fields together are the number**, written as `fieldsKey` writes them,
  *   since no one field names the command and the width of each is the family's definition's, not the keycode's. A
  *   code read off a configuration states the same fields in the same order, `codeReadings` in `infrared/stated.ts`.
+ *
+ * Either form written out as identical copies is read as the one copy, `keycodeOfOneCopy`.
  */
 export function keycodeNumbers(keycode: string): string[] {
 
   const out: string[] = [];
 
-  for (const slot of keycode.matchAll(/\(([^()]*)\)/g)) {
+  for (const slot of keycodeOfOneCopy(keycode).matchAll(/\(([^()]*)\)/g)) {
 
-    const single = /^0x([0-9A-Fa-f]+)(?:_0x[0-9A-Fa-f]+)?$/.exec(slot[1]!);
+    const code = slot[1]!;
+    const single = /^0x([0-9A-Fa-f]+)(?:_0x[0-9A-Fa-f]+)?$/.exec(code);
 
     if (single !== null) {
       out.push(codeKey(single[1]!));
       continue;
     }
 
-    const fields = slot[1]!.split('_').map((part) => /^(\d)x([0-9A-Fa-f]+)$/.exec(part));
+    const fields = code.split('_').map((part) => /^(\d)x([0-9A-Fa-f]+)$/.exec(part));
     const inOrder = fields.length > 1 && fields.every((field, at) => field !== null && Number(field[1]) === at);
 
     if (inOrder) out.push(fieldsKey(fields.map((field) => field![2]!)));

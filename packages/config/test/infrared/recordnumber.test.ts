@@ -50,6 +50,13 @@
  * set. Sharp's second frame, the first with its low bits inverted, says nothing the first does not, and keeps the first
  * as the key, as its keycode's first number is.
  *
+ * **A code written out as identical copies keys as the one copy.** The archive writes 189 commands, over twelve
+ * families, as one code several times over, `(0x144C_0x144C_0x144C)` or a long toggle's three fields three times, and
+ * a configuration Logitech compiled from them stores the code once, so its record reads as the copy's number; both key
+ * readers read such a keycode as the copy, `keycodeOfOneCopy`. Before, neither keyed it at all, so a Philips
+ * amplifier's inputs and standby looked absent from its own code set, `packages/config/test/recipe/takeover.test.ts`.
+ * Copies that differ, a Sharp pair or a run with words between its values, are read as before.
+ *
  * **A Harmony 525's record reads once its body is expanded.** Its records are class 5, a body of indices into a table
  * of short pulse blocks, `reference/config-format/infrared-records.md`, and a reader of class 1 words read nothing
  * there; `irSentWords` spells the words out the way the remote's player sends them, so the same readers read them.
@@ -113,7 +120,7 @@ import assert from 'node:assert/strict';
 
 import { IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
 
-import { keycodeFrameKey, keycodeNumbers } from '../../src/catalogue/catalogue.ts';
+import { keycodeFrameKey, keycodeNumbers, keycodeOfOneCopy } from '../../src/catalogue/catalogue.ts';
 import { archiveAt, catalogueCommands, catalogueDevice, codeIndex } from '../../src/catalogue/catalogue.node.ts';
 import { waveformOfArchiveCommand } from '../../src/catalogue/archive.ts';
 import { archiveProtocolsByName } from '../../src/compose/cataloguecodes.ts';
@@ -356,6 +363,26 @@ test('a code two families read as complementary numbers keys as both readings, a
   // The neighbouring code, and a family no other reads, key nothing of the kind.
   assert.equal(keycodeKeys('G:Magnavox 13 Bit:()(0x1235)()').includes(both), false);
   assert.deepEqual(keycodeKeys('G:Kreatel IP 22 Bit:()(0x12800E)(0x12810E)()'), ['12800e', '12810e']);
+
+});
+
+test('a code written out as identical copies keys as the one copy, by both key readers, and copies that differ are read as before', () => {
+
+  // The Philips amplifier's standby, and an input of its long toggle family, as the archive writes them.
+  const standby = 'G:Philips 13 Bit:()(0x144C_0x144C_0x144C)():3';
+  const input = 'G:Philips Hurd 16 Bit LongToggle:()(0x7_1x0_2xD8C0_0x7_1x0_2xD8C0_0x7_1x0_2xD8C0)():3';
+
+  assert.equal(keycodeOfOneCopy(standby), 'G:Philips 13 Bit:()(0x144C)():3');
+  assert.deepEqual(keycodeNumbers(standby), ['144c']);
+  assert.deepEqual(keycodeKeys(standby), keycodeKeys('G:Philips 13 Bit:()(0x144C)():3'));
+  assert.deepEqual(keycodeKeys(standby), ['144c', 'Magnavox 13 Bit:bb3|Philips 13 Bit:144c']);
+  assert.deepEqual(keycodeNumbers(input), ['7_0_d8c0']);
+
+  // The control: a Sharp pair keeps its first number, three copies that differ and a run ending in a word are left.
+  assert.deepEqual(keycodeNumbers('G:Sharp 15 Bit:()(0x2178_0x2287)()'), ['2178']);
+  assert.equal(keycodeOfOneCopy('G:Philips 13 Bit:()(0x144C_0x144C_0x144D)()'), 'G:Philips 13 Bit:()(0x144C_0x144C_0x144D)()');
+  assert.deepEqual(keycodeNumbers('G:Philips 13 Bit:()(0x144C_0x144C_0x144D)()'), []);
+  assert.deepEqual(keycodeNumbers('G:Airwell 34 Bit:()(0x250080002_0x250080002_0x250080002_Finish)()'), []);
 
 });
 
