@@ -395,7 +395,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 7, models: ["harmony-300"],
     test: "packages/config/test/families/harmony-300-350/noscreenfromnothing.test.ts",
-    title: "the test setup builds for the Harmony 300's own skin as for the 350, every device and long press in the same eight groups, and differs from the 350's build only where the European keypad does",
+    title: "the test setup builds for the Harmony 300's own skin as for the 350, every device and long press in the same eight groups, and differs from the 350's build only where the European keypad does and where each model routes the volume",
     bench: [],
   },
   {
