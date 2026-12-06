@@ -201,21 +201,30 @@ in one device's mode sends another device's code[^t-noscreen-routing]:
 * **Input** sends the input command of the device on the TV key's short press, `InputNext`, `Input` or `Source`,
   on every device's map, that device's own included; where that device has none of the three, no map binds
   Input. All seven Logitech configurations of the family read agree[^t-noscreen-routing].
-* **Volume and mute** are the device's own on a television or a receiver; on any other device they are the first
-  receiver's of the account, else its first television's. All eight devices of one compile agree, and the
-  service's own maps for that account state it; on the other configurations 9 of 12 devices that are neither
-  agree, two keeping their own on configurations compiled for earlier owners and one being a map that is the
-  activity's[^t-noscreen-routing]. **A Harmony 300 configuration disagrees on the receiver**: its video recorder's
-  and its DVD recorder's maps send the television's volume and mute, though the account's first receiver is a device
-  of its Watch TV, where the compile above sends the same catalogue video recorder's to the receiver[^r-volume-television].
-  The service's saved mode maps for that account say the same: each of the two borrows the volume and mute of the TV
-  key's mode, naming no device, where the first account's name the receiver[^r-volume-maps]. Nothing in the two files
-  tells the two apart, and what differs on the service is the activity: the first account's named the receiver as its
-  volume device, and the second's Watch TV names none, every device of it in a pass through role[^r-volume-maps], the
-  roles Logitech's client gives every device of a Harmony 300's Watch TV[^r-h300-watch-tv-roles]. That is not yet a
-  rule: the first account's maps kept the receiver after its activity was replaced by one naming no volume device, so
-  its later compiles still send to the receiver, and when the service sets these overrides was not read[^unchecked].
-  This said the second account's saved maps were not read<!--superseded--> until they were.
+* **Volume and mute** are the device's own on a television or a receiver. On any other device each model routes them
+  its own way: **the Harmony 350 to the account's first receiver**, else its first television, and **the Harmony 300
+  to the device on the TV key's short press**, whatever receiver the account holds. Logitech's service states both
+  as overrides in a device's saved mode map: on a Harmony 350 account every device that is neither names the
+  receiver, and on a Harmony 300 account holding a receiver the video recorder and the DVD recorder are overridden
+  to the TV key's mode, naming no device[^t-volume-maps].
+  **The override is the product's rule, set when a device is added, and not an activity's.** On the Harmony 300
+  account, saving its activity again, saving a second activity naming the receiver as its volume device and removing
+  that activity changed no device's override, the DVD recorder having been added with the receiver already on the
+  account; on the Harmony 350 account every override still named the receiver once its one activity named no volume
+  device any more[^t-volume-maps]. A Harmony 300's Watch TV names no volume device in any case, every device of it
+  in a pass through role, the roles Logitech's client gives it[^r-h300-watch-tv-roles].
+  The configurations agree. Where the account holds a receiver, the four Harmony 350 configurations send every such
+  device's volume to it, 18 of 18, and the Harmony 300 configuration sends both recorders' to the television on the
+  TV key, 2 of 2, where the receiver rule would name the receiver; where it holds none, the two rules name the same
+  device on every configuration read, the TV key's device being the first television on each, so those cannot tell
+  the models apart. Over ten configurations 46 of 53 devices send all three keys where the rule says; the seven
+  others are one video recorder's mute, left unbound on four configurations of one account, two devices keeping
+  their own on configurations compiled for earlier owners, and one map that binds no volume at all[^t-noscreen-routing].
+  Not measured: a device added to a Harmony 350 account with no receiver, to a Harmony 300 account with no device on
+  the TV key, or for the Harmony 300's US printing[^unchecked].
+  This said they are the first receiver's of the account on every model<!--superseded-->, and that when the service
+  sets these overrides was not read<!--superseded-->, until the service was measured around an activity's saves on a
+  Harmony 300 account holding a receiver.
 
 **What a Harmony 350 compile stores and no key sends**, each with a send list nothing calls: a device's
 Teletext, which the service puts on a key the Harmony 350 does not have, 11 of 11 devices with the
@@ -663,8 +672,7 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-harmony-350-clock]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_clock.py)
 [^t-harmony-350-clock-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_clock.py)
 [^t-state-block]: Read in the firmware. [The test](../../../tests/firmware/test_firmware_state_block.py)
-[^r-volume-television]: Measured in configurations. A Harmony 300 compile of Logitech's holding a television, a receiver, a video recorder and a DVD recorder, its Watch TV switching the television and the receiver and ending in the television's map: each device's map read for the lists its volume up, volume down and mute keys run, and the device those lists send to, held against the same reading of the Harmony 350 compile whose eight devices the service's mode maps state.
-[^r-volume-maps]: Stated by Logitech, by their service. Each account's device mode button maps and its activities with their roles, read from the service: on the first, the video recorder's, set top box's and other devices' volume up, volume down and mute overridden to a mode with the receiver named, and its activity, as first saved, giving the receiver the volume role; on the second, the same three keys of the video recorder and the DVD recorder overridden to the TV key's mode with no device named, each the television's command, and Watch TV giving the television and the receiver a pass through role each.
+[^t-volume-maps]: Stated by Logitech, by their service. [The test](../../../packages/config/test/families/harmony-300-350/noscreenrouting.test.ts)
 [^r-h300-watch-tv-roles]: Stated by Logitech, in their client. MyHarmony's activity store for the Harmony 300's button mapping screens builds Watch TV with one pass through role per device chosen, and no volume, display or channel role.
 [^t-noscreen-routing]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenrouting.test.ts)
 [^t-noscreen-stored]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenstored.test.ts)

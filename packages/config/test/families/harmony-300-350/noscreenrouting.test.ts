@@ -19,14 +19,29 @@
  *   binds Input. Every compile of the family agrees, `INPUT_KEY`. "The first television" fits the same files, since
  *   on every one the TV key holds the first television; the service's override names the mode, so the mode is
  *   the rule.
- * * **Volume and mute** are a device's own on a television or a receiver and otherwise the account's first
- *   receiver's, else its first television's, `volumeSource`: the eight devices of the test setup, which the
- *   service's overrides state, and 9 of the 12 that are neither on the other compiles. Two that disagree keep
- *   their own, on compiles made for earlier owners; the third is the Harmony 300's KPN, whose map binds no volume
- *   at all. The KPN's map has no mute in the test setup's compile, and the service gives it no mute override, so it
- *   is not borrowed there; that map binds so few keys because the account's mode map for it is the one the setup
- *   builder saved, mute among the hard buttons it left unassigned, `noscreenfromnothing.test.ts`, and the same
- *   catalogue KPN on an account where nothing saved its map borrows the receiver's mute, as `volumeSource` says.
+ * * **Volume and mute** are a device's own on a television or a receiver and otherwise routed per model,
+ *   `volumeSource` over `VOLUME_ROUTING_BY_SKIN`: on the Harmony 350 the account's first receiver's, else its first
+ *   television's, and on the Harmony 300 the TV key's device's, whatever receiver the account holds. Counted over
+ *   eleven compiles, the seven above, the test setup's first compile, the Harmony 300's DVD recorder compile and the
+ *   Harmony 350 record's two after the Philips joined: 46 of 53 devices whole. **Where the two rules part** is a device
+ *   that is neither on an account holding a receiver: on the four Harmony 350 compiles with the Denon, 18 of 18 send
+ *   its volume, and on the one Harmony 300 compile with the Denon both recorders send the LG's on the TV key, 2 of 2,
+ *   where the receiver rule would name the Denon. Where an account holds no receiver the two rules name the same
+ *   device on every compile read. The seven that do not agree whole: the KPN's mute on the four compiles of the test
+ *   setup's record, a QNAP and a Marantz that keep their own on compiles made for earlier owners, and the Harmony
+ *   300's KPN, whose map binds no volume at all. The KPN's map has no mute in the test setup's compile, and the
+ *   service gives it no mute override, so it is not borrowed there; that map binds so few keys because the account's
+ *   mode map for it is the one the setup builder saved, mute among the hard buttons it left unassigned,
+ *   `noscreenfromnothing.test.ts`, and the same catalogue KPN on an account where nothing saved its map borrows the
+ *   receiver's mute, as `volumeSource` says.
+ *   **What the service says about it**: the overrides are the product's per model and set when a device is added.
+ *   On the Harmony 300 record the recorders' volume keys are overridden to the TV key's mode naming no device, and
+ *   saving its activity again, saving a second activity naming the Denon as its volume device and removing that
+ *   activity changed none of them, the lab's `work/setups/h300-volume-writes/`; on the Harmony 350 record every
+ *   device that is not a television names the Denon though its one activity now names no volume device, the lab's
+ *   `work/setups/h350-volume-reads/`. This said the account's first receiver on every model<!--superseded--> until
+ *   those reads, a rule the Harmony 300's DVD recorder compile alone breaks, which is why it held on every compile
+ *   it was first stated over.
  * * **The fifth favourite key** holds a television's Home, else Internet: 4 of 5 televisions with either, on the
  *   Harmony 350; the Philips of the bench 350's first configuration binds nothing there. No other type binds it.
  * * **Teletext** is stored with a send list nothing calls, for 11 of 11 devices with the command on the Harmony 350
@@ -63,7 +78,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { IR_ARCHIVE_SAMPLE, LAB, load, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { IR_ARCHIVE_SAMPLE, LAB, load, needing, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import {
   catalogueDevice,
@@ -157,12 +172,15 @@ interface Device {
   readonly commands: readonly string[];
 }
 
-/** A file's devices in the archive's order, the account's: name, group, catalogue type, command names. */
-function accountOf(file: string, c: Container): Device[] {
+/**
+ * A file's devices in the archive's order, the account's: name, group, catalogue type, command names. Identified by
+ * the file's own entry of `IDENTIFIED`, or another's where the file holds the same devices, `ids`.
+ */
+function accountOf(file: string, c: Container, ids = file): Device[] {
   const groups = new Map(devices(c).filter((one) => one.name !== undefined).map((one) => [one.name!, one.group]));
   return metadataArchive(c)!.devices.map((one) => {
     const label = one.name.replaceAll(' ', '_');
-    const found = IDENTIFIED[file]![one.name];
+    const found = IDENTIFIED[ids]![one.name];
     const type = found === undefined ? undefined : catalogueDevice(IR_ARCHIVE_SAMPLE!, found[0], found[1]).deviceType;
     return { name: one.name, label, group: groups.get(label), type, commands: one.commands.map((command) => command.name) };
   });
@@ -237,7 +255,12 @@ test('the service\'s mode maps of the test setup route Input to the TV mode and 
     const setup = JSON.parse(readFileSync(new URL('../../../../remote/setups/h350-test.json', import.meta.url), 'utf8')) as { devices: { name: string }[] };
     const ids = [83962903, 83962904, 83962905, 83962906, 83962907, 83962908, 83962909, 83962910];
     const nameOf = new Map(ids.map((id, k) => [id, setup.devices[k]!.name]));
-    const types: AccountDevice[] = setup.devices.map((one) => ({ name: one.name, deviceType: catalogueDevice(IR_ARCHIVE_SAMPLE!, ...IDENTIFIED['setup']![one.name]!.slice(0, 2) as [string, string]).deviceType }));
+    // Each device's type the catalogue's, and the LG on the TV key's short press, as the compile has it.
+    const types: AccountDevice[] = setup.devices.map((one) => ({
+      name: one.name,
+      deviceType: catalogueDevice(IR_ARCHIVE_SAMPLE!, ...IDENTIFIED['setup']![one.name]!.slice(0, 2) as [string, string]).deviceType,
+      tvKey: one.name === 'LG TV',
+    }));
     const overrides: Record<string, string> = {};
     for (const one of reply.GetDeviceModeButtonMapsResult) {
       const name = nameOf.get(one.Key.Value)!;
@@ -248,8 +271,13 @@ test('the service\'s mode maps of the test setup route Input to the TV mode and 
         return `mode ${assignment.OverriddenButtonMapType}${assignment.OverriddenDeviceId === null ? '' : ` ${nameOf.get(assignment.OverriddenDeviceId.Value)}`}`;
       };
       overrides[name] = `${one.Value.ButtonMapType}: input ${of('TvInput')}, up ${of('VolumeUp')}, down ${of('VolumeDown')}, mute ${of('VolumeMute')}`;
-      // What volumeSource says: the device's own, or the receiver, which the service names by device.
-      const source = volumeSource(types.find((device) => device.name === name)!, types);
+      // What volumeSource says for the Harmony 350, skin 104: the device's own, or the receiver, which the service
+      // names by device.
+      const source = volumeSource(
+        types.find((device) => device.name === name)!,
+        types,
+        104,
+      );
       const up = of('VolumeUp');
       assert.ok(source === name ? up === 'own' || up === `mode 1 ${name}` : up === `mode 1 ${source}`, name);
     }
@@ -287,38 +315,200 @@ test('on every compile of the family Input sends the TV mode device\'s input com
     });
   });
 
-test('volume and mute go where volumeSource says on all eight maps of the test setup\'s compile but the KPN\'s mute, and on 9 of the 12 other devices that are neither a television nor a receiver',
-  needs, () => {
+/**
+ * Every Logitech compile of the family the lab holds whose devices are identified, for the volume routing, with the
+ * `IDENTIFIED` entry each is read by: the seven above but the Harmony 300's first configuration, whose two devices are
+ * in no catalogue sample here, so no type; the test setup's first compile, without its favourites; the Harmony 300
+ * record's compile once its DVD recorder joined; and the Harmony 350 record's two once the Philips joined. That first
+ * configuration agrees all the same: its set top box sends the volume of the television on the TV key, the only
+ * other device, which both rules name.
+ */
+function volumeCompiles(): [string, Container, string][] {
+
+  const all = compiles();
+  const named = (name: string) => {
+    const one = load(name);
+    assert.ok(one !== undefined, name);
+    return parse(one);
+  };
+  const first = join(LAB!, 'work/setups/h350-test/first-compile/compile-Result.EzHex');
+  assert.ok(existsSync(first), first);
+
+  return [
+    ...Object.entries(all).filter(([file]) => file !== 'h300').map(([file, c]): [string, Container, string] => [file, c, file]),
+    ['setup first', parse(new Uint8Array(readFileSync(first))), 'setup'],
+    ['dvdr', named('h300_dvdr_config'), 'dvdr'],
+    ['stepped', named('h350_stepped_config'), 'stepped'],
+    ['held input', named('h350_held_input_config'), 'stepped'],
+  ];
+
+}
+
+test('volume and mute go where volumeSource says, each model by its own routing, on 46 of the 53 devices of ten compiles of the family, and where the receiver and the TV key part, 18 of 18 Harmony 350 devices send the receiver\'s and 2 of 2 Harmony 300 devices the TV key\'s',
+  needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless('h300_dvdr_config', 'h350_stepped_config', 'h350_held_input_config')), () => {
+
     const verdicts: Record<string, string> = {};
-    let agree = 0;
-    let disagree = 0;
-    for (const [file, c] of Object.entries(compiles())) {
-      if (file === 'h300') continue;
-      const account = accountOf(file, c);
-      const typed: AccountDevice[] = account.filter((one) => one.type !== undefined).map((one) => ({ name: one.name, deviceType: one.type! }));
+    const counts: Record<string, string> = {};
+    const parting: Record<string, string> = {};
+
+    for (const [file, c, ids] of volumeCompiles()) {
+
+      // The model by the compile's own skin, which is what the routing is asked by.
+      const skin = (c.versionWord ?? 0) & 0xff;
+      const account = accountOf(file, c, ids);
+      const typed: AccountDevice[] = account
+        .filter((one) => one.type !== undefined)
+        .map((one) => ({ name: one.name, deviceType: one.type!, tvKey: one.group === 0 }));
+      const receiver = typed.some((one) => one.deviceType === 5);
+      let agree = 0;
+      let total = 0;
+
       for (const one of account) {
         if (one.group === undefined || one.type === undefined) continue;
+
         const map = mapOf(c, one.group);
-        const source = volumeSource({ name: one.name, deviceType: one.type }, typed);
+        const source = volumeSource(typed.find((device) => device.name === one.name)!, typed, skin);
         const sourceGroup = account.find((device) => device.name === source)!.group;
         const sent = VOLUME_SCANS.map((scan) => groupsSent(c, map, PRESS | scan).join(','));
         const verdict = sent.every((groups) => groups === String(sourceGroup)) ? 'yes' : `no ${sent.join(' ')}`;
         verdicts[`${file} ${one.name}`] = verdict;
-        if (one.type !== 1 && one.type !== 5 && file !== 'setup') {
-          if (verdict === 'yes') agree += 1; else disagree += 1;
+        total += 1;
+        if (verdict === 'yes') agree += 1;
+
+        // Where the two rules name different devices: a device that is neither on an account with a receiver. What
+        // its volume up sends there, by whose group it is.
+        if (receiver && one.type !== 1 && one.type !== 5) {
+          const up = groupsSent(c, map, PRESS | VOLUME_SCANS[0]!);
+          const whose = account.find((device) => up.length === 1 && device.group === up[0]);
+          parting[`${file} ${one.name}`] = `${skin} ${whose?.type === 5 ? 'receiver' : whose?.group === 0 ? 'TV key' : 'other'}`;
         }
       }
+
+      counts[file] = `${skin} ${agree}/${total}`;
+
     }
-    // The test setup's eight, the KPN's mute unbound; then the other compiles, where the activity's map is named.
+
+    // Per compile, its skin and how many of its devices send volume and mute where volumeSource says, all three keys.
+    assert.deepEqual(counts, {
+      setup: '104 7/8', issue37: '104 4/5', programmed: '104 3/3', three: '104 2/2', factory: '104 2/3',
+      h300programmed: '79 3/4', 'setup first': '104 7/8', dvdr: '79 4/4', stepped: '104 7/8', 'held input': '104 7/8',
+    });
+
+    // The seven that do not agree whole: the KPN's mute unbound on the test setup's record, four compiles; the QNAP
+    // and the Marantz keeping their own; and the Harmony 300's KPN binding no volume at all, for a reason not read.
     assert.deepEqual(Object.fromEntries(Object.entries(verdicts).filter(([, verdict]) => verdict !== 'yes')), {
       'setup KPN': 'no 2 2 ',
       'issue37 Qnap Media Player': 'no 5 5 5',
       'factory Radio': 'no 3 3 3',
       'h300programmed KPN': 'no   ',
+      'setup first KPN': 'no 2 2 ',
+      'stepped KPN': 'no 2 2 ',
+      'held input KPN': 'no 2 2 ',
     });
-    // 12 that are neither on the other compiles: 9 agree, the QNAP and the Marantz keep their own, and the Harmony
-    // 300's KPN, whose map binds no volume at all, for a reason not read.
-    assert.deepEqual([agree, disagree], [9, 3]);
+
+    // Where the rules part, each model takes its own: the Harmony 350's to the receiver, the Harmony 300's to the TV key.
+    const tally = Object.values(parting).reduce<Record<string, number>>((into, one) => {
+      into[one] = (into[one] ?? 0) + 1;
+      return into;
+    }, {});
+    assert.deepEqual(tally, { '104 receiver': 18, '79 TV key': 2 });
+
+  });
+
+/** What the service's mode maps say each device's volume up, volume down and mute send: `own`, a device's name, or `-` unbound. */
+function serviceVolume(folder: string): { account: AccountDevice[]; routed: Record<string, string> } {
+
+  const read = (name: string) => {
+    const path = join(LAB!, folder, name);
+    assert.ok(existsSync(path), path);
+    return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')) as Record<string, unknown>;
+  };
+  type Assignment = null | { OverriddenButtonMapType: number; OverriddenDeviceId: null | { Value: number } };
+  const listed = read('0001-GetDevicesInAccount.bin')['GetDevicesInAccountResult'] as {
+    Id: { Value: number };
+    Name: string;
+    DeviceType: number;
+  }[];
+  const modes = read('0005-GetUserModeMappings.bin')['GetUserModeMappingsResult'] as {
+    Mode: number;
+    ShortPressActionDeviceId: null | { Value: number };
+  }[];
+  const maps = read('0004-GetDeviceModeButtonMaps.bin')['GetDeviceModeButtonMapsResult'] as {
+    Key: { Value: number };
+    Value: { Buttons: { ButtonKey: string; ButtonAssignment: Assignment }[] };
+  }[];
+
+  const nameOf = new Map(listed.map((one) => [one.Id.Value, one.Name]));
+  // Mode 1 is the TV key; the device on its short press is the one an override to mode 1 naming no device sends.
+  const tvKey = modes.find((one) => one.Mode === 1)?.ShortPressActionDeviceId?.Value;
+  const account = listed.map((one) => ({ name: one.Name, deviceType: one.DeviceType, tvKey: one.Id.Value === tvKey }));
+
+  const routed: Record<string, string> = {};
+  for (const map of maps) {
+    const name = nameOf.get(map.Key.Value)!;
+    const of = (key: string) => {
+      const assignment = map.Value.Buttons.find((button) => button.ButtonKey === key)?.ButtonAssignment;
+      if (assignment === undefined || assignment === null) return '-';
+      if (assignment.OverriddenButtonMapType === 0) return 'own';
+      const to = assignment.OverriddenDeviceId === null ? nameOf.get(tvKey!)! : nameOf.get(assignment.OverriddenDeviceId.Value)!;
+      return to === name ? 'own' : to;
+    };
+    routed[name] = ['VolumeUp', 'VolumeDown', 'VolumeMute'].map(of).join(', ');
+  }
+
+  return { account, routed };
+
+}
+
+/**
+ * **Measured on Logitech's service around three writes**, the Harmony 300 record holding the LG on the TV key, the
+ * Denon, the KPN video recorder and the Panasonic DVD recorder: read before, after its Watch TV was saved again
+ * unchanged, after a Watch DVD naming the Denon as its volume device was saved, and after that was removed, the lab's
+ * `work/setups/h300-volume-writes/`, whose `README.md` holds the steps and whose `replies/` the writes' answers. Beside
+ * it the Harmony 350 record's read, `work/setups/h350-volume-reads/20261128/`, its one Watch TV naming no volume
+ * device. Each map's overrides against `volumeSource` for the record's model, the types the service's own device list
+ * states.
+ */
+test('the service\'s mode maps send the Harmony 300 record\'s recorders\' volume to the TV key whatever its activities, and the Harmony 350 record\'s to the receiver, as volumeSource says for each model',
+  needing(skipWithoutLab()), () => {
+
+    const h300 = ['0-before', '1-after-resave', '2-after-denon-volume', '3-after-remove']
+      .map((step) => serviceVolume(`work/setups/h300-volume-writes/${step}`));
+    const h350 = serviceVolume('work/setups/h350-volume-reads/20261128');
+
+    // The four reads of the Harmony 300 record agree, so none of the three writes moved an override.
+    for (const one of h300) assert.deepEqual(one.routed, h300[0]!.routed);
+    assert.deepEqual(h300[0]!.routed, {
+      'LG TV': 'own, own, own',
+      'Denon AV Receiver': 'own, own, own',
+      'KPN DVR': 'LG TV, LG TV, LG TV',
+      'Panasonic DVDR': 'LG TV, LG TV, LG TV',
+    });
+    assert.deepEqual(h350.routed, {
+      'LG TV': 'own, own, own',
+      Plasma: 'own, own, own',
+      Denon: 'own, own, own',
+      KPN: 'Denon, Denon, -',
+      Kodi: 'Denon, Denon, Denon',
+      Switch: 'Denon, Denon, Denon',
+      'Sony HT': 'Denon, Denon, Denon',
+      'Philips TV': 'own, own, own',
+    });
+
+    // Every bound key sends where volumeSource says, the Harmony 300 record's by skin 79 and the 350's by skin 104.
+    let held = 0;
+    for (const [read, skin] of [[h300[0]!, 79], [h350, 104]] as const) {
+      for (const device of read.account) {
+        const source = volumeSource(device, read.account, skin);
+        const expected = source === device.name ? 'own' : source;
+        for (const key of read.routed[device.name]!.split(', ').filter((one) => one !== '-')) {
+          assert.equal(key, expected, `${device.name} skin ${skin}`);
+          held += 1;
+        }
+      }
+    }
+    assert.equal(held, 4 * 3 + 8 * 3 - 1);
+
   });
 
 test('a television\'s fifth favourite key holds its Home, else its Internet, on 4 of the 5 Harmony 350 televisions with either, and no other device binds it',

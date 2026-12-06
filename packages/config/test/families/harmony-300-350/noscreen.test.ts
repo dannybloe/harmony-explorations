@@ -590,7 +590,7 @@ let longMemo: {
  * the archive names holds no group and no map. No receiver, so a device that is neither takes the TV's volume.
  */
 const DONOR_ACCOUNT: readonly AccountDevice[] = [
-  { name: 'KPN', deviceType: 18 }, { name: 'TV', deviceType: TELEVISION_TYPE }, { name: 'Plasma', deviceType: TELEVISION_TYPE },
+  { name: 'KPN', deviceType: 18 }, { name: 'TV', deviceType: TELEVISION_TYPE, tvKey: true }, { name: 'Plasma', deviceType: TELEVISION_TYPE },
 ];
 
 /** The donor with the plasma on the bottom left key's short press, then the four long press devices in turn. */
@@ -604,7 +604,12 @@ function longComposed() {
     const deviceType = catalogueDevicePlan(ours, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: one.manufacturer, model: one.model, label: 'X', full: true }).entry.deviceType;
     const out = composeNoScreenDevice(ours, archiveAt(IR_ARCHIVE_SAMPLE!), {
       manufacturer: one.manufacturer, model: one.model, name: one.name, place: one.place, press: 'long',
-      volumeFrom: volumeSource({ name: one.name, deviceType }, DONOR_ACCOUNT),
+      // The model's routing by the donor's own skin, the Harmony 350's.
+      volumeFrom: volumeSource(
+        { name: one.name, deviceType },
+        DONOR_ACCOUNT,
+        (ours.versionWord ?? 0) & 0xff,
+      ),
     });
     outs.set(one.name, out);
     ours = parse(out.bytes);

@@ -14,9 +14,9 @@
  *    its map binds that device's lists. The setup's order is the account's, which is the order Logitech's metadata
  *    archive lists the devices in, and the composer appends each to the archive as it goes, so on the test setup,
  *    whose short presses come first, nothing is held back and the archive lists the devices as Logitech's does. Each
- *    device's volume and mute come from where `volumeSource` says for the setup's account, Logitech's routing, with
- *    every device's type read off the catalogue. This once put every short press first and every long press
- *    after, which is the same order on the test setup and was not the account's on another.
+ *    device's volume and mute come from where `volumeSource` says for the setup's account and the model, Logitech's
+ *    routing, with every device's type read off the catalogue. This once put every short press first and every long
+ *    press after, which is the same order on the test setup and was not the account's on another.
  * 2. **The activity, where the configuration holds none**, `composeNoScreenActivity`: Watch TV unbound in the key
  *    table, as on the empty configuration. Its devices, their inputs and the device it ends in, the `ChannelChanging`
  *    role, are the setup's, switched in the setup's order whatever order the archive lists them in after step 1, and
@@ -199,12 +199,21 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   // with nothing done.
   const activityRequest = ownActivity || recipe.activities.length === 0 ? undefined : activityOf(recipe);
 
-  // Logitech's routing of volume asks every device's type, the account's in the setup's order.
+  // Logitech's routing of volume asks every device's type and which device is on the TV key's short press, group 0,
+  // the account's in the setup's order; and the model, by the configuration's skin, since the Harmony 300 routes to
+  // the TV key's device where the Harmony 350 routes to the receiver, `VOLUME_ROUTING_BY_SKIN`.
   const account: AccountDevice[] = recipe.devices.map((one) => {
+
     const { manufacturer, model } = entryOf(one.device);
-    return { name: one.name, deviceType: archive.device(manufacturer, model).deviceType };
+
+    return {
+      name: one.name,
+      deviceType: archive.device(manufacturer, model).deviceType,
+      tvKey: groupOfPlace(keys[one.name]!) === 0,
+    };
+
   });
-  const volumeFrom = new Map(account.map((one) => [one.name, volumeSource(one, account)]));
+  const volumeFrom = new Map(account.map((one) => [one.name, volumeSource(one, account, skin)]));
 
   // How a device's commands are sent, R89, by command name, as every plan of its records takes it. A device the
   // configuration holds already keeps its records, so a tuning of one of its commands is not built rather than left out.

@@ -419,7 +419,7 @@ export function mapOfGroup(c: Container, group: number): number {
  * and every other device's map borrows it, as the composer does; the table every device's map is laid out by,
  * `NO_SCREEN_HARD_KEYS`, holds no Input, since every other device's Input is borrowed. A key of the printing's own,
  * `SKIN_HARD_KEYS`, is named by the first command its row takes, as the table's are. The volume keys, `VOLUME_SCANS`,
- * are `routed`: the composer fills them from the map of the device `volumeSource` chooses by the setup's types, so it
+ * are `routed`: the composer fills them from the map of the device `volumeSource` chooses by the setup's types and the model, so it
  * lays no command of the device itself there by name.
  */
 export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number; command?: string; routed?: true }[] | undefined {

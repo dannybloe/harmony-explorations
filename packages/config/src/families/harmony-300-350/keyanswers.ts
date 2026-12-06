@@ -5,9 +5,9 @@
  *
  * **Why a build and not a map.** The other families state a device's default map from the device's own commands,
  * `FamilyMaps.deviceMap`, and resolve the document's choices over it. On these remotes a device's own map is not the
- * device's alone: its Input key sends the Input of the device on the TV key, and its volume keys the receiver's,
- * which device that is decided over the whole setup by the devices' types, `volumeSource` and `INPUT_KEY` in
- * `keys.ts`. A map of one device's commands cannot say that, and a second account of the composer's rules beside the
+ * device's alone: its Input key sends the Input of the device on the TV key, and its volume keys the receiver's on
+ * the Harmony 350 and the TV key device's on the Harmony 300, which device that is decided over the whole setup by the
+ * devices' types and the model, `volumeSource` and `INPUT_KEY` in `keys.ts`. A map of one device's commands cannot say that, and a second account of the composer's rules beside the
  * composer would be two copies of one derivation. So the document is built by the route a write takes,
  * `noScreenSetupOfRecipe`, and each key of each device's own map is read back: the list its press calls, through the
  * family's reader `deviceOwnKeys`, tied to the device and command whose sends the composer stored in that list,

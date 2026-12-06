@@ -63,6 +63,7 @@ import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 
 import { sameFrame, withinTolerance } from '../../src/irmonitor.ts';
 import { documentCodes, namesOf } from '../irmonitor/documentcodes.ts';
+import { bytesApart, keyMapDifferences, volumeRerouted } from '../harmony-300-350/volumerouting.ts';
 import {
   builtOf,
   codesOfFrame,
@@ -126,6 +127,12 @@ export interface LearnedChannelUpUnit {
    * its help by default, `reference/architectures/harmony-one/compiler.md`, "An activity's help, built".
    */
   readonly withoutActivityHelp?: boolean;
+  /**
+   * How many devices' volume keys a build now binds to the TV key's device where the file the unit was given binds the
+   * receiver's: a Harmony 300 file built before the codec routed each model's volume its own way, `volumerouting.ts`.
+   * None when not given, the build then equal to the file byte for byte.
+   */
+  readonly volumeRerouted?: number;
   /** Each infrared group's count of records. */
   readonly groups: readonly number[];
   /** The family's walk of a build, every code each of its actions sends as `group.code`, and what it walks to. */
@@ -221,7 +228,7 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
 
   const buildSkip = lab.skipUnless(unit.document);
 
-  test(`${unit.model}: the document built again is the file the unit was given, byte for byte, at the moment its journal states`,
+  test(`${unit.model}: the document built again is the file the unit was given, byte for byte but where each model now routes the volume its own way, at the moment its journal states`,
     unit.slowBuild ? lab.needing(buildSkip, lab.slow()) : buildSkip, () => {
 
       const stamp = stampOf(unit.document);
@@ -237,7 +244,24 @@ export function learnedChannelUpTests(unit: LearnedChannelUpUnit): void {
       const bytes = (built as { bytes: Uint8Array }).bytes;
       const written = builtOf(unit.document);
 
-      assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(written))], [unit.bytes, true]);
+      // The file the unit was given, byte for byte, but where a build now routes a Harmony 300's volume to the TV key's
+      // device and that file to the receiver, `volumerouting.ts`: those entries alone, and no other byte apart.
+      if (unit.volumeRerouted === undefined) {
+        assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(written))], [unit.bytes, true]);
+      } else {
+
+        const now = parse(bytes);
+        const then = parse(written);
+        const receiver = devices(then).find((one) => one.name === 'Denon')?.group;
+        assert.equal(bytes.length, unit.bytes);
+        assert.equal(written.length, unit.bytes);
+
+        const differing = keyMapDifferences(now, then);
+        assert.deepEqual(differing, volumeRerouted(receiver!, unit.volumeRerouted));
+        const apart = bytesApart(now, then);
+        assert.ok(apart > 0 && apart <= 2 * differing.length, `${apart} bytes apart`);
+
+      }
 
     });
 

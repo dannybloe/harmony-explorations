@@ -519,7 +519,7 @@ function mapDifferences(a: Container, b: Container): Record<string, string[]> {
 
 }
 
-test('the test setup builds for the Harmony 300\'s own skin as for the 350, every device and long press in the same eight groups, and differs from the 350\'s build only where the European keypad does',
+test('the test setup builds for the Harmony 300\'s own skin as for the 350, every device and long press in the same eight groups, and differs from the 350\'s build only where the European keypad does and where each model routes the volume',
   needsArchive, () => {
     proves(7, ['harmony-300']);
     // Four favourite channels, the European keypad's four keys: the fifth has no key there, and is refused saying so.
@@ -550,12 +550,25 @@ test('the test setup builds for the Harmony 300\'s own skin as for the 350, ever
     assert.deepEqual(startUp(ours), startUp(theirs));
     assert.deepEqual(senders(ours), senders(theirs));
 
-    // What differs is five bindings of three maps, scan 2 (tag 0x82) and scan 11 (0x8b): the televisions' Home and
+    // What differs is five bindings of three maps on the keypad, scan 2 (tag 0x82) and scan 11 (0x8b): the televisions' Home and
     // Internet, which the 350 binds on its fifth favourite key, are bound on no key and their lists called by nothing;
     // the third favourite channel goes on the key printed 3, scan 2, where the 350's third is scan 11; and scan 11 is
     // the 300's Teletext key, which takes the Teletext of the two devices with one, the plasma and the KPN, whose list
     // the 350 stores and calls from nothing, `SKIN_HARD_KEYS`. Three entries each, so the two files are one length.
-    assert.deepEqual(mapDifferences(theirs, ours), { LG_TV: ['82'], Plasma: ['82', '8b+'], KPN: ['82+', '8b~'] });
+    // And the volume keys, scans 15, 49 and 52 (tags 0x8f, 0xb1 and 0xb4), of the five devices that are neither a
+    // television nor a receiver, which each model routes its own way, `VOLUME_ROUTING_BY_SKIN`: the 350's build binds
+    // them to the Denon's lists and the 300's to the LG's on the TV key, so they are bound otherwise and to lists both
+    // files hold, and the length does not move.
+    const volume = ['8f~', 'b1~', 'b4~'];
+    assert.deepEqual(mapDifferences(theirs, ours), {
+      LG_TV: ['82'],
+      Plasma: ['82', '8b+'],
+      KPN: ['82+', '8b~', ...volume],
+      Knoll: volume,
+      Kodi: volume,
+      Switch: volume,
+      Sony_HT: volume,
+    });
     assert.equal(maps(ours)['KPN']!['82'], maps(theirs)['KPN']!['8b']);
     assert.equal(theirs.blob.length - ours.blob.length, 0);
   });

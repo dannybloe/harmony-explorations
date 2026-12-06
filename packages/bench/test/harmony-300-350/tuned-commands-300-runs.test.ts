@@ -67,7 +67,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
-import { buildFromRecipe, parse, recipe, type Container } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, devices, parse, recipe, type Container } from '@freeharmony-sdk/config/node';
 import { stateRecords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 
@@ -97,6 +97,7 @@ import {
 } from '../harmony-600-650-700/runs650.ts';
 import { Remote, type Action, type Key } from './filemodel.ts';
 import { FLIPPED, blockFrames, sendsOf, type HeardSend } from './sends300.ts';
+import { bytesApart, keyMapDifferences, volumeRerouted } from './volumerouting.ts';
 
 const DOCUMENT = 'h300_tuned_document';
 const BEFORE = 'h300_learned_channel_up_document';
@@ -229,16 +230,27 @@ test('Harmony 300: the document is the one before with the two tunings alone, an
 
   });
 
-test('Harmony 300: the document built again is the file the unit was given, byte for byte, at the moment its journal states',
+test('Harmony 300: the document built again is the file the unit was given, at the moment its journal states, but for four devices\' volume keys, now the LG\'s on the TV key where that file sends the Denon\'s',
   lab.needing(lab.skipUnless(DOCUMENT), lab.slow()), () => {
 
     const built = buildFromRecipe(recipe.open(JSON.parse(text(DOCUMENT))), { builtAt: stampOf(DOCUMENT) });
     assert.equal(built.kind, 'configuration');
 
     const bytes = (built as { bytes: Uint8Array }).bytes;
+    const written = builtOf(DOCUMENT);
 
     assert.equal(stampOf(DOCUMENT), '2026-12-05T15:27:30');
-    assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(builtOf(DOCUMENT)))], [150103, true]);
+    assert.deepEqual([bytes.length, written.length], [150103, 150103]);
+
+    // The file was built before the codec routed a Harmony 300's volume to the TV key's device, `volumerouting.ts`:
+    // the KPN's, the Kodi's, the Switch's and the Sony's volume up, volume down and mute bound to the Denon's lists
+    // there and to the LG's now, and no other entry or byte apart. Neither run pressed a volume key in those modes.
+    const now = parse(bytes);
+    const then = parse(written);
+    const differing = keyMapDifferences(now, then);
+    assert.deepEqual(differing, volumeRerouted(devices(then).find((one) => one.name === 'Denon')!.group!, 4));
+    const apart = bytesApart(now, then);
+    assert.ok(apart > 0 && apart <= 2 * differing.length, `${apart} bytes apart`);
 
   });
 

@@ -46,6 +46,13 @@ export const IDENTIFIED: Readonly<Record<string, Readonly<Record<string, readonl
     'LG TV': ['LG', 'OLED65G26LA', 0], 'KPN DVR': ['KPN', 'TV6000COK', 0], 'Panasonic DVDR': ['Panasonic', 'DMR-E100H', 0],
     'Denon AV Receiver': ['Denon', 'AVR-X4800H', 0],
   },
+  // The Harmony 350 test record's two compiles once the Knoll left it and the Philips joined, `h350_stepped_config`
+  // and `h350_held_input_config`, which hold the same eight devices.
+  stepped: {
+    'LG TV': ['LG', 'OLED65G26LA', 0], Plasma: ['Panasonic', 'TX-P42GT30E', 0], Denon: ['Denon', 'AVR-X4800H', 0],
+    KPN: ['KPN', 'TV6000COK', 0], Kodi: ['Plex', 'Plex_Player', 0], Switch: ['Ligawo', '3090063', 0],
+    'Sony HT': ['Sony', 'DAV-C540', 0], 'Philips TV': ['Philips', '55POS9002', 0],
+  },
 };
 
 /** A record as its header, its own address zeroed, and each block's words: what it sends, wherever it sits. */

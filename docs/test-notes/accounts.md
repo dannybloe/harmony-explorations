@@ -189,6 +189,16 @@ the file held no activity until that was read off it: its Watch TV switches the 
 activity. Every reply and the compile are in the lab's `work/setups/h300-dvdr/`. Nothing was synced to a
 unit.
 
+**Then three writes around its activities, on 6 December 2026**, to read when the service sets the volume
+overrides in a device's mode map. **What was sent**: one `SaveActivities` saving Watch TV again unchanged, one
+`SaveActivities` adding a Watch DVD with the DVD recorder playing, the LG the display and the Denon the volume, and one
+`DeleteActivities` taking Watch DVD off again, each followed by the six reads. Nothing was compiled and nothing synced
+to a unit. **The record is left as it was before**: its four devices and Watch TV, the LG and the Denon in a pass
+through role each. No device's volume override moved in any of the four reads: the video recorder's and the DVD
+recorder's volume keys stay overridden to the TV key's mode, `reference/architectures/harmony-300-350/memory.md`.
+The steps, the reads and the writes' replies are in the lab's `work/setups/h300-volume-writes/`, and
+`noscreenrouting.test.ts` holds the reads.
+
 **Record 16321262, the Harmony 350's, holds eight devices and one activity, Watch TV**, since 27 November 2026. It
 held the eight devices of `packages/remote/setups/h350-test.json`, the 350's most, and that setup's one activity, TV
 kijken, until the lab's `work/setups/h350-stepped.setup.json` was put on it: the catalogue's Philips 55POS9002 as

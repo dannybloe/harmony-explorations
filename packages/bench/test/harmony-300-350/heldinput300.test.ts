@@ -11,8 +11,13 @@
  *
  * **What it measured, each against something independent of it.**
  *
- * 1. **The document built again here is the file the sync wrote**, byte for byte, at the moment its committed journal
- *    states.
+ * 1. **The document built again here is the file the sync wrote**, at the moment its committed journal states, but for
+ *    the volume keys of the four devices that are neither a television nor a receiver, the KPN, the Kodi, the Switch
+ *    and the Sony: the sync's build sent their
+ *    volume and mute to the Denon, as the codec then routed every model's, and a build now sends them to the LG on the
+ *    TV key, the Harmony 300's own routing, `VOLUME_ROUTING_BY_SKIN` in the codec, measured on Logitech's service after
+ *    this run. Twelve entries of four maps bound to other lists, the length the same. The run pressed no volume key,
+ *    so nothing below depends on them, and every other test here reads the file the sync wrote.
  * 2. **Every frame heard is a code that file stores, and each step is the family's walk of the file**, `filemodel.ts`,
  *    started as the firmware starts a configuration, with the start up event table's one raised entry: the first Off,
  *    the LG TV's power on; Watch TV, the Denon's power on, the Philips's power toggle, the Denon's CBL/SAT, then the
@@ -74,6 +79,7 @@ import type { Run } from '../../src/irsession.ts';
 import { codesOf, documentCodes, namesOf, type DefinedDocument } from '../irmonitor/documentcodes.ts';
 import { Remote, type Key, type Send } from './filemodel.ts';
 import { AS_STATED, sendsOf, type HeardSend } from './sends300.ts';
+import { bytesApart, keyMapDifferences, volumeRerouted } from './volumerouting.ts';
 
 const DOCUMENT = 'h300_held_input_document';
 const RUN = 'h300_held_input_run';
@@ -144,7 +150,7 @@ function groupOf(c: Container, label: string): number {
 
 }
 
-test('the document built again is the file the sync wrote, byte for byte, at the moment its journal states', lab.skipUnless(DOCUMENT), () => {
+test('the document built again is the file the sync wrote, at the moment its journal states, but for four devices\' volume keys, now the LG\'s on the TV key where the sync sent the Denon\'s', lab.skipUnless(DOCUMENT), () => {
 
   const stamp = /stamped (\S+)/.exec(journal())?.[1];
   assert.equal(stamp, '2026-11-28T10:04:38');
@@ -152,8 +158,17 @@ test('the document built again is the file the sync wrote, byte for byte, at the
   const built = buildFromRecipe(JSON.parse(text(DOCUMENT)), { builtAt: stamp });
   assert.equal(built.kind, 'configuration');
 
-  const bytes = (built as { bytes: Uint8Array }).bytes;
-  assert.deepEqual([bytes.length, Buffer.from(bytes).equals(Buffer.from(written()))], [149419, true]);
+  const ours = parse((built as { bytes: Uint8Array }).bytes);
+  const theirs = parse(written());
+  assert.deepEqual([ours.blob.length, theirs.blob.length], [theirs.blob.length, theirs.blob.length]);
+
+  // Volume up, volume down and mute on four maps, the KPN's, the Kodi's, the Switch's and the Sony's: the Denon's
+  // group in the file the sync wrote, the LG TV's on the TV key in the build now, and no other entry or byte apart.
+  assert.equal(groupOf(theirs, 'LG_TV'), 0);
+  const differing = keyMapDifferences(ours, theirs);
+  assert.deepEqual(differing, volumeRerouted(groupOf(theirs, 'Denon'), 4));
+  const apart = bytesApart(ours, theirs);
+  assert.ok(apart > 0 && apart <= 2 * differing.length, `${apart} bytes apart`);
 
 });
 

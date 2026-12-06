@@ -11,6 +11,7 @@
  */
 import type { HardKey } from '../../compose/devicemode.ts';
 import { DEVICE_KEY_SLOTS, type DeviceKey, type DeviceKeySlots } from '../../inventory/devicekeys.ts';
+import { ComposeError } from '../../shared/core.ts';
 
 /**
  * Which command each hard key takes in a device's own key map, the family's `deviceModeKeys`, `deviceModeLayout`
@@ -123,7 +124,8 @@ export const POWER_SCAN = 3;
 // makes and its compiler writes, copied so that a device composed here stores and binds what Logitech's compile of
 // the same setup does. The service states two of them itself: its mode maps of the test setup's eight devices, the
 // lab's `work/myharmony/responses/20261031-h350-setup_GetDeviceModeButtonMaps-all.json`, carry an override on the
-// keys a device's map borrows, `TvInput` to the TV key's mode and the volume keys to the receiver. What the service
+// keys a device's map borrows, `TvInput` to the TV key's mode and the volume keys to the receiver, where a Harmony
+// 300 record's give the volume keys to the TV key's mode, `VOLUME_ROUTING_BY_SKIN`. What the service
 // does for a setup it was never asked about is not read; the rules are what its compiles show, with their counts.
 // `packages/config/test/families/harmony-300-350/noscreenrouting.test.ts` holds each.
 
@@ -137,7 +139,7 @@ export const POWER_SCAN = 3;
  */
 export const INPUT_KEY = { scan: 35, prefer: ['InputNext', 'Input', 'Source'] } as const;
 
-/** Volume up, volume down and mute, which a device's map takes from the receiver where Logitech routes them. */
+/** Volume up, volume down and mute, which a device's map takes from another device where Logitech routes them. */
 export const VOLUME_SCANS: readonly number[] = [49, 52, 15];
 
 /**
@@ -224,38 +226,94 @@ export const DIGIT_COPIES_BY_TYPE: ReadonlyMap<number, boolean> = new Map([
   [4, false], [5, false], [7, false], [21, false], [22, false], [30, false],
 ]);
 
-/** A device of the account, as a setup names it and the catalogue types it. */
+/** A device of the account, as a setup names it, the catalogue types it and its device key holds it. */
 export interface AccountDevice {
   readonly name: string;
   readonly deviceType: number;
+  /**
+   * Whether the device is on the TV key's short press, infrared group 0, the device key the service calls the TV
+   * mode and the Harmony 300 routes volume to, `VOLUME_ROUTING_BY_SKIN`. False when not given.
+   */
+  readonly tvKey?: boolean;
 }
 
 /**
- * Whose volume and mute a device's map sends: its own if it is a television or a receiver, otherwise the first
- * receiver of the account, otherwise the first television, otherwise its own. In the account's order, which is the
- * setup's and the metadata archive's.
- *
- * **Measured**: all eight devices of Logitech's compile of the test setup, which the service's mode maps state as
- * overrides on the five that are neither (the Denon's own map naming the Denon), the KPN's map binding no mute,
- * which its service map gives no override either; and with no receiver, the television, on 9 of the 12 devices that
- * are neither on the other five current compiles. Of the three that disagree two keep their own, a QNAP media player
- * and a Marantz network receiver, both on compiles made for earlier owners, where a person may have used the
- * service's volume screen, which offers that choice per key; nothing in the files says. The third is a Harmony
- * 300's KPN, whose map binds no volume at all, for a reason no file states, `noscreenactivity.test.ts`.
- *
- * **Not every account's routing.** Logitech's compile of a Harmony 300 holding a receiver sends its video recorder's and
- * DVD recorder's volume and mute to the television, as the service's mode maps for that account say, an override to the
- * TV key's mode naming no device. That account's Watch TV names no volume device, each of its devices in the pass
- * through role Logitech's client gives a Harmony 300's, where the account above named the receiver; but the service kept
- * the receiver on that account's maps after its activity was replaced by one naming none, and when it sets the
- * overrides is not read, so no rule of the document's activities fits both, and this keeps the receiver,
- * `reference/architectures/harmony-300-350/memory.md`. A takeover states the keys it reads either way.
+ * Where a model sends the volume and mute of a device that is neither a television nor a receiver: to the account's
+ * receiver, or to the device on the TV key.
  */
-export function volumeSource(device: AccountDevice, account: readonly AccountDevice[]): string {
+export type VolumeRouting =
+  | 'receiver'
+  | 'tvKey';
+
+/**
+ * How each model routes a device's volume, by skin: the Harmony 350, skin 104, to the account's first receiver, and
+ * the European Harmony 300, skin 79, to the device on the TV key, whatever receiver the account holds.
+ *
+ * **Measured on Logitech's service**: on a Harmony 300 record holding a television on the TV key, a receiver, a video
+ * recorder and a DVD recorder, the service's mode maps give the two recorders' volume keys an override to the TV key's
+ * mode naming no device, the DVD recorder's set when it was added with the receiver already on the record; saving
+ * the activity again, saving a second activity naming the receiver as its volume device and removing that activity
+ * changed no device's override. On a Harmony 350 record every device that is not a television, the receiver's own
+ * map included, holds an override naming the receiver, whatever its activities name now. So the override is the
+ * product's rule per model, set when a device is added, and not something an activity sets.
+ *
+ * **Measured in configurations**: on every Logitech compile of the family the lab holds, the counts in
+ * `noscreenrouting.test.ts`. The one Harmony 300 compile with a receiver sends both recorders' volume to the
+ * television on the TV key, 2 of 2, where the receiver rule would name the receiver; the four Harmony 350 compiles
+ * with a receiver send every other device's volume to it, 18 of 18. Where the account holds no receiver the two
+ * rules name the same device on every compile read, the TV key's being the first television on each, so those
+ * compiles cannot tell the models apart and the 350's falls back to the first television, as before.
+ *
+ * A table by skin rather than a test of the skin, so `volumeSource` asks it a question. Skin 78, the Harmony 300's
+ * US printing, has no row: no configuration or record of it has been read, so it is refused rather than given the
+ * European printing's answer.
+ */
+export const VOLUME_ROUTING_BY_SKIN: Readonly<Record<number, VolumeRouting>> = {
+  104: 'receiver',
+  79: 'tvKey',
+};
+
+/**
+ * Whose volume and mute a device's map sends: its own if it is a television or a receiver; otherwise, as its model
+ * routes, `VOLUME_ROUTING_BY_SKIN`, the account's first receiver, else its first television, on the Harmony 350, or
+ * the device on the TV key on the Harmony 300; otherwise its own. In the account's order, which is the setup's and
+ * the metadata archive's. Refuses a skin the table has no row for.
+ *
+ * **Measured** on all eleven of Logitech's compiles of the family the lab holds, `noscreenrouting.test.ts`: all
+ * eight devices of the test setup's compile, which the service's mode maps state as overrides on the five that are
+ * neither (the Denon's own map naming the Denon), the KPN's map binding no mute, which its service map gives no
+ * override either; the Harmony 300's receiver compile, where the routing to the TV key decides; and with no
+ * receiver, the television, which is the TV key's device too. Three devices keep their own on those compiles, a
+ * QNAP media player and a Marantz network receiver, both on compiles made for earlier owners, where a person may
+ * have used the service's volume screen, which offers that choice per key, and nothing in the files says; and a
+ * Harmony 300's KPN, whose map binds no volume at all, for a reason no file states, `noscreenactivity.test.ts`.
+ *
+ * This named the first receiver on every model<!--superseded--> until Logitech's service was measured around an
+ * activity's saves on a Harmony 300 record holding a receiver, `reference/architectures/harmony-300-350/memory.md`.
+ */
+export function volumeSource(
+  device: AccountDevice,
+  account: readonly AccountDevice[],
+  skin: number,
+): string {
+
   if (device.deviceType === TELEVISION_TYPE || device.deviceType === RECEIVER_TYPE) return device.name;
+
+  const routing = VOLUME_ROUTING_BY_SKIN[skin];
+  if (routing === undefined) {
+    throw new ComposeError(`no configuration of skin ${skin} has been read, so how it routes a device's volume is not `
+      + `known; the skins measured are ${Object.keys(VOLUME_ROUTING_BY_SKIN).join(' and ')}`);
+  }
+
+  // The Harmony 300: the TV key's device, whichever device that is, and the device's own where the key holds none.
+  if (routing === 'tvKey') return account.find((one) => one.tvKey === true)?.name ?? device.name;
+
+  // The Harmony 350: the first receiver, else the first television, else the device's own.
   const receiver = account.find((one) => one.deviceType === RECEIVER_TYPE);
   if (receiver !== undefined) return receiver.name;
+
   return account.find((one) => one.deviceType === TELEVISION_TYPE)?.name ?? device.name;
+
 }
 
 /**

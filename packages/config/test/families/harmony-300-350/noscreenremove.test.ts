@@ -87,9 +87,12 @@ const LONG = [
   { manufacturer: 'Sony', model: 'DAV-C540', name: 'Sony HT', place: 3 },
 ] as const;
 
-/** The test setup's account as `volumeSource` asks about it, in the metadata archive's order, each type the catalogue's. */
+/**
+ * The test setup's account as `volumeSource` asks about it, in the metadata archive's order, each type the catalogue's,
+ * the LG on the TV key.
+ */
 const SETUP_ACCOUNT: readonly AccountDevice[] = [
-  { name: 'LG TV', deviceType: 1 }, { name: 'Plasma', deviceType: 1 }, { name: 'Denon', deviceType: 5 },
+  { name: 'LG TV', deviceType: 1, tvKey: true }, { name: 'Plasma', deviceType: 1 }, { name: 'Denon', deviceType: 5 },
   { name: 'KPN', deviceType: 18 }, { name: 'Kodi', deviceType: 35 }, { name: 'Switch', deviceType: 30 },
   { name: 'Sony HT', deviceType: 22 }, { name: 'Knoll', deviceType: 7 },
 ];
@@ -118,8 +121,15 @@ function round(file: keyof typeof COMPILES, one: (typeof LONG)[number]): Case {
   const removed = withoutNoScreenDevice(theirs, one.name);
   const without = parse(removed.bytes);
   const deviceType = catalogueDevicePlan(without, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: one.manufacturer, model: one.model, label: 'X', full: true }).entry.deviceType;
+  // The model's routing by the compile's own skin, the Harmony 350's.
+  const skin = (without.versionWord ?? 0) & 0xff;
+  const volumeFrom = volumeSource(
+    { name: one.name, deviceType },
+    SETUP_ACCOUNT,
+    skin,
+  );
   const out = composeNoScreenDevice(without, archiveAt(IR_ARCHIVE_SAMPLE!), {
-    ...one, press: 'long', volumeFrom: volumeSource({ name: one.name, deviceType }, SETUP_ACCOUNT),
+    ...one, press: 'long', volumeFrom,
   });
   const made = { theirs, removed, without, out, ours: parse(out.bytes) };
   memo.set(key, made);
