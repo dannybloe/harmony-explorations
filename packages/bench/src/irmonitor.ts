@@ -22,11 +22,13 @@
  *
  * **Two shapes of broken frame arrive from that family.** A frame whose start the receiver reports run
  * together, its first flash long and its first pause short by the same amount, or its first flashes
- * heard as one of 1 to 3 ms, is not named, rightly: the durations are not the record's. The correction
+ * heard as one of 1 to 3 ms, is not named whole: the durations are not the record's. The correction
  * moves where that starts: a flash and the pause after it shifted together by up to 295 microseconds are
  * now named, where 250 was the limit before, as 11 frames in the logs were, each the code the rest of its
  * press was; a start run together further than that, as most of those the notes count were, by about 300 to 500,
- * is still not named. A frame whose
+ * is not named whole. **Such a frame is named by its tail instead**, `sameTail`, and marked so, `HeardFrame.byTail`,
+ * where its durations after the start are the record's and its start lasts as long as the record's; this said
+ * such a frame was not named at all until that rule was added. A frame whose
  * flashes fade, heard mostly 34 to 160 microseconds long from some flash on, is not named either, unless
  * only its last flash faded: a flash heard at 144 against a stored 325 is inside the tolerance, so such
  * a frame is named whole, as 3 of the box's own remote's 169 frames in the learn steps were. No frame
@@ -309,18 +311,132 @@ export function sameFrame(
 
 }
 
-/** Each heard duration against the stored one at the same position, for the comparison panel. */
+/**
+ * How far a run together head may last from the part of the record it stands for, `sameTail`: the tolerance's
+ * floor, as for one duration, since the head's length is measured between two edges as a duration is, the frame's
+ * start and the leading edge of the tail's first flash, and the edges the receiver merged inside it drop out.
+ *
+ * **Why not the tolerance's quarter.** A head can be thirty durations long, and a quarter of its sum is then
+ * milliseconds: over the 92 monitor logs in the lab's `reads/`, 19148 frames held against the bench's configurations
+ * and Harmony Touch sets, a quarter named 72 frames by their tail. Six were NEC frames whose broken start of 20 to 30
+ * durations lasted 0.3 to 4.9 ms off the record's, five of them named as a television's code and the KPN box's at
+ * once, and the KPN box's power code was named as a second code of the box's as well, one whose record is two
+ * durations shorter, in each of the five configurations that hold the power code. With this floor and the run
+ * together condition, 66, as `sameTail` says.
+ */
+export const HEAD_TOLERANCE_US = 250;
+
+/**
+ * Whether a heard frame is a stored one whose start the receiver ran together, matched by its tail: how many
+ * heard durations make up that run together start, or undefined where the frame is not the stored one so.
+ *
+ * **The shape it names.** The KPN box's 56 kHz frames arrive with their opening flashes and pauses heard as
+ * fewer, longer ones while every duration after that start is the record's: in section 303's frames of this shape
+ * the first flash was heard 0.6 to 5.3 ms long, where the record has 0.33 or 0.65. In both runs of the Harmony 600's
+ * bench test of the box's power on delay, section 303 of `docs/findings.md`, one of the two frames measured came that
+ * way, the box's next command in the first and its power code in the second, and the page named neither, so the
+ * section identified them by their place in the run.
+ * Such a frame holds as many durations as the record or fewer, and no tolerance can name it whole.
+ *
+ * **The rule.** The tail is the heard frame's durations, counted back from its end, that are each the record's at
+ * the same place from its end, within the tolerance and corrected for the carrier as `sameFrame` corrects them, as
+ * far back as they go and starting on a flash; it holds more than half of the record's durations. The head is what
+ * comes before it, a flash and a pause at the least. The head lasts as long as the part of the record it stands for,
+ * within `HEAD_TOLERANCE_US`, and its flashes together last longer than the record's flashes there, which is what
+ * running together is: light heard where the record has a pause. The head is never grown into durations that match,
+ * since their small biases, each inside the tolerance, would add up and could pull a start that lasts otherwise
+ * within the limit: over twelve durations of the KPN box's frames, heard with the family's median bias and
+ * corrected, they come to 180. In section 303's five frames of this shape the head came within 6 to 97
+ * microseconds of the record's over 0.85 to 5.5 ms, since the durations the receiver ran together still took the time
+ * the remote sent them in.
+ *
+ * **Why each condition.** The half: a record's opening durations are what its family's codes share, so a short tail
+ * holds little of what tells two codes apart. The run together condition: without it a Denon frame that lost a
+ * flash in its middle, light missing rather than added, is named by its tail as six of the Denon's codes at once in
+ * one configuration. Over the monitor logs of `HEAD_TOLERANCE_US` the rule names 66 frames nothing named whole,
+ * every one of the KPN box's 56 kHz family and each as the code the frames around it are named, its press or its
+ * repeats, with heads 163 microseconds short to 30 long of the record's.
+ *
+ * **What it is not.** `CodeBook.matchTail` asks it only of a frame nothing matches whole, so a whole match is
+ * unchanged and stays the only kind of match a frame can have when one exists. A frame whose flashes fade towards
+ * its end, the other shape the header describes, has a whole start and a broken tail, and stays unnamed, as does a
+ * frame broken in its middle and one that lost its start with no head standing for it.
+ */
+export function sameTail(
+  stored: readonly Pulse[],
+  heard: readonly Pulse[],
+  carrierHz?: number,
+): number | undefined {
+
+  // A trailing space is not part of what the receiver reports, as in `sameFrame`.
+  const s = stored[stored.length - 1]?.mark === false ? stored.slice(0, -1) : stored;
+  const h = heard[heard.length - 1]?.mark === false ? heard.slice(0, -1) : heard;
+  const shift = s.length - h.length;
+
+  if (shift < 0 || h[0]?.mark !== true || s[0]?.mark !== true) return undefined;
+
+  const matches = (one: Pulse, at: number): boolean => {
+
+    const want = s[at]!;
+
+    return want.mark === one.mark && withinTolerance(want.us, correctedDuration(one, carrierHz));
+
+  };
+
+  // The head is where the record stops: the tail is every duration from the last flash back that matches its place in
+  // the record, counted from the end, and the head everything before it. It is never grown past that, since a head
+  // that took in durations which match would let their small biases, each inside the tolerance, add up and pull a
+  // start that lasts otherwise within `HEAD_TOLERANCE_US`.
+  let head = h.length;
+
+  while (head > 0 && matches(h[head - 1]!, shift + head - 1)) head -= 1;
+
+  // The tail starts on a flash, so a pause that matches at its front goes back to the head.
+  if (head % 2 === 1) head += 1;
+
+  head = Math.max(head, 2);
+
+  if (2 * (h.length - head) <= s.length) return undefined;
+
+  const heardHead = h.slice(0, head);
+  const storedHead = s.slice(0, shift + head);
+  const total = (frame: readonly Pulse[], heardSo: boolean) => frame.reduce(
+    (sum, one) => sum + (heardSo ? correctedDuration(one, carrierHz) : one.us),
+    0,
+  );
+  const flashes = (frame: readonly Pulse[]) => frame.filter((one) => one.mark);
+  const lasts = Math.abs(total(heardHead, true) - total(storedHead, false)) <= HEAD_TOLERANCE_US;
+  const runTogether = total(flashes(heardHead), true) > total(flashes(storedHead), false);
+
+  return lasts && runTogether ? head : undefined;
+
+}
+
+/**
+ * Each heard duration against the stored one at the same position, for the comparison panel.
+ *
+ * For a frame matched by its tail, `sameTail`, the stored frame is aligned at its end: `stored` starts where the
+ * heard frame's first duration stands in it, so position i holds what the heard duration i is held to, and the
+ * durations of the run together head are out of tolerance by definition.
+ */
 function compareWith(
   stored: readonly Pulse[] | undefined,
   heard: readonly Pulse[],
   carrierHz: number | undefined,
+  byTail = false,
 ): { stored: Pulse[]; within: boolean[] } | undefined {
   if (stored === undefined) return undefined;
+  const lastIsSpace = (frame: readonly Pulse[]) => frame[frame.length - 1]?.mark === false;
+  const storedLength = stored.length - (lastIsSpace(stored) ? 1 : 0);
+  const heardLength = heard.length - (lastIsSpace(heard) ? 1 : 0);
+  const aligned = byTail ? stored.slice(Math.max(0, storedLength - heardLength)) : [...stored];
+  const head = byTail ? sameTail(stored, heard, carrierHz) ?? 0 : 0;
   return {
-    stored: [...stored],
+    stored: aligned,
     within: heard.map((one, i) => {
-      const s = stored[i];
-      return s !== undefined
+      const s = aligned[i];
+      return i >= head
+        && s !== undefined
         && s.mark === one.mark
         && withinTolerance(s.us, correctedDuration(one, carrierHz));
     }),
@@ -621,6 +737,30 @@ export class CodeBook implements FrameBook {
     return out;
   }
 
+  /**
+   * Every bench device a heard frame is by its tail, its start run together, `sameTail`; one entry per device and
+   * code, as `match`. Empty for a frame `match` names, so a whole match is never joined or replaced by one by the
+   * tail: the monitor asks this only when `match` found nothing, and so does this.
+   */
+  matchTail(heard: readonly Pulse[]): KnownCode[] {
+
+    if (this.match(heard).length > 0) return [];
+
+    const out: KnownCode[] = [];
+    const seen = new Set<string>();
+
+    for (const one of this.frames) {
+      if (sameTail(one.stored, heard, one.carrierHz) === undefined) continue;
+      const key = `${one.config}/${one.group}/${one.code}/${one.repeat}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(one);
+    }
+
+    return out;
+
+  }
+
   /** What the catalogue calls a number anywhere, for a frame no bench remote holds. */
   guess(key: string): CatalogueGuess[] {
     if (this.index === undefined || this.archive === undefined) return [];
@@ -679,6 +819,13 @@ export interface HeardFrame {
    */
   readonly unreadable: boolean;
   /**
+   * True where `matches` holds what the frame is by its tail alone, its start run together by the receiver,
+   * `sameTail`: no stored frame matched it whole. A run keeps the frame with this, so its report can tell such a
+   * press from one matched whole. False for a whole match, a repeat named by its press and an unnamed frame;
+   * absent in a log written before tail matching, where every match is whole.
+   */
+  readonly byTail?: boolean;
+  /**
    * The heard durations against the first match's stored ones, each with whether it is within the
    * tolerance, so the page highlights what this module decided rather than deciding again.
    */
@@ -702,6 +849,8 @@ export type MonitorEvent =
  */
 export interface FrameBook {
   match(heard: readonly Pulse[]): KnownCode[];
+  /** Which stored frames a heard one is by its tail, asked only where `match` found none; a book may offer none. */
+  matchTail?(heard: readonly Pulse[]): KnownCode[];
   guess(key: string): CatalogueGuess[];
 }
 
@@ -816,6 +965,10 @@ export class IrMonitor {
     const book = this.book();
     const decoded = frameNumber(read.pulses);
     let matches = book.match(read.pulses);
+    // Only a frame nothing matches whole is matched by its tail, so a whole match is never loosened.
+    const tail = matches.length === 0 ? book.matchTail?.(read.pulses) ?? [] : [];
+    let byTail = tail.length > 0;
+    if (byTail) matches = tail;
     const seq = (this.seq += 1);
     // The first gap the tool prints is the time since it started, not a silence between frames.
     const gapUs = seq === 1 ? undefined : this.pendingGap;
@@ -830,6 +983,8 @@ export class IrMonitor {
       if (same.length > 0 || (decoded !== undefined && decoded.key === press.number)) {
         repeatOf = press.seq;
         matches = same.length > 0 ? same : press.matches;
+        // Named by its press rather than by its own tail when none of its tail matches is a code of the press.
+        byTail = byTail && same.length > 0;
       }
     }
     const frame: HeardFrame = {
@@ -844,7 +999,13 @@ export class IrMonitor {
       repeatOf,
       bare: repeatOf === undefined && matches.length > 0 && !matches.some((one) => one.opening),
       unreadable: repeatOf === undefined && matches.length === 0 && decoded === undefined,
-      compare: compareWith(matches[0]?.stored, read.pulses, matches[0]?.carrierHz),
+      byTail,
+      compare: compareWith(
+        matches[0]?.stored,
+        read.pulses,
+        matches[0]?.carrierHz,
+        byTail,
+      ),
     };
     if (repeatOf === undefined) this.press = frame;
     this.pendingGap = undefined;

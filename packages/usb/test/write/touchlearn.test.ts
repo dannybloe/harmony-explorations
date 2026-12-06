@@ -248,6 +248,13 @@ test('the stop waits for the ten reports of the read, as the client\'s read take
 
 });
 
+/**
+ * Both sessions run on `spreadOut`'s clock, which moves a step each time the session reads it, so the wait of
+ * `QUICK` is counted in the session's own steps rather than in milliseconds. On the wall clock the control's eleven
+ * reports had to arrive inside 40 milliseconds, which they did alone and did not always during a whole run of the
+ * suite, the machine loaded; on this clock the case and its control wait exactly as long, whatever the load, and
+ * differ only in the reports delivered.
+ */
 test('fewer than ten reports by the end of the wait is a wait run out: the stop and the close follow, and what came is kept', async () => {
 
   const steps: string[] = [];
@@ -255,6 +262,7 @@ test('fewer than ten reports by the end of the wait is a wait run out: the stop 
   const short = spreadOut(fake, 0, 5);
   const session = await runLearnSession(short.transport, {
     ...QUICK,
+    now: short.now,
     dialect: touchLearnDialect(),
     onStep: (step: string) => steps.push(step),
   });
@@ -265,17 +273,19 @@ test('fewer than ten reports by the end of the wait is a wait run out: the stop 
   assert.deepEqual(commands(fake.writes), [FILE_OPEN, FILE_READ, FILE_DEVCTRL, FILE_CLOSE]);
   assert.ok(!steps.includes('heard'), 'the five never made the read\'s ten');
 
-  // The control: all eleven delivered, the ten are heard before the wait runs out.
+  // The control: all eleven delivered, on the same clock and with the same wait, the ten are heard before it runs out.
   const whole: string[] = [];
   const all = fileLearner({ touch: true, heard: PRESSED });
-
-  await runLearnSession(all.channel, {
+  const every = spreadOut(all, 0);
+  const control = await runLearnSession(every.transport, {
     ...QUICK,
+    now: every.now,
     dialect: touchLearnDialect(),
     onStep: (step: string) => whole.push(step),
   });
 
   assert.ok(whole.includes('heard'));
+  assert.equal(control.reports.length, 11);
 
 });
 

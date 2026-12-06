@@ -168,6 +168,8 @@ function showFacts(press) {
     ['bits', frame.bits === undefined ? '' : String(frame.bits)],
     ['frame length', ms(frame.pulses.reduce((n, one) => n + one.us, 0))],
     ['durations', String(frame.pulses.length)],
+    // By its tail where the receiver ran the frame's start together and only the rest is the stored code's.
+    ['matched', frame.matches.length === 0 ? '' : frame.byTail === true ? 'by its tail' : 'whole'],
     ['within tolerance', frame.compare === undefined ? 'nothing stored to compare' : `${good} of ${within.length}`,
       frame.compare !== undefined && good < within.length],
   ];

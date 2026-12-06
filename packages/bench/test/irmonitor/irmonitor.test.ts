@@ -34,6 +34,7 @@ import {
   CodeBook,
   correctedDuration,
   frameNumber,
+  HEAD_TOLERANCE_US,
   HIGH_CARRIER_BIAS,
   knownCodeset,
   framesOfTrain,
@@ -43,6 +44,7 @@ import {
   receiverBias,
   REPEAT_WINDOW_US,
   sameFrame,
+  sameTail,
   withinTolerance,
   type FrameBook,
   type HeardFrame,
@@ -50,6 +52,7 @@ import {
   type LineSource,
   type MonitorEvent,
 } from '../../src/irmonitor.ts';
+import { judge, type RunStep } from '../../src/irsession.ts';
 
 /** An NEC frame as the receiver prints it: a 9 ms flash, a 4.5 ms pause, 32 bits and a closing flash. */
 function necLine(bits: string, bias = 0): string {
@@ -467,3 +470,304 @@ test('the bench codeset table is what the whole archive pass identifies for ever
     assert.deepEqual([...BENCH_CODESETS.keys()].filter((key) => !used.has(key)), unnamed);
   });
 
+/**
+ * A frame of the KPN box's 56 kHz family whose start the receiver ran together, as section 303 of
+ * `docs/findings.md` met it: the first three durations, a flash, a pause and a flash, heard as one flash `by`
+ * microseconds longer than the three, and the pause after them `by` shorter, so the start lasts as long as the
+ * record's; every duration after it heard with the family's median bias. Two durations short of the record.
+ */
+function runTogether(stored: readonly Pulse[], by: number, flashUs?: number): Pulse[] {
+
+  const merged = stored[0]!.us + stored[1]!.us + stored[2]!.us + by;
+  const head = flashUs ?? merged;
+
+  return [
+    { mark: true, us: head },
+    { mark: false, us: stored[3]!.us - by + (merged - head) },
+    ...heardAs(stored).slice(4),
+  ];
+
+}
+
+/** A code book of stored KPN frames at the family's carrier, matching as `CodeBook` does, whole and by the tail. */
+class KpnBook implements FrameBook {
+
+  private readonly frames: KnownCode[];
+
+  constructor(stored: ReadonlyMap<number, Pulse[]>) {
+    this.frames = [...stored].map(([code, frame]) => ({
+      config: 'bench_remote',
+      device: 'KPN',
+      group: 3,
+      code,
+      command: undefined,
+      repeat: false,
+      opening: true,
+      stored: frame,
+      carrierHz: KPN_HZ,
+    }));
+  }
+
+  match(heard: readonly Pulse[]): KnownCode[] {
+    return this.frames.filter((one) => sameFrame(one.stored, heard, one.carrierHz));
+  }
+
+  matchTail(heard: readonly Pulse[]): KnownCode[] {
+
+    if (this.match(heard).length > 0) return [];
+
+    return this.frames.filter((one) => sameTail(one.stored, heard, one.carrierHz) !== undefined);
+
+  }
+
+  guess(): { name: string; codesets: number }[] {
+    return [];
+  }
+
+}
+
+function kpnMonitor(book: FrameBook): { source: HandSource; frames: HeardFrame[] } {
+
+  const source = new HandSource();
+  const m = new IrMonitor(
+    source,
+    () => book,
+    () => new Date('2026-10-01T09:36:00.000Z'),
+    undefined,
+  );
+  const frames: HeardFrame[] = [];
+
+  m.subscribe((event: MonitorEvent) => {
+    if (event.type === 'frame') frames.push(event.frame);
+  });
+  m.start();
+
+  return { source, frames };
+
+}
+
+const lineOf = (pulses: readonly Pulse[]): string => pulses
+  .map((one) => `${one.mark ? '+' : '-'}${one.us}`)
+  .join(' ');
+
+test('a 56 kHz frame whose start the receiver ran together is named by its tail, and marked so', () => {
+
+  const stored = kpnPulses(KPN_CHANNEL_UP);
+  const heard = runTogether(stored, 300);
+
+  // Nothing names it whole: it is two durations short of the record.
+  assert.equal(sameFrame(stored, heard, KPN_HZ), false);
+  assert.equal(sameTail(stored, heard, KPN_HZ), 2, 'a head of one flash and one pause');
+
+  const { source, frames } = kpnMonitor(new KpnBook(new Map([[49, stored]])));
+
+  source.feed('+1000000');
+  source.feed(lineOf(heard));
+  source.feed('+1000000');
+  source.feed(lineOf(heardAs(stored)));
+
+  const [byTail, whole] = frames as [HeardFrame, HeardFrame];
+
+  assert.deepEqual(byTail.matches.map((one) => one.code), [49]);
+  assert.equal(byTail.byTail, true);
+  assert.equal(byTail.unreadable, false);
+  assert.equal(byTail.bare, false);
+
+  // The comparison holds the stored frame aligned at its end: the run together head out of tolerance, the rest in.
+  assert.equal(byTail.compare?.stored.length, heard.length);
+  assert.deepEqual(byTail.compare?.within.map((ok, at) => [at, ok]).filter(([, ok]) => !ok), [[0, false], [1, false]]);
+
+  // The control: the same record heard whole is matched whole, and not marked.
+  assert.deepEqual(whole.matches.map((one) => one.code), [49]);
+  assert.equal(whole.byTail, false);
+  assert.ok(whole.compare?.within.every(Boolean));
+
+});
+
+test('a frame matched whole is never matched by its tail, though the tail rule alone would take it', () => {
+
+  const stored = kpnPulses(KPN_CHANNEL_UP);
+  const book = new KpnBook(new Map([[49, stored]]));
+  const whole = heardAs(stored);
+
+  // The receiver's bias makes a whole frame's first flash longer than the record's, so the rule on its own names it
+  // with a head of two: what keeps the whole match whole is that the tail is asked only where nothing matched whole.
+  assert.equal(sameTail(stored, whole, KPN_HZ), 2);
+  assert.deepEqual(book.matchTail(whole), []);
+  assert.deepEqual(book.match(whole).map((one) => one.code), [49]);
+
+});
+
+test('a run together frame whose tail is another code\'s, or whose start lasts otherwise, or loses light, stays unnamed', () => {
+
+  const channelUp = kpnPulses(KPN_CHANNEL_UP);
+  const other = kpnPulses(KPN_OTHER);
+  const book = new KpnBook(new Map([[49, channelUp]]));
+
+  // The tail of the box's closest other code, which differs from Channel Up only past the start.
+  const otherTail = runTogether(other, 300);
+
+  assert.equal(sameTail(other, otherTail, KPN_HZ), 2, 'it is that code by its tail');
+  assert.equal(sameTail(channelUp, otherTail, KPN_HZ), undefined);
+
+  // The start lasting 400 microseconds longer than the record's, the merged flash heard that much longer.
+  const longer = runTogether(channelUp, 300);
+
+  longer[0] = { mark: true, us: longer[0]!.us + 400 };
+  assert.equal(sameTail(channelUp, longer, KPN_HZ), undefined);
+
+  // The limit: within `HEAD_TOLERANCE_US` of the record's, after the correction, and not past it.
+  const lasting = (extra: number): Pulse[] => {
+
+    const heard = runTogether(channelUp, 300);
+    heard[0] = { mark: true, us: heard[0]!.us + extra };
+
+    return heard;
+
+  };
+  const corrected = (heard: readonly Pulse[]): number => correctedDuration(heard[0]!, KPN_HZ)
+    + correctedDuration(heard[1]!, KPN_HZ);
+  const recorded = channelUp
+    .slice(0, 4)
+    .reduce((sum, one) => sum + one.us, 0);
+  const extra = HEAD_TOLERANCE_US - (corrected(lasting(0)) - recorded);
+
+  assert.notEqual(sameTail(channelUp, lasting(extra), KPN_HZ), undefined);
+  assert.equal(sameTail(channelUp, lasting(extra + 1), KPN_HZ), undefined);
+
+  // Light lost rather than added: the same start's time, its flash heard at 100 and the pause after it the rest.
+  const dimmed = runTogether(channelUp, 300, 100);
+
+  assert.equal(sameTail(channelUp, dimmed, KPN_HZ), undefined);
+
+  // Through the monitor, none of the three is named, and none is marked.
+  const { source, frames } = kpnMonitor(book);
+
+  for (const heard of [otherTail, longer, dimmed]) {
+    source.feed('+1000000');
+    source.feed(lineOf(heard));
+  }
+
+  assert.deepEqual(frames.map((one) => [one.matches.length, one.byTail]), [[0, false], [0, false], [0, false]]);
+
+});
+
+/**
+ * The two runs of section 303 of `docs/findings.md`, the Harmony 600's bench test of the KPN box's power on delay,
+ * as the monitor heard them: each run's frames fed again, line by line, to a monitor whose book is the configuration
+ * the 600 held, `h600_config`, and each run's step judged again with the frames the monitor names now.
+ *
+ * In each run one of the two frames the section measured came with its start run together, the box's next command,
+ * code 41, in the run before the raise and its power code, code 35, in the run after it, and the run file judged
+ * that code "heard 0 of 1". Named by its tail, each is the code the section identified by its place in the run, and
+ * the step's three expectations hold, the one so named marked as matched by its tail. The frames that follow the
+ * power code within the repeat window, run together as well, are named its trailing frame and attached to it.
+ *
+ * **The controls**: every frame something matches whole is matched whole and not marked, and the frames whose start
+ * is whole and whose flashes fade towards the end, or which are broken through, stay unnamed. **What it does not
+ * show**: why the receiver runs a start together, which the Flirc's firmware holds.
+ */
+test('the frames of section 303 whose start the receiver ran together are named by their tail, and the runs\' steps hold',
+  skipUnless('h600_config', 'h600_delay_ir_before', 'h600_delay_ir_after', 'h600_delay_ir_monitor_before', 'h600_delay_ir_monitor_after'),
+  () => {
+
+    const book = new CodeBook(require_, ['h600_config']);
+
+    const replay = (runName: string, logName: string) => {
+
+      const run = JSON.parse(new TextDecoder().decode(require_(runName))) as { steps: RunStep[] };
+      const last = Math.max(...run.steps.flatMap((step) => step.presses.map((press) => press.frame.seq)));
+      const { source, frames } = kpnMonitor(book);
+
+      // The log's lines as the listener printed them, the silence before each frame and then the frame, up to the
+      // last frame the run kept; the log goes on with later sessions.
+      for (const line of new TextDecoder().decode(require_(logName)).trim().split('\n')) {
+
+        const logged = JSON.parse(line) as { type?: string; seq: number; gapUs?: number; pulses: Pulse[] };
+
+        if (logged.type === 'other' || logged.seq > last) continue;
+
+        if (logged.gapUs !== undefined) source.feed(`+${logged.gapUs}`);
+
+        source.feed(lineOf(logged.pulses));
+
+      }
+
+      // A press keeps the frame the run kept unless the monitor names it by its tail now: the run's frames carry the
+      // catalogue's command names, which a book of one configuration and no archive does not, and a frame matched
+      // whole is matched as it was, which the controls below hold.
+      const bySeq = new Map(frames.map((frame) => [frame.seq, frame]));
+      const step = run.steps[1]!;
+      const presses = step.presses.map((press) => {
+
+        const now = bySeq.get(press.frame.seq)!;
+
+        return {
+          ...press,
+          frame: now.byTail === true ? now : press.frame,
+        };
+
+      });
+
+      return { frames, step, presses };
+
+    };
+
+    const codes = (frame: HeardFrame): string[] => [...new Set(frame.matches.map((one) => `${one.code} ${one.opening ? 'opening' : 'trailing'}`))];
+    const before = replay('h600_delay_ir_before', 'h600_delay_ir_monitor_before');
+    const after = replay('h600_delay_ir_after', 'h600_delay_ir_monitor_after');
+
+    assert.deepEqual([before.frames.length, after.frames.length], [23, 29]);
+
+    // Which frames are named by their tail, and which nothing names, in each run.
+    const seqs = (frames: HeardFrame[], which: (frame: HeardFrame) => boolean) => frames
+      .filter(which)
+      .map((frame) => frame.seq);
+
+    assert.deepEqual(seqs(before.frames, (frame) => frame.byTail === true), [12]);
+    assert.deepEqual(seqs(after.frames, (frame) => frame.byTail === true), [1, 2, 3, 4]);
+    assert.deepEqual(seqs(before.frames, (frame) => frame.unreadable), [14, 15]);
+    assert.deepEqual(seqs(after.frames, (frame) => frame.unreadable), [28, 29]);
+
+    // The frames section 303 measured: code 41's in the run before, by its tail, as code 3 too, whose frames are the
+    // same; code 35's in the run after, by its tail, and the three after it its repeats, code 35's trailing frame.
+    const at = (frames: HeardFrame[], seq: number): HeardFrame => frames.find((frame) => frame.seq === seq)!;
+
+    assert.deepEqual(codes(at(before.frames, 12)), ['3 opening', '41 opening']);
+    assert.deepEqual(codes(at(after.frames, 1)), ['35 opening']);
+    assert.deepEqual([2, 3, 4].map((seq) => [at(after.frames, seq).repeatOf, codes(at(after.frames, seq))]), [
+      [1, ['35 trailing']],
+      [1, ['35 trailing']],
+      [1, ['35 trailing']],
+    ]);
+
+    // The controls: the other frame measured in each run, matched whole, and every frame something matches whole
+    // matched so, unmarked.
+    assert.deepEqual([codes(at(before.frames, 1)), at(before.frames, 1).byTail], [['35 opening'], false]);
+    assert.deepEqual([codes(at(after.frames, 12)), at(after.frames, 12).byTail], [['3 opening', '41 opening'], false]);
+
+    for (const frame of [...before.frames, ...after.frames]) {
+      if (book.match(frame.pulses).length > 0) assert.equal(frame.byTail, false, `frame ${frame.seq}`);
+    }
+
+    // And the book itself offers no tail match for a frame it matches whole, whoever asks.
+    assert.deepEqual(book.matchTail(at(before.frames, 1).pulses), []);
+
+    // The steps judged again: the run files said "heard 0 of 1" for the frame run together, and now all three hold.
+    const verdicts = (replayed: typeof before) => judge({ expect: replayed.step.expect, presses: replayed.presses })
+      .map((verdict) => [verdict.expected, verdict.ok, verdict.detail.replace(/heard at [0-9.]+ s/, 'heard')]);
+
+    assert.deepEqual(before.step.verdicts.map((verdict) => verdict.ok), [true, true, false]);
+    assert.deepEqual(after.step.verdicts.map((verdict) => verdict.ok), [false, true, true]);
+    assert.deepEqual(verdicts(before), [
+      ['kpn · code 35 of h600_config', true, 'heard'],
+      ['tv · PowerOn', true, 'heard'],
+      ['kpn · code 41 of h600_config', true, 'heard, matched by its tail'],
+    ]);
+    assert.deepEqual(verdicts(after), [
+      ['kpn · code 35 of h600_config', true, 'heard, matched by its tail'],
+      ['tv · PowerOn', true, 'heard'],
+      ['kpn · code 41 of h600_config', true, 'heard'],
+    ]);
+
+  });

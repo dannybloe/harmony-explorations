@@ -329,9 +329,13 @@ built files, are the folder's `README.md`.
 The infrared monitor ran throughout, `reads/20261204T1218Z-ir-monitor.jsonl`, the session's entries from
 2026-12-06T18; the bench kept no run file per step for these tests. Read afterwards, around All Off in step 9 it holds nine frames
 the monitor could not read at 18:46:46 to 18:46:48, then the Denon's power off at 18:46:48 and the Switch's power off at
-18:46:50; no LG TV or KPN code is named there. Whether the nine are the LG TV's and the KPN's power codes the receiver
-did not take whole is not settled, and why the Switch was sent a power off, which the prediction did not name, is not
-looked into.
+18:46:50; no LG TV or KPN code is named there. Read again with the monitor's tail match, which names a frame
+whose start the receiver ran together, none of the nine is named: the first has an NEC shape, which fits the LG TV, with
+its header heard as six flashes and broken pauses in its middle; the next seven have the Panasonic shape, the nearest
+code of the build the Plasma's, with short flashes and split pauses all through; the ninth is a Denon frame that lost
+flashes in its middle. So the frames were damaged throughout, not only at their start, and what was sent there is not
+settled; why the Switch, and perhaps the Plasma, was sent a power off, which the prediction did not name, is not looked
+into.
 
 **Settled on this unit**: on 2.8 the firmware arms the tilt switch at a start and the arm survives on the cable; with
 the setting off the arm was used up, by the reading on the first edge, and the remote never woke on a pick up, and with

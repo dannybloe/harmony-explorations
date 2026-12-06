@@ -999,6 +999,14 @@ three heard in November with no run beside them; each is the code the rest of it
 was named, the same code as the frame beside it. No frame is named as two codes before or after. Every replayed run test
 of the bench gives the counts it gave before, since none of them reads those runs.
 
+A start run together further than that is named by its tail since: the durations after the start each the record's,
+more than half of them, and the start lasting within 250 microseconds of the record's with more light in it than the
+record has there, `sameTail` in `packages/bench/src/irmonitor.ts`, where the reasoning is. The monitor marks such a
+frame, `byTail`, and a run's verdict says "matched by its tail". Over the 92 monitor logs, 19148 frames, it names 66
+frames nothing named whole, every one of the KPN's 56 kHz family and each the code of the frames around it, among them
+the two frames section 303 identified by their place in the run, so both its runs' steps now hold,
+`packages/bench/test/irmonitor/irmonitor.test.ts`. A frame whose flashes fade stays unnamed.
+
 ## The version request repeated from the moment it is plugged in, 3 December 2026
 
 Looking for the second silence on one connection that the 650 and the 665 had each met once, the 650 was read with

@@ -172,10 +172,14 @@ export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
         : one.config === want.config && one.code === want.code));
     const fits = (press: RunPress) => !press.frame.bare && names(press);
     let found = 0;
+    // How many of the presses counted the monitor matched by their tail alone, their start run together by the
+    // receiver, `HeardFrame.byTail`: still the command, and said in the verdict so a report tells them from whole ones.
+    let byTail = 0;
     let firstAt: RunPress | undefined;
     for (let i = cursor; i < step.presses.length && found < (want.times ?? 1); i += 1) {
       if (!fits(step.presses[i]!)) continue;
       found += 1;
+      if (step.presses[i]!.frame.byTail === true) byTail += 1;
       firstAt ??= step.presses[i]!;
       cursor = i + 1;
     }
@@ -191,6 +195,7 @@ export function judge(step: Pick<RunStep, 'expect' | 'presses'>): Verdict[] {
     }
     let ok = true;
     let detail = `heard at ${(firstAt!.atMs / 1000).toFixed(2)} s`;
+    if (byTail > 0) detail += found === 1 ? ', matched by its tail' : `, ${byTail} of ${found} matched by their tail`;
     if (want.pauseMs !== undefined && previousMs !== undefined) {
       const pause = firstAt!.atMs - previousMs;
       ok = pause >= want.pauseMs[0] && pause <= want.pauseMs[1];
