@@ -94,10 +94,10 @@ describe('refused before anything is opened', () => {
   it('for a label outside the library\'s list, and for an address or a tag the rail refuses', () => {
     assert.match(run(BOTH, { label: 'elite' }).error?.message ?? '', /is not a Harmony Touch this library may sync/);
     const picture = run(BOTH, { address: 'content-image://1.0/image/x.png' });
-    assert.deepEqual([picture.error?.name, picture.opened], ['RailError', false]);
+    assert.deepEqual([picture.error?.rail, picture.opened], [true, false]);
     assert.match(picture.error?.message ?? '', /take as a picture/);
     const untagged = run(BOTH, { tag: '' });
-    assert.deepEqual([untagged.error?.name, untagged.opened], ['RailError', false]);
+    assert.deepEqual([untagged.error?.rail, untagged.opened], [true, false]);
     assert.match(untagged.error?.message ?? '', /carries no tag/);
     // The control: the same scenario with the flags, the label, the address and the tag right opens the Touch.
     assert.equal(run(BOTH).opened, true);
@@ -301,6 +301,6 @@ describe('the clearing answer alone', () => {
 
   it('is refused for an address outside the read back\'s forms, before anything is opened', () => {
     const result = run(BOTH, { clear: true, address: 'proxy://Finished' });
-    assert.deepEqual([result.error?.name, result.opened], ['RailError', false]);
+    assert.deepEqual([result.error?.rail, result.opened], [true, false]);
   });
 });

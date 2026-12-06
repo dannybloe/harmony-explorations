@@ -57,7 +57,7 @@ describe('the file write as a library function, in the shipped state', () => {
 
   it('refuses bytes that are no container before the remote is opened, and puts the marker back on a container as read', async () => {
     const refused = await runFileFamily({ notAContainer: true });
-    assert.equal(refused.error?.name, 'RailError');
+    assert.equal(refused.error?.rail, 'RailError');
     assert.match(refused.error!.message, /^x\.bin is not a whole configuration for this family: /);
     assert.equal(refused.opened, false);
     const asRead = await runFileFamily({ asRead: true });
@@ -79,7 +79,7 @@ describe('the file write as a library function, in the shipped state', () => {
     // 4000 bytes stored, which the remote serves four short, as it serves every configuration.
     assert.match(unknown.error!.message, /^refused: the remote holds a 3996 byte configuration that is neither the backup nor/);
     for (const run of [skin, unit, unknown]) {
-      assert.equal(run.error?.name, 'RailError');
+      assert.equal(run.error?.rail, 'RailError');
       assert.ok(run.opened && onlyReads(run.sent) && !run.erased);
     }
   });
@@ -87,7 +87,7 @@ describe('the file write as a library function, in the shipped state', () => {
   it('refuses a label outside the library\'s list before the container is judged or anything is opened', async () => {
     for (const label of ['h515', 'constructor']) {
       const run = await runFileFamily({ label, commit: true });
-      assert.equal(run.error?.name, 'RailError');
+      assert.equal(run.error?.rail, 'RailError');
       assert.match(run.error!.message, new RegExp(`^${label} is not a unit of this family this may write: the units are the library's, h350, h300`));
       assert.equal(run.opened, false);
       assert.deepEqual(run.lines, []);
@@ -104,7 +104,7 @@ describe('the file write as a library function, in the shipped state', () => {
   it('refuses a container carrying our record, built or retired, on a firmware build not read for it, on the reads alone', async () => {
     for (const recordMark of ['FHSDKREC', 'FHSDKOLD'] as const) {
       const run = await runFileFamily({ recordMark, fwVer: '1.5.0' });
-      assert.equal(run.error?.name, 'RailError');
+      assert.equal(run.error?.rail, 'RailError');
       assert.equal(run.error?.message, 'refused: the configuration carries our record, and the remote states firmware '
         + '1.5.0 on skin 0x68, a build nobody has read for whether it reaches the record; read for it: 1.4.0');
       assert.ok(run.opened && onlyReads(run.sent) && !run.erased);
@@ -127,7 +127,7 @@ describe('the file write as a library function, in the shipped state', () => {
       [{ filler: true }, /carries no per unit value/],
     ] as const) {
       const run = await runFileFamily({ adopted });
-      assert.equal(run.error?.name, 'RailError', JSON.stringify(adopted));
+      assert.equal(run.error?.rail, 'RailError', JSON.stringify(adopted));
       assert.match(run.error!.message, words);
       assert.match(run.error!.message, /Refusing before anything is opened\.$/);
       assert.equal(run.opened, false);
@@ -154,12 +154,12 @@ describe('the file write as a library function, in the shipped state', () => {
     // remote that no longer holds what its record says, which a sync tells from every other refusal.
     const held = await runFileFamily({ adopted: {}, remoteHolds: 'unknown' });
     assert.match(held.error?.message ?? '', /^refused: .*neither the one its adoption record says it was left holding/);
-    for (const run of [build, unit, skin]) assert.equal(run.error?.name, 'RailError');
-    assert.equal(held.error?.name, 'RecordNotHeld');
+    for (const run of [build, unit, skin]) assert.equal(run.error?.rail, 'RailError');
+    assert.equal(held.error?.rail, 'RecordNotHeld');
     for (const run of [build, unit, skin, held]) assert.ok(run.opened && onlyReads(run.sent) && !run.erased);
     // Stopping is the default: asked to stop, the same refusal.
     const stopping = await runFileFamily({ adopted: {}, remoteHolds: 'unknown', whenTheRemoteDiffers: 'stop' });
-    assert.equal(stopping.error?.name, 'RecordNotHeld');
+    assert.equal(stopping.error?.rail, 'RecordNotHeld');
   });
 
   it('through an adoption record, a remote that differs is judged another configuration when the write is asked to go on all the same', async () => {
@@ -222,7 +222,7 @@ describe('the file write as a library function, with both flags set and the fake
     assert.equal(written.result?.before, 'another configuration');
     assert.ok(written.lines.some((line) => /another configuration than its record says, and the write was asked to go on all the same/.test(line)));
     const stopped = withFlags({ commit: true, adopted: {}, remoteHolds: 'unknown' });
-    assert.equal(stopped.error?.name, 'RecordNotHeld');
+    assert.equal(stopped.error?.rail, 'RecordNotHeld');
     assert.ok(onlyReads(stopped.sent) && !stopped.erased);
   });
 

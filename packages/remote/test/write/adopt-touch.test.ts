@@ -286,7 +286,7 @@ test('an adoption refuses before anything acts: a remote that is not a Touch, a 
 test('without the request switches an adoption is refused before anything is opened', async () => {
   // This process sets no switch, so the rail refuses as it would for an application that set none.
   const [adopt] = await runChain([{ action: 'adopt' }]);
-  assert.equal(adopt!.error?.name, 'RailError');
+  assert.equal(adopt!.error?.rail, true, 'a RailError, by its class');
   assert.equal(adopt!.opened, 0);
 });
 

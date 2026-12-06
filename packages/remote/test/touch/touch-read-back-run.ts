@@ -10,7 +10,7 @@
  *
  * Not a test file itself, so the runner does not pick it up.
  */
-import { unitIdentityFromSerial } from '@freeharmony-sdk/usb';
+import { RailError, unitIdentityFromSerial } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { TOUCH_PRODUCT_ID } from '@freeharmony-sdk/usb/rails';
 import {
@@ -54,7 +54,13 @@ export interface ReadBackScenario {
 
 export interface ReadBackRunResult {
   readonly result?: TouchReadBack;
-  readonly error?: { readonly name: string; readonly message: string; readonly recovery?: string };
+  readonly error?: {
+    readonly name: string;
+    readonly message: string;
+    readonly recovery?: string;
+    /** A `RailError` by its class, judged with `instanceof` here, since a class does not survive the trip back as JSON. */
+    readonly rail?: boolean;
+  };
   readonly opened: boolean;
   readonly closed: boolean;
   /** Every request kind the engine was asked, in order. */
@@ -128,6 +134,7 @@ export async function runReadBack(scenario: ReadBackScenario): Promise<ReadBackR
         name: thrown.constructor.name,
         message: thrown.message,
         ...(typeof recovery === 'string' ? { recovery } : {}),
+        rail: thrown instanceof RailError,
       }
       : { name: typeof thrown, message: String(thrown) };
   }

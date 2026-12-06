@@ -406,6 +406,11 @@ function withEnv(extra: Record<string, string>, script: string): string {
       import { authoriseReport } from '${path('../../src/authorise.ts')}';
       import { FakeFileRemote } from '${path('../../../testkit/src/fake-file-remote.ts')}';
       ${CONTAINER_SOURCE}
+      // A rail's refusal told by its class, with instanceof, and not by the name its constructor carries: the
+      // narrower RecordNotHeld before the RailError it extends.
+      const refusedBy = (e) => (e instanceof write.RecordNotHeld ? 'RecordNotHeld'
+        : e instanceof rails.RailError ? 'RailError'
+        : e.constructor.name);
       ${script}
     `],
     { env: { ...process.env, ...extra }, encoding: 'utf8' },
@@ -462,7 +467,7 @@ const RUN = `
       reboot: true, log: (line) => lines.push(line),
     });
   } catch (error) {
-    outcome = error.constructor.name + ': ' + error.message;
+    outcome = refusedBy(error) + ': ' + error.message;
     fileWriteError = error instanceof write.FileWriteError;
   }
   const stored = remote.flash.subarray(0, next.length);

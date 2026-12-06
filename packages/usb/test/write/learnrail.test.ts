@@ -59,7 +59,8 @@ const FAKE = fileURLToPath(import.meta.resolve('@freeharmony-sdk/testkit/fake-le
 
 /**
  * Run `script` in a process of its own with `env` on top of this one's, the rails, the learn run, the guard and the
- * fake learner imported as `rails`, `run`, `internal`, `writes` and `fake`, and return what it printed.
+ * fake learner imported as `rails`, `run`, `internal`, `writes` and `fake`, with `refusedBy` naming a refusal by its
+ * class, and return what it printed.
  */
 function withSwitches(env: Record<string, string>, script: string): string {
 
@@ -69,6 +70,9 @@ function withSwitches(env: Record<string, string>, script: string): string {
     `import * as internal from '${src('internal.ts')}';`,
     `import * as writes from '${src('writes.ts')}';`,
     `import * as fake from '${FAKE}';`,
+    // A rail's refusal told by its class, with `instanceof`, the way an application tells it, and not by the name
+    // its constructor carries; anything else keeps its constructor's name, so the wrong kind of error still shows.
+    `const refusedBy = (error) => (error instanceof rails.RailError ? 'RailError' : error.constructor.name);`,
   ];
 
   return execFileSync(
@@ -89,7 +93,7 @@ const JUDGE = `
       rails.assertLearnAllowed(permission, remote, report);
       judged.push(name + ': ALLOWED');
     } catch (error) {
-      judged.push(name + ': refused by ' + error.constructor.name + ': ' + error.message);
+      judged.push(name + ': refused by ' + refusedBy(error) + ': ' + error.message);
     }
   };
 `;
@@ -947,7 +951,7 @@ const FILE_AGREED = `
         pressAfterMs: 1,
       });
     } catch (error) {
-      refused = error.constructor.name + ': ' + error.message;
+      refused = refusedBy(error) + ': ' + error.message;
     }
     return {
       ...(result === undefined ? {} : {
@@ -1096,7 +1100,7 @@ const TOUCH_JUDGE = `
       rails.assertTouchLearnAllowed({ sysinfo: sysinfoOf(sysinfo), permittedUnit: unit }, report, fake.FILE_LEARN_HANDLE);
       judged.push(name + ': ALLOWED');
     } catch (error) {
-      judged.push(name + ': refused by ' + error.constructor.name + ': ' + error.message);
+      judged.push(name + ': refused by ' + refusedBy(error) + ': ' + error.message);
     }
   };
 `;
@@ -1204,7 +1208,7 @@ const TOUCH_AGREED = `
         pressAfterMs: 1,
       });
     } catch (error) {
-      refused = error.constructor.name + ': ' + error.message;
+      refused = refusedBy(error) + ': ' + error.message;
     }
     return {
       ...(result === undefined ? {} : {

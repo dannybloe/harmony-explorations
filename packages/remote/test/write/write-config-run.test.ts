@@ -188,7 +188,7 @@ describe('the shipped state, the flags unset', () => {
 
   it('a commit is refused by the first write door after every read, before the stamp is saved or anything is sent', skipUnless(ONE), async () => {
     const run = await runWrite({ sample: ONE, architecture: 12, commit: true });
-    assert.equal(run.error?.name, 'RailError');
+    assert.equal(run.error?.rail, true, 'a RailError, by its class');
     assert.match(run.error!.message, /HARMONY_ENABLE_WRITES=1/);
     assert.deepEqual(changes(run), []);
     assert.ok(run.closed, 'the remote is closed after a refusal');
@@ -237,7 +237,7 @@ describe('the shipped state, the flags unset', () => {
     proves(63, ['harmony-665'], ['docs/test-notes/harmony-665.md#its-configuration-region-read-and-the-first-block-written-back-unchanged']);
     proves(63, ['harmony-885'], ['docs/test-notes/harmony-885.md#7-november-2026-unit-as-whole-flash-and-the-first-write-to-a-harmony-885']);
     const run = await runWrite({ sample: ONE, architecture: 12, onCable: 2 });
-    assert.equal(run.error?.name, 'RailError');
+    assert.equal(run.error?.rail, true, 'a RailError, by its class');
     assert.deepEqual(run.calls, ['drainLeftovers', 'getVersion', 'readUnitIdentity', 'close']);
   });
 

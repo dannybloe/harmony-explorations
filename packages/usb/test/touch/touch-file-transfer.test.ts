@@ -112,6 +112,8 @@ function withEnv(extra: Record<string, string>, script: string): string {
       const UNIT = unitIdentityFromSerial(${JSON.stringify(SERIAL)});
       const NAME = ${JSON.stringify(NAME)};
       const outcome = async (f) => { try { await f(); return 'sent'; } catch (e) { return e.constructor.name; } };
+      // A rail's refusal told by its class, with instanceof, and not by the name its constructor carries.
+      const refusedBy = (e) => (e instanceof rails.RailError ? 'RailError' : e.constructor.name);
       ${script}
     `],
     { env: { ...process.env, ...extra }, encoding: 'utf8', maxBuffer: 1 << 24 },
@@ -529,7 +531,7 @@ describe('the session, with the flags set', () => {
   const script = (sysinfo: string, body: string, remote = '{}'): string => `
     const remote = new FakeTouchRemote({ sysinfo: ${JSON.stringify(sysinfo)}, ...${remote} });
     const s = await session.openTouchRequestSession(pipe.guardFileProtocol(remote, 0xc12b), { permittedUnit: UNIT });
-    const attempt = async (f) => { try { return await f(); } catch (e) { return e.constructor.name + ': ' + e.message; } };
+    const attempt = async (f) => { try { return await f(); } catch (e) { return refusedBy(e) + ': ' + e.message; } };
     ${body}
   `;
 

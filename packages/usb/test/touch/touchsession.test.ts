@@ -546,6 +546,8 @@ function withEnv(extra: Record<string, string>, script: string): string {
       const UNIT = unitIdentityFromSerial(${JSON.stringify(SERIAL)});
       const hex = (r, n = 12) => Buffer.from(r.subarray(0, n)).toString('hex');
       const outcome = async (f) => { try { await f(); return 'sent'; } catch (e) { return e.constructor.name; } };
+      // A rail's refusal told by its class, with instanceof, and not by the name its constructor carries.
+      const refusedBy = (e) => (e instanceof rails.RailError ? 'RailError' : e.constructor.name);
       ${script}
     `],
     { env: { ...process.env, ...extra }, encoding: 'utf8', maxBuffer: 1 << 24 },
@@ -873,7 +875,7 @@ describe('the recovery tier, behind HARMONY_TOUCH_RECOVERY', () => {
       try {
         results[line] = rails.assertTouchRequestAllowed({ path: '/sys/hlapi', line, sysinfo, permittedUnit: UNIT }).tier;
       } catch (e) {
-        results[line] = e.constructor.name + ': ' + e.message;
+        results[line] = refusedBy(e) + ': ' + e.message;
       }
     }
     process.stdout.write(JSON.stringify(results));
@@ -1334,7 +1336,7 @@ describe('the read back on the transport and through the session, with the flags
       const remote = new FakeTouchRemote({ sysinfo: ${JSON.stringify(sysinfo)}, answer: () => 'Response,{"errorCode":"204"}' });
       const s = await session.openTouchRequestSession(pipe.guardFileProtocol(remote), { permittedUnit: UNIT });
       let message = 'sent';
-      try { await s.request(${JSON.stringify(line)}); } catch (e) { message = e.constructor.name + ': ' + e.message; }
+      try { await s.request(${JSON.stringify(line)}); } catch (e) { message = refusedBy(e) + ': ' + e.message; }
       process.stdout.write(JSON.stringify({ message, lines: remote.lines }));
     `;
     const touch = JSON.parse(withEnv(REQUEST_FLAGS, script(sysinfoText()))) as { message: string; lines: string[] };

@@ -132,6 +132,13 @@ const IDEAL = {
 } as const;
 
 /**
+ * What each script below names a refusal by, put in front of it: a rail's refusal is told by its class, with
+ * `instanceof`, the way an application tells it, and not by the name its constructor carries. Anything else keeps
+ * its constructor's name, so a refusal by the wrong kind of error still shows which.
+ */
+const REFUSED_BY = "const refusedBy = (error) => (error instanceof rails.RailError ? 'RailError' : error.constructor.name);";
+
+/**
  * `IDEAL` as source for the subprocess tests, since a `Uint8Array` does not survive
  * `JSON.stringify`: it becomes an object with numeric keys, which every rail would then read as an
  * unreadable version block, and the tests would pass for the wrong reason.
@@ -333,7 +340,7 @@ test('the reset escape is refused on a write target whose escape is unread, and 
         const which = /no reset escape read/.test(error.message) ? ' for the unread escape'
           : /not restarted over USB/.test(error.message) ? ' for no reboot ever sent'
           : ' for something else';
-        return name + ': ' + error.constructor.name + which;
+        return name + ': ' + refusedBy(error) + which;
       }
     };
     console.log(JSON.stringify([
@@ -389,7 +396,7 @@ test('the invalidate is allowed on every write target, arch 14 and arch 8 since 
         });
         return name + ': allowed';
       } catch (error) {
-        return name + ': ' + error.constructor.name
+        return name + ': ' + refusedBy(error)
           + (/not sent the invalidate/.test(error.message) ? ' for the unread executor' : ' for something else');
       }
     };
@@ -578,7 +585,7 @@ function withWritesEnabled(script: string, doors: Record<string, string> = {}): 
   const internalPath = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
   return execFileSync(
     process.execPath,
-    ['--input-type=module', '--eval', `import * as railsOnly from '${railsPath}';\nimport * as internal from '${internalPath}';\nconst rails = { ...internal, ...railsOnly };\n${script}`],
+    ['--input-type=module', '--eval', `import * as railsOnly from '${railsPath}';\nimport * as internal from '${internalPath}';\nconst rails = { ...internal, ...railsOnly };\n${REFUSED_BY}\n${script}`],
     // `doors` opens further named doors on top of the write flag, for a test whose point is that a
     // refusal holds with every door open: the reinstall, the staging and the settings doors are each
     // checked before the architecture, so with them shut a refusal would say nothing about arch 8.
@@ -599,7 +606,7 @@ test('with writing enabled, the remaining conditions still each refuse on their 
         // The error's own name, not a bare 'refused'. A bare catch cannot tell a RailError from a
         // TypeError out of a rail somebody broke, so every one of these rows read 'refused' either
         // way and the test passed while the rail did not work.
-        refusals.push(name + ': refused by ' + error.constructor.name);
+        refusals.push(name + ': refused by ' + refusedBy(error));
       }
     };
     check('flag on and everything in order', IDEAL, base, 16);
@@ -652,7 +659,7 @@ test('with writing enabled, the invalidate and the reset each still refuse on th
         call();
         refusals.push(name + ': ALLOWED');
       } catch (error) {
-        refusals.push(name + ': refused by ' + error.constructor.name);
+        refusals.push(name + ': refused by ' + refusedBy(error));
       }
     };
     for (const [what, rail] of [['invalidate', rails.assertInvalidateAllowed],
@@ -697,7 +704,7 @@ test('with writing enabled, a RAM write still refuses an SFR address and a wrong
         rails.assertRamWriteAllowed(permission, address);
         out.push(name + ': ALLOWED');
       } catch (error) {
-        out.push(name + ': refused by ' + error.constructor.name);
+        out.push(name + ': refused by ' + refusedBy(error));
       }
     };
     check('an ordinary variable', IDEAL, 0x100);
@@ -754,7 +761,7 @@ test('with writing enabled, an erase must name a whole block inside the writable
     ];
     for (const [name, address] of cases) {
       try { rails.assertEraseAllowed(IDEAL, address); results.push(name + ': ALLOWED'); }
-      catch (error) { results.push(name + ': refused by ' + error.constructor.name); }
+      catch (error) { results.push(name + ': refused by ' + refusedBy(error)); }
     }
     console.log(JSON.stringify(results));
   `);
@@ -821,7 +828,7 @@ test('with writing enabled, the session end escape refuses everything but itself
         // The error's own name, not a bare 'refused'. A bare catch cannot tell a RailError from a
         // TypeError out of a rail somebody broke, so every one of these rows read 'refused' either
         // way and the test passed while the rail did not work.
-        refusals.push(name + ': refused by ' + error.constructor.name);
+        refusals.push(name + ': refused by ' + refusedBy(error));
       }
     };
     check('arch 12 spare, sub-command 0x01', spare12, 0x01);
@@ -868,10 +875,11 @@ test('with the hang door open, it still refuses an even count', () => {
       '--input-type=module',
       '--eval',
       `import * as rails from '${join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'src', 'rails.ts').replaceAll('\\\\', '/')}';
+       ${REFUSED_BY}
        const out = [];
        for (const count of [63, 65, 1, 62, 64, 0]) {
          try { rails.assertDeliberateHangAllowed(count); out.push(count + ': allowed'); }
-         catch (error) { out.push(count + ': refused by ' + error.constructor.name); }
+         catch (error) { out.push(count + ': refused by ' + refusedBy(error)); }
        }
        console.log(JSON.stringify(out));`,
     ],
@@ -904,7 +912,7 @@ function withEnv(extra: Record<string, string>, script: string): string {
   const internalPath = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
   return execFileSync(
     process.execPath,
-    ['--input-type=module', '--eval', `import * as railsOnly from '${railsPath}';\nimport * as internal from '${internalPath}';\nconst rails = { ...internal, ...railsOnly };\n${script}`],
+    ['--input-type=module', '--eval', `import * as railsOnly from '${railsPath}';\nimport * as internal from '${internalPath}';\nconst rails = { ...internal, ...railsOnly };\n${REFUSED_BY}\n${script}`],
     { env: { ...process.env, ...extra }, encoding: 'utf8' },
   ).trim();
 }
@@ -1135,7 +1143,7 @@ test('with writing enabled a Harmony 525 is still refused, and it is the archite
     const rows = [];
     const check = (name, fn) => {
       try { fn(); rows.push(name + ': ALLOWED'); }
-      catch (error) { rows.push(name + ': refused by ' + error.constructor.name); }
+      catch (error) { rows.push(name + ': refused by ' + refusedBy(error)); }
     };
     // The three constants arch 9 does have, so none of these is what refuses.
     rows.push('config base: 0x' + rails.CONFIG_REGION_BASE[9].toString(16));
@@ -1201,7 +1209,7 @@ test('on arch 8 every door open still refuses the commands that hang or overwrit
     const rows = [];
     const check = (name, fn) => {
       try { fn(); rows.push(name + ': allowed'); }
-      catch (error) { rows.push(name + ': ' + error.constructor.name + ': ' + error.message); }
+      catch (error) { rows.push(name + ': ' + refusedBy(error) + ': ' + error.message); }
     };
     // The two the 885's write end consists of.
     check('the cache drop', () => rails.assertInvalidateAllowed(p8));
@@ -1276,7 +1284,7 @@ test('on arch 8 the remote is sent A1 02 and E1 02 and nothing else, whatever el
     const refused = [];
     const attempt = async (name, fn) => {
       try { await fn(); refused.push(name + ': sent'); }
-      catch (error) { refused.push(name + ': ' + error.constructor.name); }
+      catch (error) { refused.push(name + ': ' + refusedBy(error)); }
     };
     await attempt('selector 7 to the unlock', () => remote.writeRam(p8, 0x23a, 0xa7));
     await attempt('the unlock over the flash path', () => remote.writeFlash(p8, 0x000106, Uint8Array.of(0xa7)));

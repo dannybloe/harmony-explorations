@@ -116,6 +116,7 @@ test('a reinstall from the application is requested on 2.8 and refused on 2.3, w
   const unread = run(REINSTALL_FLAGS, { method: 'reinstall', firmware: 0x23 });
 
   assert.match(unread.outcome, /^threw: .*application builds 2\.5, 2\.8, 0\.5 only/);
+  assert.equal(unread.rail, true, 'a RailError, by its class');
   assert.deepEqual(unread.log, REINSTALL_READS);
   assert.equal(unread.status, 0);
 
@@ -138,6 +139,7 @@ test('a refused reinstall sends reads and nothing else: no flag, one flag of the
     const refused = run(flags, scenario);
 
     assert.match(refused.outcome, refusal, name);
+    assert.equal(refused.rail, true, `${name}: a RailError, by its class`);
 
     // Everything the rail judged was read off the remote, and that is all the remote saw.
     assert.deepEqual(refused.log, REINSTALL_READS, name);
@@ -152,12 +154,14 @@ test('a reinstall does not restart a remote whose status byte does not read back
   const kept = run(REINSTALL_FLAGS, { method: 'reinstall', softwareType: 4, statusKept: true });
 
   assert.equal(kept.outcome, 'threw: the update status reads back 0, not 2: not restarting');
+  assert.equal(kept.rail, false, 'the remote\'s answer stops it, not a rail');
   assert.deepEqual(kept.log, [...REINSTALL_READS, 'write misc 0x6 0x0 0x2', 'read misc 0x6 0x0']);
 
   // An acknowledgement naming READ_FLASH is the end of some other transfer, not an answer to this write.
   const other = run(REINSTALL_FLAGS, { method: 'reinstall', softwareType: 4, statusAcknowledgedAs: 0x50 });
 
   assert.equal(other.outcome, 'threw: the update status write was not acknowledged as WRITE_MISC');
+  assert.equal(other.rail, false, 'the remote\'s answer stops it, not a rail');
   assert.deepEqual(other.log, [...REINSTALL_READS, 'write misc 0x6 0x0 0x2']);
 
 });
@@ -263,6 +267,7 @@ test('a refused settings write sends reads and nothing else: no flag, one flag o
     const refused = run(flags, scenario);
 
     assert.match(refused.outcome, refusal, name);
+    assert.equal(refused.rail, true, `${name}: a RailError, by its class`);
     assert.deepEqual(refused.log, SETTINGS_READS, name);
     assert.equal(refused.returned, undefined, name);
 

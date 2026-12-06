@@ -17,7 +17,7 @@
  * Not a test file itself, so the runner does not pick it up.
  */
 import { require_ } from '@freeharmony-sdk/lab';
-import { unitIdentityText, type HarmonyRemote } from '@freeharmony-sdk/usb';
+import { RailError, unitIdentityText, type HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
@@ -76,7 +76,7 @@ export interface WriteScenario {
 
 /**
  * What a run threw, as an application tells one refusal from another: by class. The name and the words travel
- * with it for a failing assertion's message; the two kinds a caller of `writeConfiguration` catches are judged with
+ * with it for a failing assertion's message; the three kinds a caller of `writeConfiguration` catches are judged with
  * `instanceof` here, in the process that threw, since a class does not survive the trip back as JSON.
  */
 export interface WriteRunError {
@@ -86,6 +86,8 @@ export interface WriteRunError {
   readonly refusal: boolean;
   /** A `ConfigWriteStopped`: the run was asked to stop and nothing was written. */
   readonly stopped: boolean;
+  /** A `RailError`: one of the write rails refused a command before it was sent. */
+  readonly rail: boolean;
 }
 
 export interface WriteRun {
@@ -205,6 +207,7 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
       message: thrown instanceof Error ? thrown.message : String(thrown),
       refusal: thrown instanceof ConfigWriteRefusal,
       stopped: thrown instanceof ConfigWriteStopped,
+      rail: thrown instanceof RailError,
     };
   }
 

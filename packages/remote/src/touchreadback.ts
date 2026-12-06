@@ -55,6 +55,7 @@ import {
   PROVISIONING,
   READ_LIST,
   WRITE_ANSWERS,
+  answersLine,
   assertTouchSyncAllowed,
   assertTouchSyncUnit,
   resultOf,
@@ -173,10 +174,12 @@ export function decodeHandedOver(text: string): unknown {
   return JSON.parse(decodeURIComponent(text.replace(/\+/g, ' ')));
 }
 
-/** The answer that clears a queued put: 200 for its address, nothing else. */
+/**
+ * The answer that clears a queued put: 200 for its address, nothing else, as the line every write of answers is
+ * built as. The address comes first in the answer, since its keys are written in the order they are given here.
+ */
 export function clearingLine(address: string, sessionId: string): string {
-  const responses = encodeURIComponent(JSON.stringify({ responses: [{ uri: address, statusCode: '200' }] }));
-  return `${WRITE_ANSWERS}&sessionId=${sessionId}&responses=${responses}`;
+  return answersLine(sessionId, [{ uri: address, statusCode: '200' }]);
 }
 
 /**

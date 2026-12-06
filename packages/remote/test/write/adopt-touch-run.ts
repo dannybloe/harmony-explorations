@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url';
 
 import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
-import { type FoundRemote } from '@freeharmony-sdk/usb';
+import { RailError, type FoundRemote } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { touchReadBackDocumentOf } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote, PretendTouchEngine } from '@freeharmony-sdk/testkit/fake-touch-remote';
@@ -199,8 +199,16 @@ export interface StepRun {
   readonly unread?: readonly string[];
   /** The pictures an adoption's result lists, `TouchAdoptionResult.pictures`. */
   readonly pictures?: readonly AdoptedPicture[];
-  /** What the step threw: the error's name, its reason where it has one, and its words. */
-  readonly error?: { readonly name: string; readonly reason?: string; readonly message: string };
+  /**
+   * What the step threw: the error's name, its reason where it has one, its words, and whether it is a `RailError`,
+   * judged with `instanceof` here, since a class does not survive the trip back as JSON.
+   */
+  readonly error?: {
+    readonly name: string;
+    readonly reason?: string;
+    readonly message: string;
+    readonly rail?: boolean;
+  };
   /** Every line written into `/sys/hlapi` but the announcements, by its request's name. */
   readonly written: string[];
   /** Every answer a sync wrote, in order, by address, status and tag. */
@@ -308,6 +316,7 @@ function recordFor(step: Step, records: readonly AdoptionRecord[]): AdoptionReco
 function caught(error: unknown): NonNullable<StepRun['error']> {
 
   if (error instanceof AdoptionError) return { name: 'AdoptionError', reason: error.reason, message: error.message };
+  if (error instanceof RailError) return { name: 'RailError', message: error.message, rail: true };
   if (error instanceof Error) return { name: error.name === 'Error' ? error.constructor.name : error.name, message: error.message };
 
   return { name: 'unknown', message: String(error) };

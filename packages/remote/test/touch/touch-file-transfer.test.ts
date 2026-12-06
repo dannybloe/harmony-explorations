@@ -105,7 +105,7 @@ describe('refused before anything is opened', () => {
     assert.equal(none.opened, 0);
     for (const file of ['../x', '/etc/passwd', 'a/b.png', '.', '', 'a..png']) {
       const refused = run(ALL_THREE, { steps: [{ step: 'file', file }], switchOn: true }).outcomes[0]!;
-      assert.equal(refused.error?.name, 'RailError', JSON.stringify(file));
+      assert.equal(refused.error?.rail, true, JSON.stringify(file));
       assert.equal(refused.opened, 0, JSON.stringify(file));
     }
   });
@@ -221,7 +221,7 @@ describe('index and file', () => {
     ];
     const result = run(ALL_THREE, { steps, resources: FILES });
     assert.equal(result.outcomes[1]!.result!.file!.status, '500');
-    assert.equal(result.outcomes[2]!.error?.name, 'RailError');
+    assert.equal(result.outcomes[2]!.error?.rail, true, 'a RailError, by its class');
     assert.equal(result.outcomes[3]!.result!.switch, '0');
     assert.equal(result.switchOn, false);
     assert.deepEqual(result.switchWrites, ['1', '0']);

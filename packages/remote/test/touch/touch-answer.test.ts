@@ -40,7 +40,7 @@ const BOTH = { HARMONY_ENABLE_WRITES: '1', HARMONY_TOUCH_REQUESTS: '1' };
 describe('answering a sync as a library function', () => {
   it('refuses in the shipped state before the Touch is opened', async () => {
     const run = await runAnswer({});
-    assert.deepEqual(run.error, { name: 'RailError', message: NEEDS });
+    assert.deepEqual([run.error?.rail, run.error?.message], [true, NEEDS]);
     assert.equal(run.opened, false);
   });
 
@@ -87,7 +87,7 @@ describe('answering a sync as a library function', () => {
   it('refuses a label outside the library\'s list with both flags set, before the Touch is opened', () => {
     for (const label of ['other', 'constructor']) {
       const run = withFlags(BOTH, { label });
-      assert.equal(run.error?.name, 'RailError');
+      assert.equal(run.error?.rail, true, 'a RailError, by its class');
       assert.match(run.error?.message ?? '', new RegExp(`^${label} is not a Harmony Touch this library may sync, so nothing was opened and nothing was sent$`));
       assert.equal(run.opened, false, `${label} opened the Touch`);
       assert.deepEqual(run.written, []);

@@ -465,10 +465,12 @@ const STAGE_RUN = `
   };
   const remote = new usb.HarmonyRemote(transport, { timeoutMs: 1, idlePolls: 3 });
   let outcome = 'staged';
-  try { await remote.stageFirmware({ permittedUnit: unit }, img); } catch (error) { outcome = 'threw: ' + error.message; }
+  // A rail's refusal is told by its class, with instanceof, and its words by the outcome.
+  let rail = false;
+  try { await remote.stageFirmware({ permittedUnit: unit }, img); } catch (error) { outcome = 'threw: ' + error.message; rail = error instanceof usb.RailError; }
   const expected = new Uint8Array(0x20000).fill(0xff); expected.set(img, 0);
   const region = flash.subarray(0, 0x20000).every((b, i) => b === expected[i]);
-  console.log(JSON.stringify({ outcome, log: log.filter((l) => l !== 'version'), region, status }));
+  console.log(JSON.stringify({ outcome, rail, log: log.filter((l) => l !== 'version'), region, status }));
 `;
 
 test('stageFirmware sets the status to 0, erases the two staging blocks, writes in sixteen bit transfers and restarts nothing', () => {
@@ -485,11 +487,13 @@ test('stageFirmware sets the status to 0, erases the two staging blocks, writes 
 test('an erase wider than a block is caught by the neighbour read, before the region compare', () => {
   const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: '1' }, STAGE_RUN));
   assert.equal(run.outcome, 'threw: the block above the staging region changed during the erase');
+  assert.equal(run.rail, false, 'the neighbour read stops it, not a rail');
 });
 
 test('with the staging door shut, stageFirmware erases and writes nothing', () => {
   const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '', STAGE_WIDE_ERASE: '' }, STAGE_RUN));
   assert.match(run.outcome, /^threw: staging a firmware image needs HARMONY_FIRMWARE_STAGE=1/);
+  assert.equal(run.rail, true, 'a RailError, by its class');
   assert.deepEqual(run.log, []);
   assert.equal(run.status, 2);
 });
@@ -497,6 +501,7 @@ test('with the staging door shut, stageFirmware erases and writes nothing', () =
 test('with writing disabled, stageFirmware erases and writes nothing', () => {
   const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: '' }, STAGE_RUN));
   assert.match(run.outcome, /^threw: writing is disabled/);
+  assert.equal(run.rail, true, 'a RailError, by its class');
   assert.deepEqual(run.log, []);
 });
 

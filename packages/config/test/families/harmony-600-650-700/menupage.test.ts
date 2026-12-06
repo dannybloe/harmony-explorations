@@ -26,10 +26,49 @@ import { composeActivity, composeActivityMenuRow, composeDevice, composeDeviceSc
 import { checkFourSlotMenuPages, fourSlotMenuChrome, fourSlotMenus } from '../../../src/families/harmony-600-650-700/menus.ts';
 import { deviceModeChrome } from '../../../src/families/harmony-600-650-700/chrome.ts';
 import { activityMenuSingle } from '../../../src/families/harmony-600-650-700/activityscreen.ts';
-import { MENU_EDGE_SCANS, MENU_ROW_SCAN, menuRowCapacity } from '../../../src/families/harmony-one/menus.ts';
+import { MENU_EDGE_SCANS, MENU_ROW_SCAN } from '../../../src/families/harmony-one/menus.ts';
 import { touchPages } from '../../../src/container/tables.ts';
 import { deviceListMenus } from '../../../src/shared/menus.ts';
 import '../../../src/support/resources.node.ts';
+
+/**
+ * The scan codes a device list hit page offers, in order, per row count it supports. It lives here,
+ * beside the one measurement that sorts the corpus's device list pages by it, since no builder asks.
+ *
+ * **The lead byte is an index into the config's own hit map table and never a layout**, section
+ * 125, so a number here would be per config: the three row page is index 12 in `one_config` and in
+ * the spare's own configuration, 4 in the protocol campaign compiles, and the two row page is 13 in
+ * the first and 15, 16, 17 and more in the second. The composer used 12 and 13 and got the spare's
+ * three row page right by luck. So a page is matched on **what its hit page offers** instead.
+ *
+ * A page's rows sit on the lowest scans, the **left bottom key** on the next one up, and the last two
+ * are the two rectangles either side of the display. So the row count is the area count minus three,
+ * and this table is that spelled out rather than computed, since the order is what a match needs.
+ *
+ * **Neither of those is a page flip and the Harmony One family's menus said the fourth one was**, until 7 September 2026,
+ * when it was corrected from a remote in the hand and section 275 measured it. A Harmony One
+ * turns a list's pages with the two buttons **beside** the display, which are scans 46 and 47, and
+ * **no mode page in either configuration binds either of them**, 0 bindings over 778 pages, so the
+ * paging is answered above the page and never on it. The rectangle above the edges is the left of the
+ * two physical buttons **below** the display, which in device mode the screen labels "Activities";
+ * every one of the 29 device list pages here binds it, all 29 through opcode `0x72`, which
+ * `actions.ts` names as mapping a state variable's value rather than as any kind of flip. The right
+ * bottom button has no rectangle at all on a device list page, which is Logitech's way of saying it
+ * is not enabled there.
+ */
+const MENU_HIT_AREAS: readonly (readonly number[])[] = [
+  [48, 49, 46, 47],
+  [48, 49, 50, 46, 47],
+  [48, 49, 50, 51, 46, 47],
+];
+
+/** How many device rows a hit page offering `areas` supports, or undefined if it is not one. */
+function menuRowCapacity(areas: readonly number[]): number | undefined {
+  const at = MENU_HIT_AREAS.findIndex(
+    (want) => want.length === areas.length && want.every((code, k) => areas[k] === code),
+  );
+  return at < 0 ? undefined : at + 1;
+}
 
 /** The thirteen arch 14 compiles, as `compose.test.ts`'s `ARCH14_LISTS`. */
 const ARCH14 = ARCH14_FAMILY.full;

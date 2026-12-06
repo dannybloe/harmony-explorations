@@ -9,7 +9,7 @@
  *
  * Not a test file itself, so the runner does not pick it up.
  */
-import { unitIdentityFromSerial } from '@freeharmony-sdk/usb';
+import { RailError, unitIdentityFromSerial } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { TOUCH_PRODUCT_ID } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote } from '@freeharmony-sdk/testkit/fake-touch-remote';
@@ -44,7 +44,12 @@ export interface FileTransferOutcome {
       readonly signatureInRaw: { png: number; jpeg: number };
     };
   };
-  readonly error?: { readonly name: string; readonly message: string };
+  readonly error?: {
+    readonly name: string;
+    readonly message: string;
+    /** A `RailError` by its class, judged with `instanceof` here, since a class does not survive the trip back as JSON. */
+    readonly rail?: boolean;
+  };
   /** How many times the transport was opened and closed up to and including this step. */
   readonly opened: number;
   readonly closed: number;
@@ -123,7 +128,11 @@ export async function runFileTransfer(scenario: FileTransferScenario): Promise<F
     } catch (thrown: unknown) {
       outcomes.push({
         error: thrown instanceof Error
-          ? { name: thrown.constructor.name, message: thrown.message }
+          ? {
+            name: thrown.constructor.name,
+            message: thrown.message,
+            rail: thrown instanceof RailError,
+          }
           : { name: typeof thrown, message: String(thrown) },
         opened,
         closed,

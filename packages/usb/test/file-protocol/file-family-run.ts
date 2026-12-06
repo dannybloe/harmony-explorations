@@ -10,8 +10,9 @@
  * Not a test file itself, so the runner does not pick it up.
  */
 import { guardFileProtocol } from '../../src/filepipe.ts';
-import { writeFileFamilyConfiguration, type FileFamilyWriteResult } from '../../src/filewrite.ts';
+import { RecordNotHeld, writeFileFamilyConfiguration, type FileFamilyWriteResult } from '../../src/filewrite.ts';
 import { IDENTITY_BYTES, IDENTITY_FIELDS } from '../../src/identity.ts';
+import { RailError } from '../../src/rails.ts';
 import { trailerChecksum } from '../../src/trailer.ts';
 import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 
@@ -71,7 +72,15 @@ export interface FileFamilyScenario {
 
 export interface FileFamilyRun {
   readonly result?: Omit<FileFamilyWriteResult, 'container'> & { readonly containerLength: number };
-  readonly error?: { readonly name: string; readonly message: string };
+  readonly error?: {
+    readonly name: string;
+    readonly message: string;
+    /**
+     * Which rail refused, judged with `instanceof` in the process that threw, since a class does not survive the
+     * trip back as JSON: the narrower `RecordNotHeld` before the `RailError` it extends, absent for anything else.
+     */
+    readonly rail?: 'RecordNotHeld' | 'RailError';
+  };
   readonly lines: string[];
   readonly opened: boolean;
   /** Where `onCommit` was called, as the number of reports sent before it, or -1. */
@@ -138,8 +147,15 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
     });
     result = { ...rest, containerLength: written.length };
   } catch (thrown: unknown) {
+    const rail = thrown instanceof RecordNotHeld ? 'RecordNotHeld'
+      : thrown instanceof RailError ? 'RailError'
+      : undefined;
     error = thrown instanceof Error
-      ? { name: thrown.constructor.name, message: thrown.message }
+      ? {
+        name: thrown.constructor.name,
+        message: thrown.message,
+        ...(rail === undefined ? {} : { rail }),
+      }
       : { name: typeof thrown, message: String(thrown) };
   }
   return {

@@ -14,6 +14,7 @@ import { registerHooks } from 'node:module';
 
 import { HarmonyRemote } from '../../src/index.ts';
 import { ACTIVE_BLOCK_HEADER, firmwareImageChecksum, type SettingWrite } from '../../src/internal.ts';
+import { RailError } from '../../src/rails.ts';
 
 import { simulatedRemote, unitBlock } from '../transport/simulated-remote.ts';
 
@@ -49,6 +50,11 @@ export interface WriteScenario {
 export interface WriteRun {
   /** `done`, or `threw: ` and the error's message. */
   readonly outcome: string;
+  /**
+   * Whether what the run threw is a `RailError`, judged with `instanceof` in the process that threw, since a class
+   * does not survive the trip back as JSON: a rail's refusal is told by its class, its words by `outcome`.
+   */
+  readonly rail: boolean;
   /** Every request the pretend remote was sent, in words, in order. */
   readonly log: readonly string[];
   /** The first six bytes of every report sent, as hex. */
@@ -136,6 +142,7 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
   const remote = new HarmonyRemote(pretend.transport, { timeoutMs: 1, idlePolls: 3 });
   const permission = { permittedUnit: unitBlock(1) };
   let outcome = 'done';
+  let rail = false;
   let returned: WriteRun['returned'];
 
   try {
@@ -153,10 +160,12 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
     }
   } catch (error: unknown) {
     outcome = `threw: ${error instanceof Error ? error.message : String(error)}`;
+    rail = error instanceof RailError;
   }
 
   return {
     outcome,
+    rail,
     log: pretend.log,
     reports: pretend.written.map((report) => hexOf(report.subarray(0, 6))),
     status: pretend.status(),

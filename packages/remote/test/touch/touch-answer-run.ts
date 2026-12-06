@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { unitIdentityFromSerial } from '@freeharmony-sdk/usb';
+import { RailError, unitIdentityFromSerial } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { TOUCH_PRODUCT_ID } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote } from '@freeharmony-sdk/testkit/fake-touch-remote';
@@ -34,7 +34,12 @@ export interface AnswerScenario {
 
 export interface AnswerRun {
   readonly outcome?: TouchSyncOutcome;
-  readonly error?: { readonly name: string; readonly message: string };
+  readonly error?: {
+    readonly name: string;
+    readonly message: string;
+    /** A `RailError` by its class, judged with `instanceof` here, since a class does not survive the trip back as JSON. */
+    readonly rail?: boolean;
+  };
   readonly opened: boolean;
   readonly closed: boolean;
   /** Every line written into `/sys/hlapi`, by its request's name. */
@@ -70,7 +75,7 @@ export async function runAnswer(scenario: AnswerScenario): Promise<AnswerRun> {
   const log: string[] = [];
   const reports: string[] = [];
   let outcome: TouchSyncOutcome | undefined;
-  let error: { name: string; message: string } | undefined;
+  let error: AnswerRun['error'];
   try {
     outcome = await answerTouchSync({
       mode: { kind: 'unchanged' },
@@ -88,7 +93,11 @@ export async function runAnswer(scenario: AnswerScenario): Promise<AnswerRun> {
     });
   } catch (thrown: unknown) {
     error = thrown instanceof Error
-      ? { name: thrown.constructor.name, message: thrown.message }
+      ? {
+        name: thrown.constructor.name,
+        message: thrown.message,
+        rail: thrown instanceof RailError,
+      }
       : { name: typeof thrown, message: String(thrown) };
   } finally {
     rmSync(join(folder, '..'), { recursive: true, force: true });
