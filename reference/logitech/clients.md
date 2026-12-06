@@ -32,7 +32,9 @@ an architecture's own container layout, [the classic client](classic-client.md).
 **It is the software that drove these remotes for a decade, and it executes rather than builds.** It
 carries no container cookie anywhere and models no activity and no codeset: a configuration reaches it
 from the service as finished bytes, and every class named for a device is transport or an
-exception[^t-host-client][^s204]. What it does to a remote is [its own page](classic-client.md).
+exception[^t-host-client][^s204]. What it does to a remote is [its own page](classic-client.md), and what it
+tells a person when a sync, an upgrade or a learning session fails, and what it does next, is
+[when its work goes wrong](classic-client-failures.md).
 
 **It has three transports, chosen from the product id**: one for the remotes this reference reads over
 USB, and two more for platforms that speak something else[^s207]. Its tables of platforms and skins are

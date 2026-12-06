@@ -106,7 +106,7 @@ their fields is a semantic key for the format as well as a specification of the 
 | `fh-wizard` | add a device, add an activity, the guided setup and the order of its questions. Listed as unread in `reference/logitech/clients.md` |
 | `fh-settings` | every setting and its type, per device, per activity and per remote: power on delay, inter key delay, input method, repeat rate. Most of these are bytes already read without a name |
 | `fh-limits` | name lengths, allowed characters, maximum devices, maximum activities, the sequence step cap. What an interface needs before it can refuse anything |
-| `fh-failures` | what their client says when a sync goes wrong, which is what the application has to handle rather than crash on. **No artefact on the site carries this tag now**, since 29 August 2026: `software/classic/reports/` was the only one and section 210 found its failures are ours, a missing server and a toolkit that will not start, rather than a user's account of a remote. The tag stays on the want list because the want is real; what it has lost is its one candidate |
+| `fh-failures` | what their client says when a sync goes wrong, which is what the application has to handle rather than crash on. **No artefact on the site carries this tag now**, since 29 August 2026: `software/classic/reports/` was the only one and section 210 found its failures are ours, a missing server and a toolkit that will not start, rather than a user's account of a remote. The tag stays on the want list because the want is real; what it has lost is its one candidate. **It has one again since 6 December 2026**: the 8.0 square, whose operation layer is catalogued in `reference/logitech/classic-client-failures.md`; this cell said no artefact carried it until then |
 
 ### Deliberately not on the list
 
@@ -326,7 +326,7 @@ The grid, with the two squares that matter marked. File counts are what to plan 
 |---|---|---|---|
 | `software/classic/` | 700M | 4809 | the 7.x generation's own software, and the square where most of the want list still points. Sections 204 to 209 worked it: `PROTOCOL-CONSTANTS.md` and `SERVER-DEPENDENCY.md` are mined, `LEARN-IR.md` is catalogued, and `src/` and `res/` are surveyed with the HID command layer and three resource files mined. `reports/` is mined as section 210, and `tools/` and `dist/` were dug on 29 August 2026 and are **ours rather than Logitech's**, sections 214 and 215: two decompilers and a JDK, and our own abandoned rebuild of their application. **Nothing under this square is unopened now.** This row said one file had been read and the other 4808 were unexamined |
 | `work/myharmony/` | 234M | 3458 | the service client and its captured replies, plus what looks like a decompiled web application source tree that nothing here has ever opened |
-| `software/harmony-remote-software-8.0/` | 7.8M | 1018 | unexamined |
+| `software/harmony-remote-software-8.0/` | 7.8M | 1018 | dug 6 December 2026 and **not a generation**: an unpacked copy of the classic client's last build, 7.9.0 build 143 in a macOS bundle numbered 8.0, whose jars, library and resources are files already held under `software/classic/` and in the pristine bundle, so nothing in it is unique but our own `LEADS.md`. Its decompiled operation layer had never been written up and gave the first answer to `fh-failures`, `reference/logitech/classic-client-failures.md`: how a sync, an upgrade and a learning session run and fail, the connection check, and the dead service's addresses. `restore`, `fh-limits` and `fh-settings` answer no. This row said unexamined while its register row said read |
 | `software/MyHarmony/` | 183M | 317 | the Silverlight client. Section 132 concluded it holds no protocol; that conclusion predates knowing the recovery tool is reached from it |
 | `software/LogitechHarmonyRemoteSoftware.app/` | 202M | 208 | catalogued 29 August 2026, section 214: the **pristine vendor build**, and the copy to compare it against is our repack rather than the unpacked original, which is what its register row had guessed |
 | `software/desktop-webapp/` | 21M | 370 | **section 197's square**, and the one that proves the point |
@@ -394,6 +394,9 @@ actually outstanding, and as at 30 August 2026 it is this:
   from this site**: `compiler`, because the configuration compiler was server side and is gone;
   `fh-failures`, which no artefact carries; and `fh-limits`, which section 207 judged unlikely here
   because this client is an executor whose interface never named a device.
+  **`fh-failures` found an artefact on 6 December 2026**: the classic client's operation layer, read in the 8.0
+  square, says what a person is told when a sync, an upgrade or a learning session fails and what the program does
+  next, `reference/logitech/classic-client-failures.md`. The same dig found `fh-limits` empty there too.
 
 The honest summary is that the excavation is **past its discovery phase and into its reading phase**:
 finding squares nobody has touched is **finished**, and what remains is reading squares that have been

@@ -146,7 +146,8 @@ and invalidates the region beforehand[^s213].
 
 **The write does not verify itself.** No comparison happens in the chunk loop; the read back, with three
 retries, is one layer up, in the caller that owns the erase, and the method for an on device checksum
-exists and throws[^s213].
+exists and throws[^s213]. That read back covers the first 256 bytes of the user configuration alone,
+[when the classic client's work goes wrong](classic-client-failures.md#how-a-sync-recovers).
 
 **Every single byte write is read back, with no unverified variant.** RAM, on chip EEPROM and internal
 program memory each have one read and one write, and the write writes, reads the same address back and

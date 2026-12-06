@@ -98,6 +98,7 @@ extra:
   off_site:
     - logitech/clients.md
     - logitech/classic-client.md
+    - logitech/classic-client-failures.md
     - logitech/service.md
     - logitech/update-service.md
     - logitech/device-catalogue.md
