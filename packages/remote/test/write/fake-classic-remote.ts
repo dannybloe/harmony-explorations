@@ -87,6 +87,11 @@ export interface FakeClassicRemoteOptions {
   readonly skin?: number;
   /** What the settings store answers, by setting; erased, `0xFF`, elsewhere. */
   readonly settings?: Readonly<Record<number, number>>;
+  /**
+   * The battery the hardware feature read's battery detail answers, in millivolts. Absent, that read fails, as a read
+   * the remote does not answer does, so a test that gives none runs a sync over a battery it could not read.
+   */
+  readonly battery?: number;
 }
 
 export class FakeClassicRemote {
@@ -142,6 +147,17 @@ export class FakeClassicRemote {
   async readSetting(setting: number): Promise<number> {
     this.note('readSetting');
     return this.options.settings?.[setting] ?? 0xff;
+  }
+
+  async readHardwareFeature(detail: number): Promise<Uint8Array> {
+
+    this.note(`readHardwareFeature ${detail}`);
+
+    const battery = this.options.battery;
+    if (detail !== 1 || battery === undefined) throw new Error(`this stand in answers no hardware feature detail ${detail}`);
+
+    return Uint8Array.of(battery >> 8, battery & 0xff);
+
   }
 
   async readFlash(address: number, count: number): Promise<Uint8Array> {

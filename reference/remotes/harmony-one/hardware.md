@@ -26,7 +26,7 @@ the page register and the small register file at external `0x020020`. Two things
 | charging | a charging station that "plugs into a wall outlet and charges the battery every time you put the remote on it"[^x-one-manual] |
 | the battery gauge | millivolts are a converter count times `4 + trim / 65536`, about 4.284 mV a count; the scale is stored per remote in internal flash, [the platform's memory page](../../architectures/harmony-one/memory.md)[^s105][^s105b] |
 | the configuration's battery curve | 3000 to 4051 mV, a single lithium cell from empty to full[^s44] |
-| low battery | flagged below 3400 mV when the charger is absent[^s105] |
+| low battery | the Low Battery screen at or below 3674 mV by the configuration's curve and level 2, the level leaving 2 above 3704 on the charger alone, since off it the level never rises; below 3400 mV with the charger absent the firmware sleeps until the charger is present and then restarts, [the firmware page](../../architectures/harmony-one/firmware.md)[^s105][^t-battery] |
 | charger input | `PORTB` bit 1, clear while charging[^s105] |
 | battery voltage over USB | `READ_MISC` selector `0x0C` detail 1; Logitech's client offers the reading for this model alone[^s212][^s212b]; one read gave 3951 mV against 3.99 V on a multimeter[^r-battery-one] |
 
@@ -99,3 +99,4 @@ the page register and the small register file at external `0x020020`. Two things
 [^s32]: Read in the firmware. [Section 32](../../../docs/findings.md#s32)
 [^unchecked]: Not checked.
 [^s150]: Stated by Logitech, in their client. [Section 150](../../../docs/findings.md#s150)
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)

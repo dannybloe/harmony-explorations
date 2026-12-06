@@ -118,7 +118,7 @@ until the client's table was counted rather than restated[^t-memory-map-client].
 | `0x01F4C0` | unit settings | erased |
 | `0x01F500` | keypad settings | erased |
 | `0x01F540` | display settings | erased |
-| `0x01F580` | battery calibration | a few bytes |
+| `0x01F580` | battery calibration | two words, high byte first, which turn the converter's reading into millivolts, [the battery](firmware.md#the-battery)[^t-battery]; on the units read the first is 4 and the trim takes three values over four units[^r-battery-trim] |
 | `0x01F5C0` | power settings | erased on the Harmony 600; one byte on the Harmony One's equivalent |
 | `0x01F600` | other settings | erased |
 | `0x01F640` | a manufacturing identifier | a few bytes |
@@ -227,3 +227,5 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^r-store-slots]: Read in the firmware. The table picker of the Harmony 600's and 650's 0.2 builds, `0xDDD4`, loads 24 as the inter device table's first setting, 20 as the power on table's last slot and 44 as the inter device table's last; the Harmony 650's 0.4 at `0x10374`, the Harmony 665's 0.5 at `0x1058A` and the Harmony 700's 2.8 at `0x1192C` load 32, 28 and 60, in routines otherwise the same instruction for instruction but for their RAM banks. The keyed write, `0xE03A` on 0.2, walks the slots from the table's first to its last for one whose four settings are erased and returns without writing when it reaches the end.
 [^t-store-shape]: Read in the firmware. [The test](../../../packages/usb/test/transport/settings.test.ts)
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
+[^r-battery-trim]: Measured on a unit. The processor's page `0xFF` read off a Harmony 600 and a Harmony 650 once each, off a Harmony 665 twice and off a Harmony 700 six times, equal each time, the four bytes at `0x01F580`: `00 04 05 E2` on the 600 and the 650, `00 04 1E 1E` on the 665 and `00 04 55 98` on the 700.

@@ -527,6 +527,14 @@ constants for that reason[^s212]. The battery reading has been taken from a Harm
 client offers it for the Harmony One alone, so on the 600, 650 and 700 it is not a product
 feature[^s212b].
 
+**The battery routine is the one the remote's own battery level comes from**, on the Harmony One on 3.4 and on the
+600, 650, 665 and 700 on 0.2, 0.4, 0.5 and 2.8, so the reading needs no scale of its own to be set against the
+thresholds the remote acts on: Low Battery at or below 2200 mV on the 600, 650 and 665, 2475 on the 700 on 2.8 and
+3674 on the One on 3.4, and a cut off of the firmware's below those; the 700's 2.5 is not read[^unchecked], [the battery](../architectures/harmony-600-650-700/firmware.md#the-battery) and
+[the Harmony One's firmware](../architectures/harmony-one/firmware.md#base-slot-15s-groups)[^t-battery]. Neither
+of Logitech's clients checks the battery before a sync[^r-client-battery]. `readBattery` and `judgeBattery` in
+`packages/remote` read it and judge it.
+
 **What a data memory read is good for differs by architecture**: a remote on the cable is in USB mode,
 so the keypad scanner does not run, and what else is live is per architecture and set out on each
 architecture's usb page, [the Harmony One](../architectures/harmony-one/usb.md) and
@@ -1004,3 +1012,5 @@ two requests is an inference from the 700's and the 510's templates and not read
 [^r-entry-two]: Read in the firmware. The Harmony 650's 0.2 build, selector `0x0A`'s arm at `0x0C3AC`, and the Harmony 700's 2.8, at `0x0C448`: each compares the entry point with 7, 8, 5, 9 and 10 and nothing else, and any other entry point leaves the command in `WRITE_MISC`'s own state 9, set by its parse at `0x0C2CE` on the 0.2 build, which acknowledges. The Harmony 600's 0.2 and the Harmony 700's 2.5 hold the same arm at `0x0C3AC`, and the Harmony 650's 0.4 and the Harmony 665's 0.5 at `0x0C448`.
 [^r-client-templates]: Stated by Logitech, in their client. MyHarmony's template manager: it takes the list of templates for a remote's model from the service, attaches a bundled resource to a listed template whose skin and name match, uses that resource unless the listed version is higher than the resource's own, and otherwise downloads the template. The bundled resources are the driver's templates by skin; the configuration write templates among them are for skins 54, 66, 68, 78, 82, 86, 96, 97, 99, 100, 102 to 106, 108, 111 to 113, 115, 116 and 400.
 [^t-learn]: Read in the firmware. [The test](../../packages/usb/test/write/learn.test.ts)
+[^t-battery]: Read in the firmware. [The test](../../packages/remote/test/read/battery.test.ts)
+[^r-client-battery]: Stated by Logitech, in their client. MyHarmony's decompiled source holds no battery code, only interface strings; the classic client's battery reader sends this read for the Harmony One alone, throws on every other architecture, and nothing in its source calls it.

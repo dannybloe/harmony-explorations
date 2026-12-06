@@ -21,7 +21,7 @@
  * 3. The leftovers drained, the version read; the unit chosen among `units` by the architecture the remote
  *    states and the region read named; the firmware build against the model's, on a commit; `--no-invalidate`
  *    refused where the drop is required; the unit's record, then its identity block read and
- *    `assertUnitIsPermitted`.
+ *    `assertUnitIsPermitted`; then, where the caller asks, the delays the remote saved and its battery, both reads.
  * 4. The compatibility gate's account, the blocks that differ, each block bounded, every block read and
  *    compared before any erase, and on a Harmony 885 the staged install status read.
  * 5. On a commit: `assertFirstWriteAllowed`, the stamped file handed to `saveStamped`, then the drop alone,
@@ -86,6 +86,7 @@ import {
 } from '@freeharmony-sdk/usb/write';
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
+import { HARDWARE_FEATURE_BATTERY } from '@freeharmony-sdk/usb/protocol';
 import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
 import {
   ACTION_QUEUE_INSTRUCTIONS,
@@ -101,6 +102,7 @@ import {
 
 import { HEADER_PROBE, parseHeader, profileFor, readConfig } from './read.ts';
 import { StampError, stampForWrite } from './stamp.ts';
+import { batteryCutOffOf } from './battery.ts';
 
 /**
  * A refusal of the write, before anything was sent or at any point after, as opposed to a fault. The words that
@@ -467,6 +469,27 @@ export interface ConfigWrite {
    * R44, R16; decision 60. Sections 303 and 304.
    */
   readonly onSavedDelays?: (read: SavedDelaysRead) => void;
+  /**
+   * **Read the remote's battery, before anything is written**, and hand the reading over: once the unit is identified
+   * and its saved delays are read, in a dry run as in a commit, the hardware feature read's battery detail, on a build
+   * `BATTERY_CUT_OFFS` names, the builds whose answer to that detail is read. On any other build nothing is asked and
+   * nothing is handed over. A read is all this sends, and **nothing here refuses a write**: the reading is data for the
+   * caller, and a read that fails is said in the account and handed over as nothing, so the write goes on.
+   *
+   * @privateRemarks
+   * R65. Why a reading refuses nothing is `battery.ts`'s header.
+   */
+  readonly onBattery?: (read: BatteryRead) => void;
+}
+
+/** What `ConfigWrite.onBattery` is handed: the reading, and the architecture and build it was read on. */
+export interface BatteryRead {
+  /** The battery in millivolts, as the remote answered it. */
+  readonly millivolts: number;
+  /** The architecture the remote states. */
+  readonly architecture: number;
+  /** The firmware build the remote states. */
+  readonly firmware: string;
 }
 
 /** What `ConfigWrite.onSavedDelays` is handed: the slots that hold a key, or why none were read. */
@@ -867,6 +890,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     });
 
     await readSavedDelays(request, remote, identified);
+    await readTheBattery(request, remote, identified);
 
     const { base, blockSize, ceiling } = writeTargetOf(identified.architecture);
 
@@ -1209,6 +1233,48 @@ async function readSavedDelays(
     } catch {
       // An observer never stops a write.
     }
+  }
+
+}
+
+/**
+ * **The battery, handed to `ConfigWrite.onBattery`**, on a build whose answer to the battery detail is read, once the
+ * unit is identified and before anything is compared. A read that fails is said and handed over as nothing: the
+ * reading is a warning for a person, and a write is never stopped for want of one. Nothing is erased before the
+ * compare that follows, and a late answer to this read would fail that compare's first read in its own words, so going
+ * on cannot write on a misread.
+ */
+async function readTheBattery(
+  request: ConfigWrite | AdoptedConfigWrite,
+  remote: HarmonyRemote,
+  identified: IdentifiedUnit,
+): Promise<void> {
+
+  const say = request.say;
+  const { architecture, identity } = identified;
+  const firmware = identity.firmware;
+
+  if (request.onBattery === undefined || batteryCutOffOf(architecture, firmware) === undefined) return;
+
+  let millivolts: number;
+  try {
+    const bytes = await remote.readHardwareFeature(HARDWARE_FEATURE_BATTERY);
+    millivolts = ((bytes[0] ?? 0) << 8) | (bytes[1] ?? 0);
+  } catch (error) {
+    say(`battery not read: ${(error as Error).message}`);
+    return;
+  }
+
+  say(`battery: ${millivolts} mV`);
+
+  try {
+    request.onBattery({
+      millivolts,
+      architecture,
+      firmware,
+    });
+  } catch {
+    // An observer never stops a write.
   }
 
 }

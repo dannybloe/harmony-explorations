@@ -7,6 +7,21 @@ what it is given and never has to import them.
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+### `BatteryRead`
+
+```ts
+interface BatteryRead {
+  /** The battery in millivolts, as the remote answered it. */
+  readonly millivolts: number;
+  /** The architecture the remote states. */
+  readonly architecture: number;
+  /** The firmware build the remote states. */
+  readonly firmware: string;
+}
+```
+
+What [`ConfigWrite.onBattery`](remote-write.md#configwrite) is handed: the reading, and the architecture and build it was read on.
+
 ### `BodyType`
 
 ```ts

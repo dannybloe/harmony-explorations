@@ -91,9 +91,13 @@ import {
   ConfigWriteStopped,
   RemoteDiffers,
   identityOf,
+  type BatteryRead,
   type ConfigWriteStep,
   type SavedDelaysRead,
 } from './writeconfig.ts';
+import {
+  batteryCutOffOf,
+} from './battery.ts';
 import {
   RECOVERY,
   RUN_STOPPED,
@@ -127,6 +131,7 @@ import {
   type SyncWay,
 } from './syncway.ts';
 import {
+  batteryReport,
   checkAndBuild,
   deliverDocuments,
   intoFile,
@@ -167,6 +172,8 @@ interface PretendState {
   readonly firmware: number;
   /** The delays it has saved for itself, `PretendOptions.savedDelays`. */
   store: readonly StoredDelay[];
+  /** The battery it answers, in millivolts, `PretendOptions.battery`; undefined answers none. */
+  readonly battery: number | undefined;
   /** Its model as it was made, which a Harmony Touch's documents are first built for. */
   readonly model: RecipeModel;
   /** What `holds` was built from, `PretendOptions.heldSources`: a Harmony Touch's documents are first built from it. */
@@ -289,6 +296,7 @@ export function pretendRemote(options: PretendOptions): PretendRemote {
     identity: Uint8Array.from(options.identity ?? madeUpIdentity()),
     firmware: pretendFirmware(options.model),
     store: (options.savedDelays ?? []).map((one) => ({ ...one })),
+    battery: options.battery,
     model: options.model,
     heldSources: options.heldSources,
     touch: undefined,
@@ -716,6 +724,7 @@ function pretendFlashWrite(
   failIn: PretendFailure | undefined,
   name: string,
   onSavedDelays: (read: SavedDelaysRead) => void,
+  onBattery: (read: BatteryRead) => void,
   through?: PretendThroughRecord,
 ): FlashWrite {
   return async (onStep) => {
@@ -741,6 +750,22 @@ function pretendFlashWrite(
           key: one.key,
           value: one.tenths,
         })),
+      });
+    }
+    // Its battery, read where the real write reads it: once identified and after the saved delays, on a build whose
+    // answer to the read is read, and only where it was given one, since a pretend remote has no cells of its own.
+    const firmware = `${state.firmware >> 4}.${state.firmware & 0x0f}`;
+    const architecture = state.architecture;
+    const battery = state.battery;
+    if (
+      battery !== undefined
+      && architecture !== undefined
+      && batteryCutOffOf(architecture, firmware) !== undefined
+    ) {
+      onBattery({
+        millivolts: battery,
+        architecture,
+        firmware,
       });
     }
     // Every model a document is synced into flash for has a write target, `CONFIG_WRITE_MODELS`; the refusal is
@@ -1164,6 +1189,9 @@ export async function syncPretend(
     const onSavedDelays = (read: SavedDelaysRead): void => {
       r.savedDelays(savedDelaysReport(read, built.bytes, document, request.formerIdentifiers));
     };
+    const onBattery = (read: BatteryRead): void => {
+      r.battery(batteryReport(read, built.bytes));
+    };
 
     // Once a write has begun the record states its moment, and once the new configuration is whole it states what the
     // pretend remote then holds, read as a read of the remote reads the region.
@@ -1178,6 +1206,7 @@ export async function syncPretend(
       failIn,
       remote.model.name,
       onSavedDelays,
+      onBattery,
       through,
     ), onWhole, onBegun);
   }

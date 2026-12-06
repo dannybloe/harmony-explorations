@@ -13,7 +13,168 @@ The read, and what each model's read needs.
 
 What a running Harmony One holds of the settings a person changes on it, read off its data memory.
 
+A remote's battery read and judged before a write, by its configuration's curve and its firmware's cut off.
+
 A remote's firmware saved as a file of its own, cut by its header's length and checked whole by its checksum.
+
+### `BATTERY_CURVE_GROUP`
+
+```ts
+const BATTERY_CURVE_GROUP = 5
+```
+
+The parameter block's group holding the curve the firmware walks off its charger, on both architectures.
+
+### `BATTERY_CUT_OFFS`
+
+```ts
+const BATTERY_CUT_OFFS: readonly BatteryCutOff[]
+```
+
+**The cut off per build**, read in each image: the battery routine compares its own millivolts with the literal
+after converting them, only where the remote's scale word is not erased, and on the Harmony 600, 650, 665 and 700
+only where `PORTB` bit 1 reads clear. The Harmony 600's and 650's 0.2 at `0x112A4` set a flag at the first reading
+below 1900; the 650's 0.4 and the 665's 0.5 at `0x131D6` and the 700's 2.8 at `0x0FD06` measure up to five times,
+1900 and 2200, and arm the sleep only when all five fall below; the One's 3.4 at `0x2385C` sets its flag at the first
+reading below 3400, only where `PORTB` bit 1 reads set, its charger absent. The sleep that follows turns both lights
+off, sleeps and restarts the remote: `0x1940E` on 0.2, `0x1A824` on 0.4, `0x1A9D4` on 0.5 and `0x1AB56` on 2.8. On
+the One it is `0x2C9A4`, which waits for its charger before it restarts.
+
+Uses [`BatteryCutOff`](#batterycutoff).
+
+### `batteryCurveOf`
+
+```ts
+function batteryCurveOf(configuration: Container): readonly number[] | undefined
+```
+
+The curve a configuration's firmware walks off its charger, base slot 15 group 5, or undefined where the group is not
+the length the architecture's firmware demands: a build then keeps the level it has rather than walk it.
+
+Uses [`Container`](config.md#container).
+
+### `BatteryCutOff`
+
+```ts
+interface BatteryCutOff {
+  /** The architecture the build runs on. */
+  readonly architecture: number;
+  /** The build, as the version block states it. */
+  readonly firmware: string;
+  /** The reading below which the remote arms its low battery sleep. */
+  readonly millivolts: number;
+  /** How many readings in a row, a short wait apart, must fall below it in one measurement. */
+  readonly readings: number;
+}
+```
+
+A firmware build's own low battery cut off, a literal in its battery routine.
+
+### `batteryCutOffOf`
+
+```ts
+function batteryCutOffOf(architecture: number, firmware: string): BatteryCutOff | undefined
+```
+
+The build's cut off from [`BATTERY_CUT_OFFS`](#battery_cut_offs), or undefined for a build not named there.
+
+Uses [`BatteryCutOff`](#batterycutoff).
+
+### `BatteryJudgement`
+
+```ts
+interface BatteryJudgement {
+  /** The reading, in millivolts. */
+  readonly millivolts: number;
+  /** The level the remote would take from it, by its configuration's curve; undefined without a usable curve. */
+  readonly level: number | undefined;
+  /** The reading at or below which the level falls to 2, where the remote starts warning; undefined without a curve. */
+  readonly lowAt: number | undefined;
+  /** The build's own cut off; undefined where the build is not named in `BATTERY_CUT_OFFS`. */
+  readonly cutOff: BatteryCutOff | undefined;
+  /**
+   * `below cut off` under the build's cut off, `low` at or under `lowAt`, `fine` above it, and `unknown` where the
+   * curve is missing and the reading is above the cut off or the cut off is not known.
+   */
+  readonly state: BatteryState;
+}
+```
+
+A battery reading and what the remote itself would make of it.
+
+Uses [`BatteryCutOff`](#batterycutoff), [`BatteryState`](#batterystate).
+
+### `batteryLevel`
+
+```ts
+function batteryLevel(
+  curve: readonly number[],
+  millivolts: number,
+  current: number = START_LEVEL,
+): number
+```
+
+**The level the firmware takes from a reading**, walking `curve` a pair at a time from level 0: at or below a pair's
+first value the walk stops at the level it has reached; between the pair's two values it takes the next level up
+where the remote's level `current` is above it and stays otherwise, which is the hysteresis; above the second it
+goes on. Past the last pair it is the number of pairs. The 600's 0.2 at `0x112C6`, the 650's 0.4 and the 665's 0.5 at
+`0x13218`, the 700's 2.8 at `0x0FD48` and the One's 3.4 at `0x23882` walk it so.
+
+On the Harmony One this is the walk's answer and not yet the level: its 3.4 then keeps the level from falling while
+the charger is present and from rising while it is absent (`0x2391A` to `0x23936`), and with the charger absent and
+a flag at `0x119` set it keeps the level without measuring at all. So for a One, a `current` below the answer means
+the level stays `current` off the charger, and one above it means it stays `current` on the charger. A judgement
+walks from 7, the level of a One off its charger coming down from full, which the clamp leaves as the walk gives it.
+
+### `BatteryOptions`
+
+```ts
+interface BatteryOptions {
+  /** The configuration the remote holds, whose curve the remote walks. */
+  configuration?: Container | undefined;
+  /** The architecture the remote reports; taken from the configuration where absent. */
+  architecture?: number | undefined;
+  /** The firmware build the remote reports, which picks the cut off. */
+  firmware?: string | undefined;
+}
+```
+
+What a judgement may know besides the reading.
+
+Uses [`Container`](config.md#container).
+
+### `BatteryReader`
+
+```ts
+interface BatteryReader {
+  /** The version block, as `HarmonyRemote.getVersion` gives it, which also tells the remote its architecture. */
+  getVersion(): Promise<Uint8Array>;
+  /** The hardware feature read, as `HarmonyRemote.readHardwareFeature` gives it: two bytes, high byte first. */
+  readHardwareFeature(detail: number): Promise<Uint8Array>;
+}
+```
+
+What a battery read needs of a remote, and nothing more: no write method is on it.
+
+### `BatteryReadRefusal`
+
+```ts
+class BatteryReadRefusal extends Error {}
+```
+
+A battery read refused before the battery is asked for: an architecture or a build whose read nobody read.
+
+### `BatteryState`
+
+```ts
+type BatteryState =
+  | 'fine'
+  | 'low'
+  | 'below cut off'
+  | 'unknown';
+```
+
+How the reading stands against the remote's two tests.
 
 ### `ConfigRead`
 
@@ -149,6 +310,18 @@ class FirmwareReadRefusal extends Error {}
 
 A read refused before the image is read: a model whose firmware this does not read, or a header past its place.
 
+### `judgeBattery`
+
+```ts
+function judgeBattery(millivolts: number, options: BatteryOptions = {}): BatteryJudgement
+```
+
+**Judge a battery reading** against the remote's two tests, [`BatteryJudgement`](#batteryjudgement): the level by the curve of the
+configuration it holds, where one is given, and the cut off of the build it runs, where that is given and named.
+Refuses nothing.
+
+Uses [`BatteryOptions`](#batteryoptions), [`BatteryJudgement`](#batteryjudgement).
+
 ### `LiveSettingsReader`
 
 ```ts
@@ -169,6 +342,19 @@ class LiveSettingsRefusal extends Error {}
 ```
 
 A read refused before it sends anything but the version request: another model, or a build nobody read.
+
+### `LOW_BATTERY_LEVEL`
+
+```ts
+const LOW_BATTERY_LEVEL: ReadonlyMap<number, number>
+```
+
+**The level at or below which a judgement calls the battery low**, per architecture: 2 on both, the level at which
+each remote's own configuration starts warning, with the battery lower still below it. What the configuration shows
+there differs. On the Harmony 600, 650, 665 and 700 Logitech's compiles test the level for equality as it falls: Low
+Battery where it is 2, a second battery screen where it is 1, the 700's both only off its charger, and nothing where
+it is 0. On the Harmony One they enter Low Battery wherever it is 2 or below.
+[`reference/architectures/harmony-600-650-700/compiler.md`](../../architectures/harmony-600-650-700/compiler.md) and the One's firmware page.
 
 ### `ONE_LIVE_ADDRESSES`
 
@@ -257,6 +443,22 @@ What the read knows of each model it reads, by the product id it reports on USB:
 and the highest address one may end at. A remote whose product id is not here is refused by [`profileFor`](#profilefor).
 
 Uses [`RemoteProfile`](#remoteprofile).
+
+### `readBattery`
+
+```ts
+async function readBattery(
+  reader: BatteryReader,
+  configuration?: Container,
+): Promise<BatteryJudgement>
+```
+
+**Read a remote's battery and judge it**, [`BatteryJudgement`](#batteryjudgement): its version, then the hardware feature read's
+battery detail, two bytes high first, judged with `configuration`, the configuration the remote holds, where it is
+given. Refused with [`BatteryReadRefusal`](#batteryreadrefusal) after the version alone on an architecture or build not named in
+[`BATTERY_CUT_OFFS`](#battery_cut_offs), whose answer to the detail nobody has read.
+
+Uses [`BatteryReader`](#batteryreader), [`Container`](config.md#container), [`BatteryJudgement`](#batteryjudgement).
 
 ### `readConfig`
 

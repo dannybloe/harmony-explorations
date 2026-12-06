@@ -21,7 +21,7 @@ what the 650 adds.
 |---|---|---|
 | cells | AA alkaline batteries, "Battery type AA Alkaline"; the manual does not give the count | [^x-manual] |
 | charging | none: the manual names batteries and no charger, where the Harmony 700 charges its cells, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-models-differ) | [^x-manual] |
-| battery level in the firmware | none found. Four pictures drawn only by programs switching on state variable 17 were once read as a battery gauge; they are the infrared sending indicator, since the variable's writers are on the send path | [^s317], [^s369] |
+| battery level in the firmware | state variable 9, taken from the battery's millivolts against the configuration's curve, 3 at most at any reading up to 3300 mV; Low Battery on the level's fall to 2, from 2101 to 2200 mV, the second battery screen on its fall to 1, from 2026 to 2100, no screen entered at level 0, at or below 2025, and level 2 left above 2525; below 1900 mV, one reading on 0.2 and five in a row on 0.4, the firmware's own cut off arms a sleep that ends in a restart, [the battery](../../architectures/harmony-600-650-700/firmware.md#the-battery). This said none found<!--superseded--> until the battery routine was read at the 650's own addresses. Four pictures drawn only by programs switching on state variable 17 were once read as a battery gauge; they are the infrared sending indicator, since the variable's writers are on the send path | [^t-battery], [^s317], [^s369] |
 
 ## Infrared, light and case
 
@@ -59,8 +59,8 @@ What part senses it is not checked, nothing having been opened[^unchecked]. This
 
 * The processor part, by any route other than the firmware[^unchecked].
 * The hardware version a 650 reports, beyond a single unit[^unchecked].
-* The battery voltage the firmware treats as low, if it has one[^unchecked]. The voltage itself can be
-  read over USB, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md).
+* What the battery cut off's input, `PORTB` bit 1, is wired to, so whether the cut off acts on a remote on the
+  cable, and what wakes the remote from the sleep it arms, which ends in a restart[^unchecked].
 * The part behind the tilt sensor[^unchecked]. What `3F F101` does is read on the Harmony 600's 0.2
   build, one program with the 650's, and the Harmony 700's 2.8, [the band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch), and not at the 650's own
   addresses; this said it was not checked<!--superseded--> until then, when it rested on the reading of
@@ -80,3 +80,4 @@ What part senses it is not checked, nothing having been opened[^unchecked]. This
 [^s346b]: Stated by Logitech, by their service. [Section 346](../../../docs/findings.md#s346)
 [^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
 [^s346c]: Measured in configurations. [Section 346](../../../docs/findings.md#s346)
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)

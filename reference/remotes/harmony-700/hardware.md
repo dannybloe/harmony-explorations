@@ -30,6 +30,7 @@ again only where the 700 adds something.
 | which chargers it charges from | one whose USB data lines it reads both high with its transceiver off, after no host has addressed it for about 2 seconds; then it switches charging on and shows the charging screens. On a computer the test never runs, and without a host command the firmware does not switch charging on | [^s384] |
 | what was seen | the charging screens on one USB charger and not on a phone charger; neither charger's lines were measured, so which chargers pass, and that it does not charge where the test fails, are inferred from the code | [^s384b], [^unchecked] |
 | battery voltage over USB | implemented in the 700's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md); two reads on a 700 gave 2682 mV, where a multimeter on the cells out of the remote gave 2.55 V | [^s212], [^r-battery-700] |
+| battery level in the firmware | state variable 9, taken from the battery's millivolts against the configuration's curve, 3 at most at any reading up to 3300 mV. On 2.8, by the curve Logitech's compiles and ours carry, Low Battery shows on the level's fall to 2, from 2376 to 2475 mV, and "Please charge your remote" on its fall to 1, from 2026 to 2375, both off its charger, with no screen entered at level 0, at or below 2025; the level leaves 2 above 2525. Below 2200 mV, five readings in a row off the cable by the image, the firmware arms a sleep of its own that turns the lights off and ends in a restart, [the battery](../../architectures/harmony-600-650-700/firmware.md#the-battery) | [^t-battery] |
 
 **How the 700 senses the charger**: the data line test, then a pulse pattern on an input whose wiring is
 inferred[^s384]. Its cable gate is `PORTB` bit 1, read as the cable's power by inference[^s384], the bit
@@ -67,7 +68,9 @@ time[^r-tilt-700]. Whether laying it down fires the switch as a pick up does was
 
 * The hardware version a 700 reports[^unchecked].
 * What the pins the charger test reads are wired to; their readings are inferred from the code[^s384].
-* The voltage a 700's firmware treats as low[^unchecked].
+* The battery thresholds on 2.5[^unchecked].
+* What the battery cut off's input, `PORTB` bit 1, is wired to, so whether the cut off acts on a remote on the
+  cable, and what wakes the remote from the sleep it arms, which ends in a restart[^unchecked].
 * The display controller and panel part, and whether the 700's screen differs physically from the
   650's[^unchecked].
 
@@ -91,3 +94,4 @@ time[^r-tilt-700]. Whether laying it down fires the switch as a pick up does was
 [^s346]: Measured in configurations. [Section 346](../../../docs/findings.md#s346)
 [^r-tilt-700]: Measured on a unit. A Harmony 700 on 2.8 written a configuration of this project's with the tilt sensor off and then the same with it on, the firmware's tilt variable read over USB at `0x907` after each restart and after the pick ups, picked up twice with its screen dark under each setting off the cable and off its charger, the screen and the keypad watched by eye, one run each.
 [^r-keypad-700]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's, off the cable and off its charger: from a dark screen Help, then from a dark screen again Exit, the screen and the keypad watched by eye, one run.
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)

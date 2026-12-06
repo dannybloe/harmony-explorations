@@ -223,7 +223,17 @@ firmware[^s103].
 **Groups 5 and 6 are battery millivolts.** The value walked against them is
 `mean * A + ((mean * B) >> 16)` where the mean is eight samples of analogue channel 0 and `A` and `B` are two
 `u16` in the remote's own internal page `0xFF`, giving 4.284 mV a converter count, and the firmware compares
-the result against the literal 3400[^s105]. The thirteen two bit fields are channels of the I2C device at
+the result against the literal 3400[^s105]. The same routine answers the hardware feature read's battery detail, so
+a reading over USB is in the curve's unit[^t-battery]. The level, state variable 9, is the curve walked pair by pair
+from level 0: a reading at or below a pair's first value stops there, between its two values it goes up one only where
+the level is already above, and above the second it goes on, eight pairs at most. Logitech's compiles enter Low
+Battery where `2 >= variable 9`, so with their curve Low Battery shows at or below 3674 mV,
+[the compiler page](compiler.md)[^t-battery]. **The level only moves one way at a time**: after the walk the firmware
+keeps the level it had wherever the answer is lower and the charger is present, or higher and the charger is absent,
+so off the charger the level never rises and on it never falls, and level 2 is left above 3704 mV on the charger
+alone. With the charger absent and a flag at `0x119` set it keeps the level without measuring at all[^r-one-battery-clamp]. The 3400 comparison is made only where the charger input reads absent;
+below it the main loop's sleep takes a path of its own that waits for the charger and only then restarts the remote,
+which is what the flag is for[^t-battery]. The thirteen two bit fields are channels of the I2C device at
 `0x60`, whose part is not identified: thirteen channels of three states, two eight bit level registers, an
 enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one/hardware.md).
 
@@ -266,3 +276,5 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s74]: Read in the firmware. [Section 74](../../../docs/findings.md#s74)
 [^r-one-sensitivity-word]: Read in the firmware. The Harmony One's 3.4 image: `0x25FD0` keeps `0x209` whole and the high nibble of `0x20A`, and puts `0x21B` into the low nibble of `0x20A`; `0x26038`, called at `0x28AD8`, writes the device's two bytes to `0x209` and `0x20A`, or `0x81` and 0 at `0x260D4` where it does not answer; the executor at `0x24DCC` has one caller, `0x28B32`, later in the same routine.
 [^s238]: Read in the firmware. [Section 238](../../../docs/findings.md#s238)
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
+[^r-one-battery-clamp]: Read in the firmware. The Harmony One's 3.4 image: the level routine at `0x23882` returns the level at `0x111` without measuring where `PORTB` bit 1 is set and `0x119` is not 0 (`0x23882` to `0x2388E`); after its walk, `0x2391A` to `0x23936` put the level at `0x111` back in place of the walk's answer where the bit is clear and the answer is lower, and where the bit is set and the answer is higher. The bit reads clear while charging, section 105.

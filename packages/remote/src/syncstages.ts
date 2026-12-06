@@ -42,9 +42,14 @@ import {
   ConfigWriteStopped,
   RemoteDiffers,
   type ConfigWriteResult,
+  type BatteryRead,
   type ConfigWriteStep,
   type SavedDelaysRead,
 } from './writeconfig.ts';
+import {
+  judgeBattery,
+  type BatteryJudgement,
+} from './battery.ts';
 import {
   RUN_STOPPED,
   SYNC_LINES,
@@ -158,6 +163,8 @@ export interface Reporter {
   readonly record: (record: AdoptionRecord) => void;
   /** What the remote had saved, `SyncOutcome.savedDelays`, on every outcome after it was read, as the record is. */
   readonly savedDelays: (report: SavedDelaysReport) => void;
+  /** The battery judged, `SyncOutcome.battery`, on every outcome after it was read, as the saved delays are. */
+  readonly battery: (judgement: BatteryJudgement) => void;
 }
 
 /**
@@ -191,6 +198,8 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
   let kept: AdoptionRecord | undefined;
   // What the remote had saved, attached the same way.
   let saved: SavedDelaysReport | undefined;
+  // The battery judged, attached the same way.
+  let judged: BatteryJudgement | undefined;
   const end = (given: SyncOutcome): SyncOutcome => {
     const withLeft: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
     const withCut: SyncOutcome = cut.length === 0 ? withLeft : {
@@ -198,7 +207,8 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
       cutNames: cut.map((one) => ({ ...one, drawn: [...one.drawn] })),
     };
     const withRecord: SyncOutcome = kept === undefined ? withCut : { ...withCut, record: kept };
-    const outcome: SyncOutcome = saved === undefined ? withRecord : { ...withRecord, savedDelays: saved };
+    const withSaved: SyncOutcome = saved === undefined ? withRecord : { ...withRecord, savedDelays: saved };
+    const outcome: SyncOutcome = judged === undefined ? withSaved : { ...withSaved, battery: judged };
     say(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}, the remote ${outcome.remote}`
       + `${outcome.state === undefined ? '' : `, ${outcome.state}`}${outcome.message === undefined ? '' : `: ${outcome.message}`}`);
     emit({ kind: 'outcome', outcome });
@@ -251,7 +261,37 @@ export function reporterOf(request: SyncRequest, say: (line: string) => void, lo
       saved = report;
       say(`saved on the remote: ${'notRead' in report ? `not read, ${report.notRead}` : report.message ?? 'nothing that differs from the document'}`);
     },
+    battery: (judgement) => {
+
+      judged = judgement;
+
+      const low = judgement.lowAt === undefined ? '' : `, low at or below ${judgement.lowAt} mV`;
+      const cut = judgement.cutOff === undefined ? '' : `, cut off below ${judgement.cutOff.millivolts} mV`;
+      say(`battery ${judgement.millivolts} mV, ${judgement.state}${low}${cut}`);
+
+    },
   };
+}
+
+/**
+ * **The battery, judged against the configuration about to be written**, `SyncOutcome.battery`: the reading set
+ * against the level the curve of `bytes` gives it and the cut off of the build it was read on, `judgeBattery`.
+ *
+ * The curve is the new configuration's because that is what the remote judges itself by once the sync is done, and a
+ * person deciding whether to sync wants to know whether the remote will then run. It is also the curve the remote
+ * holds now wherever its configuration is Logitech's or ours: every compile of Logitech's carries its model's one, on
+ * 13 of 13 compiles of the Harmony 600, 650 and 700 (findings section 347) and 19 of 19 of the One (section 407), and
+ * the 665's compile the 650's wiring byte for byte (`config/test/families/harmony-600-650-700/harmony665.test.ts`),
+ * and every build of ours carries the same, `test/read/battery.test.ts`.
+ */
+export function batteryReport(read: BatteryRead, bytes: Uint8Array): BatteryJudgement {
+
+  return judgeBattery(read.millivolts, {
+    configuration: parse(bytes),
+    architecture: read.architecture,
+    firmware: read.firmware,
+  });
+
 }
 
 /** A delay's value in seconds as a person reads it, one decimal. */

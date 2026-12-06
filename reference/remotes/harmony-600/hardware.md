@@ -27,6 +27,7 @@ which the 600 shares key for key with the 650 and 700. This page states what the
 | cells | "Power Source AA batteries"; how many it takes the manual does not say | [^x-manual] |
 | charging | none: the manual names batteries and no charger, where the Harmony 700's has a charging chapter | [^x-manual] |
 | battery voltage over USB | implemented in the 600's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, as on the whole architecture, [its usb.md](../../architectures/harmony-600-650-700/usb.md#commands); one read on a 600 gave 2635 mV against 2.69 V on a multimeter | [^s212], [^r-battery-600] |
+| battery level in the firmware | state variable 9, taken from the battery's millivolts against the configuration's curve, 3 at most at any reading up to 3300 mV. By the curve Logitech's compiles and ours carry, Low Battery shows on the level's fall to 2, from 2101 to 2200 mV, and the second battery screen, a blank one, on its fall to 1, from 2026 to 2100, with no screen entered at level 0, at or below 2025; the level leaves 2 above 2525. Below 1900 mV, at the first reading and off the cable by the image, the 0.2 firmware arms a sleep of its own that turns the lights off and ends in a restart, [the battery](../../architectures/harmony-600-650-700/firmware.md#the-battery) | [^t-battery] |
 
 ## Infrared, light and case
 
@@ -58,7 +59,9 @@ restart, both pick ups lit the screen and the keypad, and it read 1 afterwards, 
 ## Not checked
 
 * The processor part by any route other than the firmware[^unchecked].
-* How many AA cells the 600 takes, and the voltage its firmware treats as low[^unchecked].
+* How many AA cells the 600 takes[^unchecked].
+* What the battery cut off's input, `PORTB` bit 1, is wired to, so whether the cut off acts on a remote on the
+  cable, and what wakes the remote from the sleep it arms, which ends in a restart[^unchecked].
 * The display controller and panel part: nothing names either for this architecture[^unchecked].
 * What differs between hardware 1.1 and the 650's 1.2 beyond the panel[^unchecked].
 * Whether, on a 600, Help leaves the keypad dark when it lights the screen, which would separate the light the
@@ -81,3 +84,4 @@ restart, both pick ups lit the screen and the keypad, and it read 1 afterwards, 
 [^unchecked]: Not checked.
 [^s346]: Measured in configurations. [Section 346](../../../docs/findings.md#s346)
 [^r-tilt-600]: Measured on a unit. A Harmony 600 on 0.2 written a configuration of this project's with the tilt sensor off and then the same with it on, the firmware's tilt variable read over USB at `0xE17` after each restart and after the pick ups, the screen and the keypad watched by eye, two pick ups under each setting, one run each.
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)

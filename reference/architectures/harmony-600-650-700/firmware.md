@@ -56,6 +56,8 @@ Read on each build named. Where a build is missing it is not read.
 | queued screen program: base slot 11 entry `operand & 0xff` | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s369] |
 | picture and page list placement: nothing found reads a position | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s328] |
 | parameter group 3, a light's levels | 600 0.2, 700 2.8 | [^s392] |
+| the battery routine: a converter mean turned into millivolts by the two words at `0x01F580`, answering both the hardware feature read's detail 1 and the battery level, with the cut off compared in it, [the battery](#the-battery) | 600 and 650 0.2 at `0x11184`, 650 0.4 and 665 0.5 at `0x130B6`, 700 2.8 at `0x0FBE6` | [^t-battery] |
+| the battery level: base slot 15 group 5's pairs walked from level 0, with hysteresis, into state variable 9, [the battery](#the-battery) | 600 and 650 0.2 at `0x112C6`, 650 0.4 and 665 0.5 at `0x13218`, 700 2.8 at `0x0FD48` | [^t-battery] |
 | `0x1F` band `0xE9`: the screen's light and panel, and a second light, by the low byte's nibbles, [actions](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light) | 700 2.8 at `0x0F424`; 600 0.2 at `0x0F022`, whose second light's routine has no states 6 and 7 and one setter | [^r-e9-lights-f] |
 | `0x3F` band `0xF0` nibble 1: the tilt switch armed in state variable 7, its interrupt enabled before sleep, event `0x17` when it fires, armed once at every start, [actions](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch) | 700 2.8 at `0x0F16E`, 600 0.2 at `0x0E856` | [^r-tilt-arm-f] |
 | the section seeker: `0x0B + 4 * slot` at `0x10B92`, its callers loading raw slots 3 to 17 as literals, so one scan of its call sites names every slot's consumer | 700 2.8; its address on the other builds, the 665's 0.5 among them, is in [the header records page](../../config-format/header-records.md#no-build-read-reaches-base-slot-0) | [^s35], [^s81] |
@@ -92,6 +94,66 @@ second call, at `0x0F390`[^s283], sits on a branch of the leading list's starter
   does it as the 0.4 does, at the same addresses[^t-arch14-write].
 
 How the seeder differs on the Harmony One and the Harmony 525 is [state](../../config-format/state.md#a-variables-record).
+
+## The battery
+
+**The remote measures its batteries in millivolts, and the number it reports over USB is the number it judges
+itself by.** One routine per build turns a converter reading into millivolts; the hardware feature read's battery
+detail sends that routine's result, [the USB page](../../usb-protocol/commands.md#read_misc-and-live-ram-over-usb), and
+the routine that keeps the battery level, state variable 9, calls the same routine and compares its result with the
+curve in the configuration's parameter block, [state](../../config-format/state.md#base-slot-15-the-parameter-block).
+So a reading over USB needs no scale of its own to be set against the remote's thresholds[^t-battery].
+
+Two thresholds follow from it, one the configuration's and one the firmware's:
+
+| | Harmony 600, 650 and 665 | Harmony 700 |
+|---|---|---|
+| Low Battery, on the fall to level 2 | 2101 to 2200 mV | 2376 to 2475 mV, off its charger |
+| the second battery screen, on the fall to level 1 | 2026 to 2100 mV, a blank screen | 2026 to 2375 mV, "Please charge your remote", off its charger |
+| level 0 | at or below 2025 mV, no screen entered | at or below 2025 mV, no screen entered |
+| back out of level 2 | above 2525 mV | above 2525 mV |
+| the firmware's cut off | below 1900 mV: one reading on 0.2, five in a row on 0.4 and 0.5 | below 2200 mV, five readings in a row on 2.8 |
+
+The first four rows are Logitech's compiles: the curve they carry, one per model and the same in every build of
+ours, and their answer to the level's fall, which tests variable 9 for equality, entering Low Battery where it is 2
+and the second screen where it is 1, the 700's behind the charger flag at 0, and entering nothing where it is 0,
+[the compiler page](compiler.md)[^s347][^s360][^t-harmony665-wiring][^t-battery]. So on the 600, 650 and 665 a reading
+from 1900 to 2025 mV leaves the remote at level 0 with no screen entered for it and above the cut off. The last row
+is a literal in each build's battery routine[^t-battery].
+
+**The level.** Group 5 holds fourteen values, seven pairs. The walk starts at level 0 and takes each pair in turn: a
+reading at or below its first value stops there; a reading between its two values goes up one level only where the
+remote's level is already above, which is the hysteresis; a reading above the second goes on to the next pair. Seven
+pairs passed is level 7. Every curve read ends in eight values of 3300, so a reading up to 3300 mV reaches level 3
+at most, one above it goes straight to 7, and levels 4 to 6 are never taken.
+The start sets the level to 7 and measures at once, so a remote started on
+a low battery falls to its level and posts the fall at once[^t-battery]. The 700's 2.8 walks group 6
+instead where its charger flag is set and variable 15 is 2; the 0.2, 0.4 and 0.5 builds walk group 5 alone, and in
+the 700's compiles the two groups are equal[^t-battery][^s347].
+
+**The cut off.** The battery routine compares its own millivolts with the build's literal, only where the scale's
+first word is not erased and `PORTB` bit 1 reads clear. Below it, 0.2 sets a flag at the first reading; 0.4, 0.5 and
+2.8 measure again, up to four more times after a short wait, and count. Where the main loop next goes to sleep with
+the flag set or a count of five, it takes a sleep of its own in place of the ordinary one, with the timer 1, `PORTB`
+change and INT2 interrupts turned off, where the ordinary sleep keeps timer 1's. Before it sleeps it clears both
+lights' states and runs their routines, so the screen light and the second light go out, and the instruction after
+the sleep restarts the remote, on 0.2, 0.4, 0.5 and 2.8 alike[^r-battery-sleep]. What wakes the remote from that sleep
+is not read[^unchecked]. **On the cable the cut off does not act, by the image**: the USB poll keeps its host flag
+only while `PORTB` bit 1 reads set, and switches the USB module off where it reads clear,
+[state](../../config-format/state.md#variables-7-to-17-belong-to-the-firmware-too), and the cut off is skipped where
+the bit is set; how the bit is wired is not checked[^r-battery-usb][^unchecked].
+
+**The scale.** The routine takes a mean of the converter and computes `mean * A + ((mean * B) >> 16)`, `A` and `B`
+the two words at `0x01F580` in the processor's page `0xFF`, which Logitech's client names battery tuning,
+[memory](memory.md)[^s150]. On these builds the reader swaps the two bytes, so the words are stored high byte
+first[^t-battery]. On the units read `A` is 4 on every one and `B` takes three values over four units, two of them
+alike, about 4.0 to 4.3 mV a count, as on the Harmony One with its bytes the other way round[^r-battery-trim]. Where
+`A` is erased the routine uses 1 and 0 and the cut off is never compared[^t-battery], so such a remote would report
+its converter's raw mean as its millivolts and walk its curve with it; none of the units read has an erased
+scale[^r-battery-trim].
+
+**Which builds**: 600 and 650 0.2, 650 0.4, 665 0.5 and 700 2.8, the addresses in the routine table above and in the
+test. The 700's 2.5 is not read[^unchecked].
 
 ## Safe mode
 
@@ -325,3 +387,11 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
 [^r-e9-lights-f]: Read in the firmware. The Harmony 700's 2.8 build from the `0x1F` ladder's `0xE9` arm at `0x0F424` through `0x0EC52` to the screen's routine at `0x0FE48` and the second light's at `0x10118`, and the Harmony 600's 0.2 build from its arm at `0x0F022` through `0x0E862` to `0x11394` and `0x11654`; the addresses of each step are the actions page's.
 [^r-tilt-arm-f]: Read in the firmware. The Harmony 700's 2.8 build from the `0x3F` ladder's `0xF0` arm at `0x0F16E` through `0x0EC1A` to `0x0FAD4`, with the sleep routine at `0x1AA9A` and the start's call at `0x16234`, and the Harmony 600's 0.2 build from `0x0E856` to `0x11072`, with the start's call at `0x14FA0`; the addresses of each step are the actions page's.
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
+[^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)
+[^s360]: Measured in configurations. [Section 360](../../../docs/findings.md#s360)
+[^s150]: Stated by Logitech, in their client. [Section 150](../../../docs/findings.md#s150)
+[^r-battery-usb]: Read in the firmware. The Harmony 700's 2.8 build: the USB poll sets its host flag `0x0B0` at `0x16FF2` when its state at `0x3AB` reaches 4, a host having assigned an address, and clears it at `0x16F7A` where it finds `PORTB` bit 1 clear, tested with `BTFSS` at `0x16F36`, and on that branch, where `UCON`'s enable bit is set, calls `0x1ADC0` from `0x16FA4`, which clears `UCON` and `UIE`; the battery routine at `0x0FBE6` compares its cut off only where the same bit reads clear. The same poll tests the bit at `0x155F8` on the Harmony 600's and 650's 0.2, calling `0x194E4` from `0x1565E` for the same clear, and at `0x16D20` on the 650's 0.4 and the 665's 0.5, and their battery routines compare the cut off only where the bit reads clear, `0x112B0` on 0.2 and `0x131E2` on 0.4 and 0.5.
+[^r-battery-sleep]: Read in the firmware. The low battery sleep clears the screen light's state and runs its routine, then the second light's, turns off the timer 1, `PORTB` change and INT2 interrupts, and ends in `SLEEP` and `RESET`: at `0x1940E` on the Harmony 600's and 650's 0.2, lights through `0x11394` and `0x11654`, `SLEEP` and `RESET` at `0x1943C` and `0x1943E`; at `0x1A824` on the 650's 0.4 and `0x1A9D4` on the 665's 0.5, lights through `0x132E6` and `0x135B6`, `SLEEP` and `RESET` at `0x1A852` and `0x1A854` and at `0x1AA02` and `0x1AA04`; at `0x1AB56` on the 700's 2.8, lights through `0x0FE48` and `0x10118`, `SLEEP` and `RESET` at `0x1AB84` and `0x1AB86`.
+[^r-battery-trim]: Measured on a unit. The processor's page `0xFF` read off a Harmony 600 and a Harmony 650 once each, off a Harmony 665 twice and off a Harmony 700 six times, equal each time, the four bytes at `0x01F580`: `00 04 05 E2` on the 600 and the 650, `00 04 1E 1E` on the 665 and `00 04 55 98` on the 700.
+[^t-harmony665-wiring]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/harmony665.test.ts)

@@ -33,6 +33,7 @@ import {
 } from './adoption.ts';
 import {
   writeConfiguration,
+  type BatteryRead,
   type SavedDelaysRead,
 } from './writeconfig.ts';
 import {
@@ -57,6 +58,7 @@ import type {
   SyncRequest,
 } from './sync.ts';
 import {
+  batteryReport,
   checkAndBuild,
   deliverDocuments,
   fileWritten,
@@ -155,6 +157,9 @@ export async function syncAttached(request: SyncRequest, remote: AttachedRemote)
     ...(request.stop === undefined ? {} : { stop: request.stop }),
     onSavedDelays: (read: SavedDelaysRead): void => {
       r.savedDelays(savedDelaysReport(read, built.bytes, document, request.formerIdentifiers));
+    },
+    onBattery: (read: BatteryRead): void => {
+      r.battery(batteryReport(read, built.bytes));
     },
   } as const;
 

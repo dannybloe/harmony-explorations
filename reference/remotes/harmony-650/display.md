@@ -25,7 +25,7 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 | touch | no: the manual describes keys only | [^x-manual] |
 | pixel format in the configuration | the architecture's, [RGB565 high byte first](../../config-format/screens.md#the-picture-bank), a letter's pixel as a picture's. One loop clocks each byte from flash to the panel in stored order, with no swap and no buffer. **It says nothing about the panel**: the monochrome Harmony 600 carries the same format | [^s51], [^s367] |
 | how the panel is set up | sixteen bits a pixel, `3A 05`, sent at every start; the controller's BGR bit set, `0x36 0x48`; one of two set up variants chosen by the controller's first identity byte, which reads 0 on a 650. Which half of a pixel the panel takes as red is **not read** | [^s367], [^s387] |
-| how long it stays lit | timer 1 of the configuration, which is MyHarmony's `GlowTime`: 8 seconds as Logitech compiled it, and dark after six or seven; written as 20 it stayed lit about 20 seconds, as 10 about 10 | [^s292] |
+| how long it stays lit | timer 1 of the configuration, which is MyHarmony's `GlowTime`: 8 seconds as Logitech compiled it, and dark after six or seven; written as 20 it stayed lit about 20 seconds, as 10 about 10. By the configuration a key press starts no timer where the firmware's variable 16 is 1, and timer 3, ten seconds, where its variable 9, the battery level, is 2, which it falls to from 2101 to 2200 mV, read at the 650's own addresses on 0.2 and 0.4, [the timer table](../../config-format/state.md#base-slot-12-the-timer-table) and [the battery](../../architectures/harmony-600-650-700/firmware.md#the-battery), where this said it was the battery's by inference<!--superseded--> until the battery routine was read | [^s292], [^t-battery] |
 
 ## What the screen shows
 
@@ -122,10 +122,8 @@ way[^unchecked].
 ## Not checked
 
 * Whether any battery picture is ever drawn on the 650[^unchecked].
-* Timer 3, the other arm of the screen light pair, timed on the remote. By the configuration a key press
-  starts no timer where the firmware's variable 16 is 1, and timer 3, ten seconds, where its variable 9 is 2;
-  variable 9 is a level the 600's 0.2 build, the 650's program, takes from a measurement, the battery's by
-  inference, and at the 650's own addresses neither is read, [the timer table](../../config-format/state.md#base-slot-12-the-timer-table)[^s292][^unchecked].
+* Timer 3, the other arm of the screen light pair, timed on the remote: by the configuration ten seconds after a
+  key press while the battery level is 2, [how long it stays lit](#the-panel)[^unchecked].
 * Whether the light the configuration's parameter group 3 sets is the keypad's on a 650, as it was seen to be on
   a Harmony 700 on 2.8, [hardware.md](hardware.md)[^unchecked].
 * Whether "Application Terminated", the one status screen whose route the code reading left open, can be
@@ -169,3 +167,4 @@ way[^unchecked].
 [^s322]: Read in the firmware. [Section 322](../../../docs/findings.md#s322)
 [^unchecked]: Not checked.
 [^r-650-sync-seen]: Measured on a unit. Seen on the screen of a Harmony 650: during a write by Logitech's MyHarmony it shows the USB symbol between two curved arrows in place of "USB Connected", and during a write of the cache drop, the erases, the flash writes and the escape's restart, with no `WRITE_MISC` selector `0x0A`, it stays on "USB Connected".
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)

@@ -633,6 +633,22 @@ interface SyncOutcome {
    * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
    */
   readonly savedDelays?: SavedDelaysReport;
+  /**
+   * **The remote's battery, read off it before anything was written**, and judged against the remote's own two tests,
+   * `BatteryJudgement`: the level the new configuration's curve gives the reading, with the reading at or below which
+   * that level falls to 2, where the remote starts warning, and the cut off below which the build the remote runs takes
+   * a sleep of its own, on the Harmony One with its charger absent and on the 600, 650, 665 and 700 off its cable by the
+   * image. On the Harmony One on 3.4 and the Harmony 600, 650, 665 and 700 on 0.2, 0.4, 0.5 and 2.8, the builds
+   * whose answer to the read is read, on every outcome reached after the remote was opened and identified, in a dry run
+   * as in a commit; absent before that, on any other build or model, where the read failed, and on a Harmony 300, 350
+   * or Touch.
+   *
+   * **Data, never a refusal**: a sync writes whatever the reading, `low` and `below cut off` included. No client of
+   * Logitech's applies a threshold before a sync and nothing read says a write fails on a low battery, so what to tell
+   * a person, and whether to go on, is the application's. A dry run's outcome carries it, which is where an application
+   * that warns before writing finds it.
+   */
+  readonly battery?: BatteryJudgement;
 }
 ```
 

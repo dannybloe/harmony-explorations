@@ -69,6 +69,13 @@ reading for the Harmony One alone, so on these three models it is not a product 
 is one byte from a fixed data memory address; any other detail answers whatever the previous command left
 behind, which is why `packages/usb` refuses it[^s212].
 
+**The reading is the number the remote judges itself by**, on the builds read, 0.2, 0.4, 0.5 and 2.8: the battery
+level the configuration's Low Battery screens follow comes out of the same routine, so a reading can be set against
+the thresholds directly, Low Battery at or below 2200 mV on the 600, 650 and 665 and 2475 mV on the 700 on 2.8, and
+the firmware's own cut off below that, [the battery](firmware.md#the-battery)[^t-battery]. The 700's 2.5 is not
+read[^unchecked]. Logitech's client checks no battery level
+before a sync[^r-client-battery].
+
 ## Write standing
 
 <!-- generated:write-rails -->
@@ -419,3 +426,5 @@ once[^r-client-learn-66][^t-learn].
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)
 [^r-700-settings-clear]: Measured on a unit. A Harmony 700 on 2.8 with a power on delay saved through its delay fixing menu: the settings store read, four records of `0xFF` appended by the write for the slot, the store read back equal to the store predicted from the write on every byte, the remote's own lookup answering `0xFF` for the four settings, and a fresh read showing no saved delay.
+[^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
+[^r-client-battery]: Stated by Logitech, in their client. MyHarmony's decompiled source holds no battery code, only interface strings; the classic client's battery reader sends this read for the Harmony One alone, throws on every other architecture, and nothing in its source calls it.

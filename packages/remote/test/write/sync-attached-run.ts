@@ -101,6 +101,8 @@ export interface SyncScenario {
   readonly heldKeys?: boolean;
   /** What the remote's settings store answers, by setting, erased elsewhere: the delays it saved for itself. */
   readonly settings?: Readonly<Record<number, number>>;
+  /** The battery the remote answers, in millivolts; absent, the battery read fails. */
+  readonly battery?: number;
   /** The firmware build the remote reports, as the version block packs it; its model's own unless given. */
   readonly firmware?: number;
   /**
@@ -185,6 +187,7 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
     flash,
     identity: identityFor(scenario.onCable ?? 1),
     ...(scenario.settings === undefined ? {} : { settings: scenario.settings }),
+    ...(scenario.battery === undefined ? {} : { battery: scenario.battery }),
     ...(scenario.printing === undefined ? {} : { skin: scenario.printing.skin }),
   });
   let writes = 0;
