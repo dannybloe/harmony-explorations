@@ -99,6 +99,8 @@ extra:
     - logitech/clients.md
     - logitech/classic-client.md
     - logitech/classic-client-failures.md
+    - logitech/myharmony-failures.md
+    - logitech/myharmony-setup.md
     - logitech/service.md
     - logitech/update-service.md
     - logitech/device-catalogue.md

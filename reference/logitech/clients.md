@@ -57,8 +57,12 @@ intervals of the same kind into one[^unchecked].
 ## MyHarmony
 
 **MyHarmony keeps no protocol of its own.** Its USB layer carries no command byte: every operation is a
-string name, resolved against XML the server sends when it runs, with a packet writer and interpreter per
-platform family that assemble packets from that script[^unchecked]. Nor does it model a physical keypad:
+string name, resolved against an XML script per skin and operation, with a packet writer and interpreter
+per platform family that assemble packets from that script[^unchecked]. The scripts ship inside the
+client, and one is fetched from Logitech's template service only when the client's list of models asks for
+a newer version than the one it carries, or when it carries none[^r-myharmony-scripts]. This said the
+scripts were XML the server sends when it runs<!--superseded--> until the driver's script manager was
+read, which loads the shipped copy first. Nor does it model a physical keypad:
 there is no row, column or scan code anywhere in it, and its button mapping utilities are the on screen
 keyboard's[^unchecked]. Buttons are named entities that come from the server, and the firmware resolves
 the name, which is the conclusion the firmware gave independently[^s48].
@@ -68,11 +72,14 @@ the name, which is the conclusion the firmware gave independently[^s48].
 Harmony Touch, is provisioned and never compiled[^s202][^t-host-client]. The calls are
 [the service](service.md#compiling).
 
-**It holds the shape of its guided setup**: six workflow manifests, for signing in, managing an account,
-the dashboard, adding a device, setting up an activity and syncing a remote, each a state machine with one
-view per screen and the conditions that move between them[^unchecked]. They are the only surviving
-statement of what Logitech asked its users, in what order, per device and per activity, and so a list of
-the settings a configuration must hold somewhere. Not read beyond that inventory[^unchecked].
+**It holds the shape of its guided setup**: a workflow manifest per task, for signing in, managing an
+account, the dashboard, adding a device, setting up an activity and syncing a remote among them, each a
+state machine with one view per screen and the conditions that move between them. They are the only
+surviving statement of what Logitech asked its users, in what order, per device and per activity. What
+they ask, and the limits the client puts on what a person types, is [what MyHarmony asks, and what it
+accepts](myharmony-setup.md); what it tells a person when a sync, a firmware update or a learning session
+fails, and what it does next, is [when MyHarmony's work goes wrong](myharmony-failures.md). This said the
+manifests were not read beyond that inventory<!--superseded--> until both pages were written.
 
 ### A device its catalogue does not find
 
@@ -139,3 +146,4 @@ quotes them. The models they cover are [the product line](product-line.md).
 [^s198]: Stated by Logitech, in their client. [Section 198](../../docs/findings.md#s198)
 [^s200]: Measured on a unit. [Section 200](../../docs/findings.md#s200)
 [^t-learned-device]: Stated by Logitech, in their client. [The test](../../packages/config/test/recipe/learneddevice.test.ts)
+[^r-myharmony-scripts]: Stated by Logitech, in their client. The driver's script manager, `RomTemplateManager`, which loads a script embedded in the driver under its skin and operation unless the model list names a higher version, and queues a download from the template service for a script it cannot load; the model list, `DesktopServiceConfig.xml`, embedded beside the scripts.

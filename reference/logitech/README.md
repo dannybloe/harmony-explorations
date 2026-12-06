@@ -18,7 +18,9 @@ gone, its remotes keeping whatever configuration they last received[^x-notice].
 The detail of that side is kept in the repository and not on the website: [Logitech's
 clients](clients.md), from the classic desktop software to MyHarmony and Harmony Desktop, and the user
 manuals; [what the classic client sends to a remote](classic-client.md) and [what it tells a person when its work goes
-wrong](classic-client-failures.md); [the configuration
+wrong](classic-client-failures.md); what MyHarmony [tells a person when its work goes
+wrong](myharmony-failures.md) and [asks when a remote is set up, with the limits it
+accepts](myharmony-setup.md); [the configuration
 service](service.md) and [the software update service](update-service.md); [the device
 catalogue](device-catalogue.md); [the data model](data-model/model.md) of what the service stores; and [the
 calls, in order](data-model/calls.md) that put a setup on it and compile it.
