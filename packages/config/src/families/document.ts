@@ -17,7 +17,7 @@
  */
 
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
-import type { BuildRefusal, Recipe, RecipeSendingValue } from '../recipe/recipe.ts';
+import type { BuildRefusal, Recipe, RecipeSendingValue, SendingRanges } from '../recipe/recipe.ts';
 import type { Takeover, TakeoverDocuments } from '../recipe/takeover.ts';
 import type { TakeoverChoices, TakenOver } from '../recipe/takenover.ts';
 import type {
@@ -170,6 +170,15 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    * R89.
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
+  /**
+   * **How far each value of `buildsSending` may go**, `SendingRange`: the same member a compiled family carries,
+   * `Family.sendingRanges`, so a change and an application ask it the same way of every model. The Harmony Touch's
+   * states none: nothing read in its engine puts a ceiling on a hold, so its hold has the reader's floor alone.
+   *
+   * @privateRemarks
+   * R89.
+   */
+  readonly sendingRanges?: SendingRanges;
   /**
    * **The languages a document of this family may state for the remote's own words**, English first: the same member a
    * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.

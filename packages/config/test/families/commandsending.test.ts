@@ -417,28 +417,40 @@ test('what a record cannot hold is listed by the check and refused by the build,
 
   const at = builtAt('h650-test');
   const cases: readonly (readonly [string, Json, RegExp])[] = [
-    ['a lead in of a part of a microsecond', tuned('h650-test', PLASMA, { Info: { leadInMs: 0.0004 } }), /a lead in of 0\.0004 ms is not a whole number of microseconds/],
-    ['a hold shorter than one press', tuned('h650-test', PLASMA, { Mute: { holdMs: 10 } }), /cannot be composed held for 10 ms/],
+    ['a lead in of a part of a microsecond', tuned('h650-test', PLASMA, { Info: { leadInMs: 0.0004 } }), /a lead in of 0\.0004 ms is finer than a remote stores a time/],
+    ['a hold shorter than one press', tuned('h650-test', PLASMA, { Mute: { holdMs: 10 } }), /its code cannot be held for 10 ms: the hold is shorter than one press of it/],
     ['a command the device does not have', tuned('h650-test', PLASMA, { Teleport: { copies: 2 } }), /has no command called Teleport/],
     // The box's 1 is sent by the Radio sequence Plasma kijken's screen runs, written by the box's keys.
     ['a lead in on a command a sequence sends', tuned('h650-test', 'KPN', { 1: { leadInMs: 100 } }), /sequence Radio sends it on a Harmony 650, which sends a command in a sequence or an activity's steps as a copy/],
     // An activity's own step is composed as a sequence's step, so its command is sent as the same copy.
     ['a lead in on a command an activity\'s start sends', withStartStep(tuned('h650-test', 'KPN', { 3: { leadInMs: 100 } })), /activity Plasma kijken's steps at its start send it on a Harmony 650/],
     // VolumeUp's three frames take 308.165 ms from the first to the end of the last, and one repeat's frame 52.855 ms.
-    ['a wait no longer than the press\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldDelayMs: 308.165 } }), /cannot wait 308\.165 ms before a held key repeats: the frames of its first block take 308\.165 ms from the first/],
-    ['a pace no longer than one repeat\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 50 } }), /cannot repeat every 50 ms while its key is held: the frames of its held block take 52\.855 ms/],
-    ['a pace of a part of a microsecond', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 110.0004 } }), /a pace for a held key of 110\.0004 ms is not a whole number of microseconds/],
-    ['a pace on a command held for a time', tuned('h650-test', PLASMA, { Mute: { holdMs: 1000, heldPaceMs: 200 } }), /has no held block here, so a held key does not repeat it .*: a command held for a time is sent once/],
-    // A silence of 200 seconds is 6104 words behind the frame's 99, 12408 bytes with the end word: past what this
-    // library's reader walks to find a block's end.
-    ['a pace too long to read back', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 200000 } }), /the held block of .* would be 12408 bytes, past the 8192 this library reads a block back to/],
+    ['a wait no longer than the press\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldDelayMs: 308.165 } }), /cannot wait 308\.165 ms before a held key repeats: what one press of it sends takes 308\.165 ms from its first frame/],
+    ['a pace no longer than one repeat\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 50 } }), /cannot repeat every 50 ms while its key is held: one repeat of it takes 52\.855 ms to send/],
+    ['a pace of a part of a microsecond', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 110.0004 } }), /a pace for a held key of 110\.0004 ms is finer than a remote stores a time/],
+    // A pace of 200 seconds is past what the record of one code stores at all, whatever the code, so it is refused by
+    // the range, which the sentence states.
+    ['a pace past the range', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 200000 } }), /a Harmony 650[A-Za-z ]* takes a pace for a held key from 0 to 134180 ms, and 200000 ms is given/],
+    // Inside the range the code decides: a silence of 134 seconds is 4090 durations behind the frame's 99, more with
+    // the closing one than this library's reader walks to find the end, said without a word about blocks.
+    ['a pace too long to store with this code', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 134000 } }), /what its code repeats while its key is held would take [0-9]+ bytes to store, and 8192 is the most this library stores for it and reads back/],
   ];
+  // No sentence the check and the build say here holds the catalogue's notation of a code or the file format's words.
+  const notForAPerson = /\(0x[0-9A-Fa-f]+\)|\bheld block\b|\bfirst block\b|\bR[0-9]+\b/;
   for (const [what, json, words] of cases) {
     const { listed, refused } = listedAndRefused(json, at);
     assert.equal(listed.length, 1, `${what}: ${JSON.stringify(listed)}`);
     assert.match(listed[0]!, words, what);
+    assert.doesNotMatch(listed[0]!, notForAPerson, what);
     assert.equal(refused, listed[0], what);
   }
+
+  // A pace on a command held for a time never reaches the check or the build: a hold excludes a held key's wait and
+  // pace, and the reader refuses a document stating both.
+  assert.throws(
+    () => recipe.open(tuned('h650-test', PLASMA, { Mute: { holdMs: 1000, heldPaceMs: 200 } })),
+    /command Mute's sending states a hold beside a pace for a held key: a command held for a time is sent once/,
+  );
 
   // The control: a lead in of whole microseconds, and a lead in on the sequence's command on the Harmony One, whose
   // sequences send the command's own record, are neither listed nor refused.

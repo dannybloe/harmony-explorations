@@ -31,28 +31,40 @@ const NO_SCREEN = { name: 'the Harmony 300 and 350', kind: 'compiled' } as const
 const ACTIVITY_KEYS = ['Watch TV', 'Watch a Movie', 'Listen to Music'];
 const NO_SCREEN_PAGES = ['reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity'];
 
+/**
+ * The values of how one command is sent a family's build takes, each with its range: the most the record of one code
+ * stores on the families whose records the shared composer builds, all five on the Harmony One and the Harmony 600,
+ * 650, 665 and 700, three on the Harmony 300 and 350; the hold alone, with no ceiling stated, on the Harmony Touch;
+ * and none on the Harmony 880 and 885, whose build takes no tuning yet.
+ */
+const TIME = { least: 0, most: 134180 };
+const COUNT = { least: 1, most: 2047 };
+const EVERY_VALUE = { copies: COUNT, holdMs: TIME, heldDelayMs: TIME, heldPaceMs: TIME, leadInMs: TIME };
+const NO_SCREEN_VALUES = { copies: COUNT, heldDelayMs: TIME, heldPaceMs: TIME };
+const TOUCH_VALUES = { holdMs: { least: 0 } };
+
 /** Every bench model's properties, exactly. */
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
     architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 176, height: 220 }, touch: true, longPress: false, languages: ['en'], references: [],
+    screen: { width: 176, height: 220 }, touch: true, longPress: false, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
     architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-700': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
   'harmony-525': {
@@ -66,28 +78,28 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-885': {
     architecture: 8, maxDevices: 15, family: { name: 'the Harmony 880 and 885', kind: 'compiled' }, favourites: 16, panel: 'colour',
-    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], references: [],
+    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], commandTuning: {}, references: [],
   },
   // The 885's family by the model table's architecture, and its own limits from the table's row for skin 45.
   'harmony-785': {
     architecture: 8, maxDevices: 12, family: { name: 'the Harmony 880 and 885', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], references: [],
+    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], commandTuning: {}, references: [],
   },
   // No model record: no architecture, device limit or favourites here, by design.
   'harmony-300': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: false, activitiesAtMost: 1, activityKeys: ['Watch TV'],
-    references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
+    commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
   },
   'harmony-350': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: true, activitiesAtMost: 1, activityKeys: ['Watch TV'],
-    references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
+    commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
   },
   'harmony-touch': {
     family: { name: 'the Harmony Touch', kind: 'document' }, favourites: 50, screen: { width: 240, height: 320 }, touch: true,
     longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 },
     // The firmware's languages in Latin letters, English first, Russian not among them: `touch-language.test.ts`.
     languages: ['en', 'da', 'de', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sv'],
-    references: ['reference/remotes/harmony-touch/display.md'],
+    commandTuning: TOUCH_VALUES, references: ['reference/remotes/harmony-touch/display.md'],
   },
   // The set of decision 40: no model record and no family for either, so only what Logitech's product records say of
   // a long press is answered, yes for the Elite's skin and no for the hub's.

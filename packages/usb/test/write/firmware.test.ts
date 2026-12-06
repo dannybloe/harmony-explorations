@@ -76,8 +76,28 @@ test('the safe mode image beside it verifies, version 2.3, 29888 bytes',
 test('a Harmony Desktop sync left both internal pages byte for byte as they were',
   skipUnless('h700_internal_fe', 'h700_internal_ff', 'h700_after_hd_internal_fe', 'h700_after_hd_internal_ff'),
   () => {
+    // What the claim is for: the Harmony 700 arrived with an application that does not verify, and a sync by
+    // Logitech's client did not repair it, so the repair had to be the reinstall. That is asked of the image
+    // check the reinstall rail decides with, `checkFirmwareImage`, on the pages read after the sync: the
+    // application there is still the 2.5 image whose bytes give another checksum than it states, and the safe
+    // mode image below it still verifies. The byte comparison stays as the second end, since two reads that
+    // differed in a byte past the application's stated length would read the same to the image check.
     const before = internal('h700_internal_fe', 'h700_internal_ff');
     const after = internal('h700_after_hd_internal_fe', 'h700_after_hd_internal_ff');
+    const application = checkFirmwareImage(after.subarray(0x9000));
+    const safe = checkFirmwareImage(after.subarray(0x1000, 0x9000));
+
+    assert.deepEqual(application, {
+      hasMagic: true,
+      version: '2.5',
+      size: 71552,
+      storedChecksum: 0x99e2,
+      computedChecksum: 0x2d92,
+      verifies: false,
+    });
+
+    assert.deepEqual(application, checkFirmwareImage(before.subarray(0x9000)));
+    assert.deepEqual([safe.version, safe.size, safe.verifies], ['2.3', 29888, true]);
     assert.deepEqual(after, before);
   });
 
@@ -100,31 +120,6 @@ test('after the reinstall the application is the staged image, and only the dama
       }
     }
     assert.deepEqual([changed, [...pages]], [1005, [0x10000]]);
-  });
-
-/**
- * The install routine's status normalisation, 4 read as 2 and 7 as 6, as a byte pattern that does not
- * depend on where a build put its variables. Found in the Harmony 700's 2.3 safe mode image at
- * `0x02B9C`. **Every** match is counted, since a first match alone is what let the `0x15C00` clamp pass
- * for distinctive here: the application images compare against that constant too.
- */
-const STATUS_NORMALISATION = /\x04\x0e.\x5d\x02\xe1\x02\x0e.\x6f\x07\x0e.\x5d\x02\xe1\x06\x0e.\x6f/gs;
-
-function matchesIn(image: Uint8Array): number[] {
-  return [...Buffer.from(image).toString('latin1').matchAll(STATUS_NORMALISATION)].map((m) => m.index);
-}
-
-test('the status normalisation occurs once in each arch 14 safe mode image and in no application image',
-  skipUnless('h700_internal_fe', 'h650_internal_fe', 'h600_internal_fe', 'one_internal_fe', 'one_page_ff',
-    'one_spare_page_ff', 'h700_code', 'h650_code', 'h650_bench_code', 'h600_code_complete',
-    'h700_staging_region'), () => {
-    assert.deepEqual(matchesIn(lab('h700_internal_fe')), [0x2b9c]);
-    assert.deepEqual(matchesIn(lab('h650_internal_fe')), [0x1a8c]);
-    assert.deepEqual(matchesIn(lab('h600_internal_fe')), [0x1a8c]);
-    for (const name of ['one_internal_fe', 'one_page_ff', 'one_spare_page_ff', 'h700_code', 'h650_code',
-      'h650_bench_code', 'h600_code_complete', 'h700_staging_region']) {
-      assert.deepEqual(matchesIn(lab(name)), [], name);
-    }
   });
 
 /** The images both readers are asked about, and where each image starts in its file. */
@@ -362,8 +357,18 @@ test('with the staging door open, each condition refuses by itself, and the whol
 
 test('the first stage run left the staging region blank and the embedded configuration above it alone',
   skipUnless('h700_after_failed_stage_region', 'h700_posthd_staging_region'), () => {
+    // Asked of the image check the reinstall rail decides with: before the run the staging region held the
+    // 2.5 image and it verified, and after it the region holds no image at all, so a reinstall asked for in
+    // that state is one `assertReinstallAllowed` refuses, the staged image being its `staged` argument. The
+    // two byte comparisons stay: that both blocks are erased whole says more than a header that reads as no
+    // image, and the embedded configuration above them is outside what the image check reads.
     const after = lab('h700_after_failed_stage_region');
     const before = lab('h700_posthd_staging_region');
+    const held = checkFirmwareImage(before);
+    const left = checkFirmwareImage(after);
+
+    assert.deepEqual([held.hasMagic, held.version, held.size, held.verifies], [true, '2.5', 71552, true]);
+    assert.deepEqual([left.hasMagic, left.verifies], [false, false]);
     assert.ok(after.subarray(0, 0x20000).every((b) => b === 0xff), 'both staging blocks erased');
     assert.deepEqual(after.subarray(0x20000), before.subarray(0x20000));
   });

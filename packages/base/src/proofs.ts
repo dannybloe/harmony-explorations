@@ -1044,13 +1044,13 @@ export const PROOFS: readonly Proof[] = [
     requirement: 59, models: ["harmony-touch"],
     test: "packages/remote/test/touch/touch-answer.test.ts",
     title: "with both flags runs the sync to proxy://Finished and closes the Touch",
-    bench: ["packages/usb/test/touch/touch-own-set-sync.test.ts", "docs/test-notes/harmony-touch.md"],
+    bench: ["packages/remote/test/touch/touch-answer-rule-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
     requirement: 59, models: ["harmony-touch"],
     test: "packages/remote/test/touch/touch-sync.test.ts",
     title: "answers the six 200 with the document and its tag, the favourites 304 so the remote keeps its own, and the tagged pictures 304",
-    bench: ["packages/usb/test/touch/touch-own-set-sync.test.ts", "docs/test-notes/harmony-touch.md"],
+    bench: ["packages/remote/test/touch/touch-answer-rule-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
     requirement: 59, models: ["harmony-650"],
@@ -1235,7 +1235,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 62, models: ["harmony-300"],
     test: "packages/usb/test/transport/remote.test.ts",
-    title: "two families sit inside the Harmony range and openHarmony refuses both",
+    title: "two families sit inside the Harmony range and isHarmony claims neither: the three predicates give each id of the range to exactly one",
     bench: ["docs/test-notes/harmony-300.md#the-unit"],
   },
   {
@@ -1464,7 +1464,7 @@ export const PROOFS: readonly Proof[] = [
     requirement: 71, models: ["harmony-touch"],
     test: "packages/usb/test/touch/touchsession.test.ts",
     title: "sends each recovery request in the provisioning read's shape with the flag, one line each",
-    bench: ["packages/usb/test/touch/touch-first-sync.test.ts", "docs/test-notes/harmony-touch.md"],
+    bench: ["packages/remote/test/touch/touch-confighash.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
     requirement: 71, models: ["harmony-700"],
@@ -1476,7 +1476,7 @@ export const PROOFS: readonly Proof[] = [
     requirement: 71, models: ["harmony-touch"],
     test: "tests/harmony_touch/test_harmony_touch_recovery.py",
     title: "TheCableStillReachesTheEngine.test_the_abort_cleans_the_store_before_it_reloads",
-    bench: ["packages/usb/test/touch/touch-first-sync.test.ts", "docs/test-notes/harmony-touch.md"],
+    bench: ["packages/remote/test/touch/touch-confighash.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
     requirement: 73, models: "every",

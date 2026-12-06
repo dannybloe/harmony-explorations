@@ -125,22 +125,22 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_sysinfo: 'reads/20261102T0854Z-touch-usercfg/sysinfo.txt',
   // One sync of the bench Touch recorded through the lab's inspectable copy of Harmony Desktop, every
   // web request and every USB call through the page's prompt bridge, a trial before the complete recording
-  // below, read by `packages/usb/test/touch/touch-sync.test.ts`. It holds the test account's data and the unit's serial.
+  // below, read by `packages/usb/test/touch/touch-recording-decoder.test.ts`. It holds the test account's data and the unit's serial.
   touch_sync_recording: 'reads/20261102T1350Z-touch-sync-harmony-desktop/bridge.log',
   // The sync after the bench Touch's setup was filled to touch every feature, one complete sync, and the copy's log
   // after it, holding one reverse sync: the remote's changed settings uploaded to the account. Both read by
-  // `packages/usb/test/touch/touch-sync-both-ways.test.ts`, and both hold the test account's data and the serial.
+  // `packages/usb/test/touch/touch-recording-decoder.test.ts`, and both hold the test account's data and the serial.
   touch_full_sync_recording: 'reads/20261102T1520Z-touch-sync-full-setup/bridge.log',
   touch_reverse_sync_recording: 'reads/20261102T1524Z-touch-reverse-sync/bridge.log',
   // The first request this project sent the bench Touch, through the request rail:
   // `harmony.engine?getconfighash`'s answer, the stored documents' entity tags joined, read by
-  // `packages/usb/test/touch/touch-confighash.test.ts`. The tags identify the test account's documents.
+  // `packages/remote/test/touch/touch-confighash.test.ts`. The tags identify the test account's documents.
   touch_confighash_read: 'reads/20261105T0930Z-touch-confighash/answer.txt',
   // The first read of the bench Touch's power source, `/tde/powerstate`, through the read only route: the file's
   // bytes as they came, read by `packages/usb/test/touch/touch-power-read.test.ts`.
   touch_power_source_read: 'reads/20261114T2049Z-touch-powerstate/powerstate.bin',
   // The first sync answered by this project, `--unchanged`, so 304 for every document, and the recovery after its
-  // refusal, read by `packages/usb/test/touch/touch-first-sync.test.ts`. The run's folder keeps every request and
+  // refusal, read by `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. The run's folder keeps every request and
   // answer; these are the ones the test reads: the config hash before, the hand over's list and our answer to
   // it, the sync's first list, our answers and the reply, and the favourites list that stopped it; then the
   // hash while the sync was marked running, the abort, the hash after it and the restart. The tags identify
@@ -157,7 +157,7 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_recovery_confighash_after: 'reads/20261105T1054Z-touch-confighash/answer.txt',
   touch_recovery_reboot: 'reads/20261105T1054Z-touch-recover-reboot/answer.txt',
   // The second sync answered by this project, `--unchanged` again, which the remote committed,
-  // and the config hash read before and after it, read by `packages/usb/test/touch/touch-second-sync.test.ts`. Every
+  // and the config hash read before and after it, read by `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. Every
   // request list the remote handed out, every write of our answers and the remote's reply to each. The tags
   // identify the test account's documents, and the favourites and pictures carry its household's addresses.
   touch_second_sync_confighash_before: 'reads/20261105T1217Z-touch-confighash/answer.txt',

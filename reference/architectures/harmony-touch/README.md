@@ -212,7 +212,7 @@ answers is a set of paths, [the model's memory page](../../remotes/harmony-touch
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^t-touch-host]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_host.py)
 [^t-touch-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
 [^d29]: Chosen by this project. [Decision 29](../../../docs/decisions.md#d29)

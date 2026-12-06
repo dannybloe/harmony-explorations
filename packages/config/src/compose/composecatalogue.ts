@@ -712,7 +712,11 @@ export function catalogueSendingRefusal(
 
     for (const record of records) {
       const why = commandRecordRefusal(record);
-      if (why !== undefined) return `${name}: ${why}`;
+      // The composer names a record by its code as the catalogue writes it, `ComposeCommand.stated`, a notation that
+      // tells a person choosing a hold or a pace nothing. The caller says which device's which command this is, so the
+      // notation gives way to "its code", by the record's own string and never by a pattern.
+      // A record with no notation, a learned code's, has none to replace, and an empty string would match everywhere.
+      if (why !== undefined) return record.stated === '' ? why : why.replaceAll(record.stated, 'its code');
     }
   } catch (error) {
     if (error instanceof ComposeError) return error.message;

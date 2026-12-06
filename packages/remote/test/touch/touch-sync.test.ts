@@ -495,7 +495,7 @@ describe('a set of the remote\'s own documents', () => {
   const ownSet = (): SetAnswer[] => setOf(smallest()).map((a) => ({ ...a, etag: setTag(a, 'made-up') }));
 
   it('answers the six 200 with the document and its tag, the favourites 304 so the remote keeps its own, and the tagged pictures 304', () => {
-    proves(59, ['harmony-touch'], ['packages/usb/test/touch/touch-own-set-sync.test.ts', 'docs/test-notes/harmony-touch.md']);
+    proves(59, ['harmony-touch'], ['packages/remote/test/touch/touch-answer-rule-runs.test.ts', 'docs/test-notes/harmony-touch.md']);
     const answers = ownSet();
     const r = run({ mode: { kind: 'set', set: { answers } }, sync: secondRunShape(tagged) });
     assert.equal(r.outcome.ending, 'finished', r.outcome.reason);

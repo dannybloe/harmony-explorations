@@ -95,8 +95,8 @@ checked**[^unchecked].
 [^unchecked]: Not checked.
 [^t-touch-power-unit]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-power-read.test.ts)
 [^t-touch-power-read]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_names.py)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^s198]: Stated by Logitech, in their client. [Section 198](../../../docs/findings.md#s198)
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)
 [^t-touch-in-use]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts)
@@ -104,5 +104,5 @@ checked**[^unchecked].
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^d29]: Chosen by this project. [Decision 29](../../../docs/decisions.md#d29)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
 [^t-touch-document-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-document-sync-runs.test.ts)

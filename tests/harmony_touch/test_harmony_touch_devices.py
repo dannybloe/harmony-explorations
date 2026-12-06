@@ -4,7 +4,7 @@ pulses itself, in its Lua engine, from the command's key code and the family's d
 packet of durations to a native program.
 
 **The question** is what the Touch does with each document of its configuration.
-`packages/usb/test/touch/touch-devices.test.ts` measures what the device list and the protocol list hold, and
+`packages/config/test/families/harmony-touch/touch-reader.test.ts` measures what the device list and the protocol list hold, and
 that the protocol list is Logitech's catalogue definitions unchanged. This file holds what the engine does
 with them, read in the decompiled engine and anchored here in the compiled files of the production package
 4.15.330, the build a Harmony Touch reports for itself (`tests/harmony_touch/test_harmony_touch_image.py`). The page is
@@ -64,7 +64,7 @@ segment states `ToggleBit`, that bit counted from the left of the padded frame i
 kept per device and per protocol, starting at 0 and flipped on every send. A code segment plays its
 `Atoms` only, padded to `TotalLength` when larger, so its `Header`, `Trailer` and `Payload` are never read,
 which loses nothing: in Logitech's catalogue every code segment carries its header and trailer inside its
-atoms and none has a payload, `touch-devices.test.ts`.
+atoms and none has a payload, `packages/config/test/catalogue/archive.test.ts`.
 
 **4. A duration word** is 15 bits of microseconds with the top bit set for a mark: a value over 32767 is
 written as whole 32767 words and the rest, and one under 30 is raised to 30. Adjacent durations of the

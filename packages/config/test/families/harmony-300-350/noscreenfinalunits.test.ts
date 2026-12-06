@@ -26,31 +26,71 @@
  * `packages/bench/test/harmony-300-350/final53.test.ts`, which derives both tests' expectations from the file. Logitech's client was
  * not consulted: it compiles nothing for this family.
  *
- * **What would falsify it.** A step on either run with an expected code not heard, or a step not reached.
+ * **What is tested where.** This file reads the file both remotes held with the codec, as an application reads a
+ * configuration, and holds every expectation of both runs to it: each names a device the codec finds, and each one
+ * stated by number a code that device's infrared group holds. The bench server's verdicts are the other end, 33 of
+ * 33 on each. That the expectations are what the file sends from the keys pressed, and that the recorded frames are
+ * those codes when matched again, is `packages/bench/test/harmony-300-350/final53.test.ts`, where the model of a
+ * running remote and the monitor's code book are.
+ *
+ * **What would falsify it.** A step on either run with an expected code not heard, or a step not reached; an
+ * expectation naming a device or a code the codec does not read in the file.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { needing, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
+import { LAB, needing, require_, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
+
+import { devices, irGroups, parse } from '../../../src/index.ts';
+
+/** The file both remotes were written with, by its path in the lab, as the runs' expectations name it. */
+const FILE = 'work/setups/h350-test/from-nothing-5.4.bin';
 const RUNS = ['h350_final_ir', 'h300_final_ir'] as const;
 const NEEDS = needing(skipWithoutLab(), skipUnless(...RUNS));
 
-interface Step { readonly reached: boolean; readonly expect: readonly unknown[]; readonly verdicts: readonly { readonly ok: boolean }[] }
+interface Expectation { readonly device: string; readonly command?: string; readonly code?: number; readonly config?: string }
+interface Step { readonly reached: boolean; readonly expect: readonly Expectation[]; readonly verdicts: readonly { readonly ok: boolean }[] }
 interface Run { readonly steps: readonly Step[] }
 
 const run = (name: string): Run => JSON.parse(new TextDecoder().decode(require_(name))) as Run;
 
-test('one build from nothing sent every expected code of the fifteen steps on a Harmony 350 and a Harmony 300', NEEDS, () => {
-  for (const name of RUNS) {
-    const { steps } = run(name);
-    assert.equal(steps.length, 15, name);
-    assert.ok(steps.every((s) => s.reached), name);
-    assert.equal(steps.reduce((n, s) => n + s.expect.length, 0), 33, name);
-    assert.equal(steps.reduce((n, s) => n + s.verdicts.filter((v) => v.ok === true).length, 0), 33, name);
-  }
-});
+test('every code a Harmony 350 and a Harmony 300 were heard to send from one build from nothing, 33 of 33 each, is a code of a device the codec reads in that file', NEEDS, () => {
 
-test('the two runs held the same expectations, step for step', NEEDS, () => {
-  const [a, b] = RUNS.map((name) => run(name).steps.map((s) => JSON.stringify(s.expect)));
-  assert.deepEqual(a, b);
+  const at = join(LAB!, FILE);
+
+  // The lab is there, so a missing file fails rather than skips: the claim is about this one file.
+  assert.ok(existsSync(at), `${FILE} is in the lab`);
+
+  const c = parse(new Uint8Array(readFileSync(at)));
+  const groups = irGroups(c)!;
+
+  // The eight devices of the test setup, each with the infrared group its codes are in.
+  const groupOf = new Map(devices(c).map((device) => [device.name, device.group!]));
+
+  assert.deepEqual([...groupOf.keys()], ['LG_TV', 'Plasma', 'Denon', 'KPN', 'Knoll', 'Kodi', 'Switch', 'Sony_HT']);
+
+  for (const name of RUNS) {
+
+    const { steps } = run(name);
+    const expected = steps.flatMap((step) => step.expect);
+
+    assert.equal(steps.length, 15, name);
+    assert.ok(steps.every((step) => step.reached), name);
+    assert.equal(expected.length, 33, name);
+    assert.equal(steps.reduce((n, step) => n + step.verdicts.filter((v) => v.ok === true).length, 0), 33, name);
+
+    // Every expectation names a device of the file, 33 of 33.
+    assert.equal(expected.filter((one) => groupOf.has(one.device)).length, 33, name);
+
+    // The ten stated by number, the Denon's two power codes and the KPN's digits and Channel Up, name this file
+    // and a code its device's group holds.
+    const byNumber = expected.filter((one) => one.code !== undefined);
+    const held = byNumber.filter((one) => one.config === FILE && groups[groupOf.get(one.device)!]!.addresses[one.code!] !== undefined);
+
+    assert.equal(byNumber.length, 10, name);
+    assert.equal(held.length, 10, name);
+  }
+
 });

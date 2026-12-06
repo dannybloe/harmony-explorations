@@ -5,7 +5,7 @@ answer to such a request does to the favourites it holds, read in the production
 **The question.** The first sync answered by this project on the bench Touch. The six
 configuration documents came with their tags and were answered 304; then the remote asked for the user's
 favourites document **with no tag**, though the full sync recorded earlier from Logitech's client had delivered that document with 200 and a
-tag, at the same address (compared for equality only, `packages/usb/test/touch/touch-first-sync.test.ts`). The
+tag, at the same address (held through the answer rule, `packages/remote/test/touch/touch-answer-rule-runs.test.ts`). The
 answerer refused, as it was built to. The question was which of four causes: never stored with a tag, stored
 under another key than the one looked up, the tag erased by a change on the remote, or a different address.
 
@@ -76,7 +76,7 @@ function on a Touch's sync path naming the copy; the list builders reading the t
 **Calibration.** The six configuration documents are the measured contrast: the engine tags them itself, from
 the committed index and with a test for the file in the committed folder (`getResourceList` and the store's
 `getEtag`), and in the run all six arrived tagged, five with the full sync's tags and Settings with the hand
-over's, `touch-first-sync.test.ts`. The pictures are the predicted one: the screens take a picture's tag
+over's, `touch-answer-rule-runs.test.ts`. The pictures are the predicted one: the screens take a picture's tag
 straight from the committed index (`getEtag`, no file read first), so a picture already held should be asked
 for tagged. **No recording shows that yet**: the full sync was the first to carry pictures and asked for every
 one untagged, as a remote holding none does, and the run stopped before the pictures.

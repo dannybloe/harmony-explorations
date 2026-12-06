@@ -299,8 +299,8 @@ test('the Touch\'s setup on the 350 leaves nine things, each once: three held ke
     press,
     reason: 'not-built',
     message: requirement === 38
-      ? 'recipe.setKey for a held press is in the contract and not built yet, requirement R38'
-      : `recipe.setKey for the Harmony 350 is in the contract and not built yet, requirement R${requirement}`,
+      ? 'recipe.setKey for a held press is not built yet'
+      : 'recipe.setKey for the Harmony 350 is not built yet',
     requirement,
   });
 
@@ -431,8 +431,11 @@ test('the controls: each cause taken away, the thing is carried', () => {
   assert.deepEqual(h350ToOne.left.at(-1), {
     left: 'favourites',
     device: 'd4',
-    reason: 'not-on-this-model',
-    message: 'no composer writes a favourite channel, and the recipe states some for KPN',
+    // Not built, with the requirement the check gave it: a Harmony One has favourite channels and its build writes
+    // none yet, which is another answer than a model that has none.
+    reason: 'not-built',
+    message: 'favourite channels are not built for a Harmony One yet, and the document states some for KPN',
+    requirement: 45,
   });
   assert.deepEqual(h350ToOne.left[0], {
     left: 'device-part',

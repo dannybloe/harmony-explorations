@@ -25,8 +25,11 @@
  * keys, which both remotes have been heard to send, the 350 in 3.3 and the 300 with the entry added in 4.3; the step
  * that differs is the KPN's Channel Up and 1, which Logitech's KPN map does not bind, `noscreenfromnothing.test.ts`.
  *
- * **What it does not show**: what the remotes do. That is the run's; until it is run, the 300's sends from groups 4 to
- * 7 on our own build are predicted from the same entry on Logitech's compile, `eventff300.test.ts`.
+ * **The runs.** Both were run, `h350_final_ir` and `h300_final_ir` in the lab, and the last test holds each to the
+ * derivation: the expectations the run carried are the ones the file gives, and its recorded frames, matched again
+ * here from their pulses by the file's own code book and judged by `judge`, are every one of the 33 codes. So the
+ * verdicts the bench server wrote at the time are not taken on trust, and a change to the model, the code book or
+ * the judge that would have read the runs differently fails here.
  *
  * **Which architectures**: architecture 16, the Harmony 350 and the European Harmony 300, one file.
  */
@@ -38,10 +41,24 @@ import { fileURLToPath } from 'node:url';
 
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
 import { irBlockWords, irHeaderPointers, taggedList } from '@freeharmony-sdk/config/internal';
-import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
+import {
+  IR_ARCHIVE_SAMPLE,
+  LAB,
+  needing,
+  require_,
+  skipUnless,
+  skipWithoutIrArchiveSample,
+  skipWithoutLab,
+} from '@freeharmony-sdk/lab';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
-import { type Expectation, type TestDefinition, testDefinitions } from '../../src/irsession.ts';
+import {
+  judge,
+  type Expectation,
+  type RunPress,
+  type TestDefinition,
+  testDefinitions,
+} from '../../src/irsession.ts';
 import { Remote, type Action, type Key, type Send } from './filemodel.ts';
 
 /** The file both remotes are given, and Logitech's compile it is compared with, by their paths in the lab. */
@@ -209,4 +226,57 @@ test('every expectation in both files is what the monitor will name the code the
     // Which are by number: the Denon's power on and off, and every KPN digit and its Channel Up.
     const byNumber = expected.flat().filter((one) => one.code !== undefined).map((one) => `${one.device} ${one.code}`);
     assert.deepEqual(byNumber, ['Denon 26', 'KPN 36', 'KPN 37', 'KPN 38', 'KPN 41', 'KPN 35', 'KPN 42', 'KPN 13', 'KPN 1', 'Denon 27']);
+  });
+
+/** The two runs of the final test, by the remote each was pressed on. */
+const RUNS = { h350: 'h350_final_ir', h300: 'h300_final_ir' } as const;
+
+/** A step as a run file keeps it: what it expected, what was heard and what the bench server judged at the time. */
+interface RunStep {
+  readonly reached: boolean;
+  readonly expect: readonly Expectation[];
+  readonly presses: readonly { atMs: number; repeats: number; frame: { pulses: { mark: boolean; us: number }[] } }[];
+  readonly verdicts: readonly { readonly ok: boolean }[];
+}
+
+test('both runs carried the expectations the file gives and, matched again from their pulses, heard 33 of 33 on the Harmony 350 and on the Harmony 300',
+  needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless(RUNS.h350, RUNS.h300)), () => {
+
+    const { blob } = container(OURS);
+    const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);
+
+    book.nameFromCatalogue(BENCH_CODESETS);
+
+    for (const remote of ['h350', 'h300'] as const) {
+
+      const steps = (JSON.parse(new TextDecoder().decode(require_(RUNS[remote]))) as { steps: RunStep[] }).steps;
+      const wanted = definition(DEFINITIONS[remote]).steps.map((step) => step.expect ?? []);
+
+      // The run was of this test: the expectations it carried are the definition's, which the test above derives
+      // from the file, so the two runs carried the same ones.
+      assert.ok(steps.every((step) => step.reached), remote);
+      assert.deepEqual(steps.map((step) => step.expect), wanted, remote);
+
+      // Every press named afresh from its pulses, the way the monitor names a frame, and judged again.
+      const verdicts = steps.map((step) => {
+
+        const presses = step.presses.map((press) => {
+
+          const matches = book.match(press.frame.pulses);
+          const bare = matches.length > 0 && !matches.some((one) => one.opening);
+
+          return { atMs: press.atMs, repeats: press.repeats, frame: { ...press.frame, matches, bare } } as unknown as RunPress;
+
+        });
+
+        return judge({ expect: step.expect, presses });
+
+      });
+
+      assert.deepEqual([verdicts.flat().length, verdicts.flat().filter((v) => v.ok).length], [33, 33], remote);
+
+      // And they are the verdicts written at the bench, one for one.
+      assert.deepEqual(verdicts.map((step) => step.map((v) => v.ok)), steps.map((step) => step.verdicts.map((v) => v.ok)), remote);
+    }
+
   });

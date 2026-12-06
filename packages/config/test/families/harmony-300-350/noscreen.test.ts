@@ -513,7 +513,8 @@ test('a DVD recorder composes with its ten digit copies on the Harmony 300 and 3
       assert.equal(error.requirement, 10);
       assert.match(error.message, /^composeNoScreenDevice for Pioneer DVL-909 on the Harmony 300 and 350, a device of Logitech's type 28, /);
       assert.match(error.message, /stores copies of its digit codes for favourite channels \(the compiles read hold the types 1, 2, 16, 18, 23, 34, 35, 4, 5, 7, 21, 22, 30\)/);
-      assert.match(error.message, /not built yet, requirement R10$/);
+      // The sentence ends on what is not built; the requirement is the field held above.
+      assert.match(error.message, /is not built yet$/);
       return true;
     });
   });

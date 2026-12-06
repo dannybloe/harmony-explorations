@@ -230,8 +230,10 @@ test('every skin a compiled family builds from a recipe has firmware builds read
       (error: unknown) => error instanceof NotBuiltError && error.requirement === 3 && /Harmony 665/.test(error.message));
     assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT, record: false })))), undefined);
     const said = recipe.check(recipe.open(empty('Harmony 665', 75)));
-    assert.deepEqual(said.map((one) => one.code), ['not-on-this-model']);
-    assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet, R3/);
+    // Not built, with the requirement as a field and no number in the sentence.
+    assert.deepEqual(said.map((one) => [one.code, one.requirement]), [['not-built', 3]]);
+    assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet: none of its firmware builds is read for it/);
+    assert.doesNotMatch(said[0]!.message, /\bR[0-9]+\b/);
     assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75)), { record: false }), []);
   } finally {
     lists[75] = builds;

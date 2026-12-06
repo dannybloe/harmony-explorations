@@ -71,7 +71,9 @@ function assertNotBuilt(error: unknown, contract: string, requirement: number): 
   assert.ok(error instanceof NotBuiltError, `${contract} did not refuse as a function that is not built`);
   assert.equal(error.contract, contract);
   assert.equal(error.requirement, requirement);
-  assert.equal(error.message, `${contract} is in the contract and not built yet, requirement R${requirement}`);
+  // The sentence names no requirement number: the number travels as the field held above.
+  assert.equal(error.message, `${contract} is not built yet`);
+  assert.doesNotMatch(error.message, /\bR[0-9]+\b/);
 }
 
 test('every function of the document toolkit is on the main entry and refuses by name with its requirement', async () => {
@@ -886,11 +888,11 @@ test('a definition fetched again without an input an activity chose reports it m
 test('an activity\'s name, kind and devices are changed, the devices whole and in the order given, and the rest of it stays', () => {
   const document = everywhere();
   const change = recipe.setActivity(document, 'a1', {
-    name: 'Television', type: 'WatchMovie', devices: [{ device: 'd2', roles: ['Volume'] }, { device: 'd1', roles: ['Display', 'ChannelChanging'] }],
+    name: 'Television', type: 'WatchDvd', devices: [{ device: 'd2', roles: ['Volume'] }, { device: 'd1', roles: ['Display', 'ChannelChanging'] }],
   });
   assert.deepEqual(change.effects, []);
   const changed = change.document.activities[0]!;
-  assert.deepEqual([changed.id, changed.name, changed.type], ['a1', 'Television', 'WatchMovie']);
+  assert.deepEqual([changed.id, changed.name, changed.type], ['a1', 'Television', 'WatchDvd']);
   assert.deepEqual(changed.devices, [{ device: 'Receiver', roles: ['Volume'] }, { device: 'Television', roles: ['Display', 'ChannelChanging'] }]);
   // Its screen and its keys are not the change's to touch, and neither is the other activity.
   assert.deepEqual(changed.screen, document.activities[0]!.screen);

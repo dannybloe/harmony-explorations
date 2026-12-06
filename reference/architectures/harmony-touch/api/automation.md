@@ -315,5 +315,5 @@ devices, groups and scenes of the stored configuration are what
 
 [^t-touch-api-engine]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
 [^t-touch-host]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_host.py)
-[^t-touch-answers]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-host.test.ts)
+[^t-touch-answers]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-recorded-syncs.test.ts)
 [^unchecked]: Not checked.

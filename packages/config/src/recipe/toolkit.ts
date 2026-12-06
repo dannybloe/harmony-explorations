@@ -18,19 +18,18 @@
  * application shows the effects and then keeps the new document or drops it: there is no separate preview.
  *
  * **The same calls for every model**, decision 43. A Harmony One's document and a Harmony Touch's are one shape, and
- * every change here takes either. What a model lacks is a named answer, never a second function: a held press on a
- * Harmony One, a gesture in a device's own map or a screen on a remote without one is refused as **not on this model**,
- * `ChangeRefused` with `not-on-this-model`, from the model's places and capabilities; what nobody has written yet is
- * **not built**, `NotBuiltError`, naming the requirement it waits on, and so is every call that needs the family of a
- * model no family serves yet, `servedBy`. A change writes the document whether or not the
- * model's build reads the field yet, so a person's choice is kept while the build catches up; `check` lists what the
- * model's build does not read.
+ * every change here takes either. What a model lacks is a named answer, never a second function.
  *
- * **Three kinds of "this cannot be".** A change that is over what the model takes, a device more than it holds, or that
- * the model has no place for, is refused where it is asked, `ChangeRefused`, because no later step could make it
- * right. A document that is only not finished, an activity whose device has no input chosen, is allowed and listed:
- * `check` returns every problem, each with its place and a code an application can act on, and a build or a sync
- * refuses while it holds an error. A function not built refuses by name.
+ * **What a change answers at once, and what waits for the check** is one rule, stated where an application reads
+ * it, on `RefusalReason` in `changes.ts`, which the API page of this toolkit carries: whether a choice makes sense in
+ * the document and whether the remote has the place it is for are answered at once, the first as `ChangeRefused`,
+ * the second as `ChangeRefused` with `not-on-this-model` or, where the build for the place is not written yet, as
+ * `NotBuiltError`; what a choice says about a device, a command or an activity is written whatever the model, and
+ * `check` lists it as `not-built` where the model's build does not read it yet. The exceptions are there too.
+ *
+ * **A document that is only not finished is allowed and listed**: an activity whose device has no input chosen. `check`
+ * returns every problem, each with its place and a code an application can act on, and a build or a sync refuses while
+ * the list holds an error.
  *
  * **A person's choice is a deviation from a default.** What a key does, what a screen shows, how a device is
  * powered: the builders derive each from the catalogue and from which device has which role. The document states
@@ -84,10 +83,11 @@ import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
 import {
-  buildsActivityKeys, buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
+  buildsActivityKeys, buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, sendingRange, settingsOfModel, type ModelChoice, type ModelMaps,
 } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
+import { isActivityType, noSuchActivityType } from './activitytypes.ts';
 import { ChangeRefused, deviceOf, finished, keptDefinition } from './changes.ts';
 import { recordContentOf } from './record.ts';
 import { CODE_LEARNED } from './learning.ts';
@@ -97,7 +97,7 @@ import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../
 import { colourChannels } from '../support/colour.ts';
 import { copyOf } from '../support/copy.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, sendingRangeRefusal, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -227,8 +227,12 @@ export const PROBLEM_CODES = [
   'unknown-icon', 'icons-not-judged',
   // More than the model takes, in a document that did not come through the toolkit's own changes.
   'over-limit',
-  // Something the model cannot do at all, or that is not built for it yet.
+  // Something the model cannot do at all: a key it lacks, a screen on a remote without one. An application never
+  // offers it on that model.
   'not-on-this-model',
+  // Something the model's build does not do yet, with the requirement that waits, `Problem.requirement`. An
+  // application may offer it later, and tells a person "not yet" and not "never".
+  'not-built',
   // What makes no sense where it stands, as a change refuses it `invalid`: a value outside the range its setting takes,
   // a sequence on a device's own key, which a device has none of.
   'invalid',
@@ -245,6 +249,11 @@ export type ProblemCode = typeof PROBLEM_CODES[number];
  * One problem of a document. An `error` is something a build or a sync refuses on; a `note` is worth showing
  * and stops nothing. `place` is what it concerns, `message` an English sentence naming it.
  *
+ * **`requirement` comes with the code `not-built` and with no other**: the number of the requirement the build
+ * waits on, the same number `NotBuiltError.requirement` carries when the build refuses the document. It is there so
+ * an application acts on it without knowing any number itself: `capabilitiesOf(model).requirements` lists the
+ * requirement under that number, with its sentence and where it stands on the model. The message names no number.
+ *
  * @privateRemarks
  * R78.
  */
@@ -253,6 +262,7 @@ export interface Problem {
   readonly code: ProblemCode;
   readonly place: Place;
   readonly message: string;
+  readonly requirement?: number;
 }
 
 export { ChangeRefused } from './changes.ts';
@@ -390,8 +400,9 @@ export interface DeviceChanges {
 
 /**
  * A person's change to one command of a device: a code of its own, `'original'` to drop it and send the
- * definition's code again, and how that one command is sent, member by member as a device's timing is, the copies of
- * the code in a press, the pace of the held block and the silence before the first block, `RecipeSending`.
+ * definition's code again, and how that one command is sent, member by member as a device's timing is: how many
+ * times a press sends the code, how long a press holds it, how long a held key waits and how fast it then repeats,
+ * and the silence before the code, `RecipeSending`, which says which values go together and how far each goes.
  *
  * @privateRemarks
  * R19 and R89.
@@ -428,13 +439,18 @@ export type ActivityStep =
   | { readonly device: DeviceId; readonly channel: string };
 
 /**
- * An activity as it is added: its name, Logitech's kind, and its devices with their roles.
+ * An activity as it is added: its name, its type, and its devices with their roles.
  *
  * @privateRemarks
  * R21.
  */
 export interface NewActivity {
   readonly name: string;
+  /**
+   * What kind of activity it is, one of `ACTIVITY_TYPES`, Logitech's list, the same for every model: `WatchTV`,
+   * `ListenToMusic`, `Custom` for an activity that is none of the others. A word outside the list is refused by the
+   * change, `invalid`.
+   */
   readonly type: string;
   readonly devices: readonly ActivityDeviceChoice[];
 }
@@ -448,6 +464,7 @@ export interface ActivityChanges {
  * R25.
  */
   readonly name?: string;
+  /** Its type, one of `ACTIVITY_TYPES`; a word outside the list is refused by the change, `invalid`. */
   readonly type?: string;
   /** The devices and their roles, in the order the activity lists them. */
   readonly devices?: readonly ActivityDeviceChoice[];
@@ -1912,7 +1929,8 @@ function pressesChanged(
     if (error instanceof NoFamilyError) return { why: `no family serves the ${before.model.name} yet` };
     throw error;
   }
-  if (found === undefined) return { why: `the keys of a ${before.model.name} are not built yet, R77` };
+  // The sentence ends up in an activity's mark, which an application shows a person: it names no requirement number.
+  if (found === undefined) return { why: `the keys of a ${before.model.name} are not built yet` };
   const { skin, maps } = found;
   let was: ResolvedMaps;
   let now: ResolvedMaps;
@@ -2740,7 +2758,12 @@ export function takeSavedDelays(document: Recipe, found: readonly SavedDelayFoun
  * of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member
  * by member; `'original'` to drop both and send the definition's code as the definition sends it; and `'removed'` to
  * take a command away. **This writes the document**: whether the model's build reads a stated code, tuning or a command
- * taken away is what `check` lists.
+ * taken away is what `check` lists, as not built with the requirement that waits. **Two things about a tuning are
+ * refused here**, `invalid` at the command, since no later step could make them right: a hold beside a held key's
+ * wait or pace, which exclude each other on every model, `RecipeSending`; and a value outside the range the model's
+ * build takes for it, with the range in the sentence, asked of the model's family for each value its build takes,
+ * `sendingRange`. What the code itself decides inside that range, a hold shorter than one press of it, is `check`'s,
+ * which has the device's definition to judge it by.
  *
  * **A command of the device's definition taken away** is marked in the document, `RecipeCommand.removed`, and the
  * definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
@@ -2815,6 +2838,13 @@ export function setDeviceCommand(
       );
     }
     const sending = members(own?.sending, change.sending, place, `${now.name}'s ${command}'s sending`);
+    // Held to the range the model's family states for each value its build takes, with the range in the sentence. A
+    // value the build does not take has no range and is written, for the check to list as not built.
+    if (sending !== undefined && change.sending !== undefined) {
+      const { family } = servedBy(document.model, ['recipe.setDeviceCommand', 76]);
+      const outside = sendingRangeRefusal(sending, (value) => sendingRange(family, value), document.model.name);
+      if (outside !== undefined) throw new ChangeRefused('invalid', place, `${now.name}'s ${command}: ${outside}`);
+    }
     entry = code === undefined && sending === undefined ? undefined : { ...stated('code', code), ...stated('sending', sending) };
   }
   const commands: Record<string, RecipeCommand> = { ...now.commands };
@@ -3191,8 +3221,9 @@ export function addActivity(document: Recipe, activity: NewActivity): Change {
   if (document.activities.some((one) => one.name === name)) {
     throw new ChangeRefused('invalid', whole, `the document already holds an activity named ${name}`);
   }
+  // A type outside Logitech's list is the reader's to refuse, `finished` below, as `invalid` here at the document.
   if (typeof activity.type !== 'string' || activity.type === '') {
-    throw new ChangeRefused('invalid', whole, `activity ${name} states no kind`);
+    throw new ChangeRefused('invalid', whole, `activity ${name} states no type`);
   }
   if (!Array.isArray(activity.devices)) throw new ChangeRefused('invalid', whole, `activity ${name}'s devices are not a list`);
   // A new activity is switched on, so it counts against the remote's limit as every activity taking part does, once it
@@ -3297,8 +3328,9 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
       throw new ChangeRefused('invalid', place, `the document already holds an activity named ${name}`);
     }
   }
+  // A type outside Logitech's list is the reader's to refuse, where the change is finished, as `invalid` at the activity.
   if (changes.type !== undefined && (typeof changes.type !== 'string' || changes.type === '')) {
-    throw new ChangeRefused('invalid', place, `activity ${name} states no kind`);
+    throw new ChangeRefused('invalid', place, `activity ${name} states no type`);
   }
   const used = changes.devices === undefined ? now.devices : chosenDevices(document, name, changes.devices);
   const usedNames = new Set(used.map((one) => one.device));
@@ -4155,7 +4187,9 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
  * **A device's favourite channels, whole and in order**, `Recipe.favourites`: the order is the remote's favourite keys',
  * an empty list states that the device has none, which a Harmony Touch is then given rather than left keeping its own,
  * `RecipeFavourites`, and a device that had none stated gains its place after the devices that have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
- * them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
+ * them. **What is given is always a `Favourite`**, `{ channel: '07' }`, or `{ channel: '07', name: 'News' }` where a
+ * person named it; a bare text is refused. How the document keeps a channel without a name, as its text alone, is the
+ * document's own form, `RecipeFavourites`, and nothing a caller writes.
  *
  * Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more
  * channels than the model holds where the capability API states how many, `capabilitiesOf`'s `favourites`, which it
@@ -4186,7 +4220,16 @@ export function setFavourites(document: Recipe, device: DeviceId, favourites: re
 
     const place: Place = { kind: 'favourite', device, favourite: k };
 
-    if (typeof one?.channel !== 'string' || !/^[0-9]+([.-][0-9]+)?$/.test(one.channel)) {
+    // What was given is no favourite at all, a bare text among them, which reads like one and is the document's own
+    // form of a channel without a name: said apart from a channel that is no number, with what a favourite is.
+    if (one === null || typeof one !== 'object') {
+      throw new ChangeRefused(
+        'invalid',
+        place,
+        `favourite ${k + 1} is not written as a favourite: one is { channel: '07' }, its number as text, with a name where it has one`,
+      );
+    }
+    if (typeof one.channel !== 'string' || !/^[0-9]+([.-][0-9]+)?$/.test(one.channel)) {
       throw new ChangeRefused('invalid', place, `favourite ${k + 1} is not a channel number written as text`);
     }
     if (one.name !== undefined && (typeof one.name !== 'string' || one.name === '')) {
@@ -4735,11 +4778,25 @@ export function keys(document: Recipe, owner: Owner, sources?: QuestionSources):
  * **What an owner's screen shows**: its entries in order, the family's default list or the one the document
  * states whole, each entry marked accordingly. Not built yet, and refused, as `key` is.
  *
+ * **On a model with no screen**, the Harmony 300 and 350, it answers not on this model, `ChangeRefused` with
+ * `not-on-this-model` at the owner, as a change of the screen does: a remote without a screen has none to show, which
+ * is not the same as a question nobody has built yet, and an application offers no screen on such a model.
+ *
  * @privateRemarks
  * R77.
  */
 export function screen(document: Recipe, owner: Owner, sources?: QuestionSources): ScreenAnswer {
   ownerGiven(owner);
+  // Asked before the maps: these models' families state no maps yet, which would answer not built for a screen the
+  // remote does not have at all.
+  if (panelOf(document.model, ['recipe.screen', 77]) === 'none') {
+    const place: Place = 'device' in owner
+      ? { kind: 'device', device: owner.device }
+      : { kind: 'activity', activity: owner.activity };
+
+    throw new ChangeRefused('not-on-this-model', place, `a ${document.model.name} has no screen`);
+  }
+
   const resolved = resolvedOf(document, 'recipe.screen', sources);
   const found = resolvedOwner(document, resolved, owner).screen;
   const answerer = new Answerer(document, resolved);
@@ -4922,7 +4979,7 @@ function recordProblem(
   document: Recipe,
   carried: boolean | undefined,
   asked: Asked,
-): { readonly code: ProblemCode; readonly message: string } | undefined {
+): { readonly code: ProblemCode; readonly message: string; readonly requirement?: number } | undefined {
 
   if (carried === false) return undefined;
 
@@ -4931,8 +4988,9 @@ function recordProblem(
 
   if ((choice.family.recordReadOn?.[choice.skin] ?? []).length === 0) {
     return {
-      code: 'not-on-this-model',
-      message: `the build carries our record, which nothing builds for a ${document.model.name} yet, R3: none of its firmware builds is read for it, and a build that leaves the record out takes the document`,
+      code: 'not-built',
+      requirement: 3,
+      message: `the build carries our record, which nothing builds for a ${document.model.name} yet: none of its firmware builds is read for it, and a build that leaves the record out takes the document`,
     };
   }
 
@@ -5051,6 +5109,14 @@ function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): str
  * write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
  * `outgrownRoom`. Without those sources nothing is built and the size is not judged.
  *
+ * **Two codes for what the model does not take, and an application acts on them differently.** What the model cannot
+ * do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it has no words in. What
+ * its build does not do yet is `not-built`, always an error and always with `Problem.requirement`, the number of the
+ * requirement that waits, which `capabilitiesOf(model).requirements` lists with its sentence: a field the build does
+ * not read, a key's choice or a setting the build does not write, favourite channels on a model whose build writes
+ * none, an activity of a type the build does not make. **A problem about one command of a device is at the command**,
+ * `Place` of the kind `command`: a value of how it is sent, its code, its being taken away.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
@@ -5061,6 +5127,19 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   const problems: Problem[] = [];
   const say = (severity: 'error' | 'note', code: ProblemCode, place: Place, message: string): void => {
     problems.push({ severity, code, place, message });
+  };
+  /**
+   * What the model's build does not do yet, always an error and always with the requirement that waits, so no
+   * problem coded `not-built` leaves here without the one thing an application acts on it by.
+   */
+  const notYet = (place: Place, message: string, requirement: number): void => {
+    problems.push({
+      severity: 'error',
+      code: 'not-built',
+      place,
+      message,
+      requirement,
+    });
   };
   const whole: Place = { kind: 'document' };
 
@@ -5075,7 +5154,8 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   }
 
   const record = recordProblem(document, sources?.record, asked);
-  if (record !== undefined) say('error', record.code, whole, record.message);
+  if (record?.requirement !== undefined) notYet(whole, record.message, record.requirement);
+  else if (record !== undefined) say('error', record.code, whole, record.message);
 
   // The document's choices, judged by the reader the family's build reads them by, `Family.choicesRefusal`, and said in
   // the build's words: a choice the family does not make, a remote's setting stated among them included. Everything
@@ -5211,7 +5291,11 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     carriedCatalogue(document, sources?.archive),
   ) ?? [];
   for (const refusal of refusals) {
-    say(refusal.severity ?? 'error', refusal.code, placeOfRefusal(document, refusal), refusal.message);
+    const at = placeOfRefusal(document, refusal);
+    // What a family says its build does not do yet comes with the requirement it waits on; one stating none is held
+    // to the check's own, R78, rather than listed with nothing to act on.
+    if (refusal.code === 'not-built') notYet(at, refusal.message, refusal.requirement ?? asked[1]);
+    else say(refusal.severity ?? 'error', refusal.code, at, refusal.message);
   }
 
   const byName = new Map<string, RecipeDevice>();
@@ -5305,15 +5389,18 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       const onAPlace = placed(owner, key, place, what);
       if (onAPlace) {
         const at = places?.find((one) => one.key === key.key);
+        // Each with the requirement `setKey` answers the same choice with, so the change and the check say one thing:
+        // a key of a device's own map, a key of an activity's, a held press and a double press.
+        const ofOwner = kindOf(owner) === 'device' ? 32 : 31;
         if (at !== undefined && !at.built) {
-          say('error', 'not-on-this-model', place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet: ${at.why ?? 'the build takes no choice on it'}`);
+          notYet(place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet: ${at.why ?? 'the build takes no choice on it'}`, ofOwner);
         } else if (places === undefined && (names === undefined || !keyOwnerBuilt(document.model, kindOf(owner), asked))) {
-          say('error', 'not-on-this-model', place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet`);
+          notYet(place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet`, ofOwner);
         } else if (places === undefined && names?.includes(key.key) === false) {
           noKey(place, what, key.key);
         }
-        if (!forms && key.press === 'held') say('error', 'not-on-this-model', place, `${what} gives the ${key.key} key a second command when held, which nothing builds for a ${model} yet`);
-        if (!forms && key.press === 'double') say('error', 'not-on-this-model', place, `${what} gives the ${key.key} key a command when pressed twice, which nothing builds for a ${model} yet`);
+        if (!forms && key.press === 'held') notYet(place, `${what} gives the ${key.key} key a second command when held, which nothing builds for a ${model} yet`, 38);
+        if (!forms && key.press === 'double') notYet(place, `${what} gives the ${key.key} key a command when pressed twice, which nothing builds for a ${model} yet`, 40);
       }
       // The action, as `readRecipe` and `setKey` hold it: true where it names what the document holds.
       let held = true;
@@ -5327,7 +5414,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
           say('error', 'unknown-sequence', place, `${what} runs the sequence ${key.action.sequence} on the ${key.key} key, which is not one of the activity's`);
           held = false;
         } else if (!keySequences) {
-          say('error', 'not-on-this-model', place, `${what} puts a sequence on the ${key.key} key, which nothing builds for a ${model} yet`);
+          notYet(place, `${what} puts a sequence on the ${key.key} key, which nothing builds for a ${model} yet`, 37);
         }
       } else if ('device' in key.action) {
         const device = byName.get(key.action.device);
@@ -5364,6 +5451,9 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         ? `activity ${activity.name} uses no device yet, so a build and a sync leave it out until one is added`
         : `activity ${activity.name} uses no device yet`);
     }
+    // A type no activity has, as `addActivity` and `setActivity` refuse it and the reader does: a document that reached
+    // the check without either is told the same.
+    if (!isActivityType(activity.type)) say('error', 'invalid', place, noSuchActivityType(`activity ${activity.name}`, activity.type));
     // A screen it opens on that the model does not have; one on a model whose family names none is listed below, as a
     // field its build does not read.
     const opens = activity.opensOn === undefined ? undefined : openingScreenRefusal(document.model, activity.opensOn, asked);
@@ -5463,7 +5553,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     if (verdict === undefined) continue;
 
     const place: Place = { kind: 'setting', setting: name };
-    if ('requirement' in verdict) say('error', 'not-on-this-model', place, `the document states the ${verdict.what}, which nothing builds for a ${model} yet, R${verdict.requirement}`);
+    if ('requirement' in verdict) notYet(place, `the document states the ${verdict.what}, which nothing builds for a ${model} yet`, verdict.requirement);
     else say('error', verdict.reason, place, verdict.message);
   }
 
@@ -5474,10 +5564,15 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   for (const field of unbuiltFields(document)) {
     if (field.field === 'keys') continue;
     const owner = field.owner;
-    const place: Place = 'device' in owner && byName.has(owner.device) ? { kind: 'device', device: byName.get(owner.device)!.id! }
-      : 'activity' in owner && activityByName.has(owner.activity) ? { kind: 'activity', activity: activityByName.get(owner.activity)!.id! }
-        : whole;
-    say('error', 'not-on-this-model', place, `the document states ${field.where}, which the ${model}'s build does not read yet`);
+    // A field about one command of a device is placed at that command, so an application shows it beside the command
+    // and not on the device as a whole; every other field at its device or its activity.
+    const device = 'device' in owner ? byName.get(owner.device) : undefined;
+    const place: Place = device !== undefined && field.command !== undefined ? { kind: 'command', device: device.id!, command: field.command }
+      : device !== undefined ? { kind: 'device', device: device.id! }
+        : 'activity' in owner && activityByName.has(owner.activity) ? { kind: 'activity', activity: activityByName.get(owner.activity)!.id! }
+          : whole;
+    // Every field listed here waits on a requirement, `unbuiltFields` leaving out the ones no build has to read.
+    notYet(place, `the document states ${field.where}, which the ${model}'s build does not read yet`, field.requirement!);
   }
 
   // The size, last and only where asked and nothing above stops the build: a build is what says how large the

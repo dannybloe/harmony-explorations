@@ -180,11 +180,17 @@ interface Problem {
   readonly code: ProblemCode;
   readonly place: Place;
   readonly message: string;
+  readonly requirement?: number;
 }
 ```
 
 One problem of a document. An `error` is something a build or a sync refuses on; a `note` is worth showing
 and stops nothing. `place` is what it concerns, `message` an English sentence naming it.
+
+**[`requirement`](base.md#requirement) comes with the code `not-built` and with no other**: the number of the requirement the build
+waits on, the same number [`NotBuiltError.requirement`](config.md#notbuilterror) carries when the build refuses the document. It is there so
+an application acts on it without knowing any number itself: `capabilitiesOf(model).requirements` lists the
+requirement under that number, with its sentence and where it stands on the model. The message names no number.
 
 Uses [`recipe.ProblemCode`](#recipeproblemcode), [`recipe.Place`](#recipeplace).
 
@@ -198,6 +204,7 @@ const PROBLEM_CODES = [
   'unknown-icon', 'icons-not-judged',
   'over-limit',
   'not-on-this-model',
+  'not-built',
   'invalid',
   'sequence-too-long',
   'unfinished',
@@ -228,8 +235,48 @@ on the model than the model takes; `invalid`, what it was given makes no sense, 
 what is gone; `not-on-this-model`, the model does not have the thing at all, as its family's places or its
 capabilities say: a held press on a Harmony One, a gesture in a device's own map, a screen on a remote without one.
 
-**Not on this model is not "not built"**: a function nobody has written refuses as [`NotBuiltError`](config.md#notbuilterror), naming the
-requirement it waits on, and an application may offer it later; what a model lacks it never offers on that model.
+**What a change answers at once, and what waits for the check.** One rule for every change of the toolkit, and it
+turns on what the choice is about:
+
+1. **Whether the choice makes sense in the document is answered at once**, [`ChangeRefused`](#recipechangerefused), and the document stays
+   as it was: `unknown` for a device, a command or a sequence the document does not hold, `invalid` for what makes
+   no sense on any model, an activity of a type no activity has, a hold beside a held key's pace, a name given
+   twice, and `over-limit` for more than the model takes.
+2. **Whether the remote has the place the choice is for is answered at once.** A place is a part of the remote
+   itself: a key and each of its presses, a device key, an activity key, the screen, the screens an activity opens
+   on, a setting of the remote, its language, its favourite channels. Where the model has no such place the change
+   is refused as **not on this model**, [`ChangeRefused`](#recipechangerefused) with `not-on-this-model`: a held press on a Harmony One, a
+   gesture in a device's own map, a screen on a remote without one. Where the model has the place and the build
+   for it is not written yet, the change answers **not built**, [`NotBuiltError`](config.md#notbuilterror), with the requirement that waits.
+   So a choice about a part of the remote never enters a document unjudged.
+3. **What the choice says about a device, a command or an activity is written, whatever the model.** How a device
+   is switched and timed, its inputs and states, a command's code and how it is sent, a command taken away, an
+   activity's power order, its extra steps, its sequences, its mark on the favourite channels, the entries of a
+   screen, what each shows and the subscreens they open: these are the document's own and the same on every model,
+   so the change writes them, a person's choice is kept while the build for their model catches up, and a document
+   moved to another model keeps them. Whether the model's build reads the field yet is [`check`](#recipecheck)'s to list, as
+   `not-built` with the requirement, and the build refuses it with the same requirement, [`NotBuiltError`](config.md#notbuilterror). **One
+   thing of this kind is refused at the change**: a value of how one command is sent that is outside the range the
+   model's build takes for it, `invalid`, with the range in the sentence, `recipe.setDeviceCommand`.
+4. **[`check`](#recipecheck) lists what only shows in the whole document or needs a device's definition**: an activity with no
+   device, two things under one name, a name the screen cannot draw, a command its device does not have, a hold
+   shorter than one press of the code, a sequence too long for the remote. And it lists everything 1 to 3 would
+   have answered, with the same codes, for a document that came from somewhere else: opened from a file, moved from
+   another model, taken over from a remote, copied from a person's library.
+
+**Two answers an application acts on differently: not on this model, and not built yet.** What a
+model cannot do it never offers on that model. What is not built yet it may offer later: a change says so with
+[`NotBuiltError`](config.md#notbuilterror) and the check with the code `not-built`, each carrying the number of the requirement that waits,
+[`requirement`](base.md#requirement). An application never writes such a number down: it looks the one it was given up in
+`capabilitiesOf(model).requirements`, which has the requirement's sentence and where it stands on the model, and asks
+the same list beforehand whether to offer a thing at all.
+
+**Two exceptions to the rule, each kept for a reason.** A choice the document has no field for cannot be written,
+so it answers not built from the change though it is not about a place of the remote: the look, a favourite
+channel's icon, and a label of its own for a sequence on a screen. And a setting of the remote on a model whose
+family states no settings, the Harmony 300 and 350 and the Harmony 880 and 885, is written as given where rule 2
+would answer at once: nothing states which settings those remotes have, so there is nothing to hold the name to, and
+a document moved from another model keeps its settings on the way. [`check`](#recipecheck) lists such a setting as not built.
 
 ### `recipe.SequenceId`
 
@@ -378,6 +425,14 @@ one, the Harmony 665, is not built, as the build refuses both.
 document passes everything else: the check builds it once, and a configuration larger than the region its remote's
 write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
 `outgrownRoom`. Without those sources nothing is built and the size is not judged.
+
+**Two codes for what the model does not take, and an application acts on them differently.** What the model cannot
+do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it has no words in. What
+its build does not do yet is `not-built`, always an error and always with [`Problem.requirement`](#recipeproblem), the number of the
+requirement that waits, which `capabilitiesOf(model).requirements` lists with its sentence: a field the build does
+not read, a key's choice or a setting the build does not write, favourite channels on a model whose build writes
+none, an activity of a type the build does not make. **A problem about one command of a device is at the command**,
+[`Place`](#recipeplace) of the kind `command`: a value of how it is sent, its code, its being taken away.
 
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
@@ -692,6 +747,10 @@ function screen(document: Recipe, owner: Owner, sources?: QuestionSources): Scre
 **What an owner's screen shows**: its entries in order, the family's default list or the one the document
 states whole, each entry marked accordingly. Not built yet, and refused, as [`key`](#recipekey) is.
 
+**On a model with no screen**, the Harmony 300 and 350, it answers not on this model, [`ChangeRefused`](#recipechangerefused) with
+`not-on-this-model` at the owner, as a change of the screen does: a remote without a screen has none to show, which
+is not the same as a question nobody has built yet, and an application offers no screen on such a model.
+
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.ScreenAnswer`](#recipescreenanswer).
 
 ### `recipe.sequences`
@@ -785,7 +844,12 @@ Change one command of a device, in the document's own commands of it, [`RecipeDe
 of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member
 by member; `'original'` to drop both and send the definition's code as the definition sends it; and `'removed'` to
 take a command away. **This writes the document**: whether the model's build reads a stated code, tuning or a command
-taken away is what [`check`](#recipecheck) lists.
+taken away is what [`check`](#recipecheck) lists, as not built with the requirement that waits. **Two things about a tuning are
+refused here**, `invalid` at the command, since no later step could make them right: a hold beside a held key's
+wait or pace, which exclude each other on every model, [`RecipeSending`](config.md#recipesending); and a value outside the range the model's
+build takes for it, with the range in the sentence, asked of the model's family for each value its build takes,
+`sendingRange`. What the code itself decides inside that range, a hold shorter than one press of it, is [`check`](#recipecheck)'s,
+which has the device's definition to judge it by.
 
 **A command of the device's definition taken away** is marked in the document, [`RecipeCommand.removed`](config.md#recipecommand), and the
 definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
@@ -820,7 +884,9 @@ function setFavourites(document: Recipe, device: DeviceId, favourites: readonly 
 **A device's favourite channels, whole and in order**, [`Recipe.favourites`](config.md#recipe): the order is the remote's favourite keys',
 an empty list states that the device has none, which a Harmony Touch is then given rather than left keeping its own,
 [`RecipeFavourites`](config.md#recipefavourites), and a device that had none stated gains its place after the devices that have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
-them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
+them. **What is given is always a [`Favourite`](#recipefavourite)**, `{ channel: '07' }`, or `{ channel: '07', name: 'News' }` where a
+person named it; a bare text is refused. How the document keeps a channel without a name, as its text alone, is the
+document's own form, [`RecipeFavourites`](config.md#recipefavourites), and nothing a caller writes.
 
 Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more
 channels than the model holds where the capability API states how many, [`capabilitiesOf`](config.md#capabilitiesof)'s [`favourites`](#recipefavourites), which it
@@ -1059,6 +1125,7 @@ Uses [`Recipe`](config.md#recipe), [`recipe.Removable`](#reciperemovable), [`rec
 interface ActivityChanges {
   /** Its name. */
   readonly name?: string;
+  /** Its type, one of `ACTIVITY_TYPES`; a word outside the list is refused by the change, `invalid`. */
   readonly type?: string;
   /** The devices and their roles, in the order the activity lists them. */
   readonly devices?: readonly ActivityDeviceChoice[];
@@ -1159,8 +1226,9 @@ interface CommandChange {
 ```
 
 A person's change to one command of a device: a code of its own, `'original'` to drop it and send the
-definition's code again, and how that one command is sent, member by member as a device's timing is, the copies of
-the code in a press, the pace of the held block and the silence before the first block, [`RecipeSending`](config.md#recipesending).
+definition's code again, and how that one command is sent, member by member as a device's timing is: how many
+times a press sends the code, how long a press holds it, how long a held key waits and how fast it then repeats,
+and the silence before the code, [`RecipeSending`](config.md#recipesending), which says which values go together and how far each goes.
 
 Uses [`recipe.CommandCode`](#recipecommandcode), [`recipe.MemberChanges`](#recipememberchanges), [`RecipeSending`](config.md#recipesending).
 
@@ -1400,12 +1468,17 @@ Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.ActivityId`](#recipeactivity
 ```ts
 interface NewActivity {
   readonly name: string;
+  /**
+   * What kind of activity it is, one of `ACTIVITY_TYPES`, Logitech's list, the same for every model: `WatchTV`,
+   * `ListenToMusic`, `Custom` for an activity that is none of the others. A word outside the list is refused by the
+   * change, `invalid`.
+   */
   readonly type: string;
   readonly devices: readonly ActivityDeviceChoice[];
 }
 ```
 
-An activity as it is added: its name, Logitech's kind, and its devices with their roles.
+An activity as it is added: its name, its type, and its devices with their roles.
 
 Uses [`recipe.ActivityDeviceChoice`](#recipeactivitydevicechoice).
 

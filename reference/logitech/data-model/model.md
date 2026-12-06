@@ -732,10 +732,10 @@ all for another, and being device specific is a property of a device's entry rat
 [^t-households]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_myharmony_model.py)
 [^s227]: Stated by Logitech, in their catalogue. [Section 227](../../../docs/findings.md#s227)
 [^unchecked]: Not checked.
-[^t-touch-devices]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
-[^t-touch-activities]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-activities.test.ts)
+[^t-touch-devices]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-activities]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-activities.test.ts)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
-[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-favourites.test.ts)
+[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-favourites.test.ts)
 [^s145]: Stated by Logitech, by their service. [Section 145](../../../docs/findings.md#s145)
 [^s220]: Stated by Logitech, by their service. [Section 220](../../../docs/findings.md#s220)
 [^s235]: Stated by Logitech, by their service. [Section 235](../../../docs/findings.md#s235)

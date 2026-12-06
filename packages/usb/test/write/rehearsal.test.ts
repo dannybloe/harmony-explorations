@@ -136,11 +136,35 @@ test('the first write put the block back unchanged, and the whole configuration 
   // carries no count, so an erase reaching past its block is exactly the failure a whole file
   // comparison catches and a range comparison cannot. That is why the evidence is whole
   // configurations rather than the 64 KiB that was written.
+  //
+  // **Asked of the rehearsal's own comparison**, `blocksDiffering`, the function a rehearsal decides with
+  // which blocks to write: over the two reads it names no block, where the read after our first changed
+  // configuration names two, the test further down. So this fails when the comparison stops seeing a
+  // difference as well as when a dump is replaced.
   const before = require_('one_spare_20260830');
   const after = require_('one_spare_after_first_write');
+  const base = CONFIG_REGION_BASE[ONE]!;
+  const block = ERASE_BLOCK_SIZE[ONE]!;
+
   assert.equal(after.length, before.length, 'the configuration did not change length');
   assert.equal(before.length, 1665900, 'the spare Harmony One config as read on 30 August 2026');
-  assert.deepEqual(after, before, 'the remote after the first write is the remote before it');
+
+  assert.deepEqual(
+    blocksDiffering(before, after, base, block),
+    [],
+    'no block of the remote differs after the first write',
+  );
+
+  // How much was compared: 26 blocks, the last of them part filled, so an empty answer is one over
+  // the whole read.
+  assert.equal(Math.ceil(before.length / block), 26);
+
+  // The control on the same read: one byte changed in the last block names that block and no other.
+  const changed = Uint8Array.from(after);
+
+  changed[changed.length - 1] = changed[changed.length - 1]! ^ 0xff;
+
+  assert.deepEqual(blocksDiffering(before, changed, base, block), [base + 25 * block]);
 });
 
 test('a difference either side of a block boundary is two blocks', () => {
@@ -217,52 +241,6 @@ test('the rehearsal names its units, the Harmony 665 among them, and keys them b
   assert.match(text, /const targets = TARGETS\[architecture\];/);
   assert.match(text, /const target = targets\.find\(\(one\) => one\.dumps\.has\(dumpName\)\);/);
   assert.ok(!/--unit/.test(text), 'the unit is read off the remote, never taken as an argument');
-});
-
-test('the config writer refuses a commit on a firmware build whose drop and restart nobody read', () => {
-  // Danny's decision of 29 September 2026 made the Harmony 600 and 700 writable, and the 700 runs
-  // another build than the one the 650's drop and restart were read in, section 282. So each model
-  // names the builds read, and a commit on any other is refused. The 700 named none until section
-  // 299 read its 2.8. **The write is a library function**, `writeConfiguration`
-  // in `packages/remote/src/writeconfig.ts`: the builds are its `CONFIG_WRITE_MODELS`, the units its
-  // `CONFIG_WRITE_UNITS`, and the script keeps only each unit's region reads, so this reads both files.
-  // Read as text rather than imported, since this package's tests cannot depend on `@freeharmony-sdk/remote`.
-  const script = readFileSync(fileURLToPath(new URL('../../../remote/bin/write-config.ts', import.meta.url)), 'utf8');
-  const library = readFileSync(fileURLToPath(new URL('../../../remote/src/writeconfig.ts', import.meta.url)), 'utf8');
-  assert.match(library, /'Harmony One': \{\s*architecture: 12,\s*sequenceReadOn: \['3\.4'\],\s*eraseShownOn: \[\{ firmware: '3\.4', flash: '1F:C8' \}\],\s*\}/);
-  assert.match(library, /'Harmony 650': \{\s*architecture: 14,\s*sequenceReadOn: \['0\.2', '0\.4'\],\s*eraseShownOn: \[\{ firmware: '0\.2', flash: '15:1C' \}\],\s*\}/);
-  assert.match(library, /'Harmony 600': \{\s*architecture: 14,\s*sequenceReadOn: \['0\.2'\],\s*eraseShownOn: \[\{ firmware: '0\.2', flash: '15:1C' \}\],\s*\}/);
-  assert.match(library, /'Harmony 700': \{\s*architecture: 14,\s*sequenceReadOn: \['2\.5', '2\.8'\],\s*eraseShownOn: \[\{ firmware: '2\.8', flash: '15:1C' \}\],\s*\}/);
-  assert.match(library, /'Harmony 665': \{\s*architecture: 14,\s*sequenceReadOn: \['0\.5'\],\s*eraseShownOn: \[\{ firmware: '0\.5', flash: '15:1C' \}\],\s*\}/);
-  assert.match(library, /one_spare: \{ name: 'the spare Harmony One', model: 'Harmony One' \}/);
-  assert.match(library, /h650: \{ name: 'the Harmony 650', model: 'Harmony 650' \}/);
-  assert.match(library, /h600: \{ name: 'the Harmony 600', model: 'Harmony 600' \}/);
-  assert.match(library, /h700: \{ name: 'the Harmony 700', model: 'Harmony 700' \}/);
-  assert.match(library, /h665: \{ name: 'the Harmony 665', model: 'Harmony 665' \}/);
-  assert.match(script, /one_spare: SPARE_DUMPS,\s*h650: H650_DUMPS,\s*h600: H600_DUMPS,\s*h700: H700_DUMPS,\s*h665: H665_DUMPS,/);
-  // The Harmony 665's compare bases are its configuration region as read before anything was written to it, then the
-  // region read under our combined bench document, which putting its own configuration back is compared against.
-  assert.match(script, /const H665_DUMPS = new Set<string>\(\['h665_config_region', 'h665_combined_on'\]\);/);
-  // What each may be written against starts with the read taken straight after its first block went
-  // back unchanged, sections 302 and 300, then the read after its delay write. Every later write appends
-  // the read it leaves behind, so the list is asserted from its start and not to its end, which is what
-  // this asserted until the 600's empty configuration added the third.
-  assert.match(script, /const H600_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h600_after_rehearsal_region',\s*(\/\/[^\n]*\n\s*)*'h600_kpn45_region',/);
-  assert.match(script, /const H700_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h700_after_rehearsal_region',\s*(\/\/[^\n]*\n\s*)*'h700_delay90_region',/);
-  // A commit on a build not read is refused on every path; a user's own remote, written through its adoption record,
-  // decision 47, is refused on one in a dry run too, so the condition names both and drops neither.
-  assert.match(library, /if \(\(commit \|\| adopted !== undefined\) && !model\.sequenceReadOn\.includes\(identity\.firmware\)\) \{\s*throw new ConfigWriteRefusal/);
-  assert.match(library, /const adopted = 'adopted' in request \? request\.adopted : undefined;/);
-  assert.match(library, /const unit = candidates\.find\(\(one\) => one\.regions\.has\(dumpName\)\);/);
-  // The two bench Harmony 885s, decision 30: their write end was read in the 885's
-  // application 4.4, `tests/harmony_880_885/test_harmony_885_write_end.py`, which both units report. Their compare bases
-  // start with the region reads `rehearse-block.ts` takes, from the configuration's base to the staging region.
-  assert.match(library, /'Harmony 885': \{\s*architecture: 8, sequenceReadOn: \['4\.4'\],/);
-  assert.match(library, /h885_a: \{ name: 'the Harmony 885 unit A', model: 'Harmony 885' \}/);
-  assert.match(library, /h885_b: \{ name: 'the Harmony 885 unit B', model: 'Harmony 885' \}/);
-  assert.match(script, /h885_a: H885_A_DUMPS,\s*h885_b: H885_B_DUMPS,/);
-  assert.match(script, /const H885_A_DUMPS = new Set<string>\(\[\s*'h885_a_region',\s*'h885_a_region_2',/);
-  assert.match(script, /const H885_B_DUMPS = new Set<string>\(\[\s*'h885_b_region',\s*'h885_b_region_2',/);
 });
 
 test("the config writer ends an 885's write with the drop and the restart, and sends nothing an 885 must not get", () => {

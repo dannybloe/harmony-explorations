@@ -223,7 +223,7 @@ Otherwise it announces status 0 with the remote number, copies the store aside a
 the queued `put` requests for their answers and answers 200; when the queue turns out empty after all it
 announces status 200 as well[^t-touch-api-setup]. The screens subscribe to its name. **Measured on a unit**: with
 settings changed on the remote's screens, the list after it held one `put` of the whole Settings document with no
-tag, and with nothing changed it held `proxy://Finished` alone[^t-touch-first-sync][^t-touch-second-sync].
+tag, and with nothing changed it held `proxy://Finished` alone[^t-touch-second-sync].
 
 ## Content
 
@@ -358,6 +358,6 @@ path as it stands[^t-touch-api-setup].
 
 [^t-touch-api-setup]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_setup.py)
 [^t-touch-host]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_host.py)
-[^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-confighash.test.ts)
+[^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
 [^unchecked]: Not checked.

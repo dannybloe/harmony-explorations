@@ -131,7 +131,7 @@
  *
  * **`unchanged` drove three of the first four syncs on the bench unit**, and a set the other, the
  * remote's own six documents delivered with 200 under tags of ours and committed,
- * `packages/usb/test/touch/touch-own-set-sync.test.ts`. This
+ * `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. This
  * said nothing in the file had been run against a remote<!--superseded--> until a preflight read the runs.
  */
 import { createHash, randomUUID } from 'node:crypto';
@@ -336,7 +336,7 @@ const isObject = (x: unknown): boolean => typeof x === 'object' && x !== null &&
 /**
  * What is wrong with a set's answers as answers, before any document is read, each a sentence naming the
  * answer by its place in the set and never quoting it, or none. The envelope the remote checks,
- * `answering-a-sync.md` "What the remote checks of an answer", made stricter where `touch-host.test.ts`'s
+ * `answering-a-sync.md` "What the remote checks of an answer", made stricter where `touch-recorded-syncs.test.ts`'s
  * envelope is: a document is a JSON object, a picture is a PNG in base64, a stated tag is not empty, and no
  * two answers share a key. **And a picture is one the codec lets through**, `pictureRefusals` in
  * `packages/config/src/families/harmony-touch/favourites.ts`, since a set can carry a picture of ours: a channel logo, decoding, in the form every logo the remote was seen to draw has, and inside the box its

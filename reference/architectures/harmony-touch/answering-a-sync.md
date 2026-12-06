@@ -21,10 +21,10 @@ or the finish and was committed; what each listed one delivered with 200 is:
 
 | syncs | delivered with 200, the rest answered 304 | what came of it |
 |---|---|---|
-| first | nothing: it stopped where the favourites were asked for untagged | undone by the abort and the restart, [recovery](firmware.md#a-sync-that-stops-halfway)[^t-touch-first-sync] |
-| second | nothing | committed, [below](#how-a-sync-aborts-and-how-an-answerer-learns-of-it)[^t-touch-second-sync] |
-| third | the remote's own six configuration documents, under tags of ours | committed[^t-touch-own-set-sync] |
-| fifth to eighth | one document each, one value changed or put back | committed and acted on[^t-touch-changed-set] |
+| first | nothing: it stopped where the favourites were asked for untagged | undone by the abort and the restart, [recovery](firmware.md#a-sync-that-stops-halfway)[^t-touch-confighash] |
+| second | nothing | committed, [below](#how-a-sync-aborts-and-how-an-answerer-learns-of-it)[^t-touch-answer-rule-runs] |
+| third | the remote's own six configuration documents, under tags of ours | committed[^t-touch-answer-rule-runs] |
+| fifth to eighth | one document each, one value changed or put back | committed and acted on[^t-touch-answer-rule-runs] |
 | tenth and eleventh | three documents, a device of ours added and taken out | committed and acted on[^t-touch-device-of-ours] |
 | thirteenth and fourteenth | two documents, an activity of ours added and taken out | committed and acted on[^t-touch-activity-of-ours] |
 | sixteenth and seventeenth | the user's favourites document and one picture, and put back | committed and acted on[^t-touch-favourites-of-ours] |
@@ -44,19 +44,19 @@ handing back the answers, until the remote says it is done. Every step is one re
 
 1. **Read the provisioning**, `setup.account?getprovisioninfo`: the account and remote numbers the remote builds
    its documents' addresses from, and the provisioning mode, 0 in both syncs down of Logitech's client
-   recorded[^t-touch-answers]; this project's answerer goes no further on any mode but 0 or 1, the two a Touch
+   recorded[^t-touch-recorded-syncs]; this project's answerer goes no further on any mode but 0 or 1, the two a Touch
    synced through a computer runs in[^d29], [setup](api/setup.md#setupaccount).
 2. **Take the remote's own changes first**, `setup.syncRemoteChanges`, then read its request list and answer it
    until it asks for `proxy://Finished`. Each change is the whole document changed on the remote's screens, as a
    `put` with no tag; the host keeps it and answers it 200 with a tag, and with nothing changed the first list
-   holds the finish alone[^t-touch-both-ways][^t-touch-sync]. **Skipping this step loses those changes**,
+   holds the finish alone[^t-touch-recorded-syncs][^t-touch-sync]. **Skipping this step loses those changes**,
    since the next step empties the queue that holds them[^t-touch-api-setup].
 3. **Start the sync**, `setup.sync`: the remote queues the six configuration documents, each with the tag of the
    copy it holds[^t-touch-api-setup].
 4. **Read the request list, `proxy.request?read`, and write the answers, `proxy.response?write`, again and
    again**: the six first, then the favourites documents one list at a time when the remote has a favourites
    activity, then the pictures it wants in one list. A list can be empty between them, so an empty list means
-   nothing; keep reading[^t-touch-host][^t-touch-second-sync]. Each write of answers is announced first by its length,
+   nothing; keep reading[^t-touch-host][^t-touch-answer-rule-runs]. Each write of answers is announced first by its length,
    [below](#what-the-remote-checks-of-an-answer).
 5. **The remote commits by itself.** Once its screens have the content and the pictures they asked for, they
    commit the set, and only then does `proxy://Finished` appear on a list; answer it 200 and stop. `proxy://Abort`
@@ -66,9 +66,9 @@ handing back the answers, until the remote says it is done. Every step is one re
    [which request names act](#which-request-names-act)[^t-touch-api-engine].
 
 **Logitech's client also writes the time into `/sys/time`**, which the remote refused in both syncs recorded, and a
-sync answered without that write was committed[^t-touch-sync][^t-touch-second-sync]. The committed syncs of this
+sync answered without that write was committed[^t-touch-sync][^t-touch-answer-rule-runs]. The committed syncs of this
 project went through four to nine request lists, eight in most, nine with a device of ours added or taken out and
-four with the empty configuration[^t-touch-second-sync][^t-touch-device-of-ours][^t-touch-empty]. **The screens take
+four with the empty configuration[^t-touch-answer-rule-runs][^t-touch-device-of-ours][^t-touch-empty]. **The screens take
 part only while the remote is powered over USB**, so on any other power source nothing commits; a host can read
 the source before it starts and refuse,
 [how a sync aborts](#how-a-sync-aborts-and-how-an-answerer-learns-of-it)[^t-touch-host][^t-touch-power-read].
@@ -103,7 +103,7 @@ and an answer whose address has been rewritten, an absolute web address for a lo
 order of the answers does not matter, and all of a list may arrive in one write or in several; the
 configuration is reloaded on whichever answer is the last one still outstanding[^t-touch-host]. Every answer
 Logitech's client wrote in the recorded syncs names an address the remote had asked for, and no answer named
-one it had not[^t-touch-answers].
+one it had not[^t-touch-recorded-syncs].
 
 **The status is read as text, and only some values pass.** For one of the six core documents a status of
 200 or 304 is taken and anything from 400 up aborts the whole sync; a favourites document aborts the same
@@ -111,7 +111,7 @@ way but for one allowed 404, on the user's own favourites; a picture's failure i
 aborts[^t-touch-host]. An answer for a document or a favourites document with no status makes the remote's
 handler raise an error before the answer is looked at: the write is answered 500, nothing aborts and the
 request stays outstanding; a picture with no status is not saved and aborts nothing[^t-touch-host]. Every
-answer in the recorded syncs carried a status of 200[^t-touch-answers].
+answer in the recorded syncs carried a status of 200[^t-touch-recorded-syncs].
 
 **A 200 needs an entity tag.** For any of the six a 200 must carry a non empty tag, the one exception being
 an activity list that holds no activities, which is how the firmware expects a fresh account to look; a
@@ -119,10 +119,10 @@ favourites document needs a tag on every answer, a 304 and a 404 included, **or 
 picture without one is not saved and aborts nothing[^t-touch-favourites-untagged].
 The tag is otherwise opaque: stored as given and sent back as given[^t-touch-host]. In the recordings every
 answer for one of the six carried a tag, and Logitech's were shaped like the identifiers it uses
-elsewhere[^t-touch-answers]: the 25 of the two syncs down were five groups of hexadecimal digits joined by dashes,
+elsewhere[^t-touch-recorded-syncs]: the 25 of the two syncs down were five groups of hexadecimal digits joined by dashes,
 33 to 36 characters long, and none was a random identifier of the common version 4 form[^t-touch-tag-shape]. The
 remote took tags of this project's own form in every sync of ours, [the entity tag an answerer
-sends](#the-entity-tag-an-answerer-sends)[^t-touch-own-set-sync].
+sends](#the-entity-tag-an-answerer-sends)[^t-touch-answer-rule-runs].
 
 > This said a favourites document or a picture answered without a tag is not saved<!--superseded-->, until the
 > write handler was read beside the content callback: the callback fails on a missing tag, and the handler
@@ -151,7 +151,7 @@ The whole line's length is that number: the listener answers each chunk with a r
 holds fewer characters than announced and acts once it holds at least as many, so it acts exactly as the
 last chunk arrives, whatever that chunk's length[^t-touch-host]. **This project's answerer announces the
 whole line's length**, where Logitech's client announces the `responses` argument[^d29]. Ours has been
-announced to a unit on writes shorter than one chunk, and the remote acted on each[^t-touch-first-sync][^t-touch-second-sync];
+announced to a unit on writes shorter than one chunk, and the remote acted on each[^t-touch-answer-rule-runs];
 and on one write of 571577 characters, the six configuration documents in 19 chunks with a last chunk of 13577,
 which the remote acted on once, as the whole write, its reply naming the write[^t-touch-own-set-sync]. A write
 whose last chunk is no longer than the shortfall has not been sent with either number[^unchecked].
@@ -165,7 +165,7 @@ and a host has to wait for that reply far longer than for any other. **A reply t
 counts**: the remote's listener answers a chunk it is still gathering with a request for more, above, and its reply
 to a write it acted on carries status 200 and names the write in its `mime`,
 `vnd.logitech.proxy/vnd.logitech.response?write`, as every reply to a write of answers did in the committed syncs
-of this project[^t-touch-host][^t-touch-second-sync][^t-touch-own-set-sync].
+of this project[^t-touch-host][^t-touch-answer-rule-runs].
 
 ## What the remote does not check, and why an answerer still has to be careful
 
@@ -310,7 +310,7 @@ without a tag fails sooner, inside the handling of the answer, and that write is
 error, not an abort[^t-touch-host]. A picture is base64, decoded without a check, and its type chooses the
 file's extension, `image/png` giving a PNG; the type of a document is not read, since the kind is taken from
 the address instead[^t-touch-host]. In the recordings every document answer was a JSON object and every
-picture was a PNG handed over as `image/png`[^t-touch-answers].
+picture was a PNG handed over as `image/png`[^t-touch-recorded-syncs].
 
 ## How a sync aborts, and how an answerer learns of it
 
@@ -360,7 +360,7 @@ ran handed up nothing in its hand over, then took the six documents, the three f
 pictures, each answered 304, through eight request lists, two of them empty, and the last list held
 `proxy://Finished`, which it answered 200. It went without the client's file resets and without its clock
 write, and every write of answers was replied as a write. Afterwards the remote started normally and its
-favourites were still there[^t-touch-second-sync]. Every answer of ours in it was a 304 or the finish, so what
+favourites were still there[^t-touch-answer-rule-runs]. Every answer of ours in it was a 304 or the finish, so what
 it shows is that the remote commits a set gathered from answers of ours, not what it makes of a document of
 ours delivered with 200.
 
@@ -370,7 +370,7 @@ in one write of 571577 characters, then the favourites, the pictures and the fin
 remote took the write, went on through the same eight request lists as in the second sync and queued
 `proxy://Finished`. Afterwards
 `getconfighash` answered with the four tags of ours it covers, and the next sync asked for all six, the button
-map list and the settings included, with exactly the tags of ours, at the same addresses[^t-touch-own-set-sync].
+map list and the settings included, with exactly the tags of ours, at the same addresses[^t-touch-answer-rule-runs].
 Every document in that set was one the remote already held, five as Logitech's service had delivered them and
 the settings as the remote had handed them up, each as the parsed document under a new tag, so what it shows is
 that the 200 path stores and commits what it is given.
@@ -385,7 +385,7 @@ other five; the configuration hash, which leaves out the button map list, stayed
 syncs and took the activity list's new tag after each name sync. The remote acted on each change: the pause
 between the sequence's two commands grew by about two seconds and came back, [activities and
 buttons](activities-and-buttons.md#sequences), and the activity list showed the new name and then the old one,
-[the model's display](../../remotes/harmony-touch/display.md#what-the-screen-shows)[^t-touch-changed-set].
+[the model's display](../../remotes/harmony-touch/display.md#what-the-screen-shows)[^t-touch-delay-heard].
 
 **Three documents delivered with 200 among three answered 304 are stored and committed together.** A sync of this
 project delivered the device list, the button map list and the protocol list, each with a device of ours added,
@@ -533,11 +533,11 @@ tag, and the engine saves the file under an index entry with no tag and queues t
 account at the next hand over; the queue is kept in a file, so it survives a restart, and an abort empties
 it[^t-touch-host]. The tag the remote sends is read from that index entry, and only when the file exists, so
 both causes send none[^t-touch-host]. The recordings agree: after settings were changed on the remote, the next
-sync asked for Settings, and no other document, without a tag[^t-touch-both-ways]. **A sync answered by this
+sync asked for Settings, and no other document, without a tag[^t-touch-recorded-syncs]. **A sync answered by this
 project measured the second cause end to end**: after settings were changed on the remote, its hand over handed
 up Settings and nothing else, with no tag, and once that was answered with a tag and committed, the sync asked
 for Settings with exactly that tag and for the other five with the tags the account had delivered; all six were
-answered 304 and taken[^t-touch-first-sync]. So a 304 to a request without a tag stays refused for a document;
+answered 304 and taken[^t-touch-answer-rule-runs]. So a 304 to a request without a tag stays refused for a document;
 for a picture, whose failure aborts nothing and whose held copy the screens carry into the new set before they
 ask, a 404 is the answer that costs nothing[^t-touch-host][^t-touch-favourites-firmware].
 
@@ -549,10 +549,10 @@ and while a sync runs they read files from the set being gathered, which on a To
 holds no favourites document yet, since only a hub's sync copies them in first. The file read fails and the tag
 is never read[^t-touch-favourites-untagged]. A sync answered by this project met it: the user's favourites
 were asked for untagged, at the address an earlier sync of Logitech's had answered with a tag, after a hand over
-that handed up no favourites change[^t-touch-first-sync]. The second such sync reached all three: the user's,
+that handed up no favourites change[^t-touch-answer-rule-runs]. The second such sync reached all three: the user's,
 the tuning device's and the line up's documents were each asked for without a tag, at addresses that earlier
 sync of Logitech's had answered with 200 and a tag, each was answered 304 with a tag of ours, the sync was
-committed, and the remote still showed its favourites afterwards[^t-touch-second-sync]. That is what the
+committed, and the remote still showed its favourites afterwards[^t-touch-answer-rule-runs]. That is what the
 reading above predicts. **A later sync ruled out a narrower one**, that the remote sends a favourites document's tag
 only when both its file and its index entry exist: after the user's favourites were delivered with 200 and a tag of
 ours and committed, the screen showing them, the next two syncs still asked for them without a
@@ -571,7 +571,7 @@ document or a line up aborts[^t-touch-favourites-untagged]. **The pictures, whos
 from the committed index, come tagged once the remote holds them**: in the second sync answered by this project
 all ten were asked for with exactly the tags Logitech's earlier sync had delivered them with, in that sync's
 order, where that sync, on a remote holding none, had asked for every one untagged; each was answered 304
-echoing its tag[^t-touch-favourites-untagged][^t-touch-second-sync].
+echoing its tag[^t-touch-favourites-untagged][^t-touch-answer-rule-runs].
 
 > This said a 304 to a request that carried no tag tells the remote to copy a file it does not
 > hold<!--superseded-->, until the screens' own request for a change was read beside the engine's tag lookup:
@@ -632,16 +632,16 @@ reads and the answer writes[^t-touch-host].
 > The last row said the two paths act when opened<!--superseded-->, until the remote's native program was read:
 > each acts on a write and runs nothing when opened[^t-touch-api-names].
 
-In the two syncs down recorded the remote reported its provisioning mode as 0[^t-touch-answers].
+In the two syncs down recorded the remote reported its provisioning mode as 0[^t-touch-recorded-syncs].
 **Whether an answer was committed can be asked of the remote**: `harmony.engine?getconfighash` answers at once
 with the entity tags of the stored activity, device and protocol lists and the context, which a host compares
 with the tags it sent; it leaves out the button map list and the settings, and is refused while a sync runs,
 [the engine](api/engine.md#harmonyenginegetconfighash)[^t-touch-api-engine]; on a unit, mid sync, it answered
-202 with the message "sync in progress"[^t-touch-first-sync], read before and after a sync whose every
-answer was a 304 it answered 200 with the same tags both times[^t-touch-second-sync], and after a sync that
-delivered the six with 200 under tags of ours it answered with those tags[^t-touch-own-set-sync], and after a sync
+202 with the message "sync in progress"[^t-touch-confighash], read before and after a sync whose every
+answer was a 304 it answered 200 with the same tags both times[^t-touch-confighash], and after a sync that
+delivered the six with 200 under tags of ours it answered with those tags[^t-touch-confighash], and after a sync
 that delivered the activity list alone with 200 it answered with that document's new tag among the old
-three[^t-touch-changed-set], and after one that delivered the device, map and protocol lists with the new tags of
+three[^t-touch-confighash], and after one that delivered the device, map and protocol lists with the new tags of
 the device and protocol lists among the old two[^t-touch-device-of-ours], and after one that delivered the
 activity and map lists with the activity list's new tag among the old three[^t-touch-activity-of-ours], and after one
 that delivered a favourites document and a picture with the same four tags as before, since neither is among
@@ -713,14 +713,14 @@ Whether these are enough to know a whole configuration arrived is not settled[^u
 [^t-touch-api-engine]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^t-touch-tag-shape]: Measured on a unit. [The test](../../../packages/remote/test-archive/touch/touch-own-set.test.ts)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^t-touch-favourites-untagged]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites_untagged.py)
-[^t-touch-first-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-first-sync.test.ts)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-second-sync.test.ts)
 [^t-touch-own-set-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-own-set-sync.test.ts)
-[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-changed-set-sync.test.ts)
+[^t-touch-recorded-syncs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-recorded-syncs.test.ts)
+[^t-touch-answer-rule-runs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
+[^t-touch-confighash]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-confighash.test.ts)
+[^t-touch-delay-heard]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts)
 [^t-touch-device-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-device-runs.test.ts)
 [^t-touch-activity-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-activity-runs.test.ts)
 [^t-touch-favourites-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-favourites-runs.test.ts)

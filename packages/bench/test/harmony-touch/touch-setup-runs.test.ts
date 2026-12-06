@@ -105,9 +105,10 @@ import '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import {
-  CONFIGHASH, FINISHED, OURS, WRITE, answersWritten, commands, hasTag, kind, list, records, reply, resource, sessions, written,
+  checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, answersWritten, commands, hasTag, kind, list, records, reply, resource, sessions, written,
   type Request_,
 } from '@freeharmony-sdk/testkit/touch-recording';
+import { prepareSet } from '@freeharmony-sdk/remote/write';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type RunPress, type TestDefinition, type Verdict } from '../../src/irsession.ts';
@@ -125,7 +126,9 @@ const IRTESTS = fileURLToPath(new URL('../../irtests/', import.meta.url));
 
 /** One answer of a set as the lab keeps it, `set.json`. */
 interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag: string }
-const setOf = (fixture: string): SetAnswer[] => (JSON.parse(new TextDecoder().decode(lab.require_(fixture))) as { answers: SetAnswer[] }).answers;
+// Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
+// below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
+const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
 const byName = (set: readonly SetAnswer[], name: string): SetAnswer => set.find((a) => resource(a.uri) === name)!;
 const text = (fixture: string): string => new TextDecoder().decode(lab.require_(fixture));
 
@@ -135,7 +138,7 @@ const FOUR = ['ActivityList', 'DeviceList', 'MapList', 'ProtocolList'];
 const delivered = (set: readonly SetAnswer[], before: readonly SetAnswer[]): SetAnswer[] =>
   set.filter((a) => !isDeepStrictEqual(a, byName(before, resource(a.uri))));
 
-/** The four documents whose tags `getconfighash` joins, in its order, `touch-confighash.test.ts`. */
+/** The four documents whose tags `getconfighash` joins, in its order, `packages/remote/test/touch/touch-confighash.test.ts`. */
 const HASHED = ['ActivityList', 'DeviceList', 'ProtocolList', 'Context'];
 const hashOf = (set: readonly SetAnswer[]): string => `result=${HASHED.map((d) => byName(set, d).etag).join('')}`;
 const hashRead = (fixture: string): unknown => {
@@ -166,32 +169,6 @@ const runFiles = (prefix: string): string[] => [
   `${prefix}outcome`, `${prefix}handover_list`, `${prefix}handover_answers`,
   ...EIGHT.map((_, i) => `${prefix}list_${i + 1}`), ...EIGHT_ANSWERED.map((n) => `${prefix}answers_${n}`),
 ];
-
-/**
- * Every answer of one write against its request: an address the set delivers 200 with the set's type, tag and
- * content, every other tagged request 304 echoing its tag, an untagged favourites request 304 with a tag of ours,
- * the finish 200. 8.4's rule, written again here since a test file cannot import another.
- */
-function checkAnswers(asked: Request_[], ours: ReturnType<typeof written>, label: string, sent: readonly SetAnswer[]): void {
-  const byUri = new Map(sent.map((a) => [a.uri, a]));
-  assert.deepEqual(ours.map((a) => a.uri), asked.map((r) => r.uri), `${label}: the same addresses in the same order`);
-  for (const [i, a] of ours.entries()) {
-    const r = asked[i]!;
-    const k = kind(r.uri);
-    const s = byUri.get(r.uri);
-    if (k === 'finished') {
-      assert.deepEqual([a.statusCode, 'etag' in a], ['200', false], label);
-    } else if (s !== undefined) {
-      assert.deepEqual([a.statusCode, a['body-type'], a.etag], ['200', s['body-type'], s.etag], `${label}: ${resource(r.uri)} answered 200 with the set's tag`);
-      assert.ok(isDeepStrictEqual(a.resource, s.resource), `${label}: ${resource(r.uri)} is the set's`);
-    } else if (hasTag(r)) {
-      assert.deepEqual([a.statusCode, a.etag, 'resource' in a], ['304', r.etag, false], `${label}: ${k} answered 304 echoing its tag`);
-    } else {
-      assert.deepEqual([k.endsWith('favourites') || k === 'line up', a.statusCode, 'resource' in a], [true, '304', false], `${label}: an untagged favourites request kept`);
-      assert.match(a.etag ?? '', OURS, `${label}: a tag of ours`);
-    }
-  }
-}
 
 /** One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. */
 function checkRun(prefix: string, label: string, sent: readonly SetAnswer[]): void {

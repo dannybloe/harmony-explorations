@@ -398,7 +398,7 @@ class TheCableStillReachesTheEngine(TheImage):
         self.assertIn(b'config_new', strings_in(self.function_with(SYNC, 'syncAbort', 'config_new', 'remote')))
 
     def test_the_abort_cleans_the_store_before_it_reloads(self):
-        proves(71, ['harmony-touch'], ['packages/usb/test/touch/touch-first-sync.test.ts', 'docs/test-notes/harmony-touch.md'])
+        proves(71, ['harmony-touch'], ['packages/remote/test/touch/touch-confighash.test.ts', 'docs/test-notes/harmony-touch.md'])
         abort = self.function_with(SYNC, 'syncAbort', 'config_new', 'remote')
         store, reload = self.order(abort, 'syncAbort', 'config_new')
         self.assertLess(store, reload)

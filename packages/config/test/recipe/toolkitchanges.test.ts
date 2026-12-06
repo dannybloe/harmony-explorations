@@ -487,7 +487,7 @@ test('the check lists a pad choice the Touch\'s family refuses with the family\'
   delete h350.settings;
   delete h350.choices;
   const said = recipe.check(recipe.open(h350)).filter((p) => p.place.kind === 'key' && /sequence/.test(p.message));
-  assert.deepEqual(said.map((p) => [p.code, p.place]), [['not-on-this-model', { kind: 'key', owner: { activity: 'a1' }, key: 'Info' }]]);
+  assert.deepEqual(said.map((p) => [p.code, p.requirement, p.place]), [['not-built', 37, { kind: 'key', owner: { activity: 'a1' }, key: 'Info' }]]);
   assert.match(said[0]!.message, /puts a sequence on the Info key, which nothing builds for a Harmony 350 yet/);
 });
 
@@ -600,17 +600,23 @@ test('on both references one command\'s code and tuning are set, answered, and p
     const press = recipe.key(own, { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
     assert.ok('sending' in press);
     assert.deepEqual(press.sending.command, { copies: { value: 2, isDefault: false }, leadInMs: { value: 40, isDefault: false } }, model);
-    // The four values a person tunes, each set on the command, answered as the person's, and given back one by one.
-    const tuned = recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { holdMs: 500, heldDelayMs: 300, heldPaceMs: 110 } }).document;
-    assert.deepEqual(tuned.devices[0]!.commands!['VolumeUp']!.sending, { copies: 2, leadInMs: 40, holdMs: 500, heldDelayMs: 300, heldPaceMs: 110 }, model);
+    // The values a person tunes, each set on the command, answered as the person's, and given back one by one: a held
+    // key's wait and its pace together, and a hold in their place, since a hold excludes the two.
+    const tuned = recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { heldDelayMs: 300, heldPaceMs: 110 } }).document;
+    assert.deepEqual(tuned.devices[0]!.commands!['VolumeUp']!.sending, { copies: 2, leadInMs: 40, heldDelayMs: 300, heldPaceMs: 110 }, model);
     const answered = recipe.key(tuned, { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
     assert.ok('sending' in answered);
-    assert.deepEqual(Object.fromEntries(Object.entries(answered.sending.command!).map(([name, one]) => [name, one.value])), { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 110, leadInMs: 40 }, model);
+    assert.deepEqual(Object.fromEntries(Object.entries(answered.sending.command!).map(([name, one]) => [name, one.value])), { copies: 2, heldDelayMs: 300, heldPaceMs: 110, leadInMs: 40 }, model);
     assert.deepEqual(
-      recipe.setDeviceCommand(tuned, 'd1', 'VolumeUp', { sending: { holdMs: 'default', heldDelayMs: 'default' } }).document.devices[0]!.commands!['VolumeUp']!.sending,
+      recipe.setDeviceCommand(tuned, 'd1', 'VolumeUp', { sending: { heldDelayMs: 'default' } }).document.devices[0]!.commands!['VolumeUp']!.sending,
       { copies: 2, leadInMs: 40, heldPaceMs: 110 },
       model,
     );
+    // A hold beside the wait or the pace is refused where it is asked, at the command, and the document stays as it
+    // was; with the two given back in the same change the hold is taken, which is the control.
+    assert.deepEqual(refused(() => recipe.setDeviceCommand(tuned, 'd1', 'VolumeUp', { sending: { holdMs: 500 } })), ['invalid', { kind: 'command', device: 'd1', command: 'VolumeUp' }], model);
+    const held = recipe.setDeviceCommand(tuned, 'd1', 'VolumeUp', { sending: { holdMs: 500, heldDelayMs: 'default', heldPaceMs: 'default' } }).document;
+    assert.deepEqual(held.devices[0]!.commands!['VolumeUp']!.sending, { copies: 2, leadInMs: 40, holdMs: 500 }, model);
     // One member of the tuning given back keeps the other; the original drops the whole entry.
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { copies: 'default' } }).document.devices[0]!.commands, { VolumeUp: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } }, model);
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', 'original').document, document, model);
@@ -952,7 +958,8 @@ test('on both references a command taken away is offered by no key, listed as ta
       .filter((one) => one.message.includes('taken away'))
       .map((one) => [one.code, one.place, one.message]);
     const words = `the document states ${where}, which the ${model}'s build does not read yet`;
-    assert.deepEqual(listed, [['not-on-this-model', { kind: 'device', device: id }, words]], model);
+    // Not built, at the command taken away and not at its device as a whole.
+    assert.deepEqual(listed, [['not-built', { kind: 'command', device: id, command: 'Info' }, words]], model);
     assert.deepEqual(recipe.check(gone).filter((one) => one.code === 'unknown-command'), [], model);
 
     // Fetched again it stays taken away; fetched without it, the mark names nothing, which is said and listed.

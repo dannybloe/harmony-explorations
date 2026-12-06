@@ -287,6 +287,7 @@ interface Problem {
   readonly code: ProblemCode;
   readonly place: Place;
   readonly message: string;
+  readonly requirement?: number;
 }
 ```
 
@@ -302,6 +303,7 @@ const PROBLEM_CODES = [
   'unknown-icon', 'icons-not-judged',
   'over-limit',
   'not-on-this-model',
+  'not-built',
   'invalid',
   'sequence-too-long',
   'unfinished',
@@ -403,9 +405,16 @@ What nobody has built yet throws a class of its own, which names the requirement
 <!-- shape:@freeharmony-sdk/config#NotBuiltError -->
 ```ts
 class NotBuiltError extends Error {
-  /** The function refused, as an application calls it: `recipe.setKey`, `findDevices`, `syncDocument`. */
+  /**
+   * What is not built yet, as an application asked for it: the function as it is called, `recipe.setKey`,
+   * `findDevices`, `syncDocument`, and where only a part of it waits, that part and the model after it,
+   * `recipe.setFavourites for the Harmony One`.
+   */
   readonly contract: string;
-  /** The requirement the function serves, its number in `docs/remote-requirements.md`. */
+  /**
+   * The requirement that waits, by its number: the one `capabilitiesOf(model).requirements` lists under the same
+   * number, with its sentence and where it stands on the model.
+   */
   readonly requirement: number;
   constructor(contract: string, requirement: number);
 }

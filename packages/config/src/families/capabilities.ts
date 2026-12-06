@@ -26,7 +26,7 @@ import {
   type BenchModel, type BenchModelKey, type Requirement, type RequirementState,
 } from '@freeharmony-sdk/base/requirements';
 import { hasLongPress, modelForSkin, type Panel } from '@freeharmony-sdk/base/models';
-import { DEFAULT_LANGUAGE } from '../recipe/recipe.ts';
+import { DEFAULT_LANGUAGE, SENDING_VALUES, type RecipeSendingValue, type SendingRange } from '../recipe/recipe.ts';
 import { SCREEN_SIZES } from '../screens/render.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
 import { ACTIVITY_KEYS } from './harmony-600-650-700/activitykeys.ts';
@@ -34,7 +34,7 @@ import { NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import { FAVOURITES_LIMIT } from './harmony-touch/favourites.ts';
 import { TOUCH_BACKGROUND_CONTRAST } from './harmony-touch/settings.ts';
-import { buildsFromRecipe, chooseByModel, familyKind, NoFamilyError, type AnyFamily } from './registry.ts';
+import { buildsFromRecipe, chooseByModel, familyKind, NoFamilyError, sendingRange, type AnyFamily } from './registry.ts';
 
 // The requirement types an application meets in an answer, so it needs no second import to name them.
 export type { BenchModelKey, Proof, Requirement, RequirementState, RequirementStatus, RequirementWait } from '@freeharmony-sdk/base/requirements';
@@ -85,6 +85,16 @@ export interface ModelProperties {
    * or no family.
    */
   readonly languages?: readonly string[];
+  /**
+   * **Which values of how one command is sent the model's build takes, and how far each goes**, by the value's name
+   * in `RecipeSending`: `copies`, `holdMs`, `heldDelayMs`, `heldPaceMs` and `leadInMs`. A value that is a member here is
+   * one an application offers on this model, with its range, a count for `copies` and milliseconds for the others,
+   * `most` left out where the model states no ceiling; a value that is no member is not built for the model yet, and
+   * a document stating it is listed by `recipe.check` as `not-built`. A change of a document refuses a value outside
+   * its range, `recipe.setDeviceCommand`. Asked of the model's family, `sendingRange`, so this answer and that
+   * refusal are one statement. Left out for a model no family serves.
+   */
+  readonly commandTuning?: Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -177,6 +187,23 @@ function languagesOf(family: AnyFamily): readonly string[] {
   return family.languages === undefined ? [DEFAULT_LANGUAGE] : [...family.languages()];
 }
 
+/**
+ * The values of a command's tuning a family's build takes, each with its range, in the order a document states them:
+ * the registry's answer per value, `sendingRange`, gathered, so no family is asked by name here.
+ */
+function commandTuningOf(family: AnyFamily): Partial<Record<RecipeSendingValue, SendingRange>> {
+
+  const taken: Partial<Record<RecipeSendingValue, SendingRange>> = {};
+
+  for (const value of SENDING_VALUES) {
+    const range = sendingRange(family, value);
+    if (range !== undefined) taken[value] = range;
+  }
+
+  return taken;
+
+}
+
 /** A model's properties, from the model table, its family and the pages named. */
 function propertiesOf(model: BenchModel): ModelProperties {
   const record = modelForSkin(model.skins[0]);
@@ -203,6 +230,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     // The languages the family has the remote's own words in, English where it states none, and a remote with no
     // screen shows none.
     ...(family === undefined || panel === 'none' ? {} : { languages: languagesOf(family) }),
+    ...(family === undefined ? {} : { commandTuning: commandTuningOf(family) }),
     references,
   };
 }

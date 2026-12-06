@@ -99,6 +99,10 @@ export interface SyncScenario {
   readonly keepFails?: string;
   /** The document gives two keys of its device a second command when held, two problems of its check. */
   readonly heldKeys?: boolean;
+  /** What the remote's settings store answers, by setting, erased elsewhere: the delays it saved for itself. */
+  readonly settings?: Readonly<Record<number, number>>;
+  /** The firmware build the remote reports, as the version block packs it; its model's own unless given. */
+  readonly firmware?: number;
 }
 
 export interface SyncRun {
@@ -165,7 +169,13 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
   flash.set(region, base);
   const before = Uint8Array.from(flash);
 
-  const remote = new FakeClassicRemote({ architecture: ARCHITECTURE, firmware: on.firmware, flash, identity: identityFor(scenario.onCable ?? 1) });
+  const remote = new FakeClassicRemote({
+    architecture: ARCHITECTURE,
+    firmware: scenario.firmware ?? on.firmware,
+    flash,
+    identity: identityFor(scenario.onCable ?? 1),
+    ...(scenario.settings === undefined ? {} : { settings: scenario.settings }),
+  });
   let writes = 0;
   const write = remote.writeFlash.bind(remote);
   // Reads fail from the start, or from the moment the read back is entered, which the events say.

@@ -91,7 +91,7 @@ misspelt; the other pages' count set to 47; and the dispatcher dropped from the 
 **Sources checked first.** `reference/architectures/harmony-touch/` (all seven pages) and
 `reference/usb-protocol/file-protocol.md`; `tests/harmony_touch/test_harmony_touch_host.py`, `test_harmony_touch_image.py`
 and `test_harmony_touch_activities.py`, whose readers this file imports; the measured syncs in
-`packages/usb/test/touch/touch-sync.test.ts` and `touch-sync-both-ways.test.ts`, by request name only; the private
+`packages/usb/test/touch/touch-recording-decoder.test.ts`, by request name only; the private
 notes `1.4-the-names-the-remote-answers-to.md` and `4.1-resource-put-fresh-read.md`, as leads, each fact
 checked against the decompiled engine. Logitech's client was not consulted: the question is what the remote
 answers, and the client only sends the sync's requests.

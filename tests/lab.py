@@ -148,14 +148,14 @@ IMAGES = {
     'touch_package_preview': 'firmware/packages/sus/skin99-touch-preview-4.15.250.hfw2',
     'touch_sysinfo': 'reads/20261102T0854Z-touch-usercfg/sysinfo.txt',
     # One sync of the bench Touch recorded through the lab's inspectable copy of Harmony Desktop,
-    # `packages/usb/test/touch/touch-sync.test.ts` reads it; named here to keep the two tables identical.
+    # `packages/usb/test/touch/touch-recording-decoder.test.ts` reads it; named here to keep the two tables identical.
     'touch_sync_recording': 'reads/20261102T1350Z-touch-sync-harmony-desktop/bridge.log',
-    # The full setup's sync and the reverse sync after it, read by `packages/usb/test/touch/touch-sync-both-ways.test.ts`.
+    # The full setup's sync and the reverse sync after it, read by `packages/usb/test/touch/touch-recording-decoder.test.ts`.
     'touch_full_sync_recording': 'reads/20261102T1520Z-touch-sync-full-setup/bridge.log',
     'touch_reverse_sync_recording': 'reads/20261102T1524Z-touch-reverse-sync/bridge.log',
-    # The first request sent the bench Touch, `getconfighash`, read by `packages/usb/test/touch/touch-confighash.test.ts`;
+    # The first request sent the bench Touch, `getconfighash`, read by `packages/remote/test/touch/touch-confighash.test.ts`;
     # then the first sync answered by this project and the recovery after it, read by
-    # `packages/usb/test/touch/touch-first-sync.test.ts`. Named here to keep the two tables identical.
+    # `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. Named here to keep the two tables identical.
     'touch_confighash_read': 'reads/20261105T0930Z-touch-confighash/answer.txt',
     # The first read of the bench Touch's power source, read by `packages/usb/test/touch/touch-power-read.test.ts`.
     'touch_power_source_read': 'reads/20261114T2049Z-touch-powerstate/powerstate.bin',
@@ -171,7 +171,7 @@ IMAGES = {
     'touch_recovery_confighash_after': 'reads/20261105T1054Z-touch-confighash/answer.txt',
     'touch_recovery_reboot': 'reads/20261105T1054Z-touch-recover-reboot/answer.txt',
     # The second sync answered by this project, which the remote committed, and the config
-    # hash before and after it, read by `packages/usb/test/touch/touch-second-sync.test.ts`. Named here to keep the two
+    # hash before and after it, read by `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. Named here to keep the two
     # tables identical.
     'touch_second_sync_confighash_before': 'reads/20261105T1217Z-touch-confighash/answer.txt',
     'touch_second_sync_confighash_after': 'reads/20261105T1218Z-touch-confighash/answer.txt',
@@ -199,7 +199,7 @@ IMAGES = {
     'touch_second_sync_answers_8': 'reads/20261105T1218Z-touch-sync-unchanged/019-answers-request.txt',
     'touch_second_sync_reply_8': 'reads/20261105T1218Z-touch-sync-unchanged/019-answers-answer.txt',
     # The first set answered with 200, the remote's own six documents under tags of ours, the set,
-    # the config hash after it and the third `--unchanged` run, read by `packages/usb/test/touch/touch-own-set-sync.test.ts`.
+    # the config hash after it and the third `--unchanged` run, read by `packages/remote/test/touch/touch-answer-rule-runs.test.ts`.
     # Named here to keep the two tables identical.
     'touch_own_set': 'work/touch-firmware/sets/6.8-own-documents/set.json',
     'touch_own_set_confighash_after': 'reads/20261105T1418Z-touch-confighash/answer.txt',
@@ -245,7 +245,7 @@ IMAGES = {
     'touch_own_set_unchanged_answers_8': 'reads/20261105T1419Z-touch-sync-unchanged/019-answers-request.txt',
     # The first changes, four syncs each changing one value of one document and putting it back, the config
     # hash around each, the closing `--unchanged` run and the three bench runs that timed the delay, read by
-    # `packages/usb/test/touch/touch-changed-set-sync.test.ts`. Named here to keep the two tables identical.
+    # `packages/remote/test/touch/touch-answer-rule-runs.test.ts`. Named here to keep the two tables identical.
     'touch_changed_set_delay': 'work/touch-firmware/sets/6.9-delay/set.json',
     'touch_changed_set_delay_back': 'work/touch-firmware/sets/6.9-delay-back/set.json',
     'touch_changed_set_label': 'work/touch-firmware/sets/6.9-label/set.json',

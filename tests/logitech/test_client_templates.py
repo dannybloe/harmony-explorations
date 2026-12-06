@@ -170,7 +170,7 @@ class TheTouchSpeaksAFileProtocol(unittest.TestCase):
 
 
 class TheTouchIsSyncedThroughOneFile(unittest.TestCase):
-    """Logitech's side of `packages/usb/test/touch/touch-sync.test.ts`, whose header holds the argument.
+    """Logitech's side of `packages/usb/test/touch/touch-recording-decoder.test.ts`, which holds what a recorded sync is on the cable.
 
     A recorded sync of a Harmony Touch through Harmony Desktop is file sessions on `/sys/hlapi` and never
     the request and response command `0x08`. The skin 99 templates of Harmony Desktop's client are
@@ -211,7 +211,7 @@ class TheTouchIsSyncedThroughOneFile(unittest.TestCase):
 
 
 class TheClientAsksForTheRemotesChangesOnlyWithNothingPending(unittest.TestCase):
-    """Logitech's side of `packages/usb/test/touch/touch-sync-both-ways.test.ts`, whose header holds the argument.
+    """Logitech's side of `packages/usb/test/touch/touch-recording-decoder.test.ts`, which holds the request lines of each recorded sync.
 
     Opening a remote's account, Harmony Desktop's page checks `checkAccountToRemoteNeeded`, which is the
     remote record's `isSyncRequired`. When it is set the page offers the sync from the account to the remote;

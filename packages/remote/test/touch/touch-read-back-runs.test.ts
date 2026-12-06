@@ -67,7 +67,7 @@ import { isDeepStrictEqual } from 'node:util';
 import * as lab from '@freeharmony-sdk/lab';
 import type { TouchAnswer, TouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
-import {
+import { HASHED,
   TouchReadBackRefusal,
   TouchReadBackStopped,
   decodeHandedOver,
@@ -170,8 +170,6 @@ function putOf(line: string): { uri: string; etag: string } {
 /** A line with its session identifier taken out, so two runs of one request compare equal. */
 const withoutSession = (line: string): string => line.replace(/sessionId=[0-9a-f-]{36}/, 'sessionId=<session>');
 
-/** The four documents whose tags `getconfighash` joins, in its order. */
-const HASHED = ['ActivityList', 'DeviceList', 'ProtocolList', 'Context'];
 
 /** The text a `getconfighash` answer carries its tags in. */
 const hashText = (answer: string): unknown => (JSON.parse(answer.slice('Response,'.length)) as { result?: unknown }).result;

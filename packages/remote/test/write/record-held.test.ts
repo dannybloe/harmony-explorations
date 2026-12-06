@@ -5,7 +5,8 @@
  *
  * **What is claimed**, each answer with a control that gives another on the same stand in:
  *
- * * **into flash**, the Harmony One and the Harmony 650: a remote adopted and left alone holds what its record says;
+ * * **into flash**, each of the five models a configuration is written into flash on, the Harmony One, 600, 650,
+ *   665 and 700, every case on every one: a remote adopted and left alone holds what its record says;
  *   one whose checksum or stamp changed since differs; another unit on the cable is not the unit; a record stating a
  *   write not yet whole is unfinished; a record whose copy says too little is compared over its configuration; and a
  *   record a write through it moved on holds when the remote holds that write. The check reads the identity ranges
@@ -55,9 +56,19 @@ import { BUILT_AT, HELD_AT, SYNC_MODELS, emptySetup } from './sync-attached-run.
 // Into flash
 // ---------------------------------------------------------------------------------------------------
 
+/**
+ * The models a configuration is written into flash on, each with its own stand in: the Harmony One on its
+ * architecture, and the four that enumerate alike on theirs, told apart by the skin and the build they state.
+ * The check is one function for all five, so each claim below is run on each: a model whose profile, region or
+ * record went another way would otherwise pass on the two that happened to be named.
+ */
+type FlashModel = keyof typeof SYNC_MODELS;
+
+const FLASH_MODELS: readonly FlashModel[] = ['Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700'];
+
 /** How a flash case differs from a remote adopted and left alone. */
 interface FlashCase {
-  readonly model?: 'Harmony One' | 'Harmony 650';
+  readonly model?: FlashModel;
   /** A byte changed on the remote since: the trailer checksum's, or one past the configuration in its last block. */
   readonly changed?: 'checksum' | 'past-the-end';
   readonly onCable?: number;
@@ -180,8 +191,14 @@ async function checkFlash(asked: FlashCase): Promise<FlashRun> {
 /** The stand in's calls that change a remote, which a check never sends. */
 const changes = (calls: readonly string[]): string[] => calls.filter((call) => /^(eraseFlash|writeFlash|invalidateCachedRegions|resetDevice|writeRam)/.test(call));
 
-test('into flash a remote adopted and left alone holds what its record says, read by its identity alone, and one whose checksum changed since differs', async () => {
-  for (const model of ['Harmony One', 'Harmony 650'] as const) {
+test('the flash cases run on exactly the five models the sync is run on', () => {
+  // The list above is written out, so a model the sync's stand ins gain shows here before it goes unchecked.
+  assert.deepEqual([...FLASH_MODELS].sort(), Object.keys(SYNC_MODELS).sort());
+  assert.equal(FLASH_MODELS.length, 5);
+});
+
+test('into flash a remote adopted and left alone holds what its record says, read by its identity alone, and one whose checksum changed since differs, on each of the five models', async () => {
+  for (const model of FLASH_MODELS) {
     const left = await checkFlash({ model });
     assert.equal(left.held.answer, 'holds', `${model}: ${left.held.message}`);
     assert.deepEqual(changes(left.calls), []);
@@ -197,40 +214,48 @@ test('into flash a remote adopted and left alone holds what its record says, rea
   }
 });
 
-test('into flash another unit on the cable is not the unit, and a record stating a write not yet whole is unfinished', async () => {
-  const other = await checkFlash({ onCable: 2 });
-  assert.equal(other.held.answer, 'not-the-unit');
-  assert.match(other.held.message, /not the one this record was taken of/);
-  const unfinished = await checkFlash({ unfinished: true });
-  assert.equal(unfinished.held.answer, 'unfinished');
-  assert.match(unfinished.held.message, /did not finish; the same document synced again finishes it/);
-  // Neither reads the configuration: the unit and the record decide it.
-  for (const run of [other, unfinished]) assert.ok(run.bytesRead < 0x100, `${run.bytesRead} bytes read`);
+test('into flash another unit on the cable is not the unit, and a record stating a write not yet whole is unfinished, on each of the five models', async () => {
+  for (const model of FLASH_MODELS) {
+    const other = await checkFlash({ model, onCable: 2 });
+    assert.equal(other.held.answer, 'not-the-unit', model);
+    assert.match(other.held.message, /not the one this record was taken of/);
+    const unfinished = await checkFlash({ model, unfinished: true });
+    assert.equal(unfinished.held.answer, 'unfinished', model);
+    assert.match(unfinished.held.message, /did not finish; the same document synced again finishes it/);
+    // Neither reads the configuration: the unit and the record decide it.
+    for (const run of [other, unfinished]) assert.ok(run.bytesRead < 0x100, `${model}: ${run.bytesRead} bytes read`);
+  }
 });
 
-test('into flash a record whose copy says too little is compared over its configuration, and a change in it is seen', async () => {
-  const unreadable = await checkFlash({ headerUnreadable: true });
-  assert.equal(unreadable.held.answer, 'holds', unreadable.held.message);
-  assert.ok(unreadable.lines.some((line) => /is not compared by its identity/.test(line)));
-  assert.ok(unreadable.bytesRead >= 0x10000, `${unreadable.bytesRead} bytes read`);
-  // The control: the same, with the checksum changed on the remote, which the whole compare covers.
-  const changed = await checkFlash({ headerUnreadable: true, changed: 'checksum' });
-  assert.equal(changed.held.answer, 'differs');
+test('into flash a record whose copy says too little is compared over its configuration, and a change in it is seen, on each of the five models', async () => {
+  for (const model of FLASH_MODELS) {
+    const unreadable = await checkFlash({ model, headerUnreadable: true });
+    assert.equal(unreadable.held.answer, 'holds', `${model}: ${unreadable.held.message}`);
+    assert.ok(unreadable.lines.some((line) => /is not compared by its identity/.test(line)), model);
+    assert.ok(unreadable.bytesRead >= 0x10000, `${model}: ${unreadable.bytesRead} bytes read`);
+    // The control: the same, with the checksum changed on the remote, which the whole compare covers.
+    const changed = await checkFlash({ model, headerUnreadable: true, changed: 'checksum' });
+    assert.equal(changed.held.answer, 'differs', model);
+  }
 });
 
-test('into flash a record a write moved on holds what that write left, and the record from before it differs', async () => {
-  const moved = await checkFlash({ written: 'record-moved-on' });
-  assert.equal(moved.held.answer, 'holds', moved.held.message);
-  const left = await checkFlash({ written: 'record-left' });
-  assert.equal(left.held.answer, 'differs');
-  assert.match(left.held.message, /stamp/);
+test('into flash a record a write moved on holds what that write left, and the record from before it differs, on each of the five models', async () => {
+  for (const model of FLASH_MODELS) {
+    const moved = await checkFlash({ model, written: 'record-moved-on' });
+    assert.equal(moved.held.answer, 'holds', `${model}: ${moved.held.message}`);
+    const left = await checkFlash({ model, written: 'record-left' });
+    assert.equal(left.held.answer, 'differs', model);
+    assert.match(left.held.message, /stamp/);
+  }
 });
 
 test('into flash a byte past the configuration is not compared: the same limit as the fast sync, which compares it only in a block it erases', async () => {
-  const past = await checkFlash({ changed: 'past-the-end' });
-  assert.equal(past.held.answer, 'holds', past.held.message);
-  // The control that the byte is one the record holds, past its configuration: the record's region reaches it.
-  assert.ok(past.regionLength > past.configurationLength + 3, `${past.regionLength} bytes held`);
+  for (const model of FLASH_MODELS) {
+    const past = await checkFlash({ model, changed: 'past-the-end' });
+    assert.equal(past.held.answer, 'holds', `${model}: ${past.held.message}`);
+    // The control that the byte is one the record holds, past its configuration: the record's region reaches it.
+    assert.ok(past.regionLength > past.configurationLength + 3, `${model}: ${past.regionLength} bytes held`);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------

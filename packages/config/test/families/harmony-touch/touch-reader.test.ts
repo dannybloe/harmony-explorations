@@ -12,9 +12,22 @@
  *
  * 1. **Everything joins.** In the full sync, 373 of 373 commands find the protocol they name, 12 of 12 maps
  *    are found by the identifier the engine builds, 7 of 7 devices and 5 of 5 activities get their own map,
- *    and 654 of 654 command actions find their command on their device, case blind. The counts are the ones
- *    `packages/usb/test/touch/touch-devices.test.ts` and `touch-activities.test.ts` measured with their own walks,
- *    so the reader reaching the same numbers by its own joins is the check that its joins are right.
+ *    and 654 of 654 command actions find their command on their device, case blind. The counts were first
+ *    measured by walks of the documents by hand, so the reader reaching the same numbers by its own joins is
+ *    the check that its joins are right. Every protocol of the list is named by a command, 5 of 5, so the
+ *    list holds the families the devices use and nothing else. What the reader makes of the activities and
+ *    the maps beyond the joins is `touch-reader-activities.test.ts`, and of the favourites and the settings
+ *    `touch-reader-favourites.test.ts`.
+ * 1a. **The width of the devices.** Every key code is `G:`, its family's own name, three bracketed groups and
+ *    `:3`, 373 of 373, and every device record states the same 56 fields. Every command goes by infrared and holds no raw code, 373 of 373, none is
+ *    marked learned, and every device goes by infrared, 7 of 7: `INFRARED_TRANSPORT` is the one transport
+ *    number these documents hold. One of the five families states a toggle bit, Microsoft 30 Bit, at a
+ *    position inside its frame.
+ * 1b. **The protocol list is the catalogue's definitions as they are.** The definition the reader hands on
+ *    for each of the five families deep equals the catalogue's definition of the family of that name, under
+ *    the catalogue's own protocol id, 5 of 5; the five differ pairwise and one length changed breaks the
+ *    equality. So a definition taken from the catalogue is what Logitech's service gives a Touch. Skips
+ *    without the catalogue's files.
  * 2. **The codec's one reading of the catalogue notation reads every command**, and resolves each code's
  *    three groups to the segments the Touch would send: 373 of 373, and on all 373 the segments are the ones
  *    the definition's own `KeyCode` field lists. Two fields, a key code per command and a list per family,
@@ -38,7 +51,7 @@
  *    a row's own default. These are the firmware's numbers, not the account's.
  * 6. **The check finds exactly what was measured**: in the full sync the two screen entries overwritten by
  *    a repeated index and the two number pad entries named `Clear`, which the number pad places on no key,
- *    both measured by `touch-activities.test.ts`; in the trial sync one overwritten entry; in the reverse
+ *    both counted through the view in `touch-reader-activities.test.ts`; in the trial sync one overwritten entry; in the reverse
  *    sync, Settings alone, nothing. **This is a restatement and not a closure**: the check's rules were
  *    written from the reference pages, and those pages took these cases from the same recordings, so the
  *    agreement shows the code says what the pages say about these documents and nothing about the remote.
@@ -58,8 +71,8 @@
  * infrared devices in five code families, five activities, one favourites activity. Roles, actions and
  * kinds the account did not hold are read as their kind and not exercised.
  *
- * **Sources checked first.** The three reference pages above and `usb.md`, the five `packages/usb` tests
- * of the recordings, Logitech's data model in `reference/logitech/data-model/`, and the codec's
+ * **Sources checked first.** The three reference pages above and `usb.md`, the tests of the recordings in
+ * `packages/usb`, Logitech's data model in `reference/logitech/data-model/`, and the codec's
  * `stated.ts` and `archive.ts`, whose reader of the notation this reader calls. Logitech's client was not
  * consulted: the remote reads these documents, and the client hands them over unchanged.
  *
@@ -72,10 +85,11 @@ import { isDeepStrictEqual } from 'node:util';
 
 import * as lab from '@freeharmony-sdk/lab';
 import { segmentRefs } from '../../../src/catalogue/archive.ts';
+import { archiveProtocols } from '../../../src/catalogue/archive.node.ts';
 import { statedCode } from '../../../src/infrared/stated.ts';
 import { checkConfiguration, findingsByRule, refusalsBeforeASync } from '../../../src/families/harmony-touch/check.ts';
 import { documentsOfAnswers, type SyncDocuments } from '../../../src/families/harmony-touch/documents.ts';
-import { FIRMWARE_SETTINGS, readConfiguration, type Configuration } from '../../../src/families/harmony-touch/read.ts';
+import { FIRMWARE_SETTINGS, INFRARED_TRANSPORT, readConfiguration, type Configuration } from '../../../src/families/harmony-touch/read.ts';
 import { answersOf, FULL, requestsOf, REVERSE, TRIAL } from './touch-sync.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -107,9 +121,97 @@ test('the full sync reads whole: every command finds its protocol, every map its
   const actions = c.maps.flatMap((m) => m.buttons).flatMap((b) => [b.press, b.longPress, b.doublePress]).filter((a) => a?.kind === 'command');
   assert.equal(actions.length, 654);
   assert.equal(actions.filter((a) => a!.command !== undefined).length, 654);
-  // The roles and the per device view of them, `touch-activities.test.ts` item 12: 17 roles in 13 pairs.
+  // The roles and the per device view of them, which `touch-reader-activities.test.ts` holds pair by pair: 17 roles in 13 pairs.
   assert.equal(c.activities.reduce((n, a) => n + a.roles.length, 0), 17);
   assert.equal(c.activities.reduce((n, a) => n + a.devices.length, 0), 13);
+});
+
+test('every protocol of the list is named by a command; every key code is in the catalogue\'s notation under its family\'s name; every device record states the same 56 fields; every command and every device goes by infrared with no raw code and none learned; and one family of the five states a toggle bit, inside its frame', lab.skipUnless(FULL), () => {
+  const { c } = read(FULL);
+  const commands = c.devices.flatMap((d) => d.commands);
+
+  // The join the other way: the list holds the families the devices use and nothing else.
+  const named = new Set(commands.map((x) => x.protocol));
+
+  assert.deepEqual(c.protocols.filter((p) => named.has(p)).length, 5);
+  assert.equal(named.size, 5);
+
+  // Every key code is written in the catalogue's notation: `G`, the family named exactly as its definition
+  // names it, three bracketed groups and a 3.
+  const written = commands.filter((x) => {
+    const parts = /^G:([^:]+):\(([^()]*)\)\(([^()]*)\)\(([^()]*)\):(\d+)$/.exec(x.keyCode ?? '');
+
+    return parts !== null && parts[1] === x.protocol?.name && parts[5] === '3';
+  });
+
+  assert.equal(written.length, 373);
+
+  // Every device record states the same fields, 56 of them, so a writer has one shape to carry.
+  const shapes = new Set(c.devices.map((d) => Object.keys(d.source.Device ?? {}).sort().join(' ')));
+
+  assert.deepEqual([shapes.size, [...shapes][0]!.split(' ').length], [1, 56]);
+
+  // The width: the raw code path, Bluetooth, a keyboard and the network are read in the engine and not met here.
+  assert.equal(INFRARED_TRANSPORT, 1);
+  assert.equal(commands.filter((x) => x.transportType === INFRARED_TRANSPORT && x.raw === null).length, 373);
+  assert.equal(commands.filter((x) => (x.source as { IsLearned?: unknown }).IsLearned === false).length, 373);
+  assert.equal(c.devices.filter((d) => d.transport === INFRARED_TRANSPORT).length, 7);
+
+  // The toggle bit, as the reader hands it to the codec's readers: one field of one family, inside the frame.
+  const toggling = c.protocols.flatMap((p) => Object.values(p.archive.keycodeFields ?? {})
+    .filter((field) => field.toggleBit !== null)
+    .map((field) => [p.name, field.bits, field.toggleBit]));
+
+  assert.deepEqual(toggling, [['Microsoft 30 Bit', 30, 14]]);
+});
+
+test('the definition the reader hands on for each of the five families is the catalogue\'s own, unchanged, under the catalogue\'s protocol id', lab.needing(lab.skipUnless(FULL), lab.skipWithoutIrArchiveSample()), () => {
+  const catalogue = new Map(archiveProtocols(lab.IR_ARCHIVE_SAMPLE!).map((one) => [one.name, one]));
+  const given = read(FULL).c.protocols;
+
+  assert.equal(given.length, 5);
+
+  // Compared whole and counted, so a family that came loose moves a number.
+  const same = given.filter((p) => isDeepStrictEqual(p.archive.definition, catalogue.get(p.name)?.definition));
+  const sameId = given.filter((p) => p.archive.logitechProtocolId === catalogue.get(p.name)?.logitechProtocolId && p.archive.logitechProtocolId !== null);
+
+  assert.deepEqual([same.length, sameId.length], [5, 5]);
+
+  // And the reader changed nothing on the way: its definition is the document's own entry, field for field.
+  assert.equal(given.filter((p) => isDeepStrictEqual(p.archive.definition, p.source)).length, 5);
+
+  // The negative: the five differ pairwise, and one length changed is no longer the catalogue's definition.
+  assert.equal(new Set(given.map((p) => JSON.stringify(p.source))).size, 5);
+
+  const changed = structuredClone(given[0]!.source) as unknown as { IRSegments: { TotalLength: number }[] };
+
+  changed.IRSegments[0]!.TotalLength += 1;
+  assert.equal(isDeepStrictEqual(changed, catalogue.get(given[0]!.name)!.definition), false);
+});
+
+test('the reader states each family\'s carrier period twice, as a Touch sends it and as a compiled configuration stores it, and the two part by a nanosecond on the two 38 kHz families of the five', lab.skipUnless(FULL), () => {
+  // The Touch works a period out of the carrier it is given each time it sends, and its conversion rounds;
+  // a compiled configuration holds the period truncated. The reader hands both on, `periodNs` through
+  // `roundedPeriodOfCarrier` and `compiledPeriodNs` through `periodOfCarrier`, so an application comparing a
+  // Touch's code with a compiled remote's knows which it holds. Held here on the five families of the full
+  // sync, by the reader: where the two differ and by how much. The carriers are the recording's.
+  const rows = read(FULL).c.protocols.map((one) => ({
+    carrier: one.carrierHz,
+    touch: one.periodNs,
+    compiled: one.compiledPeriodNs,
+  }));
+
+  assert.equal(rows.length, 5);
+
+  // Every one has a carrier and both periods; none of the five is unmodulated.
+  assert.ok(rows.every((row) => row.carrier !== null && row.touch !== undefined && row.compiled !== undefined));
+
+  const apart = rows.filter((row) => row.touch !== row.compiled);
+
+  assert.deepEqual(apart, [
+    { carrier: 38000, touch: 26316, compiled: 26315 },
+    { carrier: 38000, touch: 26316, compiled: 26315 },
+  ]);
 });
 
 test('the codec\'s one reading of the notation reads every command, and its segments are the ones the definition lists', lab.skipUnless(FULL), () => {

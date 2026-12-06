@@ -609,6 +609,42 @@ test('thirty three stated families carry a whole block, and the other six hundre
      ['Pace 18 Bit Quad Toggle', 4], ['PaceO1 16 Bit Quad', 4], ['Zenith 11 Bit Quad', 4]]);
 });
 
+test('every code segment the archive\'s reader hands on states its header and its trailer inside its atoms and carries no payload, 155 of 155', { ...skipWithoutIrArchiveSample() }, () => {
+  // **What leans on it.** A code segment is a fixed run of durations, and both renderers here take it from its
+  // atoms alone: the lead in a block is given, `rhythmOfDefinition`, and a Harmony Touch's packet, which turns a
+  // code segment into its atoms and nothing else. A code segment also states a header and a trailer. Were those
+  // durations beside the atoms rather than among them, both renderers would send a code short of its opening
+  // and its close, so this holds that they are among them, on every code segment of the sample the tests read,
+  // through `archiveProtocols`, the reader an application's build is handed its definitions by.
+  type Atoms = readonly { readonly Type: number; readonly Value: number }[];
+
+  const same = (a: Atoms, b: Atoms): boolean =>
+    a.length === b.length && a.every((one, at) => one.Type === b[at]!.Type && one.Value === b[at]!.Value);
+
+  let segments = 0;
+  let inside = 0;
+  let payloads = 0;
+
+  for (const protocol of archiveProtocols(IR_ARCHIVE_SAMPLE!)) {
+    for (const segment of protocol.definition.CodeSegments ?? []) {
+      const atoms = segment.Atoms ?? [];
+      const header = segment.Header ?? [];
+      const trailer = segment.Trailer ?? [];
+
+      segments += 1;
+      if (segment.Payload !== null && segment.Payload !== undefined) payloads += 1;
+
+      if (atoms.length > 0
+        && same(atoms.slice(0, header.length), header)
+        && same(atoms.slice(atoms.length - trailer.length), trailer)) {
+        inside += 1;
+      }
+    }
+  }
+
+  assert.deepStrictEqual([segments, inside, payloads], [155, 155, 0]);
+});
+
 test('every definition derives a block or says why not', { ...skipWithoutIrArchiveSample() }, () => {
   // The companion to the rhythm reading's refusal census, and for the same reason: one "could not"
   // bucket hides which reading to write next. Counted with the repeat count each definition states, or

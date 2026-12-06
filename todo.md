@@ -104,18 +104,20 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
   - [x] 3.4.1 The hand written documents brought up to the code: the models a record is taken of, what has been written to a user's remote, the map's missing scripts, the status page, the skills and the Harmony 665's pages
   - [x] 3.4.2 A document made the way an application makes one, by name alone through the toolkit, builds and syncs on every release model, held by one test over the public entries: a Harmony 300 or 350 made so stopped building once it held a device
   - [x] 3.4.3 Small code findings: exports nothing uses removed, the library's copies of the toolkit's helpers, one name per base slot, one deep copy, a key question answered without resolving every map again
-  - [ ] 3.4.4 "Not built yet" as a problem code of its own carrying its requirement, told from "not on this model"; one rule for what a change refuses at once and what waits for the check; an unknown activity type and tuning values that exclude each other refused at the change (R76)
+  - [x] 3.4.4 "Not built yet" as a problem code of its own carrying its requirement, told from "not on this model"; one rule for what a change refuses at once and what waits for the check; an unknown activity type and tuning values that exclude each other refused at the change (R76)
   - [ ] 3.4.5 One call from a remote on the cable to its model, and from a document to its model, giving the name a document is created with, the capabilities and the drawing; a name and a skin that disagree an error of their own
-  - [ ] 3.4.6 What a sync or a check hands an application to show names no script flag, file path or requirement number
+  - [x] 3.4.6 What a sync or a check hands an application to show names no script flag, file path or requirement number
   - [ ] 3.4.7 A learn on the public surface beside the sync, answered by a pretend remote, with its section and example in the guide (R11, R55)
   - [ ] 3.4.8 A pretend remote behind an adoption record's keeper, so a sync through a record is tried with nothing attached, and a pretend Harmony 300, 350 or Touch adopted
   - [ ] 3.4.9 The Harmony 300 and 350's keys listed and read back through the toolkit, their device keys a stated capability, a place out of range refused at the change (R77)
   - [ ] 3.4.10 The Harmony One's and the 600, 650, 665 and 700's build from a document sharing their common half, a label too long on a subscreen reported against that subscreen on both
   - [ ] 3.4.11 The configuration write by phase and the sync module by subject, how a model is written stated in one table; nothing an application calls changes name
-  - [ ] 3.4.12 Tests that cannot fail rewritten through a function of ours or merged: Logitech's recorded Touch syncs held against literals, lab files compared with each other, titles claiming more than their bodies
-  - [ ] 3.4.13 Tests an application's functions lack: the key under a point of a drawing, choosing among attached remotes, the remote's own reads over a stand in, saved delays and a record held on every classic release model, a move to a Harmony 300 or 665
+  - [x] 3.4.12 Tests that cannot fail rewritten through a function of ours or merged: Logitech's recorded Touch syncs held against literals, lab files compared with each other, titles claiming more than their bodies
+  - [x] 3.4.13 Tests an application's functions lack: the key under a point of a drawing, choosing among attached remotes, the remote's own reads over a stand in, saved delays and a record held on every classic release model, a move to a Harmony 300 or 665
   - [ ] 3.4.14 Public names nothing uses, each given a test an application could write or taken off its surface
   - [ ] 3.4.15 A setting answered with its unit and a label to show, and the settings' counts in the documents as answered
+  - [ ] 3.4.16 What the new tests showed: a pretend Harmony 600 under its European name reads no saved delays, and no function answers which key of a drawing lies under a point where keys overlap
+  - [ ] 3.4.17 The 35 Touch run tests that still hold a run's record against fixed numbers alone, held through the answer rule and the line a write of answers is built as, once both are offered to a test
 - [x] 3.3 The whole API documented for somebody building on it, published as the website's own section, `reference/sdk/`: a page per entry generated from the sources, the documents' shapes, and a guide whose examples run as tests, held by `make api-reference`, the pre-commit hook and the site workflow
 
 ## 4. The document toolkit

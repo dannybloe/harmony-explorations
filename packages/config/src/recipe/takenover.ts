@@ -2681,6 +2681,14 @@ function withDeviceScreen(
   try {
     built = screen(document, { device: id }).items;
   } catch (error) {
+
+    // A model with no screen at all, a Harmony 300 or 350 taking over another remote's devices, answers that it has
+    // no such place: the screen read off the remote cannot be carried, which is what left out says.
+    if (error instanceof ChangeRefused && error.reason === 'not-on-this-model') {
+      left.push({ left: 'device-screen-left-out', device: device.index });
+      return document;
+    }
+
     if (!(error instanceof NotBuiltError)) throw error;
     return notCompared();
   }
@@ -2812,6 +2820,13 @@ function withChosenScreen(
   try {
     built = screen(out, { activity: id }).items;
   } catch (error) {
+
+    // A model with no screen at all answers that it has no such place, as for a device's screen above.
+    if (error instanceof ChangeRefused && error.reason === 'not-on-this-model') {
+      left.push({ left: 'screen-left-out', activity: activity.index });
+      return document;
+    }
+
     if (!(error instanceof NotBuiltError)) throw error;
     left.push({ left: 'screen-not-compared', activity: activity.index });
     return document;

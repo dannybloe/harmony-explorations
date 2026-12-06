@@ -198,19 +198,19 @@ its own configuration as found was put back, `docs/test-notes/harmony-665.md`.
 
 **The Harmony Touch is described from its own reading, sixty five syncs of ours have run on it, sixty three committed, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
 is Logitech's documents rather than a file, fetched by the remote through the computer during a sync, and both
-directions of a sync are recorded, `packages/usb/test/touch/touch-sync-both-ways.test.ts`. The documents are described
+directions of a sync are recorded, `packages/usb/test/touch/touch-recording-decoder.test.ts`. The documents are described
 field by field in [its platform pages](../reference/architectures/harmony-touch/README.md) and read by the codec,
 `packages/config/src/families/harmony-touch/`; what a host other than Logitech's server would have to answer is
 [answering a sync](../reference/architectures/harmony-touch/answering-a-sync.md). The bench Touch may be written,
 decision 29: the rail for its request channel exists, `assertTouchRequestAllowed` behind
 `HARMONY_TOUCH_REQUESTS`, `todo/done/todo-touch.md` 6.3, with the abort, the delete of the stored documents and the restart
 as a recovery tier behind `HARMONY_TOUCH_RECOVERY`, 6.3.1. Two reads went through it first, 6.4, then the first
-sync answered by this project, 6.7, `packages/usb/test/touch/touch-first-sync.test.ts`: the remote's changed settings
+sync answered by this project, 6.7, `packages/remote/test/touch/touch-answer-rule-runs.test.ts`: the remote's changed settings
 handed up and written back under a tag of ours, the six configuration documents answered 304 and taken, and a stop
 at the favourites, which a Touch synced through a computer always asks for without a tag,
 `tests/harmony_touch/test_harmony_touch_favourites_untagged.py`; the abort, the read and the restart cleared it. The answerer now
 answers a favourites request 304, and the second sync it answered ran to its end and was committed,
-`packages/usb/test/touch/touch-second-sync.test.ts`: nothing handed up, the six documents, the three favourites and ten
+`packages/remote/test/touch/touch-answer-rule-runs.test.ts`: nothing handed up, the six documents, the three favourites and ten
 pictures each answered 304, `proxy://Finished` answered 200, the configuration hash the same before and after,
 and the remote starting normally with its favourites in place. So 6.7 is done, every answer of it a 304 or the
 finish. In 6.8 the remote's own six documents went back with 200 under tags of ours, in one write of 19 chunks,

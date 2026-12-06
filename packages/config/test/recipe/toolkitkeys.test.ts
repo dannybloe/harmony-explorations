@@ -423,6 +423,9 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
       'chooseByModel',
       'mapsOfModel',
       'NoFamilyError',
+      // How far a value of a command's tuning goes on the model, the registry's one answer off the family's statement,
+      // which `setDeviceCommand` refuses a value outside of.
+      'sendingRange',
       'settingsOfModel',
     ],
   ],
@@ -484,14 +487,21 @@ const leastOf = (model: string): Recipe => {
   return recipe.open({ model: { name: model }, devices: [one.devices[0]], activities: [{ name: 'Watch', type: 'WatchTV', devices: [{ device: 'LG TV', roles: ['Display'] }] }], protocols: one.protocols });
 };
 
-test('every model whose family has no maps answers each question not built, naming the model and R77', () => {
+test('every model whose family has no maps answers each question not built, naming the model and R77, but the screen of a model that has none', () => {
   const models = ['Harmony 300', 'Harmony 350', 'Harmony 880', 'Harmony 885', 'Harmony 785'];
+  // The two with no screen at all: their screen is not something nobody has built yet, so that one question answers
+  // not on this model, as a change of the screen does. Their keys are still not built.
+  const withoutAScreen = new Set(['Harmony 300', 'Harmony 350']);
   for (const model of models) {
     const document = leastOf(model);
     for (const [name, call] of [
       ['keys', () => recipe.keys(document, { device: 'd1' })], ['key', () => recipe.key(document, { owner: { device: 'd1' }, key: 'VolumeUp' })],
       ['screen', () => recipe.screen(document, { activity: 'a1' })], ['keyNames', () => recipe.keyNames(document)],
     ] as const) {
+      if (name === 'screen' && withoutAScreen.has(model)) {
+        assert.throws(call, (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === 'not-on-this-model' && error.message === `a ${model} has no screen`, `${name} on the ${model}`);
+        continue;
+      }
       assert.throws(call, (error: unknown) => error instanceof NotBuiltError && error.requirement === 77 && error.contract === `recipe.${name} for the ${model}`, `${name} on the ${model}`);
     }
   }
@@ -557,7 +567,7 @@ test('on the Harmony One a stated timing and a command\'s tuning answer as the p
     planted.devices[0].timing = { interDeviceDelay: 300 };
     planted.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   });
-  assert.deepEqual(listed.map((one) => [one[0], one[1], one[2]]), [['error', 'not-on-this-model', { kind: 'device', device: 'd1' }]]);
+  assert.deepEqual(listed.map((one) => [one[0], one[1], one[2]]), [['error', 'not-built', { kind: 'device', device: 'd1' }]]);
   assert.match(listed[0]![3], /LG TV's interDeviceDelay, which the Harmony One's build does not read yet/);
   // The control: without the two fields the same key answers the catalogue's delay and no tuning, and nothing is listed.
   const plain = recipe.key(oneTest(), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
@@ -740,7 +750,8 @@ function checkSays(document: Recipe, place: { owner: Owner; key: string }, actio
     .filter((one) => JSON.stringify(one.place) === JSON.stringify({ kind: 'key', owner: place.owner, key: place.key }));
   if (here.length === 0) return 'ok';
   const first = here[0]!;
-  if (first.code === 'not-on-this-model' && / yet\b/.test(first.message)) return here.every((one) => / yet\b/.test(one.message)) ? 'ok, but not built' : 'not built';
+  // Not built is a code of its own, with its requirement, so the sentence is not what tells it from not on this model.
+  if (first.code === 'not-built') return here.every((one) => one.code === 'not-built' && one.requirement !== undefined) ? 'ok, but not built' : 'not built';
   return first.code.startsWith('unknown-') ? 'unknown' : first.code as KeySaid;
 }
 

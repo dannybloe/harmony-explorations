@@ -25,7 +25,7 @@
  */
 import { MODELS_BY_SKIN, modelForSkin, type Model } from '@freeharmony-sdk/base/models';
 import type { Container } from '../container/gspm.ts';
-import type { RecipeSendingValue } from '../recipe/recipe.ts';
+import type { RecipeSendingValue, SendingRange } from '../recipe/recipe.ts';
 import { ComposeError } from '../shared/core.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import type { DocumentFamily } from './document.ts';
@@ -307,6 +307,23 @@ export function buildsScreenCircles(family: AnyFamily): boolean {
  */
 export function buildsSending(family: AnyFamily, value: RecipeSendingValue): boolean {
   return (family.buildsSending ?? []).includes(value);
+}
+
+/**
+ * **How far `value` of a person's tuning may go on a family's remotes**, or undefined where the family's build does not
+ * take the value at all, which is another answer, not built. The family's own range where it states one,
+ * `sendingRanges`, and otherwise the reader's floor with no ceiling: a count from 1, a time from 0. The one place the
+ * question is answered, so a change of a document and what an application is told beforehand cannot come apart.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export function sendingRange(family: AnyFamily, value: RecipeSendingValue): SendingRange | undefined {
+
+  if (!buildsSending(family, value)) return undefined;
+
+  return family.sendingRanges?.[value] ?? { least: value === 'copies' ? 1 : 0 };
+
 }
 
 /**

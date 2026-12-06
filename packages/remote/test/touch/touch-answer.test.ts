@@ -56,7 +56,7 @@ describe('answering a sync as a library function', () => {
   });
 
   it('with both flags runs the sync to proxy://Finished and closes the Touch', () => {
-    proves(59, ['harmony-touch'], ['packages/usb/test/touch/touch-own-set-sync.test.ts', 'docs/test-notes/harmony-touch.md']);
+    proves(59, ['harmony-touch'], ['packages/remote/test/touch/touch-answer-rule-runs.test.ts', 'docs/test-notes/harmony-touch.md']);
     const run = withFlags(BOTH);
     assert.equal(run.error, undefined, run.error?.message);
     assert.equal(run.outcome?.ending, 'finished');

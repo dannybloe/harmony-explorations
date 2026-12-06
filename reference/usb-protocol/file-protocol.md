@@ -270,7 +270,7 @@ learn through to a Touch<!--superseded-->, until that rail was applied.
 [^s201]: Measured on a unit. [Section 201](../../docs/findings.md#s201)
 [^s196]: Stated by Logitech. [Section 196](../../docs/findings.md#s196)
 [^unchecked]: Not checked.
-[^t-touch-sync]: Measured on a unit. [The test](../../packages/usb/test/touch/touch-sync.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^t-touch-session]: Measured on a unit. [The test](../../packages/usb/test/touch/touchsession.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^s19]: Measured on a unit. [Section 19](../../docs/findings.md#s19)

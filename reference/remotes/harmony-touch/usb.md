@@ -144,8 +144,8 @@ it changes are not read[^unchecked].
 [^s200]: Measured on a unit. [Section 200](../../../docs/findings.md#s200)
 [^s201]: Measured on a unit. [Section 201](../../../docs/findings.md#s201)
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^unchecked]: Not checked.
 [^t-touch-api-names]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-power-unit]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-power-read.test.ts)

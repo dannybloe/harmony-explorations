@@ -584,9 +584,12 @@ test('refused: a device with no id of the toolkit\'s form or one with a leading 
   said(refusalOf((j) => { j.activities[0].keys = [{ key: 'DVR', action: { nothing: true } }]; }), ComposeRefusal, /the key DVR, which is no place of a Harmony Touch/);
   // A step running another activity's sequence: the reader refuses it before the build, which refuses it as well.
   said(refusalOf((j) => { j.activities[0].start = [{ sequence: 'Test Sequence' }]; }), RecipeError, /Watch TV's start step 1 runs the sequence Test Sequence, which is not one of the activity's/);
-  said(refusalOf((j) => { j.devices[0].timing = { holdInterDeviceDelay: 100 }; }), NotBuiltError, /holdInterDeviceDelay.*R16/);
+  // Not built, each with its requirement as the field: the sentence names what waits and no number.
+  said(refusalOf((j) => { j.devices[0].timing = { holdInterDeviceDelay: 100 }; }), NotBuiltError, /holdInterDeviceDelay is not built yet$/);
+  assert.equal((refusalOf((j) => { j.devices[0].timing = { holdInterDeviceDelay: 100 }; }) as NotBuiltError).requirement, 16);
   said(refusalOf((j) => { j.settings.TouchSound = true; }), ComposeRefusal, /a Harmony Touch has no setting TouchSound/);
-  said(refusalOf((j) => { j.settings.HapticFlag = true; }), NotBuiltError, /the setting HapticFlag.*R47/);
+  said(refusalOf((j) => { j.settings.HapticFlag = true; }), NotBuiltError, /the setting HapticFlag is not built yet$/);
+  assert.equal((refusalOf((j) => { j.settings.HapticFlag = true; }) as NotBuiltError).requirement, 47);
   // A setting not stated is no refusal: the row is the family's default, the keys' light at 35.
   const keyLight = (change: (json: Json) => void): string | undefined => {
     const json = copy(converted()) as Json;

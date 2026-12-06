@@ -129,7 +129,7 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // and 316 with the final build's runs on the bench 350 and 300.
   // 320 with the Harmony Touch's two update packages, the hubs' production package and the bench Touch's
   // identity file, which `tests/harmony_touch/test_harmony_touch_image.py` reads.
-  // 321 with the recording of a Touch sync through Harmony Desktop, `packages/usb/test/touch/touch-sync.test.ts`,
+  // 321 with the recording of a Touch sync through Harmony Desktop, `packages/usb/test/touch/touch-recording-decoder.test.ts`,
   // the first trial, and 323 with the full setup's sync and the reverse sync after it.
   // 324 with the Harmony 515 from onyiaic as it came, and 328 with its two firmware images and the two
   // kkong42 posted for the model, and 329 with the classic client's arch 8 constants, which

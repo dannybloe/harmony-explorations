@@ -186,7 +186,7 @@ test('a channel stated twice is listed by the check and refused by the build in 
   const kpn = recipe.setFavourites(document, idOf(document, 'KPN'), [{ channel: '5' }]).document;
   assert.deepEqual(recipe.check(kpn).map((one) => [one.severity, one.message]), [[
     'note',
-    'no activity shows the favourite channels of KPN: an activity shows those of the device it changes channels with, once it is marked to show them',
+    'no activity shows the favourite channels of KPN: an activity shows the favourite channels of the device that has its channel changing role, once the activity is marked to show them',
   ]]);
   assert.equal(JSON.stringify(documentsOf(kpn)), JSON.stringify(documentsOf(document)));
 });

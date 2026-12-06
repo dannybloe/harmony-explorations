@@ -33,7 +33,7 @@ import {
   TOUCH_MAPS,
   touchFavouritesRefusals,
   touchFavouritesShownNote,
-  touchOpeningRefusals,
+  touchOpeningRefusals, touchTypeRefusals,
 } from './recipemaps.ts';
 
 /** The Harmony Touch's own types, as `DocumentFamily` asks for them. */
@@ -78,6 +78,8 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   buildRefusals: (recipe, _skin, catalogue) => [
     ...touchFavouritesRefusals(recipe, catalogue),
     ...touchOpeningRefusals(recipe),
+    // An activity of a type the composer has no measured group for, as the build refuses it.
+    ...touchTypeRefusals(recipe),
     ...touchFavouritesShownNote(recipe),
     // Two codes held as pulses whose names differ only in case, which the device's record refuses, `touchCommandKey`.
     ...touchHeldNameRefusals(recipe),

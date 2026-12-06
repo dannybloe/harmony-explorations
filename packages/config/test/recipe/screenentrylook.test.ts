@@ -135,7 +135,8 @@ test('decision 53: the Harmony 650 draws text alone, so its check lists an entry
   ]);
   const notRead = (one: Recipe) => recipe
     .check(one)
-    .filter((problem) => problem.code === 'not-on-this-model' && /screen item/.test(problem.message))
+    // Not built, a code of its own, and each with the requirement the build waits on.
+    .filter((problem) => problem.code === 'not-built' && problem.requirement !== undefined && /screen item/.test(problem.message))
     .map((problem) => problem.message);
 
   assert.deepEqual(notRead(looks), [

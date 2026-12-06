@@ -132,7 +132,7 @@ where it names a code segment[^t-touch-devices].
 * **A code segment**, literal durations: its `Atoms`, padded to `TotalLength` when that is longer. Its
   `Header`, `Trailer` and `Payload` are never read, which loses nothing, since every code segment in
   Logitech's catalogue carries its header and trailer inside its atoms and none has a
-  payload[^t-touch-devices-catalogue].
+  payload[^r-touch-catalogue-segments].
 
 **A duration is a 16 bit word**: 15 bits of microseconds and the top bit set while the lamp
 flickers[^t-touch-engine]. A duration over 32767 is written as words of 32767, as many as fit, and one word
@@ -208,7 +208,7 @@ definition itself. Two things differ in how the numbers reach the lamp[^t-touch-
 | how often a press repeats | copies in the first block, at the family's count where it states one[^s348] | a number beside the sequences, the device's count always |
 
 Of the five families measured, rounding and truncating give different periods for the two at
-38 kHz and the same for the other three[^t-touch-devices].
+38 kHz and the same for the other three[^t-touch-reader-carrier].
 
 ## Delays a device states
 
@@ -453,12 +453,13 @@ and `ParentDeviceManufacturer`, `ParentDeviceModel` and `IsMultiCode`[^t-touch-e
   families[^t-touch-from-nothing].
 * Any other firmware build, and the other remotes of the generation[^unchecked].
 
-[^t-touch-devices]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
-[^t-touch-devices-service]: Stated by Logitech, by their service. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
-[^t-touch-devices-catalogue]: Stated by Logitech, in their catalogue. [The test](../../../packages/usb/test/touch/touch-devices.test.ts)
+[^t-touch-devices]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader.test.ts)
+[^t-touch-devices-service]: Stated by Logitech, by their service. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^r-touch-catalogue-segments]: Stated by Logitech, in their catalogue. Each of the 155 code segments its protocol definitions hold was read for its header, its trailer, its atoms and its payload.
+[^t-touch-reader-carrier]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_devices.py)
 [^t-learned-held-touch-runs]: Measured on a unit. [The test](../../../packages/bench/test/learning/learned-held-touch-runs.test.ts)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^t-touch-device-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-device-runs.test.ts)
 [^t-touch-activity-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-activity-runs.test.ts)
 [^t-touch-setup-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-setup-runs.test.ts)

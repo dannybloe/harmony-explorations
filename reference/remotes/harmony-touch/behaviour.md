@@ -106,12 +106,12 @@ remote's own reset and restart files act on a write, not when opened, [firmware.
 
 [^unchecked]: Not checked.
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
-[^t-touch-activities]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-activities.test.ts)
+[^t-touch-activities]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-activities.test.ts)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^t-touch-api-names]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-recovery]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_recovery.py)
 [^t-touch-api-setup]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_setup.py)
-[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-changed-set-sync.test.ts)
+[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts)
 [^r-touch-sync-while-running]: Measured on a unit. An activity was started, the remote synced on the cable with two of its six documents changed, and Off pressed off the cable with an infrared receiver listening: it heard the power off codes of the two devices that activity uses, in the activity's order.
 [^t-touch-in-use]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts)

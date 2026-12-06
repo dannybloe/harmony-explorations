@@ -154,7 +154,7 @@ pairing and firmware check code[^t-touch-favourites-firmware]. Whether any of th
 over USB is not checked[^unchecked].
 
 Five of the 21 are not in Logitech's data model as this reference holds it: `CustomerId`, `DataConsent`,
-`Email`, `LatestSLAAccepted` and `LatestSLAAcceptedDate`[^t-touch-favourites]. Context arrived the same in
+`Email`, `LatestSLAAccepted` and `LatestSLAAcceptedDate`[^r-touch-context-fields]. Context arrived the same in
 both syncs measured that carried one[^t-touch-favourites].
 
 **A Context composed by a program is stored and reported.** One built from a description of the seven fields above,
@@ -188,7 +188,7 @@ gives the same screens[^t-touch-language-files]. That Logitech's service copies 
 **Every picture is fetched again at every sync but the channel logos from the line up**, and in the one
 sync that carried pictures those too. Such a logo is skipped while an expiry stored with it has not
 passed, and the expiry comes from a `cache-Control` field on the answer, which no answer in that sync
-carried; so a logo was given no expiry and is fetched every time[^t-touch-favourites][^t-touch-favourites-firmware]. The background, its
+carried; so a logo was given no expiry and is fetched every time[^t-touch-recorded-syncs][^t-touch-favourites-firmware]. The background, its
 twin and an uploaded channel logo have no such rule; each is asked for with the entity tag the remote
 holds[^t-touch-favourites-firmware]. Before the pictures are asked for, every picture already held is carried
 into the new set, so one that fails to arrive keeps its old copy[^t-touch-favourites-firmware]. **That carrying
@@ -234,7 +234,7 @@ order delivered with 200, the added channel's logo was asked for first of the ei
 document it came sixth, among the popular channels'[^t-touch-favourites-of-ours].
 
 In the one sync that carried pictures, the background was 240 by 320 with a 60 by 80 twin, a station logo 54 by 54 and an
-uploaded logo 54 by 44, all PNG; the remote asks for logos at 54 by 54[^t-touch-favourites][^t-touch-favourites-firmware].
+uploaded logo 54 by 44, all PNG; the remote asks for logos at 54 by 54[^t-touch-pictures][^t-touch-favourites-firmware].
 A background appears in the remote's picker only once its small twin is stored, which is read in the
 screens and not asserted[^t-touch-favourites-firmware].
 
@@ -431,7 +431,7 @@ not keep. The hand over is
 [usb.md](usb.md). A Settings document saved that way carries no entity tag, so the next sync asks for
 Settings untagged and gets the whole document; in the full sync measured, Settings was the one document
 asked for without a tag, which is consistent with this, as settings had been changed on the remote
-before it; the answer to the hand over carried a tag[^t-touch-favourites][^t-touch-favourites-firmware].
+before it; the answer to the hand over carried a tag[^t-touch-recorded-syncs][^t-touch-favourites-firmware].
 
 **A background** is drawn from `/data/resources/` when its name is in `UserImages` and from the nine built
 in pictures otherwise[^t-touch-favourites-firmware]. A chosen background that is neither is fetched from
@@ -445,7 +445,7 @@ The expiry stored with a document or picture is the remote's clock when the answ
 field[^t-touch-favourites-firmware]. Only three kinds of picture consult it: a station logo and a popular
 channel's logo, which are not asked for while it lies ahead, and a Sonos or Heos favourite's picture,
 which is asked for regardless[^t-touch-favourites-firmware]. None of the 19 documents and pictures written
-to the remote in the sync measured carried the field[^t-touch-favourites].
+to the remote in the sync measured carried the field[^t-touch-recorded-syncs].
 
 ## Not checked
 
@@ -465,11 +465,14 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
 
 [^t-touch-language-client]: Stated by Logitech, in their client. [The test](../../../packages/config/test/families/harmony-touch/touch-language.test.ts)
 [^t-touch-language-files]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-language.test.ts)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
-[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-favourites.test.ts)
+[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-favourites.test.ts)
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^t-touch-favourites-untagged]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites_untagged.py)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
+[^t-touch-recorded-syncs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-recorded-syncs.test.ts)
+[^t-touch-pictures]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-favourites.test.ts)
+[^r-touch-context-fields]: Measured on a unit. The Context document Logitech's client wrote to a Harmony Touch in a recorded sync, its field names counted against the `RemoteContext` entity of the data model: 21 names, each of the entity's 16 among them and five beside them.
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^unchecked]: Not checked.
 [^t-touch-beyond-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)

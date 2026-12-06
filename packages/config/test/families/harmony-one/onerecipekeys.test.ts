@@ -325,7 +325,7 @@ const refusedOnTheOne = (chosen: Parameters<typeof withKeys>[0], message: RegExp
 test('a held press answers not built, and a scan no map binds, an unknown device and an unknown command are each refused by name', () => {
   // Not built rather than refused: a held press, R38, is in the contract.
   refusedOnTheOne({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } },
-    /^composeSetupParts for the activity TV kijken's Info key, held is in the contract and not built yet, requirement R38$/, NotBuiltError);
+    /^composeSetupParts for the activity TV kijken's Info key, held is not built yet$/, NotBuiltError);
   // The Activities key is on the keypad and no map binds it; ScreenNext is the page strip beside the screen; and
   // Favorites is a word of the Harmony Touch's that the Harmony One has no key of.
   refusedOnTheOne({ devices: { KPN: [{ key: 'Activities', action: { nothing: true } }] } }, /^the device KPN's Activities key: Activities is no key the Harmony One's maps bind$/);

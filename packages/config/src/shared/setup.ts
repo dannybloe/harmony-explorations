@@ -8,7 +8,7 @@
  */
 import {
   activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
-  type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
+  type RecipeTarget, recipeTarget, recipeToBuild, sendingRangeRefusal, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
@@ -35,6 +35,7 @@ import { subscreenRowsRefusal } from './menus.ts';
 // From the module that imports nothing, since `AssemblyError` below extends it as this module loads.
 import { ComposeError } from '../support/refusal.ts';
 import { nameOfLabel } from './core.ts';
+import { RECORD_SENDING_RANGES } from './infrared.ts';
 import { type DrawnTextSources, drawnLetters, lettersRefusal } from './drawntexts.ts';
 import { notBuilt } from '../support/contract.ts';
 import {
@@ -523,8 +524,11 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
   // A device stated as having none asks for nothing, so a document that keeps it builds here as one without it.
   return (setup.favourites ?? []).filter((one) => one.channels.length > 0).map((one): BuildRefusal => ({
     owner: { favourites: one.device },
-    code: 'not-on-this-model',
-    message: `no composer writes a favourite channel, and the recipe states some for ${one.device}`,
+    // Not built, and not something the model lacks: these remotes have favourite channels, and the requirement says
+    // where the build of them stands, so an application can tell a person "not yet" and not "never".
+    code: 'not-built',
+    requirement: 45,
+    message: `favourite channels are not built for a ${setup.model.name} yet, and the document states some for ${one.device}`,
   }));
 }
 
@@ -862,7 +866,7 @@ function timeRefusal(sending: RecipeSending): string | undefined {
   for (const [value, what] of SENDING_TIMES) {
     const ms = sending[value];
     if (ms !== undefined && microsecondsOf(ms) === undefined) {
-      return `${what} of ${ms} ms is not a whole number of microseconds, the unit a block's durations are stored in`;
+      return `${what} of ${ms} ms is finer than a remote stores a time: a thousandth of a millisecond is the smallest step`;
     }
   }
 
@@ -1185,13 +1189,26 @@ export function commandSendingRefusals(
         .map((one) => [one, sending[one]]));
       if (Object.keys(built).length === 0) continue;
 
+      // At the command and not at its device, so an application shows the problem beside the one command tuned.
       const say = (why: string, code: BuildRefusal['code']): void => {
         refused.push({
-          owner: { device: device.name },
+          owner: {
+            device: device.name,
+            command: name,
+          },
           code,
           message: `the device ${device.name}'s command ${name} cannot be sent as stated: ${why}`,
         });
       };
+
+      // Outside what a record this composer builds holds at all, `RECORD_SENDING_RANGES`, in the words a change of
+      // the document refuses it with, so a document that came from elsewhere is told the range too and not how many
+      // bytes its record would have been.
+      const range = sendingRangeRefusal(built, (value) => RECORD_SENDING_RANGES[value], recipe.model.name);
+      if (range !== undefined) {
+        say(range, 'invalid');
+        continue;
+      }
 
       const time = timeRefusal(built);
       if (time !== undefined) {

@@ -335,7 +335,7 @@ test('a setup the donor cannot serve is refused: an input named with no catalogu
   assert.throws(() => assembleSetup(setupOf('h650-start.json'), { donor: require_('h650_options_config') }),
     /keeps Denon on/);
   assert.throws(() => assembleSetup({ ...setupOf('h650-start.json'), favourites: [{ device: 'KPN', channels: ['1'] }] },
-    { donor: require_('h650_start_config') }), /no composer writes a favourite channel, and the recipe states some/);
+    { donor: require_('h650_start_config') }), /favourite channels are not built for a Harmony 650 yet, and the document states some/);
 });
 
 // ---------------------------------------------------------------------------------------------------

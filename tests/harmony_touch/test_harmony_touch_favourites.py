@@ -3,7 +3,7 @@
 its pictures, read in the production image, 4.15.330.
 
 **The question** was, for every field of the documents a sync delivers besides the
-configuration proper, what the remote does with it. `packages/usb/test/touch/touch-favourites.test.ts` holds
+configuration proper, what the remote does with it. `packages/config/test/families/harmony-touch/touch-reader-favourites.test.ts` holds
 the documents as three recorded syncs delivered them; this file holds the firmware half, in
 `reference/architectures/harmony-touch/favourites-and-settings.md`.
 

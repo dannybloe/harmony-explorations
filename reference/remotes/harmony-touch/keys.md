@@ -152,7 +152,7 @@ answer only on a remote carrying a factory flag file that the image does not hol
 ## The names the documents give the keys
 
 **Logitech's button maps name the keys with 26 names**: the 27 keypad keys of the drawing less Off, with
-`DVR` where the drawing says `Dvr`[^t-touch-activities]. Off, Home and Favorites never reach a map, since the
+`DVR` where the drawing says `Dvr`[^t-touch-compose]. Off, Home and Favorites never reach a map, since the
 remote's screens handle all three themselves, Off by ending the running activity[^t-touch-activities-firmware]. The
 firmware's own name for Off is `PowerOffActivity`, [the key numbers](#the-key-numbers)[^t-touch-keys].
 The engine accepts `Dvr` as well as `DVR`, read in the decompiled engine and held by no
@@ -198,7 +198,8 @@ try[^t-touch-in-use].
 
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
 [^s200]: Measured on a unit. [Section 200](../../../docs/findings.md#s200)
-[^t-touch-activities]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-activities.test.ts)
+[^t-touch-activities]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-activities.test.ts)
+[^t-touch-compose]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-compose.test.ts)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
 [^unchecked]: Not checked.
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)

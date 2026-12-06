@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 // On Node the config package's Node entry supplies the fonts a check judges
 // names with; in a browser or a renderer, `supplyResources` hands them over.
-import { recipe } from '@freeharmony-sdk/config/node';
+import { capabilitiesOf, recipe } from '@freeharmony-sdk/config/node';
 
 import { livingRoom } from './library.ts';
 
@@ -24,10 +24,10 @@ const later = recipe.addActivity(document, {
 
 document = later.document;
 
-// A change writes the document whether or not the model's build reads that
-// field yet. A Harmony One's build does not read a device's delay between
-// devices, so the check says so as an error, and a build refuses until it is
-// given back.
+// What a change says about a device is written whether or not the model's
+// build reads that field yet. A Harmony One's build does not read a device's
+// delay between devices, so the check says so as an error, coded `not-built`,
+// and a build refuses until it is given back.
 const timed = recipe.setDevice(document, television!.id, {
   timing: {
     interDeviceDelay: 300,
@@ -43,7 +43,7 @@ const found = problems.map((problem) => {
 
 assert.deepEqual(found, [
   ['note', 'unfinished', 'activity'],
-  ['error', 'not-on-this-model', 'device'],
+  ['error', 'not-built', 'device'],
 ]);
 
 // `message` is a sentence for a person; `code` and `place` are what an
@@ -51,6 +51,21 @@ assert.deepEqual(found, [
 for (const problem of problems) {
   assert.ok(problem.message.length > 0);
 }
+
+// Not built yet is a code of its own, apart from `not-on-this-model`, which
+// is what the remote cannot do at all. It carries the number of the
+// requirement that waits, and the model's capabilities list that requirement
+// with its sentence and where it stands, so an application says "not yet"
+// without knowing any number itself.
+const [, waiting] = problems;
+const capabilities = capabilitiesOf('harmony-one')!;
+
+const requirement = capabilities.requirements.find((answer) => {
+  return answer.requirement.number === waiting!.requirement;
+});
+
+assert.ok(requirement!.requirement.text.length > 0);
+assert.notEqual(requirement!.state.status, 'met');
 
 // Given back to the catalogue's value, the error is gone; the note stays
 // until the activity has a device.

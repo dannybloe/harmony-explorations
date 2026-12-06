@@ -117,10 +117,17 @@ test('a device\'s commands take a code of either kind and a sending part, by com
     PowerToggle: { code: { learned: [9000, 4500], periodNs: 26315 } },
     // A run opening on a pause, and two pauses side by side, each spelt with a 0.
     Eject: { code: { learned: [0, 50000, 9000, 4500, 0, 560], held: [560, 560], periodNs: 26315 } },
-    VolumeUp: { sending: { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 108.5, leadInMs: 0 } },
+    // A held key's wait and pace beside a count and a lead in; a hold is on a command of its own, since a command held
+    // for a time does not repeat and so takes neither a wait nor a pace.
+    VolumeUp: { sending: { copies: 2, heldDelayMs: 300, heldPaceMs: 108.5, leadInMs: 0 } },
+    Mute: { sending: { copies: 2, holdMs: 500, leadInMs: 0 } },
   };
   assert.deepEqual(readBack(document({ device: { commands } })).devices[0]!.commands, commands);
   refuses('device', 'commands', [
+    // A hold excludes the wait and the pace, each named in a person's words; the control is the two commands above,
+    // which state the same values apart and read back.
+    [{ VolumeUp: { sending: { holdMs: 500, heldDelayMs: 300 } } }, /command VolumeUp's sending states a hold beside a wait before a held key repeats/],
+    [{ VolumeUp: { sending: { holdMs: 500, heldPaceMs: 108.5 } } }, /command VolumeUp's sending states a hold beside a pace for a held key/],
     [{ Netflix: {} }, /command Netflix states nothing/],
     [{ Netflix: { code: { keycode: '' } } }, /keycode is not a name/],
     [{ Netflix: { code: { keycode: 'NEC1:4:0:12', learned: [] } } }, /has a field keycode no recipe has/],

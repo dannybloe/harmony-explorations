@@ -31,8 +31,48 @@ import type { DeviceId, Place } from './toolkit.ts';
  * what is gone; `not-on-this-model`, the model does not have the thing at all, as its family's places or its
  * capabilities say: a held press on a Harmony One, a gesture in a device's own map, a screen on a remote without one.
  *
- * **Not on this model is not "not built"**: a function nobody has written refuses as `NotBuiltError`, naming the
- * requirement it waits on, and an application may offer it later; what a model lacks it never offers on that model.
+ * **What a change answers at once, and what waits for the check.** One rule for every change of the toolkit, and it
+ * turns on what the choice is about:
+ *
+ * 1. **Whether the choice makes sense in the document is answered at once**, `ChangeRefused`, and the document stays
+ *    as it was: `unknown` for a device, a command or a sequence the document does not hold, `invalid` for what makes
+ *    no sense on any model, an activity of a type no activity has, a hold beside a held key's pace, a name given
+ *    twice, and `over-limit` for more than the model takes.
+ * 2. **Whether the remote has the place the choice is for is answered at once.** A place is a part of the remote
+ *    itself: a key and each of its presses, a device key, an activity key, the screen, the screens an activity opens
+ *    on, a setting of the remote, its language, its favourite channels. Where the model has no such place the change
+ *    is refused as **not on this model**, `ChangeRefused` with `not-on-this-model`: a held press on a Harmony One, a
+ *    gesture in a device's own map, a screen on a remote without one. Where the model has the place and the build
+ *    for it is not written yet, the change answers **not built**, `NotBuiltError`, with the requirement that waits.
+ *    So a choice about a part of the remote never enters a document unjudged.
+ * 3. **What the choice says about a device, a command or an activity is written, whatever the model.** How a device
+ *    is switched and timed, its inputs and states, a command's code and how it is sent, a command taken away, an
+ *    activity's power order, its extra steps, its sequences, its mark on the favourite channels, the entries of a
+ *    screen, what each shows and the subscreens they open: these are the document's own and the same on every model,
+ *    so the change writes them, a person's choice is kept while the build for their model catches up, and a document
+ *    moved to another model keeps them. Whether the model's build reads the field yet is `check`'s to list, as
+ *    `not-built` with the requirement, and the build refuses it with the same requirement, `NotBuiltError`. **One
+ *    thing of this kind is refused at the change**: a value of how one command is sent that is outside the range the
+ *    model's build takes for it, `invalid`, with the range in the sentence, `recipe.setDeviceCommand`.
+ * 4. **`check` lists what only shows in the whole document or needs a device's definition**: an activity with no
+ *    device, two things under one name, a name the screen cannot draw, a command its device does not have, a hold
+ *    shorter than one press of the code, a sequence too long for the remote. And it lists everything 1 to 3 would
+ *    have answered, with the same codes, for a document that came from somewhere else: opened from a file, moved from
+ *    another model, taken over from a remote, copied from a person's library.
+ *
+ * **Two answers an application acts on differently: not on this model, and not built yet.** What a
+ * model cannot do it never offers on that model. What is not built yet it may offer later: a change says so with
+ * `NotBuiltError` and the check with the code `not-built`, each carrying the number of the requirement that waits,
+ * `requirement`. An application never writes such a number down: it looks the one it was given up in
+ * `capabilitiesOf(model).requirements`, which has the requirement's sentence and where it stands on the model, and asks
+ * the same list beforehand whether to offer a thing at all.
+ *
+ * **Two exceptions to the rule, each kept for a reason.** A choice the document has no field for cannot be written,
+ * so it answers not built from the change though it is not about a place of the remote: the look, a favourite
+ * channel's icon, and a label of its own for a sequence on a screen. And a setting of the remote on a model whose
+ * family states no settings, the Harmony 300 and 350 and the Harmony 880 and 885, is written as given where rule 2
+ * would answer at once: nothing states which settings those remotes have, so there is nothing to hold the name to, and
+ * a document moved from another model keeps its settings on the way. `check` lists such a setting as not built.
  */
 export type RefusalReason = 'unknown' | 'over-limit' | 'invalid' | 'not-on-this-model';
 

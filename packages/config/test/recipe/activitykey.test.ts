@@ -209,10 +209,10 @@ test('the check lists a place past the keys in the build\'s words and a key on a
     'activity Muziek is on activity key 3, and a Harmony 650 has 3, counted from 0: 0 Watch TV, 1 Watch a Movie, 2 Listen to Music',
   ]]);
 
-  // On a Harmony One: not on the model, and a field its build does not read.
+  // On a Harmony One: not on the model, and a field its build does not read, which is not built and coded so.
   muziek['activityKey'] = 0;
   assert.deepEqual(keyProblems(recipe.open({ ...json, model: { name: 'Harmony One' } })).map((one) => one.slice(0, 2)), [
-    ['error', 'not-on-this-model'], ['error', 'not-on-this-model'],
+    ['error', 'not-on-this-model'], ['error', 'not-built'],
   ]);
 
   // The control: a place on the keys is listed as nothing.

@@ -117,7 +117,7 @@ requests and its USB bridge itself from then on.
 **Synced a second time, recorded whole**, the same way: every web request and every USB command, in the
 lab's `reads/20261102T1350Z-touch-sync-harmony-desktop/`. Logitech's client wrote to the remote through
 `/sys/hlapi`, tried a write to `/sys/time` that the remote refused, and reset its file system twice; what the sync carried is
-`packages/usb/test/touch/touch-sync.test.ts`.
+`packages/usb/test/touch/touch-recording-decoder.test.ts`.
 
 **Synced a third time after the account was filled**, `todo-touch.md` 2.2.1 and 2.3: seven devices, five
 activities, sequences, delays, long presses, screen labels, five favourite channels with one uploaded logo,
@@ -131,12 +131,25 @@ changes. Recorded in the lab's `reads/20261102T1520Z-touch-sync-full-setup/`.
 the remote, nothing changed on the account, and the remote attached when Harmony Desktop opened. The
 background went back to a built in one because text was hard to read on the uploaded picture. Recorded in
 the lab's `reads/20261102T1524Z-touch-reverse-sync/`; both are read by
-`packages/usb/test/touch/touch-sync-both-ways.test.ts`.
+`packages/usb/test/touch/touch-recording-decoder.test.ts`, which holds what each was on the cable and that every
+document and picture written to the remote is the one the service answered, and by
+`packages/remote/test/touch/touch-recorded-syncs.test.ts`, which holds what the remote asked for and was answered
+against the answerer's rule. What the reader makes of the documents is
+`packages/config/test/families/harmony-touch/touch-reader.test.ts`, `touch-reader-activities.test.ts` and
+`touch-reader-favourites.test.ts`.
+
+**Counted in those documents and held by no test**, since no code leans on it: Context is 21 fields, each of the
+16 that Logitech's data model lists for `RemoteContext` (`reference/logitech/data-model/model.json`) and five
+beside them, `CustomerId`, `DataConsent`, `Email`, `LatestSLAAccepted` and `LatestSLAAcceptedDate`; its two ids
+are spelt with a trailing dash, `AccountId-` and `HouseholdId-`; its `SetupSession` and `Locale` hold exactly the
+fields of the model's entities of those names. Settings' four fields and each row's six are the fields of the
+model's `RemoteSettings` and `RemoteSetting`. The user's favourites document and the tuning device's carry
+different ids.
 
 **One reading of the firmware was checked on the screen**, after the full sync: the button maps of the LG TV
 and the Xbox each give two screen entries the same position, and the code keeps only the later one, so the
 TV's `-` and the Xbox's `B` should be missing from those devices' screens. Neither was there, reported by the
-person at the bench; `packages/usb/test/touch/touch-activities.test.ts` holds the duplicated positions. The TV's
+person at the bench; `packages/config/test/families/harmony-touch/touch-reader-activities.test.ts` holds the duplicated positions. The TV's
 channel tuning was switched to Three Numbers in MyHarmony between the trial and the full sync, which is why
 the two device lists differ there.
 
@@ -188,7 +201,7 @@ writing with one request line, a close, an open for reading and the answer. The 
 times. `getprovisioninfo` answered 383 characters, the account link, kept in the lab's
 `reads/20261105T0930Z-touch-provisioning/` and not quotable; `getconfighash` answered 280, kept in
 `reads/20261105T0930Z-touch-confighash/`, and its hash is the full sync of 2.3's four tags joined,
-`packages/usb/test/touch/touch-confighash.test.ts`. So the remote still holds the documents that sync delivered,
+`packages/remote/test/touch/touch-confighash.test.ts`. So the remote still holds the documents that sync delivered,
 and that recording is the backup of them (6.5); its settings were changed on the remote afterwards, which the
 hash does not cover. Nothing else was sent; what the screen showed during the reads was not recorded.
 
@@ -222,7 +235,9 @@ and the document was stored with a tag. The full sync of 2.3 had asked for them 
 delivery explains as well, so only this run could tell. A 304 makes the remote copy its own document and its own
 tag into the new set, so the answerer now answers every favourites request 304, with the remote's tag or a tag of
 ours it does not store, `packages/remote/src/touchsync.ts`; an answer to a favourites request without any tag would
-have aborted the sync. The measurements of this run are held by `packages/usb/test/touch/touch-first-sync.test.ts`.
+have aborted the sync. The answers of this run are held against the answerer's rule by
+`packages/remote/test/touch/touch-answer-rule-runs.test.ts`, and the recovery route with its hash reads by
+`packages/remote/test/touch/touch-confighash.test.ts`.
 
 ## The second sync answered by this project, committed, todo-touch 6.7
 
@@ -250,7 +265,9 @@ stored Settings document is the one written back then is not settled, since `get
 out and its content was not read. All three favourites lists came untagged, which is what the reading in
 `tests/harmony_touch/test_harmony_touch_favourites_untagged.py` predicts; it does not rule out the reading of the lab's
 `6.7-preflight.md`, a tag sent only when the file and its index entry exist, since which favourites files the
-remote holds was not read. The measurements are held by `packages/usb/test/touch/touch-second-sync.test.ts`.
+remote holds was not read. The answers are held against the answerer's rule by
+`packages/remote/test/touch/touch-answer-rule-runs.test.ts`, and the hash before and after by
+`packages/remote/test/touch/touch-confighash.test.ts`.
 
 ## The remote's own documents answered back with 200 and tags of ours, todo-touch 6.8
 
@@ -287,7 +304,10 @@ the tags of ours became the ones it reports and asks with; 6.8 is done. Every do
 held, so this says nothing yet about a document whose content this project composed, which is 6.9. The remote now
 holds six tags of ours, which it will send to Logitech's service at its next sync there; how the service answers a
 tag it did not issue is unchecked, and deleting the stored documents first takes the question away,
-`recovering-a-remote`. The measurements are held by `packages/usb/test/touch/touch-own-set-sync.test.ts`.
+`recovering-a-remote`. The set's six tags were read off its file as six different ones, each of this project's
+own form. The write of 19 chunks is held by `packages/usb/test/touch/touch-own-set-sync.test.ts`, the answers of
+this run and of the third by `packages/remote/test/touch/touch-answer-rule-runs.test.ts`, and the hash after it by
+`packages/remote/test/touch/touch-confighash.test.ts`.
 
 ## A first change: a sequence's delay and an activity's name, each changed and put back, todo-touch 6.9
 
@@ -336,7 +356,13 @@ So a change of content made by this project, one value in one document, was stor
 remote, and putting the value back under a new tag restored what it did; one document delivered with 200 among
 five 304s replaced that document alone. 6.9 is done. What this does not cover: a document composed whole by this
 project, and a favourites document or a picture delivered with 200. The remote now holds tags of ours for all six
-documents. The measurements are held by `packages/usb/test/touch/touch-changed-set-sync.test.ts`.
+documents. Read off the set files: each set differs from the one before it at that one place and in that one
+document's tag, and both put back sets hold the own set's six documents as parsed JSON. The four writes are held
+by `packages/usb/test/touch/touch-changed-set-sync.test.ts`, the answers of the five runs by
+`packages/remote/test/touch/touch-answer-rule-runs.test.ts`, the hash around each by
+`packages/remote/test/touch/touch-confighash.test.ts`, and the delay as heard by
+`packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts`, which holds each pause inside the band the
+engine's model gives it; the figures above are this page's.
 
 ## The first full bench test, todo-touch 7.1
 

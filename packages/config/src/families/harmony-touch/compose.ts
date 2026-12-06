@@ -72,6 +72,7 @@ import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.
 import { rawOfLearned, rhythmOfLearned, type LearnedRaw, type LearnedRow } from './learned.ts';
 import type { Pulse } from '../../infrared/irframe.ts';
 import { statedProtocol, type StatedCode, type StatedItem } from '../../infrared/stated.ts';
+import { ACTIVITY_TYPES, type ActivityTypeName } from '../../recipe/activitytypes.ts';
 import { copyOf } from '../../support/copy.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import type { StatedProtocol } from '../../infrared/protocols.ts';
@@ -81,7 +82,7 @@ import type { StatedProtocol } from '../../infrared/protocols.ts';
  * handle themselves, with the DVR key spelt as the documents spell it.
  *
  * @privateRemarks
- * Held against the measured documents in `test/families/harmony-touch/touch-compose.test.ts` and in `packages/usb/test/touch/touch-activities.test.ts`; the drawing's keypad less Off is where the list was read from, and no test compares it with the drawing.
+ * Held against the measured documents in `test/families/harmony-touch/touch-compose.test.ts` and in `test/families/harmony-touch/touch-reader-activities.test.ts`; the drawing's keypad less Off is where the list was read from, and no test compares it with the drawing.
  */
 export const BUTTON_KEYS = [
   'Blue', 'ChannelDown', 'ChannelUp', 'DVR', 'DirectionDown', 'DirectionLeft', 'DirectionRight', 'DirectionUp',
@@ -546,12 +547,12 @@ export function withoutTouchDevice(documents: SyncDocuments, deviceId: Id): Devi
  * position and its `SuggestedDisplay` the name, on every activity measured, `activities-and-buttons.md`, "An
  * activity: what it is made of". The Touch acts on the number (its default picture, the gesture pad's play and
  * pause target), and the engine only copies the name into an answer to other clients.
+ *
+ * **The list is the document's**, `recipe/activitytypes.ts`, the same for every remote, so the reader holds a
+ * document to it; it is passed on from here because this family is the one that reads a type by its position in it.
  */
-export const ACTIVITY_TYPES = [
-  'NotSpecified', 'WatchTV', 'WatchDvd', 'PlayGame', 'ListenToMusic', 'Custom', 'SurfWeb', 'WatchNetflix', 'MakeVideoCall',
-  'WatchAppleTV', 'WatchRoku', 'PCTV', 'SmartTV', 'WatchFireTV', 'ListenToSonos', 'WatchApp', 'ListenToSpeaker',
-] as const;
-export type ActivityTypeName = (typeof ACTIVITY_TYPES)[number];
+export { ACTIVITY_TYPES };
+export type { ActivityTypeName };
 
 /**
  * **The `ActivityGroup` each type was measured with**, one activity of each of the five types the bench set holds:
@@ -583,6 +584,11 @@ export type ActivityRoleKind = (typeof ACTIVITY_ROLE_KINDS)[number];
  * only on the tuning default activity with a channel changing role, the gesture screen only on a map with gestures,
  * `composeTouchActivity`. The others (Numpad, Trackpad, Nowplaying) each need something of the activity this composer
  * does not write, so they are refused until it does.
+ *
+ * **On the main entry too**, as the words a document's activity may open on, `ActivityChanges.opensOn`, for an
+ * application to offer a choice from: the Harmony Touch's, the one model with a choice of screens so far. On a model
+ * with no screen a change refuses any of them as not on this model, and on a model whose screens are not named yet
+ * it answers not built.
  */
 export const ACTIVITY_START_SCREENS = ['Commands', 'Favorites', 'Gesturepad'] as const;
 

@@ -985,8 +985,22 @@ class Adapter {
 
     for (const problem of check(open({ ...this.document, favourites: stated(carried) }))) {
       if (problem.severity !== 'error' || problem.place.kind !== 'favourite') continue;
+      if (refused.has(problem.place.device)) continue;
+
+      // Not built is its own answer, with the requirement the check gave it, as a change's `NotBuiltError` is told
+      // here: the target's remotes have favourite channels and its build does not write them yet, which is not the
+      // same as a model that has none.
+      if (problem.code === 'not-built') {
+        refused.set(problem.place.device, {
+          reason: 'not-built',
+          message: problem.message,
+          ...(problem.requirement === undefined ? {} : { requirement: problem.requirement }),
+        });
+        continue;
+      }
+
       const reason = problem.code === 'over-limit' || problem.code === 'invalid' ? problem.code : 'not-on-this-model';
-      if (!refused.has(problem.place.device)) refused.set(problem.place.device, { reason, message: problem.message });
+      refused.set(problem.place.device, { reason, message: problem.message });
     }
 
     for (const one of carried) {

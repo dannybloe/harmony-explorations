@@ -575,8 +575,41 @@ Changes are how a person's edits reach the document.
 
 Every change returns a new document and a list of what else it touched, so an application can show the effects and
 keep the new document or drop it. Things are addressed by id, never by name or position, so a rename changes nothing
-else. What a model does not have is refused as not on this model; what nobody has built yet throws `NotBuiltError`,
-naming what it waits on, and each function's description in the API reference says which parts are not built yet.
+else.
+
+What a change answers at once and what it leaves to the check is one rule, and it turns on what the choice is about:
+
+* **Whether the choice makes sense in the document** is answered at once, `ChangeRefused`: a device or a command the
+  document does not hold, a name given twice, an activity of a type no activity has, more than the model takes.
+* **Whether the remote has the place the choice is for** is answered at once. A place is a part of the remote itself:
+  a key and each of its presses, the screen, an activity key, a setting, its language, its favourite channels. Where
+  the model has no such place the change is refused as not on this model, `ChangeRefused` with the reason
+  `not-on-this-model`. Where the model has the place and the build for it is not written yet, the change throws
+  `NotBuiltError`.
+* **What the choice says about a device, a command or an activity is written**, whatever the model: how a device is
+  switched and timed, how one command is sent, an activity's steps and sequences, what a screen shows. A document is
+  one shape for every remote, so a person's choice is kept while the build for their model catches up, and a document
+  moved to another model keeps it. Whether the model's build reads the field yet is the check's to list, with the
+  code `not-built`.
+
+Not built yet and not on this model are two answers, and an application acts on them differently: what a model cannot
+do it never offers on that model, and what is not built yet it may offer later. A `NotBuiltError` and a problem coded
+`not-built` both carry the number of the requirement that waits, as `requirement`. An application never writes such a
+number down: it looks the one it was given up in `capabilitiesOf(model).requirements`, which has the requirement's
+sentence and where it stands on the model. Each function's description in the API reference says which of its parts
+are not built yet.
+
+An activity's type is one of Logitech's list, `ACTIVITY_TYPES`, the same for every model, and the screens an activity
+may open on are `ACTIVITY_START_SCREENS`; both are on the config package's main entry for an application to offer a
+choice from.
+
+How one command is sent has five values a person may tune with `recipe.setDeviceCommand`: how many times a press
+sends the code, how long a press holds it, how long a held key waits before it repeats, how fast it then repeats, and
+the silence before the code. A hold excludes the wait and the pace, since a command held for a time is sent once and
+does not repeat, and a change stating both is refused. Which of the five a model's build takes, and how far each goes,
+is `capabilitiesOf(model).properties.commandTuning`: a value that is a member there is one to offer, with its range,
+and a change refuses a value outside it, saying the range. Inside the range the code itself decides, a hold shorter
+than one press of it cannot be sent, and the check lists that at the command.
 
 <!-- example:packages/remote/examples/change.ts -->
 ```ts
@@ -948,7 +981,10 @@ The check is what an application shows a person while they edit, so a problem is
 meets it.
 
 The check lists every problem at once, each with a code and the place it concerns, so an application can show it
-beside the field. An error stops a build and a sync; a note stops nothing.
+beside the field. An error stops a build and a sync; a note stops nothing. A problem about one command of a device is
+placed at that command. What the model cannot do at all is coded `not-on-this-model`, and what its build does not do
+yet is coded `not-built` and carries the number of the requirement that waits, which the model's capabilities list
+with its sentence.
 
 <!-- example:packages/remote/examples/check.ts -->
 ```ts
@@ -958,7 +994,7 @@ import assert from 'node:assert/strict';
 
 // On Node the config package's Node entry supplies the fonts a check judges
 // names with; in a browser or a renderer, `supplyResources` hands them over.
-import { recipe } from '@freeharmony-sdk/config/node';
+import { capabilitiesOf, recipe } from '@freeharmony-sdk/config/node';
 
 import { livingRoom } from './library.ts';
 
@@ -978,10 +1014,10 @@ const later = recipe.addActivity(document, {
 
 document = later.document;
 
-// A change writes the document whether or not the model's build reads that
-// field yet. A Harmony One's build does not read a device's delay between
-// devices, so the check says so as an error, and a build refuses until it is
-// given back.
+// What a change says about a device is written whether or not the model's
+// build reads that field yet. A Harmony One's build does not read a device's
+// delay between devices, so the check says so as an error, coded `not-built`,
+// and a build refuses until it is given back.
 const timed = recipe.setDevice(document, television!.id, {
   timing: {
     interDeviceDelay: 300,
@@ -997,7 +1033,7 @@ const found = problems.map((problem) => {
 
 assert.deepEqual(found, [
   ['note', 'unfinished', 'activity'],
-  ['error', 'not-on-this-model', 'device'],
+  ['error', 'not-built', 'device'],
 ]);
 
 // `message` is a sentence for a person; `code` and `place` are what an
@@ -1005,6 +1041,21 @@ assert.deepEqual(found, [
 for (const problem of problems) {
   assert.ok(problem.message.length > 0);
 }
+
+// Not built yet is a code of its own, apart from `not-on-this-model`, which
+// is what the remote cannot do at all. It carries the number of the
+// requirement that waits, and the model's capabilities list that requirement
+// with its sentence and where it stands, so an application says "not yet"
+// without knowing any number itself.
+const [, waiting] = problems;
+const capabilities = capabilitiesOf('harmony-one')!;
+
+const requirement = capabilities.requirements.find((answer) => {
+  return answer.requirement.number === waiting!.requirement;
+});
+
+assert.ok(requirement!.requirement.text.length > 0);
+assert.notEqual(requirement!.state.status, 'met');
 
 // Given back to the catalogue's value, the error is gone; the note stays
 // until the activity has a device.

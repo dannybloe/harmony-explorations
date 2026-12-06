@@ -134,7 +134,7 @@
  * `sync:`.
  *
  * **`--unchanged --commit` ran three of the first four syncs on the bench unit**, and `--set --commit` the
- * other, which the remote committed, `packages/usb/test/touch/touch-own-set-sync.test.ts`.
+ * other, which the remote committed, `packages/remote/test/touch/touch-answer-rule-runs.test.ts`.
  * This said nothing in the script had been run against a remote<!--superseded--> until a preflight read the runs.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';

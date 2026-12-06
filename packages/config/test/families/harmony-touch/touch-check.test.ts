@@ -64,7 +64,7 @@
  * none of them; the two counts come from two walks of different design over the same documents, not from
  * one. Both sets pass the gate with no finding of this rule. Of the full sync's places 662 are a button's
  * actions, one short action on each of its 616 buttons, 42 long and 4 double, the last two the counts
- * `touch-activities.test.ts` measured.
+ * `touch-reader-activities.test.ts` holds.
  *
  * **Negatives asserted**: a power feature carrying an input's list, and a state value whose `ActionSetType` is
  * neither 1 nor 2, are not refused for an untyped action, since the reader never reads them; a protocol

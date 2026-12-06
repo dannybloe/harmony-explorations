@@ -82,7 +82,7 @@ and land the answer in the reference afterwards with its source.
   build the name is not read in. **The answerer has run thirty five times on a unit**: in 6.7 the first time the hand over
   and the six documents went through and it stopped where the favourites came untagged, which `--unchanged` now
   answers 304; the second time it ran to `proxy://Finished` and the remote committed the set, every answer a 304
-  or the finish, `packages/usb/test/touch/touch-second-sync.test.ts`; in 6.8 `--set` delivered the remote's own six
+  or the finish, `packages/remote/test/touch/touch-answer-rule-runs.test.ts`; in 6.8 `--set` delivered the remote's own six
   documents with 200 under tags of ours and the remote committed them, and an `--unchanged` run after it was asked
   for the six with those tags, `packages/usb/test/touch/touch-own-set-sync.test.ts`; in 6.9 `--set` delivered four sets
   in turn, each changing one value of one document and retagging only that one, and the remote committed and

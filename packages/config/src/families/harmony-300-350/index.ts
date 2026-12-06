@@ -30,6 +30,7 @@
  */
 import type { ActivityKeyRules } from '../../compose/activityroles.ts';
 import { ComposeError } from '../../shared/core.ts';
+import { RECORD_SENDING_RANGES } from '../../shared/infrared.ts';
 import type { ActivityStart, Family, FamilyFonts, FamilyTraits } from '../family.ts';
 import { noScreenPowerOnDelayCopies } from './delay.ts';
 import { NO_SCREEN_HARD_KEYS } from './keys.ts';
@@ -105,6 +106,8 @@ export const NO_SCREEN_FAMILY: Family = {
   // built from the command; the hold and the lead in would not reach the one block copies these remotes send digits and
   // inputs as, `sends.ts`.
   buildsSending: NO_SCREEN_SENDING,
+  // How far each of those values goes: the shared composer's own bounds, since it builds this family's records.
+  sendingRanges: RECORD_SENDING_RANGES,
   // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
   buildsTiming: NO_SCREEN_TIMING,
   buildsLearnedCodes: true,

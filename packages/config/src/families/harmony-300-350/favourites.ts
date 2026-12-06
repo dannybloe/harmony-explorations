@@ -319,6 +319,8 @@ export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalog
           ...(favourite === undefined ? {} : { favourite }),
         },
         code,
+        // What is not built waits on the favourite channels' own requirement, which travels as a field.
+        ...(code === 'not-built' ? { requirement: 45 } : {}),
         message: `${one.device}'s favourite channels: ${message}`,
       });
     };
@@ -341,7 +343,9 @@ export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalog
     for (const why of catalogueRefusals(device, one.channels.length, skin, catalogue)) say(why, 'not-on-this-model');
 
     if (k > 0) {
-      say(`${stated[0]!.device} holds favourite channels already, and the number sender holds one record in every compile read, so how a second device's are sent is not read`, 'not-on-this-model');
+      // How a second device's channels are sent has not been read in any configuration, so this is not built
+      // rather than something these remotes cannot do.
+      say(`${stated[0]!.device} holds favourite channels already, and favourite channels on a second device are not built for a Harmony 300 or 350 yet`, 'not-built');
     }
 
   }

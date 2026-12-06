@@ -55,7 +55,7 @@ import {
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
-  ACTIVITY_START_SCREENS, ACTIVITY_TYPES, BUTTON_KEYS, ComposeRefusal, GESTURE_KEYS, OWN_IDS,
+  ACTIVITY_GROUPS, ACTIVITY_START_SCREENS, ACTIVITY_TYPES, BUTTON_KEYS, ComposeRefusal, GESTURE_KEYS, OWN_IDS,
   type ActivityTypeName, type OwnActivity, type OwnActivityStep, type OwnButton, type OwnPress, type OwnSequence,
   type TouchButtonKey, type TouchGestureKey,
 } from './compose.ts';
@@ -758,6 +758,39 @@ export interface TouchDocumentParts {
  * @privateRemarks
  * R91; decision 46.
  */
+/**
+ * **An activity of a type this family's build does not make yet**, one refusal per activity, so the check lists what
+ * the build would refuse: a document takes every type of Logitech's list, `ACTIVITY_TYPES`, and the composer writes
+ * an activity only of a type whose group has been measured, `ACTIVITY_GROUPS`, five of them, since the engine reads
+ * the group as an index and an activity with a wrong one makes its reader fail. Not built, and not something a Touch
+ * lacks: Logitech's own software gives a Touch activities of the other types. A type outside the list is the
+ * reader's to refuse and is not said here.
+ *
+ * @privateRemarks
+ * R21; R78.
+ */
+export function touchTypeRefusals(document: Recipe): BuildRefusal[] {
+
+  const built = Object.keys(ACTIVITY_GROUPS).join(', ');
+
+  return document.activities.flatMap((activity): BuildRefusal[] => {
+
+    const known = (ACTIVITY_TYPES as readonly string[]).includes(activity.type);
+    const measured = Object.hasOwn(ACTIVITY_GROUPS, activity.type);
+    if (!known || measured) return [];
+
+    return [{
+      owner: { activity: activity.name },
+      code: 'not-built',
+      requirement: 21,
+      message: `activity ${activity.name} is of the type ${activity.type}, which is not built for a Harmony Touch yet: `
+        + `the types built are ${built}`,
+    }];
+
+  });
+
+}
+
 export function touchOpeningRefusals(document: Recipe): BuildRefusal[] {
   const shown = favouritesShownBy(document.activities);
   const missing = (activity: RecipeActivity): string => {
@@ -836,8 +869,9 @@ export function touchFavouritesRefusals(document: Recipe, catalogue?: CatalogueS
         owner: { favourites: one.device },
         code: 'unfinished',
         severity: 'note',
-        message: `no activity shows the favourite channels of ${one.device}: an activity shows those of the device it `
-          + 'changes channels with, once it is marked to show them',
+        // Says what is missing in the document's own words: the role, and the mark.
+        message: `no activity shows the favourite channels of ${one.device}: an activity shows the favourite channels `
+          + 'of the device that has its channel changing role, once the activity is marked to show them',
       });
       continue;
     }

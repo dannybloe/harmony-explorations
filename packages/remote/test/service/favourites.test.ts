@@ -81,11 +81,6 @@ test('saving a button map needs its own door, and no other door opens it', () =>
   assert.doesNotThrow(() => assertCallAllowed('GetButtonMaps', {}));
 });
 
-test('the Harmony 350 setup states five favourite channels on the KPN, as text, the last with its leading zero', () => {
-  assert.deepEqual(H350.favourites, [{ device: 'KPN', channels: ['1', '2', '3', '666', '07'] }]);
-  assert.ok(H350.devices.some((one) => one.name === 'KPN'));
-});
-
 // This title said the place started at 1 on the Harmony 350 until the 350 turned out to keep its favourites on
 // another map altogether, the captured device mode map below; the 650 is a model the claim still covers.
 test('a favourite channel\'s place on its menu starts at 1 on the Harmony 650, after MyHarmony\'s Commands entry, and at 0 on a Harmony One, and the 300 and 350 are refused', () => {
@@ -110,6 +105,13 @@ test('the read asks for the one device by a typed identifier, with the record as
 // sends for the 600, 650 and 700, so the same five channels are built for a 650 here.
 test('a SaveButtonMaps favourites save: the map as read with its surface set, and five channel buttons appended, exactly', () => {
   const map = defaultMap(KPN);
+
+  // What the setup states is held here, where a function takes it, and not as a file read back against itself:
+  // one list of favourites, on a device the setup has, and its channels go through `favouritesPayload` below,
+  // whose five buttons are held whole further down, the last with its leading zero.
+  assert.deepEqual(H350.favourites!.map((one) => one.device), ['KPN']);
+  assert.ok(H350.devices.some((one) => one.name === 'KPN'));
+
   // Each channel as its text: a setup may write one with its name beside it, which the service's map does not carry.
   const channels = H350.favourites![0]!.channels.map((one) => (typeof one === 'string' ? one : one.channel));
   const payload = favouritesPayload(map, KPN, channels, SURFACE, favouriteIndexBase('Harmony 650'));

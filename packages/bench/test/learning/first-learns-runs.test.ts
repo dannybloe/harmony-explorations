@@ -86,11 +86,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { durationsAgree } from '@freeharmony-sdk/base/agreement';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
-  AGREE_SHARE,
-  AGREE_US,
   FRAME_GAP_US,
   capturesAgree,
   decodeLearnReport,
@@ -304,7 +303,7 @@ function placesApart(one: LearnCapture, other: LearnCapture): number[] {
       const x = a[at]!;
       const y = b[at]!;
 
-      return Math.abs(x - y) > Math.max(AGREE_SHARE * Math.min(x, y), AGREE_US);
+      return !durationsAgree(x, y);
 
     });
 

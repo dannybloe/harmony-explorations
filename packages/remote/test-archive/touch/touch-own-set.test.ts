@@ -20,7 +20,7 @@
  *    name changes the tag, and that the builder refuses a tag already in play.
  * 4. **The configuration hash the remote reports after the commit** is the set's activity list, device list,
  *    protocol list and context tags joined in that order, `api/engine.md` "harmony.engine?getconfighash",
- *    measured on the unit in `packages/usb/test/touch/touch-confighash.test.ts`. The comparison says `equal` only for
+ *    measured on the unit in `packages/remote/test/touch/touch-confighash.test.ts`. The comparison says `equal` only for
  *    that order; every other order of the four, and the four with the button map list's or the settings' tag
  *    put in, says `not equal`.
  * 5. **A request list against the set** says, per document, whether the set's tag came back, which is what a
@@ -32,7 +32,7 @@
  *    It corrects the answerer's header, which called theirs random version 4 identifiers.
  *
  * **Sources checked first.** The own set brief and the lab's `6.7-preflight.md`; `answering-a-sync.md` and
- * `api/engine.md`; `touch-confighash.test.ts`, `touch-second-sync.test.ts` and `touch-first-sync.test.ts`; the
+ * `api/engine.md`; `touch-confighash.test.ts` and `touch-answer-rule-runs.test.ts` in `packages/remote/test/touch/`; the
  * engine's `proxy/sync.lua` `syncResponseCallback` and `core/resourcemanager.lua` in the lab's decompiled
  * source. Logitech's client was not consulted beyond its recorded tags: what is checked is ours.
  *

@@ -23,7 +23,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry: the names that exist at run time. */
 const VALUES = [
-  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'CODE_LEARNED', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
+  'ACTIVITY_ROLE_NAMES', 'ACTIVITY_START_SCREENS', 'ACTIVITY_TYPES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'CODE_LEARNED', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
   'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'LEARNED_CLOSING_PAUSE_US', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
   'ResourceError', 'SCREEN_COLOUR_KEYS', 'SCREEN_SIZES', 'SCREEN_SYMBOL_KEYS', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
@@ -41,7 +41,7 @@ const VALUES = [
 
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
-  'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'Adapted', 'AdaptedActivityPart',
+  'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'ActivityTypeName', 'Adapted', 'AdaptedActivityPart',
   'AdaptedDevicePart', 'AdaptedIds', 'AdaptedLeft', 'AdaptedWhy', 'AnyFamily',
   'ArchiveManifest', 'ArchiveProtocol', 'BenchModelKey', 'BuildSources', 'Built', 'CarriedDevice', 'CatalogueCommand', 'CatalogueDevice', 'CatalogueManufacturer',
   'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'CutName', 'CutNamePlace', 'Device', 'DeviceCache', 'DeviceChannelTuning',
@@ -53,8 +53,8 @@ const TYPES = [
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Proof', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',
   'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeCopiedFrom', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower', 'RecipeDeviceScreenItem',
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
-  'RecipeSending', 'RecipeSequence', 'RecipeSetting', 'RecipeSubscreen', 'RecipeSubscreenEntry', 'RecipeTarget',
-  'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
+  'RecipeSending', 'RecipeSendingValue', 'RecipeSequence', 'RecipeSetting', 'RecipeSubscreen', 'RecipeSubscreenEntry', 'RecipeTarget',
+  'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'SendingRange', 'StatedCode', 'StatedProtocol',
   'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverActivityStep', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice', 'TakeoverDocuments',
   'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount', 'Untranslated',
 ];

@@ -964,7 +964,7 @@ describe('the recovery tier, behind HARMONY_TOUCH_RECOVERY', () => {
   });
 
   it('sends each recovery request in the provisioning read\'s shape with the flag, one line each', () => {
-    proves(71, ['harmony-touch'], ['packages/usb/test/touch/touch-first-sync.test.ts', 'docs/test-notes/harmony-touch.md']);
+    proves(71, ['harmony-touch'], ['packages/remote/test/touch/touch-confighash.test.ts', 'docs/test-notes/harmony-touch.md']);
     const output = withEnv(RECOVERY_FLAGS, `
       const results = {};
       for (const line of rails.TOUCH_RECOVERY_REQUESTS) {

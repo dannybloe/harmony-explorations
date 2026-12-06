@@ -57,12 +57,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { durationsAgree } from '@freeharmony-sdk/base/agreement';
 import { captureNumbers } from '@freeharmony-sdk/config/node';
 import { skipWithoutLab } from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
-  AGREE_SHARE,
-  AGREE_US,
   capturesAgree,
   firstFrame,
   keptOf,
@@ -293,7 +292,7 @@ test('the control: the kept captures of one key agree, and of two keys differ, t
         const x = muteFrame[at]!;
         const y = channelUpFrame[at]!;
 
-        return Math.abs(x - y) > Math.max(AGREE_SHARE * Math.min(x, y), AGREE_US);
+        return !durationsAgree(x, y);
 
       });
 

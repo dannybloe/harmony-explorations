@@ -35,7 +35,7 @@
  * not read for this.
  *
  * **Sources checked first**: the reference page above and its firmware reading, `FIRMWARE_SETTINGS`, and the test that
- * already reads these two documents' shape, `packages/usb/test/touch/touch-favourites.test.ts`.
+ * already reads these two documents' rows, `touch-reader-favourites.test.ts` beside this file.
  *
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's templates
  * file it under 18. One account, so one sample of what Logitech's service writes for an account: another region or a

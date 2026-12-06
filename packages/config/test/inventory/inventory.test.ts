@@ -2920,16 +2920,59 @@ test('the config carries the delay the account is set to and not the one it came
     // the data rather than invented: `PowerFeature` states both the current delay and the default
     // Logitech's database gave the device, and on two of these four they differ, because their owner
     // has tuned them. The configuration takes the **current** one both times. Section 235.
-    const features = JSON.parse(readFileSync(
-      join(LAB!, 'work', 'myharmony', 'responses-account2', 'GetUserFeatures_20260831.json'), 'utf8')) as
-      { GetUserFeaturesResult: { Value: { PowerOnDelay?: number; DefaultPowerOnDelay?: number }[] }[] };
+    //
+    // **The configuration's side is read by the inventory reader**, `deviceDelays`, and held against both
+    // figures of the account record per device, joined by the name the configuration carries as in the
+    // test above. Where the two figures differ, the reader's delay has to be the current one and not the
+    // default, which is the claim; counting the differing pairs in the record alone, as this did before,
+    // said something about the capture and nothing about the configuration.
+    const at = (file: string): unknown => JSON.parse(readFileSync(
+      join(LAB!, 'work', 'myharmony', 'responses-account2', file), 'utf8'));
+    const listed = (at('GetDevicesInAccount_20260831.json') as
+      { GetDevicesInAccountResult: { Id: { Value: number }; Name: string }[] })
+      .GetDevicesInAccountResult;
+    const features = at('GetUserFeatures_20260831.json') as {
+      GetUserFeaturesResult: {
+        Key: { Value: number } | number;
+        Value: { PowerOnDelay?: number; DefaultPowerOnDelay?: number }[];
+      }[];
+    };
+    const stated = new Map<string, { current: number; byDefault: number | undefined }>();
     let differing = 0;
     for (const pair of features.GetUserFeaturesResult) {
+      const key = typeof pair.Key === 'number' ? pair.Key : pair.Key.Value;
       const power = pair.Value.find((one) => one.PowerOnDelay !== undefined);
-      if (power === undefined) continue;
+      const device = listed.find((one) => one.Id.Value === key);
+      if (power?.PowerOnDelay === undefined || device === undefined) continue;
       if (power.PowerOnDelay !== power.DefaultPowerOnDelay) differing += 1;
+
+      stated.set(device.Name, {
+        current: power.PowerOnDelay,
+        byDefault: power.DefaultPowerOnDelay,
+      });
     }
     assert.equal(differing, 2, 'two of the ten are tuned away from their catalogue default');
+
+    const c = parse(load('one_spare_myharmony') as Uint8Array);
+    const tuned: [number, number | undefined][] = [];
+    let checked = 0;
+    for (const row of deviceDelays(c)) {
+      const theirs = stated.get(row.name);
+      assert.notEqual(theirs, undefined, `${row.name}: not on the account`);
+      assert.equal(row.powerOn * 100, theirs!.current, `${row.name}: the current delay`);
+      checked += 1;
+      if (theirs!.current === theirs!.byDefault) continue;
+
+      // The wrong answer, present in the data: the catalogue's default for this device.
+      assert.notEqual(row.powerOn * 100, theirs!.byDefault, `${row.name}: the default it came with`);
+      tuned.push([row.powerOn * 100, theirs!.byDefault]);
+    }
+    assert.equal(checked, 4, 'the four devices of the configuration that have a power on delay');
+
+    // Both tuned devices of the account are in this configuration, one raised and one lowered, so the
+    // reader is held to the current figure from either side of the default: what the configuration
+    // carries, in milliseconds, beside the default it did not take.
+    assert.deepEqual(tuned, [[6000, 2000], [5000, 10000]]);
   });
 
 /**

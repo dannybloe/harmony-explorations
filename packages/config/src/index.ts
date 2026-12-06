@@ -158,11 +158,13 @@ export type {
   RecipeScreenCommand,
   RecipeScreenItem,
   RecipeSending,
+  RecipeSendingValue,
   RecipeSequence,
   RecipeSetting,
   RecipeSubscreen,
   RecipeSubscreenEntry,
   RecipeTarget,
+  SendingRange,
 } from './recipe/recipe.ts';
 // The document toolkit: everything an application does to one remote's setup, as functions on the recipe that
 // each return a new one, the questions it asks one, and the check that lists every problem without building. One
@@ -226,6 +228,12 @@ export type {
 } from './catalogue/search.ts';
 export { ACTIVITY_ROLE_NAMES } from './compose/activityroles.ts';
 export type { ActivityRoleName } from './compose/activityroles.ts';
+// The words a document takes for an activity's type and for the screen it opens on, each a list an application
+// offers a choice from: the types are every model's, and the screens are those of the models that have a choice of
+// them, the Harmony Touch's so far.
+export { ACTIVITY_TYPES } from './recipe/activitytypes.ts';
+export type { ActivityTypeName } from './recipe/activitytypes.ts';
+export { ACTIVITY_START_SCREENS } from './families/harmony-touch/compose.ts';
 export { chooseByModel, familyKind, familyOfModel, modelName, NoFamilyError } from './families/registry.ts';
 export type { AnyFamily, ModelChoice, ModelNamed } from './families/registry.ts';
 export type { DocumentFamily, DocumentTypes } from './families/document.ts';

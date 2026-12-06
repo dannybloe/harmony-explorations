@@ -4,7 +4,7 @@ models, decision 33. The Python half of `packages/testkit/src/proof.ts`, whose d
 In short: called as the first statement of the test method whose body shows the requirement, with literal arguments
 only, because `packages/config/bin/requirements.ts` reads the call off the source and never runs a test:
 
-    proves(71, ['harmony-touch'], ['packages/usb/test/touch/touch-first-sync.test.ts'])
+    proves(71, ['harmony-touch'], ['packages/remote/test/touch/touch-confighash.test.ts'])
 
 the requirement's number, the keys of the bench models it is proven for or `'every'`, and where the requirement
 shows on a remote, the bench record: a bench test or a passage of `docs/test-notes/` by its heading's anchor. Each

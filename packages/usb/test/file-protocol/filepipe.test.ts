@@ -612,6 +612,54 @@ describe('how far a read of a file is', () => {
     assert.deepEqual(await progressOf(remoteHolding(new Uint8Array(0))), []);
   });
 
+  it('asks for as many packets a request as the caller names, and reads the same bytes in more or fewer pieces', async () => {
+    // `FileReadOptions.packetsPerRequest`: an application that wants its progress told more often than every
+    // 1984 bytes, or a slow link's requests kept short, names a smaller count. The file is the same whatever the
+    // count; what moves is how many requests are sent, the count each one states, and how often progress is told.
+    // 1000 bytes of a pattern, so that pieces joined out of order would show: 16 packets of 62 and one of 8.
+    const file = stored(1000);
+    for (let at = 8; at < 1000; at += 1) file[at] = (at * 7 + 3) & 0xff;
+
+    const read = async (packetsPerRequest: number | undefined) => {
+      const remote = remoteHolding(file);
+      const told: string[] = [];
+      const options = packetsPerRequest === undefined
+        ? { onProgress: (at: { done: number; total: number }) => told.push(`${at.done}/${at.total}`) }
+        : { packetsPerRequest, onProgress: (at: { done: number; total: number }) => told.push(`${at.done}/${at.total}`) };
+      const bytes = await readFile(guardFileProtocol(remote), '/cfg/usercfg', options);
+      // Byte 7 of a read request is the count of packets it asks for, after the handle at byte 5.
+      const asked = remote.sent.filter((r) => r[0] === FILE_SERVICE && r[1] === FILE_READ).map((r) => r[7]);
+      return { bytes, asked, told };
+    };
+
+    // Unnamed, a request asks for 32 packets, so the 17 the file takes arrive on one request.
+    const plain = await read(undefined);
+    assert.deepEqual(plain.asked, [32]);
+    assert.deepEqual(plain.told, ['1000/1000']);
+    assert.deepEqual([...plain.bytes], [...file.subarray(0, 1000)]);
+
+    // Four packets a request: four full requests of 248 bytes and a fifth that brings the last 8 and the end.
+    const four = await read(4);
+    assert.deepEqual(four.asked, [4, 4, 4, 4, 4]);
+    assert.deepEqual(four.told, ['248/1000', '496/1000', '744/1000', '992/1000', '1000/1000']);
+    assert.deepEqual([...four.bytes], [...plain.bytes]);
+
+    // One packet a request: a request a packet, 17 of them, and the size reached ends the read with no end packet.
+    const one = await read(1);
+    assert.deepEqual(one.asked, Array.from({ length: 17 }, () => 1));
+    assert.equal(one.told.length, 17);
+    assert.deepEqual([one.told[0], one.told[15], one.told[16]], ['62/1000', '992/1000', '1000/1000']);
+    assert.deepEqual([...one.bytes], [...plain.bytes]);
+
+    // More than the default, up to the 255 a byte can state: one request, stating the count named.
+    for (const many of [64, 255]) {
+      const wide = await read(many);
+      assert.deepEqual(wide.asked, [many]);
+      assert.deepEqual(wide.told, ['1000/1000']);
+      assert.deepEqual([...wide.bytes], [...plain.bytes]);
+    }
+  });
+
   it('never tells more than the stated size, where the last packet is padded past it', async () => {
     // The padded packet of a Harmony Touch, section 201: five bytes stated, twelve claimed by the packet.
     const header = reply(FILE_READ);

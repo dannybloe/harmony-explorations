@@ -3,7 +3,12 @@
  * each that differs from the document, `SyncOutcome.savedDelays`; the toolkit takes them into the document in one call,
  * `recipe.takeSavedDelays`.
  *
- * **What is claimed**, on a pretend Harmony 650 holding saved delays as the remote's own store holds them: a delay saved
+ * **What is claimed**, on a pretend remote of each of the four models that keep such a store, the Harmony 600, 650, 665
+ * and 700, each synced its own test setup and its own empty setup. **The Harmony 650 is synced its test setup whole,
+ * and the other three theirs cut to the one or two devices a claim is about and no activity**: a sync of a whole test
+ * setup builds for half a minute and one of a single device for two seconds, and no claim here is about a setup's
+ * size, so every claim runs on all four on every step. Holding saved delays as the remote's own store holds them: a
+ * delay saved
  * under the key of the document's first device, which the new configuration reads back, is reported by that device as
  * kept, with the document's value beside it; a delay under a key no device of the document is saved under is reported
  * under its key as swept, in a sentence saying the remote erases it at its next start; after the committed sync the
@@ -17,9 +22,15 @@
  * `reference/architectures/harmony-600-650-700/compiler.md`. **The control**: a remote
  * with nothing saved reports nothing found, and a Harmony One, which keeps no store, reports nothing at all.
  *
+ * **And through the write's own read**: an attached stand in that answers each setting of its store, as a remote on the
+ * cable does, synced its model's empty setup in a dry run, reports what it holds as the pretend remote does, on each of
+ * the four models and in the shape of the build each runs; on a build whose store nobody read the outcome carries the
+ * reason and nothing found. A pretend remote is handed its delays whole, so without this nothing ran a sync over the
+ * read that fetches them.
+ *
  * **What is not claimed.** Anything about a remote: the pretend remote holds what it is given in memory, and the read
- * of a real remote's store is the write's, `writeConfiguration`'s `onSavedDelays`, whose shape per build is
- * `packages/usb/test/transport/settings.test.ts`'s.
+ * of a real remote's store is the write's, `writeConfiguration`'s `onSavedDelays`, run over a stand in that answers
+ * each setting in `write-observers.test.ts`, whose shape per build is `packages/usb/test/transport/settings.test.ts`'s.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,13 +40,50 @@ import { recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import type { StoredDelay } from '@freeharmony-sdk/config/build';
 
 import { pretendRemote, syncDocument, type PretendRemote, type SyncRequest } from '../../src/write.ts';
+import { runSync } from './sync-attached-run.ts';
 
 const H650 = { name: 'Harmony 650' };
+
+/**
+ * The four models that keep a store of saved delays, each with the pretend remote's model, the reference of its test
+ * setup, whose first device is the LG TV under key 1 on every one and which holds the KPN, and the reference of its
+ * empty setup. The Harmony 600's references are its European printing's, which is the same remote under another name.
+ */
+const KEEPING_A_STORE: readonly (readonly [{ readonly name: string }, string, string])[] = [
+  [{ name: 'Harmony 600' }, 'h600-five', 'h600-empty'],
+  [H650, 'h650-test', 'h650-empty'],
+  [{ name: 'Harmony 665' }, 'h665-test', 'h665-empty'],
+  [{ name: 'Harmony 700' }, 'h700-test-bright', 'h700-empty'],
+];
+
+/** The three beside the Harmony 650, each synced its test setup cut to the devices a claim needs. */
+const BESIDE_THE_650 = KEEPING_A_STORE.filter((one) => one[0] !== H650);
 
 /** A reference's document, opened by the toolkit so its devices carry ids. */
 function opened(name: string): Recipe {
   const file = new URL(`../../../config/test/references/${name}.json`, import.meta.url);
   return recipe.open(JSON.parse(readFileSync(file, 'utf8')));
+}
+
+/**
+ * A reference's document cut to the devices named, in its own order, with no activity and no favourite channels:
+ * the devices keep the codes, the timing and the place among the devices that the whole setup gives them, so the
+ * first is saved under key 1 as there, and a sync of it builds in a fraction of the whole setup's time.
+ */
+function cutTo(name: string, ...devices: string[]): Recipe {
+
+  const file = new URL(`../../../config/test/references/${name}.json`, import.meta.url);
+  const whole = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown> & { devices: { name: string }[] };
+  const cut: Record<string, unknown> = {
+    ...whole,
+    devices: whole.devices.filter((one) => devices.includes(one.name)),
+    activities: [],
+  };
+
+  delete cut['favourites'];
+
+  return recipe.open(cut);
+
 }
 
 /** A sync of `document` to `remote`, committed or a dry run, at one moment. */
@@ -74,16 +122,31 @@ const SAVED: readonly StoredDelay[] = [
 ];
 
 test('a sync reports a saved delay a device reads back as kept, one under no device as swept, and the toolkit takes the kept one in', async () => {
+  await keptSweptAndTaken(H650, opened('h650-test'));
+});
 
-  const document = opened('h650-test');
+test('the same on a pretend Harmony 600, 665 and 700, each on its test setup cut to the LG TV: kept, swept, taken in and synced again with nothing to report', async () => {
+
+  assert.equal(KEEPING_A_STORE.length, 4);
+  assert.deepEqual(BESIDE_THE_650.map((one) => one[0].name), ['Harmony 600', 'Harmony 665', 'Harmony 700']);
+
+  for (const [model, setup] of BESIDE_THE_650) {
+    await keptSweptAndTaken(model, cutTo(setup, 'LG TV'));
+  }
+
+});
+
+/** The claim of the tests above on one model's pretend remote and a setup whose first device is the LG TV. */
+async function keptSweptAndTaken(model: { readonly name: string }, document: Recipe): Promise<void> {
+
   const remote = pretendRemote({
-    model: H650,
+    model,
     savedDelays: SAVED,
   });
   const first = await synced(document, remote);
-  assert.equal(first.outcome.result, 'written', first.outcome.message);
+  assert.equal(first.outcome.result, 'written', `${model.name}: ${first.outcome.message}`);
   const report = first.outcome.savedDelays;
-  assert.ok(report !== undefined && 'found' in report);
+  assert.ok(report !== undefined && 'found' in report, `${model.name}: the store was read`);
   assert.deepEqual(report.found.map((one) => ({ ...one, documentMs: undefined })), [
     {
       key: 1,
@@ -113,16 +176,28 @@ test('a sync reports a saved delay a device reads back as kept, one under no dev
   assert.equal(taken.document.devices[0]!.timing?.powerOnDelay, 44900);
   const second = await synced(taken.document, remote);
   assert.equal(second.outcome.result, 'written', second.outcome.message);
-  assert.deepEqual(second.outcome.savedDelays, { found: [] });
+  assert.deepEqual(second.outcome.savedDelays, { found: [] }, model.name);
+
+}
+
+test('a delay saved under the identifier the remote\'s earlier setup gave a device is named by the document\'s device, and swept', async () => {
+  await namedByItsFormerIdentifier(H650, opened('h650-test'));
+});
+
+test('the same on a pretend Harmony 600, 665 and 700, each on its test setup cut to the LG TV and the KPN: named by the KPN, and swept', async () => {
+
+  for (const [model, setup] of BESIDE_THE_650) {
+    await namedByItsFormerIdentifier(model, cutTo(setup, 'LG TV', 'KPN'));
+  }
 
 });
 
-test('a delay saved under the identifier the remote\'s earlier setup gave a device is named by the document\'s device, and swept', async () => {
+/** The claim of the tests above on one model's pretend remote and a setup that holds the KPN. */
+async function namedByItsFormerIdentifier(model: { readonly name: string }, document: Recipe): Promise<void> {
 
-  const document = opened('h650-test');
   const kpn = document.devices.find((one) => one.name === 'KPN')!;
   const remote = pretendRemote({
-    model: H650,
+    model,
     savedDelays: [{ key: 8301, delay: 'power on', tenths: 30 }],
   });
   const { outcome } = await synced(document, remote, {
@@ -136,24 +211,44 @@ test('a delay saved under the identifier the remote\'s earlier setup gave a devi
   assert.match(report.message ?? '', /the KPN's power on delay of 3\.0 s saved on the remote under its earlier setup/i);
 
   // Without the identifier the same value is reported under its key alone.
-  const bare = await synced(document, pretendRemote({ model: H650, savedDelays: [{ key: 8301, delay: 'power on', tenths: 30 }] }), { commit: false });
+  const bare = await synced(document, pretendRemote({ model, savedDelays: [{ key: 8301, delay: 'power on', tenths: 30 }] }), { commit: false });
   const plain = bare.outcome.savedDelays;
   assert.ok(plain !== undefined && 'found' in plain);
-  assert.deepEqual(plain.found.map((one) => [one.key, one.device, one.fate]), [[8301, undefined, 'swept']]);
+  assert.deepEqual(plain.found.map((one) => [one.key, one.device, one.fate]), [[8301, undefined, 'swept']], model.name);
+
+}
+
+test('the empty setup sweeps nothing: every saved delay is reported as left, and the remote still holds them after the sync', async () => {
+  await leftByTheEmptySetup(H650, 'h650-empty', opened('h650-test'));
+});
+
+test('the same on a pretend Harmony 600, 665 and 700: left by the empty setup twice over, and taken up again by its test setup cut to the LG TV', async () => {
+
+  for (const [model, setup, empty] of BESIDE_THE_650) {
+    await leftByTheEmptySetup(model, empty, cutTo(setup, 'LG TV'));
+  }
 
 });
 
-test('the empty setup sweeps nothing: every saved delay is reported as left, and the remote still holds them after the sync', async () => {
+/**
+ * The claim of the tests above on one model's pretend remote and its empty setup, synced twice, and then a setup
+ * whose first device is the LG TV synced to the same remote.
+ */
+async function leftByTheEmptySetup(
+  model: { readonly name: string },
+  empty: string,
+  later: Recipe,
+): Promise<void> {
 
-  const document = opened('h650-empty');
+  const document = opened(empty);
   const remote = pretendRemote({
-    model: H650,
+    model,
     savedDelays: SAVED,
   });
   const first = await synced(document, remote);
-  assert.equal(first.outcome.result, 'written', first.outcome.message);
+  assert.equal(first.outcome.result, 'written', `${model.name}: ${first.outcome.message}`);
   const report = first.outcome.savedDelays;
-  assert.ok(report !== undefined && 'found' in report);
+  assert.ok(report !== undefined && 'found' in report, `${model.name}: the store was read`);
   assert.deepEqual(report.found.map((one) => [one.key, one.delay, one.device, one.fate]), [
     [1, 'power on', undefined, 'left'],
     [99, 'inter device', undefined, 'left'],
@@ -167,12 +262,12 @@ test('the empty setup sweeps nothing: every saved delay is reported as left, and
   assert.deepEqual(second.outcome.savedDelays, report);
 
   // And a setup whose device reads key 1 back takes the saved value up again, which wins at its every start.
-  const later = await synced(opened('h650-test'), remote);
-  const taken = later.outcome.savedDelays;
+  const afterwards = await synced(later, remote);
+  const taken = afterwards.outcome.savedDelays;
   assert.ok(taken !== undefined && 'found' in taken);
-  assert.deepEqual(taken.found.map((one) => [one.key, one.fate]), [[1, 'kept'], [99, 'swept']]);
+  assert.deepEqual(taken.found.map((one) => [one.key, one.fate]), [[1, 'kept'], [99, 'swept']], model.name);
 
-});
+}
 
 test('the control: a remote with nothing saved reports nothing found, and a Harmony One, which keeps no store, reports nothing', async () => {
 
@@ -180,8 +275,74 @@ test('the control: a remote with nothing saved reports nothing found, and a Harm
   assert.equal(empty.outcome.result, 'written', empty.outcome.message);
   assert.deepEqual(empty.outcome.savedDelays, { found: [] });
 
+  // The other three, each on its empty setup, which is quick to build: read, and nothing found.
+  for (const [model, , emptySetup] of BESIDE_THE_650) {
+    const nothing = await synced(opened(emptySetup), pretendRemote({ model }));
+    assert.equal(nothing.outcome.result, 'written', `${model.name}: ${nothing.outcome.message}`);
+    assert.deepEqual(nothing.outcome.savedDelays, { found: [] }, model.name);
+  }
+
   const one = await synced(opened('one-empty'), pretendRemote({ model: { name: 'Harmony One' } }));
   assert.equal(one.outcome.result, 'written', one.outcome.message);
   assert.equal(one.outcome.savedDelays, undefined);
+
+});
+
+/**
+ * A store with two delays saved, by setting: key 3600 with 20 tenths of a second in settings `0x08` to `0x0B`, a
+ * power on slot on every build, and key 3622 with 15 in `0x1C` to `0x1F`, an inter device slot on a 0.2 build, whose
+ * inter device table starts at `0x18`, and a power on slot on 0.5 and 2.8, whose power on table runs to `0x1F`.
+ */
+const STORE: Readonly<Record<number, number>> = {
+  0x08: 0x0e, 0x09: 0x10, 0x0a: 0x00, 0x0b: 20,
+  0x1c: 0x0e, 0x1d: 0x26, 0x1e: 0x00, 0x1f: 15,
+};
+
+test('a sync of an attached stand in reads the store setting by setting and reports what it holds, in the shape of the build each of the four models runs', async () => {
+
+  // Which table the second delay is in, by the build the stand in of each model states.
+  const second = {
+    'Harmony 600': 'inter device',
+    'Harmony 650': 'inter device',
+    'Harmony 665': 'power on',
+    'Harmony 700': 'power on',
+  } as const;
+
+  for (const model of ['Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700'] as const) {
+    const run = await runSync({ model, settings: STORE });
+
+    assert.equal(run.outcome.result, 'dry-run', `${model}: ${run.outcome.message}`);
+    assert.equal(run.calls.includes('readSetting'), true, `${model}: the store was read off the remote`);
+
+    const report = run.outcome.savedDelays;
+
+    assert.ok(report !== undefined && 'found' in report, `${model}: the store was read`);
+
+    // The empty setup reads neither key back and sweeps nothing, so both are left.
+    assert.deepEqual(report.found.map((one) => [one.key, one.delay, one.savedMs, one.device, one.fate]), [
+      [3600, 'power on', 2000, undefined, 'left'],
+      [3622, second[model], 1500, undefined, 'left'],
+    ], model);
+    assert.equal(run.lines.filter((line) => line.includes('saved on the remote:')).length, 1, model);
+  }
+
+});
+
+test('the control for the read: the same stand in with an erased store reports nothing found, and on a build whose store nobody read, the reason', async () => {
+
+  const erased = await runSync({ model: 'Harmony 700' });
+
+  assert.deepEqual(erased.outcome.savedDelays, { found: [] });
+  assert.equal(erased.calls.includes('readSetting'), true);
+
+  // A Harmony 700 on 2.5: its tables are not read, so no setting is asked and the outcome says why.
+  const unread = await runSync({ model: 'Harmony 700', firmware: 0x25, settings: STORE });
+  const report = unread.outcome.savedDelays;
+
+  assert.equal(unread.outcome.result, 'dry-run', unread.outcome.message);
+  assert.ok(report !== undefined && 'notRead' in report, 'the reason, and nothing found');
+  // The store reader's own sentence, which names the build.
+  assert.match(report.notRead, /this remote runs 2\.5/);
+  assert.equal(unread.calls.includes('readSetting'), false);
 
 });

@@ -1963,7 +1963,7 @@ export const TOUCH_REQUEST_DOOR: boolean = process.env['HARMONY_TOUCH_REQUESTS']
 
 /**
  * The one path the request channel opens, for writing a line and then for reading its answer. Every step
- * of a recorded sync is a session on it, `packages/usb/test/touch/touch-sync.test.ts`, and nothing else is
+ * of a recorded sync is a session on it, `packages/usb/test/touch/touch-recording-decoder.test.ts`, and nothing else is
  * opened for writing by this rail or let through for it by the transport, whatever the flags.
  */
 export const TOUCH_REQUEST_PATH = '/sys/hlapi';
@@ -1976,7 +1976,7 @@ export const TOUCH_REQUEST_PATH = '/sys/hlapi';
  *
  * * **the provisioning information**, `setup.account` given the verb `getprovisioninfo`: the account and
  *   remote numbers and the mode. Logitech's client sent it in both recorded syncs down, in this spelling,
- *   `touch-sync.test.ts`; read in the firmware as a read, `api/setup.md`.
+ *   `touch-recording-decoder.test.ts`; read in the firmware as a read, `api/setup.md`.
  * * **`harmony.engine?getconfighash`**: the entity tags of the stored activity, device and protocol lists
  *   and the context, `api/engine.md`. **Never sent by anybody**: Logitech's client does not use it, so
  *   this spelling is the long form the dispatcher's rule makes of it, the area and command after the
@@ -1990,8 +1990,8 @@ export const TOUCH_READ_REQUESTS: readonly string[] = [
 
 /**
  * The requests a sync makes, each of which changes something on the remote, so they are a tier of their
- * own. All four are in the recorded syncs in this exact spelling, `touch-sync.test.ts` and
- * `touch-sync-both-ways.test.ts`, and `answering-a-sync.md`'s table says what each does:
+ * own. All four are in the recorded syncs in this exact spelling,
+ * `touch-recording-decoder.test.ts`, and `answering-a-sync.md`'s table says what each does:
  *
  * * **hand the remote's own changes up**, `setup.syncremotechanges`: copies the set aside and queues
  *   what changed on the remote, so that the next step does not discard it

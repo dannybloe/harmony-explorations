@@ -21,6 +21,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -80,6 +81,75 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: [{ firmware: '2.8', flash: '15:1C' }] },
       'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: [{ firmware: '0.5', flash: '15:1C' }] },
     });
+  });
+
+  it('the script hands every unit of the list its own region reads, each list from the reads its first write was compared against, read as the script\'s text since a script exports nothing', () => {
+    // **Why this is text and the two tests above are values.** The units and the models are the library's and are
+    // held above as the objects an application gets. Which lab reads are each unit's own content is the one table
+    // the script keeps, `REGIONS` in `bin/write-config.ts`, and a script cannot be imported: it runs on import and
+    // would claim a remote. So the table is read as text, and held to the library's list by value where it can be:
+    // the labels it names are `CONFIG_WRITE_UNITS`'s keys, in the library's order, each with a list of its own.
+    // This stood in the USB package's rehearsal test beside regular expressions over the library's own source,
+    // which the two tests above and the refusals below hold by running the library instead.
+    const script = readFileSync(
+      fileURLToPath(new URL('../../bin/write-config.ts', import.meta.url)),
+      'utf8',
+    );
+
+    const table = /const REGIONS: Readonly<Record<ConfigWriteUnitLabel, ReadonlySet<string>>> = \{\n([^}]*)\};/.exec(script);
+
+    assert.ok(table, 'the script keeps one table of region reads, typed by the library\'s labels');
+
+    const rows = [...table[1]!.matchAll(/^ {2}(\w+): (\w+),$/gm)].map((row) => ({
+      label: row[1]!,
+      list: row[2]!,
+    }));
+
+    assert.deepEqual(rows.map((row) => row.label), Object.keys(CONFIG_WRITE_UNITS));
+    assert.equal(new Set(rows.map((row) => row.list)).size, 7, 'seven units, seven lists, none shared');
+
+    // The names each list opens with, in the order they were added. A write appends the read it leaves behind, so
+    // a list is held from its start and never to its end: the start is what a unit's first write was compared
+    // against, the read taken straight after its one block went back unchanged, and for the two 885s and the 665
+    // the region reads taken before anything was written to them.
+    const opens = (list: string): string[] => {
+
+      const body = new RegExp(`const ${list} = new Set(?:<string>)?\\(\\[([^\\]]*)\\]\\);`).exec(script);
+
+      assert.ok(body, `${list} is a set of names written out in the script`);
+
+      // Comment lines between the names say what each read is, so they are dropped before the names are taken.
+      return body[1]!
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('//'))
+        .flatMap((line) => [...line.matchAll(/'(\w+)'/g)])
+        .map((name) => name[1]!)
+        .slice(0, 2);
+
+    };
+
+    const opening = Object.fromEntries(rows.map((row) => [row.label, opens(row.list)]));
+
+    assert.deepEqual(
+      {
+        h600: opening.h600,
+        h700: opening.h700,
+        h665: opening.h665,
+        h885_a: opening.h885_a,
+        h885_b: opening.h885_b,
+      },
+      {
+        h600: ['h600_after_rehearsal_region', 'h600_kpn45_region'],
+        h700: ['h700_after_rehearsal_region', 'h700_delay90_region'],
+        h665: ['h665_config_region', 'h665_combined_on'],
+        h885_a: ['h885_a_region', 'h885_a_region_2'],
+        h885_b: ['h885_b_region', 'h885_b_region_2'],
+      },
+    );
+
+    // The 665's list is those two and no third, the one list held to its end: its configuration region before
+    // anything was written to it, and the region under our combined bench document.
+    assert.match(script, /const H665_DUMPS = new Set<string>\(\['h665_config_region', 'h665_combined_on'\]\);/);
   });
 
   it('refuses a label outside the list before it stamps, checks or opens anything', skipUnless(ONE), async () => {

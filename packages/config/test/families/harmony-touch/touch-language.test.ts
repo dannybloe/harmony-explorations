@@ -171,7 +171,7 @@ test('the Touch offers the twelve languages of its screens written in Latin lett
 
     assert.deepEqual(languageProblems(opened), [
       `error not-on-this-model a Harmony Touch does not take the language ${code}: the languages a document states are ${offered}`,
-      'error not-on-this-model the document states the remote\'s language, which the Harmony Touch\'s build does not read yet',
+      'error not-built the document states the remote\'s language, which the Harmony Touch\'s build does not read yet',
     ]);
   }
 

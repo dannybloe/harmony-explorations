@@ -110,8 +110,11 @@ const progress = (words: readonly string[], phase: string): string[] => words.fi
 /** The phases entered, in order, without the warnings and the outcome. */
 const phases = (words: readonly string[]): string[] => shape(words).filter((word) => !/^[!=]/.test(word));
 
-/** What an application's user has none of: a switch, a script, a path of this repository or a command line option. */
-const BENCH = /HARMONY_[A-Z_]|\bnode\b|\bbin\/|\.ts\b|\.md\b|(^|\s)--[a-z]/;
+/**
+ * What an application's user has none of: a switch, a script, a path of this repository, a command line option, or the
+ * number of a requirement, which travels as a field and is never part of a sentence.
+ */
+const BENCH = /HARMONY_[A-Z_]|\bnode\b|\bbin\/|\.ts\b|\.md\b|(^|\s)--[a-z]|\bR[0-9]+\b/;
 
 test('a sync to a pretend Harmony One runs its seven phases in order with progress where the write reports any, warns before the write and ends written', async () => {
   const remote = pretendRemote({ model: ONE });
@@ -287,7 +290,9 @@ async function syncKind(model: BenchModel): Promise<SyncKind> {
 
   // Refused in the build, and for the reason that nothing builds for the model: the build's own not built refusal.
   assert.deepEqual(ended.words, ['identify', 'check', 'build', '= refused'], model.name);
-  assert.match(ended.outcome.message!, /^buildFromRecipe for the .* is in the contract and not built yet, requirement R4$/, model.name);
+  assert.match(ended.outcome.message!, /^buildFromRecipe for the .* is not built yet$/, model.name);
+  // The sentence a person is shown names no requirement number, and nothing of the bench.
+  assert.doesNotMatch(ended.outcome.message!, BENCH, model.name);
 
   return { kind: 'nothing builds', asked: document.model };
 

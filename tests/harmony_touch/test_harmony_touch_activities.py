@@ -17,7 +17,7 @@ so this file asserts only what the image shows directly: string constants, numbe
 names per compiled function, read by `prototypes` below, and the screens' own source. The rest of the
 reading is stated here as the argument and carries "Read in the firmware" on the reference page, which is
 `reference/architectures/harmony-touch/activities-and-buttons.md`. What the documents hold is measured in
-`packages/usb/test/touch/touch-activities.test.ts`.
+`packages/config/test/families/harmony-touch/touch-reader-activities.test.ts`.
 
 ## What was read, and what of it this file asserts
 
@@ -57,7 +57,7 @@ reading is stated here as the argument and carries "Read in the firmware" on the
 5. **Both delays an activity or a sequence states are multiplied by 1000 and the power on delay of a role
    is not.** `DelayActivityAction.Duration` and `ButtonDelayAction.Duration` become a wait of `Duration *
    1000`; `NextDevicePowerOnDelay` is passed on as it is. The multiplication is the decompiled reading; the
-   seconds are the measurement of `touch-activities.test.ts`, whose account entered whole seconds. Asserted: the reader's functions that hold
+   seconds are the measurement of `touch-reader-activities.test.ts`, whose account entered whole seconds. Asserted: the reader's functions that hold
    `Duration` and a delay action's name are exactly two, one per name, each holds 1000, and the function
    that holds `NextDevicePowerOnDelay` holds no 1000. A third function holds `Duration`, the device
    list's own infrared actions, and names neither.

@@ -21,34 +21,6 @@ measured hold, `activities-and-buttons.md`, "An activity: what it is made of". T
 and app roles take paths of their own in the engine and the screens that no document measured exercises, so they
 are refused here rather than written.
 
-### `ACTIVITY_START_SCREENS`
-
-```ts
-const ACTIVITY_START_SCREENS = ['Commands', 'Favorites', 'Gesturepad'] as const
-```
-
-The start screens an activity of ours may open on. `Commands` is the command list, the screens' fallback for any
-value whose condition fails, `activities-and-buttons.md`, the table under "An activity: what it is made of".
-`Favorites` and `Gesturepad` were added for the whole test setup, [`setup.ts`](../../../packages/config/src/families/harmony-touch/setup.ts), whose Watch TV opens on its
-favourites and Watch a Blu-ray on its gesture screen: each is written only where what it needs is, the favourites
-only on the tuning default activity with a channel changing role, the gesture screen only on a map with gestures,
-`composeTouchActivity`. The others (Numpad, Trackpad, Nowplaying) each need something of the activity this composer
-does not write, so they are refused until it does.
-
-### `ACTIVITY_TYPES`
-
-```ts
-const ACTIVITY_TYPES = [
-  'NotSpecified', 'WatchTV', 'WatchDvd', 'PlayGame', 'ListenToMusic', 'Custom', 'SurfWeb', 'WatchNetflix', 'MakeVideoCall',
-  'WatchAppleTV', 'WatchRoku', 'PCTV', 'SmartTV', 'WatchFireTV', 'ListenToSonos', 'WatchApp', 'ListenToSpeaker',
-] as const
-```
-
-**Logitech's `ActivityType`, by position**, [`reference/logitech/data-model/model.md`](../../logitech/data-model/model.md): an activity's `Type` is the
-position and its `SuggestedDisplay` the name, on every activity measured, `activities-and-buttons.md`, "An
-activity: what it is made of". The Touch acts on the number (its default picture, the gesture pad's play and
-pause target), and the engine only copies the name into an answer to other clients.
-
 ### `ActivityKey`
 
 ```ts
@@ -266,14 +238,6 @@ given is instructions already made: a call of the start steps' list, and the end
 
 Uses [`ListBody`](#listbody), [`ActivityStartScreen`](#activitystartscreen).
 
-### `ActivityTypeName`
-
-```ts
-type ActivityTypeName = (typeof ACTIVITY_TYPES)[number];
-```
-
-Uses [`ACTIVITY_TYPES`](#activity_types).
-
 ### `ArchiveKeyCode`
 
 ```ts
@@ -378,9 +342,12 @@ interface BuildRefusal {
   readonly code:
     | 'invalid'
     | 'not-on-this-model'
+    | 'not-built'
     | 'over-limit'
     | 'names-not-judged'
     | 'unfinished';
+  /** With `not-built`, the requirement the build waits on, by its number; absent with every other code. */
+  readonly requirement?: number;
   readonly severity?: 'note';
   readonly message: string;
 }
@@ -390,8 +357,12 @@ interface BuildRefusal {
 toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
 long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
 family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
-`invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
-do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
+`invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model cannot do,
+`not-built` for what its build does not do yet, with the requirement that waits, [`requirement`](base.md#requirement), and `over-limit`
+for what is more than the model takes, such as a sequence too large for its action queue. **The two are kept
+apart because an application acts on them differently**: what a model cannot do it never offers on that model, and
+what is not built yet it may offer later, so a family says `not-built` only of what a later build could take, and
+names the requirement so that nobody has to look the number up.
 **A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
 named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
 device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
@@ -1591,6 +1562,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
   /**
+   * **How far each value of `buildsSending` may go on this family's remotes**, `SendingRange`, by the value's name: what
+   * a change of a document refuses a value outside of, saying the range, and what an application reads beforehand
+   * through the registry's `sendingRange`. A family whose records the shared composer builds states that composer's
+   * own, `RECORD_SENDING_RANGES`. Absent, or a value left out, is the reader's floor and no ceiling.
+   */
+  readonly sendingRanges?: SendingRanges;
+  /**
    * **Whether the family's build from a recipe builds a command's code held as pulses**, version 2's
    * `RecipeLearnedCode`: a record of the code's carrier with its runs as its blocks, word for word, the toggled group
    * as the record's second group, built by the shared composer of a catalogue device's records,
@@ -1966,7 +1944,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](config.md#recipesendingvalue), [`SendingRanges`](#sendingranges), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -2581,7 +2559,7 @@ An activity as a person describes it: its name and type, the devices it uses and
 at its start and end, and what its keys and its screen list send. Every device and command is named as the
 documents name it, so the composer can find each and refuse what it cannot.
 
-Uses [`ActivityTypeName`](#activitytypename), [`ACTIVITY_START_SCREENS`](#activity_start_screens), [`OwnActivityDevice`](#ownactivitydevice), [`OwnActivityStep`](#ownactivitystep), [`TouchButtonKey`](#touchbuttonkey), [`OwnActivityKey`](#ownactivitykey), [`OwnActivityEntry`](#ownactivityentry), [`OwnButton`](#ownbutton), [`OwnSequence`](#ownsequence).
+Uses [`ActivityTypeName`](config.md#activitytypename), [`ACTIVITY_START_SCREENS`](config.md#activity_start_screens), [`OwnActivityDevice`](#ownactivitydevice), [`OwnActivityStep`](#ownactivitystep), [`TouchButtonKey`](#touchbuttonkey), [`OwnActivityKey`](#ownactivitykey), [`OwnActivityEntry`](#ownactivityentry), [`OwnButton`](#ownbutton), [`OwnSequence`](#ownsequence).
 
 ### `OwnActivity` (type)
 
@@ -3159,16 +3137,6 @@ map by scan as every map of a compiled configuration is bound; the toolkit and a
 
 Uses [`Container`](config.md#container).
 
-### `RecipeSendingValue`
-
-```ts
-type RecipeSendingValue = keyof RecipeSending;
-```
-
-One of the values of [`RecipeSending`](config.md#recipesending), by its member's name: what a family states it builds, [`Family.buildsSending`](#family).
-
-Uses [`RecipeSending`](config.md#recipesending).
-
 ### `RecipeSources`
 
 ```ts
@@ -3331,6 +3299,16 @@ interface SegmentRef {
 ```
 
 One entry of a [`KeyCode`](config.md#keycode) list: a segment by name, and which of the two lists to find it in.
+
+### `SendingRanges`
+
+```ts
+type SendingRanges = Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
+```
+
+The ranges a family states, by the value's name; a value it builds and states no range for has the reader's floor alone.
+
+Uses [`RecipeSendingValue`](config.md#recipesendingvalue), [`SendingRange`](config.md#sendingrange).
 
 ### `SendList`
 

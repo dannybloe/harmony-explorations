@@ -13,7 +13,7 @@
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { DeviceTiming } from '../catalogue/driving.ts';
 import type { HardKey } from '../compose/devicemode.ts';
-import type { BuildRefusal, Recipe, RecipeScreenCommand, RecipeSendingValue } from '../recipe/recipe.ts';
+import type { BuildRefusal, Recipe, RecipeScreenCommand, RecipeSendingValue, SendingRanges } from '../recipe/recipe.ts';
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityKeyRules, DeviceScreenItem } from '../compose/activityroles.ts';
@@ -667,6 +667,16 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * R89.
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
+  /**
+   * **How far each value of `buildsSending` may go on this family's remotes**, `SendingRange`, by the value's name: what
+   * a change of a document refuses a value outside of, saying the range, and what an application reads beforehand
+   * through the registry's `sendingRange`. A family whose records the shared composer builds states that composer's
+   * own, `RECORD_SENDING_RANGES`. Absent, or a value left out, is the reader's floor and no ceiling.
+   *
+   * @privateRemarks
+   * R89.
+   */
+  readonly sendingRanges?: SendingRanges;
   /**
    * **Whether the family's build from a recipe builds a command's code held as pulses**, version 2's
    * `RecipeLearnedCode`: a record of the code's carrier with its runs as its blocks, word for word, the toggled group

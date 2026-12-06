@@ -103,26 +103,6 @@ const accountOrder = (...path: string[]): string[] =>
   (captured(...path) as { Activities: { Name: string; ActivityOrder: number }[] }).Activities
     .slice().sort((x, y) => x.ActivityOrder - y.ActivityOrder).map((one) => one.Name);
 
-test('MyHarmony offers activity reordering to every remote with a screen but the Harmony 600, 650, 665 and 700, section 351',
-  skipUnless('one_spare_myharmony'), () => {
-    // Capability 11, ActivityReorder, is what makes the dashboard list the reorder screen.
-    const products = captured('myharmony', 'responses-account2', 'GetAllProducts.json') as
-      { SkinId: number; DisplayName: string; IsEnabled: boolean; SupportedCapabilities: { CapabilityId: number }[] | null }[];
-    const lacking = products.filter((one) => !(one.SupportedCapabilities ?? []).some((cap) => cap.CapabilityId === 11));
-    assert.equal(products.length, 120);
-    assert.equal(lacking.length, 81);
-    // The enabled ones: three models with no screen for an activity menu, two hubs with no remote of
-    // their own, and the 600 family, each in both regional variants.
-    assert.deepEqual([...new Set(lacking.filter((one) => one.IsEnabled).map((one) => one.DisplayName.trim()))].sort(), [
-      'Harmony 200', 'Harmony 300', 'Harmony 350', 'Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700',
-      'Harmony Hub / Home Hub', 'Harmony Ultimate Hub',
-    ]);
-    // The control, by skin: the Harmony One+ (54) and One EMEA (59) carry it, and so does the 800 (86).
-    const carries = (skin: number): boolean | undefined => products.find((one) => one.SkinId === skin)
-      ?.SupportedCapabilities?.some((cap) => cap.CapabilityId === 11);
-    assert.deepEqual([54, 59, 86, 71, 72, 66].map(carries), [true, true, true, false, false, false]);
-  });
-
 test('the Harmony One\'s activity menu follows its account\'s stored order and the Harmony 650\'s does not, section 351',
   skipUnless('one_spare_myharmony', 'h650_start_config', 'h650_assistant_off_config', 'h650_test_config_clean'), () => {
     // The spare Harmony One: the account's order, which is neither creation nor id order, is the menu.

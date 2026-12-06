@@ -79,16 +79,18 @@ const costOf = (paths: Paths): object => ({
 test('the reports a sync of the Harmony One\'s reference through its record puts on the cable, on the full path and on the fast one', slow(), () => {
   const { first, again } = syncsOf('Harmony One');
   // The first sync of the reference: fifteen blocks written, the seven past the empty setup read once before their erase.
+  // Both syncs measured again once the One's build carried every activity's own help by default: one more read on the
+  // full path, 368 bytes, each time, and on the fast path the second sync's few blocks hold seven reports fewer.
   assert.deepEqual(costOf(first), {
     erased: [15, 15],
-    full: { sent: 18855, answered: 150864 },
+    full: { sent: 18856, answered: 151232 },
     fast: { sent: 16753, answered: 25715 },
   });
   // The reference again at a later moment: three blocks written.
   assert.deepEqual(costOf(again), {
     erased: [3, 3],
-    full: { sent: 4071, answered: 56184 },
-    fast: { sent: 3330, answered: 3857 },
+    full: { sent: 4072, answered: 56552 },
+    fast: { sent: 3323, answered: 3470 },
   });
 });
 

@@ -126,20 +126,17 @@ test('the corpus spans architectures, so the carrier is not one model', skipWith
  * of this test asserted 27777 was 36 kHz to the hertz and it is 36001, because the generator
  * truncated 27777.78 rather than rounding it. A writer that rounds would emit 27778 and produce a
  * config that differs from Logitech's by one byte per device.
+ *
+ * **The arithmetic is asked of the builder and not worked out here**: `irPeriodFor`, in "a period is
+ * built by truncating, which is what the corpus did" below, is handed each frequency of this table
+ * and has to give its period, with no lab, so a fresh clone is still protected by it. The test after
+ * this table holds the other end, that these periods are ones the corpus carries.
  */
 const CARRIERS: readonly [number, number][] = [
   [40_000, 25_000],
   [38_000, 26_315],
   [36_000, 27_777],
 ];
-
-test('a stored period is the truncated nanosecond period of a round frequency', () => {
-  // No lab needed: this is arithmetic on the numbers the corpus carries, and it is the half of the
-  // claim that a fresh clone should still be protected by.
-  for (const [hertz, periodNs] of CARRIERS) {
-    assert.equal(Math.floor(1e9 / hertz), periodNs, `${hertz} Hz`);
-  }
-});
 
 test('the periods the arithmetic predicts are the ones the corpus carries', skipWithoutLab(), () => {
   const found = new Set<number>();

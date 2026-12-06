@@ -16,7 +16,7 @@
  *   range at both ends and as text, a value outside it at both ends, of another kind and not whole, every row the build
  *   does not write yet and names the model does not have: `setSetting` refuses as `invalid`, not built with the row's
  *   requirement, or not on this model; `check` lists exactly one error at the setting, coded the same, not built being
- *   the check's `not-on-this-model` naming the requirement; and the build refuses with the class an application
+ *   the check's `not-built` carrying the requirement; and the build refuses with the class an application
  *   catches, `ComposeError`, or `NotBuiltError` with the same requirement, and builds exactly where the other two say
  *   nothing.
  * * **A Harmony Touch document may state the least contrast its background colour is judged at**, `BackgroundContrast`,
@@ -298,7 +298,7 @@ test('on a model whose build reads no setting from a document, settings is not b
     const set = recipe.setSetting(document, 'Anything', 3).document;
     assert.equal(set.settings!['Anything'], 3, name);
     const listed = recipe.check(set).filter((one) => one.message.includes('settings'));
-    assert.deepEqual(listed.map((one) => [one.severity, one.code, one.place]), [['error', 'not-on-this-model', { kind: 'document' }]], name);
+    assert.deepEqual(listed.map((one) => [one.severity, one.code, one.requirement, one.place]), [['error', 'not-built', 47, { kind: 'document' }]], name);
   }
   // A model no family serves answers not built from both.
   const h525 = { ...recipe.create({ name: 'Harmony One', skin: 54 }), model: { name: 'Harmony 525' } } as Recipe;
@@ -332,8 +332,13 @@ function checkSays(document: Recipe): Said {
   assert.equal(at.length, 1, JSON.stringify(at));
   const [one] = at;
   assert.equal(one!.severity, 'error');
-  const built = /, R([0-9]+)$/.exec(one!.message);
-  return one!.code === 'not-on-this-model' && built !== null ? `not built R${Number(built[1])}` : one!.code as Said;
+  // Not built is a code of its own and its requirement a field: the sentence names no number to read one out of.
+  assert.doesNotMatch(one!.message, /\bR[0-9]+\b/);
+  if (one!.code === 'not-built') {
+    assert.ok(one!.requirement !== undefined, 'a problem coded not-built carries no requirement');
+    return `not built R${one!.requirement}`;
+  }
+  return one!.code as Said;
 }
 
 /** What the build says of the same document. */

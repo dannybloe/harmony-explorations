@@ -53,6 +53,7 @@ import type {
   DriveStep,
 } from '../catalogue/driving.ts';
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
+import { isActivityType, noSuchActivityType } from './activitytypes.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
 import { colourChannels } from '../support/colour.ts';
@@ -438,6 +439,20 @@ export function catalogueEntryOf(name: string): string {
  * first block, `leadInMs`, the lead in the compiled families' composers already take per command. Every time is in
  * milliseconds. A member left out is what the code and the catalogue state.
  *
+ * **A hold excludes the wait and the pace.** A command held for a time, `holdMs`, is sent once, for that long, and
+ * does not repeat, so it has no wait before a repeat and no pace: `holdMs` beside `heldDelayMs` or `heldPaceMs` on
+ * one command is refused by the reader, so by every change, `recipe.setDeviceCommand` among them, and by
+ * `recipe.open`. Every other pair goes together.
+ *
+ * **How far each value goes.** `copies` is a whole number from 1; each time is a number from 0, and a part of a
+ * microsecond is not stored. Past that the range is the model's, which its family states for each value its build
+ * takes, `SendingRange`: on the Harmony One, 300, 350, 600, 650, 665 and 700 a count goes to 2047 and each time to
+ * 134180 ms, the most the record of one code stores; the Harmony Touch states no ceiling for its hold. A change
+ * refuses a value outside the model's range, saying the range. **Inside the range the code decides**: a hold
+ * shorter than one press of the code, or a wait or a pace no longer than the frames it is counted over, cannot be
+ * built, and that needs the device's definition, so `recipe.check` lists it. Which of the five a model takes at all is
+ * `capabilitiesOf(model).properties.commandTuning`.
+ *
  * **Which builds read which value is told per value by the model's family**, `buildsSending`: a compiled family
  * hands the values it builds to the composer of the device's records, so each lands on every record built from the
  * command, its own, a power step and an input step sending it. How long a held key waits before it repeats and how
@@ -482,6 +497,72 @@ export type RecipeSendingValue = keyof RecipeSending;
 
 /** The values of `RecipeSending`, in the order the reader reads them and a refusal lists them. */
 export const SENDING_VALUES: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
+
+/**
+ * **How far one value of `RecipeSending` may go on a family's remotes**, in the unit a document states it in: a count
+ * for `copies`, milliseconds for every time. `most` is absent where the family states no ceiling. Stated per value by
+ * the family whose build takes the value, `Family.sendingRanges` and `DocumentFamily.sendingRanges`, since the reader
+ * knows no model's limits; the one judgement by it is `sendingRangeRefusal`, which a change and a build both ask, so
+ * neither passes what the other refuses.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export interface SendingRange {
+  readonly least: number;
+  readonly most?: number;
+}
+
+/** The ranges a family states, by the value's name; a value it builds and states no range for has the reader's floor alone. */
+export type SendingRanges = Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
+
+/** What a refusal calls each value of `RecipeSending`, so a person reads "a lead in" and never a member's name. */
+const SENDING_WORDS: Readonly<Record<RecipeSendingValue, string>> = {
+  copies: 'a count',
+  holdMs: 'a hold',
+  heldDelayMs: 'a wait before a held key repeats',
+  heldPaceMs: 'a pace for a held key',
+  leadInMs: 'a lead in',
+};
+
+/**
+ * **Why a tuning is outside what the model takes**, the first value refused, or undefined where every value is
+ * inside: each value `rangeOf` answers a range for is held to it, and the sentence says the range, so a person sees how
+ * far the value may go and not only that this one went too far. A value `rangeOf` answers nothing for is one the
+ * model's build does not take at all, which is another answer, not built, and is not judged here.
+ *
+ * Generic: the ranges are data handed in, and nothing here is true of one remote and not another.
+ *
+ * @privateRemarks
+ * R89; R78.
+ */
+export function sendingRangeRefusal(
+  sending: RecipeSending,
+  rangeOf: (value: RecipeSendingValue) => SendingRange | undefined,
+  model: string,
+): string | undefined {
+
+  for (const value of SENDING_VALUES) {
+
+    const given = sending[value];
+    const range = given === undefined ? undefined : rangeOf(value);
+    if (given === undefined || range === undefined) continue;
+
+    const inside = given >= range.least && (range.most === undefined || given <= range.most);
+    if (inside) continue;
+
+    const unit = value === 'copies' ? '' : ' ms';
+    const span = range.most === undefined
+      ? `from ${range.least}${unit}`
+      : `from ${range.least} to ${range.most}${unit}`;
+
+    return `a ${model} takes ${SENDING_WORDS[value]} ${span}, and ${given}${unit} is given`;
+
+  }
+
+  return undefined;
+
+}
 
 /**
  * One command a person changed, `RecipeDevice.commands`: a code of its own, how it is sent, or both; or, for a command
@@ -750,6 +831,11 @@ export interface StatedField {
   readonly requirement: number | undefined;
   /** The kinds of family whose build reads it, `VERSION_TWO`; empty where none does yet. */
   readonly readBy: readonly BuildKind[];
+  /**
+   * The one command of the device the field is about, where it is about one: its code, a value of how it is sent, or
+   * its being taken away. What a check places its problem by, at the command and not at the whole device.
+   */
+  readonly command?: string;
 }
 
 /** One part of a stated field of version 2: what it is called after its owner's name, what its build waits on, who reads it. */
@@ -759,6 +845,8 @@ export interface VersionTwoPart {
   readonly requirement: number | 'none';
   /** The kinds of family whose build reads this part; absent is none. */
   readonly readBy?: readonly BuildKind[];
+  /** The command of the device this part is about, where it is about one, `StatedField.command`. */
+  readonly command?: string;
 }
 
 /**
@@ -1509,13 +1597,13 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value, model) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
       ...(command.code === undefined ? [] : [
         'learned' in command.code
-          ? { what: `command ${name}'s code held as pulses`, requirement: 19, readBy: learnedReadBy(model) }
-          : { what: `command ${name}'s code`, requirement: 19 },
+          ? { what: `command ${name}'s code held as pulses`, requirement: 19, readBy: learnedReadBy(model), command: name }
+          : { what: `command ${name}'s code`, requirement: 19, command: name },
       ]),
       ...SENDING_VALUES
         .filter((one) => command.sending?.[one] !== undefined)
-        .map((one) => ({ what: `command ${name}'s ${one}`, requirement: 89, readBy: sendingReadBy(model, one) })),
-      ...(command.removed === true ? [{ what: `command ${name}, taken away`, requirement: 19 }] : []),
+        .map((one) => ({ what: `command ${name}'s ${one}`, requirement: 89, readBy: sendingReadBy(model, one), command: name })),
+      ...(command.removed === true ? [{ what: `command ${name}, taken away`, requirement: 19, command: name }] : []),
     ]),
   },
   { owner: 'device', member: 'keys', form: 'double', requirements: [40], parts: doubles() },
@@ -1645,6 +1733,7 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
         out.push({
           field: field.member, owner, where: `${whose} ${part.what}`,
           requirement: part.requirement === 'none' ? undefined : part.requirement, readBy: part.readBy ?? [],
+          ...(part.command === undefined ? {} : { command: part.command }),
         });
       }
     }
@@ -2228,8 +2317,12 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
  * long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
  * family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
- * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
- * do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
+ * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model cannot do,
+ * `not-built` for what its build does not do yet, with the requirement that waits, `requirement`, and `over-limit`
+ * for what is more than the model takes, such as a sequence too large for its action queue. **The two are kept
+ * apart because an application acts on them differently**: what a model cannot do it never offers on that model, and
+ * what is not built yet it may offer later, so a family says `not-built` only of what a later build could take, and
+ * names the requirement so that nobody has to look the number up.
  * **A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
  * named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
  * device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
@@ -2256,9 +2349,12 @@ export interface BuildRefusal {
   readonly code:
     | 'invalid'
     | 'not-on-this-model'
+    | 'not-built'
     | 'over-limit'
     | 'names-not-judged'
     | 'unfinished';
+  /** With `not-built`, the requirement the build waits on, by its number; absent with every other code. */
+  readonly requirement?: number;
   readonly severity?: 'note';
   readonly message: string;
 }
@@ -2806,6 +2902,16 @@ function commandCodeOf(value: unknown, what: string): RecipeCommandCode {
 /** How one command is sent, `RecipeSending`. */
 function sendingOf(value: unknown, what: string): RecipeSending {
   const s = something(fields(value, what, [], ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs']), what);
+
+  // A hold excludes the wait and the pace, `RecipeSending`: refused here, in the one reading of what a document may
+  // hold, so the change that would state both is refused where it is made. Until then the document took both and the
+  // check answered with the composer's sentence about a record that does not repeat.
+  const beside = (['heldDelayMs', 'heldPaceMs'] as const).find((one) => s[one] !== undefined);
+  if (s.holdMs !== undefined && beside !== undefined) {
+    throw new RecipeError(`${what} states a hold beside ${SENDING_WORDS[beside]}: a command held for a time is sent `
+      + 'once, for that long, and does not repeat, so it takes no wait before a repeat and no pace');
+  }
+
   return {
     ...(s.copies === undefined ? {} : { copies: whole(s.copies, `${what}'s copies`, 1) }),
     ...(s.holdMs === undefined ? {} : { holdMs: milliseconds(s.holdMs, `${what}'s holdMs`) }),
@@ -3359,6 +3465,10 @@ export function readRecipe(json: unknown): Recipe {
       ['id', 'screen', 'keys', ...versionTwoMembers('activity')]);
     const what = `activity ${text(a.name, `activity ${k + 1}'s name`)}`;
     gateVersionTwo('activity', a, version, `${what}'s`);
+    // Held to the list here, in the one reading of what a document may hold, so a change never returns a type no
+    // build knows and no such document opens: until then one family's build refused it and the others took it.
+    const type = text(a.type, `${what}'s type`);
+    if (!isActivityType(type)) throw new RecipeError(noSuchActivityType(what, type));
     const used = list(a.devices, `${what}'s devices`).map((one, j): RecipeActivityDevice => {
       const at = `${what}'s device ${j + 1}`;
       const u = fields(one, at, ['device', 'roles'], ['input']);

@@ -173,7 +173,7 @@ step of any kind other than a command or a delay is skipped, and a step without 
 the silence between their infrared codes. In a sequence of a Blu-ray player's Stop, a delay and its TopMenu, the
 silence before TopMenu was 1192 and 1133 ms with `Duration` at 1, and 3144 and 3149 ms at 3; changing 1 to 3
 added between 1952 and 2017 ms, press by press, and putting it back to 1 brought the silence back to 1132 and
-1138 ms[^t-touch-changed-set]. The silence is longer than the delay by 133 to 192 ms at either
+1138 ms[^t-touch-delay-heard]. The silence is longer than the delay by 133 to 192 ms at either
 setting; what that remainder is made of is not checked[^unchecked].
 
 ## An activity: what it is made of
@@ -225,7 +225,7 @@ added by hand, `EnterActions` at the start and `LeaveActions` at the end.
 **`Type` is the activity kind the Touch acts on, and `ActivityGroup` is not.** `Type` picks the default
 picture, the gesture screen's play and pause target, and the paths for Roku, Sonos and speaker
 activities[^t-touch-activities-firmware]; its numbers are the positions of Logitech's `ActivityType`, 5 being
-`Custom`, and `SuggestedDisplay` is that position's name on every activity measured[^t-touch-activities].
+`Custom`, and `SuggestedDisplay` is that position's name on every activity measured[^t-touch-activity-types].
 `ActivityGroup` is not `Type`: they differ on three of the five activities measured[^t-touch-activities]. The
 engine only copies the group's name into the answer
 it gives other clients; an activity without one makes the reader fail[^t-touch-activities-firmware].
@@ -520,12 +520,14 @@ themselves, `Numpad` opening the number pad[^t-touch-activities-firmware].
   documents measured do not hold[^unchecked].
 * Any other firmware build, and the other remotes of the generation[^unchecked].
 
-[^t-touch-activities]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-activities.test.ts)
+[^t-touch-activities]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-reader-activities.test.ts)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
+[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
 [^unchecked]: Not checked.
 [^t-touch-compose]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-compose.test.ts)
-[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-changed-set-sync.test.ts)
+[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
+[^t-touch-activity-types]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-activity-add.test.ts)
+[^t-touch-delay-heard]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts)
 [^t-touch-in-use]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts)
 [^t-touch-activity-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-activity-runs.test.ts)
 [^t-touch-removal-of-theirs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-removal-runs.test.ts)

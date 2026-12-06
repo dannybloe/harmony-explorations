@@ -944,6 +944,8 @@ Uses [`Container`](#container), [`Edit`](#edit).
 
 Across every source at once, and fetched as a definition a document carries.
 
+The words a document takes for an activity's type and for the screen it opens on, each a list an application offers a choice from: the types are every model's, and the screens are those of the models that have a choice of them, the Harmony Touch's so far.
+
 ### `ACTIVITY_ROLE_NAMES`
 
 ```ts
@@ -956,6 +958,39 @@ contract's `PassThroughActivityRole`: one the signal passes through unaltered, a
 amplifier that only routes the picture. MyHarmony states it as a role of its own; here it is the
 empty list, because it has none of the roles and the compile gives it nothing a role would.
 
+### `ACTIVITY_START_SCREENS`
+
+```ts
+const ACTIVITY_START_SCREENS = ['Commands', 'Favorites', 'Gesturepad'] as const
+```
+
+The start screens an activity of ours may open on. `Commands` is the command list, the screens' fallback for any
+value whose condition fails, `activities-and-buttons.md`, the table under "An activity: what it is made of".
+`Favorites` and `Gesturepad` were added for the whole test setup, [`setup.ts`](../../../packages/config/src/families/harmony-touch/setup.ts), whose Watch TV opens on its
+favourites and Watch a Blu-ray on its gesture screen: each is written only where what it needs is, the favourites
+only on the tuning default activity with a channel changing role, the gesture screen only on a map with gestures,
+`composeTouchActivity`. The others (Numpad, Trackpad, Nowplaying) each need something of the activity this composer
+does not write, so they are refused until it does.
+
+**On the main entry too**, as the words a document's activity may open on, `ActivityChanges.opensOn`, for an
+application to offer a choice from: the Harmony Touch's, the one model with a choice of screens so far. On a model
+with no screen a change refuses any of them as not on this model, and on a model whose screens are not named yet
+it answers not built.
+
+### `ACTIVITY_TYPES`
+
+```ts
+const ACTIVITY_TYPES = [
+  'NotSpecified', 'WatchTV', 'WatchDvd', 'PlayGame', 'ListenToMusic', 'Custom', 'SurfWeb', 'WatchNetflix', 'MakeVideoCall',
+  'WatchAppleTV', 'WatchRoku', 'PCTV', 'SmartTV', 'WatchFireTV', 'ListenToSonos', 'WatchApp', 'ListenToSpeaker',
+] as const
+```
+
+Every type an activity may be, in Logitech's order. An application offers a choice from this list; `Custom` is the
+one for an activity that is none of the others. A document of any model takes every one of them; a type a model's
+build does not make yet is listed by `recipe.check` as `not-built`, as the Harmony Touch's build lists every type
+but `Custom`, `WatchTV`, `WatchDvd`, `ListenToMusic` and `PlayGame`.
+
 ### `ActivityRoleName`
 
 ```ts
@@ -965,6 +1000,16 @@ type ActivityRoleName = (typeof ACTIVITY_ROLE_NAMES)[number];
 A role a device plays in an activity, in Logitech's word for it.
 
 Uses [`ACTIVITY_ROLE_NAMES`](#activity_role_names).
+
+### `ActivityTypeName`
+
+```ts
+type ActivityTypeName = (typeof ACTIVITY_TYPES)[number];
+```
+
+One of [`ACTIVITY_TYPES`](#activity_types).
+
+Uses [`ACTIVITY_TYPES`](#activity_types).
 
 ### `AnyFamily`
 
@@ -1177,6 +1222,12 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
   /**
+   * **How far each value of `buildsSending` may go**, `SendingRange`: the same member a compiled family carries,
+   * `Family.sendingRanges`, so a change and an application ask it the same way of every model. The Harmony Touch's
+   * states none: nothing read in its engine puts a ceiling on a hold, so its hold has the reader's floor alone.
+   */
+  readonly sendingRanges?: SendingRanges;
+  /**
    * **The languages a document of this family may state for the remote's own words**, English first: the same member a
    * compiled family carries, `Family.languages`, so which languages a model takes is asked the same way of every model.
    * The Harmony Touch's are the languages its firmware has the screens' words in, written in Latin letters, and its build
@@ -1210,7 +1261,7 @@ A family whose remotes are given documents. Every change returns the whole set, 
 documents it changed in place of the ones it was given and every other as given, so a caller never merges.
 Each member refuses what the family's composer or reader refuses, with that refusal.
 
-Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal), [`RecipeSendingValue`](config-types.md#recipesendingvalue), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`DocumentTakeoverTools`](config-types.md#documenttakeovertools), [`TakenOver`](#takenover).
+Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal), [`RecipeSendingValue`](#recipesendingvalue), [`SendingRanges`](config-types.md#sendingranges), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`DocumentTakeoverTools`](config-types.md#documenttakeovertools), [`TakenOver`](#takenover).
 
 ### `DocumentTypes`
 
@@ -3937,6 +3988,20 @@ waits before it repeats, `heldDelayMs`; and how fast it then repeats, `heldPaceM
 first block, `leadInMs`, the lead in the compiled families' composers already take per command. Every time is in
 milliseconds. A member left out is what the code and the catalogue state.
 
+**A hold excludes the wait and the pace.** A command held for a time, `holdMs`, is sent once, for that long, and
+does not repeat, so it has no wait before a repeat and no pace: `holdMs` beside `heldDelayMs` or `heldPaceMs` on
+one command is refused by the reader, so by every change, `recipe.setDeviceCommand` among them, and by
+`recipe.open`. Every other pair goes together.
+
+**How far each value goes.** `copies` is a whole number from 1; each time is a number from 0, and a part of a
+microsecond is not stored. Past that the range is the model's, which its family states for each value its build
+takes, [`SendingRange`](#sendingrange): on the Harmony One, 300, 350, 600, 650, 665 and 700 a count goes to 2047 and each time to
+134180 ms, the most the record of one code stores; the Harmony Touch states no ceiling for its hold. A change
+refuses a value outside the model's range, saying the range. **Inside the range the code decides**: a hold
+shorter than one press of the code, or a wait or a pace no longer than the frames it is counted over, cannot be
+built, and that needs the device's definition, so `recipe.check` lists it. Which of the five a model takes at all is
+`capabilitiesOf(model).properties.commandTuning`.
+
 **Which builds read which value is told per value by the model's family**, `buildsSending`: a compiled family
 hands the values it builds to the composer of the device's records, so each lands on every record built from the
 command, its own, a power step and an input step sending it. How long a held key waits before it repeats and how
@@ -3946,6 +4011,16 @@ held and not on a power step, which the remote never repeats; a family builds th
 player has been read, and a build of any other refuses a document stating one. **The Harmony Touch builds the hold
 alone**, as the `Duration` of each step of the device's own lists that sends the command, the only place its engine
 reads one, and refuses a hold on a command anything else also sends, [`families/harmony-touch/hold.ts`](../../../packages/config/src/families/harmony-touch/hold.ts).
+
+### `RecipeSendingValue`
+
+```ts
+type RecipeSendingValue = keyof RecipeSending;
+```
+
+One of the values of [`RecipeSending`](#recipesending), by its member's name: what a family states it builds, [`Family.buildsSending`](config-types.md#family).
+
+Uses [`RecipeSending`](#recipesending).
 
 ### `RecipeSequence`
 
@@ -4031,6 +4106,21 @@ const SDK_VERSION = '0.0.0'
 
 The FHSDK's version, which every record states: the version the libraries' packages carry. It is
 `0.0.0` until the first numbered release.
+
+### `SendingRange`
+
+```ts
+interface SendingRange {
+  readonly least: number;
+  readonly most?: number;
+}
+```
+
+**How far one value of [`RecipeSending`](#recipesending) may go on a family's remotes**, in the unit a document states it in: a count
+for `copies`, milliseconds for every time. `most` is absent where the family states no ceiling. Stated per value by
+the family whose build takes the value, [`Family.sendingRanges`](config-types.md#family) and [`DocumentFamily.sendingRanges`](#documentfamily), since the reader
+knows no model's limits; the one judgement by it is `sendingRangeRefusal`, which a change and a build both ask, so
+neither passes what the other refuses.
 
 ## Reading a configuration
 
@@ -5507,15 +5597,27 @@ A namespace: every name of [`recipe`](config-recipe.md), as `recipe.<name>`.
 
 ```ts
 class NotBuiltError extends Error {
-  /** The function refused, as an application calls it: `recipe.setKey`, `findDevices`, `syncDocument`. */
+  /**
+   * What is not built yet, as an application asked for it: the function as it is called, `recipe.setKey`,
+   * `findDevices`, `syncDocument`, and where only a part of it waits, that part and the model after it,
+   * `recipe.setFavourites for the Harmony One`.
+   */
   readonly contract: string;
-  /** The requirement the function serves, its number in `docs/remote-requirements.md`. */
+  /**
+   * The requirement that waits, by its number: the one `capabilitiesOf(model).requirements` lists under the same
+   * number, with its sentence and where it stands on the model.
+   */
   readonly requirement: number;
   constructor(contract: string, requirement: number);
 }
 ```
 
 A function of the contract that nothing is behind yet, by its name and the requirement it waits on.
+
+**The sentence names no requirement number**: `message` is what an application may show a person, who has no list of
+requirements, so it says what is not built yet and no more. The number travels as [`requirement`](base.md#requirement), which an
+application looks up in the answer [`capabilitiesOf`](#capabilitiesof) gives for the model, the requirement's sentence and its status
+with it, and never needs to write down itself.
 
 ## The Harmony Touch's configuration
 
@@ -5643,6 +5745,16 @@ interface ModelProperties {
    * or no family.
    */
   readonly languages?: readonly string[];
+  /**
+   * **Which values of how one command is sent the model's build takes, and how far each goes**, by the value's name
+   * in `RecipeSending`: `copies`, `holdMs`, `heldDelayMs`, `heldPaceMs` and `leadInMs`. A value that is a member here is
+   * one an application offers on this model, with its range, a count for `copies` and milliseconds for the others,
+   * `most` left out where the model states no ceiling; a value that is no member is not built for the model yet, and
+   * a document stating it is listed by `recipe.check` as `not-built`. A change of a document refuses a value outside
+   * its range, `recipe.setDeviceCommand`. Asked of the model's family, `sendingRange`, so this answer and that
+   * refusal are one statement. Left out for a model no family serves.
+   */
+  readonly commandTuning?: Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -5650,7 +5762,7 @@ interface ModelProperties {
 
 What a model is, as far as the libraries hold it. A field left out is a value nothing here states.
 
-Uses [`Panel`](base.md#panel).
+Uses [`Panel`](base.md#panel), [`RecipeSendingValue`](#recipesendingvalue), [`SendingRange`](#sendingrange).
 
 * `Proof`: documented on [`@freeharmony-sdk/base`](base.md#proof).
 * `Requirement`: documented on [`@freeharmony-sdk/base`](base.md#requirement-type).

@@ -407,8 +407,10 @@ test('a bootloader is Microchip, and asking that question never widens what can 
   }
 });
 
-test('two families sit inside the Harmony range and openHarmony refuses both', () => {
+test('two families sit inside the Harmony range and isHarmony claims neither: the three predicates give each id of the range to exactly one', () => {
   proves(62, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-unit']);
+  // What this holds is the predicates. That `openHarmony` itself opens neither family, with one of each on the
+  // bus, is run in `choosing-a-remote.test.ts`.
   // Found on 27 August 2026 with a Harmony Touch and a Harmony 350 on the bench, before either had
   // been opened. `isHarmony` was a plain range and both of them sit inside it, so this library would
   // have claimed a Touch and started sending it a command layer its family does not implement.
@@ -421,7 +423,7 @@ test('two families sit inside the Harmony range and openHarmony refuses both', (
       `0x${product.toString(16)} is inside the Harmony range, which is why the exclusion is needed`,
     );
     assert.ok(isFileBasedRemote(0x046d, product), `0x${product.toString(16)} is file based`);
-    assert.ok(!isHarmony(0x046d, product), `openHarmony must refuse 0x${product.toString(16)}`);
+    assert.ok(!isHarmony(0x046d, product), `isHarmony must not claim 0x${product.toString(16)}`);
   }
 
   // The two measured on the bench, named so the count cannot quietly shrink past them.

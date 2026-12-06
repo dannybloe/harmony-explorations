@@ -44,9 +44,9 @@ either: this is a later generation[^s199].
 [^s200]: Measured on a unit. [Section 200](../../../docs/findings.md#s200)
 [^s201]: Measured on a unit. [Section 201](../../../docs/findings.md#s201)
 [^s199]: Read in the firmware. [Section 199](../../../docs/findings.md#s199)
-[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
-[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-recording-decoder.test.ts)
+[^t-touch-second-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^unchecked]: Not checked.
 [^s198b]: Stated by Logitech, in their client. [Section 198](../../../docs/findings.md#s198)

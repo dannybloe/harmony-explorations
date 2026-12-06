@@ -259,8 +259,8 @@ unit[^t-touch-read-back-runs]:
 
 [^t-touch-api-setup]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_setup.py)
 [^t-touch-api-engine]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
-[^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
-[^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-confighash.test.ts)
+[^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-answer-rule-runs.test.ts)
 [^t-touch-read-back-rail]: Read in the firmware. [The test](../../../../packages/usb/test/touch/touchsession.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^t-touch-favourites-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-favourites-read-back-runs.test.ts)

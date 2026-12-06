@@ -5,6 +5,7 @@
 import type { Family } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { Recipe } from '../../recipe/recipe.ts';
+import { RECORD_SENDING_RANGES } from '../../shared/infrared.ts';
 import { inTheDocumentsLanguage } from '../../shared/language.ts';
 import { oneLanguages } from './words.ts';
 import {
@@ -84,6 +85,8 @@ export const ONE: Family<OneChoices> = {
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
   buildsSending: ONE_SENDING,
+  // How far each of those values goes: the shared composer's own bounds, since it builds this family's records.
+  sendingRanges: RECORD_SENDING_RANGES,
   buildsLearnedCodes: true,
   // A device's power and inputs as a document states them, R14 and R15: each member over the catalogue's, handed to
   // the shared composer of a catalogue device, which composes the power and input variables from them.

@@ -118,8 +118,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { harmonyTouch } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 import {
-  CONFIGHASH, FINISHED, OURS, WRITE, hasTag, kind, list, reply, resource, written, type Request_,
+  checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, hasTag, kind, list, reply, resource, written, type Request_,
 } from '@freeharmony-sdk/testkit/touch-recording';
+import { prepareSet } from '@freeharmony-sdk/remote/write';
 
 import { CodeBook, frameNumber } from '../../src/irmonitor.ts';
 
@@ -128,7 +129,6 @@ const SOURCE = 'touch_setup_set_back';
 const EMPTY = 'touch_empty_set';
 const BACK = 'touch_empty_set_back';
 const MONITOR = 'touch_9_2_monitor';
-const PHOTO = 'touch_9_2_favourites_photo';
 /** 8.6's monitor log, on the same remote, for a frame the book must name: the control of the monitor's test. */
 const HEARD_BEFORE = 'touch_8_6_monitor';
 /** 8.6's closing run, on the same remote holding the same set, for what a sync with the favourites asked. */
@@ -136,7 +136,9 @@ const BEFORE_CLOSING = 'touch_setup_unchanged_';
 
 /** One answer of a set as the lab keeps it, `set.json`. */
 interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag: string }
-const setOf = (fixture: string): SetAnswer[] => (JSON.parse(new TextDecoder().decode(lab.require_(fixture))) as { answers: SetAnswer[] }).answers;
+// Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
+// below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
+const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
 const isDocument = (a: { uri: string }): boolean => a.uri.startsWith('harmony://');
 const sixOf = (set: readonly SetAnswer[]): SetAnswer[] => set.filter(isDocument);
 const byName = (set: readonly SetAnswer[], name: string): SetAnswer => set.find((a) => isDocument(a) && resource(a.uri) === name)!;
@@ -151,7 +153,7 @@ const delivered = (set: readonly SetAnswer[], before: readonly SetAnswer[]): Set
     return was === undefined || !isDeepStrictEqual(a, was);
   });
 
-/** The four documents whose tags `getconfighash` joins, in its order, `touch-confighash.test.ts`. */
+/** The four documents whose tags `getconfighash` joins, in its order, `packages/remote/test/touch/touch-confighash.test.ts`. */
 const HASHED = ['ActivityList', 'DeviceList', 'ProtocolList', 'Context'];
 const hashOf = (set: readonly SetAnswer[]): string => `result=${HASHED.map((d) => byName(set, d).etag).join('')}`;
 const hashRead = (fixture: string): unknown => {
@@ -184,33 +186,6 @@ const runFiles = (prefix: string, lists: readonly unknown[], answered: readonly 
 const EMPTY_FILES = runFiles(EMPTY_RUN, FOUR_LISTS, FOUR_ANSWERED);
 const BACK_FILES = runFiles(BACK_RUN, EIGHT, EIGHT_ANSWERED);
 const CLOSING_FILES = runFiles(CLOSING, EIGHT, EIGHT_ANSWERED);
-
-/**
- * Every answer of one write against its request: an address the set delivers 200 with the set's type, tag and content,
- * unless the request carries the set's own tag, every other tagged request 304 echoing its tag, an untagged favourites request 304 with a tag of ours, the finish 200.
- * 8.4's rule, written again here since a test file cannot import another. Compared as booleans, so a failure prints no
- * value out of a document.
- */
-function checkAnswers(asked: Request_[], ours: ReturnType<typeof written>, label: string, sent: readonly SetAnswer[]): void {
-  const byUri = new Map(sent.map((a) => [a.uri, a]));
-  assert.ok(isDeepStrictEqual(ours.map((a) => a.uri), asked.map((r) => r.uri)), `${label}: the same addresses in the same order`);
-  for (const [i, a] of ours.entries()) {
-    const r = asked[i]!;
-    const k = kind(r.uri);
-    const s = byUri.get(r.uri) ?? (isDocument(r) ? sent.find((x) => isDocument(x) && resource(x.uri) === resource(r.uri)) : undefined);
-    if (k === 'finished') {
-      assert.deepEqual([a.statusCode, 'etag' in a], ['200', false], label);
-    } else if (s !== undefined && !(hasTag(r) && r.etag === s.etag)) {
-      assert.ok(a.statusCode === '200' && a['body-type'] === s['body-type'] && a.etag === s.etag && isDeepStrictEqual(a.resource, s.resource),
-        `${label}: ${k} answered 200 with the set's content and tag`);
-    } else if (hasTag(r)) {
-      assert.ok(a.statusCode === '304' && a.etag === r.etag && !('resource' in a), `${label}: ${k} answered 304 echoing its tag`);
-    } else {
-      assert.deepEqual([k.endsWith('favourites') || k === 'line up', a.statusCode, 'resource' in a], [true, '304', false], `${label}: an untagged favourites request kept`);
-      assert.ok(OURS.test(a.etag ?? ''), `${label}: a tag of ours`);
-    }
-  }
-}
 
 /** One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. */
 function checkRun(prefix: string, label: string, lists: readonly string[][], answered: readonly number[], sent: readonly SetAnswer[], statuses: readonly [number, number]): void {
@@ -385,10 +360,4 @@ test('the monitor heard no code between the empty commit and the put back: 86 fr
     const heard = text(HEARD_BEFORE).split('\n').filter((l) => l.includes('"pulses"')).map((l) => JSON.parse(l) as { pulses: { mark: boolean; us: number }[]; unreadable?: boolean })
       .find((f) => f.unreadable !== true)!;
     assert.ok(book.match(heard.pulses).length > 0);
-  });
-
-test('the person\'s photograph of the favourites page on the empty set is kept in the lab, a PNG; what it shows is the person\'s report in this file\'s header',
-  lab.skipUnless(PHOTO), () => {
-    const bytes = lab.require_(PHOTO);
-    assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });

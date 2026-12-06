@@ -64,7 +64,7 @@ Which of the held and double forms a button map can bind is the map's question,
 * **The activities**, under Home, swiped left and right, started with a tap[^x-touch-manual]. **Each entry shows
   the activity's name in capitals, broken onto two lines at its first space**: an activity named "Listen to
   Music" reads LISTEN over TO MUSIC, and renamed "Music Test" it read MUSIC over TEST once the renamed list was
-  synced to the remote[^t-touch-changed-set]. What happens to a name with no space, or one too wide for the
+  synced to the remote[^r-touch-activity-name-seen]. What happens to a name with no space, or one too wide for the
   entry, is not checked[^unchecked]. **An activity with no picture of its own is drawn with its type's default
   picture, at the place its order gives it**: a Custom activity added by a program, with no `ImageKey`, showed
   last of six on the list with the picture of a custom activity, and its command list, the screen it opens on,
@@ -158,14 +158,14 @@ screen, field by field, is [favourites-and-settings.md](../../architectures/harm
 
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
 [^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
-[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-favourites.test.ts)
+[^t-touch-favourites]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-favourites.test.ts)
 [^r-touch-background-colour]: Measured on a unit. A Harmony Touch synced with a document whose settings state `BackgroundColour` as `#0046c8` and the picture it names, seen as a plain blue background; then synced again with the colour left out, which showed the picture of ours again. One run of each, looked at by the person at the remote.
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^unchecked]: Not checked.
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^t-touch-beyond-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
 [^t-touch-beyond-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_touch/test_harmony_touch_beyond_the_clients.py)
-[^t-touch-changed-set]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-changed-set-sync.test.ts)
+[^r-touch-activity-name-seen]: Measured on a unit. Read off the screen of one unit by the person holding it, after a sync delivered the activity list with that one name changed and again after the name was put back.
 [^t-touch-device-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-device-runs.test.ts)
 [^t-touch-activity-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-activity-runs.test.ts)
 [^t-touch-favourites-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-favourites-runs.test.ts)

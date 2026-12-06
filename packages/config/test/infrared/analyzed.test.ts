@@ -11,6 +11,13 @@
  * outlives it. So this test asks the network for nothing.
  *
  * Four claims, and three of them are about the records our own decoder declines.
+ *
+ * **Our side of every comparison is the decoder run now, never the column recorded beside theirs.** A
+ * recorded answer carries what our decoder said on the day Logitech was asked, `ours`, and a test that
+ * held that column against theirs compared two columns of one file and ran nothing: it would pass
+ * whatever `irframe.ts` did. So `saysToday` reads the record a row names out of its configuration and
+ * decodes it, and each test below holds that reading against Logitech's answer. The last test says
+ * where today's reading and the recorded column differ, by name and by count.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,28 +54,78 @@ const value = (stated: string | undefined): bigint | undefined => {
   return hex === undefined ? undefined : BigInt(`0x${hex}`);
 };
 
-test('the population of recorded answers, per verdict our own decoder gave', skipWithoutLab(), () => {
+/** The configurations the answers name, parsed once: fifteen of them, and 347 rows ask about them. */
+const parsed = new Map<string, ReturnType<typeof parse>>();
+
+/**
+ * What our decoder says today about the record a row names: one frame's key, bits and value as
+ * `14:1a2b`, `ambiguous` where two readings fit, and `no reading` where none does.
+ *
+ * It fails rather than skips on a row whose configuration is not in the lab, whose record is not a
+ * stream record or holds no block, so finding every row is itself a claim: the answers are about
+ * real records of real containers.
+ */
+function saysToday(row: Row): string {
+
+  let c = parsed.get(row.config);
+
+  if (c === undefined) {
+    const path = imagePath(row.config);
+
+    assert.notEqual(path, undefined, `${row.config} is not in the lab`);
+    c = parse(new Uint8Array(readFileSync(path!)));
+    parsed.set(row.config, c);
+  }
+
+  const record = Number.parseInt(row.record, 16);
+
+  assert.equal(irClass(c, record), IR_CLASS_STREAM, `${row.config} ${row.record}`);
+
+  const first = irHeaderPointers(c, record)[0];
+  const words = first === undefined ? undefined : irBlockWords(c, first);
+
+  assert.notEqual(words, undefined, `${row.config} ${row.record} has no block`);
+
+  const readings = framesOfPulses(fromFirstMark(pulsesOfWords(words!)));
+
+  if (readings.length === 1) return frameKey(readings[0]!);
+
+  return readings.length === 2 ? 'ambiguous' : 'no reading';
+
+}
+
+/** The value of a frame key as a number, the part after the bit count. */
+const numberOf = (key: string): bigint => BigInt(`0x${key.split(':')[1]}`);
+
+test('the population of recorded answers, per verdict recorded for our decoder, with how many of each it reads today and how many Logitech named',
+  skipWithoutLab(), () => {
   // Exact and split by verdict, because each row of this table is a different claim and a total would
-  // let one of them go to zero unnoticed.
-  const per = new Map<string, { asked: number; named: number }>();
+  // let one of them go to zero unnoticed. `reads` is the decoder run now over the record each row
+  // names: one frame and no second. The verdict a row is filed under is the fixture's, the one our
+  // decoder gave on the day Logitech was asked, which is why two of the four read nothing today
+  // where their names say otherwise; the last test holds those two changes by name.
+  const per = new Map<string, { asked: number; reads: number; named: number }>();
   const configs = new Set<string>();
   for (const row of answers()) {
     configs.add(row.config);
-    const one = per.get(row.kind) ?? { asked: 0, named: 0 };
+    const one = per.get(row.kind) ?? { asked: 0, reads: 0, named: 0 };
+    const said = saysToday(row);
+
     one.asked += 1;
+    if (said !== 'no reading' && said !== 'ambiguous') one.reads += 1;
     if (row.theirs !== undefined) one.named += 1;
     per.set(row.kind, one);
   }
   assert.equal(configs.size, 15, 'every container in the lab with an infrared table');
   assert.deepEqual(Object.fromEntries([...per].sort()), {
     // The codes we read: they read all of them too.
-    'one reading': { asked: 180, named: 180 },
-    // Biphase, which our decoder refuses because both conventions fit. They name every one.
-    'both conventions': { asked: 48, named: 48 },
-    // The ones a merge says we should never have read. They name none.
-    'one reading, none once merged': { asked: 36, named: 0 },
+    'one reading': { asked: 180, reads: 180, named: 180 },
+    // Biphase, which our frame decoder refuses. They name every one.
+    'both conventions': { asked: 48, reads: 0, named: 48 },
+    // The ones a merge says we should never have read, and since the merge we do not. They name none.
+    'one reading, none once merged': { asked: 36, reads: 0, named: 0 },
     // And the ones neither of us reads, bar four.
-    'no reading': { asked: 83, named: 4 },
+    'no reading': { asked: 83, reads: 0, named: 4 },
   });
 });
 
@@ -80,11 +137,13 @@ test('where both decoders produce a number they agree, 177 of 180', skipWithoutL
     if (row.kind !== 'one reading') continue;
     const theirs = value(row.theirs);
     assert.notEqual(theirs, undefined, `${row.config} ${row.record} was not named`);
-    const ours = BigInt(`0x${row.ours.split(':')[1]}`);
+    // Ours is the decoder's reading of the record now, not the column recorded beside theirs.
+    const said = saysToday(row);
+    const ours = numberOf(said);
     // On the number, never on the spelling: they pad to whole nibbles and we do not, so a Sony frame
     // comes back as `070` against our `70`. Comparing the text counted that as a disagreement.
     if (ours === theirs) agreed += 1;
-    else differed.push(`${row.config} ${row.record} ours ${row.ours} theirs ${row.theirs}`);
+    else differed.push(`${row.config} ${row.record} ours ${said} theirs ${row.theirs}`);
   }
   assert.equal(agreed, 177);
   assert.equal(differed.length, 3, differed.join('; '));
@@ -99,17 +158,23 @@ test('the three that differ are ours with four more bits, not ours being wrong',
   // The relationship is exact in all three: our value is theirs shifted left by four, so we read four
   // bit cells past the end of the protocol's own field. A checksum or a fixed tail would look like
   // this. It is stated as a shift rather than as "close enough", because a shift can fail.
+  let differing = 0;
   for (const row of answers()) {
     if (row.kind !== 'one reading') continue;
     const theirs = value(row.theirs)!;
-    const ours = BigInt(`0x${row.ours.split(':')[1]}`);
+    const said = saysToday(row);
+    const ours = numberOf(said);
     if (ours === theirs) continue;
+    differing += 1;
     assert.match(row.theirs!, /Makita 10 Bit/, `${row.config} ${row.record}`);
     assert.equal(ours >> 4n, theirs, `${row.config} ${row.record}`);
     // And the bit count agrees with the shift, which is the half that makes it a reading rather than
     // an arithmetic coincidence: fourteen cells read, ten in the family's name.
-    assert.equal(row.ours.split(':')[0], '14');
+    assert.equal(said.split(':')[0], '14');
   }
+  // Counted, so the loop above cannot pass by meeting none: a decoder that came to agree on all 180
+  // would leave nothing to check here and say so.
+  assert.equal(differing, 3);
 });
 
 test('every code we refuse for being biphase, they name, and it is one family',
@@ -123,6 +188,10 @@ test('every code we refuse for being biphase, they name, and it is one family',
   let counted = 0;
   for (const row of answers()) {
     if (row.kind !== 'both conventions') continue;
+    // Refused today as on the day they were asked, by the decoder run on the record: it gives no
+    // frame for one of them. On that day it refused them as fitting both conventions; requiring a
+    // constant non carrying half since made that no reading at all, the last test's first named change.
+    assert.equal(saysToday(row), 'no reading', `${row.config} ${row.record}`);
     assert.notEqual(row.theirs, undefined, `${row.config} ${row.record}`);
     families.add(row.theirs!.split(':')[1] ?? '?');
     counted += 1;
@@ -146,12 +215,16 @@ test('the readings a merge takes away are refused by their decoder too', skipWit
   const values = new Set<string>();
   for (const row of answers()) {
     if (row.kind !== 'one reading, none once merged') continue;
+    // Our half, run now: the decoder with the merge reads nothing in any of them.
+    assert.equal(saysToday(row), 'no reading', `${row.config} ${row.record} reads again`);
     assert.equal(row.theirs, undefined, `${row.config} ${row.record} was named after all`);
     values.add(row.ours);
     refused += 1;
   }
   assert.equal(refused, 36);
-  // All one value, which is the internal falsifier: these are different commands.
+  // All one value in the recorded column, what the decoder said of them before the merge, which is
+  // the internal falsifier: these are different commands. This one is the fixture's record of a
+  // decoder that no longer exists, so it is the one figure here no function of today's produces.
   assert.deepEqual([...values], ['8:ef']);
 });
 
@@ -161,26 +234,13 @@ test('the decoder still says today what it said when the answers were recorded',
   // record and what our decoder said about it. Reading those records now has to give the same answer,
   // so a change to `irframe.ts` that moves any of 347 codes fails here, against an oracle that is not
   // ours and cannot be quietly updated to match.
-  const configs = new Map<string, ReturnType<typeof parse>>();
+  const configs = new Set<string>();
   let checked = 0;
   let moved = 0;
   let merged = 0;
   for (const row of answers()) {
-    let c = configs.get(row.config);
-    if (c === undefined) {
-      const path = imagePath(row.config);
-      assert.notEqual(path, undefined, `${row.config} is not in the lab`);
-      c = parse(new Uint8Array(readFileSync(path!)));
-      configs.set(row.config, c);
-    }
-    const record = Number.parseInt(row.record, 16);
-    assert.equal(irClass(c, record), IR_CLASS_STREAM, `${row.config} ${row.record}`);
-    const first = irHeaderPointers(c, record)[0];
-    const words = first === undefined ? undefined : irBlockWords(c, first);
-    assert.notEqual(words, undefined, `${row.config} ${row.record} has no block`);
-    const readings = framesOfPulses(fromFirstMark(pulsesOfWords(words!)));
-    const said = readings.length === 1 ? frameKey(readings[0]!)
-      : readings.length === 2 ? 'ambiguous' : 'no reading';
+    configs.add(row.config);
+    const said = saysToday(row);
     // **One transition is expected and it is named**, section 163. The fixture's `ours` column is a
     // snapshot of what this decoder said on the day Logitech was asked, and requiring a constant non
     // carrying half took the biphase records from reading under **both** conventions to reading under

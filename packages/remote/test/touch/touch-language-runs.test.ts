@@ -81,7 +81,7 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
-  FINISHED,
+  checkAnswers, preparedSet,  FINISHED,
   OURS,
   WRITE,
   hasTag,
@@ -90,7 +90,6 @@ import {
   reply,
   resource,
   written,
-  type Request_,
 } from '@freeharmony-sdk/testkit/touch-recording';
 
 import {
@@ -101,7 +100,7 @@ import {
   type AdoptedDocument,
 } from '../../src/adoption.ts';
 import type { SyncPhase } from '../../src/sync.ts';
-import { touchSetOf, type TouchSet } from '../../src/touchsync.ts';
+import { prepareSet, touchSetOf, type TouchSet } from '../../src/touchsync.ts';
 
 const DOCUMENT = 'touch_language_document';
 const KEPT = 'touch_language_set';
@@ -120,7 +119,9 @@ interface SetAnswer {
   etag: string;
 }
 
-const setOf = (fixture: string): SetAnswer[] => (JSON.parse(text(fixture)) as { answers: SetAnswer[] }).answers;
+// Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
+// below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
+const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
 const isDocument = (answer: { uri: string }): boolean => answer.uri.startsWith('harmony://');
 
 /** The document of the six named `name` in a set. */
@@ -362,59 +363,6 @@ test('the lines the session wrote are the sync\'s own, and none of them is setup
   });
 
 // ---- the run ----
-
-/**
- * Every answer of one write against its request: an address the set holds 200 with the set's type, tag and content,
- * unless the request carries the set's own tag, which is 304 echoing it like every other tagged request; an untagged
- * favourites request the set does not hold 304 with a tag of ours; the finish 200. The other runs tests' rule, written
- * again here since a test file cannot import another. Compared as booleans, so a failure prints no value out of a
- * document.
- */
-function checkAnswers(
-  asked: Request_[],
-  ours: ReturnType<typeof written>,
-  label: string,
-  set: readonly SetAnswer[],
-): void {
-
-  const byUri = new Map(set.map((a) => [a.uri, a]));
-
-  assert.ok(
-    isDeepStrictEqual(ours.map((a) => a.uri), asked.map((r) => r.uri)),
-    `${label}: the same addresses in the same order`,
-  );
-
-  for (const [i, a] of ours.entries()) {
-    const r = asked[i]!;
-    const k = kind(r.uri);
-    const s = byUri.get(r.uri)
-      ?? (isDocument(r) ? set.find((x) => isDocument(x) && resource(x.uri) === resource(r.uri)) : undefined);
-
-    if (k === 'finished') {
-      assert.deepEqual([a.statusCode, 'etag' in a], ['200', false], label);
-    } else if (s !== undefined && !(hasTag(r) && r.etag === s.etag)) {
-      const same = a.statusCode === '200'
-        && a['body-type'] === s['body-type']
-        && a.etag === s.etag
-        && isDeepStrictEqual(a.resource, s.resource);
-
-      assert.ok(same, `${label}: ${k} answered 200 with the set's content and tag`);
-    } else if (hasTag(r)) {
-      assert.ok(
-        a.statusCode === '304' && a.etag === r.etag && !('resource' in a),
-        `${label}: ${k} answered 304 echoing its tag`,
-      );
-    } else {
-      assert.deepEqual(
-        [k.endsWith('favourites') || k === 'line up', a.statusCode, 'resource' in a],
-        [true, '304', false],
-        `${label}: an untagged favourites request kept`,
-      );
-      assert.ok(OURS.test(a.etag ?? ''), `${label}: a tag of ours`);
-    }
-  }
-
-}
 
 test('the run: finished and acted on, nothing handed up, the Context 200 with the set\'s, the other five 304, the two '
   + 'favourites 200, the line up and every picture 304, the finish, over eight request lists',

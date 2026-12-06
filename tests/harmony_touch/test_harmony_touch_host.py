@@ -5,7 +5,7 @@ is `juniper`, and the sync handlers check the envelope of an answer rather than 
 
 **The question** is whether a program of this project could configure a
 Harmony Touch, by pushing a document straight onto it or by answering the sync the remote drives, and what
-the remote would insist on either way. `packages/usb/test/touch/touch-host.test.ts` measures the envelope in three
+the remote would insist on either way. `packages/remote/test/touch/touch-recorded-syncs.test.ts` holds the envelope against three
 recorded syncs of Logitech's client. This file holds the firmware side: the chain a request takes from the
 cable to the put handler, that no verifier runs on a `juniper` host, and the names the sync handlers read of
 an answer, anchored in the compiled files of the production package 4.15.330, the build a Harmony Touch
@@ -460,7 +460,7 @@ class AChangeOnTheRemoteErasesItsTagAndKeepsTheFile(TheImage):
     looked at what a 304 does and not at what makes a tag absent.
 
     **The recordings agree.** In the full sync recorded after settings had been changed on the remote, Settings
-    was the one document asked for without a tag, which `packages/usb/test/touch/touch-sync-both-ways.test.ts`
+    was the one document asked for without a tag, which `packages/remote/test/touch/touch-recorded-syncs.test.ts`
     asserts; it cannot see the cause, which is this reading. `tests/harmony_touch/test_harmony_touch_favourites.py` held the
     same fact for Settings as a sentence of its header and asserted only that a change queues the document;
     this class asserts the names the whole chain rests on.
