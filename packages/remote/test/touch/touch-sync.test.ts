@@ -36,7 +36,8 @@
  * 6. **The other rules of `answering-a-sync.md`**: a picture the set lacks is answered 404 and a favourites
  *    document the set lacks 304, so the remote keeps its own, where a set holding one writes it with 200, the
  *    control; another document the set lacks is refused; `proxy://Abort` ends the run as aborted, answered 200;
- *    a sync request answered 202 is refused with the recovery step. The fake's own rule has a control too: an
+ *    a sync request answered 202 is sent again four times, as MyHarmony waits one out, and refused with the
+ *    recovery step when the fifth answers 202 too; one answered 202 and then 200 goes on, the control. The fake's own rule has a control too: an
  *    answer to a favourites request without a tag, or a device's 404, is one it aborts over, and a picture's
  *    is not.
  * 6a. **A set of the remote's own documents**, rehearsed in the shape of the second bench sync's run
@@ -83,7 +84,7 @@ import { fileURLToPath } from 'node:url';
 
 import { skipUnless } from '@freeharmony-sdk/lab';
 
-import { RECOVERY, SYNC_LINES, TOUCH_NOT_FOUND, keptCopyTag, ourTag, setTag, type RemoteRequest, type SetAnswer, type TouchSyncOutcome } from '../../src/touchsync.ts';
+import { RECOVERY, SYNC_BUSY_RETRIES, SYNC_LINES, TOUCH_NOT_FOUND, keptCopyTag, ourTag, setTag, type RemoteRequest, type SetAnswer, type TouchSyncOutcome } from '../../src/touchsync.ts';
 import { recordedSyncAnswers, refusedByTheEngine, type Scenario } from './touch-sync-run.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -465,12 +466,21 @@ describe('the other rules of answering a sync', () => {
     assert.equal(r.reports.at(-1), 'sync: aborted');
   });
 
-  it('refuses a sync request answered 202, naming the recovery step', () => {
+  it('sends a sync request answered 202 four times more and then refuses, naming the recovery step', () => {
     const r = run({ mode: { kind: 'unchanged' }, syncStatus: 202, sync: [getSix(), [FINISHED]] });
     assert.equal(r.outcome.ending, 'refused');
-    assert.match(r.outcome.reason ?? '', /202, a sync is already marked running/);
+    assert.match(r.outcome.reason ?? '', /202, a sync is already marked running, on all 5 tries/);
     assert.equal(r.outcome.recovery, RECOVERY);
+    assert.equal(names(r).filter((n) => n === 'setup/sync').length, SYNC_BUSY_RETRIES + 1);
     assert.equal(names(r).at(-1), 'setup/sync');
+    assert.equal(r.reports.filter((l) => /answered 202, asking again/.test(l)).length, SYNC_BUSY_RETRIES);
+  });
+
+  it('the control: a sync request answered 202 and then 200 goes on and finishes', () => {
+    const r = run({ mode: { kind: 'unchanged' }, syncStatus: [202, 200], sync: [getSix(), [FINISHED]] });
+    assert.equal(r.outcome.ending, 'finished', r.outcome.reason);
+    assert.equal(names(r).filter((n) => n === 'setup/sync').length, 2);
+    assert.deepEqual(r.reports.filter((l) => /answered 202/.test(l)), ['sync: the sync request answered 202, asking again in 0 s, retry 1 of 4']);
   });
 
   it('refuses after too many empty lists in a row, naming the recovery step', () => {

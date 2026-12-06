@@ -47,8 +47,11 @@ export interface Scenario {
   readonly mode: TouchSyncMode;
   /** The provisioning read's `result`; a provisioned Touch in mode 0 when absent. */
   readonly provisioning?: unknown;
-  /** The status the sync request answers; 200 when absent. */
-  readonly syncStatus?: number;
+  /**
+   * The status the sync request answers, 200 when absent; a list answers each sending of it in turn, the last
+   * repeated, for a 202 waited out.
+   */
+  readonly syncStatus?: number | readonly number[];
   /** The request lists of the hand over, in order; one list holding `proxy://Finished` when absent. */
   readonly handOver?: readonly (readonly RemoteRequest[])[];
   /** The request lists of the sync down, in order, as lists of requests. */
@@ -125,6 +128,7 @@ async function main(): Promise<void> {
   let started = false;
   // Set by a write of answers the remote's engine would refuse, `refusedByTheEngine`; the next list is the abort.
   let aborting = false;
+  let syncsSent = 0;
   const folder = join(mkdtempSync(join(tmpdir(), 'touch-sync-')), 'run');
   // Whether the hand up folder held a document when each write of answers arrived, in order.
   const keptAtWrite: number[] = [];
@@ -139,7 +143,10 @@ async function main(): Promise<void> {
       if (line === HAND_OVER) return OK(HAND_OVER);
       if (line === SYNC) {
         started = true;
-        return `Response,${JSON.stringify({ errorMessage: 'OK', mime: SYNC, result: null, errorCode: String(scenario.syncStatus ?? 200) })}`;
+        const statuses = typeof scenario.syncStatus === 'number' ? [scenario.syncStatus] : scenario.syncStatus ?? [200];
+        const answered = statuses[Math.min(syncsSent, statuses.length - 1)];
+        syncsSent += 1;
+        return `Response,${JSON.stringify({ errorMessage: 'OK', mime: SYNC, result: null, errorCode: String(answered) })}`;
       }
       if (line.startsWith(READ_LIST)) {
         if (aborting) {
@@ -163,7 +170,7 @@ async function main(): Promise<void> {
   const reports: string[] = [];
   const session = await openTouchRequestSession(guardFileProtocol(remote, TOUCH_PRODUCT_ID), { permittedUnit: unitIdentityFromSerial(SERIAL) });
   const outcome = await syncTouch({
-    session, mode: scenario.mode, folder, powerSource: scenario.powerSource ?? 'usb', report: (l) => reports.push(l), pollMs: 0, maxEmptyLists: 5,
+    session, mode: scenario.mode, folder, powerSource: scenario.powerSource ?? 'usb', report: (l) => reports.push(l), pollMs: 0, busyWaitMs: 0, maxEmptyLists: 5,
   });
 
   const lines = remote.lines.map((line) => {

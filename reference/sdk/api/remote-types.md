@@ -111,6 +111,11 @@ interface TouchSyncOptions {
   readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
   /** How long to wait after an empty request list before reading again, in milliseconds; 1000 when absent. */
   readonly pollMs?: number;
+  /**
+   * How long to wait before sending the sync request again after it answered 202, in milliseconds; 15000 when
+   * absent, MyHarmony's wait, four times at most.
+   */
+  readonly busyWaitMs?: number;
   /** How many empty request lists in a row end the run as a refusal; 300 when absent. */
   readonly maxEmptyLists?: number;
   /** How often one address may be handed out in the run before it refuses; `MAX_HAND_OUTS` when absent. */

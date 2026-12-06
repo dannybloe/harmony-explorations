@@ -703,6 +703,12 @@ function describe(uri: string): string {
 // ---------------------------------------------------------------------------------------------------
 
 /**
+ * How often a sync request answered 202 is sent again before the run refuses: MyHarmony's remote communicator waits
+ * 15 seconds and resends, four times at most, `reference/logitech/myharmony-failures.md`.
+ */
+export const SYNC_BUSY_RETRIES = 4;
+
+/**
  * The lines a run reports, one per step, for a status band to read. Every line `syncTouch` reports matches
  * one.
  *
@@ -718,6 +724,7 @@ export const SYNC_LINES: readonly RegExp[] = [
   /^sync: hand over, request list \d+, \d+ answered$/,
   /^sync: hand over, request list \d+, empty$/,
   /^sync: kept .+ in the lab$/,
+  /^sync: the sync request answered 202, asking again in \d+ s, retry \d+ of \d+$/,
   /^sync: started$/,
   /^sync: request list \d+, \d+ answered$/,
   /^sync: request list \d+, empty$/,
@@ -752,6 +759,11 @@ export interface TouchSyncOptions {
   readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
   /** How long to wait after an empty request list before reading again, in milliseconds; 1000 when absent. */
   readonly pollMs?: number;
+  /**
+   * How long to wait before sending the sync request again after it answered 202, in milliseconds; 15000 when
+   * absent, MyHarmony's wait, four times at most.
+   */
+  readonly busyWaitMs?: number;
   /** How many empty request lists in a row end the run as a refusal; 300 when absent. */
   readonly maxEmptyLists?: number;
   /** How often one address may be handed out in the run before it refuses; `MAX_HAND_OUTS` when absent. */
@@ -923,6 +935,7 @@ export function abortCost(stage: 'before' | 'hand over' | 'sync', handedUp: read
 export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOutcome> {
   const { session, folder } = options;
   const pollMs = options.pollMs ?? 1000;
+  const busyWaitMs = options.busyWaitMs ?? 15_000;
   const maxEmpty = options.maxEmptyLists ?? 300;
   const maxHandOuts = options.maxHandOuts ?? MAX_HAND_OUTS;
 
@@ -1247,9 +1260,21 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     }
 
     // 5. The sync.
-    const started = await ask(SYNC, 'sync');
+    // A 202 is waited out as MyHarmony waits it out: the same request again after 15 seconds, four times at most,
+    // and the last answer taken as it came. By the firmware reading a 202 lasts until an abort or a restart, so the
+    // wait clears it only where something else ends the sync meanwhile; it is the client's exchange, copied.
+    let started = await ask(SYNC, 'sync');
+
+    for (let retry = 1; statusOf(started) === '202' && retry <= SYNC_BUSY_RETRIES; retry += 1) {
+      report(`sync: the sync request answered 202, asking again in ${Math.round(busyWaitMs / 1000)} s, retry ${retry} of ${SYNC_BUSY_RETRIES}`);
+      if (busyWaitMs > 0) await new Promise((resolve) => setTimeout(resolve, busyWaitMs));
+      started = await ask(SYNC, 'sync');
+    }
+
     const status = statusOf(started);
-    if (status === '202') throw new Refusal('the remote answered the sync request 202, a sync is already marked running');
+    if (status === '202') {
+      throw new Refusal(`the remote answered the sync request 202, a sync is already marked running, on all ${SYNC_BUSY_RETRIES + 1} tries`);
+    }
     if (status !== '200') throw new Refusal(`the sync request answered status ${status ?? 'none'}`);
     report('sync: started');
     // Through a record, each list compared before it is answered; once the remote is found changed, the rest of the

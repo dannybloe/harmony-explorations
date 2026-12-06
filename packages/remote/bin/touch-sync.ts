@@ -121,6 +121,7 @@
  *   sync: hand over, request list <n>, <n> answered
  *   sync: hand over, request list <n>, empty
  *   sync: kept <what> in the lab
+ *   sync: the sync request answered 202, asking again in <n> s, retry <n> of <n>
  *   sync: started
  *   sync: request list <n>, <n> answered
  *   sync: request list <n>, empty
