@@ -89,8 +89,10 @@ export function timers(c: Container): Table<Timer> | undefined {
 
 /**
  * The operand of the `0x1F` instruction every arch 14 screen light list opens with. Section 73 reads
- * `0xE9` as "split the low byte into three fields and act on them", so what `0x10` selects is not
- * read; what is measured is which timer's list opens with it, and what changing that timer does.
+ * `0xE9` as "split the low byte into three fields and act on them"; the Harmony 700's 2.8 and the
+ * Harmony 600's 0.2 builds read further say `0x10` is the second light, the keypad's by elimination,
+ * set to off, `reference/config-format/actions.md`. What is measured is which timer's list opens with
+ * it, and what changing that timer does.
  */
 export const SCREEN_LIGHT_STEP = 0xe910;
 /** Where `screenLightTimer` reads the screen light, arch 14 (Harmony 600, 650 and 700); its docstring says why not elsewhere. */
@@ -110,8 +112,10 @@ export const SCREEN_LIGHT_STEP_ARCHITECTURES: ReadonlySet<number> = new Set([14]
  * two. That choice is fitted: the 650 and the calibration configuration are the only cases where
  * the two differ, and on both the lower one is the one that moved. On `h600_config` and the Harmony
  * 700's two configurations both hold 10, so there the index is the rule's pick and not a
- * measurement, though the seconds are right either way. When the remote takes the other arm is
- * unread.
+ * measurement, though the seconds are right either way. The configuration's own lists say when the
+ * other arm is taken, where state variable 9 is 2, and the 2.8 and 0.2 builds read that variable as a
+ * level from a measurement, `reference/config-format/state.md`; which index is which arm is still the
+ * fit.
  *
  * Returns undefined off arch 14, **deliberately and not for want of a pattern**: arch 8 and arch 10
  * carry the same pair on every user configuration, unmeasured, the Harmony 525 has one such timer

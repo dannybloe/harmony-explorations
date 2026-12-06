@@ -132,9 +132,17 @@ them; with the tilt sensor on, entry 2's `0x17` list[^s347]. Then the clock's ho
 frames 1, 2, 3, 0; the screen light, the glow time; the tick, 2 s; the screen light again, 10 s; USB
 return, 3 s, entering USB Connected. A device's timer writes `<label>_OnlinePower_2`, 10 of 13[^s347].
 
-**Not established**: what the tick, `3F F00A`, `3F F632`, `3F F715`, `0F FFA0` and `0F FFA1` do; which
-events `0x10` to `0x30` are, `0x17` read as the tilt by the settings compile alone; what orders the timer
-table; what decides the boot step[^unchecked].
+**What the light lists do is read in the firmware**: `1F E9xy` sets the screen's light or a second
+light, and `3F F101` arms the tilt switch, whose firing is event `0x17`,
+[the actions page](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light);
+so the tick fades the screen out once no code is going out. This said the tick, and `0x17` read as the
+tilt by the settings compile alone, were not established<!--superseded--> until the Harmony 700's 2.8 and
+the Harmony 600's 0.2 builds were read for them. The level events, `0x10` on a fall, `0x0F` on a rise,
+then `0x18` to `0x1D`, `0x0D` or `0x0E` for the new level, are read on the Harmony 700's 2.8 build, and `0x10`
+and `0x0F` on the Harmony 600's 0.2, [the firmware's variables](../../config-format/state.md#variables-7-to-17-belong-to-the-firmware-too),
+and the charger's and the host's on 2.8[^s384]. **Not established**: what `3F F00A`, `3F F632`, `3F F715`,
+`0F FFA0` and `0F FFA1` do; which the other events are; what orders the timer table; what decides the boot
+step[^unchecked].
 
 **The tree the generated lists call**, measured on 23 compiles, every shape the same on every compile of
 a model and the Harmony 600's the 650's[^s360]. Most lists are a pair, 28 of the 40 on a Harmony 600 or
@@ -1610,3 +1618,4 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
 [^x-manual-650-help]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)
 [^s345]: Stated by Logitech, by their service. [Section 345](../../../docs/findings.md#s345)
+[^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)

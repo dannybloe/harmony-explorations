@@ -44,7 +44,7 @@ the Harmony One reads as its charger input[^s105], and the Harmony 650 as its ga
 | learning | yes, up to 200 kHz, "Any IR Device"; a 700 on 2.8 learns, [features.md](features.md#learning) | [^x-manual] |
 | keypad backlight | yes, **white**, where the Harmony 650's manual says yellow | [^x-manual] |
 | a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 700 compiles state as 3, 5, 10 and 32, where the 600's state 1, 3, 5 and 32 and the 650's 10, 20, 8 and 32; the 700's also carry group 6's curve in group 5 | [^s347] |
-| how the 2.8 build drives it | `LATG` bit 0 by pulses, cleared at level 0. **Which light it is is not established** | [^s392] |
+| how the 2.8 build drives it | `LATG` bit 0 by pulses, cleared at level 0. It is the second light of the configuration's `0x1F` band `0xE9`, which every key turns on but eleven around the screen, the side keys, Help and the activity keys among them, so by elimination the keypad's backlight; that is inferred, not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said which light it is is not established<!--superseded--> until the band was read | [^s392], [^unchecked] |
 | size and weight | 8.75 x 2.3 x 1.3 inch, 6 oz with battery installed, the same figures as the 600 and 650 manuals | [^x-manual] |
 | face | the face of the 600 and 650, key for key, [keys.md](keys.md) | [^x-manual] |
 
@@ -52,14 +52,17 @@ the Harmony One reads as its charger input[^s105], and the Harmony 650 as its ga
 
 "The Harmony 700 senses when you pick it up, and lights up the display and buttons", manual
 page 10[^x-manual]. Logitech's service lists a tilt sensor setting for the 700, on by default,
-[features.md](features.md). How the compile switches it is read on the Harmony 650[^s346]; on a 700 not
-checked[^unchecked].
+[features.md](features.md). What the configuration's `3F F101` does, arming the switch, whose firing raises
+event `0x17`, is read on the 2.8 build, [the band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch).
+How the compile switches it is read on the Harmony 650[^s346]; on a 700 not checked[^unchecked].
 
 ## Not checked
 
 * The hardware version a 700 reports[^unchecked].
 * What the pins the charger test reads are wired to; their readings are inferred from the code[^s384].
-* Which light the configuration's group 3 sets[^s392].
+* Whether the light the configuration's group 3 sets is the keypad's backlight, as its reading by elimination
+  has it, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light the configuration's group 3 sets<!--superseded-->
+  was not checked[^s392] until the band was read.
 * The voltage a 700's firmware treats as low[^unchecked].
 * The display controller and panel part, and whether the 700's screen differs physically from the
   650's[^unchecked].

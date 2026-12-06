@@ -122,8 +122,12 @@ way[^unchecked].
 ## Not checked
 
 * Whether any battery picture is ever drawn on the 650[^unchecked].
-* What timer 3, the other arm of the screen light pair, does[^s292].
-* Which light the configuration's parameter group 3 sets, [hardware.md](hardware.md)[^unchecked].
+* Timer 3, the other arm of the screen light pair, timed on the remote. By the configuration a key press
+  starts no timer where the firmware's variable 16 is 1, and timer 3, ten seconds, where its variable 9 is 2;
+  variable 9 is a level the 600's 0.2 build, the 650's program, takes from a measurement, the battery's by
+  inference, and at the 650's own addresses neither is read, [the timer table](../../config-format/state.md#base-slot-12-the-timer-table)[^s292][^unchecked].
+* Whether the light the configuration's parameter group 3 sets is the keypad's, as its reading by
+  elimination has it, [hardware.md](hardware.md)[^unchecked].
 * Whether "Application Terminated", the one status screen whose route the code reading left open, can be
   reached[^s355].
 * Once, after a write setting the light to 20 seconds, the screen stayed black after unplugging until the

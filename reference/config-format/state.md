@@ -253,16 +253,16 @@ below[^t-harmony-350-clock-c][^t-noscreen-state-tables], and whether its base sl
 
 | index | arch 8 | arch 9 | arch 12 | arch 14 | arch 16 | what it is |
 |---|---|---|---|---|---|---|
-| 7 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 | unread |
+| 7 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 | on arch 14 the tilt switch armed, 1, on the Harmony 700's 2.8 and the Harmony 600's 0.2 builds, and on 2.8 a countdown to arming it, 2, [actions](actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch)[^r-tilt-arm-s]; elsewhere unread |
 | 8 | 0 / 3 | 1 / 2 | 0 / 3 | 0 / 3 | 0 / 3 | the display light band on arch 12[^s103] |
-| 9 | 5 / 7 | 0 / 1 | 5 / 7 | 5 / 7 | 5 / 7 | the battery gauge on arch 12, eight levels[^s105] |
-| 10 | 0 / 7 | 0 / 1 | 0 / 7 | 0 / 7 | 0 / 7 | the saved display light state on arch 12[^s103] |
-| 11 | 0 / 32 | 0 / 1 | 0 / 32 | 0 / 32 | 0 / 32 | the cached display light level on arch 12[^s103]; on arch 16 set to 10 at every start[^t-harmony-350-clock] |
-| 12 | 0 / 1 | 0 / 3 | 0 / 1 | 0 / 1 | 0 / 1 | unread |
-| 13 | 1 / 1 | the configuration's own | 1 / 1 | 0 / 32 | 0 / 32 | on arch 12 set from the charger input[^s284]; on arch 16 set to 0 at every start[^t-harmony-350-clock] |
+| 9 | 5 / 7 | 0 / 1 | 5 / 7 | 5 / 7 | 5 / 7 | the battery gauge on arch 12, eight levels[^s105]; on arch 14's 2.8 and 0.2 builds a level from 0 to 7 taken from a measurement, as on arch 12[^r-light-vars] |
+| 10 | 0 / 7 | 0 / 1 | 0 / 7 | 0 / 7 | 0 / 7 | the saved display light state on arch 12[^s103]; on arch 14's 2.8 and 0.2 builds the screen light's state[^r-e9-lights-s] |
+| 11 | 0 / 32 | 0 / 1 | 0 / 32 | 0 / 32 | 0 / 32 | the cached display light level on arch 12[^s103]; on arch 14's 2.8 and 0.2 builds the screen light's level[^r-e9-lights-s]; on arch 16 set to 10 at every start[^t-harmony-350-clock] |
+| 12 | 0 / 1 | 0 / 3 | 0 / 1 | 0 / 1 | 0 / 1 | on arch 14's 2.8 and 0.2 builds the second light's state[^r-e9-lights-s]; elsewhere unread |
+| 13 | 1 / 1 | the configuration's own | 1 / 1 | 0 / 32 | 0 / 32 | on arch 12 set from the charger input[^s284]; on arch 14's 2.8 and 0.2 builds the second light's level[^r-e9-lights-s]; on arch 16 set to 0 at every start[^t-harmony-350-clock] |
 | 14 | 0 / 1 | the configuration's own | 2 / 4 | 1 / 1 | 1 / 1 | no direct writer, except on the Harmony 700[^s284] |
 | 15 | 0 / 3 | the configuration's own | 0 / 3 | 0 / 3 | 0 / 3 | on arch 12 stored when a value the firmware derives changes[^s284] |
-| 16 | 0 / 1 | the configuration's own | 0 / 1 | 0 / 1 | 0 / 1 | on arch 12 stored when a value the firmware derives changes[^s284]; on arch 16 the same, from an input pin[^t-harmony-350-clock] |
+| 16 | 0 / 1 | the configuration's own | 0 / 1 | 0 / 1 | 0 / 1 | on arch 12 stored when a value the firmware derives changes[^s284]; on arch 14's 2.8 build 1 only while a USB host has addressed the remote and `PORTB` bit 1 reads set[^r-light-vars]; on arch 16 the same, from an input pin[^t-harmony-350-clock] |
 | 17 | 0 / 3 | the configuration's own | 0 / 3 | 0 / 3 | 0 / 3 | on arch 14 the sending flag, 2 while a code is sent[^s369]; on arch 16 the send queue's priority, 0 to 3, the Harmony One's byte[^t-harmony-350-clock]; on arch 8 the infrared queue's state, 0 to 3, written directly with no transitions, each change waiting for the configuration's `0x07 0xFFFA`, [actions](actions.md#on-arch-8-the-remote-sends-nothing-more-until-the-configuration-answers)[^t-885-actions] |
 
 Each cell is `first / max`[^s138][^s284b], arch 16's from its 13 configurations[^t-harmony-350-clock-c][^t-noscreen-state-tables]. The meanings are arch 12 readings except where marked: arch 9
@@ -603,8 +603,25 @@ a list opening with `1F E910`, and the lower index of the two is how long the sc
 MyHarmony calls the setting `GlowTime`[^s292]. Measured on the Harmony 650 only, by writing 20 and 10 and
 timing the screen; on the Harmony 600 a configuration's value agrees with the saved `GlowTime`, which is 20
 and also its default, and on the Harmony 700 both timers of the pair hold 10, so its pick is the rule's and
-not established[^s292]. The two are the arms of one test of state variable 9; when the other arm is taken
-is not established. Arch 8 and arch 10 carry the same pair, not measured[^s292]. `screenLightTimer` in
+not established[^s292]. The two are the arms of one test of state variable 9: a key press starts the glow
+time unless variable 9 is 2, when it starts the other timer, ten seconds. Before that test every model's
+compiles test variable 16 equal to 1, which starts no timer at all, so the screen stays lit, and before that
+the Harmony 700's test variable 14 equal to 1, which starts the glow time[^s360]. Variable 9 is a level from 0
+to 7 the firmware takes from a measurement against a curve in the parameter block, read on the 2.8 and 0.2
+builds; that the measurement is the battery's is the Harmony One's reading of the same variable, not read on
+these[^r-light-vars][^unchecked]. The firmware posts event `0x10` on every fall of that level, and the start
+sets it to 7 and measures at once, so a start below 7 posts it too[^r-light-vars]; the Harmony 600 and 650's
+compiles answer `0x10` by entering Low Battery where variable 9 is 2[^s360]. So the short arm reads as the light
+on a low battery, and which voltage level 2 is, is not read[^unchecked]. On 2.8 variable 14 is the charger flag,
+set when a charger passes the firmware's test[^s384], and variable 16 is 1 only while a USB host has addressed
+the remote, `PORTB` bit 1 reads set and a byte at `0xE10` is not 2; the host flag is cleared whenever that bit
+is clear, so by the image a glow time is timed off the cable and on a charger alike, whichever way the bit is
+wired[^r-light-vars][^s384]. On 0.2 variable 16's writer tests `PORTB` bit 1 too, and its other tests are not
+read[^r-light-vars][^unchecked]. This said when the other arm is taken is not established<!--superseded--> until
+the 2.8 build was read for it. When the glow time runs out the second light goes off, and the screen fades
+out at once unless an infrared code is still going out, in which case it asks again every two seconds:
+[the `0xE9` band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light) says
+which light is which. Arch 8 and arch 10 carry the same pair, not measured[^s292]. `screenLightTimer` in
 `packages/config/src/container/tables.ts`. What a person sees is each model's display page, such as
 [the Harmony 650's](../remotes/harmony-650/features.md).
 
@@ -839,8 +856,11 @@ table of groups, their values and defaults, and what the battery curve and that 
 
 **On arch 14 group 3 is a second light's four levels**, read by a routine built like group 1's light
 routine, which fills `0xD2F` to `0xD32` where group 1's fills `0xD2E` to `0xD31` and keeps its state in
-variable 12 rather than 10; the levels it falls back to are 3, 5, 10 and 32, group 1's own. Which light is
-not established[^s392]. What analogue channel 1 measures, and groups 2, 3 on arch 12, 8 and 10, are not
+variable 12 rather than 10; the levels it falls back to are 3, 5, 10 and 32, group 1's own[^s392]. It is the
+second light of the `0x1F` band `0xE9`, the keypad's by elimination, [the
+band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said which light is
+not established<!--superseded--> until the band was read. On 2.8 groups 0 and 2 hold the wait between the steps of
+the two lights' fades, and group 0 the screen's on 0.2, [the band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). What analogue channel 1 measures, and groups 2, 3 on arch 12, 8 and 10, are not
 established[^unchecked].
 
 **Nothing here is per device.** The group lengths are one shape per architecture over containers holding 0
@@ -1119,3 +1139,7 @@ and does not recognise the Harmony 880 and 885's append.
 [^t-885-timers]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_timers.py)
 [^t-885-timers-c]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_timers.py)
 [^t-885-unit-config]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_bench_reads.py)
+[^s384]: Read in the firmware. [Section 384](../../docs/findings.md#s384)
+[^r-light-vars]: Read in the firmware. The Harmony 700's 2.8 build: state variable 9 at `0x909` is set to 7 at `0x0FB32` by `0x0FB2A`, which the start's `0x0F828` calls, and which goes straight on to `0x0FB54`; the main loop calls `0x0FB54` too, at `0x162F8`, on the second of every three passes while no USB host has addressed the remote. `0x0FB54` takes a level from 0 to 7 from `0x0FD48`, which, where it does not keep the level it has, finds one through `0x0FBE6` by comparing a measurement taken through `0x0F866` against a curve of fourteen values in the parameter block, group 6 where the charger flag `0x0B1` is set and variable 15 is 2 and group 5 otherwise. Where the level changed it posts `0x10` if it fell and `0x0F` if it rose (`0x0FB6C` to `0x0FB82`, skipped only where `0x0BF` is set, which nothing found sets), then the level's own event, `0x18` to `0x1D` for 0 to 5, `0x0D` for 6 and `0x0E` for 7, and stores the level at `0x0FBE0`. Variable 14 at `0x90E` is a copy of `0x0B1`, at `0x103AA`. Variable 16 at `0x910` is written at `0x104AC` from `0x104D8`, which answers 1 only where `PORTB` bit 1 is set, `0x0F84A` answers 0 (`0xE10` is not 2) and `0x0B0` is not 0; `0x0B0` is set to 1 at `0x16FF2` when the USB poll's state at `0x3AB` reaches 4, a host having assigned an address, and cleared at `0x16F7A`, where the poll finds `PORTB` bit 1 clear (`0x16F36`), and at `0x16E20`. The Harmony 600's 0.2 build: variable 9 at `0xE19` is set to 7 at `0x110D0`, takes its level through `0x112C6` against parameter group 5, and a change posts `0x10` or `0x0F` at `0x1110A` to `0x11120`; variable 16 at `0xE20` is written at `0x117C2` from `0x117EE`, which tests `PORTB` bit 1, `0x10DE8` and a byte at `0x6E3`, the last not followed. The Harmony One reads `PORTB` bit 1 clear as charging on its own board, section 105, which says nothing about these boards.
+[^r-tilt-arm-s]: Read in the firmware. The Harmony 700's 2.8 build writes variable 7 at `0x907` from `0x0FAD4`, 0, 1 or 2, `0x0F9D6`, 1, and `0x0FA58`, 0 after the event; and where it is 2, the flag clear and the countdown at `0xF14` at 0, `0x0F9EA` at `0x0FA42` and `0x0FA58` at `0x0FAAE` write 1; and the Harmony 600's 0.2 build at `0xE17` from `0x11072`, `0x10F74` and `0x1105E`; what each does is the `0x3F` band `0xF0` section of the actions page.
+[^r-e9-lights-s]: Read in the firmware. The Harmony 700's 2.8 build keeps the screen light's state at `0x90A` and level at `0x90B` in `0x0FE48`, and the second light's at `0x90C` and `0x90D` in `0x10118`; the Harmony 600's 0.2 build the screen's at `0xE1A` and `0xE1B` in `0x11394` and the second light's at `0xE1C` and `0xE1D` in `0x11654`, its state variables starting at `0xE10`; what each does is the `0x1F` band `0xE9` section of the actions page.

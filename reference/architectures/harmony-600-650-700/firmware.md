@@ -56,6 +56,8 @@ Read on each build named. Where a build is missing it is not read.
 | queued screen program: base slot 11 entry `operand & 0xff` | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s369] |
 | picture and page list placement: nothing found reads a position | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s328] |
 | parameter group 3, a light's levels | 600 0.2, 700 2.8 | [^s392] |
+| `0x1F` band `0xE9`: the screen's light and panel, and a second light, by the low byte's nibbles, [actions](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light) | 700 2.8 at `0x0F424`; 600 0.2 at `0x0F022`, whose second light's routine has no states 6 and 7 and one setter | [^r-e9-lights-f] |
+| `0x3F` band `0xF0` nibble 1: the tilt switch armed in state variable 7, its interrupt enabled before sleep, event `0x17` when it fires, armed once at every start, [actions](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch) | 700 2.8 at `0x0F16E`, 600 0.2 at `0x0E856` | [^r-tilt-arm-f] |
 | the section seeker: `0x0B + 4 * slot` at `0x10B92`, its callers loading raw slots 3 to 17 as literals, so one scan of its call sites names every slot's consumer | 700 2.8; its address on the other builds, the 665's 0.5 among them, is in [the header records page](../../config-format/header-records.md#no-build-read-reaches-base-slot-0) | [^s35], [^s81] |
 | the action dispatcher at `0x12F08`: a switch on a selector routes a pointer into one of four subsystem slots, the infrared one at `0x3BD` and `0x3BE` | 700 2.8 | [^s13] |
 | every configuration byte read: one SPI read primitive at `0x1B9AC`, with its output twin at `0x1B984`, reached through two accessors, so the configuration is read a few bytes at a time and is never mapped | 700 2.8 | [^s13] |
@@ -321,3 +323,5 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
+[^r-e9-lights-f]: Read in the firmware. The Harmony 700's 2.8 build from the `0x1F` ladder's `0xE9` arm at `0x0F424` through `0x0EC52` to the screen's routine at `0x0FE48` and the second light's at `0x10118`, and the Harmony 600's 0.2 build from its arm at `0x0F022` through `0x0E862` to `0x11394` and `0x11654`; the addresses of each step are the actions page's.
+[^r-tilt-arm-f]: Read in the firmware. The Harmony 700's 2.8 build from the `0x3F` ladder's `0xF0` arm at `0x0F16E` through `0x0EC1A` to `0x0FAD4`, with the sleep routine at `0x1AA9A` and the start's call at `0x16234`, and the Harmony 600's 0.2 build from `0x0E856` to `0x11072`, with the start's call at `0x14FA0`; the addresses of each step are the actions page's.

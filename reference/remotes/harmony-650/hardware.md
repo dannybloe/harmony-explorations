@@ -38,7 +38,11 @@ what the 650 adds.
 **A light the configuration sets in four levels.** Parameter group 3 of a configuration holds four
 levels of a light: 10, 20, 8 and 32 in the 650's configurations, where the Harmony 600's hold 1, 3, 5
 and 32[^s392]. The 0.2 firmware drives it as a pulse width output on `CCP3` at `LATG` bit 0, its duty
-from 32 less the level[^s392b]. **Which light it is is not established**[^unchecked].
+from 32 less the level[^s392b]. It is the second light of the configuration's `0x1F` band `0xE9`,
+read on the Harmony 600's 0.2 build, one program with the 650's, and on the Harmony 700's 2.8; every
+key turns it on but eleven around the screen, the side keys, Help and the activity keys among them, so by elimination it is the keypad's
+backlight, which is inferred and not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light it is is
+not established<!--superseded--> until the band was read.
 
 ## A sensor for being picked up
 
@@ -55,8 +59,10 @@ What part senses it is not checked, nothing having been opened[^unchecked]. This
 * The hardware version a 650 reports, beyond a single unit[^unchecked].
 * The battery voltage the firmware treats as low, if it has one[^unchecked]. The voltage itself can be
   read over USB, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md).
-* The part behind the tilt sensor, and what the flag instruction `3F F101` does in the firmware; that it
-  is what arms the sensor is the reading of two compiles[^s346c].
+* The part behind the tilt sensor[^unchecked]. What `3F F101` does is read on the Harmony 600's 0.2
+  build, one program with the 650's, and the Harmony 700's 2.8, [the band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch), and not at the 650's own
+  addresses; this said it was not checked<!--superseded--> until then, when it rested on the reading of
+  two compiles[^s346c].
 * The display controller and panel part: nothing names either for this architecture[^unchecked].
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)

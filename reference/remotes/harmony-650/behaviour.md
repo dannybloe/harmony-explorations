@@ -85,7 +85,8 @@ television, with "Activity" at the bottom[^s294][^s294b].
 
 ## Not checked
 
-* What the tilt sensor's flag does in the firmware. That the 650 wakes when tilted is seen, [hardware.md](hardware.md)[^s346].
+* What the tilt sensor's flag does at the 650's own addresses; it is read on the Harmony 600's 0.2 build,
+  one program with the 650's, [the band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch). That the 650 wakes when tilted is seen, [hardware.md](hardware.md)[^s346].
 * Advanced help, held Help for five seconds, on this model[^unchecked].
 * The two row device list, which no person can reach[^s326].
 * What starts the tour after a reload, and what decides between showing and skipping it[^s286].

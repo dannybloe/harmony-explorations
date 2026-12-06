@@ -35,16 +35,19 @@ which the 600 shares key for key with the 650 and 700. This page states what the
 | infrared transmitters | 2, range up to 50 ft | [^x-manual] |
 | learning | yes, up to 200 kHz, "Any IR Device"; a 600 on 0.2 learns, [features.md](features.md#learning) | [^x-manual] |
 | keypad backlight | yes, **white**, where the Harmony 650's manual says yellow | [^x-manual] |
-| a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 600 compiles state as 1, 3, 5 and 32 where the 650's state 10, 20, 8 and 32 and the 700's 3, 5, 10 and 32; it is the one group in which the 600's and 650's differ. On the 0.2 build it drives `LATG` bit 0 by a PWM on `CCP3`, its duty from 32 less the level, one of the four levels for each of the light states 2 to 5 and level 0 for states 0 and 1. Which light it is is not established | [^s347], [^s392] |
+| a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 600 compiles state as 1, 3, 5 and 32 where the 650's state 10, 20, 8 and 32 and the 700's 3, 5, 10 and 32; it is the one group in which the 600's and 650's differ. On the 0.2 build it drives `LATG` bit 0 by a PWM on `CCP3`, its duty from 32 less the level, one of the four levels for each of the light states 2 to 5 and level 0 for states 0 and 1. It is the second light of the configuration's `0x1F` band `0xE9`, which every key turns on but eleven around the screen, the side keys, Help and the activity keys among them, so by elimination the keypad's backlight; that is inferred, not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said which light it is is not established<!--superseded--> until the band was read | [^s347], [^s392], [^unchecked] |
 | size and weight | 8.75 by 2.3 by 1.3 inch, 6 oz with battery installed, the same figures as the 650 and 700 manuals give | [^x-manual] |
 
 ## A sensor for being picked up
 
 "The Harmony 600 senses when you pick it up, and lights up the display and buttons", in the manual's
 "Setting the backlight timing"[^x-manual]. Logitech's service lists a tilt sensor setting for the 600,
-default on, and MyHarmony a `TiltSensor` setting[^s292]. What the sensor is, and whether the 600's
-firmware reads it the way the 650's compile switches it, is not checked[^unchecked]; the compile side is
-read on the Harmony 650[^s346].
+default on, and MyHarmony a `TiltSensor` setting[^s292]. **The 0.2 firmware reads it the way the
+compile switches it**: the configuration's `3F F101` arms the switch, and its firing while armed wakes a
+sleeping remote and raises event `0x17`, which a compile with the setting on answers by lighting the screen, [the
+band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch); the compile side is read on the Harmony 650[^s346]. What the sensor is, is not
+checked[^unchecked]. This said whether the 600's firmware reads it that way was not
+checked<!--superseded--> until the 0.2 build was read for it.
 
 ## Not checked
 
@@ -52,7 +55,9 @@ read on the Harmony 650[^s346].
 * How many AA cells the 600 takes, and the voltage its firmware treats as low[^unchecked].
 * The display controller and panel part: nothing names either for this architecture[^unchecked].
 * What differs between hardware 1.1 and the 650's 1.2 beyond the panel[^unchecked].
-* Which light the configuration's group 3 sets, and whether the screen is seen by it[^s392].
+* Whether the light the configuration's group 3 sets is the keypad's backlight, as its reading by elimination
+  has it, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light the configuration's group 3 sets<!--superseded-->,
+  and whether the screen is seen by it, was not checked[^s392] until the band was read.
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 600 user manual](https://www.manualslib.com/manual/634914/Logitech-Harmony-600.html)
 [^s23]: Measured on a unit. [Section 23](../../../docs/findings.md#s23)

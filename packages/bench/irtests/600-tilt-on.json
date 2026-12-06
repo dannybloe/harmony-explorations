@@ -1,0 +1,22 @@
+{
+  "name": "Harmony 600, picked up with the tilt sensor on",
+  "summary": "TiltSensor on: the remote picked up while its screen is dark, twice, and the firmware's tilt variable read before and after.",
+  "description": "On the bench Harmony 600 holding work/chapter9-bench/h600-chapter9-b.json, which differs from document A by TiltSensor true alone. Read in the built file: event 0x17 is bound once, in entry 2, to [call everyKey, 3F F101], and the light off timer runs [1F E900, 3F F101]. Read in the 0.2 firmware: 3F F101 sets state variable 7 to 1, which enables the tilt switch's interrupt before sleep; its firing wakes the processor, raises event 0x17 and sets the variable to 0, and the list sets it back to 1. Whether the check that uses the arm up runs on the cable is not read on 0.2, so the remote is not moved before the first read. The firmware sets the switch's interrupt to a falling edge; which movement makes that edge is not read. Read the variable with packages/usb/bin/read-ram.ts --product 0xc122 --address 0xE17 --count 1. Predicted: 1 after the write's restart; each pick up with the screen dark (about 20 s after the last key) lights the screen and the keypad light as a key press does, the second time too; 1 at the end. If a pick up does not light it but laying it down does, the switch fires on the other edge; say which.",
+  "steps": [
+    {
+      "instruction": "Do not move the remote. On the cable, read the variable"
+    },
+    {
+      "instruction": "Off the cable, lay it flat, Exit"
+    },
+    {
+      "instruction": "Screen dark: pick it up"
+    },
+    {
+      "instruction": "Lay it flat, screen dark: pick it up"
+    },
+    {
+      "instruction": "On the cable, read the variable"
+    }
+  ]
+}

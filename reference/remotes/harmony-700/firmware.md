@@ -43,7 +43,11 @@ drop[^t-cache-drop]. Its restart is 2.8's[^s298].
   1 ms[^s384][^s13].
 * **The configuration's group 3 light**: its routine is the twin of group 1's, states 6 and 7 included,
   chooses between two setters, and drives `LATG` bit 0 by pulses, cleared at level 0, where the 0.2 build
-  uses a PWM; which light it is is not established[^s392].
+  uses a PWM[^s392]. It is the second light of the configuration's `0x1F` band `0xE9`, by elimination
+  the keypad's backlight, which is inferred and not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which
+  light it is is not established<!--superseded--> until the band was read.
+* **The tilt switch** is armed by the configuration's `3F F101` and by the firmware itself at every start,
+  and its firing raises event `0x17`, [the band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the-tilt-switch).
 * **The settings command family** carries the 0.2 builds' gate plus a third range of command states,
   `0xD0` to `0xD6`[^s304], and a charger control, [usb.md](usb.md)[^s384]. Its settings write is the 0.2
   builds' path with its data moved, the store's tables eight slots each[^t-arch14-write].
