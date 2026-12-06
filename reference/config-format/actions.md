@@ -489,7 +489,12 @@ followed to its end. A nibble above 1 does nothing[^r-e9-lights]. On the 2.8 and
 level are kept in the firmware's state variables, the screen's in variables 10 and 11 and the second light's in
 12 and 13[^r-e9-lights][^s392].
 
-**That the second light is the keypad's backlight is inferred, not seen.** A key press turns it on, except on
+**The second light is the keypad's backlight, seen on a Harmony 700 on 2.8**: with the screen dark, Help lit the
+screen and left the keypad dark, and Exit lit both[^r-second-light-seen]. Help is one of the keys whose press leaves
+the second light off and Exit is not, below. On a Harmony 600 on 0.2 the keypad lit with the screen when a remote
+whose configuration has the tilt sensor on was picked up with its screen dark, which agrees and does not separate the
+two lights; Help was not tried on a 600[^r-tilt-runs]. This said that the second light is the keypad's was
+inferred, not seen<!--superseded-->, until the 700 was watched. A key press turns it on, except on
 eleven keys, scan codes 1 to 5, 7 to 9, 11, 34 and 35, which light the screen alone[^s347]. By [the keys
 page](../remotes/harmony-600/keys.md#what-the-drawing-does-not-yet-carry) they are the four keys beside the
 screen, 2, 8, 9 and 34; Help above it, 3; the activity keys above it, 5, 1 and 7, the last by elimination, and
@@ -497,7 +502,8 @@ screen, 2, 8, 9 and 34; Help above it, 3; the activity keys above it, 5, 1 and 7
 key below the screen, 25, is not among them, and every keypad key whose scan code is measured turns the second
 light on. The manuals name a keypad backlight and say a pick up lights "the display and buttons", [the Harmony
 600's hardware](../remotes/harmony-600/hardware.md), and the screen's own light is nibble 0, so by elimination
-the second light is the keypad's, which the keys around the screen leaving it dark agrees with[^unchecked].
+the second light is the keypad's, which the keys around the screen leaving it dark agrees with, and which the
+700 then showed.
 
 So the instructions Logitech's compiles of these models carry, on every one measured, read: a key press
 `1F E90C`, the screen at its third level, and except on those eleven keys `1F E918`, the second light at its
@@ -529,17 +535,26 @@ firmware's state variable 7 to 1. While that variable is 1, the firmware enables
 before the processor sleeps, so an edge on its pin wakes it; and a check in the main loop, finding the
 interrupt's flag set while the variable is 1, raises the configuration's event `0x17`, clears the flag and sets
 the variable back to 0[^r-tilt-arm]. That `INT2` is the tilt switch is inferred from the setting that adds the
-instruction, no pin having been traced; the firmware sets it to a falling edge, and which movement of the remote
-makes one is not read[^unchecked]. With the setting on, Logitech's compiles bind `0x17` in base slot 9's entry 2
+instruction, no pin having been traced; the firmware sets it to a falling edge, and a pick up makes one, by the runs
+below[^unchecked][^r-tilt-runs]. With the setting on, Logitech's compiles bind `0x17` in base slot 9's entry 2
 to a list that does what a key press does to the lights and then runs `3F F101` again, and the light off timer
 runs it too, so the remote is armed again each time; with it off, nothing binds `0x17` and nothing runs
 `3F F101`[^s346][^s347]. **The firmware arms it once itself at every start**, after the state variables are
 seeded, whatever the configuration says[^r-tilt-arm]. So with the setting off the first edge after a start
 raises an event nothing answers and disarms it, whether it wakes a sleeping processor or comes while it is
 awake, since the processor sets the flag whether or not the interrupt is enabled; no edge after it wakes the
-processor. That the screen then stays dark is the reading's prediction and is not seen[^unchecked]. On 2.8 the
-check runs on every third pass of the main loop, and not at all while a USB host has addressed the
-remote[^r-tilt-arm].
+processor. On 2.8 the check runs on every third pass of the main loop, and not at all while a USB host has
+addressed the remote[^r-tilt-arm].
+
+**Both builds did so on a remote**, a Harmony 600 on 0.2 and a Harmony 700 on 2.8, each given one configuration
+with the setting off and then one with it on, which differed in that alone. Read over USB, variable 7 was 1 right
+after the restart that ends a write, the remote not moved, under both. With the setting off, the remote laid flat
+off the cable (and off its charger, the 700), Exit pressed and the remote picked up twice once its screen was dark, the screen stayed dark both
+times, and variable 7 read 0 afterwards: the start's arm was used up and nothing armed it again. With it on, the
+same two pick ups lit the screen and the keypad both times, and variable 7 read 1 afterwards, armed again each
+time[^r-tilt-runs]. This said that the screen stays dark with the setting off was the reading's prediction and not
+seen<!--superseded--> until those runs. So a pick up makes an edge that fires the switch; whether laying the remote
+down makes one too was not separated, and the 650's 0.2 build, its 0.4 and the 665's 0.5 were not run[^unchecked].
 
 Read on the Harmony 700's 2.8 build and the Harmony 600's 0.2 build, where the same nibble writes the same
 variable, at `0x907` and `0xE17`; the 650's 0.2 build, its 0.4 and the 665's 0.5 are not read[^unchecked].
@@ -865,3 +880,5 @@ where what the band does is not read[^unchecked],
 [^s360]: Measured in configurations. [Section 360](../../docs/findings.md#s360)
 [^r-e9-lights]: Read in the firmware. The Harmony 700's 2.8 build: the `0x1F` ladder's `0xE9` arm at `0x0F424` keeps bit 0 at `0x1BA`, bits 1 to 3 at `0x1B9` and the high nibble at `0x1B8` and calls `0x0EC52`, which clears the state and bit 0 where `0x10B` is not 0, sends nibble 1 to `0x10118`, and sends nibble 0 to `0x0FE48` unless `0x0F84A` answers 1, which it does where `0xE10` is 2 (`0x09886`); `0x10B` is set at `0x0D176` and cleared at `0x0D192` and `0x0E8D6`. `0x0FE48` clears the state and bit 0 where `0x0B3` is 5 or more, a count `0x0FD06` to `0x0FD1A` raises for each measurement below `0x0898` read while `PORTB` bit 1 is clear and clears otherwise; it turns state 7 into 6 where the level at `0x90B` is not 0 (`0x100F8`) and otherwise returns having stored nothing, then state 6 into 4; it fills four levels from parameter group 1 (offset 3, length 4, through `0x0F8F0`, which seeks base slot 15 and takes the group whose three byte pointer sits at that offset, if its length matches), 3, 5, 10 and 32 where it does not; it keeps the state at `0x90A`, gives states 2 to 5 a level and calls `0x0DEC0` before it, gives states 0 and 1 level 0 and calls `0x0DE7A` after it, and sets the level through `0x0FFA2` on `LATG` bit 4, kept at `0x90B`, or through `0x10044` when bit 0 is set, which steps by one with a wait read from group 0 (offset 0, length 1), 50 where it does not match. `0x0DE7A` and `0x0DEC0` send the panel's controller the byte `0x10` or `0x11` with `LATB` bit 3 low, through the external bus's output routine, only where `0x3D2` is 2 or 1 (`0x0DE84` to `0x0DE8C`, `0x0DECA` to `0x0DED2`), and keep a flag at `0x283`: the standard panel command set's sleep and wake, an inference from that standard. `0x10118` is group 3's routine of section 392 (offset 9), built as `0x0FE48` without the panel, with the same low measurement guard and the same states 6 and 7 (`0x1010E`), keeping the state at `0x90C` and the level at `0x90D`, on `LATG` bit 0; with bit 0 set it steps through `0x102D6`, whose wait is read from group 2 (offset 6, length 1), 25 where it does not match. The Harmony 600's 0.2 build: the arm at `0x0F022` splits the byte the same way into `0x2B1`, `0x2B0` and `0x2AF` and calls `0x0E862`, which clears the state and bit 0 where `0x202` is not 0 (`0x0E868`, `0x0E880`) and skips the screen where `0x10DE8` answers 1 (`0x0E888`), and sends nibble 1 to group 3's routine at `0x11654` and nibble 0 to `0x11394`. `0x11394` has no count guard and otherwise the states, the two setters (`0x114DE`, and `0x11580` with group 0) and the calls to the sleep at `0x12D3A` (byte `0x10`) and the wake at `0x12D64` (byte `0x11`) of 2.8's routine, with no test like `0x3D2`'s; it keeps the state at `0xE1A` and the level at `0xE1B` and drives `LATG` bit 4. `0x11654` has cases for states 0 to 5 only, keeps the state at `0xE1C` and the level at `0xE1D`, and sets the level through `0x1172C` alone, a PWM on `CCP3`; the bit 0 it is handed, at `0x6F8`, is written at `0x0E870` and read nowhere.
 [^r-tilt-arm]: Read in the firmware. The Harmony 700's 2.8 build: the `0x3F` ladder's `0xF0` arm at `0x0F16E` calls `0x0EC1A`, whose case 1 stores the low byte at `0x0BE` and goes to `0x0FAD4`, which writes 0 or 1 into state variable 7 at `0x907`, and for any other value writes 2 and loads `0xF1A` from parameter group 7 (offset `0x15`, length 1), 10 where it does not match, through `0x14C5C` into the countdown at `0xF14`; both paths clear `INTCON3` bit 1, the `INT2` flag. The sleep routine at `0x1AA9A` calls `0x0F9E0` before its `SLEEP`, which sets `INTCON3` bit 4, `INT2`'s enable, while the variable is 1; after waking it calls `0x0F9EA`, which leaves the sleep loop only when the flag is set and the variable is 1. The main loop counts its passes at `0x3D5` while `0x0B0`, the flag of a USB host having addressed the remote, is 0 (`0x162CE`), and on the first of every three passes calls `0x0FA58` at `0x162E8`, which posts event `0x17` through `0x0E902` when the variable is 1 and the flag set, clears the flag and writes 0 into the variable. Where the variable is 2, `0x0F9EA` and `0x0FA58` reload the countdown on a set flag, and with the flag clear and `0xF14` at 0 write 1 into the variable (`0x0FA42`, `0x0FAAE`). The start at `0x16234`, right after the call at `0x16230`, calls `0x0F828`, which calls `0x0F9D6`, writing 1. The interrupt setup clears `INTCON2` bit 4, `INT2` on a falling edge, at `0x1B8AE`. The Harmony 600's 0.2 build: the `0xF0` arm's case 1 at `0x0E856` stores into `0x6F1` and goes to `0x11072`, writing variable 7 at `0xE17`; the enable at `0x10F7E`, the event `0x17` posted at `0x1105E`, the arming at `0x10F74` called from `0x10DCE`, which the boot path calls at `0x14FA0`, after the seeder's call at `0x14F9C`, and the falling edge at `0x19FD2`. A PIC18 sets an interrupt's flag on its edge whether or not the interrupt is enabled, in the part's data sheet.
+[^r-tilt-runs]: Measured on a unit. A Harmony 600 on 0.2 and a Harmony 700 on 2.8, each written a configuration of this project's with the tilt sensor off and then one with it on, the two documents differing in that setting alone; variable 7 read over USB at `0xE17` and `0x907` after the restart, the remote not moved, and again after the pick ups; the screen and the keypad watched by eye, two pick ups under each setting, one run each.
+[^r-second-light-seen]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's, off the cable and off its charger, its screen dark after the glow time: Help pressed, then once dark again Exit, the screen and the keypad watched by eye, one run.

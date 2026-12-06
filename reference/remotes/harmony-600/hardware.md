@@ -35,7 +35,7 @@ which the 600 shares key for key with the 650 and 700. This page states what the
 | infrared transmitters | 2, range up to 50 ft | [^x-manual] |
 | learning | yes, up to 200 kHz, "Any IR Device"; a 600 on 0.2 learns, [features.md](features.md#learning) | [^x-manual] |
 | keypad backlight | yes, **white**, where the Harmony 650's manual says yellow | [^x-manual] |
-| a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 600 compiles state as 1, 3, 5 and 32 where the 650's state 10, 20, 8 and 32 and the 700's 3, 5, 10 and 32; it is the one group in which the 600's and 650's differ. On the 0.2 build it drives `LATG` bit 0 by a PWM on `CCP3`, its duty from 32 less the level, one of the four levels for each of the light states 2 to 5 and level 0 for states 0 and 1. It is the second light of the configuration's `0x1F` band `0xE9`, which every key turns on but eleven around the screen, the side keys, Help and the activity keys among them, so by elimination the keypad's backlight; that is inferred, not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said which light it is is not established<!--superseded--> until the band was read | [^s347], [^s392], [^unchecked] |
+| a light the configuration sets in four levels | the parameter block's group 3, which Logitech's 600 compiles state as 1, 3, 5 and 32 where the 650's state 10, 20, 8 and 32 and the 700's 3, 5, 10 and 32; it is the one group in which the 600's and 650's differ. On the 0.2 build it drives `LATG` bit 0 by a PWM on `CCP3`, its duty from 32 less the level, one of the four levels for each of the light states 2 to 5 and level 0 for states 0 and 1. It is the second light of the configuration's `0x1F` band `0xE9`, which every key turns on but eleven around the screen, the side keys, Help and the activity keys among them: the keypad's backlight, seen on a Harmony 700 on 2.8, where Help lit the screen alone and Exit lit both, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). On a 600 the keypad lit with the screen on a pick up, which agrees, and Help was not tried. This said which light it is is not established<!--superseded--> until the band was read, and then that it was the keypad's by elimination<!--superseded--> until the 700 was watched | [^s347], [^s392], [^r-tilt-600] |
 | size and weight | 8.75 by 2.3 by 1.3 inch, 6 oz with battery installed, the same figures as the 650 and 700 manuals give | [^x-manual] |
 
 ## A sensor for being picked up
@@ -49,15 +49,22 @@ band](../../config-format/actions.md#on-arch-14-0x3f-band-0xf0-nibble-1-arms-the
 checked[^unchecked]. This said whether the 600's firmware reads it that way was not
 checked<!--superseded--> until the 0.2 build was read for it.
 
+**A 600 on 0.2 does what that reading predicts.** Given a configuration with the setting off, the firmware's tilt
+variable read 1 over USB right after the restart that ends a write, the remote not moved; laid flat off the cable,
+Exit pressed and picked up twice with its screen dark, it stayed dark both times, and the variable read 0
+afterwards, the start's arm used up. Given the same configuration with the setting on, the variable read 1 after the
+restart, both pick ups lit the screen and the keypad, and it read 1 afterwards, armed again each time[^r-tilt-600].
+
 ## Not checked
 
 * The processor part by any route other than the firmware[^unchecked].
 * How many AA cells the 600 takes, and the voltage its firmware treats as low[^unchecked].
 * The display controller and panel part: nothing names either for this architecture[^unchecked].
 * What differs between hardware 1.1 and the 650's 1.2 beyond the panel[^unchecked].
-* Whether the light the configuration's group 3 sets is the keypad's backlight, as its reading by elimination
-  has it, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light the configuration's group 3 sets<!--superseded-->,
+* Whether, on a 600, Help leaves the keypad dark when it lights the screen, which would separate the light the
+  configuration's group 3 sets from the screen's on this model as it was on a Harmony 700, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light the configuration's group 3 sets<!--superseded-->,
   and whether the screen is seen by it, was not checked[^s392] until the band was read.
+* Whether laying the 600 down fires the tilt switch as a pick up does[^unchecked].
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 600 user manual](https://www.manualslib.com/manual/634914/Logitech-Harmony-600.html)
 [^s23]: Measured on a unit. [Section 23](../../../docs/findings.md#s23)
@@ -73,3 +80,4 @@ checked<!--superseded--> until the 0.2 build was read for it.
 [^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
 [^unchecked]: Not checked.
 [^s346]: Measured in configurations. [Section 346](../../../docs/findings.md#s346)
+[^r-tilt-600]: Measured on a unit. A Harmony 600 on 0.2 written a configuration of this project's with the tilt sensor off and then the same with it on, the firmware's tilt variable read over USB at `0xE17` after each restart and after the pick ups, the screen and the keypad watched by eye, two pick ups under each setting, one run each.

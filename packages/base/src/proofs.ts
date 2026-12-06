@@ -891,6 +891,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/remote/test/touch/touch-settings-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 49, models: ["harmony-600", "harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts",
+    title: "${unit.model}: the build with the tilt sensor off holds no tilt flag and no tilt event, the one with it on three lists and one binding in entry 2, and both the glow time of ${unit.glowTime} seconds",
+    bench: ["docs/test-notes/harmony-600.md#the-tilt-sensor-off-and-on-and-the-remote-assistant-6-december-2026", "docs/test-notes/harmony-700.md#the-tilt-sensor-off-and-on-the-remote-assistant-and-the-glow-time-at-40-6-december-2026"],
+  },
+  {
     requirement: 54, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/learn-runs.test.ts",
     title: "the control: the kept captures of one key agree, and of two keys differ, the KPN's Mute and Channel Up among them",

@@ -98,6 +98,8 @@ The reference states what a 700 does with a configuration; these are the runs it
   configuration showed no charging screen either, on the phone charger with charged cells, with defective
   ones, with none, with one flat and one full, and with the cable put in while the screen was dark; it was
   not run on the cheap charger. Neither charger's data lines were measured.
+* **The tilt sensor, the Remote Assistant and the glow time at 40**: the tilt sensor off and on, the Assistant's
+  variable read over USB, the screen timed and Help against Exit from a dark screen, on 6 December 2026, below.
 
 ## Adopted and written through its record
 
@@ -277,7 +279,7 @@ Media Player, where the walk is sure of the reverse; the 665 did the same and th
 the reverse. The Plasma's input came 6163 ms after its own power on and the Denon's
 5041 ms after its own. No cause is known; the test holds that step as a set and pins the
 order in a test of its own. **Settled on this unit**: every tuned value as the document states it, and R95 met on the
-700. The unit holds this configuration. Held by
+700. The unit was written again afterwards, so it no longer holds this file. Held by
 `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`.
 
 ## A saved delay cleared over USB, 5 December 2026
@@ -292,4 +294,53 @@ answering `0xff 0xff 0xff 0xff`; a fresh read showed no saved delays. Store befo
 `reads/20261205T1830Z-h700-settings-before.bin`, `-after.bin`, `-journal.txt`.
 
 **Settled**: the clear, sent until now on the 600's build 0.2 alone, works on 2.8 as read. No configuration was written
-between the save and the clear. The unit holds the tuned configuration and no saved delay.
+between the save and the clear. The unit held the tuned configuration and no saved delay until the next section's writes.
+
+## The tilt sensor off and on, the Remote Assistant and the glow time at 40, 6 December 2026
+
+Two documents in the lab's `work/chapter9-bench/`, made from `work/tuned-bench/h700-tuned.json` with only `settings`
+changed: `h700-chapter9-a.json`, the Remote Assistant on, the tilt sensor off, the glow time 40, and
+`h700-chapter9-b.json`, the same with the tilt sensor on. Every read below is a memory read over USB,
+`packages/usb/bin/read-ram.ts --product 0xc122`, a read only; the clock is 7 bytes from `0x900`, seconds first. Every
+step off the cable was off the charger too. The firmware readings the runs tested, and every prediction read out of the
+built files, are the folder's `README.md`.
+
+1. **Document A synced through the adoption record** with `--fast`, the record current: 18 blocks, each read back as
+   written, restarted. Journals `h700-chapter9-a.json.sync-2026-12-06T183925964Z.log` (dry run) and
+   `...T184010804Z.log` (commit). The 700 answered on the cable after the restart this time.
+2. **"Harmony 700, picked up with the tilt sensor off"**, `packages/bench/irtests/done/700-tilt-off.json`. `0x907`,
+   variable 7, read straight after the restart: `01`. Off the cable and off the charger, laid flat, Exit; picked up
+   twice with the screen dark: it stayed dark. On the cable: `0x907` = `00`, and `0x91A`, variable 26, = `00`, clock
+   `33 29 13 05 00 0b 1a`.
+3. **"Harmony 700, the Remote Assistant's variable after Turn off Assistant"**,
+   `packages/bench/irtests/done/700-assistant-variable.json`. Off the cable, Listen to Music showed the Assistant
+   screen; Turn off Assistant. On the cable: `0x91A` = `01`, clock `3a 2a 13 05 00 0b 1a`.
+4. **"Harmony 700, the screen lit 40 seconds"**, `packages/bench/irtests/done/700-glow-40.json`, after All Off off the
+   cable and off the charger, which showed no Assistant screen. After Exit, screen and keypad went dark together, which
+   matched the prediction of about 40 s, timed by the person at the bench; no figure was written down. From dark, Help
+   lit the screen and not the keypad; from dark, Exit lit both. On the cable: `0x91A` = `01`, clock
+   `25 2d 13 05 00 0b 1a`.
+5. **Document B synced** with `--fast`: 18 blocks read back, restarted. Journals
+   `h700-chapter9-b.json.sync-2026-12-06T184753378Z.log` and `...T184838795Z.log`.
+6. **"Harmony 700, picked up with the tilt sensor on"**, `packages/bench/irtests/done/700-tilt-on.json`. `0x907` =
+   `01`. Off the cable and the charger, picked up with the screen dark, twice: screen and keypad lit both times. On the
+   cable: `0x907` = `01`.
+
+The infrared monitor ran throughout, `reads/20261204T1218Z-ir-monitor.jsonl`, the session's entries from
+2026-12-06T18; the bench kept no run file per step for these tests. Read afterwards, around All Off in step 9 it holds nine frames
+the monitor could not read at 18:46:46 to 18:46:48, then the Denon's power off at 18:46:48 and the Switch's power off at
+18:46:50; no LG TV or KPN code is named there. Whether the nine are the LG TV's and the KPN's power codes the receiver
+did not take whole is not settled, and why the Switch was sent a power off, which the prediction did not name, is not
+looked into.
+
+**Settled on this unit**: on 2.8 the firmware arms the tilt switch at a start and the arm survives on the cable; with
+the setting off the arm was used up, by the reading on the first edge, and the remote never woke on a pick up, and with
+it on a pick up lit the screen and the keypad and re-armed it, every time. The Remote Assistant behaves as on the
+Harmony 650: 0 before a start, 1 after Turn off Assistant, still 1 after All Off with no Assistant shown, the clock
+running on between the reads. The glow time feeds the screen light timer of about 40 s, the lower index of the pair,
+off the cable and off the charger, and the ten second arm was not taken. Help lighting the
+screen and not the keypad, and Exit both, shows the second light of the configuration's lights is the keypad's
+backlight, which the firmware reading had by elimination. **The unit holds document B's build**, the Assistant on, the
+tilt sensor on, the glow time 40, its record current. Held by
+`packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts`, which holds the builds and the
+journals; the reads and what was seen are in no file and are this section's alone.

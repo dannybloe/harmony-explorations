@@ -600,10 +600,14 @@ timers were read.
 
 **One timer is named: the screen light, on arch 14.** Two timers on every arch 14 user configuration queue
 a list opening with `1F E910`, and the lower index of the two is how long the screen stays lit, in seconds;
-MyHarmony calls the setting `GlowTime`[^s292]. Measured on the Harmony 650 only, by writing 20 and 10 and
+MyHarmony calls the setting `GlowTime`[^s292]. Measured on the Harmony 650 by writing 20 and 10 and
 timing the screen; on the Harmony 600 a configuration's value agrees with the saved `GlowTime`, which is 20
-and also its default, and on the Harmony 700 both timers of the pair hold 10, so its pick is the rule's and
-not established[^s292]. The two are the arms of one test of state variable 9: a key press starts the glow
+and also its default[^s292]. On a Harmony 700 on 2.8 a configuration of this project's with the glow time at 40,
+the lower index of its pair holding 40 and the other 10, went dark, screen and keypad together, about 40 seconds
+after Exit off the cable and off its charger, timed by eye[^r-glow-700]. This said that on the Harmony 700 both
+timers of Logitech's compiles hold 10, so its pick was the rule's and not established<!--superseded-->, until that
+run; Logitech's 700 compiles hold 10 in both[^s292].
+The two are the arms of one test of state variable 9: a key press starts the glow
 time unless variable 9 is 2, when it starts the other timer, ten seconds. Before that test every model's
 compiles test variable 16 equal to 1, which starts no timer at all, so the screen stays lit, and before that
 the Harmony 700's test variable 14 equal to 1, which starts the glow time[^s360]. Variable 9 is a level from 0
@@ -857,8 +861,9 @@ table of groups, their values and defaults, and what the battery curve and that 
 **On arch 14 group 3 is a second light's four levels**, read by a routine built like group 1's light
 routine, which fills `0xD2F` to `0xD32` where group 1's fills `0xD2E` to `0xD31` and keeps its state in
 variable 12 rather than 10; the levels it falls back to are 3, 5, 10 and 32, group 1's own[^s392]. It is the
-second light of the `0x1F` band `0xE9`, the keypad's by elimination, [the
-band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said which light is
+second light of the `0x1F` band `0xE9`, the keypad's backlight, seen on a Harmony 700 on 2.8, [the
+band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). This said the keypad's by
+elimination<!--superseded--> until a 700 was watched. This said which light is
 not established<!--superseded--> until the band was read. On 2.8 groups 0 and 2 hold the wait between the steps of
 the two lights' fades, and group 0 the screen's on 0.2, [the band](actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light). What analogue channel 1 measures, and groups 2, 3 on arch 12, 8 and 10, are not
 established[^unchecked].
@@ -1141,5 +1146,6 @@ and does not recognise the Harmony 880 and 885's append.
 [^t-885-unit-config]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_bench_reads.py)
 [^s384]: Read in the firmware. [Section 384](../../docs/findings.md#s384)
 [^r-light-vars]: Read in the firmware. The Harmony 700's 2.8 build: state variable 9 at `0x909` is set to 7 at `0x0FB32` by `0x0FB2A`, which the start's `0x0F828` calls, and which goes straight on to `0x0FB54`; the main loop calls `0x0FB54` too, at `0x162F8`, on the second of every three passes while no USB host has addressed the remote. `0x0FB54` takes a level from 0 to 7 from `0x0FD48`, which, where it does not keep the level it has, finds one through `0x0FBE6` by comparing a measurement taken through `0x0F866` against a curve of fourteen values in the parameter block, group 6 where the charger flag `0x0B1` is set and variable 15 is 2 and group 5 otherwise. Where the level changed it posts `0x10` if it fell and `0x0F` if it rose (`0x0FB6C` to `0x0FB82`, skipped only where `0x0BF` is set, which nothing found sets), then the level's own event, `0x18` to `0x1D` for 0 to 5, `0x0D` for 6 and `0x0E` for 7, and stores the level at `0x0FBE0`. Variable 14 at `0x90E` is a copy of `0x0B1`, at `0x103AA`. Variable 16 at `0x910` is written at `0x104AC` from `0x104D8`, which answers 1 only where `PORTB` bit 1 is set, `0x0F84A` answers 0 (`0xE10` is not 2) and `0x0B0` is not 0; `0x0B0` is set to 1 at `0x16FF2` when the USB poll's state at `0x3AB` reaches 4, a host having assigned an address, and cleared at `0x16F7A`, where the poll finds `PORTB` bit 1 clear (`0x16F36`), and at `0x16E20`. The Harmony 600's 0.2 build: variable 9 at `0xE19` is set to 7 at `0x110D0`, takes its level through `0x112C6` against parameter group 5, and a change posts `0x10` or `0x0F` at `0x1110A` to `0x11120`; variable 16 at `0xE20` is written at `0x117C2` from `0x117EE`, which tests `PORTB` bit 1, `0x10DE8` and a byte at `0x6E3`, the last not followed. The Harmony One reads `PORTB` bit 1 clear as charging on its own board, section 105, which says nothing about these boards.
+[^r-glow-700]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's whose screen light pair holds 40 and 10 seconds: Exit pressed off the cable and off its charger, and the time until the screen and the keypad went dark timed by eye against a prediction of about 40 seconds, one run; no figure was written down.
 [^r-tilt-arm-s]: Read in the firmware. The Harmony 700's 2.8 build writes variable 7 at `0x907` from `0x0FAD4`, 0, 1 or 2, `0x0F9D6`, 1, and `0x0FA58`, 0 after the event; and where it is 2, the flag clear and the countdown at `0xF14` at 0, `0x0F9EA` at `0x0FA42` and `0x0FA58` at `0x0FAAE` write 1; and the Harmony 600's 0.2 build at `0xE17` from `0x11072`, `0x10F74` and `0x1105E`; what each does is the `0x3F` band `0xF0` section of the actions page.
 [^r-e9-lights-s]: Read in the firmware. The Harmony 700's 2.8 build keeps the screen light's state at `0x90A` and level at `0x90B` in `0x0FE48`, and the second light's at `0x90C` and `0x90D` in `0x10118`; the Harmony 600's 0.2 build the screen's at `0xE1A` and `0xE1B` in `0x11394` and the second light's at `0xE1C` and `0xE1D` in `0x11654`, its state variables starting at `0xE10`; what each does is the `0x1F` band `0xE9` section of the actions page.

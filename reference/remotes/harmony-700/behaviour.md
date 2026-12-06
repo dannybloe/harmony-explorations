@@ -61,13 +61,18 @@ A 700 can show the safe mode screen at every start because its application no lo
 1 KiB page of the application has been erased. Logitech's MyHarmony and Harmony Desktop do not repair it;
 asking the remote to reinstall its staged copy does[^s295], [firmware.md](firmware.md).
 
+A 700 on 2.8 wakes when picked up where its configuration has the tilt sensor on, as the manual says it
+does[^x-manual], and stays dark where it has it off, [hardware.md](hardware.md#a-sensor-for-being-picked-up). This
+said whether the 700 wakes when picked up was not checked<!--superseded--> until then.
+
 ## Not checked
 
-* Whether the 700 wakes when picked up; the manual says it does[^x-manual].
 * What the remote does while it charges beyond the screens: [display.md](display.md) and
   [hardware.md](hardware.md) carry when the charging screens show, and that charging is switched on is read
   in the firmware and not measured on the cells[^s384].
-* The IR status indicator, the introduction tour and the Remote Assistant on a 700[^unchecked].
+* The IR status indicator and the introduction tour on a 700[^unchecked]. The Remote Assistant as a configuration
+  of this project's builds it ran on a 700 on 2.8, [features.md](features.md#settings). This said the Remote
+  Assistant on a 700 was not checked<!--superseded--> until then.
 * Advanced help's screens on a 700[^unchecked].
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 700 user manual, the 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html)

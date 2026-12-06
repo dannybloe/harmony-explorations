@@ -37,11 +37,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { ARCH14_22_FAMILY, require_, sampled, skipUnless, slow } from '@freeharmony-sdk/lab';
+import { ARCH14_22_FAMILY, imagePath, require_, sampled, skipUnless, slow } from '@freeharmony-sdk/lab';
 import { buildFromRecipe, type Container, parse } from '../../../src/index.ts';
 import { stateVariables } from '../../../src/inventory/statevariables.ts';
 import { handlerSets, modeRecords, stateRecords, stateTable, taggedList } from '../../../src/container/sections.ts';
 import { ACTION_LIST_TABLE_SLOT } from '../../../src/container/gspm.ts';
+import { STATE_WRITE_BASE } from '../../../src/container/actions.ts';
+import { ENTER_MODE } from '../../../src/inventory/instructions.ts';
 import { archSlot } from '../../../src/container/slots.ts';
 import { characterMap, screenStrings } from '../../../src/screens/text.ts';
 import { takeApart } from '../../../src/assembly/frame.ts';
@@ -273,3 +275,75 @@ test('the build the bench Harmony 650 ran when its Assistant\'s variable was rea
     assert.equal(0xe10 + read!.variable, 0xe57);
 
   });
+
+// The builds the bench Harmony 600 on 0.2 and Harmony 700 on 2.8 ran when their Assistant's variable was read over USB,
+// each the build a sync through the unit's adoption record wrote, kept beside its document. A variable the state table
+// keeps narrow sits at data memory 0xE10 plus its number on 0.2 and at 0x900 plus its number on 2.8,
+// `reference/architectures/harmony-600-650-700/memory.md`, so the reader's variable and the table's narrow count are what
+// put the reads at 0xE4B and 0x91A. On the 600 Exit was pressed on the first Assistant screen and the screen showed
+// again on the next start, and Turn off Assistant then wrote 1: in each build the variable is written by the lists of the
+// lower left key alone, one per Assistant screen, and the key under the screen, whose bottom bar word is Exit, enters the
+// activity's own screen and writes nothing. The run is
+// `packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts`, and the reads are the units' test
+// notes'.
+const BENCH_ASSISTANT_BUILDS = [
+  {
+    document: 'h600_tilt_off_document',
+    variable: 59,
+    table: [84, 60, 24],
+    base: 0xe10,
+    address: 0xe4b,
+    screens: 5,
+  },
+  {
+    document: 'h700_tilt_off_document',
+    variable: 26,
+    table: [104, 72, 32],
+    base: 0x900,
+    address: 0x91a,
+    screens: 6,
+  },
+] as const;
+
+for (const one of BENCH_ASSISTANT_BUILDS) {
+  test(`the build ${one.document} wrote holds the Assistant on variable ${one.variable}, narrow, so at 0x${one.address.toString(16).toUpperCase()}, written by the Turn off Assistant lists alone`,
+    skipUnless(one.document), () => {
+
+      const c = parse(new Uint8Array(readFileSync(`${imagePath(one.document)!}.built.bin`)));
+      const read = fourSlotRemoteAssistant(c)!;
+      const table = stateTable(c)!;
+      const lists = c.actionLists() ?? [];
+
+      assert.equal(read.variable, one.variable);
+      assert.deepEqual([table.count, table.narrow, table.wide], one.table);
+      assert.ok(read.variable < table.narrow, 'a narrow variable');
+      assert.equal(one.base + read.variable, one.address);
+      assert.equal(stateRecords(c)?.[read.variable]?.first, 0, 'it starts at 0');
+
+      // Every list that writes the variable, and the lists the screens' lower left key runs: the same lists.
+      const writers = lists
+        .map((list, index) => ({ list, index }))
+        .filter((entry) => entry.list.some((ins) => ins.opcode === STATE_WRITE_BASE + read.variable))
+        .map((entry) => entry.index);
+      const turnOffs = [read.off.turnOff, ...read.activities.map((activity) => activity.turnOff)];
+
+      assert.equal(turnOffs.length, one.screens);
+      assert.deepEqual(writers, [...turnOffs].sort((a, b) => a - b));
+
+      // The key under each activity's Assistant screen enters that activity's own screen, with no list and no write.
+      const records = modeRecords(c)!;
+
+      for (const activity of read.activities) {
+
+        const under = records[activity.screen]!.entries.find((entry) => entry.tag === 0x99);
+
+        assert.deepEqual(
+          under && { opcode: under.opcode, operand: under.operand },
+          { opcode: ENTER_MODE, operand: activity.working },
+          `activity ${activity.value}`,
+        );
+
+      }
+
+    });
+}

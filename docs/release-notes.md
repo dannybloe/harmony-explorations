@@ -101,7 +101,7 @@ Not there yet: 43. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 45. Not known to be possible: 3.
+Not there yet: 44. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -151,8 +151,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; they are not read back, and the tutorial choice was never shown on the 600; it has no touch sound.*
 * **R48** How long the screen stays lit, and its brightness. *The stated 20 s screen light was seen on the 600; no other value was written, and a brightness setting is not known.*
-* **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no build with it off ran on the 600.*
-* **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 600 no unit has run it. No compile of Logitech's switches the "Starting Activity" message, which every start shows.*
+* **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; it ran on the 600: its screen showed after a start, Turn off Assistant wrote 1 into its variable, read over USB, and the variable held through All Off, which showed no Assistant. No compile of Logitech's switches the "Starting Activity" message, which every start shows.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not. Full help asks about devices an activity does not use, and none of the 82 distinct configurations of these models in the lab asks about one, so its screens cannot be read; what is missing is a compile of one of these models with the help set to Full, and MyHarmony offers these models no such setting.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 600 shows no clock; its clock is read only as raw memory, and setting it over USB is deliberately not built.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 600's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
@@ -359,7 +358,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 46. Not known to be possible: 4.
+Not there yet: 45. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -409,9 +408,8 @@ Not there yet: 46. Not known to be possible: 4.
 ### Settings
 
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; nothing reads them back, and the tutorial and defaults are not offered.*
-* **R48** How long the screen stays lit, and its brightness. *The screen went dark at the 20 second default; no other timeout ran, and a brightness setting is not known.*
-* **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no 700 build with it off was made or run.*
-* **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; on the 700 no unit has run it. No compile of Logitech's switches the "Starting Activity" message, which every start shows.*
+* **R48** How long the screen stays lit, and its brightness. *How long the screen stays lit is the setting GlowTime: the screen went dark at the 20 second default, and with 40 written the screen and the keypad went dark together about 40 seconds after the last key, timed by eye off the cable and off the charger; a brightness setting is not known.*
+* **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant switched on is built, a screen and a branch per activity and the screen after All Off, and read back as Logitech's are; it ran on the 700: its screen showed after a start, Turn off Assistant wrote 1 into its variable, read over USB, and the variable held through All Off, which showed no Assistant. No compile of Logitech's switches the "Starting Activity" message, which every start shows.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not. Full help asks about devices an activity does not use, and none of the 82 distinct configurations of these models in the lab asks about one, so its screens cannot be read; what is missing is a compile of one of these models with the help set to Full, and MyHarmony offers these models no such setting.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 700 shows no clock; its clock was read once over USB, but nothing sets it or reads it as a time.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 700's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*

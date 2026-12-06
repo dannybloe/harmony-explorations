@@ -107,8 +107,9 @@ checked[^unchecked].
 | setting | evidence |
 |---|---|
 | how long the screen stays lit, "Glow Timing"; the service's default is 20 | [^x-manual], [^s292] |
-| tilt sensor, default on; the manual: the remote "senses when you pick it up" | [^s292], [^x-manual] |
+| tilt sensor, default on; the manual: the remote "senses when you pick it up". A 600 on 0.2 given a configuration of this project's with it off stayed dark when picked up, and with it on lit when picked up, every time, [hardware.md](hardware.md#a-sensor-for-being-picked-up) | [^s292], [^x-manual], [^r-tilt-600] |
 | Remote Assistant, default on. One of Logitech's 600 compiles has none of the Assistant's screens, branch or variable, which fits its being compiled with the setting off and is not established, since its settings at compile time were not saved | [^s292], [^s333], [^s347] |
+| the Remote Assistant as a configuration of this project's builds it, on a 600 on 0.2: its variable, one byte at data memory `0xE10` plus its number while that number is below the state table's narrow count, read 0 over USB after the write's restart; a start showed the Assistant's screen; Turn off Assistant showed the activity's own screen and the variable read 1; All Off then showed no Assistant screen and the variable still read 1, the clock read beside it having run on, so plugging the remote in had not restarted it. On the first start Exit was pressed on the Assistant's screen, and picking the same activity again showed the Assistant's screen again: in the build only the lists of the lower left key, Turn off Assistant, write the variable, the key under the screen entering the activity's own screen and the keypad's Exit falling through to the activity's own map, [the compiler page](../../architectures/harmony-600-650-700/compiler.md#the-welcome-tour-and-the-remote-assistant) | [^r-assistant-600], [^t-assistant] |
 | leave devices on when switching activities, `LeaveDevicesPoweredOn`, stated by Logitech's service; how it compiles is read on the Harmony 650 | [^t-capabilities], [^s340] |
 
 ## Learning
@@ -150,3 +151,6 @@ this library**: a code learned off its own remote agrees with a Harmony 650's ca
 [^s340]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^r-600-learn]: Measured on a unit. A Harmony 600 on 0.2 learning a KPN code from the box's own remote, two of three presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 3 microseconds.
+[^r-tilt-600]: Measured on a unit. A Harmony 600 on 0.2 written a configuration of this project's with the tilt sensor off and then the same with it on, picked up twice with its screen dark under each, the screen and the keypad watched by eye, one run each.
+[^r-assistant-600]: Measured on a unit. A Harmony 600 on 0.2 holding a configuration of this project's with the Remote Assistant on, its variable 59 read over USB at `0xE4B` and the clock at `0xE10` before a start, after Turn off Assistant and after All Off, the screens watched by eye, one run.
+[^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)

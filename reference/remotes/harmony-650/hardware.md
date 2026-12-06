@@ -40,9 +40,11 @@ levels of a light: 10, 20, 8 and 32 in the 650's configurations, where the Harmo
 and 32[^s392]. The 0.2 firmware drives it as a pulse width output on `CCP3` at `LATG` bit 0, its duty
 from 32 less the level[^s392b]. It is the second light of the configuration's `0x1F` band `0xE9`,
 read on the Harmony 600's 0.2 build, one program with the 650's, and on the Harmony 700's 2.8; every
-key turns it on but eleven around the screen, the side keys, Help and the activity keys among them, so by elimination it is the keypad's
-backlight, which is inferred and not seen, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked]. This said which light it is is
-not established<!--superseded--> until the band was read.
+key turns it on but eleven around the screen, the side keys, Help and the activity keys among them. On a
+Harmony 700 on 2.8 it was seen to be the keypad's backlight, Help lighting the screen alone and Exit both, [the
+band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light); on a
+650 that is not seen[^unchecked]. This said which light it is is not established<!--superseded--> until the band
+was read.
 
 ## A sensor for being picked up
 

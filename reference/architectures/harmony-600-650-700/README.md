@@ -128,8 +128,8 @@ service does[^s136]. So the figure was raised between the two editions, and a re
   above rests on one unit and one compile of Logitech's, read off that unit.
 * Whether the remote enforces any device limit at all: each model has run more devices than an edition of
   its manual names, the 600 six, the 650 six and the 700 seven, above[^unchecked].
-* Whether the light parameter group 3 sets is the keypad's: it is the second light of the `0x1F` band
-  `0xE9`, the keypad's by elimination, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^s392][^unchecked].
+* Whether the light parameter group 3 sets is the keypad's on the 600, 650 and 665: it is the second light of the
+  `0x1F` band `0xE9`[^s392], seen to be the keypad's backlight on a 700 on 2.8 alone, [the band](../../config-format/actions.md#on-arch-14-0x1f-band-0xe9-sets-the-screens-light-and-a-second-light)[^unchecked].
 * The 700's hardware version as reported, and whether its screen differs physically from the 650's[^unchecked].
 
 [^s197]: Stated by Logitech, in their client. [Section 197](../../../docs/findings.md#s197)

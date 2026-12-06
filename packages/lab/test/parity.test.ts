@@ -229,7 +229,8 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // Touch and 700: the 650's Power Off compile, its journal and run, the Remote Assistant's build and run, and the
   // tuned setup's document and run; the 350's document and run; the Touch's two documents, each with its set, journal
   // and the files of its sync, and three runs; and the 700's settings store before and after a clear, with its journal.
-  assert.equal(Object.keys(pythonImages()).length, 1519, 'every fixture tests/lab.py names');
+  // 1523 with the Harmony 600 and 700's session on the lights, the tilt sensor and the Remote Assistant: four documents.
+  assert.equal(Object.keys(pythonImages()).length, 1523, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

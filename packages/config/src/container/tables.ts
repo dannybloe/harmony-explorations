@@ -90,8 +90,8 @@ export function timers(c: Container): Table<Timer> | undefined {
 /**
  * The operand of the `0x1F` instruction every arch 14 screen light list opens with. Section 73 reads
  * `0xE9` as "split the low byte into three fields and act on them"; the Harmony 700's 2.8 and the
- * Harmony 600's 0.2 builds read further say `0x10` is the second light, the keypad's by elimination,
- * set to off, `reference/config-format/actions.md`. What is measured is which timer's list opens with
+ * Harmony 600's 0.2 builds read further say `0x10` is the second light, the keypad's backlight (seen on a
+ * Harmony 700 on 2.8), set to off, `reference/config-format/actions.md`. What is measured is which timer's list opens with
  * it, and what changing that timer does.
  */
 export const SCREEN_LIGHT_STEP = 0xe910;

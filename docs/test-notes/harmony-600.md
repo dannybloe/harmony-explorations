@@ -75,6 +75,8 @@ format's header records page until plan 009's step 4.1.
   still in the store after this project's configuration writes, sections 387 and 391.
 * **The Devices key**: the model folder's predecessors claimed a Devices key on the 600 for a day; there
   is none, `reference/how-a-harmony-works.md`.
+* **The tilt sensor and the Remote Assistant**: the tilt sensor off and on, and the Assistant's variable read over USB
+  after Turn off Assistant and All Off, on 6 December 2026, below.
 
 ## Adopted and written through its record
 
@@ -358,7 +360,8 @@ the Off screen with model 71", run `reads/20261205T133208Z-ir-test-harmony-600-t
 
 **Settled on this unit**: with 71 the Off screen shows on All Off and not on leaving the cable; with 73 it showed on
 neither. Section 392's single sighting "after a boot" was not reproduced after a restart. How the remote reads the
-number is not known. **The unit now holds this file**, which its adoption record does not know.
+number is not known. The unit held this file, which its adoption record did not know, until the writes of the last
+section.
 
 
 ## Three commands tuned and the Plasma's input sent again, 5 December 2026
@@ -384,3 +387,54 @@ every frame in the monitor's log `reads/20261204T1218Z-ir-monitor.jsonl`.
 code's own pace, as before. **Settled on this unit**: every tuned value as the document states it, and R95 met on the
 600. The unit was written again afterwards for the Off screen run with model number 71, so it no longer holds this file. Held by
 `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`.
+
+## The tilt sensor off and on, and the Remote Assistant, 6 December 2026
+
+Two documents in the lab's `work/chapter9-bench/`, made from `work/tuned-bench/h600-tuned.json` with only `settings`
+changed: `h600-chapter9-a.json`, the Remote Assistant on, the tilt sensor off, the glow time 20 as before, and
+`h600-chapter9-b.json`, the same with the tilt sensor on. Every read below is a memory read over USB,
+`packages/usb/bin/read-ram.ts --product 0xc122`, a read only; the clock is 7 bytes from `0xE10`, seconds first. The
+firmware readings the runs tested, and every prediction read out of the built files, are the folder's `README.md`.
+
+1. **Document A synced through the adoption record**, `--fast --when-differs write`, since the unit held the Off screen
+   run with model number 71, which its record did not know: 13 blocks, each read back as written, restarted. Journals
+   `h600-chapter9-a.json.sync-2026-12-06T181934408Z.log` (dry run) and `...T182040996Z.log` (commit).
+2. **"Harmony 600, picked up with the tilt sensor off"**, `packages/bench/irtests/done/600-tilt-off.json`. `0xE17`,
+   variable 7, read straight after the restart, the remote not moved: `01`. Off the cable, laid flat, Exit; with the
+   screen dark, picked up twice: it stayed dark both times. On the cable: `0xE17` = `00`.
+3. **"Harmony 600, the Remote Assistant's variable after Turn off Assistant"**,
+   `packages/bench/irtests/done/600-assistant-variable.json`. `0xE4B`, variable 59, = `00`, clock `1c 19 13 05 00 0b 1a`.
+   Off the cable: Listen to Music started TV kijken and showed the Assistant screen. Exit was pressed on the Assistant
+   screen the first time; Listen to Music pressed again showed the Assistant screen again; Turn off Assistant then
+   showed TV kijken's own screen. On the cable: `0xE4B` = `01`, clock `0c 1e 13 05 00 0b 1a`, run on, so no restart.
+   Off the cable, All Off: no Assistant screen. On the cable: `0xE4B` = `01`, clock `22 1f 13 05 00 0b 1a`.
+4. **Document B synced** with `--fast`, the record current: 13 blocks read back, restarted. Journals
+   `h600-chapter9-b.json.sync-2026-12-06T183341599Z.log` and `...T183415225Z.log`.
+5. **"Harmony 600, picked up with the tilt sensor on"**, `packages/bench/irtests/done/600-tilt-on.json`. `0xE17` = `01`
+   after the restart. Off the cable, laid flat, Exit; picked up with the screen dark, twice: screen and keypad lit both
+   times. On the cable: `0xE17` = `01`.
+
+**Exit on the Assistant screen did not write the variable**, which was seen, not read: the Assistant showed again on the
+next start. In the build written, `h600-chapter9-a.json.built.bin`, five lists write variable 59, each `[59 := 1, ...]`
+and each bound to the lower left key, Turn off Assistant, of one Assistant screen. Each screen's own list binds the key
+under the screen, whose bottom bar word is Exit, to entering the activity's own screen and writes nothing; the keypad's
+Exit key is bound on no Assistant screen and falls through to the activity's own map, which sends a device's code. Which
+of the two keys named Exit was pressed was not recorded; neither writes the variable.
+
+The infrared monitor ran throughout, `reads/20261204T1218Z-ir-monitor.jsonl`, the session's entries from
+2026-12-06T18; the bench kept no run file per step for these tests. Read against step 3 afterwards, it holds more than the account
+above: TV kijken's start at 18:29:18 (LG TV, KPN and Denon power on, the Denon's input, the LG TV's HDMI 1 at 18:29:29);
+then at 18:29:43 the LG TV's and the Denon's power off and the KPN's toggle, the three power codes All Off sends; a
+second full start at 18:29:47; and the LG TV's HDMI 1 alone at 18:29:58, and the LG TV's HDMI 1 with the Denon's input
+at 18:30:10 to 18:30:11. What was pressed for the power codes between the two starts, and for the two later input
+codes, was not recorded, so the order of the presses in step 3 is not settled by the log; the reads of the variable
+are.
+
+**Settled on this unit**: on 0.2 the firmware arms the tilt switch at a start, the arm surviving to the first read with
+the remote not moved; with the setting off the arm was used up, by the reading on the first edge, and the remote never
+woke on a pick up, and with it on a pick up lit the screen and the keypad and re-armed it, every time. The Remote Assistant behaves as on the
+Harmony 650: 0 before a start, 1 after Turn off Assistant, still 1 after All Off with no Assistant shown. The Help
+check of the second light was not run on the 600. **The unit holds document B's build**, the Assistant on, the tilt
+sensor on, the glow time 20, its record current. Held by
+`packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts`, which holds the builds and the
+journals; the reads and what was seen are in no file and are this section's alone.

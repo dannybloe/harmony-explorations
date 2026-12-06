@@ -875,7 +875,13 @@ the activity menu after All Off; "Turn off Assistant" does the same and writes 1
 screens[^t-assistant], until the remote starts again and seeds its variables afresh: on a Harmony 650 holding a
 build of ours with the Assistant on, the variable read 0 over USB after the write, 1 after "Turn off Assistant" and
 still 1 after All Off, which showed the activity menu and no Assistant, a further start and All Off showing none
-either, and 0 again after the batteries came out, the Assistant's screen back[^r-assistant-variable].
+either, and 0 again after the batteries came out, the Assistant's screen back[^r-assistant-variable]. A Harmony 600
+on 0.2 and a Harmony 700 on 2.8 each did the same as far as they were taken: 0 after the write before any start, the Assistant's
+screen after a start, 1 after "Turn off Assistant", and still 1 after All Off with no Assistant shown; the clock read
+beside the variable ran on between the reads, so plugging the remote in did not restart it. On the 600 the first
+start's Assistant screen was left with Exit, and picking the activity again showed it again, as the build has it,
+since only the lower left key's lists write the variable; which of the two keys called Exit was pressed is not
+recorded, and neither writes it[^r-assistant-600-700][^t-assistant]. No battery was taken out of either.
 
 On the 21 compiles of Logitech's with it on, Harmony 600 skin 71, Harmony 650 skin 72, Harmony 665 skin 75 and
 Harmony 700 skin 66, 69 activities, it is stored the same way[^t-assistant]:
@@ -906,7 +912,9 @@ variable has none: the totals are 113 and 112[^t-assistant].
 **Built**: a configuration of ours with `RemoteAssistant` on holds the Assistant in this form on the Harmony 600, 650,
 665 and 700, without the copies nothing names, so the Harmony 650's test setup costs 20 lists, in Logitech's words
 drawn in our look; one of no device holds the off form, since the screens speak of devices that are on and are drawn
-in the device list's fonts[^t-assistant]. No unit has run it[^unchecked].
+in the device list's fonts[^t-assistant]. It ran on a Harmony 650 on 0.2, a Harmony 600 on 0.2 and a Harmony 700
+on 2.8, above, and on no 665[^unchecked]. This said no unit has run it<!--superseded-->, which was out of date once
+the 650 had.
 
 **The "Starting Activity" screen is not switched by anything read.** Every activity's enter list opens with its start
 up screen on every compile, with the Assistant on or off[^s290][^t-assistant], and MyHarmony offers these models
@@ -1559,6 +1567,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
 [^s333b]: Stated by Logitech, by their service. [Section 333](../../../docs/findings.md#s333)
 [^r-assistant-variable]: Measured on a unit. A Harmony 650 on 0.2, the variable read at data memory `0xE10` plus its number through the data memory read the clock is read with, between the steps of a run whose screens were noted and whose codes were heard on an infrared receiver; the values were read by hand and are held by no test.
+[^r-assistant-600-700]: Measured on a unit. A Harmony 600 on 0.2 and a Harmony 700 on 2.8, each holding a configuration of this project's with the Remote Assistant on, the variable read over USB at `0xE4B` and `0x91A`, its number plus `0xE10` and `0x900`, with the clock beside it, before a start, after Turn off Assistant and after All Off, the screens watched by eye, one run each; the values were read by hand and are held by no test.
 [^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)
 [^s333c]: Read in the firmware. [Section 333](../../../docs/findings.md#s333)
 [^s287]: Measured in configurations. [Section 287](../../../docs/findings.md#s287)

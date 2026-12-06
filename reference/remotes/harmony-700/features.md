@@ -85,9 +85,9 @@ not checked[^unchecked].
 
 | setting | evidence |
 |---|---|
-| how long the screen stays lit, "Glow Timing"; Logitech's service gives a default of 20 | [^x-manual], [^t-capabilities] |
-| tilt sensor: the remote "senses when you pick it up"; Logitech's service gives it on by default | [^x-manual], [^t-capabilities] |
-| Remote Assistant, on by default by Logitech's service[^t-capabilities]. On every Logitech compile for the 700 the Assistant's "Turn off Assistant" key writes a variable to 1, and leaving "USB Connected" restores the running activity's keys only while that variable is 0; none with the Assistant off has been read. A configuration of ours with the setting on builds the Assistant on that same variable | [^s382]; [^t-assistant] |
+| how long the screen stays lit, "Glow Timing"; Logitech's service gives a default of 20. A 700 on 2.8 given a configuration of this project's with it at 40 went dark, screen and keypad together, about 40 seconds after Exit off the cable and off its charger, timed by eye, [display.md](display.md) | [^x-manual], [^t-capabilities], [^r-glow-700] |
+| tilt sensor: the remote "senses when you pick it up"; Logitech's service gives it on by default. A 700 on 2.8 given a configuration of this project's with it off stayed dark when picked up, and with it on lit when picked up, every time, [hardware.md](hardware.md#a-sensor-for-being-picked-up) | [^x-manual], [^t-capabilities], [^r-tilt-700] |
+| Remote Assistant, on by default by Logitech's service[^t-capabilities]. On every Logitech compile for the 700 the Assistant's "Turn off Assistant" key writes a variable to 1, and leaving "USB Connected" restores the running activity's keys only while that variable is 0; none with the Assistant off has been read. A configuration of ours with the setting on builds the Assistant on that same variable. On a 700 on 2.8 holding one, the variable, one byte at data memory `0x900` plus its number while that number is below the state table's narrow count, read 0 over USB before a start; a start showed the Assistant's screen; after Turn off Assistant it read 1; All Off then showed no Assistant screen and it still read 1, the clock read beside it having run on | [^s382]; [^t-assistant]; [^r-assistant-700] |
 | leave devices on when switching activities: Logitech's service states `LeaveDevicesPoweredOn`; how it compiles is read on the Harmony 650 | [^t-capabilities], [^s340] |
 
 ## Learning
@@ -124,3 +124,6 @@ of the same key[^r-700-learn].
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
 [^r-700-learn]: Measured on a unit. A Harmony 700 on 2.8 learning a KPN code from the box's own remote, two presses agreeing, the kept capture agreeing with a Harmony 650's capture of the same key, first frames within 10 microseconds.
 [^t-assistant]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/assistant.test.ts)
+[^r-tilt-700]: Measured on a unit. A Harmony 700 on 2.8 written a configuration of this project's with the tilt sensor off and then the same with it on, picked up twice with its screen dark under each setting off the cable and off its charger, the screen and the keypad watched by eye, one run each.
+[^r-glow-700]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's with the glow time at 40 seconds: Exit pressed off the cable and off its charger, and the time until the screen and the keypad went dark timed by eye against a prediction of about 40 seconds, one run; no figure was written down.
+[^r-assistant-700]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's with the Remote Assistant on, its variable 26 read over USB at `0x91A` and the clock at `0x900` before a start, after Turn off Assistant and after All Off, the screens watched by eye, one run.

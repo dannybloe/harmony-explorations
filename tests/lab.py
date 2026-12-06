@@ -2151,6 +2151,16 @@ IMAGES = {
     'h700_settings_before_clear': '20261205T1830Z-h700-settings-before.bin',
     'h700_settings_after_clear': '20261205T1830Z-h700-settings-after.bin',
     'h700_settings_clear_journal': '20261205T1830Z-h700-settings-journal.txt',
+    # The bench session of the Harmony 600 and 700 on the screen's lights, the tilt sensor and the Remote Assistant: four
+    # documents, A with the tilt sensor off and B with it on for each model, the Assistant on in all four and the 700's glow
+    # time 40. Each build a sync wrote and its journals are found beside its document and are not named here; the reads
+    # were taken by hand and are filed nowhere. Read by
+    # `packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts` and
+    # `packages/config/test/families/harmony-600-650-700/assistant.test.ts`.
+    'h600_tilt_off_document': 'work/chapter9-bench/h600-chapter9-a.json',
+    'h600_tilt_on_document': 'work/chapter9-bench/h600-chapter9-b.json',
+    'h700_tilt_off_document': 'work/chapter9-bench/h700-chapter9-a.json',
+    'h700_tilt_on_document': 'work/chapter9-bench/h700-chapter9-b.json',
 }
 
 _cache = {}

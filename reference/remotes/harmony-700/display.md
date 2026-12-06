@@ -25,7 +25,7 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 | colour | "LCD Screen 65,000 Color" | [^x-manual] |
 | pixel format in the configuration | two bytes a pixel, RGB565, high byte first | [^s51] |
 | picture look in Logitech's compiles | **two colour looks** on skin 66: that of 2021 and 2023, and that of 2026, which the 650 shares | [^s330] |
-| how long it stays lit | "Glow Timing", set in Logitech's software; in the configuration it is the screen light timer, as on the 650; a key press runs it where the firmware's charger flag is set, runs no timer where a USB host has addressed the remote, ten seconds where the firmware's level from a measurement, the battery's by inference, is 2, and the glow time otherwise, [the timer table](../../config-format/state.md#base-slot-12-the-timer-table); a 700 went dark about 20 seconds after the last key, judged by eye | [^x-manual], [^s347], [^s292], [^s383] |
+| how long it stays lit | "Glow Timing", set in Logitech's software; in the configuration it is the screen light timer, as on the 650; a key press runs it where the firmware's charger flag is set, runs no timer where a USB host has addressed the remote, ten seconds where the firmware's level from a measurement, the battery's by inference, is 2, and the glow time otherwise, [the timer table](../../config-format/state.md#base-slot-12-the-timer-table); a 700 went dark about 20 seconds after the last key, judged by eye, and on 2.8, given a configuration of this project's with the glow time at 40, about 40 seconds after Exit off the cable and off its charger, screen and keypad together, timed by eye. From that dark screen Help lit the screen and not the keypad, and Exit lit both | [^x-manual], [^s347], [^s292], [^s383], [^r-glow-700] |
 
 ## What the screen shows
 
@@ -92,3 +92,4 @@ clock on this model is checked by reading memory over USB, since there is nothin
 [^s382]: Measured in configurations. [Section 382](../../../docs/findings.md#s382)
 [^s386]: Measured on a unit. [Section 386](../../../docs/findings.md#s386)
 [^unchecked]: Not checked.
+[^r-glow-700]: Measured on a unit. A Harmony 700 on 2.8 holding a configuration of this project's with the glow time at 40 seconds: Exit pressed off the cable and off its charger, the time until the screen and the keypad went dark timed by eye against a prediction of about 40 seconds, no figure written down; then from dark Help, and from dark again Exit, the screen and the keypad watched by eye; one run.
