@@ -136,9 +136,12 @@ export function profileFor(productId: number): RemoteProfile {
   const found = PROFILES.find((p) => p.productId === productId);
   if (found === undefined) {
     const known = PROFILES.map((p) => `0x${p.productId.toString(16)} ${p.model}`).join(', ');
+    // The sentence names no file of this repository, since an application shows it to a person who has none: it says
+    // which remotes are read this way, and where the others are listed, `listAttached`'s opener.
     throw new ReadError(
       `no config base known for product id 0x${productId.toString(16)}. Known: ${known}. ` +
-        'Other models exist and are not covered yet; see the coverage section of docs/status.md.',
+        'This library reads no configuration of other remotes this way yet; a Harmony 300, 350 or Touch is opened ' +
+        'with openFileBasedRemote, and listAttached says which opener each attached remote takes.',
     );
   }
   return found;

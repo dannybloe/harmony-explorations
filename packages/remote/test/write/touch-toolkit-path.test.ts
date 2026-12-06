@@ -312,8 +312,15 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.throws(() => recipe.setSetting(document, 'ScreenTimeout', 0), (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === 'invalid');
     // One changed: the screen's timeout at 30 seconds, where the default is 10, and answered as the person's.
     document = recipe.setSetting(document, 'ScreenTimeout', 30).document;
-    assert.deepEqual(recipe.settings(document).find((one) => one.name === 'ScreenTimeout'),
-      { name: 'ScreenTimeout', value: 30, isDefault: false, default: 10, takes: { kind: 'whole number', min: 1, max: 30 } });
+    assert.deepEqual(recipe.settings(document).find((one) => one.name === 'ScreenTimeout'), {
+      name: 'ScreenTimeout',
+      value: 30,
+      isDefault: false,
+      default: 10,
+      takes: { kind: 'whole number', min: 1, max: 30 },
+      label: 'Screen timeout',
+      unit: { kind: 'seconds' },
+    });
 
     // 5. The questions. Every place of the model for each owner: a device's map binds 38 places with 64 presses, an
     // activity's 43 and 79, its five gestures beside them. Three presses of the activity are chosen, one of the

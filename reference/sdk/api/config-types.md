@@ -1946,6 +1946,19 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 
 Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](config.md#recipesendingvalue), [`SendingRanges`](#sendingranges), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
+### `FamilyColour`
+
+```ts
+interface FamilyColour extends Omit<SettingShown, 'unit'> {
+  readonly name: string;
+}
+```
+
+One setting that takes a colour, by name, with its label and what is not known about it: its unit is always a
+colour, so the family states only the rest of [`SettingShown`](#settingshown).
+
+Uses [`SettingShown`](#settingshown).
+
 ### `FamilyFonts`
 
 ```ts
@@ -2025,22 +2038,23 @@ Uses [`MapPlace`](#mapplace), [`RecipeDevice`](config.md#recipedevice), [`Catalo
 ### `FamilySetting`
 
 ```ts
-interface FamilySetting {
+interface FamilySetting extends SettingShown {
   readonly name: string;
   readonly takes: SettingKind;
   readonly default: boolean | number;
 }
 ```
 
-One setting a family's build writes: its name, the kind of value it takes, and what the build writes unstated.
+One setting a family's build writes: its name, the kind of value it takes, what the build writes unstated, and how
+an interface shows it, [`SettingShown`](#settingshown).
 
-Uses [`recipe.SettingKind`](config-recipe.md#recipesettingkind).
+Uses [`SettingShown`](#settingshown), [`recipe.SettingKind`](config-recipe.md#recipesettingkind).
 
 ### `FamilySettings`
 
 ```ts
 interface FamilySettings {
-  /** Every setting the build writes, in the order it writes them. */
+  /** Every setting the build writes, in the order it writes them, each with how an interface shows it. */
   readonly rows: readonly FamilySetting[];
   /**
    * The settings the remote has and the build does not write yet, by name, each with the requirement it waits on: a
@@ -2048,12 +2062,12 @@ interface FamilySettings {
    */
   readonly notBuilt: Readonly<Record<string, number>>;
   /**
-   * **The settings that take a colour**, by name, `#rrggbb`: each written only where the document states it, with no
-   * default, since unstated the build draws what it draws on its own, a Harmony Touch's background the picture of
-   * ours. Kept apart from `rows`, whose every row has a value when the document states none. Absent where the family
-   * has none.
+   * **The settings that take a colour**, `#rrggbb`, each by name with its label, `FamilyColour`: each written only
+   * where the document states it, with no default, since unstated the build draws what it draws on its own, a Harmony
+   * Touch's background the picture of ours. Kept apart from `rows`, whose every row has a value when the document
+   * states none. Absent where the family has none.
    */
-  readonly colours?: readonly string[];
+  readonly colours?: readonly FamilyColour[];
   /**
    * **The settings that bound what another takes and are written nowhere**, each with the value taken where the
    * document states none: a Harmony Touch's least contrast its background colour must give white text, which the
@@ -2085,7 +2099,7 @@ interface FamilySettings {
 
 What a family states about the settings a document may hold, the module header.
 
-Uses [`FamilySetting`](#familysetting), [`RecipeSetting`](config.md#recipesetting).
+Uses [`FamilySetting`](#familysetting), [`FamilyColour`](#familycolour), [`RecipeSetting`](config.md#recipesetting).
 
 ### `FamilyTraits`
 
@@ -3122,6 +3136,25 @@ interface RecipeKeyBuilder {
    * device mode and a key its map does not state.
    */
   bindDeviceModeKey(c: Container, group: number, key: string, list: number | undefined): Uint8Array;
+  /**
+   * **Every place of the model of `skin`, for a family that carries no maps**: what `FamilyMaps.places`
+   * answers for a family that has them, so the toolkit's `keyNames`, `keys` and `key` list a model whose keys a document
+   * chooses by this builder's words alone. The words above as places a device's own map binds, and the keys no map
+   * binds, the configuration binding them outside every map, with why. Undefined for a skin the family names no key of,
+   * which the questions answer as not built rather than as a remote with no keys. **Optional**: a family whose builder
+   * states no places leaves the questions not built.
+   */
+  places?(skin: number): readonly MapPlace[] | undefined;
+  /**
+   * **What every key of every owner does, read off a build of `document`**, for a family whose defaults no map can
+   * state: the Harmony 300's and 350's device's own map takes keys of another device of the document, the Input of the
+   * device on the TV key and the volume of the receiver, which a map of one device's commands cannot say. So the answer
+   * is the build's own, each key read back to the device and command whose list it calls, and the document's choices
+   * marked as the person's; a key whose list sends no one command, a power switch or a favourite channel, is left out
+   * of the owner's keys and named with why in `ResolvedOwner.unsaid`. Refused, as a `RecipeError` with the build's
+   * sentence, where the build refuses the document. **Optional**, beside `places`: both or neither.
+   */
+  resolve?(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps;
 }
 ```
 
@@ -3135,7 +3168,7 @@ the words are the same key on every model that has it, where a scan code is one 
 are what the family offers, and the scan is answered only to the shared composer, which binds an activity's keypad
 map by scan as every map of a compiled configuration is bound; the toolkit and an application see words alone.
 
-Uses [`Container`](config.md#container).
+Uses [`Container`](config.md#container), [`MapPlace`](#mapplace), [`Recipe`](config.md#recipe), [`CatalogueSource`](config.md#cataloguesource), [`ResolvedMaps`](#resolvedmaps).
 
 ### `RecipeSources`
 
@@ -3172,6 +3205,74 @@ interface Region {
 ```
 
 Uses [`Encoding`](#encoding).
+
+### `ResolvedKey`
+
+```ts
+interface ResolvedKey {
+  readonly key: string;
+  readonly surface: MapSurface;
+  readonly press: RecipePress;
+  /** A command of any device of the document, a sequence, or nothing where the place is unbound. */
+  readonly action: RecipeKeyAction;
+  readonly label?: string;
+  /** True where the family derived it, false where the document chose it. */
+  readonly isDefault: boolean;
+}
+```
+
+One place and press of an owner's map as the remote will have it: what it does, and whether that is the default.
+
+Uses [`MapSurface`](#mapsurface), [`RecipePress`](config.md#recipepress), [`RecipeKeyAction`](config.md#recipekeyaction).
+
+### `ResolvedMaps`
+
+```ts
+interface ResolvedMaps {
+  readonly devices: readonly ResolvedOwner[];
+  readonly activities: readonly ResolvedOwner[];
+}
+```
+
+A whole document resolved: the devices and the activities in its order.
+
+Uses [`ResolvedOwner`](#resolvedowner).
+
+### `ResolvedOwner`
+
+```ts
+interface ResolvedOwner {
+  /** The owner's id in the document, where it has one. */
+  readonly id?: string;
+  readonly name: string;
+  readonly keys: readonly ResolvedKey[];
+  readonly screen: ResolvedScreen;
+  /**
+   * **Places the owner's map binds to something no press can state**, by the key's word, with why in a sentence a
+   * person reads: on a Harmony 300 or 350 a device's power key, which switches the device's power, and a favourite key
+   * holding a channel. Such a place has no entry in `keys`, so a question answers it with no press and this reason.
+   * Absent where every bound place is in `keys`, which is every family whose defaults are a map, `resolveMaps`.
+   */
+  readonly unsaid?: ReadonlyMap<string, string>;
+}
+```
+
+One owner, a device in device mode or an activity, resolved: every place it can bind, and its screen.
+
+Uses [`ResolvedKey`](#resolvedkey), [`ResolvedScreen`](#resolvedscreen).
+
+### `ResolvedScreen`
+
+```ts
+interface ResolvedScreen {
+  readonly items: readonly MapScreenEntry[];
+  readonly isDefault: boolean;
+}
+```
+
+An owner's screen list as the remote will have it, and whether that is the default or the document's, whole.
+
+Uses [`MapScreenEntry`](#mapscreenentry).
 
 ### `RowCommand`
 
@@ -3447,6 +3548,25 @@ interface SetMeasurement {
 
 What `measureSet` reads off one of Logitech's sets that a family names its face by, [`FamilyFonts.faceOf`](#familyfonts).
 The same measurements on every family; which face they make is the family's.
+
+### `SettingShown`
+
+```ts
+interface SettingShown {
+  readonly label: string;
+  readonly unit: SettingUnit;
+  readonly notKnown?: string;
+}
+```
+
+**How an interface shows a setting**, stated by the family beside the setting itself, since only the family knows
+what its remote does with the value: a short label in plain English, the unit, and what is not known about it.
+
+**`notKnown` is said rather than guessed.** Each label and unit rests on what the reference states of the setting;
+where the reference leaves part of it open, what a value does on one of the family's models or at one end of its
+range, the sentence says so, in plain words, and an application decides whether a person sees it.
+
+Uses [`recipe.SettingUnit`](config-recipe.md#recipesettingunit).
 
 ### `StatedBlocks`
 

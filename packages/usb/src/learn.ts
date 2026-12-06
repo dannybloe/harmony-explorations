@@ -128,7 +128,7 @@ function isLearnEntryAnswer(report: Uint8Array): boolean {
  * **Every number is microseconds as the remote counted them**, whole numbers from a timer that runs at a quarter of
  * the instruction clock, which at the 4 MIPS read on the Harmony 700 is one microsecond. A flash is measured from
  * its first edge to its last, so it reads short of the lamp's on time by part of one carrier cycle; nothing here
- * adds that back, since the firmware's own measure is what a comparison on the bench can check.
+ * adds that back, since the firmware's own measure is what a comparison against another remote can check.
  */
 export interface LearnCapture {
   /** The carrier in hertz, rounded to a whole number. */
@@ -518,7 +518,7 @@ export type LearnPhase =
   | 'stop learn';
 
 /**
- * A session that ended because its channel failed: a write or a read that threw, which on the bench was the remote
+ * A session that ended because its channel failed: a write or a read that threw, which where it was seen was the remote
  * gone from the bus. **The session cannot tell why**, so the error's own words are kept, with when it came and what
  * had passed just before, so a later run can put a press, a report and the failure in order.
  */

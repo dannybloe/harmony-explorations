@@ -474,7 +474,7 @@ test('a key\'s choice is refused for an owner, a device, a command or a sequence
     [{ key: 'VolumeUp', action: { device: 'Television', command: 'Dance' } }]);
 });
 
-test('the keys of a document\'s model are its family\'s places as data, 44 on the Harmony One, the 37 a map binds each one setKey takes, and a model whose family has no maps answers not built', () => {
+test('the keys of a document\'s model are its family\'s places as data, 44 on the Harmony One, the 37 a map binds each one setKey takes, 54 on the Harmony 350, and a model whose family states none answers not built', () => {
   const document = small();
   const places = recipe.keyNames(document);
   // Every key of a Harmony One by Logitech's word, in the family's order: the 37 keypad keys a map binds, by scan, then
@@ -507,10 +507,12 @@ test('the keys of a document\'s model are its family\'s places as data, 44 on th
   (places[0]!.presses as string[]).push('held');
   assert.equal(recipe.keyNames(document).length, 44);
   assert.deepEqual(recipe.keyNames(document)[0]!.presses, ['short']);
-  // A model whose family has no maps yet answers not built, naming it, rather than answering that it has no keys; a
+  // A model whose family has no maps answers from its build where the family states its keys, the Harmony 350's 54;
+  // one whose family does neither yet answers not built, naming it, rather than answering that it has no keys; a
   // model no family serves answers not built too, the one answer every call gives it.
-  assert.throws(() => recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 350' } })),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 350' && error.requirement === 77);
+  assert.equal(recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 350' } })).length, 54);
+  assert.throws(() => recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 885' } })),
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 885' && error.requirement === 77);
   assert.throws(() => recipe.keyNames(readRecipe({ ...least(), model: { name: 'Harmony 525' } })),
     (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 525' && error.requirement === 77);
 });

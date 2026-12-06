@@ -191,9 +191,9 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     ],
     why: 'a document for a model no family builds for, met by every change, question and check that needs the family',
   },
-  [keyOf(TOOLKIT, 'mapsToAnswer')]: {
+  [keyOf(TOOLKIT, 'keysToAnswer')]: {
     names: ['recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen'],
-    why: 'a model whose family has no key maps yet, which the questions about keys and screens answer from',
+    why: 'a model whose family has no key maps yet and reads no keys off a build, which the questions about keys and screens answer from',
   },
   [keyOf(TOOLKIT, 'activityKeyGiven')]: {
     names: ['recipe.setActivity'],

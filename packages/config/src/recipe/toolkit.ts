@@ -83,9 +83,17 @@ import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
 import {
-  buildsActivityKeys, buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, sendingRange, settingsOfModel, type ModelChoice, type ModelMaps,
+  buildsActivityKeys, buildsFavourites, buildsSequences, builtKeysOfModel, chooseByModel, mapsOfModel, NoFamilyError, sendingRange, settingsOfModel,
+  type ModelChoice, type ModelMaps,
 } from '../families/registry.ts';
-import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
+import {
+  settingValue,
+  settingVerdict,
+  type FamilySettings,
+  type SettingKind,
+  type SettingShown,
+  type SettingUnit,
+} from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { isActivityType, noSuchActivityType } from './activitytypes.ts';
 import { ChangeRefused, deviceOf, finished, keptDefinition } from './changes.ts';
@@ -97,7 +105,7 @@ import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../
 import { colourChannels } from '../support/colour.ts';
 import { copyOf } from '../support/copy.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, sendingRangeRefusal, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, CODE_FROM_A_CONFIGURATION, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, modelsDisagree, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, sendingRangeRefusal, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -906,7 +914,9 @@ export type PressAnswer =
  *
  * **A key the owner's map does not bind has no presses**: the configuration binds it outside every map, or the model's
  * maps bind it for the other kind of owner only, so nothing here can say what it does, and `why` says which. A key the
- * owner's map binds and whose choice is not built has its presses as the build gives them, and `why` as well.
+ * owner's map binds and whose choice is not built has its presses as the build gives them, and `why` as well. **So has
+ * none a key the owner's map binds to something no press states**, a Harmony 300's or 350's power key, which switches
+ * the device's power, and a favourite key there holding a channel: `why` says what it does.
  *
  * **Not answered: whether a key repeats while held.** Repeating is a property of the command's code, its held part, and
  * not of the key, `reference/how-a-harmony-works.md`, and how a code's held part is sent is decided when a build
@@ -971,9 +981,20 @@ export interface ScreenAnswer {
 export type { SettingKind };
 
 /**
+ * What a remote's setting's value counts in, or what each of its values means: seconds, a percent, on or off, a choice
+ * of named values, a colour or a contrast ratio, `families/settings.ts`.
+ */
+export type { SettingUnit };
+
+/**
  * One of the remote's own settings as the remote will have it, before anything is built: its name as the family
  * gives it, its value, whether that is the default, what the default is, and the kind of value it takes, the choices of
  * a yes or no setting or the range of a number.
+ *
+ * **How an interface shows it**, as the model's family states it: `label`, a short name in plain English, `unit`, what
+ * the value counts in or what each value means, and `notKnown`, where the reference leaves part of the setting open, a
+ * sentence saying what, so an application decides whether a person sees it rather than being told a guess. The `name`
+ * is the key a document states the setting by and is not meant to be shown.
  *
  * **The value is the document's where it states one**, as what the family takes it to mean, true or false or a number,
  * also where it is written as text; a value the family's build refuses is answered as the document states it, and
@@ -991,6 +1012,10 @@ export interface RemoteSettingAnswer {
   /** Absent for a colour, which has no default that is a colour. */
   readonly default?: boolean | number;
   readonly takes: SettingKind;
+  readonly label: string;
+  readonly unit: SettingUnit;
+  /** Absent where the reference states the setting's unit and meaning whole. */
+  readonly notKnown?: string;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1016,10 +1041,16 @@ function benchNamed(model: RecipeModel): boolean {
  * **The family that builds for a document's model**, as the registry chooses it, `chooseByModel`, and the one place
  * every call meets a model no family serves. **That is not built**, `NotBuiltError` naming the call and the model with
  * the call's requirement: the same kind of answer from every change, question and check that needs the family, so an
- * application tells "not yet for this remote" from one call as from any other. A model that is no bench model, or a
- * name and a skin that disagree, names no remote, and is refused as `RecipeError` with the registry's sentence.
+ * application tells "not yet for this remote" from one call as from any other. **A name and a skin of two different
+ * models are judged first**, `ModelMismatchError`, so a bench model's name beside the skin of its other printing is
+ * never answered as not built: "Harmony One" with skin 59, the Harmony One EMEA, is a pair to correct and not a
+ * remote waiting for work. A model that is no bench model names no remote, and is refused as `RecipeError` with the
+ * registry's sentence.
  */
 function servedBy(model: RecipeModel, [contract, requirement]: Asked): ModelChoice {
+  const disagreement = modelsDisagree(model);
+  if (disagreement !== undefined) throw disagreement;
+
   try {
     return chooseByModel(model);
   } catch (error) {
@@ -1105,15 +1136,55 @@ function mapsOf(model: RecipeModel, asked: Asked): ModelMaps | undefined {
 }
 
 /**
- * The maps a question about keys and screens answers from, or the reason it cannot answer, in the words an
- * application shows: **not built** for a model whose family has no maps yet, naming the model, R77, the questions'
- * requirement, as for a model no family serves. A document carrying a Harmony Touch's own block, the earlier form,
- * never reaches a question: the reader refuses it, naming the converter.
+ * What a question about keys answers from: the model's places, and the resolution of a document's keys over them.
+ * `resolve` is asked only once a document's definitions are known to be there, `resolvedOf`.
  */
-function mapsToAnswer(document: Recipe, contract: string): ModelMaps {
+interface KeysToAnswer {
+  readonly places: readonly MapPlace[];
+  resolve(catalogue: CatalogueSource): ResolvedMaps;
+}
+
+/**
+ * The places and the resolution a question about keys answers from, or the reason it cannot answer, in the words an
+ * application shows. **Two routes, one answer each**: the model's maps where its family carries them, resolved by
+ * `resolveMaps` as the build resolves them, decision 43; or, where its family carries none, the places and the
+ * resolution its builder states, `builtKeysOfModel`, the Harmony 300's and 350's, read off a build of the document.
+ * **Not built** for a model with neither, naming the model, R77, the questions' requirement, as for a model no family
+ * serves. A document carrying a Harmony Touch's own block, the earlier form, never reaches a question: the reader
+ * refuses it, naming the converter.
+ */
+function keysToAnswer(document: Recipe, contract: string): KeysToAnswer {
+
   const found = mapsOf(document.model, [contract, 77]);
-  if (found === undefined) return notBuilt(`${contract} for the ${document.model.name}`, 77);
-  return found;
+  if (found !== undefined) {
+    const { skin, maps } = found;
+    return {
+      places: maps.places(skin),
+      resolve: (catalogue) => resolveMaps(maps, skin, document, catalogue),
+    };
+  }
+
+  const built = builtKeysOfModel(document.model);
+  if (built !== undefined) {
+    return {
+      places: built.places,
+      resolve: (catalogue) => built.resolve(document, catalogue),
+    };
+  }
+
+  return notBuilt(`${contract} for the ${document.model.name}`, 77);
+
+}
+
+/**
+ * **The places of a model whose family carries no maps but whose builder states them**, the Harmony 300's and 350's,
+ * `builtKeysOfModel`; undefined for every other model. Asked by a change and the check of a key choice on such a model,
+ * whose words are the builder's, so a key the remote binds outside every map, a device key or Watch TV, is refused as
+ * the maps' route refuses one, unknown with why, rather than as a key the model lacks.
+ */
+function builtPlacesOf(model: RecipeModel, asked: Asked): readonly MapPlace[] | undefined {
+  servedBy(model, asked);
+  return builtKeysOfModel(model)?.places;
 }
 
 /**
@@ -1137,6 +1208,8 @@ function keyWordsOfEveryModel(): ReadonlySet<string> {
       }
       for (const place of family.maps?.places(skin) ?? []) words.add(place.key);
       if (family.kind === 'compiled') for (const word of family.recipeKeys?.keys ?? []) words.add(word);
+      // A family with no maps whose builder states its places, the keys no map binds among them.
+      if (family.kind === 'compiled') for (const place of family.recipeKeys?.places?.(skin) ?? []) words.add(place.key);
     }
   }
   everyKeyWord = words;
@@ -1209,13 +1282,13 @@ function resolvedOf(document: Recipe, contract: string, sources: QuestionSources
   if (kept !== undefined) return kept;
 
   opened(document);
-  const { skin, maps } = mapsToAnswer(document, contract);
+  const answering = keysToAnswer(document, contract);
   if (sources?.archive === undefined) {
     const bare = document.devices.find((one) => one.definition === undefined);
     if (bare !== undefined) throw new RecipeError(`${bare.name} carries no definition, so its commands are not in the document`);
   }
   const catalogue = carriedCatalogue(document, sources?.archive) ?? NO_CATALOGUE;
-  const resolved = { model: document.model.name, places: maps.places(skin), maps: resolveMaps(maps, skin, document, catalogue), catalogue };
+  const resolved = { model: document.model.name, places: answering.places, maps: answering.resolve(catalogue), catalogue };
 
   if (sources?.archive === undefined) resolvedDocuments.set(document, resolved);
 
@@ -1341,7 +1414,8 @@ class Answerer {
    * One place of an owner, every press it has. A place the owner's map does not bind answers no press and why; a
    * press asked for that the place does not have answers none, and says so.
    */
-  keyOf(owner: Owner, place: MapPlace, keys: readonly ResolvedKey[], press?: RecipePress): KeyAnswer {
+  keyOf(owner: Owner, place: MapPlace, found: ResolvedOwner, press?: RecipePress): KeyAnswer {
+    const { keys } = found;
     // The owner copied, so no two answers, and no answer and the caller's own value, share an object.
     const base = { owner: { ...owner }, key: place.key, surface: place.surface };
     if (!binds(place, kindOf(owner))) {
@@ -1353,6 +1427,10 @@ class Answerer {
     if (press !== undefined && !place.presses.includes(press)) {
       return { ...base, presses: [], why: `a ${this.resolved.model}'s ${place.key} has no ${press} press: not on this model` };
     }
+    // A place the owner's map binds to something no press can state, a Harmony 300's or 350's power key or a favourite
+    // channel, answers no press and says what it does.
+    const unsaid = found.unsaid?.get(place.key);
+    if (unsaid !== undefined) return { ...base, presses: [], why: unsaid };
     const presses = keys.filter((one) => one.key === place.key && (press === undefined || one.press === press)).map((one) => this.pressOf(owner, one));
     return { ...base, presses, ...(place.built ? {} : { why: place.why ?? 'a person\'s choice on this key is not built' }) };
   }
@@ -2421,8 +2499,10 @@ function protocolsWith(document: Recipe, carried: CarriedDevice): readonly Reado
 
 /**
  * A fresh document for a model: no device, no activity, an id of its own, `Recipe.id`, and valid as it stands. Refused
- * as a `RecipeError` for a model that names no remote, so a document is never started that nothing could build. Not
- * built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
+ * as a `RecipeError` for a model that names no remote, so a document is never started that nothing could build, and
+ * as a `ModelMismatchError` for a name and a skin of two different models. Not built yet: a model no family builds
+ * for, which `capabilitiesOf` shows by leaving out its `properties.family`. The model to give it for a remote on the
+ * cable, or for a skin it reported, is `capabilitiesOf(skin).recipeModel`.
  *
  * @privateRemarks
  * Both answers are `servedBy`'s. The id is decision 52's.
@@ -2503,10 +2583,15 @@ export function open(json: unknown): Recipe {
  * another source and serving a build otherwise, is carried under a number of its own, `RecipeDevice.device`, so each
  * device is built with its own; the same definition is carried under the same name.
  *
+ * **On a model whose devices sit on device keys**, the Harmony 300 and 350, the device is put on the first one free,
+ * `RecipeDevice.key`: each key's short press in the order of their places, then each key's long press, as
+ * `capabilitiesOf(model).properties.deviceKeys` lists them, so a document made device by device builds as it grows;
+ * `setDevice` moves it. Refused over the limit where every press of every device key holds a device.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * R10; decision 11; decision 58.
+ * R10; R39; decision 11; decision 58.
  */
 export function addDevice(document: Recipe, device: NewDevice): Change {
   changeable(document);
@@ -2525,15 +2610,47 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
   const { id, document: counted } = givenId(document, 'device');
   const own = carriedName(document.devices, carried.entry, keptDefinition(carried));
   const commands = addedCommands(device.commands, name, whole);
+  // On a model whose devices sit on device keys, the first one free, so the device can be built as it is added.
+  const key = freeDeviceKey(document, ['recipe.addDevice', 76]);
   const added: RecipeDevice = {
     id,
     name,
     device: own.device,
+    ...(key === undefined ? {} : { key }),
     definition: own.definition,
     ...(commands === undefined ? {} : { commands }),
   };
   const next: Recipe = { ...counted, devices: [...counted.devices, added], ...stated('protocols', protocols.length === 0 ? undefined : protocols) };
   return { document: finished(next, whole), effects: [] };
+}
+
+/**
+ * **The first device key no device of `document` is on**, for a model whose devices sit on device keys, as its
+ * capabilities state them, `ModelProperties.deviceKeys`: every key's short press in the order of their places, then
+ * every key's long press in the same order, so a long press, a key's second device, is taken only once every key holds
+ * a first. Undefined for a model with no device keys, or where it is not known whether it has any. **Refused over the
+ * limit** where every press of every key holds a device, since a device on no key is one the remote cannot select.
+ */
+function freeDeviceKey(document: Recipe, asked: Asked): RecipeDeviceKey | undefined {
+
+  const keys = capabilitiesOf(servedBy(document.model, asked).skin)?.properties.deviceKeys ?? [];
+  if (keys.length === 0) return undefined;
+
+  const taken = new Set(document.devices.flatMap((one) => {
+    return one.key === undefined ? [] : [`${one.key.place} ${one.key.press ?? 'short'}`];
+  }));
+  for (const press of ['short', 'long'] as const) {
+    const free = keys.find((one) => one.presses.includes(press) && !taken.has(`${one.place} ${press}`));
+    if (free !== undefined) return { place: free.place, press };
+  }
+
+  const presses = keys.reduce((total, one) => total + one.presses.length, 0);
+  throw new ChangeRefused(
+    'over-limit',
+    { kind: 'document' },
+    `a ${document.model.name}'s device keys hold ${presses} devices, a short and a long press of each, and every one holds a device`,
+  );
+
 }
 
 /**
@@ -2615,11 +2732,16 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
  * device to an input it no longer has is an effect, `missing`, at that activity's device, and `check` lists it until a
  * person chooses again.
  *
+ * **A device key** is refused at the change where the model has no such key: on a model without device keys, and on
+ * the Harmony 300 and 350 at a place or a press their keys do not have, `not-on-this-model`, as
+ * `capabilitiesOf(model).properties.deviceKeys` lists them; a place that is no whole number of zero or more is
+ * `invalid` on any model.
+ *
  * Not built yet: a device key, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`.
  *
  * @privateRemarks
- * R12; R14; R15; R16 and R17; R18; R95; decision 55.
+ * R12; R14; R15; R16 and R17; R18; R39; R95; decision 55.
  */
 export function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): Change {
   changeable(document);
@@ -2640,6 +2762,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     throw new ChangeRefused('invalid', place, `whether ${name}'s input is sent every time is neither true nor false`);
   }
   if (changes.deviceKey !== undefined && changes.deviceKey !== 'none') {
+    const asked = changes.deviceKey;
     // A key per device is a Harmony 300's and 350's, R39; a model whose capabilities say it has none has no place for one.
     if (impossibleOn(document.model, 39, ['recipe.setDevice', 76])) {
       throw new ChangeRefused('not-on-this-model', place, `a ${document.model.name} has no device keys`);
@@ -2647,6 +2770,25 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     given(changes.deviceKey, `${name}'s device key`, place);
     if (!Number.isInteger(changes.deviceKey.place) || changes.deviceKey.place < 0) {
       throw new ChangeRefused('invalid', place, `${name}'s device key is at no place`);
+    }
+    // A place or a press the model's device keys do not have is a part of the remote it lacks, as its capabilities
+    // state them: not on this model, at the change, rather than met first by the check and the build.
+    const keys = capabilitiesOf(servedBy(document.model, ['recipe.setDevice', 76]).skin)?.properties.deviceKeys ?? [];
+    const at = keys.find((one) => one.place === asked.place);
+    const press = asked.press ?? 'short';
+    if (keys.length > 0 && at === undefined) {
+      throw new ChangeRefused(
+        'not-on-this-model',
+        place,
+        `a ${document.model.name} has device keys at places 0 to ${keys.length - 1}, and no device key at place ${asked.place}`,
+      );
+    }
+    if (at !== undefined && !at.presses.includes(press)) {
+      throw new ChangeRefused(
+        'not-on-this-model',
+        place,
+        `a ${document.model.name}'s device key at place ${at.place} has no ${String(press)} press`,
+      );
     }
   }
   // Rebuilt member by member, so a field given back to its default leaves nothing behind.
@@ -3782,7 +3924,18 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
       // A model whose family states no places: the builder's own list of words, where it has one, as before maps.
       const names = keyNamesOf(document.model, asked);
       if (names === undefined || !keyOwnerBuilt(document.model, kind, asked)) return notBuilt(`recipe.setKey for the ${model}`, kind === 'device' ? 32 : 31);
-      if (!names.includes(key.key)) throw noSuchKey(model, key.key, place);
+      if (!names.includes(key.key)) {
+        // A key the remote binds outside every map, a device key or Watch TV, is refused as the maps' route refuses one.
+        const outside = builtPlacesOf(document.model, asked)?.find((one) => one.key === key.key && one.boundBy === 'remote');
+        if (outside !== undefined) {
+          throw new ChangeRefused(
+            'unknown',
+            place,
+            `a ${model}'s maps bind no key named ${key.key}: ${outside.why ?? 'the configuration binds it outside them'}`,
+          );
+        }
+        throw noSuchKey(model, key.key, place);
+      }
       if (press === 'held') return notBuilt('recipe.setKey for a held press', 38);
       if (press === 'double') return notBuilt('recipe.setKey for a double press', 40);
     } else {
@@ -4328,16 +4481,17 @@ function remoteSettingsOf(model: RecipeModel, asked: Asked): FamilySettings | un
  * * **invalid**: a value the build refuses for the row, outside its range or of another kind, in the build's words;
  * * **not on this model**: any other name, a setting the model does not have.
  *
- * The Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's families state theirs. **Where the family
+ * The Harmony Touch's, the Harmony One's and the Harmony 600, 650, 665 and 700's families state theirs. **Where the family
  * states none**, the Harmony 300 and 350's and the Harmony 880 and 885's, whose builds read no setting from a document,
  * the name and the value are written as given and not judged: a change writes the document whether or not the model's
  * build reads the field, and `check` lists the field as one the build does not read. Giving a setting back is judged by
  * none of these, so a document that holds a setting can always be put right.
  *
  * Not built yet, `NotBuiltError`: a setting the remote has that the build does not write yet, such as a Harmony
- * Touch's vibration; a value of a setting the build does not write yet, such as a Harmony One's or a Harmony 650's
- * Remote Assistant switched on; and every setting but the default, for a model no family builds for, which
- * `capabilitiesOf` shows by leaving out its `properties.family`.
+ * Touch's vibration, `HapticFlag` (a name the remote does not know, `Vibration` among them, is not on this model); a
+ * value of a setting the build does not write yet, such as a Harmony One's Remote Assistant at start or a Harmony 650's
+ * Full help switched on; and every setting but the default, for a model no family builds for, which `capabilitiesOf`
+ * shows by leaving out its `properties.family`.
  *
  * @privateRemarks
  * R47; the Assistant switched on, R50.
@@ -4703,9 +4857,13 @@ export function inputs(document: Recipe, device: DeviceId): string[] {
  * document's choices to and `keys` answers by, `FamilyMaps.places`, so an application drawing the remote shows what the
  * build binds.
  *
- * Not built yet, `NotBuiltError`: a model whose family has no key maps yet, rather than an empty list that would say
- * the model has no keys; and a model no family builds for, which `capabilitiesOf` shows by leaving out its
- * `properties.family`.
+ * **On the Harmony 300 and 350**, whose family carries no maps, the places are the ones its builder states,
+ * `RecipeKeyBuilder.places`: every key of the printing a device's own map binds, a short press each, and the four
+ * device keys and Watch TV, which the remote binds outside every map, with `built` false and why.
+ *
+ * Not built yet, `NotBuiltError`: a model whose family has no key maps yet and states no places, rather than an empty
+ * list that would say the model has no keys, the Harmony 300's US printing among them; and a model no family builds
+ * for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * A word here is the name the model's drawing carries for the key, `data-name`, so an application colours and finds
  * the key on the drawing by it. `setKey` takes a choice on exactly the places listed here as built, for the presses
@@ -4716,8 +4874,7 @@ export function inputs(document: Recipe, device: DeviceId): string[] {
  * R77.
  */
 export function keyNames(document: Recipe): KeyPlaceSummary[] {
-  const { skin, maps } = mapsToAnswer(document, 'recipe.keyNames');
-  return maps.places(skin).map((place): KeyPlaceSummary => ({
+  return keysToAnswer(document, 'recipe.keyNames').places.map((place): KeyPlaceSummary => ({
     key: place.key, surface: place.surface, presses: [...place.presses], boundBy: place.boundBy, built: place.built,
     ...(place.why === undefined ? {} : { why: place.why }),
   }));
@@ -4731,8 +4888,14 @@ export function keyNames(document: Recipe): KeyPlaceSummary[] {
  *
  * Refused as `commands` refuses where a device carries no definition and no archive is given.
  *
- * Not built yet, `NotBuiltError`: a model whose family has no key maps yet; and a model no family builds for, which
- * `capabilitiesOf` shows by leaving out its `properties.family`.
+ * **On the Harmony 300 and 350 the answer is read off a build of the document**, the route a write takes, since a
+ * device's own map there takes keys of other devices, its Input the device on the TV key's and its volume the
+ * receiver's, which no map of one device's commands can say. So a document the build refuses is refused here too, as
+ * a `RecipeError` carrying the build's sentence, which `check` lists where it can be fixed. The power key, which
+ * switches the device's power, and a favourite key holding a channel answer no press, with why.
+ *
+ * Not built yet, `NotBuiltError`: a model whose family has no key maps yet and states no places; and a model no family
+ * builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
  * Not built names R77.
@@ -4745,7 +4908,7 @@ export function key(document: Recipe, place: KeyPlace, sources?: QuestionSources
   const owner = resolvedOwner(document, resolved, place.owner);
   const at = resolved.places.find((one) => one.key === place.key);
   if (at === undefined) throw noSuchKey(document.model.name, place.key, { kind: 'key', owner: place.owner, key: place.key });
-  return new Answerer(document, resolved).keyOf(place.owner, at, owner.keys, place.press);
+  return new Answerer(document, resolved).keyOf(place.owner, at, owner, place.press);
 }
 
 /**
@@ -4771,7 +4934,7 @@ export function keys(document: Recipe, owner: Owner, sources?: QuestionSources):
   const resolved = resolvedOf(document, 'recipe.keys', sources);
   const found = resolvedOwner(document, resolved, owner);
   const answerer = new Answerer(document, resolved);
-  return resolved.places.filter((place) => binds(place, kindOf(owner))).map((place) => answerer.keyOf(owner, place, found.keys));
+  return resolved.places.filter((place) => binds(place, kindOf(owner))).map((place) => answerer.keyOf(owner, place, found));
 }
 
 /**
@@ -4806,17 +4969,27 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
 /**
  * **The remote's own settings as the remote will have them**, before anything is built: every setting the model's
  * build writes from a document, in the order it writes them, each with its value, whether that is the default, the
- * default, and the kind of value it takes, `RemoteSettingAnswer`. Read off the model's family, `FamilySettings`, the
- * table its build writes by, so what an application is shown is what is built.
+ * default, the kind of value it takes, and how an interface shows it, a label, the unit its value counts in and what
+ * the reference leaves open, `RemoteSettingAnswer`. Read off the model's family, `FamilySettings`, the table its build
+ * writes by, so what an application is shown is what is built.
  *
  * **Only the settings the build writes are listed.** A setting the document states that the model does not have, or
  * that the build does not write yet, is not answered here; `check` lists it, as `setSetting` refuses it. A value the
- * build does not write yet, a Remote Assistant switched on, is answered as stated, and `check` lists it too.
+ * build does not write yet, a Harmony One's Remote Assistant at start switched on, is answered as stated, and `check`
+ * lists it too.
  *
- * **Which models answer**: the Harmony Touch its seven, then its background colour and the least contrast with white
- * that colour must give, `BackgroundContrast`, the model's while the document states none; the Harmony One three,
- * `GlowTime`, how long the screen stays lit, `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
- * `RemoteAssistant`.
+ * **Which models answer, and what**:
+ *
+ * * the Harmony Touch nine: its seven rows, `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`,
+ *   `EditLock`, `KeyBrightness` and `AccelFlag`, then its background colour, `BackgroundColour`, and the least contrast
+ *   with white that colour must give, `BackgroundContrast`, the model's while the document states none;
+ * * the Harmony One six: `GlowTime`, how long the screen stays lit, `startupAssistant`, `welcomeTour`, `screenSounds`,
+ *   `screenSensitivity` and `TwelveHourClock`;
+ * * the Harmony 600, 650, 665 and 700 the same four, their family's: MyHarmony's three, `GlowTime`, `TiltSensor` and
+ *   `RemoteAssistant`, and the kind of help, `FullHelp`.
+ *
+ * The keys are those documents carry, Logitech's name where Logitech has one and the family's own where it does not,
+ * which is why one model's keys are not written alike; the `label` is what a person reads.
  *
  * Not built yet, `NotBuiltError`: a model whose build reads no setting from a document, the Harmony 300 and 350, whose
  * settings are not checked, so an empty list would say what is not known, and the Harmony 880 and 885, whose build from
@@ -4833,21 +5006,53 @@ export function settings(document: Recipe): RemoteSettingAnswer[] {
   const stated: Readonly<Record<string, RecipeSetting>> = document.settings ?? {};
   const rows = family.rows.map((row): RemoteSettingAnswer => {
     const takes: SettingKind = row.takes.kind === 'yes or no' ? { kind: 'yes or no', choices: [true, false] } : { ...row.takes };
+    const shown = shownOf(row);
     // Own names only, so a document's `constructor` is no value of a row.
-    if (!Object.hasOwn(stated, row.name)) return { name: row.name, value: row.default, isDefault: true, default: row.default, takes };
+    if (!Object.hasOwn(stated, row.name)) return { name: row.name, value: row.default, isDefault: true, default: row.default, takes, ...shown };
     const own = stated[row.name]!;
     const value = family.refusedValue(row.name, own) === undefined ? settingValue(row, own) : own;
-    return { name: row.name, value, isDefault: false, default: row.default, takes };
+    return { name: row.name, value, isDefault: false, default: row.default, takes, ...shown };
   });
-  // A colour after the rows, as the document states it, or with no value where it states none.
-  const colours = (family.colours ?? []).map((name): RemoteSettingAnswer => (Object.hasOwn(stated, name)
-    ? { name, value: stated[name]!, isDefault: false, takes: { kind: 'colour' } }
-    : { name, isDefault: true, takes: { kind: 'colour' } }));
+  // A colour after the rows, as the document states it, or with no value where it states none; its unit is a colour
+  // whatever the family, so the family states only its label.
+  const colours = (family.colours ?? []).map((colour): RemoteSettingAnswer => {
+
+    const { name } = colour;
+    const shown = shownOf({
+      ...colour,
+      unit: { kind: 'colour' },
+    });
+
+    return Object.hasOwn(stated, name)
+      ? { name, value: stated[name]!, isDefault: false, takes: { kind: 'colour' }, ...shown }
+      : { name, isDefault: true, takes: { kind: 'colour' }, ...shown };
+
+  });
   // A limit after the colours, the value the document states or the model's, as a row's.
   const limits = (family.limits ?? []).map((limit): RemoteSettingAnswer => (Object.hasOwn(stated, limit.name)
-    ? { name: limit.name, value: stated[limit.name]!, isDefault: false, default: limit.default, takes: { ...limit.takes } }
-    : { name: limit.name, value: limit.default, isDefault: true, default: limit.default, takes: { ...limit.takes } }));
+    ? { name: limit.name, value: stated[limit.name]!, isDefault: false, default: limit.default, takes: { ...limit.takes }, ...shownOf(limit) }
+    : { name: limit.name, value: limit.default, isDefault: true, default: limit.default, takes: { ...limit.takes }, ...shownOf(limit) }));
   return [...rows, ...colours, ...limits];
+}
+
+/**
+ * **How a setting is shown, as the caller's own copy**: the label, the unit with a fresh list of its named values, and
+ * what is not known where the family says something is, so an application that changes an answer changes no other and
+ * not the family's table.
+ */
+function shownOf(shown: SettingShown): SettingShown {
+
+  const { label, unit, notKnown } = shown;
+  const own: SettingUnit = unit.kind === 'named values'
+    ? { kind: 'named values', names: unit.names.map((one) => ({ ...one })) }
+    : { ...unit };
+
+  return {
+    label,
+    unit: own,
+    ...(notKnown === undefined ? {} : { notKnown }),
+  };
+
 }
 
 /**
@@ -5335,6 +5540,8 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   // model's family has no maps yet, where the builder's words above are all there is to hold a choice to.
   const modelMaps = mapsOf(document.model, asked);
   const places = modelMaps?.maps.places(modelMaps.skin);
+  // Where the family has no maps, the places its builder states, which say which keys the remote binds outside them.
+  const builtPlaces = places === undefined ? builtPlacesOf(document.model, asked) : undefined;
   const forms = keyFormsBuilt(document.model, asked);
   const keySequences = keySequencesBuilt(document.model, asked);
   /** A word the model has no key of: another model's key is not on this model, a word no model has is unknown. */
@@ -5397,7 +5604,18 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         } else if (places === undefined && (names === undefined || !keyOwnerBuilt(document.model, kindOf(owner), asked))) {
           notYet(place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet`, ofOwner);
         } else if (places === undefined && names?.includes(key.key) === false) {
-          noKey(place, what, key.key);
+          // A key the remote binds outside every map, a device key or Watch TV on a Harmony 300 or 350, coded as
+          // `setKey` refuses it.
+          const outside = builtPlaces?.find((one) => one.key === key.key && one.boundBy === 'remote');
+          if (outside === undefined) noKey(place, what, key.key);
+          else {
+            say(
+              'error',
+              'unknown-key',
+              place,
+              `${what} chooses what the ${key.key} key does, and a ${model}'s maps bind no key of that name: ${outside.why ?? 'the configuration binds it outside them'}`,
+            );
+          }
         }
         if (!forms && key.press === 'held') notYet(place, `${what} gives the ${key.key} key a second command when held, which nothing builds for a ${model} yet`, 38);
         if (!forms && key.press === 'double') notYet(place, `${what} gives the ${key.key} key a command when pressed twice, which nothing builds for a ${model} yet`, 40);

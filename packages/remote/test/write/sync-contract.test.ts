@@ -44,6 +44,7 @@ import {
   buildFromRecipe,
   library,
   matchRecord,
+  ModelMismatchError,
   NotBuiltError,
   parse,
   recipe,
@@ -342,6 +343,30 @@ test('a sync is built for a model exactly where a sync of its document to a pret
     'harmony-elite': 'no family',
     'harmony-hub': 'no family',
   });
+
+});
+
+test('a name and a skin of two different models are refused by syncIsBuilt with the reason, and a name with its own skin is answered', () => {
+
+  // Each model's name beside its other printing's skin: the pair names no remote, and the error says which skin goes
+  // with the name.
+  for (const [name, skin, skinIs] of [
+    ['Harmony One', 59, 'Harmony One EMEA'],
+    ['Harmony 650', 74, 'Harmony 650 EMEA'],
+    ['Harmony 700 EMEA', 66, 'Harmony 700'],
+  ] as const) {
+    assert.throws(
+      () => syncIsBuilt({ name, skin }),
+      (error) => error instanceof ModelMismatchError && error.skinIs === skinIs && error.named === name,
+      name,
+    );
+  }
+
+  // The control: the same names with their own skins, and the European printings by their own names, are answered.
+  assert.equal(syncIsBuilt({ name: 'Harmony One', skin: 54 }), true);
+  assert.equal(syncIsBuilt({ name: 'Harmony 650', skin: 72 }), true);
+  assert.equal(syncIsBuilt({ name: 'Harmony One EMEA', skin: 59 }), true);
+  assert.equal(syncIsBuilt({ name: 'Harmony 650 EMEA', skin: 74 }), true);
 
 });
 

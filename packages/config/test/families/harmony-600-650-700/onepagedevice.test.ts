@@ -54,7 +54,7 @@ function codeOf(k: number) {
  */
 function setupWith(reference: string, inputs: readonly string[]): Recipe {
 
-  const names = ['Power Toggle', 'Mute', ...inputs.map((name) => `Input${name}`)];
+  const names = ['PowerToggle', 'Mute', ...inputs.map((name) => `Input${name}`)];
   const device = recipe.learnedDevice({
     name: 'Old TV',
     manufacturer: 'Acme',

@@ -213,6 +213,23 @@ function rehearsalScript(): string {
   return readFileSync(fileURLToPath(new URL('../../bin/rehearse-block.ts', import.meta.url)), 'utf8');
 }
 
+/**
+ * One top level function of a source text, from its signature to its closing brace, so that a check on
+ * the configuration writer reads the step it means and not a line of the same shape in another one.
+ * A top level function closes with a `}` alone at the start of a line, which is how this repository
+ * writes them; a missing function fails the test rather than reading as an empty body.
+ */
+function functionBody(code: string, signature: string): string {
+
+  const start = code.indexOf(signature);
+  assert.ok(start >= 0, `writeconfig.ts has ${signature}`);
+  const end = code.indexOf('\n}\n', start);
+  assert.ok(end > start, `${signature} closes`);
+
+  return code.slice(start, end + 2);
+
+}
+
 test('the rehearsal names its units, the Harmony 665 among them, and keys them by the architecture off the remote', () => {
   // Danny's decision of 5 September 2026 made the permitted units two, and section 267 gave arch 9
   // (Harmony 525) the three constants a comparison needs. Before that the script had one hardcoded
@@ -256,13 +273,31 @@ test("the config writer ends an 885's write with the drop and the restart, and s
   // Code only, so that the comments naming what is left out do not satisfy or defeat the checks.
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   // The two commands, each once on the ordinary path, the drop before the first block and the restart
-  // after the whole configuration reads back.
-  const drop = code.indexOf('await remote.invalidateCachedRegions(permission);\n    } else');
-  const firstBlock = code.indexOf('await writeBlock(');
-  const readBack = code.lastIndexOf('await containerMatchesTheFile();');
-  const restart = code.lastIndexOf('await remote.resetDevice(permission);');
-  assert.ok(drop > 0 && firstBlock > drop && readBack > firstBlock && restart > readBack,
+  // after the whole configuration reads back. The write's body is its sequence, one function per step,
+  // so the order is read there and each step's own body is held to the command it stands for.
+  const sequence = functionBody(code, 'export async function writeConfiguration(');
+  const drop = sequence.indexOf('await dropTheCache(run, plans, permission);');
+  const blocks = sequence.indexOf('await writeTheBlocks(');
+  const readBack = sequence.indexOf('await readTheWholeBack(run);');
+  const restart = sequence.indexOf('await restartTheRemote(run, permission);');
+  assert.ok(drop > 0 && blocks > drop && readBack > blocks && restart > readBack,
     'the drop, then the blocks, then the read back, then the restart');
+  // Each step once in the sequence and called from nowhere else, so the order above is the only order.
+  for (const name of ['dropTheCache', 'writeTheBlocks', 'readTheWholeBack', 'restartTheRemote']) {
+    assert.equal([...code.matchAll(new RegExp(`await ${name}\\(`, 'g'))].length, 1, `${name} is called once`);
+  }
+  // And each step does what its name says: the drop sends the cache drop, the blocks go through
+  // `writeBlock`, the read back compares the whole configuration with the file, the restart sends it.
+  assert.match(
+    functionBody(code, 'async function dropTheCache('),
+    /await remote\.invalidateCachedRegions\(permission\);\n {2}\} else/,
+  );
+  assert.match(functionBody(code, 'async function writeTheBlocks('), /await writeBlock\(/);
+  assert.match(functionBody(code, 'async function readTheWholeBack('), /await containerMatchesTheFile\(run\);/);
+  assert.match(functionBody(code, 'async function restartTheRemote('), /await remote\.resetDevice\(permission\);/);
+  // The commands are sent nowhere but there and in the two controls, `--drop-only` and `--restart-only`.
+  assert.equal([...code.matchAll(/await remote\.invalidateCachedRegions\(/g)].length, 2, 'the drop and --drop-only');
+  assert.equal([...code.matchAll(/await writeBlock\(/g)].length, 1, 'the blocks');
   // Nothing that writes the update status, data memory, the settings store or the session end, and no
   // request built by hand, on any architecture.
   for (const forbidden of ['requestFirmwareReinstall', 'stageFirmware', 'writeRam', 'writeSettings',
@@ -294,29 +329,44 @@ test("the config writer's code reads an 885's install status before the first er
   assert.equal([...code.matchAll(/installStatusAt: ARCH8_INSTALL_STATUS/g)].length, 1, 'the Harmony 885');
   assert.equal([...code.matchAll(/installStatusAt:/g)].length, 1, 'and no other model');
   // The read: two bytes over `READ_MISC` selector 7, the first judged, and anything but 0 refused.
-  const helper = code.slice(code.indexOf('const installStatusIsClear'));
-  assert.match(helper, /^const installStatusIsClear = async[^\n]*\{\s*const at = model\.installStatusAt;\s*if \(at === undefined\) return;\s*const status = await remote\.readRam\(at\);\s*const neighbour = await remote\.readRam\(at \+ 1\);/);
+  // The model is the identified unit's, so the address is the one of the remote on the cable.
+  const helper = functionBody(code, 'async function installStatusIsClear(');
+  assert.match(helper, /^async function installStatusIsClear\([^)]*\): Promise<void> \{\s*const \{ say, remote \} = run;\s*const \{ model, unit \} = run\.identified;\s*const at = model\.installStatusAt;\s*if \(at === undefined\) return;\s*const status = await remote\.readRam\(at\);\s*const neighbour = await remote\.readRam\(at \+ 1\);/);
   assert.match(helper, /if \(status === 0\) return;\s*throw new ConfigWriteRefusal\(/);
   // Before the first erase: after the blocks are compared, before the dry run returns, and so before the
-  // drop and the first block of a commit.
-  const beforeErase = code.indexOf("await installStatusIsClear('before the first erase');");
-  const dryRun = code.indexOf('if (!commit) {');
-  const drop = code.indexOf('await remote.invalidateCachedRegions(permission);\n    } else');
-  const firstBlock = code.indexOf('await writeBlock(');
-  assert.ok(beforeErase > 0 && dryRun > beforeErase && drop > beforeErase && firstBlock > beforeErase,
+  // drop and the first block of a commit, and before either control. Read in the write's body, which is
+  // its sequence; once, so the order read is the only one.
+  const sequence = functionBody(code, 'export async function writeConfiguration(');
+  const beforeEraseCall = "await installStatusIsClear(run, 'before the first erase');";
+  assert.equal(code.split(beforeEraseCall).length - 1, 1, 'one read before the first erase');
+  const beforeErase = sequence.indexOf(beforeEraseCall);
+  const dryRun = sequence.indexOf('if (!run.commit) {');
+  const dropOnly = sequence.indexOf('return await dropOnly(');
+  const restartOnly = sequence.indexOf('return await restartOnly(');
+  const drop = sequence.indexOf('await dropTheCache(run, plans, permission);');
+  const firstBlock = sequence.indexOf('await writeTheBlocks(');
+  assert.ok(beforeErase > 0 && dryRun > beforeErase && dropOnly > beforeErase && restartOnly > beforeErase
+    && drop > beforeErase && firstBlock > beforeErase,
     'the status is read before anything that changes the remote');
   // Immediately before each restart: nothing awaited between the read and the escape but a journal line.
-  const restarts = [...code.matchAll(/await remote\.resetDevice\(permission\);/g)].map((m) => m.index!);
-  assert.equal(restarts.length, 2, 'the ordinary restart and --restart-only');
-  for (const restart of restarts) {
-    const read = code.lastIndexOf("await installStatusIsClear('before the restart');", restart);
-    assert.ok(read > 0, 'a status read before the restart');
-    const between = code.slice(read, restart);
+  // One restart in each of the two functions that send it, the ordinary one and `--restart-only`.
+  const restartPattern = /await remote\.resetDevice\(permission\);/g;
+  assert.equal([...code.matchAll(restartPattern)].length, 2, 'the ordinary restart and --restart-only');
+  for (const name of ['async function restartTheRemote(', 'async function restartOnly(']) {
+    const body = functionBody(code, name);
+    const restart = body.search(restartPattern);
+    assert.ok(restart > 0, `${name} sends the restart`);
+    const read = body.lastIndexOf("await installStatusIsClear(run, 'before the restart');", restart);
+    assert.ok(read > 0, `a status read before the restart in ${name}`);
+    const between = body.slice(read, restart);
     assert.equal([...between.matchAll(/await /g)].length, 1, `only the read is awaited before the restart: ${between}`);
   }
   // And the ordinary restart comes after the whole configuration has read back, so a withheld restart
   // leaves a configuration that is written and verified.
-  assert.ok(code.lastIndexOf('await containerMatchesTheFile();') < restarts[1]!);
+  assert.match(functionBody(code, 'async function readTheWholeBack('), /await containerMatchesTheFile\(run\);/);
+  assert.ok(sequence.indexOf('await readTheWholeBack(run);') > firstBlock
+    && sequence.indexOf('await readTheWholeBack(run);') < sequence.indexOf('await restartTheRemote(run, permission);'),
+    'the whole read back, then the restart');
 });
 
 test('a dry run asks for no write permission, whether or not the target has one', () => {

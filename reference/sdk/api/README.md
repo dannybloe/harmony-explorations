@@ -13,7 +13,7 @@ they change when the code does, and a page that no longer matches the code stops
 | [`@freeharmony-sdk/config/node`](config-node.md) | the main entry whole, and what reads the disk; for Node |
 | [`@freeharmony-sdk/remote`](remote.md) | reading a remote's configuration |
 | [`@freeharmony-sdk/remote/read`](remote-read.md) | the reader alone, without the USB package, for a page that reads through a transport of its own |
-| [`@freeharmony-sdk/remote/adopt`](remote-adopt.md) | adopting a user's own remote into a record the application keeps, reading a stored record back, and asking whether a remote still holds what its record says |
+| [`@freeharmony-sdk/remote/adopt`](remote-adopt.md) | what is attached and the model each remote is, adopting a user's own remote into a record the application keeps, reading a stored record back, and asking whether a remote still holds what its record says |
 | [`@freeharmony-sdk/remote/logitech`](remote-logitech.md) | Logitech's service as an optional source of devices, for a search and a fetch; reaches the network |
 | [`@freeharmony-sdk/remote/write`](remote-write.md) | syncing a document to a remote, the pretend remote, and the write paths under them |
 | [`@freeharmony-sdk/usb`](usb.md) | finding a remote on the cable and opening it to read; for Node |
@@ -30,7 +30,9 @@ An application meets them inside what it is given and never has to import them.
 The packages have more subpaths than these, for the libraries' own scripts, tests and tools, and an application
 does not build on them: `@freeharmony-sdk/config/build` and `/internal` hold the builders and the
 format's parts below the document; `@freeharmony-sdk/remote/file` files a read away in the folder layout the libraries' own scripts keep
-reads, and a released package leaves it out; `@freeharmony-sdk/usb/write`, `/rails`, `/internal`, `/protocol`, `/readwindow`, `/touchsession` and
+reads, and a released package leaves it out; `@freeharmony-sdk/remote/internal` holds the Harmony Touch answerer's
+answer rule and the line a write of answers is sent as, which the libraries' tests hold kept syncs against;
+`@freeharmony-sdk/usb/write`, `/rails`, `/internal`, `/protocol`, `/readwindow`, `/touchsession` and
 `/touchrecording` hold the write machinery, the checks every write passes, and the protocol's parts, and its
 `/models`, `/keys` and `/trailer` carry the base package's modules of those names;
 `@freeharmony-sdk/silhouettes/internal` holds what a model's geometry is written with, the shapes and the transforms

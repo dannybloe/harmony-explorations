@@ -147,6 +147,11 @@ device key as one record, `UserModeMappingInfo`, with a short press device and a
 [its data model](../../logitech/data-model/entities.md#usermodemappinginfo)[^t-model]. How the long press
 is stored and timed is [below](#a-device-key-and-its-long-press).
 
+**So a configuration holds its device groups whether a device is on them or not, and a group holds a device of its
+own when it has infrared codes or its device key selects a key map of its own.** A group with no code whose key
+selects no map, or only the map a device with codes on another key is selected for, is an empty place and no
+device[^t-device-slots].
+
 ## A device key and its long press
 
 **A device key selects its short press device when it is let go and its long press device when it is held,
@@ -674,6 +679,7 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-noscreen-state-tables]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenstatetables.test.ts)
 [^t-noscreen-census]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreencensus.test.ts)
 [^t-empty-350]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-300-350/noscreenemptyunit.test.ts)
+[^t-device-slots]: Measured in configurations. [The test](../../../packages/config/test/inventory/devicekeys.test.ts)
 [^t-noscreen-empty]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenempty.test.ts)
 [^t-noscreen-attribution]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenattribution.test.ts)
 [^t-harmony-300-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_keys.py)

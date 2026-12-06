@@ -362,6 +362,34 @@ type LeftOutReason = 'switched-off' | 'no-device';
 An activity both switched off and with no device is left out as `switched-off`, the person's own choice, which is
 what switching it on again would answer first.
 
+### `ModelMismatchError`
+
+```ts
+class ModelMismatchError extends RecipeError {
+  /** The name the model was given, "Harmony One". */
+  readonly named: string;
+  /** The skin it was given, 59. */
+  readonly skin: number;
+  /** The model that skin is, by Logitech's name, "Harmony One EMEA". */
+  readonly skinIs: string;
+  /** The skins the name goes with, `[54]`: the skin to give beside the name, or none at all. */
+  readonly namedSkins: readonly number[];
+  constructor(
+      named: string,
+      skin: number,
+      skinIs: string,
+      namedSkins: readonly number[],
+    );
+}
+```
+
+**A model named by a name and a skin that are two different models**: "Harmony One" with skin 59, which is the Harmony
+One EMEA. A refusal of its own, so that an application tells "these two do not go together" from a model that is not
+built yet, [`NotBuiltError`](#notbuilterror), and from a name that is no Harmony at all, a plain [`RecipeError`](#recipeerror). Its sentence names both
+models and the skin the name goes with, so a person can see which half to correct.
+
+Uses [`RecipeError`](#recipeerror).
+
 ### `readRecipe`
 
 ```ts
@@ -399,9 +427,10 @@ function recipeTarget(recipe: Recipe): RecipeTarget
 ```
 
 The model a recipe names, its skin and its definition, and the family that builds for it, chosen by the registry,
-[`chooseByModel`](#choosebymodel): by its skin where given and by its name otherwise. Refused, as a [`RecipeError`](#recipeerror) with the
-registry's message, where the table has no such model, where a name and a skin disagree, where a name is two skins'
-and none is given, and where no family serves the model's architecture; and refused where the model's family is a
+[`chooseByModel`](#choosebymodel): by its skin where given and by its name otherwise. Refused as a [`ModelMismatchError`](#modelmismatcherror) where a name
+and a skin are two different models; as a [`RecipeError`](#recipeerror) with the registry's message where the table has no such
+model, where a name is two skins' and none is given, and where no family serves the model's architecture; and
+refused where the model's family is a
 document family, the Harmony Touch's, which builds its documents from the recipe through its own members,
 `HARMONY_TOUCH_FAMILY.readSetup` and `build`, rather than from a recipe target.
 
@@ -3395,9 +3424,12 @@ interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
-   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say, and the toolkit's
+   * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
+   * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
+   * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
+   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * 650, 665 or 700's four, `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**
@@ -5629,21 +5661,25 @@ A namespace: every name of [`harmonyTouch`](config-harmony-touch.md), as `harmon
 
 ## What a model can do
 
-Its properties, and how far the FHSDK serves it, the status of every requirement with its evidence. An application offers a feature where its requirement is met on the model.
+Its properties, and how far the FHSDK serves it, the status of every requirement with its evidence. An application offers a feature where its requirement is met on the model. Asked by the skin a remote reported or by a document, it also gives the model a document is made for, `recipeModel`, and the drawing of the remote's face; a name and a skin of two different models are refused, [`ModelMismatchError`](#modelmismatcherror).
 
 * `BenchModelKey`: documented on [`@freeharmony-sdk/base`](base.md#benchmodelkey).
 
 ### `capabilitiesOf`
 
 ```ts
-function capabilitiesOf(keyOrSkin: BenchModelKey | number): ModelCapabilities | undefined
+function capabilitiesOf(asked: ModelAsked): ModelCapabilities | undefined
 ```
 
-A model's properties, whether [`buildFromRecipe`](#buildfromrecipe) builds a document of it, and the status of every requirement on it,
-by its key or by a skin one of its remotes reports, for the models of [`BENCH_MODELS`](base.md#bench_models); undefined for a key or a skin none of them has, a remote these statuses
-were never judged for.
+**What a model is and how far the SDK serves it**: its properties, whether [`buildFromRecipe`](#buildfromrecipe) builds a document of
+it, the model a document of it is made for, `recipeModel`, the drawing of its face, and the status of every
+requirement on it, for the models of [`BENCH_MODELS`](base.md#bench_models). Asked by the model's key, by a skin a remote of it reported, by
+a model's name with or without its skin, or by a document; undefined where what is asked names none of those models,
+a remote these statuses were never judged for: a skin the libraries hold no such model for, the Harmony 300's US
+printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
+[`ModelMismatchError`](#modelmismatcherror), naming both.
 
-Uses [`BenchModelKey`](base.md#benchmodelkey), [`ModelCapabilities`](#modelcapabilities).
+Uses [`ModelAsked`](#modelasked), [`ModelCapabilities`](#modelcapabilities).
 
 ### `ComposeError`
 
@@ -5673,13 +5709,42 @@ other in cycles, the shared assembly, the families and the registry among them; 
 its base defined when its own module runs, so the base has to be in a module no cycle passes through. The composers
 import it from [`shared/core.ts`](../../../packages/config/src/shared/core.ts), which re-exports it, and so does the main entry.
 
+### `ModelAsked`
+
+```ts
+type ModelAsked =
+  | BenchModelKey
+  | number
+  | ModelNamed
+  | { readonly model: ModelNamed };
+```
+
+What [`capabilitiesOf`](#capabilitiesof) is asked about: a model's key, `harmony-650`; a skin a remote reported, 74; a model by name and
+skin, `{ name: 'Harmony 650' }`, as a document states it; or a document itself, by the model it states.
+
+Uses [`BenchModelKey`](base.md#benchmodelkey), [`ModelNamed`](#modelnamed).
+
 ### `ModelCapabilities`
 
 ```ts
 interface ModelCapabilities {
   readonly key: BenchModelKey;
+  /** The model's own name, which its printings share: "Harmony One" for skin 54 and for 59 alike. */
   readonly name: string;
   readonly skins: readonly number[];
+  /**
+   * **The model a document is made for, as `recipe.create` takes it**: Logitech's name for the printing asked about
+   * and its skin, `{ name: 'Harmony One EMEA', skin: 59 }` for a remote that reported 59, `{ name: 'Harmony One',
+   * skin: 54 }` for 54 or for the key. Asked by a document or a name, the skin the registry chooses for it. So
+   * `recipe.create(capabilitiesOf(skin).recipeModel)` starts a document for the remote that reported the skin; its
+   * name is not always `name`, since a European printing carries Logitech's regional word.
+   */
+  readonly recipeModel: RecipeModel;
+  /**
+   * The id of the drawing of the printing's face in `@freeharmony-sdk/silhouettes`, its `MODELS` key, `one` or
+   * `h300eu`; left out where no drawing of it exists.
+   */
+  readonly silhouette?: string;
   readonly properties: ModelProperties;
   /**
    * Whether `buildFromRecipe` builds a document of this model: true where it does, false where it answers
@@ -5695,7 +5760,7 @@ interface ModelCapabilities {
 A model of [`BENCH_MODELS`](base.md#bench_models), its properties, whether a document of it builds, and the status of every requirement on
 it, in number order.
 
-Uses [`BenchModelKey`](base.md#benchmodelkey), [`ModelProperties`](#modelproperties), [`RequirementAnswer`](#requirementanswer).
+Uses [`BenchModelKey`](base.md#benchmodelkey), [`RecipeModel`](#recipemodel), [`ModelProperties`](#modelproperties), [`RequirementAnswer`](#requirementanswer).
 
 ### `ModelProperties`
 
@@ -5728,6 +5793,23 @@ interface ModelProperties {
   readonly activitiesAtMost?: number;
   /** The keys printed on the remote that start an activity, by their printed names, where the family names them. */
   readonly activityKeys?: readonly string[];
+  /**
+   * **The keys a device is put on, one device per press**, in the order of their places, the number a document's device
+   * key states, `RecipeDeviceKey.place`: the Harmony 300's and 350's four, top left, top right, bottom left and bottom
+   * right, each with a short and a long press, from the family's own table, `DEVICE_KEYS`. Each names where it is on the
+   * face, `name`, since what is printed on the four differs between units of one model, and the drawing's word for it,
+   * `key`, by which an application finds it on the drawing, where the family names one for the model's printing. The
+   * long press is the 300's too: Logitech's service gives the 300 none, a choice of the service, and a build of ours
+   * with all four long presses ran on a Harmony 300, `reference/remotes/harmony-300/keys.md`. **An empty list for a
+   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch; left out where whether a model
+   * has any is not known, the 785, the Elite and the Hub.
+   */
+  readonly deviceKeys?: readonly {
+    readonly place: number;
+    readonly name: string;
+    readonly key?: string;
+    readonly presses: readonly ('short' | 'long')[];
+  }[];
   /**
    * The colour the model's screens draw their text in over a background of the person's choice, where a document may
    * state the background as one colour, and the least contrast with that colour a background is taken at where the

@@ -111,7 +111,7 @@ export type {
 // Building: the recipe a build starts from, the document an application holds for one remote. A build chooses the
 // family that builds for the recipe's model, of either kind: a compiled family writes one configuration file, a
 // document family, the Harmony Touch's, the documents its sync delivers.
-export { CODE_FROM_A_CONFIGURATION, readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/recipe.ts';
+export { CODE_FROM_A_CONFIGURATION, ModelMismatchError, readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/recipe.ts';
 export { CODE_LEARNED, LEARNED_CLOSING_PAUSE_US, captureNumbers } from './recipe/learning.ts';
 export { SCREEN_COLOUR_KEYS, SCREEN_SYMBOL_KEYS, screenEntryLook } from './recipe/recipe.ts';
 export type { ScreenColourKey, ScreenEntryLook } from './recipe/recipe.ts';
@@ -239,10 +239,12 @@ export type { AnyFamily, ModelChoice, ModelNamed } from './families/registry.ts'
 export type { DocumentFamily, DocumentTypes } from './families/document.ts';
 
 // What a model can do: its properties, and how far the FHSDK serves it, the status of every requirement with its
-// evidence. An application offers a feature where its requirement is met on the model.
+// evidence. An application offers a feature where its requirement is met on the model. Asked by the skin a remote
+// reported or by a document, it also gives the model a document is made for, `recipeModel`, and the drawing of the
+// remote's face; a name and a skin of two different models are refused, `ModelMismatchError`.
 export { capabilitiesOf } from './families/capabilities.ts';
 export type {
-  BenchModelKey, ModelCapabilities, ModelProperties, Proof, Requirement, RequirementAnswer, RequirementState, RequirementStatus,
+  BenchModelKey, ModelAsked, ModelCapabilities, ModelProperties, Proof, Requirement, RequirementAnswer, RequirementState, RequirementStatus,
   RequirementWait,
 } from './families/capabilities.ts';
 export { ComposeError } from './shared/core.ts';

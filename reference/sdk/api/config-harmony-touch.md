@@ -694,15 +694,7 @@ Uses [`harmonyTouch.Carried`](#harmonytouchcarried).
 
 ## Reading them as the remote does
 
-Devices, activities, buttons, favourites, context and settings.
-
-### `harmonyTouch.CHANNEL_DEVICE_ORDER`
-
-```ts
-const CHANNEL_DEVICE_ORDER = ['ControlsRokuActivityRole', 'ControlsSonosActivityRole', 'ControlsAppActivityRole', 'ControlsSpeakerActivityRole', 'ChannelChangingActivityRole'] as const
-```
-
-The roles in the order the remote picks the device a favourite channel is sent to, the app's role included.
+Devices, activities, buttons, favourites, context and settings. The numbers the firmware gives a document's fields, the screens' identifier, the number pad's group, a deleted entry's state, the infrared transport, the names the number pad places beside 0 and the roles the engine picks a favourite's device by, are how the reader reads and not what an application asks: the read answers in their place ([`mapIdentifier`](#harmonytouchmapidentifier), [`numberPadKey`](#harmonytouchnumberpadkey), a deleted entry left out, a favourites activity found). They stay on the namespace of the same name on `@freeharmony-sdk/config/build`, with the rest of this folder.
 
 ### `harmonyTouch.Configuration`
 
@@ -734,26 +726,6 @@ const DEFAULT_PRESS_REPEATS = 3
 How many times a press repeats the code when the device states no count, or a negative one: the engine's
 own 3, `devices-and-infrared.md`, "From a key press to the lamp".
 
-### `harmonyTouch.DELETED_ON_REMOTE`
-
-```ts
-const DELETED_ON_REMOTE = 4
-```
-
-`ButtonState` 4, an entry deleted on the remote and kept in the document, hidden by the screens.
-
-### `harmonyTouch.FAVOURITES_ROLES`
-
-```ts
-const FAVOURITES_ROLES = ['ControlsRokuActivityRole', 'ControlsSonosActivityRole', 'ControlsSpeakerActivityRole', 'ChannelChangingActivityRole'] as const
-```
-
-The roles that make a tuning default activity a favourites activity, in the order the engine picks the
-device a channel goes to: Roku, Sonos, app, speaker, then the channel changing device. The firmware keeps
-favourites for an activity with any of the four other than the app, "Favourite channels"; the account
-measured held only the channel changing role, so the other four are read in the firmware and not
-exercised.
-
 ### `harmonyTouch.FIRMWARE_SETTINGS`
 
 ```ts
@@ -776,17 +748,6 @@ page's table, `HapticFlag` and `HapticEffect` among them, which no sync measured
 stated for `ActivityPressDuration`, which no screen asks for, and the background's is a built in picture
 whose name stays in the image.
 
-### `harmonyTouch.INFRARED_TRANSPORT`
-
-```ts
-const INFRARED_TRANSPORT = 1
-```
-
-The one transport number the documents measured hold for an infrared command and an infrared device, 1
-on all 373 commands and 7 devices of the full sync. The engine sends a command over Bluetooth, a keyboard
-or the network by its `TransportType` and over infrared otherwise; the numbers of the other three are not
-stated in the reference, so only this one is named.
-
 ### `harmonyTouch.mapIdentifier`
 
 ```ts
@@ -794,32 +755,6 @@ function mapIdentifier(kind: 'device' | 'activity', ownerId: string): string
 ```
 
 The identifier the engine looks a map up by, `16417Device<device>` or `16417Activity<activity>`.
-
-### `harmonyTouch.NUMBER_PAD_GROUP`
-
-```ts
-const NUMBER_PAD_GROUP = 2
-```
-
-The number pad's `FunctionGroupType`: entries kept apart from the list and drawn on the number pad screen.
-
-### `harmonyTouch.NUMBER_PAD_LEFT`
-
-```ts
-const NUMBER_PAD_LEFT = ['-', '.', '*', 'NumberPlus'] as const
-```
-
-The names the number pad screen places on a key, besides the digits: the four on the key left of 0 and
-the four on the key right of it, `activities-and-buttons.md`, "Screen entries and the number pad". An
-entry of any other name is placed on no key.
-
-### `harmonyTouch.NUMBER_PAD_RIGHT`
-
-```ts
-const NUMBER_PAD_RIGHT = ['Enter', 'NumberEnter', '#', 'ENT'] as const
-```
-
-The names the number pad screen places on the key right of 0.
 
 ### `harmonyTouch.numberPadKey`
 
@@ -1400,16 +1335,6 @@ The Settings document as the remote reads it, each setting by its name.
 
 Uses [`harmonyTouch.Settings`](#harmonytouchsettings), [`harmonyTouch.ReadSettings`](#harmonytouchreadsettings-type).
 
-### `harmonyTouch.SCREENS_IDENTIFIER`
-
-```ts
-const SCREENS_IDENTIFIER = '16417'
-```
-
-The identifier the Touch's screens send with every press, so the prefix of every map identifier the
-engine can find: `16417Device<device>` and `16417Activity<activity>`, `activities-and-buttons.md`, "How a
-key press becomes a command", step 3. The hubs' screens send another number; this is the Touch's.
-
 ### `harmonyTouch.SettingValue`
 
 ```ts
@@ -1582,7 +1507,7 @@ The rules, each named for what it finds.
 
 ## The engine
 
-What the remote's engine sends for a press, and when, predicted from the documents.
+What the remote's engine sends for a press, and when, predicted from the documents. The pause it takes between two steps by default, `BETWEEN_STEPS_MS`, is [`TouchEngine.idle`](#harmonytouchtouchengine)'s own default and is on `./build`.
 
 ### `harmonyTouch.Airtime`
 
@@ -1606,14 +1531,6 @@ repeat count, which gave the frame counts an infrared receiver heard for every c
 frame is cut by the receiver's rule, `firstFrame`.
 
 Uses [`harmonyTouch.ReadDevice`](#harmonytouchreaddevice), [`harmonyTouch.ReadCommand`](#harmonytouchreadcommand), [`harmonyTouch.FirstFrame`](#harmonytouchfirstframe), [`harmonyTouch.Airtime`](#harmonytouchairtime).
-
-### `harmonyTouch.BETWEEN_STEPS_MS`
-
-```ts
-const BETWEEN_STEPS_MS = 60000
-```
-
-How long a person leaves between two steps: longer than any wait the engine holds, so no wait carries over.
 
 ### `harmonyTouch.FirstFrame`
 

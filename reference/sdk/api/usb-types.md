@@ -7,6 +7,94 @@ what it is given and never has to import them.
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+### `AgreedLearnEvent`
+
+```ts
+type AgreedLearnEvent =
+  | {
+    readonly kind: 'press';
+    readonly press: number;
+    readonly of: number;
+    readonly again?: LearnAgain;
+    readonly message: string;
+  }
+  | { readonly kind: 'session'; readonly session: number; readonly event: LearnEvent }
+  | {
+    readonly kind: 'compared';
+    readonly press: number;
+    readonly agreesWith: readonly number[];
+    readonly message: string;
+  }
+  | { readonly kind: 'outcome'; readonly outcome: AgreedLearnOutcome };
+```
+
+One thing a learn of two agreeing presses reports, in the shape [`LearnEvent`](#learnevent) has.
+
+* `press`: a session is about to start, to take press `press` of `of`: 1 of 2, 2 of 2, and once more past two,
+  with why the key is asked for again where it is. The message is the line a screen shows a person.
+* `session`: an event of session `session`, as `learnOneCode` tells it, its outcome included. The remote is opened
+  and judged once, before the first session, and that phase is told as the first session's.
+* `compared`: a press heard as a code, compared with every one before it, and the presses it agrees with.
+* `outcome`: how the learn ended, always last.
+
+Uses [`LearnAgain`](#learnagain), [`LearnEvent`](#learnevent), [`AgreedLearnOutcome`](#agreedlearnoutcome).
+
+### `AgreedLearnOutcome`
+
+```ts
+interface AgreedLearnOutcome {
+  readonly result: AgreedLearnResult;
+  /** Why, in a sentence, for every result. */
+  readonly message: string;
+  /** The code kept, on `agreed`. The codec's `recipe.codeOfCapture` makes it the code a device's command holds. */
+  readonly capture?: LearnCapture;
+  /** The two presses that agree, the earlier first, on `agreed`. */
+  readonly agreed?: readonly [number, number];
+  /** Which of the two presses was kept, `keptOf`, on `agreed`. */
+  readonly kept?: number;
+  /** How many presses were heard as codes. */
+  readonly presses: number;
+  /** How many sessions ran. */
+  readonly sessions: number;
+  /** Where and when the connection failed, on `disconnected`. */
+  readonly disconnect?: LearnDisconnect;
+  /** As `LearnOutcome.stopLearn`, for the last session. */
+  readonly stopLearn?: 'unanswered' | 'refused';
+}
+```
+
+How a learn of two agreeing presses ended, for a person and for an application, as [`LearnOutcome`](#learnoutcome) is.
+
+Uses [`AgreedLearnResult`](#agreedlearnresult), [`LearnCapture`](#learncapture), [`LearnDisconnect`](#learndisconnect).
+
+### `AgreedLearnResult`
+
+```ts
+type AgreedLearnResult =
+  | 'agreed'
+  | 'no-agreement'
+  | 'learn-screen-left'
+  | 'stopped'
+  | 'stop-unanswered'
+  | 'start-unanswered'
+  | 'disconnected'
+  | 'dry-run'
+  | 'refused'
+  | 'failed';
+```
+
+How a learn of two agreeing presses ended.
+
+* `agreed`: two presses agree, [`AgreedLearnOutcome.agreed`](#agreedlearnoutcome), and the capture of one of them is kept,
+  [`AgreedLearnOutcome.capture`](#agreedlearnoutcome).
+* `no-agreement`: `LEARN_MOST_PRESSES` presses were heard as codes and no two agree, or `LEARN_MOST_SESSIONS`
+  sessions ran without two that agree; no code is kept.
+* `learn-screen-left`: a session's stop learn went unanswered or was refused, so no further session was started. On
+  the Harmony 300 and 350, which have no screen, stop learn is the close of the capture file, and its message says
+  to take the remote off the cable, which ends what the close did not.
+* The rest as [`LearnResult`](#learnresult) says, for the session that ended the learn: `stopped`, also for a stop between two
+  sessions; `stop-unanswered`, `start-unanswered`, `disconnected`, `dry-run`, `refused` and `failed`.
+
 ### `FileFamilyUnit`
 
 ```ts
@@ -19,6 +107,193 @@ interface FileFamilyUnit {
 ```
 
 The unit a file write is meant for, as the caller records it.
+
+### `LearnAgain`
+
+```ts
+type LearnAgain =
+  | 'nothing-heard'
+  | 'not-a-code'
+  | 'not-captured'
+  | 'differ';
+```
+
+Why a press is asked for again: nothing was heard, what was heard was not a code or not heard whole, or the presses
+heard as codes so far differ.
+
+### `LearnAttention`
+
+```ts
+type LearnAttention =
+  | 'wait'
+  | 'press-now';
+```
+
+What a person must do while a learn runs.
+
+### `LearnCapture`
+
+```ts
+interface LearnCapture {
+  /** The carrier in hertz, rounded to a whole number. */
+  readonly carrierHz: number;
+  /** One carrier cycle in microseconds, as measured over the first flash, before rounding. */
+  readonly periodUs: number;
+  /** How many edges the first flash carried after its first, the count the period was measured over. */
+  readonly edges: number;
+  /** Flash, pause, flash and so on, starting and ending with a flash. */
+  readonly durations: readonly number[];
+  /**
+   * How long the lamp stayed dark after the last flash before the session was stopped: at least this, since the
+   * remote never sends the part of a pause it is still counting.
+   */
+  readonly quietAfterUs: number;
+  /** True when the session was stopped while a flash was under way, whose length was then never sent. */
+  readonly cutInAFlash: boolean;
+}
+```
+
+What a learn session heard, as times: the carrier and the flashes and pauses in turn.
+
+**Every number is microseconds as the remote counted them**, whole numbers from a timer that runs at a quarter of
+the instruction clock, which at the 4 MIPS read on the Harmony 700 is one microsecond. A flash is measured from
+its first edge to its last, so it reads short of the lamp's on time by part of one carrier cycle; nothing here
+adds that back, since the firmware's own measure is what a comparison against another remote can check.
+
+### `LearnDisconnect`
+
+```ts
+interface LearnDisconnect {
+  readonly during: LearnPhase;
+  /** Whether it was a write or a read that threw. */
+  readonly operation: 'write' | 'read';
+  /** Milliseconds from the start of the session, the moment before the start was written, to the failure. */
+  readonly atMs: number;
+  /** Milliseconds from the last report read to the failure; absent when no report was read. */
+  readonly sinceLastReportMs?: number;
+  /** The last report written whole; absent when the start itself failed. */
+  readonly lastSent?: Uint8Array;
+  /** The last report read; absent when none was. */
+  readonly lastRead?: Uint8Array;
+  /** What the channel threw, in its own words. */
+  readonly message: string;
+}
+```
+
+A session that ended because its channel failed: a write or a read that threw, which where it was seen was the remote
+gone from the bus. **The session cannot tell why**, so the error's own words are kept, with when it came and what
+had passed just before, so a later run can put a press, a report and the failure in order.
+
+Uses [`LearnPhase`](#learnphase).
+
+### `LearnEvent`
+
+```ts
+type LearnEvent =
+  | { readonly kind: 'phase'; readonly phase: LearnRunPhase }
+  | { readonly kind: 'attention'; readonly attention: LearnAttention; readonly message: string }
+  | { readonly kind: 'report'; readonly atMs: number; readonly heard: boolean }
+  | { readonly kind: 'outcome'; readonly outcome: LearnOutcome };
+```
+
+One thing a learn reports, in the shape a sync reports in: a screen needs no more than the latest of each kind, and
+the outcome is always the last event of a run that got as far as asking whether the unit is one it may learn on.
+
+Uses [`LearnRunPhase`](#learnrunphase), [`LearnAttention`](#learnattention), [`LearnOutcome`](#learnoutcome).
+
+### `LearnOutcome`
+
+```ts
+interface LearnOutcome {
+  readonly result: LearnResult;
+  /** Why, in a sentence, for every result but `captured`. */
+  readonly message?: string;
+  /** What was heard, on `captured`. The codec's `recipe.codeOfCapture` makes it the code a device's command holds. */
+  readonly capture?: LearnCapture;
+  /** Where and when the connection failed, on `disconnected`. */
+  readonly disconnect?: LearnDisconnect;
+  /**
+   * Present when the remote was asked to leave the learn screen and did not, unanswered or refused: it may still show
+   * "Ready to learn" until it is taken off the cable. The result and the capture stand either way.
+   */
+  readonly stopLearn?: 'unanswered' | 'refused';
+}
+```
+
+How a learn ended, for a person and for an application. **Words for a person, data for an application**, as a
+sync's outcome: `message` names no command, script, path or switch; what an application acts on is `result`, the
+capture and the disconnect.
+
+Uses [`LearnResult`](#learnresult), [`LearnCapture`](#learncapture), [`LearnDisconnect`](#learndisconnect).
+
+### `LearnPhase`
+
+```ts
+type LearnPhase =
+  | 'start learn'
+  | 'start'
+  | 'waiting'
+  | 'listening'
+  | 'stopping'
+  | 'stop learn';
+```
+
+Where a session stood when its channel failed: start learn being sent or its answer read, the start being sent, the
+wait for a first report, the listening after one, the stop being sent or its answer read, or stop learn being sent
+or its answer read.
+
+### `LearnResult`
+
+```ts
+type LearnResult =
+  | 'captured'
+  | 'not-captured'
+  | 'not-a-code'
+  | 'nothing-heard'
+  | 'stopped'
+  | 'stop-unanswered'
+  | 'start-unanswered'
+  | 'disconnected'
+  | 'dry-run'
+  | 'refused'
+  | 'failed';
+```
+
+How a learn ended.
+
+* `captured`: a key was heard and the reports made a capture that holds a code, [`LearnOutcome.capture`](#learnoutcome).
+* `not-captured`: something was heard, and the reports did not make a capture; the message says why, and what to
+  do where something can be done.
+* `not-a-code`: the reports made a capture, and it holds no code, `notACode`: a lone flash, or a repeat frame
+  alone. The key is to be pressed again.
+* `nothing-heard`: the session waited its whole time and nothing was heard.
+* `stopped`: the caller stopped the session before anything was heard.
+* `stop-unanswered`: the remote did not answer the stop, which by the reading means the session had already ended.
+* `start-unanswered`: the remote did not answer the request to show "Ready to learn", so the session was not opened
+  and nothing more was sent to it.
+* `disconnected`: the connection to the remote failed inside the session, [`LearnOutcome.disconnect`](#learnoutcome) says where and
+  when; nothing more was sent to it.
+* `dry-run`: the remote was read and judged, and nothing that is not a read was sent.
+* `refused`: the remote was not asked to learn: a unit the library does not name, a remote that is not that unit or
+  model, or the rail at the start. Nothing but reads reached it.
+* `failed`: an error the run does not know ended it, and is thrown on to the caller after this outcome. A session
+  that was open had been stopped first, `runLearnSession`.
+
+### `LearnRunPhase`
+
+```ts
+type LearnRunPhase =
+  | 'identify'
+  | 'start-learn'
+  | 'waiting'
+  | 'listening'
+  | 'stopping'
+  | 'stop-learn';
+```
+
+What a learn is doing, in the order it does it: the remote read and judged, the remote asked to show "Ready to
+learn", the session open and waiting for a key, listening a moment longer once something was heard, the session
+being stopped, and the remote sent back from the learn screen. A learn that ends early leaves out the phases after.
 
 ### `TouchAnswer`
 

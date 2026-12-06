@@ -22,19 +22,35 @@
  * Loads anywhere, like the rest of the main entry: nothing here imports a Node module.
  */
 import {
-  benchModel, REQUIREMENTS, requirementState,
+  BENCH_MODELS, benchModel, REQUIREMENTS, requirementState,
   type BenchModel, type BenchModelKey, type Requirement, type RequirementState,
 } from '@freeharmony-sdk/base/requirements';
 import { hasLongPress, modelForSkin, type Panel } from '@freeharmony-sdk/base/models';
-import { DEFAULT_LANGUAGE, SENDING_VALUES, type RecipeSendingValue, type SendingRange } from '../recipe/recipe.ts';
+import {
+  DEFAULT_LANGUAGE,
+  modelsDisagree,
+  SENDING_VALUES,
+  type RecipeModel,
+  type RecipeSendingValue,
+  type SendingRange,
+} from '../recipe/recipe.ts';
 import { SCREEN_SIZES } from '../screens/render.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
 import { ACTIVITY_KEYS } from './harmony-600-650-700/activitykeys.ts';
-import { NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
+import { DEVICE_KEYS, NO_SCREEN_DEVICE_KEY_WORDS, NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import { FAVOURITES_LIMIT } from './harmony-touch/favourites.ts';
 import { TOUCH_BACKGROUND_CONTRAST } from './harmony-touch/settings.ts';
-import { buildsFromRecipe, chooseByModel, familyKind, NoFamilyError, sendingRange, type AnyFamily } from './registry.ts';
+import {
+  buildsFromRecipe,
+  chooseByModel,
+  familyKind,
+  nameOfSkin,
+  NoFamilyError,
+  sendingRange,
+  type AnyFamily,
+  type ModelNamed,
+} from './registry.ts';
 
 // The requirement types an application meets in an answer, so it needs no second import to name them.
 export type { BenchModelKey, Proof, Requirement, RequirementState, RequirementStatus, RequirementWait } from '@freeharmony-sdk/base/requirements';
@@ -68,6 +84,26 @@ export interface ModelProperties {
   readonly activitiesAtMost?: number;
   /** The keys printed on the remote that start an activity, by their printed names, where the family names them. */
   readonly activityKeys?: readonly string[];
+  /**
+   * **The keys a device is put on, one device per press**, in the order of their places, the number a document's device
+   * key states, `RecipeDeviceKey.place`: the Harmony 300's and 350's four, top left, top right, bottom left and bottom
+   * right, each with a short and a long press, from the family's own table, `DEVICE_KEYS`. Each names where it is on the
+   * face, `name`, since what is printed on the four differs between units of one model, and the drawing's word for it,
+   * `key`, by which an application finds it on the drawing, where the family names one for the model's printing. The
+   * long press is the 300's too: Logitech's service gives the 300 none, a choice of the service, and a build of ours
+   * with all four long presses ran on a Harmony 300, `reference/remotes/harmony-300/keys.md`. **An empty list for a
+   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch; left out where whether a model
+   * has any is not known, the 785, the Elite and the Hub.
+   *
+   * @privateRemarks
+   * R39, whose status per model says which have none, with the page that shows it.
+   */
+  readonly deviceKeys?: readonly {
+    readonly place: number;
+    readonly name: string;
+    readonly key?: string;
+    readonly presses: readonly ('short' | 'long')[];
+  }[];
   /**
    * The colour the model's screens draw their text in over a background of the person's choice, where a document may
    * state the background as one colour, and the least contrast with that colour a background is taken at where the
@@ -114,8 +150,22 @@ export interface RequirementAnswer {
  */
 export interface ModelCapabilities {
   readonly key: BenchModelKey;
+  /** The model's own name, which its printings share: "Harmony One" for skin 54 and for 59 alike. */
   readonly name: string;
   readonly skins: readonly number[];
+  /**
+   * **The model a document is made for, as `recipe.create` takes it**: Logitech's name for the printing asked about
+   * and its skin, `{ name: 'Harmony One EMEA', skin: 59 }` for a remote that reported 59, `{ name: 'Harmony One',
+   * skin: 54 }` for 54 or for the key. Asked by a document or a name, the skin the registry chooses for it. So
+   * `recipe.create(capabilitiesOf(skin).recipeModel)` starts a document for the remote that reported the skin; its
+   * name is not always `name`, since a European printing carries Logitech's regional word.
+   */
+  readonly recipeModel: RecipeModel;
+  /**
+   * The id of the drawing of the printing's face in `@freeharmony-sdk/silhouettes`, its `MODELS` key, `one` or
+   * `h300eu`; left out where no drawing of it exists.
+   */
+  readonly silhouette?: string;
   readonly properties: ModelProperties;
   /**
    * Whether `buildFromRecipe` builds a document of this model: true where it does, false where it answers
@@ -204,6 +254,36 @@ function commandTuningOf(family: AnyFamily): Partial<Record<RecipeSendingValue, 
 
 }
 
+/** Putting devices on the device keys, a short and a long press each: impossible on a model that has none. */
+const DEVICE_KEYS_REQUIREMENT = 39;
+
+/**
+ * **A model's device keys**, `ModelProperties.deviceKeys`: the no screen family's four from its table, with the drawing's
+ * word for each on `skin`'s printing where the family names one; none for a model whose R39, putting devices on the
+ * device keys, is impossible, which is a model without them, the requirement's page saying so; undefined otherwise,
+ * where it is not known. Asked of the family and of the requirement's status, never of a model by name.
+ */
+function deviceKeysOf(model: BenchModel, family: AnyFamily | undefined): ModelProperties['deviceKeys'] {
+
+  if (family === NO_SCREEN_FAMILY) {
+    const words = NO_SCREEN_DEVICE_KEY_WORDS[model.skins[0]!];
+    return DEVICE_KEYS.map((one, place) => {
+      const key = words?.[place];
+      return {
+        place,
+        name: one.place,
+        ...(key === undefined ? {} : { key }),
+        presses: ['short', 'long'],
+      };
+    });
+  }
+
+  if (requirementState(model.key, DEVICE_KEYS_REQUIREMENT).status === 'impossible') return [];
+
+  return undefined;
+
+}
+
 /** A model's properties, from the model table, its family and the pages named. */
 function propertiesOf(model: BenchModel): ModelProperties {
   const record = modelForSkin(model.skins[0]);
@@ -216,6 +296,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
   const favourites = record?.favourites ?? own.favourites;
   const panel = record?.panel ?? own.panel;
   const touch = record?.touch ?? own.touch;
+  const deviceKeys = deviceKeysOf(model, family);
   return {
     ...(record === undefined ? {} : { architecture: record.architecture, maxDevices: record.maxDevices }),
     ...(family === undefined ? {} : { family: { name: family.name, kind: familyKind(family) } }),
@@ -226,6 +307,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     longPress: model.skins.some((skin) => hasLongPress(skin)),
     ...(own.activitiesAtMost === undefined ? {} : { activitiesAtMost: own.activitiesAtMost }),
     ...(own.activityKeys === undefined ? {} : { activityKeys: own.activityKeys }),
+    ...(deviceKeys === undefined ? {} : { deviceKeys }),
     ...(own.textOnBackground === undefined ? {} : { textOnBackground: own.textOnBackground }),
     // The languages the family has the remote's own words in, English where it states none, and a remote with no
     // screen shows none.
@@ -236,29 +318,141 @@ function propertiesOf(model: BenchModel): ModelProperties {
 }
 
 /**
- * A model's properties, whether `buildFromRecipe` builds a document of it, and the status of every requirement on it,
- * by its key or by a skin one of its remotes reports, for the models of `BENCH_MODELS`; undefined for a key or a skin none of them has, a remote these statuses
- * were never judged for.
+ * **The drawing of each printing's face**, by the skin a remote of it reports: the key of `MODELS` in
+ * `@freeharmony-sdk/silhouettes`, for the skins of `BENCH_MODELS` a drawing exists of. A skin left out has no drawing.
+ *
+ * @privateRemarks
+ * A table and not a lookup, since the codec does not depend on the drawings' package, which depends on it for its
+ * tests. `packages/silhouettes/test/models.test.ts` holds it to the drawings both ways: every skin here names a
+ * drawing that serves that skin, and every bench skin a drawing serves is here. The Harmony 300's two printings have
+ * two drawings, `h300` for 78 and `h300eu` for 79, the colour keys and the favourites block differing; 78 is no bench
+ * skin, so only 79 is here. The Harmony Elite and the Hub have none.
+ */
+const SILHOUETTES: Readonly<Record<number, string>> = {
+  17: 'h885',
+  22: 'h525',
+  45: 'h785',
+  54: 'one',
+  59: 'one',
+  66: 'h700',
+  67: 'h515',
+  69: 'h700',
+  71: 'h600',
+  72: 'h650',
+  73: 'h600',
+  74: 'h650',
+  75: 'h665',
+  79: 'h300eu',
+  99: 'touch',
+  104: 'h350',
+};
+
+/**
+ * What `capabilitiesOf` is asked about: a model's key, `harmony-650`; a skin a remote reported, 74; a model by name and
+ * skin, `{ name: 'Harmony 650' }`, as a document states it; or a document itself, by the model it states.
+ */
+export type ModelAsked =
+  | BenchModelKey
+  | number
+  | ModelNamed
+  | { readonly model: ModelNamed };
+
+/**
+ * The skin a name goes with where none is given: the one the registry chooses for it, "Harmony 650" 72, or for a bench
+ * model no family serves, the first of its skins whose name it is. Undefined for a name no model has.
+ */
+function skinOfName(name: string): number | undefined {
+
+  try {
+    return chooseByModel({ name }).skin;
+  } catch (error) {
+    if (!(error instanceof NoFamilyError)) throw error;
+  }
+
+  // A model in the table no family serves, the Harmony 525, or a bench model outside the table, the Harmony Elite.
+  const bench = BENCH_MODELS.find((one) => one.name === name);
+  if (bench !== undefined) return bench.skins.find((skin) => (nameOfSkin(skin) ?? bench.name) === name);
+
+  return undefined;
+
+}
+
+/**
+ * The bench model asked about and the skin it was asked by: the skin itself, a key's first skin, or a document's or a
+ * name's skin, stated or chosen by the registry. Undefined where it names no bench model; a name and a skin of two
+ * models are refused, `ModelMismatchError`.
+ */
+function askedModel(asked: ModelAsked): { readonly model: BenchModel; readonly skin: number } | undefined {
+
+  if (typeof asked === 'number') {
+    const model = benchModel(asked);
+    return model === undefined ? undefined : { model, skin: asked };
+  }
+
+  if (typeof asked === 'string') {
+    const model = benchModel(asked);
+    return model === undefined ? undefined : { model, skin: model.skins[0]! };
+  }
+
+  const named = 'model' in asked ? asked.model : asked;
+
+  // The one judgement of the pair, so this and `recipe.create` refuse it alike.
+  const disagreement = modelsDisagree(named);
+  if (disagreement !== undefined) throw disagreement;
+
+  const skin = named.skin ?? skinOfName(named.name);
+  if (skin === undefined) return undefined;
+
+  const model = benchModel(skin);
+  if (model === undefined) return undefined;
+
+  // A name that is no model's beside a skin that is: the pair names no remote, and nothing is answered for it.
+  if ((nameOfSkin(skin) ?? model.name) !== named.name) return undefined;
+
+  return { model, skin };
+
+}
+
+/**
+ * **What a model is and how far the SDK serves it**: its properties, whether `buildFromRecipe` builds a document of
+ * it, the model a document of it is made for, `recipeModel`, the drawing of its face, and the status of every
+ * requirement on it, for the models of `BENCH_MODELS`. Asked by the model's key, by a skin a remote of it reported, by
+ * a model's name with or without its skin, or by a document; undefined where what is asked names none of those models,
+ * a remote these statuses were never judged for: a skin the libraries hold no such model for, the Harmony 300's US
+ * printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
+ * `ModelMismatchError`, naming both.
  *
  * @privateRemarks
  * A bench model.
  */
-export function capabilitiesOf(keyOrSkin: BenchModelKey | number): ModelCapabilities | undefined {
-  const model = benchModel(keyOrSkin);
-  if (model === undefined) return undefined;
+export function capabilitiesOf(asked: ModelAsked): ModelCapabilities | undefined {
+
+  const found = askedModel(asked);
+  if (found === undefined) return undefined;
+
+  const { model, skin } = found;
 
   // Whether the build takes the model is the registry's question, the one the build's own refusal asks, so the two
   // cannot disagree; a model no family serves builds nothing.
   const family = familyOfBenchModel(model);
   const builds = family !== undefined && buildsFromRecipe(family);
+  const silhouette = SILHOUETTES[skin];
 
   return {
     key: model.key,
     name: model.name,
     skins: model.skins,
+    // The registry's name beside the skin, which is the name `recipe.create` takes with it; a bench model the
+    // registry does not know, the Elite and the Hub, by its own.
+    recipeModel: {
+      name: nameOfSkin(skin) ?? model.name,
+      skin,
+    },
+    ...(silhouette === undefined ? {} : { silhouette }),
     properties: propertiesOf(model),
     builds,
     requirements: REQUIREMENTS.map((requirement) => ({ requirement, state: requirementState(model.key, requirement.number) })),
   };
+
 }
 

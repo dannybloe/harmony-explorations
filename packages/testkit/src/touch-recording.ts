@@ -27,6 +27,7 @@ import {
   type Record_,
   type Request_,
 } from '@freeharmony-sdk/usb/touchrecording';
+import { TOUCH_REQUEST_SHAPES, chunksOf } from '@freeharmony-sdk/usb/touchsession';
 
 export * from '@freeharmony-sdk/usb/touchrecording';
 
@@ -125,14 +126,138 @@ export function preparedSet(fixture: string, prepare: Gate): PreparedAnswer[] {
 }
 
 /**
- * One write of answers of a run of this project's answerer, held against the list of requests it answers and
- * the set the run delivered. Returns the answers that carried content of the set, so a caller can hold which
- * documents a run delivered against the list it expects.
+ * What the answerer gives one request of a sync: an answer, or the reason it refuses the request. A caller hands in
+ * `answerOf` of `@freeharmony-sdk/remote/internal` with the run's mode, through `ruleOfRun`, since this package
+ * stands below the one that holds it.
+ */
+export type AnswerRule<A extends Answer = Answer> = (request: Request_) => A | { readonly refuse: string };
+
+/** The mode a run of the answerer answered in: nothing new, or a set through the answerer's gate. */
+export type RunMode<S> = { readonly kind: 'unchanged' } | { readonly kind: 'set'; readonly set: S };
+
+/**
+ * The answer rule of one kept run: `answer`, the answerer's own `answerOf`, bound to the mode the run answered in.
+ * A run that delivered nothing answered `unchanged`; one that delivered a set answered with that set as the
+ * answerer's gate hands it on, `prepare`, which is `prepareSet` of the same package, out of the lab by the set's
+ * name. The whole set the run sent, not the part of it a test calls delivered: the documents a remote already held
+ * under the set's tags are answered 304 by the same rule, and that is part of what is held.
  *
- * **The rule, written out a second time on purpose.** The answerer's own rule is `answerOf` in
- * `packages/remote/src/touchsync.ts`, and `packages/remote/test/touch/touch-answer-rule-runs.test.ts` holds
- * every run in the lab against that function. This is the same rule in a test's words, for the packages that
- * cannot reach the answerer, and the two have to agree on every run both read:
+ * It fails, and does not skip, on a set the gate refuses, since every set in the lab was sent to a remote and
+ * committed there.
+ */
+export function ruleOfRun<T, S, A extends Answer>(
+  fixture: string | undefined,
+  prepare: (set: T) => { readonly set: S } | { readonly refusals: readonly string[] },
+  answer: (request: Request_, mode: RunMode<S>) => A | { readonly refuse: string },
+): AnswerRule<A> {
+
+  if (fixture === undefined) return (request) => answer(request, { kind: 'unchanged' });
+
+  // Parsed JSON is whatever the file holds; the gate is what reads it, and refuses what it cannot.
+  const stated: T = JSON.parse(new TextDecoder().decode(lab.require_(fixture)));
+  const result = prepare(stated);
+
+  if ('refusals' in result) {
+    assert.fail(`${fixture}: the answerer's gate refuses this set: ${result.refusals.join('; ')}`);
+  }
+
+  const mode = {
+    kind: 'set',
+    set: result.set,
+  } as const;
+
+  return (request) => answer(request, mode);
+
+}
+
+/** The answers `rule` gives a list, in its order; a refusal of any request fails, since every kept run was answered. */
+export function answersOfRule<A extends Answer>(
+  asked: readonly Request_[],
+  rule: AnswerRule<A>,
+  label: string,
+): A[] {
+
+  return asked.map((request, at) => {
+    const answer = rule(request);
+
+    if ('refuse' in answer) assert.fail(`${label}: the rule refuses request ${at}: ${answer.refuse}`);
+
+    return answer;
+  });
+
+}
+
+/** The session id a kept write of answers was sent under, out of its line. */
+function sessionOf(line: string, label: string): string {
+
+  const found = /&sessionId=([^&]*)&/.exec(line);
+
+  assert.ok(found !== null, `${label}: the write names its session`);
+
+  return found[1]!;
+
+}
+
+/**
+ * What `keptWrite` measured of a kept write: its length in characters, how many write commands the session cuts it
+ * into, and how many bytes the last of them carries. The line is URL encoded, so a character is a byte.
+ */
+export interface KeptWrite {
+  readonly length: number;
+  readonly chunks: number;
+  readonly last: number;
+}
+
+/**
+ * One kept write of answers held against the code that made it: the line `line`, the answerer's own
+ * `answersLine`, builds of the answers `rule` gives the list it answers, under the session id the write was sent with,
+ * has to be the kept line byte for byte. So what the run wrote is what the answerer writes today, the answers' choice,
+ * their key order and the encoding alike, and a change to any of them fails here on a write a remote took.
+ *
+ * Returns the line's length and how many write commands the session cuts it into, `chunksOf` with the write's own
+ * shape, for a caller to hold against the figures the run was recorded with: those are the second end. The lines are
+ * compared without printing either, since a write holds an account's names and addresses.
+ */
+export function keptWrite<A extends Answer>(
+  fixture: string,
+  asked: readonly Request_[],
+  rule: AnswerRule<A>,
+  line: (sessionId: string, answers: readonly A[]) => string,
+  label: string,
+): KeptWrite {
+
+  const kept = new TextDecoder().decode(lab.require_(fixture));
+  const built = line(sessionOf(kept, label), answersOfRule(asked, rule, label));
+
+  assert.ok(built === kept, `${label}: the kept write is the line the answerer builds of the rule's answers`);
+
+  const shape = TOUCH_REQUEST_SHAPES[WRITE];
+
+  assert.ok(shape !== undefined, 'the session has a shape for a write of answers');
+
+  const chunks = chunksOf(new TextEncoder().encode(kept), shape);
+  const last = (chunks.at(-1) ?? []).reduce((sum, payload) => sum + payload.length, 0);
+
+  return {
+    length: kept.length,
+    chunks: chunks.length,
+    last,
+  };
+
+}
+
+/**
+ * One write of answers of a run of this project's answerer, held against the list of requests it answers, the
+ * answer rule of the run and the set the run delivered. Returns the answers that carried content of the set, so a
+ * caller can hold which documents a run delivered against the list it expects.
+ *
+ * **Held against the code first.** Each answer written has to be the one `rule` gives its request, as a whole
+ * object: the answerer's own `answerOf` bound to the run's mode, `ruleOfRun`. That is the end a change to the
+ * answerer moves; the kept answers are the other end, what a unit took.
+ *
+ * **Then the rule, written out a second time on purpose.** The same rule in a test's words, which has to agree with
+ * the code's on every run it reads: the code's rule is what a change to the answerer moves, and this statement is
+ * what says the answers it gives are the ones the run was meant to give, the set's documents and nothing else:
  *
  * * the addresses are the requests', in their order;
  * * the finish is answered 200 with no tag;
@@ -143,7 +268,7 @@ export function preparedSet(fixture: string, prepare: Gate): PreparedAnswer[] {
  * * and one that carries none is a favourites document or a line up, kept as the remote holds it: 304 with
  *   a tag of ours.
  *
- * A run that delivered nothing is held with an empty set.
+ * A run that delivered nothing is held with an empty set and its rule in `unchanged` mode.
  *
  * **One copy.** Twelve test files each carried this function, in three wordings that had drifted apart in
  * what they took: a set with the names delivered, the answers delivered alone, and the whole set compared by
@@ -155,6 +280,7 @@ export function checkAnswers(
   ours: readonly Answer[],
   label: string,
   sent: readonly SentAnswer[],
+  rule: AnswerRule,
 ): Answer[] {
 
   const isDocument = (one: { uri: string }): boolean => kind(one.uri) === 'document';
@@ -166,6 +292,14 @@ export function checkAnswers(
     asked.map((request) => request.uri),
     `${label}: the same addresses in the same order`,
   );
+
+  // The code's end: every answer written is the one the answerer gives its request today. Compared without
+  // printing either side, which can hold an account's own names and addresses; a mismatch names the place.
+  const ruled = answersOfRule(asked, rule, label);
+
+  for (const [at, answer] of ours.entries()) {
+    assert.ok(isDeepStrictEqual(answer, ruled[at]), `${label}: answer ${at} is the one the answer rule gives`);
+  }
 
   for (const [at, answer] of ours.entries()) {
     const request = asked[at]!;

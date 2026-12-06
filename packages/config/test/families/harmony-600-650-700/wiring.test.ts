@@ -45,7 +45,7 @@ import { WiringError, builtPieces, describeStateTables, layOutContainer, takeApa
 import { FOUR_SLOT_STATE_TABLES } from '../../../src/families/harmony-600-650-700/statetables.ts';
 import {
   type WiringSpec, ACTIVITY_KEY_SCANS, ALL_OFF_SCAN, EVENT_COUNT, FIRMWARE_SCREENS, LOG_AREA, PARAMETER_VALUES, buildWiring,
-  checkWiring, describeWiring, wiringFrontIndex,
+  checkWiring, describeWiring, wiringFrontIndex, wiringModelOfSkin,
 } from '../../../src/families/harmony-600-650-700/wiring.ts';
 import '../../../src/support/resources.node.ts';
 
@@ -354,8 +354,22 @@ test('the wiring refuses what it cannot build', skipUnless('h650_config_region',
   refuses({ ...spec650, lists: { ...spec650.lists, start: 3 } }, /generated/);
   refuses({ ...spec650, activityKeys: { 1: 5, 5: 8 } }, /activity key 7/);
   refuses({ ...spec650, variables: { ...spec650.variables, lowBattery: 0x80 } }, /written variable/);
+  // A skin of no Harmony 600, 650, 665 or 700 is refused: the Harmony One's 54, and 70, which names no model at all.
   const layout700 = takeApart(containerOf('h700_config'));
-  assert.throws(() => describeWiring({ ...layout700, skin: 69 }), WiringError);
+  assert.throws(() => describeWiring({ ...layout700, skin: 54 }), WiringError);
+  assert.throws(() => wiringModelOfSkin(54), WiringError);
+  assert.throws(() => wiringModelOfSkin(70), WiringError);
+});
+
+test('the European printings of the Harmony 650 and 700 are wired as the plain printings they are laid out as', skipUnless('h700_config'), () => {
+  // 74 is the European 650 and 69 the European 700: each states its own number and is laid out as its twin, 72 and 66.
+  assert.equal(wiringModelOfSkin(74), wiringModelOfSkin(72));
+  assert.equal(wiringModelOfSkin(69), wiringModelOfSkin(66));
+  assert.deepEqual([wiringModelOfSkin(74), wiringModelOfSkin(69)], ['harmony-650', 'harmony-700']);
+
+  // The same layout described under the European 700's number is the description under the plain 700's.
+  const layout700 = takeApart(containerOf('h700_config'));
+  assert.deepEqual(describeWiring({ ...layout700, skin: 69 }), describeWiring({ ...layout700, skin: 66 }));
 });
 
 // ---------------------------------------------------------------------------------------------------

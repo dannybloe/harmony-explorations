@@ -24,6 +24,44 @@ interface Bounds {
 
 The smallest box around a path, in model coordinates.
 
+### `keyAt`
+
+```ts
+function keyAt(
+  model: Model,
+  x: number,
+  y: number,
+): Key | undefined
+```
+
+The key under a point of the model's drawing, or undefined where the point is on no key.
+
+The point is in the drawing's own coordinates, the ones the SVG's `viewBox` states, so a host maps a click into
+them first (`SVGGraphicsElement.getScreenCTM().inverse()` in a browser).
+
+**The rule is the SVG's own: the key drawn last that paints the point.** [`toSvg`](#tosvg) draws the keys in the model's
+order, one group each, and a browser answers a click with the topmost painted shape, which is the last one drawn.
+So where two outlines hold the point, the key later in `model.keys` is the answer: Select over the direction pad
+it sits in, and on the Harmony 600, 650, 665 and 700 Pause over the lower half of Play, which the drawing gives
+one outline with Pause inset in it. On every drawing the key drawn later is also the smaller of the two, so the
+answer is the key a person sees on top and means to press.
+
+**What a key paints**, as [`toSvg`](#tosvg) draws it:
+
+* an ordinary key, its outline, turned by its angle about its centre;
+* a segment of a moulding, a rocker half or an arm of a direction pad, the moulding's outline clipped to the
+  segment's region. The region is a wedge or a rectangle that reaches well past the moulding, over the case and
+  on some drawings over other keys (the Harmony 525's Glow region covers the 8), so a point in the region and
+  outside the moulding is not on that segment, and the browser does not answer it either.
+
+**What is left out, deliberately.** A word printed beside a key sits in the key's group, so a browser answers a
+click on its letters with that key; its extent depends on the font the host draws it in, which the drawing does not
+fix, so it is not part of the key here. A key's stroke, a pixel or so wide on screen, and a moulding's outline and
+seams, drawn on top of every segment, are left out the same way: a point on the line itself is answered by the fill
+on either side of it, by the crossing rule of [`pointInPath`](#pointinpath), which takes an outline's left and top edge as inside.
+
+Uses [`Model`](#model), [`Key`](#key).
+
 ### `pathBounds`
 
 ```ts

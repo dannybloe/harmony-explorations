@@ -40,8 +40,8 @@
  * writes it in this shape, `harmonyTouch.describeTouchDocument` on the codec's `./build`. That form is read only by the
  * Touch family's reader of it, for the converter and for the tests that rebuild what was sent to a remote from it.
  */
-import type { Model } from '@freeharmony-sdk/base/models';
-import { benchModel, requirementState } from '@freeharmony-sdk/base/requirements';
+import { SKINS_WITHOUT_A_MODEL_RECORD, type Model } from '@freeharmony-sdk/base/models';
+import { BENCH_MODELS, benchModel, requirementState } from '@freeharmony-sdk/base/requirements';
 import type {
   DeviceChannelTuning,
   DeviceInput,
@@ -78,7 +78,9 @@ import {
   buildsStatedStates,
   buildsStatedPower,
   chooseByModel,
+  nameOfSkin,
   NoFamilyError,
+  skinsOfTheRegistry,
   timingBuilt,
   type ModelChoice,
 } from '../families/registry.ts';
@@ -89,6 +91,120 @@ export { modelName } from '../families/registry.ts';
 
 /** A recipe that cannot be read, or names a model nothing here can build for. */
 export class RecipeError extends Error {}
+
+/**
+ * **A question answered off a build, on a document the build refuses**: what every key does on a Harmony 300 or 350,
+ * which is read off a build of the document, asked of one the build stops on, with the build's own sentence. A recipe
+ * error like any other to an application, and a class of its own so that a caller which asks the keys only to compare
+ * them, a takeover still assembling its document, tells "nothing to answer from yet" apart from a document it cannot
+ * read, and goes on as it does for a model whose keys are not built.
+ */
+export class BuildStopsAnswer extends RecipeError {}
+
+/**
+ * **A model named by a name and a skin that are two different models**: "Harmony One" with skin 59, which is the Harmony
+ * One EMEA. A refusal of its own, so that an application tells "these two do not go together" from a model that is not
+ * built yet, `NotBuiltError`, and from a name that is no Harmony at all, a plain `RecipeError`. Its sentence names both
+ * models and the skin the name goes with, so a person can see which half to correct.
+ *
+ * @privateRemarks
+ * A `RecipeError`, since a document whose model is such a pair names no remote, which is what that class refuses: a
+ * caller that already catches a `RecipeError` from `recipe.create` meets this one the same way.
+ */
+export class ModelMismatchError extends RecipeError {
+
+  /** The name the model was given, "Harmony One". */
+  readonly named: string;
+  /** The skin it was given, 59. */
+  readonly skin: number;
+  /** The model that skin is, by Logitech's name, "Harmony One EMEA". */
+  readonly skinIs: string;
+  /** The skins the name goes with, `[54]`: the skin to give beside the name, or none at all. */
+  readonly namedSkins: readonly number[];
+
+  constructor(
+    named: string,
+    skin: number,
+    skinIs: string,
+    namedSkins: readonly number[],
+  ) {
+
+    const own = namedSkins.length === 1 ? `which is skin ${namedSkins[0]}` : `whose skins are ${namedSkins.join(' and ')}`;
+
+    super(`skin ${skin} is the ${skinIs}, not the ${named}, ${own}: a name and a skin have to name the same model`);
+    this.name = 'ModelMismatchError';
+    this.named = named;
+    this.skin = skin;
+    this.skinIs = skinIs;
+    this.namedSkins = namedSkins;
+
+  }
+
+}
+
+/**
+ * The name of the model a skin names, wherever the libraries hold one: the registry's, which is the name `chooseByModel`
+ * accepts beside the skin; a bench model's, for the Harmony Elite and the Hub that no family serves; and Logitech's
+ * own product name for a skin the model table holds no record of, "Harmony 300" for 78, the Harmony 300's US printing.
+ * Undefined for a skin none of them names.
+ */
+function nameOfAnySkin(skin: number): string | undefined {
+
+  const registry = nameOfSkin(skin);
+  if (registry !== undefined) return registry;
+
+  const bench = benchModel(skin);
+  if (bench !== undefined) return bench.name;
+
+  const product = SKINS_WITHOUT_A_MODEL_RECORD[skin];
+
+  return product === undefined ? undefined : `Harmony ${product}`;
+
+}
+
+/**
+ * **The skins a name goes with**: every skin whose model `nameOfAnySkin` gives that name, in number order. "Harmony One"
+ * is skin 54 alone, its European printing being the "Harmony One EMEA"; an unknown name goes with none.
+ */
+function skinsOfName(name: string): readonly number[] {
+
+  const benchSkins = BENCH_MODELS.flatMap((one) => one.skins);
+  const recordless = Object.keys(SKINS_WITHOUT_A_MODEL_RECORD).map(Number);
+  const known = new Set([...skinsOfTheRegistry(), ...benchSkins, ...recordless]);
+
+  return [...known]
+    .filter((skin) => nameOfAnySkin(skin) === name)
+    .sort((a, b) => a - b);
+
+}
+
+/**
+ * **Whether a model's name and skin are two different models**, and if so the refusal that says which: a
+ * `ModelMismatchError` for a skin that names a model and a name that names another. Undefined where they agree, where
+ * no skin is given, and where either half names no model at all, which is refused elsewhere as naming no remote.
+ *
+ * The one place the pair is judged, so `recipe.create` and every change of the toolkit, `recipeTarget` and
+ * `capabilitiesOf` give the same answer for it.
+ */
+export function modelsDisagree(model: RecipeModel): ModelMismatchError | undefined {
+
+  const { name, skin } = model;
+  if (skin === undefined) return undefined;
+
+  const skinIs = nameOfAnySkin(skin);
+  if (skinIs === undefined || skinIs === name) return undefined;
+
+  const namedSkins = skinsOfName(name);
+  if (namedSkins.length === 0) return undefined;
+
+  return new ModelMismatchError(
+    name,
+    skin,
+    skinIs,
+    namedSkins,
+  );
+
+}
 
 /**
  * The converter of a Harmony Touch's document of the earlier form, with its own block, into the shape every model
@@ -2485,9 +2601,12 @@ export interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
-   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say, and the toolkit's
+   * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
+   * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
+   * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
+   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * 650, 665 or 700's four, `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    *
    * @privateRemarks
    * R47.
@@ -2571,9 +2690,10 @@ export interface RecipeTarget {
 
 /**
  * The model a recipe names, its skin and its definition, and the family that builds for it, chosen by the registry,
- * `chooseByModel`: by its skin where given and by its name otherwise. Refused, as a `RecipeError` with the
- * registry's message, where the table has no such model, where a name and a skin disagree, where a name is two skins'
- * and none is given, and where no family serves the model's architecture; and refused where the model's family is a
+ * `chooseByModel`: by its skin where given and by its name otherwise. Refused as a `ModelMismatchError` where a name
+ * and a skin are two different models; as a `RecipeError` with the registry's message where the table has no such
+ * model, where a name is two skins' and none is given, and where no family serves the model's architecture; and
+ * refused where the model's family is a
  * document family, the Harmony Touch's, which builds its documents from the recipe through its own members,
  * `HARMONY_TOUCH_FAMILY.readSetup` and `build`, rather than from a recipe target.
  *
@@ -2581,6 +2701,10 @@ export interface RecipeTarget {
  * plan 013.
  */
 export function recipeTarget(recipe: Recipe): RecipeTarget {
+  // A name and a skin of two different models are refused as such, before the registry's own sentence for it.
+  const disagreement = modelsDisagree(recipe.model);
+  if (disagreement !== undefined) throw disagreement;
+
   let choice: ModelChoice;
   try {
     choice = chooseByModel(recipe.model);

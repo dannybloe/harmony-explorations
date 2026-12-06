@@ -453,6 +453,9 @@ const RUN = `
   });
   const lines = [];
   let outcome = 'written';
+  // Judged by class in this process, as an application that catches the write's failure does; a class does not
+  // survive the trip back as JSON, so the answer travels as a flag beside the words.
+  let fileWriteError = false;
   try {
     await write.writeFileConfig(pipe.guardFileProtocol(remote), {
       path: process.env.WRITE_PATH ?? '/cfg/usercfg', container: next, permittedUnit: guidFor(1), backup,
@@ -460,10 +463,12 @@ const RUN = `
     });
   } catch (error) {
     outcome = error.constructor.name + ': ' + error.message;
+    fileWriteError = error instanceof write.FileWriteError;
   }
   const stored = remote.flash.subarray(0, next.length);
   process.stdout.write(JSON.stringify({
     outcome,
+    fileWriteError,
     lines,
     erased: remote.erased,
     rebooted: remote.rebooted,
@@ -479,6 +484,8 @@ function onlyReads(sent: readonly string[]): boolean {
 
 interface Run {
   outcome: string;
+  /** Whether what the write threw is a `FileWriteError`, by `instanceof`. */
+  fileWriteError: boolean;
   lines: string[];
   erased: boolean;
   rebooted: boolean;
@@ -537,7 +544,9 @@ describe('the whole write against a fake remote, with both flags set', () => {
 
   it('fails on a read back that differs, and sends no reboot after it', () => {
     const result = run({ CORRUPT_AT: '3000' });
-    assert.match(result.outcome, /^FileWriteError: the write did not verify: the read back differs from byte 3000/);
+    // What an application catches, the class, and the words it shows.
+    assert.equal(result.fileWriteError, true);
+    assert.match(result.outcome, /: the write did not verify: the read back differs from byte 3000/);
     assert.equal(result.rebooted, false);
     assert.ok(!result.sent.includes('ff ff 2e 01 01 00 00 00 00 00 00 00'));
   });
@@ -545,6 +554,8 @@ describe('the whole write against a fake remote, with both flags set', () => {
   it('refuses another unit before anything is erased', () => {
     const result = run({ UNIT_ON_THE_CABLE: '2' });
     assert.match(result.outcome, /^RailError: the remote on the cable is not the unit/);
+    // The control for the class: a rail's refusal is not taken for a failed write.
+    assert.equal(result.fileWriteError, false);
     assert.equal(result.erased, false);
     assert.ok(onlyReads(result.sent), 'only the reads went out');
   });

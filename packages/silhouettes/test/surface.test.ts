@@ -4,7 +4,8 @@
  * `@freeharmony-sdk/testkit/surface`, which shows the types a loaded module does not, and the loaded module is held to the
  * same values, so a reading of the source that missed a name fails here.
  *
- * The models, the key lookups and the drawing; what a geometry table is written with is `./internal`.
+ * The models, the key lookups, the key under a point and the drawing; what a geometry table is written with is
+ * `./internal`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const MANIFEST = new URL('../package.json', import.meta.url);
 const VALUES = [
   'CASE_HEIGHT', 'DEFAULTS', 'DETAIL', 'H300', 'H300EU', 'H350', 'H515', 'H525', 'H555', 'H600', 'H650', 'H665', 'H700', 'H720', 'H785',
   'H880', 'H880PRO', 'H885', 'H890PRO', 'ICONS', 'LAYERS', 'MODELS', 'ONE', 'SCAN_SOURCES', 'TOUCH', 'elementId',
-  'extentOf', 'keyOf', 'keyOfScan', 'pathBounds', 'pathPolygon', 'pointInPath', 'toSvg',
+  'extentOf', 'keyAt', 'keyOf', 'keyOfScan', 'pathBounds', 'pathPolygon', 'pointInPath', 'toSvg',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */

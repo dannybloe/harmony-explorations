@@ -14,7 +14,7 @@ import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { DeviceTiming } from '../catalogue/driving.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import type { BuildRefusal, Recipe, RecipeScreenCommand, RecipeSendingValue, SendingRanges } from '../recipe/recipe.ts';
-import type { FamilyMaps } from './maps.ts';
+import type { FamilyMaps, MapPlace, ResolvedMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityKeyRules, DeviceScreenItem } from '../compose/activityroles.ts';
 import type { Container, Instruction } from '../container/gspm.ts';
@@ -422,6 +422,31 @@ export interface RecipeKeyBuilder {
    * device mode and a key its map does not state.
    */
   bindDeviceModeKey(c: Container, group: number, key: string, list: number | undefined): Uint8Array;
+  /**
+   * **Every place of the model of `skin`, for a family that carries no maps**: what `FamilyMaps.places`
+   * answers for a family that has them, so the toolkit's `keyNames`, `keys` and `key` list a model whose keys a document
+   * chooses by this builder's words alone. The words above as places a device's own map binds, and the keys no map
+   * binds, the configuration binding them outside every map, with why. Undefined for a skin the family names no key of,
+   * which the questions answer as not built rather than as a remote with no keys. **Optional**: a family whose builder
+   * states no places leaves the questions not built.
+   *
+   * @privateRemarks
+   * R77; decision 43.
+   */
+  places?(skin: number): readonly MapPlace[] | undefined;
+  /**
+   * **What every key of every owner does, read off a build of `document`**, for a family whose defaults no map can
+   * state: the Harmony 300's and 350's device's own map takes keys of another device of the document, the Input of the
+   * device on the TV key and the volume of the receiver, which a map of one device's commands cannot say. So the answer
+   * is the build's own, each key read back to the device and command whose list it calls, and the document's choices
+   * marked as the person's; a key whose list sends no one command, a power switch or a favourite channel, is left out
+   * of the owner's keys and named with why in `ResolvedOwner.unsaid`. Refused, as a `RecipeError` with the build's
+   * sentence, where the build refuses the document. **Optional**, beside `places`: both or neither.
+   *
+   * @privateRemarks
+   * R77; decision 43.
+   */
+  resolve?(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps;
 }
 
 /**

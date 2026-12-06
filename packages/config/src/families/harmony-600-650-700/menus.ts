@@ -448,7 +448,7 @@ function labelHomeAbove(
 /**
  * A new last page on an arch 14 menu whose last page is full, holding the one item being added, and
  * every page of the menu then counting to the new total: a device list's, section 312, and the
- * activity menu's, section 316. The arch 14 counterpart of the Harmony One's `composeMenuPage`, and
+ * activity menu's, section 316. The arch 14 counterpart of the Harmony One's menu page builders, and
  * **the page is built**, section 334: `menuPageParts` for the menu's kind, which is every page of every menu
  * of the thirteen compiles, `checkFourSlotMenuPages`, rather than its chrome copied off the menu's own last
  * page.
@@ -468,8 +468,8 @@ function labelHomeAbove(
  * keys is undone here, section 275's rule being that model's; how an arch 14 remote turns a page is the
  * firmware's and unread.
  *
- * The insertions, each leaving the container parseable, in `composeMenuPage`'s order and for its
- * reasons: the pool copy right after the last page's copy, since copies pair with pages by position,
+ * The insertions, each leaving the container parseable, in the order the Harmony One's page builders take them:
+ * the pool copy right after the last page's copy, since copies pair with pages by position,
  * section 69; the list at the end of the page list run; the entry's count and a placeholder pointer;
  * the program and its six byte page record right after the last page's record, where the compiler
  * keeps them, which is the entry's own offset; and the swap. Every address the block embeds is read

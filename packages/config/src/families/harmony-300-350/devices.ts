@@ -57,6 +57,7 @@ import { irGroups } from '../../infrared/ir.ts';
 import {
   compilerHash, devices, SELECT_BINDING_SET, SELECT_BINDING_SET_MASK,
 } from '../../inventory/inventory.ts';
+import { mapSelectedByDeviceKey } from '../../inventory/devicekeys.ts';
 import { withMetadataDevice } from '../../container/metadata.ts';
 import { excise, relocate } from '../../edit/relocate.ts';
 import {
@@ -386,21 +387,25 @@ export function withMapBinding(
  * Harmony 300, whose device keys select on the press, `reference/architectures/harmony-300-350/memory.md` "A device
  * key and its long press", and the held event for a long press device. Read off entry 0's binding for the key, the
  * map its list selects, so it answers for Logitech's compiles and ours alike.
+ *
+ * The reading is the inventory's, `mapSelectedByDeviceKey` in `inventory/devicekeys.ts`, which `devices` asks to tell
+ * a device from an empty slot; this refuses where that answers none, since a composer needs the map.
  */
 export function mapOfGroup(c: Container, group: number): number {
+
   const key = DEVICE_KEYS[group % LONG_PRESS_GROUP_BASE];
   if (key === undefined || group < 0 || group >= 2 * LONG_PRESS_GROUP_BASE) throw new ComposeError(`group ${group} is no device key's`);
-  const events = group < LONG_PRESS_GROUP_BASE ? [RELEASE, PRESS] : [HELD];
-  const lists = c.pointerArray(7) ?? [];
-  for (const event of events) {
-    const binding = keyMaps(c)[0]!.entries.find((one) => one.tag === (event | key.scan));
-    const list = binding?.opcode === ACTION_LIST_INDEX_OPCODE ? lists[binding.operand] : undefined;
-    const at = list === undefined ? undefined : c.blobOffsetOf(list);
-    const select = at === undefined ? undefined
-      : instructionsAt(c.blob, at).find((one) => one.opcode === SELECT_BINDING_SET && (one.operand & SELECT_BINDING_SET_MASK) === SELECT_BINDING_SET_MASK);
-    if (select !== undefined) return select.operand & 0xff;
+
+  // The key map table must read, as every composer here assumes; the reader answers none for one that does not.
+  keyMaps(c);
+
+  const map = mapSelectedByDeviceKey(c, group);
+  if (map === undefined) {
+    throw new ComposeError(`the ${key.place} key's ${group < LONG_PRESS_GROUP_BASE ? 'short' : 'long'} press selects no map`);
   }
-  throw new ComposeError(`the ${key.place} key's ${group < LONG_PRESS_GROUP_BASE ? 'short' : 'long'} press selects no map`);
+
+  return map;
+
 }
 
 /**

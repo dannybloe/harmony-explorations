@@ -86,6 +86,26 @@ export function oneSensitivityOperand(level: number): number | undefined {
   return entry === undefined ? undefined : entry[1] & 0xff;
 }
 
+/**
+ * **The name a person knows each sensitivity by**: 0, none sent, as the panel keeping the level it holds, which is what
+ * a start that sends none leaves it at, and 1 to 5 by the names Options' picker gives its five levels,
+ * `ONE_SENSITIVITY_LEVELS`, so the names an interface shows are the ones the remote shows,
+ * `reference/remotes/harmony-one/display.md` and `features.md`, "Settings, and where each lives".
+ */
+const SENSITIVITY_NAMES = [
+  { value: 0, name: 'As the remote holds it' },
+  ...ONE_SENSITIVITY_LEVELS.map((level, index) => ({ value: index + 1, name: level[0] })),
+];
+
+/**
+ * **The clock's two forms by what they show**, since on and off would not say which is which: true a clock of 12
+ * hours, false one of 24, `reference/remotes/harmony-one/features.md`, "12 or 24 hours".
+ */
+const CLOCK_NAMES = [
+  { value: true, name: '12 hour' },
+  { value: false, name: '24 hour' },
+];
+
 /** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50, the tour R47. */
 const ON_WAITS: Readonly<Record<string, number>> = {
   startupAssistant: 50,
@@ -93,10 +113,17 @@ const ON_WAITS: Readonly<Record<string, number>> = {
 };
 
 /**
- * **The Harmony One's settings as its family states them**: the three rows, each with the default the family's builders
+ * **The Harmony One's settings as its family states them**: the six rows, each with the default the family's builders
  * use, `ONE_CHOICES`, so a document stating none builds as it did; the build's own judgement of a value,
- * `screenLightRefusal` for the light and true or false for the other two; the values not built yet, either switch on;
- * and the members of `OneChoices` they set, which a document never states among its choices. **The screen's sounds**,
+ * `screenLightRefusal` for the light, `sensitivityRefusal` for the level and true or false for the four switches; the
+ * values not built yet, the Assistant at start or the tour switched on; and the members of `OneChoices` they set, which
+ * a document never states among its choices.
+ *
+ * **How each is shown**, `SettingShown`, every label and unit as `reference/remotes/harmony-one/features.md`,
+ * "Settings, and where each lives", states the setting: the screen light in seconds, a light raised to 60 having stayed
+ * lit about 60 seconds, `hardware.md`; the Assistant at start, the tour, which Options calls the Tutorial, and the
+ * screen sounds on or off; the sensitivity by the names of Options' five levels; and the clock as 12 or 24 hours.
+ * Nothing of the six is left unknown by the reference, so none says `notKnown`. **The screen's sounds**,
  * `screenSounds`, are set at every start, since the firmware keeps them in its data memory and nothing of them in flash,
  * `reference/remotes/harmony-one/features.md`: on, as Logitech's start list sets them, or off, a start as silent as
  * Options' row leaves the remote, `OneWiringSettings.screenSounds`. The name is the family's own, Logitech's service
@@ -118,6 +145,8 @@ export const ONE_SETTINGS: FamilySettings = {
         max: LONGEST_SCREEN_LIGHT,
       },
       default: ONE_CHOICES.screenLightSeconds,
+      label: 'Screen light',
+      unit: { kind: 'seconds' },
     },
     {
       name: 'startupAssistant',
@@ -126,6 +155,8 @@ export const ONE_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: ONE_CHOICES.startupAssistant,
+      label: 'Remote Assistant at start',
+      unit: { kind: 'on or off' },
     },
     {
       name: 'welcomeTour',
@@ -134,6 +165,8 @@ export const ONE_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: ONE_CHOICES.welcomeTour,
+      label: 'Welcome tour',
+      unit: { kind: 'on or off' },
     },
     {
       name: 'screenSounds',
@@ -142,6 +175,8 @@ export const ONE_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: ONE_CHOICES.screenSounds,
+      label: 'Screen sounds',
+      unit: { kind: 'on or off' },
     },
     {
       name: 'screenSensitivity',
@@ -151,6 +186,11 @@ export const ONE_SETTINGS: FamilySettings = {
         max: ONE_SENSITIVITY_LEVELS.length,
       },
       default: ONE_CHOICES.screenSensitivity,
+      label: 'Screen sensitivity',
+      unit: {
+        kind: 'named values',
+        names: SENSITIVITY_NAMES,
+      },
     },
     {
       name: 'TwelveHourClock',
@@ -159,6 +199,11 @@ export const ONE_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: ONE_CHOICES.twelveHourClock,
+      label: 'Clock',
+      unit: {
+        kind: 'named values',
+        names: CLOCK_NAMES,
+      },
     },
   ],
   notBuilt: {},

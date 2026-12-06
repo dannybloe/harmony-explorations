@@ -1,7 +1,8 @@
 /**
  * `@freeharmony-sdk/remote/adopt`: adopting a user's own remote, its identity and its whole configuration region read
  * twice into a record the application keeps, a stored record read back, and whether a remote still holds what its
- * record says.
+ * record says; and the step before all of it, what is attached and the model each remote is, `listAttached` and
+ * `remoteModel`, which open nothing.
  *
  * **Reads only**, so it is not a write subpath; a sync through the record is on `./write`, and so is the adoption of
  * a Harmony Touch, `adoptTouch`, whose documents cannot be read and which is adopted by a sync. **Off the main entry**,
@@ -11,6 +12,12 @@
  * **Explicit names**, held by `test/package/surface.test.ts`, as the main entry's are: the module behind them,
  * `adoption.ts`, also holds what the sync shares with it, which is no application's business.
  */
+
+// What is attached and the model each remote is, asked before anything is opened: every remote on the cable with its
+// model, skin, firmware and opener, enumerating only; and the model of a skin or a document, the one `recipe.create`
+// takes among it, with whether it is adopted and written through a record.
+export { listAttached, remoteModel } from './attached.ts';
+export type { ListedRemote, RemoteModel, RemoteOpener } from './attached.ts';
 
 // Adopting a remote: one whose configuration is read out of flash, or one of the file based family.
 export { ADOPTABLE_MODELS, adoptFileBasedRemote, adoptRemote } from './adoption.ts';

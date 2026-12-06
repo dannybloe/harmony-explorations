@@ -491,6 +491,87 @@ test('a Harmony 650 activity screen sequence whose name its screen cannot draw i
 });
 
 /**
+ * A reference whose first activity shows its first command entry once more under `label`: on a subscreen of its own,
+ * Extra, which an entry of its screen opens, or, with `onScreen`, on the activity's own screen.
+ */
+function withExtraEntry(
+  name: string,
+  label: string,
+  onScreen = false,
+): Recipe {
+
+  const json = written(name);
+  const [first, ...rest] = json.activities;
+  const screen = first!.screen ?? [];
+  const entry = screen.flatMap((item) => ('device' in item ? [item] : []))[0]!;
+  const shown = { ...entry, label };
+  const activity: RecipeActivity = onScreen
+    ? { ...first!, screen: [...screen, shown] }
+    : {
+      ...first!,
+      screen: [...screen, { subscreen: 'Extra' }],
+      subscreens: [{ name: 'Extra', screen: [shown] }],
+    };
+
+  return { ...json, activities: [activity, ...rest] };
+
+}
+
+/**
+ * **A label too long for a subscreen is reported against that subscreen**, on every screen family: the check lists it at
+ * the subscreen, and the build refuses it in words naming the subscreen, where an entry of the activity's own screen is
+ * listed at the activity and named as its screen. Until the two families' judgements became one the Harmony 600, 650,
+ * 665 and 700's dropped the subscreen, so a person was sent to the activity's screen to find an entry that is not
+ * there. The Harmony One and the Harmony 650 in the fast tier, the 600, 665 and 700 in the slow one.
+ */
+function subscreenLabelReported(name: string, model: string): void {
+
+  // More lines than a pad of the Harmony One holds, and wider than two rows of the 600 family's activity screen.
+  const long = 'Aaaa Bbbb Cccc Dddd Eeee Ffff Gggg Hhhh Iiii Jjjj';
+  const shows = `shows KPN's Teletext as '${long}', which it cannot draw: `;
+
+  for (const onScreen of [false, true]) {
+    const json = withExtraEntry(name, long, onScreen);
+    const document = recipe.open(json);
+    const activity = document.activities[0]!.id!;
+    const errors = recipe
+      .check(document)
+      .filter((problem) => problem.severity === 'error');
+    const where = onScreen ? 'screen' : 'subscreen Extra';
+    // The control on the document is the same entry on the activity's own screen, listed at the activity.
+    const place = onScreen
+      ? { kind: 'activity', activity }
+      : { kind: 'subscreen', owner: { activity }, subscreen: 'Extra' };
+
+    assert.equal(errors.length, 1, `${name} ${where} ${JSON.stringify(errors)}`);
+    assert.deepEqual(errors[0]!.place, place, `${name} ${where}`);
+    assert.ok(errors[0]!.message.startsWith(`activity TV kijken's ${where} ${shows}`), `${name} ${where}: ${errors[0]!.message}`);
+
+    const found = verdicts(json);
+
+    assert.ok(agree(found), `${name} ${where} ${JSON.stringify(found)}`);
+  }
+
+  // And on the rule: with it taken out of what the family tells the check, the build still refuses alone.
+  withoutRule(model, /which it cannot draw/, () => {
+    assert.equal(agree(verdicts(withExtraEntry(name, long))), false, name);
+  });
+
+}
+
+test('an activity subscreen entry\'s label its screen cannot draw is listed at the subscreen and refused naming it, on the Harmony One and the Harmony 650, where one on the activity\'s screen is listed at the activity', () => {
+  subscreenLabelReported('one-test', 'Harmony One');
+  subscreenLabelReported('h650-test', 'Harmony 650');
+});
+
+test('an activity subscreen entry\'s label its screen cannot draw is listed at the subscreen and refused naming it on the Harmony 600, 665 and 700 too',
+     slow(), () => {
+  subscreenLabelReported('h600-five', 'Harmony 600 EMEA');
+  subscreenLabelReported('h665-test', 'Harmony 665');
+  subscreenLabelReported('h700-test-bright', 'Harmony 700');
+});
+
+/**
  * A reference whose first device is named `device` and whose first activity's first command entry is shown as `label`,
  * by the toolkit's own changes, so every place naming the device follows it.
  */

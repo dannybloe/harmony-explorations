@@ -67,15 +67,16 @@ try {
   waitsOn = error.requirement;
 }
 
-// So an application asks first. `capabilitiesOf` says whether a document of
-// the model builds at all, `builds`, which decides whether to offer a build;
-// it answers, requirement by requirement, whether an ability is there
-// (`met`), still open, not possible on that model, or not known; and it gives
-// the model's own properties.
-const capabilities = capabilitiesOf('harmony-one')!;
+// So an application asks first, of the document itself or of the model's
+// name. `capabilitiesOf` says whether a document of the model builds at all,
+// `builds`, which decides whether to offer a build; it answers, requirement
+// by requirement, whether an ability is there (`met`), still open, not
+// possible on that model, or not known; and it gives the model's own
+// properties.
+const capabilities = capabilitiesOf(one)!;
 
 assert.equal(capabilities.builds, true);
-assert.equal(capabilitiesOf('harmony-885')!.builds, false);
+assert.equal(capabilitiesOf(later)!.builds, false);
 assert.equal(capabilities.name, 'Harmony One');
 assert.equal(capabilities.properties.maxDevices, 15);
 
@@ -86,7 +87,7 @@ for (const answer of capabilities.requirements) {
 
 // The requirement the Harmony 885's build waits on is one its answers list as
 // still open.
-const forThe885 = capabilitiesOf('harmony-885')!.requirements;
+const forThe885 = capabilitiesOf(later)!.requirements;
 const build = forThe885.find((answer) => answer.requirement.number === waitsOn);
 
 assert.equal(build?.state.status, 'open');

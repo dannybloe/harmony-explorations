@@ -535,7 +535,7 @@ from page to page, and it does: on one configuration's activity menu the three r
 **A short device list page is the full page's rectangles**: for `r` rows it carries the full page's
 first `r` row rectangles under scans 48 upward, the full page's bottom key rectangle under scan
 `48 + r`, then the two edges. Stated by the one row and two row pages beside a full page on two
-configurations[^s241]; `composeMenuPage` derives a hit page the configuration lacks this way.
+configurations[^s241].
 
 ### The keys beside and below the screen
 

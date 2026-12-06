@@ -103,6 +103,16 @@ export interface SyncScenario {
   readonly settings?: Readonly<Record<number, number>>;
   /** The firmware build the remote reports, as the version block packs it; its model's own unless given. */
   readonly firmware?: number;
+  /**
+   * Another printing of the model on the cable, a European one: the remote enumerates with its skin and states it in
+   * its version block, and the document synced, and what the remote holds, is that printing's empty setup.
+   */
+  readonly printing?: RecipeModel & { readonly skin: number };
+}
+
+/** The word a remote of `skin` enumerates with: `1000 + skin` in binary coded decimal, as `skinId` reads it back. */
+function bcdOfSkin(skin: number): number {
+  return Number.parseInt(String(1000 + skin), 16);
 }
 
 export interface SyncRun {
@@ -151,11 +161,11 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
   const blockSize = ERASE_BLOCK_SIZE[ARCHITECTURE] as number;
   // What the remote holds is always built from the empty setup; the document synced is that setup, or one its check
   // refuses, which nothing builds.
-  const plain = emptySetup(on.model);
+  const plain = emptySetup(scenario.printing ?? on.model);
   const document = scenario.heldKeys === true ? heldKeysDocument() : plain;
   const configuration = (builtAt: string): Uint8Array => {
     // The same setup built at the same moment is the same bytes, so the runs of one process build each moment once.
-    const key = `${on.model.name} ${builtAt}`;
+    const key = `${plain.model.name} ${builtAt}`;
     const known = BUILDS.get(key) ?? (buildFromRecipe(plain, { builtAt }) as { bytes: Uint8Array }).bytes;
     BUILDS.set(key, known);
     return Uint8Array.from(known);
@@ -175,6 +185,7 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
     flash,
     identity: identityFor(scenario.onCable ?? 1),
     ...(scenario.settings === undefined ? {} : { settings: scenario.settings }),
+    ...(scenario.printing === undefined ? {} : { skin: scenario.printing.skin }),
   });
   let writes = 0;
   const write = remote.writeFlash.bind(remote);
@@ -205,7 +216,7 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
 
   const found: FoundRemote = {
     vendorId: 0x046d, productId: on.product, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech',
-    release: scenario.release ?? on.release,
+    release: scenario.release ?? (scenario.printing === undefined ? on.release : bcdOfSkin(scenario.printing.skin)),
   };
   let kept = 0;
   let keptTheBuild = true;

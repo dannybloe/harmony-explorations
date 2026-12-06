@@ -2501,7 +2501,7 @@ function activityMenuOf(c: ReturnType<typeof parse>): number {
 
 test('an activity menu page enables both bottom buttons where a device list page enables the left one',
      skipUnless(...ACTIVITY_MENU_HOSTS), () => {
-  // Section 275, and the measurement that refuted reusing `composeMenuPage`. Every number here is
+  // Section 275, and the measurement that refuted reusing the device list's page builder. Every number here is
   // exact: a floor would absorb a whole configuration dropping out of the loop.
   let pages = 0;
   let rows = 0;

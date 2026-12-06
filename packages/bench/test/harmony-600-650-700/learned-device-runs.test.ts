@@ -91,7 +91,7 @@ const PREVIEW = 'work/learned-650/h650-learned-device.preview.bin';
 
 /** The three filed learns Old TV's codes are made of, by the command each became. */
 const FILED = {
-  'Power Toggle': 'h650_learn_kpn_mute_1',
+  PowerToggle: 'h650_learn_kpn_mute_1',
   Mute: 'h650_learn_lg_mute_1',
   VolumeUp: 'h650_learn_denon_mute_1',
 } as const;
@@ -158,6 +158,27 @@ function namedByPreview(step: RunStep): RunPress[] {
 
 }
 
+/**
+ * The document the unit was given, with Old TV's power toggle under the name `recipe.learnedDevice` gives it now.
+ * It was made when the toggle carried the name Logitech's client gives it, `Power Toggle`, and is kept as the
+ * unit was given it; the catalogue's spelling, `PowerToggle`, is the one change, made wherever Old TV names the
+ * command, its commands and its power alike, so the comparison still fails on anything else the function would not
+ * give.
+ */
+function clientSpelt(document: unknown): unknown {
+
+  const copy = structuredClone(document) as { devices: { name: string }[] };
+  const at = copy.devices.findIndex((one) => one.name === 'Old TV');
+  const tv = JSON.stringify(copy.devices[at]);
+
+  assert.match(tv, /"Power Toggle"/, 'the document names the toggle as the client does');
+
+  copy.devices[at] = JSON.parse(tv.replaceAll('"Power Toggle"', '"PowerToggle"'));
+
+  return copy;
+
+}
+
 /** A verdict as its expectation and whether it held. */
 const outcome = (verdicts: readonly Verdict[]) => verdicts.map((one) => [one.expected, one.ok, one.detail]);
 
@@ -176,7 +197,7 @@ test('the document is the one before with Old TV added, a learned device of the 
     const before = documentOf(BEFORE) as unknown as Recipe;
     const added = recipe.addDevice(recipe.open(before), device).document;
 
-    assert.deepEqual(JSON.parse(JSON.stringify(added)), documentOf(DOCUMENT));
+    assert.deepEqual(JSON.parse(JSON.stringify(added)), clientSpelt(documentOf(DOCUMENT)));
 
     // The one device more is Old TV, and the device before it is the last device of the document before.
     const after = documentOf(DOCUMENT) as unknown as Recipe;

@@ -62,10 +62,12 @@ test('the known models have a config base and everything else is refused', () =>
   assert.equal(profileFor(H600).configBase, 0x030000);
   assert.equal(profileFor(H600).architecture, 14);
 
-  // A model nobody here owns is the expected case, not a fault, so the refusal says where to look.
+  // A model nobody here owns is the expected case, not a fault, so the refusal says where to look: at the opener a
+  // remote takes, and never at a file of this repository, which a person shown the sentence does not have.
   assert.throws(() => profileFor(0xc11f), (err: Error) => {
     assert.ok(err instanceof ReadError);
-    assert.match(err.message, /coverage section/);
+    assert.match(err.message, /listAttached says which opener/);
+    assert.doesNotMatch(err.message, /\.md\b|docs\//);
     return true;
   });
 });

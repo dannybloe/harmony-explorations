@@ -563,11 +563,13 @@ function sameSends(c: Container, one: number, other: number): boolean {
 }
 
 /**
- * What a screen family's build from a recipe refuses that only the person can settle, `Family.buildRefusals`: the
- * favourite channels it writes none of, `unwrittenFavourites`, and more letters beyond ASCII in the texts its screens
+ * What a screen family's build from a recipe refuses that only the person can settle about its letters and favourites:
+ * the favourite channels it writes none of, `unwrittenFavourites`, and more letters beyond ASCII in the texts its screens
  * draw than a configuration spells, `lettersRefusal`, which `drawing` says how to find. The Harmony One's and the 600,
- * 650 and 700's, whose builds both run `composeSetupParts`. **An activity's screen command its device's own screen
- * does not show is no refusal**: the build runs the command's own list for it, as Logitech's compiles hold such entries.
+ * 650 and 700's, whose builds both run `composeSetupParts`. Their builds and `Family.buildRefusals` ask the two as steps
+ * of one list, `screenRefusalSteps`, and no longer through this; it stays for what `./build` offers. **An activity's
+ * screen command its device's own screen does not show is no refusal**: the build runs the command's own list for it,
+ * as Logitech's compiles hold such entries.
  */
 export function screenFamilyRefusals(recipe: Recipe, drawing: DrawnTextSources): BuildRefusal[] {
   return [...lettersRefusal(recipe, drawing), ...unwrittenFavourites(recipe)];

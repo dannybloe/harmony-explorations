@@ -26,8 +26,10 @@
  *   a label or a fallback written inline in the toolkit would pass the guard; it is the comparison that would see it,
  *   on the two references. That the One's resolved maps are what its build binds is
  *   `test/families/harmony-one/onerecipemaps.test.ts`'s, and is not repeated here.
- * * **Not built**, by name with R77, for every model whose family has no maps, and for a document still carrying the
- *   Touch's own block, naming the converter; and stopped with `commands`'s error for a device carrying no definition
+ * * **Not built**, by name with R77, for every model whose family has no maps and reads no keys off a build, the
+ *   Harmony 880, 885 and 785; the Harmony 300 and 350 answer theirs off a build, stopped with the build's words where
+ *   the build stops, and their screen not on this model. A document still carrying the Touch's own block is refused,
+ *   naming the converter; and stopped with `commands`'s error for a device carrying no definition
  *   when no archive is given, and answered as before when an archive serves it.
  * * **The check** lists a key choice naming no place of the model, a place no map of that owner binds, and a press the
  *   place does not have, from the same places, each with the code `setKey`'s refusal of that place carries: a key only
@@ -420,6 +422,9 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
       'buildsActivityKeys',
       'buildsFavourites',
       'buildsSequences',
+      // The keys of a model whose family states no maps but answers them off a build, the Harmony 300 and 350's: the
+      // registry's one answer, which hands the family's own reading on without the toolkit naming the family.
+      'builtKeysOfModel',
       'chooseByModel',
       'mapsOfModel',
       'NoFamilyError',
@@ -487,24 +492,35 @@ const leastOf = (model: string): Recipe => {
   return recipe.open({ model: { name: model }, devices: [one.devices[0]], activities: [{ name: 'Watch', type: 'WatchTV', devices: [{ device: 'LG TV', roles: ['Display'] }] }], protocols: one.protocols });
 };
 
-test('every model whose family has no maps answers each question not built, naming the model and R77, but the screen of a model that has none', () => {
-  const models = ['Harmony 300', 'Harmony 350', 'Harmony 880', 'Harmony 885', 'Harmony 785'];
-  // The two with no screen at all: their screen is not something nobody has built yet, so that one question answers
-  // not on this model, as a change of the screen does. Their keys are still not built.
-  const withoutAScreen = new Set(['Harmony 300', 'Harmony 350']);
-  for (const model of models) {
-    const document = leastOf(model);
-    for (const [name, call] of [
-      ['keys', () => recipe.keys(document, { device: 'd1' })], ['key', () => recipe.key(document, { owner: { device: 'd1' }, key: 'VolumeUp' })],
-      ['screen', () => recipe.screen(document, { activity: 'a1' })], ['keyNames', () => recipe.keyNames(document)],
-    ] as const) {
-      if (name === 'screen' && withoutAScreen.has(model)) {
-        assert.throws(call, (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === 'not-on-this-model' && error.message === `a ${model} has no screen`, `${name} on the ${model}`);
-        continue;
-      }
+test('every model whose family has no maps and builds no keys answers each question not built, naming the model and R77, and the Harmony 300 and 350 answer theirs off a build but the screen they have none of', () => {
+  const calls = (document: Recipe) => [
+    ['keys', () => recipe.keys(document, { device: 'd1' })], ['key', () => recipe.key(document, { owner: { device: 'd1' }, key: 'VolumeUp' })],
+    ['screen', () => recipe.screen(document, { activity: 'a1' })], ['keyNames', () => recipe.keyNames(document)],
+  ] as const;
+  for (const model of ['Harmony 880', 'Harmony 885', 'Harmony 785']) {
+    for (const [name, call] of calls(leastOf(model))) {
       assert.throws(call, (error: unknown) => error instanceof NotBuiltError && error.requirement === 77 && error.contract === `recipe.${name} for the ${model}`, `${name} on the ${model}`);
     }
   }
+
+  // The two with no screen at all: their screen is not something nobody has built yet, so that one question answers
+  // not on this model, as a change of the screen does. Their keys are read off a build of the document, so a device
+  // on no device key, which the build refuses, stops the keys with the build's own words, and the same device on the
+  // top left key answers. The answers themselves are `test/families/harmony-300-350/noscreenkeyanswers.test.ts`'s.
+  for (const model of ['Harmony 300', 'Harmony 350']) {
+    const unkeyed = leastOf(model);
+    assert.throws(() => recipe.screen(unkeyed, { activity: 'a1' }), (error: unknown) => error instanceof recipe.ChangeRefused
+      && error.reason === 'not-on-this-model' && error.message === `a ${model} has no screen`, model);
+    assert.throws(() => recipe.keys(unkeyed, { device: 'd1' }), (error: unknown) => error instanceof RecipeError
+      && error.message.startsWith(`the keys of a ${model} are read off a build of the document, and the build stops: `)
+      && /states no device key/.test(error.message), model);
+    assert.equal(recipe.keyNames(unkeyed).length, model === 'Harmony 350' ? 54 : 51, model);
+
+    const keyed = recipe.setDevice(unkeyed, 'd1', { deviceKey: { place: 0 } }).document;
+    assert.ok(recipe.keys(keyed, { device: 'd1' }).length > 0, model);
+    assert.ok('action' in recipe.key(keyed, { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!, model);
+  }
+
   // The control: the same document for the models whose families have maps answers, the Harmony 600, 650 and 700 with
   // the 41 keypad keys their maps bind.
   assert.equal(recipe.keys(leastOf('Harmony One'), { device: 'd1' }).length, 37);

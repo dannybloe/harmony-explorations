@@ -92,6 +92,8 @@ test('the setting is answered on by default, read back by a takeover and stated 
     isDefault: true,
     default: true,
     takes: { kind: 'yes or no', choices: [true, false] },
+    label: 'Screen sounds',
+    unit: { kind: 'on or off' },
   });
 
   const off = built(recipe.setSetting(emptyOne(), 'screenSounds', false).document);

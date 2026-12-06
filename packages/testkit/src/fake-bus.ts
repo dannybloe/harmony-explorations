@@ -1,14 +1,23 @@
 /**
- * A pretend USB bus: what stands in for `node-hid` in `choosing-a-remote.test.ts`.
+ * A pretend USB bus: what stands in for `node-hid` in a test that lists or opens remotes, the USB package's
+ * `choosing-a-remote.test.ts` and the remote package's test of `listAttached`.
  *
  * The transport loads `node-hid` only at the moment it lists or opens a remote, by a dynamic import, and that is the
- * one seam the choice of a remote has: the test registers a resolve hook that answers the name `node-hid` with this
+ * one seam the choice of a remote has: a test registers a resolve hook that answers the name `node-hid` with this
  * module, so `listHarmony`, `openHarmony` and `openFileBasedRemote` run whole, over a list of devices a test wrote,
- * and the native module is never loaded and no device on the real bus is listed or opened.
+ * and the native module is never loaded and no device on the real bus is listed or opened. `FAKE_BUS` is the address
+ * the hook answers with, the one this module was loaded from, so the hook and the test's own import are one module and
+ * see one `bus`.
  *
  * It has the two members of `node-hid` the transport uses, `devices` and `HID`, and a record of what was asked of
  * it, `bus`, which the test imports from this same file, so both see one object.
+ *
+ * In the test kit since a second package's tests list remotes over it: a test helper two packages share lives here,
+ * and a test reaches another package's files by no relative path.
  */
+
+/** The address of this module, which a test's resolve hook answers the name `node-hid` with. */
+export const FAKE_BUS = import.meta.url;
 
 /** One device as `node-hid` lists it, with the serial number it also reports and the transport must not carry on. */
 export interface FakeDevice {

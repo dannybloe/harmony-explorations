@@ -41,6 +41,7 @@ import { placeOfGroup } from './setup.ts';
 import { deviceModeScans, deviceOwnKeys } from './devices.ts';
 import { deviceDigits, deviceFavourites } from './favourites.ts';
 import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
+import { noScreenResolvedKeys } from './keyanswers.ts';
 import { readWatchTv } from './activity.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
@@ -132,8 +133,9 @@ export const NO_SCREEN_FAMILY: Family = {
   deviceFavourites,
   deviceDigits,
   buildsFavourites: true,
-  // The keys a document chooses otherwise in a device's own map; an activity has none here.
-  recipeKeys: NO_SCREEN_RECIPE_KEYS,
+  // The keys a document chooses otherwise in a device's own map; an activity has none here. What every key does is
+  // read off a build of the document, `keyanswers.ts`, since a device's map here takes keys of other devices.
+  recipeKeys: { ...NO_SCREEN_RECIPE_KEYS, resolve: noScreenResolvedKeys },
   composeDeviceScreen: refuses(NO_SCREEN),
   activityMenu: refuses(NO_SCREEN),
   menuMarkerWriter: refuses(NO_SCREEN),
@@ -169,6 +171,7 @@ export {
 } from './keys.ts';
 export { type DelayCopy, noScreenPowerOnDelayCopies } from './delay.ts';
 export { NO_SCREEN_SENDS, powerOnWaits } from './sends.ts';
+export { NO_SCREEN_DEVICE_KEY_WORDS } from './recipekeys.ts';
 export {
   buildEmptyNoScreenConfiguration, EMPTY_LIST_NUMBERS, EMPTY_ZONE_HOURS, type EmptyNoScreenConfiguration, type EmptyNoScreenOptions,
   INFRARED_GROUPS_BY_SKIN, infraredGroupsOf, NO_SCREEN_COUNT_WIDTHS,

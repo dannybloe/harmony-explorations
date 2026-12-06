@@ -59,6 +59,7 @@ import { ACTION_LIST_TABLE_SLOT, BINDING_SLOT } from '../../container/gspm.ts';
 import { Writer } from '../../container/emit.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef } from '../../assembly/frame.ts';
 import { takeApart } from '../../assembly/frame.ts';
+import { laidOutAs } from '../../shared/printing.ts';
 import type { Container } from '../../container/gspm.ts';
 import {
   BYTE_REGISTER_LOAD, CONDITION_OPCODE, CONDITION_TWO_ARMS, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, tagSlotOrder,
@@ -90,6 +91,8 @@ export const WIRING_SKINS: ReadonlyMap<number, WiringModel> = new Map([
   [75, 'harmony-665'],
 ]);
 
+/** The skins `WIRING_SKINS` names, as the set `laidOutAs` asks. */
+const WIRING_SKIN_SET: ReadonlySet<number> = new Set(WIRING_SKINS.keys());
 
 /**
  * The screens the firmware owns at the front of base slot 6, in mode order, named after what they
@@ -750,9 +753,15 @@ export function glowTimeRefusal(seconds: unknown): string | undefined {
   return `a glow time ${String(seconds)} is outside 0 to ${LONGEST_GLOW_TIME}`;
 }
 
-/** The model a skin names, or a refusal. */
+/**
+ * The model a skin names, or a refusal. A regional printing the table does not name is read as its twin, by the rule a
+ * build lays it out by, `laidOutAs`: a configuration stating the European 650's 74 or the European 700's 69 is laid out
+ * as the 650's or the 700's and states its own number, so its wiring is its twin's. Without this the saved delays of a
+ * European 650 or 700 could not be held against the configuration a sync was about to write to it, since that reading
+ * takes the wiring apart, and the sync stopped there with nothing written.
+ */
 export function wiringModelOfSkin(skin: number): WiringModel {
-  const model = WIRING_SKINS.get(skin);
+  const model = WIRING_SKINS.get(laidOutAs(skin, WIRING_SKIN_SET));
   if (model === undefined) throw new WiringError(`skin ${skin} is not a Harmony 600, 650, 665 or 700 measured here`);
   return model;
 }

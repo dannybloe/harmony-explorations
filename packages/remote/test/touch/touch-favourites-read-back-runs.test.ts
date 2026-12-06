@@ -60,10 +60,11 @@ import type { TouchAnswer, TouchRequestSession } from '@freeharmony-sdk/usb/touc
 import {
   TouchReadBackRefusal,
   decodeHandedOver,
+  hashOf,
   readBackOnSession,
   type TouchReadBack,
 } from '../../src/touchreadback.ts';
-import { favouritesAskedIn, type RemoteRequest } from '../../src/touchsync.ts';
+import { favouritesAskedIn, statusOf, type RemoteRequest } from '../../src/touchsync.ts';
 
 /** The put back set that last delivered the three, which the remote held while they were read back. */
 const SET = 'touch_read_back_favourites_set';
@@ -226,13 +227,17 @@ test('each favourites document read back is the one the last put back delivered,
 
       const put = putOf(putLineOf(r));
       const delivered = set.filter((a) => a.uri === put.uri);
-      const read = JSON.parse(text(`${r.prefix}document`)) as unknown;
+
+      // What the remote handed over, read by the read back's own decoder, and the document the run kept beside it.
+      const read = decodeHandedOver(text(`${r.prefix}handed_over`));
+      const kept = JSON.parse(text(`${r.prefix}document`)) as unknown;
 
       assert.equal(delivered.length, 1, `${r.document}: the set answered the address the put named, once`);
       assert.ok(isDeepStrictEqual(read, delivered[0]!.resource), `${r.document}: equal in content`);
+      assert.ok(isDeepStrictEqual(read, kept), `${r.document}: the document the run kept`);
       assert.ok(put.etag !== delivered[0]!.etag, `${r.document}: the put's tag is the run's, not the set's`);
 
-      if (JSON.stringify(read) === JSON.stringify(delivered[0]!.resource)) sameOrder.push(r.document);
+      if (JSON.stringify(kept) === JSON.stringify(delivered[0]!.resource)) sameOrder.push(r.document);
 
     }
 
@@ -247,11 +252,12 @@ test('each favourites document read back is the one the last put back delivered,
 test('getconfighash answered 200 with one and the same text before and after every run',
   lab.skipWithoutLab(), () => {
 
+    // Each read through the answerer's reader of a status and the read back's reader of the hash, the two the read
+    // back compares before and after a run with.
     const reads = RUNS.flatMap((r) => [`${r.prefix}1_answer`, `${r.prefix}7_answer`]);
     const results = reads.map((fixture) => {
-      const body = bodyOf(text(fixture));
-      assert.equal(body.errorCode, '200', fixture);
-      return body.result;
+      assert.equal(statusOf(text(fixture)), '200', fixture);
+      return hashOf(text(fixture));
     });
 
     assert.equal(reads.length, 6);
@@ -269,7 +275,7 @@ test('the list before each put was empty, and the list after it handed over one 
       const handed = requestsOf(text(`${r.prefix}5_answer`));
 
       assert.deepEqual(requestsOf(text(`${r.prefix}3_answer`)), [], `${r.document}: nothing queued before`);
-      assert.equal(bodyOf(text(`${r.prefix}4_answer`)).errorCode, '204', `${r.document}: the put`);
+      assert.equal(statusOf(text(`${r.prefix}4_answer`)), '204', `${r.document}: the put`);
       assert.deepEqual(handed.map((q) => q.verb), ['put'], r.document);
       assert.ok(handed[0]!.uri === put.uri && handed[0]!.etag === put.etag, `${r.document}: the address and the tag sent`);
 

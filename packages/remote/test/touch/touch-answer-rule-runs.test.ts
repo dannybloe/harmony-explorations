@@ -16,7 +16,9 @@
  * tag and the content all count, and so does a key one side has and the other lacks. The mode is the run's:
  * `unchanged` for a run that delivered nothing, and for a run that delivered a set, that set out of the lab
  * through `prepareSet`, which refuses a set the codec's reader and check reject. No content is printed, since
- * a set holds an account's names and addresses; a mismatch names the list and the place in it.
+ * a set holds an account's names and addresses; a mismatch names the list and the place in it. Each write kept,
+ * the hand over's included, is then held whole against the line `answersLine` builds of the rule's answers under
+ * the write's own session, byte for byte, so the line's form is the code's too and not only the answers in it.
  *
  * **The second end is the table below**, written out by hand per run: how many writes, how many answers, and
  * how many of them 200. Those figures are the run tests' own, `touch-own-set-sync.test.ts` and
@@ -76,11 +78,23 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
 import * as lab from '@freeharmony-sdk/lab';
-import { FINISHED, answersWritten, commands, list, records, sessions, written } from '@freeharmony-sdk/testkit/touch-recording';
+import {
+  FINISHED,
+  answersWritten,
+  commands,
+  keptWrite,
+  list,
+  records,
+  sessions,
+  written,
+  type AnswerRule,
+} from '@freeharmony-sdk/testkit/touch-recording';
+import { TOUCH_REQUEST_SHAPES, chunksOf } from '@freeharmony-sdk/usb/touchsession';
 
 import { decodeHandedOver } from '../../src/touchreadback.ts';
 import {
   answerOf,
+  answersLine,
   favouritesAskedIn,
   keptCopyTag,
   ourTag,
@@ -91,6 +105,7 @@ import {
   type PreparedSet,
   type RemoteRequest,
   type TouchSet,
+  type WrittenAnswer,
 } from '../../src/touchsync.ts';
 
 /** One run of the answerer as the lab keeps it. */
@@ -315,6 +330,7 @@ const filesOf = (run: Run): string[] => [
 ];
 
 test('the table names every run of the answerer the lab\'s table of files holds, 38, 27 with a set and 11 without', () => {
+  // A record of the lab's table of files: it counts what was kept, which no function of ours produces.
   // Read off the lab's table of names, which is in this repository, so this needs no lab: a run that is added
   // there and not here is one this file would silently not hold.
   const kept = new Set<string>();
@@ -346,13 +362,28 @@ test('the table names every run of the answerer the lab\'s table of files holds,
 for (const run of RUNS) {
   const how = run.set === undefined ? 'with nothing new' : `with ${run.set}`;
 
-  test(`${run.prefix}: each of its ${run.answers} answers is the one the answer rule gives its request ${how}, ${run.delivered} of them 200`,
+  test(`${run.prefix}: each of its ${run.answers} answers is the one the answer rule gives its request ${how}, ${run.delivered} of them 200, and each write the line the answerer builds of them`,
     lab.skipUnless(...filesOf(run)), () => {
       const mode = modeOf(run);
       const found = compare(run, mode);
 
       assert.deepEqual(found.differing, [], `${run.prefix}: where the rule and the run differ`);
       assert.deepEqual([found.same, found.delivered], [run.answers, run.delivered]);
+
+      // Each write as the line the answerer sends it, `answersLine` of the rule's answers, byte for byte, so a
+      // change to how the line is built fails on the runs a unit took. The cast is the recorded list's own: the
+      // test kit types a request loosely and the rule takes the answerer's type of it.
+      const rule: AnswerRule<WrittenAnswer> = (request) => answerOf(request as RemoteRequest, mode);
+
+      for (const n of writesOf(run.prefix)) {
+        keptWrite(
+          `${run.prefix}answers_${n}`,
+          list(`${run.prefix}list_${n}`),
+          rule,
+          answersLine,
+          `${run.prefix}: write ${n}`,
+        );
+      }
 
       // What the lists asked for, through the functions an adoption reads them with.
       const asked = listsOf(run.prefix).flatMap((n) => list(`${run.prefix}list_${n}`) as RemoteRequest[]);
@@ -377,6 +408,7 @@ for (const run of RUNS) {
 
         assert.deepEqual(handed.map((one) => [one.verb, one.uri]), [['POST', 'proxy://Finished']], `${run.prefix}: the hand over`);
         assert.deepEqual(written(handOver[1]), handed.map((one) => answerOf(one, mode)), `${run.prefix}: the hand over's answer`);
+        keptWrite(handOver[1], handed, rule, answersLine, `${run.prefix}: the hand over's write`);
       }
 
       // Every reply the run kept, read as the answerer reads it: 200, and naming the write.
@@ -671,7 +703,12 @@ test('twenty of the writes of answers the runs kept were longer than one chunk o
       FIRST.answers,
       ...RUNS.flatMap((run) => writesOf(run.prefix).map((n) => `${run.prefix}answers_${n}`)),
     ];
-    const long = writes.filter((name) => lab.require_(name).length > 31000);
+    // Cut as the session cuts a write of answers, by its own shape, rather than against a length written here.
+    const shape = TOUCH_REQUEST_SHAPES[WRITE_ANSWERS];
+
+    assert.ok(shape !== undefined, 'the session has a shape for a write of answers');
+
+    const long = writes.filter((name) => chunksOf(lab.require_(name), shape).length > 1);
 
     assert.deepEqual([writes.length, long.length], [WRITES_KEPT, 20]);
     assert.deepEqual(long, LONG_WRITES);

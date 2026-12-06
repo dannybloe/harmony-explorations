@@ -45,7 +45,6 @@ import {
 import { RailError, touchUnitIdentity } from '@freeharmony-sdk/usb/rails';
 
 import {
-  ADOPTABLE_MODELS,
   AdoptionError,
   documentsOf,
   favouritesOf,
@@ -67,6 +66,7 @@ import {
   type RemoteProfile,
 } from './read.ts';
 import { pretendFileReader, pretendReader, type PretendRemote } from './sync.ts';
+import { wayOf, wayOfName } from './syncway.ts';
 
 /**
  * A remote found on the cable, `listHarmony` or `listFileBasedRemotes`, to be read. Which way it is read is taken
@@ -181,7 +181,7 @@ export class DocumentsNotReadError extends ReadError {
  */
 function heldOfRecord(model: string, record: AdoptionRecord): HeldDocuments {
 
-  if (record.model !== model || ADOPTABLE_MODELS[model as keyof typeof ADOPTABLE_MODELS]?.read !== 'documents') {
+  if (record.model !== model || wayOfName(model) !== 'documents') {
     throw new DocumentsNotReadError(model, `the adoption record given is a ${record.model}'s, and this remote is a ${model}`);
   }
 
@@ -332,22 +332,16 @@ export async function readHeld(remote: ReadableRemote, options: HeldReadOptions 
 
   if (remote.kind === 'pretend') {
 
-    if (remote.model.name === 'Harmony Touch') {
+    // A pretend remote is read the way its model is written, `wayOf`: a Touch's documents from its record, a file from
+    // a model whose configuration is a file, and any other out of flash or refused in that read's own words.
+    const way = wayOf(remote.model);
+
+    if (way === 'documents') {
       if (options.record === undefined) throw new DocumentsNotReadError(remote.model.name);
       return heldOfRecord(remote.model.name, options.record);
     }
 
-    // A pretend remote of a model whose configuration is a file is asked as a file; `pretendFileReader` refuses any
-    // other, which is then read out of flash or refused in that read's own words.
-    let file: ((path: string, read?: FileReadOptions) => Promise<Uint8Array>) | undefined;
-
-    try {
-      file = pretendFileReader(remote);
-    } catch (error) {
-      if (!(error instanceof ReadError)) throw error;
-    }
-
-    if (file !== undefined) return heldAsFile(file, options);
+    if (way === 'file') return heldAsFile(pretendFileReader(remote), options);
 
     const { reader, profile } = pretendReader(remote);
 

@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, NotBuiltError, recipe } from '../../src/index.ts';
+import { buildFromRecipe, NotBuiltError, recipe, SCREEN_SYMBOL_KEYS } from '../../src/index.ts';
 import { type Recipe, screenEntryLook } from '../../src/recipe/recipe.ts';
 import type { Place } from '../../src/recipe/toolkit.ts';
 import { contrastOf, inkOn } from '../../src/support/colour.ts';
@@ -68,6 +68,25 @@ test('decision 53: an entry\'s look by default is a colour key\'s circle with it
   assert.deepEqual(look({ command: 'Red', circle: false }), { shows: { text: 'Red' } });
   assert.deepEqual(look({ command: 'Cross', label: 'X' }, 'X'), { shows: { text: 'X' } });
   assert.deepEqual(look({ command: 'Info', blank: true, circle: '#8040c0' }), { shows: 'nothing', circle: '#8040c0' });
+
+});
+
+test('decision 53: the symbol keys an application offers are the main entry\'s table, and each entry of one shows the icon the table names for it', () => {
+
+  // The table an application reads to offer the four symbols, or to draw an entry the way a build will.
+  assert.deepEqual(SCREEN_SYMBOL_KEYS, {
+    triangle: 'triangle-outline',
+    circle: 'circle-outline',
+    cross: 'close',
+    square: 'square-outline',
+  });
+
+  // Every entry of the table, by the word a catalogue names the command, in any case: its icon, no word, no circle.
+  for (const [word, icon] of Object.entries(SCREEN_SYMBOL_KEYS)) {
+    for (const command of [word, word.toUpperCase(), word[0]!.toUpperCase() + word.slice(1)]) {
+      assert.deepEqual(screenEntryLook({ command }, command), { shows: { icon } }, command);
+    }
+  }
 
 });
 

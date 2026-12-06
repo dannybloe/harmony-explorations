@@ -241,6 +241,13 @@ export interface ResolvedOwner {
   readonly name: string;
   readonly keys: readonly ResolvedKey[];
   readonly screen: ResolvedScreen;
+  /**
+   * **Places the owner's map binds to something no press can state**, by the key's word, with why in a sentence a
+   * person reads: on a Harmony 300 or 350 a device's power key, which switches the device's power, and a favourite key
+   * holding a channel. Such a place has no entry in `keys`, so a question answers it with no press and this reason.
+   * Absent where every bound place is in `keys`, which is every family whose defaults are a map, `resolveMaps`.
+   */
+  readonly unsaid?: ReadonlyMap<string, string>;
 }
 
 /** A whole document resolved: the devices and the activities in its order. */

@@ -12,10 +12,24 @@
  * to build for the Harmony 600, 650, 665 and 700, where our seven device test setups build: part way through, its
  * name tree came to a length at which the section also reads as a table of addresses, and a relocation rewrote it.
  *
+ * **Where the route starts: a skin.** An application starts from the remote on the cable, whose skin it reads off the
+ * listing, `listAttached`, and asks the model of, `remoteModel`, on `@freeharmony-sdk/remote/adopt`; so each case
+ * here is the skin a remote of the model reports, and the name `recipe.create` is given is the one that answer
+ * states, `recipeModel.name`. The document is still created by that name alone and not with the skin beside it,
+ * since a document stating no skin is the case the first fault below was found in, and a name of `recipeModel` names
+ * one printing, so the build finds the same skin from it.
+ *
  * **What is claimed**, for each model: that a document created by name alone, given devices with their definitions
- * carried, what the model's check asks of each (a device key on the Harmony 300 and 350), an activity and one key
- * chosen otherwise, has no error by `recipe.check`, builds, and syncs to a pretend remote of that model, ending
- * written. And that the document still states no skin at the end, so it is the name the build went by.
+ * carried, what the model's check asks of each (a device key on the Harmony 300 and 350), an activity, one key
+ * chosen otherwise and a code learned for the television's power toggle, has no error by `recipe.check`, builds, and
+ * syncs to a pretend remote of that model, ending written. And that the document still states no skin at the end, so
+ * it is the name the build went by.
+ *
+ * **The learned code** is learned as an application learns one, `learnCode` on a pretend remote of the same model,
+ * made a code by `recipe.codeOfCapture` and given to the command by `recipe.setDeviceCommand`. That the check has no
+ * error for it is the claim that the model's build reads the code a command is given, since whether a build reads a
+ * stated code is what the check lists, as `setDeviceCommand` says; that the command is listed as learned is the claim
+ * that the code went where it was given. Nothing here says what the remote sends for it.
  *
  * **The control.** Run before either fault was corrected, two of the eight cases passed, the Harmony One's and the
  * Harmony Touch's. The Harmony 300's and 350's failed at the build with `the setup states no skin, so the model the
@@ -47,7 +61,8 @@ import {
   type Recipe,
   type TouchAccount,
 } from '@freeharmony-sdk/config/node';
-import { pretendRemote, syncDocument } from '@freeharmony-sdk/remote/write';
+import { remoteModel } from '@freeharmony-sdk/remote/adopt';
+import { learnCode, pretendRemote, syncDocument } from '@freeharmony-sdk/remote/write';
 
 /** The reference documents, read for their devices' definitions alone. */
 const REFERENCES = new URL('../../../config/test/references/', import.meta.url);
@@ -93,7 +108,9 @@ interface CaseActivityDevice {
 
 /** One model's document, as an application would put it together. */
 interface Case {
-  /** The model's name, which is all `recipe.create` is given. */
+  /** The skin a remote of the model reports, where the route starts. */
+  readonly skin: number;
+  /** The model's name as `remoteModel` answers it for that skin, which is all `recipe.create` is given. */
   readonly model: string;
   /** The reference document the devices' definitions are taken from. */
   readonly reference: string;
@@ -144,9 +161,14 @@ const MUTE_THE_TELEVISION = {
 };
 
 /** A model with a screen and activities of its own: the three devices, Watch TV, and Mute chosen in the activity. */
-function withAScreen(model: string, reference: string): Case {
+function withAScreen(
+  skin: number,
+  model: string,
+  reference: string,
+): Case {
 
   return {
+    skin,
     model,
     reference,
     devices: THREE_DEVICES,
@@ -160,9 +182,10 @@ function withAScreen(model: string, reference: string): Case {
  * A model with a key per device and no screen: each device on a device key of its own, which its check asks for, and
  * the key chosen in the television's own map, since its one activity has no map.
  */
-function withDeviceKeys(model: string): Case {
+function withDeviceKeys(skin: number, model: string): Case {
 
   return {
+    skin,
     model,
     reference: 'h350-test.json',
     devices: THREE_DEVICES.map((device, place) => ({
@@ -181,14 +204,15 @@ function withDeviceKeys(model: string): Case {
 }
 
 const CASES: readonly Case[] = [
-  withAScreen('Harmony One', 'one-test.json'),
-  withDeviceKeys('Harmony 300'),
-  withDeviceKeys('Harmony 350'),
-  withAScreen('Harmony 600', 'h600-five.json'),
-  withAScreen('Harmony 650', 'h650-test.json'),
-  withAScreen('Harmony 665', 'h665-test.json'),
-  withAScreen('Harmony 700', 'h700-test-bright.json'),
+  withAScreen(54, 'Harmony One', 'one-test.json'),
+  withDeviceKeys(79, 'Harmony 300'),
+  withDeviceKeys(104, 'Harmony 350'),
+  withAScreen(71, 'Harmony 600', 'h600-five.json'),
+  withAScreen(72, 'Harmony 650', 'h650-test.json'),
+  withAScreen(75, 'Harmony 665', 'h665-test.json'),
+  withAScreen(66, 'Harmony 700', 'h700-test-bright.json'),
   {
+    skin: 99,
     model: 'Harmony Touch',
     reference: 'touch-test.json',
     devices: [
@@ -230,15 +254,57 @@ function carried(reference: Recipe, name: string): CarriedDevice {
 
 }
 
-/** The document of one case, made through the toolkit from the model's name alone. */
+/**
+ * The television's power toggle given a code learned on a pretend remote of the case's model, as an application gives
+ * a device a code its catalogue entry has wrong: the learn, the capture made a code, and the command given it.
+ */
+async function withALearnedToggle(one: Case, document: Recipe): Promise<Recipe> {
+
+  const learned = await learnCode({
+    remote: pretendRemote({ model: { name: one.model } }),
+    commit: true,
+    journal: () => {},
+  });
+
+  assert.equal(learned.outcome.result, 'agreed', learned.outcome.message);
+
+  const television = recipe.devices(document).find((device) => device.name === 'LG TV')!;
+  const code = recipe.codeOfCapture(learned.capture!);
+
+  const change = recipe.setDeviceCommand(
+    document,
+    television.id,
+    'PowerToggle',
+    { code },
+  );
+
+  const toggle = recipe
+    .commands(change.document, television.id)
+    .find((command) => command.name === 'PowerToggle');
+
+  assert.equal(toggle?.learned, true, `${one.model}: the power toggle is listed as learned`);
+
+  return change.document;
+
+}
+
+/** The document of one case, made through the toolkit from the skin's model, by its name alone. */
 function madeByAnApplication(one: Case): Recipe {
 
   const file = readFileSync(new URL(one.reference, REFERENCES), 'utf8');
   const reference = recipe.open(JSON.parse(file));
 
-  // By name alone, as an application creates one: no skin is stated, here or by any change below.
+  // From the skin a remote reports to the model a document is made for, which the SDK adopts and writes.
+  const model = remoteModel(one.skin);
+
+  assert.ok(model !== undefined, `no model answered for skin ${one.skin}`);
+  assert.deepEqual(model.recipeModel, { name: one.model, skin: one.skin });
+  assert.equal(model.builds, true);
+  assert.equal(model.adoption.write, true);
+
+  // By that name alone: no skin is stated, here or by any change below.
   let document = recipe.create({
-    name: one.model,
+    name: model.recipeModel.name,
   });
 
   for (const added of one.devices) {
@@ -305,9 +371,9 @@ function madeByAnApplication(one: Case): Recipe {
 
 for (const one of CASES) {
 
-  test(`a ${one.model}'s document made by name alone checks clean, builds and syncs`, async () => {
+  test(`a ${one.model}'s document made from skin ${one.skin} by name alone, with a learned code, checks clean, builds and syncs`, async () => {
 
-    const document = madeByAnApplication(one);
+    const document = await withALearnedToggle(one, madeByAnApplication(one));
 
     // The name is all the document says of its model, which is the case this test is for.
     assert.deepEqual(document.model, { name: one.model });

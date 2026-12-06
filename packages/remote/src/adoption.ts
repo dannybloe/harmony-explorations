@@ -785,9 +785,20 @@ export async function adoptRemote(
  * (`model-not-built`), the Harmony Touch among them, which no read adopts, `adoptTouch`; an identity of
  * filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
  * not a whole configuration once its end marker is put back is a `ReadError`.
+ *
+ * **In place of the transport it takes the read a pretend Harmony 300 or 350 gives**, `pretendFileReader`, so an
+ * application's adoption runs with nothing attached and its record is the one a sync through the pretend remote takes,
+ * `AdoptedPretendRemote`. The read is a function and a transport is not, which is how the two are told apart; either
+ * way the same three files are read by the same steps, so nothing about a remote on the cable changes.
  */
-export async function adoptFileBasedRemote(transport: Transport): Promise<AdoptionRecord> {
+export async function adoptFileBasedRemote(
+  transport: Transport | ((path: string) => Promise<Uint8Array>),
+): Promise<AdoptionRecord> {
+
+  if (typeof transport === 'function') return adoptFiles(transport);
+
   return adoptFiles((path) => readFile(transport, path));
+
 }
 
 /**

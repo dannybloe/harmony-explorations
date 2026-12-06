@@ -25,11 +25,12 @@
  */
 import { MODELS_BY_SKIN, modelForSkin, type Model } from '@freeharmony-sdk/base/models';
 import type { Container } from '../container/gspm.ts';
-import type { RecipeSendingValue, SendingRange } from '../recipe/recipe.ts';
+import type { CatalogueSource } from '../catalogue/catalogue.ts';
+import type { Recipe, RecipeSendingValue, SendingRange } from '../recipe/recipe.ts';
 import { ComposeError } from '../shared/core.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import type { DocumentFamily } from './document.ts';
-import type { FamilyMaps } from './maps.ts';
+import type { FamilyMaps, MapPlace, ResolvedMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityStart, CommonChoices, Family, FamilyTraits, SendShape, TimingRange } from './family.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
@@ -392,6 +393,36 @@ const MODELS_OUTSIDE_THE_TABLE: readonly { readonly name: string; readonly skin:
   { name: 'Harmony 350', skin: 104, family: () => NO_SCREEN_FAMILY },
 ];
 
+/**
+ * **Logitech's name for the model a skin names, as `chooseByModel` takes it with that skin**: the model table's,
+ * "Harmony 650 EMEA" for 74, or that of a model `MODELS_OUTSIDE_THE_TABLE` names, "Harmony 300" for 79 and "Harmony
+ * Touch" for 99; undefined for a skin neither holds.
+ *
+ * @privateRemarks
+ * Read off the two tables `chooseByModel` reads and no third, so the name it gives is the one the registry accepts
+ * beside that skin. The model table's records come first, as they do there.
+ */
+export function nameOfSkin(skin: number): string | undefined {
+
+  const record = MODELS_BY_SKIN[skin];
+  if (record !== undefined) return modelName(record);
+
+  return MODELS_OUTSIDE_THE_TABLE.find((one) => one.skin === skin)?.name;
+
+}
+
+/** Every skin the registry knows a model by, the model table's and those outside it, in number order. */
+export function skinsOfTheRegistry(): readonly number[] {
+
+  const skins = [
+    ...Object.keys(MODELS_BY_SKIN).map(Number),
+    ...MODELS_OUTSIDE_THE_TABLE.map((one) => one.skin),
+  ];
+
+  return [...new Set(skins)].sort((a, b) => a - b);
+
+}
+
 /** What choosing by model found: the skin, the model table's record where it has one, and the family. */
 export interface ModelChoice {
   readonly skin: number;
@@ -454,6 +485,42 @@ export interface ModelMaps {
 export function mapsOfModel(asked: ModelNamed): ModelMaps | undefined {
   const { family, skin } = chooseByModel(asked);
   return family.maps === undefined ? undefined : { skin, maps: family.maps };
+}
+
+/**
+ * A model's places and the resolution of a document's keys, for a family whose builder states them and that carries no
+ * maps, `builtKeysOfModel`: the same two answers `ModelMaps` gives through `places` and `resolveMaps`.
+ */
+export interface ModelBuiltKeys {
+  readonly skin: number;
+  readonly places: readonly MapPlace[];
+  /** Every owner of `document`, a document of this model, with what each key does, `catalogue` serving its definitions. */
+  resolve(document: Recipe, catalogue: CatalogueSource): ResolvedMaps;
+}
+
+/**
+ * **The keys of a model whose family carries no maps but whose builder answers them**, decision 43: the places of the
+ * model's skin and the builder's resolution, `RecipeKeyBuilder.places` and `resolve`, the Harmony 300's and 350's,
+ * whose keys are read off a build. Undefined where the family carries maps, `mapsOfModel` being the answer there, where
+ * its builder states neither, and where it names no place on the model's skin; refused as `chooseByModel` refuses a
+ * model no family serves. Asked by model, as `mapsOfModel` is.
+ */
+export function builtKeysOfModel(asked: ModelNamed): ModelBuiltKeys | undefined {
+
+  const { family, skin } = chooseByModel(asked);
+  if (family.maps !== undefined || family.kind !== 'compiled') return undefined;
+
+  const builder = family.recipeKeys;
+  const places = builder?.places?.(skin);
+  const resolve = builder?.resolve;
+  if (places === undefined || resolve === undefined) return undefined;
+
+  return {
+    skin,
+    places,
+    resolve: (document, catalogue) => resolve(document, skin, catalogue),
+  };
+
 }
 
 /**

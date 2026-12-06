@@ -52,9 +52,12 @@ interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
-   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say, and the toolkit's
+   * `settings` answers each with a label and a unit an interface can show: a Harmony Touch's seven rows,
+   * `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`, `EditLock`, `KeyBrightness` and
+   * `AccelFlag`, with its `BackgroundColour` and `BackgroundContrast`; a Harmony One's six, `GlowTime`,
+   * `startupAssistant`, `welcomeTour`, `screenSounds`, `screenSensitivity` and `TwelveHourClock`; and a Harmony 600,
+   * 650, 665 or 700's four, `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**

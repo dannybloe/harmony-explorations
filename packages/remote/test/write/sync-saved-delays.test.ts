@@ -28,6 +28,12 @@
  * reason and nothing found. A pretend remote is handed its delays whole, so without this nothing ran a sync over the
  * read that fetches them.
  *
+ * **A European printing** is the same remote under another name and skin: a pretend "Harmony 600 EMEA", "Harmony 650
+ * EMEA" and "Harmony 700 EMEA", each synced its empty setup, read their stores and report what they hold, as the plain
+ * names do; and a sync of an attached stand in of a European 650 or 700 reads its store through the write's own read
+ * and reports it, as the plain printing does, where until the wiring was read as its twin's both stopped with nothing
+ * written. The control each time is the plain name's report, which has to be the same.
+ *
  * **What is not claimed.** Anything about a remote: the pretend remote holds what it is given in memory, and the read
  * of a real remote's store is the write's, `writeConfiguration`'s `onSavedDelays`, run over a stand in that answers
  * each setting in `write-observers.test.ts`, whose shape per build is `packages/usb/test/transport/settings.test.ts`'s.
@@ -288,6 +294,35 @@ test('the control: a remote with nothing saved reports nothing found, and a Harm
 
 });
 
+test('a pretend European printing of the Harmony 600, 650 and 700 reads its store as the model it is a printing of does', async () => {
+
+  const printings = [
+    ['Harmony 600 EMEA', 'Harmony 600'],
+    ['Harmony 650 EMEA', 'Harmony 650'],
+    ['Harmony 700 EMEA', 'Harmony 700'],
+  ] as const;
+
+  for (const [european, plain] of printings) {
+
+    // The European printing's own empty setup, which a sync builds for the skin that printing reports.
+    const document = recipe.create({ name: european });
+    const theirs = await synced(document, pretendRemote({ model: { name: european }, savedDelays: SAVED }));
+    assert.equal(theirs.outcome.result, 'written', `${european}: ${theirs.outcome.message}`);
+
+    const report = theirs.outcome.savedDelays;
+    assert.ok(report !== undefined && 'found' in report, `${european}: the store was read, ${JSON.stringify(report)}`);
+    assert.deepEqual(report.found.map((one) => [one.key, one.delay, one.fate]), [
+      [1, 'power on', 'left'],
+      [99, 'inter device', 'left'],
+    ], european);
+
+    // The control: the plain name, synced its own empty setup, reports the same.
+    const ours = await synced(recipe.create({ name: plain }), pretendRemote({ model: { name: plain }, savedDelays: SAVED }));
+    assert.deepEqual(ours.outcome.savedDelays, report, plain);
+  }
+
+});
+
 /**
  * A store with two delays saved, by setting: key 3600 with 20 tenths of a second in settings `0x08` to `0x0B`, a
  * power on slot on every build, and key 3622 with 15 in `0x1C` to `0x1F`, an inter device slot on a 0.2 build, whose
@@ -324,6 +359,24 @@ test('a sync of an attached stand in reads the store setting by setting and repo
       [3622, second[model], 1500, undefined, 'left'],
     ], model);
     assert.equal(run.lines.filter((line) => line.includes('saved on the remote:')).length, 1, model);
+  }
+
+});
+
+test('a sync of an attached stand in of a European Harmony 650 or 700 reads its store and reports what it holds, as the plain printing does', async () => {
+
+  for (const [model, printing] of [
+    ['Harmony 650', { name: 'Harmony 650 EMEA', skin: 74 }],
+    ['Harmony 700', { name: 'Harmony 700 EMEA', skin: 69 }],
+  ] as const) {
+
+    const european = await runSync({ model, printing, settings: STORE });
+    assert.equal(european.outcome.result, 'dry-run', `${printing.name}: ${european.outcome.message}`);
+
+    // The control: the plain printing on the same stand in, whose report has to be the same.
+    const plain = await runSync({ model, settings: STORE });
+    assert.deepEqual(european.outcome.savedDelays, plain.outcome.savedDelays, printing.name);
+    assert.ok(plain.outcome.savedDelays !== undefined && 'found' in plain.outcome.savedDelays, model);
   }
 
 });

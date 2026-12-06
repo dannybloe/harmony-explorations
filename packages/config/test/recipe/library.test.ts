@@ -1327,9 +1327,12 @@ test('a search finds a shelf entry beside an archive one, and the shelf answers 
   assert.deepEqual(both.failed, []);
   // Equal fits are ordered by manufacturer, model, source and entry, so the shelf's two by their random ids.
   assert.deepEqual(both.found[0], { source: 'archive', entry: 'LG/OLED65G26LA', manufacturer: 'LG', model: 'OLED65G26LA', type: 'Television', match: 1 });
+  // An application tells the shelf's results from the catalogue's by the name the shelf states, `SOURCE_NAME`, the
+  // name the source itself carries.
+  assert.equal(shelf.name, library.SOURCE_NAME);
   assert.deepEqual(both.found.slice(1).map((one) => [one.source, one.entry, one.name]).sort((a, b) => String(a[2]).localeCompare(String(b[2]))), [
-    ['library', variant.id, 'Bedroom TV'],
-    ['library', lg.id, 'Living room TV'],
+    [library.SOURCE_NAME, variant.id, 'Bedroom TV'],
+    [library.SOURCE_NAME, lg.id, 'Living room TV'],
   ]);
   assert.ok(both.found.every((one) => one.type === 'Television' && one.match === 1));
 
@@ -1345,7 +1348,7 @@ test('a search finds a shelf entry beside an archive one, and the shelf answers 
   // Fetched, it is the entry's definition as a catalogue device; an entry whose source was never recorded is copied whole.
   await assert.rejects(() => fetchDevice([shelf], both.found.find((one) => one.entry === lg.id)!), /says nowhere where it came from, so it is copied whole with library.copyOnto/);
   const sourced = library.fromCatalogue(fetchedFrom(reference, 'Plasma', '20261110'));
-  const fetched = await fetchDevice([library.shelfSource([sourced])], { source: 'library', entry: sourced.id, manufacturer: '', model: '', match: 1 });
+  const fetched = await fetchDevice([library.shelfSource([sourced])], { source: library.SOURCE_NAME, entry: sourced.id, manufacturer: '', model: '', match: 1 });
 
   assert.deepEqual([fetched.source, fetched.entry, fetched.release], ['archive', 'Panasonic/TX-P42GT30E', '20261110']);
 

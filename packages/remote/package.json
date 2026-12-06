@@ -11,7 +11,8 @@
     "./adopt": "./src/adopt.ts",
     "./file": "./src/file.ts",
     "./write": "./src/write.ts",
-    "./logitech": "./src/logitech.ts"
+    "./logitech": "./src/logitech.ts",
+    "./internal": "./src/internal.ts"
   },
   "scripts": {
     "typecheck": "tsc --build"

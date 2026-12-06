@@ -8,7 +8,7 @@
  * switches it on and off, then, for a kind of device that has inputs, how it changes them, and then has the person teach
  * each command the answers call for, before a list the service supplies for that kind. It names the commands it asks
  * for itself: `Power Toggle` for a device one button switches, `Power On` and `Power Off` for one two buttons do, nothing
- * for one the remote does not switch; `Input` and the input's name for each input a button of its own reaches, and
+ * for one the remote does not switch, which this names as the catalogue spells the same three, below; `Input` and the input's name for each input a button of its own reaches, and
  * `InputNext` for inputs a button steps through. Those it asks for first and does not let the person skip. It keeps
  * every taught command by the name it asked for, sends the service the device as one added with no match, its kind,
  * maker and model, and gives the power on delay 3500 milliseconds. The reading, with each fact's file and function in
@@ -31,7 +31,12 @@
  * a code from anywhere else is refused here. Its catalogue entry is `learned/0`, numbered past any other learned device's
  * when it is added, `carriedName`, as a device kept on a configuration's codes is named by its place.
  *
- * **What is ours and not the client's**: the zeros above; the inputs' number in the record, 1 for inputs reached by
+ * **What is ours and not the client's**: the zeros above; the power commands' names as the catalogue spells them,
+ * `PowerToggle`, `PowerOn` and `PowerOff`, where the client's constants carry a space. They are the same three
+ * commands, and every table of this library that places a command by its name, a key's default and a page's order among
+ * them, knows the catalogue's spelling: under the client's, a learned device's power toggle was a command of a name no
+ * catalogue device has, which an application had to spell two ways and a default key map missed. The client's own
+ * inputs' names, `InputNext` and `Input` before a name, are already spelt as the catalogue spells its inputs; the inputs' number in the record, 1 for inputs reached by
  * their own commands and 2 for inputs stepped through, the numbers the archive's records pair with those two shapes, where
  * the client's own enumeration numbers stepping 3; and that an input reached through an on screen menu is not offered
  * here, since the client builds such an input's steps in a flow this reading did not follow, so a person states one
@@ -111,10 +116,13 @@ const TYPES_WITH_INPUTS: ReadonlySet<number> = new Set([
   1, 5, 7, 13, 15, 19, 21, 22, 25, 30, 32, 34, 35, 37, 38, 47, 48,
 ]);
 
-/** The client's names for the commands that switch a device, per way of switching it. */
+/**
+ * The commands that switch a device, per way of switching it: the client's three, as the catalogue spells them, the
+ * module's header says why.
+ */
 const POWER_COMMANDS: Readonly<Record<LearnedPower, readonly string[]>> = {
-  toggle: ['Power Toggle'],
-  discrete: ['Power On', 'Power Off'],
+  toggle: ['PowerToggle'],
+  discrete: ['PowerOn', 'PowerOff'],
   none: [],
 };
 

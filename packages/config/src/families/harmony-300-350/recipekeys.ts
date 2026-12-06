@@ -37,6 +37,7 @@
 import type { Container } from '../../container/gspm.ts';
 import { ComposeError } from '../../shared/core.ts';
 import type { RecipeKeyBuilder } from '../family.ts';
+import type { MapPlace } from '../maps.ts';
 import { mapOfGroup, PRESS, withMapBinding } from './devices.ts';
 
 /** One key of a printing a device's map may bind: Logitech's word, as the drawing names it, and the scan it raises. */
@@ -85,6 +86,68 @@ export const NO_SCREEN_KEYS_BY_SKIN: Readonly<Record<number, readonly PrintedKey
   79: H300_EUROPEAN_KEYS,
 };
 
+/**
+ * **The four device keys by the drawing's word for each, per printing**, in the order of `DEVICE_KEYS`, top left, top
+ * right, bottom left and bottom right: on the Harmony 350, skin 104, TV/Media, Cable/PC, AVR/Game and DVD/Music, and on
+ * the European Harmony 300, skin 79, TV, Cable/Sat, DVD and VCR/Aux, `reference/remotes/harmony-350/keys.md` and
+ * `reference/remotes/harmony-300/keys.md`. What is printed on them differs between units of one model, so a device key
+ * is known by its place and the word is the drawing's for that place, the one an application finds the key by on the
+ * drawing, `data-name`. `packages/silhouettes/test/recipekeys.test.ts` holds each word to the drawing's key at the
+ * place's scan. A skin with no row, the US Harmony 300's 78, has no drawing word here, as it has no recipe key.
+ */
+export const NO_SCREEN_DEVICE_KEY_WORDS: Readonly<Record<number, readonly string[]>> = {
+  104: ['TvMedia', 'CablePc', 'AvrGame', 'DvdMusic'],
+  79: ['Tv', 'CableSat', 'Dvd', 'VcrAux'],
+};
+
+/** The Watch TV key, by the drawing's word, the same on both printings: it starts the one activity, scan 6. */
+const WATCH_TV_WORD = 'WatchTV';
+
+/** Why a person's choice is not built on a device key, which selects a device's own map rather than sitting in one. */
+const DEVICE_KEY_WHY = 'no device\'s map binds this key: a device key selects one device\'s own map, device mode, and which '
+  + 'device it selects is the device key that device states';
+
+/** Why a person's choice is not built on Watch TV. */
+const WATCH_TV_WHY = 'no device\'s map binds this key: it starts the remote\'s one activity, and the key table binds it outside '
+  + 'every map';
+
+/**
+ * **The places of the printing of `skin`**, `RecipeKeyBuilder.places`: each key a device's own map binds, the words
+ * above in the order of the printing's scans, a short press each, since these remotes give a key in a device's map no
+ * second press; then the four device keys and Watch TV, which the key table binds outside every map, `remote` and not
+ * built, each with why. Undefined for a skin with no row, so the questions answer it as not built rather than as a
+ * remote without keys. A device key's long press, which selects a second device, is the device key a device states and
+ * not a press a map binds, so it is not a press of the place here.
+ */
+function noScreenPlaces(skin: number): readonly MapPlace[] | undefined {
+
+  const keys = NO_SCREEN_KEYS_BY_SKIN[skin];
+  const deviceKeys = NO_SCREEN_DEVICE_KEY_WORDS[skin];
+  if (keys === undefined || deviceKeys === undefined) return undefined;
+
+  const remote = (key: string, why: string): MapPlace => ({
+    key,
+    surface: 'keypad',
+    presses: ['short'],
+    boundBy: 'remote',
+    built: false,
+    why,
+  });
+
+  return [
+    ...keys.map((one): MapPlace => ({
+      key: one.key,
+      surface: 'keypad',
+      presses: ['short'],
+      boundBy: 'device',
+      built: true,
+    })),
+    ...deviceKeys.map((key) => remote(key, DEVICE_KEY_WHY)),
+    remote(WATCH_TV_WORD, WATCH_TV_WHY),
+  ];
+
+}
+
 /** Every word of every printing, the 350's first and then the 300's own, each once. */
 const WORDS: readonly string[] = [...new Set(Object.values(NO_SCREEN_KEYS_BY_SKIN).flatMap((keys) => keys.map((one) => one.key)))];
 
@@ -126,9 +189,15 @@ function bindNoScreenDeviceModeKey(c: Container, group: number, key: string, lis
 
 }
 
+/**
+ * The family's builder of a document's keys. Its `resolve`, which reads a build back, lives beside the build in
+ * `keyanswers.ts` and joins this object in the family's index, since the build itself binds a choice through
+ * `bindDeviceModeKey` here.
+ */
 export const NO_SCREEN_RECIPE_KEYS: RecipeKeyBuilder = {
   keys: WORDS,
   scanOf,
   owners: 'device',
   bindDeviceModeKey: bindNoScreenDeviceModeKey,
+  places: noScreenPlaces,
 };

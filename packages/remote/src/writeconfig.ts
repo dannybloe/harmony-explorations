@@ -67,6 +67,7 @@ import {
   type DelaySlot,
   type DelayTables,
   type StatedVersion,
+  type VersionReading,
 } from '@freeharmony-sdk/usb';
 import { ERASE_BLOCK_SIZE, WRITABLE_CEILING } from '@freeharmony-sdk/usb/rails';
 import {
@@ -81,6 +82,7 @@ import {
   reportCount,
   transfersFor,
   writeBlock,
+  type WritePermission,
 } from '@freeharmony-sdk/usb/write';
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
@@ -732,12 +734,102 @@ interface Target extends ConfigWriteUnit {
 }
 
 /**
+ * **One write once the unit on the cable is known**: what every phase after the unit check reads. Each phase of the
+ * sequence is a function of its own taking this, rather than a closure inside one long function, so the sequence reads
+ * in `writeConfiguration` and each step can be read without the others. Made once, after the identity block matched;
+ * what a phase before that needs is passed to it as it is.
+ *
+ * **Two fields change as the run goes, and only these**: `dump`, which the fast path through an adoption record
+ * replaces with the blocks the remote holds where it was asked to write a remote that differs, `liveExtent`; and
+ * `resetSent`, which the restart sets and the close reads.
+ */
+interface WriteRun {
+  readonly request: ConfigWrite | AdoptedConfigWrite;
+  readonly say: (line: string) => void;
+  /** Tell the caller where the run is; what its callback throws is dropped, `ConfigWrite.onStep`. */
+  readonly step: (at: ConfigWriteStep) => void;
+  /** The door this write came through: the bench list, or an adoption record. */
+  readonly adopted: AdoptedUnit | undefined;
+  /** The configuration's name in the account. */
+  readonly configPath: string;
+  /** The region read's name in the account, or the record's copy's. */
+  readonly dumpName: string;
+  /** The configuration as it is written, stamped where this run stamped it. */
+  readonly wanted: Uint8Array;
+  readonly stampedAt: string | undefined;
+  readonly commit: boolean;
+  readonly dropOnly: boolean;
+  readonly restartOnly: boolean;
+  readonly invalidate: boolean;
+  readonly restart: boolean;
+  /**
+   * **The fast path, through an adoption record only**, `AdoptedConfigWrite.checks`: whether the remote holds what the
+   * record says is read off the few bytes that say which configuration it holds, before any block is planned. Every
+   * other write, a bench unit's among them, plans with the full compare, as it always has.
+   */
+  readonly fast: boolean;
+  readonly remote: HarmonyRemote;
+  readonly productId: number;
+  /** What the remote said it is, read off it once the unit check passed. */
+  readonly identified: IdentifiedUnit;
+  readonly base: number;
+  readonly blockSize: number;
+  readonly ceiling: number;
+  /**
+   * What the remote is compared with and what the write lands on, the caller's region read or the record's copy; on
+   * the fast path through an adoption record asked to write a remote that differs, that copy with the blocks the write
+   * lands in as the remote holds them, `liveExtent`.
+   */
+  dump: Uint8Array;
+  /** Whether the restart has gone out, which is what makes a failing close expected. */
+  resetSent: boolean;
+}
+
+/** The unit on the cable as the unit check found it, `identifyTheUnit`. */
+interface IdentifiedUnit {
+  readonly versionBytes: Uint8Array;
+  readonly architecture: number;
+  readonly identity: VersionReading;
+  readonly unit: Target;
+  readonly model: ConfigWriteModel;
+  /** The unit's record, as the identity block was compared with it. */
+  readonly permitted: Uint8Array;
+  /** The identity block read off the remote. */
+  readonly identityBlock: Uint8Array;
+}
+
+/** One block the write erases and writes back, `planOn`. */
+interface BlockPlan {
+  readonly block: number;
+  readonly offset: number;
+  /** What the block holds now, by `dump`. */
+  readonly intended: Uint8Array;
+  /** What it holds once written. */
+  readonly content: Uint8Array;
+  readonly neighbours: ReturnType<typeof neighbourBlocks>;
+  readonly transfers: ReturnType<typeof transfersFor>;
+  readonly packets: number;
+}
+
+/** What the write erases and writes, once the compare before the first erase has passed, `planOn`. */
+interface WritePlan {
+  readonly blocks: readonly number[];
+  readonly plans: readonly BlockPlan[];
+  readonly changedBytes: number;
+}
+
+/**
  * Write `request.config` to the unit on the cable, as the header lists: a unit of `CONFIG_WRITE_UNITS` by its label,
  * or a user's own remote by its adoption record, `AdoptedConfigWrite`, which says what that door adds. Resolves with
  * what was done; throws a `ConfigWriteRefusal` for every refusal, and lets a fault of the remote or of a rail through
  * as it is.
  */
 export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWrite): Promise<ConfigWriteResult> {
+
+  // **The body is the sequence**, each step a function named for what it does, in the order the header lists and the
+  // bytes reach the cable: the targets and the stamp and checks before anything is opened, the unit identified, the
+  // saved delays read, the plan and its compare, the install status, the dry run's end or the commit's start, the
+  // controls, the cache drop, the blocks, the whole read back and the restart, and the close however it ends.
   const say = request.say;
   // The door this write came through: the bench list, or an adoption record. Asked once, here, so every step below
   // that differs between the two reads it from one place.
@@ -745,16 +837,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
   const { config, region } = request;
   const configPath = config.name;
   const dumpName = region.name;
-  // What the remote is compared with and what the write lands on, the caller's region read or the record's copy; on
-  // the fast path through an adoption record asked to write a remote that differs, that copy with the blocks the write
-  // lands in as the remote holds them, `liveExtent`.
-  let dump = region.bytes;
-  const commit = request.commit;
-  const dropOnly = request.only === 'drop';
-  const restartOnly = request.only === 'restart';
-  const invalidate = request.invalidate;
-  const restart = request.restart;
-  const onPastTheErase = request.onPastTheErase ?? ((): void => undefined);
+
   /** Tell the caller where the run is; what its callback throws is dropped, `ConfigWrite.onStep`. */
   const step = (at: ConfigWriteStep): void => {
     try {
@@ -763,6 +846,97 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       // A caller's screen is never what stops a write.
     }
   };
+
+  const targets = targetsOf(request);
+  const records = recordsOf(request);
+  const { wanted, stampedAt } = stampedAndChecked(request);
+
+  const { remote, productId } = await request.open();
+  // The run once the unit is known, which is the moment the restart can first go out; undefined before it, so the
+  // close reads a restart as not sent.
+  let run: WriteRun | undefined;
+
+  try {
+
+    const identified = await identifyTheUnit({
+      request,
+      step,
+      remote,
+      targets,
+      records,
+    });
+
+    await readSavedDelays(request, remote, identified);
+
+    const { base, blockSize, ceiling } = writeTargetOf(identified.architecture);
+
+    run = {
+      request,
+      say,
+      step,
+      adopted,
+      configPath,
+      dumpName,
+      wanted,
+      stampedAt,
+      commit: request.commit,
+      dropOnly: request.only === 'drop',
+      restartOnly: request.only === 'restart',
+      invalidate: request.invalidate,
+      restart: request.restart,
+      fast: 'adopted' in request && request.checks === 'fast',
+      remote,
+      productId,
+      identified,
+      base,
+      blockSize,
+      ceiling,
+      dump: region.bytes,
+      resetSent: false,
+    };
+
+    const statedVersion = compatibilityAccount(run);
+    const planned = await planTheWrite(run);
+
+    if ('outcome' in planned) return planned;
+
+    const { blocks, plans, changedBytes } = planned;
+    const shown = eraseReadsLeftOut(run, plans);
+
+    // **Before anything is sent that changes the remote**, and in a dry run too, so that a remote whose
+    // restart would be an install is found by the run that writes nothing. On the 885s only.
+    await installStatusIsClear(run, 'before the first erase');
+
+    if (!run.commit) {
+      say('dry run: nothing was written. Add --commit, with '
+        + 'HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it');
+      return resultOf(run, 'dry run', blocks, changedBytes);
+    }
+
+    const permission = beginTheCommit(run, statedVersion);
+
+    if (run.dropOnly) return await dropOnly(run, permission, planned);
+
+    if (run.restartOnly) return await restartOnly(run, permission, planned);
+
+    await dropTheCache(run, plans, permission);
+    await writeTheBlocks(run, plans, shown, permission);
+    await readTheWholeBack(run);
+    await restartTheRemote(run, permission);
+
+    return resultOf(run, 'written', blocks, changedBytes);
+
+  } finally {
+    await closeTheRemote(request, remote, run?.resetSent === true);
+  }
+
+}
+
+/**
+ * **The units this write may choose among**, by the architecture each one's model states, checked before anything else
+ * is done: a unit of the bench list by its label, or the one unit an adoption record names.
+ */
+function targetsOf(request: ConfigWrite | AdoptedConfigWrite): Record<number, Target[]> {
 
   // Keyed by what the device says, never by an argument, for the reason `rehearse-block.ts` gives. Several
   // units per architecture, and the 600 and the 650 enumerate identically, so the region read names which
@@ -793,13 +967,38 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     targets[CONFIG_WRITE_MODELS[target.model].architecture] = [target];
   }
 
+  return targets;
+
+}
+
+/** Where the unit's record is, `UnitRecords`. */
+function recordsOf(request: ConfigWrite | AdoptedConfigWrite): UnitRecords {
+
   // Where the unit's record is: the caller's records for a bench unit, the adoption record's identity for a user's own
   // remote, which then goes through the same identity check below.
   const records: UnitRecords = 'adopted' in request
     ? { text: () => unitIdentityText(request.adopted.identity), where: () => 'the adoption record' }
     : request.records;
 
-  let wanted: Uint8Array = config.bytes;
+  return records;
+
+}
+
+/**
+ * **The checks before anything is opened**, on the bytes that will be written: the stamp, the trailer checksum, the
+ * action queue, the state variable table, the deepest action list said, and the configuration against the length of
+ * the region read. Resolves with the bytes to write and the stamp this run gave them, where it gave one.
+ */
+function stampedAndChecked(request: ConfigWrite | AdoptedConfigWrite): {
+  readonly wanted: Uint8Array;
+  readonly stampedAt: string | undefined;
+} {
+
+  const say = request.say;
+  const configPath = request.config.name;
+  const dumpName = request.region.name;
+  const dump = request.region.bytes;
+  let wanted: Uint8Array = request.config.bytes;
 
   // The stamp, before every other check so that they all run on the bytes that will be written.
   // `stampForWrite` checks the file's own checksum first, since stamping recomputes it.
@@ -821,7 +1020,6 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       throw new ConfigWriteRefusal(`${configPath}: ${error.message}. It would also be refused by the remote at boot`);
     }
   }
-  const stamped = stampedAt !== undefined;
 
   // **The one check the remote itself makes, performed before anything is erased.** A container
   // whose trailer disagrees with its bytes is one the boot validator refuses, and the failure would
@@ -868,766 +1066,1072 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       + 'to reach at least as far as the config, since the blocks past its end are still erased');
   }
 
-  const { remote, productId } = await request.open();
-  /** Whether the restart has gone out, which is what makes a failing close expected. */
-  let resetSent = false;
-  try {
-    // A previous session that died mid read leaves the remote streaming, and the first question
-    // asked here would be answered with its leftovers. Section 242, the second device write.
-    await remote.drainLeftovers();
-    const versionBytes = await remote.getVersion();
-    const architecture = architectureFromVersion(versionBytes);
-    if (architecture === undefined) {
-      throw new ConfigWriteRefusal('the remote did not say which architecture it is');
-    }
-    const identity = readVersion(versionBytes);
-    say(`firmware ${identity.firmware}, flash id ${identity.flash}, `
-      + `architecture ${architecture}, skin ${identity.skin}`);
+  return { wanted, stampedAt };
 
-    const candidates = targets[architecture];
-    if (candidates === undefined) {
-      throw new ConfigWriteRefusal(`architecture ${architecture} has no unit this may write to `
-        + `(${Object.entries(targets).map(([a, t]) => `${a}: ${t.map((one) => one.name).join(' or ')}`).join(', ')})`);
-    }
-    const unit = candidates.find((one) => one.regions.has(dumpName));
-    if (unit === undefined) {
-      throw new ConfigWriteRefusal(`${dumpName} is not one of the region reads of an architecture ${architecture} `
-        + `unit (${candidates.map((one) => `${one.name}: ${[...one.regions].join(', ') || 'none registered yet'}`).join('; ')}). `
-        + "Refusing rather than comparing one unit against another's content.");
-    }
-    const model: ConfigWriteModel = CONFIG_WRITE_MODELS[unit.model];
-    // A bench unit's dry run may read a remote on a build not read, which is how a new build is looked at; a user's
-    // own remote is refused in a dry run as well, since a dry run there is how an application asks whether a write
-    // would go through.
-    if ((commit || adopted !== undefined) && !model.sequenceReadOn.includes(identity.firmware)) {
-      throw new ConfigWriteRefusal(`${unit.name} reports firmware ${identity.firmware}, and the cache drop and the `
-        + `restart this sends have been read in ${model.sequenceReadOn.length === 0 ? 'no build of it yet'
-          : `build ${model.sequenceReadOn.join(' and ')} only`}, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
-    }
-    // Before the unit check and before any comparison, so that a run which would leave the remote reading
-    // a region while it is erased stops having read nothing but the version and the identity. Not only on
-    // a commit: a dry run that says what a commit would do should not describe a sequence this refuses.
-    if (!invalidate && model.dropRequired !== undefined) {
-      throw new ConfigWriteRefusal(`--no-invalidate is refused for ${unit.name}: ${model.dropRequired}`);
-    }
-    const stored = records.text(unit.label);
-    if (stored === undefined) {
-      // The records are the caller's, so where they are kept is the caller's own words, `UnitRecords.where`.
-      throw new ConfigWriteRefusal(`the records hold no identity for ${unit.label}, so nothing `
-        + 'can say whether the remote on the cable is the one this may write to. Two remotes of one '
-        + `model enumerate identically. Its record belongs at ${records.where(unit.label)}`);
-    }
-    const permitted = unitIdentityFromText(stored);
-    const identityBlock = await remote.readUnitIdentity();
-    assertUnitIsPermitted({ identityBlock, permittedUnit: permitted });
-    say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which `
-      + `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`);
-    step({ step: 'identified', unit: unit.name });
+}
 
-    // The delays the remote saved, read before anything else is asked of it, since the restore at the new
-    // configuration's first start erases every one no device of it reads back.
-    if (request.onSavedDelays !== undefined && DELAY_TABLES[architecture] !== undefined) {
-      // A build whose tables nobody read refuses here in plain words, before any read; `delayTablesOf` throws a plain
-      // `Error` for it, whose message is the reason.
-      let tables: DelayTables | undefined;
-      let read: SavedDelaysRead = { slots: [] };
-      try {
-        tables = delayTablesOf(architecture, identity.firmware);
-      } catch (error) {
-        read = { notRead: (error as Error).message };
-        say(`saved delays not read: ${read.notRead}`);
-      }
-      if (tables !== undefined) {
-        const settings = new Map<number, number>();
-        for (const first of [tables.powerOn, tables.interDevice]) {
-          for (let setting = first; setting < first + 4 * tables.slots; setting += 1) {
-            settings.set(setting, await remote.readSetting(setting));
-          }
-        }
-        read = { slots: delaySlots(settings, tables) };
-        say(`saved delays: ${read.slots.length === 0 ? 'none' : read.slots
-          .map((one) => `${one.table} key ${one.key} ${one.value} tenths`)
-          .join(', ')}`);
-      }
-      try {
-        request.onSavedDelays(read);
-      } catch {
-        // An observer never stops a write.
-      }
-    }
+/** What `identifyTheUnit` takes. */
+interface UnitCheck {
+  readonly request: ConfigWrite | AdoptedConfigWrite;
+  readonly step: (at: ConfigWriteStep) => void;
+  readonly remote: HarmonyRemote;
+  readonly targets: Readonly<Record<number, readonly Target[]>>;
+  readonly records: UnitRecords;
+}
 
-    const base = CONFIG_REGION_BASE[architecture];
-    const blockSize = ERASE_BLOCK_SIZE[architecture];
-    const ceiling = WRITABLE_CEILING[architecture];
-    if (base === undefined || blockSize === undefined || ceiling === undefined) {
-      throw new ConfigWriteRefusal(`architecture ${architecture} has no write target`);
-    }
+/**
+ * **Which unit is on the cable, read off it**: the leftovers drained, the version read, the unit chosen among the
+ * targets by the architecture the remote states and the region read named, the firmware build against the model's,
+ * `invalidate: false` refused where the drop is required, the unit's record, then its identity block read and
+ * `assertUnitIsPermitted`.
+ */
+async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
 
-    /**
-     * The compatibility gate, and here it has something to compare only sometimes.
-     *
-     * A container that came off a remote carries no XML wrapper and states none of the six fields,
-     * so a config derived from one states none either and the gate reports zero compared. That is
-     * the truth about the input rather than a pass, and it is printed so nobody assumes otherwise.
-     * A config that arrived as a file from Logitech's service does carry them, and then this is the
-     * check that refuses a config built for a different remote.
-     *
-     * @privateRemarks
-     * section 225.
-     */
-    const statedVersion: StatedVersion = {};
-    const comparison = compareIntendedVersion(statedVersion, identity);
-    say(`compatibility: ${comparison.compared} of ${comparison.fields.length} `
-      + `fields stated by the config`
-      + (comparison.compared === 0
-        ? ', so there is nothing to compare: this container carries no wrapper'
-        : `, ${comparison.mismatched.length} disagreeing`));
+  const {
+    request,
+    step,
+    remote,
+    targets,
+    records,
+  } = check;
+  const say = request.say;
+  const adopted = 'adopted' in request ? request.adopted : undefined;
+  const dumpName = request.region.name;
+  const commit = request.commit;
+  const invalidate = request.invalidate;
 
-    /**
-     * Read the whole container off the remote and refuse unless it is the file, byte for byte.
-     *
-     * **One derivation with two callers**, which is why it is a local rather than two copies: it is
-     * the post write check that no per block read back can make, and it is the drop only control's
-     * precondition, where its job is to establish what the remote holds before a control changes
-     * anything about it.
-     *
-     * @privateRemarks
-     * **Through `readConfig` rather than a loop of `readFlash`, and that was learned here.** The
-     * first version read the range itself and the run failed at 24304 bytes with a chunk out of
-     * sequence, which is section 223's transient: HIDAPI's macOS backend holds about 31 input
-     * reports and discards the oldest, so a consumer that stalls loses a run. Both blocks had
-     * already been written and verified, so the write was fine and the verification was not, which
-     * is the worst way round to fail. `readConfig` retries a window, because a read is idempotent.
-     */
-    const containerMatchesTheFile = async (): Promise<void> => {
-      say('reading the configuration back to compare with the file');
-      const reread = await readConfig(remote, profileFor(productId));
-      if (reread.retries > 0) {
-        say(`${reread.retries} window(s) had to be asked for again`);
-      }
-      const back = reread.bytes;
-      if (back.length !== wanted.length) {
-        throw new ConfigWriteRefusal(`the remote now holds ${back.length} bytes and the file is `
-          + `${wanted.length}: a same length edit cannot change a container's length`);
-      }
-      const wrong = firstDifference(back, wanted);
-      if (wrong !== undefined) {
-        throw new ConfigWriteRefusal(`the configuration read back differs from ${configPath} at offset `
-          + `0x${wrong.toString(16)}: 0x${back[wrong]!.toString(16)} on the device, `
-          + `0x${wanted[wrong]!.toString(16)} in the file`);
-      }
-      say('the whole configuration reads back byte for byte identical to the file. '
-        + "A config we produced is on the remote.");
-    };
+  // A previous session that died mid read leaves the remote streaming, and the first question
+  // asked here would be answered with its leftovers. Section 242, the second device write.
+  await remote.drainLeftovers();
+  const versionBytes = await remote.getVersion();
+  const architecture = architectureFromVersion(versionBytes);
+  if (architecture === undefined) {
+    throw new ConfigWriteRefusal('the remote did not say which architecture it is');
+  }
+  const identity = readVersion(versionBytes);
+  say(`firmware ${identity.firmware}, flash id ${identity.flash}, `
+    + `architecture ${architecture}, skin ${identity.skin}`);
 
-    /**
-     * Read the staged install's status byte, report it, and refuse unless it is 0, on a model that has
-     * one, `ConfigWriteModel.installStatusAt`. A no op elsewhere.
-     *
-     * **Two bytes from the status's address and not one**, the status and its neighbour, so that every
-     * read here is an even count the way the odd count rail asks of a read of program memory. That rail is
-     * about `READ_FLASH` into internal memory and `READ_MISC` selector 7 reads one byte per exchange, so
-     * nothing hangs on a single byte; the even pair is kept because it costs one exchange and leaves no
-     * read in this sequence that a reader has to argue is the exception. Only the first byte is judged.
-     *
-     * `readRam` is the path `read-ram.ts` uses, and it takes the value from the byte of the reply the
-     * architecture puts it in, which `getVersion` has already pinned for this handle above.
-     */
-    const installStatusIsClear = async (moment: 'before the first erase' | 'before the restart'): Promise<void> => {
-      const at = model.installStatusAt;
-      if (at === undefined) return;
-      const status = await remote.readRam(at);
-      const neighbour = await remote.readRam(at + 1);
-      say(`install status at data 0x${at.toString(16)} ${moment}: ${status} `
-        + `(0x${(at + 1).toString(16)} holds ${neighbour})`);
-      if (status === 0) return;
-      throw new ConfigWriteRefusal(moment === 'before the first erase'
-        ? `the staged install status at data 0x${at.toString(16)} reads ${status}, and on ${unit.name} the `
-          + 'restart a write ends with installs firmware over the application whenever it is not 0. Nothing '
-          + 'was erased or written. Do not restart the remote over USB; report the value before going on'
-        : `the configuration is written and reads back identical to the file, and the restart is withheld: `
-          + `the staged install status at data 0x${at.toString(16)} reads ${status}, and on ${unit.name} `
-          + 'E1 02 with that byte set erases the application and copies 64 KiB over it. Leave the remote '
-          + 'as it is, running on its built in configuration, and report the value. A battery pull restarts '
-          + 'it without an install, since the bootloader clears the request after any reset but the RESET '
-          + 'instruction; decide that step once the value is understood, and do not run this write again');
-    };
+  const candidates = targets[architecture];
+  if (candidates === undefined) {
+    throw new ConfigWriteRefusal(`architecture ${architecture} has no unit this may write to `
+      + `(${Object.entries(targets).map(([a, t]) => `${a}: ${t.map((one) => one.name).join(' or ')}`).join(', ')})`);
+  }
+  const unit = candidates.find((one) => one.regions.has(dumpName));
+  if (unit === undefined) {
+    throw new ConfigWriteRefusal(`${dumpName} is not one of the region reads of an architecture ${architecture} `
+      + `unit (${candidates.map((one) => `${one.name}: ${[...one.regions].join(', ') || 'none registered yet'}`).join('; ')}). `
+      + "Refusing rather than comparing one unit against another's content.");
+  }
+  const model: ConfigWriteModel = CONFIG_WRITE_MODELS[unit.model];
+  // A bench unit's dry run may read a remote on a build not read, which is how a new build is looked at; a user's
+  // own remote is refused in a dry run as well, since a dry run there is how an application asks whether a write
+  // would go through.
+  if ((commit || adopted !== undefined) && !model.sequenceReadOn.includes(identity.firmware)) {
+    throw new ConfigWriteRefusal(`${unit.name} reports firmware ${identity.firmware}, and the cache drop and the `
+      + `restart this sends have been read in ${model.sequenceReadOn.length === 0 ? 'no build of it yet'
+        : `build ${model.sequenceReadOn.join(' and ')} only`}, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
+  }
+  // Before the unit check and before any comparison, so that a run which would leave the remote reading
+  // a region while it is erased stops having read nothing but the version and the identity. Not only on
+  // a commit: a dry run that says what a commit would do should not describe a sequence this refuses.
+  if (!invalidate && model.dropRequired !== undefined) {
+    throw new ConfigWriteRefusal(`--no-invalidate is refused for ${unit.name}: ${model.dropRequired}`);
+  }
+  const stored = records.text(unit.label);
+  if (stored === undefined) {
+    // The records are the caller's, so where they are kept is the caller's own words, `UnitRecords.where`.
+    throw new ConfigWriteRefusal(`the records hold no identity for ${unit.label}, so nothing `
+      + 'can say whether the remote on the cable is the one this may write to. Two remotes of one '
+      + `model enumerate identically. Its record belongs at ${records.where(unit.label)}`);
+  }
+  const permitted = unitIdentityFromText(stored);
+  const identityBlock = await remote.readUnitIdentity();
+  assertUnitIsPermitted({ identityBlock, permittedUnit: permitted });
+  say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which `
+    + `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`);
+  step({ step: 'identified', unit: unit.name });
 
-    /**
-     * A range of flash, read in transfers the announce's count field can state; `readBlock` is one erase block of it,
-     * and the fast path's few bytes, `identityOf`, and the blocks it lands in on a remote that differs, `liveExtent`,
-     * are read through it too.
-     *
-     * **Each transfer is asked for again on a failure, through the shared `readFlashWindow`**, since
-     * the first commit of an 885 configuration with a composed device stopped here: a `flash chunk out of sequence` during the
-     * compare before the first erase ended the run with nothing written, as such breaks had ended region
-     * reads on both bench 885s (`docs/test-notes/harmony-885.md`). Every read this helper makes is a read,
-     * whether it is the compare before an erase, a neighbour check or the read back after a write, so asking
-     * again is safe; the bound and the reasoning are `readwindow.ts`'s. Each retry is reported, because a
-     * write whose read back needed a second go is one to know about.
-     */
-    const readRange = async (address: number, count: number): Promise<Uint8Array> => {
-      const out = new Uint8Array(count);
-      for (let done = 0; done < count; done += MAX_TRANSFER) {
-        const length = Math.min(MAX_TRANSFER, count - done);
-        const { bytes } = await readFlashWindow(remote, address + done, length, (retry) => {
-          say(`read of 0x${retry.at.toString(16)} asked for again (attempt ${retry.attempt}): ${String(retry.error)}`);
-        });
-        if (bytes.length !== length) {
-          throw new ConfigWriteRefusal(`read ${bytes.length} of ${length} bytes at 0x${(address + done).toString(16)}`);
-        }
-        out.set(bytes, done);
-      }
-      return out;
-    };
-    const readBlock = (address: number): Promise<Uint8Array> => readRange(address, blockSize);
+  const identified: IdentifiedUnit = {
+    versionBytes,
+    architecture,
+    identity,
+    unit,
+    model,
+    permitted,
+    identityBlock,
+  };
 
-    const result = (outcome: ConfigWriteResult['outcome'], blocks: readonly number[], changedBytes: number): ConfigWriteResult => ({
-      outcome,
-      architecture,
-      unit: unit.name,
-      firmware: identity.firmware,
-      ...(stampedAt === undefined ? {} : { stampedAt }),
-      blocks,
-      changedBytes,
-      restarted: resetSent,
-    });
+  return identified;
 
-    /**
-     * **The plan, and the compare that makes it safe**: what the region should hold afterwards, which blocks differ,
-     * each bounded, and how each is written; and before any of it is erased, the compare that establishes the remote
-     * holds `dump`, as `compare` says. `full` is every block the full sequence compares; `remains`, on the fast path once
-     * the remote's identity matched the record's, only the bytes of each block to erase that lie past the configuration's
-     * end, `coveredEnd`; `none`, once the blocks the write lands in were just read off the remote, which is what they
-     * hold by construction. Resolves with the result instead where the run ends here, with nothing to write; throws
-     * `BackupNotCurrent` where the remote does not hold `dump`, which the fast path answers as
-     * `AdoptedConfigWrite.whenTheRemoteDiffers` says.
-     */
-    const planOn = async (compare: 'full' | 'remains' | 'none', coveredEnd: number) => {
+}
 
-      /**
-       * What the region should hold afterwards: the dump, with the config laid over its front.
-       *
-       * Past the config's end the dump's own bytes are kept, which is what makes a **shorter** config
-       * safe to write: the tail of the last block it lands in is not part of the container and has to
-       * be reproduced rather than invented. A config longer than the dump was refused above.
-       */
-      const target = Uint8Array.from(dump);
-      target.set(wanted, 0);
+/**
+ * **The delays the remote saved, handed to `ConfigWrite.onSavedDelays`**, on a remote that keeps a settings store,
+ * once the unit is identified and before anything is compared.
+ */
+async function readSavedDelays(
+  request: ConfigWrite | AdoptedConfigWrite,
+  remote: HarmonyRemote,
+  identified: IdentifiedUnit,
+): Promise<void> {
 
-      // Which blocks differ, which is the arithmetic that decides what gets erased. In `rehearsal.ts`
-      // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
-      // other holding the old byte, and every per block read back would still pass.
-      const blocks = blocksDiffering(dump, target, base, blockSize);
+  const say = request.say;
+  const { architecture, identity } = identified;
 
-      // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
-      // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
-      // changed since, by Logitech's software or by a restore, is not the remote the record describes, so it is refused
-      // here, before the nothing to write below can claim a remote holds what it was never asked. The blocks this write
-      // erases are compared by the loop further down, which also recognises a write of this file left unfinished.
-      //
-      // **Why not the whole region the record holds.** It reaches the writable ceiling, megabytes of blocks past the
-      // configuration that the remote runs nothing from; reading every one of them at every sync would cost a whole
-      // backup's read each time and protect nothing a write touches, since a block past the configuration is compared
-      // the moment a write erases it. A remote changed by another program states a different configuration in its
-      // first block, which is always inside the extent compared here.
-      //
-      // The extent is the configuration's own length, from its header in the record's copy, rounded up to whole blocks;
-      // a copy whose header cannot be read is compared whole, so a doubt costs a read and never skips one. A bench
-      // unit's write compares only the blocks it erases, as it always has.
-      const untouched: number[] = [];
-      if (adopted !== undefined && compare === 'full') {
-        let extent = dump.length;
-        try {
-          const held = parseHeader(dump.subarray(0, HEADER_PROBE), profileFor(productId));
-          extent = Math.min(dump.length, Math.ceil(held.length / blockSize) * blockSize);
-        } catch {
-          // Compared whole, as said above.
-        }
-        for (let offset = 0; offset < extent; offset += blockSize) {
-          if (!blocks.includes(base + offset)) untouched.push(base + offset);
-        }
-      }
-      // The fast path's compare once the identity matched reads only the blocks that reach past the configuration's end.
-      const remainsOf = (block: number): number => Math.max(block - base, coveredEnd - (coveredEnd % 2));
-      const compareTotal = compare === 'full' ? untouched.length + blocks.length
-        : compare === 'remains' ? blocks.filter((block) => remainsOf(block) < block - base + blockSize).length : 0;
-      for (const [k, block] of untouched.entries()) {
-        say(`reading 0x${block.toString(16)} off the remote to compare, a block this write leaves as it is`);
-        const live = await readBlock(block);
-        step({ step: 'comparing', done: k + 1, total: compareTotal });
-        const intended = dump.subarray(block - base, block - base + blockSize);
-        const differs = firstDifference(live, intended);
-        if (differs !== undefined) {
-          throw new BackupNotCurrent(`the remote differs from ${dumpName} at `
-            + `0x${(block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the remote, `
-            + `0x${intended[differs]!.toString(16)} in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}: it was `
-            + 'changed since the record was taken or last written, and nothing was written.');
-        }
-      }
-
-      if (blocks.length === 0 && !dropOnly && !restartOnly) {
-        say('the config is byte identical to the dump: there is nothing to write');
-        return result('nothing to write', blocks, 0);
-      }
-      // **The drop only control wants exactly this case**, and that is the point rather than a leniency: the
-      // control sends a command to a remote whose configuration is already the file, so a run with
-      // blocks to write would be measuring the drop and the write together, which is the confusion it
-      // exists to resolve. Everything below then loops over an empty plan and the dump comparison
-      // measures nothing, so the precondition that matters is the container read the branch performs.
-      if ((dropOnly || restartOnly) && blocks.length !== 0) {
-        throw new ConfigWriteRefusal(`${dropOnly ? '--drop-only' : '--restart-only'} wants a remote that already `
-          + `holds ${configPath}, and `
-          + `${blocks.length} block(s) differ from ${dumpName}. Write it first, or name the dump and `
-          + 'config that match what is on the device.');
-      }
-      const changedBytes = [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
-      say(`${changedBytes} byte(s) differ from ${dumpName}, in `
-        + `${blocks.length} block(s): ${blocks.map((b) => `0x${b.toString(16)}`).join(', ')}`);
-
-      for (const block of blocks) {
-        if (block % blockSize !== 0) throw new ConfigWriteRefusal(`0x${block.toString(16)} is not aligned`);
-        if (block < base) throw new ConfigWriteRefusal(`0x${block.toString(16)} is below the config region`);
-        if (block + blockSize > ceiling) {
-          throw new ConfigWriteRefusal(`0x${block.toString(16)} runs past the writable ceiling `
-            + `0x${ceiling.toString(16)}, below which the stored application firmware sits`);
-        }
-        if (block - base + blockSize > dump.length) {
-          throw new ConfigWriteRefusal(`block 0x${block.toString(16)} ${ConfigWriteRefusal.BACKUP_TOO_SHORT}, `
-            + `${dumpName}, so the bytes the erase would destroy are not known, and nothing was written`);
-        }
-      }
-
-      const flashSize = NOMINAL_FLASH_SIZE[architecture];
-      const plans = blocks.map((block) => {
-        const offset = block - base;
-        const transfers = transfersFor(block, blockSize);
-        return {
-          block,
-          offset,
-          intended: dump.subarray(offset, offset + blockSize),
-          content: target.slice(offset, offset + blockSize),
-          neighbours: flashSize === undefined ? [] : neighbourBlocks(block, blockSize, flashSize),
-          transfers,
-          packets: reportCount(transfers),
-        };
-      });
-
-      // **Read and compare every block before erasing any of them.** Not per block as it goes: a
-      // second block that turns out not to match the dump would be discovered with the first already
-      // rewritten, which is the one state this sequence must not create.
-      let interrupted = 0;
-      // Counted on from the blocks the adoption door compared above, none for a bench unit.
-      let compared = untouched.length;
-      for (const plan of compare === 'full' ? plans : []) {
-        say(`reading 0x${plan.block.toString(16)} off the remote to compare`);
-        const live = await readBlock(plan.block);
-        compared += 1;
-        step({ step: 'comparing', done: compared, total: compareTotal });
-        const differs = firstDifference(live, plan.intended);
-        // **A block an earlier run erased and did not finish writing is known content too**, which the
-        // failure message promised and this compare did not deliver until 3 September 2026:
-        // the first write that added a device timed out half way through its first block, and the
-        // rerun the message asked for refused, because the block matched neither the dump nor the
-        // file. Flash only clears bits and a report lands whole, so an interrupted write leaves every
-        // byte either what this file puts there or erased, and nothing else. That state is recognised
-        // byte by byte rather than as a prefix, since a byte the file wants at 0xff cannot say which.
-        //
-        // **A block that is entirely erased is the same case and was refused until 4 September 2026**,
-        // when a run failed between the erase and the first data report and left exactly that. The
-        // `some` clause was there to stop an all ones block being read as an interrupted write, on the
-        // reasoning that it says nothing about which file had been going in. That reasoning is wrong
-        // twice over: erased flash is the one state where **nothing** is at risk, since an erase
-        // destroys nothing that is not already gone, and refusing it is what turns a recoverable run
-        // into a restore from the lab. It is reported separately so the operator sees which it was.
-        const erasedWhole = live.every((byte) => byte === 0xff);
-        if (differs !== undefined
-            && live.every((byte, k) => byte === plan.content[k] || byte === 0xff)) {
-          interrupted += 1;
-          say(`0x${plan.block.toString(16)} holds ${erasedWhole ? 'erased flash, so an earlier run '
-            + 'erased it and wrote nothing' : 'an interrupted write of this file: this file\'s bytes '
-            + 'then erased flash'}, so what an erase would destroy is known`);
-          continue;
-        }
-        if (differs !== undefined) {
-          // Said before any block was erased, since every block is compared before the first erase, so nothing was
-          // written; the backup is the caller's, `dumpName` is its own name for it.
-          throw new BackupNotCurrent(`the remote differs from the backup it was given, ${dumpName}, at `
-            + `0x${(plan.block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the `
-            + `remote, 0x${plan.intended[differs]!.toString(16)} in the backup. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, `
-            + 'what an erase would destroy is not known, and nothing was written.');
-        }
-      }
-
-      // **The bytes no checksum covers**, on the fast path once the remote's identity matched the record's: of each
-      // block the write erases, the part past the configuration's end, which the remains of earlier configurations fill
-      // and which the remote's own flash journal may append to on the Harmony 600, 650 and 700, from the top of the part
-      // down to the configuration's end, `reference/architectures/harmony-600-650-700/memory.md`. Nothing the identity
-      // says vouches for those bytes, so each such part is read and compared as the full sequence compares a block; a
-      // block wholly inside the configuration is not read, since its bytes are what the identity vouches for.
-      for (const plan of compare === 'remains' ? plans : []) {
-        const from = remainsOf(plan.block);
-        if (from >= plan.offset + blockSize) continue;
-        say(`reading 0x${(base + from).toString(16)} to 0x${(plan.block + blockSize).toString(16)} off the remote to `
-          + 'compare, the part of a block this write erases that lies past the configuration');
-        const live = await readRange(base + from, plan.offset + blockSize - from);
-        compared += 1;
-        step({ step: 'comparing', done: compared, total: compareTotal });
-        const intended = dump.subarray(from, plan.offset + blockSize);
-        const differs = firstDifference(live, intended);
-        if (differs !== undefined) {
-          throw new BackupNotCurrent(`the remote differs from ${dumpName} at 0x${(base + from + differs).toString(16)}, `
-            + `past the configuration: 0x${live[differs]!.toString(16)} on the remote, 0x${intended[differs]!.toString(16)} `
-            + `in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, and nothing was written.`);
-        }
-      }
-
-      say(compare === 'none'
-        ? 'the blocks the write lands in were read off the remote just now, so what the erase would destroy is known'
-        : compare === 'remains'
-          ? `the configuration ${dumpName} holds is on the remote, by its identity, and so is every byte past it of a `
-            + 'block this write erases, so what the erase would destroy is known'
-          : interrupted === 0
-            ? `every block matches ${dumpName} byte for byte, so what the erase would destroy is known`
-            : `every block matches ${dumpName} byte for byte but ${interrupted} holding an interrupted `
-              + 'write of this file, so what the erase would destroy is known');
-
-      return { blocks, plans, changedBytes };
-
-    };
-
-    /**
-     * **The blocks the write lands in, read as the remote holds them**, on the fast path through an adoption record
-     * that was asked to write a remote that differs, `AdoptedConfigWrite.whenTheRemoteDiffers`; no backup. They reach
-     * as far as the new configuration or the one the remote holds, by its own header where that reads, whichever is
-     * longer, so every block either could erase is known, and past them nothing is erased. Returns the record's copy
-     * with those blocks in place, handed to `onDiffering` before anything is erased. `why` is the account's sentence
-     * for what was found.
-     */
-    const liveExtent = async (why: string): Promise<Uint8Array> => {
-
-      // What the remote's own configuration reaches, by its header, where it holds one that reads.
-      let held = 0;
-      try {
-        held = parseHeader(await readRange(base, HEADER_PROBE), profileFor(productId)).length;
-      } catch {
-        // No configuration that reads: the new configuration's own extent is what the write can erase.
-      }
-
-      const reach = Math.max(wanted.length, held);
-      const extent = Math.min(dump.length, Math.ceil(reach / blockSize) * blockSize);
-      say(`${why} The sync was asked to write it all the same, and takes no backup: the blocks it lands in, `
-        + `${extent} bytes from 0x${base.toString(16)}, are read off the remote so what lies past the new `
-        + 'configuration in them is written back as it is');
-
-      const pieces = extent / blockSize;
-      const live = Uint8Array.from(dump);
-      for (let k = 0; k < pieces; k += 1) {
-        live.set(await readBlock(base + k * blockSize), k * blockSize);
-        step({ step: 'comparing', done: k + 1, total: pieces });
-      }
-
-      // Handed over before anything is erased, so the caller can state what the remote holds once the write is whole;
-      // a throw stops the write here.
-      if ('adopted' in request) request.onDiffering?.(live);
-
-      return live;
-
-    };
-
-    /**
-     * Where the fast path found the remote differing from its record: the write stops with `RemoteDiffers`, nothing
-     * erased, unless the request asked to write it all the same, when it goes on from what the remote holds,
-     * `liveExtent`.
-     */
-    const differing = async (why: string): Promise<Uint8Array> => {
-      const goOn = 'adopted' in request && request.whenTheRemoteDiffers === 'write';
-      if (!goOn) {
-        say(`${why} So the remote does not hold what its record says, and nothing was written`);
-        throw new RemoteDiffers(`${why} So the remote does not hold what its adoption record says, and nothing was written`);
-      }
-      return liveExtent(why);
-    };
-
-    // **The fast path, through an adoption record only**, `AdoptedConfigWrite.checks`: whether the remote holds what the
-    // record says is read off the few bytes that say which configuration it holds, before any block is planned. Every
-    // other write, a bench unit's among them, plans with the full compare, as it always has.
-    const fast = 'adopted' in request && request.checks === 'fast';
-    let planned: Awaited<ReturnType<typeof planOn>>;
-    if (!fast) {
-      planned = await planOn('full', 0);
-    } else {
-
-      const known: ContentIdentity | { readonly none: string } = adopted?.unfinished === true
-        ? { none: 'a write through the record began and is not whole, and only the full compare recognises its blocks' }
-        : identityOf(dump);
-      let compare: 'full' | 'remains' | 'none' = 'full';
-
-      if ('none' in known) {
-        say(`the record's copy is not compared by its identity, since ${known.none}: every block is compared, as the `
-          + 'full sequence compares it');
-      } else {
-        compare = 'remains';
-        for (const [k, range] of known.ranges.entries()) {
-          const live = await readRange(base + range.start, range.end - range.start);
-          step({
-            step: 'comparing',
-            done: k + 1,
-            total: known.ranges.length,
-          });
-          const differs = firstDifference(live, dump.subarray(range.start, range.end));
-          if (differs !== undefined) {
-            const at = base + range.start + differs;
-            dump = await differing(`the remote's ${range.what} differs from the record's at 0x${at.toString(16)}: it `
-              + 'holds another configuration than the record says.');
-            compare = 'none';
-            break;
-          }
-        }
-      }
-
-      if (compare === 'remains' && !('none' in known)) {
-        const read = known.ranges.reduce((n, range) => n + range.end - range.start, 0);
-        say(`the configuration's ${known.ranges.map((range) => range.what).join(', ')} read off the remote are the `
-          + `record's, ${read} bytes, so it holds the configuration the record says: no block of it is read to compare`);
-      }
-
-      try {
-        planned = await planOn(compare, 'none' in known ? 0 : known.end);
-      } catch (error) {
-        if (!(error instanceof BackupNotCurrent) || compare === 'none') throw error;
-        dump = await differing(error.message);
-        planned = await planOn('none', 0);
-      }
-
-    }
-    if ('outcome' in planned) return planned;
-    const { blocks, plans, changedBytes } = planned;
-
-    // **The reads around each erase, by the table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`: on the fast
-    // path, a model on a build and a flash part a bench write has shown an erase stays inside its block on is written
-    // without them, and every other, and every write of the full sequence, measures each erase against both neighbours.
-    // The part is what the remote reports on the cable, never what its model is assumed to carry.
-    const pairs = model.eraseShownOn ?? [];
-    const shown = fast && pairs.some((pair) => pair.firmware === identity.firmware && pair.flash === identity.flash)
-      ? `the ${unit.model} on firmware ${identity.firmware} with flash part ${identity.flash}`
-      : undefined;
-    // A build shown on another part is said in the account, since that is the case the part was added to the table
-    // for: the reads stay, and a reader of the journal sees why.
-    if (fast && shown === undefined && pairs.some((pair) => pair.firmware === identity.firmware)) {
-      say(`an erase was shown to stay inside its block on firmware ${identity.firmware} with flash part `
-        + `${pairs.filter((pair) => pair.firmware === identity.firmware).map((pair) => pair.flash).join(' or ')} only, `
-        + `and this remote reports ${identity.flash}: every erase is measured against both neighbours`);
-    }
-
-    for (const plan of shown === undefined ? plans : []) {
-      if (plan.neighbours.length !== 2) {
-        say(`0x${plan.block.toString(16)}: only ${plan.neighbours.length} `
-          + 'neighbouring block(s) can be checked');
-      }
-    }
-    const totalPackets = plans.reduce((n, p) => n + p.packets, 0);
-    say(shown === undefined
-      ? `plan: per block, read the neighbours, erase 0x${blockSize.toString(16)} `
-        + `bytes, check the neighbours again, write it back and read it back. `
-        + `${plans.length} erase(s), ${totalPackets} reports in total`
-      : `plan: per block, erase 0x${blockSize.toString(16)} bytes, write it back and read it back; an erase stays `
-        + `inside its block on ${shown}, so no neighbour is read. ${plans.length} erase(s), ${totalPackets} `
-        + 'reports in total');
-
-    // **Before anything is sent that changes the remote**, and in a dry run too, so that a remote whose
-    // restart would be an install is found by the run that writes nothing. On the 885s only.
-    await installStatusIsClear('before the first erase');
-
-    if (!commit) {
-      say('dry run: nothing was written. Add --commit, with '
-        + 'HARMONY_ENABLE_WRITES=1 and HARMONY_FIRST_WRITE=1, to perform it');
-      return result('dry run', blocks, changedBytes);
-    }
-
-    assertFirstWriteAllowed();
-    // The one point a stop is honoured: every read and compare is done and nothing has changed the remote.
-    if (request.stop?.aborted === true) {
-      say('stopped as asked, before the first command that changes the remote: nothing was written');
-      throw new ConfigWriteStopped('stopped before anything was written');
-    }
-    // Saved before the first command that changes the remote, so that whatever happens next the caller
-    // holds the bytes the remote is being given, and a rerun can find them. The account says so.
-    if (stamped) {
-      request.saveStamped(wanted);
-      say(`saved the stamped configuration over ${configPath}`);
-    }
-    const permission = {
-      architecture,
-      configLength: dump.length,
-      // Measured, block by block, in the loop above. **On a drop only run there are no blocks
-      // and this is measured by something else**: the config is byte identical to the dump, checked
-      // above, and the branch below reads the whole container off the remote and compares it before
-      // sending anything. That is a stronger statement than the block loop makes, not a weaker one,
-      // and nothing is erased either way.
-      originalDumpVerified: true,
-      intendedVersion: statedVersion,
-      versionBlock: versionBytes,
-      identityBlock,
-      permittedUnit: permitted,
-    };
-
-    // **Step 2 of a working write, and ours did not have it**, sections 245 and 246. concordance
-    // drops the remote's cached region descriptors before it erases anything, "so that nothing will
-    // attempt to reference it while we're working" in its own words, and arch 12 executes its
-    // configuration in place out of the flash the next line is about to erase. It writes no flash and
-    // nothing persistent, so a run that fails after this point leaves no marker behind.
-    // The control's precondition, measured before anything is sent: the remote holds the file.
-    if (dropOnly) {
-      await containerMatchesTheFile();
-      say('--drop-only: sending the cache drop and nothing else. No erase, no write, no restart');
-      await remote.invalidateCachedRegions(permission);
-      // Section 250's clock experiment is a Harmony One's; on arch 14 the next erase consumes the drop's
-      // flag instead, section 282, and on arch 8 the remote runs on its built in configuration until it
-      // next starts, `tests/harmony_880_885/test_harmony_885_write_end.py`, so the advice differs per architecture.
-      say(architecture === 12
-        ? 'the drop is sent. The remote keeps running; its verdict byte is now clear. Read its '
-          + 'clock, pull the cable, plug it back in, and read the clock again: a running time that '
-          + 'starts over is a restart the drop caused with no write anywhere in the chain'
-        : architecture === 8
-          ? 'the drop is sent. The remote now looks everything up in its built in configuration, and '
-            + 'goes on doing so until it next starts; --restart-only or a battery pull ends it'
-          : 'the drop is sent. The remote keeps running with its verdict clear and a flag set that the '
-            + 'next erase consumes; a restart or a battery pull clears both');
-      return result('dropped', blocks, changedBytes);
-    }
-    if (restartOnly) {
-      await containerMatchesTheFile();
-      say('--restart-only: sending the restart and nothing else. No drop, no erase, no write');
-      await installStatusIsClear('before the restart');
-      await remote.resetDevice(permission);
-      resetSent = true;
-      say('the restart is sent. The remote leaves the bus and comes back on its own; '
-        + 'give it a few seconds before enumerating again');
-      return result('restarted', blocks, changedBytes);
-    }
-
-    // **On arch 14 the drop also arms the first erase after it**, section 282: that erase clears the
-    // flag wherever it is, and only an erase at exactly `0x030000` then updates a setting in the
-    // remote's settings store. This writes only the blocks that differ, in ascending order, so a run
-    // that leaves the first block alone spends the flag on another block and never touches the store.
-    step({ step: 'writing', done: 0, total: plans.length });
-    if (invalidate) {
-      say('dropping the cached region descriptors, so nothing references the config while it '
-        + 'changes, and so the remote re-checks what we write');
-      // **On arch 8 the drop is the whole of the protection while the blocks change**: the remote looks
-      // up the built in configuration from here until it restarts, so nothing it does reads a block this
-      // run is erasing. Said in the account so that a run which stops part way says what the remote is
-      // running on, which is the first thing an operator looking at its screen will want to know.
-      if (architecture === 8) {
-        // Worded after the review of 1.4: the built in configuration covers only until the next start, and a
-        // battery pull is a start, which checks whatever the region then holds.
-        say('arch 8: from the drop until the restart the remote runs on its built in configuration; a run '
-          + 'that stops part way leaves the region half written, and the next start, a battery pull included, '
-          + 'checks it, so do not unplug or pull the batteries, report the stop');
-      }
-      if (architecture === 14) {
-        say(blocks[0] === base
-          ? 'arch 14: the first erase is the configuration\'s first block, so the remote will also '
-            + 'look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282'
-          : `arch 14: the first erase is 0x${blocks[0]!.toString(16)}, not the configuration's first `
-            + 'block, so the drop\'s flag is spent there and the settings store is left alone, '
-            + 'section 282');
-      }
-      await remote.invalidateCachedRegions(permission);
-    } else {
-      say("--no-invalidate: the drop is deliberately not sent, which is section 250's control. "
-        + 'The remote is expected to keep its old verdict, check nothing, and show no screen');
-    }
-
-    let written = 0;
-    for (const plan of plans) {
-      await writeBlock({
-        remote,
-        permission,
-        block: plan.block,
-        blockSize,
-        content: plan.content,
-        neighbours: shown === undefined ? plan.neighbours : [],
-        ...(shown === undefined ? {} : { shownContained: shown }),
-        readBlock,
-        log: say,
-        onPastTheErase,
-        coversBlock: (address) => address >= base && address - base + blockSize <= dump.length,
-        sourceName: dumpName,
-      });
-      written += 1;
-      step({ step: 'writing', done: written, total: plans.length });
-    }
-
-    // **The check the per block read backs cannot make**, on the full sequence. Each block verified the range it
-    // wrote; this reads the whole container off the remote and compares it with the file, so a block that was never
-    // written, or written in the wrong order, or a run of the config that fell between two blocks, all show up here
-    // and nowhere else.
-    //
-    // **The fast path reads back once, per block, and not the whole configuration again.** One read back stays
-    // always, `CLAUDE.md`'s rail: every write followed by a read of the same range and a byte comparison, a mismatch
-    // a failure, which is `writeBlock`'s compare of each block it wrote. Per block and not the whole at the end, for
-    // two reasons. It stops at the first block that reads back wrong, before the next is erased, where a read at the
-    // end finds it with every later block already erased and written. And it reads every byte the write put on the
-    // remote, a block's bytes past the configuration included, which a read of the configuration does not reach.
-    // What the whole read back adds to it is the blocks the write did not touch, which the fast path vouched for
-    // before the first erase, by the remote's identity or by reading them whole into its backup; what the identity
-    // leaves unseen is `AdoptedConfigWrite.checks`'s limit, which this read would find, after the write and as a
-    // configuration that does not read back as the file, and the fast path does not. The two steps are still
-    // reported, so a caller's phases are the same on both paths.
-    step({ step: 'verifying' });
-    if (fast) {
-      say('every block written read back byte for byte as written, so the configuration is not read back whole');
-    } else {
-      await containerMatchesTheFile();
-    }
-    step({ step: 'verified' });
-
-    // **Step 7, and it is the last thing this does on purpose.** concordance ends a config
-    // write with a device reset and waits for the remote to come back, which is the battery pull
-    // this bench has performed by hand after every write, section 245. Nothing acknowledges a
-    // command that ends in a reset, so there is nothing to wait for here.
-    // **Measured on the first run that sent it, section 247: the close then succeeded.** This said
-    // the handle was finished and the close was expected to complain, and it is not: on macOS the
-    // handle survives the escape long enough to close cleanly, and the remote leaves the bus
-    // afterwards. The arm in the `finally` still catches the other case rather than assuming this one.
-    if (restart) {
-      // **Immediately before the restart, on the 885s**: the configuration is written and verified by now,
-      // so a refusal here leaves it in place and withholds only the command that would install firmware.
-      await installStatusIsClear('before the restart');
-      step({ step: 'restarting' });
-      say('restarting the remote, which is what a battery pull was doing by hand');
-      await remote.resetDevice(permission);
-      resetSent = true;
-      say('the restart is sent. The remote leaves the bus and comes back on its own; '
-        + 'give it a few seconds before enumerating again');
-      // **Only a start takes up a new configuration on arch 8**: the start check and the sizing of the
-      // state variables run at a start and at no other moment, so the restart is what makes the remote
-      // use what was just written, and it comes back through its bootloader.
-      if (architecture === 8) {
-        say('arch 8: the remote comes back through its bootloader and checks the new configuration at '
-          + 'its start, the only moment it does');
-      }
-    } else {
-      say('--no-restart: the restart is deliberately not sent, which is section 247\'s control. '
-        + 'The remote stays on the bus; a battery pull is the only other way to restart it');
-    }
-    return result('written', blocks, changedBytes);
-  } finally {
+  // The delays the remote saved, read before anything else is asked of it, since the restore at the new
+  // configuration's first start erases every one no device of it reads back.
+  if (request.onSavedDelays !== undefined && DELAY_TABLES[architecture] !== undefined) {
+    // A build whose tables nobody read refuses here in plain words, before any read; `delayTablesOf` throws a plain
+    // `Error` for it, whose message is the reason.
+    let tables: DelayTables | undefined;
+    let read: SavedDelaysRead = { slots: [] };
     try {
-      await remote.close();
-    } catch (error: unknown) {
-      // A close that complains after a reset is the device having already left the bus, which is a
-      // platform's business rather than a fault. Section 247 measured the opposite on macOS, so this
-      // is the arm for a platform where the handle dies immediately: it says what happened without
-      // calling it a failure, because reporting it as one would teach an operator to ignore the line
-      // when it is real.
-      if (resetSent) {
-        say('(the handle was already gone, which is what a restart does)');
-      } else {
-        request.warn?.(`(the device did not close cleanly: ${String(error)})`);
+      tables = delayTablesOf(architecture, identity.firmware);
+    } catch (error) {
+      read = { notRead: (error as Error).message };
+      say(`saved delays not read: ${read.notRead}`);
+    }
+    if (tables !== undefined) {
+      const settings = new Map<number, number>();
+      for (const first of [tables.powerOn, tables.interDevice]) {
+        for (let setting = first; setting < first + 4 * tables.slots; setting += 1) {
+          settings.set(setting, await remote.readSetting(setting));
+        }
       }
+      read = { slots: delaySlots(settings, tables) };
+      say(`saved delays: ${read.slots.length === 0 ? 'none' : read.slots
+        .map((one) => `${one.table} key ${one.key} ${one.value} tenths`)
+        .join(', ')}`);
+    }
+    try {
+      request.onSavedDelays(read);
+    } catch {
+      // An observer never stops a write.
     }
   }
+
+}
+
+/** Where the architecture's configuration region starts, its erase block and its writable ceiling. */
+function writeTargetOf(architecture: number): {
+  readonly base: number;
+  readonly blockSize: number;
+  readonly ceiling: number;
+} {
+
+  const base = CONFIG_REGION_BASE[architecture];
+  const blockSize = ERASE_BLOCK_SIZE[architecture];
+  const ceiling = WRITABLE_CEILING[architecture];
+  if (base === undefined || blockSize === undefined || ceiling === undefined) {
+    throw new ConfigWriteRefusal(`architecture ${architecture} has no write target`);
+  }
+
+  return { base, blockSize, ceiling };
+
+}
+
+/**
+ * The compatibility gate, and here it has something to compare only sometimes.
+ *
+ * A container that came off a remote carries no XML wrapper and states none of the six fields,
+ * so a config derived from one states none either and the gate reports zero compared. That is
+ * the truth about the input rather than a pass, and it is printed so nobody assumes otherwise.
+ * A config that arrived as a file from Logitech's service does carry them, and then this is the
+ * check that refuses a config built for a different remote.
+ *
+ * @privateRemarks
+ * section 225.
+ */
+function compatibilityAccount(run: WriteRun): StatedVersion {
+
+  const { say } = run;
+  const { identity } = run.identified;
+  const statedVersion: StatedVersion = {};
+  const comparison = compareIntendedVersion(statedVersion, identity);
+  say(`compatibility: ${comparison.compared} of ${comparison.fields.length} `
+    + `fields stated by the config`
+    + (comparison.compared === 0
+      ? ', so there is nothing to compare: this container carries no wrapper'
+      : `, ${comparison.mismatched.length} disagreeing`));
+
+  return statedVersion;
+
+}
+
+/**
+ * Read the whole container off the remote and refuse unless it is the file, byte for byte.
+ *
+ * **One derivation with two callers**, which is why it is a function rather than two copies: it is
+ * the post write check that no per block read back can make, and it is the drop only control's
+ * precondition, where its job is to establish what the remote holds before a control changes
+ * anything about it.
+ *
+ * @privateRemarks
+ * **Through `readConfig` rather than a loop of `readFlash`, and that was learned here.** The
+ * first version read the range itself and the run failed at 24304 bytes with a chunk out of
+ * sequence, which is section 223's transient: HIDAPI's macOS backend holds about 31 input
+ * reports and discards the oldest, so a consumer that stalls loses a run. Both blocks had
+ * already been written and verified, so the write was fine and the verification was not, which
+ * is the worst way round to fail. `readConfig` retries a window, because a read is idempotent.
+ */
+async function containerMatchesTheFile(run: WriteRun): Promise<void> {
+
+  const {
+    say,
+    remote,
+    productId,
+    wanted,
+    configPath,
+  } = run;
+
+  say('reading the configuration back to compare with the file');
+  const reread = await readConfig(remote, profileFor(productId));
+  if (reread.retries > 0) {
+    say(`${reread.retries} window(s) had to be asked for again`);
+  }
+  const back = reread.bytes;
+  if (back.length !== wanted.length) {
+    throw new ConfigWriteRefusal(`the remote now holds ${back.length} bytes and the file is `
+      + `${wanted.length}: a same length edit cannot change a container's length`);
+  }
+  const wrong = firstDifference(back, wanted);
+  if (wrong !== undefined) {
+    throw new ConfigWriteRefusal(`the configuration read back differs from ${configPath} at offset `
+      + `0x${wrong.toString(16)}: 0x${back[wrong]!.toString(16)} on the device, `
+      + `0x${wanted[wrong]!.toString(16)} in the file`);
+  }
+  say('the whole configuration reads back byte for byte identical to the file. '
+    + "A config we produced is on the remote.");
+
+}
+
+/**
+ * Read the staged install's status byte, report it, and refuse unless it is 0, on a model that has
+ * one, `ConfigWriteModel.installStatusAt`. A no op elsewhere.
+ *
+ * **Two bytes from the status's address and not one**, the status and its neighbour, so that every
+ * read here is an even count the way the odd count rail asks of a read of program memory. That rail is
+ * about `READ_FLASH` into internal memory and `READ_MISC` selector 7 reads one byte per exchange, so
+ * nothing hangs on a single byte; the even pair is kept because it costs one exchange and leaves no
+ * read in this sequence that a reader has to argue is the exception. Only the first byte is judged.
+ *
+ * `readRam` is the path `read-ram.ts` uses, and it takes the value from the byte of the reply the
+ * architecture puts it in, which `getVersion` has already pinned for this handle above.
+ */
+async function installStatusIsClear(
+  run: WriteRun,
+  moment: 'before the first erase' | 'before the restart',
+): Promise<void> {
+
+  const { say, remote } = run;
+  const { model, unit } = run.identified;
+
+  const at = model.installStatusAt;
+  if (at === undefined) return;
+  const status = await remote.readRam(at);
+  const neighbour = await remote.readRam(at + 1);
+  say(`install status at data 0x${at.toString(16)} ${moment}: ${status} `
+    + `(0x${(at + 1).toString(16)} holds ${neighbour})`);
+  if (status === 0) return;
+  throw new ConfigWriteRefusal(moment === 'before the first erase'
+    ? `the staged install status at data 0x${at.toString(16)} reads ${status}, and on ${unit.name} the `
+      + 'restart a write ends with installs firmware over the application whenever it is not 0. Nothing '
+      + 'was erased or written. Do not restart the remote over USB; report the value before going on'
+    : `the configuration is written and reads back identical to the file, and the restart is withheld: `
+      + `the staged install status at data 0x${at.toString(16)} reads ${status}, and on ${unit.name} `
+      + 'E1 02 with that byte set erases the application and copies 64 KiB over it. Leave the remote '
+      + 'as it is, running on its built in configuration, and report the value. A battery pull restarts '
+      + 'it without an install, since the bootloader clears the request after any reset but the RESET '
+      + 'instruction; decide that step once the value is understood, and do not run this write again');
+
+}
+
+/**
+ * A range of flash, read in transfers the announce's count field can state; `readBlock` is one erase block of it,
+ * and the fast path's few bytes, `identityOf`, and the blocks it lands in on a remote that differs, `liveExtent`,
+ * are read through it too.
+ *
+ * **Each transfer is asked for again on a failure, through the shared `readFlashWindow`**, since
+ * the first commit of an 885 configuration with a composed device stopped here: a `flash chunk out of sequence` during the
+ * compare before the first erase ended the run with nothing written, as such breaks had ended region
+ * reads on both bench 885s (`docs/test-notes/harmony-885.md`). Every read this helper makes is a read,
+ * whether it is the compare before an erase, a neighbour check or the read back after a write, so asking
+ * again is safe; the bound and the reasoning are `readwindow.ts`'s. Each retry is reported, because a
+ * write whose read back needed a second go is one to know about.
+ */
+async function readRange(
+  run: WriteRun,
+  address: number,
+  count: number,
+): Promise<Uint8Array> {
+
+  const { say, remote } = run;
+
+  const out = new Uint8Array(count);
+  for (let done = 0; done < count; done += MAX_TRANSFER) {
+    const length = Math.min(MAX_TRANSFER, count - done);
+    const { bytes } = await readFlashWindow(remote, address + done, length, (retry) => {
+      say(`read of 0x${retry.at.toString(16)} asked for again (attempt ${retry.attempt}): ${String(retry.error)}`);
+    });
+    if (bytes.length !== length) {
+      throw new ConfigWriteRefusal(`read ${bytes.length} of ${length} bytes at 0x${(address + done).toString(16)}`);
+    }
+    out.set(bytes, done);
+  }
+  return out;
+
+}
+
+/** One erase block of flash, `readRange`. */
+const readBlock = (run: WriteRun, address: number): Promise<Uint8Array> => readRange(run, address, run.blockSize);
+
+/** How the run ended, with what the unit check found and whether the restart went out by now. */
+function resultOf(
+  run: WriteRun,
+  outcome: ConfigWriteResult['outcome'],
+  blocks: readonly number[],
+  changedBytes: number,
+): ConfigWriteResult {
+
+  const { stampedAt } = run;
+  const { architecture, unit, identity } = run.identified;
+
+  return {
+    outcome,
+    architecture,
+    unit: unit.name,
+    firmware: identity.firmware,
+    ...(stampedAt === undefined ? {} : { stampedAt }),
+    blocks,
+    changedBytes,
+    restarted: run.resetSent,
+  };
+
+}
+
+/**
+ * **The plan, and the compare that makes it safe**: what the region should hold afterwards, which blocks differ,
+ * each bounded, and how each is written; and before any of it is erased, the compare that establishes the remote
+ * holds `dump`, as `compare` says. `full` is every block the full sequence compares; `remains`, on the fast path once
+ * the remote's identity matched the record's, only the bytes of each block to erase that lie past the configuration's
+ * end, `coveredEnd`; `none`, once the blocks the write lands in were just read off the remote, which is what they
+ * hold by construction. Resolves with the result instead where the run ends here, with nothing to write; throws
+ * `BackupNotCurrent` where the remote does not hold `dump`, which the fast path answers as
+ * `AdoptedConfigWrite.whenTheRemoteDiffers` says.
+ */
+async function planOn(
+  run: WriteRun,
+  compare: 'full' | 'remains' | 'none',
+  coveredEnd: number,
+): Promise<ConfigWriteResult | WritePlan> {
+
+  const {
+    say,
+    step,
+    adopted,
+    dump,
+    wanted,
+    base,
+    blockSize,
+    ceiling,
+    productId,
+    dumpName,
+    configPath,
+    dropOnly,
+    restartOnly,
+  } = run;
+  const { architecture } = run.identified;
+
+  /**
+   * What the region should hold afterwards: the dump, with the config laid over its front.
+   *
+   * Past the config's end the dump's own bytes are kept, which is what makes a **shorter** config
+   * safe to write: the tail of the last block it lands in is not part of the container and has to
+   * be reproduced rather than invented. A config longer than the dump was refused above.
+   */
+  const target = Uint8Array.from(dump);
+  target.set(wanted, 0);
+
+  // Which blocks differ, which is the arithmetic that decides what gets erased. In `rehearsal.ts`
+  // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
+  // other holding the old byte, and every per block read back would still pass.
+  const blocks = blocksDiffering(dump, target, base, blockSize);
+
+  // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
+  // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
+  // changed since, by Logitech's software or by a restore, is not the remote the record describes, so it is refused
+  // here, before the nothing to write below can claim a remote holds what it was never asked. The blocks this write
+  // erases are compared by the loop further down, which also recognises a write of this file left unfinished.
+  //
+  // **Why not the whole region the record holds.** It reaches the writable ceiling, megabytes of blocks past the
+  // configuration that the remote runs nothing from; reading every one of them at every sync would cost a whole
+  // backup's read each time and protect nothing a write touches, since a block past the configuration is compared
+  // the moment a write erases it. A remote changed by another program states a different configuration in its
+  // first block, which is always inside the extent compared here.
+  //
+  // The extent is the configuration's own length, from its header in the record's copy, rounded up to whole blocks;
+  // a copy whose header cannot be read is compared whole, so a doubt costs a read and never skips one. A bench
+  // unit's write compares only the blocks it erases, as it always has.
+  const untouched: number[] = [];
+  if (adopted !== undefined && compare === 'full') {
+    let extent = dump.length;
+    try {
+      const held = parseHeader(dump.subarray(0, HEADER_PROBE), profileFor(productId));
+      extent = Math.min(dump.length, Math.ceil(held.length / blockSize) * blockSize);
+    } catch {
+      // Compared whole, as said above.
+    }
+    for (let offset = 0; offset < extent; offset += blockSize) {
+      if (!blocks.includes(base + offset)) untouched.push(base + offset);
+    }
+  }
+  // The fast path's compare once the identity matched reads only the blocks that reach past the configuration's end.
+  const remainsOf = (block: number): number => Math.max(block - base, coveredEnd - (coveredEnd % 2));
+  const compareTotal = compare === 'full' ? untouched.length + blocks.length
+    : compare === 'remains' ? blocks.filter((block) => remainsOf(block) < block - base + blockSize).length : 0;
+  for (const [k, block] of untouched.entries()) {
+    say(`reading 0x${block.toString(16)} off the remote to compare, a block this write leaves as it is`);
+    const live = await readBlock(run, block);
+    step({ step: 'comparing', done: k + 1, total: compareTotal });
+    const intended = dump.subarray(block - base, block - base + blockSize);
+    const differs = firstDifference(live, intended);
+    if (differs !== undefined) {
+      throw new BackupNotCurrent(`the remote differs from ${dumpName} at `
+        + `0x${(block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the remote, `
+        + `0x${intended[differs]!.toString(16)} in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}: it was `
+        + 'changed since the record was taken or last written, and nothing was written.');
+    }
+  }
+
+  if (blocks.length === 0 && !dropOnly && !restartOnly) {
+    say('the config is byte identical to the dump: there is nothing to write');
+    return resultOf(run, 'nothing to write', blocks, 0);
+  }
+  // **The drop only control wants exactly this case**, and that is the point rather than a leniency: the
+  // control sends a command to a remote whose configuration is already the file, so a run with
+  // blocks to write would be measuring the drop and the write together, which is the confusion it
+  // exists to resolve. Everything below then loops over an empty plan and the dump comparison
+  // measures nothing, so the precondition that matters is the container read the branch performs.
+  if ((dropOnly || restartOnly) && blocks.length !== 0) {
+    throw new ConfigWriteRefusal(`${dropOnly ? '--drop-only' : '--restart-only'} wants a remote that already `
+      + `holds ${configPath}, and `
+      + `${blocks.length} block(s) differ from ${dumpName}. Write it first, or name the dump and `
+      + 'config that match what is on the device.');
+  }
+  const changedBytes = [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
+  say(`${changedBytes} byte(s) differ from ${dumpName}, in `
+    + `${blocks.length} block(s): ${blocks.map((b) => `0x${b.toString(16)}`).join(', ')}`);
+
+  for (const block of blocks) {
+    if (block % blockSize !== 0) throw new ConfigWriteRefusal(`0x${block.toString(16)} is not aligned`);
+    if (block < base) throw new ConfigWriteRefusal(`0x${block.toString(16)} is below the config region`);
+    if (block + blockSize > ceiling) {
+      throw new ConfigWriteRefusal(`0x${block.toString(16)} runs past the writable ceiling `
+        + `0x${ceiling.toString(16)}, below which the stored application firmware sits`);
+    }
+    if (block - base + blockSize > dump.length) {
+      throw new ConfigWriteRefusal(`block 0x${block.toString(16)} ${ConfigWriteRefusal.BACKUP_TOO_SHORT}, `
+        + `${dumpName}, so the bytes the erase would destroy are not known, and nothing was written`);
+    }
+  }
+
+  const flashSize = NOMINAL_FLASH_SIZE[architecture];
+  const plans = blocks.map((block) => {
+    const offset = block - base;
+    const transfers = transfersFor(block, blockSize);
+    return {
+      block,
+      offset,
+      intended: dump.subarray(offset, offset + blockSize),
+      content: target.slice(offset, offset + blockSize),
+      neighbours: flashSize === undefined ? [] : neighbourBlocks(block, blockSize, flashSize),
+      transfers,
+      packets: reportCount(transfers),
+    };
+  });
+
+  // **Read and compare every block before erasing any of them.** Not per block as it goes: a
+  // second block that turns out not to match the dump would be discovered with the first already
+  // rewritten, which is the one state this sequence must not create.
+  let interrupted = 0;
+  // Counted on from the blocks the adoption door compared above, none for a bench unit.
+  let compared = untouched.length;
+  for (const plan of compare === 'full' ? plans : []) {
+    say(`reading 0x${plan.block.toString(16)} off the remote to compare`);
+    const live = await readBlock(run, plan.block);
+    compared += 1;
+    step({ step: 'comparing', done: compared, total: compareTotal });
+    const differs = firstDifference(live, plan.intended);
+    // **A block an earlier run erased and did not finish writing is known content too**, which the
+    // failure message promised and this compare did not deliver until 3 September 2026:
+    // the first write that added a device timed out half way through its first block, and the
+    // rerun the message asked for refused, because the block matched neither the dump nor the
+    // file. Flash only clears bits and a report lands whole, so an interrupted write leaves every
+    // byte either what this file puts there or erased, and nothing else. That state is recognised
+    // byte by byte rather than as a prefix, since a byte the file wants at 0xff cannot say which.
+    //
+    // **A block that is entirely erased is the same case and was refused until 4 September 2026**,
+    // when a run failed between the erase and the first data report and left exactly that. The
+    // `some` clause was there to stop an all ones block being read as an interrupted write, on the
+    // reasoning that it says nothing about which file had been going in. That reasoning is wrong
+    // twice over: erased flash is the one state where **nothing** is at risk, since an erase
+    // destroys nothing that is not already gone, and refusing it is what turns a recoverable run
+    // into a restore from the lab. It is reported separately so the operator sees which it was.
+    const erasedWhole = live.every((byte) => byte === 0xff);
+    if (differs !== undefined
+        && live.every((byte, k) => byte === plan.content[k] || byte === 0xff)) {
+      interrupted += 1;
+      say(`0x${plan.block.toString(16)} holds ${erasedWhole ? 'erased flash, so an earlier run '
+        + 'erased it and wrote nothing' : 'an interrupted write of this file: this file\'s bytes '
+        + 'then erased flash'}, so what an erase would destroy is known`);
+      continue;
+    }
+    if (differs !== undefined) {
+      // Said before any block was erased, since every block is compared before the first erase, so nothing was
+      // written; the backup is the caller's, `dumpName` is its own name for it.
+      throw new BackupNotCurrent(`the remote differs from the backup it was given, ${dumpName}, at `
+        + `0x${(plan.block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the `
+        + `remote, 0x${plan.intended[differs]!.toString(16)} in the backup. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, `
+        + 'what an erase would destroy is not known, and nothing was written.');
+    }
+  }
+
+  // **The bytes no checksum covers**, on the fast path once the remote's identity matched the record's: of each
+  // block the write erases, the part past the configuration's end, which the remains of earlier configurations fill
+  // and which the remote's own flash journal may append to on the Harmony 600, 650 and 700, from the top of the part
+  // down to the configuration's end, `reference/architectures/harmony-600-650-700/memory.md`. Nothing the identity
+  // says vouches for those bytes, so each such part is read and compared as the full sequence compares a block; a
+  // block wholly inside the configuration is not read, since its bytes are what the identity vouches for.
+  for (const plan of compare === 'remains' ? plans : []) {
+    const from = remainsOf(plan.block);
+    if (from >= plan.offset + blockSize) continue;
+    say(`reading 0x${(base + from).toString(16)} to 0x${(plan.block + blockSize).toString(16)} off the remote to `
+      + 'compare, the part of a block this write erases that lies past the configuration');
+    const live = await readRange(run, base + from, plan.offset + blockSize - from);
+    compared += 1;
+    step({ step: 'comparing', done: compared, total: compareTotal });
+    const intended = dump.subarray(from, plan.offset + blockSize);
+    const differs = firstDifference(live, intended);
+    if (differs !== undefined) {
+      throw new BackupNotCurrent(`the remote differs from ${dumpName} at 0x${(base + from + differs).toString(16)}, `
+        + `past the configuration: 0x${live[differs]!.toString(16)} on the remote, 0x${intended[differs]!.toString(16)} `
+        + `in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, and nothing was written.`);
+    }
+  }
+
+  say(compare === 'none'
+    ? 'the blocks the write lands in were read off the remote just now, so what the erase would destroy is known'
+    : compare === 'remains'
+      ? `the configuration ${dumpName} holds is on the remote, by its identity, and so is every byte past it of a `
+        + 'block this write erases, so what the erase would destroy is known'
+      : interrupted === 0
+        ? `every block matches ${dumpName} byte for byte, so what the erase would destroy is known`
+        : `every block matches ${dumpName} byte for byte but ${interrupted} holding an interrupted `
+          + 'write of this file, so what the erase would destroy is known');
+
+  return { blocks, plans, changedBytes };
+
+}
+
+/**
+ * **The blocks the write lands in, read as the remote holds them**, on the fast path through an adoption record
+ * that was asked to write a remote that differs, `AdoptedConfigWrite.whenTheRemoteDiffers`; no backup. They reach
+ * as far as the new configuration or the one the remote holds, by its own header where that reads, whichever is
+ * longer, so every block either could erase is known, and past them nothing is erased. Returns the record's copy
+ * with those blocks in place, handed to `onDiffering` before anything is erased. `why` is the account's sentence
+ * for what was found.
+ */
+async function liveExtent(run: WriteRun, why: string): Promise<Uint8Array> {
+
+  const {
+    request,
+    say,
+    step,
+    dump,
+    wanted,
+    base,
+    blockSize,
+    productId,
+  } = run;
+
+  // What the remote's own configuration reaches, by its header, where it holds one that reads.
+  let held = 0;
+  try {
+    held = parseHeader(await readRange(run, base, HEADER_PROBE), profileFor(productId)).length;
+  } catch {
+    // No configuration that reads: the new configuration's own extent is what the write can erase.
+  }
+
+  const reach = Math.max(wanted.length, held);
+  const extent = Math.min(dump.length, Math.ceil(reach / blockSize) * blockSize);
+  say(`${why} The sync was asked to write it all the same, and takes no backup: the blocks it lands in, `
+    + `${extent} bytes from 0x${base.toString(16)}, are read off the remote so what lies past the new `
+    + 'configuration in them is written back as it is');
+
+  const pieces = extent / blockSize;
+  const live = Uint8Array.from(dump);
+  for (let k = 0; k < pieces; k += 1) {
+    live.set(await readBlock(run, base + k * blockSize), k * blockSize);
+    step({ step: 'comparing', done: k + 1, total: pieces });
+  }
+
+  // Handed over before anything is erased, so the caller can state what the remote holds once the write is whole;
+  // a throw stops the write here.
+  if ('adopted' in request) request.onDiffering?.(live);
+
+  return live;
+
+}
+
+/**
+ * Where the fast path found the remote differing from its record: the write stops with `RemoteDiffers`, nothing
+ * erased, unless the request asked to write it all the same, when it goes on from what the remote holds,
+ * `liveExtent`.
+ */
+async function differing(run: WriteRun, why: string): Promise<Uint8Array> {
+
+  const { request, say } = run;
+
+  const goOn = 'adopted' in request && request.whenTheRemoteDiffers === 'write';
+  if (!goOn) {
+    say(`${why} So the remote does not hold what its record says, and nothing was written`);
+    throw new RemoteDiffers(`${why} So the remote does not hold what its adoption record says, and nothing was written`);
+  }
+  return liveExtent(run, why);
+
+}
+
+/**
+ * **What the write erases, and the compare before it**: on the full sequence `planOn` with the full compare; on the
+ * fast path the few bytes that say which configuration the remote holds read first, and the plan's compare chosen by
+ * what they show. Where the remote differs from its record, `run.dump` becomes what `differing` read.
+ */
+async function planTheWrite(run: WriteRun): Promise<ConfigWriteResult | WritePlan> {
+
+  const {
+    say,
+    step,
+    adopted,
+    base,
+    fast,
+  } = run;
+
+  // **The fast path, through an adoption record only**, `AdoptedConfigWrite.checks`: whether the remote holds what the
+  // record says is read off the few bytes that say which configuration it holds, before any block is planned. Every
+  // other write, a bench unit's among them, plans with the full compare, as it always has.
+  let planned: ConfigWriteResult | WritePlan;
+  if (!fast) {
+    planned = await planOn(run, 'full', 0);
+  } else {
+
+    const known: ContentIdentity | { readonly none: string } = adopted?.unfinished === true
+      ? { none: 'a write through the record began and is not whole, and only the full compare recognises its blocks' }
+      : identityOf(run.dump);
+    let compare: 'full' | 'remains' | 'none' = 'full';
+
+    if ('none' in known) {
+      say(`the record's copy is not compared by its identity, since ${known.none}: every block is compared, as the `
+        + 'full sequence compares it');
+    } else {
+      compare = 'remains';
+      for (const [k, range] of known.ranges.entries()) {
+        const live = await readRange(run, base + range.start, range.end - range.start);
+        step({
+          step: 'comparing',
+          done: k + 1,
+          total: known.ranges.length,
+        });
+        const differs = firstDifference(live, run.dump.subarray(range.start, range.end));
+        if (differs !== undefined) {
+          const at = base + range.start + differs;
+          run.dump = await differing(run, `the remote's ${range.what} differs from the record's at 0x${at.toString(16)}: it `
+            + 'holds another configuration than the record says.');
+          compare = 'none';
+          break;
+        }
+      }
+    }
+
+    if (compare === 'remains' && !('none' in known)) {
+      const read = known.ranges.reduce((n, range) => n + range.end - range.start, 0);
+      say(`the configuration's ${known.ranges.map((range) => range.what).join(', ')} read off the remote are the `
+        + `record's, ${read} bytes, so it holds the configuration the record says: no block of it is read to compare`);
+    }
+
+    try {
+      planned = await planOn(run, compare, 'none' in known ? 0 : known.end);
+    } catch (error) {
+      if (!(error instanceof BackupNotCurrent) || compare === 'none') throw error;
+      run.dump = await differing(run, error.message);
+      planned = await planOn(run, 'none', 0);
+    }
+
+  }
+
+  return planned;
+
+}
+
+/**
+ * **Whether the reads around each erase are left out**, and the plan said in the account: the words naming the model,
+ * build and flash part an erase was shown to stay inside its block on, or undefined where every erase is measured
+ * against both neighbours.
+ */
+function eraseReadsLeftOut(run: WriteRun, plans: readonly BlockPlan[]): string | undefined {
+
+  const {
+    say,
+    fast,
+    blockSize,
+  } = run;
+  const { model, identity, unit } = run.identified;
+
+  // **The reads around each erase, by the table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`: on the fast
+  // path, a model on a build and a flash part a bench write has shown an erase stays inside its block on is written
+  // without them, and every other, and every write of the full sequence, measures each erase against both neighbours.
+  // The part is what the remote reports on the cable, never what its model is assumed to carry.
+  const pairs = model.eraseShownOn ?? [];
+  const shown = fast && pairs.some((pair) => pair.firmware === identity.firmware && pair.flash === identity.flash)
+    ? `the ${unit.model} on firmware ${identity.firmware} with flash part ${identity.flash}`
+    : undefined;
+  // A build shown on another part is said in the account, since that is the case the part was added to the table
+  // for: the reads stay, and a reader of the journal sees why.
+  if (fast && shown === undefined && pairs.some((pair) => pair.firmware === identity.firmware)) {
+    say(`an erase was shown to stay inside its block on firmware ${identity.firmware} with flash part `
+      + `${pairs.filter((pair) => pair.firmware === identity.firmware).map((pair) => pair.flash).join(' or ')} only, `
+      + `and this remote reports ${identity.flash}: every erase is measured against both neighbours`);
+  }
+
+  for (const plan of shown === undefined ? plans : []) {
+    if (plan.neighbours.length !== 2) {
+      say(`0x${plan.block.toString(16)}: only ${plan.neighbours.length} `
+        + 'neighbouring block(s) can be checked');
+    }
+  }
+  const totalPackets = plans.reduce((n, p) => n + p.packets, 0);
+  say(shown === undefined
+    ? `plan: per block, read the neighbours, erase 0x${blockSize.toString(16)} `
+      + `bytes, check the neighbours again, write it back and read it back. `
+      + `${plans.length} erase(s), ${totalPackets} reports in total`
+    : `plan: per block, erase 0x${blockSize.toString(16)} bytes, write it back and read it back; an erase stays `
+      + `inside its block on ${shown}, so no neighbour is read. ${plans.length} erase(s), ${totalPackets} `
+      + 'reports in total');
+
+  return shown;
+
+}
+
+/**
+ * **The commit begins**: the first write switch asked, a stop honoured for the last time, the stamped file handed to
+ * the caller, and the permission every command that changes the remote carries.
+ */
+function beginTheCommit(run: WriteRun, statedVersion: StatedVersion): WritePermission {
+
+  const {
+    request,
+    say,
+    stampedAt,
+    wanted,
+    configPath,
+    dump,
+  } = run;
+  const {
+    architecture,
+    versionBytes,
+    identityBlock,
+    permitted,
+  } = run.identified;
+  const stamped = stampedAt !== undefined;
+
+  assertFirstWriteAllowed();
+  // The one point a stop is honoured: every read and compare is done and nothing has changed the remote.
+  if (request.stop?.aborted === true) {
+    say('stopped as asked, before the first command that changes the remote: nothing was written');
+    throw new ConfigWriteStopped('stopped before anything was written');
+  }
+  // Saved before the first command that changes the remote, so that whatever happens next the caller
+  // holds the bytes the remote is being given, and a rerun can find them. The account says so.
+  if (stamped) {
+    request.saveStamped(wanted);
+    say(`saved the stamped configuration over ${configPath}`);
+  }
+  const permission = {
+    architecture,
+    configLength: dump.length,
+    // Measured, block by block, in the loop above. **On a drop only run there are no blocks
+    // and this is measured by something else**: the config is byte identical to the dump, checked
+    // above, and the branch below reads the whole container off the remote and compares it before
+    // sending anything. That is a stronger statement than the block loop makes, not a weaker one,
+    // and nothing is erased either way.
+    originalDumpVerified: true,
+    intendedVersion: statedVersion,
+    versionBlock: versionBytes,
+    identityBlock,
+    permittedUnit: permitted,
+  };
+
+  return permission;
+
+}
+
+/**
+ * **The drop only control**: the cache drop and nothing else, on a remote that already holds the file. What the drop
+ * is, and why a write sends it, is `dropTheCache`'s.
+ */
+async function dropOnly(
+  run: WriteRun,
+  permission: WritePermission,
+  planned: WritePlan,
+): Promise<ConfigWriteResult> {
+
+  const { say, remote } = run;
+  const { architecture } = run.identified;
+  const { blocks, changedBytes } = planned;
+
+  // The control's precondition, measured before anything is sent: the remote holds the file.
+  await containerMatchesTheFile(run);
+  say('--drop-only: sending the cache drop and nothing else. No erase, no write, no restart');
+  await remote.invalidateCachedRegions(permission);
+  // Section 250's clock experiment is a Harmony One's; on arch 14 the next erase consumes the drop's
+  // flag instead, section 282, and on arch 8 the remote runs on its built in configuration until it
+  // next starts, `tests/harmony_880_885/test_harmony_885_write_end.py`, so the advice differs per architecture.
+  say(architecture === 12
+    ? 'the drop is sent. The remote keeps running; its verdict byte is now clear. Read its '
+      + 'clock, pull the cable, plug it back in, and read the clock again: a running time that '
+      + 'starts over is a restart the drop caused with no write anywhere in the chain'
+    : architecture === 8
+      ? 'the drop is sent. The remote now looks everything up in its built in configuration, and '
+        + 'goes on doing so until it next starts; --restart-only or a battery pull ends it'
+      : 'the drop is sent. The remote keeps running with its verdict clear and a flag set that the '
+        + 'next erase consumes; a restart or a battery pull clears both');
+  return resultOf(run, 'dropped', blocks, changedBytes);
+
+}
+
+/** **The restart only control**: the restart and nothing else, on a remote that already holds the file. */
+async function restartOnly(
+  run: WriteRun,
+  permission: WritePermission,
+  planned: WritePlan,
+): Promise<ConfigWriteResult> {
+
+  const { say, remote } = run;
+  const { blocks, changedBytes } = planned;
+
+  await containerMatchesTheFile(run);
+  say('--restart-only: sending the restart and nothing else. No drop, no erase, no write');
+  await installStatusIsClear(run, 'before the restart');
+  await remote.resetDevice(permission);
+  run.resetSent = true;
+  say('the restart is sent. The remote leaves the bus and comes back on its own; '
+    + 'give it a few seconds before enumerating again');
+  return resultOf(run, 'restarted', blocks, changedBytes);
+
+}
+
+/**
+ * **The cache drop before the first erase**, or its control that leaves it out, with the moment before the first
+ * command that changes the remote told to the caller.
+ *
+ * **Step 2 of a working write, and ours did not have it**, sections 245 and 246. concordance
+ * drops the remote's cached region descriptors before it erases anything, "so that nothing will
+ * attempt to reference it while we're working" in its own words, and arch 12 executes its
+ * configuration in place out of the flash the next line is about to erase. It writes no flash and
+ * nothing persistent, so a run that fails after this point leaves no marker behind.
+ */
+async function dropTheCache(
+  run: WriteRun,
+  plans: readonly BlockPlan[],
+  permission: WritePermission,
+): Promise<void> {
+
+  const {
+    say,
+    step,
+    remote,
+    invalidate,
+    base,
+  } = run;
+  const { architecture } = run.identified;
+  const blocks = plans.map((plan) => plan.block);
+
+  // **On arch 14 the drop also arms the first erase after it**, section 282: that erase clears the
+  // flag wherever it is, and only an erase at exactly `0x030000` then updates a setting in the
+  // remote's settings store. This writes only the blocks that differ, in ascending order, so a run
+  // that leaves the first block alone spends the flag on another block and never touches the store.
+  step({ step: 'writing', done: 0, total: plans.length });
+  if (invalidate) {
+    say('dropping the cached region descriptors, so nothing references the config while it '
+      + 'changes, and so the remote re-checks what we write');
+    // **On arch 8 the drop is the whole of the protection while the blocks change**: the remote looks
+    // up the built in configuration from here until it restarts, so nothing it does reads a block this
+    // run is erasing. Said in the account so that a run which stops part way says what the remote is
+    // running on, which is the first thing an operator looking at its screen will want to know.
+    if (architecture === 8) {
+      // Worded after the review of 1.4: the built in configuration covers only until the next start, and a
+      // battery pull is a start, which checks whatever the region then holds.
+      say('arch 8: from the drop until the restart the remote runs on its built in configuration; a run '
+        + 'that stops part way leaves the region half written, and the next start, a battery pull included, '
+        + 'checks it, so do not unplug or pull the batteries, report the stop');
+    }
+    if (architecture === 14) {
+      say(blocks[0] === base
+        ? 'arch 14: the first erase is the configuration\'s first block, so the remote will also '
+          + 'look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282'
+        : `arch 14: the first erase is 0x${blocks[0]!.toString(16)}, not the configuration's first `
+          + 'block, so the drop\'s flag is spent there and the settings store is left alone, '
+          + 'section 282');
+    }
+    await remote.invalidateCachedRegions(permission);
+  } else {
+    say("--no-invalidate: the drop is deliberately not sent, which is section 250's control. "
+      + 'The remote is expected to keep its old verdict, check nothing, and show no screen');
+  }
+
+}
+
+/**
+ * **Each block erased, written and read back**, through `writeBlock`, which compares what it wrote; the reads around
+ * each erase left out only where `shown` names the pair an erase was shown to stay inside its block on.
+ */
+async function writeTheBlocks(
+  run: WriteRun,
+  plans: readonly BlockPlan[],
+  shown: string | undefined,
+  permission: WritePermission,
+): Promise<void> {
+
+  const {
+    request,
+    say,
+    step,
+    remote,
+    dump,
+    base,
+    blockSize,
+    dumpName,
+  } = run;
+  const onPastTheErase = request.onPastTheErase ?? ((): void => undefined);
+
+  let written = 0;
+  for (const plan of plans) {
+    await writeBlock({
+      remote,
+      permission,
+      block: plan.block,
+      blockSize,
+      content: plan.content,
+      neighbours: shown === undefined ? plan.neighbours : [],
+      ...(shown === undefined ? {} : { shownContained: shown }),
+      readBlock: (address) => readBlock(run, address),
+      log: say,
+      onPastTheErase,
+      coversBlock: (address) => address >= base && address - base + blockSize <= dump.length,
+      sourceName: dumpName,
+    });
+    written += 1;
+    step({ step: 'writing', done: written, total: plans.length });
+  }
+
+}
+
+/** **The whole configuration read back**, on the full sequence; the fast path's per block read backs stand for it. */
+async function readTheWholeBack(run: WriteRun): Promise<void> {
+
+  const { say, step, fast } = run;
+
+  // **The check the per block read backs cannot make**, on the full sequence. Each block verified the range it
+  // wrote; this reads the whole container off the remote and compares it with the file, so a block that was never
+  // written, or written in the wrong order, or a run of the config that fell between two blocks, all show up here
+  // and nowhere else.
+  //
+  // **The fast path reads back once, per block, and not the whole configuration again.** One read back stays
+  // always, `CLAUDE.md`'s rail: every write followed by a read of the same range and a byte comparison, a mismatch
+  // a failure, which is `writeBlock`'s compare of each block it wrote. Per block and not the whole at the end, for
+  // two reasons. It stops at the first block that reads back wrong, before the next is erased, where a read at the
+  // end finds it with every later block already erased and written. And it reads every byte the write put on the
+  // remote, a block's bytes past the configuration included, which a read of the configuration does not reach.
+  // What the whole read back adds to it is the blocks the write did not touch, which the fast path vouched for
+  // before the first erase, by the remote's identity or by reading them whole into its backup; what the identity
+  // leaves unseen is `AdoptedConfigWrite.checks`'s limit, which this read would find, after the write and as a
+  // configuration that does not read back as the file, and the fast path does not. The two steps are still
+  // reported, so a caller's phases are the same on both paths.
+  step({ step: 'verifying' });
+  if (fast) {
+    say('every block written read back byte for byte as written, so the configuration is not read back whole');
+  } else {
+    await containerMatchesTheFile(run);
+  }
+  step({ step: 'verified' });
+
+}
+
+/** **The restart**, or its control that leaves it out. */
+async function restartTheRemote(run: WriteRun, permission: WritePermission): Promise<void> {
+
+  const {
+    say,
+    step,
+    remote,
+    restart,
+  } = run;
+  const { architecture } = run.identified;
+
+  // **Step 7, and it is the last thing this does on purpose.** concordance ends a config
+  // write with a device reset and waits for the remote to come back, which is the battery pull
+  // this bench has performed by hand after every write, section 245. Nothing acknowledges a
+  // command that ends in a reset, so there is nothing to wait for here.
+  // **Measured on the first run that sent it, section 247: the close then succeeded.** This said
+  // the handle was finished and the close was expected to complain, and it is not: on macOS the
+  // handle survives the escape long enough to close cleanly, and the remote leaves the bus
+  // afterwards. The arm in the `finally` still catches the other case rather than assuming this one.
+  if (restart) {
+    // **Immediately before the restart, on the 885s**: the configuration is written and verified by now,
+    // so a refusal here leaves it in place and withholds only the command that would install firmware.
+    await installStatusIsClear(run, 'before the restart');
+    step({ step: 'restarting' });
+    say('restarting the remote, which is what a battery pull was doing by hand');
+    await remote.resetDevice(permission);
+    run.resetSent = true;
+    say('the restart is sent. The remote leaves the bus and comes back on its own; '
+      + 'give it a few seconds before enumerating again');
+    // **Only a start takes up a new configuration on arch 8**: the start check and the sizing of the
+    // state variables run at a start and at no other moment, so the restart is what makes the remote
+    // use what was just written, and it comes back through its bootloader.
+    if (architecture === 8) {
+      say('arch 8: the remote comes back through its bootloader and checks the new configuration at '
+        + 'its start, the only moment it does');
+    }
+  } else {
+    say('--no-restart: the restart is deliberately not sent, which is section 247\'s control. '
+      + 'The remote stays on the bus; a battery pull is the only other way to restart it');
+  }
+
+}
+
+/** **The close**, however the run ended, and what a close that complains means. */
+async function closeTheRemote(
+  request: ConfigWrite | AdoptedConfigWrite,
+  remote: HarmonyRemote,
+  resetSent: boolean,
+): Promise<void> {
+
+  const say = request.say;
+
+  try {
+    await remote.close();
+  } catch (error: unknown) {
+    // A close that complains after a reset is the device having already left the bus, which is a
+    // platform's business rather than a fault. Section 247 measured the opposite on macOS, so this
+    // is the arm for a platform where the handle dies immediately: it says what happened without
+    // calling it a failure, because reporting it as one would teach an operator to ignore the line
+    // when it is real.
+    if (resetSent) {
+      say('(the handle was already gone, which is what a restart does)');
+    } else {
+      request.warn?.(`(the device did not close cleanly: ${String(error)})`);
+    }
+  }
+
 }

@@ -13,6 +13,7 @@ import { characterMap, screenStrings } from '../screens/text.ts';
 import { activityNames } from './activities.ts';
 import { INFRARED_GROUP_SHIFT, SHORTEST_USEFUL_LABEL } from './common.ts';
 import { gridCellAt, type LabelGrid, labelGridOf } from './cornerlayout.ts';
+import { emptyDeviceSlots } from './devicekeys.ts';
 import { BEEP_OPCODE, ENTER_MODE, SEND_INFRARED } from './instructions.ts';
 import { pairLabelsToGroups } from './keys.ts';
 import { deviceVariables } from './statevariables.ts';
@@ -77,6 +78,10 @@ export interface Device {
  * The independent closure is that the ASCII label is **drawn**: for every device route one names, the
  * label turns up in the screen text as well, and those are two encodings of one string decoded by
  * unrelated code, base slot 0's bytes against base slot 7's glyph pixels.
+ *
+ * **An empty slot is no device.** A Harmony 300 or 350 configuration holds a group for every device key and press,
+ * eight on a 350, whether a device is on it or not, so a group with no code whose key selects no map of its own is left
+ * out, `emptyDeviceSlots` in `devicekeys.ts`. The devices kept keep their groups.
  */
 /**
  * Whether a device list row opens with the beeper, per architecture, in a table so that the reader names an
@@ -408,7 +413,16 @@ export function devices(c: Container): Device[] {
       });
     }
   }
-  return [...out, ...withoutInfrared];
+
+  // Where a configuration allocates a group per device key and press whether a device is on it, the Harmony 300's and
+  // 350's, a group with no code whose key selects no map of its own is an empty slot and no device, `emptyDeviceSlots`.
+  // Left out last, so the routes above saw the same groups they always did, and each device kept keeps its group, which
+  // is its key and press and what every caller finds it by; nothing is renumbered. Every other architecture keeps all.
+  const empty = emptyDeviceSlots(c);
+  const real = out.filter((device) => !empty.has(device.group));
+
+  return [...real, ...withoutInfrared];
+
 }
 
 /**

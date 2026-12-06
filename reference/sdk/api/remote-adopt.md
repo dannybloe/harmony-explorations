@@ -2,11 +2,113 @@
 
 <!-- introduction -->
 Adopting a user's own remote: its identity and its whole configuration read twice into a record the application keeps,
-a stored record read back, and whether a remote still holds what its record says. It reads only; a sync through the
-record is on [`@freeharmony-sdk/remote/write`](remote-write.md).
+a stored record read back, and whether a remote still holds what its record says; and the step before them, what is
+attached and the model each remote is, which opens nothing. It reads only; a sync through the record is on
+[`@freeharmony-sdk/remote/write`](remote-write.md).
 <!-- /introduction -->
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
+
+What is attached and the model each remote is, asked before anything is opened: every remote on the cable with its model, skin, firmware and opener, enumerating only; and the model of a skin or a document, the one `recipe.create` takes among it, with whether it is adopted and written through a record.
+
+### `listAttached`
+
+```ts
+async function listAttached(): Promise<ListedRemote[]>
+```
+
+**Every Harmony on the cable, without opening any**: per remote its model, its skin, its firmware where its product
+string states it, which opener opens it, and whether the SDK adopts and writes it. Over the three lists of the USB
+package that name a Harmony, the command protocol's, the file protocol's and the tunnelled family's, in that order;
+a remote waiting in its processor's bootloader is not listed, since that enumeration does not say it is a Harmony.
+
+Enumeration only: each list asks the operating system what is attached, and nothing here sends a remote a byte.
+Opening one is the caller's next step, with the opener named and the remote's path.
+
+Uses [`ListedRemote`](#listedremote).
+
+### `ListedRemote`
+
+```ts
+interface ListedRemote {
+  /** What enumeration reports of it, unchanged: the product id and path an opener is given among it. */
+  readonly found: FoundRemote;
+  /**
+   * The opener that opens it, given `{ path: found.path }`: `openHarmony` for the Harmony One, 600, 650, 665, 700 and
+   * the older remotes of the command protocol, `openFileBasedRemote` for the Harmony 300, 350 and Touch; undefined for
+   * a remote this library does not open, `message` saying why.
+   */
+  readonly opener: RemoteOpener | undefined;
+  /** The skin its descriptor states, `skinId` of its release, or undefined where it states none that reads. */
+  readonly skin: number | undefined;
+  /**
+   * The firmware its product string states, `firmwareStateOfProduct`: the mode it is in, and its version against the
+   * newest Logitech names. Undefined where the string states none. A version block read once the remote is open is the
+   * reading to prefer for a remote `openHarmony` opens.
+   */
+  readonly firmware: FirmwareState | undefined;
+  /** The model's own name, "Harmony One", where the skin names one; for a Harmony 300 before it is read too. */
+  readonly name: string | undefined;
+  /**
+   * The model, `remoteModel` of its skin, the model a document for it is made for among it, `recipeModel`; undefined
+   * where the skin names none the SDK states abilities for, or names the model and not its printing, `message`
+   * saying which.
+   */
+  readonly model: RemoteModel | undefined;
+  /**
+   * Whether the SDK adopts it and writes it through a record, by the skin it enumerates with, `adoptionAnswer`: there
+   * also where `model` is not, for a Harmony 300 adopted before its printing is known.
+   */
+  readonly adoption: AdoptionAnswer;
+  /** Why `opener` or `model` is missing, in a sentence for the person whose remote it is. */
+  readonly message?: string;
+}
+```
+
+One remote on the cable, as [`listAttached`](#listattached) finds it.
+
+Uses [`FoundRemote`](usb.md#foundremote), [`RemoteOpener`](#remoteopener), [`FirmwareState`](usb.md#firmwarestate-type), [`RemoteModel`](#remotemodel-type), [`AdoptionAnswer`](remote-write.md#adoptionanswer-type).
+
+### `RemoteModel` (type)
+
+```ts
+interface RemoteModel extends ModelCapabilities {
+  readonly adoption: AdoptionAnswer;
+}
+```
+
+A model as [`remoteModel`](#remotemodel) answers it: what the codec states of it, [`capabilitiesOf`](config.md#capabilitiesof), among it `recipeModel`, the model
+`recipe.create` takes, and `silhouette`, the drawing of its face; and `adoption`, whether the SDK adopts it and
+writes it through a record, and if not why, asked by the skin of `recipeModel`.
+
+Uses [`ModelCapabilities`](config.md#modelcapabilities), [`AdoptionAnswer`](remote-write.md#adoptionanswer-type).
+
+### `remoteModel`
+
+```ts
+function remoteModel(asked: ModelAsked): RemoteModel | undefined
+```
+
+**The model a remote is**, by the skin it reported, by a document, by a model's name with or without its skin, or by
+its key: the codec's answer, [`capabilitiesOf`](config.md#capabilitiesof), with whether the SDK adopts and writes it through a record. Undefined
+where the codec answers nothing, a skin or a name of no model the SDK states abilities for; a name and a skin of two
+different models are refused, [`ModelMismatchError`](config.md#modelmismatcherror).
+
+**A skin is taken as the printing it names.** Skin 78 is the Harmony 300's US printing, which nothing builds for,
+and is answered undefined; it is also the skin every Harmony 300 enumerates with, whatever its printing, which
+[`listAttached`](#listattached) knows and says, since there the skin came off the cable.
+
+Uses [`ModelAsked`](config.md#modelasked), [`RemoteModel`](#remotemodel-type).
+
+### `RemoteOpener`
+
+```ts
+type RemoteOpener =
+  | 'openHarmony'
+  | 'openFileBasedRemote';
+```
+
+Which function of `@freeharmony-sdk/usb` opens a remote: the command protocol's or the file protocol's.
 
 ## Adopting a remote
 
@@ -109,7 +211,9 @@ under, so it tells an application which picture of an address the remote had whe
 ### `adoptFileBasedRemote`
 
 ```ts
-async function adoptFileBasedRemote(transport: Transport): Promise<AdoptionRecord>
+async function adoptFileBasedRemote(
+  transport: Transport | ((path: string) => Promise<Uint8Array>),
+): Promise<AdoptionRecord>
 ```
 
 **Adopt a remote of the file based family**: a Harmony 300 or 350, through the transport [`openFileBasedRemote`](usb.md#openfilebasedremote)
@@ -121,6 +225,11 @@ Refuses with [`AdoptionError`](#adoptionerror): a remote that states another arc
 (`model-not-built`), the Harmony Touch among them, which no read adopts, [`adoptTouch`](remote-write.md#adopttouch); an identity of
 filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
 not a whole configuration once its end marker is put back is a [`ReadError`](remote.md#readerror).
+
+**In place of the transport it takes the read a pretend Harmony 300 or 350 gives**, [`pretendFileReader`](remote-write.md#pretendfilereader), so an
+application's adoption runs with nothing attached and its record is the one a sync through the pretend remote takes,
+[`AdoptedPretendRemote`](remote-write.md#adoptedpretendremote). The read is a function and a transport is not, which is how the two are told apart; either
+way the same three files are read by the same steps, so nothing about a remote on the cable changes.
 
 Uses [`Transport`](usb.md#transport), [`AdoptionRecord`](#adoptionrecord).
 

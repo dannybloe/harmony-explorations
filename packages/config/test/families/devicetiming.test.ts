@@ -370,13 +370,16 @@ test('a takeover finished for a Harmony 350 leaves unstated a key delay of a dev
 
   assert.equal(statedOf(finished).get('Denon')?.['interKeyDelay'], undefined);
   assert.equal(statedOf(finished).get('Plasma')?.['interKeyDelay'], 300);
-  // What the check still lists is the device keys a Harmony 650's devices never state, and no delay.
+  // A Harmony 650's devices state no device key, so each takes the first free one as it is added, `recipe.addDevice`,
+  // the short presses in place order and then the long ones; the check lists nothing, no delay among it.
+  const keys = finished.devices.map((one) => one.key);
+  const presses = ['short', 'long'].flatMap((press) => [0, 1, 2, 3].map((place) => ({ place, press })));
+  assert.deepEqual(keys, presses.slice(0, finished.devices.length));
   const errors = recipe
     .check(finished)
     .filter((one) => one.severity === 'error')
     .map((one) => one.message);
-  assert.equal(errors.length, json.devices.length);
-  assert.ok(errors.every((one) => one.endsWith('states no device key, which the Harmony 300 and 350 need for every device')), errors.join('\n'));
+  assert.deepEqual(errors, []);
 
 });
 

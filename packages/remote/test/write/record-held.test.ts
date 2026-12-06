@@ -17,7 +17,11 @@
  *   computer left and on another account, not the unit on another serial, unfinished where a read back is still
  *   queued, asking the remote `getconfighash` and the provisioning read and nothing else; and refused before anything
  *   is opened without the switches its request rail needs;
- * * **a pretend remote** answers from what it says of itself: its model and unit, and `PretendOptions.differs`.
+ * * **a pretend remote** answers by the same reads, over what it holds: adopted, a pretend Harmony One, Harmony 350 and
+ *   Harmony Touch each holds what its record says; told it differs, `PretendOptions.differs`, it differs; another unit
+ *   or another model is not the unit; a record stating a write not yet whole is unfinished; and after a committed sync
+ *   of another document to it, through no record, each differs from the record it was adopted with, which is the
+ *   control that it compares what it holds and not what it was told.
  *
  * **What is not claimed.** Anything about a remote: the stand ins are this repository's, and a bench unit checked
  * through this call is the bench's to show. The Touch runs in a child with the two request switches and no other,
@@ -25,10 +29,11 @@
  * check reads only.
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildFromRecipe, parse } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, parse, recipe } from '@freeharmony-sdk/config/node';
 import { TRAILER_CHECKSUM_OFFSET } from '@freeharmony-sdk/config/internal';
 import type { FoundRemote } from '@freeharmony-sdk/usb';
 import { RailError } from '@freeharmony-sdk/usb';
@@ -47,9 +52,16 @@ import {
 } from '../../src/adopt.ts';
 import { recordAfterWrite } from '../../src/adoption.ts';
 import { profileFor } from '../../src/index.ts';
-import { pretendRemote } from '../../src/write.ts';
+import {
+  adoptTouch,
+  pretendFileReader,
+  pretendReader,
+  pretendRemote,
+  syncDocument,
+} from '../../src/write.ts';
 import { FIRST_TAGS, runChainsCommitted, type StepRun } from './adopt-touch-run.ts';
 import { FakeClassicRemote, identityFor } from './fake-classic-remote.ts';
+import { ACCOUNT } from './sync-attached-touch-run.ts';
 import { BUILT_AT, HELD_AT, SYNC_MODELS, emptySetup } from './sync-attached-run.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -410,23 +422,68 @@ test('without the switches its request rail needs a Harmony Touch is refused bef
 // A pretend remote
 // ---------------------------------------------------------------------------------------------------
 
-test('a pretend remote answers from what it says of itself: holds, differs where it is told to, and another model or unit is not the unit', async () => {
-  const flash = await adoptedOneRecord();
+test('a pretend remote answers by the same reads over what it holds: holds once adopted, differs where told to or once another document was synced to it, and another model or unit is not the unit', async () => {
+
   const one = { name: 'Harmony One', skin: 54 } as const;
-  const holds = await holdsWhatItsRecordSays(pretendRemote({ model: one, identity: identityFor(1) }), flash);
-  assert.equal(holds.answer, 'holds');
-  const differs = await holdsWhatItsRecordSays(pretendRemote({ model: one, identity: identityFor(1), differs: true }), flash);
-  assert.equal(differs.answer, 'differs');
-  const unit = await holdsWhatItsRecordSays(pretendRemote({ model: one, identity: identityFor(2) }), flash);
-  assert.equal(unit.answer, 'not-the-unit');
-  const model = await holdsWhatItsRecordSays(pretendRemote({ model: { name: 'Harmony 650' }, identity: identityFor(1) }), flash);
-  assert.equal(model.answer, 'not-the-unit');
-  const unfinished = await holdsWhatItsRecordSays(pretendRemote({ model: one, identity: identityFor(1) }), { ...flash, builtAt: BUILT_AT });
+  const h350 = { name: 'Harmony 350' } as const;
+  const touchModel = { name: 'Harmony Touch' } as const;
+
+  // Each adopted as an application adopts it, through the readers a pretend remote gives.
+  const pretendOne = pretendRemote({ model: one, holds: recipe.create(one), identity: identityFor(1) });
+  const { reader, profile } = pretendReader(pretendOne);
+  const oneRecord = await adoptRemote(reader, profile);
+  const pretend350 = pretendRemote({ model: h350, holds: recipe.create(h350), identity: identityFor(3) });
+  const fileRecord = await adoptFileBasedRemote(pretendFileReader(pretend350));
+  const pretendTouch = pretendRemote({ model: touchModel, identity: identityFor(4) });
+  const touchRecord = (await adoptTouch(pretendTouch)).record!;
+
+  for (const [name, remote, record] of [
+    ['Harmony One', pretendOne, oneRecord],
+    ['Harmony 350', pretend350, fileRecord],
+    ['Harmony Touch', pretendTouch, touchRecord],
+  ] as const) {
+    assert.equal((await holdsWhatItsRecordSays(remote, record)).answer, 'holds', name);
+  }
+
+  // Told it differs, on the same configuration, and another unit or another model on the same record.
+  const toldOne = pretendRemote({ model: one, holds: recipe.create(one), identity: identityFor(1), differs: true });
+  assert.equal((await holdsWhatItsRecordSays(toldOne, oneRecord)).answer, 'differs');
+  const otherOne = pretendRemote({ model: one, holds: recipe.create(one), identity: identityFor(2) });
+  assert.equal((await holdsWhatItsRecordSays(otherOne, oneRecord)).answer, 'not-the-unit');
+  const a650 = pretendRemote({ model: { name: 'Harmony 650' }, identity: identityFor(1) });
+  assert.equal((await holdsWhatItsRecordSays(a650, oneRecord)).answer, 'not-the-unit');
+  const otherTouch = pretendRemote({ model: touchModel, identity: identityFor(5) });
+  assert.equal((await holdsWhatItsRecordSays(otherTouch, touchRecord)).answer, 'not-the-unit');
+  const unfinished = await holdsWhatItsRecordSays(pretendOne, { ...oneRecord, builtAt: BUILT_AT });
   assert.equal(unfinished.answer, 'unfinished');
-  // A pretend Touch has no serial of its own, so its unit is not compared: its record's is a made up one.
-  const touchRecord = touch[0]![0]!.record!;
-  const pretendTouch = await holdsWhatItsRecordSays(pretendRemote({ model: { name: 'Harmony Touch' } }), touchRecord);
-  assert.equal(pretendTouch.answer, 'holds');
+
+  // A committed sync of another document, through no record, and each remote holds something else than its record:
+  // the same empty setup built at another moment, and for the Touch its reference setup, which carries its devices.
+  const touchSetup = new URL('../../../config/test/references/touch-test.json', import.meta.url);
+
+  for (const [name, remote, record, document] of [
+    ['Harmony One', pretendOne, oneRecord, recipe.create(one)],
+    ['Harmony 350', pretend350, fileRecord, recipe.create(h350)],
+    ['Harmony Touch', pretendTouch, touchRecord, recipe.open(JSON.parse(readFileSync(touchSetup, 'utf8')))],
+  ] as const) {
+
+    const outcome = await syncDocument({
+      document,
+      remote,
+      sources: {
+        builtAt: BUILT_AT,
+        // The made up account's type is wider than the build's, as every test that hands it on says.
+        account: ACCOUNT as never,
+      },
+      commit: true,
+      onEvent: () => undefined,
+      journal: () => undefined,
+    });
+
+    assert.equal(outcome.result, 'written', `${name}: ${outcome.message}`);
+    assert.equal((await holdsWhatItsRecordSays(remote, record)).answer, 'differs', name);
+  }
+
 });
 
 /** A Harmony One's record, adopted off a stand in holding its empty setup. */

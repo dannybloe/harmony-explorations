@@ -250,20 +250,6 @@ function statedSha256(directory: string, file: string): string | undefined
 
 The SHA-256 a folder's `SHA256SUMS` file states for one of its files, or undefined.
 
-## Resources
-
-The resources as Node supplies them, supplied as this module loads.
-
-### `NODE_RESOURCES`
-
-```ts
-const NODE_RESOURCES: CodecResources
-```
-
-The five resources from this checkout and Node.
-
-Uses [`CodecResources`](config.md#codecresources).
-
 ## The main entry whole
 
 Its names are its own explicit list, [`index.ts`](../../../packages/config/src/index.ts), so this adds none by default.

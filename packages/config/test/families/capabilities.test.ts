@@ -43,42 +43,66 @@ const EVERY_VALUE = { copies: COUNT, holdMs: TIME, heldDelayMs: TIME, heldPaceMs
 const NO_SCREEN_VALUES = { copies: COUNT, heldDelayMs: TIME, heldPaceMs: TIME };
 const TOUCH_VALUES = { holdMs: { least: 0 } };
 
+/**
+ * The device keys of a model that has none, R39 impossible: an empty list, so "none" is an answer in the same field
+ * the Harmony 300 and 350 answer in. The 785, the Elite and the Hub, whose R39 is not known, leave the field out.
+ */
+const NONE: NonNullable<ModelProperties['deviceKeys']> = [];
+
+/**
+ * The Harmony 300's and 350's four device keys, top left, top right, bottom left and bottom right, each with a short
+ * and a long press, by the drawing's words for the printing: the European 300's, skin 79, and the 350's, skin 104.
+ * The words are the ones `packages/silhouettes` draws at the four keys, held there by its own test.
+ */
+function deviceKeysNamed(words: readonly string[]): NonNullable<ModelProperties['deviceKeys']> {
+
+  const places = ['top left', 'top right', 'bottom left', 'bottom right'];
+
+  return places.map((name, place) => ({
+    place,
+    name,
+    key: words[place]!,
+    presses: ['short', 'long'],
+  }));
+
+}
+
 /** Every bench model's properties, exactly. */
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
     architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 176, height: 220 }, touch: true, longPress: false, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
     architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   'harmony-700': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
   'harmony-525': {
-    architecture: 9, maxDevices: 12, panel: 'monochrome', screen: { width: 96, height: 64 }, touch: false, longPress: false,
+    architecture: 9, maxDevices: 12, panel: 'monochrome', screen: { width: 96, height: 64 }, touch: false, longPress: false, deviceKeys: NONE,
     references: [],
   },
   // No family serves the Harmony 515 either, and its record holds no favourite channel buttons.
   'harmony-515': {
-    architecture: 9, maxDevices: 5, panel: 'monochrome', screen: { width: 96, height: 64 }, touch: false, longPress: false,
+    architecture: 9, maxDevices: 5, panel: 'monochrome', screen: { width: 96, height: 64 }, touch: false, longPress: false, deviceKeys: NONE,
     references: [],
   },
   'harmony-885': {
     architecture: 8, maxDevices: 15, family: { name: 'the Harmony 880 and 885', kind: 'compiled' }, favourites: 16, panel: 'colour',
-    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], commandTuning: {}, references: [],
+    screen: { width: 128, height: 160 }, touch: false, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: {}, references: [],
   },
   // The 885's family by the model table's architecture, and its own limits from the table's row for skin 45.
   'harmony-785': {
@@ -88,15 +112,17 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   // No model record: no architecture, device limit or favourites here, by design.
   'harmony-300': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: false, activitiesAtMost: 1, activityKeys: ['Watch TV'],
+    deviceKeys: deviceKeysNamed(['Tv', 'CableSat', 'Dvd', 'VcrAux']),
     commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
   },
   'harmony-350': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: true, activitiesAtMost: 1, activityKeys: ['Watch TV'],
+    deviceKeys: deviceKeysNamed(['TvMedia', 'CablePc', 'AvrGame', 'DvdMusic']),
     commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
   },
   'harmony-touch': {
     family: { name: 'the Harmony Touch', kind: 'document' }, favourites: 50, screen: { width: 240, height: 320 }, touch: true,
-    longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 },
+    longPress: true, deviceKeys: NONE, textOnBackground: { colour: 'white', leastContrast: 4.5 },
     // The firmware's languages in Latin letters, English first, Russian not among them: `touch-language.test.ts`.
     languages: ['en', 'da', 'de', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sv'],
     commandTuning: TOUCH_VALUES, references: ['reference/remotes/harmony-touch/display.md'],

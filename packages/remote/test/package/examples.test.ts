@@ -19,7 +19,10 @@
  * it would open a remote. It is typechecked with the rest, and called here with a pretend remote in place of the
  * cable, the same function an application calls. So is the adoption of one, `examples/adopt-attached.ts`, and of a
  * Harmony Touch, `examples/adopt-touch.ts`, which is a write and is called here without the switches, so its refusal
- * before anything is opened is what is run; the run that acts is `test/write/adopt-touch.test.ts`'s.
+ * before anything is opened is what is run; the run that acts is `test/write/adopt-touch.test.ts`'s. And so is the
+ * document made for the remote on the cable, `examples/attached.ts`, called with a pretend list in place of
+ * `listAttached`, which would list the real bus; `test/read/attached.test.ts` runs `listAttached` itself over a
+ * pretend bus.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +34,7 @@ import { promisify } from 'node:util';
 const EXAMPLES = new URL('../../examples/', import.meta.url);
 
 /** The modules the examples share, imported by them and not programs of their own. */
-const SHARED = ['adopt-attached.ts', 'adopt-touch.ts', 'library.ts', 'read-attached.ts'];
+const SHARED = ['adopt-attached.ts', 'adopt-touch.ts', 'attached.ts', 'library.ts', 'read-attached.ts'];
 
 const programs = readdirSync(EXAMPLES).filter((name) => name.endsWith('.ts') && !SHARED.includes(name)).sort();
 
@@ -48,7 +51,9 @@ test('the examples are the ones the guide is written around, so one added or dro
     'first.ts',
     'imports.ts',
     'keys.ts',
+    'learn.ts',
     'live-settings.ts',
+    'model.ts',
     'read.ts',
     'saved-delays.ts',
     'subscreens.ts',
@@ -137,4 +142,18 @@ test('the adoption of a Harmony Touch is refused without the switches before any
   const damaged = stored.replace(/"sha256":"(.)/, (_whole, first: string) => `"sha256":"${first === 'a' ? 'b' : 'a'}`);
   assert.notEqual(damaged, stored);
   assert.throws(() => adoptedTouch(found, damaged, () => '', () => {}), /digest|SHA|differ|record/i);
+});
+
+test('the document for the remote on the cable is made for the model its listing answers, and a remote with none says why', async () => {
+  const { documentForAttached } = await import('../../examples/attached.ts');
+  const { remoteModel } = await import('@freeharmony-sdk/remote/adopt');
+  const found = { vendorId: 0x046d, productId: 0xc122, path: 'pretend:650', product: 'Harmony Remote 0-0.4.0', manufacturer: 'Harmony Remote', release: 0x1074 };
+  const model = remoteModel(74)!;
+  const listed = { found, opener: 'openHarmony' as const, skin: 74, firmware: undefined, name: model.name, model, adoption: model.adoption };
+  const { document } = await documentForAttached(async () => [listed]);
+  assert.deepEqual(document.model, { name: 'Harmony 650 EMEA', skin: 74 });
+  // A Harmony 300 before it is adopted has no model, and the sentence it is listed with is what is thrown.
+  const h300 = { ...listed, found: { ...found, productId: 0xc124, release: 0x1078 }, opener: 'openFileBasedRemote' as const, skin: 78, name: 'Harmony 300', model: undefined, message: 'a Harmony 300 says which of its printings it is only once it is read' };
+  await assert.rejects(documentForAttached(async () => [h300]), /only once it is read/);
+  await assert.rejects(documentForAttached(async () => []), /0 remotes are attached/);
 });

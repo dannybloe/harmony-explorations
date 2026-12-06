@@ -64,11 +64,12 @@ export interface HardKey {
  * symbols are read off the Harmony 650's own PlayStation 3, a user configuration rather than a catalogue
  * compile.
  *
- * **The power commands of a device made of learned codes** carry the names Logitech's client gives them, with a space,
- * `Power Toggle`, `Power On` and `Power Off` (`reference/logitech/clients.md`), where the catalogue's carry none. They
- * are the same three commands, so they take the catalogue's power commands' place, first; without them here the
- * learned power toggle sorted among the rest, after the inputs. That place is ours: no compile of a device made of
- * learned codes has been read for it.
+ * **The power commands under the names Logitech's client gives them**, with a space, `Power Toggle`, `Power On` and
+ * `Power Off` (`reference/logitech/clients.md`), where the catalogue's carry none. `recipe.learnedDevice` names them as
+ * the catalogue does, but a person may name a command of their own either way, and a document written before it did
+ * holds the client's names. They are the same three commands, so they take the catalogue's power commands' place,
+ * first; without them here a power toggle so named sorted among the rest, after the inputs. That place is ours: no
+ * compile of a device made of learned codes has been read for it.
  */
 export const SCREEN_FIRST: readonly string[] = [
   'PowerToggle', 'PowerOn', 'PowerOff', 'Power Toggle', 'Power On', 'Power Off', 'Teletext', 'List', 'Home', 'Eject', 'Subtitle', 'Aspect',

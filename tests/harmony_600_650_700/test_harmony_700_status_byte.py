@@ -207,7 +207,7 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
     def test_the_configuration_writer_names_only_builds_whose_drop_and_restart_are_read(self):
         text = (ROOT / 'packages/remote/src/writeconfig.ts').read_text(encoding='utf-8')
         named = set()
-        for builds in re.findall(r"architecture: 14, sequenceReadOn: \[([^\]]*)\]", text):
+        for builds in re.findall(r"architecture: 14,\s*sequenceReadOn: \[([^\]]*)\]", text):
             named |= set(re.findall(r"'([0-9.]+)'", builds))
         self.assertLessEqual(named, set(cache_drop.BUILDS))
         self.assertLessEqual(named, RESTART_READ)
@@ -216,7 +216,7 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
         self.assertEqual(named, {'0.2', '2.8', '0.5', '0.4', '2.5'})
         self.assertIn('2.5', set(cache_drop.BUILDS) & RESTART_READ)
         self.assertIn('0.5', set(cache_drop.BUILDS) & RESTART_READ)
-        self.assertIn("'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] }", text)
+        self.assertRegex(text, r"'Harmony 665': \{\s*architecture: 14,\s*sequenceReadOn: \['0\.5'\]")
 
     def test_the_status_byte_list_is_the_builds_whose_handler_is_read_here(self):
         listed = ts_builds('packages/usb/src/rails.ts',

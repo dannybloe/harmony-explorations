@@ -273,8 +273,15 @@ function asciiBytes(line: string): Uint8Array {
   return Uint8Array.from(line, (c) => c.charCodeAt(0));
 }
 
-/** The line cut into data packets of 62 and the packets into chunks of the template's size. */
-function chunksOf(bytes: Uint8Array, shape: TouchRequestShape): Uint8Array[][] {
+/**
+ * The line cut into data packets of 62 and the packets into chunks of the template's size.
+ *
+ * Exported for the tests that hold a kept run against the session: how many write commands a line went out in is
+ * this function's answer for the line's bytes, so a run's record of its chunks is held to the code that cuts them
+ * rather than to a figure divided out by hand. Cutting bytes sends nothing; the only way onto the cable is still
+ * `request`, which asks the rail first.
+ */
+export function chunksOf(bytes: Uint8Array, shape: TouchRequestShape): Uint8Array[][] {
   const payloads: Uint8Array[] = [];
   for (let at = 0; at < bytes.length; at += DATA_PACKET_PAYLOAD) {
     payloads.push(bytes.subarray(at, Math.min(bytes.length, at + DATA_PACKET_PAYLOAD)));

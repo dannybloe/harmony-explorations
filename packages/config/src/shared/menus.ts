@@ -309,8 +309,9 @@ export function deviceListMenus(
  * section 293. Arch 14's paging is the counter alone and is `paginateFourSlot`, section 312; the two
  * share their text edits through `pageTexts`.
  *
- * **One step shared by both menus that grow pages**, the device list's `composeMenuPage` and the
- * activity menu's `composeActivityMenuPage`, which is decision 17's rule: builders stay separate and
+ * **One step for the menus that grow pages**, the activity menu's `composeActivityMenuPage` and, until the device
+ * lists came to be built whole, section 424, the device list's own page builder, which is decision 17's rule:
+ * builders stay separate and
  * what they share is a step. It exists because each of the three is a way to produce a screen the
  * remote accepts and mishandles, and two of them happened:
  *
@@ -320,8 +321,8 @@ export function deviceListMenus(
  *   page **list** menu binds them to the null instruction, but 67 other one page screens run a list
  *   there, so a binding that does something is refused rather than cut.
  * * **The total.** The header states it, so a page added without restating it leaves "2 pages" on a
- *   screen of three. `composeMenuPage` did exactly that to nine device lists on the spare Harmony One,
- *   which this step now restates.
+ *   screen of three. The device list's page builder did exactly that to nine device lists on the spare Harmony
+ *   One, which this step now restates.
  * * **The numbers.** A one page screen draws no counter at all, so its first page gains one, and a
  *   page composed from a one page screen's last page has none to copy.
  *
@@ -404,8 +405,8 @@ export function pageTexts(start: Container, menu: number): PageTexts {
   ): void => {
     const glyphs = textGlyphs(state.current, one);
     if (glyphs !== undefined && decode(glyphs, map) === want) {
-      // Right text, and a right aligned one also has to sit right: `composeMenuPage` draws a new
-      // page's number at x 13, which is right for 1 to 9 except a 4 and wrong for 10 and up. The x
+      // Right text, and a right aligned one also has to sit right: a page builder draws a new page's
+      // number at x 13, `MENU_COUNTER_XY`, which is right for 1 to 9 except a 4 and wrong for 10 and up. The x
       // is the instruction's own operand, so moving it touches no borrower's glyphs.
       if (endsAt === undefined || font === undefined) return;
       const at = endsAt - width(font, want);

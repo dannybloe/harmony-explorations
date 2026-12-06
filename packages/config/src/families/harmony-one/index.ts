@@ -3,20 +3,10 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import type { Recipe } from '../../recipe/recipe.ts';
 import { RECORD_SENDING_RANGES } from '../../shared/infrared.ts';
 import { inTheDocumentsLanguage } from '../../shared/language.ts';
 import { oneLanguages } from './words.ts';
-import {
-  activityStepRefusals,
-  commandSendingRefusals,
-  alwaysSentInputRefusals,
-  devicePowerRefusals,
-  deviceTimingRefusals,
-  screenFamilyRefusals,
-  sequenceRefusals,
-} from '../../shared/setup.ts';
+import { listedRefusals } from '../../shared/screenrefusals.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -34,7 +24,7 @@ import { withOneComposedBuilders } from './builders.ts';
 import { oneActivityRowName, withOneActivityMenuRow } from './activitymenu.ts';
 import { withOneActivityDeviceList } from './devicelists.ts';
 import { oneMenuMarkerWriter } from './menus.ts';
-import { oneDrawing, oneFromRecipe, oneLetterJudgement, oneNameRefusal, oneScreenLabelJudgement } from './fromrecipe.ts';
+import { ONE_REFUSAL_STEPS, oneFromRecipe, oneNameRefusal } from './fromrecipe.ts';
 import { ONE_RECIPE_KEYS } from './recipekeys.ts';
 import { ONE_MAPS } from './recipemaps.ts';
 
@@ -136,28 +126,9 @@ export const ONE: Family<OneChoices> = {
   // Where our record is written, decision 48.
   recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: inTheDocumentsLanguage(oneNameRefusal),
-  buildRefusals: inTheDocumentsLanguage((recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined) => [
-    // The texts the screens draw counted by the catalogue the build composes from and the One's hard keys.
-    ...screenFamilyRefusals(recipe, oneDrawing(catalogue)),
-    // Two letters of the texts the screens draw that every font draws alike, as `oneFromRecipe` refuses them.
-    ...oneLetterJudgement(recipe, skin, catalogue),
-    // A screen entry's label the activity's screen cannot draw, as `oneFromRecipe` refuses it.
-    ...oneScreenLabelJudgement(recipe, skin, catalogue),
-    // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
-    // them, `oneFromRecipe`.
-    ...sequenceRefusals(recipe, ONE_SENDS),
-    // An activity's extra step pausing too long, and its steps too many for the action queue, as `oneFromRecipe`
-    // refuses them.
-    ...activityStepRefusals(recipe, { sends: ONE_SENDS, activityStart: ONE_START }),
-    // How a command is sent, a value the composer cannot build on the command's code, as `oneFromRecipe` refuses it.
-    ...commandSendingRefusals(recipe, catalogue, { buildsSending: ONE_SENDING, sends: ONE_SENDS }),
-    // A device's power the composer does not take, as `oneFromRecipe` refuses it.
-    // A device's delay or repeat count past what the family takes, as `oneFromRecipe` refuses it.
-    ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: ONE_TIMING }),
-    ...devicePowerRefusals(recipe, catalogue),
-    // An input sent every time that cannot be, as `oneFromRecipe` refuses it.
-    ...alwaysSentInputRefusals(recipe, catalogue),
-  ]),
+  // The steps the build from a document refuses by, every refusal of each in the build's order, so the first a build
+  // throws is the first the check lists, `ONE_REFUSAL_STEPS`.
+  buildRefusals: inTheDocumentsLanguage(listedRefusals(ONE_REFUSAL_STEPS)),
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.
   readChoices: (recipe) => oneRecipeChoices(

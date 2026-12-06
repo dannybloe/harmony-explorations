@@ -79,10 +79,17 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
 // The Node entry, for what the core asks its loader for.
-import '@freeharmony-sdk/config/node';
+import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
-import { list, written } from '@freeharmony-sdk/testkit/touch-recording';
+import {
+  answersOfRule,
+  list,
+  ruleOfRun,
+  written,
+} from '@freeharmony-sdk/testkit/touch-recording';
+import { prepareSet } from '@freeharmony-sdk/remote/write';
+import { answerOf } from '@freeharmony-sdk/remote/internal';
 
 import { CodeBook, sameFrame } from '../../src/irmonitor.ts';
 import { BenchTouchEngine, TIMING } from '../../src/touchbench.ts';
@@ -113,6 +120,11 @@ const LOG = 'tuned_and_help_monitor_log';
 
 /** The two syncs, by the prefix of their names in the lab. */
 const SYNCS = ['touch_hold', 'touch_favourites_back'] as const;
+/** The set each of the two syncs delivered, which the answerer's rule answers its lists with. */
+const SET_OF_SYNC: Readonly<Record<typeof SYNCS[number], string>> = {
+  touch_hold: SET,
+  touch_favourites_back: BACK_SET,
+};
 
 const BLU_RAY = 'Blu-ray';
 
@@ -272,6 +284,15 @@ test('the first document is the one before with the Blu-ray\'s PowerOff held two
     assert.deepEqual(before['favourites'], [{ device: 'LG TV', channels: [] }]);
     assert.equal('favourites' in back, false);
 
+    // The same hold and favourites as the setup's reader opens the documents, the reader every build starts from.
+    const opened = recipe.open(document);
+    const held = opened.devices.find((one) => one.name === BLU_RAY)?.commands?.['PowerOff']?.sending?.holdMs;
+
+    assert.deepEqual(
+      [held, opened.favourites, recipe.open(before).favourites, recipe.open(back).favourites],
+      [2000, document['favourites'], before['favourites'], undefined],
+    );
+
   });
 
 test('the first set holds the Blu-ray\'s power off held 2000 ms, its page without PowerOff and the features run\'s favourites; the second is the set before with the remote\'s own favourites',
@@ -319,6 +340,7 @@ test('the first set holds the Blu-ray\'s power off held 2000 ms, its page withou
 
 test('each sync read the power source as usb, handed nothing up, answered the device list and the key maps 200 and the rest 304, finished and was written; the favourites 200, 200, 304 and then 200 three times',
   lab.skipUnless(...SYNCS.flatMap((prefix) => [
+    SET_OF_SYNC[prefix],
     `${prefix}_journal`,
     `${prefix}_sync_outcome`,
     `${prefix}_sync_list_1`,
@@ -349,6 +371,10 @@ test('each sync read the power source as usb, handed nothing up, answered the de
       // The six documents asked for with the tags the remote holds, and answered.
       const asked = list(`${prefix}_sync_list_1`);
       const answered = written(`${prefix}_sync_answers_1`);
+
+      // Each answer the one the answerer's own rule, `answerOf`, gives its request with the sync's set through the
+      // gate; the statuses below are the second end, in this file's words.
+      assert.deepEqual(answered, answersOfRule(asked, ruleOfRun(SET_OF_SYNC[prefix], prepareSet, answerOf), prefix), prefix);
 
       assert.deepEqual(asked.map((one) => [one.verb, placeOf(one.uri), 'etag' in one]), documents.map((one) => ['get', one, true]), prefix);
       assert.deepEqual(answered.map((one) => [placeOf(one.uri), one.statusCode]), [

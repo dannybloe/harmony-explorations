@@ -5,8 +5,8 @@
  * same values, so a reading of the source that missed a name fails here.
  *
  * An application reads a configuration off a remote through this entry; the reader module whole is `./read`,
- * adopting a user's own remote is `./adopt`, filing a read in the lab is `./file`, and writing one to a remote is
- * `./write`.
+ * adopting a user's own remote is `./adopt`, filing a read in the lab is `./file`, writing one to a remote is
+ * `./write`, and the Touch answerer's inner steps this repository's tests hold kept runs against are `./internal`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,11 +32,12 @@ const TYPES = [
 const ADOPT = new URL('../../src/adopt.ts', import.meta.url);
 const ADOPT_VALUES = [
   'ADOPTABLE_MODELS', 'ADOPTION_RECORD_KIND', 'ADOPTION_RECORD_VERSION', 'AdoptionError', 'adoptFileBasedRemote',
-  'adoptRemote', 'holdsWhatItsRecordSays', 'leftOutOfBackup', 'readAdoptionRecord',
+  'adoptRemote', 'holdsWhatItsRecordSays', 'leftOutOfBackup', 'listAttached', 'readAdoptionRecord', 'remoteModel',
 ];
 const ADOPT_TYPES = [
   'AdoptedContent', 'AdoptedDocument', 'AdoptedPicture', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord',
-  'AttachedToCheck', 'CheckableRemote', 'LeftOutOfBackup', 'RecordCheckOptions', 'RecordHeld', 'RecordHeldAnswer',
+  'AttachedToCheck', 'CheckableRemote', 'LeftOutOfBackup', 'ListedRemote', 'RecordCheckOptions', 'RecordHeld',
+  'RecordHeldAnswer', 'RemoteModel', 'RemoteOpener',
 ];
 
 /**
@@ -52,12 +53,26 @@ const LOGITECH_TYPES = [
 ];
 
 /**
+ * The answerer's inner steps, `./internal`: the answer rule, the line a write of answers is sent as and the two readers
+ * of a request list, for the tests of this package and the bench's that hold a kept sync against them. An explicit
+ * list, so a name that joins it is a line in this diff, and none of them on the main entry.
+ */
+const INTERNAL = new URL('../../src/internal.ts', import.meta.url);
+const INTERNAL_VALUES = [
+  'answerOf', 'answersLine', 'favouritesAskedIn', 'picturesAskedIn',
+];
+const INTERNAL_TYPES = [
+  'PreparedSet', 'RemoteRequest', 'WrittenAnswer',
+];
+
+/**
  * Every subpath `package.json` exports, `.` the main entry. `./adopt`: adopting a user's own remote, held to its list
  * here. `./write`: the configuration write and the Touch's sync as functions an application calls, held to their own
  * list in `write-surface.test.ts`. `./logitech`: Logitech's service as a source of devices, held to its list here.
+ * `./internal`: the answerer's inner steps for this repository's tests, held to its list here.
  */
 const SUBPATHS = [
-  '.', './read', './adopt', './file', './write', './logitech',
+  '.', './read', './adopt', './file', './write', './logitech', './internal',
 ];
 
 test('the main entry exports exactly its list, by explicit names', async () => {
@@ -92,6 +107,23 @@ test('the service subpath exports exactly its list, by explicit names, and the m
   for (const name of [...LOGITECH_VALUES, ...LOGITECH_TYPES]) {
     assert.ok(!main.values.includes(name) && !main.types.includes(name), name);
   }
+});
+
+test('the internal subpath exports exactly its list, by explicit names, and the main entry none of them', async () => {
+
+  const names = entryNames(INTERNAL);
+
+  assert.deepEqual(names.starExports, []);
+  assert.deepEqual(names.values, INTERNAL_VALUES);
+  assert.deepEqual(names.types, INTERNAL_TYPES);
+  assert.deepEqual(Object.keys(await import(INTERNAL.href)).sort(), INTERNAL_VALUES);
+
+  const main = entryNames(ENTRY);
+
+  for (const name of [...INTERNAL_VALUES, ...INTERNAL_TYPES]) {
+    assert.ok(!main.values.includes(name) && !main.types.includes(name), name);
+  }
+
 });
 
 test('the package exports exactly its list of subpaths', () => {

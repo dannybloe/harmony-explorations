@@ -65,6 +65,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
 import * as lab from '@freeharmony-sdk/lab';
+import { DATA_PACKET_PAYLOAD, READ_TERMINATOR } from '@freeharmony-sdk/usb/internal';
 import type { TouchAnswer, TouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
 import { HASHED,
@@ -280,12 +281,16 @@ test('each document read back is the delivered one in content, its address and t
 
       const delivered = setDocument(set, r.document);
       const put = putOf(putLineOf(r));
-      const read = JSON.parse(text(`${r.prefix}document`)) as unknown;
+
+      // What the remote handed over, read by the read back's own decoder, and the document the run kept beside it.
+      const read = decodeHandedOver(text(`${r.prefix}handed_over`));
+      const kept = JSON.parse(text(`${r.prefix}document`)) as unknown;
 
       assert.ok(put.uri === delivered.uri && put.etag === delivered.etag, `${r.document}: the put named the set's address and tag`);
       assert.ok(isDeepStrictEqual(read, delivered.resource), `${r.document}: equal in content`);
+      assert.ok(isDeepStrictEqual(read, kept), `${r.document}: the document the run kept`);
 
-      if (JSON.stringify(read) === JSON.stringify(delivered.resource)) sameOrder.push(r.document);
+      if (JSON.stringify(kept) === JSON.stringify(delivered.resource)) sameOrder.push(r.document);
 
     }
 
@@ -360,13 +365,15 @@ test('the first resumption put nothing and stopped at the same list; the second 
 test('the activity list\'s answer is longer than 119 data packets of 62 bytes, so a numbering from 0x87 reaches 0xFE inside it, and no earlier run\'s was',
   lab.skipWithoutLab(), () => {
 
-    const packet = 62;
-    const before = 0xFE - 0x87;
+    // The session's own packet payload and the byte that ends a read; the unit's starting number, 0x87, was seen on
+    // the terminal and is in no file, so it stays a number written here.
+    const packet = DATA_PACKET_PAYLOAD;
+    const before = READ_TERMINATOR - 0x87;
     const bytes = (fixture: string): number => lab.require_(fixture).length;
     const activities = bytes(`${FINISHED.find((r) => r.resume)!.prefix}3_answer`);
     const earlier = ['settings', 'context'].map((name) => bytes(`touch_read_back_${name}_5_answer`));
 
-    assert.equal(before, 119);
+    assert.deepEqual([packet, READ_TERMINATOR, before], [62, 0xFE, 119]);
     assert.equal(activities, 7502);
     assert.ok(activities > before * packet, 'the 120th packet holds data');
     assert.ok(earlier.every((n) => n <= before * packet), 'Settings and Context ended before it');

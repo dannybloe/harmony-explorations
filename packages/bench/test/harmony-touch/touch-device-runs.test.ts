@@ -96,8 +96,12 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import {
   checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, answersWritten, commands, kind, list, records, reply, resource, sessions, written,
+  keptWrite,
+  ruleOfRun,
+  type AnswerRule,
 } from '@freeharmony-sdk/testkit/touch-recording';
 import { prepareSet } from '@freeharmony-sdk/remote/write';
+import { answerOf, answersLine, type WrittenAnswer } from '@freeharmony-sdk/remote/internal';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type RunPress, type TestDefinition, type Verdict } from '../../src/irsession.ts';
@@ -116,6 +120,9 @@ interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag:
 // Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
 // below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
 const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
+// The answerer's own rule, `answerOf`, with a set through the gate, or with nothing new where no set is named: what
+// each answer a run wrote is held against before the checks in this file's words.
+const ruleOf = (fixture?: string): AnswerRule<WrittenAnswer> => ruleOfRun(fixture, prepareSet, answerOf);
 
 const THREE = ['DeviceList', 'MapList', 'ProtocolList'];
 
@@ -149,8 +156,20 @@ const runFiles = (prefix: string, lists: number, answered: readonly number[]): s
   ...Array.from({ length: lists }, (_, i) => `${prefix}list_${i + 1}`), ...answered.map((n) => `${prefix}answers_${n}`),
 ];
 
-/** One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. */
-function checkRun(prefix: string, label: string, set: SetAnswer[], delivered: readonly string[], shape: unknown[][], answered: readonly number[]): void {
+/**
+ * One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. Every answer is
+ * held first against `rule`, the answerer's own `answerOf` with the run's set through the gate, then in this file's
+ * words, `checkAnswers`.
+ */
+function checkRun(
+  prefix: string,
+  label: string,
+  set: SetAnswer[],
+  delivered: readonly string[],
+  shape: unknown[][],
+  answered: readonly number[],
+  rule: AnswerRule,
+): void {
   const outcome = JSON.parse(new TextDecoder().decode(lab.require_(`${prefix}outcome`))) as { ending: string; acted: boolean; lists: number; answered: number; handedUp: unknown[] };
   assert.deepEqual([outcome.ending, outcome.acted, outcome.lists, outcome.answered, outcome.handedUp.length], ['finished', true, shape.length, 20, 0], `${label}: the answerer's outcome`);
   assert.deepEqual(list(`${prefix}handover_list`).map((r) => [r.verb, r.uri, 'etag' in r]), [['POST', FINISHED, false]], `${label}: the hand over`);
@@ -164,6 +183,7 @@ function checkRun(prefix: string, label: string, set: SetAnswer[], delivered: re
     written(`${prefix}answers_${n}`),
     `${label}, list ${n}`,
     set,
+    rule,
   ));
 
   assert.deepEqual(
@@ -211,13 +231,15 @@ for (const r of SET_RUNS) {
   });
 
   test(`${r.prefix}: the three answered 200 with the set's content and tags, the rest 304, the finish 200, over nine request lists`, lab.skipUnless(r.set, ...runFiles(r.prefix, 9, NINE_ANSWERED)), () => {
-    checkRun(r.prefix, r.prefix, setOf(r.set), THREE, NINE, NINE_ANSWERED);
+    checkRun(r.prefix, r.prefix, setOf(r.set), THREE, NINE, NINE_ANSWERED, ruleOf(r.set));
   });
 
-  test(`${r.prefix}: the three went in one write of ${r.characters} characters, 19 chunks, replied 200 as a write`, lab.skipUnless(`${r.prefix}answers_1`, `${r.prefix}reply_1`), () => {
-    const line = new TextDecoder().decode(lab.require_(`${r.prefix}answers_1`));
-    // 31000 characters a chunk, as `touch-changed-set-sync.test.ts` derives it from the session's shapes.
-    assert.deepEqual([line.length, Math.ceil(line.length / 31000), line.length % 31000], [r.characters, 19, r.last]);
+  test(`${r.prefix}: the three went in one write of ${r.characters} characters, the line the answerer builds of the rule's answers, 19 chunks, replied 200 as a write`,
+    lab.skipUnless(r.set, `${r.prefix}list_1`, `${r.prefix}answers_1`, `${r.prefix}reply_1`), () => {
+    // The kept line against `answersLine` of `answerOf`'s answers, cut as the session cuts a write of answers.
+    const write = keptWrite(`${r.prefix}answers_1`, list(`${r.prefix}list_1`), ruleOf(r.set), answersLine, r.prefix);
+
+    assert.deepEqual([write.length, write.chunks, write.last], [r.characters, 19, r.last]);
     const q = reply(`${r.prefix}reply_1`);
     assert.deepEqual([q.errorCode, q.mime], ['200', WRITE]);
   });
@@ -226,7 +248,7 @@ for (const r of SET_RUNS) {
 test('the closing run asked for the six with the put back\'s tags and answered every request 304 or the finish, over eight lists', lab.skipUnless(BACK, ...runFiles(CLOSING, 8, EIGHT_ANSWERED)), () => {
   const back = setOf(BACK);
   assert.deepEqual(list(`${CLOSING}list_1`).map((q) => [q.uri, q.etag]), back.map((a) => [a.uri, a.etag]));
-  checkRun(CLOSING, 'the closing run', back, [], EIGHT, EIGHT_ANSWERED);
+  checkRun(CLOSING, 'the closing run', back, [], EIGHT, EIGHT_ANSWERED, ruleOf());
 });
 
 test('the configuration hash was 6.9-label-back\'s before, the device set\'s after and the put back\'s after the put back',

@@ -47,6 +47,12 @@
  *    line up 304 with a tag of ours; seven pictures, the set's four with the set's tags and three logos with their own,
  *    all 304; the finish 200: 4 answers 200 and 13 answered 304.
  *
+ * **Held against the code.** Every answer the run wrote is the one the answerer's own rule, `answerOf`, gives its
+ * request with the kept set through the gate; every kept write is the line `answersLine` builds of those answers,
+ * byte for byte; and the request names the session wrote are the answerer's own, the constants it sends them by. The
+ * journal's phases stay a record of what the script printed in that run: no function of ours makes a journal out of
+ * the kept files.
+ *
  * **What was seen.** After the commit the person looked at the unplugged Touch's own screens and said every word that
  * is not a name the person gave was in Dutch: the menu, the activity and device lists and the settings. That is a
  * person's look and no file holds it; nothing compared the screens with a picture of the Dutch words.
@@ -81,7 +87,11 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
-  checkAnswers, preparedSet,  FINISHED,
+  checkAnswers,
+  keptWrite,
+  preparedSet,
+  ruleOfRun,
+  FINISHED,
   OURS,
   WRITE,
   hasTag,
@@ -90,6 +100,7 @@ import {
   reply,
   resource,
   written,
+  type AnswerRule,
 } from '@freeharmony-sdk/testkit/touch-recording';
 
 import {
@@ -100,7 +111,19 @@ import {
   type AdoptedDocument,
 } from '../../src/adoption.ts';
 import type { SyncPhase } from '../../src/sync.ts';
-import { prepareSet, touchSetOf, type TouchSet } from '../../src/touchsync.ts';
+import {
+  HAND_OVER,
+  PROVISIONING,
+  READ_LIST,
+  SYNC,
+  WRITE_ANSWERS,
+  answerOf,
+  answersLine,
+  prepareSet,
+  touchSetOf,
+  type TouchSet,
+  type WrittenAnswer,
+} from '../../src/touchsync.ts';
 
 const DOCUMENT = 'touch_language_document';
 const KEPT = 'touch_language_set';
@@ -122,6 +145,8 @@ interface SetAnswer {
 // Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
 // below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
 const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
+// The answerer's own rule, `answerOf`, with a set through the gate: what each answer a run wrote is held against.
+const ruleOf = (fixture: string): AnswerRule<WrittenAnswer> => ruleOfRun(fixture, prepareSet, answerOf);
 const isDocument = (answer: { uri: string }): boolean => answer.uri.startsWith('harmony://');
 
 /** The document of the six named `name` in a set. */
@@ -313,6 +338,7 @@ test('the commit\'s journal reports identify, check, build, hand-over and write 
   + 'as usb and ends written; the dry run\'s the first three and ends as a dry run',
 lab.skipUnless(JOURNAL, DRY_JOURNAL), () => {
 
+  // A record of what the script printed in that run: no function of ours makes a journal out of the kept files.
   assert.deepEqual(phasesOf(JOURNAL), ['identify', 'check', 'build', 'hand-over', 'write']);
   assert.equal(journalLines(JOURNAL).filter((line) => line === 'sync: power source, usb').length, 1);
   assert.equal(journalLines(JOURNAL).filter((line) => line === 'sync: finished').length, 1);
@@ -347,7 +373,11 @@ test('the lines the session wrote are the sync\'s own, and none of them is setup
       .map((line) => line.slice(1, line.indexOf('"', 1)))
       .map((name) => (name.startsWith('Content-Length: ') ? 'Content-Length' : name));
 
-    assert.deepEqual([...new Set(names)].sort(), [
+    // The answerer's own requests, by the constants `syncTouch` sends them by, and the announcement of a write.
+    const sent = [...new Set(['Content-Length', PROVISIONING, HAND_OVER, SYNC, READ_LIST, WRITE_ANSWERS])].sort();
+
+    assert.deepEqual([...new Set(names)].sort(), sent);
+    assert.deepEqual(sent, [
       'Content-Length',
       'vnd.logitech.proxy/vnd.logitech.request?read',
       'vnd.logitech.proxy/vnd.logitech.response?write',
@@ -394,7 +424,9 @@ lab.skipUnless(KEPT, ...runFiles(RUN)), () => {
 
   const kept = setOf(KEPT);
 
-  for (const n of EIGHT_ANSWERED) checkAnswers(list(`${RUN}list_${n}`), written(`${RUN}answers_${n}`), `list ${n}`, kept);
+  for (const n of EIGHT_ANSWERED) {
+    checkAnswers(list(`${RUN}list_${n}`), written(`${RUN}answers_${n}`), `list ${n}`, kept, ruleOf(KEPT));
+  }
 
   const all = EIGHT_ANSWERED.flatMap((n) => written(`${RUN}answers_${n}`));
   const named = (status: string): string[] => all
@@ -441,8 +473,22 @@ test('the first list asked for the six with the tags the record states, the set\
 
   });
 
-test('the six went in one write, replied 200 as a write, and no other write holds any of the six',
-  lab.skipUnless(...EIGHT_ANSWERED.map((n) => `${RUN}answers_${n}`), `${RUN}reply_1`), () => {
+test('the six went in one write, each write the line the answerer builds of the rule\'s answers, replied 200 as a '
+  + 'write, and no other write holds any of the six',
+lab.skipUnless(KEPT, ...EIGHT_ANSWERED.flatMap((n) => [`${RUN}list_${n}`, `${RUN}answers_${n}`]), `${RUN}reply_1`), () => {
+
+    // Each kept write against `answersLine` of `answerOf`'s answers, and the session's own cut into chunks.
+    const rule = ruleOf(KEPT);
+    const writes = EIGHT_ANSWERED.map((n) => keptWrite(
+      `${RUN}answers_${n}`,
+      list(`${RUN}list_${n}`),
+      rule,
+      answersLine,
+      `write ${n}`,
+    ));
+
+    // Every write of this run fitted one chunk, the six's included: a Context is small and the rest went as 304.
+    assert.deepEqual(writes.map((write) => write.chunks), [1, 1, 1, 1, 1, 1]);
 
     const q = reply(`${RUN}reply_1`);
 
@@ -464,10 +510,17 @@ test('the control: the run\'s first write checked against the record\'s six fail
       etag: d.etag ?? '',
     }));
 
+    // The rule with the record's six as its set, through the same gate.
+    const gated = prepareSet({ answers: held } as TouchSet);
+
+    if ('refusals' in gated) assert.fail(`the gate refuses the record's six: ${gated.refusals.join('; ')}`);
+
+    const heldRule: AnswerRule = (request) => answerOf(request, { kind: 'set', set: gated.set });
+
     assert.throws(
-      () => checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the control', held),
+      () => checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the control', held, heldRule),
       assert.AssertionError,
     );
-    checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the run', setOf(KEPT));
+    checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the run', setOf(KEPT), ruleOf(KEPT));
 
   });

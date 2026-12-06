@@ -31,13 +31,19 @@
  * 25 and 26, resting on configurations as DVR's does. On both, the keypad keys the drawing gives a scan and the family offers no word for are the four
  * device keys and Watch TV, which the key table binds and no device's map. The US Harmony 300, skin 78, has no word.
  *
+ * **And the device keys of the Harmony 300 and 350**, which a document does not choose a command for but puts a device
+ * on, `ModelProperties.deviceKeys` in the codec's `capabilitiesOf`, and which `recipe.keyNames` lists as keys the remote
+ * binds, with Watch TV. Each word is the drawing's word for the key at the scan the family's own table gives that
+ * place, `DEVICE_KEYS`: on the Harmony 350's drawing and on the European Harmony 300's, all four and Watch TV.
+ *
  * **Control**: the same comparison over the family's words with two scans swapped, and with one word misspelt, finds
- * each.
+ * each; and the device key words with two places swapped are found at the wrong keys.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chooseByModel } from '@freeharmony-sdk/config';
+import { capabilitiesOf, chooseByModel, recipe } from '@freeharmony-sdk/config';
+import { DEVICE_KEYS } from '@freeharmony-sdk/config/build';
 
 import { H300EU, H350, H600, H650, H700, ONE, keyOf, keyOfScan } from '../src/index.ts';
 import type { Model } from '../src/types.ts';
@@ -200,4 +206,64 @@ test('control: the comparison finds two words swapped between scans, and a word 
   const misspelt = words.map((word) => (word === 'VolumeMute' ? 'Mute' : word));
   const again = compare(ONE, misspelt, (word) => scanOf(word === 'Mute' ? 'VolumeMute' : word));
   assert.deepEqual(again.differs, ['Mute at scan 9, where the drawing has VolumeMute']);
+});
+
+/**
+ * Where each of a model's device keys, as `capabilitiesOf` names them, stands against the drawing: the word and the
+ * drawing's word for the key at the scan of the place, `DEVICE_KEYS`, where they differ.
+ */
+function deviceKeyMismatches(
+  model: Model,
+  keys: readonly { readonly place: number; readonly name: string; readonly key?: string }[],
+): string[] {
+
+  const out: string[] = [];
+
+  for (const one of keys) {
+    const scan = DEVICE_KEYS[one.place]!.scan;
+    const drawn = keyOfScan(model, scan)?.name;
+    if (one.key !== drawn) out.push(`${String(one.key)} at place ${one.place}, where the drawing has ${String(drawn)}`);
+    if (one.name !== DEVICE_KEYS[one.place]!.place) out.push(`${one.name} named for place ${one.place}`);
+  }
+
+  return out;
+
+}
+
+test('the Harmony 300 and 350\'s device keys, as capabilitiesOf names them, and Watch TV, as keyNames lists it, are the drawing\'s words at the family\'s scans', () => {
+
+  for (const [model, name, skin] of [[H350, 'Harmony 350', 104], [H300EU, 'Harmony 300', 79]] as const) {
+    const keys = capabilitiesOf(skin)?.properties.deviceKeys;
+    assert.equal(keys?.length, 4, name);
+    assert.deepEqual(deviceKeyMismatches(model, keys!), [], name);
+
+    // The keys the remote binds and a document does not, as keyNames lists them: the four and Watch TV, each a key
+    // the drawing carries at the family's scan, Watch TV at 6.
+    const document = recipe.create({ name, skin });
+    const bound = recipe
+      .keyNames(document)
+      .filter((one) => !one.built)
+      .map((one) => one.key);
+    assert.deepEqual(bound, [...keys!.map((one) => one.key), 'WatchTV'], name);
+    assert.equal(keyOfScan(model, 6)?.name, 'WatchTV', name);
+  }
+
+});
+
+test('control: two device key words swapped between places are found at the wrong keys', () => {
+
+  const keys = capabilitiesOf(104)!.properties.deviceKeys!;
+  const swapped = keys.map((one) => {
+    const other = one.place === 0 ? keys[1]! : one.place === 1 ? keys[0]! : one;
+    return {
+      ...one,
+      ...(other.key === undefined ? {} : { key: other.key }),
+    };
+  });
+
+  assert.deepEqual(deviceKeyMismatches(H350, swapped), [
+    'CablePc at place 0, where the drawing has TvMedia',
+    'TvMedia at place 1, where the drawing has CablePc',
+  ]);
+
 });

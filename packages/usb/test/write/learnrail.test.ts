@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { RailError } from '../../src/index.ts';
 import { LEARN_DOOR, LEARN_READ_ON, ARCHITECTURES_WITH_A_LEARN_TARGET, assertLearnAllowed } from '../../src/rails.ts';
 import { startCaptureRequest } from '../../src/writes.ts';
+import { LEARN_MOST_PRESSES, LEARN_MOST_SESSIONS } from '../../src/write.ts';
 import { UNIT } from '@freeharmony-sdk/testkit/fake-learner';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -781,6 +782,11 @@ test('with both switches set, four presses heard as codes with no two agreeing e
   assert.equal(sessions.outcome['message'], '8 learns brought no two presses that agree, so no code was kept.');
   assert.equal(sessions.outcome['presses'], 0);
   assert.equal(sessions.log.filter((line) => line === 'start').length, 8);
+
+  // The two limits an application shows a person ("press the key up to four times") are the ones the run gives up
+  // at, read off the write entry rather than written out again.
+  assert.equal(presses.log.filter((line) => line === 'start').length, LEARN_MOST_PRESSES);
+  assert.equal(sessions.log.filter((line) => line === 'start').length, LEARN_MOST_SESSIONS);
 
 });
 

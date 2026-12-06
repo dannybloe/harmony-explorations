@@ -58,22 +58,20 @@ export type {
 } from './documents.ts';
 
 // Reading them as the remote does: devices, activities, buttons, favourites, context and settings.
+//
+// The numbers the firmware gives a document's fields, the screens' identifier, the number pad's group, a deleted
+// entry's state, the infrared transport, the names the number pad places beside 0 and the roles the engine picks a
+// favourite's device by, are how the reader reads and not what an application asks: the read answers in their place
+// (`mapIdentifier`, `numberPadKey`, a deleted entry left out, a favourites activity found). They stay on the
+// namespace of the same name on `@freeharmony-sdk/config/build`, with the rest of this folder.
 export {
-  CHANNEL_DEVICE_ORDER,
   DEFAULT_PRESS_REPEATS,
-  DELETED_ON_REMOTE,
-  FAVOURITES_ROLES,
   FIRMWARE_SETTINGS,
-  INFRARED_TRANSPORT,
   mapIdentifier,
-  NUMBER_PAD_GROUP,
-  NUMBER_PAD_LEFT,
-  NUMBER_PAD_RIGHT,
   numberPadKey,
   readConfiguration,
   readContext,
   readSettings,
-  SCREENS_IDENTIFIER,
   stationLogo,
   uploadedLogo,
 } from './read.ts';
@@ -112,8 +110,9 @@ export {
 } from './check.ts';
 export type { Finding, Rule } from './check.ts';
 
-// The engine: what the remote's engine sends for a press, and when, predicted from the documents.
-export { airtimeOf, BETWEEN_STEPS_MS, TIMING, TouchEngine } from './engine.ts';
+// The engine: what the remote's engine sends for a press, and when, predicted from the documents. The pause it takes
+// between two steps by default, `BETWEEN_STEPS_MS`, is `TouchEngine.idle`'s own default and is on `./build`.
+export { airtimeOf, TIMING, TouchEngine } from './engine.ts';
 export type { Airtime, FirstFrame, Send, Timing } from './engine.ts';
 
 // The family: the Touch as a document family, which the registry chooses by model.

@@ -66,7 +66,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
 // The Node entry, for what the core asks its loader for.
-import '@freeharmony-sdk/config/node';
+import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
@@ -204,6 +204,9 @@ test('the two documents differ in the LG TV\'s favourites alone, three channels 
     assert.deepEqual(empty['favourites'], [{ device: LG, channels: [] }]);
     assert.deepEqual({ ...document, favourites: empty['favourites'] }, empty);
 
+    // The same favourites as the setup's reader opens the two documents, the reader every build starts from.
+    assert.deepEqual([recipe.open(document).favourites, recipe.open(empty).favourites], [document['favourites'], empty['favourites']]);
+
     const set = answersOf(SET);
     const none = answersOf(EMPTY_SET);
     const resource = (one: SetAnswer): string => one.uri.slice(0, one.uri.indexOf(':'));
@@ -231,6 +234,15 @@ test('the two documents differ in the LG TV\'s favourites alone, three channels 
 
     assert.deepEqual(onlyBelow(emptied.user, 'preferences', 2, 'stations'), []);
     assert.deepEqual(onlyBelow(emptied.device, 'services', 1, 'dialPositions'), []);
+
+    // And as the codec's reader of a Touch's documents reads the two sets, the reader the bench engine predicts with.
+    const read = [set, none].map((answers) => configurationOf(answers).favourites
+      .map((one) => [one.device?.name, one.favourites.map((favourite) => [favourite.number, favourite.name, favourite.added])]));
+
+    assert.deepEqual(read, [
+      [[LG, [['7', 'News', true], ['123', undefined, true], ['07', undefined, true]]]],
+      [[LG, []]],
+    ]);
 
   });
 
@@ -365,6 +377,7 @@ test('the sequence at Watch a Blu-ray\'s start: Stop and TopMenu after the start
 test('the press no code names is a short frame of six marks, 62.6 seconds before the start it sits in front of',
   lab.skipUnless(RUN), () => {
 
+    // A record of what the monitor heard: the frame is named by no code of the set, so no function of ours gives it.
     const presses = (json(RUN) as Run).steps[1 + FIRST_FAVOURITE]!.presses;
     const marks = presses[0]!.frame.pulses.filter((one) => one.mark);
 

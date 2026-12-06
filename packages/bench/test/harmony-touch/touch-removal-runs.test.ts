@@ -105,9 +105,13 @@ import { harmonyTouch } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 import {
   checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, answersWritten, commands, hasTag, kind, list, records, reply, resource, sessions, written,
+  keptWrite,
+  ruleOfRun,
+  type AnswerRule,
   type Request_,
 } from '@freeharmony-sdk/testkit/touch-recording';
 import { prepareSet } from '@freeharmony-sdk/remote/write';
+import { answerOf, answersLine, type WrittenAnswer } from '@freeharmony-sdk/remote/internal';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type RunPress, type TestDefinition, type Verdict } from '../../src/irsession.ts';
@@ -129,6 +133,9 @@ interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag:
 // Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
 // below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
 const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
+// The answerer's own rule, `answerOf`, with a set through the gate, or with nothing new where no set is named: what
+// each answer a run wrote is held against before the checks in this file's words.
+const ruleOf = (fixture?: string): AnswerRule<WrittenAnswer> => ruleOfRun(fixture, prepareSet, answerOf);
 const byName = (set: readonly SetAnswer[], name: string): SetAnswer => set.find((a) => resource(a.uri) === name)!;
 const text = (fixture: string): string => new TextDecoder().decode(lab.require_(fixture));
 
@@ -146,10 +153,6 @@ const hashRead = (fixture: string): unknown => {
   assert.deepEqual([q.errorCode, q.mime], ['200', CONFIGHASH], fixture);
   return q.result;
 };
-
-/** 31000 characters a chunk, as `touch-changed-set-sync.test.ts` derives it from the session's shapes. */
-const CHUNK = 31000;
-const chunks = (length: number): number => Math.ceil(length / CHUNK);
 
 /** The two committed set runs, each with the set it delivered, the set the remote held before it, and its kept write. */
 const SET_RUNS = [
@@ -170,14 +173,26 @@ const runFiles = (prefix: string): string[] => [
   ...EIGHT.map((_, i) => `${prefix}list_${i + 1}`), ...EIGHT_ANSWERED.map((n) => `${prefix}answers_${n}`),
 ];
 
-/** One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. */
-function checkRun(prefix: string, label: string, sent: readonly SetAnswer[]): void {
+/**
+ * One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. Every answer is
+ * held first against `rule`, the answerer's own `answerOf` with the run's set through the gate, then in this file's
+ * words, `checkAnswers`.
+ */
+function checkRun(
+  prefix: string,
+  label: string,
+  sent: readonly SetAnswer[],
+  rule: AnswerRule,
+): void {
   const outcome = JSON.parse(text(`${prefix}outcome`)) as { ending: string; acted: boolean; lists: number; answered: number; handedUp: unknown[] };
   assert.deepEqual([outcome.ending, outcome.acted, outcome.lists, outcome.answered, outcome.handedUp.length], ['finished', true, EIGHT.length, 20, 0], `${label}: the answerer's outcome`);
   assert.deepEqual(list(`${prefix}handover_list`).map((r) => [r.verb, r.uri, 'etag' in r]), [['POST', FINISHED, false]], `${label}: the hand over, nothing handed up`);
   assert.deepEqual(written(`${prefix}handover_answers`).map((a) => [a.statusCode, a.uri, 'etag' in a]), [['200', FINISHED, false]], `${label}: the hand over answered`);
   assert.deepEqual(EIGHT.map((_, i) => list(`${prefix}list_${i + 1}`).map((r) => kind(r.uri))), EIGHT, `${label}: the lists`);
-  for (const n of EIGHT_ANSWERED) checkAnswers(list(`${prefix}list_${n}`), written(`${prefix}answers_${n}`), `${label}, list ${n}`, sent);
+  for (const n of EIGHT_ANSWERED) {
+    checkAnswers(list(`${prefix}list_${n}`), written(`${prefix}answers_${n}`), `${label}, list ${n}`, sent, rule);
+  }
+
   const all = EIGHT_ANSWERED.flatMap((n) => written(`${prefix}answers_${n}`));
   assert.deepEqual(['200', '304'].map((s) => all.filter((a) => a.statusCode === s).length), [1 + sent.length, 19 - sent.length], `${label}: the statuses`);
 }
@@ -214,7 +229,7 @@ test('the removal is 8.4-settings-back with the four documents that name a devic
 // ---- the first try, which stopped ----
 
 test('the first try stopped while the answers to its first request list were being written: no reply kept, nothing after it, the write the committed run\'s bar the session id',
-  lab.skipUnless(SOURCE, ...['outcome', 'log', 'handover_list', 'handover_answers', 'sync_answer', 'list_1', 'answers_1'].map((f) => `${STOPPED}${f}`), 'touch_removal_sync_1_answers_1'), () => {
+  lab.skipUnless(SOURCE, SET, ...['outcome', 'log', 'handover_list', 'handover_answers', 'sync_answer', 'list_1', 'answers_1'].map((f) => `${STOPPED}${f}`), 'touch_removal_sync_1_answers_1'), () => {
     const outcome = JSON.parse(text(`${STOPPED}outcome`)) as { ending: string; reason: string; acted: boolean; lists: number; answered: number; handedUp: unknown[] };
     assert.deepEqual([outcome.ending, outcome.acted, outcome.lists, outcome.answered, outcome.handedUp.length], ['refused', true, 1, 0, 0]);
     assert.match(outcome.reason, /hid_read_timeout: error waiting for more data/);
@@ -237,7 +252,10 @@ test('the first try stopped while the answers to its first request list were bei
     const withoutSession = (s: string) => s.replace(/sessionId=[^&]*/, 'sessionId=');
     assert.equal(withoutSession(line), withoutSession(committed));
     assert.notEqual(line, committed, 'a session id of its own');
-    assert.deepEqual([line.length, chunks(line.length)], [393683, 13]);
+    // The line the answerer builds of the rule's answers with the removal set, cut as the session cuts a write.
+    const write = keptWrite(`${STOPPED}answers_1`, list(`${STOPPED}list_1`), ruleOf(SET), answersLine, 'the stopped write');
+
+    assert.deepEqual([write.length, write.chunks], [393683, 13]);
     // The folder keeps a request before it is sent and its answers only once it returns: it ends at that line.
     const folder = readdirSync(dirname(lab.imagePath(`${STOPPED}outcome`)!)).sort();
     assert.deepEqual(folder.filter((f) => /^\d{3}-/.test(f)).at(-1), '007-answers-request.txt');
@@ -260,20 +278,22 @@ for (const r of SET_RUNS) {
     lab.skipUnless(r.set, r.before, ...runFiles(r.prefix)), () => {
       const sent = delivered(setOf(r.set), setOf(r.before));
       assert.deepEqual(sent.map((a) => resource(a.uri)), FOUR);
-      checkRun(r.prefix, r.prefix, sent);
+      checkRun(r.prefix, r.prefix, sent, ruleOf(r.set));
     });
 
-  test(`${r.prefix}: the six went in one write of ${r.length} characters, ${r.chunks} chunks, replied 200 as a write`,
-    lab.skipUnless(`${r.prefix}answers_1`, `${r.prefix}reply_1`), () => {
-      const length = text(`${r.prefix}answers_1`).length;
-      assert.deepEqual([length, chunks(length)], [r.length, r.chunks]);
+  test(`${r.prefix}: the six went in one write of ${r.length} characters, the line the answerer builds of the rule's answers, ${r.chunks} chunks, replied 200 as a write`,
+    lab.skipUnless(r.set, `${r.prefix}list_1`, `${r.prefix}answers_1`, `${r.prefix}reply_1`), () => {
+      // The kept line against `answersLine` of `answerOf`'s answers, cut as the session cuts a write of answers.
+      const write = keptWrite(`${r.prefix}answers_1`, list(`${r.prefix}list_1`), ruleOf(r.set), answersLine, r.prefix);
+
+      assert.deepEqual([write.length, write.chunks], [r.length, r.chunks]);
       const q = reply(`${r.prefix}reply_1`);
       assert.deepEqual([q.errorCode, q.mime], ['200', WRITE]);
     });
 }
 
 test('the closing run answered every request 304 or the finish, over eight lists', lab.skipUnless(...runFiles(CLOSING)), () => {
-  checkRun(CLOSING, 'the closing run', []);
+  checkRun(CLOSING, 'the closing run', [], ruleOf());
 });
 
 test('the first lists: the set before\'s six at the removal, the four with the removal\'s tags at the put back, the set before\'s six at the close',

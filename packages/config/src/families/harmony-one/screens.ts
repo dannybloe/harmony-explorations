@@ -171,8 +171,8 @@ export function composeOneDeviceScreen(
  * That was the composer's first assumption and it was wrong. A device list page offers three row
  * rectangles, **one** bottom key and the two rectangles beside the display; an activity menu page
  * offers up to three rows, **two** bottom keys and the same two beside it. So the two menus share a
- * pixel grid and nothing else, and `composeMenuPage` correctly refuses an activity page as a layout
- * it does not know.
+ * pixel grid and nothing else, and the device list's page builder correctly refused an activity page as a
+ * layout it did not know.
  *
  * **The difference is which of the two physical bottom buttons the page enables**, and that is the
  * whole of it: a device list page carries a rectangle for the left one only, 29 of 29, where an
@@ -407,7 +407,7 @@ export function composeOneActivityRow(
 
   // 2. The hit page, one rectangle wider. An existing page with exactly this geometry is reused
   // where the config has one, which is what the corpus's own three row pages are; otherwise one is
-  // composed the way `composeMenuPage` composes one, pointer first so the census sees the slot.
+  // composed through `withHitPage`, pointer first so the census sees the slot.
   current = withActivityHitPage(current, menu, rank);
 
   // 3. The binding, in the page's list and in its pool copy. The copy grows first, because it sits
@@ -474,13 +474,13 @@ export function composeOneActivityRow(
 
 /**
  * Add a one row page to the activity menu, whose last page is full, and put the row on it: the
- * Harmony One's (arch 12) counterpart of `composeMenuPage`, section 293.
+ * Harmony One's (arch 12) counterpart of the device list's page builder of section 240, section 293.
  *
  * **A separate builder from the device list's**, decision 17, because the page is not the same page:
  * an activity menu page offers two bottom keys where a device list page offers one, and draws their
  * labels itself. What the two share are steps: `withHitPage` for the rectangles and `paginate` for
  * the counter, the header's total and the page turn keys. Four insertions, each leaving the container
- * parseable, in the order `composeMenuPage` uses and for its reasons:
+ * parseable, in this order and for these reasons:
  *
  * 1. a hit page offering the full page's two bottom keys and its top row, in their stored order, so
  *    the keys keep their scans and the row takes the next one, which is Logitech's own one row page;

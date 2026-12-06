@@ -27,8 +27,9 @@
  *   screen light, Assistant at start and tour, and the 600, 650 and 700's glow time, tilt sensor and Remote Assistant,
  *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the One's
  *   tour or its Assistant, is not built with its requirement in all three; the 600, 650 and 700's Remote Assistant on
- *   builds, as the off form where the document holds no device. `settings` answers each family's three, the
- *   reference's stated values as the person's.
+ *   builds, as the off form where the document holds no device. `settings` answers each family's settings,
+ *   the One's six and the 650's four, the reference's stated values as the person's. How an interface shows each, its
+ *   label and unit, is `toolkitsettingsshown.test.ts`'s.
  * * **A setting stated among the choices is refused, by the check and the build in the same words**, on the Harmony
  *   One and the Harmony 650: it is a choice the family does not make, a member of the 650's choices' `settings` among
  *   them, judged by the one reader the build reads the choices by, `Family.choicesRefusal`. A control removes that
@@ -48,6 +49,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   buildFromRecipe, capabilitiesOf, carriesWhiteText, ComposeError, contrastWithWhite, encodePng, harmonyTouch, NotBuiltError, recipe,
+  WHITE_TEXT_CONTRAST,
 } from '../../src/node.ts';
 import { TOUCH_SETTINGS } from '../../src/families/harmony-touch/settings.ts';
 import { ONE } from '../../src/families/harmony-one/index.ts';
@@ -175,6 +177,16 @@ test('a colour too light for white text is refused by the change in words that s
   assert.deepEqual([4, 4.5, 7].map((least) => carriesWhiteText('#595959', least)), [true, true, true]);
   const stated = capabilitiesOf('harmony-touch')!.properties.textOnBackground!;
   assert.deepEqual(stated, { colour: 'white', leastContrast: 4.5 });
+
+  // The least asked where none is handed in is `WHITE_TEXT_CONTRAST`, the figure an application shows beside a picker
+  // on a model whose capabilities state none of their own: the question without a least answers as the question
+  // with it, on either side of the line, and the Touch's own figure is that one.
+  assert.equal(WHITE_TEXT_CONTRAST, 4.5);
+  assert.equal(stated.leastContrast, WHITE_TEXT_CONTRAST);
+  for (const colour of ['#767676', '#777777']) {
+    assert.equal(carriesWhiteText(colour), carriesWhiteText(colour, WHITE_TEXT_CONTRAST), colour);
+    assert.equal(carriesWhiteText(colour), contrastWithWhite(colour)! >= WHITE_TEXT_CONTRAST, colour);
+  }
   for (const colour of ['#767676', '#777777', '#102040', '#ffff00']) {
     let taken = true;
     try { recipe.setSetting(document, 'BackgroundColour', colour); } catch { taken = false; }
@@ -365,7 +377,8 @@ function cases(family: FamilySettings): [string, RecipeSetting][] {
     }
   }
   // A colour: two dark enough for white text, one too light, and three that are no colour written #rrggbb.
-  for (const name of family.colours ?? []) {
+  for (const colour of family.colours ?? []) {
+    const { name } = colour;
     out.push([name, '#102040'], [name, '#000000'], [name, '#ffff00'], [name, 'blue'], [name, '#12345'], [name, 5]);
   }
   // A limit: both ends and one between taken, and outside both ends, as text and of another kind refused.

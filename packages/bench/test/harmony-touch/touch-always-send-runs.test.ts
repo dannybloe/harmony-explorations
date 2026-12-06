@@ -55,7 +55,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 
 // The Node entry, for what the core asks its loader for.
-import '@freeharmony-sdk/config/node';
+import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
@@ -166,6 +166,11 @@ test('the two documents differ in the LG TV\'s alwaysSendInput alone, and both s
 
     assert.equal(lgOf(on)['alwaysSendInput'], true);
     assert.equal('alwaysSendInput' in lgOf(off), false);
+
+    // The same setting as the setup's reader opens the two documents, the reader every build starts from.
+    const opened = [on, off].map((document) => recipe.open(document).devices.find((one) => one.name === LG)?.alwaysSendInput);
+
+    assert.deepEqual(opened, [true, undefined]);
 
     const without = {
       ...on,

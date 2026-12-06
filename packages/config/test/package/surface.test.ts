@@ -24,7 +24,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 /** The main entry: the names that exist at run time. */
 const VALUES = [
   'ACTIVITY_ROLE_NAMES', 'ACTIVITY_START_SCREENS', 'ACTIVITY_TYPES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'CODE_LEARNED', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
-  'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'LEARNED_CLOSING_PAUSE_US', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
+  'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'LEARNED_CLOSING_PAUSE_US', 'ModelMismatchError', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
   'ResourceError', 'SCREEN_COLOUR_KEYS', 'SCREEN_SIZES', 'SCREEN_SYMBOL_KEYS', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
   'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'captureNumbers', 'carriesWhiteText', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
@@ -48,7 +48,7 @@ const TYPES = [
   'DeviceDelays', 'DeviceDriving', 'DeviceInput', 'DeviceInputs', 'DeviceListRow', 'DeviceModeMap', 'DevicePower',
   'DeviceQuery', 'DeviceSearch', 'DeviceSource', 'DeviceState', 'DeviceTiming', 'DocumentFamily', 'DocumentTypes', 'Edit', 'EditReport', 'EzHex',
   'FoundDevice', 'Identification', 'InfraredCode', 'IntendedVersionField', 'IntroductionTour', 'Inventory', 'IrFrame', 'IrGroup',
-  'KeyCode', 'KeyLabel', 'LeftOutActivity', 'LeftOutReason', 'LongPressDirection', 'LongPressVersion', 'Metadata', 'MetadataCommand', 'MetadataDevice', 'ModelCapabilities', 'ModelChoice', 'ModelIndexOptions', 'ModelIndexStatus', 'ModelNamed',
+  'KeyCode', 'KeyLabel', 'LeftOutActivity', 'LeftOutReason', 'LongPressDirection', 'LongPressVersion', 'Metadata', 'MetadataCommand', 'MetadataDevice', 'ModelAsked', 'ModelCapabilities', 'ModelChoice', 'ModelIndexOptions', 'ModelIndexStatus', 'ModelNamed',
   'ModelProperties', 'NetworkArchiveOptions', 'NetworkArchiveSource', 'OurRecord', 'OurRecordOfAnotherVersion', 'PngHeader',
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Proof', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',
   'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeCopiedFrom', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower', 'RecipeDeviceScreenItem',
@@ -61,10 +61,10 @@ const TYPES = [
 
 /** The Harmony Touch's view, `harmonyTouch` on the main entry: the names that exist at run time. */
 const TOUCH_VALUES = [
-  'BETWEEN_STEPS_MS', 'CHANNEL_DEVICE_ORDER', 'CONFIGURATION_DOCUMENTS', 'CONTENT_DEVICE', 'CONTENT_SERVICE',
-  'CONTENT_USER', 'DEFAULT_PRESS_REPEATS', 'DELETED_ON_REMOTE', 'FAVOURITES_ROLES', 'FIRMWARE_SETTINGS',
-  'HARMONY_TOUCH_FAMILY', 'INFRARED_TRANSPORT', 'NUMBER_PAD_GROUP', 'NUMBER_PAD_LEFT', 'NUMBER_PAD_RIGHT',
-  'SCREENS_IDENTIFIER', 'TIMING', 'TouchEngine', 'airtimeOf', 'checkConfiguration', 'documentKeyOf',
+  'CONFIGURATION_DOCUMENTS', 'CONTENT_DEVICE', 'CONTENT_SERVICE',
+  'CONTENT_USER', 'DEFAULT_PRESS_REPEATS', 'FIRMWARE_SETTINGS',
+  'HARMONY_TOUCH_FAMILY',
+  'TIMING', 'TouchEngine', 'airtimeOf', 'checkConfiguration', 'documentKeyOf',
   'documentsOfAnswers', 'favouritesAddressFindings', 'findingsByRule', 'idText', 'kindOf', 'mapIdentifier',
   'numberPadKey', 'readConfiguration', 'readContext', 'readSettings', 'readerRaises', 'refusalsBeforeASync',
   'stationLogo', 'uploadedLogo',
@@ -98,7 +98,7 @@ const RECIPE_TYPES = [
   'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'LearnedCapture', 'LearnedDevice', 'LearnedInputs', 'LearnedPower', 'MemberChanges', 'Movable',
   'NewActivity', 'NewDevice', 'NewSequence', 'NewSubscreen', 'Owner', 'Place', 'PressAnswer', 'Problem', 'ProblemCode', 'QuestionSources',
   'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'SavedDelayFound', 'SavedDelayKind', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
-  'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind',
+  'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind', 'SettingUnit',
 ];
 
 /** A person's device library, `library` on the main entry: the names that exist at run time. */
@@ -115,7 +115,7 @@ const LIBRARY_TYPES = [
 
 /** What the Node entry adds to the main entry: the names that exist at run time. */
 const NODE_VALUES = [
-  'NODE_RESOURCES', 'archiveAt', 'archiveManifest', 'archiveProtocols', 'archiveSourceAt', 'carryCodes', 'catalogueByRhythm', 'catalogueCommands',
+  'archiveAt', 'archiveManifest', 'archiveProtocols', 'archiveSourceAt', 'carryCodes', 'catalogueByRhythm', 'catalogueCommands',
   'catalogueDevice', 'catalogueDriving', 'catalogueManufacturers', 'catalogueModels', 'catalogueRules',
   'codeIndex', 'folderCache', 'rawCaptureDevice', 'rawCaptureLine', 'rawDerivedState', 'segmentLengthsModule', 'statedSha256',
 ];

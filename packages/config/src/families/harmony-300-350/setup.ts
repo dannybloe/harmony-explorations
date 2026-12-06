@@ -94,6 +94,14 @@ export interface ComposedNoScreenSetup {
   readonly activity?: ComposedNoScreenActivity;
   /** The favourite channels composed, per device. */
   readonly favourites: readonly ComposedNoScreenFavourites[];
+  /**
+   * **The action list each composed device's commands run**, by the device's name in the setup and then the command's:
+   * the lists `composeNoScreenDevice` stored the device's sends in, which every key of a device's own map that sends
+   * one command calls, its own or another device's (a borrowed Input, a volume routed to the receiver). The one place a
+   * list is tied back to the device and command it sends, so what a key does can be answered from the built file
+   * rather than by a second account of how the composer lays keys, `noScreenResolvedKeys`.
+   */
+  readonly sendLists: ReadonlyMap<string, ReadonlyMap<string, number>>;
 }
 
 /** The infrared group a place takes: the key's place for a short press, four on for a long one. */
@@ -291,7 +299,14 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   }
 
   // A setup with nothing to compose returns a copy, so the caller never holds the input's own bytes.
-  return { bytes: current === c ? c.blob.slice() : current.blob, composed, kept, ...(activity === undefined ? {} : { activity }), favourites };
+  return {
+    bytes: current === c ? c.blob.slice() : current.blob,
+    composed,
+    kept,
+    ...(activity === undefined ? {} : { activity }),
+    favourites,
+    sendLists,
+  };
 }
 
 /**
@@ -320,7 +335,7 @@ export function devicePlaceRefusals(
     const where = keys[name];
     if (where === undefined) continue;
     if (DEVICE_KEYS[where.place] === undefined) {
-      say(name, `${name}'s place is 0 to ${DEVICE_KEYS.length - 1}, not ${where.place}`);
+      say(name, `${name}'s device key is at place ${where.place}, and the device keys are at places 0 to ${DEVICE_KEYS.length - 1}`);
       continue;
     }
     const group = groupOfPlace(where);

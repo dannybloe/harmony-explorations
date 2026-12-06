@@ -154,7 +154,8 @@ describe('the units and models are the library\'s, and hold what the script\'s t
 
   it('refuses a label outside the list before it stamps, checks or opens anything', skipUnless(ONE), async () => {
     const run = await runWrite({ sample: ONE, architecture: 12, label: 'everyday_one' });
-    assert.equal(run.error?.name, 'ConfigWriteRefusal');
+    assert.equal(run.error?.refusal, true, 'a ConfigWriteRefusal, by its class');
+    assert.equal(run.error?.stopped, false);
     assert.match(run.error!.message, /^everyday_one is not a unit this may write: the units are the library's, h885_a, h885_b, one_spare, h650, h600, h700, h665\. /);
     assert.equal(run.opened, false);
     assert.deepEqual(run.lines, []);
@@ -196,7 +197,7 @@ describe('the shipped state, the flags unset', () => {
 
   it('refuses a damaged configuration, a damaged one it would stamp, and a region read too short, before it opens the remote', skipUnless(ONE), async () => {
     const damaged = await runWrite({ sample: ONE, architecture: 12, stamp: 'as-is', configFlip: 0x200 });
-    assert.equal(damaged.error?.name, 'ConfigWriteRefusal');
+    assert.equal(damaged.error?.refusal, true, 'a ConfigWriteRefusal, by its class');
     assert.match(damaged.error!.message, /^x\.bin states checksum 0x[0-9a-f]+ and its bytes give 0x[0-9a-f]+: it is damaged/);
     assert.equal(damaged.opened, false);
     const stamped = await runWrite({ sample: ONE, architecture: 12, configFlip: 0x200 });
@@ -298,6 +299,22 @@ describe('the writes, each in a process with the two flags set and the fake as t
     assert.equal(stoppedAfterErase(run.lines.join('\n')), false);
     assert.equal(stoppedAfterErase(run.lines.filter((l) => !l.includes('reads back byte for byte identical')).join('\n')), true,
       'the control: without its last read back the same account reads as a run that stopped after an erase');
+  });
+
+  it('a stop asked for ends the run as ConfigWriteStopped, a refusal by its class, after every read and with nothing written or saved', skipUnless(ONE), () => {
+    // What an application that calls the write itself catches: the class, so a stop the person asked for is told
+    // apart from a refusal it has to explain, and is still a refusal for a caller that handles every one alike.
+    const run = withFlags({ sample: ONE, architecture: 12, stamp: 'as-is', regionFlip: 0x200, commit: true, stop: true });
+    assert.equal(run.error?.stopped, true, run.error?.message);
+    assert.equal(run.error?.refusal, true);
+    assert.equal(run.outcome, undefined);
+    assert.deepEqual(changes(run), []);
+    assert.ok(!run.calls.includes('saveStamped'), 'stopped before the stamped bytes are handed over');
+    assert.ok(run.calls.includes('readFlash'), 'every read was done first');
+    assert.ok(run.unchanged);
+    // The control: a refusal that is not a stop is not taken for one.
+    const refused = withFlags({ sample: ONE, architecture: 12, stamp: 'as-is', regionFlip: 0x200, commit: true, label: 'everyday_one' });
+    assert.deepEqual([refused.error?.refusal, refused.error?.stopped], [true, false]);
   });
 
   it('a rerun after a stop past the erase writes the saved file, and takes an erased block as known content', skipUnless(ONE), () => {

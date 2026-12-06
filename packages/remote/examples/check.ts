@@ -56,9 +56,10 @@ for (const problem of problems) {
 // is what the remote cannot do at all. It carries the number of the
 // requirement that waits, and the model's capabilities list that requirement
 // with its sentence and where it stands, so an application says "not yet"
-// without knowing any number itself.
+// without knowing any number itself. They are asked of the document itself,
+// by the model it states.
 const [, waiting] = problems;
-const capabilities = capabilitiesOf('harmony-one')!;
+const capabilities = capabilitiesOf(document)!;
 
 const requirement = capabilities.requirements.find((answer) => {
   return answer.requirement.number === waiting!.requirement;

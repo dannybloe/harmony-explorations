@@ -17,8 +17,11 @@ import { supplyResources, type CodecResources } from './resources.ts';
 
 const require = createRequire(import.meta.url);
 
-/** The five resources from this checkout and Node. */
-export const NODE_RESOURCES: CodecResources = {
+/**
+ * The five resources from this checkout and Node. Not exported: importing the Node entry is how a Node caller gets
+ * them, and a renderer hands in its own through `supplyResources`, so the object itself is nothing a caller asks for.
+ */
+const NODE_RESOURCES: CodecResources = {
   oxanium: (weight) => readFileSync(new URL(`../../fonts/Oxanium/static/Oxanium-${weight}.ttf`, import.meta.url)),
   iconFont: () => readFileSync(require.resolve('@mdi/font/fonts/materialdesignicons-webfont.ttf')),
   iconList: () => readFileSync(require.resolve('@mdi/font/scss/_variables.scss'), 'utf8'),

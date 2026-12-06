@@ -74,6 +74,7 @@ import {
   type AdoptedPicture,
   type AdoptionRecord,
 } from './adoption.ts';
+import { adoptPretendTouch, type PretendRemote } from './sync.ts';
 import { TouchReadBackRefusal, TouchReadBackStopped, readBackOnSession } from './touchreadback.ts';
 import {
   assertTouchSyncAllowed,
@@ -346,8 +347,19 @@ function resultOf(record: AdoptionRecord, read: ReadBackResult, outcome?: TouchS
  * Throws before anything that acts was sent: `RailError` for the switches, the session's checks or a power read
  * refused; `AdoptionError` with `model-not-built` for a remote that is not a Harmony Touch, `build-not-read` for a
  * build whose request names nobody has read, and `identity-not-readable` for a serial that tells no unit apart.
+ *
+ * **A pretend Harmony Touch is adopted by handing it here in place of `run`**, `pretendRemote`, so an application's
+ * adoption runs with nothing attached: no switch is asked, since nothing is sent to any device, and the record is of
+ * the shape a Touch on the cable gives, which a sync through it takes, `AdoptedPretendRemote`. A pretend remote of
+ * another model is refused with `AdoptionError` as a remote on the cable is, and one put together by hand with a
+ * `TypeError`. The pretend's route is decided before anything else and reaches no transport: a `TouchAdoption` is never
+ * one, since a pretend remote is told apart by its `kind` and then by having been made by `pretendRemote`.
  */
-export async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResult> {
+export async function adoptTouch(run: TouchAdoption | PretendRemote): Promise<TouchAdoptionResult> {
+
+  // A `TouchAdoption` carries no `kind`, so this alone tells the two apart; `adoptPretendTouch` then refuses anything
+  // `pretendRemote` did not make.
+  if ('kind' in run) return adoptPretendTouch(run);
 
   assertTouchSyncAllowed();
 

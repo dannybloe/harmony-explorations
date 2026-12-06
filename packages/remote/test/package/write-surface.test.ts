@@ -19,18 +19,18 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 /** The write subpath: the names that exist at run time. */
 const WRITE_VALUES = [
   'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'DocumentsNotReadError', 'RECOVERY', 'RemoteDiffers', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS', 'TouchReadBackRefusal', 'TouchReadBackStopped',
-  'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'clearTouchReadBack', 'prepareSet', 'pretendFileReader', 'pretendReader', 'pretendRemote', 'readBackTouchDocument', 'readHeld', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
+  'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'clearTouchReadBack', 'learnCode', 'prepareSet', 'pretendFileReader', 'pretendReader', 'pretendRemote', 'readBackTouchDocument', 'readHeld', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
 ];
 
 /** The write subpath: the types and interfaces, which only the source shows. */
 const WRITE_TYPES = [
-  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'AttachedToRead', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
-  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'Held', 'HeldConfiguration', 'HeldDocuments', 'HeldReadOptions', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'ReadableRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
+  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedPretendRemote', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedLearner', 'AttachedRemote', 'AttachedToRead', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
+  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'Held', 'HeldConfiguration', 'HeldDocuments', 'HeldReadOptions', 'LearnRemote', 'LearnRequest', 'LearnedCode', 'PretendFailure', 'PretendHeard', 'PretendOptions', 'PretendRead', 'PretendRemote', 'ReadableRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
   'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchAdoption', 'TouchAdoptionResult', 'TouchReadBack', 'TouchReadBackExchange', 'TouchReadBackOptions', 'TouchReadBackRun', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
 ];
 
 /** The functions that write to a remote, which no entry but the write subpath may offer. */
-const WRITERS = ['writeConfiguration', 'answerTouchSync', 'syncDocument', 'adoptTouch', 'readBackTouchDocument', 'clearTouchReadBack'];
+const WRITERS = ['writeConfiguration', 'answerTouchSync', 'syncDocument', 'adoptTouch', 'readBackTouchDocument', 'clearTouchReadBack', 'learnCode'];
 
 test('the write subpath exports exactly its list, by explicit names', async () => {
   const names = entryNames(WRITE);

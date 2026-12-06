@@ -966,7 +966,8 @@ function readHeldDeviceLists(c: Container): ReturnType<typeof describeOneDeviceL
 
 /**
  * A device's row put on every device list by building the lists again, section 424: the One
- * family's device composer, in place of appending a row to each the way `composeMenuPage` appends one.
+ * family's device composer, in place of appending a page to each list the way the earlier page builder of section
+ * 240 did.
  *
  * 1. **The lists as they are, described**, `describeOneDeviceLists`, and each one's numbering read by role,
  *    `deviceListRoles`.

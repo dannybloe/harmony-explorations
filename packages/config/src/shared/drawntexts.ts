@@ -197,7 +197,7 @@ function wordsIn(value: unknown): string[] {
 /**
  * **A document whose drawn texts hold more letters beyond ASCII than a configuration has codes for**, one refusal on the
  * document in the words a screen family's build refuses it with: `drawnLetters` past `LETTER_CODES_BEYOND_ASCII`,
- * naming them. Part of `Family.buildRefusals` on the Harmony One, 600, 650 and 700, through `screenFamilyRefusals`;
+ * naming them. Part of `Family.buildRefusals` on the Harmony One, 600, 650 and 700, through `screenRefusalSteps`;
  * while it stands, their judgements of a name or a label judge none, since the configuration they draw on cannot be
  * built.
  */

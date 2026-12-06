@@ -26,9 +26,13 @@
  *   settings' tags, which no read gives, and a change made on its own screens that waits to be handed up, which only a
  *   sync's hand over sees; a sync through the record still stops on either.
  *
- * **A pretend remote answers as a remote on the cable would**, from what it says of itself: its model and unit against
- * the record's, and `PretendOptions.differs`. A pretend remote keeps no record and a sync to it is given none, so its
- * bytes are not compared with a record's copy, which would find every pretend remote synced since its adoption changed.
+ * **A pretend remote answers as a remote on the cable would, by the same reads**: a configuration in flash through
+ * `pretendReader`, a Harmony 300 or 350 through `pretendFileReader`, each compared with the record's copy as above; a
+ * Harmony Touch by its unit and by the tags of the six documents it holds against the record's, as a sync through that
+ * record compares them. A pretend remote remembers what a committed sync wrote to it, so after a sync of another
+ * document through no record, or through another, it answers `differs`, and after a sync through this record, which
+ * returns the record to keep, `holds` against that one. `PretendOptions.differs` makes it answer `differs` where it
+ * would answer `holds`.
  *
  * **Reads only.** Nothing here sends a command that changes a remote: flash and files are read through the read
  * routes, and a Touch is asked the read tier's two requests through the session's own rail. A read that fails, a
@@ -62,7 +66,6 @@ import {
 import { openTouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
 import {
-  ADOPTABLE_MODELS,
   CONFIGURATION_FILE,
   FILE_END_MARKER,
   bytesOfContent,
@@ -76,7 +79,14 @@ import {
   type AdoptionRecord,
 } from './adoption.ts';
 import { ReadError } from './read.ts';
-import { pretendRecordFacts, type PretendRemote } from './sync.ts';
+import {
+  pretendFileReader,
+  pretendReader,
+  pretendRecordFacts,
+  pretendTouchDiffersFrom,
+  type PretendRemote,
+} from './sync.ts';
+import { wayOfName, type SyncWay } from './syncway.ts';
 import { CONFIG_HASH, HASHED, hashOf, numbersOf } from './touchreadback.ts';
 import { PROVISIONING, assertTouchSyncAllowed, resultOf, statusOf, touchPowerRefusal } from './touchsync.ts';
 import { identityOf } from './writeconfig.ts';
@@ -356,33 +366,58 @@ async function checkTouch(
 
 }
 
-/** A pretend remote, from what it says of itself, `pretendRecordFacts`. */
-function checkPretend(
+/**
+ * A pretend remote, read the way a remote of its model on the cable is read: its model first, from the skin it reports,
+ * so a pretend of another way is never handed to a reader that refuses it; then the same check as on the cable, over
+ * the pretend's own readers; and `PretendOptions.differs` turning a `holds` into `differs`, as a sync to it stops.
+ */
+async function checkPretend(
   remote: PretendRemote,
   record: AdoptionRecord,
   say: (line: string) => void,
-): RecordHeld {
+): Promise<RecordHeld> {
 
   const facts = pretendRecordFacts(remote);
-  const read = ADOPTABLE_MODELS[record.model as keyof typeof ADOPTABLE_MODELS]?.read;
+  const way = wayOfName(record.model);
 
   if (modelNameOfSkin(facts.skin) !== record.model) {
     return answered('not-the-unit', `${WORDS.notTheUnit}: it is a ${remote.model.name}, and the record is of a `
       + `${record.model}`, say);
   }
 
-  // A pretend Touch has no serial of its own, so its unit is not compared; every other has an identity block.
-  if (read !== 'documents' && unitIdentityText(facts.identity) !== record.unit) {
-    return answered('not-the-unit', WORDS.notTheUnit, say);
+  const answer = await checkPretendBy(way, remote, record, facts.identity, say);
+
+  if (answer.answer === 'holds' && facts.differs) return answered('differs', WORDS.differs, say);
+
+  return answer;
+
+}
+
+/** The check of a pretend remote of the record's model, by the way that model is written, `wayOfName`. */
+async function checkPretendBy(
+  way: SyncWay | undefined,
+  remote: PretendRemote,
+  record: AdoptionRecord,
+  identity: Uint8Array,
+  say: (line: string) => void,
+): Promise<RecordHeld> {
+
+  if (way === 'flash') return checkFlash(pretendReader(remote).reader, record, say);
+
+  if (way === 'file') return checkFile(pretendFileReader(remote), record, say);
+
+  // A Touch: its unit, then a read back its adoption left queued, then the tags of what it holds.
+  if (unitIdentityText(identity) !== record.unit) return answered('not-the-unit', WORDS.notTheUnit, say);
+
+  say('the unit is the record\'s');
+
+  if (record.readBackQueued !== undefined) return answered('unfinished', touchQueued(record.readBackQueued.key), say);
+
+  if (pretendTouchDiffersFrom(remote, record)) {
+    return answered('differs', `${WORDS.differs}: the tags of the documents it holds are not the record's`, say);
   }
 
-  if (read === 'region' && record.builtAt !== undefined) return answered('unfinished', WORDS.unfinishedFlash, say);
-
-  if (read === 'documents' && record.readBackQueued !== undefined) {
-    return answered('unfinished', touchQueued(record.readBackQueued.key), say);
-  }
-
-  if (facts.differs) return answered('differs', WORDS.differs, say);
+  say('the tags of the documents it holds are the record\'s');
 
   return answered('holds', WORDS.holds, say);
 
@@ -412,20 +447,20 @@ export async function holdsWhatItsRecordSays(
 
   const say = options.journal ?? ((): void => undefined);
   const record = readAdoptionRecord(given);
-  const read = ADOPTABLE_MODELS[record.model as keyof typeof ADOPTABLE_MODELS].read;
+  const way = wayOfName(record.model);
 
-  if (remote.kind === 'pretend') return checkPretend(remote, record, say);
+  if (remote.kind === 'pretend') return await checkPretend(remote, record, say);
 
   const { found } = remote;
   const selector = { productId: found.productId, ...(found.path === undefined ? {} : { path: found.path }) };
   const fileBased = isFileBasedRemote(found.vendorId, found.productId);
 
-  if (fileBased !== (read !== 'region')) {
+  if (fileBased !== (way !== 'flash')) {
     throw new ReadError(`the adoption record is of a ${record.model}, and the remote found is ${fileBased ? '' : 'not '}`
       + 'one of the file based family');
   }
 
-  if (read === 'region') {
+  if (way === 'flash') {
 
     const reader = await (remote.openFlash ?? (async () => new HarmonyRemote(await openHarmony(selector))))();
 
@@ -438,7 +473,7 @@ export async function holdsWhatItsRecordSays(
 
   // The Touch's request rail needs its two switches, asked before anything is opened, as its sync asks them; and a read
   // back its adoption left queued is the adoption's to take up, said without opening anything.
-  if (read === 'documents') {
+  if (way === 'documents') {
 
     assertTouchSyncAllowed();
 
@@ -448,7 +483,7 @@ export async function holdsWhatItsRecordSays(
   const transport = await (remote.openFile ?? (() => openFileBasedRemote(selector)))();
 
   try {
-    if (read === 'documents') return await checkTouch(transport, record, say);
+    if (way === 'documents') return await checkTouch(transport, record, say);
     return await checkFile((path) => readFile(transport, path), record, say);
   } finally {
     await transport.close();

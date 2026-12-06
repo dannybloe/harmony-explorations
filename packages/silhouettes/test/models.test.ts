@@ -16,6 +16,8 @@ import { MODELS, SCAN_SOURCES, keyOf, keyOfScan, pathBounds, pathPolygon } from 
 import { transformPath } from '../src/internal.ts';
 import type { Model, ScanSource } from '../src/types.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+import { BENCH_MODELS } from '@freeharmony-sdk/base/requirements';
+import { capabilitiesOf } from '@freeharmony-sdk/config';
 
 /**
  * What each model's button count is, where the number comes from, and how many scan codes each source
@@ -731,4 +733,38 @@ test('every model is a Model and nothing is missing', () => {
     assert.ok(m.skins.length > 0, `${id}: a drawing serves at least one skin`);
     assert.ok(m.architecture > 0);
   }
+});
+
+/**
+ * The drawing the codec names for each skin, `capabilitiesOf(skin).silhouette`, held to the drawings both ways. The
+ * codec keeps that answer as a table of its own, since it does not depend on this package, which depends on it for its
+ * tests; so this is where the two meet. Every skin of a bench model is asked: where a drawing serves the skin, the
+ * codec names that drawing, by its key here, which is also its `id`; where none does, the codec names none.
+ *
+ * The control: the codec's entry for skin 79 removed, the Harmony 300's European printing, fails it on that skin.
+ */
+test('the codec names the drawing that serves each bench skin, and none where no drawing does', () => {
+
+  const drawingOf = (skin: number): string | undefined => {
+    const found = Object
+      .entries(MODELS)
+      .filter((entry) => entry[1].skins.includes(skin));
+    // A skin is served by one drawing at most, a printing's face being one face.
+    assert.ok(found.length <= 1, `skin ${skin} is served by ${found.length} drawings`);
+    return found[0]?.[0];
+  };
+
+  const skins = BENCH_MODELS.flatMap((model) => model.skins);
+
+  for (const skin of skins) {
+    const drawing = drawingOf(skin);
+    assert.equal(capabilitiesOf(skin)?.silhouette, drawing, `skin ${skin}`);
+    if (drawing !== undefined) assert.equal(MODELS[drawing]!.id, drawing);
+  }
+
+  // The count, so a drawing or a bench skin added without the other shows: sixteen of the eighteen bench skins are
+  // drawn, all but the Harmony Elite's and the Hub's.
+  assert.equal(skins.length, 18);
+  assert.equal(skins.filter((skin) => drawingOf(skin) !== undefined).length, 16);
+
 });

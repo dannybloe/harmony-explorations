@@ -104,6 +104,7 @@ import { NotBuiltError } from '../support/contract.ts';
 import {
   activityKeyHolders,
   type BuildRefusal,
+  BuildStopsAnswer,
   CODE_FROM_A_CONFIGURATION,
   deviceEntryLabel,
   leftOutBecause,
@@ -2162,7 +2163,8 @@ const MADE_UP_SEQUENCE = 'Sequence';
  * one already stated with the same steps, an entry of the screen's, or one added under the key's word.
  *
  * What is not carried is reported and never guessed, `key-left-out`; a model whose keys cannot be asked for before a
- * build has none compared, `keys-not-compared`.
+ * build has none compared, `keys-not-compared`, and so does a Harmony 300's or 350's document its build still refuses,
+ * whose keys are read off a build.
  */
 function withChosenKeys(
   document: Recipe,
@@ -2178,7 +2180,9 @@ function withChosenKeys(
   try {
     answers = new Map(keys(document, { activity: id }).map((one) => [one.key, one]));
   } catch (error) {
-    if (!(error instanceof NotBuiltError)) throw error;
+    // A Harmony 300's or 350's keys are read off a build, and the document being assembled may not build yet, its
+    // devices on no device key or a delay its build refuses: nothing to compare against, as for a model not built.
+    if (!(error instanceof NotBuiltError) && !(error instanceof BuildStopsAnswer)) throw error;
     left.push({ left: 'keys-not-compared', activity: activity.index });
     return document;
   }
@@ -2423,7 +2427,8 @@ function withDeviceKeys(
   try {
     answers = new Map(keys(document, { device: id }).map((one) => [one.key, one]));
   } catch (error) {
-    if (!(error instanceof NotBuiltError)) throw error;
+    // As for an activity's keys above: a document whose build stops gives nothing to compare against yet.
+    if (!(error instanceof NotBuiltError) && !(error instanceof BuildStopsAnswer)) throw error;
     return notCompared();
   }
 

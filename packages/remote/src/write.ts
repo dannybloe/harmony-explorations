@@ -103,6 +103,15 @@ export type {
   HeldReadOptions,
   ReadableRemote,
 } from './held.ts';
+// A pretend remote standing behind an adoption record's keeper, so a sync through a record runs with nothing attached,
+// and what a pretend remote hears when it is asked to learn.
+export type { AdoptedPretendRemote, PretendHeard } from './sync.ts';
+// Learning a code, beside the sync: one call for a remote on the cable and for a pretend one, the remote opened as its
+// model is learned on, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in
+// the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a
+// screen variable, so it is here and not on `./read`.
+export { learnCode } from './learn.ts';
+export type { AttachedLearner, LearnedCode, LearnRemote, LearnRequest } from './learn.ts';
 export type {
   AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,

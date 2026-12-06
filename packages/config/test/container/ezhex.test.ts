@@ -10,8 +10,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { load, require_, skipUnless } from '@freeharmony-sdk/lab';
-import { allChecksPass, decodePayload, parse, parseEzhex, payloadOf } from '../../src/index.ts';
+import { allChecksPass, decodePayload, EzFileError, parse, parseEzhex, payloadOf } from '../../src/index.ts';
 import { HEADER_WINDOW, payloadChecksum } from '../../src/internal.ts';
+
+/**
+ * A refusal of the codec's file reader, as an application recognises one: an `EzFileError`, by its class, with the
+ * words that say which file and why.
+ */
+function refusedAs(words: RegExp): (error: unknown) => boolean {
+  return (error) => error instanceof EzFileError && words.test(error.message);
+}
 
 /**
  * Every sample that arrived as an EZHex file, which is all ten configs.
@@ -189,8 +197,8 @@ test('a header past the window is an error, not a file without one',
     const comment = latin1Bytes(`<!--${'x'.repeat(HEADER_WINDOW - 7)}-->`);
     padded.set(comment, 0);
     padded.set(original, comment.length);
-    assert.throws(() => parseEzhex(padded, 'padded'), /INFORMATION/);
-    assert.throws(() => decodePayload(padded, 'padded'), /INFORMATION/);
+    assert.throws(() => parseEzhex(padded, 'padded'), refusedAs(/INFORMATION/));
+    assert.throws(() => decodePayload(padded, 'padded'), refusedAs(/INFORMATION/));
     // The control: the same file unpadded reads its header and verifies.
     const ez = parseEzhex(original, 'h525_config');
     assert.notEqual(ez.structuralSplit, undefined);
@@ -205,6 +213,20 @@ test('an EZUp with more than one phase is refused rather than glued into one pay
   assert.deepEqual([...decodePayload(one, 'one').payload], [0x41, 0x42, 0x43, 0x44]);
   const two = latin1Bytes(
     '<EZUP><PHASE><DATA>4142</DATA></PHASE><PHASE><DATA>4344</DATA></PHASE></EZUP>');
-  assert.throws(() => decodePayload(two, 'two'), /2 phases/);
+  assert.throws(() => decodePayload(two, 'two'), refusedAs(/2 phases/));
+});
+
+test('a file that is no configuration is refused as EzFileError, which an application catches to say the file was not one', () => {
+  // What an application opening a file a person picked writes: catch the class, not the words. Two files that are
+  // none, with no lab: bytes with no header, no stated length and no container magic anywhere, read as an EZHex
+  // file, and an EZUp whose data holds an odd number of hex digits. (`payloadOf` passes bytes with no header through
+  // as a raw dump, so it is not asked here, and a digit that is not hex never reaches the decoder, whose pattern
+  // takes hex digits alone.)
+  const nothing = latin1Bytes('a shopping list, not a remote');
+  assert.throws(() => parseEzhex(nothing, 'list'), refusedAs(/no header, no BINARYDATASIZE and no container magic/));
+  assert.throws(() => decodePayload(latin1Bytes('<EZUP><PHASE><DATA>414</DATA></PHASE></EZUP>'), 'odd'), refusedAs(/odd number of hex digits/));
+
+  // The control: a plain Error with the same words is not taken for the codec's refusal.
+  assert.equal(refusedAs(/no container magic/)(new Error('list: no header, no BINARYDATASIZE and no container magic')), false);
 });
 

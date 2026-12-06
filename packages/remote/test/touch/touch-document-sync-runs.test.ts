@@ -46,6 +46,13 @@
  * 5. **The configuration hash**, read twice before the run and once after: the four tags of the remote's own documents, which every put back of them shares, both times before,
  *    and the set's after, joined in the remote's order.
  *
+ * **Held against the code.** Every answer the run wrote is the one the answerer's own rule, `answerOf`, gives its
+ * request with the kept set through the gate; every kept write is the line `answersLine` builds of those answers, byte
+ * for byte, cut into chunks by the session's own `chunksOf`; the journal's account of each list has the form the
+ * answerer reports it in, `SYNC_LINES`; and the difference from the script's run is the rule's, given each run's own
+ * lists. The journal's phases stay a record of what the script printed in that run: no function of ours makes a
+ * journal out of the kept files.
+ *
  * **The control**: the run's kept write checked against the put back's six fails, and holds against the set; the hash
  * after differs from the hash before; no other order of the four tags gives the hash after; and a document with the
  * screen's brightness lowered builds a set that differs from the kept one in exactly the settings document's tag.
@@ -83,14 +90,23 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { earlierTouchSetupFile } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import {
-  checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, hasTag, kind, list, reply, resource, written,
+  answersOfRule, checkAnswers, keptWrite, preparedSet, ruleOfRun,  CONFIGHASH, FINISHED, OURS, WRITE, hasTag, kind, list, reply, resource, written,
+  type AnswerRule,
 } from '@freeharmony-sdk/testkit/touch-recording';
 // The four documents whose tags `getconfighash` joins, in its order: the read back's own list, so these runs are
 // held to the list a record is compared by, `touch-confighash.test.ts` beside this file.
 import { HASHED } from '../../src/touchreadback.ts';
 
 import type { SyncPhase } from '../../src/sync.ts';
-import { prepareSet, touchSetOf, type TouchSet } from '../../src/touchsync.ts';
+import {
+  SYNC_LINES,
+  answerOf,
+  answersLine,
+  prepareSet,
+  touchSetOf,
+  type TouchSet,
+  type WrittenAnswer,
+} from '../../src/touchsync.ts';
 
 /** The recipe the lab's document is a copy of. */
 const RECIPE = new URL('../../setups/touch-test.json', import.meta.url);
@@ -118,6 +134,8 @@ interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag:
 const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
 const isDocument = (a: { uri: string }): boolean => a.uri.startsWith('harmony://');
 const byName = (set: readonly SetAnswer[], name: string): SetAnswer => set.find((a) => isDocument(a) && resource(a.uri) === name)!;
+// The answerer's own rule, `answerOf`, with a set through the gate: what each answer a run wrote is held against.
+const ruleOf = (fixture: string): AnswerRule<WrittenAnswer> => ruleOfRun(fixture, prepareSet, answerOf);
 
 const SIX = ['ActivityList', 'DeviceList', 'MapList', 'Context', 'Settings', 'ProtocolList'];
 
@@ -127,10 +145,6 @@ const hashRead = (fixture: string): unknown => {
   assert.deepEqual([q.errorCode, q.mime], ['200', CONFIGHASH], fixture);
   return q.result;
 };
-
-/** 31000 characters a chunk, as `touch-changed-set-sync.test.ts` derives it from the session's shapes. */
-const CHUNK = 31000;
-const chunks = (length: number): number => Math.ceil(length / CHUNK);
 
 /** The eight request lists every committed run since the activity set has handed out, and which of them were answered. */
 const EIGHT = [
@@ -218,6 +232,7 @@ const phasesOf = (fixture: string): string[] =>
 
 test('the commit\'s journal reports identify, check, build, hand-over and write in that order and ends written; the dry run\'s the first three and ends as a dry run',
   lab.skipUnless(JOURNAL, DRY_JOURNAL), () => {
+    // A record of what the script printed in that run: no function of ours makes a journal out of the kept files.
     assert.deepEqual(phasesOf(JOURNAL), ['identify', 'check', 'build', 'hand-over', 'write']);
     assert.equal(journalLines(JOURNAL).at(-1), 'sync: written, the remote new-configuration');
     assert.equal(journalLines(JOURNAL).filter((l) => l.startsWith('kept the set built, 8 answers')).length, 1, 'the set kept before the remote was opened');
@@ -241,6 +256,9 @@ test('the journal\'s account of each request list is the run\'s folder\'s: one a
       'sync: hand over, request list 1, 1 answered',
       ...listed.slice(1).map((n, i) => `sync: request list ${i + 1}, ${n === 0 ? 'empty' : `${n} answered`}`),
     ]);
+
+    // Each in a form the answerer reports a list in, `SYNC_LINES`, which `touch-sync.test.ts` holds `syncTouch` to.
+    assert.deepEqual(said.map((line) => SYNC_LINES.some((form) => form.test(line))), said.map(() => true));
   });
 
 // ---- the run ----
@@ -253,7 +271,7 @@ test('the run: finished and acted on, nothing handed up, the six 200 with the se
     assert.deepEqual(written(`${RUN}handover_answers`).map((a) => [a.statusCode, a.uri, 'etag' in a]), [['200', FINISHED, false]], 'the hand over answered');
     assert.deepEqual(EIGHT.map((_, i) => list(`${RUN}list_${i + 1}`).map((r) => kind(r.uri))), EIGHT, 'the lists');
     const kept = setOf(KEPT);
-    for (const n of EIGHT_ANSWERED) checkAnswers(list(`${RUN}list_${n}`), written(`${RUN}answers_${n}`), `list ${n}`, kept);
+    for (const n of EIGHT_ANSWERED) checkAnswers(list(`${RUN}list_${n}`), written(`${RUN}answers_${n}`), `list ${n}`, kept, ruleOf(KEPT));
     const all = EIGHT_ANSWERED.flatMap((n) => written(`${RUN}answers_${n}`));
     assert.deepEqual(['200', '304'].map((s) => all.filter((a) => a.statusCode === s).length), [7, 13], 'the statuses');
     assert.deepEqual(all.filter((a) => a.statusCode === '200' && isDocument(a)).map((a) => resource(a.uri)), SIX, 'the 200s: the six and the finish');
@@ -265,11 +283,15 @@ test('the run: finished and acted on, nothing handed up, the six 200 with the se
     }), [[true, true, true], [true, true, true], ...Array(8).fill([false, true, false])]);
   });
 
-test('the six went in one write of 381470 characters, 13 chunks, the picture list\'s answers in one of 2308, each replied 200 as a write, and no other write holds any of the six',
-  lab.skipUnless(...EIGHT_ANSWERED.map((n) => `${RUN}answers_${n}`), `${RUN}reply_1`, `${RUN}reply_7`), () => {
-    const lengths = EIGHT_ANSWERED.map((n) => text(`${RUN}answers_${n}`).length);
-    assert.deepEqual([lengths[0], lengths[4]], [381470, 2308]);
-    assert.deepEqual(lengths.map(chunks), [13, 1, 1, 1, 1, 1]);
+test('the six went in one write of 381470 characters, 13 chunks, the picture list\'s answers in one of 2308, each the line the answerer builds of the rule\'s answers and replied 200 as a write, and no other write holds any of the six',
+  lab.skipUnless(KEPT, ...EIGHT_ANSWERED.flatMap((n) => [`${RUN}list_${n}`, `${RUN}answers_${n}`]), `${RUN}reply_1`, `${RUN}reply_7`), () => {
+    // Each kept write against `answersLine` of `answerOf`'s answers and the session's own cut into chunks; the
+    // lengths and chunk counts the run was recorded with are the second end.
+    const rule = ruleOf(KEPT);
+    const writes = EIGHT_ANSWERED.map((n) => keptWrite(`${RUN}answers_${n}`, list(`${RUN}list_${n}`), rule, answersLine, `write ${n}`));
+
+    assert.deepEqual([writes[0]!.length, writes[4]!.length], [381470, 2308]);
+    assert.deepEqual(writes.map((write) => write.chunks), [13, 1, 1, 1, 1, 1]);
     for (const r of ['reply_1', 'reply_7']) {
       const q = reply(`${RUN}${r}`);
       assert.deepEqual([q.errorCode, q.mime], ['200', WRITE], r);
@@ -289,12 +311,17 @@ test('the first list asked for the six with the put back\'s tags, and the three 
 
 // ---- against the script's run of the same set ----
 
-test('the run sent what the script\'s forward run of the from-nothing set sent, answer for answer, but our two pictures, 304 here and 200 there',
-  lab.skipUnless(...EIGHT_ANSWERED.flatMap((n) => [`${RUN}answers_${n}`, `${SCRIPT_RUN}answers_${n}`])), () => {
+test('the run sent what the script\'s forward run of the from-nothing set sent, answer for answer, but our two pictures, 304 here and 200 there, as the answer rule gives each run\'s own lists',
+  lab.skipUnless(KEPT, NOTHING, ...EIGHT_ANSWERED.flatMap((n) => [`${RUN}list_${n}`, `${RUN}answers_${n}`, `${SCRIPT_RUN}list_${n}`, `${SCRIPT_RUN}answers_${n}`])), () => {
+    // The two runs sent one set, the kept set being the from-nothing set byte for byte, so the rule with it, given
+    // each run's own lists, gives each run's answers; where the two differ is where the lists asked differently.
+    const rule = ruleOf(KEPT);
     const differing: string[] = [];
     for (const n of EIGHT_ANSWERED) {
-      const here = written(`${RUN}answers_${n}`);
-      const there = written(`${SCRIPT_RUN}answers_${n}`);
+      const here = answersOfRule(list(`${RUN}list_${n}`), rule, `here, list ${n}`);
+      const there = answersOfRule(list(`${SCRIPT_RUN}list_${n}`), ruleOf(NOTHING), `there, list ${n}`);
+      assert.ok(isDeepStrictEqual(written(`${RUN}answers_${n}`), here), `list ${n}: this run wrote the rule's answers`);
+      assert.ok(isDeepStrictEqual(written(`${SCRIPT_RUN}answers_${n}`), there), `list ${n}: the script's run wrote the rule's answers`);
       assert.equal(here.length, there.length, `list ${n}`);
       here.forEach((a, i) => {
         if (!isDeepStrictEqual(a, there[i])) differing.push(`list ${n} answer ${i + 1}: ${a.statusCode} here, ${there[i]!.statusCode} there`);
@@ -350,6 +377,6 @@ test('the control: no other order of the four tags gives the hash after the run'
 
 test('the control: the run\'s kept write checked against the put back\'s six fails, where it holds against the set',
   lab.skipUnless(KEPT, BACK, `${RUN}list_1`, `${RUN}answers_1`), () => {
-    assert.throws(() => checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the control', setOf(BACK)), assert.AssertionError);
-    checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the run', setOf(KEPT));
+    assert.throws(() => checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the control', setOf(BACK), ruleOf(BACK)), assert.AssertionError);
+    checkAnswers(list(`${RUN}list_1`), written(`${RUN}answers_1`), 'the run', setOf(KEPT), ruleOf(KEPT));
   });

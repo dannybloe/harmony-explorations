@@ -10,6 +10,7 @@
  * and no 300 compile has been fitted. `packages/config/test/families/harmony-300-350/noscreen.test.ts` holds the fit.
  */
 import type { HardKey } from '../../compose/devicemode.ts';
+import { DEVICE_KEY_SLOTS, type DeviceKey, type DeviceKeySlots } from '../../inventory/devicekeys.ts';
 
 /**
  * Which command each hard key takes in a device's own key map, the family's `deviceModeKeys`, `deviceModeLayout`
@@ -258,17 +259,19 @@ export function volumeSource(device: AccountDevice, account: readonly AccountDev
 }
 
 /**
+ * The family's entry of the reader's table of device keys, `DEVICE_KEY_SLOTS` in `inventory/devicekeys.ts`, which the
+ * inventory reads to tell a device from an empty slot; taken here under the family's own names, as the four slot family
+ * takes its corner layout, so the keys have one home.
+ */
+const NO_SCREEN_DEVICE_KEY_SLOTS = DEVICE_KEY_SLOTS[16] as DeviceKeySlots;
+
+/**
  * The four device keys by place, top left, top right, bottom left and bottom right: the scan code each raises
  * and the output pin its press switches, on both models, `reference/architectures/harmony-300-350/memory.md`
  * "A device key and its long press". A device on a key's short press takes the infrared group of the key's
- * place, and a long press device `4 + place`.
+ * place, and a long press device `4 + place`. The table itself is the reader's, `NO_SCREEN_DEVICE_KEY_SLOTS`.
  */
-export const DEVICE_KEYS: readonly { readonly place: string; readonly scan: number; readonly pin: number }[] = [
-  { place: 'top left', scan: 5, pin: 0 },
-  { place: 'top right', scan: 1, pin: 2 },
-  { place: 'bottom left', scan: 7, pin: 1 },
-  { place: 'bottom right', scan: 4, pin: 3 },
-];
+export const DEVICE_KEYS: readonly DeviceKey[] = NO_SCREEN_DEVICE_KEY_SLOTS.keys;
 
 /**
  * The infrared group a long press device takes is this plus its key's place: on all
@@ -316,9 +319,10 @@ export const KEY_TIMERS: readonly { readonly ticks: number; readonly pinState: n
  * The raw slots the family's composer edits that the slot map does not name, so that no reader of a base slot is
  * handed a container it has not been run on, `ARCH16_SLOT_MAP`'s docstring: the key maps, base slot 9 by the
  * firmware's reading, and the timers, base slot 12, `tests/harmony_300_350/test_harmony_350_slots.py`. A family's own table, since
- * the family is one architecture's.
+ * the family is one architecture's. The key maps' slot is the reader's entry, `NO_SCREEN_DEVICE_KEY_SLOTS`, which reads
+ * the device keys' bindings out of the same table.
  */
-export const KEY_MAP_SLOT = 6;
+export const KEY_MAP_SLOT = NO_SCREEN_DEVICE_KEY_SLOTS.keyMapSlot;
 export const TIMER_SLOT = 8;
 /** The start up instructions, the family's own, raw slot 5. */
 export const START_UP_SLOT = 5;

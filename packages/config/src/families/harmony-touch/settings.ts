@@ -59,7 +59,7 @@
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's
  * templates file it under 18. The screens read are the production image's `juniper` skin.
  */
-import type { FamilySetting, FamilySettings } from '../settings.ts';
+import type { FamilySetting, FamilySettings, SettingShown } from '../settings.ts';
 import type { RecipeSetting } from '../../recipe/recipe.ts';
 import { contrastWithWhite, WHITE_TEXT_CONTRAST } from '../../support/colour.ts';
 import { copyOf } from '../../support/copy.ts';
@@ -313,6 +313,60 @@ export const TOUCH_SETTING_DEFAULTS = {
 } as const satisfies Readonly<Record<string, boolean | number>>;
 
 /**
+ * **How an interface shows each row a Settings of ours writes**, `SettingShown`, every label and unit as
+ * `reference/architectures/harmony-touch/favourites-and-settings.md`, "Settings", states the row:
+ *
+ * * the clock, 12 hour or 24 hour, as named values, since on and off would not say which is which;
+ * * the screen's and the keys' brightness as a share of the brightest: 100 is the backlight's top step and a lower
+ *   setting is scaled in proportion, `reference/remotes/harmony-touch/display.md`, "The panel"; the keys' light is off
+ *   below 5, which the range allows and the label does not need to say;
+ * * the timeout in seconds before the screen goes to sleep, off USB power;
+ * * the lock screen, the edit lock and the motion sensor on or off, the edit lock locking the Remote, Devices and
+ *   Activities menus.
+ *
+ * **The motion sensor says what is not known**: the screens offer it only on hardware that reports the part, whether a
+ * Touch has one is not checked, `reference/remotes/harmony-touch/hardware.md`, and what the remote does when it reports
+ * is read nowhere.
+ */
+const TOUCH_SETTING_SHOWN: Readonly<Record<keyof typeof TOUCH_SETTING_DEFAULTS, SettingShown>> = {
+  TwelveHourClock: {
+    label: 'Clock',
+    unit: {
+      kind: 'named values',
+      names: [
+        { value: true, name: '12 hour' },
+        { value: false, name: '24 hour' },
+      ],
+    },
+  },
+  ScreenBrightness: {
+    label: 'Screen brightness',
+    unit: { kind: 'percent' },
+  },
+  ScreenTimeout: {
+    label: 'Screen timeout',
+    unit: { kind: 'seconds' },
+  },
+  ScreenLockFlag: {
+    label: 'Lock screen',
+    unit: { kind: 'on or off' },
+  },
+  EditLock: {
+    label: 'Edit lock',
+    unit: { kind: 'on or off' },
+  },
+  KeyBrightness: {
+    label: 'Key brightness',
+    unit: { kind: 'percent' },
+  },
+  AccelFlag: {
+    label: 'Motion sensor',
+    unit: { kind: 'on or off' },
+    notKnown: 'Whether a Harmony Touch has a motion sensor, and what the remote does when it reports, is not known.',
+  },
+};
+
+/**
  * **The background as one colour of the person's choice**, the setting's name in a document: where stated, a set of
  * ours draws its background as that colour alone, with its small twin, in place of the picture of ours, R42. Not a
  * row of the remote's Settings: the remote holds a background as a picture's name, and the colour is what the picture
@@ -418,15 +472,33 @@ export const TOUCH_SETTINGS: FamilySettings = {
       name,
       takes: row.kind === 'yes or no' ? { kind: 'yes or no', choices: [true, false] } : { kind: 'whole number', min: row.min, max: row.max },
       default: value,
+      // The name is a key of the defaults, which `Object.entries` forgets: both tables are keyed by the same names.
+      ...TOUCH_SETTING_SHOWN[name as keyof typeof TOUCH_SETTING_DEFAULTS],
     };
   }),
   notBuilt: { HapticFlag: 47, HapticEffect: 47, ActivityPressDuration: 47, BackgroundImage: 42, UserImages: 42 },
-  colours: [BACKGROUND_COLOUR],
-  limits: [{
-    name: BACKGROUND_CONTRAST,
-    takes: { kind: 'number', min: LEAST_CONTRAST, max: MOST_CONTRAST },
-    default: TOUCH_BACKGROUND_CONTRAST,
-  }],
+  // The background drawn as one colour, seen on a unit, `reference/remotes/harmony-touch/display.md`.
+  colours: [
+    {
+      name: BACKGROUND_COLOUR,
+      label: 'Background colour',
+    },
+  ],
+  // A choice of ours, decision 51, that the colour is judged by: shown as the ratio it is, against the white text the
+  // screens draw on the background.
+  limits: [
+    {
+      name: BACKGROUND_CONTRAST,
+      takes: {
+        kind: 'number',
+        min: LEAST_CONTRAST,
+        max: MOST_CONTRAST,
+      },
+      default: TOUCH_BACKGROUND_CONTRAST,
+      label: 'Least contrast with white text',
+      unit: { kind: 'contrast ratio' },
+    },
+  ],
   // The build's own check, asked rather than copied, so the toolkit refuses what the build refuses in its words.
   refusedValue: (name, value, stated = {}) => {
     if (name === BACKGROUND_COLOUR) return backgroundColourRefusal(value, leastContrastOf(stated));

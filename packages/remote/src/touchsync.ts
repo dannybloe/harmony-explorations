@@ -669,6 +669,23 @@ export function answerOf(
   return { statusCode: '200', uri: request.uri, 'body-type': entry['body-type'], etag: entry.etag, resource: entry.resource };
 }
 
+/**
+ * The line one write of answers goes out as: the request's name, the session id the list being answered was read
+ * with, and the answers as `{ responses: [...] }` in JSON, URL encoded, each answer in the key order it was made in.
+ * Logitech's client writes a list's answers in one request of this form, `api/proxy.md`, and so does `syncTouch`.
+ *
+ * A function of its own, out of `syncTouch`'s write of answers, so that a test holds a kept run's write against
+ * the line this code builds of the answers the rule gives, byte for byte, rather than against its length: a change
+ * to the encoding, to the order of the arguments or to the answers' key order then fails on every run a unit took.
+ */
+export function answersLine(sessionId: string, answers: readonly WrittenAnswer[]): string {
+
+  const responses = encodeURIComponent(JSON.stringify({ responses: answers }));
+
+  return `${WRITE_ANSWERS}&sessionId=${sessionId}&responses=${responses}`;
+
+}
+
 /** What kind of address this is, for a sentence: a configuration document by name, else the scheme. */
 function describe(uri: string): string {
   const key = harmonyTouch.documentKeyOf(uri);
@@ -976,8 +993,7 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
 
   /** Write one list's answers in one request, as Logitech's client does. */
   const writeAnswers = async (sessionId: string, answers: readonly WrittenAnswer[]): Promise<void> => {
-    const responses = encodeURIComponent(JSON.stringify({ responses: answers }));
-    const text = await ask(`${WRITE_ANSWERS}&sessionId=${sessionId}&responses=${responses}`, 'answers');
+    const text = await ask(answersLine(sessionId, answers), 'answers');
     const status = statusOf(text);
     // 200 whatever each answer's handling did; 598 for text that is not JSON and 500 when a handling raised,
     // `api/proxy.md` "`proxy.response`", either of which leaves this list's entries outstanding.

@@ -16,7 +16,14 @@ import { buildEmptyNoScreenConfiguration } from './empty.ts';
 import { noScreenFavouritesRefusals } from './favourites.ts';
 import { NO_SCREEN_SENDING, NO_SCREEN_SENDS, NO_SCREEN_TIMING } from './sends.ts';
 import { noScreenInputRefusals, noScreenKeyDelayRefusals } from './activity.ts';
-import { buildNoScreenSetup, chosenKeyRefusals, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
+import {
+  buildNoScreenSetup,
+  chosenKeyRefusals,
+  type ComposedNoScreenSetup,
+  devicePlaceRefusals,
+  type DevicePlace,
+  watchTvRefusals,
+} from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
@@ -26,21 +33,38 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
     return buildEmptyNoScreenConfiguration({ skin, builtAt: sources.builtAt }).bytes;
   }
   if (sources.archive === undefined) throw new ComposeError('the Harmony 300 and 350 compose their devices from the catalogue, and no archive was given');
+
+  return noScreenSetupOfRecipe(recipe, skin, sources.archive, sources.builtAt).bytes;
+
+}
+
+/**
+ * **A recipe that holds a device composed whole**, the composer's own account with the bytes: the route
+ * `noScreenFromRecipe` takes, shared with the toolkit's questions about keys, `noScreenResolvedKeys`, so what a
+ * question answers is read off the same build a write sends. `recipe` is the one the build reads, `recipeToBuild`'s.
+ * Refused, as a `ComposeError` in the words the toolkit's check lists it with, where the person has something to
+ * settle first, `noScreenBuildRefusals`.
+ */
+export function noScreenSetupOfRecipe(
+  recipe: Recipe,
+  skin: number,
+  archive: CatalogueSource,
+  builtAt: string,
+): ComposedNoScreenSetup {
+
   // What the person has to settle, refused before anything is composed in the words the toolkit's check lists it with,
   // `noScreenBuildRefusals`.
-  const refused = noScreenBuildRefusals(recipe, skin, sources.archive)[0];
+  const refused = noScreenBuildRefusals(recipe, skin, archive)[0];
   if (refused !== undefined) throw new ComposeError(refused.message);
 
   // The skin handed in is the one the registry chose this family by, from the model's name where the document states
   // no skin. It is passed on rather than read off the document again, which a document created by name does not hold.
-  const built = buildNoScreenSetup(sources.archive, {
+  return buildNoScreenSetup(archive, {
     recipe,
     keys: devicePlacesOf(recipe),
-    builtAt: sources.builtAt,
+    builtAt,
     skin,
   });
-
-  return built.bytes;
 
 }
 

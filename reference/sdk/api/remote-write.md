@@ -16,7 +16,7 @@ A sync that changes nothing, whose account is the record. Here and not on `./ado
 ### `adoptTouch`
 
 ```ts
-async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResult>
+async function adoptTouch(run: TouchAdoption | PretendRemote): Promise<TouchAdoptionResult>
 ```
 
 **Adopt a user's own Harmony Touch**: the switches asked first, [`assertTouchSyncAllowed`](#asserttouchsyncallowed); the Touch opened and its
@@ -32,7 +32,14 @@ Throws before anything that acts was sent: [`RailError`](usb.md#railerror) for t
 refused; [`AdoptionError`](remote-adopt.md#adoptionerror) with `model-not-built` for a remote that is not a Harmony Touch, `build-not-read` for a
 build whose request names nobody has read, and `identity-not-readable` for a serial that tells no unit apart.
 
-Uses [`TouchAdoption`](#touchadoption), [`TouchAdoptionResult`](#touchadoptionresult).
+**A pretend Harmony Touch is adopted by handing it here in place of `run`**, [`pretendRemote`](#pretendremote), so an application's
+adoption runs with nothing attached: no switch is asked, since nothing is sent to any device, and the record is of
+the shape a Touch on the cable gives, which a sync through it takes, [`AdoptedPretendRemote`](#adoptedpretendremote). A pretend remote of
+another model is refused with [`AdoptionError`](remote-adopt.md#adoptionerror) as a remote on the cable is, and one put together by hand with a
+`TypeError`. The pretend's route is decided before anything else and reaches no transport: a [`TouchAdoption`](#touchadoption) is never
+one, since a pretend remote is told apart by its `kind` and then by having been made by [`pretendRemote`](#pretendremote).
+
+Uses [`TouchAdoption`](#touchadoption), [`PretendRemote`](#pretendremote-type), [`TouchAdoptionResult`](#touchadoptionresult).
 
 ### `TouchAdoption`
 
@@ -287,165 +294,9 @@ What [`answerTouchSync`](#answertouchsync) needs: what `syncTouch` takes but the
 
 Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.md#transport).
 
-## Reading one stored document back off a Harmony Touch
+## Learning a code, beside the sync
 
-A resource put that names the document and carries none, the document taken from the next request list and the put cleared. A write on the cable, since the put gives the document's index entry the tag it carries and queues itself, so it is here and not on `./read`; and the clearing answer alone, for a read back that stopped after its put.
-
-### `clearTouchReadBack`
-
-```ts
-async function clearTouchReadBack(
-  run: Omit<TouchReadBackRun, 'tag' | 'keep' | 'report'> & Pick<TouchReadBackOptions, 'keep'>,
-): Promise<string>
-```
-
-**The clearing answer alone**, for a read back that stopped after its put: 200 for the address through the answer
-write, behind the same switches and unit. An answer finds a queued put by its address, handed over or not, and runs
-nothing for one queued this way; for an address with nothing queued it finds nothing and does nothing. The address
-is held to the read back's forms, so this clears nothing but a read back's put.
-
-Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBackOptions`](#touchreadbackoptions).
-
-### `readBackTouchDocument`
-
-```ts
-async function readBackTouchDocument(run: TouchReadBackRun): Promise<TouchReadBack>
-```
-
-**Read one stored document back off a Harmony Touch, from the switches to the closed transport.** The switches and
-the label first, [`assertTouchSyncAllowed`](#asserttouchsyncallowed) and [`TOUCH_SYNC_UNITS`](#touch_sync_units), so a read back needs exactly what a sync needs
-and no flag of its own; the line judged before anything is opened; then the Touch opened, its power source read
-through the read only route, a session over the unit, `readBackOnSession`, and the transport closed whatever
-happened.
-
-Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBack`](#touchreadback).
-
-### `TouchReadBack`
-
-```ts
-interface TouchReadBack {
-  readonly address: string;
-  /** Which document the address names, as the rail names it. */
-  readonly document: string;
-  readonly tag: string;
-  /** The document as the request list handed it over, JSON and then URL encoded, as the remote's encoder wrote it. */
-  readonly handedOver: string;
-  /** The same, decoded and parsed. */
-  readonly resource: unknown;
-  /** `getconfighash`'s tags before and after, which are the same. */
-  readonly configHash: string;
-}
-```
-
-What a read back gives: the document as the remote stores it, and the tag it holds it under.
-
-### `TouchReadBackExchange`
-
-```ts
-interface TouchReadBackExchange {
-  readonly n: number;
-  readonly what: string;
-  readonly line: string;
-  readonly answer: string;
-  readonly announcement?: string;
-}
-```
-
-One request of a read back and its answer, as `keep` is handed them.
-
-### `TouchReadBackOptions`
-
-```ts
-interface TouchReadBackOptions {
-  /** A session on the Touch, `openTouchRequestSession`, which has read the identity file and checked the unit. */
-  readonly session: TouchRequestSession;
-  /** The power source, read before the session opened, `readTouchPowerSource`. */
-  readonly powerSource: TouchPowerSource;
-  /** The stored document's address, in the form the remote asks for it. */
-  readonly address: string;
-  /** The tag the remote holds it under, which the put gives it again. */
-  readonly tag: string;
-  /**
-   * The tags the remote is held to hold, by document, as an adoption record states them. **When it names the four
-   * `getconfighash` reports, the answer has to be exactly theirs joined in its order**, which pins the tag of each:
-   * without it the check is only that the tag is among the four, so another of the four documents' tags would pass
-   * for this one. When it names this document, its tag has to be `tag`.
-   */
-  readonly held?: Readonly<Record<string, string | undefined>>;
-  /**
-   * Take up a read back that stopped after its put: nothing is put, the request list has to hand over the put
-   * still queued for the address, and the rest is the same. The queue is not held to be empty first, since the
-   * put is in it.
-   */
-  readonly resume?: boolean;
-  /** One line per step, as it happens. */
-  readonly report?: (line: string) => void;
-  /**
-   * Every exchange as it happens, before anything is made of it: its number, what it was, the line sent and the
-   * answer. The script keeps each in the run's folder.
-   */
-  readonly keep?: (exchange: TouchReadBackExchange) => void;
-}
-```
-
-What `readBackOnSession` takes.
-
-Uses [`TouchRequestSession`](usb-types.md#touchrequestsession), [`TouchPowerSource`](usb.md#touchpowersource), [`TouchReadBackExchange`](#touchreadbackexchange).
-
-### `TouchReadBackRefusal`
-
-```ts
-class TouchReadBackRefusal extends Error {}
-```
-
-A refusal before anything that acts was sent: the remote is as it was.
-
-### `TouchReadBackRun`
-
-```ts
-interface TouchReadBackRun extends Omit<TouchReadBackOptions, 'session' | 'powerSource'> {
-  /** The label of the unit's record; refused unless it is one of `TOUCH_SYNC_UNITS`. */
-  readonly label: string;
-  /** That record: the identity the session compares the Touch on the cable with. */
-  readonly permittedUnit: Uint8Array;
-  /** Open the Touch, `openFileBasedRemote` for the script; called once the switches have passed. */
-  open(): Promise<Transport>;
-  /** The session's own lines. */
-  readonly log?: (line: string) => void;
-}
-```
-
-What [`readBackTouchDocument`](#readbacktouchdocument) needs: what `readBackOnSession` takes but the session and the power source.
-
-Uses [`TouchReadBackOptions`](#touchreadbackoptions), [`Transport`](usb.md#transport).
-
-### `TouchReadBackStopped`
-
-```ts
-class TouchReadBackStopped extends Error {
-  /** What clears the queued put. */
-  readonly recovery: string;
-  constructor(message: string, recovery: string);
-}
-```
-
-A stop after the put was sent: the put may still be queued on the remote, which the message says, with the step
-that clears it, `recovery`.
-
-## Syncing a document
-
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
-
-### `ADOPTED_WRITE_MODELS`
-
-```ts
-const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', ...ADOPTED_FILE_WRITE_MODELS] as const
-```
-
-**The models a sync writes a user's own remote of through its adoption record**: those whose configuration is
-written into flash, [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), the Harmony Touch, whose sync is answered, `TOUCH_SYNC_MODELS`,
-and the Harmony 300 and 350, whose configuration is put on them as a file, `ADOPTED_FILE_WRITE_MODELS`. Every other
-adoptable model is adopted and not written yet, [`adoptionAnswer`](#adoptionanswer) says which.
+One call for a remote on the cable and for a pretend one, the remote opened as its model is learned on, every session behind the learn rail of `@freeharmony-sdk/usb`, and the capture handed back in the shape `recipe.codeOfCapture` takes. A write on the cable, since a session writes the remote's data memory and a screen variable, so it is here and not on `./read`.
 
 ### `AdoptedDocumentKeeper`
 
@@ -622,37 +473,29 @@ field is data an application acts on; `message` is a sentence for its user that 
 
 Uses [`AdoptionReason`](remote-adopt.md#adoptionreason).
 
-### `adoptionAnswer`
+### `AttachedLearner`
 
 ```ts
-function adoptionAnswer(asked: {
-  readonly skin: number | undefined;
-  readonly firmware?: string;
-  readonly identity?: Uint8Array;
-}): AdoptionAnswer
+interface AttachedLearner {
+  readonly kind: 'attached';
+  readonly found: FoundRemote;
+  /** The name of the unit's record, a key of `LEARN_UNITS`; any other is refused before anything is opened. */
+  readonly unit: string;
+  /** The unit's identity block as its record holds it, which the rail compares the remote's with. */
+  readonly permittedUnit: Uint8Array;
+  /**
+   * Open the remote; absent, the one found is opened as its model is learned on, `openHarmony` or
+   * `openFileBasedRemote`. A test hands in a stand in. Called once, after the unit's name has passed.
+   */
+  readonly open?: () => Promise<Transport>;
+}
 ```
 
-**Whether a remote can be adopted and written, and if not, why**, asked before trying: of a remote
-found on the cable by the skin it enumerates with, [`skinId`](usb.md#skinid) of its release, before anything is opened; of an
-adopted one by its record's skin and firmware build, which is how a sync judges it.
+**A remote on the cable to learn with**: the one [`listHarmony`](usb.md#listharmony) or [`listFileBasedRemotes`](usb.md#listfilebasedremotes) found, and the unit it is,
+by the name of its record in `LEARN_UNITS` and the identity block that record holds. The model the unit is decides
+how it is opened, and the remote found has to be of that kind, a remote of the file based family or not.
 
-* `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); the Harmony 885 among them, which waits
-  for a build from a document.
-* `sync-not-built`: a record is taken of the model, and no sync writes one through it yet: the Harmony 300's US
-  printing, skin 78, which nothing builds a configuration for, once the remote is read. Every Harmony 300
-  enumerates with that skin whatever its printing, so before it is opened the number says only that it is a 300, and
-  the answer is the model's; its record states the printing its identity file states, with its firmware build, and
-  there a US one's answers not written and a European one's, 79, written.
-* `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
-  record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
-  too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.
-* `identity-not-readable`: the identity given tells no unit apart.
-
-A remote this answers `write: true` for is still refused by the sync where the remote on the cable is not the
-record's unit, no longer holds what the record says, or reports another build than the ones read: those are read
-off the remote, and this asks nothing of it.
-
-Uses [`AdoptionAnswer`](#adoptionanswer-type).
+Uses [`FoundRemote`](usb.md#foundremote), [`Transport`](usb.md#transport).
 
 ### `AttachedRemote`
 
@@ -667,27 +510,6 @@ interface AttachedRemote {
 A remote found on the cable, [`listHarmony`](usb.md#listharmony), with what its keeper holds for it.
 
 Uses [`FoundRemote`](usb.md#foundremote), [`RemoteKeeper`](#remotekeeper).
-
-### `AttachedToRead`
-
-```ts
-interface AttachedToRead {
-  readonly kind: 'attached';
-  readonly found: FoundRemote;
-  /**
-   * Open a remote whose configuration is in flash; absent, the one found is opened through `openHarmony`. A test
-   * hands in a stand in. The remote is closed when the read ends, however it ends.
-   */
-  readonly openFlash?: () => Promise<ConfigReader & { close(): Promise<void> }>;
-  /** Open a remote of the file based family; absent, the one found is opened through the file protocol's guard. */
-  readonly openFile?: () => Promise<Transport>;
-}
-```
-
-A remote found on the cable, [`listHarmony`](usb.md#listharmony) or [`listFileBasedRemotes`](usb.md#listfilebasedremotes), to be read. Which way it is read is taken
-from its product id, and which model it is from what the remote itself says once it is opened.
-
-Uses [`FoundRemote`](usb.md#foundremote), [`ConfigReader`](remote.md#configreader), [`Transport`](usb.md#transport).
 
 ### `CompiledKeeper`
 
@@ -758,21 +580,6 @@ remote hands up in it, before the next step: that is this path's journal of cont
 
 Uses [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
-### `DocumentsNotReadError`
-
-```ts
-class DocumentsNotReadError extends ReadError {
-  constructor(model: string, why?: string);
-}
-```
-
-The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch, where no record
-that holds them was given: a [`ReadError`](remote.md#readerror), so a caller that handles a read that cannot go on handles this one, and a
-class of its own, so a caller that offers the adoption in its place can tell it apart. The message says what is
-missing and how to get it.
-
-Uses [`ReadError`](remote.md#readerror).
-
 ### `FileKeeper`
 
 ```ts
@@ -802,6 +609,763 @@ unit's record, and the copy of the file the remote holds, which is both the back
 compared with before the open for writing erases it, `judgeCurrentContent`.
 
 Uses [`FileFamilyUnit`](usb-types.md#filefamilyunit), [`Transport`](usb.md#transport).
+
+### `learnCode`
+
+```ts
+async function learnCode(request: LearnRequest): Promise<LearnedCode>
+```
+
+**Learn a code from two presses that agree**, on a remote on the cable or a pretend one: the remote is told to listen,
+the person presses the original remote's key, pointed at the Harmony's receiver, and again, until two presses agree.
+Resolves with how it ended, [`LearnedCode`](#learnedcode), whatever that was; the capture is there on `agreed`. **A refusal by the
+learn rail resolves too**, as the library's learn ends one: where the switches it needs are not set, or the unit or
+build is not one it names, the outcome is `refused` with no session started, and the rail's own sentence is in the
+journal.
+
+Throws, the outcome told to `onEvent` first, as the library's learn throws: `LearnRunRefused` for a unit the library
+does not name, a remote of the other protocol than its unit's model is learned on, a remote that is not that unit or
+model, or a pretend remote of a model no unit of `LEARN_UNITS` is; any other error of the cable, after the session
+was stopped. A pretend remote put together by hand is a `TypeError`.
+
+Uses [`LearnRequest`](#learnrequest), [`LearnedCode`](#learnedcode).
+
+### `LearnedCode`
+
+```ts
+interface LearnedCode {
+  /** The model learned on, by the libraries' name for it: "Harmony 650". */
+  readonly model: string;
+  /** How it ended, for a person and for an application; the same as the last event. */
+  readonly outcome: AgreedLearnOutcome;
+  /**
+   * The code kept, on `agreed`: what `recipe.codeOfCapture` takes, which makes it the code a device's command holds,
+   * given with `recipe.setDeviceCommand`.
+   */
+  readonly capture?: LearnCapture;
+}
+```
+
+What a learn came to.
+
+Uses [`AgreedLearnOutcome`](usb-types.md#agreedlearnoutcome), [`LearnCapture`](usb-types.md#learncapture).
+
+### `LearnRemote`
+
+```ts
+type LearnRemote =
+  | AttachedLearner
+  | PretendRemote;
+```
+
+The remote a learn is asked of: one on the cable, or a pretend one, [`pretendRemote`](#pretendremote).
+
+Uses [`AttachedLearner`](#attachedlearner), [`PretendRemote`](#pretendremote-type).
+
+### `LearnRequest`
+
+```ts
+interface LearnRequest {
+  readonly remote: LearnRemote;
+  /** False reads the remote and judges it, and sends nothing that is not a read: no session is started. */
+  readonly commit: boolean;
+  /** Every line of the learn's account, in order; required, as a sync's journal is. */
+  readonly journal: (line: string) => void;
+  /** Told each event as it happens, the outcome last. What it throws is dropped: a screen never stops a learn. */
+  readonly onEvent?: (event: AgreedLearnEvent) => void;
+  /** Stop the learn: inside a session through the session's own stop, between two by starting no further one. */
+  readonly stop?: AbortSignal;
+}
+```
+
+What a learn is given.
+
+Uses [`LearnRemote`](#learnremote), [`AgreedLearnEvent`](usb-types.md#agreedlearnevent).
+
+### `PretendFailure`
+
+```ts
+type PretendFailure = SyncPhase | 'neighbour' | 'read';
+```
+
+What goes wrong in the next sync or the next read of a pretend remote, once. Each is a failure of the remote or the
+cable, reported where the real path meets it, and the outcome says what the real path says a failure there leaves:
+
+* `identify`: the remote does not answer when it is asked which unit it is. **This shows after `build`**, where both
+  real paths open the remote, since the `identify` phase reads only what the remote says without being opened and
+  cannot fail on the cable; it ends `failed` in `identify`, as [`SyncOutcome.phase`](#syncoutcome) says of that work, with the remote
+  as it was.
+* `check` and `build`: the document refused by its check or its build, `refused` and as it was. These two are the
+  document's and not the remote's, and stand in for a document that fails them.
+* `backup`: reading what the remote holds stops part way, `failed` in `backup` and as it was.
+* `hand-over`, a Harmony Touch's: the remote stops answering while it hands its own changes up, `failed` in
+  `hand-over` and `stopped-in-hand-over`.
+* `write`: the remote stops answering part way through the write, `failed` in `write`: for flash `write-unfinished`,
+  the block being written left erased, and the same sync run again finishes it, as on the real remote; for a Harmony
+  Touch, once the sync has started, `stopped-after-hand-over`.
+* `verify`: the last block written reads back erased, `failed` in `verify` and `read-back-failed`, and the same sync
+  run again writes it.
+* `restart`: the restart fails, `failed` in `restart` with the remote holding the new configuration,
+  `restart-owed`, and a restart by hand asked.
+* `neighbour`: the first erase of the write reaches the block beside it, `failed` in `write` and `neighbour-erased`,
+  as `writeBlock` reports it on the real remote. For flash only; a Harmony Touch erases nothing, and a Harmony 300 or
+  350 erases its whole file at once, so for those two it fails nothing.
+
+**A Harmony 300 or 350** fails as its file write does: `write` with the file erased and written part way, `failed`
+in `write` and `file-write-unfinished`; `verify` with every byte sent and the file read back otherwise, `failed` in
+`verify` and `file-read-back-failed`; and `restart` as for flash. Any sync run again writes the file whole.
+* `read`: the next read stops answering part way, after the windows the retries allow, as [`readConfig`](remote.md#readconfig) meets it.
+
+The states are [`SYNC_STATES`](#sync_states)'; a restart withheld by a check, `restart-withheld`, has no stand in, since no model a
+pretend remote is made of withholds one.
+
+A phase a model's sync does not have is never entered, so failing in it fails nothing.
+
+Uses [`SyncPhase`](#syncphase).
+
+### `PretendOptions`
+
+```ts
+interface PretendOptions {
+  readonly model: RecipeModel;
+  /** What it holds to begin with; absent is a remote with no setup of ours, whose configuration region is erased. */
+  readonly holds?: Recipe;
+  /**
+   * What the configuration it holds to begin with was built from, for a model whose configuration is written into
+   * flash: the moment, which every stamp in it is taken from, and a catalogue for a device `holds` names and does not
+   * carry. Absent, it is built at the first moment of 2026 with no catalogue, any moment before a sync's own being as good. A sync of the same document built at the same
+   * moment then has nothing to write, and one built at another moment writes the blocks the stamps are in, as a remote
+   * on the cable does.
+   *
+   * **For a Harmony Touch, the account its documents state**, `BuildSources.account`, which its adoption records and a
+   * sync through that record builds with: absent, an account made up for pretend remotes, whose addresses are on
+   * `example.invalid`. The documents it holds before any sync are built from `holds`, or from a document with no device
+   * where `holds` is absent, when they are first asked for, by an adoption or a check of its record.
+   */
+  readonly heldSources?: BuildSources;
+  /** Fail the next sync or read where this says, and that one only, `PretendFailure`. */
+  readonly failIn?: PretendFailure;
+  /**
+   * **A remote changed since its adoption record was last written**, by another program or a hand on its own keys: a
+   * sync to it ends `differs` with nothing written, as a sync through a record ends on a remote that differs, unless
+   * the request asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`, or, into flash, asks for the full
+   * sequence, `SyncRequest.checks`, which refuses it; and `holdsWhatItsRecordSays` answers `differs` for it. Into flash
+   * its stamp is what changed, so the fast compare reports its ranges up to the stamp, as the write path reports them.
+   * It stays so until a committed sync writes it all the same. **A plain pretend remote is given no record**, so this is
+   * how a screen of a remote that differs is built and tried with nothing attached; through a record,
+   * `AdoptedPretendRemote`, a pretend remote also differs where a sync wrote something else to it since the record was
+   * last written, without this.
+   */
+  readonly differs?: boolean;
+  /**
+   * A Harmony Touch's own abort: the next sync that reaches the write is aborted by the remote, which deletes what it
+   * had gathered and keeps the set it held, `failed` with the remote as it was. Once, as `failIn` is.
+   */
+  readonly aborts?: boolean;
+  /**
+   * The power source a pretend Harmony Touch reports, `usb` when absent: on any other a sync is refused before the
+   * remote is acted on, in a dry run and a commit alike, with the words the real check gives.
+   */
+  readonly powerSource?: TouchPowerSource;
+  /**
+   * How long it takes over each step, in milliseconds, so a screen can be watched moving; absent or 0 answers at once,
+   * which is what a test wants. A number the caller picks: it is no measurement of any remote.
+   */
+  readonly stepMs?: number;
+  /**
+   * The identity block a read of it gives, `PretendRead.reader`, 64 bytes; absent, one made up for this pretend remote
+   * alone, so two pretend remotes are two units.
+   */
+  readonly identity?: Uint8Array;
+  /**
+   * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
+   * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
+   * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
+   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start, and
+   * keeps them all where the new configuration has no restore, as the empty one has none.
+   * Ignored on a model that keeps no store.
+   */
+  readonly savedDelays?: readonly StoredDelay[];
+  /**
+   * **What it hears when it is asked to learn**, `learnCode`: the code a press of the original remote's key would give
+   * its receiver, as a carrier in hertz and the flashes and pauses in microseconds, starting and ending with a flash,
+   * the shape `recipe.codeOfCapture` takes. Every press is heard alike, so the first two agree. Absent, it hears a code
+   * of its own: one frame of the NEC rhythm at 38 kHz, the same on every pretend remote, which stands for no device.
+   */
+  readonly heard?: PretendHeard;
+}
+```
+
+How a pretend remote behaves.
+
+Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`BuildSources`](config.md#buildsources), [`PretendFailure`](#pretendfailure), [`TouchPowerSource`](usb.md#touchpowersource), [`StoredDelay`](config-types.md#storeddelay), [`PretendHeard`](#pretendheard).
+
+### `PretendRead`
+
+```ts
+interface PretendRead {
+  /**
+   * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
+   * adopts a pretend remote as it adopts one on the cable. A pretend Harmony One also answers a read of its data memory,
+   * as it holds it right after it started on what it holds, `readOneLiveSettings`; any other model throws there.
+   */
+  readonly reader: AdoptionReader & LiveSettingsReader;
+  readonly profile: RemoteProfile;
+}
+```
+
+A read of a pretend remote, as [`readConfig`](remote.md#readconfig) takes one: the reader its commands go to, and the profile of the
+remote's model, which says where its configuration starts. `readConfig(read.reader, read.profile, options)` then
+reads it as it reads a remote on the cable, with the same progress, the same checks and the same failures.
+
+Uses [`AdoptionReader`](remote-adopt.md#adoptionreader), [`LiveSettingsReader`](remote.md#livesettingsreader), [`RemoteProfile`](remote.md#remoteprofile).
+
+### `PretendRemote` (type)
+
+```ts
+interface PretendRemote {
+  readonly kind: 'pretend';
+  readonly model: RecipeModel;
+  /**
+   * The document whose configuration it holds whole: the one last synced to it, or the one it was made with; undefined
+   * when it holds none of ours, and after a write that stopped part way, which leaves it holding a part of each.
+   */
+  readonly holds: () => Recipe | undefined;
+}
+```
+
+A remote that is not there: an application syncs to it and reads it as it would a remote on the cable, and it
+answers with the events, the outcomes and the words a remote on the cable gives, its failures included, so every
+screen of a sync and a read can be built and tried with nothing attached. Made by [`pretendRemote`](#pretendremote) and by nothing
+else: an object put together to look like one is refused.
+
+**What it holds**, for as long as the object lives: for a model whose configuration is written into flash, the
+bytes of the configuration last written to it, which a sync compares by erase block as the real write does and a
+read reads back; for a Harmony 300 or 350, the file last put on it; for a Harmony Touch, the document last synced and
+the documents that sync delivered, each under the tag it was answered with, which an adoption of it records and a
+sync through that record compares, [`AdoptedPretendRemote`](#adoptedpretendremote). So [`holdsWhatItsRecordSays`](remote-adopt.md#holdswhatitsrecordsays) answers `differs` for a
+pretend remote a sync wrote another document to since its record, as it does for one on the cable.
+
+Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe).
+
+### `RemoteKeeper`
+
+```ts
+type RemoteKeeper =
+  | CompiledKeeper
+  | FileKeeper
+  | DocumentKeeper
+  | AdoptedKeeper
+  | AdoptedFileKeeper
+  | AdoptedDocumentKeeper;
+```
+
+What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
+its user's own data. **None of it is a permission**: which units may be written
+is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units), `FILE_FAMILY_UNITS` or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is
+refused; a user's own remote is written through its adoption record, whose refusals are the library's too.
+
+**A union by the way the configuration reaches the remote**, because a flash write, a file put on the remote and an
+answered sync need different things of a keeper: the flash write compares every block with a read of what the
+remote held and identifies the unit among several records; the file write compares the remote's file with the copy
+the keeper holds and identifies the one unit by its record; a Harmony Touch's answerer reads nothing back, compares
+the one unit's serial, and keeps its whole run in a folder. A keeper of another way than the remote found is refused
+by name before anything is opened. **A user's own remote has a kind of each way**, [`AdoptedKeeper`](#adoptedkeeper) for a write into
+flash, [`AdoptedFileKeeper`](#adoptedfilekeeper) for a file and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in
+place of the list's labels, records and region read, label, unit and file, or label, unit and addresses.
+
+Uses [`CompiledKeeper`](#compiledkeeper), [`FileKeeper`](#filekeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
+
+### `SyncAttention`
+
+```ts
+type SyncAttention =
+  | 'do-not-unplug'
+  | 'safe-to-unplug'
+  | 'restarting'
+  | 'restart-by-hand';
+```
+
+What a person must do or leave while a sync runs.
+
+### `SyncEnding`
+
+```ts
+type SyncEnding = (typeof SYNC_ENDINGS)[keyof typeof SYNC_ENDINGS][number];
+```
+
+One ending of [`SYNC_ENDINGS`](#sync_endings), of either kind of remote.
+
+Uses [`SYNC_ENDINGS`](#sync_endings).
+
+### `SyncEvent`
+
+```ts
+type SyncEvent =
+  | { readonly kind: 'phase'; readonly phase: SyncPhase }
+  | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
+  | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
+  | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
+```
+
+One thing a sync reports. A screen needs no more than the latest of each kind.
+
+Uses [`SyncPhase`](#syncphase), [`SyncAttention`](#syncattention), [`SyncOutcome`](#syncoutcome).
+
+### `SyncOutcome`
+
+```ts
+interface SyncOutcome {
+  /** How it ended: one of `SYNC_ENDINGS`' results, each described there. */
+  readonly result: SyncEnding['result'];
+  /** The remote as the sync left it: untouched, holding the new configuration, or needing its recovery route. */
+  readonly remote: SyncEnding['remote'];
+  /** Why, in a sentence, for every result but `written`. */
+  readonly message?: string;
+  /**
+   * **The phase a failure happened in**, on a `failed` outcome and on no other, and `message` is worded for that
+   * phase: a write that stopped part way, a read back that did not come back as written, a restart that failed or was
+   * withheld, a hand over that was refused, an answer that never came. It is the phase last entered, but for two pieces
+   * of work done outside the phase they belong to: the remote is opened and asked which unit it is once the document is
+   * built, on both kinds of remote, and a failure there is `identify`'s; and on a write into flash the check that can
+   * withhold the restart runs after the read back and before the restart phase is entered, and a restart it withheld
+   * is `restart`'s.
+   */
+  readonly phase?: SyncPhase;
+  /**
+   * **What the remote was left needing**, on a `failed` outcome that leaves it needing something done: one of
+   * `SYNC_STATES`, which says what is true of the remote, whether it may be unplugged and what puts it right.
+   */
+  readonly state?: SyncState;
+  /**
+   * **The activities the build left out, and why**, in the document's order: each one the document switches
+   * off, `reason: 'switched-off'`, and each one that uses no device, `reason: 'no-device'`. On every outcome reached
+   * after the build, whatever it was, and absent where every activity takes part or the sync ended before the build.
+   * Stated on the outcome, the one event a screen is sure to show, since what the remote holds afterwards cannot say it: an activity left out is simply not there. The build's own result says the same,
+   * `Built.leftOut`, and the journal has a line of it.
+   */
+  readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The names the build cut short**, each device's or activity's name a place on the remote's screen draws as the
+   * longest start of it that fits with `..` after it, by owner, id, the whole name, the place and the lines drawn. On
+   * every outcome reached after the build, and absent where every name is drawn whole or the sync ended before the
+   * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
+   * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
+   * has a line of each.
+   */
+  readonly cutNames?: readonly CutName[];
+  /**
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
+   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
+   * application replaces the record it keeps with this one, whatever the result.
+   */
+  readonly record?: AdoptionRecord;
+  /**
+   * **The delays the remote had saved for itself**, read off it before anything was written, on the Harmony 600, 650,
+   * 665 and 700, whose Help held changes a device's delays on the remote and keeps them in a store of its own that a
+   * write does not touch. On every outcome reached after the remote was opened and identified, and absent before that
+   * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
+   */
+  readonly savedDelays?: SavedDelaysReport;
+}
+```
+
+How a sync ended, and what state it left the remote in, which is what a person needs to know first.
+
+**For a Harmony Touch**: `written` when the remote finished, which it does only after it has committed what it was
+answered, so it holds the new set (nothing is read back: the answerer has no read back, and the remote's own commit
+is the check); `refused` with the remote `as-before` for every refusal before the first request that acts on it,
+the gate, a power source but `usb` and the provisioning read among them; `failed` with the remote `needs-recovery` for a refusal after it,
+with the state it was left in, `stopped-in-hand-over` or `stopped-after-hand-over`, which says what an abort would
+cost there; and `failed` with the remote `as-before` when the remote itself aborted, since an abort deletes what it
+had gathered and reloads the set it held. **`nothing-to-write` is never a Touch's outcome**: what the remote holds
+can be told only by asking it, a request the answerer does not send, and a sync whose every answer turns out 304 has
+still handed the remote's own changes up and committed, so it is `written`.
+
+**Words for a person, data for an application.** `message` is a sentence to show and names no command, script, path
+or switch, since an application's user has none of them; what an application acts
+on is `result`, `remote`, `phase` and `state`.
+
+Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`SavedDelaysReport`](remote-types.md#saveddelaysreport).
+
+### `SyncPhase`
+
+```ts
+type SyncPhase =
+  | 'identify'
+  | 'check' | 'build'
+  | 'backup'
+  | 'hand-over'
+  | 'write' | 'verify' | 'restart';
+```
+
+What a sync is doing, in the order it does it; a model's sync leaves out the phases it has no use for. A sync of a
+configuration written into flash or put on a Harmony 300 or 350 as a file runs `identify`, `check`, `build`, `backup`,
+`write`, `verify` and `restart`; a sync of a Harmony Touch runs `identify`, `check`, `build`, `hand-over` and `write`, and has no read back and no restart:
+the remote commits what it gathered itself and goes on running, and the answerer reads nothing back.
+
+### `SyncRemote`
+
+```ts
+type SyncRemote =
+  | AttachedRemote
+  | PretendRemote
+  | AdoptedPretendRemote;
+```
+
+The remote a sync writes: one found on the cable, a pretend one, or a pretend one through a user's own adoption
+record. Which unit an attached remote is, is read off the remote itself; a caller cannot state it.
+
+Uses [`AttachedRemote`](#attachedremote), [`PretendRemote`](#pretendremote-type), [`AdoptedPretendRemote`](#adoptedpretendremote).
+
+### `SyncRequest`
+
+```ts
+interface SyncRequest {
+  readonly document: Recipe;
+  readonly remote: SyncRemote;
+  /**
+   * What a build reads beyond the document: the catalogue for a device whose definition it does not carry, and the
+   * moment it is built at, which every stamp in the configuration is taken from. **A sync run again after one
+   * that failed part way is given the same moment**: the remote then holds a part of that build, and the write
+   * recognises a block it left unfinished only against the same bytes.
+   *
+   * **A Harmony Touch's build also needs `account`**, the identifiers its documents carry, and refuses without it;
+   * its documents take no stamp from the moment, so for a Touch the moment changes nothing. The addresses the
+   * documents are answered at are the account's too, and are the keeper's, `DocumentKeeper.addresses`, since the
+   * build neither needs nor holds them. **Through an adoption record the account is the record's by default**,
+   * `AdoptedDocumentKeeper`: read off the Context and the device list the record holds the bodies of, so a sync of a
+   * user's own Touch needs no account handed in; one given here is taken instead.
+   */
+  readonly sources: BuildSources;
+  /** False runs everything up to the first write and sends nothing that changes the remote. */
+  readonly commit: boolean;
+  readonly onEvent: (event: SyncEvent) => void;
+  /** Every line the write path prints, in order; required, as the write paths require it. */
+  readonly journal: (line: string) => void;
+  /**
+   * Ask the sync to stop; honoured up to the first write, and a sync that has begun to write runs to its end. On a
+   * Harmony Touch, honoured up to the moment the remote is opened and not after, `syncAttachedTouch` says why.
+   */
+  readonly stop?: AbortSignal;
+  /**
+   * **The identifiers the remote's earlier configuration gave the devices the document kept from it**, as a takeover
+   * found them, `TakenOver.formerIdentifiers`: so a delay the remote saved under one is reported by the document's device,
+   * `SyncOutcome.savedDelays`, rather than under its key alone. Read on the Harmony 600, 650, 665 and 700 only, and never
+   * built into the configuration.
+   */
+  readonly formerIdentifiers?: readonly FormerIdentifier[];
+  /**
+   * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
+   * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
+   * that say which configuration the remote holds and compares them with the record, and where they differ does what
+   * `whenTheRemoteDiffers` says; `full` compares every block of the configuration the record holds and refuses a remote
+   * that differs. After the first erase, `fast` reads back each block it wrote and not the whole configuration again,
+   * so the `verify` phase reads nothing. Read only through an adoption record into flash: a unit of the libraries'
+   * list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   */
+  readonly checks?: 'full' | 'fast';
+  /**
+   * **What a sync through an adoption record does with a remote that does not hold what its record says**: `stop`, the
+   * default, ends the sync `differs` with nothing written, so the application can offer the person a backup first and
+   * decide; `write` writes it all the same. **No sync takes a backup of its own**: the backup is the adoption's,
+   * `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, a call of its own, and whether the remote still holds what
+   * its record says is asked beforehand of `holdsWhatItsRecordSays`, which reads only.
+   *
+   * * **Into flash**, on the fast path, `checks`: with `write`, the blocks the write lands in are read off the remote
+   *   and the bytes past the new configuration in a block it erases are written back as they were, so nothing outside
+   *   the configuration changes; the record returned states what the remote then holds. The full sequence refuses a
+   *   remote that differs whatever this says.
+   * * **A Harmony 300 or 350**: with `write`, a remote holding a whole configuration that is neither the record's nor
+   *   the one being written is written over.
+   * * **A Harmony Touch**: with `write`, the record's tags are not compared, and the remote's own changes it hands up
+   *   are committed as on any sync, then the set is answered over them.
+   *
+   * Read only through an adoption record: a sync to a unit on the libraries' own lists of writable units is written as
+   * it always is. The unit on the cable is held to the record's identity whatever this says.
+   */
+  readonly whenTheRemoteDiffers?: 'stop' | 'write';
+}
+```
+
+What a sync is given.
+
+Uses [`Recipe`](config.md#recipe), [`SyncRemote`](#syncremote), [`BuildSources`](config.md#buildsources), [`SyncEvent`](#syncevent), [`FormerIdentifier`](config-types.md#formeridentifier).
+
+### `SyncState`
+
+```ts
+type SyncState = keyof typeof SYNC_STATES;
+```
+
+One state of [`SYNC_STATES`](#sync_states).
+
+Uses [`SYNC_STATES`](#sync_states).
+
+## Reading one stored document back off a Harmony Touch
+
+A resource put that names the document and carries none, the document taken from the next request list and the put cleared. A write on the cable, since the put gives the document's index entry the tag it carries and queues itself, so it is here and not on `./read`; and the clearing answer alone, for a read back that stopped after its put.
+
+### `clearTouchReadBack`
+
+```ts
+async function clearTouchReadBack(
+  run: Omit<TouchReadBackRun, 'tag' | 'keep' | 'report'> & Pick<TouchReadBackOptions, 'keep'>,
+): Promise<string>
+```
+
+**The clearing answer alone**, for a read back that stopped after its put: 200 for the address through the answer
+write, behind the same switches and unit. An answer finds a queued put by its address, handed over or not, and runs
+nothing for one queued this way; for an address with nothing queued it finds nothing and does nothing. The address
+is held to the read back's forms, so this clears nothing but a read back's put.
+
+Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBackOptions`](#touchreadbackoptions).
+
+### `readBackTouchDocument`
+
+```ts
+async function readBackTouchDocument(run: TouchReadBackRun): Promise<TouchReadBack>
+```
+
+**Read one stored document back off a Harmony Touch, from the switches to the closed transport.** The switches and
+the label first, [`assertTouchSyncAllowed`](#asserttouchsyncallowed) and [`TOUCH_SYNC_UNITS`](#touch_sync_units), so a read back needs exactly what a sync needs
+and no flag of its own; the line judged before anything is opened; then the Touch opened, its power source read
+through the read only route, a session over the unit, `readBackOnSession`, and the transport closed whatever
+happened.
+
+Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBack`](#touchreadback).
+
+### `TouchReadBack`
+
+```ts
+interface TouchReadBack {
+  readonly address: string;
+  /** Which document the address names, as the rail names it. */
+  readonly document: string;
+  readonly tag: string;
+  /** The document as the request list handed it over, JSON and then URL encoded, as the remote's encoder wrote it. */
+  readonly handedOver: string;
+  /** The same, decoded and parsed. */
+  readonly resource: unknown;
+  /** `getconfighash`'s tags before and after, which are the same. */
+  readonly configHash: string;
+}
+```
+
+What a read back gives: the document as the remote stores it, and the tag it holds it under.
+
+### `TouchReadBackExchange`
+
+```ts
+interface TouchReadBackExchange {
+  readonly n: number;
+  readonly what: string;
+  readonly line: string;
+  readonly answer: string;
+  readonly announcement?: string;
+}
+```
+
+One request of a read back and its answer, as `keep` is handed them.
+
+### `TouchReadBackOptions`
+
+```ts
+interface TouchReadBackOptions {
+  /** A session on the Touch, `openTouchRequestSession`, which has read the identity file and checked the unit. */
+  readonly session: TouchRequestSession;
+  /** The power source, read before the session opened, `readTouchPowerSource`. */
+  readonly powerSource: TouchPowerSource;
+  /** The stored document's address, in the form the remote asks for it. */
+  readonly address: string;
+  /** The tag the remote holds it under, which the put gives it again. */
+  readonly tag: string;
+  /**
+   * The tags the remote is held to hold, by document, as an adoption record states them. **When it names the four
+   * `getconfighash` reports, the answer has to be exactly theirs joined in its order**, which pins the tag of each:
+   * without it the check is only that the tag is among the four, so another of the four documents' tags would pass
+   * for this one. When it names this document, its tag has to be `tag`.
+   */
+  readonly held?: Readonly<Record<string, string | undefined>>;
+  /**
+   * Take up a read back that stopped after its put: nothing is put, the request list has to hand over the put
+   * still queued for the address, and the rest is the same. The queue is not held to be empty first, since the
+   * put is in it.
+   */
+  readonly resume?: boolean;
+  /** One line per step, as it happens. */
+  readonly report?: (line: string) => void;
+  /**
+   * Every exchange as it happens, before anything is made of it: its number, what it was, the line sent and the
+   * answer. The script keeps each in the run's folder.
+   */
+  readonly keep?: (exchange: TouchReadBackExchange) => void;
+}
+```
+
+What `readBackOnSession` takes.
+
+Uses [`TouchRequestSession`](usb-types.md#touchrequestsession), [`TouchPowerSource`](usb.md#touchpowersource), [`TouchReadBackExchange`](#touchreadbackexchange).
+
+### `TouchReadBackRefusal`
+
+```ts
+class TouchReadBackRefusal extends Error {}
+```
+
+A refusal before anything that acts was sent: the remote is as it was.
+
+### `TouchReadBackRun`
+
+```ts
+interface TouchReadBackRun extends Omit<TouchReadBackOptions, 'session' | 'powerSource'> {
+  /** The label of the unit's record; refused unless it is one of `TOUCH_SYNC_UNITS`. */
+  readonly label: string;
+  /** That record: the identity the session compares the Touch on the cable with. */
+  readonly permittedUnit: Uint8Array;
+  /** Open the Touch, `openFileBasedRemote` for the script; called once the switches have passed. */
+  open(): Promise<Transport>;
+  /** The session's own lines. */
+  readonly log?: (line: string) => void;
+}
+```
+
+What [`readBackTouchDocument`](#readbacktouchdocument) needs: what `readBackOnSession` takes but the session and the power source.
+
+Uses [`TouchReadBackOptions`](#touchreadbackoptions), [`Transport`](usb.md#transport).
+
+### `TouchReadBackStopped`
+
+```ts
+class TouchReadBackStopped extends Error {
+  /** What clears the queued put. */
+  readonly recovery: string;
+  constructor(message: string, recovery: string);
+}
+```
+
+A stop after the put was sent: the put may still be queued on the remote, which the message says, with the step
+that clears it, `recovery`.
+
+## Syncing a document
+
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+
+A pretend remote standing behind an adoption record's keeper, so a sync through a record runs with nothing attached, and what a pretend remote hears when it is asked to learn.
+
+### `ADOPTED_WRITE_MODELS`
+
+```ts
+const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', ...ADOPTED_FILE_WRITE_MODELS] as const
+```
+
+**The models a sync writes a user's own remote of through its adoption record**: those whose configuration is
+written into flash, [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), the Harmony Touch, whose sync is answered, `TOUCH_SYNC_MODELS`,
+and the Harmony 300 and 350, whose configuration is put on them as a file, `ADOPTED_FILE_WRITE_MODELS`. Every other
+adoptable model is adopted and not written yet, [`adoptionAnswer`](#adoptionanswer) says which.
+
+### `AdoptedPretendRemote`
+
+```ts
+interface AdoptedPretendRemote {
+  readonly kind: 'adopted-pretend';
+  readonly pretend: PretendRemote;
+  readonly keeper:
+    | AdoptedKeeper
+    | AdoptedFileKeeper
+    | AdoptedDocumentKeeper;
+}
+```
+
+**A pretend remote with a user's own adoption record standing in front of it**, so a sync through a record runs end
+to end with nothing attached: the same keeper an application hands a sync of the remote on the cable, [`AdoptedKeeper`](#adoptedkeeper)
+for a configuration written into flash, [`AdoptedFileKeeper`](#adoptedfilekeeper) for a Harmony 300 or 350 and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for
+a Harmony Touch, with the pretend remote in place of the one found. The record is judged as a sync of a remote on
+the cable judges it, by the same function: read back whole, of a model and a firmware build a sync writes through a
+record, holding what the model's way takes, and of the skin the document is for and the pretend remote reports. Then
+the pretend remote is held to the record's unit by its identity block, `assertUnitIsPermitted`, the comparison the
+write paths make, and compared with what the record says it holds, its bytes against the record's copy or, for a
+Harmony Touch, the tags of its documents against the record's. **Every such sync ends with the record to keep**,
+[`SyncOutcome.record`](#syncoutcome), as one of the remote on the cable does: stating the build's moment once a committed write into
+flash has begun, [`AdoptionRecord.builtAt`](remote-adopt.md#adoptionrecord), and what the pretend remote holds once its new configuration is whole.
+
+**What the keeper is asked, and what it is not.** `keep` is called where a sync of the remote on the cable calls it,
+once before a committed write, with what is about to be written. `open` is never called, whatever it holds: the
+pretend remote is the remote, so nothing a keeper names is opened and no switch is needed, as for any pretend sync. A
+Harmony Touch's `folder` is not asked either, since a pretend remote keeps no run of requests and answers to put in
+one. Made by an application as an object literal, as [`AttachedRemote`](#attachedremote) is; the pretend remote inside it is still one
+[`pretendRemote`](#pretendremote) made, and one put together by hand is refused with a `TypeError`.
+
+Uses [`PretendRemote`](#pretendremote-type), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
+
+### `adoptionAnswer`
+
+```ts
+function adoptionAnswer(asked: {
+  readonly skin: number | undefined;
+  readonly firmware?: string;
+  readonly identity?: Uint8Array;
+}): AdoptionAnswer
+```
+
+**Whether a remote can be adopted and written, and if not, why**, asked before trying: of a remote
+found on the cable by the skin it enumerates with, [`skinId`](usb.md#skinid) of its release, before anything is opened; of an
+adopted one by its record's skin and firmware build, which is how a sync judges it.
+
+* `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); the Harmony 885 among them, which waits
+  for a build from a document.
+* `sync-not-built`: a record is taken of the model, and no sync writes one through it yet: the Harmony 300's US
+  printing, skin 78, which nothing builds a configuration for, once the remote is read. Every Harmony 300
+  enumerates with that skin whatever its printing, so before it is opened the number says only that it is a 300, and
+  the answer is the model's; its record states the printing its identity file states, with its firmware build, and
+  there a US one's answers not written and a European one's, 79, written.
+* `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
+  record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
+  too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.
+* `identity-not-readable`: the identity given tells no unit apart.
+
+A remote this answers `write: true` for is still refused by the sync where the remote on the cable is not the
+record's unit, no longer holds what the record says, or reports another build than the ones read: those are read
+off the remote, and this asks nothing of it.
+
+Uses [`AdoptionAnswer`](#adoptionanswer-type).
+
+### `AttachedToRead`
+
+```ts
+interface AttachedToRead {
+  readonly kind: 'attached';
+  readonly found: FoundRemote;
+  /**
+   * Open a remote whose configuration is in flash; absent, the one found is opened through `openHarmony`. A test
+   * hands in a stand in. The remote is closed when the read ends, however it ends.
+   */
+  readonly openFlash?: () => Promise<ConfigReader & { close(): Promise<void> }>;
+  /** Open a remote of the file based family; absent, the one found is opened through the file protocol's guard. */
+  readonly openFile?: () => Promise<Transport>;
+}
+```
+
+A remote found on the cable, [`listHarmony`](usb.md#listharmony) or [`listFileBasedRemotes`](usb.md#listfilebasedremotes), to be read. Which way it is read is taken
+from its product id, and which model it is from what the remote itself says once it is opened.
+
+Uses [`FoundRemote`](usb.md#foundremote), [`ConfigReader`](remote.md#configreader), [`Transport`](usb.md#transport).
+
+### `DocumentsNotReadError`
+
+```ts
+class DocumentsNotReadError extends ReadError {
+  constructor(model: string, why?: string);
+}
+```
+
+The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch, where no record
+that holds them was given: a [`ReadError`](remote.md#readerror), so a caller that handles a read that cannot go on handles this one, and a
+class of its own, so a caller that offers the adoption in its place can tell it apart. The message says what is
+missing and how to get it.
+
+Uses [`ReadError`](remote.md#readerror).
 
 ### `Held`
 
@@ -896,47 +1460,6 @@ off the remote whatever record is given.
 
 Uses [`ReadOptions`](remote.md#readoptions), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
-### `PretendFailure`
-
-```ts
-type PretendFailure = SyncPhase | 'neighbour' | 'read';
-```
-
-What goes wrong in the next sync or the next read of a pretend remote, once. Each is a failure of the remote or the
-cable, reported where the real path meets it, and the outcome says what the real path says a failure there leaves:
-
-* `identify`: the remote does not answer when it is asked which unit it is. **This shows after `build`**, where both
-  real paths open the remote, since the `identify` phase reads only what the remote says without being opened and
-  cannot fail on the cable; it ends `failed` in `identify`, as [`SyncOutcome.phase`](#syncoutcome) says of that work, with the remote
-  as it was.
-* `check` and `build`: the document refused by its check or its build, `refused` and as it was. These two are the
-  document's and not the remote's, and stand in for a document that fails them.
-* `backup`: reading what the remote holds stops part way, `failed` in `backup` and as it was.
-* `hand-over`, a Harmony Touch's: the remote stops answering while it hands its own changes up, `failed` in
-  `hand-over` and `stopped-in-hand-over`.
-* `write`: the remote stops answering part way through the write, `failed` in `write`: for flash `write-unfinished`,
-  the block being written left erased, and the same sync run again finishes it, as on the real remote; for a Harmony
-  Touch, once the sync has started, `stopped-after-hand-over`.
-* `verify`: the last block written reads back erased, `failed` in `verify` and `read-back-failed`, and the same sync
-  run again writes it.
-* `restart`: the restart fails, `failed` in `restart` with the remote holding the new configuration,
-  `restart-owed`, and a restart by hand asked.
-* `neighbour`: the first erase of the write reaches the block beside it, `failed` in `write` and `neighbour-erased`,
-  as `writeBlock` reports it on the real remote. For flash only; a Harmony Touch erases nothing, and a Harmony 300 or
-  350 erases its whole file at once, so for those two it fails nothing.
-
-**A Harmony 300 or 350** fails as its file write does: `write` with the file erased and written part way, `failed`
-in `write` and `file-write-unfinished`; `verify` with every byte sent and the file read back otherwise, `failed` in
-`verify` and `file-read-back-failed`; and `restart` as for flash. Any sync run again writes the file whole.
-* `read`: the next read stops answering part way, after the windows the retries allow, as [`readConfig`](remote.md#readconfig) meets it.
-
-The states are [`SYNC_STATES`](#sync_states)'; a restart withheld by a check, `restart-withheld`, has no stand in, since no model a
-pretend remote is made of withholds one.
-
-A phase a model's sync does not have is never entered, so failing in it fails nothing.
-
-Uses [`SyncPhase`](#syncphase).
-
 ### `pretendFileReader`
 
 ```ts
@@ -946,9 +1469,11 @@ function pretendFileReader(
 ```
 
 **A read of a pretend Harmony 300 or 350**, as the adoption and the read of what a remote holds take one: a
-function that gives a file by its path, serving the three a read asks for from what the pretend remote holds. The
-identity file states the model's architecture and the skin and no firmware build; `/sys/guid` is the identity block
-the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
+function that gives a file by its path, serving the three a read asks for from what the pretend remote holds, and the
+read [`adoptFileBasedRemote`](remote-adopt.md#adoptfilebasedremote) takes in place of a transport. The identity file states the model's architecture, the
+skin and the newest firmware build whose reach of our record was read for that skin, `FILE_RECORD_READ_ON`, so a
+record adopted from it names a build a sync through that record is allowed on, as a remote on the cable that runs
+that build would; `/sys/guid` is the identity block the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
 the file leaves it off, and empty where it holds none, its progress told in the pieces a read of a remote on the
 cable tells it, `pretendPieces`. Any other path is refused, as the file protocol's own list
 refuses one. A read told to fail, [`PretendOptions.failIn`](#pretendoptions) of `read`, stops answering at the configuration file,
@@ -956,87 +1481,16 @@ once. Refused with [`ReadError`](remote.md#readerror) for a pretend remote of an
 
 Uses [`PretendRemote`](#pretendremote-type), [`FileReadOptions`](usb.md#filereadoptions).
 
-### `PretendOptions`
+### `PretendHeard`
 
 ```ts
-interface PretendOptions {
-  readonly model: RecipeModel;
-  /** What it holds to begin with; absent is a remote with no setup of ours, whose configuration region is erased. */
-  readonly holds?: Recipe;
-  /**
-   * What the configuration it holds to begin with was built from, for a model whose configuration is written into
-   * flash: the moment, which every stamp in it is taken from, and a catalogue for a device `holds` names and does not
-   * carry. Absent, it is built at the first moment of 2026 with no catalogue, any moment before a sync's own being as good. A sync of the same document built at the same
-   * moment then has nothing to write, and one built at another moment writes the blocks the stamps are in, as a remote
-   * on the cable does.
-   */
-  readonly heldSources?: BuildSources;
-  /** Fail the next sync or read where this says, and that one only, `PretendFailure`. */
-  readonly failIn?: PretendFailure;
-  /**
-   * **A remote changed since its adoption record was last written**, by another program or a hand on its own keys: a
-   * sync to it ends `differs` with nothing written, as a sync through a record ends on a remote that differs, unless
-   * the request asks to write it all the same, `SyncRequest.whenTheRemoteDiffers`, or, into flash, asks for the full
-   * sequence, `SyncRequest.checks`, which refuses it; and `holdsWhatItsRecordSays` answers `differs` for it. Into flash
-   * its stamp is what changed, so the fast compare reports its ranges up to the stamp, as the write path reports them. It stays so until a committed sync writes it all the same. A pretend remote keeps no record and a
-   * sync to it is given none, so this is how a screen of a remote that differs is built and tried with nothing attached.
-   */
-  readonly differs?: boolean;
-  /**
-   * A Harmony Touch's own abort: the next sync that reaches the write is aborted by the remote, which deletes what it
-   * had gathered and keeps the set it held, `failed` with the remote as it was. Once, as `failIn` is.
-   */
-  readonly aborts?: boolean;
-  /**
-   * The power source a pretend Harmony Touch reports, `usb` when absent: on any other a sync is refused before the
-   * remote is acted on, in a dry run and a commit alike, with the words the real check gives.
-   */
-  readonly powerSource?: TouchPowerSource;
-  /**
-   * How long it takes over each step, in milliseconds, so a screen can be watched moving; absent or 0 answers at once,
-   * which is what a test wants. A number the caller picks: it is no measurement of any remote.
-   */
-  readonly stepMs?: number;
-  /**
-   * The identity block a read of it gives, `PretendRead.reader`, 64 bytes; absent, one made up for this pretend remote
-   * alone, so two pretend remotes are two units.
-   */
-  readonly identity?: Uint8Array;
-  /**
-   * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
-   * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
-   * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
-   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start, and
-   * keeps them all where the new configuration has no restore, as the empty one has none.
-   * Ignored on a model that keeps no store.
-   */
-  readonly savedDelays?: readonly StoredDelay[];
+interface PretendHeard {
+  readonly carrierHz: number;
+  readonly durations: readonly number[];
 }
 ```
 
-How a pretend remote behaves.
-
-Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`BuildSources`](config.md#buildsources), [`PretendFailure`](#pretendfailure), [`TouchPowerSource`](usb.md#touchpowersource), [`StoredDelay`](config-types.md#storeddelay).
-
-### `PretendRead`
-
-```ts
-interface PretendRead {
-  /**
-   * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
-   * adopts a pretend remote as it adopts one on the cable. A pretend Harmony One also answers a read of its data memory,
-   * as it holds it right after it started on what it holds, `readOneLiveSettings`; any other model throws there.
-   */
-  readonly reader: AdoptionReader & LiveSettingsReader;
-  readonly profile: RemoteProfile;
-}
-```
-
-A read of a pretend remote, as [`readConfig`](remote.md#readconfig) takes one: the reader its commands go to, and the profile of the
-remote's model, which says where its configuration starts. `readConfig(read.reader, read.profile, options)` then
-reads it as it reads a remote on the cable, with the same progress, the same checks and the same failures.
-
-Uses [`AdoptionReader`](remote-adopt.md#adoptionreader), [`LiveSettingsReader`](remote.md#livesettingsreader), [`RemoteProfile`](remote.md#remoteprofile).
+What a pretend remote hears when it learns, [`PretendOptions.heard`](#pretendoptions).
 
 ### `pretendReader`
 
@@ -1052,32 +1506,6 @@ not serve: a Harmony Touch, whose documents no read gives back, and the Harmony 
 through [`pretendFileReader`](#pretendfilereader). That refusal is a thrown [`ReadError`](remote.md#readerror).
 
 Uses [`PretendRemote`](#pretendremote-type), [`PretendRead`](#pretendread).
-
-### `PretendRemote` (type)
-
-```ts
-interface PretendRemote {
-  readonly kind: 'pretend';
-  readonly model: RecipeModel;
-  /**
-   * The document whose configuration it holds whole: the one last synced to it, or the one it was made with; undefined
-   * when it holds none of ours, and after a write that stopped part way, which leaves it holding a part of each.
-   */
-  readonly holds: () => Recipe | undefined;
-}
-```
-
-A remote that is not there: an application syncs to it and reads it as it would a remote on the cable, and it
-answers with the events, the outcomes and the words a remote on the cable gives, its failures included, so every
-screen of a sync and a read can be built and tried with nothing attached. Made by [`pretendRemote`](#pretendremote) and by nothing
-else: an object put together to look like one is refused.
-
-**What it holds**, for as long as the object lives: for a model whose configuration is written into flash, the
-bytes of the configuration last written to it, which a sync compares by erase block as the real write does and a
-read reads back; for a Harmony Touch, nothing but the document last synced, since a Touch's sync never asks the
-remote what it holds.
-
-Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe).
 
 ### `pretendRemote`
 
@@ -1124,34 +1552,6 @@ given no record, or one that holds no body of each document; and [`AdoptionError
 remote of the file based family that is neither a Harmony 300 nor a 350.
 
 Uses [`ReadableRemote`](#readableremote), [`ReadOptions`](remote.md#readoptions), [`HeldConfiguration`](#heldconfiguration), [`HeldReadOptions`](#heldreadoptions), [`Held`](#held).
-
-### `RemoteKeeper`
-
-```ts
-type RemoteKeeper =
-  | CompiledKeeper
-  | FileKeeper
-  | DocumentKeeper
-  | AdoptedKeeper
-  | AdoptedFileKeeper
-  | AdoptedDocumentKeeper;
-```
-
-What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
-its user's own data. **None of it is a permission**: which units may be written
-is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units), `FILE_FAMILY_UNITS` or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is
-refused; a user's own remote is written through its adoption record, whose refusals are the library's too.
-
-**A union by the way the configuration reaches the remote**, because a flash write, a file put on the remote and an
-answered sync need different things of a keeper: the flash write compares every block with a read of what the
-remote held and identifies the unit among several records; the file write compares the remote's file with the copy
-the keeper holds and identifies the one unit by its record; a Harmony Touch's answerer reads nothing back, compares
-the one unit's serial, and keeps its whole run in a folder. A keeper of another way than the remote found is refused
-by name before anything is opened. **A user's own remote has a kind of each way**, [`AdoptedKeeper`](#adoptedkeeper) for a write into
-flash, [`AdoptedFileKeeper`](#adoptedfilekeeper) for a file and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in
-place of the list's labels, records and region read, label, unit and file, or label, unit and addresses.
-
-Uses [`CompiledKeeper`](#compiledkeeper), [`FileKeeper`](#filekeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
 
 ### `SYNC_ENDINGS`
 
@@ -1302,18 +1702,6 @@ asking for the batteries or keeping the person from unplugging, which it cannot 
 * `stopped-in-hand-over`, a Harmony Touch: the sync stopped while the remote handed its own changes up.
 * `stopped-after-hand-over`, the same: the hand over had ended, and the sync then stopped.
 
-### `SyncAttention`
-
-```ts
-type SyncAttention =
-  | 'do-not-unplug'
-  | 'safe-to-unplug'
-  | 'restarting'
-  | 'restart-by-hand';
-```
-
-What a person must do or leave while a sync runs.
-
 ### `syncDocument`
 
 ```ts
@@ -1339,30 +1727,6 @@ offers a sync only where that answer is true, rather than finding out from the e
 
 Uses [`SyncRequest`](#syncrequest), [`SyncOutcome`](#syncoutcome).
 
-### `SyncEnding`
-
-```ts
-type SyncEnding = (typeof SYNC_ENDINGS)[keyof typeof SYNC_ENDINGS][number];
-```
-
-One ending of [`SYNC_ENDINGS`](#sync_endings), of either kind of remote.
-
-Uses [`SYNC_ENDINGS`](#sync_endings).
-
-### `SyncEvent`
-
-```ts
-type SyncEvent =
-  | { readonly kind: 'phase'; readonly phase: SyncPhase }
-  | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
-  | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
-  | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
-```
-
-One thing a sync reports. A screen needs no more than the latest of each kind.
-
-Uses [`SyncPhase`](#syncphase), [`SyncAttention`](#syncattention), [`SyncOutcome`](#syncoutcome).
-
 ### `syncIsBuilt`
 
 ```ts
@@ -1378,195 +1742,13 @@ True does not promise that a sync ends `written`: the document is still checked 
 still has to be the document's model, and every check a write makes still applies. It says only that the sync of
 this model is there.
 
+**A name and a skin of two different models are refused**, "Harmony One" with skin 59, which is the Harmony One EMEA:
+throws [`ModelMismatchError`](config.md#modelmismatcherror), as `recipe.create` and [`capabilitiesOf`](config.md#capabilitiesof) refuse the same pair, with a sentence naming both
+models and the skin the name goes with. Thrown and not answered false, since such a model names no remote at all, so
+whether a sync of it is built is no question with an answer; and a boolean has no room for the reason, which is what
+a person has to be told to correct the document.
+
 Uses [`RecipeModel`](config.md#recipemodel).
-
-### `SyncOutcome`
-
-```ts
-interface SyncOutcome {
-  /** How it ended: one of `SYNC_ENDINGS`' results, each described there. */
-  readonly result: SyncEnding['result'];
-  /** The remote as the sync left it: untouched, holding the new configuration, or needing its recovery route. */
-  readonly remote: SyncEnding['remote'];
-  /** Why, in a sentence, for every result but `written`. */
-  readonly message?: string;
-  /**
-   * **The phase a failure happened in**, on a `failed` outcome and on no other, and `message` is worded for that
-   * phase: a write that stopped part way, a read back that did not come back as written, a restart that failed or was
-   * withheld, a hand over that was refused, an answer that never came. It is the phase last entered, but for two pieces
-   * of work done outside the phase they belong to: the remote is opened and asked which unit it is once the document is
-   * built, on both kinds of remote, and a failure there is `identify`'s; and on a write into flash the check that can
-   * withhold the restart runs after the read back and before the restart phase is entered, and a restart it withheld
-   * is `restart`'s.
-   */
-  readonly phase?: SyncPhase;
-  /**
-   * **What the remote was left needing**, on a `failed` outcome that leaves it needing something done: one of
-   * `SYNC_STATES`, which says what is true of the remote, whether it may be unplugged and what puts it right.
-   */
-  readonly state?: SyncState;
-  /**
-   * **The activities the build left out, and why**, in the document's order: each one the document switches
-   * off, `reason: 'switched-off'`, and each one that uses no device, `reason: 'no-device'`. On every outcome reached
-   * after the build, whatever it was, and absent where every activity takes part or the sync ended before the build.
-   * Stated on the outcome, the one event a screen is sure to show, since what the remote holds afterwards cannot say it: an activity left out is simply not there. The build's own result says the same,
-   * `Built.leftOut`, and the journal has a line of it.
-   */
-  readonly leftOut?: readonly LeftOutActivity[];
-  /**
-   * **The names the build cut short**, each device's or activity's name a place on the remote's screen draws as the
-   * longest start of it that fits with `..` after it, by owner, id, the whole name, the place and the lines drawn. On
-   * every outcome reached after the build, and absent where every name is drawn whole or the sync ended before the
-   * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
-   * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
-   * has a line of each.
-   */
-  readonly cutNames?: readonly CutName[];
-  /**
-   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
-   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
-   * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
-   * application replaces the record it keeps with this one, whatever the result.
-   */
-  readonly record?: AdoptionRecord;
-  /**
-   * **The delays the remote had saved for itself**, read off it before anything was written, on the Harmony 600, 650,
-   * 665 and 700, whose Help held changes a device's delays on the remote and keeps them in a store of its own that a
-   * write does not touch. On every outcome reached after the remote was opened and identified, and absent before that
-   * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
-   */
-  readonly savedDelays?: SavedDelaysReport;
-}
-```
-
-How a sync ended, and what state it left the remote in, which is what a person needs to know first.
-
-**For a Harmony Touch**: `written` when the remote finished, which it does only after it has committed what it was
-answered, so it holds the new set (nothing is read back: the answerer has no read back, and the remote's own commit
-is the check); `refused` with the remote `as-before` for every refusal before the first request that acts on it,
-the gate, a power source but `usb` and the provisioning read among them; `failed` with the remote `needs-recovery` for a refusal after it,
-with the state it was left in, `stopped-in-hand-over` or `stopped-after-hand-over`, which says what an abort would
-cost there; and `failed` with the remote `as-before` when the remote itself aborted, since an abort deletes what it
-had gathered and reloads the set it held. **`nothing-to-write` is never a Touch's outcome**: what the remote holds
-can be told only by asking it, a request the answerer does not send, and a sync whose every answer turns out 304 has
-still handed the remote's own changes up and committed, so it is `written`.
-
-**Words for a person, data for an application.** `message` is a sentence to show and names no command, script, path
-or switch, since an application's user has none of them; what an application acts
-on is `result`, `remote`, `phase` and `state`.
-
-Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`SavedDelaysReport`](remote-types.md#saveddelaysreport).
-
-### `SyncPhase`
-
-```ts
-type SyncPhase =
-  | 'identify'
-  | 'check' | 'build'
-  | 'backup'
-  | 'hand-over'
-  | 'write' | 'verify' | 'restart';
-```
-
-What a sync is doing, in the order it does it; a model's sync leaves out the phases it has no use for. A sync of a
-configuration written into flash or put on a Harmony 300 or 350 as a file runs `identify`, `check`, `build`, `backup`,
-`write`, `verify` and `restart`; a sync of a Harmony Touch runs `identify`, `check`, `build`, `hand-over` and `write`, and has no read back and no restart:
-the remote commits what it gathered itself and goes on running, and the answerer reads nothing back.
-
-### `SyncRemote`
-
-```ts
-type SyncRemote = AttachedRemote | PretendRemote;
-```
-
-The remote a sync writes: one found on the cable or a pretend one. Which unit an attached remote is, is read off
-the remote itself; a caller cannot state it.
-
-Uses [`AttachedRemote`](#attachedremote), [`PretendRemote`](#pretendremote-type).
-
-### `SyncRequest`
-
-```ts
-interface SyncRequest {
-  readonly document: Recipe;
-  readonly remote: SyncRemote;
-  /**
-   * What a build reads beyond the document: the catalogue for a device whose definition it does not carry, and the
-   * moment it is built at, which every stamp in the configuration is taken from. **A sync run again after one
-   * that failed part way is given the same moment**: the remote then holds a part of that build, and the write
-   * recognises a block it left unfinished only against the same bytes.
-   *
-   * **A Harmony Touch's build also needs `account`**, the identifiers its documents carry, and refuses without it;
-   * its documents take no stamp from the moment, so for a Touch the moment changes nothing. The addresses the
-   * documents are answered at are the account's too, and are the keeper's, `DocumentKeeper.addresses`, since the
-   * build neither needs nor holds them. **Through an adoption record the account is the record's by default**,
-   * `AdoptedDocumentKeeper`: read off the Context and the device list the record holds the bodies of, so a sync of a
-   * user's own Touch needs no account handed in; one given here is taken instead.
-   */
-  readonly sources: BuildSources;
-  /** False runs everything up to the first write and sends nothing that changes the remote. */
-  readonly commit: boolean;
-  readonly onEvent: (event: SyncEvent) => void;
-  /** Every line the write path prints, in order; required, as the write paths require it. */
-  readonly journal: (line: string) => void;
-  /**
-   * Ask the sync to stop; honoured up to the first write, and a sync that has begun to write runs to its end. On a
-   * Harmony Touch, honoured up to the moment the remote is opened and not after, `syncAttachedTouch` says why.
-   */
-  readonly stop?: AbortSignal;
-  /**
-   * **The identifiers the remote's earlier configuration gave the devices the document kept from it**, as a takeover
-   * found them, `TakenOver.formerIdentifiers`: so a delay the remote saved under one is reported by the document's device,
-   * `SyncOutcome.savedDelays`, rather than under its key alone. Read on the Harmony 600, 650, 665 and 700 only, and never
-   * built into the configuration.
-   */
-  readonly formerIdentifiers?: readonly FormerIdentifier[];
-  /**
-   * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
-   * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
-   * that say which configuration the remote holds and compares them with the record, and where they differ does what
-   * `whenTheRemoteDiffers` says; `full` compares every block of the configuration the record holds and refuses a remote
-   * that differs. After the first erase, `fast` reads back each block it wrote and not the whole configuration again,
-   * so the `verify` phase reads nothing. Read only through an adoption record into flash: a unit of the libraries'
-   * list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
-   */
-  readonly checks?: 'full' | 'fast';
-  /**
-   * **What a sync through an adoption record does with a remote that does not hold what its record says**: `stop`, the
-   * default, ends the sync `differs` with nothing written, so the application can offer the person a backup first and
-   * decide; `write` writes it all the same. **No sync takes a backup of its own**: the backup is the adoption's,
-   * `adoptRemote`, `adoptFileBasedRemote` or `adoptTouch`, a call of its own, and whether the remote still holds what
-   * its record says is asked beforehand of `holdsWhatItsRecordSays`, which reads only.
-   *
-   * * **Into flash**, on the fast path, `checks`: with `write`, the blocks the write lands in are read off the remote
-   *   and the bytes past the new configuration in a block it erases are written back as they were, so nothing outside
-   *   the configuration changes; the record returned states what the remote then holds. The full sequence refuses a
-   *   remote that differs whatever this says.
-   * * **A Harmony 300 or 350**: with `write`, a remote holding a whole configuration that is neither the record's nor
-   *   the one being written is written over.
-   * * **A Harmony Touch**: with `write`, the record's tags are not compared, and the remote's own changes it hands up
-   *   are committed as on any sync, then the set is answered over them.
-   *
-   * Read only through an adoption record: a sync to a unit on the libraries' own lists of writable units is written as
-   * it always is. The unit on the cable is held to the record's identity whatever this says.
-   */
-  readonly whenTheRemoteDiffers?: 'stop' | 'write';
-}
-```
-
-What a sync is given.
-
-Uses [`Recipe`](config.md#recipe), [`SyncRemote`](#syncremote), [`BuildSources`](config.md#buildsources), [`SyncEvent`](#syncevent), [`FormerIdentifier`](config-types.md#formeridentifier).
-
-### `SyncState`
-
-```ts
-type SyncState = keyof typeof SYNC_STATES;
-```
-
-One state of [`SYNC_STATES`](#sync_states).
-
-Uses [`SYNC_STATES`](#sync_states).
 
 ## Writing a configuration
 

@@ -70,6 +70,23 @@ const ON_WAITS: Readonly<Record<string, number>> = {
  */
 const FULL_HELP_DEFAULT = false;
 
+/**
+ * **The two kinds of help by what each asks about**, since on and off would not say which is which: false Logitech's
+ * Smart help, the devices the activity uses, true Full help, every device,
+ * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help".
+ */
+const HELP_NAMES = [
+  { value: false, name: 'Smart: the activity\'s devices' },
+  { value: true, name: 'Full: every device' },
+];
+
+/**
+ * **What the reference leaves open on one of the family's models**: the Harmony 665's own settings are not checked,
+ * `reference/remotes/harmony-665/features.md`, "Not checked", where the 600's, the 650's and the 700's are. Said on every
+ * row, since the rows are the family's and the same on all four models.
+ */
+const NOT_CHECKED_ON_THE_665 = 'The setting is not checked on the Harmony 665.';
+
 /** The family's defaults for the three, `FOUR_SLOT_CHOICES.settings`, so a document stating none builds as it did. */
 const DEFAULTS = FOUR_SLOT_CHOICES.settings;
 
@@ -81,6 +98,14 @@ const DEFAULTS = FOUR_SLOT_CHOICES.settings;
  * `reference/remotes/harmony-650/features.md`, and the help a build makes is the Smart kind. No member of the family's choices is
  * named as one the settings set, since the three sit inside its `settings` rather than at the top, where
  * `fourSlotDocumentChoices` refuses them.
+ *
+ * **How each is shown**, `SettingShown`, every label and unit as the reference states the setting: the screen light in
+ * seconds, the configuration's timer whose duration is how long the screen stays lit, written as 20 and as 10 and timed
+ * on a Harmony 650, `reference/config-format/state.md` and `reference/remotes/harmony-650/display.md`; waking when
+ * picked up and the Remote Assistant on or off, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony
+ * offers"; and the help by what it asks about. **What the reference leaves open is said**, `notKnown`: a light of 0
+ * seconds, the module header; the sensor seen on the Harmony 650 alone, `reference/remotes/harmony-600/hardware.md` and
+ * the 700's; what Full help shows; and every row on the Harmony 665, whose own settings are not checked.
  */
 export const FOUR_SLOT_SETTINGS: FamilySettings = {
   rows: [
@@ -92,6 +117,9 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
         max: LONGEST_GLOW_TIME,
       },
       default: DEFAULTS.glowTime,
+      label: 'Screen light',
+      unit: { kind: 'seconds' },
+      notKnown: `What the remote does with a light of 0 seconds is not known. ${NOT_CHECKED_ON_THE_665}`,
     },
     {
       name: 'TiltSensor',
@@ -100,6 +128,10 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: DEFAULTS.tiltSensor,
+      label: 'Wake when picked up',
+      unit: { kind: 'on or off' },
+      notKnown: 'Seen on the Harmony 650 only: on the 600 and 700 Logitech\'s manuals say the remote senses being picked '
+        + 'up, and the Harmony 665 is not checked.',
     },
     {
       name: 'RemoteAssistant',
@@ -108,6 +140,9 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: DEFAULTS.remoteAssistant,
+      label: 'Remote Assistant',
+      unit: { kind: 'on or off' },
+      notKnown: NOT_CHECKED_ON_THE_665,
     },
     {
       name: 'FullHelp',
@@ -116,6 +151,12 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: FULL_HELP_DEFAULT,
+      label: 'Help',
+      unit: {
+        kind: 'named values',
+        names: HELP_NAMES,
+      },
+      notKnown: `What Full help shows on these models is not known. ${NOT_CHECKED_ON_THE_665}`,
     },
   ],
   notBuilt: {},

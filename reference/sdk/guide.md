@@ -282,9 +282,10 @@ export const inventedAccount: TouchAccount = {
 A document is the one thing an application holds per remote, so it is the first thing made.
 
 A document is created empty for a model, named as Logitech names it, and is valid as it stands. What the SDK can do
-for that model is a question of its own, which `capabilitiesOf` answers before a document is started. Its `builds`
-says whether a document of the model builds at all, so an application offers a build only where it is true, rather
-than finding out from `NotBuiltError`.
+for that model is a question of its own, which `capabilitiesOf` answers before a document is started, asked of the
+model's name, of a document, or of the number a remote reports,
+[below](#from-the-remote-on-the-cable-to-its-model). Its `builds` says whether a document of the model builds at all,
+so an application offers a build only where it is true, rather than finding out from `NotBuiltError`.
 
 <!-- example:packages/remote/examples/create.ts -->
 ```ts
@@ -357,15 +358,16 @@ try {
   waitsOn = error.requirement;
 }
 
-// So an application asks first. `capabilitiesOf` says whether a document of
-// the model builds at all, `builds`, which decides whether to offer a build;
-// it answers, requirement by requirement, whether an ability is there
-// (`met`), still open, not possible on that model, or not known; and it gives
-// the model's own properties.
-const capabilities = capabilitiesOf('harmony-one')!;
+// So an application asks first, of the document itself or of the model's
+// name. `capabilitiesOf` says whether a document of the model builds at all,
+// `builds`, which decides whether to offer a build; it answers, requirement
+// by requirement, whether an ability is there (`met`), still open, not
+// possible on that model, or not known; and it gives the model's own
+// properties.
+const capabilities = capabilitiesOf(one)!;
 
 assert.equal(capabilities.builds, true);
-assert.equal(capabilitiesOf('harmony-885')!.builds, false);
+assert.equal(capabilitiesOf(later)!.builds, false);
 assert.equal(capabilities.name, 'Harmony One');
 assert.equal(capabilities.properties.maxDevices, 15);
 
@@ -376,10 +378,157 @@ for (const answer of capabilities.requirements) {
 
 // The requirement the Harmony 885's build waits on is one its answers list as
 // still open.
-const forThe885 = capabilitiesOf('harmony-885')!.requirements;
+const forThe885 = capabilitiesOf(later)!.requirements;
 const build = forThe885.find((answer) => answer.requirement.number === waitsOn);
 
 assert.equal(build?.state.status, 'open');
+```
+<!-- /example -->
+
+## From the remote on the cable to its model
+
+An application usually starts from a remote a person has plugged in, so the model a document is made for comes from
+what that remote says about itself.
+
+Every remote reports a number for itself, its skin, which names its model and, for a model also sold in Europe under
+a name of its own, which of the two it is. `listAttached`, on `@freeharmony-sdk/remote/adopt`, lists every Harmony on
+the cable without opening any of them: for each its model, its skin, its firmware where the remote states it, which
+function of the USB package opens it, `openHarmony` or `openFileBasedRemote`, and whether the SDK adopts it and writes
+it. The model it gives is `remoteModel`'s answer, which takes a skin, a document or a model's name: what
+`capabilitiesOf` says of the model, among it `recipeModel`, the name and skin `recipe.create` takes, and `silhouette`,
+the id of the drawing of the remote's face; and `adoption`, whether the SDK adopts the remote and writes it through a
+record, and if not why. An application without the remote package asks `capabilitiesOf` on the config package's main
+entry the same way, by a skin, a name or a document, and gets the same answer without `adoption`.
+
+Two things are worth knowing. A model sold in Europe has a name of its own: a Harmony One that reports 59 is the
+"Harmony One EMEA", and a document for it is created with that name and that skin. A name and a skin of two different
+models are refused as `ModelMismatchError`, which names both. And a Harmony 300 reports the number of its US printing
+whichever printing it is, so before it is read it is listed with its name, no model and a sentence saying so: adopting
+it reads which printing it is, and the skin its record states gives the model.
+
+<!-- example:packages/remote/examples/model.ts -->
+```ts
+// From what a remote reports to the model a document is made for: a skin, as
+// a remote on the cable states it, to its model, a document created for that
+// model, and the document back to the same answer. Nothing needs to be
+// attached.
+import assert from 'node:assert/strict';
+
+import {
+  ModelMismatchError,
+  recipe,
+} from '@freeharmony-sdk/config';
+import { remoteModel } from '@freeharmony-sdk/remote/adopt';
+
+// 1. A skin is the number a remote reports for itself. 59 is a Harmony One
+// sold in Europe. The answer names the model a document for it is made for,
+// as `recipe.create` takes it: Logitech's name for that printing, with "EMEA"
+// added, and the skin.
+const model = remoteModel(59)!;
+
+assert.equal(model.name, 'Harmony One');
+assert.deepEqual(model.recipeModel, {
+  name: 'Harmony One EMEA',
+  skin: 59,
+});
+
+// 2. The same answer says what the SDK does for that remote: a document of it
+// builds, the remote is adopted and written through a record, and its face
+// has a drawing, by the drawing's id.
+assert.equal(model.builds, true);
+assert.equal(model.adoption.adopt, true);
+assert.equal(model.adoption.write, true);
+assert.equal(model.silhouette, 'one');
+
+// 3. A document created for that model, and the document asked again: the
+// same answer, so an application holding only the document finds everything
+// above from it.
+const document = recipe.create(model.recipeModel);
+
+assert.deepEqual(remoteModel(document), model);
+
+// 4. A document created by a model's name alone states no skin; asked about,
+// it is answered with the skin its build is chosen by.
+const byName = recipe.create({
+  name: 'Harmony 350',
+});
+
+assert.deepEqual(remoteModel(byName)?.recipeModel, {
+  name: 'Harmony 350',
+  skin: 104,
+});
+
+// 5. A skin of no model the SDK serves is answered nothing.
+assert.equal(remoteModel(9999), undefined);
+
+// 6. A name and a skin of two different models are refused as such, naming
+// both: skin 59 is the Harmony One EMEA, and the Harmony One is skin 54.
+const twoModels = {
+  name: 'Harmony One',
+  skin: 59,
+};
+
+assert.throws(() => recipe.create(twoModels), ModelMismatchError);
+```
+<!-- /example -->
+
+On the cable the route is the list and then the document. The step is a function of its own, called by the examples'
+test with a pretend list in place of the cable:
+
+<!-- example:packages/remote/examples/attached.ts -->
+```ts
+// The remote on the cable, to a document for it: listed without opening it,
+// its model answered from the number it reports, and a document created for
+// that model. A module and not a program, since running it would list what is
+// attached: the examples' test calls `documentForAttached` with a pretend list
+// in place of `listAttached`.
+import { recipe, type Recipe } from '@freeharmony-sdk/config';
+import {
+  listAttached,
+  type ListedRemote,
+} from '@freeharmony-sdk/remote/adopt';
+
+/** The remote found, and the empty document made for its model. */
+export interface Started {
+  readonly listed: ListedRemote;
+  readonly document: Recipe;
+}
+
+/**
+ * A document for the one remote on the cable. `listAttached` opens nothing:
+ * each remote it lists comes with its model, the number it reports, its
+ * firmware, and which function of the USB package opens it.
+ */
+export async function documentForAttached(
+  list: () => Promise<ListedRemote[]> = listAttached,
+): Promise<Started> {
+
+  const attached = await list();
+
+  if (attached.length !== 1) {
+
+    const message = `${attached.length} remotes are attached; attach one`;
+
+    throw new Error(message);
+  }
+
+  const listed = attached[0]!;
+
+  // A remote whose model is not known yet says why, in a sentence for the
+  // person: a Harmony 300 before it is adopted, a remote of another protocol,
+  // a number no model has.
+  if (listed.model === undefined) {
+    throw new Error(listed.message);
+  }
+
+  // `opener` names the function that opens the remote, given its path,
+  // `found.path`, for a read or an adoption. A document needs neither: its
+  // model is the one the listing answered.
+  const document = recipe.create(listed.model.recipeModel);
+
+  return { listed, document };
+
+}
 ```
 <!-- /example -->
 
@@ -869,6 +1018,12 @@ each press sends and whether that is the default or the person's choice. This is
 Harmony Touch differ most: the One has one command per key, the Touch a second one on a held key and gestures on its
 screen.
 
+A Harmony 300 or 350 answers the same questions for a device's keys, read off a build of the document, since there a
+device's keys take commands of other devices: the Input of the device on the TV key and the volume of the receiver. Its
+power key and a favourite key holding a channel answer in words rather than with a command, an activity has no keys of
+its own, and the four device keys a device is put on are listed by `capabilitiesOf` and taken in order by
+`recipe.addDevice`.
+
 <!-- example:packages/remote/examples/keys.ts -->
 ```ts
 // What every key does, asked of a document before anything is built: on a
@@ -1046,9 +1201,10 @@ for (const problem of problems) {
 // is what the remote cannot do at all. It carries the number of the
 // requirement that waits, and the model's capabilities list that requirement
 // with its sentence and where it stands, so an application says "not yet"
-// without knowing any number itself.
+// without knowing any number itself. They are asked of the document itself,
+// by the model it states.
 const [, waiting] = problems;
-const capabilities = capabilitiesOf('harmony-one')!;
+const capabilities = capabilitiesOf(document)!;
 
 const requirement = capabilities.requirements.find((answer) => {
   return answer.requirement.number === waiting!.requirement;
@@ -1756,8 +1912,8 @@ assert.deepEqual(activityNames, ['Watch TV']);
 A Harmony One's document states how the remote starts, among its settings: `screenSounds`, whether its screen's
 sounds are on, `screenSensitivity`, the touch panel's level from 1 for Very Low to 5 for Very High or 0 to leave the
 panel as it is, and `TwelveHourClock`, false for a clock of twenty four hours along the top of the screen and in Date
-and Time, as Logitech's European remotes have it. `recipe.settings` lists each with what it takes and its default, and
-`recipe.setSetting` changes one.
+and Time, as Logitech's European remotes have it. `recipe.settings` lists each with what it takes, its default, and
+a label and a unit an interface can show, and `recipe.setSetting` changes one.
 
 A Harmony One keeps what a person changes on its Options screen in its working memory until the next start, and
 nothing of it in flash: whether its screen's sounds are on, the touch panel's level and whether the Remote Assistant
@@ -1880,6 +2036,14 @@ nothing to write; with `checks: 'full'` a rerun at another moment is refused, wi
 left it, wherever the stopped write had already sent bytes the two moments differ in, and with the default fast checks
 it ends `differs`, unless it is asked to write it all the same.
 
+**A record is large, and grows once.** It holds the whole of what was read, so its size is that of the remote's memory
+and not of the setup it holds. Measured on the SDK's own test setups, each adopted from a pretend remote holding it, a
+freshly adopted record comes to about 5 MB of JSON for a Harmony One and about 2.5 MB for a Harmony 600, 650, 665 or
+700, the same for every setup; after the first sync through it, about twice that, since it then states what the remote
+holds beside the backup. A Harmony 350's record holds its configuration file, 0.17 MB for its test setup, and a
+Harmony Touch's the six documents, 0.35 MB. So an application keeps a record as a file of its own rather than inside a
+settings store that is read whole at every start.
+
 **Whether a remote still holds what its record says** is asked on its own, with reads alone:
 `holdsWhatItsRecordSays`, on `@freeharmony-sdk/remote/adopt`, given the remote as a sync is given it and the record,
 answers `holds`, `differs`, `not-the-unit` or `unfinished`, each with a sentence a screen can show. It reads what that
@@ -1888,9 +2052,22 @@ configuration file whole, and of a Harmony Touch the tags it reports for its act
 its context and the account it is provisioned on, which needs the Touch's two switches as its sync does. So an
 application can tell before a sync whether a backup is worth making, and a pretend remote answers it too.
 
+**A sync through a record is tried with nothing attached** by handing it a pretend remote in place of the remote on the
+cable, `remote: { kind: 'adopted-pretend', pretend, keeper }`, the keeper the one its way takes: `adopted`,
+`adopted-file` or `adopted-document`. The record comes from adopting the pretend remote the way a remote on the cable is
+adopted: `adoptRemote` given `pretendReader(pretend)`, `adoptFileBasedRemote(pretendFileReader(pretend))` for a Harmony
+300 or 350, and `adoptTouch(pretend)` for a Harmony Touch, which needs no switch since nothing is sent anywhere. The
+sync then makes the record's checks against what the pretend remote holds: it refuses another unit, another model and a
+keeper of another way with the remote as it was, ends `differs` where the remote holds something else than the record
+says, hands the keeper what it keeps, never calls the keeper's `open` or `folder`, and ends with the record to keep from
+then on; a write that stops part way returns the record with the build's moment, as on the cable, and the same
+document synced through it again finishes it. The pretend remote remembers what it was given, so once another document
+is synced to it, `holdsWhatItsRecordSays` answers `differs` against the record from before.
+
 **An application asks before it offers any of this**: `adoptionAnswer`, given the skin a remote enumerates with,
 says whether the SDK adopts it and writes it, and if not why, in a word for the code and a sentence for the person:
 its model is not built, its sync is not built, its firmware build is not read, or its identity tells no unit apart.
+`listAttached` gives that answer for each remote it lists, [above](#from-the-remote-on-the-cable-to-its-model).
 
 <!-- example:packages/remote/examples/adopt-attached.ts -->
 ```ts
@@ -2219,3 +2396,129 @@ The functions that write are on subpaths of their own, `@freeharmony-sdk/remote/
 one exception is the class `HarmonyRemote` on the USB package's main entry, which also carries the members the write
 path uses: they refuse unless the process was started with the switches, and an application never calls them
 directly.
+
+## Learning a code
+
+How a command of a device gets a code learned off the device's own remote, for a device the catalogue does not have or
+whose code from the catalogue it does not answer to.
+
+A Harmony learns a code by listening. Told to, it watches its receiver while the person points the device's own remote
+at it and presses the key, and it records what the remote's lamp did: how fast it flickered and how long each flash and
+each gap lasted. `learnCode`, on `@freeharmony-sdk/remote/write` beside `syncDocument`, asks for the key twice and keeps
+the code once two presses agree. It reports as it goes, as a sync does: events for a screen, which say what to press
+and what was heard, and the lines of a journal that is required. It resolves with how the learn ended and, where two
+presses agreed, the capture. `recipe.codeOfCapture` makes the capture a code a document holds, and
+`recipe.setDeviceCommand` gives the code to a command of a device: a command the device has, whose code it replaces,
+or a name the device has no command of, which adds one.
+
+A pretend remote learns too, with nothing attached and no switch: it hears what it was made to hear, `heard` among
+`pretendRemote`'s options, or a code of its own, so every screen of a learn can be built and tried.
+
+<!-- example:packages/remote/examples/learn.ts -->
+```ts
+// A code learned off a device's own remote and given to a command of a device
+// in a document: the learn on a pretend Harmony One, the capture made into a
+// code, and a check that comes back clean.
+import assert from 'node:assert/strict';
+import { appendFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { recipe } from '@freeharmony-sdk/config/node';
+import {
+  learnCode,
+  pretendRemote,
+} from '@freeharmony-sdk/remote/write';
+import type { AgreedLearnEvent } from '@freeharmony-sdk/usb/write';
+
+import { livingRoom } from './library.ts';
+
+const harmonyOne = {
+  name: 'Harmony One',
+};
+
+let document = livingRoom(harmonyOne);
+
+const [television] = recipe.devices(document);
+
+// A pretend remote hears what it is told it hears, here one press of an
+// original remote's key: a lamp blinking at 38 kHz, its durations the
+// microseconds of light and dark in turn, ending on light. Told nothing, it
+// hears a code of its own. A remote on the cable is handed to `learnCode` the
+// same way, as `{ kind: 'attached', found, unit, permittedUnit }`.
+const remote = pretendRemote({
+  model: harmonyOne,
+  heard: {
+    carrierHz: 38000,
+    durations: [9000, 4500, 560, 560, 560, 1690, 560, 1690, 560],
+  },
+});
+
+// What the person is told to do, and told after each press. A learn asks for
+// the key twice and keeps the code once two presses agree.
+const said: string[] = [];
+
+function tell(event: AgreedLearnEvent): void {
+  if (event.kind === 'press' || event.kind === 'compared') {
+    said.push(event.message);
+  }
+}
+
+// The journal is required, as for a sync: every line of the learn, kept where
+// it outlives the process.
+const folder = mkdtempSync(join(tmpdir(), 'learn-journal-'));
+const journal = join(folder, 'learn.log');
+
+const learned = await learnCode({
+  remote,
+  commit: true,
+  journal: (line) => appendFileSync(journal, `${line}\n`),
+  onEvent: tell,
+});
+
+assert.equal(learned.outcome.result, 'agreed');
+
+assert.deepEqual(said, [
+  'Press 1 of 2.',
+  'Press 1 heard.',
+  'Press 2 of 2.',
+  'Press 2 agrees with press 1.',
+]);
+
+// The capture becomes a code a document holds, and the code goes to a command
+// of a device: here the television's power toggle, whose code from the
+// catalogue the television did not answer to. A name the device has no
+// command of adds a command to it.
+const code = recipe.codeOfCapture(learned.capture!);
+
+const change = recipe.setDeviceCommand(
+  document,
+  television!.id,
+  'PowerToggle',
+  { code },
+);
+
+document = change.document;
+
+const toggle = recipe
+  .commands(document, television!.id)
+  .find((command) => command.name === 'PowerToggle');
+
+assert.equal(toggle?.learned, true);
+
+// Nothing to put right before a build: the check comes back empty.
+assert.deepEqual(recipe.check(document), []);
+```
+<!-- /example -->
+
+A remote on the cable is handed to `learnCode` as `{ kind: 'attached', found, unit, permittedUnit }`: the remote
+`listHarmony` or `listFileBasedRemotes` found, and the unit it is, by the name of its record on the libraries' list and
+the identity that record holds. How it is opened, and how the learn talks to it, follows from its model, so an
+application does not choose either. Every session goes through the same checks as any learn of the libraries, which a
+caller cannot skip.
+
+**What is still not possible.** A learn on a remote on the cable runs only on the remotes of that list, the ones the
+SDK's learn is proven on, a Harmony One, 600, 650, 665, 700, 300, 350 and Touch, and only in a process started with
+`HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`; without them it ends `refused` before any session starts, with the
+check's own sentence in the journal. A user's own remote is not built yet: learning on one waits for a decision of its
+own, as writing to one did for the adoption record.

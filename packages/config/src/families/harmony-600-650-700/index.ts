@@ -6,21 +6,10 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import type { Recipe } from '../../recipe/recipe.ts';
 import { RECORD_SENDING_RANGES } from '../../shared/infrared.ts';
 import { inTheDocumentsLanguage } from '../../shared/language.ts';
 import { fourSlotLanguages } from './words.ts';
-import {
-  activityKeyRefusals,
-  activityStepRefusals,
-  commandSendingRefusals,
-  alwaysSentInputRefusals,
-  devicePowerRefusals,
-  deviceTimingRefusals,
-  screenFamilyRefusals,
-  sequenceRefusals,
-} from '../../shared/setup.ts';
+import { listedRefusals } from '../../shared/screenrefusals.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
 import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -35,9 +24,7 @@ import { FOUR_SLOT_FONTS } from './fonts.ts';
 import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
-import {
-  fourSlotDrawing, fourSlotFromRecipe, fourSlotLetterJudgement, fourSlotNameRefusal, fourSlotScreenLabelJudgement, subscreenColourRefusals,
-} from './fromrecipe.ts';
+import { FOUR_SLOT_REFUSAL_STEPS, fourSlotFromRecipe, fourSlotNameRefusal } from './fromrecipe.ts';
 import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
 import { FOUR_SLOT_RECIPE_KEYS } from './recipekeys.ts';
 import { FOUR_SLOT_MAPS } from './recipemaps.ts';
@@ -135,32 +122,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // Where our record is written, decision 48.
   recordReadOn: FOUR_SLOT_RECORD_READ_ON,
   nameRefusal: inTheDocumentsLanguage(fourSlotNameRefusal),
-  buildRefusals: inTheDocumentsLanguage((recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined) => [
-    // The texts the screens draw counted by the catalogue the build composes from and this family's hard keys.
-    ...screenFamilyRefusals(recipe, fourSlotDrawing(catalogue)),
-    // Two letters of the texts the screens draw that every font draws alike, as `fourSlotFromRecipe` refuses them.
-    ...fourSlotLetterJudgement(recipe, skin, catalogue),
-    ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
-    // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
-    // them, `fourSlotFromRecipe`.
-    ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),
-    // An activity's extra step pausing too long, and its steps too many for the action queue, as `fourSlotFromRecipe`
-    // refuses them.
-    ...activityStepRefusals(recipe, { sends: FOUR_SLOT_SENDS, activityStart: FOUR_SLOT_START }),
-    // How a command is sent, a value the composer cannot build on the command's code or a lead in a sequence's copy
-    // would not carry, as `fourSlotFromRecipe` refuses it.
-    ...commandSendingRefusals(recipe, catalogue, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS }),
-    // A device's power the composer does not take, as `fourSlotFromRecipe` refuses it.
-    // A device's delay or repeat count past what the family takes, as `fourSlotFromRecipe` refuses it.
-    ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: FOUR_SLOT_TIMING }),
-    ...devicePowerRefusals(recipe, catalogue),
-    // An input sent every time that cannot be, as `fourSlotFromRecipe` refuses it.
-    ...alwaysSentInputRefusals(recipe, catalogue),
-    // An activity key past the family's three, as the shared composer refuses it.
-    ...activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
-    // A subscreen's own colour white text does not read on, as `fourSlotFromRecipe` refuses it.
-    ...subscreenColourRefusals(recipe),
-  ]),
+  // The steps the build from a document refuses by, every refusal of each in the build's order, so the first a build
+  // throws is the first the check lists, `FOUR_SLOT_REFUSAL_STEPS`.
+  buildRefusals: inTheDocumentsLanguage(listedRefusals(FOUR_SLOT_REFUSAL_STEPS)),
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.
   choicesRefusal: (recipe) => fourSlotChoicesRefusal(recipe, OUR_FOUR_SLOT_CHOICES),

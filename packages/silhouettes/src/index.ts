@@ -19,6 +19,7 @@ export { ICONS, extentOf } from './icons.ts';
 export type { Icon, IconPart } from './icons.ts';
 // Hit testing: which key a point falls in, and a path's extent.
 export { pathBounds, pathPolygon, pointInPath, type Bounds } from './path.ts';
+export { keyAt } from './hittest.ts';
 // The drawing: a model's face as SVG.
 export { DEFAULTS, DETAIL, elementId, toSvg } from './svg.ts';
 export type { SvgOptions } from './svg.ts';

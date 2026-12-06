@@ -10,7 +10,7 @@
  * nothing in an everyday run.
  *
  * **Nothing here reaches the USB bus.** The transport loads `node-hid` by a dynamic import at the moment it lists or
- * opens, and a resolve hook registered below answers that name with `fake-bus.ts`, a pretend bus whose devices a
+ * opens, and a resolve hook registered below answers that name with the test kit's `fake-bus.ts`, a pretend bus whose devices a
  * test writes. The file checks before its first test that the name resolves to the pretend bus, and fails whole if
  * it does not, so no test can list the real one by accident. What is run is the functions' own choice, their
  * messages, which device they open and the guard on the transport they give; what is not run is `node-hid` itself,
@@ -43,9 +43,7 @@ import {
   encodeFileRequest,
 } from '../../src/internal.ts';
 
-import { bus, resetBus, type FakeDevice } from './fake-bus.ts';
-
-const FAKE_BUS = new URL('./fake-bus.ts', import.meta.url).href;
+import { FAKE_BUS, bus, resetBus, type FakeDevice } from '@freeharmony-sdk/testkit/fake-bus';
 
 // From here on the name `node-hid` is the pretend bus, for every module of this process. A test file runs in a
 // process of its own, so no other file sees it.

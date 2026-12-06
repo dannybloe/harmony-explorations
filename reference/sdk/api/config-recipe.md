@@ -18,8 +18,10 @@ function create(model: RecipeModel): Recipe
 ```
 
 A fresh document for a model: no device, no activity, an id of its own, [`Recipe.id`](config.md#recipe), and valid as it stands. Refused
-as a [`RecipeError`](config.md#recipeerror) for a model that names no remote, so a document is never started that nothing could build. Not
-built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+as a [`RecipeError`](config.md#recipeerror) for a model that names no remote, so a document is never started that nothing could build, and
+as a [`ModelMismatchError`](config.md#modelmismatcherror) for a name and a skin of two different models. Not built yet: a model no family builds
+for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`. The model to give it for a remote on the
+cable, or for a skin it reported, is `capabilitiesOf(skin).recipeModel`.
 
 Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe).
 
@@ -337,6 +339,11 @@ source it came from.
 another source and serving a build otherwise, is carried under a number of its own, [`RecipeDevice.device`](config.md#recipedevice), so each
 device is built with its own; the same definition is carried under the same name.
 
+**On a model whose devices sit on device keys**, the Harmony 300 and 350, the device is put on the first one free,
+[`RecipeDevice.key`](config.md#recipedevice): each key's short press in the order of their places, then each key's long press, as
+`capabilitiesOf(model).properties.deviceKeys` lists them, so a document made device by device builds as it grows;
+[`setDevice`](#recipesetdevice) moves it. Refused over the limit where every press of every device key holds a device.
+
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.NewDevice`](#recipenewdevice), [`recipe.Change`](#recipechange).
@@ -526,8 +533,14 @@ answers no press and why; a key the model has no place of is refused, as [`Chang
 
 Refused as [`commands`](#recipecommands) refuses where a device carries no definition and no archive is given.
 
-Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet; and a model no family builds for, which
-[`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+**On the Harmony 300 and 350 the answer is read off a build of the document**, the route a write takes, since a
+device's own map there takes keys of other devices, its Input the device on the TV key's and its volume the
+receiver's, which no map of one device's commands can say. So a document the build refuses is refused here too, as
+a [`RecipeError`](config.md#recipeerror) carrying the build's sentence, which [`check`](#recipecheck) lists where it can be fixed. The power key, which
+switches the device's power, and a favourite key holding a channel answer no press, with why.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet and states no places; and a model no family
+builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.KeyAnswer`](#recipekeyanswer).
 
@@ -543,9 +556,13 @@ it, and whether a person's choice on it is built and why not, [`KeyPlaceSummary`
 document's choices to and [`keys`](#recipekeys) answers by, [`FamilyMaps.places`](config-types.md#familymaps), so an application drawing the remote shows what the
 build binds.
 
-Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet, rather than an empty list that would say
-the model has no keys; and a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
-`properties.family`.
+**On the Harmony 300 and 350**, whose family carries no maps, the places are the ones its builder states,
+[`RecipeKeyBuilder.places`](config-types.md#recipekeybuilder): every key of the printing a device's own map binds, a short press each, and the four
+device keys and Watch TV, which the remote binds outside every map, with `built` false and why.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose family has no key maps yet and states no places, rather than an empty
+list that would say the model has no keys, the Harmony 300's US printing among them; and a model no family builds
+for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 A word here is the name the model's drawing carries for the key, `data-name`, so an application colours and finds
 the key on the drawing by it. [`setKey`](#recipesetkey) takes a choice on exactly the places listed here as built, for the presses
@@ -823,6 +840,11 @@ them names a command of the device, as a step of its power does. Every activity 
 device to an input it no longer has is an effect, `missing`, at that activity's device, and [`check`](#recipecheck) lists it until a
 person chooses again.
 
+**A device key** is refused at the change where the model has no such key: on a model without device keys, and on
+the Harmony 300 and 350 at a place or a press their keys do not have, `not-on-this-model`, as
+`capabilitiesOf(model).properties.deviceKeys` lists them; a place that is no whole number of zero or more is
+`invalid` on any model.
+
 Not built yet: a device key, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
 `properties.family`.
 
@@ -1009,16 +1031,17 @@ states its settings**, [`FamilySettings`](config-types.md#familysettings), by th
 * **invalid**: a value the build refuses for the row, outside its range or of another kind, in the build's words;
 * **not on this model**: any other name, a setting the model does not have.
 
-The Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's families state theirs. **Where the family
+The Harmony Touch's, the Harmony One's and the Harmony 600, 650, 665 and 700's families state theirs. **Where the family
 states none**, the Harmony 300 and 350's and the Harmony 880 and 885's, whose builds read no setting from a document,
 the name and the value are written as given and not judged: a change writes the document whether or not the model's
 build reads the field, and [`check`](#recipecheck) lists the field as one the build does not read. Giving a setting back is judged by
 none of these, so a document that holds a setting can always be put right.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): a setting the remote has that the build does not write yet, such as a Harmony
-Touch's vibration; a value of a setting the build does not write yet, such as a Harmony One's or a Harmony 650's
-Remote Assistant switched on; and every setting but the default, for a model no family builds for, which
-[`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+Touch's vibration, `HapticFlag` (a name the remote does not know, `Vibration` among them, is not on this model); a
+value of a setting the build does not write yet, such as a Harmony One's Remote Assistant at start or a Harmony 650's
+Full help switched on; and every setting but the default, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof)
+shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Change`](#recipechange).
 
@@ -1052,17 +1075,27 @@ function settings(document: Recipe): RemoteSettingAnswer[]
 
 **The remote's own settings as the remote will have them**, before anything is built: every setting the model's
 build writes from a document, in the order it writes them, each with its value, whether that is the default, the
-default, and the kind of value it takes, [`RemoteSettingAnswer`](#reciperemotesettinganswer). Read off the model's family, [`FamilySettings`](config-types.md#familysettings), the
-table its build writes by, so what an application is shown is what is built.
+default, the kind of value it takes, and how an interface shows it, a label, the unit its value counts in and what
+the reference leaves open, [`RemoteSettingAnswer`](#reciperemotesettinganswer). Read off the model's family, [`FamilySettings`](config-types.md#familysettings), the table its build
+writes by, so what an application is shown is what is built.
 
 **Only the settings the build writes are listed.** A setting the document states that the model does not have, or
 that the build does not write yet, is not answered here; [`check`](#recipecheck) lists it, as [`setSetting`](#recipesetsetting) refuses it. A value the
-build does not write yet, a Remote Assistant switched on, is answered as stated, and [`check`](#recipecheck) lists it too.
+build does not write yet, a Harmony One's Remote Assistant at start switched on, is answered as stated, and [`check`](#recipecheck)
+lists it too.
 
-**Which models answer**: the Harmony Touch its seven, then its background colour and the least contrast with white
-that colour must give, `BackgroundContrast`, the model's while the document states none; the Harmony One three,
-`GlowTime`, how long the screen stays lit, `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
-`RemoteAssistant`.
+**Which models answer, and what**:
+
+* the Harmony Touch nine: its seven rows, `TwelveHourClock`, `ScreenBrightness`, `ScreenTimeout`, `ScreenLockFlag`,
+  `EditLock`, `KeyBrightness` and `AccelFlag`, then its background colour, `BackgroundColour`, and the least contrast
+  with white that colour must give, `BackgroundContrast`, the model's while the document states none;
+* the Harmony One six: `GlowTime`, how long the screen stays lit, `startupAssistant`, `welcomeTour`, `screenSounds`,
+  `screenSensitivity` and `TwelveHourClock`;
+* the Harmony 600, 650, 665 and 700 the same four, their family's: MyHarmony's three, `GlowTime`, `TiltSensor` and
+  `RemoteAssistant`, and the kind of help, `FullHelp`.
+
+The keys are those documents carry, Logitech's name where Logitech has one and the family's own where it does not,
+which is why one model's keys are not written alike; the `label` is what a person reads.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose build reads no setting from a document, the Harmony 300 and 350, whose
 settings are not checked, so an empty list would say what is not known, and the Harmony 880 and 885, whose build from
@@ -1362,7 +1395,7 @@ interface LearnedCapture {
 ```
 
 **What [`codeOfCapture`](#recipecodeofcapture) takes**: the carrier in hertz, every flash and pause the receiver measured, in microseconds,
-from the first flash to the last, and whether the learn stopped in a flash. `@freeharmony-sdk/usb`'s `LearnCapture`
+from the first flash to the last, and whether the learn stopped in a flash. `@freeharmony-sdk/usb`'s [`LearnCapture`](usb-types.md#learncapture)
 is one.
 
 ### `recipe.LearnedDevice` (type)
@@ -1758,7 +1791,9 @@ one entry per press the model has for that key, and, where a person cannot choos
 
 **A key the owner's map does not bind has no presses**: the configuration binds it outside every map, or the model's
 maps bind it for the other kind of owner only, so nothing here can say what it does, and `why` says which. A key the
-owner's map binds and whose choice is not built has its presses as the build gives them, and `why` as well.
+owner's map binds and whose choice is not built has its presses as the build gives them, and `why` as well. **So has
+none a key the owner's map binds to something no press states**, a Harmony 300's or 350's power key, which switches
+the device's power, and a favourite key there holding a channel: `why` says what it does.
 
 **Not answered: whether a key repeats while held.** Repeating is a property of the command's code, its held part, and
 not of the key, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md), and how a code's held part is sent is decided when a build
@@ -1846,6 +1881,10 @@ interface RemoteSettingAnswer {
   /** Absent for a colour, which has no default that is a colour. */
   readonly default?: boolean | number;
   readonly takes: SettingKind;
+  readonly label: string;
+  readonly unit: SettingUnit;
+  /** Absent where the reference states the setting's unit and meaning whole. */
+  readonly notKnown?: string;
 }
 ```
 
@@ -1853,12 +1892,17 @@ One of the remote's own settings as the remote will have it, before anything is 
 gives it, its value, whether that is the default, what the default is, and the kind of value it takes, the choices of
 a yes or no setting or the range of a number.
 
+**How an interface shows it**, as the model's family states it: `label`, a short name in plain English, `unit`, what
+the value counts in or what each value means, and `notKnown`, where the reference leaves part of the setting open, a
+sentence saying what, so an application decides whether a person sees it rather than being told a guess. The `name`
+is the key a document states the setting by and is not meant to be shown.
+
 **The value is the document's where it states one**, as what the family takes it to mean, true or false or a number,
 also where it is written as text; a value the family's build refuses is answered as the document states it, and
 [`check`](#recipecheck) lists it. **A value equal to the default is still the person's**, `isDefault` false, since the document
 states it and it stays when the family's default changes; [`setSetting`](#recipesetsetting) with `'default'` gives it back.
 
-Uses [`recipe.SettingKind`](#recipesettingkind).
+Uses [`recipe.SettingKind`](#recipesettingkind), [`recipe.SettingUnit`](#recipesettingunit).
 
 ### `recipe.ScreenAnswer`
 
@@ -1992,3 +2036,30 @@ The kind of value a setting takes: yes or no, the two choices, a whole number fr
 taken, any number in that range, or a colour. A document may state a yes or no row as true or false and a number
 row as a number; how the family's build reads other forms of the same value, text among them, is the family's
 `refusedValue`.
+
+### `recipe.SettingUnit`
+
+```ts
+type SettingUnit =
+  | { readonly kind: 'seconds' }
+  | { readonly kind: 'percent' }
+  | { readonly kind: 'on or off' }
+  | { readonly kind: 'named values'; readonly names: readonly { readonly value: boolean | number; readonly name: string }[] }
+  | { readonly kind: 'colour' }
+  | { readonly kind: 'contrast ratio' };
+```
+
+**What a setting's value counts in, or what each value means**, so an interface can show "20 seconds" where the
+kind of value alone, a whole number from 0 to 65535, says nothing a person can use:
+
+* `seconds`: a time, the number of seconds;
+* `percent`: a share of the most the remote gives, 100 the most and a lower value scaled in proportion;
+* `on or off`: true is on, false is off, and the setting's label says what is switched;
+* `named values`: each value the setting takes with the name a person knows it by, where on and off would not say
+  which is which, a clock of 12 or 24 hours, or where a number stands for a level;
+* `colour`: a colour written `#rrggbb`;
+* `contrast ratio`: how much lighter one colour is than another, the first number of "4.5 to 1".
+
+Kept apart from [`SettingKind`](#recipesettingkind), which is what the change and the build judge a value by: the unit is what the value
+means to a person, and two settings of one kind, a glow time in seconds and a sensitivity level, mean different
+things.

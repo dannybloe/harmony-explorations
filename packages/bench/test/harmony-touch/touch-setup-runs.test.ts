@@ -106,9 +106,13 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import {
   checkAnswers, preparedSet,  CONFIGHASH, FINISHED, OURS, WRITE, answersWritten, commands, hasTag, kind, list, records, reply, resource, sessions, written,
+  keptWrite,
+  ruleOfRun,
+  type AnswerRule,
   type Request_,
 } from '@freeharmony-sdk/testkit/touch-recording';
 import { prepareSet } from '@freeharmony-sdk/remote/write';
+import { answerOf, answersLine, type WrittenAnswer } from '@freeharmony-sdk/remote/internal';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type RunPress, type TestDefinition, type Verdict } from '../../src/irsession.ts';
@@ -129,6 +133,9 @@ interface SetAnswer { uri: string; 'body-type': string; resource: unknown; etag:
 // Through the answerer's gate, `prepareSet`, and never as the bare file: what a run's answers are held against
 // below is the set as the answerer hands it on, read and checked by the codec, under the tags it would send.
 const setOf = (fixture: string): SetAnswer[] => preparedSet(fixture, prepareSet);
+// The answerer's own rule, `answerOf`, with a set through the gate, or with nothing new where no set is named: what
+// each answer a run wrote is held against before the checks in this file's words.
+const ruleOf = (fixture?: string): AnswerRule<WrittenAnswer> => ruleOfRun(fixture, prepareSet, answerOf);
 const byName = (set: readonly SetAnswer[], name: string): SetAnswer => set.find((a) => resource(a.uri) === name)!;
 const text = (fixture: string): string => new TextDecoder().decode(lab.require_(fixture));
 
@@ -146,10 +153,6 @@ const hashRead = (fixture: string): unknown => {
   assert.deepEqual([q.errorCode, q.mime], ['200', CONFIGHASH], fixture);
   return q.result;
 };
-
-/** 31000 characters a chunk, as `touch-changed-set-sync.test.ts` derives it from the session's shapes. */
-const CHUNK = 31000;
-const chunks = (length: number): number => Math.ceil(length / CHUNK);
 
 /** The two committed set runs, each with the set it delivered, the set the remote held before it, and its kept write. */
 const SET_RUNS = [
@@ -170,14 +173,26 @@ const runFiles = (prefix: string): string[] => [
   ...EIGHT.map((_, i) => `${prefix}list_${i + 1}`), ...EIGHT_ANSWERED.map((n) => `${prefix}answers_${n}`),
 ];
 
-/** One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. */
-function checkRun(prefix: string, label: string, sent: readonly SetAnswer[]): void {
+/**
+ * One whole run: the outcome, the hand over, the lists' shape and every answer, and the status counts. Every answer is
+ * held first against `rule`, the answerer's own `answerOf` with the run's set through the gate, then in this file's
+ * words, `checkAnswers`.
+ */
+function checkRun(
+  prefix: string,
+  label: string,
+  sent: readonly SetAnswer[],
+  rule: AnswerRule,
+): void {
   const outcome = JSON.parse(text(`${prefix}outcome`)) as { ending: string; acted: boolean; lists: number; answered: number; handedUp: unknown[] };
   assert.deepEqual([outcome.ending, outcome.acted, outcome.lists, outcome.answered, outcome.handedUp.length], ['finished', true, EIGHT.length, 20, 0], `${label}: the answerer's outcome`);
   assert.deepEqual(list(`${prefix}handover_list`).map((r) => [r.verb, r.uri, 'etag' in r]), [['POST', FINISHED, false]], `${label}: the hand over, nothing handed up`);
   assert.deepEqual(written(`${prefix}handover_answers`).map((a) => [a.statusCode, a.uri, 'etag' in a]), [['200', FINISHED, false]], `${label}: the hand over answered`);
   assert.deepEqual(EIGHT.map((_, i) => list(`${prefix}list_${i + 1}`).map((r) => kind(r.uri))), EIGHT, `${label}: the lists`);
-  for (const n of EIGHT_ANSWERED) checkAnswers(list(`${prefix}list_${n}`), written(`${prefix}answers_${n}`), `${label}, list ${n}`, sent);
+  for (const n of EIGHT_ANSWERED) {
+    checkAnswers(list(`${prefix}list_${n}`), written(`${prefix}answers_${n}`), `${label}, list ${n}`, sent, rule);
+  }
+
   const all = EIGHT_ANSWERED.flatMap((n) => written(`${prefix}answers_${n}`));
   assert.deepEqual(['200', '304'].map((s) => all.filter((a) => a.statusCode === s).length), [1 + sent.length, 19 - sent.length], `${label}: the statuses`);
 }
@@ -225,13 +240,21 @@ for (const r of SET_RUNS) {
     lab.skipUnless(r.set, r.before, ...runFiles(r.prefix)), () => {
       const sent = delivered(setOf(r.set), setOf(r.before));
       assert.deepEqual(sent.map((a) => resource(a.uri)), FOUR);
-      checkRun(r.prefix, r.prefix, sent);
+      checkRun(r.prefix, r.prefix, sent, ruleOf(r.set));
     });
 
-  test(`${r.prefix}: the six went in one write of ${r.length} characters, ${r.chunks} chunks, replied 200 as a write, and no other write of the run holds any of the six`,
-    lab.skipUnless(`${r.prefix}answers_1`, `${r.prefix}reply_1`, ...EIGHT_ANSWERED.map((n) => `${r.prefix}answers_${n}`)), () => {
-      const length = text(`${r.prefix}answers_1`).length;
-      assert.deepEqual([length, chunks(length)], [r.length, r.chunks]);
+  test(`${r.prefix}: the six went in one write of ${r.length} characters, ${r.chunks} chunks, each write the line the answerer builds of the rule's answers, replied 200 as a write, and no other write of the run holds any of the six`,
+    lab.skipUnless(r.set, `${r.prefix}reply_1`, ...EIGHT_ANSWERED.flatMap((n) => [`${r.prefix}list_${n}`, `${r.prefix}answers_${n}`])), () => {
+      // Each kept line against `answersLine` of `answerOf`'s answers, cut as the session cuts a write of answers.
+      const writes = EIGHT_ANSWERED.map((n) => keptWrite(
+        `${r.prefix}answers_${n}`,
+        list(`${r.prefix}list_${n}`),
+        ruleOf(r.set),
+        answersLine,
+        `${r.prefix}write ${n}`,
+      ));
+
+      assert.deepEqual([writes[0]!.length, writes[0]!.chunks], [r.length, r.chunks]);
       const q = reply(`${r.prefix}reply_1`);
       assert.deepEqual([q.errorCode, q.mime], ['200', WRITE]);
       // The kept write is `007-answers-request.txt`, the answers to the first list; the others answer the favourites,
@@ -242,7 +265,7 @@ for (const r of SET_RUNS) {
 }
 
 test('the closing run answered every request 304 or the finish, over eight lists', lab.skipUnless(...runFiles(CLOSING)), () => {
-  checkRun(CLOSING, 'the closing run', []);
+  checkRun(CLOSING, 'the closing run', [], ruleOf());
 });
 
 test('the first lists: the set before\'s six at the setup, the four with the setup\'s tags at the put back, the set before\'s six at the close',

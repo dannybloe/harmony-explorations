@@ -531,7 +531,10 @@ packages/testkit/               TS: what the tests of several packages share, to
                                 exported them through its package.json. `./fake-learner`, a pretend
                                 Harmony 650 learning a code, which can leave the bus at the start,
                                 while reading or at the stop, for the learn tests of packages/usb
-                                and the learn page's of packages/bench. And `./proof`, `proves`,
+                                and the learn page's of packages/bench. `./fake-bus`, a pretend USB
+                                bus a resolve hook puts in place of node-hid, for the tests that
+                                list or open remotes in packages/usb and packages/remote. And
+                                `./proof`, `proves`,
                                 the line inside a test that says which requirement it proves for
                                 which bench models and where it was shown on a unit, decision 33;
                                 it checks its own arguments and nothing else, and
@@ -697,7 +700,15 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 changes nothing and so on `./write`, whose record a sync takes as
                                 `AdoptedDocumentKeeper` and compares by the tags the remote reports
                                 and by what it hands up; `adoptionAnswer` says before trying whether
-                                a remote is adopted and written and why not; a
+                                a remote is adopted and written and why not;
+                                `learnCode`, `src/learn.ts`, on `./write` beside the sync, learns
+                                a code from two agreeing presses on a unit of the library's learn
+                                list, opened by its model and every session behind the learn rail of
+                                packages/usb, decision 61, or on a pretend remote by a route of its
+                                own that opens and sends nothing;
+                                `listAttached` and `remoteModel`, `src/attached.ts`, also on
+                                `./adopt`, say what is attached, which opener takes it and the model
+                                a document for it is made for, opening nothing; a
                                 sync to an attached remote of any other model refuses by name; and the
                                 Harmony Touch's answerer, `src/touchsync.ts`, which drives a sync
                                 down through the request session, for the same kind of reason: it
@@ -708,6 +719,16 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 put that names it and carries none, decision 51, with the checks
                                 before the put, the clearing answer after it and the recovery a stop
                                 after it names; its rail is the read back tier in packages/usb.
+                                `src/sync.ts` keeps the contract and `syncDocument` and re-exports
+                                its parts, each a subject: `src/syncway.ts`, the one table of the
+                                three ways a model is written and the keeper each takes;
+                                `src/syncstages.ts`, the stages every sync goes through;
+                                `src/syncrecord.ts`, the judgement of an adoption record;
+                                `src/syncpretend.ts`, the pretend remote; `src/syncattached.ts`,
+                                the syncs to a remote on the cable. `src/writeconfig.ts` reads as
+                                the write's phases in order. `./internal`, `src/internal.ts`, offers
+                                the Touch answerer's rule and the line a write of answers is sent
+                                as to this repository's tests, off every entry an application uses.
                                 The Touch's experiments, the set builders of its numbered bench
                                 steps, live in `experiments/` beside the scripts in `bin/` that run
                                 them and outside `src/`, since `todo/done/todo-sequence.md` 7.3.1 and plan 013
@@ -797,7 +818,9 @@ packages/probe/                 TS: the contribution probe, a report with shape 
                                 `./internal` the two modules whole
 packages/silhouettes/           TS: each model's front face as a measured geometry table and the SVG
                                 generated from it, reference/silhouettes/. The main entry is the
-                                models, the key lookups and the drawing, test/surface.test.ts;
+                                models, the key lookups and the drawing, test/surface.test.ts, and
+                                `keyAt`, src/hittest.ts, the key a point of the drawing lies on, the
+                                last drawn that paints it, as a browser's click would answer;
                                 `./internal` the shapes and path transforms a table is written with.
                                 test/recipekeys.test.ts holds the words a family offers a recipe for
                                 its keys to the drawing's words for the same scans, on this side

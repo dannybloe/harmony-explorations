@@ -23,6 +23,8 @@ import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
 import { stampForWrite } from '../../src/stamp.ts';
 import {
+  ConfigWriteRefusal,
+  ConfigWriteStopped,
   writeConfiguration,
   type ConfigWriteResult,
   type ConfigWriteStamp,
@@ -68,11 +70,27 @@ export interface WriteScenario {
   /** Data memory before the first erase and after it, by address, for the 885's install status. */
   readonly ram?: Readonly<Record<number, number>>;
   readonly ramAfterErase?: Readonly<Record<number, number>>;
+  /** Ask the run to stop before it starts, `ConfigWrite.stop` already aborted. */
+  readonly stop?: boolean;
+}
+
+/**
+ * What a run threw, as an application tells one refusal from another: by class. The name and the words travel
+ * with it for a failing assertion's message; the two kinds a caller of `writeConfiguration` catches are judged with
+ * `instanceof` here, in the process that threw, since a class does not survive the trip back as JSON.
+ */
+export interface WriteRunError {
+  readonly name: string;
+  readonly message: string;
+  /** A `ConfigWriteRefusal`: the run said no before anything changed the remote. */
+  readonly refusal: boolean;
+  /** A `ConfigWriteStopped`: the run was asked to stop and nothing was written. */
+  readonly stopped: boolean;
 }
 
 export interface WriteRun {
   readonly outcome?: ConfigWriteResult;
-  readonly error?: { readonly name: string; readonly message: string };
+  readonly error?: WriteRunError;
   /** Every line of the account, in order. */
   readonly lines: string[];
   /** The fake's calls in order, `saveStamped` among them where the write handed the stamped bytes over. */
@@ -154,7 +172,9 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
       : { kind: 'now', at: WHEN };
 
   let outcome: ConfigWriteResult | undefined;
-  let error: { name: string; message: string } | undefined;
+  let error: WriteRunError | undefined;
+  const stop = new AbortController();
+  if (scenario.stop === true) stop.abort();
   try {
     outcome = await writeConfiguration({
       config: { name: 'x.bin', bytes: config },
@@ -177,11 +197,15 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
       say: (line) => lines.push(line),
       onPastTheErase: (value) => pastTheErase.push(value),
       warn: (line) => warnings.push(line),
+      ...(scenario.stop === undefined ? {} : { stop: stop.signal }),
     });
   } catch (thrown: unknown) {
-    error = thrown instanceof Error
-      ? { name: thrown.constructor.name, message: thrown.message }
-      : { name: typeof thrown, message: String(thrown) };
+    error = {
+      name: thrown instanceof Error ? thrown.constructor.name : typeof thrown,
+      message: thrown instanceof Error ? thrown.message : String(thrown),
+      refusal: thrown instanceof ConfigWriteRefusal,
+      stopped: thrown instanceof ConfigWriteStopped,
+    };
   }
 
   const now = flash.subarray(base, base + written.length);

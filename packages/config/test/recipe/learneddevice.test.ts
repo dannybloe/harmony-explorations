@@ -9,7 +9,8 @@
  * does not find is described by its maker, model and kind, Logitech's numeric device type; how the original remote
  * switches it, one button for both ways, two buttons, or not at all; and, for a kind it asks inputs of, how they are
  * changed. It then has the person teach first, and not skip, the commands those answers call for, by names of its own:
- * `Power Toggle`, or `Power On` and `Power Off`; `Input` and an input's name for each input reached by its own button,
+ * `Power Toggle`, or `Power On` and `Power Off`, which the toolkit spells as the catalogue spells the same three,
+ * `PowerToggle`, `PowerOn` and `PowerOff`; `Input` and an input's name for each input reached by its own button,
  * `InputNext` for inputs stepped through. The power feature names those commands and the power on delay is 3500
  * milliseconds. Stated by Logitech, in their client; nothing of it is measured on a remote, and the tests below hold the
  * toolkit to what the client states, not the client to the remote.
@@ -86,7 +87,7 @@ function television(changes: Partial<recipe.LearnedDevice> = {}): recipe.Learned
     power: 'toggle',
     inputs: { way: 'discrete', names: ['HDMI1', 'HDMI2'] },
     commands: {
-      'Power Toggle': learnedCode(0),
+      'PowerToggle': learnedCode(0),
       InputHDMI1: learnedCode(1),
       InputHDMI2: learnedCode(2),
       Mute: learnedCode(3),
@@ -116,7 +117,7 @@ function added(document: Recipe, device: recipe.LearnedDevice): { document: Reci
 
 }
 
-test('a learned television\'s definition: source learned, the maker, model and kind given, power and inputs naming the client\'s commands, 3500 ms after power on and no other delay', () => {
+test('a learned television\'s definition: source learned, the maker, model and kind given, power and inputs naming the client\'s commands as the catalogue spells them, 3500 ms after power on and no other delay', () => {
 
   const made = recipe.learnedDevice(television());
   const record = made.device.definition.record;
@@ -131,7 +132,7 @@ test('a learned television\'s definition: source learned, the maker, model and k
   assert.equal(record['model'], 'X1');
   assert.equal(record['deviceType'], 1);
   assert.equal(record['codeset'], 'learned 0');
-  assert.deepEqual(record['power'], { type: 'toggle', toggle: ['Power Toggle'] });
+  assert.deepEqual(record['power'], { type: 'toggle', toggle: ['PowerToggle'] });
   assert.deepEqual(record['inputs'], {
     type: 1,
     list: [
@@ -151,7 +152,7 @@ test('a learned television\'s definition: source learned, the maker, model and k
   assert.equal(driving.timing.pressMinRepeats, 1);
 
   // Every command is the document's own, each its learned code.
-  assert.deepEqual(Object.keys(made.commands ?? {}), ['Power Toggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
+  assert.deepEqual(Object.keys(made.commands ?? {}), ['PowerToggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
   assert.ok(Object.values(made.commands ?? {}).every((code) => 'learned' in code && code.source === 'learned'));
 
 });
@@ -161,14 +162,14 @@ test('the other ways the client offers: two power buttons, no power, and inputs 
   const discrete = recipe.learnedDevice(television({
     power: 'discrete',
     commands: {
-      'Power On': learnedCode(0),
-      'Power Off': learnedCode(1),
+      'PowerOn': learnedCode(0),
+      'PowerOff': learnedCode(1),
       InputHDMI1: learnedCode(2),
       InputHDMI2: learnedCode(3),
     },
   }));
 
-  assert.deepEqual(discrete.device.definition.record['power'], { type: 'discrete', on: ['Power On'], off: ['Power Off'] });
+  assert.deepEqual(discrete.device.definition.record['power'], { type: 'discrete', on: ['PowerOn'], off: ['PowerOff'] });
 
   const stepped = recipe.learnedDevice(television({
     power: 'none',
@@ -192,11 +193,11 @@ test('the other ways the client offers: two power buttons, no power, and inputs 
 
 test('the commands the client asks for first, in its order: the power commands, then the inputs\' commands', () => {
 
-  assert.deepEqual(recipe.commandsToTeach('toggle'), ['Power Toggle']);
-  assert.deepEqual(recipe.commandsToTeach('discrete'), ['Power On', 'Power Off']);
+  assert.deepEqual(recipe.commandsToTeach('toggle'), ['PowerToggle']);
+  assert.deepEqual(recipe.commandsToTeach('discrete'), ['PowerOn', 'PowerOff']);
   assert.deepEqual(recipe.commandsToTeach('none'), []);
-  assert.deepEqual(recipe.commandsToTeach('discrete', { way: 'discrete', names: ['HDMI1', 'AV'] }), ['Power On', 'Power Off', 'InputHDMI1', 'InputAV']);
-  assert.deepEqual(recipe.commandsToTeach('toggle', { way: 'stepped', names: ['HDMI1', 'AV'] }), ['Power Toggle', 'InputNext']);
+  assert.deepEqual(recipe.commandsToTeach('discrete', { way: 'discrete', names: ['HDMI1', 'AV'] }), ['PowerOn', 'PowerOff', 'InputHDMI1', 'InputAV']);
+  assert.deepEqual(recipe.commandsToTeach('toggle', { way: 'stepped', names: ['HDMI1', 'AV'] }), ['PowerToggle', 'InputNext']);
 
 });
 
@@ -213,7 +214,7 @@ test('added to a document, a learned device is learned/0 with every command its 
   // The same maker, model and power: still a place name and a codeset of its own, since each sends its own codes.
   assert.equal(two.device, 'learned/1');
   assert.equal(two.definition?.record['codeset'], 'learned 1');
-  assert.deepEqual(Object.keys(one.commands ?? {}), ['Power Toggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
+  assert.deepEqual(Object.keys(one.commands ?? {}), ['PowerToggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
   assert.deepEqual(one.commands?.['Mute']?.code, learnedCode(3));
 
   const summary = recipe.devices(document);
@@ -231,7 +232,7 @@ test('added to a document, a learned device is learned/0 with every command its 
 
   const commands = recipe.commands(document, first.id);
 
-  assert.deepEqual(commands.map((command) => command.name), ['Power Toggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
+  assert.deepEqual(commands.map((command) => command.name), ['PowerToggle', 'InputHDMI1', 'InputHDMI2', 'Mute']);
   assert.ok(commands.every((command) => command.learned && command.changed && !command.removed));
 
   // The control: the LG TV of the reference is a catalogue device and holds no learned code.
@@ -252,9 +253,9 @@ test('what is refused, each naming what is wrong; the control, the same inputs o
   assert.equal(recipe.learnedDevice(television({ type: 1 })).device.definition.record['deviceType'], 1);
 
   // Every command the client asks for first.
-  const { 'Power Toggle': _left, ...rest } = television().commands;
+  const { 'PowerToggle': _left, ...rest } = television().commands;
 
-  refused(television({ commands: rest }), /is taught Power Toggle first, and no code is given for it/);
+  refused(television({ commands: rest }), /is taught PowerToggle first, and no code is given for it/);
 
   // A code learned off hardware, and nothing else, with its source stated: none is guessed.
   refused(television({ commands: { ...television().commands, Mute: { ...learnedCode(3), source: CODE_FROM_A_CONFIGURATION } } }), /Mute's code states the source configuration/);

@@ -7,7 +7,8 @@
  *
  * **What a family states, and why.** A setting is a row of the remote's own, such as how long its screen stays lit,
  * which a document states by the name the family gives it, `Recipe.settings`. So a family names **every row its build
- * writes**, with the kind of value it takes and the value the build writes when the document states none; the **rows
+ * writes**, with the kind of value it takes, the value the build writes when the document states none, and **how an
+ * interface shows it**, a label, the unit its value counts in and what is not known of it, `SettingShown`; the **rows
  * the remote has that its build does not write yet**, each with the requirement it waits on, so a document naming one
  * is told "not built" rather than "no such setting"; **its own judgement of a value**, the one its build refuses with,
  * so the change, the check and the build never disagree about a value; where a row is written for some of its values
@@ -41,16 +42,65 @@ export type SettingKind =
   | { readonly kind: 'number'; readonly min: number; readonly max: number }
   | { readonly kind: 'colour' };
 
-/** One setting a family's build writes: its name, the kind of value it takes, and what the build writes unstated. */
-export interface FamilySetting {
+/**
+ * **What a setting's value counts in, or what each value means**, so an interface can show "20 seconds" where the
+ * kind of value alone, a whole number from 0 to 65535, says nothing a person can use:
+ *
+ * * `seconds`: a time, the number of seconds;
+ * * `percent`: a share of the most the remote gives, 100 the most and a lower value scaled in proportion;
+ * * `on or off`: true is on, false is off, and the setting's label says what is switched;
+ * * `named values`: each value the setting takes with the name a person knows it by, where on and off would not say
+ *   which is which, a clock of 12 or 24 hours, or where a number stands for a level;
+ * * `colour`: a colour written `#rrggbb`;
+ * * `contrast ratio`: how much lighter one colour is than another, the first number of "4.5 to 1".
+ *
+ * Kept apart from `SettingKind`, which is what the change and the build judge a value by: the unit is what the value
+ * means to a person, and two settings of one kind, a glow time in seconds and a sensitivity level, mean different
+ * things.
+ */
+export type SettingUnit =
+  | { readonly kind: 'seconds' }
+  | { readonly kind: 'percent' }
+  | { readonly kind: 'on or off' }
+  | { readonly kind: 'named values'; readonly names: readonly { readonly value: boolean | number; readonly name: string }[] }
+  | { readonly kind: 'colour' }
+  | { readonly kind: 'contrast ratio' };
+
+/**
+ * **How an interface shows a setting**, stated by the family beside the setting itself, since only the family knows
+ * what its remote does with the value: a short label in plain English, the unit, and what is not known about it.
+ *
+ * **`notKnown` is said rather than guessed.** Each label and unit rests on what the reference states of the setting;
+ * where the reference leaves part of it open, what a value does on one of the family's models or at one end of its
+ * range, the sentence says so, in plain words, and an application decides whether a person sees it.
+ */
+export interface SettingShown {
+  readonly label: string;
+  readonly unit: SettingUnit;
+  readonly notKnown?: string;
+}
+
+/**
+ * One setting a family's build writes: its name, the kind of value it takes, what the build writes unstated, and how
+ * an interface shows it, `SettingShown`.
+ */
+export interface FamilySetting extends SettingShown {
   readonly name: string;
   readonly takes: SettingKind;
   readonly default: boolean | number;
 }
 
+/**
+ * One setting that takes a colour, by name, with its label and what is not known about it: its unit is always a
+ * colour, so the family states only the rest of `SettingShown`.
+ */
+export interface FamilyColour extends Omit<SettingShown, 'unit'> {
+  readonly name: string;
+}
+
 /** What a family states about the settings a document may hold, the module header. */
 export interface FamilySettings {
-  /** Every setting the build writes, in the order it writes them. */
+  /** Every setting the build writes, in the order it writes them, each with how an interface shows it. */
   readonly rows: readonly FamilySetting[];
   /**
    * The settings the remote has and the build does not write yet, by name, each with the requirement it waits on: a
@@ -58,12 +108,12 @@ export interface FamilySettings {
    */
   readonly notBuilt: Readonly<Record<string, number>>;
   /**
-   * **The settings that take a colour**, by name, `#rrggbb`: each written only where the document states it, with no
-   * default, since unstated the build draws what it draws on its own, a Harmony Touch's background the picture of
-   * ours. Kept apart from `rows`, whose every row has a value when the document states none. Absent where the family
-   * has none.
+   * **The settings that take a colour**, `#rrggbb`, each by name with its label, `FamilyColour`: each written only
+   * where the document states it, with no default, since unstated the build draws what it draws on its own, a Harmony
+   * Touch's background the picture of ours. Kept apart from `rows`, whose every row has a value when the document
+   * states none. Absent where the family has none.
    */
-  readonly colours?: readonly string[];
+  readonly colours?: readonly FamilyColour[];
   /**
    * **The settings that bound what another takes and are written nowhere**, each with the value taken where the
    * document states none: a Harmony Touch's least contrast its background colour must give white text, which the
@@ -153,7 +203,8 @@ export function settingVerdict(
 
   // A colour the build draws from, or a limit another setting is judged by: judged by the family's own words, with
   // the rest of what the document states, and taken where it has none.
-  if (family.colours?.includes(name) === true || family.limits?.some((one) => one.name === name) === true) {
+  const colour = family.colours?.some((one) => one.name === name) === true;
+  if (colour || family.limits?.some((one) => one.name === name) === true) {
     const why = family.refusedValue(name, value, stated);
 
     return why === undefined ? undefined : { reason: 'invalid', message: why };
@@ -169,7 +220,7 @@ export function settingVerdict(
 
   const names = [
     ...family.rows.map((one) => one.name),
-    ...(family.colours ?? []),
+    ...(family.colours ?? []).map((one) => one.name),
     ...(family.limits ?? []).map((one) => one.name),
   ].join(', ');
 

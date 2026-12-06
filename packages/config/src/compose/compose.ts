@@ -143,13 +143,13 @@ export function composeActivityScreen(
  * The other half of `composeActivity`, which builds everything a remote needs to **run** an activity
  * and nothing that lets anybody **start** one.
  *
- * **A separate builder from `composeMenuPage`, deliberately: decision 17.** The first attempt reused
+ * **A separate builder from the device list's page builder, deliberately: decision 17.** The first attempt reused
  * the device list's page builder on the strength of the two menus sharing a row pitch, and it threw
  * on every real configuration, correctly: an activity page has two bottom keys where a device page
  * has one, so its hit page offers a different number of rectangles. Reuse would have meant
  * a builder branching on which menu it was building, which is the shape that rots. What the two may
- * share is a **step**, and they do: `withActivityHitPage` composes a hit page the same way
- * `composeMenuPage` does. See `ACTIVITY_ROWS` for the measured layout and section 275 for the
+ * share is a **step**, and they do: `withActivityHitPage` composes a hit page through `withHitPage`, the
+ * step every menu page builder takes. See `ACTIVITY_ROWS` for the measured layout and section 275 for the
  * evidence.
  *
  * **Arch 12 (Harmony One) here, and arch 14 (Harmony 600, 650 and 700) in

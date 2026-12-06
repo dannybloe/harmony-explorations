@@ -25,6 +25,10 @@
  *
  * **Which models**: the Harmony One and the Harmony 600, 650, 665 and 700, `FIRMWARE_PLACES`; the reference's two
  * firmware pages, "Saving the firmware as a file".
+ *
+ * **The table an application reads before it offers to save firmware**: `FIRMWARE_PLACES` names an architecture
+ * exactly when `readFirmware` reads one, and its first read lands at the place's start in the place's memory, so an
+ * application that offers the action by the table never offers one the read then refuses.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,6 +37,7 @@ import { load, skipUnless } from '@freeharmony-sdk/lab';
 import { encodeVersionBlock } from '@freeharmony-sdk/usb/protocol';
 
 import {
+  FIRMWARE_PLACES,
   FirmwareCheckError,
   FirmwareReadRefusal,
   readFirmware,
@@ -241,5 +246,52 @@ test('refused before the image is read: a Harmony 525 after its version, a heade
 
   await assert.rejects(readFirmware(blank.reader), FirmwareReadRefusal);
   assert.equal(blank.asked.length, 1);
+
+});
+
+test('FIRMWARE_PLACES names exactly the architectures readFirmware reads, and each read starts at its place', async () => {
+
+  // The two the reference's firmware pages describe: 12 the Harmony One, 14 the Harmony 600, 650, 665 and 700.
+  assert.deepEqual(Object.keys(FIRMWARE_PLACES), ['12', '14']);
+
+  // Every architecture a Harmony reports, from the oldest family to the Harmony Touch, on a pretend remote whose
+  // memory is erased, so a place it reads holds no header and the read stops after its first ask.
+  for (const architecture of [8, 9, 10, 12, 14, 16, 17, 18]) {
+
+    const asked: Asked[] = [];
+    const reader: FirmwareReader = {
+      getVersion: async () => encodeVersionBlock({ architecture, firmware: 0x10 }),
+      readFlash: async (address, count) => {
+        asked.push({
+          memory: 'external',
+          address,
+          count,
+        });
+        return new Uint8Array(count).fill(0xff);
+      },
+      readInternalMemory: async (subSelector, offset, count) => {
+        asked.push({
+          memory: 'internal',
+          address: (subSelector - 0xfe) * PAGE + offset,
+          count,
+        });
+        return new Uint8Array(count).fill(0xff);
+      },
+    };
+
+    await assert.rejects(readFirmware(reader), FirmwareReadRefusal);
+
+    const place = FIRMWARE_PLACES[architecture];
+
+    if (place === undefined) {
+      assert.deepEqual(asked, [], `architecture ${architecture} is refused after its version, with nothing read`);
+      continue;
+    }
+
+    assert.equal(asked.length, 1, `architecture ${architecture} reads its header and stops on an erased place`);
+    assert.equal(asked[0]!.memory, place.memory);
+    assert.equal(asked[0]!.address, place.start);
+
+  }
 
 });

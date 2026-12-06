@@ -36,7 +36,7 @@
  *    taken over from a remote read as learned devices.
  *
  * **On the Harmony Touch**, whose remote is given documents and carries no record of ours: the device's documents name
- * its maker, model and kind, its power with the client's `Power Toggle`, its inputs with `InputHDMI1` and `InputHDMI2`,
+ * its maker, model and kind, its power with the client's power toggle, spelt `PowerToggle` as the catalogue spells it, its inputs with `InputHDMI1` and `InputHDMI2`,
  * and every command as a raw code with no key code, the form a Touch plays a learned code in. A takeover keeps all
  * eight as codes held as pulses and states the maker, model and kind, and **cannot say the device was learned**: the
  * documents carry nothing that says so, and a source is never guessed, decision 58. **The control**: one raw code broken
@@ -95,7 +95,7 @@ const CARRIER_HZ = 36700;
 const PERIOD_NS = 27247;
 
 /** The device's commands in the order given: what the client asks first, then four a person teaches after. */
-const COMMANDS = ['Power Toggle', 'InputHDMI1', 'InputHDMI2', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'];
+const COMMANDS = ['PowerToggle', 'InputHDMI1', 'InputHDMI2', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'];
 
 /** A code of its own for the command at `k`: a header and four cells, the second cell longer for each later command. */
 function codeOf(k: number): RecipeLearnedCode {
@@ -149,7 +149,7 @@ const SCREEN_KEYS = ['ChannelUp', 'Menu', 'Mute', 'VolumeDown', 'VolumeUp'];
 const FOUR_SLOT_SCREEN = ['Power Toggle', 'Input HDMI1', 'Input HDMI2'];
 
 const SETUPS: readonly Setup[] = [
-  { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['Power Toggle', 'InputHDMI1', 'InputHDMI2'], keys: SCREEN_KEYS },
+  { name: 'Harmony One', reference: 'one-test', built: COMMANDS, records: 9, screen: ['PowerToggle', 'InputHDMI1', 'InputHDMI2'], keys: SCREEN_KEYS },
   { name: 'Harmony 600', reference: 'h600-five', makeRoom: 'Kodi', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
   { name: 'Harmony 650', reference: 'h650-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS },
   { name: 'Harmony 665', reference: 'h665-test', built: COMMANDS, records: 9, screen: FOUR_SLOT_SCREEN, keys: SCREEN_KEYS, slow: true },
@@ -158,20 +158,20 @@ const SETUPS: readonly Setup[] = [
     name: 'Harmony 350',
     reference: 'h350-test',
     makeRoom: 'Knoll',
-    built: ['Power Toggle', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'],
+    built: ['PowerToggle', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'],
     records: 6,
     screen: 'none',
-    keys: ['ChannelUp', 'Menu', 'Mute', 'Power Toggle', 'VolumeDown', 'VolumeUp'],
+    keys: ['ChannelUp', 'Menu', 'Mute', 'PowerToggle', 'VolumeDown', 'VolumeUp'],
   },
   {
     name: 'Harmony 300',
     reference: 'h350-test',
     model: { name: 'Harmony 300', skin: 79 },
     makeRoom: 'Knoll',
-    built: ['Power Toggle', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'],
+    built: ['PowerToggle', 'Mute', 'VolumeUp', 'VolumeDown', 'ChannelUp', 'Menu'],
     records: 6,
     screen: 'none',
-    keys: ['ChannelUp', 'Menu', 'Mute', 'Power Toggle', 'VolumeDown', 'VolumeUp'],
+    keys: ['ChannelUp', 'Menu', 'Mute', 'PowerToggle', 'VolumeDown', 'VolumeUp'],
   },
 ];
 
@@ -339,7 +339,7 @@ test('Harmony 350: a learned game console, a kind no compile of the family shows
     model: 'G1',
     type: 9,
     power: 'toggle',
-    commands: { 'Power Toggle': codeOf(0), Menu: codeOf(1) },
+    commands: { 'PowerToggle': codeOf(0), Menu: codeOf(1) },
   });
   const document = withTelevision(SETUPS.find((one) => one.name === 'Harmony 350')!, console_);
 
@@ -371,7 +371,7 @@ test('Harmony Touch: the documents state the learned television\'s maker, model,
   assert.equal(tv.Device['Model'], 'X1');
   assert.equal(tv.Device['DeviceType'], 1);
   assert.equal(power['PowerOnDelay'], 3500);
-  assert.deepEqual((power['PowerToggleActions'] as { IRCommandName: string }[]).map((one) => one.IRCommandName), ['Power Toggle']);
+  assert.deepEqual((power['PowerToggleActions'] as { IRCommandName: string }[]).map((one) => one.IRCommandName), ['PowerToggle']);
   assert.deepEqual((inputs['Inputs'] as { Actions: { IRCommandName: string }[] }[]).map((one) => one.Actions[0]!.IRCommandName), ['InputHDMI1', 'InputHDMI2']);
   assert.deepEqual(tv.Commands.map((one) => one['Name']).sort(), [...COMMANDS].sort());
   assert.ok(tv.Commands.every((one) => one['KeyCode'] === null && typeof one['Raw'] === 'string' && (one['Raw'] as string).startsWith('F')));
@@ -422,7 +422,7 @@ function filed(name: string): LearnedCapture {
 }
 
 const FILED = {
-  'Power Toggle': 'h650_learn_kpn_mute_1',
+  'PowerToggle': 'h650_learn_kpn_mute_1',
   Mute: 'h650_learn_lg_mute_1',
   VolumeUp: 'h650_learn_denon_mute_1',
 } as const;
@@ -457,7 +457,7 @@ test('Harmony 650: the device made of three codes the bench unit learned off ori
  */
 function amplifier(power: 'none' | 'toggle') {
 
-  const names = [...(power === 'toggle' ? ['Power Toggle'] : []), 'Mute', 'VolumeUp', 'VolumeDown'];
+  const names = [...(power === 'toggle' ? ['PowerToggle'] : []), 'Mute', 'VolumeUp', 'VolumeDown'];
 
   return recipe.learnedDevice({
     name: 'Old Amp',

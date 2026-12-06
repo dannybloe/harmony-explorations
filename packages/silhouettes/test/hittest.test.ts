@@ -13,7 +13,8 @@
  * as wedges or rectangles wider than the moulding and clipped to the moulding's outline, `Model.rockers`,
  * and where one key sits on another (Select on a direction pad, Pause on the Harmony 600's play column) both
  * outlines hold the point and the one drawn later is on top. So on those models a hit test asks the rocker's
- * path as well and takes the last key that holds the point. The 350's four rockers have halves that are
+ * path as well and takes the last key that holds the point; that hit test is `keyAt`, held on every drawing by
+ * `keyat.test.ts`. The 350's four rockers have halves that are
  * rectangles meeting on one line, which is what makes its seam the right place to assert the rule for a
  * point on an edge.
  *
