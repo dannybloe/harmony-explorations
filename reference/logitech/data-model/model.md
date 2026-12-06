@@ -582,7 +582,8 @@ stated, while the prose covers the three clusters and not the tail[^s218].
 ## What can be asked of it
 
 The entity half above says what the platform **holds**. This says what it can be **asked**, the part an
-importer needs. [`operations.json`](operations.json) is the data.
+importer needs. [`operations.json`](operations.json) is the data, and the order a client sends the operations
+in to put a setup on a record and compile it is [the calls, in order](calls.md).
 
 The proxy declares each operation twice, once as the request carrying the wire action and its typed
 parameters and once as the reply, and joining the two gives 298 operations over 19 service interfaces

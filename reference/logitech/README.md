@@ -19,7 +19,8 @@ The detail of that side is kept in the repository and not on the website: [Logit
 clients](clients.md), from the classic desktop software to MyHarmony and Harmony Desktop, and the user
 manuals; [what the classic client sends to a remote](classic-client.md); [the configuration
 service](service.md) and [the software update service](update-service.md); [the device
-catalogue](device-catalogue.md); and [the data model](data-model/model.md) of what the service stores.
+catalogue](device-catalogue.md); [the data model](data-model/model.md) of what the service stores; and [the
+calls, in order](data-model/calls.md) that put a setup on it and compile it.
 
 **A fact Logitech states is marked as theirs.** Each footnote says where it was stated: in a manual, by
 their service, in their client or in their catalogue. A fact believed on the word of Logitech's client

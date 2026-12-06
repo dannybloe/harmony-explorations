@@ -60,8 +60,8 @@ write completely, 10 write except for 231 commands, and 631 write nothing. Those
 
 ### G5. What lands in this repository
 
-- [ ] G5.1 How the service is used: which calls, in which order, to put devices on an account, compile and fetch the file, in `reference/logitech/data-model/`
-- [ ] G5.2 An index of the harvest: per family and per feature, which lab compile holds the answer and for which model, names and numbers only, so nothing gathered is findable only in the lab
+- [x] G5.1 How the service is used: which calls, in which order, to put devices on an account, compile and fetch the file, in `reference/logitech/data-model/`: `reference/logitech/data-model/calls.md`, fifteen calls in order with what each refuses and fills in, read off our client and MyHarmony's
+- [x] G5.2 An index of the harvest: per family and per feature, which lab compile holds the answer and for which model, names and numbers only, so nothing gathered is findable only in the lab: `docs/test-notes/harvest.md`, every compile of a setup of ours by family and by feature with its control; what was not settled is listed there
 
 ### G6. Two more that only the service can answer
 

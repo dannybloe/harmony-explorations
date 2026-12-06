@@ -10,7 +10,9 @@ one that was switched off[^s56].
 
 This page describes that service as a client meets it: how a request is made, what can be asked, and
 what the answers have been. What the service **stores**, entity by entity and field by field, is
-[the data model](data-model/model.md). Which remotes it serves is [the product line](product-line.md).
+[the data model](data-model/model.md), and which calls go in which order to put devices and activities on a
+record, compile it and take them off again is [the calls, in order](data-model/calls.md). Which remotes it
+serves is [the product line](product-line.md).
 
 ## How a client talks to it
 

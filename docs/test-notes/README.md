@@ -20,6 +20,7 @@ Harmony and never our bench.
 * [Harmony Touch](harmony-touch.md)
 * [The corpus](corpus.md): which configurations the work was measured on
 * [Test accounts](accounts.md): the Logitech accounts and what each gave
+* [The harvest](harvest.md): every compile Logitech made to a setup of ours, by infrared family and by feature
 
 ## The units
 
