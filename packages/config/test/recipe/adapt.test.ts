@@ -36,6 +36,10 @@
  *   device past the target's count is left with the activity's use of it; a device copied brings its favourite channels
  *   to a model whose build takes them and leaves them on one whose build does not. An id the source does not hold is
  *   refused.
+ * * **A device is copied whole and never looked up again**: a device holding a command learned under a name its
+ *   definition lacks, and the library entry and version it was copied from, comes over with both and with the
+ *   definition the source held, where it came from included. The control is the same device with neither, which comes
+ *   over with neither.
  *
  * **What is not claimed**: that a moved or copied document runs on a remote, and that the result of a move to a model
  * whose build does not read a field the source states builds: such a field is kept, as the toolkit keeps it, and
@@ -482,6 +486,46 @@ test('an activity copied into an empty document of another model brings its devi
   assert.deepEqual(kinds(again.left), { 'device-already-held': 3, 'activity-renamed': 1 });
   assert.deepEqual(again.left.at(-1), { left: 'activity-renamed', activity: 'a2', name: 'Film kijken 2' });
   assert.equal(again.document.devices.length, 5);
+
+});
+
+test('a device is copied whole, its own learned command and the library entry it came from with it', () => {
+
+  // The One's LG TV as a person would hold it after a while: copied from an entry of their library, and given a
+  // command learned from its own remote under a name the catalogue's definition does not have.
+  const source = written('one-test') as { devices: Record<string, unknown>[] };
+  const learned = {
+    learned: [9000, 4500, 560, 560, 560, 1690],
+    periodNs: 26315,
+    source: 'learned',
+  };
+  const copiedFrom = {
+    entry: 'lg-tv',
+    version: 'a'.repeat(64),
+  };
+
+  source.devices[0] = {
+    ...source.devices[0],
+    commands: { 'Sound Mode': { code: learned } },
+    copiedFrom,
+  };
+
+  const one = recipe.open(source);
+  const copied = copyIntoDocument(one, recipe.create(H650), { activities: ['a1'] });
+  const tv = copied.document.devices.find((device) => device.name === 'LG TV');
+
+  assert.deepEqual(copied.left, []);
+  assert.deepEqual(tv?.commands, { 'Sound Mode': { code: learned } });
+  assert.deepEqual(tv?.copiedFrom, copiedFrom);
+  // The definition is the one the document held, where it came from included: nothing was looked up again.
+  assert.deepEqual(tv?.definition, one.devices[0].definition);
+
+  // The control: a device that came from no entry and holds no command of its own comes over without either.
+  const plain = copyIntoDocument(reference('one-test'), recipe.create(H650), { activities: ['a1'] });
+  const plainTv = plain.document.devices.find((device) => device.name === 'LG TV');
+
+  assert.equal(plainTv?.copiedFrom, undefined);
+  assert.equal(plainTv?.commands, undefined);
 
 });
 
