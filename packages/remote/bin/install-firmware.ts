@@ -1,0 +1,129 @@
+/**
+ * Install Logitech's firmware package on a bench Harmony 600, 650 or 700, or bring one in safe mode back from the
+ * image it holds staged. A thin script over `installFirmware`, `@freeharmony-sdk/remote/write`.
+ *
+ *   node packages/remote/bin/install-firmware.ts --unit h700 --package <file.hfw>
+ *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \
+ *     node packages/remote/bin/install-firmware.ts --unit h700 --package <file.hfw> --commit
+ *
+ * Without `--package` it brings a remote in safe mode back from what it holds staged, which needs
+ * `HARMONY_FIRMWARE_REINSTALL=1` with `HARMONY_ENABLE_WRITES=1` alone.
+ *
+ * Without `--commit` it reads the remote and says what it would send, and sends nothing that changes it. Every run
+ * gets a folder of its own in the lab's `reads/`: the journal, every line the install reports, and on a commit that
+ * stages, the staging region as it was found, read twice and identical and written there before anything is erased.
+ * That file is the way back: the image in it goes back through the bench's `packages/usb/bin/reinstall-firmware.ts`,
+ * which stages a raw image with `--image` and `--backup`.
+ *
+ * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt`; the list of
+ * labels is the library's, `FIRMWARE_INSTALL_UNITS`. The rails, the flags and the remote's own checks are
+ * `installFirmware`'s and `HarmonyRemote`'s, and nothing here relaxes one.
+ */
+import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
+import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
+import { HarmonyRemote, RailError, listHarmony, openHarmony, unitIdentityFromText } from '@freeharmony-sdk/usb';
+
+import {
+  FIRMWARE_INSTALL_UNITS,
+  FirmwareInstallRefusal,
+  installFirmware,
+  type FirmwareInstaller,
+} from '../src/write.ts';
+
+const cli = commandLine({
+  usage: [
+    'usage: node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw>]',
+    '       HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \\',
+    '         node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw>] --commit',
+  ].join('\n'),
+  values: ['unit', 'package'],
+  flags: ['commit'],
+});
+
+const unit = cli.value('unit');
+const packagePath = cli.value('package');
+const commit = cli.flag('commit');
+
+if (unit === undefined) fail(`--unit names the unit, one of ${FIRMWARE_INSTALL_UNITS.join(', ')}`);
+if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
+
+const recorded = unitIdentity(unit);
+if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+
+const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+const folder = join(LAB, 'reads', `${stamp}-${unit}-firmware-install`);
+mkdirSync(folder, { recursive: true });
+
+const journal = join(folder, 'journal.txt');
+
+/** Every line to the terminal and to the journal, as it happens, so a run that stops leaves its record. */
+function line(text: string): void {
+  process.stdout.write(`${text}\n`);
+  appendFileSync(journal, `${new Date().toISOString()} ${text}\n`);
+}
+
+/** The one remote attached, opened through the guarded transport. */
+async function open(): Promise<FirmwareInstaller> {
+
+  const attached = await listHarmony();
+  if (attached.length !== 1) throw new Error(`${attached.length} remotes are attached; attach only the one`);
+
+  const found = attached[0] as { productId: number; path: string | undefined };
+  const transport = await openHarmony(found.path === undefined
+    ? { productId: found.productId }
+    : { productId: found.productId, path: found.path });
+
+  return new HarmonyRemote(transport, {
+    architecture: 14,
+    timeoutMs: 2000,
+  });
+
+}
+
+/** The staging region written to the run's folder and flushed to disk before the install goes on. */
+async function keepBackup(region: Uint8Array): Promise<void> {
+
+  const path = join(folder, 'staging-region-as-found.bin');
+  const handle = openSync(path, 'wx');
+
+  try {
+    writeSync(handle, region);
+    fsyncSync(handle);
+  } finally {
+    closeSync(handle);
+  }
+
+  line(`backup: ${path}`);
+
+}
+
+line(`install-firmware: unit ${unit}, ${packagePath === undefined ? 'no package, a recovery' : `package ${packagePath}`}`
+  + `${commit ? ', commit' : ', dry run'}`);
+
+try {
+
+  const result = await installFirmware({
+    unit,
+    permittedUnit: unitIdentityFromText(recorded),
+    ...(packagePath === undefined ? {} : { firmwarePackage: new Uint8Array(readFileSync(packagePath)) }),
+    open,
+    keepBackup,
+    line,
+    commit,
+  });
+
+  line(`outcome: ${result.outcome}`);
+
+} catch (error) {
+
+  if (error instanceof FirmwareInstallRefusal || error instanceof RailError) {
+    line(`refused: ${error.message}`);
+    process.exit(1);
+  }
+
+  throw error;
+
+}
