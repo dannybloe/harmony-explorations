@@ -2355,6 +2355,9 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h600_tilt_on_document: 'work/chapter9-bench/h600-chapter9-b.json',
   h700_tilt_off_document: 'work/chapter9-bench/h700-chapter9-a.json',
   h700_tilt_on_document: 'work/chapter9-bench/h700-chapter9-b.json',
+  // A dry run of a sync on the Harmony 600 through its adoption record, the first sync to report the battery from a
+  // unit. Read by `packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts`.
+  h600_battery_dry_run_journal: 'work/chapter9-bench/h600-chapter9-b.json.sync-2026-12-07T115252299Z.log',
 };
 
 /**

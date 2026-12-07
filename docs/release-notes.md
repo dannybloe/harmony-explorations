@@ -101,7 +101,7 @@ Not there yet: 43. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 44. Not known to be possible: 3.
+Not there yet: 43. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -162,7 +162,6 @@ Not there yet: 44. Not known to be possible: 3.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery is read and judged against the 600's own two tests on 0.2, Low Battery at or below 2200 mV by its configuration's curve and a cut off below 1900 off the cable, and a sync reports the judgement before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read answered 2635 mV against 2.69 V on a multimeter, but no sync has reported a battery from a unit.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.*
 

@@ -606,7 +606,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     53: unknown('No reference page says whether the 600 can show a slideshow.'),
     94: open(SHARED_FAMILY, 'A document states a language, and the 600\'s list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language\'s file once one is listed, a word the file lacks in English and named.'),
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 600 configuration.'),
-    65: open(BENCH, 'The battery is read and judged against the 600\'s own two tests on 0.2, Low Battery at or below 2200 mV by its configuration\'s curve and a cut off below 1900 off the cable, and a sync reports the judgement before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read answered 2635 mV against 2.69 V on a multimeter, but no sync has reported a battery from a unit.'),
     66: open(FAMILY, 'Read progress is reported, but nothing makes the remote show it is being written.'),
     67: open(BENCH, 'A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.'),
     69: open(MODEL, 'Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech\'s list names, which no image of Logitech\'s read here holds.'),

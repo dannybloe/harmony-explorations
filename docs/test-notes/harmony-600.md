@@ -438,3 +438,16 @@ check of the second light was not run on the 600. **The unit holds document B's 
 sensor on, the glow time 20, its record current. Held by
 `packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts`, which holds the builds and the
 journals; the reads and what was seen are in no file and are this section's alone.
+
+## The battery reported by a sync, 7 December 2026
+
+A dry run of document B through the adoption record, `write-config.ts --document
+../lab/work/chapter9-bench/h600-chapter9-b.json --adopted h600 --fast` without `--commit`, the unit on the cable holding
+that document's build. It read the identity, the version, the battery and the configuration's header and wrote nothing.
+**The battery answered 2631 mV, judged fine**: low at or below 2200 mV by the curve the configuration holds, cut off
+below 1900 mV on 0.2; the multimeter had shown 2.69 V on the same cells before, when the read answered 2635. The build of
+the run differed from what the remote holds in 12 bytes over 3 blocks, the build made at a new moment, so a commit
+would have written those 3 blocks; the part of the last block past the configuration was read off the remote to
+compare, as the fast path does. The journal is beside the
+document, the lab's `h600_battery_dry_run_journal`, held by
+`packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts`. The unit still holds document B's build.

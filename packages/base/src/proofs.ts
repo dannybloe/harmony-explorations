@@ -1449,6 +1449,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#the-first-unit-h885_a"],
   },
   {
+    requirement: 65, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts",
+    title: "the Harmony 600 reported 2631 mV through a sync, judged fine against its own curve and its build's cut off",
+    bench: ["docs/test-notes/harmony-600.md#the-battery-reported-by-a-sync-7-december-2026"],
+  },
+  {
     requirement: 67, models: ["harmony-885"],
     test: "packages/usb/test/transport/watch-keys.test.ts",
     title: "an 880, an 885 and an 880 Pro watch the held key at 0x295 and the last pressed at 0x3a1",
