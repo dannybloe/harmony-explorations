@@ -226,7 +226,7 @@ The 18 requirements of the FHSDK as a whole carry one status each, for every rem
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists.
-* **R70** Install Logitech's own unmodified firmware, from a file the user has or from Logitech's update service; the 600, 650 and 700 only, by decision 18.
+* **R70** Install Logitech's own unmodified firmware from a file the person has, since Logitech's update service serves none for these models; the 600, 650 and 700 only, by decision 18.
 * **R71** Bring a stuck remote back.
 
 ### Logitech's service
