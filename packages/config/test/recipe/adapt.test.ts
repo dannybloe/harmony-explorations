@@ -1,47 +1,48 @@
 /**
- * **A setup moved to another model, and devices and activities copied from one document into another**, R60: the two
- * functions on the document, `moveToModel` and `copyIntoDocument`, and the closed list of what each leaves out,
- * `AdaptedLeft`.
+ * **Devices and activities imported from one document into another**, R60: `copyIntoDocument`, the closed list of what
+ * it leaves out, `AdaptedLeft`, and the closed list of what it asks the person, `AdaptedQuestion`. A whole setup moves to
+ * another model as everything imported into an empty document of that model.
  *
  * **What is claimed, on the reference documents, with nothing attached and no archive**:
  *
- * * **A move to the document's own model gives it back**: each of the six references, the Harmony One's, 650's, 600's,
- *   700's, 350's and Touch's, comes back equal in everything it states, under the same ids, with nothing left; only the
- *   record of the highest ids given differs, which a fresh document keeps from the toolkit's own counting. Ids are given
- *   in the source's order: a source whose first device was removed comes back with its devices numbered from the first,
- *   and the map of ids says which became which, the marks of needing attention the removal left carried with them.
- * * **Between the Harmony 650 and the Harmony One, and back**: the 650's test setup moved to the One is the One's test
- *   setup in everything but what is each model's own, its look, which the other family does not take, the two settings
- *   the other remote lacks, and its `about`; the activity's sequence, written by its commands, comes over as it is. The
- *   same the other way round, and back again nothing more is left. Each moved document has
- *   no error in `recipe.check`, as its source has none, and builds, in the slow tier, since a build of either is seconds.
- * * **A move to a smaller model leaves out exactly what it cannot hold, each once**: the 650's setup on the Harmony 350
- *   leaves its one screen and four of its five activities and its look, six things; the Touch's on the 350 leaves twelve,
- *   the keys of a model whose keys nobody builds yet, the screen an activity opens on and the screen of a remote with
- *   none, and four activities; the 650's on the Harmony 600 leaves the two devices past the 600's five, and the two
- *   activities' uses of them.
- * * **A control per kind of thing left**: each cause taken away carries the thing. A device past the count is carried to
- *   the 700, which holds eight; an activity past the 350's one is carried switched off, which takes no part; a screen is
- *   carried to a model with one; a sequence's step sending a command the One has no key for, the 650's Red, is carried,
- *   since a sequence names commands and no key; a held press is left on the One where the short press of the same key is carried; a key the 350 builds
- *   none of is carried on the One; the screen an activity opens on is carried to its own model; a setting is left where
- *   the setting both have is carried; the look is carried within its family; a language the 350 takes none of is
- *   carried to the 650; favourite channels the One's build writes none of are carried on the 350's own model, as are
- *   device keys.
- * * **A copy brings an activity's devices, and none twice**: an activity copied into an empty document of another model
- *   brings its three devices in the source's order; a second activity copied into that document uses the device it
- *   already holds, the same catalogue entry, and brings the other two. A name the target has is given a number; a key
- *   sending a command of a device not copied is left as unknown, and carried with that device chosen; a mark on the
- *   favourite channels is left where the target marks another activity, and carried into a document marking none; a
- *   device past the target's count is left with the activity's use of it; a device copied brings its favourite channels
- *   to a model whose build takes them and leaves them on one whose build does not. An id the source does not hold is
- *   refused.
+ * * **Everything into an empty document of its own model gives it back**: each of the six references, the Harmony
+ *   One's, 650's, 600's, 700's, 350's and Touch's, comes back with the same devices, activities, favourite channels and
+ *   protocol definitions, under the same ids, nothing left and nothing asked, and the target keeps its own settings,
+ *   language, look and `about`. Ids are given in the source's order: a source whose first device was removed comes
+ *   back with its devices numbered from the first, and the map of ids says which became which, the marks of needing
+ *   attention the removal left carried with them.
+ * * **Between the Harmony 650 and the Harmony One, and back**: the two test setups hold the same devices and
+ *   activities, so the 650's imported into an empty One is the One's, the activity's sequence, written by its commands,
+ *   coming over as it is; the same the other way round, and back again nothing is left. Each has no error in
+ *   `recipe.check`, as its source has none, and builds, in the slow tier, since a build of either is seconds.
+ * * **Past a limit the import asks and changes nothing**: the 650's setup and the Touch's into an empty Harmony 350
+ *   ask for four activities fewer; chosen with one, each leaves exactly what the 350 cannot hold, each once, the
+ *   screen, and on the Touch's the keys of a model whose keys nobody builds yet and the screen an activity opens on.
+ *   The 650's into an empty Harmony 600 asks for two devices fewer, and without the two activities using them fits.
+ * * **A control per kind of thing left or asked**: each cause taken away carries the thing. Seven devices are no
+ *   question on the 700, which holds eight; activities past the 350's one switched off take no part, so nothing is asked
+ *   and they are carried; a screen is carried to a model with one; a sequence's step sending a command the One has no
+ *   key for, the 650's Red, is carried, since a sequence names commands and no key; a held press is left on the One
+ *   where the short press of the same key is carried; a key the 350 builds none of is carried on the One; the screen an
+ *   activity opens on is carried to its own model; favourite channels the One's build writes none of are carried on the
+ *   350's own model, as are device keys. The Touch's settings and a language chosen for the One are no device's or
+ *   activity's, so the target keeps its own.
+ * * **A copy brings an activity's devices, and asks before using one the target holds**: an activity copied into an
+ *   empty document brings its three devices in the source's order; a second activity using a device the document holds
+ *   with the same content asks, and changes nothing until answered: used, nothing of the source's device is copied;
+ *   copied again, the name it would take is the next question, and answered with another it is added under that one.
+ *   Copied a second time, every device and the activity's name are asked at once. An answer naming a device that is not
+ *   the same is refused. A key sending a command of a device not copied is left as unknown, and carried with that device
+ *   chosen; a mark on the favourite channels is left where the target marks another activity, and carried into a
+ *   document marking none; a device past the target's count is asked about, after the device it holds is answered; a
+ *   device copied brings its favourite channels to a model whose build takes them and leaves them on one whose build
+ *   does not. An id the source does not hold is refused.
  * * **A device is copied whole and never looked up again**: a device holding a command learned under a name its
  *   definition lacks, and the library entry and version it was copied from, comes over with both and with the
  *   definition the source held, where it came from included. The control is the same device with neither, which comes
  *   over with neither.
  *
- * **What is not claimed**: that a moved or copied document runs on a remote, and that the result of a move to a model
+ * **What is not claimed**: that an imported document runs on a remote, and that the result of an import into a model
  * whose build does not read a field the source states builds: such a field is kept, as the toolkit keeps it, and
  * `recipe.check` lists it. A sequence or a command the toolkit refuses on its own is not met on these documents, so the
  * kinds `sequence` and `command` are not exercised.
@@ -54,18 +55,42 @@ import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
 
+import { proves } from '@freeharmony-sdk/testkit/proof';
+
 import '../../src/support/resources.node.ts';
 import {
-  buildFromRecipe,
-  copyIntoDocument,
-  moveToModel,
-  recipe,
+  type Adapted,
   type AdaptedLeft,
+  type AdaptedQuestion,
+  buildFromRecipe,
+  type CopyChoice,
+  copyIntoDocument,
   type Recipe,
+  recipe,
   type RecipeModel,
 } from '../../src/node.ts';
 
 const REFERENCES = new URL('../references/', import.meta.url);
+
+/**
+ * A whole setup imported into an empty document of `model`, which is how a setup moves to another model: every device
+ * and activity of `document`, with the person's answers where questions arose.
+ */
+function importAll(
+  document: Recipe,
+  model: RecipeModel,
+  answers: Omit<CopyChoice, 'devices' | 'activities'> = {},
+): Adapted {
+
+  const everything: CopyChoice = {
+    devices: document.devices.map((one) => one.id!),
+    activities: document.activities.map((one) => one.id!),
+    ...answers,
+  };
+
+  return copyIntoDocument(document, recipe.create(model), everything);
+
+}
 const BUILT_AT = '2026-11-15T09:00:00';
 
 const ONE: RecipeModel = { name: 'Harmony One', skin: 54 };
@@ -110,30 +135,54 @@ const errors = (document: Recipe): string[] => recipe
   .filter((one) => one.severity === 'error')
   .map((one) => `${one.code}: ${one.message}`);
 
-/** The message the toolkit refuses a setting with, the settings the model takes listed. */
-const noSetting = (model: string, setting: string, takes: string): AdaptedLeft => ({
-  left: 'setting',
-  setting,
-  reason: 'not-on-this-model',
-  message: `a ${model} has no setting ${setting}: the settings a document states are ${takes}`,
+/** What an import carries of a document, its devices and activities with what they bring: the rest is the target's. */
+function carried(document: Recipe): Record<string, unknown> {
+
+  const { devices, activities, favourites, protocols } = document;
+
+  return {
+    devices,
+    activities,
+    favourites,
+    protocols,
+  };
+
+}
+
+/** What an empty document of `model` holds of its own, which an import into it leaves as it is. */
+function ownOf(model: RecipeModel): Record<string, unknown> {
+
+  const empty = recipe.create(model);
+
+  return {
+    settings: empty.settings,
+    language: empty.language,
+    choices: empty.choices,
+    about: empty.about,
+  };
+
+}
+
+/** The same of a document an import made. */
+const ownOfDocument = (document: Recipe): Record<string, unknown> => ({
+  settings: document.settings,
+  language: document.language,
+  choices: document.choices,
+  about: document.about,
 });
 
-const ONE_SETTINGS = 'GlowTime, startupAssistant, welcomeTour, screenSounds, screenSensitivity, TwelveHourClock';
-const FOUR_SLOT_SETTINGS = 'GlowTime, TiltSensor, RemoteAssistant, FullHelp';
-
-/** The refusal of an activity past the 350's one. */
-const pastThe350 = (activity: string): AdaptedLeft => ({
-  left: 'activity',
-  activity,
-  reason: 'over-limit',
+/** The question the 350 asks of four activities taking part past its one. */
+const FOUR_PAST_THE_350: AdaptedQuestion = {
+  ask: 'fewer-activities',
+  over: 4,
   message: 'a Harmony 350 holds 1 activity switched on with a device, and the document holds that many',
-});
+};
 
 // ---------------------------------------------------------------------------------------------------
 // The same model
 // ---------------------------------------------------------------------------------------------------
 
-test('a move to its own model gives each reference back under the same ids, with nothing left', () => {
+test('everything imported into an empty document of its own model gives each reference back under the same ids, with nothing left', () => {
 
   const cases = [
     ['one-test', ONE],
@@ -148,13 +197,16 @@ test('a move to its own model gives each reference back under the same ids, with
 
     const source = reference(name);
     const given = JSON.stringify(source);
-    const moved = moveToModel(source, model);
+    const moved = importAll(source, model);
 
     assert.equal(JSON.stringify(source), given, `${name}: the source is left as it was`);
+    assert.deepEqual(moved.questions, [], name);
     assert.deepEqual(moved.left, [], name);
-    assert.deepEqual(without(moved.document), without(source), name);
+    assert.deepEqual(carried(moved.document), carried(source), name);
+    // The remote's own is the empty document's, as the target had it.
+    assert.deepEqual(ownOfDocument(moved.document), ownOf(model), name);
 
-    // The document moved is a new one, with an id of its own, where the reference opened has none.
+    // The document is the target, with an id of its own, where the reference opened has none.
     assert.equal(source.id, undefined, name);
     assert.match(moved.document.id ?? '', /^[0-9a-f]{32}$/, name);
 
@@ -169,10 +221,10 @@ test('a move to its own model gives each reference back under the same ids, with
 
 });
 
-test('a move gives ids afresh in the source\'s order, says which became which, and carries the marks a removal left', () => {
+test('an import gives ids afresh in the source\'s order, says which became which, and carries the marks a removal left', () => {
 
   const source = recipe.remove(reference('one-test'), { device: 'd1' }).document;
-  const moved = moveToModel(source, ONE);
+  const moved = importAll(source, ONE);
 
   assert.deepEqual(moved.left, []);
   assert.deepEqual(moved.document.devices.map((one) => `${one.id} ${one.name}`), [
@@ -185,7 +237,7 @@ test('a move gives ids afresh in the source\'s order, says which became which, a
   assert.deepEqual(marked, ['TV kijken', 'Kodi kijken']);
   assert.deepEqual(moved.document.activities.map((one) => one.attention), source.activities.map((one) => one.attention));
 
-  // The control: the source's ids, which the move does not keep.
+  // The control: the source's ids, which the import does not keep.
   assert.deepEqual(source.devices.map((one) => one.id), ['d2', 'd3', 'd4', 'd5', 'd6', 'd7']);
 
 });
@@ -194,23 +246,20 @@ test('a move gives ids afresh in the source\'s order, says which became which, a
 // Between the Harmony 650 and the Harmony One
 // ---------------------------------------------------------------------------------------------------
 
-test('the 650\'s setup moved to the One is the One\'s but for each model\'s own, and back again nothing more is left', () => {
+test('the 650\'s setup imported into an empty One is the One\'s, and back again nothing is left', () => {
+
+  // R60 is a requirement of the FHSDK as a whole: an import is a change of the document, judged by the toolkit's changes.
+  proves(60, 'every');
 
   const h650 = reference('h650-test');
   const one = reference('one-test');
 
-  const toOne = moveToModel(h650, ONE);
-  assert.deepEqual(toOne.left, [
-    noSetting('Harmony One', 'TiltSensor', ONE_SETTINGS),
-    noSetting('Harmony One', 'RemoteAssistant', ONE_SETTINGS),
-    noSetting('Harmony One', 'FullHelp', ONE_SETTINGS),
-    { left: 'look', reason: 'not-on-this-model', message: 'the Harmony One makes no choice called letters' },
-  ]);
-  // Everything else is the One's own setup, the sequence's commands among it as they are.
-  assert.deepEqual(without(toOne.document, 'about', 'choices', 'settings'), without(one, 'about', 'choices', 'settings'));
-  assert.deepEqual(toOne.document.settings, { GlowTime: 20 });
-  assert.equal(toOne.document.choices, undefined);
-  assert.equal(toOne.document.about, h650.about);
+  // The two setups hold the same devices and activities, so each imported into the other's model is the other's.
+  const toOne = importAll(h650, ONE);
+  assert.deepEqual(toOne.questions, []);
+  assert.deepEqual(toOne.left, []);
+  assert.deepEqual(carried(toOne.document), carried(one));
+  assert.deepEqual(ownOfDocument(toOne.document), ownOf(ONE));
   assert.deepEqual(toOne.document.activities[4]!.screen![3], { sequence: 'Radio' });
   assert.deepEqual(toOne.document.activities[4]!.sequences, [{
     id: 's1',
@@ -218,23 +267,14 @@ test('the 650\'s setup moved to the One is the One\'s but for each model\'s own,
     steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }],
   }]);
 
-  const to650 = moveToModel(one, H650);
-  assert.deepEqual(to650.left, [
-    noSetting('Harmony 650', 'startupAssistant', FOUR_SLOT_SETTINGS),
-    noSetting('Harmony 650', 'welcomeTour', FOUR_SLOT_SETTINGS),
-    noSetting('Harmony 650', 'screenSounds', FOUR_SLOT_SETTINGS),
-    noSetting('Harmony 650', 'screenSensitivity', FOUR_SLOT_SETTINGS),
-    noSetting('Harmony 650', 'TwelveHourClock', FOUR_SLOT_SETTINGS),
-    { left: 'look', reason: 'not-on-this-model', message: 'the Harmony 600, 650 and 700 make no choice called deviceTitleFont' },
-  ]);
-  assert.deepEqual(without(to650.document, 'about', 'choices', 'settings'), without(h650, 'about', 'choices', 'settings'));
-  assert.deepEqual(to650.document.settings, { GlowTime: 10 });
+  const to650 = importAll(one, H650);
+  assert.deepEqual(to650.left, []);
+  assert.deepEqual(carried(to650.document), carried(h650));
+  assert.deepEqual(ownOfDocument(to650.document), ownOf(H650));
 
-  // Back to the One, nothing more is left: the One's setup but for its look and the five settings left on the way.
-  const back = moveToModel(to650.document, ONE);
+  const back = importAll(to650.document, ONE);
   assert.deepEqual(back.left, []);
-  assert.deepEqual(without(back.document, 'choices', 'settings'), without(one, 'choices', 'settings'));
-  assert.deepEqual(back.document.settings, { GlowTime: 10 });
+  assert.deepEqual(carried(back.document), carried(one));
 
   // Each passes the check as its source does, with no error.
   assert.deepEqual(errors(h650), []);
@@ -244,10 +284,10 @@ test('the 650\'s setup moved to the One is the One\'s but for each model\'s own,
 
 });
 
-test('the 650\'s setup moved to the One, the One\'s to the 650, and a copy between them each build', slow(), () => {
+test('the 650\'s setup imported into the One, the One\'s into the 650, and a copy between them each build', slow(), () => {
 
-  const toOne = moveToModel(reference('h650-test'), ONE).document;
-  const to650 = moveToModel(reference('one-test'), H650).document;
+  const toOne = importAll(reference('h650-test'), ONE).document;
+  const to650 = importAll(reference('one-test'), H650).document;
   const copied = copyIntoDocument(reference('one-test'), recipe.create(H650), { activities: ['a1', 'a2'] }).document;
 
   for (const document of [toOne, to650, copied]) {
@@ -262,29 +302,41 @@ test('the 650\'s setup moved to the One, the One\'s to the 650, and a copy betwe
 // To a smaller model
 // ---------------------------------------------------------------------------------------------------
 
-test('the 650\'s setup on the 350 leaves its one screen, four activities and its look, each once', () => {
+test('the 650\'s setup into an empty 350 asks for four activities fewer, and with one chosen leaves its one screen', () => {
 
-  const moved = moveToModel(reference('h650-test'), H350);
+  const h650 = reference('h650-test');
+  const asked = importAll(h650, H350);
 
-  assert.deepEqual(moved.left, [
+  // Past the 350's one activity nothing is kept: which to leave out is the person's.
+  assert.deepEqual(asked.questions, [FOUR_PAST_THE_350]);
+  assert.deepEqual(asked.left, []);
+  assert.deepEqual(carried(asked.document), carried(recipe.create(H350)));
+
+  const chosen = copyIntoDocument(h650, recipe.create(H350), {
+    devices: h650.devices.map((one) => one.id!),
+    activities: ['a1'],
+  });
+
+  assert.deepEqual(chosen.questions, []);
+  assert.deepEqual(chosen.left, [
     { left: 'screen', owner: { activity: 'a1' }, reason: 'not-on-this-model', message: 'a Harmony 350 has no screen' },
-    pastThe350('a2'),
-    pastThe350('a3'),
-    pastThe350('a4'),
-    pastThe350('a5'),
-    { left: 'look', reason: 'not-on-this-model', message: 'a Harmony 350\'s family makes no choice of the look a document states' },
   ]);
-  assert.deepEqual(kinds(moved.left), { screen: 1, activity: 4, look: 1 });
-  assert.equal(moved.document.devices.length, 7);
-  assert.deepEqual(moved.document.activities.map((one) => one.name), ['TV kijken']);
-  // The 350's family states no settings, so the toolkit writes them as given, and the check lists them as unread.
-  assert.deepEqual(moved.document.settings, { GlowTime: 20, TiltSensor: true, RemoteAssistant: false, FullHelp: false });
+  assert.equal(chosen.document.devices.length, 7);
+  assert.deepEqual(chosen.document.activities.map((one) => one.name), ['TV kijken']);
+  // The 350's own settings stay its own: the 650's are no device's or activity's.
+  assert.deepEqual(ownOfDocument(chosen.document), ownOf(H350));
 
 });
 
-test('the Touch\'s setup on the 350 leaves nine things, each once: three held keys, a screen it opens on, a screen and four activities', () => {
+test('the Touch\'s setup into an empty 350 asks for four activities fewer, and with Watch TV chosen leaves five things, each once', () => {
 
-  const moved = moveToModel(reference('touch-test'), H350);
+  const touch = reference('touch-test');
+  assert.deepEqual(importAll(touch, H350).questions, [FOUR_PAST_THE_350]);
+
+  const moved = copyIntoDocument(touch, recipe.create(H350), {
+    devices: touch.devices.map((one) => one.id!),
+    activities: ['a1'],
+  });
   // A device's own short press is built on the 350, so the Touch's Info, Red and Exit keys come across; a held press is
   // built on no compiled family, R38, and an activity's key is not built on the 350, whose activity has no map, R31.
   const notBuilt = (
@@ -304,6 +356,7 @@ test('the Touch\'s setup on the 350 leaves nine things, each once: three held ke
     requirement,
   });
 
+  assert.deepEqual(moved.questions, []);
   assert.deepEqual(moved.left, [
     notBuilt({ device: 'd1' }, 'Menu', 'held', 38),
     notBuilt({ device: 'd2' }, 'Info', 'held', 38),
@@ -316,37 +369,33 @@ test('the Touch\'s setup on the 350 leaves nine things, each once: three held ke
     },
     notBuilt({ activity: 'a1' }, 'Menu', 'held', 31),
     { left: 'screen', owner: { activity: 'a1' }, reason: 'not-on-this-model', message: 'a Harmony 350 has no screen' },
-    pastThe350('a2'),
-    pastThe350('a3'),
-    pastThe350('a4'),
-    pastThe350('a5'),
   ]);
-  assert.deepEqual(kinds(moved.left), { key: 3, 'activity-part': 1, screen: 1, activity: 4 });
-  assert.equal(new Set(moved.left.map((one) => JSON.stringify(one))).size, 9, 'each said once');
+  assert.deepEqual(kinds(moved.left), { key: 3, 'activity-part': 1, screen: 1 });
+  assert.equal(new Set(moved.left.map((one) => JSON.stringify(one))).size, 5, 'each said once');
   assert.equal(moved.document.devices.length, 7);
   assert.deepEqual(moved.document.activities.map((one) => one.name), ['Watch TV']);
 
 });
 
-test('the 650\'s setup on the 600 leaves the two devices past its five and the two activities\' uses of them', () => {
+test('the 650\'s setup into an empty 600 asks for two devices fewer, and without the two activities using them fits', () => {
 
-  const moved = moveToModel(reference('h650-test'), H600);
-  const past = (device: string): AdaptedLeft => ({
-    left: 'device',
-    device,
-    reason: 'over-limit',
-    message: 'a Harmony 600 EMEA holds 5 devices, and the document holds that many',
-  });
+  const h650 = reference('h650-test');
+  const asked = importAll(h650, H600);
 
-  assert.deepEqual(moved.left, [
-    past('d6'),
-    past('d7'),
-    { left: 'activity-device', activity: 'a3', device: 'd7' },
-    { left: 'activity-device', activity: 'a4', device: 'd6' },
-  ]);
-  assert.deepEqual(moved.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi']);
-  assert.deepEqual(moved.document.activities[2]!.devices.map((one) => one.device), ['Kodi']);
-  assert.deepEqual(errors(moved.document), []);
+  assert.deepEqual(asked.questions, [{
+    ask: 'fewer-devices',
+    over: 2,
+    message: 'a Harmony 600 EMEA holds 5 devices, and the document holds 0',
+  }]);
+  assert.deepEqual(asked.left, []);
+  assert.deepEqual(carried(asked.document), carried(recipe.create(H600)));
+
+  // Muziek uses Sony HT and Kodi kijken Switch, the two past the five: chosen without them, everything fits.
+  const chosen = copyIntoDocument(h650, recipe.create(H600), { activities: ['a1', 'a2', 'a5'] });
+  assert.deepEqual(chosen.questions, []);
+  assert.deepEqual(chosen.left, []);
+  assert.deepEqual(chosen.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi']);
+  assert.deepEqual(errors(chosen.document), []);
 
 });
 
@@ -356,26 +405,27 @@ test('the 650\'s setup on the 600 leaves the two devices past its five and the t
 
 test('the controls: each cause taken away, the thing is carried', () => {
 
-  // A device past the count: the 700 holds eight, and the look and the settings are its family's.
-  const to700 = moveToModel(reference('h650-test'), H700);
+  // Devices past the count: the 700 holds eight, so the 650's seven are no question there.
+  const to700 = importAll(reference('h650-test'), H700);
+  assert.deepEqual(to700.questions, []);
   assert.deepEqual(to700.left, []);
   assert.equal(to700.document.devices.length, 7);
-  assert.deepEqual(to700.document.choices, reference('h650-test').choices);
 
-  // An activity past the 350's one: switched off, it takes no part, so it is carried; only the screens are left.
+  // Activities past the 350's one: switched off, they take no part, so no question is asked and they are carried;
+  // only the screens are left.
   let off = reference('h650-test');
   for (const id of ['a2', 'a3', 'a4', 'a5']) off = recipe.setActivity(off, id, { enabled: false }).document;
-  const offTo350 = moveToModel(off, H350);
-  assert.deepEqual(kinds(offTo350.left), { screen: 5, look: 1 });
+  const offTo350 = importAll(off, H350);
+  assert.deepEqual(offTo350.questions, []);
+  assert.deepEqual(kinds(offTo350.left), { screen: 5 });
   assert.deepEqual(offTo350.document.activities.map((one) => one.enabled), [undefined, false, false, false, false]);
 
   // A step of a sequence sending a command the One has no key for, the box's Red, which the 650 has a key of: a
-  // sequence names a command and no key, so it is carried whole, entry and all, and only what the move leaves anyway
-  // is left.
+  // sequence names a command and no key, so it is carried whole, entry and all, and nothing is left.
   const red = written('h650-test') as { activities: { sequences?: { steps: { command?: string }[] }[] }[] };
   red.activities[4]!.sequences![0]!.steps[2]!.command = 'Red';
-  const redToOne = moveToModel(recipe.open(red), ONE);
-  assert.deepEqual(redToOne.left, moveToModel(reference('h650-test'), ONE).left);
+  const redToOne = importAll(recipe.open(red), ONE);
+  assert.deepEqual(redToOne.left, []);
   assert.deepEqual(redToOne.document.activities[4]!.sequences![0]!.steps, [
     { device: 'KPN', command: '1' },
     { pause: 20 },
@@ -385,7 +435,7 @@ test('the controls: each cause taken away, the thing is carried', () => {
 
   // A held press is left on the One, the short press of the same key carried; a key the 350 builds none of is
   // carried on the One.
-  const touchToOne = moveToModel(reference('touch-test'), ONE);
+  const touchToOne = importAll(reference('touch-test'), ONE);
   const keysLeft = touchToOne.left.flatMap((one) => (one.left === 'key' ? [`${JSON.stringify(one.owner)} ${one.key} ${one.press}`] : []));
   assert.deepEqual(keysLeft, [
     '{"device":"d1"} Menu held',
@@ -408,25 +458,19 @@ test('the controls: each cause taken away, the thing is carried', () => {
     ['a2', 'opensOn', 'not-built', 91],
   ]);
 
-  // The settings: six of the Touch's seven are none of the One's, and its clock is, `TwelveHourClock` on both, so it is
-  // carried; the One's glow time is the 650's too, and carried, above.
-  assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2, setting: 6 });
-  assert.equal(touchToOne.document.settings?.['TwelveHourClock'], false);
+  assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2 });
 
-  // A language the 350 takes none of, the 650 takes.
+  // What is the remote's own is the target's whatever the source states: the Touch's seven settings and a language
+  // chosen for the One's fixed words are no device's or activity's, so the target keeps its own.
+  assert.deepEqual(ownOfDocument(touchToOne.document), ownOf(ONE));
   const english = recipe.setLanguage(reference('one-test'), 'en').document;
-  assert.deepEqual(moveToModel(english, H350).left.filter((one) => one.left === 'language'), [{
-    left: 'language',
-    reason: 'not-on-this-model',
-    message: 'a Harmony 350 takes no language: it shows no fixed words a document chooses the language of',
-  }]);
-  const englishTo650 = moveToModel(english, H650);
-  assert.equal(englishTo650.document.language, 'en');
-  assert.deepEqual(englishTo650.left.filter((one) => one.left === 'language'), []);
+  const englishTo650 = importAll(english, H650);
+  assert.equal(english.language, 'en');
+  assert.deepEqual(ownOfDocument(englishTo650.document), ownOf(H650));
 
   // Favourite channels and device keys, which the One's build writes none of and it has none of; carried on the 350's
   // own model, above.
-  const h350ToOne = moveToModel(reference('h350-test'), ONE);
+  const h350ToOne = importAll(reference('h350-test'), ONE);
   assert.deepEqual(kinds(h350ToOne.left), { 'device-part': 8, favourites: 1 });
   assert.deepEqual(h350ToOne.left.at(-1), {
     left: 'favourites',
@@ -454,7 +498,7 @@ test('the controls: each cause taken away, the thing is carried', () => {
 // Copies
 // ---------------------------------------------------------------------------------------------------
 
-test('an activity copied into an empty document of another model brings its devices, and a second uses the one it holds', () => {
+test('an activity copied into an empty document brings its devices, and a second asks before using one the document holds', () => {
 
   const one = reference('one-test');
   const target = recipe.create(H650);
@@ -468,9 +512,18 @@ test('an activity copied into an empty document of another model brings its devi
   assert.deepEqual(first.ids, { devices: { d1: 'd1', d3: 'd2', d4: 'd3' }, activities: { a1: 'a1' }, sequences: {} });
   assert.deepEqual(first.document.activities, [one.activities[0]]);
 
-  // Film kijken uses Denon too, which the document holds: the same catalogue entry, so it is not copied again.
-  const second = copyIntoDocument(one, first.document, { activities: ['a2'] });
-  assert.deepEqual(second.left, [{ left: 'device-already-held', device: 'd3', as: 'd2' }]);
+  // Film kijken uses Denon too, which the document holds with the same content: whether to use it or add it again is
+  // the person's, so the import asks and changes nothing.
+  const asked = copyIntoDocument(one, first.document, { activities: ['a2'] });
+  assert.deepEqual(asked.questions, [{ ask: 'same-device', device: 'd3', held: ['d2'] }]);
+  assert.deepEqual(asked.left, []);
+  assert.equal(asked.document, first.document);
+  assert.deepEqual(asked.ids, { devices: {}, activities: {}, sequences: {} });
+
+  // Answered with the document's own, it is used and nothing of the source's Denon is copied.
+  const second = copyIntoDocument(one, first.document, { activities: ['a2'], sameDevices: { d3: 'd2' } });
+  assert.deepEqual(second.questions, []);
+  assert.deepEqual(second.left, []);
   assert.deepEqual(second.document.devices.map((one) => one.name), ['LG TV', 'Denon', 'KPN', 'Plasma', 'Kodi']);
   assert.deepEqual(second.ids.devices, { d3: 'd2', d2: 'd4', d5: 'd5' });
   assert.deepEqual(second.document.activities[1], one.activities[1]);
@@ -481,11 +534,44 @@ test('an activity copied into an empty document of another model brings its devi
   assert.deepEqual(alone.left, []);
   assert.deepEqual(alone.document.devices.map((one) => one.name), ['Plasma', 'Denon', 'Kodi']);
 
-  // Copied again, the activity's name is given a number and every device is one the document holds.
+  // Answered `copy`, Denon is added again, and its name, which the document holds, is the next question; answered
+  // with another name, it is added under that one.
+  const copyAgain = copyIntoDocument(one, first.document, { activities: ['a2'], sameDevices: { d3: 'copy' } });
+  assert.deepEqual(copyAgain.questions, [{ ask: 'device-name', device: 'd3', name: 'Denon' }]);
+  const named = copyIntoDocument(one, first.document, {
+    activities: ['a2'],
+    sameDevices: { d3: 'copy' },
+    deviceNames: { d3: 'Denon in the bedroom' },
+  });
+  assert.deepEqual(named.questions, []);
+  assert.deepEqual(named.document.devices.map((one) => one.name), ['LG TV', 'Denon', 'KPN', 'Plasma', 'Denon in the bedroom', 'Kodi']);
+  assert.deepEqual(errors(named.document), []);
+
+  // Copied again, every device is one the document holds and the activity's name is taken: four questions, each
+  // asked at once, and answered the activity comes in under its new name using the document's three devices.
   const again = copyIntoDocument(one, second.document, { activities: ['a2'] });
-  assert.deepEqual(kinds(again.left), { 'device-already-held': 3, 'activity-renamed': 1 });
-  assert.deepEqual(again.left.at(-1), { left: 'activity-renamed', activity: 'a2', name: 'Film kijken 2' });
-  assert.equal(again.document.devices.length, 5);
+  assert.deepEqual(again.questions, [
+    { ask: 'same-device', device: 'd2', held: ['d4'] },
+    { ask: 'same-device', device: 'd3', held: ['d2'] },
+    { ask: 'same-device', device: 'd5', held: ['d5'] },
+    { ask: 'activity-name', activity: 'a2', name: 'Film kijken' },
+  ]);
+  const answered = copyIntoDocument(one, second.document, {
+    activities: ['a2'],
+    sameDevices: { d2: 'd4', d3: 'd2', d5: 'd5' },
+    activityNames: { a2: 'Film kijken boven' },
+  });
+  assert.deepEqual(answered.left, []);
+  assert.equal(answered.document.devices.length, 5);
+  assert.deepEqual(answered.document.activities.map((one) => one.name), ['TV kijken', 'Film kijken', 'Film kijken boven']);
+
+  // An answer naming a device of the document that is not the same device is refused.
+  assert.throws(() => copyIntoDocument(one, first.document, { activities: ['a2'], sameDevices: { d3: 'd1' } }), (error: unknown) => {
+    assert.ok(error instanceof recipe.ChangeRefused);
+    assert.equal(error.reason, 'invalid');
+    assert.equal(error.message, 'device d1 of the target is not the same device as d3');
+    return true;
+  });
 
 });
 
@@ -518,7 +604,7 @@ test('a device is copied whole, its own learned command and the library entry it
   assert.deepEqual(tv?.commands, { 'Sound Mode': { code: learned } });
   assert.deepEqual(tv?.copiedFrom, copiedFrom);
   // The definition is the one the document held, where it came from included: nothing was looked up again.
-  assert.deepEqual(tv?.definition, one.devices[0].definition);
+  assert.deepEqual(tv?.definition, one.devices[0]!.definition);
 
   // The control: a device that came from no entry and holds no command of its own comes over without either.
   const plain = copyIntoDocument(reference('one-test'), recipe.create(H650), { activities: ['a1'] });
@@ -529,7 +615,7 @@ test('a device is copied whole, its own learned command and the library entry it
 
 });
 
-test('a copy leaves a key sending a device not copied, a second mark on the favourites and a device past the count', () => {
+test('a copy leaves a key sending a device not copied and a second mark on the favourites, and asks of a device past the count', () => {
 
   // A key of TV kijken sending Kodi's Info, a device the activity does not use: left as unknown, and carried with
   // Kodi chosen.
@@ -550,11 +636,12 @@ test('a copy leaves a key sending a device not copied, a second mark on the favo
   // Watch TV marked to show the favourite channels, copied into the Touch's setup, which marks its own Watch TV: the
   // mark is left, since one activity shows them; into an empty Touch document it is carried.
   const touch = reference('touch-test');
-  const intoTouch = copyIntoDocument(touch, touch, { activities: ['a1'] });
+  const intoTouch = copyIntoDocument(touch, touch, {
+    activities: ['a1'],
+    sameDevices: { d1: 'd1', d2: 'd2' },
+    activityNames: { a1: 'Watch TV 2' },
+  });
   assert.deepEqual(intoTouch.left, [
-    { left: 'device-already-held', device: 'd1', as: 'd1' },
-    { left: 'device-already-held', device: 'd2', as: 'd2' },
-    { left: 'activity-renamed', activity: 'a1', name: 'Watch TV 2' },
     {
       left: 'activity-part',
       activity: 'a1',
@@ -569,19 +656,18 @@ test('a copy leaves a key sending a device not copied, a second mark on the favo
   assert.deepEqual(intoEmpty.left, []);
   assert.equal(intoEmpty.document.activities[0]!.favourites, true);
 
-  // Muziek of the 650's setup into the 600's five: Kodi is held, Sony HT is past the count.
-  const intoFive = copyIntoDocument(reference('h650-test'), reference('h600-five'), { activities: ['a3'] });
-  assert.deepEqual(intoFive.left, [
-    { left: 'device-already-held', device: 'd5', as: 'd5' },
-    {
-      left: 'device',
-      device: 'd7',
-      reason: 'over-limit',
-      message: 'a Harmony 600 EMEA holds 5 devices, and the document holds that many',
-    },
-    { left: 'activity-device', activity: 'a3', device: 'd7' },
-  ]);
-  assert.deepEqual(intoFive.document.activities.at(-1)!.devices.map((one) => one.device), ['Kodi']);
+  // Muziek of the 650's setup into the 600's five: Kodi is held, and with it used Sony HT is one past the count, which
+  // the import asks about rather than leaving it out.
+  const five = reference('h600-five');
+  const intoFive = copyIntoDocument(reference('h650-test'), five, { activities: ['a3'] });
+  assert.deepEqual(intoFive.questions, [{ ask: 'same-device', device: 'd5', held: ['d5'] }]);
+  const pastFive = copyIntoDocument(reference('h650-test'), five, { activities: ['a3'], sameDevices: { d5: 'd5' } });
+  assert.deepEqual(pastFive.questions, [{
+    ask: 'fewer-devices',
+    over: 1,
+    message: 'a Harmony 600 EMEA holds 5 devices, and the document holds 5',
+  }]);
+  assert.equal(pastFive.document, five);
 
   // The 350's TV kijken brings KPN and its favourite channels into an empty 350 document; into a One's they are left,
   // with the three device keys, which a One has none of.

@@ -1,49 +1,51 @@
 /**
- * **A setup moved to another model, or devices and activities copied from one document into another**, each adapted
- * to what the target can hold. `moveToModel` makes a new document for another model holding everything of the source
- * the model can hold; `copyIntoDocument` adds chosen devices and activities of one document to another. What could not
- * be carried, and what was carried otherwise, comes back beside the document as data, `AdaptedLeft`, a closed list an
- * application words itself, as a takeover's does, `TakeoverLeft`.
+ * **Devices and activities imported from one document into another**, empty or not and of any model, each adapted to
+ * what the target can hold. One function, `copyIntoDocument`: moving a whole setup to another model is the import of
+ * everything into an empty document of that model. What could not be carried comes back beside the document as data,
+ * `AdaptedLeft`, a closed list an application words itself, as a takeover's does, `TakeoverLeft`.
+ *
+ * **The import makes no choice of its own.** Three things only the person can settle, and each comes back as a
+ * question, `AdaptedQuestion`, with the target unchanged: a device the target already holds with the same content,
+ * which may be used or copied again; a name the target already uses; and more chosen than the target's limits leave
+ * room for, where which to leave out is the person's. The application asks, and imports again with the answers in
+ * `CopyChoice`.
  *
  * **What the target can hold is never judged here.** The document is built by the toolkit's own changes, `setDevice`,
- * `setDeviceCommand`, `addActivity`, `setActivity`, `addSequence`, `setKey`, `setScreen`, `setSetting` and
- * `setLanguage`, each given what the source states, and what a change refuses is what the target cannot hold: a
- * `ChangeRefused`, with its reason and its sentence, or a `NotBuiltError`, with the requirement it waits on. So a key
- * the model has no place for, a press it lacks, a screen on a model without one, an activity past its limit or a
- * setting it does not have is left out in the toolkit's words, and nothing here holds a second copy of a rule.
+ * `setDeviceCommand`, `addActivity`, `setActivity`, `addSequence`, `setKey` and `setScreen`, each given what the
+ * source states, and what a change refuses is what the target cannot hold: a `ChangeRefused`, with its reason and its
+ * sentence, or a `NotBuiltError`, with the requirement it waits on. So a key the model has no place for, a press it
+ * lacks or a screen on a model without one is left out in the toolkit's words, and nothing here holds a second copy of
+ * a rule. A limit is the toolkit's too: the import counts what the toolkit refuses as over the limit and asks.
  *
  * **What a change writes whatever the model is carried**, as the toolkit carries it: a device's timing, power, inputs,
  * states and channel tuning, a command's code and tuning, an activity's power order, extra steps, sequences and its mark
- * on the favourites, and a setting of a model whose family states none. A document may state what the model's build does
- * not read yet; `recipe.check` lists it, as it lists it for any document, and the build refuses it by name.
+ * on the favourites. A document may state what the model's build does not read yet; `recipe.check` lists it, as it
+ * lists it for any document, and the build refuses it by name.
  *
  * **Where no toolkit change writes a field, the field is carried as the source states it**, and each says why:
  *
  * * **A device's definition**, its record, its commands and where it came from, with the protocol definitions its
  *   commands are written in. `addDevice` takes a device as a search fetched it and refuses one whose source is not
  *   known, decision 11; a device carried from one document into another is the same definition moved, and its source,
- *   known or not, moves with it unchanged, never filled in. **The count is the model's capabilities' to say**,
- *   `ModelProperties.maxDevices`, the same answer `addDevice` reads, so a device past it is left out as `addDevice`
- *   would leave it, in its words.
+ *   known or not, moves with it unchanged, never filled in. It is never looked up in the catalogue again: refreshing a
+ *   device from its source is the library's route.
  * * **The library entry a device was copied from**, `RecipeDevice.copiedFrom`, which no toolkit change writes: the same
  *   device moved follows the same entry.
- * * **The look**, `Recipe.choices`, which `setLook` does not build yet: carried whole where the target's family judges
- *   it and takes it, `Family.choicesRefusal`, the judgement its build and `recipe.check` refuse by, and left out
- *   otherwise, with the family's sentence or, for a family that judges no choice, the plain fact.
  * * **Favourite channels**, `Recipe.favourites`, which `setFavourites` does not build yet: carried per device and then
  *   held to `recipe.check`, so a device's favourites the target's build refuses, `Family.buildRefusals`, are left out
  *   in the build's words.
- * * **An activity's mark of needing attention**, whose reasons only a removal of a device writes, and the document's
- *   `about`, on a move: neither is any model's.
+ * * **An activity's mark of needing attention**, whose reasons only a removal of a device writes.
  *
- * **What is said once.** A device left out is said, and so is each activity that used it; a key, a screen entry, a
- * sequence, a step or a favourite that names a device left out is not said again, as a takeover says it, nor what runs a
- * sequence that went with it. A thing the toolkit refuses on its own terms is said where it is.
+ * **What is the target's own stays its own**: its remote settings, the language of its fixed words, its look and its
+ * `about` are no device's or activity's, and an import into an empty document leaves them as that document has them.
  *
- * **Ids are given afresh**, by the toolkit's own counting, `open` and `givenId`, in the source's order, so a source
- * whose ids run from the first in order, as every document opened from a file does, gets the same ids on a move, and
- * only the record of the highest ids given differs. `AdaptedIds` maps every id of the source carried to its id in the
- * result, so an application follows its selection across.
+ * **What is said once.** A thing the toolkit refuses is said where it is; a key, a screen entry, a sequence or a step
+ * that goes with it is not said again.
+ *
+ * **Ids are given by the target's own counting**, `open` and `givenId`, after its own, in the source's order, so a
+ * source whose ids run from the first in order, as every document opened from a file does, keeps them when imported
+ * into an empty document. `AdaptedIds` maps every id of the source carried to its id in the result, so an application
+ * follows its selection across.
  *
  * Loads anywhere, like the rest of the main entry: nothing here imports a Node module.
  *
@@ -55,6 +57,7 @@ import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
 import { chooseByModel } from '../families/registry.ts';
 import { NotBuiltError } from '../support/contract.ts';
+import { deviceVersion } from './library.ts';
 import type {
   Recipe,
   RecipeActivity,
@@ -69,16 +72,13 @@ import {
   addActivity,
   addSequence,
   check,
-  create,
   devices,
   open,
   setActivity,
   setDevice,
   setDeviceCommand,
   setKey,
-  setLanguage,
   setScreen,
-  setSetting,
   type ActivityChanges,
   type ActivityDeviceChoice,
   type ActivityId,
@@ -126,57 +126,62 @@ export type AdaptedActivityPart =
   | 'favourites';
 
 /**
- * One thing a move or a copy did not carry, or carried otherwise, a closed list. Every device, activity, sequence and
- * owner is named by its id **in the source**, so an application shows the person what they had:
+ * One thing an import did not carry, a closed list. Every device, activity, sequence and owner is named by its id **in
+ * the source**, so an application shows the person what they had:
  *
- * * `device`: the device is not in the result, since the target holds no more devices;
  * * `device-part`: a member of the device the target does not take, `AdaptedDevicePart`, such as a device key on a
  *   model without device keys;
  * * `command`: a change to one command of the device the target does not take;
- * * `activity`: the activity is not in the result, since the target holds no more activities that take part;
- * * `activity-device`: the activity used a device that is not in the result, and the result's activity does not;
+ * * `activity`: the activity is not in the result, since the toolkit refuses it on the target;
  * * `activity-part`: a member of the activity the target does not take, `AdaptedActivityPart`, such as the screen it
- *   opens on on a model without one; on a copy also its mark on the favourite channels, where the target already marks
- *   another activity to show them, since one activity shows them and a copy changes nothing the target held;
+ *   opens on on a model without one; also its mark on the favourite channels, where the target already marks another
+ *   activity to show them, and its activity key, where taking it would take it off an activity the target held, since
+ *   one activity shows them, one activity holds a key, and an import changes nothing the target held;
  * * `sequence`: one of the activity's own sequences the target does not take;
  * * `key`: one press of a key of a device's own map or an activity's the target does not take, a key it has no place
- *   for, a press its key lacks, a choice its family refuses, or a model whose keys nobody builds yet; on a copy also a
- *   key sending a command of a device that is not copied, `unknown`;
+ *   for, a press its key lacks, a choice its family refuses, or a model whose keys nobody builds yet; also a key
+ *   sending a command of a device that is not imported, `unknown`;
  * * `screen`: the owner's screen whole, where the target takes no screen at all;
  * * `screen-entry`: one entry of the owner's screen, counted from 0 in the source's list, the rest of the screen
- *   carried without it; on a copy also an entry sending a command of a device that is not copied, `unknown`;
- * * `setting`: one of the remote's settings the target does not have, or a value it does not take;
- * * `language`: the language of the remote's fixed words, which the target does not take;
- * * `look`: the look of the screens, `Recipe.choices`, which the target's family does not take;
- * * `favourites`: a device's favourite channels, which the target's build does not take;
- * * `device-renamed`: on a copy, the target already holds a device of that name and is not the same device, so the
- *   one copied is named `name`;
- * * `activity-renamed`: on a copy, the target already holds an activity of that name, so the one copied is named
- *   `name`;
- * * `device-already-held`: on a copy, the target already holds the same device, the same catalogue entry, so what is
- *   copied uses the target's, `as`, and nothing of the source's device is copied.
+ *   carried without it; also an entry sending a command of a device that is not imported, `unknown`;
+ * * `favourites`: a device's favourite channels, which the target's build does not take.
  */
 export type AdaptedLeft =
-  | { readonly left: 'device'; readonly device: DeviceId } & AdaptedWhy
   | { readonly left: 'device-part'; readonly device: DeviceId; readonly part: AdaptedDevicePart } & AdaptedWhy
   | { readonly left: 'command'; readonly device: DeviceId; readonly command: string } & AdaptedWhy
   | { readonly left: 'activity'; readonly activity: ActivityId } & AdaptedWhy
-  | { readonly left: 'activity-device'; readonly activity: ActivityId; readonly device: DeviceId }
   | { readonly left: 'activity-part'; readonly activity: ActivityId; readonly part: AdaptedActivityPart } & AdaptedWhy
   | { readonly left: 'sequence'; readonly sequence: SequenceId } & AdaptedWhy
   | { readonly left: 'key'; readonly owner: Owner; readonly key: string; readonly press: RecipePress } & AdaptedWhy
   | { readonly left: 'screen'; readonly owner: Owner } & AdaptedWhy
   | { readonly left: 'screen-entry'; readonly owner: Owner; readonly entry: number } & AdaptedWhy
-  | { readonly left: 'setting'; readonly setting: string } & AdaptedWhy
-  | { readonly left: 'language' } & AdaptedWhy
-  | { readonly left: 'look' } & AdaptedWhy
-  | { readonly left: 'favourites'; readonly device: DeviceId } & AdaptedWhy
-  | { readonly left: 'device-renamed'; readonly device: DeviceId; readonly name: string }
-  | { readonly left: 'activity-renamed'; readonly activity: ActivityId; readonly name: string }
-  | { readonly left: 'device-already-held'; readonly device: DeviceId; readonly as: DeviceId };
+  | { readonly left: 'favourites'; readonly device: DeviceId } & AdaptedWhy;
 
 /**
- * Every id of the source that was carried, and its id in the result: a device copied onto one the target already held
+ * One thing only the person can settle before an import goes ahead, a closed list, each answered in `CopyChoice`. While
+ * any is open the import changes nothing, so an application asks them all and imports again. Devices and activities
+ * are named by their ids in the source, a device of the target by its id there:
+ *
+ * * `same-device`: the target already holds `held`, each with the same content as `device`, as the library recognises
+ *   the same device, `library.deviceVersion`; answered in `CopyChoice.sameDevices`, one of `held` to use it, or
+ *   `copy` to add the device again;
+ * * `device-name`: the target already holds a device named `name`, the name the device would be added under;
+ *   answered in `CopyChoice.deviceNames`;
+ * * `activity-name`: the same of an activity; answered in `CopyChoice.activityNames`;
+ * * `fewer-devices`: the devices to add are `over` more than the target has room for, after what it holds, in the
+ *   toolkit's words; answered by choosing fewer, or by using devices the target holds;
+ * * `fewer-activities`: the activities taking part are `over` more than the target has room for, after what it holds,
+ *   in the toolkit's words; answered by choosing fewer.
+ */
+export type AdaptedQuestion =
+  | { readonly ask: 'same-device'; readonly device: DeviceId; readonly held: readonly DeviceId[] }
+  | { readonly ask: 'device-name'; readonly device: DeviceId; readonly name: string }
+  | { readonly ask: 'activity-name'; readonly activity: ActivityId; readonly name: string }
+  | { readonly ask: 'fewer-devices'; readonly over: number; readonly message: string }
+  | { readonly ask: 'fewer-activities'; readonly over: number; readonly message: string };
+
+/**
+ * Every id of the source that was carried, and its id in the result: a device the person chose to use the target's for
  * maps to the target's.
  */
 export interface AdaptedIds {
@@ -185,78 +190,52 @@ export interface AdaptedIds {
   readonly sequences: Readonly<Record<SequenceId, SequenceId>>;
 }
 
-/** A move or a copy done: the document made, what was not carried or carried otherwise, and where each id went. */
+/**
+ * An import done, or asked about: the document made, what was not carried, and where each id went; or, where a
+ * question is open, the target as given, nothing left and no id, and the questions.
+ */
 export interface Adapted {
   readonly document: Recipe;
   readonly left: readonly AdaptedLeft[];
   readonly ids: AdaptedIds;
+  readonly questions: readonly AdaptedQuestion[];
 }
 
 /**
- * What a copy takes from its source, by id: devices, and activities, each bringing the devices it uses. Either may be
- * left out.
+ * What an import takes from its source, by id: devices, and activities, each bringing the devices it uses. Either may
+ * be left out. Then the person's answers to its questions, `AdaptedQuestion`, each by the source's id:
+ *
+ * * `sameDevices`: for a device the target already holds with the same content, the target's device to use, or `copy`
+ *   to add it again. An answer naming a device that is not the same is refused;
+ * * `deviceNames` and `activityNames`: the name to add a device or an activity under, in place of its own.
+ *
+ * An answer to a question that does not arise is not used.
  */
 export interface CopyChoice {
   readonly devices?: readonly DeviceId[];
   readonly activities?: readonly ActivityId[];
+  readonly sameDevices?: Readonly<Record<DeviceId, DeviceId | 'copy'>>;
+  readonly deviceNames?: Readonly<Record<DeviceId, string>>;
+  readonly activityNames?: Readonly<Record<ActivityId, string>>;
 }
 
 /**
- * **Move a document to another model**: a new document for `model` holding everything of `document` the model can
- * hold, and what was left out, `AdaptedLeft`. Devices and activities keep the source's order, and **where the model
- * holds fewer, the first ones are kept**: the devices past the model's count, and the activities past its count of
- * activities taking part, each left out with every activity's use of a device left out. Everything else is carried
- * through the toolkit's changes, which judge it by the model, and the document's remote settings, language, look,
- * favourite channels and `about` with it. **The document made is a new one, with an id of its own**, so a
- * configuration built from it is never taken for one built from the source.
- *
- * A move to the document's own model gives the document back, with the same ids of devices, activities and sequences
- * where the source's run in order, a new id of the document's own, and nothing left. Refused as `recipe.create`
- * refuses: a model no family serves is not built, `NotBuiltError`, and a model that names no remote is a
- * `RecipeError`, and so is a document that did not come through `recipe.open` or `recipe.create`.
- *
- * @privateRemarks
- * R60; decision 52.
- */
-export function moveToModel(document: Recipe, model: RecipeModel): Adapted {
-
-  opened(document);
-
-  const start: Recipe = {
-    ...create(model),
-    ...(document.about === undefined ? {} : { about: document.about }),
-  };
-  const adapter = new Adapter(document, start, false);
-
-  adapter.carry(
-    document.devices.map((one) => one.id!),
-    document.activities.map((one) => one.id!),
-  );
-  adapter.carryFavourites();
-  adapter.carryRemote();
-
-  return adapter.finish();
-
-}
-
-/**
- * **Copy chosen devices and activities from one document into another**: `target` with the devices and activities of
- * `source` that `chosen` names added after its own, each under an id of the target's, and what was left out or carried
- * otherwise, `AdaptedLeft`. **An activity brings the devices it uses**: every device of its list, unless the target
- * already holds the same device, the same catalogue entry, which the activity then uses instead, and nothing of the
- * source's device is copied; where the target holds several of that entry, the one of the same name, or the first. A
- * device chosen is held to the same rule. A device copied brings its favourite channels, after the target's.
+ * **Import chosen devices and activities from one document into another**: `target` with the devices and activities
+ * of `source` that `chosen` names added after its own, each under an id of the target's, and what was left out,
+ * `AdaptedLeft`; or, while the person has something to settle, the target unchanged and the questions,
+ * `AdaptedQuestion`. **An activity brings the devices it uses**: every device of its list, each copied whole, or the
+ * target's own where the person answered so. A device copied brings its favourite channels, after the target's.
  * **Only an activity's list of devices is brought**: a key or a screen entry sending a command of a device that is
  * neither chosen nor in the list is left out as unknown, rather than a device added that the person did not ask for.
  *
- * The devices and activities come in the source's order, after the target's; **where the target holds no more, the
- * first ones are kept**. A name the target already has is given a number, `Name 2`, and reported. Nothing of the
- * target's own is changed: its remote settings, language, look and `about` stay its own, and so does its mark on the
- * favourite channels, so a copied activity's mark is left out where the target marks another.
+ * The devices and activities come in the source's order, after the target's. Nothing of the target's own is changed:
+ * its remote settings, language, look and `about` stay its own, and so does its mark on the favourite channels and
+ * every activity key it holds. **A whole setup moved to another model** is every device and activity of the source
+ * imported into an empty document of that model, `recipe.create`.
  *
- * Refused as a `ChangeRefused`, `unknown`, for an id the source does not hold; as a `RecipeError` for a document that
- * did not come through `recipe.open` or `recipe.create`; and as a change on the target's model is refused, a model no
- * family serves.
+ * Refused as a `ChangeRefused`, `unknown`, for an id the source does not hold, and `invalid` for an answer naming a
+ * device of the target that is not the same device; as a `RecipeError` for a document that did not come through
+ * `recipe.open` or `recipe.create`; and as a change on the target's model is refused, a model no family serves.
  *
  * @privateRemarks
  * R60.
@@ -294,16 +273,134 @@ export function copyIntoDocument(source: Recipe, target: Recipe, chosen: CopyCho
     .filter((one) => asked.activities.includes(one.id!))
     .map((one) => one.id!);
 
-  const adapter = new Adapter(source, target, true);
+  const settled = settle(source, target, deviceIds, activityIds, chosen);
+
+  if (settled.questions.length > 0) return unchanged(target, settled.questions);
+
+  const adapter = new Adapter(source, target, settled);
   adapter.carry(deviceIds, activityIds);
   adapter.carryFavourites();
+
+  // Past a limit nothing is kept, since which to leave out is the person's to choose.
+  const over = adapter.overLimit();
+
+  if (over.length > 0) return unchanged(target, over);
 
   return adapter.finish();
 
 }
 
+/** The person's answers as the import uses them: the target's device for each source device used, and every name. */
+interface Settled {
+  readonly questions: readonly AdaptedQuestion[];
+  readonly uses: ReadonlyMap<DeviceId, DeviceId>;
+  readonly deviceNames: ReadonlyMap<DeviceId, string>;
+  readonly activityNames: ReadonlyMap<DeviceId, string>;
+}
+
+/**
+ * **What the person still has to settle, and their answers held to it**: each device to bring held against the
+ * target's by content, then the name each device and activity added would take, against the target's names and those
+ * added before it. An answer naming a device of the target that is not the same device is refused.
+ */
+function settle(
+  source: Recipe,
+  target: Recipe,
+  deviceIds: readonly DeviceId[],
+  activityIds: readonly ActivityId[],
+  chosen: CopyChoice,
+): Settled {
+
+  const questions: AdaptedQuestion[] = [];
+  const uses = new Map<DeviceId, DeviceId>();
+  const deviceNames = new Map<DeviceId, string>();
+  const activityNames = new Map<ActivityId, string>();
+
+  // The target's devices by their content, in the target's order.
+  const byVersion = new Map<string, DeviceId[]>();
+  for (const held of target.devices) {
+    const version = deviceVersion(target, held.id!);
+    if (version !== undefined) byVersion.set(version, [...byVersion.get(version) ?? [], held.id!]);
+  }
+
+  const takenDevices = new Set(target.devices.map((one) => one.name));
+
+  for (const id of deviceIds) {
+
+    const version = deviceVersion(source, id);
+    const same = version === undefined ? [] : byVersion.get(version) ?? [];
+    const answer = chosen.sameDevices?.[id];
+
+    if (same.length > 0 && answer === undefined) {
+      questions.push({ ask: 'same-device', device: id, held: same });
+      continue;
+    }
+
+    if (same.length > 0 && answer !== 'copy') {
+      if (!same.includes(answer!)) {
+        throw new ChangeRefused('invalid', { kind: 'device', device: id }, `device ${answer} of the target is not the same device as ${id}`);
+      }
+      uses.set(id, answer!);
+      continue;
+    }
+
+    const name = chosen.deviceNames?.[id] ?? source.devices.find((one) => one.id === id)!.name;
+
+    if (takenDevices.has(name)) {
+      questions.push({ ask: 'device-name', device: id, name });
+      continue;
+    }
+
+    takenDevices.add(name);
+    deviceNames.set(id, name);
+
+  }
+
+  const takenActivities = new Set(target.activities.map((one) => one.name));
+
+  for (const id of activityIds) {
+
+    const name = chosen.activityNames?.[id] ?? source.activities.find((one) => one.id === id)!.name;
+
+    if (takenActivities.has(name)) {
+      questions.push({ ask: 'activity-name', activity: id, name });
+      continue;
+    }
+
+    takenActivities.add(name);
+    activityNames.set(id, name);
+
+  }
+
+  return {
+    questions,
+    uses,
+    deviceNames,
+    activityNames,
+  };
+
+}
+
+/** An import that asks before it changes anything: the target as given, and the questions. */
+function unchanged(target: Recipe, questions: readonly AdaptedQuestion[]): Adapted {
+
+  const ids: AdaptedIds = {
+    devices: {},
+    activities: {},
+    sequences: {},
+  };
+
+  return {
+    document: target,
+    left: [],
+    ids,
+    questions,
+  };
+
+}
+
 // ---------------------------------------------------------------------------------------------------
-// What both share
+// What the import leans on
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -330,19 +427,10 @@ function attempt<T>(change: () => T): { readonly done: T } | { readonly why: Ada
 
 }
 
-/** The first free name of `name` among `taken`: the name itself, or the name and a number from 2. */
-function freeName(name: string, taken: ReadonlySet<string>): string {
-
-  let free = name;
-  for (let count = 2; taken.has(free); count += 1) free = `${name} ${count}`;
-
-  return free;
-
-}
-
 /**
- * What became of a device of the source, by its name in the source: carried, or copied onto the target's, under an id
- * of the result; left out and said so; or not taken at all, on a copy, a device neither chosen nor brought.
+ * What became of a device of the source, by its name in the source: carried, or the target's used for it, under an id
+ * of the result; past the target's count, which asks rather than carries; or not taken at all, a device neither chosen
+ * nor brought.
  */
 type DeviceFate =
   | { readonly fate: 'carried'; readonly id: DeviceId; readonly name: string }
@@ -350,7 +438,7 @@ type DeviceFate =
   | { readonly fate: 'absent' };
 
 /**
- * One move or copy under way: the document being built, what is left, and where each of the source's things went.
+ * One import under way: the document being built, what is left, and where each of the source's things went.
  * **Every change goes through the toolkit and keeps the document before it where refused**: a change never changes
  * the document it is given, so a refusal leaves `this.document` as it was and the item is said.
  */
@@ -358,21 +446,23 @@ class Adapter {
 
   private document: Recipe;
   private readonly source: Recipe;
-  private readonly copying: boolean;
+  private readonly settled: Settled;
   private readonly left: AdaptedLeft[] = [];
+  /** What the toolkit refused as over a limit, which the import asks about rather than carries past. */
+  private readonly over: AdaptedQuestion[] = [];
   private readonly deviceIds: Record<DeviceId, DeviceId> = {};
   private readonly activityIds: Record<ActivityId, ActivityId> = {};
   private readonly sequenceIds: Record<SequenceId, SequenceId> = {};
   /** What became of each device of the source, by its name there. */
   private readonly fates = new Map<string, DeviceFate>();
-  /** On a copy, the devices of the source, by name, whose same device the target already held. */
+  /** The devices of the source, by name, for which the person chose the target's own. */
   private readonly alreadyHeld = new Set<string>();
 
-  constructor(source: Recipe, target: Recipe, copying: boolean) {
+  constructor(source: Recipe, target: Recipe, settled: Settled) {
 
     this.source = source;
     this.document = target;
-    this.copying = copying;
+    this.settled = settled;
 
   }
 
@@ -400,6 +490,11 @@ class Adapter {
 
   }
 
+  /** What was over a limit, one question per kind, devices first: empty where everything fitted. */
+  overLimit(): readonly AdaptedQuestion[] {
+    return [...this.over];
+  }
+
   /** The result, held once more to the reader through `open`, which gives back an opened document unchanged. */
   finish(): Adapted {
 
@@ -409,7 +504,12 @@ class Adapter {
       sequences: { ...this.sequenceIds },
     };
 
-    return { document: open(this.document), left: [...this.left], ids };
+    return {
+      document: open(this.document),
+      left: [...this.left],
+      ids,
+      questions: [],
+    };
 
   }
 
@@ -419,47 +519,46 @@ class Adapter {
 
   /**
    * **The devices added in one go, each bare**: its name, its catalogue entry and its definition as the source carries
-   * it, with the protocol definitions its commands are written in, and an id given by `open`. A device past the model's
-   * count is left out, the first ones kept; on a copy, one the target already holds the same is not added, and one whose
-   * name the target has is given a number.
+   * it, with the protocol definitions its commands are written in, and an id given by `open`, under the name settled.
+   * A device for which the person chose the target's own is not added. Where the devices to add pass the model's count,
+   * the import asks for fewer, `fewer-devices`, and none is said left out.
    */
   private addDevices(chosen: readonly RecipeDevice[]): void {
 
     const max = maxDevicesOf(this.document.model);
     const model = this.document.model.name;
     const held = [...this.document.devices];
-    const taken = new Set(held.map((one) => one.name));
     const added: { readonly source: RecipeDevice; readonly name: string }[] = [];
+    let past = 0;
 
     for (const device of chosen) {
 
-      const same = this.copying ? sameDevice(held, device) : undefined;
+      const use = this.settled.uses.get(device.id!);
 
-      if (same !== undefined) {
-        this.fates.set(device.name, { fate: 'carried', id: same.id!, name: same.name });
+      if (use !== undefined) {
+        const same = held.find((one) => one.id === use)!;
+        this.fates.set(device.name, { fate: 'carried', id: use, name: same.name });
         this.alreadyHeld.add(device.name);
-        this.deviceIds[device.id!] = same.id!;
-        this.left.push({ left: 'device-already-held', device: device.id!, as: same.id! });
+        this.deviceIds[device.id!] = use;
         continue;
       }
 
       if (max !== undefined && held.length + added.length >= max) {
         this.fates.set(device.name, { fate: 'left' });
-        this.left.push({
-          left: 'device',
-          device: device.id!,
-          reason: 'over-limit',
-          message: `a ${model} holds ${max} devices, and the document holds that many`,
-        });
+        past += 1;
         continue;
       }
 
-      const name = freeName(device.name, taken);
-      taken.add(name);
-      added.push({ source: device, name });
+      added.push({ source: device, name: this.settled.deviceNames.get(device.id!) ?? device.name });
 
-      if (name !== device.name) this.left.push({ left: 'device-renamed', device: device.id!, name });
+    }
 
+    if (past > 0) {
+      this.over.push({
+        ask: 'fewer-devices',
+        over: past,
+        message: `a ${model} holds ${max} devices, and the document holds ${held.length}`,
+      });
     }
 
     if (added.length === 0) return;
@@ -493,7 +592,7 @@ class Adapter {
   /**
    * Everything a device states beyond its definition, through the toolkit's changes: its commands' codes and tuning,
    * each member of `DeviceChanges` on its own, its commands taken away, then its own map's keys and its own screen. A
-   * device the target already held, on a copy, takes nothing of the source's.
+   * device for which the person chose the target's own takes nothing of the source's.
    */
   private carryDevice(device: RecipeDevice): void {
 
@@ -555,16 +654,16 @@ class Adapter {
   // -------------------------------------------------------------------------------------------------
 
   /**
-   * **An activity, through the toolkit's changes**: added with no device, which no limit refuses, then given its devices
-   * and its switch in one change, which the limit of activities taking part judges, so an activity past it is left out
-   * whole; then its own sequences, each member of `ActivityChanges` on its own, its keys and its screen.
+   * **An activity, through the toolkit's changes**, under the name settled: added with no device, which no limit
+   * refuses, then given its devices and its switch in one change, which the limit of activities taking part judges, so
+   * an activity past it is counted for the import to ask about, `fewer-activities`; then its own sequences, each member
+   * of `ActivityChanges` on its own, its keys and its screen.
    */
   private carryActivity(activity: RecipeActivity): void {
 
     const from = activity.id!;
     const before = this.document;
-    const taken = new Set(this.document.activities.map((one) => one.name));
-    const name = freeName(activity.name, taken);
+    const name = this.settled.activityNames.get(from) ?? activity.name;
 
     const added = this.attemptChange(() => addActivity(this.document, {
       name,
@@ -580,21 +679,17 @@ class Adapter {
     this.document = added.done;
     const id = this.document.activities.at(-1)!.id!;
 
-    // Its devices, each carried one by the id the result gives it; one left out is said, once per activity, and only
-    // once the activity is known to be carried, since an activity left out whole takes what it used with it unsaid.
+    // Its devices, each by the id the result gives it. Every device an activity uses is brought, so one is missing
+    // only past the target's count, where the import asks rather than carries.
     const used: ActivityDeviceChoice[] = [];
-    const without: AdaptedLeft[] = [];
     for (const one of activity.devices) {
       const fate = this.fateOf(one.device);
-      if (fate.fate === 'carried') {
-        used.push({
-          device: fate.id,
-          ...(one.input === undefined ? {} : { input: one.input }),
-          roles: [...one.roles],
-        });
-      } else {
-        without.push({ left: 'activity-device', activity: from, device: this.sourceDeviceId(one.device) });
-      }
+      if (fate.fate !== 'carried') continue;
+      used.push({
+        device: fate.id,
+        ...(one.input === undefined ? {} : { input: one.input }),
+        roles: [...one.roles],
+      });
     }
 
     const joined = this.attemptChange(() => setActivity(this.document, id, {
@@ -603,21 +698,20 @@ class Adapter {
     }));
 
     if ('why' in joined) {
-      // Past the limit, the activity goes whole, the one it was added as with it.
+      // Refused, the activity goes whole, the one it was added as with it; past the limit, the import asks.
       this.document = before;
-      this.left.push({ left: 'activity', activity: from, ...joined.why });
+      if (joined.why.reason === 'over-limit') this.pastActivityLimit(joined.why.message);
+      else this.left.push({ left: 'activity', activity: from, ...joined.why });
       return;
     }
 
     this.document = joined.done;
     this.activityIds[from] = id;
-    if (name !== activity.name) this.left.push({ left: 'activity-renamed', activity: from, name });
-    this.left.push(...without);
 
     const sequences = this.carrySequences(activity, id);
 
     for (const [part, changes] of this.activityParts(activity, sequences)) {
-      if (part === 'activityKey' && this.copying) {
+      if (part === 'activityKey') {
         this.copyActivityKey(from, id, changes);
         continue;
       }
@@ -640,9 +734,24 @@ class Adapter {
 
   }
 
+  /** One more activity past the target's limit, counted into the one question the import asks of them. */
+  private pastActivityLimit(message: string): void {
+
+    const asked = this.over.findIndex((one) => one.ask === 'fewer-activities');
+
+    if (asked === -1) {
+      this.over.push({ ask: 'fewer-activities', over: 1, message });
+      return;
+    }
+
+    const counted = this.over[asked] as Extract<AdaptedQuestion, { ask: 'fewer-activities' }>;
+    this.over[asked] = { ...counted, over: counted.over + 1 };
+
+  }
+
   /**
-   * On a copy, the activity key of the activity copied as `id`, unless it takes the key off an activity the target
-   * held, which a copy changes nothing of: then it is kept off, said as refused `invalid` in the words of what it would
+   * The activity key of the activity imported as `id`, unless it takes the key off an activity the target
+   * held, which an import changes nothing of: then it is kept off, said as refused `invalid` in the words of what it would
    * have done to that activity. Taking it off an activity copied before it is what the source said, and goes ahead.
    *
    * @privateRemarks
@@ -706,7 +815,7 @@ class Adapter {
 
   /**
    * The members of an activity a change writes on its own, each by the ids of the result: those naming a device or a
-   * sequence that went are given without it, said once with what went. On a copy, the mark on the favourite channels is
+   * sequence that went are given without it, said once with what went. The mark on the favourite channels is
    * kept off where the target already marks another activity, said as refused `invalid`.
    */
   private activityParts(
@@ -744,7 +853,7 @@ class Adapter {
     if (activity.icon !== undefined) out.push(['icon', { icon: activity.icon }]);
 
     if (activity.favourites !== undefined) {
-      const marked = this.copying && activity.favourites
+      const marked = activity.favourites
         ? this.document.activities.find((one) => one.favourites === true)
         : undefined;
       if (marked === undefined) {
@@ -770,7 +879,7 @@ class Adapter {
 
   /**
    * An owner's keys, each press through `setKey` on its own, so each one refused is said at its key. A press naming a
-   * device or a sequence that went is not said again; on a copy, one naming a device that is not copied is said as
+   * device or a sequence that went is not said again; one naming a device that is not imported is said as
    * unknown, since the toolkit would refuse it as one the document does not hold.
    */
   private carryKeys(
@@ -912,59 +1021,15 @@ class Adapter {
   }
 
   // -------------------------------------------------------------------------------------------------
-  // The remote's own
+  // Favourite channels
   // -------------------------------------------------------------------------------------------------
-
-  /**
-   * On a move, what is the document's and no device's or activity's: each setting through `setSetting`, the language
-   * through `setLanguage`, and the look where the target's family takes it.
-   */
-  carryRemote(): void {
-
-    for (const [setting, value] of Object.entries(this.source.settings ?? {})) {
-      this.change(
-        () => setSetting(this.document, setting, value),
-        (why) => ({ left: 'setting', setting, ...why }),
-      );
-    }
-
-    const language = this.source.language;
-    if (language !== undefined) {
-      this.change(() => setLanguage(this.document, language), (why) => ({ left: 'language', ...why }));
-    }
-
-    if (this.source.choices !== undefined) this.carryLook(this.source.choices);
-
-  }
-
-  /**
-   * The look, whole, where the target's family judges it and takes it, `Family.choicesRefusal`; `setLook` writes none
-   * yet, so it is written as the source states it. A family that judges no choice makes none, and the look is left out.
-   */
-  private carryLook(choices: NonNullable<Recipe['choices']>): void {
-
-    const { family } = chooseByModel(this.document.model);
-    const withLook: Recipe = { ...this.document, choices };
-    const judge = family.kind === 'compiled' ? family.choicesRefusal : undefined;
-    const why = judge === undefined
-      ? `a ${this.document.model.name}'s family makes no choice of the look a document states`
-      : judge(withLook);
-
-    if (why === undefined) {
-      this.document = withLook;
-      return;
-    }
-
-    this.left.push({ left: 'look', reason: 'not-on-this-model', message: why });
-
-  }
 
   /**
    * **Each carried device's favourite channels**, as the source states them, after those the document holds, then held
    * to `recipe.check`: those its build refuses, at the favourites' place, are left out in its words. They are written as
    * the source states them, names included, and not through `setFavourites`, which answers not built on a model whose
    * build writes none, so `check` alone judges them. A device left out takes its favourites with it
-   * unsaid, and so, on a copy, does one the target already held, whose favourites stay the target's.
+   * unsaid, and so does one for which the person chose the target's own, whose favourites stay the target's.
    */
   carryFavourites(): void {
 
@@ -1070,18 +1135,6 @@ function notCopied(device: string): AdaptedWhy {
 /** The most devices a model holds, as its capabilities state it, the answer `addDevice` reads; undefined where none is stated. */
 function maxDevicesOf(model: RecipeModel): number | undefined {
   return capabilitiesOf(chooseByModel(model).skin)?.properties.maxDevices;
-}
-
-/**
- * **The same device among a target's**: one of the same catalogue entry, `RecipeDevice.device`; where several are, the
- * one of the same name, or the first.
- */
-function sameDevice(held: readonly RecipeDevice[], device: RecipeDevice): RecipeDevice | undefined {
-
-  const same = held.filter((one) => one.device === device.device);
-
-  return same.find((one) => one.name === device.name) ?? same[0];
-
 }
 
 /**

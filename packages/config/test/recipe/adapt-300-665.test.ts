@@ -1,39 +1,41 @@
 /**
- * **A setup moved to a Harmony 300 or a Harmony 665, and devices and activities copied into a document of either**,
- * R60: `moveToModel` and `copyIntoDocument` with the two release models `adapt.test.ts` names nowhere as a target.
+ * **A setup imported into an empty Harmony 300 or Harmony 665, and devices and activities copied into a document of
+ * either**, R60: `copyIntoDocument` with the two release models `adapt.test.ts` names nowhere as a target.
  *
- * **What an application does with the two functions.** A person who replaces a remote moves their setup to the new
- * model, and a person with two remotes copies a device or an activity from one document into the other; each
- * answers with the new document and a closed list of what it could not carry, `AdaptedLeft`, which the
- * application shows. `adapt.test.ts` holds that on the Harmony One, 600, 650, 700, 350 and Touch. The Harmony 300
- * and the Harmony 665 are models an application offers the same way, and each is chosen by its own row: the 665
- * by its record in the model table, the 300 beside the 350 outside it. A row that sent either to the wrong
- * family, or gave it another model's counts, would have passed every test that names its sibling.
+ * **What an application does with it.** A person who replaces a remote imports their whole setup into an empty
+ * document of the new model, and a person with two remotes copies a device or an activity from one document into the
+ * other; each answers with the new document and a closed list of what it could not carry, `AdaptedLeft`, or with what
+ * only the person can settle, `AdaptedQuestion`, which the application shows. `adapt.test.ts` holds that on the Harmony
+ * One, 600, 650, 700, 350 and Touch. The Harmony 300 and the Harmony 665 are models an application offers the same way,
+ * and each is chosen by its own row: the 665 by its record in the model table, the 300 beside the 350 outside it. A row
+ * that sent either to the wrong family, or gave it another model's counts, would have passed every test that names its
+ * sibling.
  *
  * **What is claimed, on the reference documents, with nothing attached and no archive**:
  *
- * * **The Harmony 665 takes what the Harmony 650 takes.** Its own reference moved to its own model comes back with
- *   nothing left. Each of the seven references moved to the 665 leaves exactly what it leaves moved to the 650,
- *   thing for thing, and is the same document but for the model it states: 6 things of the One's setup, 9 of the
- *   350's, 15 of the Touch's and none of the four of its own family. The 650's setup goes to the 665 and back with
- *   nothing left either way, its look and its settings carried. And the count of devices is the 665's own: the
- *   350's eight devices are all carried, where the Harmony 600 leaves the three past its five.
- * * **The Harmony 300 takes what the Harmony 350 takes, but for the favourite channels.** Six of the seven
- *   references leave the same on both and give the same document. The 350's own setup differs in one thing: its
- *   five favourite channels are left on the 300, whose keypad has four favourite keys, where the 350 has five; the
- *   control is the same setup with four channels, which the 300 carries. Its eight devices come across with their
- *   device keys, the four long presses among them: four devices is what Logitech's software gives a 300 and not a
- *   limit of the remote, `reference/remotes/harmony-300/README.md`. Back on the 350 nothing more is left.
+ * * **The Harmony 665 takes what the Harmony 650 takes.** Its own reference into its own model comes back with nothing
+ *   left. Each of the seven references into an empty 665 leaves exactly what it leaves on the 650, thing for thing,
+ *   and is the same document but for the model it states: none of the One's setup, 9 of the 350's, 8 of the Touch's and
+ *   none of the four of its own family. The 650's setup goes to the 665 and back with nothing left either way, the
+ *   665 keeping its own settings. And the count of devices is the 665's own: the 350's eight devices are all carried,
+ *   where the Harmony 600 asks for three fewer.
+ * * **The Harmony 300 takes what the Harmony 350 takes, but for the favourite channels.** Each of the seven references
+ *   asks the same of both, the activities past the one each holds, and with its first activity alone chosen six leave
+ *   the same and give the same document. The 350's own setup differs in one thing: its five favourite channels are left
+ *   on the 300, whose keypad has four favourite keys, where the 350 has five; the control is the same setup with four
+ *   channels, which the 300 carries. Its eight devices come across with their device keys, the four long presses among
+ *   them: four devices is what Logitech's software gives a 300 and not a limit of the remote,
+ *   `reference/remotes/harmony-300/README.md`. Back on the 350 nothing more is left.
  * * **A copy into an empty document of either** brings an activity's devices in the source's order and says which
- *   id became which; into the 665 a whole setup, its sequence among it; into the 300 a second activity is left,
- *   since it holds one, as are an activity's screen and a fifth favourite channel.
+ *   id became which; into the 665 a whole setup, its sequence among it; into the 300 an activity's screen and a fifth
+ *   favourite channel are left, and a second activity is asked about, since it holds one.
  * * **A model stated with another model's skin is refused**, for both, and so is the 300's other printing, skin
  *   78, which no family of the library serves yet.
  *
  * **How a thing left is held**: by what it is, whom it belongs to, its reason and its requirement, and never by
  * its sentence, which names the model and is the toolkit's to word.
  *
- * **What is not claimed**: that a moved or copied document runs on a remote. That each builds is the slow tier's
+ * **What is not claimed**: that an imported document runs on a remote. That each builds is the slow tier's
  * last test, since a build is seconds. Scope: the Harmony 300, skin 79, and the Harmony 665 as targets. No remote.
  */
 import test from 'node:test';
@@ -44,17 +46,39 @@ import { slow } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  RecipeError,
-  buildFromRecipe,
-  copyIntoDocument,
-  moveToModel,
-  recipe,
+  type Adapted,
   type AdaptedLeft,
+  type AdaptedQuestion,
+  buildFromRecipe,
+  type CopyChoice,
+  copyIntoDocument,
   type Recipe,
+  recipe,
+  RecipeError,
   type RecipeModel,
 } from '../../src/node.ts';
 
 const REFERENCES = new URL('../references/', import.meta.url);
+
+/**
+ * A whole setup imported into an empty document of `model`, which is how a setup moves to another model: every device
+ * and activity of `document`, with the person's answers where questions arose.
+ */
+function importAll(
+  document: Recipe,
+  model: RecipeModel,
+  answers: Omit<CopyChoice, 'devices' | 'activities'> = {},
+): Adapted {
+
+  const everything: CopyChoice = {
+    devices: document.devices.map((one) => one.id!),
+    activities: document.activities.map((one) => one.id!),
+    ...answers,
+  };
+
+  return copyIntoDocument(document, recipe.create(model), everything);
+
+}
 const BUILT_AT = '2026-11-15T09:00:00';
 
 const H665: RecipeModel = { name: 'Harmony 665', skin: 75 };
@@ -80,6 +104,32 @@ function without(document: Recipe, ...members: string[]): Record<string, unknown
   for (const member of ['highestIds', 'id', ...members]) delete out[member];
 
   return out;
+
+}
+
+/** What an import carries of a document, its devices and activities with what they bring: the rest is the target's. */
+function carried(document: Recipe): Record<string, unknown> {
+
+  const { devices, activities, favourites, protocols } = document;
+
+  return {
+    devices,
+    activities,
+    favourites,
+    protocols,
+  };
+
+}
+
+/** A document's whole setup imported into an empty document of `model`, with only its first activity chosen. */
+function firstActivityOnly(document: Recipe, model: RecipeModel): Adapted {
+
+  const chosen: CopyChoice = {
+    devices: document.devices.map((one) => one.id!),
+    activities: document.activities.slice(0, 1).map((one) => one.id!),
+  };
+
+  return copyIntoDocument(document, recipe.create(model), chosen);
 
 }
 
@@ -117,15 +167,16 @@ const errors = (document: Recipe): string[] => recipe
 // The Harmony 665
 // ---------------------------------------------------------------------------------------------------
 
-test('the 665\'s own setup moved to the 665 comes back under the same ids with nothing left', () => {
+test('the 665\'s own setup imported into an empty 665 comes back under the same ids with nothing left', () => {
 
   const source = reference('h665-test');
   const given = JSON.stringify(source);
-  const moved = moveToModel(source, H665);
+  const moved = importAll(source, H665);
 
   assert.equal(JSON.stringify(source), given, 'the source is left as it was');
+  assert.deepEqual(moved.questions, []);
   assert.deepEqual(moved.left, []);
-  assert.deepEqual(without(moved.document), without(source));
+  assert.deepEqual(carried(moved.document), carried(source));
   assert.deepEqual(moved.document.model, H665);
   assert.equal(moved.document.devices.length, 7);
   assert.equal(moved.document.activities.length, 5);
@@ -133,28 +184,28 @@ test('the 665\'s own setup moved to the 665 comes back under the same ids with n
 
 });
 
-test('each of the seven setups moved to the 665 leaves what it leaves on the 650, thing for thing, and is the same document but for its model', () => {
+test('each of the seven setups imported into an empty 665 leaves what it leaves on the 650, thing for thing, and is the same document but for its model', () => {
 
   /** How many things each setup leaves on the 665, by kind. */
   const expected: Readonly<Record<(typeof SETUPS)[number], Record<string, number>>> = {
-    // The One's five settings a 665 has none of, and its look.
-    'one-test': { setting: 5, look: 1 },
+    'one-test': {},
     'h650-test': {},
     'h600-five': {},
     'h700-test-bright': {},
     'h665-test': {},
     // The 350's eight device keys, which a remote with a screen has none of, and its favourite channels.
     'h350-test': { 'device-part': 8, favourites: 1 },
-    // The Touch's six held keys, two screens an activity opens on, and its seven settings.
-    'touch-test': { key: 6, 'activity-part': 2, setting: 7 },
+    // The Touch's six held keys and two screens an activity opens on.
+    'touch-test': { key: 6, 'activity-part': 2 },
   };
 
   assert.deepEqual(Object.keys(expected), [...SETUPS]);
 
   for (const name of SETUPS) {
-    const on665 = moveToModel(reference(name), H665);
-    const on650 = moveToModel(reference(name), H650);
+    const on665 = importAll(reference(name), H665);
+    const on650 = importAll(reference(name), H650);
 
+    assert.deepEqual(on665.questions, [], name);
     assert.deepEqual(kinds(on665.left), expected[name], name);
     assert.deepEqual(things(on665.left), things(on650.left), `${name}: what is left`);
     assert.deepEqual(on665.ids, on650.ids, `${name}: which id became which`);
@@ -164,41 +215,36 @@ test('each of the seven setups moved to the 665 leaves what it leaves on the 650
 
 });
 
-test('the 650\'s setup goes to the 665 and back with nothing left either way, its look and its settings carried', () => {
+test('the 650\'s setup goes into an empty 665 and back with nothing left either way', () => {
 
   const h650 = reference('h650-test');
-  const to665 = moveToModel(h650, H665);
+  const to665 = importAll(h650, H665);
 
   assert.deepEqual(to665.left, []);
-  assert.deepEqual(to665.document.choices, h650.choices);
-  assert.deepEqual(to665.document.settings, h650.settings);
+  assert.deepEqual(carried(to665.document), carried(h650));
+  // The look and the settings are the remote's own, so the 665 keeps those of its empty document.
+  assert.deepEqual(to665.document.settings, recipe.create(H665).settings);
   assert.deepEqual(errors(to665.document), []);
 
-  const back = moveToModel(to665.document, H650);
+  const back = importAll(to665.document, H650);
 
   assert.deepEqual(back.left, []);
-  assert.deepEqual(without(back.document), without(h650));
+  assert.deepEqual(carried(back.document), carried(h650));
 
 });
 
-test('the count of devices is the 665\'s own: the 350\'s eight are carried to it, where the Harmony 600 leaves the three past its five', () => {
+test('the count of devices is the 665\'s own: the 350\'s eight are carried to it, where the Harmony 600 asks for three fewer than its five', () => {
 
-  const overLimit = (left: readonly AdaptedLeft[]): unknown[] => things(left).filter((one) => one['reason'] === 'over-limit');
+  const on665 = importAll(reference('h350-test'), H665);
 
-  const on665 = moveToModel(reference('h350-test'), H665);
-
+  assert.deepEqual(on665.questions, []);
   assert.equal(on665.document.devices.length, 8);
-  assert.deepEqual(overLimit(on665.left), []);
 
   // The control: the same setup on a model of the same family that holds five.
-  const on600 = moveToModel(reference('h350-test'), H600);
+  const on600 = importAll(reference('h350-test'), H600);
 
-  assert.equal(on600.document.devices.length, 5);
-  assert.deepEqual(overLimit(on600.left), [
-    { left: 'device', device: 'd6', reason: 'over-limit' },
-    { left: 'device', device: 'd7', reason: 'over-limit' },
-    { left: 'device', device: 'd8', reason: 'over-limit' },
-  ]);
+  assert.deepEqual(on600.questions.map((one) => (one.ask === 'fewer-devices' ? [one.ask, one.over] : [one.ask])), [['fewer-devices', 3]]);
+  assert.deepEqual(on600.document.devices, []);
 
 });
 
@@ -245,10 +291,10 @@ test('a copy into an empty 665 document brings an activity\'s devices, a whole s
 // The Harmony 300
 // ---------------------------------------------------------------------------------------------------
 
-test('the 350\'s setup moved to the 300 keeps its eight devices with their device keys and its one activity, and leaves its five favourite channels', () => {
+test('the 350\'s setup imported into an empty 300 keeps its eight devices with their device keys and its one activity, and leaves its five favourite channels', () => {
 
   const h350 = reference('h350-test');
-  const moved = moveToModel(h350, H300);
+  const moved = importAll(h350, H300);
 
   // One thing: KPN's five channels, one more than the four favourite keys of a 300.
   assert.deepEqual(things(moved.left), [{ left: 'favourites', device: 'd4', reason: 'not-on-this-model' }]);
@@ -256,7 +302,7 @@ test('the 350\'s setup moved to the 300 keeps its eight devices with their devic
   assert.deepEqual(h350.favourites?.map((one) => one.channels.length), [5]);
 
   // Everything else is the 350's setup: eight devices, each on its device key, four of them on a long press.
-  assert.deepEqual(without(moved.document, 'model'), without(h350, 'model', 'favourites'));
+  assert.deepEqual(carried(moved.document), { ...carried(h350), favourites: undefined });
   assert.deepEqual(moved.document.model, H300);
   assert.equal(moved.document.devices.length, 8);
   assert.deepEqual(moved.document.devices.map((device) => device.key), h350.devices.map((device) => device.key));
@@ -265,10 +311,10 @@ test('the 350\'s setup moved to the 300 keeps its eight devices with their devic
   assert.deepEqual(errors(moved.document), []);
 
   // Back on the 350 nothing more is left, and the channels left on the way are not brought back.
-  const back = moveToModel(moved.document, H350);
+  const back = importAll(moved.document, H350);
 
   assert.deepEqual(back.left, []);
-  assert.deepEqual(without(back.document), without(h350, 'favourites'));
+  assert.deepEqual(carried(back.document), { ...carried(h350), favourites: undefined });
 
 });
 
@@ -279,36 +325,58 @@ test('the control: with four favourite channels the same setup is carried to the
   four.favourites[0]!.channels.pop();
 
   const source = recipe.open(four);
-  const moved = moveToModel(source, H300);
+  const moved = importAll(source, H300);
 
   assert.deepEqual(moved.left, []);
   assert.deepEqual(moved.document.favourites, [{ device: 'KPN', channels: ['1', '2', '3', '666'] }]);
-  assert.deepEqual(without(moved.document, 'model'), without(source, 'model'));
+  assert.deepEqual(carried(moved.document), carried(source));
   assert.deepEqual(errors(moved.document), []);
 
 });
 
-test('each of the seven setups moved to the 300 leaves what it leaves on the 350, but for the 350\'s own favourite channels', () => {
+test('each of the seven setups into an empty 300 asks what it asks on the 350, and with its first activity chosen leaves the same, but for the 350\'s own favourite channels', () => {
 
-  /** How many things each setup leaves on the 300, by kind. */
-  const expected: Readonly<Record<(typeof SETUPS)[number], Record<string, number>>> = {
-    // The screen of the one activity kept, the four activities past the one a 300 holds, and the look.
-    'one-test': { screen: 1, activity: 4, look: 1 },
-    'h650-test': { screen: 1, activity: 4, look: 1 },
+  /** How many activities taking part each setup has past the one a 300 holds. */
+  const past: Readonly<Record<(typeof SETUPS)[number], number>> = {
+    'one-test': 4,
+    'h650-test': 4,
     // The 600's setup holds four activities, so three are past the one.
-    'h600-five': { screen: 1, activity: 3, look: 1 },
-    'h700-test-bright': { screen: 1, activity: 4, look: 1 },
-    'h665-test': { screen: 1, activity: 4, look: 1 },
-    'h350-test': { favourites: 1 },
-    'touch-test': { key: 3, 'activity-part': 1, screen: 1, activity: 4 },
+    'h600-five': 3,
+    'h700-test-bright': 4,
+    'h665-test': 4,
+    'h350-test': 0,
+    'touch-test': 4,
   };
 
+  /** How many things each setup leaves on the 300 with its first activity alone chosen, by kind. */
+  const expected: Readonly<Record<(typeof SETUPS)[number], Record<string, number>>> = {
+    // The screen of the one activity, which a 300 has none of.
+    'one-test': { screen: 1 },
+    'h650-test': { screen: 1 },
+    'h600-five': { screen: 1 },
+    'h700-test-bright': { screen: 1 },
+    'h665-test': { screen: 1 },
+    'h350-test': { favourites: 1 },
+    'touch-test': { key: 3, 'activity-part': 1, screen: 1 },
+  };
+
+  assert.deepEqual(Object.keys(past), [...SETUPS]);
   assert.deepEqual(Object.keys(expected), [...SETUPS]);
 
   for (const name of SETUPS) {
-    const on300 = moveToModel(reference(name), H300);
-    const on350 = moveToModel(reference(name), H350);
 
+    const asked = importAll(reference(name), H300);
+    const over = asked.questions.flatMap((one) => (one.ask === 'fewer-activities' ? [one.over] : []));
+
+    assert.deepEqual(over, past[name] === 0 ? [] : [past[name]], name);
+    // The same questions as on the 350, but for the sentence, which names the model.
+    const unworded = (questions: readonly AdaptedQuestion[]): unknown[] => questions.map((one) => ({ ...one, message: undefined }));
+    assert.deepEqual(unworded(asked.questions), unworded(importAll(reference(name), H350).questions), `${name}: what is asked`);
+
+    const on300 = firstActivityOnly(reference(name), H300);
+    const on350 = firstActivityOnly(reference(name), H350);
+
+    assert.deepEqual(on300.questions, [], name);
     assert.deepEqual(kinds(on300.left), expected[name], name);
     assert.deepEqual(on300.document.model, H300, name);
     assert.equal(on300.document.activities.length, 1, `${name}: a 300 holds one activity`);
@@ -316,18 +384,19 @@ test('each of the seven setups moved to the 300 leaves what it leaves on the 350
     if (name === 'h350-test') {
       // The one setup that differs: nothing is left on its own model, and its channels on the 300.
       assert.deepEqual(on350.left, [], name);
-      assert.deepEqual(without(on300.document, 'model'), without(on350.document, 'model', 'favourites'), name);
+      assert.deepEqual(carried(on300.document), { ...carried(on350.document), favourites: undefined }, name);
       continue;
     }
 
     assert.deepEqual(things(on300.left), things(on350.left), `${name}: what is left`);
     assert.deepEqual(on300.ids, on350.ids, `${name}: which id became which`);
-    assert.deepEqual(without(on300.document, 'model'), without(on350.document, 'model'), `${name}: the document`);
+    assert.deepEqual(carried(on300.document), carried(on350.document), `${name}: the document`);
+
   }
 
 });
 
-test('a copy into an empty 300 document brings an activity\'s devices, leaves a fifth favourite channel, a screen and a second activity, and takes seven devices', () => {
+test('a copy into an empty 300 document brings an activity\'s devices, leaves a fifth favourite channel and a screen, asks of a second activity, and takes seven devices', () => {
 
   // The 350's TV kijken: its three devices under the target's ids, each on its device key, and KPN's five
   // favourite channels left, as the move leaves them.
@@ -354,16 +423,13 @@ test('a copy into an empty 300 document brings an activity\'s devices, leaves a 
   assert.deepEqual(one.document.devices.map((device) => device.name), ['LG TV', 'Denon', 'KPN']);
   assert.deepEqual(things(one.left), [{ left: 'screen', owner: { activity: 'a1' }, reason: 'not-on-this-model' }]);
 
-  // Two activities of the 650's setup: the first is held, the second is past the one a 300 holds, and the
-  // devices of both come, since a device is copied whether or not its activity is.
+  // Two activities of the 650's setup: the second is past the one a 300 holds, so the import asks for one fewer and
+  // changes nothing.
   const two = copyIntoDocument(reference('h650-test'), recipe.create(H300), { activities: ['a1', 'a2'] });
 
-  assert.deepEqual(two.document.activities.map((activity) => activity.name), ['TV kijken']);
-  assert.deepEqual(two.document.devices.map((device) => device.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi']);
-  assert.deepEqual(things(two.left), [
-    { left: 'screen', owner: { activity: 'a1' }, reason: 'not-on-this-model' },
-    { left: 'activity', activity: 'a2', reason: 'over-limit' },
-  ]);
+  assert.deepEqual(two.questions.map((one) => (one.ask === 'fewer-activities' ? [one.ask, one.over] : [one.ask])), [['fewer-activities', 1]]);
+  assert.deepEqual(two.document.activities, []);
+  assert.deepEqual(two.document.devices, []);
 
   // Seven devices and no activity: all seven are held, three more than Logitech's software gives a 300.
   const seven = copyIntoDocument(reference('h650-test'), recipe.create(H300), { devices: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'] });
@@ -392,7 +458,7 @@ test('a 300 or a 665 stated with another model\'s skin is refused, and so is the
   ];
 
   for (const model of refused) {
-    assert.throws(() => moveToModel(source, model), RecipeError, JSON.stringify(model));
+    assert.throws(() => importAll(source, model), RecipeError, JSON.stringify(model));
 
     // A copy's target is a document, and no document of such a model can be made to copy into.
     assert.throws(() => recipe.create(model), RecipeError, JSON.stringify(model));
@@ -401,8 +467,8 @@ test('a 300 or a 665 stated with another model\'s skin is refused, and so is the
   assert.equal(JSON.stringify(source), given, 'a refused move leaves the source as it was');
 
   // By name alone each is the model the library knows it as, and takes a move.
-  assert.deepEqual(moveToModel(source, { name: 'Harmony 665' }).document.model, { name: 'Harmony 665' });
-  assert.deepEqual(moveToModel(source, { name: 'Harmony 300' }).document.model, { name: 'Harmony 300' });
+  assert.deepEqual(importAll(source, { name: 'Harmony 665' }).document.model, { name: 'Harmony 665' });
+  assert.deepEqual(importAll(source, { name: 'Harmony 300' }).document.model, { name: 'Harmony 300' });
 
 });
 
@@ -410,17 +476,17 @@ test('a 300 or a 665 stated with another model\'s skin is refused, and so is the
 // Builds
 // ---------------------------------------------------------------------------------------------------
 
-test('a setup moved to the 665, a copy into it, the 350\'s setup moved to the 300 and a copy into it each build', slow(), () => {
+test('a setup imported into the 665, a copy into it, the 350\'s setup imported into the 300 and a copy into it each build', slow(), () => {
 
   const four = written('h350-test') as { favourites: { channels: string[] }[] };
 
   four.favourites[0]!.channels.pop();
 
   const documents = [
-    moveToModel(reference('h650-test'), H665).document,
+    importAll(reference('h650-test'), H665).document,
     copyIntoDocument(reference('one-test'), recipe.create(H665), { activities: ['a1', 'a2'] }).document,
-    moveToModel(reference('h350-test'), H300).document,
-    moveToModel(recipe.open(four), H300).document,
+    importAll(reference('h350-test'), H300).document,
+    importAll(recipe.open(four), H300).document,
     copyIntoDocument(reference('h350-test'), recipe.create(H300), { activities: ['a1'] }).document,
   ];
 

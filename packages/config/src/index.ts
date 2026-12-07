@@ -197,15 +197,16 @@ export type {
   TakeoverVariable,
 } from './recipe/takeover.ts';
 export { finishTakeover } from './recipe/takenover.ts';
-// A setup moved to another model, or devices and activities copied from one document into another, each adapted to
-// what the target holds, with what was left out or carried otherwise as data an application words itself.
-export { copyIntoDocument, moveToModel } from './recipe/adapt.ts';
+// Devices and activities imported from one document into another, empty or not, each adapted to what the target
+// holds, with what was left out and what only the person can settle as data an application words itself.
+export { copyIntoDocument } from './recipe/adapt.ts';
 export type {
   Adapted,
   AdaptedActivityPart,
   AdaptedDevicePart,
   AdaptedIds,
   AdaptedLeft,
+  AdaptedQuestion,
   AdaptedWhy,
   CopyChoice,
 } from './recipe/adapt.ts';

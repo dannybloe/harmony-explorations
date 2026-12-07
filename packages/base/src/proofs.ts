@@ -1167,6 +1167,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#7-november-2026-the-first-whole-configuration-unit-bs-own-restarted"],
   },
   {
+    requirement: 60, models: "every",
+    test: "packages/config/test/recipe/adapt.test.ts",
+    title: "the 650's setup imported into an empty One is the One's, and back again nothing is left",
+    bench: [],
+  },
+  {
     requirement: 61, models: ["harmony-one"],
     test: "packages/config/test/families/fromrecipe.test.ts",
     title: "an empty recipe gives each compiled family's own empty configuration, byte for byte",

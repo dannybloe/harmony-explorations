@@ -829,7 +829,7 @@ function buttonsDiffering(
  * **A device or an activity whose part refuses is left out with what uses it**, the rest taken over: the whole is tried
  * first, and where it refuses each device alone and then each activity with the devices kept, so one item the
  * conversion cannot state costs that item. Refused as a whole: a choice of another model than the Harmony Touch, which
- * a document moved afterwards takes, `moveToModel`.
+ * importing the document into one of that model afterwards takes, `copyIntoDocument`.
  */
 export function finishTouchTakeover(
   takeover: Takeover,
@@ -848,7 +848,7 @@ export function finishTouchTakeover(
 
   if (takeover.documents === undefined) throw new ComposeRefusal('the takeover holds no documents to finish from');
   if (choices.model.name !== HARMONY_TOUCH_MODEL) {
-    throw new ComposeRefusal(`a Harmony Touch's documents are taken over as a document for the ${HARMONY_TOUCH_MODEL}, not the ${choices.model.name}: move the document after, moveToModel`);
+    throw new ComposeRefusal(`a Harmony Touch's documents are taken over as a document for the ${HARMONY_TOUCH_MODEL}, not the ${choices.model.name}: import the document into one of that model after, copyIntoDocument`);
   }
 
   const documents = documentsOf(takeover.documents);

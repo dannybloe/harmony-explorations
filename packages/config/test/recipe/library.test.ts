@@ -278,6 +278,27 @@ test('a foreign device that notes nothing is found on the shelf by its content, 
 
 });
 
+test('a device\'s version is its entry\'s: the same device elsewhere and under another name has it, a code more does not', () => {
+
+  const { entry } = lgOnShelf();
+  const document = oneTest();
+  const lg = idOf(document, 'LG TV');
+
+  // The version an entry made of the device would have, which the shelf's own entry has.
+  assert.equal(library.deviceVersion(document, lg), entry.version);
+
+  // A name is not content: renamed, the device keeps its version.
+  const renamed = recipe.setDevice(document, lg, { name: 'Television' }).document;
+  assert.equal(library.deviceVersion(renamed, lg), entry.version);
+
+  // The control: taught one more code, the device is another version, and every other device of the document is too.
+  const taught = recipe.setDeviceCommand(document, lg, 'Ambilight', { code: LEARNED }).document;
+  assert.notEqual(library.deviceVersion(taught, lg), entry.version);
+  const others = document.devices.filter((one) => one.id !== lg).map((one) => library.deviceVersion(document, one.id!));
+  assert.ok(!others.includes(entry.version));
+
+});
+
 // ---------------------------------------------------------------------------------------------------
 // Origins
 // ---------------------------------------------------------------------------------------------------

@@ -253,6 +253,20 @@ interface Comparison {
 
 Uses [`library.Difference`](#librarydifference).
 
+### `library.deviceVersion`
+
+```ts
+function deviceVersion(document: Recipe, device: DeviceId): string | undefined
+```
+
+**The version a device of a document would have as an entry of the shelf**: the fingerprint of its content, as an
+entry's version is written, with no layout, or undefined for a device carrying no definition, which has no content
+to hold against another. Two devices of the same version are the same device, whatever they are named and wherever
+each was placed in its document, so an application, or an import into another document, recognises the same device
+arriving from elsewhere as the shelf does, [`onShelf`](#libraryonshelf).
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid).
+
 ### `library.Difference`
 
 ```ts

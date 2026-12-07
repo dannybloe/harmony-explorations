@@ -1079,7 +1079,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R60 Import chosen devices and activities from one setup into another, empty or not and of any model, adapted to the target's limits, with what does not fit given back for the person to settle.
 
-* **Every remote**, open, waiting on the FHSDK: The import is built through the toolkit's own changes and gives back what the target cannot hold, but it still settles three things itself where the person should: the first ones kept over a limit, a device of the same catalogue entry taken as the one already there, and a name already used numbered; and moving a whole setup to another model is a function of its own rather than the import of everything into an empty setup.
+* **Every remote**, proven by `packages/config/test/recipe/adapt.test.ts`, "the 650's setup imported into an empty One is the One's, and back again nothing is left".
 
 ### R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 

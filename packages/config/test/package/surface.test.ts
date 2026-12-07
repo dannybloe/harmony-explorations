@@ -32,7 +32,7 @@ const VALUES = [
   'deviceListRows', 'deviceModeMaps', 'deviceOfRecord', 'devices', 'encodePng', 'familyKind', 'familyOfModel',
   'fetchDevice', 'findDevices', 'finishTakeover', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
   'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'library', 'localTimestamp', 'longPressVersions', 'manufacturersOfIndex', 'matchRecord',
-  'metadataArchive', 'modelName', 'modelsOfIndex', 'moveToModel', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
+  'metadataArchive', 'modelName', 'modelsOfIndex', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
   'pointPowerKeysAtLongPress', 'powerOnDelays', 'pulsesOfFrame', 'pulsesOfStatedCode', 'rasterPng', 'readPng', 'readPronto', 'readRecipe',
   'recipe', 'recipeTarget', 'renderPage', 'renderPages', 'renderVariants', 'saveEdits', 'screenEntryLook', 'setPageListEntry', 'setParameter',
   'setPowerOnDelay', 'setTimerDuration', 'skipIntroductionTour', 'statedCode', 'statedProtocol', 'summary',
@@ -42,7 +42,7 @@ const VALUES = [
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
   'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'ActivityTypeName', 'Adapted', 'AdaptedActivityPart',
-  'AdaptedDevicePart', 'AdaptedIds', 'AdaptedLeft', 'AdaptedWhy', 'AnyFamily',
+  'AdaptedDevicePart', 'AdaptedIds', 'AdaptedLeft', 'AdaptedQuestion', 'AdaptedWhy', 'AnyFamily',
   'ArchiveManifest', 'ArchiveProtocol', 'BenchModelKey', 'BuildSources', 'Built', 'CarriedDevice', 'CatalogueCommand', 'CatalogueDevice', 'CatalogueManufacturer',
   'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'CutName', 'CutNamePlace', 'Device', 'DeviceCache', 'DeviceChannelTuning',
   'DeviceDelays', 'DeviceDriving', 'DeviceInput', 'DeviceInputs', 'DeviceListRow', 'DeviceModeMap', 'DevicePower',
@@ -103,7 +103,7 @@ const RECIPE_TYPES = [
 
 /** A person's device library, `library` on the main entry: the names that exist at run time. */
 const LIBRARY_VALUES = [
-  'SOURCE_NAME', 'atSource', 'behind', 'check', 'codeOrigins', 'compare', 'copyOnto', 'duplicate', 'fromCatalogue', 'notOnShelf',
+  'SOURCE_NAME', 'atSource', 'behind', 'check', 'codeOrigins', 'compare', 'copyOnto', 'deviceVersion', 'duplicate', 'fromCatalogue', 'notOnShelf',
   'onShelf', 'open', 'putOnShelf', 'rename', 'replace', 'replacing', 'shelfSource', 'takeFromSource',
 ];
 
