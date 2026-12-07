@@ -1077,9 +1077,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, open, waiting on the remote itself: There is no backup of an Elite to put back, and nothing is written to the bench set.
 * **Harmony Hub**, open, waiting on the remote itself: There is no backup of a hub to put back, and nothing is written to the bench hub.
 
-### R60 Move a setup to another remote or model, or copy devices and activities from one setup into another, adapted to the target's limits.
+### R60 Import chosen devices and activities from one setup into another, empty or not and of any model, adapted to the target's limits, with what does not fit given back for the person to settle.
 
-* **Every remote**, proven by `packages/config/test/recipe/adapt.test.ts`, "the 650's setup moved to the One is the One's but for each model's own, and back again nothing more is left".
+* **Every remote**, open, waiting on the FHSDK: The import is built through the toolkit's own changes and gives back what the target cannot hold, but it still settles three things itself where the person should: the first ones kept over a limit, a device of the same catalogue entry taken as the one already there, and a name already used numbered; and moving a whole setup to another model is a function of its own rather than the import of everything into an empty setup.
 
 ### R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 

@@ -27,7 +27,7 @@
  * subjects, the FHSDK as a whole and what an application builds on, are about the FHSDK rather than any bench remote
  * and carry one status for every model. So do seven requirements listed under other subjects, each an ability that
  * works on a recipe or the catalogue and reaches no remote: finding a device, R9, renaming a device or an activity,
- * R12 and R25, Pronto Hex, R20, identifying a device from taught codes, R57, moving a setup between models, R60, and
+ * R12 and R25, Pronto Hex, R20, identifying a device from taught codes, R57, importing devices and activities from one setup into another, R60, and
  * the report about a remote this project does not support, R68.
  *
  * **Why renaming is no remote's.** An application never changes a configuration in place: it changes a recipe, hands
@@ -252,7 +252,7 @@ const GROUPS: readonly {
     requirements: [
       [58, SHOWN, 'Back up a remote whole and keep it on the computer.'],
       [59, SHOWN, 'Put a backup back on the same remote.'],
-      [60, TESTED, 'Move a setup to another remote or model, or copy devices and activities from one setup into another, adapted to the target\'s limits.', 'whole'],
+      [60, TESTED, 'Import chosen devices and activities from one setup into another, empty or not and of any model, adapted to the target\'s limits, with what does not fit given back for the person to settle.', 'whole'],
       [61, SHOWN, 'Clear a remote\'s setup so it starts fresh, by writing an empty configuration, never through the firmware\'s own reset.'],
     ],
   },
@@ -1435,11 +1435,12 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
 
 /**
  * The written statuses of the requirements about the FHSDK as a whole, one each and shared by every model, for those
- * no proof makes met; R9, R12, R20, R25, R60, R73, R74, R80, R81, R82 and R96 are proven, so they are not here. Each waits on the FHSDK itself, since no
+ * no proof makes met; R9, R12, R20, R25, R73, R74, R80, R81, R82 and R96 are proven, so they are not here. Each waits on the FHSDK itself, since no
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
+  60: open(SHARED, 'The import is built through the toolkit\'s own changes and gives back what the target cannot hold, but it still settles three things itself where the person should: the first ones kept over a limit, a device of the same catalogue entry taken as the one already there, and a name already used numbered; and moving a whole setup to another model is a function of its own rather than the import of everything into an empty setup.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),
   76: open(SHARED, 'Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch, whose families state their maps, and in a device\'s own map on the Harmony 300 and 350, where a device added goes on the first free device key and a device key the remote lacks is refused at the change, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Favourite channels are set on the Harmony 300, 350 and Touch, whose builds read them, and not built on the others; an activity\'s icon is set on every model, built on the Harmony One and Touch and left out with a note on the Harmony 650, 300 and 350, which have no place for one; still not built on any model: the look of the screens; an activity\'s activity key is set on the Harmony 600, 650, 665 and 700, refused on a model with none and not built where no family reads its keys. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels and no display. Removing the device an activity shows the favourites of takes them and the activity\'s mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.'),

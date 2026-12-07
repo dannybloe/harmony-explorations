@@ -32,8 +32,8 @@ builds and writes it in one go. So an ability that only changes what a recipe sa
 same for every model and has one status for all of them; what is a model's is what its family builds from the recipe
 and what the remote then does. The requirements of two subjects are the FHSDK's as a whole, how it is delivered and
 what an application builds on, and so are seven listed under other subjects: finding a device, R9; renaming a device
-or an activity, R12 and R25; Pronto Hex, R20; identifying a device from taught codes, R57; moving a setup between
-models, R60; and the report about a remote this project does not support, R68. They are on no remote's checklist.
+or an activity, R12 and R25; Pronto Hex, R20; identifying a device from taught codes, R57; importing devices and
+activities from one setup into another, R60; and the report about a remote this project does not support, R68. They are on no remote's checklist.
 Removing a device or an activity, R13 and R26, is the same kind of ability and stays a model's only because the
 Harmony Touch has it proven on a unit, on the documents it is given; everywhere else it waits on the shared function.
 
@@ -117,7 +117,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 | Harmony Elite | 62 | 60 | 1 | 1 |
 | Harmony Hub | 55 | 52 | 2 | 1 |
 
-The 18 requirements of the FHSDK as a whole carry one status each, for every remote: R9 proven, R12 proven, R20 proven, R25 proven, R57 open, R60 proven, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 proven, R96 proven.
+The 18 requirements of the FHSDK as a whole carry one status each, for every remote: R9 proven, R12 proven, R20 proven, R25 proven, R57 open, R60 open, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 proven, R96 proven.
 
 ## The requirements
 
@@ -210,7 +210,7 @@ The 18 requirements of the FHSDK as a whole carry one status each, for every rem
 
 * **R58** Back up a remote whole and keep it on the computer.
 * **R59** Put a backup back on the same remote.
-* **R60** Move a setup to another remote or model, or copy devices and activities from one setup into another, adapted to the target's limits.
+* **R60** Import chosen devices and activities from one setup into another, empty or not and of any model, adapted to the target's limits, with what does not fit given back for the person to settle.
 * **R61** Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 
 ### Status and identity

@@ -317,8 +317,11 @@ R47 to R53. The remote's own settings rather than its devices and activities; Lo
 
 R58 to R61. A backup of a whole remote is kept and put back; the rest is open.
 
-- [ ] 10.1 Move a setup to another remote or model, or copy devices and activities from one setup into another, adapted to the target's limits; a function on the recipe, with no remote in it (R60): `moveToModel` and `copyIntoDocument`, built through the toolkit's own changes so every limit is one the SDK states, each thing left reported with the toolkit's reason; the 650's test setup moved to the One and back builds on both
-  - [ ] 10.1.1 Left: a device is carried as its record since the toolkit's add refuses a definition with no recorded source, which every reference device is; the plain rules taken where a choice was open (the first ones kept over a count, the same catalogue entry is the same device, a name clash numbered) are in `adapt.ts`'s comments to overrule
+- [ ] 10.1 Import chosen devices and activities from one document into another, empty or not and of any model, adapted to the target's limits; one function on the recipe, with no remote in it (R60), built through the toolkit's own changes; moving a whole setup to another model is the import of everything into an empty document
+  - [ ] 10.1.1 A device is copied whole: its definition with where it came from, its own and learned commands, its labels, keys and timing, and the library entry and version it was copied from; it is never looked up in the catalogue again, since refreshing an entry is the library's own route
+  - [ ] 10.1.2 The chosen activities are rebuilt around the copied devices through the toolkit's changes, and a table from the source's ids to the target's is given back so an application follows its selection across
+  - [ ] 10.1.3 The import makes no choice of its own: what the target cannot hold comes back as a list with the toolkit's reason, and three of them are the person's to settle, given back to the import as their choice: a device already in the target with the same content (recognised as the library recognises it), a name already used, and more chosen than the target's limits leave room for after what it holds
+  - [ ] 10.1.4 The rules taken where a choice was open go (the first ones kept over a count, the same catalogue entry taken as the same device, a name clash numbered), and so does `moveToModel`; its test becomes the import of everything into an empty document of the other model, the 650's test setup to the One and back, and proves R60 again
 
 ## 11. Status reads
 

@@ -49,7 +49,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import '../../src/support/resources.node.ts';
 import {
@@ -192,9 +191,6 @@ test('a move gives ids afresh in the source\'s order, says which became which, a
 // ---------------------------------------------------------------------------------------------------
 
 test('the 650\'s setup moved to the One is the One\'s but for each model\'s own, and back again nothing more is left', () => {
-
-  // R60 is a requirement of the FHSDK as a whole: a move is a change of the document, judged by the toolkit's changes.
-  proves(60, 'every');
 
   const h650 = reference('h650-test');
   const one = reference('one-test');
