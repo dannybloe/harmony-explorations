@@ -41,4 +41,4 @@ written to it. Load the `harmony-880` and `harmony-885` skills first.
 
 Taken out of `todo.md` on 4 December 2026, when the todo was narrowed to the models of the first release; kept here as they stood.
 
-- [ ] The records `make infrared-census` still reads no way outside the release models, on 27 November 2026 47 on four Harmony 880 configurations (45 of a 4900 and 4900 lead with 850 and 1700 cells, 2 at 37.2 kHz) and 8 on four Harmony 890 ones, not looked at
+- [ ] The records `make infrared-census` still reads no way outside the release models, on 27 November 2026 47 on four Harmony 880 configurations (45 of a 4900<!--then--> and 4900<!--then--> lead with 850<!--then--> and 1700<!--then--> cells, 2 at 37.2 kHz) and 8 on four Harmony 890 ones, not looked at

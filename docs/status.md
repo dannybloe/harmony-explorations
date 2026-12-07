@@ -155,6 +155,28 @@ August 2026 and what they bought was a counterexample supply: they broke the ski
 corpus. Reach for them when a claim holds on every architecture, because a claim nothing can contradict
 is this project's recorded failure mode.
 
+## What the catalogue composer writes
+
+`make composecensus` runs the composer over every command of the infrared archive, a command counted as written when
+it composes for every device serving its code set. **The archive moves with every pull, so these are a measurement of
+a moment and carry no marker**; the todo files point here rather than quote them, `tests/project/test_todos.py`. Taken
+on 7 December 2026, over 2087266 commands in 54610 code sets, 259439 devices and 687 families:
+
+| | the rhythm table alone | the composer |
+|---|---|---|
+| commands written | 1692037 | 2082744 |
+| families refusing a command | 641 | 423 |
+| families writing nothing | 631 | 45 |
+| code sets writing nothing | 10137 | 73 |
+| devices writing every command | 183791 | 257226 |
+
+Why each of the 4522 refused commands is refused, by its first refusing device: 3396 because the device states a
+repeat count and a family on its code set states another, where Logitech's compiler does not always use the
+device's; 875 because the device states a count of 0, which no compile in the lab shows; 187 because the keycode
+reader declines the code; 64 because the rhythm table's block and the definition send a different number of frames
+at the device's count. 1337 commands write for some of their code set's devices and not all, and count as refused.
+The first two are what compiles on Logitech's service would settle, `todo/todo-logitech.md` G2.6.
+
 ## Where the work stands
 
 *Moved out of `CLAUDE.md` on 29 August 2026, where it was a second copy of this document's own subject.*

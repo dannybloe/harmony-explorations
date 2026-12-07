@@ -206,8 +206,12 @@ Say when that happened.
   with a `fact:` marker instead.
 * Grep the summaries yourself as well: every page of `reference/` (a model page, an architecture page
   and a format page can each have restated it), the "what is true instead" column of
-  `docs/superseded.md`, `README.md`, `CLAUDE.md`, `docs/status.md`, the `todo*.md` files,
-  `docs/test-notes/` and the skills. **`docs/plans/` is deliberately not on that list**: a plan is a
+  `docs/superseded.md`, `README.md`, `CLAUDE.md`, `docs/status.md`, `todo.md` **and every checklist in
+  `todo/`** (not `todo/done/`), `docs/test-notes/` and the skills. The checklists were missed once: the one of
+  Logitech's service went on quoting the composer's starting gap, 631 families writing nothing, after four findings
+  had made it 45, and was believed. A number in an open todo item now needs a `fact:` or a `then` marker,
+  `tests/project/test_todos.py`, run by the commit hook; a measurement that moves goes to `docs/status.md` with its
+  date and the todo points there. **`docs/plans/` is deliberately not on that list**: a plan is a
   record of what was decided at the time, so a dead claim inside one stays as written and the
   correction goes in the live document. A superseded phrase in a plan is not drift. Nor is the frozen
   archive. The table only catches the exact wording you thought to record.

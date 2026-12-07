@@ -133,6 +133,16 @@ case "$touched" in
 	;;
 esac
 
+# 6b. A measured number in an open todo item that nothing keeps current. On every commit, since it reads a dozen small
+#    files: a todo gains such a number in a commit that touches it, but the rule is cheap enough not to guess which. The
+#    live plan of record quoted the starting point of the composer's work as today's gap, 631 infrared families writing
+#    nothing where four findings had brought it to 45, and was believed (7 December 2026); the test's header has the rule.
+#    Against the working tree, like step 5.
+if command -v python3 >/dev/null 2>&1; then
+	PYTHONPATH=src:tests python3 -m unittest tests.project.test_todos >/dev/null 2>&1 ||
+		note "an open todo item quotes a number with no marker: run PYTHONPATH=src:tests python3 -m unittest tests.project.test_todos"
+fi
+
 # 7. The reasons a remote's open requirements are open, printed when its test notes change. A tick is a test's and
 #    cannot go out of date; the sentence beside an open requirement is written by hand, and bench work on a remote,
 #    which lands in its test notes, is what makes one untrue. Nothing can judge a sentence but a reader, so this

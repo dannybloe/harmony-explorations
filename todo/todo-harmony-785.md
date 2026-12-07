@@ -140,7 +140,7 @@ a real write, as on every unit. Load the `harmony-785` skill first.
 
 ### 3. Loose ends
 
-- [ ] What a log area entry is, one on unit A and 118 on unit B.
+- [ ] What a log area entry is, one on unit A and 118<!--then--> on unit B, as read.
 
 ### Parked from todo.md
 

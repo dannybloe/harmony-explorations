@@ -126,7 +126,7 @@ The open items of the compile track, `todo/done/todo-compile-885.md`, which is a
 - [ ] 2.6 A device's inputs, directly or by stepping through them
 - [ ] 2.7 Several devices composed at once into one configuration
 - [ ] 2.8 A device on a device list whose last page has room: a free cell on an existing page, on every copy of the list
-- [ ] 2.9 A device page's keys send what Logitech's do: on these remotes a code with no held part opens with the device's silence, 1375 of 1375 (`sidekeysdevice.test.ts`), and most page keys send that form, where a composed device's keys send the 50 ms form with a repeat; also its power command's own record beside the step's, where Logitech keeps one
+- [ ] 2.9 A device page's keys send what Logitech's do: on these remotes a code with no held part opens with the device's silence, 1375<!--then--> of 1375<!--then--> (`sidekeysdevice.test.ts`), and most page keys send that form, where a composed device's keys send the 50 ms form with a repeat; also its power command's own record beside the step's, where Logitech keeps one
 
 ### 3. Activities
 

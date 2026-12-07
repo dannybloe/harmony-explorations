@@ -476,7 +476,7 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
 
 ## 15. The Harmony Hub and the Harmony Elite
 
-Decision 40, R84 to R88. A track of its own beside chapters 2 to 6: it waits for the bench where they do not. Decision 36 stands until a step's own decision opens it: nothing is written to either unit.
+Decision 40, R84 to R88. **After the first release**, decided on 7 December 2026, and whether at all is open: the community has already built a replacement for the hub, with firmware of its own, so this family is not on the way to the release, and the Elite's and the Hub's lines in chapter 1 wait with it. Decision 36 stands until a step's own decision opens it: nothing is written to either unit.
 
 - [x] 15.1 A row and a checklist each in the requirements, and a line each in chapter 1
 - [ ] 15.2 Read a hub's setup over the local network, read only: [plan 016](docs/plans/016-the-hub-over-the-network.md) (R1, R84)
