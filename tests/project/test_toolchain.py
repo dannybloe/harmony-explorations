@@ -1949,8 +1949,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 251 with `work/excavation-8.0/`.
         # 253 with `work/myharmony/xap-fetched/` and `work/excavation-myharmony/`.
         # 254 with `work/bench-600-session/`.
-        self.assertEqual(len(rows), 254)
-        self.assertEqual(len(dict(rows)), 254, 'a duplicated path would make a query ambiguous')
+        # 255 with `work/firmware-install/`.
+        self.assertEqual(len(rows), 255)
+        self.assertEqual(len(dict(rows)), 255, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
