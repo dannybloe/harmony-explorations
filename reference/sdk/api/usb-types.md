@@ -366,3 +366,75 @@ interface WindowRetry {
 ```
 
 One window that had to be asked for again: where it starts, which retry this is, and why.
+
+### `WritePermission`
+
+```ts
+interface WritePermission {
+  /** The architecture of the connected remote, as the remote itself reports it. */
+  readonly architecture: number;
+  /** Length in bytes of the config being written, which bounds the region. */
+  readonly configLength: number;
+  /** A verified backup of this exact unit's original flash exists, kept by the caller. */
+  readonly originalDumpVerified: boolean;
+  /**
+   * What the config's wrapper states about the remote it was built for, exactly as it states it.
+   *
+   * The six fields are protocol, skin, flash, board, `SOFTWARETYPE` and `ARCHITECTURE`, section 87,
+   * and `compareIntendedVersion` is what compares them. An absent or empty field matches anything,
+   * per the format's own rule, so `{}` is legal and means the config claimed nothing: a container
+   * read off a remote has no wrapper and therefore no claim. A field this library cannot compare is
+   * a refusal rather than something skipped.
+   *
+   * **This was a boolean until 30 August 2026** and the note attached to it was about the six
+   * fields being four in an earlier reading. That was the right worry about the wrong thing: the
+   * risk was never that a caller would compare the wrong number of fields, it was that no caller
+   * compared any of them. Section 225.
+   */
+  readonly intendedVersion: StatedVersion;
+  /**
+   * The remote's own `GET_VERSION` reply, as it came off the wire.
+   *
+   * Both halves of the compatibility check come from here: the fields the config is compared
+   * against, and the architecture, which is cross checked against `architecture` above rather than
+   * taken on the caller's word. A caller that read a version block from one remote and an
+   * architecture from somewhere else is refused.
+   */
+  readonly versionBlock: Uint8Array;
+  /**
+   * The identity block read off the connected remote, as `readUnitIdentity` returned it.
+   *
+   * **This was `targetIsTheSpareRemote`, a boolean, until 30 August 2026**, section 226. Two Harmony
+   * Ones enumerate identically, so section 188 recorded the question as one the library could not
+   * answer, and every caller answered it `true`. It can be answered: the unit's own program memory
+   * holds a 64 byte identity block whose two GUIDs are what Logitech's own service takes as a
+   * serial. The decision was to identify a unit the way the vendor does rather than to invent a
+   * fingerprint, which was this project's own earlier proposal.
+   */
+  readonly identityBlock: Uint8Array;
+  /**
+   * The identity of the unit that **may** be written to, from wherever the caller keeps it.
+   *
+   * Not a table in this library, deliberately: a unit identifier is that unit's hardware identity, so this
+   * project's scripts keep it with their records of its own remotes and an application with its user's data, in
+   * the adoption record it took of a user's own remote, decision 47. Either the whole block or the 32 byte
+   * discriminator, since a stored copy is the shorter one.
+   */
+  readonly permittedUnit: Uint8Array;
+}
+```
+
+Everything that has to be true before a write is even considered.
+
+Deliberately not defaulted. A caller that has not thought about whether there is a verified
+backup of this exact unit's flash cannot construct one of these by accident, and the booleans that remain
+are facts about the world that no code here can check for itself.
+
+**One of them stopped being a boolean on 30 August 2026**, section 225. `intendedVersionMatches`
+asked the caller whether the config's `INTENDEDVERSION` matches the connected remote, over six
+fields, and the answer every caller gave was `true`. So the rail whose whole job is refusing a
+config built for a different remote was a comment. It takes the two **inputs** now, what the
+config states and what the remote reported, and performs the comparison itself, which is the only
+shape a caller cannot get wrong by being optimistic.
+
+Uses [`StatedVersion`](usb.md#statedversion).

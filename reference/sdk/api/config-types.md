@@ -1387,6 +1387,23 @@ One bit value's cell, `BitType` 0 for a clear bit and 1 for a set one.
 
 Uses [`Atom`](#atom).
 
+### `EzPhase`
+
+```ts
+interface EzPhase {
+  /**
+   * The phase's `<TYPE>`, which is what says where it goes: `Firmware_Main` for an application image,
+   * `Configuration_Static` for the configuration an arch 12 package carries before it, section 87.
+   */
+  readonly kind: string;
+  /** The phase's `<NAME>`, Logitech's description of the step, such as the version it upgrades to. */
+  readonly label: string;
+  readonly payload: Uint8Array;
+}
+```
+
+One `<PHASE>` of an EZUp file: a payload with its own destination, as the file types and names it.
+
 ### `FaceOrRefusal`
 
 ```ts
@@ -2914,6 +2931,35 @@ type OxaniumWeight = (typeof OXANIUM_WEIGHTS)[number];
 ```
 
 Uses [`OXANIUM_WEIGHTS`](#oxanium_weights).
+
+### `PackageRegion`
+
+```ts
+interface PackageRegion {
+  /** The member's name in the archive, `Region_2.EZUpgrade`. */
+  readonly name: string;
+  /**
+   * The file's phases, each with its type, its name and its payload. A file with no phase, an EZHex, is one phase
+   * of no type and no name holding its payload.
+   */
+  readonly phases: readonly EzPhase[];
+  readonly intended: readonly PackageVersion[];
+  readonly notIntended: readonly PackageVersion[];
+}
+```
+
+One region file of a package: its phases, and the remotes its header says it is and is not meant for.
+
+Uses [`EzPhase`](#ezphase), [`PackageVersion`](#packageversion).
+
+### `PackageVersion`
+
+```ts
+type PackageVersion = Readonly<Record<string, string>>;
+```
+
+One `<VERSION>` entry of an `<INTENDED>` or `<NOTINTENDED>` list, each field by its element name and the text it
+holds, as the file states it: `{ ARCHITECTURE: '14', SOFTWARETYPE: '0', SKIN: '72', FLASH: '0x14:0x1C' }`.
 
 ### `PowerStepSpelling`
 

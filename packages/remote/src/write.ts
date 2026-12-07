@@ -43,6 +43,22 @@ export type {
   UnitRecords,
 } from './writeconfig.ts';
 
+// Installing Logitech's own firmware on the bench's Harmony 600, 650 and 700 from a package, or bringing one in safe
+// mode back from the image it holds staged, decision 18.
+export {
+  FIRMWARE_INSTALL_UNITS,
+  FirmwareInstallRefusal,
+  installFirmware,
+  packageFits,
+} from './firmwareinstall.ts';
+export type {
+  FirmwareInstall,
+  FirmwareInstallResult,
+  FirmwareInstallUnitLabel,
+  FirmwareInstaller,
+  InstalledVersion,
+} from './firmwareinstall.ts';
+
 // Answering a Harmony Touch's sync: the whole run, the switches it checks first, and what a caller hands it.
 export {
   RECOVERY, SYNC_LINES, TOUCH_SYNC_UNITS, answerTouchSync, assertTouchSyncAllowed, prepareSet,

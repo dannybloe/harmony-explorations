@@ -1778,6 +1778,8 @@ Uses [`RecipeModel`](config.md#recipemodel).
 
 To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 
+Installing Logitech's own firmware on the bench's Harmony 600, 650 and 700 from a package, or bringing one in safe mode back from the image it holds staged, decision 18.
+
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
 ```ts
@@ -2189,6 +2191,158 @@ type ConfigWriteUnitLabel = keyof typeof CONFIG_WRITE_UNITS;
 A label of [`CONFIG_WRITE_UNITS`](#config_write_units), which a caller's table can be typed by so that the compiler holds it to the list.
 
 Uses [`CONFIG_WRITE_UNITS`](#config_write_units).
+
+### `FIRMWARE_INSTALL_UNITS`
+
+```ts
+const FIRMWARE_INSTALL_UNITS: readonly ['h600', 'h650', 'h700']
+```
+
+**The units an install may be pointed at**: the bench's Harmony 600, 650 and 700, decision 18 and the permissions of
+27 and 29 September 2026. The rails compare the remote's identity block with the record for the label, so this list
+is what keeps a label for any other unit out, the everyday Harmony One's among them. The Harmony 665 shares the
+platform; no package of Logitech's for it has been found, and it is not on the list.
+
+### `FirmwareInstall`
+
+```ts
+interface FirmwareInstall {
+  /** Which unit, by its record's name; any other is refused before anything is opened. */
+  readonly unit: string;
+  /** The unit's identity block as its record holds it, which the rails compare the remote's with. */
+  readonly permittedUnit: Uint8Array;
+  /**
+   * Logitech's package, the `.hfw` as the person has it. Absent, the remote is brought back from the image it holds
+   * staged, which it has to be in safe mode for, R71.
+   */
+  readonly firmwarePackage?: Uint8Array;
+  /** Opens the remote; called once before the install and again, until it answers, after its restart. */
+  readonly open: () => Promise<FirmwareInstaller>;
+  /**
+   * Keeps the staging region as it was found, 128 KiB read twice and identical, and resolves once it is kept. Called
+   * on a commit that stages, and awaited before the first erase; a rejection stops the install with nothing sent.
+   */
+  readonly keepBackup?: (region: Uint8Array) => Promise<void>;
+  /** The journal: every line the install reports, in order. */
+  readonly line: (text: string) => void;
+  /** Send what changes the remote. Absent or false, the install reads the remote, says what it would send and stops. */
+  readonly commit?: boolean;
+  /** How long the remote has to come back after its restart, in milliseconds; two minutes when absent. */
+  readonly returnWithin?: number;
+  /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
+  readonly wait?: (milliseconds: number) => Promise<void>;
+}
+```
+
+What an install is asked to do, and with what.
+
+Uses [`FirmwareInstaller`](#firmwareinstaller).
+
+### `FirmwareInstaller`
+
+```ts
+interface FirmwareInstaller {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it. */
+  readUnitIdentity(): Promise<Uint8Array>;
+  /** Bytes of external flash, as `HarmonyRemote.readFlash` gives them, at most 32 KiB at a time here. */
+  readFlash(address: number, count: number): Promise<Uint8Array>;
+  /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
+  readUpdateStatus(): Promise<number>;
+  /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
+  stageFirmware(p: Pick<WritePermission, 'permittedUnit'>, image: Uint8Array): Promise<void>;
+  /** `HarmonyRemote.requestFirmwareReinstall`, behind `assertReinstallAllowed`. */
+  requestFirmwareReinstall(p: Pick<WritePermission, 'permittedUnit'>): Promise<void>;
+  close(): Promise<void>;
+}
+```
+
+What an install needs of a remote: the reads that judge it and the library's two halves of the install.
+
+Uses [`WritePermission`](usb-types.md#writepermission).
+
+### `FirmwareInstallRefusal`
+
+```ts
+class FirmwareInstallRefusal extends Error {}
+```
+
+An install that stops before sending anything that changes the remote, with the reason in its message.
+
+### `FirmwareInstallResult`
+
+```ts
+interface FirmwareInstallResult {
+  /**
+   * `dry run`, nothing sent that changes the remote; `installed`, the remote came back and runs the image it was given
+   * or held staged; `not back`, it was told to install and did not answer within `returnWithin`.
+   */
+  readonly outcome: 'dry run' | 'installed' | 'not back';
+  readonly before: InstalledVersion;
+  readonly after?: InstalledVersion;
+  /** The application the remote was given, or for a recovery the one it held staged. */
+  readonly image: {
+    readonly version: string;
+    readonly size: number;
+  };
+}
+```
+
+What an install did.
+
+Uses [`InstalledVersion`](#installedversion).
+
+### `FirmwareInstallUnitLabel`
+
+```ts
+type FirmwareInstallUnitLabel = (typeof FIRMWARE_INSTALL_UNITS)[number];
+```
+
+Uses [`FIRMWARE_INSTALL_UNITS`](#firmware_install_units).
+
+### `InstalledVersion`
+
+```ts
+interface InstalledVersion {
+  readonly firmware: string;
+  readonly softwareType: number;
+  readonly skin: number;
+}
+```
+
+A remote's version as the install reports it, before and after.
+
+### `installFirmware`
+
+```ts
+async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstallResult>
+```
+
+**Install the firmware a package carries, or bring a remote in safe mode back from what it holds staged.** Read
+first, the same in a dry run and a commit: the remote's version, which has to be this platform's; its identity
+block, against the record; the image staged; and with a package, the package against the remote, [`packageFits`](#packagefits), and
+the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
+`stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
+again once it answers and its version read.
+
+Refused with [`FirmwareInstallRefusal`](#firmwareinstallrefusal) before anything that changes the remote is sent; a rail's refusal comes as
+the [`RailError`](usb.md#railerror) it throws, also before anything is sent.
+
+Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
+
+### `packageFits`
+
+```ts
+function packageFits(region: PackageRegion, remote: VersionReading): string | undefined
+```
+
+**Whether a package's application region is meant for the remote**: an entry of its intended list that matches,
+and no entry of its not intended list that does. Undefined when it fits, otherwise the reason.
+
+Compared are the architecture, the software type and the skin, each as the version block states it.
+
+Uses [`PackageRegion`](config-types.md#packageregion), [`VersionReading`](usb.md#versionreading).
 
 ### `RemoteDiffers`
 
