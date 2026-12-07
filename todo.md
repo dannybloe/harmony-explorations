@@ -327,9 +327,9 @@ R58 to R61. A backup of a whole remote is kept and put back; the rest is open.
 
 R62 to R67. What the remote tells the application about itself.
 
-- [ ] 11.1 `GET_VERSION` field 9's accessor, the one field of twelve with no reading; field 6 is read as the platform (R64)
+- [x] 11.1 `GET_VERSION` field 9, the one field of twelve that had no reading, now read and labelled, with no accessor of its own; field 6 is read as the platform (R64)
   - [x] 11.1.1 The reading, in `reference/usb-protocol/version-block.md`: on the Harmony 600, 650, 665 and 700 a compiled in zero on all six builds; on the Harmony One a read of the bus decoder's register at external `0x020024`, not flash, whose `0x16` is the stored programmable logic image's header version 1.6; the field's label is now `programmable logic version`
-  - [ ] 11.1.2 A named accessor on `VersionReading`, not added: that the decoder is the programmable logic is an inference from one unit and one image, and the type names no field that versions a part inside a remote
+  - [x] 11.1.2 A named accessor on `VersionReading`, not added: that the decoder is the programmable logic is an inference from one unit and one image, and the type names no field that versions a part inside a remote
 - [x] 11.2 Read the battery before writing to a remote and say when it is too low, with a threshold per model read in the firmware (R65)
   - [x] 11.2.1 The read has been sent to the Harmony 650, 2860 mV against 2.92 V on a meter (section 340), and to the spare Harmony One, 3951 mV against 3.99 V, the Harmony 600, 2635 mV against 2.69 V, and the Harmony 700, 2682 mV on two reads against 2.55 V with the cells out of the remote, a difference not looked into; the Harmony 525 refuses it
   - [x] 11.2.2 The judgement, built: every sync of a Harmony One, 600, 650, 665 or 700 reads the battery and reports it beside the outcome as fine, low, below cut off or unknown, never refusing; the thresholds per model are read in the firmware, the remote's own warning level from its compile's curve and the cut off where the remote sleeps itself (R65)
