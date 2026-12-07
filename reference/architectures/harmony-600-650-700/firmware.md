@@ -38,6 +38,7 @@ Read on each build named. Where a build is missing it is not read.
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
 | update status byte, `WRITE_MISC` selector 6 | 650 0.4, 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
+| safe mode's `WRITE_MISC` selector chain: cases 1, 2, 5, 6, 7, 8, 10 and 11, where selector `0x0A` starts nothing, [installing firmware](#how-logitechs-client-installs-a-package) | the 700's 2.3 safe mode image, the chain at `0x0396C` | [^r-safe-misc] |
 | the restart command, `WRITE_MISC` selector `0x0A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF4` queued, [usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration) | 600 and 650 0.2 and 700 2.5 at `0x0C3AC`, 650 0.4, 665 0.5 and 700 2.8 at `0x0C448` | [^s97], [^r-restart-arm] |
 | the learn session, [usb.md](usb.md#learning-a-code): the capture from `0x09010` to `0x094A4`, `0x70`'s handler at `0x0C21C`, the state 5 chain at `0x0C538`, the stop's executor at `0x0CA62`, the session's loop at `0x150EC` and the report arm at `0x154DC` | 600 and 650 0.2, byte for byte; 650 0.4, 665 0.5, 700 2.5 and 2.8, the same instructions with their data moved, at the addresses of [usb.md](usb.md#the-same-session-on-every-build-read) | [^t-learn] |
 | `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
@@ -203,6 +204,50 @@ state the same request starts from[^s295].
 
 The rails and the named doors are in [usb.md](usb.md) and `packages/usb/src/rails.ts`.
 
+### How Logitech's client installs a package
+
+**A package is a ZIP of three files**: `Data.xml`, `Region_2.EZUpgrade`, the application, and
+`Region_3.EZHex`, the embedded configuration, 7115 bytes. `Data.xml` lists the two regions in the order they
+are written, region 3 first and region 2 second, and marks region 2 alone for a restart. Logitech's 0.4
+package for the Harmony 650 and 2.8 package for the Harmony 700 have that shape, each naming its own skin, 72
+and 66[^r-packages].
+
+**The client checks one thing against the remote: the skin.** MyHarmony refuses a package whose `Data.xml`
+does not list the remote's skin, and compares nothing else[^r-client-skin-only]:
+
+* **The flash part is never compared for this family.** `Data.xml` states an architecture and a flash part,
+  and region 2's own header states `INTENDED` and `NOTINTENDED` lists with architecture, software type, skin
+  and flash; the client reads none of them. A template can demand a flash part of its own, and the one these
+  models share, skin 66's, demands none[^r-client-skin-only].
+* **The two statements of the flash part disagree, in both packages**: region 2's header says `0x14:0x1C`,
+  for software types 4 and 0, and `Data.xml` says `0x15:0x1C`[^r-packages]. Every unit read reports
+  `15:1C`, [memory](memory.md)[^s295], and the 2.8 build's own table of flash parts accepts it[^s108]; a Harmony
+  700 reporting it took the 2.8 image[^s297]. So the header's flash field is not a limit any install observes.
+* **The package is chosen by skin too.** MyHarmony asks for the newest firmware of the remote's skin and offers
+  none at all to skins 72 and 75, the Harmony 650 and the Harmony 665,
+  [the version list](../../logitech/update-service.md#myharmonys-own-version-list).
+
+**Both regions are written on every install, each through the whole firmware template**, skin 66's, which
+the Harmony 600, 650, 665 and 700 share[^r-client-remotes-f]:
+
+| region | what it is | written at | restart after |
+|---|---|---|---|
+| 3 | the embedded configuration, the status screen library [memory](memory.md) describes | external `0x020000` | no |
+| 2 | the application, for safe mode to install | external `0x000000` | yes |
+
+The template names the other regions' addresses too, the bootloader at internal `0xFE` `+0x0000`, safe mode at
+`0xFE` `+0x1000`, the user configuration at `0x030000` and the log area at `0x1E0000`, and neither package
+writes them[^r-client-skin-only]. The requests for one region, in order, are in
+[usb.md](usb.md#logitechs-firmware-install-in-order). What a region write leaves behind: region 3 ends with the
+update status byte at 2 and no restart, region 2 sets it to 0 again before its erase, and only region 2's
+restart lets safe mode install.
+
+**The client runs the same template on a remote in safe mode as on one running its application.** On the
+Harmony 700's 2.3 safe mode image `WRITE_MISC`'s selector chain gives `0x0A` an arm that does nothing but what
+every arm does, so the template's start upgrade request starts no entry there; `0x06` is the status byte and
+`0x07` writes a byte of data memory, as in the application[^r-safe-misc]. What answer that arm sends, and the
+safe mode image's escape, are not read[^unchecked].
+
 ## Saving the firmware as a file
 
 **The application to save is the copy in the processor's own flash**, internal page `0xFE` `+0x9000` running
@@ -231,6 +276,12 @@ application, so a saved copy is checked whole the same way before it is kept as 
 * Safe mode entry by keys on any remote of this architecture: the bootloader compares two key codes,
   `0x14` and `0x2C`[^s87], which is a reading and has not been tried[^unchecked].
 * The 0.4 package's validator and clock routines[^unchecked].
+* Logitech's firmware template sent to a remote: no install of a package by Logitech's client has been
+  observed, so the order of regions and requests above is the client's and the template's, and what the
+  remote answers to the escape's `0x01` and the start upgrade request in safe mode, or does with a region 3
+  written while its application runs, is not measured[^unchecked].
+* The safe mode images of the Harmony 600, 650 and 665 for `WRITE_MISC`'s selector chain and the
+  escape[^unchecked].
 
 ## The USB stack inside the firmware
 
@@ -395,3 +446,8 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^r-battery-sleep]: Read in the firmware. The low battery sleep clears the screen light's state and runs its routine, then the second light's, turns off the timer 1, `PORTB` change and INT2 interrupts, and ends in `SLEEP` and `RESET`: at `0x1940E` on the Harmony 600's and 650's 0.2, lights through `0x11394` and `0x11654`, `SLEEP` and `RESET` at `0x1943C` and `0x1943E`; at `0x1A824` on the 650's 0.4 and `0x1A9D4` on the 665's 0.5, lights through `0x132E6` and `0x135B6`, `SLEEP` and `RESET` at `0x1A852` and `0x1A854` and at `0x1AA02` and `0x1AA04`; at `0x1AB56` on the 700's 2.8, lights through `0x0FE48` and `0x10118`, `SLEEP` and `RESET` at `0x1AB84` and `0x1AB86`.
 [^r-battery-trim]: Measured on a unit. The processor's page `0xFF` read off a Harmony 600 and a Harmony 650 once each, off a Harmony 665 twice and off a Harmony 700 six times, equal each time, the four bytes at `0x01F580`: `00 04 05 E2` on the 600 and the 650, `00 04 1E 1E` on the 665 and `00 04 55 98` on the 700.
 [^t-harmony665-wiring]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/harmony665.test.ts)
+[^s108]: Read in the firmware. [Section 108](../../../docs/findings.md#s108)
+[^r-packages]: Stated by Logitech. Logitech's 0.4 package for the Harmony 650 and 2.8 package for the Harmony 700, each a ZIP of `Data.xml`, `Region_2.EZUpgrade` and `Region_3.EZHex`: `Data.xml`'s `Intended` block gives skin 72 and 66 respectively, architecture 14 and flash `0x15:0x1C`, and its `ORDER` lists region 3 and then region 2, region 2 alone with `RESET` true; region 2's header gives `INTENDED` entries for architecture 14, software types 4 and 0, the package's skin and flash `0x14:0x1C`, and `NOTINTENDED` entries for architectures 2, 3 and 6 to 11 and for software types 3 and 1 on architectures 12 and 14; `Region_3.EZHex` is 7115 bytes of container with no header.
+[^r-client-skin-only]: Stated by Logitech, in their client. MyHarmony's driver: the rom manager, which for a firmware package of this kind refuses one whose `Data.xml` skin list lacks the unit's skin and otherwise builds one script per order element from the named template; the package reader, which takes from `Data.xml` the skins and, per order element, its name, region, version and restart flag; the upgrade file reader, which takes the data and nothing else from region 2, its `INTENDED` and `NOTINTENDED` accessors having no caller; the dependency manager, which stores the region's version and never uses it; the remote description, which compares a template's model id with the unit's, and its flash id and flash maker only where the template states them; and skin 66's firmware upgrade template, which states model 66 and architecture 14, no flash part, and the six region addresses.
+[^r-client-remotes-f]: Stated by Logitech, in their client. MyHarmony's driver configuration resource, its list of remotes, whose entry of model 66 names skins 66, 69, 71, 72, 73, 74 and 75 and gives them one set of templates, the firmware upgrade template among them; the unit's model id is looked up from its skin in that list, and the template manager gives a unit the templates of its model.
+[^r-safe-misc]: Read in the firmware. The Harmony 700's 2.3 safe mode image, in internal page `0xFE`: `WRITE_MISC`'s parse at `0x0392A` reads five bytes into `0xD09`, `0xD0B`, `0xD0A`, `0xD0D` and `0xD0C`, and the chain on `0xD09` from `0x0396C` sends `0x0B` to `0x039FE`, `0x0A` to `0x039F6`, `0x08` to `0x039EE`, `0x05` to `0x039DE`, `0x07` to `0x039CA`, which writes `0xD0D` to the data address `0xD0B:0xD0A` through `FSR0`, `0x06` to `0x039B6` and `0x02` to `0x0399A`, and `0x01` to `0x03992`; the arms at `0x039F6`, `0x039FE` and `0x039EE` set `0xD02` to 1 and branch out, which every arm does.

@@ -73,8 +73,16 @@ install: nothing writes the processor's flash from the host.
    `0x020000`, then the reinstall; it took a 700 from 2.5 to 2.8[^s297], under this project's rule that
    only Logitech's own image is staged[^d18]. The way back to 2.5 is the same route[^s298].
 
-Logitech's own sequence for skin 66 is the same five steps, `firmwareupgrade.xml`[^s297b]. The limit on what
-an install copies is the architecture's, [its firmware.md](../../architectures/harmony-600-650-700/firmware.md).
+Logitech's own sequence for skin 66, `firmwareupgrade.xml`, sets the status byte, erases, writes, sets it to 2
+and restarts as the second route does[^s297b], and wraps it in more: it opens with the escape's `0x01` and a
+start upgrade request, and runs once for the package's embedded configuration at `0x020000` before it runs for
+the application, [the order of requests](../../architectures/harmony-600-650-700/usb.md#logitechs-firmware-install-in-order).
+The only check it makes against the remote is the skin, so the 2.8 package's two statements of a flash part
+are never compared,
+[how the client installs](../../architectures/harmony-600-650-700/firmware.md#how-logitechs-client-installs-a-package).
+This said Logitech's sequence is the same five steps<!--superseded--> until the template was read whole. The
+limit on what an install copies is the architecture's,
+[its firmware.md](../../architectures/harmony-600-650-700/firmware.md).
 
 ## Not checked
 

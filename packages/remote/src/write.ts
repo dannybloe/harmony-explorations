@@ -43,13 +43,12 @@ export type {
   UnitRecords,
 } from './writeconfig.ts';
 
-// Installing Logitech's own firmware on the bench's Harmony 600, 650 and 700 from a package, or bringing one in safe
-// mode back from the image it holds staged, decision 18.
+// Installing Logitech's own firmware on a Harmony 600, 650 or 700 from a package, or bringing one in safe mode back
+// from the image it holds staged.
 export {
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
   installFirmware,
-  packageFits,
 } from './firmwareinstall.ts';
 export type {
   FirmwareInstall,

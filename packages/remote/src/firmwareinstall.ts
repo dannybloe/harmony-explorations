@@ -19,7 +19,7 @@
  *
  * * **the package read and judged before anything is opened**: its application image found by its type and checked
  *   whole by its own checksum, within what the safe mode image copies; and once the remote has said what it is,
- *   held to the remotes the package names, `packageFits`;
+ *   held to the remote the package names, by its skin, `packageFits`;
  * * **the staging region read twice, identical, and handed to the caller before anything is erased**, `keepBackup`,
  *   awaited, so the way back exists before the erase that needs it; the bench script took a lab file for that and
  *   compared it, which an application has no lab to supply;
@@ -27,6 +27,11 @@
  *   result says which firmware the remote runs afterwards and in which mode;
  * * a dry run unless `commit` is given, which opens and reads the remote and says what would be sent, and a journal,
  *   `line`, which is required, as the configuration write's is.
+ *
+ * **Only the application region is written.** Logitech's client also writes a package's third region, the embedded
+ * configuration with the remote's status screens, at `0x020000`, before the application; the rails keep that address
+ * out of reach, so it stays as the remote holds it. Whether a Harmony 650 taken
+ * from 0.2 to 0.4 needs the 0.4 package's is not checked.
  *
  * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650 and 700, by its record's name
  * and the identity block the record holds, which the rails compare with the remote's own. A user's own remote is not
@@ -36,7 +41,6 @@
  * @privateRemarks
  * R70 and R71; decision 18.
  */
-import type { WritePermission } from '@freeharmony-sdk/usb/rails';
 import { REINSTALL_MAX_IMAGE, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage, type FirmwareImageCheck } from '@freeharmony-sdk/usb/internal';
 import {
@@ -54,10 +58,13 @@ import {
 } from '@freeharmony-sdk/config/internal';
 
 /**
- * **The units an install may be pointed at**: the bench's Harmony 600, 650 and 700, decision 18 and the permissions of
- * 27 and 29 September 2026. The rails compare the remote's identity block with the record for the label, so this list
- * is what keeps a label for any other unit out, the everyday Harmony One's among them. The Harmony 665 shares the
- * platform; no package of Logitech's for it has been found, and it is not on the list.
+ * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650 and 700. The rails compare
+ * the remote's identity block with the record for the label, so this list is what keeps a label for any other unit
+ * out. The Harmony 665 shares the platform; no package of Logitech's for it has been found, and it is not on the list.
+ *
+ * @privateRemarks
+ * The bench's three units of this platform, decision 18 and the permissions of 27 and 29 September 2026; the everyday
+ * Harmony One's label is among those it keeps out.
  */
 export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h700'] as const;
 
@@ -77,9 +84,9 @@ export interface FirmwareInstaller {
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
   /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
-  stageFirmware(p: Pick<WritePermission, 'permittedUnit'>, image: Uint8Array): Promise<void>;
+  stageFirmware(p: { readonly permittedUnit: Uint8Array }, image: Uint8Array): Promise<void>;
   /** `HarmonyRemote.requestFirmwareReinstall`, behind `assertReinstallAllowed`. */
-  requestFirmwareReinstall(p: Pick<WritePermission, 'permittedUnit'>): Promise<void>;
+  requestFirmwareReinstall(p: { readonly permittedUnit: Uint8Array }): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -91,7 +98,7 @@ export interface FirmwareInstall {
   readonly permittedUnit: Uint8Array;
   /**
    * Logitech's package, the `.hfw` as the person has it. Absent, the remote is brought back from the image it holds
-   * staged, which it has to be in safe mode for, R71.
+   * staged, which it has to be in safe mode for.
    */
   readonly firmwarePackage?: Uint8Array;
   /** Opens the remote; called once before the install and again, until it answers, after its restart. */
@@ -198,7 +205,19 @@ function entryMatches(entry: PackageVersion, remote: VersionReading): boolean {
  * **Whether a package's application region is meant for the remote**: an entry of its intended list that matches,
  * and no entry of its not intended list that does. Undefined when it fits, otherwise the reason.
  *
- * Compared are the architecture, the software type and the skin, each as the version block states it.
+ * **The skin is what decides**, and it is the one thing Logitech's client compares: it refuses a package whose
+ * `Data.xml` does not list the remote's skin, and reads neither list in the region's header. That skin is the one the
+ * header's intended list names, on the Harmony 650's 0.4, the 700's 2.8 and the One's 3.4 alike, so it is taken from
+ * the header and `Data.xml`, which carries the account fields of whoever downloaded the package, stays unread. The
+ * architecture and the software type are compared as well, which the client does not do and every remote of this
+ * platform passes in its application and in safe mode. **The flash part is not compared**: the header states
+ * `0x14:0x1C`, every unit read reports `15:1C`, and the client compares none for this platform, so comparing it would
+ * refuse both of Logitech's packages on every remote they were built for. Without this check nothing stops an image
+ * for another model: the rails judge the unit, the mode and the image, and the 650's image staged on a 700 passes
+ * all three.
+ *
+ * @privateRemarks
+ * `reference/architectures/harmony-600-650-700/firmware.md`, "How Logitech's client installs a package".
  */
 export function packageFits(region: PackageRegion, remote: VersionReading): string | undefined {
 

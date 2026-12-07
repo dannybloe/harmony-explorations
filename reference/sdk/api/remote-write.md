@@ -1778,7 +1778,7 @@ Uses [`RecipeModel`](config.md#recipemodel).
 
 To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 
-Installing Logitech's own firmware on the bench's Harmony 600, 650 and 700 from a package, or bringing one in safe mode back from the image it holds staged, decision 18.
+Installing Logitech's own firmware on a Harmony 600, 650 or 700 from a package, or bringing one in safe mode back from the image it holds staged.
 
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
@@ -2198,10 +2198,9 @@ Uses [`CONFIG_WRITE_UNITS`](#config_write_units).
 const FIRMWARE_INSTALL_UNITS: readonly ['h600', 'h650', 'h700']
 ```
 
-**The units an install may be pointed at**: the bench's Harmony 600, 650 and 700, decision 18 and the permissions of
-27 and 29 September 2026. The rails compare the remote's identity block with the record for the label, so this list
-is what keeps a label for any other unit out, the everyday Harmony One's among them. The Harmony 665 shares the
-platform; no package of Logitech's for it has been found, and it is not on the list.
+**The units an install may be pointed at**, by their records' names, a Harmony 600, 650 and 700. The rails compare
+the remote's identity block with the record for the label, so this list is what keeps a label for any other unit
+out. The Harmony 665 shares the platform; no package of Logitech's for it has been found, and it is not on the list.
 
 ### `FirmwareInstall`
 
@@ -2213,7 +2212,7 @@ interface FirmwareInstall {
   readonly permittedUnit: Uint8Array;
   /**
    * Logitech's package, the `.hfw` as the person has it. Absent, the remote is brought back from the image it holds
-   * staged, which it has to be in safe mode for, R71.
+   * staged, which it has to be in safe mode for.
    */
   readonly firmwarePackage?: Uint8Array;
   /** Opens the remote; called once before the install and again, until it answers, after its restart. */
@@ -2251,16 +2250,14 @@ interface FirmwareInstaller {
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
   /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
-  stageFirmware(p: Pick<WritePermission, 'permittedUnit'>, image: Uint8Array): Promise<void>;
+  stageFirmware(p: { readonly permittedUnit: Uint8Array }, image: Uint8Array): Promise<void>;
   /** `HarmonyRemote.requestFirmwareReinstall`, behind `assertReinstallAllowed`. */
-  requestFirmwareReinstall(p: Pick<WritePermission, 'permittedUnit'>): Promise<void>;
+  requestFirmwareReinstall(p: { readonly permittedUnit: Uint8Array }): Promise<void>;
   close(): Promise<void>;
 }
 ```
 
 What an install needs of a remote: the reads that judge it and the library's two halves of the install.
-
-Uses [`WritePermission`](usb-types.md#writepermission).
 
 ### `FirmwareInstallRefusal`
 
@@ -2321,7 +2318,7 @@ async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstal
 
 **Install the firmware a package carries, or bring a remote in safe mode back from what it holds staged.** Read
 first, the same in a dry run and a commit: the remote's version, which has to be this platform's; its identity
-block, against the record; the image staged; and with a package, the package against the remote, [`packageFits`](#packagefits), and
+block, against the record; the image staged; and with a package, the package against the remote, `packageFits`, and
 the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
 `stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
 again once it answers and its version read.
@@ -2330,19 +2327,6 @@ Refused with [`FirmwareInstallRefusal`](#firmwareinstallrefusal) before anything
 the [`RailError`](usb.md#railerror) it throws, also before anything is sent.
 
 Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
-
-### `packageFits`
-
-```ts
-function packageFits(region: PackageRegion, remote: VersionReading): string | undefined
-```
-
-**Whether a package's application region is meant for the remote**: an entry of its intended list that matches,
-and no entry of its not intended list that does. Undefined when it fits, otherwise the reason.
-
-Compared are the architecture, the software type and the skin, each as the version block states it.
-
-Uses [`PackageRegion`](config-types.md#packageregion), [`VersionReading`](usb.md#versionreading).
 
 ### `RemoteDiffers`
 

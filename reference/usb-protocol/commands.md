@@ -634,7 +634,8 @@ reads it[^s298].
 
 So `A3 06 00 02` means the same to the running application as to the safe mode image, which is what
 Logitech's firmware template for skin 66 assumes: it sends `A3 06 00 02`, reads it back with `B2 06 00`
-expecting `C2 06 02`, and restarts the remote with the escape's `0x02`[^s295c]. The safe mode image's
+expecting `C2 06 02`, and restarts the remote with the escape's `0x02`[^s295c]; the whole template, region by
+region, is [the architecture's usb page](../architectures/harmony-600-650-700/usb.md#logitechs-firmware-install-in-order). The safe mode image's
 install routine at `0x02B90` then copies the application staged at external `0x000000` into internal
 `0x9000`, clamped to `0x15C00` bytes, and stores 0 back[^s295]. `updateStatusWriteRequest` and
 `updateStatusReadRequest` in `packages/usb` build those bytes, and `requestFirmwareReinstall` sends them
@@ -924,10 +925,14 @@ read[^unchecked]. With the nibble recomputed, the two requests go out as `A3 0A 
 
 **Which template a remote gets is Logitech's service's choice.** The service lists the templates for a
 remote's model; the client uses its own bundled copy of a listed template unless the service lists a
-higher version of it, and downloads every other one from the service[^r-client-templates]. It bundles
-configuration write templates for skins 54, 66 and 68 and for skins from 78 up, and none for skins 67, 69,
-71, 72, 73 or 74[^r-client-templates], so that the Harmony 600 and 650 are written with the Harmony 700's
-two requests is an inference from the 700's and the 510's templates and not read[^unchecked].
+higher version of it, and downloads every other one from the service[^r-client-templates]. **The list is
+kept per model and not per skin**: the client's list of remotes gives skins 66, 69 and 71 to 75 one model,
+66, so the Harmony 600, 650, 665 and 700 are all written with skin 66's templates, the configuration
+template's two requests and the firmware template's sequence,
+[their usb page](../architectures/harmony-600-650-700/usb.md#logitechs-firmware-install-in-order)[^r-client-model-66].
+This said that the Harmony 600 and 650 are written with the Harmony 700's two requests was an inference and
+not read, because no file of the client is named for skins 69 or 71 to 74<!--superseded-->, until the
+list of remotes was read.
 
 ## Not checked
 
@@ -937,8 +942,10 @@ two requests is an inference from the 700's and the 510's templates and not read
 * What three bytes the internal case `0x05` parses[^unchecked].
 * Whether the USB hardware can drop a streamed report[^unchecked].
 * The escape on the Harmony 525, and its WRITE_MISC beyond selector `0x0A`[^unchecked].
-* Logitech's write templates for the Harmony 600 and 650, which their client takes from the service and
-  does not carry, [above](#logitechs-write-for-the-harmony-700-and-the-harmony-510)[^unchecked].
+* Whether Logitech's service lists a higher version of skin 66's templates than the client's own copy,
+  which would replace it, [above](#logitechs-write-for-the-harmony-700-and-the-harmony-510)[^unchecked].
+  This listed Logitech's write templates for the Harmony 600 and 650 as taken from the service and not
+  carried<!--superseded-->, until the client's list of remotes was read.
 
 [^s19]: Read in the firmware. [Section 19](../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../tests/usb_protocol/test_usb_firmware.py)
@@ -1014,3 +1021,4 @@ two requests is an inference from the 700's and the 510's templates and not read
 [^t-learn]: Read in the firmware. [The test](../../packages/usb/test/write/learn.test.ts)
 [^t-battery]: Read in the firmware. [The test](../../packages/remote/test/read/battery.test.ts)
 [^r-client-battery]: Stated by Logitech, in their client. MyHarmony's decompiled source holds no battery code, only interface strings; the classic client's battery reader sends this read for the Harmony One alone, throws on every other architecture, and nothing in its source calls it.
+[^r-client-model-66]: Stated by Logitech, in their client. MyHarmony's driver configuration resource, its list of remotes, whose entry of model 66 on product id `0xC122` names skins 66, 69, 71, 72, 73, 74 and 75 and the templates identify, connectivity, firmware upgrade, learning and user configuration; the configuration reader maps each listed skin to its model, the unit's model id is looked up from its skin, and the template manager gives a unit the templates of its model, attaching the bundled skin 66 files to model 66. Harmony Desktop's copy of the list gives model 66 the same seven skins.

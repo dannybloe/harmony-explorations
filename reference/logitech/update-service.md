@@ -108,6 +108,13 @@ skins[^x-versiondb]:
 | skin 97, the Ultimate Hub | 97 | 0.1 |
 | Harmony 350 | 104 | 1.4.0 |
 
+**The client picks the entry by the remote's skin alone, and skips two skins.** It takes the list's entry
+whose skin is the remote's, and for skins 72 and 75, the Harmony 650 and the Harmony 665, it logs that it
+skips the firmware upgrade and goes on as if no firmware were offered, whatever the list names for them. So
+on this route MyHarmony never installs firmware on a Harmony 650 or 665, not even one in safe
+mode[^r-client-skip-72-75]. What it does with a package it does install is
+[the architecture's firmware page](../architectures/harmony-600-650-700/firmware.md#how-logitechs-client-installs-a-package).
+
 **The images it names are not served**: the list answers, as do other files on that server, and the
 firmware images it points at answer 404[^unchecked]. For the Harmony 600 the list names 0.3, a version
 newer than the 0.2 [its firmware page](../remotes/harmony-600/firmware.md) describes.
@@ -130,3 +137,4 @@ skins 67 and 68 left out and a regional skin the list does not name given no ans
 [^unchecked]: Not checked.
 [^t-newest-firmware]: Stated by Logitech. [The test](../../packages/base/test/models.test.ts)
 [^s196b]: Stated by Logitech, in their client. [Section 196](../../docs/findings.md#s196)
+[^r-client-skip-72-75]: Stated by Logitech, in their client. MyHarmony's firmware retriever, `WebFirmwareRetriever`: on the version list's answer it picks the first `Model` whose `ModelSkin` equals the remote's skin and builds the download address from its `DownloadUrl` and the asset path, and where the skin is 72 or 75 it logs "Skip Firmware upgrade" and hands back no firmware; the update manager, `RemoteUpdateManager`, downloads on that route only when it was handed a firmware whose version differs from the remote's, and otherwise goes on to the sync.

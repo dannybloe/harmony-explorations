@@ -16,6 +16,11 @@ Two builds exist for the 650, both in
 
 **Logitech's software update service does not serve this model**: it answers 404 for skin 72, so the
 0.4 package is the only published image[^s295c].
+**MyHarmony skips firmware for skin 72 altogether**, so it installs nothing on a 650, not even one in safe
+mode, [the version list](../../logitech/update-service.md#myharmonys-own-version-list). How Logitech's client
+installs a package where it does is the architecture's,
+[how the client installs](../../architectures/harmony-600-650-700/firmware.md#how-logitechs-client-installs-a-package);
+the 0.4 package states the same two flash parts the 700's does, and the client compares neither.
 
 ## The 650's 0.2 is not the 600's 0.2
 

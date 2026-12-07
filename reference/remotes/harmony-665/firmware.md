@@ -13,7 +13,8 @@ The program a Harmony 665 runs. How the images are laid out and installed is the
 **0.2 is what the forum table in `MODELS_BY_SKIN` names for skin 75**, in the generated table in
 [the README](README.md), so a remote runs a later build than that table lists.[^t-harmony-665] MyHarmony's own
 version list names 0.5 for skin 75, with a download address naming 0.4,
-[the update service page](../../logitech/update-service.md#myharmonys-own-version-list).
+[the update service page](../../logitech/update-service.md#myharmonys-own-version-list). MyHarmony skips
+firmware for skin 75 altogether, so it installs nothing on a 665, [the same page](../../logitech/update-service.md#myharmonys-own-version-list).
 
 ## What a configuration write needs from 0.5
 

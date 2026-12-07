@@ -136,7 +136,9 @@ settings, the favourites and the content of an upgrade, and a failed download of
 application error numbered for that piece[^r-touch-content].
 
 **There is no recovery job in the sync.** A remote in safe mode is taken through the same firmware step,
-which is the one case where a remote that is not behind is updated anyway[^r-firmware]. The hidden recovery
+which is the one case where a remote that is not behind is updated anyway[^r-firmware]; the Harmony 650 and
+665 are the exception, since the client offers their skins no firmware at all,
+[the version list](update-service.md#myharmonys-own-version-list). The hidden recovery
 tool is a separate screen, [the recovery tool that names
 it](update-service.md#the-recovery-tool-that-names-it).
 

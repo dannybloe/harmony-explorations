@@ -177,6 +177,8 @@ settings read `0x13 0xB2`, and nothing else in the family**, because keying on t
 **Logitech's template for the Harmony 700 opens its write with this request**, carrying entry point 5,
 start update, and waits for its acknowledgement before the next step,
 [the write in order](../../usb-protocol/commands.md#logitechs-write-for-the-harmony-700-and-the-harmony-510)[^r-client-write-66-68].
+Logitech's firmware template for the same remotes opens each region's write with entry point 9, start upgrade,
+[below](#logitechs-firmware-install-in-order)[^r-client-firmware-66].
 On a Harmony 650 the screen changes to the sync screen while Logitech's software writes,
 [its display](../../remotes/harmony-650/display.md#what-the-screen-shows); that the change comes from this
 request is an inference, since this request on its own is not measured on a unit[^unchecked]. The client does
@@ -233,6 +235,40 @@ The six builds hold the same routine, so it is one reading six times over and no
 The Harmony 525's platform is different on exactly this point: there a type of 2 or 3 makes the remote re-check
 its configurations before it starts the entry,
 [its usb page](../harmony-5xx/usb.md#write_misc-selector-0x0a-queues-an-entry-of-the-configuration).
+
+### Logitech's firmware install, in order
+
+**Logitech's client installs a firmware package one region at a time, and sends each region the whole of skin
+66's firmware template**, the one template the Harmony 600, 650, 665 and 700 share; which regions a package
+holds, and the one check the client makes against the remote, are
+[the firmware page](firmware.md#how-logitechs-client-installs-a-package)[^r-client-firmware-66]. For one region,
+each request waiting for the answer the template checks:
+
+| step | request | answer checked |
+|---|---|---|
+| 1, reset the USB side | the escape's `0x01`, `E0 01` | none |
+| 2, start upgrade | `WRITE_MISC` selector `0x0A`, entry point 9, `A3 0A 09` | `F0 A0` |
+| 3, status byte to 0 | `WRITE_MISC` selector 6, `A3 06 00 00`; then `B2 06 00` | `F0 A0`; `C2 06 00` |
+| 4, erase | `ERASE_FLASH` per 64 KiB block, from the block holding the region's address while below its address plus the region's length | a first byte of high nibble `F`, then `D0` |
+| 5, write | per chunk of 400 data packets, the last chunk the rest: `WRITE_FLASH` with the address and the chunk's size, the data packets, the done packet `F1 30` | a first byte of high nibble `F`, then `30` |
+| 6, status byte to 2 | `A3 06 00 02`; then `B2 06 00` | `F0 A0`; `C2 06 02` |
+| 7, restart, only for a region marked for one | the escape's `0x02`, `E0 02`, then up to 30 seconds for the remote to leave the bus, after which it is identified again | none |
+
+So a package of the two regions Logitech's packages hold goes out as steps 1 to 6 for region 3 at
+`0x020000`, one block erased, and then steps 1 to 7 for region 2 at `0x000000`, two blocks erased for the 0.4
+and 2.8 applications, 75392 and 76672 bytes, [the builds](firmware.md#builds)[^r-client-firmware-66][^s30][^s297]. **What it leaves out**: there is no cache drop
+and no read back of the flash written, and nothing reaches the user configuration at `0x030000`, which the
+template names and neither package read writes[^r-client-firmware-66]. With 63 byte packets a chunk is
+25200 bytes, eight times the 3150 this library's configuration writer sends; the remote's buffer holds one
+packet either way,
+[the data path](../../usb-protocol/commands.md#write_flashs-data-path)[^r-client-firmware-66][^s175].
+
+**What the remote makes of steps 1 and 2.** In the application the escape's `0x01` clears the command state
+and is not a reset, and entry point 9 starts the leading list's entry 9, which in every compile read enters a
+blank screen, [the leading list](compiler.md#the-firmwares-own-wiring-on-arch-14)[^r-learn-escape][^r-band-b0][^s286].
+In the Harmony 700's 2.3 safe mode image selector `0x0A` starts nothing,
+[the firmware page](firmware.md#how-logitechs-client-installs-a-package); the 600's, 650's and 665's safe mode
+images, and the escape in any of them, are not read[^unchecked].
 
 ### Learning a code
 
@@ -428,3 +464,7 @@ once[^r-client-learn-66][^t-learn].
 [^r-700-settings-clear]: Measured on a unit. A Harmony 700 on 2.8 with a power on delay saved through its delay fixing menu: the settings store read, four records of `0xFF` appended by the write for the slot, the store read back equal to the store predicted from the write on every byte, the remote's own lookup answering `0xFF` for the four settings, and a fresh read showing no saved delay.
 [^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
 [^r-client-battery]: Stated by Logitech, in their client. MyHarmony's decompiled source holds no battery code, only interface strings; the classic client's battery reader sends this read for the Harmony One alone, throws on every other architecture, and nothing in its source calls it.
+[^s175]: Read in the firmware. [Section 175](../../../docs/findings.md#s175)
+[^s30]: Read in the firmware. [Section 30](../../../docs/findings.md#s30)
+[^s297]: Measured on a unit. [Section 297](../../../docs/findings.md#s297)
+[^r-client-firmware-66]: Stated by Logitech, in their client. MyHarmony's driver: skin 66's firmware upgrade template, model 66 and architecture 14, nine command builders in order, reset USB `E0 01` with no answer, start config `A3 0A 09` checking `F0 A0`, the status byte written 0 and read back, the erase walking the block list `32,65536;1,14548992;128,1024` from the region's address to its address plus the file's length, the write in chunks of 400 packets of the report length less one with a done packet `F1 30`, the status byte written 2 and read back, and the restart `E0 02` conditioned on the order element's restart flag with a 30000 millisecond timeout and a wait for the reboot; no magic header for any region. Its script runner, which builds every command builder of the template for each order element of the package in turn, cuts a repeat's last chunk to what is left, and on a wait for reboot inserts the identify template once the remote has left the bus.
