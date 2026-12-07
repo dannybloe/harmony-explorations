@@ -338,7 +338,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 src/container/, the container and its sections, read and
                                 encoded (gspm with clock and slots, ezhex, sections, tables,
                                 valuemap, actions, queue, memo, modezero, ourrecord, emit,
-                                coverage, summary, metadata);
+                                coverage, summary, metadata, and firmwarepackage, Logitech's
+                                firmware package read into its regions for an install);
                                 src/inventory/, what a configuration is for, as an application
                                 reads it (inventory, which re-exports its parts statevariables,
                                 instructions, compilerorder, activities, devices, keys and power,

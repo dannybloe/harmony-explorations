@@ -14,6 +14,7 @@ export * as bytes from './support/bytes.ts';
 // The container: its header, pointers, base slots and clock, Logitech's EzHex file, and the trailer checksum.
 export * from './container/gspm.ts';
 export * from './container/ezhex.ts';
+export * from './container/firmwarepackage.ts';
 export * from './edit/growth.ts';
 export * from './edit/relocate.ts';
 // The sections: value maps, state tables, modes, the tagged lists, the tables, and the action lists.

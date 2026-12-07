@@ -1,11 +1,9 @@
 /**
  * Logitech's config file wrappers: EZHex, and EZUp's hex encoded variant.
  *
- * A port of the config-reading half of `src/harmony/ezfile.py`. The `.hfw` half is deliberately
- * left behind: an `.hfw` is a ZIP of firmware regions, which is a research concern, and the
- * application never opens one. Porting it would mean either a ZIP dependency or a hand written
- * inflate, to read files that only ever get looked at once, by hand, in the lab. `ezfile.py`
- * keeps that job.
+ * A port of `src/harmony/ezfile.py`. A firmware package, the `.hfw` that is a ZIP of these files, is
+ * read by `firmwarepackage.ts` beside this, since an application installs one (R70); the inflate it
+ * needs is the codec's own, `support/deflate.ts`, so no dependency came with it.
  *
  * `.EZHex`
  *     XML header followed by the payload as **raw bytes**, not hex. A config EZHex declares its
@@ -24,8 +22,9 @@
  * `.EZUpgrade` / `.EZUp`
  *     XML with the payload hex encoded across many `<DATA>` elements, grouped into a `<PHASE>`
  *     per destination. Some EZHex files use that form too, so both are handled by sniffing
- *     rather than by extension. Reading the phases apart is a research concern and stays in
- *     `src/harmony/ezfile.py`; the application only ever meets single payload config files.
+ *     rather than by extension. `readPhases` reads the phases apart, each with its own type and
+ *     name, which is what a firmware package needs; `decodePayload` refuses a file of several,
+ *     since one payload glued across destinations names no place to write it.
  */
 import { bytesOf, indexOf } from '../support/bytes.ts';
 import { FAMILIES } from './gspm.ts';
@@ -277,14 +276,12 @@ export function decodePayload(blob: Uint8Array, name = '<blob>'): Region {
   if (chunks.length > 0) {
     // Every `<DATA>` in the file, glued into one payload. An EZUp groups them into `<PHASE>`
     // elements, each with its own destination, so gluing across a phase boundary produces one
-    // buffer out of several destinations and reports it as a single payload. Reading the phases
-    // apart stays in `src/harmony/ezfile.py`, per the module docstring, so this refuses rather
-    // than answers. Nothing exercises either arm: no file in the lab holds a `<DATA>` element at
-    // all, which is why the gluing survived.
+    // buffer out of several destinations and reports it as a single payload. So this refuses a
+    // file of several, and `readPhases` is the reader for one.
     const phases = [...text.matchAll(PHASE_ELEMENT)].length;
     if (phases > 1) {
       throw new EzFileError(
-        `${name}: ${phases} phases, each with its own destination: read them apart in Python`);
+        `${name}: ${phases} phases, each with its own destination: read them apart with readPhases`);
     }
     return { name, payload: unhex(chunks.join(''), name), encoding: 'hex-data-elements' };
   }
@@ -297,6 +294,44 @@ export function decodePayload(blob: Uint8Array, name = '<blob>'): Region {
     payload: ez.payload,
     encoding: ez.structuralSplit === undefined ? 'bare-container' : 'raw-after-header',
   };
+}
+
+/** One `<PHASE>` of an EZUp file: a payload with its own destination, as the file types and names it. */
+export interface EzPhase {
+  /**
+   * The phase's `<TYPE>`, which is what says where it goes: `Firmware_Main` for an application image,
+   * `Configuration_Static` for the configuration an arch 12 package carries before it, section 87.
+   */
+  readonly kind: string;
+  /** The phase's `<NAME>`, Logitech's description of the step, such as the version it upgrades to. */
+  readonly label: string;
+  readonly payload: Uint8Array;
+}
+
+const PHASE_BODY = /<PHASE>([\s\S]*?)<\/PHASE>/g;
+const TYPE_ELEMENT = /<TYPE>([^<]*)<\/TYPE>/;
+const NAME_ELEMENT = /<NAME>([^<]*)<\/NAME>/;
+
+/**
+ * Every `<PHASE>` of an EZUp file, in order, each with its hex payload decoded: the `<DATA>`
+ * elements inside it glued in document order. Empty for a file with no phase, which is every EZHex.
+ */
+export function readPhases(blob: Uint8Array, name = '<blob>'): EzPhase[] {
+
+  const text = latin1(blob);
+
+  return [...text.matchAll(PHASE_BODY)].map((match) => {
+
+    const body = match[1] as string;
+    const chunks = [...body.matchAll(DATA_ELEMENT)].map((m) => m[1] as string);
+
+    return {
+      kind: TYPE_ELEMENT.exec(body)?.[1] ?? '',
+      label: NAME_ELEMENT.exec(body)?.[1] ?? '',
+      payload: unhex(chunks.join(''), name),
+    };
+  });
+
 }
 
 /**
