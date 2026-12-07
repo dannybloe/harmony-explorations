@@ -1,0 +1,34 @@
+{
+  "name": "Harmony 600, a device made of codes it learned",
+  "summary": "Session C: Old TV, a device the catalogue does not know, made of the three Mutes the 600 learned, pressed in its device mode.",
+  "description": "On the bench Harmony 600 holding lab work/bench-600-session/h600-session-c.json, session C: session B with Old TV added, Acme X1, a television with one power code that toggles, made by the toolkit of the three codes the 600 learned at the bench in the test 'Harmony 600 learning three Mutes as learn steps': its PowerToggle the KPN box's Mute, its Mute the LG TV's Mute and its VolumeUp the Denon's Mute, so each sounds as a code the monitor can tell apart. Read out of the build made of the Harmony 650's learns of the same three keys, h600-session-c-standin.inspect.txt, and to be read again out of C's own build before the run. Predicted: the list under Devices shows Old TV on its second page; in Old TV's device mode Mute sends the LG TV's Mute, 20DF906F, Volume Up sends the Denon's Mute, 2A4C0284E86E, and the screen holds one entry, Power Toggle, which sends the KPN's Mute, a 56 kHz code of 35 flashes and pauses that no reader names. Channel Up sends nothing, since Old TV has no such command. Back to the list and the KPN: Channel Up sends the KPN's ChannelUp as before, four frames, the control that the rest of the configuration is unchanged. No activity holds Old TV, so no start sends any of its codes. The monitor judges nothing; the run file is read for the codes.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Centre key under Devices, right arrow, Old TV"
+    },
+    {
+      "instruction": "Mute"
+    },
+    {
+      "instruction": "Volume Up"
+    },
+    {
+      "instruction": "Power Toggle"
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Back, KPN"
+    },
+    {
+      "instruction": "Channel Up"
+    },
+    {
+      "instruction": "Back, Activities"
+    }
+  ]
+}
