@@ -2161,9 +2161,14 @@ IMAGES = {
     'h600_tilt_on_document': 'work/chapter9-bench/h600-chapter9-b.json',
     'h700_tilt_off_document': 'work/chapter9-bench/h700-chapter9-a.json',
     'h700_tilt_on_document': 'work/chapter9-bench/h700-chapter9-b.json',
-    # A dry run of a sync on the Harmony 600 through its adoption record, the first sync to report the battery from a
-    # unit. Read by `packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts`.
+    # A dry run of a sync through each unit's adoption record, the syncs that reported the battery from a unit: the
+    # Harmony 600, 650, 665 and 700 and the spare Harmony One, each journal beside the document the unit last took. Read
+    # by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`.
     'h600_battery_dry_run_journal': 'work/chapter9-bench/h600-chapter9-b.json.sync-2026-12-07T115252299Z.log',
+    'h700_battery_dry_run_journal': 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-07T120459664Z.log',
+    'h650_battery_dry_run_journal': 'work/chapter7-bench/h650-chapter7-tuned.json.sync-2026-12-07T121307614Z.log',
+    'h665_battery_dry_run_journal': 'work/tuned-bench/h665-tuned.json.sync-2026-12-07T121638386Z.log',
+    'one_spare_battery_dry_run_journal': 'work/help-one/one-test-help.json.sync-2026-12-07T121806763Z.log',
 }
 
 _cache = {}

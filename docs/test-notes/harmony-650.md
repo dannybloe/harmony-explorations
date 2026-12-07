@@ -1261,3 +1261,11 @@ hold on a tap, each as the document states it. The unit holds this configuration
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to
 look for what is next on it.
+
+## The battery reported by a sync, 7 December 2026
+
+A dry run through the adoption record, `write-config.ts --document ../lab/work/chapter7-bench/h650-chapter7-tuned.json --adopted h650 --fast` without
+`--commit`, the unit on the cable holding that document's build. It read the identity, the version, the battery and
+the configuration's header and wrote nothing. **The battery answered 2755 mV, judged fine**: low at or below 2200 mV by
+the curve the configuration holds, cut off below 1900 mV on 0.2; the multimeter had shown 2.92 V on its cells before, when the read answered 2860, so the cells have run down since or the two differ; no meter was put on them at this run. The journal is beside the document, the
+lab's `h650_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.

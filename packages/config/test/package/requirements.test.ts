@@ -160,14 +160,13 @@ const model = (key: string): BenchModel => BENCH_MODELS.find((one) => one.key ==
 test('a checklist ticks what is proven, says what an open one waits on, marks what is unknown, leaves out the impossible and the FHSDK\'s own', () => {
   const text = checklist(model('harmony-one'), PROOFS, undefined);
   const lines = text.split('\n');
-  // R1 is proven on the One, R65 open, R40 unknown, R29 impossible: the One has no activity keys.
+  // R1 is proven on the One, R46 open, R40 unknown, R29 impossible: the One has no activity keys.
   assert.ok(lines.includes('- [x] R1 Read the configuration off the remote, whole and checked.'));
   // An open one says whose work is missing: R19, a command's own code, which no build of the One reads, waits on the
-  // FHSDK alone, R69, the firmware state, built and not yet run on the One, on a run on a unit, and so does R65, the
-  // battery judged before a write, R46, a favourite with an icon, which the One's family does not build, on the family,
+  // FHSDK alone, R69, the firmware state, built and not yet run on the One, on a run on a unit, R46, a favourite with an icon, which the One's family does not build, on the family,
   // R10 on the FHSDK and the One's family, and R41, whose screens render, only on a run on a unit.
   assert.ok(lines.some((line) => line.startsWith('- [ ] R19 ') && line.endsWith(' (waits on the FHSDK)')));
-  assert.ok(lines.some((line) => line.startsWith('- [ ] R65 ') && line.endsWith(' (waits on a run on a unit)')));
+  assert.ok(lines.includes('- [x] R65 The battery level, and a warning or refusal before a write when it is low.'));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R69 ') && line.endsWith(' (waits on a run on a unit)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R46 ') && line.endsWith(' (waits on its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R10 ') && line.endsWith(' (waits on the FHSDK and its family)')));
@@ -184,8 +183,9 @@ test('a checklist ticks what is proven, says what an open one waits on, marks wh
   // or the catalogue alone, renaming among them.
   for (const number of [9, 12, 20, 25, 57, 60, 68, 73, 74, 75]) assert.ok(!lines.some((line) => / R(\d+) /.exec(line)?.[1] === String(number)), `R${number}`);
   // Every box is one line under a subject. 20 since the spare's subscreens and own icon run proved R27 and R36, 21
-  // since the spare's first learn proved R54, 22 since its tuned commands run proved R95.
-  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 22);
+  // since the spare's first learn proved R54, 22 since its tuned commands run proved R95, 23 since its dry run reported
+  // its battery, R65.
+  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 23);
 });
 
 test('a checklist keeps its header and the remote\'s own work as written, and refuses a file without its markers', () => {
@@ -208,9 +208,9 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 30 | 37 | 2 | 9 | 30 of 69 |'));
+  assert.ok(text.includes('| Harmony 650 | 31 | 36 | 2 | 9 | 31 of 69 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 37 | 22 | 7 | 8 |'));
+  assert.ok(text.includes('| Harmony 650 | 36 | 22 | 7 | 7 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 54 | 53 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
@@ -224,7 +224,7 @@ test('the control: a document whose generated part was edited by hand differs, a
   const document = readFileSync(DOCUMENT, 'utf8');
   const introduction = introductionOf(document);
   assert.ok(introduction.length > 0, 'the introduction is found');
-  const edited = document.replace('| Harmony 650 | 30 |', '| Harmony 650 | 31 |');
+  const edited = document.replace('| Harmony 650 | 31 |', '| Harmony 650 | 32 |');
   assert.notEqual(edited, document, 'the document holds the row to edit');
   assert.notEqual(requirementsDocument(introductionOf(edited), PROOFS), edited);
   assert.equal(requirementsDocument(introductionOf(edited), PROOFS), document);

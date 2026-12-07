@@ -450,4 +450,4 @@ the run differed from what the remote holds in 12 bytes over 3 blocks, the build
 would have written those 3 blocks; the part of the last block past the configuration was read off the remote to
 compare, as the fast path does. The journal is beside the
 document, the lab's `h600_battery_dry_run_journal`, held by
-`packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts`. The unit still holds document B's build.
+`packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. The unit still holds document B's build.

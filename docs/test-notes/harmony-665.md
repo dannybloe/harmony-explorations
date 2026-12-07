@@ -444,3 +444,11 @@ the reverse. The Plasma's input came 6200 ms after its own power on and the Deno
 order in a test of its own. **Settled on this unit**: every tuned value as the document states it, and R95 met on the
 665. The unit holds this configuration. Held by
 `packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts`.
+
+## The battery reported by a sync, 7 December 2026
+
+A dry run through the adoption record, `write-config.ts --document ../lab/work/tuned-bench/h665-tuned.json --adopted h665 --fast` without
+`--commit`, the unit on the cable holding that document's build. It read the identity, the version, the battery and
+the configuration's header and wrote nothing. **The battery answered 3088 mV, judged fine**: low at or below 2200 mV by
+the curve the configuration holds, cut off below 1900 mV on 0.5; the first battery read sent to this unit; no meter was put on its cells. The journal is beside the document, the
+lab's `h665_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.

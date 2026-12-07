@@ -348,3 +348,11 @@ backlight, which the firmware reading had by elimination. **The unit holds docum
 tilt sensor on, the glow time 40, its record current. Held by
 `packages/bench/test/harmony-600-650-700/lights-tilt-assistant-600-700-runs.test.ts`, which holds the builds and the
 journals; the reads and what was seen are in no file and are this section's alone.
+
+## The battery reported by a sync, 7 December 2026
+
+A dry run through the adoption record, `write-config.ts --document ../lab/work/chapter9-bench/h700-chapter9-b.json --adopted h700 --fast` without
+`--commit`, the unit on the cable holding that document's build. It read the identity, the version, the battery and
+the configuration's header and wrote nothing. **The battery answered 2661 mV, judged fine**: low at or below 2475 mV by
+the curve the configuration holds, cut off below 2200 mV on 2.8; the read had answered 2682 twice before, where a multimeter on the cells out of the remote gave 2.55 V; no meter was put on them at this run. The journal is beside the document, the
+lab's `h700_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.

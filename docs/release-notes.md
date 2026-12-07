@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 43. Not known to be possible: 3.
+Not there yet: 42. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -77,7 +77,6 @@ Not there yet: 43. Not known to be possible: 3.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery is read and judged against the One's own two tests on 3.4, Low Battery at or below 3674 mV by its configuration's curve and a sleep below 3400 off its charger, and a sync reports the judgement before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read answered 3951 mV against 3.99 V on a multimeter, but no sync has reported a battery from a unit.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read and a write report progress, a write block by block, but nothing makes the One show it is being written.*
 
 ### Firmware
@@ -187,7 +186,7 @@ Not there yet: 43. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 37. Not known to be possible: 2.
+Not there yet: 36. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -244,7 +243,6 @@ Not there yet: 37. Not known to be possible: 2.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery is read and judged against the 650's own two tests on 0.2 and 0.4, Low Battery at or below 2200 mV by its configuration's curve and a cut off below 1900 off the cable, and a sync reports the judgement before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read answered 2860 mV against 2.92 V on a multimeter, but no sync has reported a battery from a unit.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read reports progress, but nothing makes the 650 show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch uses the Harmony 600's memory address for every remote of its product id, and the 650's is not read.*
 
@@ -269,7 +267,7 @@ Not there yet: 37. Not known to be possible: 2.
 
 ## Harmony 665
 
-Not there yet: 44. Not known to be possible: 4.
+Not there yet: 43. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -330,7 +328,6 @@ Not there yet: 44. Not known to be possible: 4.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The 665's 0.5 answers the battery read from the routine its level is taken from, read in its image, and a sync judges the reading against its own two tests, Low Battery at or below 2200 mV by its configuration's curve and a cut off below 1900 off the cable, and reports it before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read has not been sent to a 665 and no sync has reported a battery from one.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id, and the 665's own address in its 0.5 build is not established: two variables of that build watched on the cable stayed at rest through a press, as they would whether or not they hold the key, since a remote on its cable runs no keypad handler.*
 
@@ -357,7 +354,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 45. Not known to be possible: 4.
+Not there yet: 44. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -421,7 +418,6 @@ Not there yet: 45. Not known to be possible: 4.
 ### Status and identity
 
 * **R64** The firmware version and hardware details. *Firmware, flash, architecture and skin were read off the unit; the hardware version a 700 reports is not recorded.*
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery is read and judged against the 700's own two tests on 2.8, Low Battery at or below 2475 mV by its configuration's curve and a cut off below 2200 off the cable, and a sync reports the judgement before it writes, as data that refuses nothing, shown on a pretend remote and a stand in; the read answered 2682 mV twice, where a multimeter on the cells out of the remote gave 2.55 V, but no sync has reported a battery from a unit, and the 2.5 build is not read.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id; the 700's own address is not chosen.*
 

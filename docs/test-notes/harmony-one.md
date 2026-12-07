@@ -682,3 +682,11 @@ the monitor's log `reads/20261204T1218Z-ir-monitor.jsonl`.
 **Settled on this unit**: every tuned value as the document states it, and R95 met on the One. It was written again
 afterwards for the help run, so it no longer holds this file. Held by
 `packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts`.
+
+## The battery reported by a sync, 7 December 2026
+
+A dry run through the adoption record, `write-config.ts --document ../lab/work/help-one/one-test-help.json --adopted one_spare --fast` without
+`--commit`, the spare on the cable holding that document's build. It read the identity, the version, the battery and
+the configuration's header and wrote nothing. **The battery answered 3899 mV, judged fine**: low at or below 3674 mV by
+the curve the configuration holds, cut off below 3400 mV on 3.4; the multimeter had shown 3.99 V before, when the read answered 3951; no meter was put on the cells at this run. The journal is beside the document, the
+lab's `one_spare_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.

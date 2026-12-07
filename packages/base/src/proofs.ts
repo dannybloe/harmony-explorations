@@ -1449,10 +1449,10 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#the-first-unit-h885_a"],
   },
   {
-    requirement: 65, models: ["harmony-600"],
-    test: "packages/bench/test/harmony-600-650-700/battery-600-runs.test.ts",
-    title: "the Harmony 600 reported 2631 mV through a sync, judged fine against its own curve and its build's cut off",
-    bench: ["docs/test-notes/harmony-600.md#the-battery-reported-by-a-sync-7-december-2026"],
+    requirement: 65, models: ["harmony-600", "harmony-650", "harmony-665", "harmony-700", "harmony-one"],
+    test: "packages/bench/test/harmony-600-650-700/battery-runs.test.ts",
+    title: "a sync reported each unit's battery, judged against the unit's own curve and its build's cut off, every one fine",
+    bench: ["docs/test-notes/harmony-600.md#the-battery-reported-by-a-sync-7-december-2026", "docs/test-notes/harmony-650.md#the-battery-reported-by-a-sync-7-december-2026", "docs/test-notes/harmony-665.md#the-battery-reported-by-a-sync-7-december-2026", "docs/test-notes/harmony-700.md#the-battery-reported-by-a-sync-7-december-2026", "docs/test-notes/harmony-one.md#the-battery-reported-by-a-sync-7-december-2026"],
   },
   {
     requirement: 67, models: ["harmony-885"],
