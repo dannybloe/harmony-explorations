@@ -1801,7 +1801,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # server, and its fetching script, which that row names.
         # 297 with `work/bench-600-session/`, a bench session on the Harmony 600 prepared offline, and the document
         # it was made from, `work/chapter9-bench/h600-chapter9-b.json`, which that row names.
-        self.assertEqual(len(named), 297, "lab paths the register names")
+        # 298 with `work/firmware-install/`, the reading of how Logitech's client installs a firmware package.
+        self.assertEqual(len(named), 298, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
