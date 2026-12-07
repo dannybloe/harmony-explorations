@@ -180,8 +180,9 @@ test('every open status says whose work is missing, a run on a unit only alone, 
   // from a recipe waits on a family, and its taking over as the user's own on its write path as well as the FHSDK.
   assert.deepEqual(requirementState('harmony-515', 4).waitsOn, ['family']);
   assert.deepEqual(requirementState('harmony-515', 6).waitsOn, ['shared', 'model']);
-  // And a removal on a model whose family builds it waits on a run on a unit alone.
-  assert.deepEqual(requirementState('harmony-600', 13).waitsOn, ['bench']);
+  // And a removal on a model whose family builds it waits on a run on a unit alone: the Harmony 665's, since the 600's
+  // ran on its unit and is proven.
+  assert.deepEqual(requirementState('harmony-665', 13).waitsOn, ['bench']);
 });
 
 test('the control: an open status waiting on nothing, a run beside other work, owners out of order and a whole one with a family are each found', () => {

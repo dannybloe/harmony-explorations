@@ -2169,6 +2169,37 @@ IMAGES = {
     'h650_battery_dry_run_journal': 'work/chapter7-bench/h650-chapter7-tuned.json.sync-2026-12-07T121307614Z.log',
     'h665_battery_dry_run_journal': 'work/tuned-bench/h665-tuned.json.sync-2026-12-07T121638386Z.log',
     'one_spare_battery_dry_run_journal': 'work/help-one/one-test-help.json.sync-2026-12-07T121806763Z.log',
+    # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
+    # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
+    # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the
+    # delays and the count back to the definitions'; C with a device made of three codes the unit learned. Each document,
+    # its build read beside it, its committed journal and the dry runs read, the runs the tests read, the three learns
+    # and the monitor's log of the learned device's run; the other runs' frames are in `tuned_and_help_monitor_log`. Read
+    # by the `session-600-*-runs.test.ts` files in `packages/bench/test/harmony-600-650-700/`.
+    'h600_session_a_document': 'work/bench-600-session/h600-session-a.json',
+    'h600_session_b_document': 'work/bench-600-session/h600-session-b.json',
+    'h600_session_c_document': 'work/bench-600-session/h600-session-c.json',
+    'h600_session_a_dry_run_journal': 'work/bench-600-session/h600-session-a.json.sync-2026-12-07T125504531Z.log',
+    'h600_session_a_journal': 'work/bench-600-session/h600-session-a.json.sync-2026-12-07T125542932Z.log',
+    'h600_session_b_dry_run_journal': 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T140804100Z.log',
+    'h600_session_b_journal': 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T140835159Z.log',
+    'h600_session_b_delay_changed_journal': 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T143158185Z.log',
+    'h600_session_b_delay_default_journal': 'work/bench-600-session/h600-session-b.json.sync-2026-12-07T143350172Z.log',
+    'h600_session_c_journal': 'work/bench-600-session/h600-session-c.json.sync-2026-12-07T143932485Z.log',
+    'h600_session_keys_run': 'reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json',
+    'h600_session_pass_through_run': 'reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json',
+    'h600_session_screens_run': 'reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json',
+    'h600_session_wait_stated_run': 'reads/20261207T132406Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
+    'h600_session_wait_stated_again_run': 'reads/20261207T135554Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json',
+    'h600_session_removals_run': 'reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json',
+    'h600_session_wait_default_run': 'reads/20261207T142503Z-ir-test-harmony-600-a-device-s-wait-after-a-start-back-to-its-default.json',
+    'h600_session_delay_fixing_run': 'reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json',
+    'h600_session_learns_run': 'reads/20261207T143541Z-ir-test-harmony-600-learning-three-mutes-as-learn-steps.json',
+    'h600_session_learn_kpn_mute_run': 'reads/20261207T143600Z-h600-learn-run.json',
+    'h600_session_learn_lg_mute_run': 'reads/20261207T143700Z-h600-learn-run.json',
+    'h600_session_learn_denon_mute_run': 'reads/20261207T143745Z-h600-learn-run.json',
+    'h600_session_learned_device_run': 'reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json',
+    'h600_session_learned_monitor_log': 'reads/20261207T1434Z-ir-monitor.jsonl',
 }
 
 _cache = {}

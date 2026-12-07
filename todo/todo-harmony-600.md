@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 43, of which 23 its own or its family's work, 7 the FHSDK's work alone and 13 a run on a unit alone.
+Open: 32, of which 23 its own or its family's work, 7 the FHSDK's work alone and 2 a run on a unit alone.
 
 ## The whole configuration
 
@@ -25,12 +25,12 @@ Open: 43, of which 23 its own or its family's work, 7 the FHSDK's work alone and
 ## Devices and codes
 
 - [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK)
-- [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (waits on a run on a unit)
-- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on a run on a unit)
+- [x] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned.
+- [x] R13 Remove a device, and say and settle what happens to the activities and favourites that used it.
 - [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
 - [ ] R16 Set a device's delays, and put them back to their defaults. (waits on a run on a unit)
-- [ ] R17 Set how many times a device's commands repeat. (waits on a run on a unit)
+- [x] R17 Set how many times a device's commands repeat.
 - [ ] R18 Set how a device tunes a channel number. (waits on the FHSDK and its family)
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
 - [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK)
@@ -41,25 +41,25 @@ Open: 43, of which 23 its own or its family's work, 7 the FHSDK's work alone and
 - [x] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe.
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
 - [x] R23 Set each device's input in an activity, or leave it alone.
-- [ ] R24 Include a pass through device in an activity. (waits on a run on a unit)
-- [ ] R26 Remove an activity. (waits on a run on a unit)
+- [x] R24 Include a pass through device in an activity.
+- [x] R26 Remove an activity.
 - [ ] R27 Give an activity an icon. (find out first)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
 - [x] R29 Choose which activities the activity keys start.
-- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on a run on a unit)
+- [x] R30 Add steps to an activity's start and end: commands, pauses, a sequence.
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (find out first)
-- [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on a run on a unit)
+- [x] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was.
 - [x] R93 Mark every activity that used a device removed from the document as needing attention, saying which of its keys now do otherwise and how, keep building and syncing it, and clear the mark.
 
 ## Keys and screens
 
-- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on a run on a unit)
-- [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on a run on a unit)
+- [x] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing.
+- [x] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode.
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on its family)
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
-- [ ] R35 Put commands on a device's screen pages in device mode. (waits on a run on a unit)
-- [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on a run on a unit)
+- [x] R35 Put commands on a device's screen pages in device mode.
+- [x] R36 A screen button that opens a page of the user's own commands, and a button back.
 - [x] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives.
 - [ ] R41 Show every screen as the remote will draw it, before writing. (waits on the remote itself)
 - [ ] R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. (waits on its family)

@@ -451,3 +451,93 @@ would have written those 3 blocks; the part of the last block past the configura
 compare, as the fast path does. The journal is beside the
 document, the lab's `h600_battery_dry_run_journal`, held by
 `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. The unit still holds document B's build.
+
+## A bench session of nine tests, 7 December 2026
+
+Three documents in the lab's `work/bench-600-session/`, made by its `make-docs.ts` with the toolkit from
+`work/chapter9-bench/h600-chapter9-b.json`, each synced through the adoption record with `--fast`, a dry run and then
+the commit; what each changes and every prediction read out of its build are the folder's `README.md` and the
+`.inspect.txt` beside each document. The infrared monitor ran throughout, `reads/20261204T1218Z-ir-monitor.jsonl`, and
+the bench kept a run file per test in `reads/`, named by its start. The nine bench tests are in
+`packages/bench/irtests/done/`, those whose names start `600-` and that this section names.
+
+### Session A: keys, steps, a pass through device, subscreens and stated waits
+
+**Synced**: 15 blocks, each read back as written, restarted; journals
+`h600-session-a.json.sync-2026-12-07T125504531Z.log` (dry run) and `...T125542932Z.log` (commit).
+
+1. **"Harmony 600, keys chosen, steps at a start and an end, and a repeat count"**,
+   `20261207T131451Z-...`. Every press a code of the build. TV kijken's Channel Up sent the Denon's Mute, its Channel
+   Down nothing, twice, its Guide the LG TV's Mute twice; Listen to Music ran the KPN's 1 and 2 of the start's step and
+   All Off the KPN's 0 first, the end's step; Film kijken's start sent the Plasma's Aspect after its input and its end
+   the Plasma's Mute and 3D before the power offs; the Plasma's codes went in the five frames its repeat count states,
+   its power codes in seven; in the KPN's device mode Volume Up sent the Denon's VolumeUp, Channel Down nothing, and
+   Channel Up the KPN's own learned code, four frames. Not as predicted, each the order or the spacing of codes the
+   predictions had not read out of the build: All Off sent the Denon's power off before the LG TV's; and a step's pause
+   came out longer than the 2.0 s it states, with another device's code inside it: the KPN's 1 and 2 4.5 s apart
+   with the Denon's input between them, the Plasma's Mute and 3D the same, 4.5 s, with the Denon's power off between.
+2. **"Harmony 600, a pass through device in an activity"**, `20261207T131737Z-...`. Kodi kijken, five devices, the
+   Denon on its Media Player input with no role: Watch TV switched the Denon on and to that input, Volume Up sent the
+   LG TV's VolumeUp and Play the Kodi's Play; Listen to Music from there sent no LG TV and no Denon power code, switched
+   the Kodi off and ran the KPN's 1 and 2.
+3. **"Harmony 600, a device's screen stated, subscreens and their way back"**, `20261207T131845Z-...`. The Denon's
+   screen and its subscreens Inputs, Tuner inside Inputs, and Sound, and TV kijken's Extra: Mute, Input Tuner, Mode
+   Stereo, Exit (the Denon's Back) and Mode Movie each sent its code; paging, opening a subscreen and each way back sent
+   nothing. What each screen showed was seen at the bench and is in no file.
+4. **"Harmony 600, a device's wait after a start, stated"**, the LG TV's delay between commands stated at 1.5 s, the
+   Denon's after an input change at 4.0 s. Four runs. `20261207T132212Z-...` heard nothing and was left. In
+   `20261207T132406Z-...`, Guide pressed from about eight seconds into the start, ten times, sent nothing at all; Volume
+   Up pressed once a second from Listen to Music's press, ten times, sent its first Denon VolumeUp 3.00 s after the
+   KPN's 2. `20261207T133220Z-...` heard the start and no Mute and was left. In `20261207T135554Z-...`, Guide pressed
+   once a second from the press, fifteen times, sent the LG TV's Mute twice, the first 3.79 s after the LG TV's
+   InputHdmi1 ended, and Volume Up, ten times, sent two Denon VolumeUps, the first 2.94 s after the KPN's 2. How many
+   presses fell where was not recorded.
+
+### Session B: removals, defaults and the delay menu
+
+**Synced**: 14 blocks, read back, restarted; no saved delay before it; journals `h600-session-b.json.sync-2026-12-07T140804100Z.log`
+and `...T140835159Z.log`.
+
+5. **"Harmony 600, a device and an activity removed, an activity switched on again, and a count and delays back to
+   their defaults"**, `20261207T141329Z-...`. No Kodi code anywhere and Play in Film kijken sent nothing; Watch TV,
+   with Kodi kijken removed, sent nothing; Plasma kijken, switched on again, started with the Plasma's power on, the
+   KPN's toggle and the Plasma's HDMI 1 5.0 s after the KPN's; the Plasma's codes went in three frames, the Denon's power
+   on 0.61 s after the Plasma's, the Plasma's input 6.6 s after its power on; the Plasma's Menu three frames. At both
+   All Offs the Plasma's power off was heard in seven frames by the monitor's log. **Corrected**: this said two frames
+   at the first, not settled; the run file counts two because the next step, Watch TV, was marked started inside the
+   code, and the log holds the other five in that step, each a repeat of the same press. All Off from Plasma kijken also
+   sent the KPN's toggle, which the run filed under the next step, marked started 138 ms before it was heard.
+6. **"Harmony 600, a device's wait after a start, back to its default"**. `20261207T142503Z-...`, from everything off:
+   Guide once a second from the press, the first LG TV Mute 2.38 s after the InputHdmi1 ended, against 3.79 s in
+   session A, 1.41 s sooner where the two delays differ by 1.4 s; two of the presses sent. Two runs before it:
+   `20261207T142038Z-...`, ended 20 s in, before any Mute; and `20261207T142242Z-...`, where Listen to Music was pressed
+   while TV kijken still ran: the remote sent the LG TV's and the Denon's inputs and the KPN's 1 and 2 again and no power
+   code, and the LG TV's Mutes began 0.5 s after the KPN's 1, before its 2, back to back at 0.21 s for the presses made
+   during it, then at the pace pressed.
+7. **"Harmony 600, a delay changed with Help held"**, `20261207T142915Z-...`. The Plasma's power on delay lowered from
+   5.0 s to 3.0 s with Help held: its input came 5.44 s after its power on where it had come 6.64 s, the same after the
+   batteries were taken out and put back, and 6.65 s again after Set to default; at 3.0 s the input waited behind the
+   Denon's input, sent first. The dry run between, journal `...T143158185Z.log`, read the saved delay, power on 3.0 s
+   for the Plasma, and reported it against the document's 5.0 s; the dry run after Set to default, `...T143350172Z.log`,
+   read the Plasma's power on delay saved at 5.0 s and its delay between devices at 0.5 s, the two defaults, as the
+   reference says Set to default does, and reported nothing differing. No key of the menu sent anything.
+
+### Session C: a device of codes the 600 learned
+
+8. **"Harmony 600 learning three Mutes as learn steps"**, `20261207T143541Z-...`, the bench started with
+   `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1`, the 600 on the cable: the KPN box's own remote's Mute, the LG TV's Mute
+   sent by the spare Harmony One, and the Denon's own remote's Mute, each learned in two sessions that agreed. The learn
+   records are `reads/20261207T143600Z-h600-learn-run.json`, `...T143700Z-...` and `...T143745Z-...`, each with its two
+   sessions and a journal. `make-docs.ts --learned` made document C of them, and A and B again unchanged.
+   **Synced**: 14 blocks, read back, restarted; journals `h600-session-c.json.sync-2026-12-07T143903058Z.log` and
+   `...T143932485Z.log`.
+9. **"Harmony 600, a device made of codes it learned"**, `20261207T144406Z-...`. Old TV, made by `recipe.learnedDevice`
+   of the three: in its device mode Mute sent the LG TV's Mute, Volume Up the Denon's Mute, the screen's Power Toggle
+   the KPN's Mute, each the code the 600 learned, and Channel Up nothing; the KPN's Channel Up after it sent its own.
+
+**Settled on this unit**: every code the nine tests heard was one the builds store, at the key or entry the document
+gives it. **Measured and not explained**: from everything off, a key pressed while a start runs sent nothing, and the
+first key that did came 2.3 to 2.4 s after the last device's stated wait had run out, in both sessions; pressed while
+the activity already ran, the keys pressed during the repeated start were sent after it; a step's pause measured from
+one code to the next came out longer than stated where another device's code fell inside it. **The unit holds document
+C's build**, its record current, and the Plasma's two delays saved at their defaults.

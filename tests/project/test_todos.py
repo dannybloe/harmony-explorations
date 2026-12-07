@@ -2,7 +2,7 @@
 """An open todo item may not carry a measured number that nothing keeps current.
 
 **Why this exists.** On 7 December 2026 a session read the opening paragraph of the checklist of
-Logitech's service, `todo/todo-logitech.md`, and told the person it was working with that 631
+Logitech's service and told the person it was working with that 631
 infrared families "write nothing". That was the figure measured before the work on the composer
 began. Four findings since had brought it to 45, each recorded in the archive, and none of them
 touched the checklist, so the live plan of record went on stating the starting point as if it were

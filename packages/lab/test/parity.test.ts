@@ -231,8 +231,10 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // and the files of its sync, and three runs; and the 700's settings store before and after a clear, with its journal.
   // 1523 with the Harmony 600 and 700's session on the lights, the tilt sensor and the Remote Assistant: four documents.
   // 1524 with the Harmony 600's dry run that reported its battery, its journal, and 1528 with the same dry run's
-  // journal on the Harmony 650, 665 and 700 and the spare Harmony One.
-  assert.equal(Object.keys(pythonImages()).length, 1528, 'every fixture tests/lab.py names');
+  // journal on the Harmony 650, 665 and 700 and the spare Harmony One. 1552 with the Harmony 600's session of nine bench
+  // tests: its three documents, seven of the session's journals, thirteen runs, three of them learns, and the
+  // monitor's log of the learned device's run.
+  assert.equal(Object.keys(pythonImages()).length, 1552, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

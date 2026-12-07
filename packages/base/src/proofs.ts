@@ -447,6 +447,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#a-device-made-of-learned-codes-4-december-2026", "packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts"],
   },
   {
+    requirement: 11, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-learned-runs.test.ts",
+    title: "the build the unit was given is taken over as Old TV, learned, Acme X1 of type 1, its keys and screen sending its codes, and finished as learned/0 with its three commands",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-learned-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
     requirement: 12, models: "every",
     test: "packages/config/test/recipe/toolkitchanges.test.ts",
     title: "on both references a device renamed follows it into every field that names it, and renamed back is the document before",
@@ -457,6 +463,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/removals-runs.test.ts",
     title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its key sending nothing",
     bench: ["packages/bench/test/harmony-600-650-700/removals-runs.test.ts", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
+  },
+  {
+    requirement: 13, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts",
+    title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its keys sending nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 13, models: ["harmony-touch"],
@@ -475,6 +487,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts",
     title: "each of the Plasma's commands was heard as the frames of its block, three at a count of 3 and five at a count of 5, its power codes and other devices' as before",
     bench: ["packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
+  },
+  {
+    requirement: 17, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts",
+    title: "the repeat count: A's build writes 5 into the Plasma's commands and B's the definition's 3, each heard as that many frames, the power codes and another device's as before",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 18, models: ["harmony-touch"],
@@ -603,6 +621,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-activity-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 24, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
+    title: "the Denon a pass through device in Kodi kijken: switched on and to its input with no key of its own, Volume Up and Play sent to the devices of their roles, and left on going to TV kijken",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
     requirement: 24, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-fromnothing.test.ts",
     title: "with the archive: the six documents from nothing read back as the bench setup, pass the gate, and give the favourites address to the tuning device alone",
@@ -619,6 +643,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/removals-runs.test.ts",
     title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its key sending nothing",
     bench: ["packages/bench/test/harmony-600-650-700/removals-runs.test.ts", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
+  },
+  {
+    requirement: 26, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts",
+    title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its keys sending nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 26, models: ["harmony-touch"],
@@ -675,6 +705,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts", "docs/test-notes/harmony-650.md#an-activitys-start-and-end-running-a-sequence-30-november-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
   },
   {
+    requirement: 30, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
+    title: "a step running a sequence at a start and at an end, and a pause and a command at a start and a command, a pause and a command at an end, each heard once where the build puts it, each pause at least what it states",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
     requirement: 30, models: ["harmony-touch"],
     test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
     title: "the sequence at Watch a Blu-ray's start: Stop and TopMenu after the start's inputs, TopMenu 1212 ms after Stop, past the second its pause states",
@@ -693,6 +729,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts", "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
   },
   {
+    requirement: 31, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
+    title: "keys chosen in an activity sent the command, the sequence or nothing chosen; in device mode a key given another device's command sent it, one given nothing sent nothing, and the key beside them its own",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
     requirement: 31, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-activity-add.test.ts",
     title: "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding",
@@ -709,6 +751,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts",
     title: "the KPN's Channel Up in device mode given nothing sent nothing, no press and no frame in its step, and its Channel Down beside it sent the KPN's own ChannelDown, one press of four frames",
     bench: ["packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts", "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
+  },
+  {
+    requirement: 32, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
+    title: "keys chosen in an activity sent the command, the sequence or nothing chosen; in device mode a key given another device's command sent it, one given nothing sent nothing, and the key beside them its own",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 32, models: ["harmony-one"],
@@ -735,6 +783,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-activity-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 35, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts",
+    title: "a command on the stated screen and inside a subscreen sends the code the document states there, once, and opening, paging and leaving send nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
     requirement: 35, models: ["harmony-650"],
     test: "packages/config/test/compose/composecatalogue.test.ts",
     title: "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar",
@@ -757,6 +811,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-touch/touch-device-add.test.ts",
     title: "a device of a row and numbers composes and reads back: one definition, every command its key code, its map by the engine's identifier, no finding",
     bench: ["packages/bench/test/harmony-touch/touch-device-runs.test.ts", "docs/test-notes/harmony-touch.md"],
+  },
+  {
+    requirement: 36, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts",
+    title: "a command on the stated screen and inside a subscreen sends the code the document states there, once, and opening, paging and leaving send nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 36, models: ["harmony-650"],
@@ -1561,6 +1621,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts",
     title: "an activity switched off is left out of the build and named by the sync, its key sent nothing, and switched on in the next document its key started it",
     bench: ["packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
+  },
+  {
+    requirement: 92, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
+    title: "an activity switched off is left out of the build and named by the sync, and switched on in the next document it is the same activity, in its build, and its key started it",
+    bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
     requirement: 92, models: ["harmony-touch"],

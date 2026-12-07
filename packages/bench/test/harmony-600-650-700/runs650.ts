@@ -5,7 +5,8 @@
  * the takeover walk of that build, the codes an action list sends, the frames the log holds inside each step, and those
  * frames split into presses by the silence between them; and for a tuned command, the record a press is or the record at
  * a place, its first block, its held block, its lead in and the count read back off it, with the lengths and paces a run's frames are held to, the committed
- * write's journal beside a document, and a document with its tunings taken out.
+ * write's journal beside a document, a document with its tunings taken out, and an activity's start and end as a build
+ * and as a document state them, which the 650's and the 600's runs of steps at a start and an end both read.
  *
  * **A press is matched from its pulses against the build alone**, `CodeBook` over the one configuration, so the names
  * the monitor gave it at the bench take no part; a press is named again by the document's own definitions through
@@ -18,7 +19,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-import { irGroups, parse, type Container, type Pulse } from '@freeharmony-sdk/config/node';
+import {
+  beginTakeover,
+  devices,
+  irGroups,
+  parse,
+  type Container,
+  type Pulse,
+  type TakeoverActivityStep,
+} from '@freeharmony-sdk/config/node';
 import {
   SEND_INFRARED,
   irBlockWords,
@@ -288,6 +297,67 @@ export function listCodes(c: Container, lists: readonly number[]): string[] {
   return lists.flatMap((list) => (actions[list] ?? [])
     .filter((one) => one.opcode === SEND_INFRARED)
     .map((one) => `${one.operand >> 8}.${one.operand & 0xff}`));
+
+}
+
+/** One step of a start or an end as a build states it: a code as `group.code`, a pause in tenths of a second. */
+export type Stated = string | number;
+
+/**
+ * An activity's start or end as the takeover reads it off a build: each step, a run of a sequence opened into its
+ * steps, a code as the group of its device in the configuration and its place there.
+ */
+export function statedOf(
+  c: Container,
+  activity: string,
+  which: 'start' | 'end',
+): Stated[] {
+
+  const takeover = beginTakeover(c);
+  const found = takeover.activities.find((one) => one.name === activity);
+  assert.ok(found !== undefined, `the build holds ${activity}`);
+
+  const steps = found[which];
+  assert.ok(steps !== 'not-read', `${activity}'s ${which} is read`);
+
+  const groupOf = (device: number): number => {
+
+    const label = takeover.devices[device]!.name?.replaceAll(' ', '_');
+    const group = devices(c).find((one) => one.name === label)?.group;
+    assert.ok(group !== undefined, `a group for ${label}`);
+
+    return group;
+
+  };
+
+  return steps
+    .flatMap((one: TakeoverActivityStep) => ('runs' in one ? one.runs : [one]))
+    .map((one) => ('pause' in one ? one.pause : `${groupOf(one.device!)}.${one.code!}`));
+
+}
+
+/**
+ * The steps of an activity's start or end in a document of the lab, by its name, a sequence opened into its steps, a
+ * command as its device and name: what the document says, to hold `statedOf`'s reading of its build against.
+ */
+export function documentStepsOf(
+  document: string,
+  activity: string,
+  which: 'start' | 'end',
+): Stated[] {
+
+  type Said = { device?: string; command?: string; pause?: number; sequence?: string };
+  const read = documentOf(document) as unknown as {
+    activities: { name: string; start?: Said[]; end?: Said[]; sequences?: { name: string; steps: Said[] }[] }[];
+  };
+  const found = read.activities.find((one) => one.name === activity)!;
+  const opened = (one: Said): Said[] => (one.sequence === undefined
+    ? [one]
+    : found.sequences!.find((sequence) => sequence.name === one.sequence)!.steps);
+
+  return (found[which] ?? [])
+    .flatMap(opened)
+    .map((one) => (one.pause !== undefined ? one.pause : `${one.device!} ${one.command!}`));
 
 }
 

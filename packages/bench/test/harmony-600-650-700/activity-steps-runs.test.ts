@@ -65,13 +65,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import {
-  beginTakeover,
-  devices,
-  parse,
-  type Container,
-  type TakeoverActivityStep,
-} from '@freeharmony-sdk/config/node';
+import { parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -82,10 +76,13 @@ import {
   asWalked,
   builtOf,
   documentOf,
+  documentStepsOf,
   heardCodes,
   heardNames,
   runOf,
+  statedOf,
   walkedCodes,
+  type Stated,
 } from './runs650.ts';
 
 /** The four runs, each with its document by lab name. */
@@ -109,68 +106,10 @@ const SEQUENCE_STEPS: { readonly [way in 'sequence' | 'pauseFirst']: readonly St
   pauseFirst: [WATCH_TV, ALL_OFF],
 };
 
-/** One step of a start or an end as the build states it: a code as `group.code`, a pause in tenths of a second. */
-type Stated = string | number;
-
 /** A tenth of a second, the unit a document and a configuration state a pause in, in milliseconds. */
 const TENTH = 100;
 
 const skips = (...ways: Way[]) => lab.skipUnless(...ways.flatMap((way) => [RUNS[way].document, RUNS[way].run]));
-
-/**
- * An activity's start or end as the takeover reads it off a build: each step, a run of a sequence opened into its
- * steps, a code as the group of its device in the configuration and its place there.
- */
-function statedOf(
-  c: Container,
-  activity: string,
-  which: 'start' | 'end',
-): Stated[] {
-
-  const takeover = beginTakeover(c);
-  const found = takeover.activities.find((one) => one.name === activity);
-  assert.ok(found !== undefined, `the build holds ${activity}`);
-
-  const steps = found[which];
-  assert.ok(steps !== 'not-read', `${activity}'s ${which} is read`);
-
-  const groupOf = (device: number): number => {
-
-    const label = takeover.devices[device]!.name?.replaceAll(' ', '_');
-    const group = devices(c).find((one) => one.name === label)?.group;
-    assert.ok(group !== undefined, `a group for ${label}`);
-
-    return group;
-
-  };
-
-  return steps
-    .flatMap((one: TakeoverActivityStep) => ('runs' in one ? one.runs : [one]))
-    .map((one) => ('pause' in one ? one.pause : `${groupOf(one.device!)}.${one.code!}`));
-
-}
-
-/** The steps of a document's activity's start or end, a sequence opened into its steps, a command as its device and name. */
-function documentStepsOf(
-  way: Way,
-  activity: string,
-  which: 'start' | 'end',
-): (string | number)[] {
-
-  type Said = { device?: string; command?: string; pause?: number; sequence?: string };
-  const document = documentOf(RUNS[way].document) as unknown as {
-    activities: { name: string; start?: Said[]; end?: Said[]; sequences?: { name: string; steps: Said[] }[] }[];
-  };
-  const found = document.activities.find((one) => one.name === activity)!;
-  const opened = (one: Said): Said[] => (one.sequence === undefined
-    ? [one]
-    : found.sequences!.find((sequence) => sequence.name === one.sequence)!.steps);
-
-  return (found[which] ?? [])
-    .flatMap(opened)
-    .map((one) => (one.pause !== undefined ? one.pause : `${one.device!} ${one.command!}`));
-
-}
 
 /** The codes of a start or end, without its pauses. */
 const codesOf = (stated: readonly Stated[]): string[] => stated.filter((one): one is string => typeof one === 'string');
@@ -256,8 +195,8 @@ test('a step running a sequence at a start and at an end, and a pause and a comm
       const opening = way === 'pauseFirst' ? [50] : [];
 
       // The document's steps, a sequence opened, and the build's: the same pauses, and codes the document's names give.
-      assert.deepEqual(documentStepsOf(way, 'TV kijken', 'start'), [...opening, 'KPN 1', 20, 'KPN 2'], way);
-      assert.deepEqual(documentStepsOf(way, 'TV kijken', 'end'), ['KPN 0'], way);
+      assert.deepEqual(documentStepsOf(RUNS[way].document, 'TV kijken', 'start'), [...opening, 'KPN 1', 20, 'KPN 2'], way);
+      assert.deepEqual(documentStepsOf(RUNS[way].document, 'TV kijken', 'end'), ['KPN 0'], way);
       assert.deepEqual(stated.start.filter((one) => typeof one === 'number'), [...opening, 20], way);
       assert.deepEqual(stated.end.filter((one) => typeof one === 'number'), [], way);
 
@@ -306,8 +245,8 @@ test('a step running a sequence at a start and at an end, and a pause and a comm
       const movie = run.steps.findIndex((step) => step.instruction.startsWith('Watch a Movie')) - 1;
       const allOff = movie + 1;
 
-      assert.deepEqual(documentStepsOf(way, 'Film kijken', 'start'), [30, 'Plasma Aspect'], way);
-      assert.deepEqual(documentStepsOf(way, 'Film kijken', 'end'), ['Plasma Mute'], way);
+      assert.deepEqual(documentStepsOf(RUNS[way].document, 'Film kijken', 'start'), [30, 'Plasma Aspect'], way);
+      assert.deepEqual(documentStepsOf(RUNS[way].document, 'Film kijken', 'end'), ['Plasma Mute'], way);
       assert.deepEqual(stated.start.map((one) => typeof one), ['number', 'string'], way);
       assert.equal(stated.start[0], 30, way);
 

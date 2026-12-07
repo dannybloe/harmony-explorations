@@ -31,6 +31,11 @@ feature of the Harmony 600 to control devices one-by-one."[^x-manual]
   volume to the amplifier and channels to the set top box also after a visit to another device's
   pages[^s389]; and the delays the file states held, every gap between a device's power and its next
   command at least that device's power on delay[^s391].
+* **A key pressed while an activity starts from everything off sends nothing, then or later**: the keys are
+  not held, and the first that sends comes some two seconds after the last device's wait has run out.
+  **Pressed while the activity already runs and its key is pressed again**, which sends the inputs and the
+  start's steps again and no power code, the keys pressed meanwhile are sent, back to back, as soon as the
+  remote can[^r-keys-during-a-start]. Why the two differ is not known.
 * **"Turning system off"**, the Off screen, did not show on leaving the cable or on All Off, on any run of
   a file of this project's stating model number 73, whether the mark it waits for was at 1 or at
   0[^s387][^s391]. **With the same file stating 71, the number the remote reports, it shows briefly on All
@@ -88,6 +93,7 @@ that read zero; those are variables of another kind and say nothing about the co
 [^s387]: Measured on a unit. [Section 387](../../../docs/findings.md#s387)
 [^r-off-screen-71]: Measured on a unit. A Harmony 600 on 0.2 holding this project's six device file built for model number 71, which differs from the file stating 73 in that byte, the build time and the checksum: two runs unplugged with the screen watched, one straight after a restart sent over USB, showed no "Turning system off"; All Off pressed with an activity running showed it briefly, one run. The model number is not fetched through the 0.2 build's section seeker[^s392], so how the remote reads it is not known.
 [^s392]: Measured on a unit. [Section 392](../../../docs/findings.md#s392)
+[^r-keys-during-a-start]: Measured on a unit. A Harmony 600 on 0.2, an activity's key pressed with every device off and a key of the activity pressed once a second from then on, on the infrared monitor: no code for the presses made while the start sent and waited; the first code came 2.38 s after the start's last code, the television's input, with the television's delay between commands at 0.1 s, and 3.79 s after it with that delay at 1.5 s, so about 2.3 s after the delay had run out both times, and with the amplifier's wait after an input change at 4.0 s a Volume Up came about 2.4 s after that wait had run out; the same key pressed while the activity ran, the presses made during the inputs sent again came out 0.21 s apart once its steps allowed. The same dropping was measured on a Harmony 650 on 0.2. Not read in the firmware.
 [^s303]: Measured on a unit. [Section 303](../../../docs/findings.md#s303)
 [^unchecked]: Not checked.
 [^s302]: Measured on a unit. [Section 302](../../../docs/findings.md#s302)

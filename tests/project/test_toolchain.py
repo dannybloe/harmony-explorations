@@ -195,6 +195,8 @@ NAMES_A_TODO_WITH_A_REASON = {
     'tests/project/test_documents.py': 2,
     # A planted line of a reference page that the reference guard has to flag, the word todo among what it bans.
     'tests/project/test_reference.py': 1,
+    # The test's subject is the live todo files themselves: it names which files hold the plan of record.
+    'tests/project/test_todos.py': 2,
 }
 """The files of code that may name a todo, with how many lines do. Exact, so a mention added anywhere fails, and one
 taken out of a listed file fails until its count comes down; the list is a debt that only goes down."""
@@ -430,7 +432,7 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, the first Harmony
         # 880's reads and its keys.
-        self.assertEqual(len(files), 120, 'the Python test files')
+        self.assertEqual(len(files), 121, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -504,7 +506,7 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_5xx/test_harmony_555.py`, which carries one.
         # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one. 118 with
         # `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, which carry one each.
-        self.assertEqual(with_block, 118,
+        self.assertEqual(with_block, 119,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -1042,7 +1044,7 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`.
-        self.assertEqual(len(scanned), 120, 'Python test files, which moves when one is added')
+        self.assertEqual(len(scanned), 121, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
