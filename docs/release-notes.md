@@ -647,7 +647,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The firmware version is read, but its running or recovery state and whether a newer version exists are not.*
 * **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *No reset is composed for a Touch: no Touch firmware is supported, and what it keeps outside its six documents is not read.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *A sync of the empty document writes a Touch's Settings with every row at Logitech's default, so its settings go back with its configuration; no reset has been run on a Touch, no Touch firmware is supported, and what it keeps outside its six documents is not read.*
 
 ### Logitech's service
 
