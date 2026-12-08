@@ -63,7 +63,12 @@ import { listHarmony, type FoundRemote } from '@freeharmony-sdk/usb';
 
 /** What a reset is asked to do, and with what. */
 export interface RemoteReset {
-  /** The document the remote is left with: the model's empty one, `recipe.create(model)`, or the person's own. */
+  /**
+   * The document the remote is left with: the model's empty one, `recipe.create(model)`, or the person's own. **Keep
+   * it until the reset ends**: a reset that stops part way through its write is run again with the same document,
+   * since an empty one made again takes a new id, which is built into the configuration, and builds other bytes than
+   * the write that stopped, whose blocks the rerun then cannot recognise.
+   */
   readonly document: Recipe;
   /** The configuration step: `syncDocument`'s request without the document, `commit` and `journal`. */
   readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal'>;

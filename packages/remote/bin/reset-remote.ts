@@ -9,7 +9,9 @@
  *     node packages/remote/bin/reset-remote.ts --unit h700 [--firmware <firmware.zip>] [--document <file>] --commit
  *
  * Without `--document` the remote is left with the model's empty document, `recipe.create`, the reset to nothing;
- * with one, the person's own, read in before. Without `--firmware` no firmware step is taken. The configuration goes
+ * with one, the person's own, read in before. Either is kept in the run's folder as `document.json`, and a run that
+ * stops is run again with that file as `--document`, since an empty document made again takes a new id and builds
+ * other bytes than the write that stopped. Without `--firmware` no firmware step is taken. The configuration goes
  * through the unit's adoption record in the lab's `adopted/<unit>.json` on the fast route, as an application's sync
  * does, and the record the reset returns replaces the stored one, the old one beside it as `.before`.
  *
@@ -146,6 +148,12 @@ const document = documentPath === undefined
   ? recipe.create({ name: record.model, skin: record.skin })
   : recipe.open(JSON.parse(readFileSync(documentPath, 'utf8')));
 
+// The document kept beside the journal, so a run that stops part way through its write is run again with the same
+// one: the empty document takes a new id each time it is made, and the id is built into the configuration, so a new
+// one builds other bytes than the write that stopped was sending, and the rerun cannot recognise that write's blocks.
+const keptDocument = join(folder, 'document.json');
+writeFileSync(keptDocument, `${JSON.stringify(document, null, 2)}\n`);
+
 const attached = await listHarmony();
 if (attached.length !== 1) fail(`${attached.length} remotes are attached; this writes, so it refuses to guess`);
 
@@ -200,7 +208,11 @@ try {
   if (commit && after !== undefined) storeRecord(after, result.configuration?.result === 'written');
 
   line(`outcome: ${result.outcome}${result.message === undefined ? '' : `: ${result.message}`}`);
-  if (result.outcome === 'stopped') process.exit(2);
+
+  if (result.outcome === 'stopped') {
+    if (commit) line(`to run it again, give the same document: --document ${keptDocument}`);
+    process.exit(2);
+  }
 
 } catch (error) {
 
