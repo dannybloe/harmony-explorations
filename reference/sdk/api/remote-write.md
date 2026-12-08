@@ -29,6 +29,8 @@ interface RemoteReset {
   readonly line: (text: string) => void;
   /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
   readonly commit?: boolean;
+  /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
+  readonly wait?: (milliseconds: number) => Promise<void>;
 }
 ```
 
@@ -73,9 +75,11 @@ async function resetRemote(request: RemoteReset): Promise<RemoteResetResult>
 the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
 run and stops at the first that would not go through.
 
-Refusals of the steps come as their own errors, [`FirmwareInstallRefusal`](#firmwareinstallrefusal), [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal), a rail's
-[`RailError`](usb.md#railerror), and [`syncDocument`](#syncdocument)'s two rejections, all before the step sends anything; a step that ends otherwise than
-done is an outcome, `stopped`, with the steps after it not taken.
+Refusals of the steps before the configuration is written come as their own errors, [`FirmwareInstallRefusal`](#firmwareinstallrefusal), a
+rail's [`RailError`](usb.md#railerror), and [`syncDocument`](#syncdocument)'s two rejections, all before the step sends anything; a step that ends
+otherwise than done is an outcome, `stopped`, with the steps after it not taken. **Once the configuration is
+written nothing is thrown**: the saved delays step's refusal or failure is `stopped` too, so the configuration's
+outcome and the record in it reach the caller, who keeps the record as the one the remote now holds.
 
 Uses [`RemoteReset`](#remotereset), [`RemoteResetResult`](#remoteresetresult).
 

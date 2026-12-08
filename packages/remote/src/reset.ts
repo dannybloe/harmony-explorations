@@ -48,6 +48,7 @@ import {
 } from './firmwareinstall.ts';
 import {
   clearSavedDelays,
+  type DelaysClearer,
   type SavedDelaysClear,
   type SavedDelaysCleared,
 } from './cleardelays.ts';
@@ -74,6 +75,8 @@ export interface RemoteReset {
   readonly line: (text: string) => void;
   /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
   readonly commit?: boolean;
+  /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
+  readonly wait?: (milliseconds: number) => Promise<void>;
 }
 
 /** What a reset did. */
@@ -146,6 +149,62 @@ function syncOnFirmware(
 
 }
 
+/**
+ * How long the remote is given after the configuration's restart before the saved delays step opens it, how many
+ * times it is tried, and the pause between two tries.
+ */
+const BACK_AFTER = 5000;
+const BACK_TRIES = 15;
+const NEXT_TRY_AFTER = 2000;
+
+/**
+ * **The saved delays step's opener, once the remote is back from the configuration's restart**: a remote opened while
+ * it leaves the bus answers nothing, measured on the bench Harmony 700, where the step's first read timed out. So the
+ * first opening waits, and a remote that is opened and does not answer its version is closed and tried again.
+ */
+function openOnceBack(
+  open: () => Promise<DelaysClearer>,
+  wait: (milliseconds: number) => Promise<void>,
+): () => Promise<DelaysClearer> {
+
+  let first = true;
+
+  return async () => {
+
+    if (first) {
+      first = false;
+      await wait(BACK_AFTER);
+    }
+
+    let last: unknown;
+
+    for (let tries = 0; tries < BACK_TRIES; tries += 1) {
+
+      try {
+
+        const remote = await open();
+
+        try {
+          await remote.getVersion();
+          return remote;
+        } catch (error) {
+          await remote.close().catch(() => undefined);
+          throw error;
+        }
+
+      } catch (error) {
+        last = error;
+        await wait(NEXT_TRY_AFTER);
+      }
+
+    }
+
+    throw last;
+
+  };
+
+}
+
 /** How many times the remote is looked for on the cable after the install, and the pause between two looks. */
 const FIND_AGAIN_TRIES = 15;
 const FIND_AGAIN_AFTER = 2000;
@@ -174,9 +233,11 @@ export function foundAgain(
  * the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
  * run and stops at the first that would not go through.
  *
- * Refusals of the steps come as their own errors, `FirmwareInstallRefusal`, `SavedDelaysClearRefusal`, a rail's
- * `RailError`, and `syncDocument`'s two rejections, all before the step sends anything; a step that ends otherwise than
- * done is an outcome, `stopped`, with the steps after it not taken.
+ * Refusals of the steps before the configuration is written come as their own errors, `FirmwareInstallRefusal`, a
+ * rail's `RailError`, and `syncDocument`'s two rejections, all before the step sends anything; a step that ends
+ * otherwise than done is an outcome, `stopped`, with the steps after it not taken. **Once the configuration is
+ * written nothing is thrown**: the saved delays step's refusal or failure is `stopped` too, so the configuration's
+ * outcome and the record in it reach the caller, who keeps the record as the one the remote now holds.
  */
 export async function resetRemote(request: RemoteReset): Promise<RemoteResetResult> {
 
@@ -186,6 +247,7 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     savedDelays,
     line,
     commit = false,
+    wait = (milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds)),
   } = request;
 
   let { sync } = request;
@@ -267,7 +329,6 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     if (remote.kind === 'attached') {
 
       // A remote that restarts once more after its install is off the bus for a while, so it is looked for again.
-      const wait = firmware.wait ?? ((milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds)));
       let found = foundAgain(remote.found, await listHarmony());
 
       for (let tries = 1; typeof found === 'string' && tries < FIND_AGAIN_TRIES; tries += 1) {
@@ -314,11 +375,27 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     };
   }
 
-  const cleared = savedDelays === undefined ? undefined : await clearSavedDelays({
-    ...savedDelays,
-    commit: true,
-    line: journal('saved delays'),
-  });
+  // A configuration written ends with the remote's restart, so the store is opened once the remote is back.
+  let cleared: SavedDelaysCleared | undefined;
+
+  // Past the configuration nothing is thrown: a caller that lost the configuration's outcome would lose its record,
+  // which says what the remote now holds. So the step's refusal or failure is an outcome, the record kept with it.
+  try {
+    cleared = savedDelays === undefined ? undefined : await clearSavedDelays({
+      ...savedDelays,
+      ...(written.result === 'written' ? { open: openOnceBack(savedDelays.open, wait) } : {}),
+      commit: true,
+      line: journal('saved delays'),
+    });
+  } catch (error) {
+    return {
+      outcome: 'stopped',
+      configuration: written,
+      ...(installed === undefined ? {} : { firmware: installed }),
+      message: `the configuration was written and the saved delays were not cleared, `
+        + `${error instanceof Error ? error.message : String(error)}; running the reset again clears them`,
+    };
+  }
 
   return {
     outcome: 'reset',

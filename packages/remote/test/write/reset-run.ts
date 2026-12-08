@@ -56,6 +56,8 @@ export interface ResetScenario {
   readonly otherModel?: boolean;
   /** The configuration step's remote a Harmony One running 3.4 in place of the 700; no firmware or delays step. */
   readonly one?: boolean;
+  /** How many times the settings pretend answers no version after the configuration's restart before it is back. */
+  readonly delaysAway?: number;
   readonly commit?: boolean;
 }
 
@@ -84,14 +86,25 @@ export interface ResetRun {
 }
 
 /** A pretend settings store of a Harmony 700 on 2.8, the settings rail asserted on every write. */
-function pretendStore(saved: readonly SavedDelay[]): { remote: DelaysClearer; calls: string[]; store: () => Uint8Array } {
+function pretendStore(
+  saved: readonly SavedDelay[],
+  away = 0,
+): { remote: DelaysClearer; calls: string[]; store: () => Uint8Array } {
 
   const identity = identityFor(1);
   const calls: string[] = [];
   let store = storeOf(saved, '2.8', 1);
+  let still = away;
 
   const remote: DelaysClearer = {
     async getVersion() {
+
+      if (still > 0) {
+        still -= 1;
+        calls.push('getVersion unanswered');
+        throw new Error('could not read data from device');
+      }
+
       calls.push('getVersion');
 
       return encodeVersionBlock({
@@ -193,7 +206,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   // The reset's document, the model's empty one; or one of another model, which the sync refuses.
   const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : model);
 
-  const store = pretendStore(scenario.delays ?? []);
+  const store = pretendStore(scenario.delays ?? [], scenario.delaysAway);
 
   let outcome = 'done';
   let result: RemoteResetResult | undefined;
@@ -237,6 +250,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
       }),
       line: (text) => lines.push(text),
       commit: scenario.commit ?? true,
+      wait: async () => undefined,
     });
   } catch (error) {
     if (error instanceof FirmwareInstallRefusal || error instanceof SavedDelaysClearRefusal) {

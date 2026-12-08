@@ -158,6 +158,33 @@ test('a remote that does not come back from its install stops the reset with no 
 
   });
 
+test('the delays are cleared once the remote answers again after the configuration\'s restart',
+  LAB, () => {
+
+    // The bench Harmony 700's store was opened while it left the bus and its first read timed out.
+    const run = withFlags({ firmware: true, delays: TWO, delaysAway: 3 });
+
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.equal(run.result?.savedDelays?.outcome, 'cleared');
+    assert.equal(run.delaysCalls.filter((call) => call === 'getVersion unanswered').length, 3);
+    assert.deepEqual(run.left, []);
+
+  });
+
+test('a store that never answers after the restart stops the reset with the configuration and its record kept',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, delaysAway: 1000 });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'stopped');
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.8');
+    assert.match(run.result?.message ?? '', /^the configuration was written and the saved delays were not cleared/);
+    assert.equal(run.left.length, 2);
+
+  });
+
 test('after the install\'s restart the remote is found again by its product id, at the path it has now', () => {
 
   const at = (path: string, productId = 0xc122) => ({
