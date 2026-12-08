@@ -108,6 +108,20 @@ export interface UnpackedFirmware {
   readonly differences: readonly string[];
 }
 
+/**
+ * Whether a member is what an operating system adds on its own when a person zips a file again: macOS's
+ * `__MACOSX/` folder with its `._` copies, which carry the same extension as the file they shadow, and a Finder
+ * `.DS_Store`. A file repacked by hand would otherwise hold two images.
+ */
+function addedByTheSystem(name: string): boolean {
+
+  const parts = name.split('/');
+  const base = parts[parts.length - 1] ?? '';
+
+  return parts.includes('__MACOSX') || base.startsWith('._') || base === '.DS_Store';
+
+}
+
 /** The image's own facts, refused unless the image is exactly the length its header states and verifies. */
 function factsOf(image: Uint8Array): FirmwareFacts {
 
@@ -190,6 +204,8 @@ export function packFirmware(image: Uint8Array, origin: FirmwareOrigin): Firmwar
 /**
  * A firmware file read back. Refused unless the archive holds exactly one `.bin` and that image verifies; the
  * description is parsed where there is one and every disagreement with the image is reported, never acted on.
+ * What an operating system adds when a person zips the file again, macOS's `__MACOSX/` copies and `.DS_Store`, and
+ * folder entries are left out first.
  */
 export function unpackFirmware(archive: Uint8Array): UnpackedFirmware {
 
@@ -202,7 +218,8 @@ export function unpackFirmware(archive: Uint8Array): UnpackedFirmware {
     throw err;
   }
 
-  const images = members.filter((member) => member.name.toLowerCase().endsWith('.bin'));
+  const kept = members.filter((member) => !addedByTheSystem(member.name) && !member.name.endsWith('/'));
+  const images = kept.filter((member) => member.name.toLowerCase().endsWith('.bin'));
 
   if (images.length !== 1) {
     throw new FirmwareFileError(`a firmware file holds one .bin, and this one holds ${images.length}`);
@@ -212,7 +229,7 @@ export function unpackFirmware(archive: Uint8Array): UnpackedFirmware {
   const name = image.name.slice(image.name.lastIndexOf('/') + 1, -'.bin'.length);
   const facts = factsOf(image.bytes);
   const differences: string[] = [];
-  const descriptions = members.filter((member) => member.name.toLowerCase().endsWith('.json'));
+  const descriptions = kept.filter((member) => member.name.toLowerCase().endsWith('.json'));
   let stated: Partial<FirmwareDescription> | undefined;
 
   if (descriptions.length !== 1) {

@@ -160,6 +160,8 @@ function unpackFirmware(archive: Uint8Array): UnpackedFirmware
 
 A firmware file read back. Refused unless the archive holds exactly one `.bin` and that image verifies; the
 description is parsed where there is one and every disagreement with the image is reported, never acted on.
+What an operating system adds when a person zips the file again, macOS's `__MACOSX/` copies and `.DS_Store`, and
+folder entries are left out first.
 
 Uses [`UnpackedFirmware`](#unpackedfirmware).
 

@@ -191,6 +191,29 @@ describe('a firmware file', skipUnless('h600_code_complete'), () => {
 
   });
 
+  it('zipped again on a Mac, folder and hidden copies and all, reads the same', () => {
+
+    const file = packFirmware(image(), origin);
+    const members = readZip(file.bytes);
+
+    // What Finder's Compress gives for a folder holding the two: the folder, the files in it, and beside them the
+    // __MACOSX folder with a ._ copy of each, plus a .DS_Store.
+    const repacked = writeZip([
+      { name: 'firmware/', bytes: new Uint8Array(0) },
+      { name: `firmware/${members[0]!.name}`, bytes: members[0]!.bytes },
+      { name: `firmware/${members[1]!.name}`, bytes: members[1]!.bytes },
+      { name: 'firmware/.DS_Store', bytes: new Uint8Array(16) },
+      { name: `__MACOSX/firmware/._${members[0]!.name}`, bytes: new Uint8Array(82) },
+      { name: `__MACOSX/firmware/._${members[1]!.name}`, bytes: new Uint8Array(82) },
+    ]);
+
+    const unpacked = unpackFirmware(repacked);
+    assert.equal(unpacked.name, file.name);
+    assert.deepEqual(unpacked.image, image());
+    assert.deepEqual(unpacked.differences, []);
+
+  });
+
   it('is not read with no image or two', () => {
 
     const file = packFirmware(image(), origin);
