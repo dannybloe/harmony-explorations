@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 42. Not known to be possible: 3.
+Not there yet: 43. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -82,6 +82,7 @@ Not there yet: 42. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 3.4 the libraries support go back on a One once its install route is read, and how an application image reaches a One is not read yet.*
 * **R71** Bring a stuck remote back. *Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.*
 
 ### Logitech's service
@@ -155,9 +156,9 @@ Not there yet: 32. Not known to be possible: 3.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech's list names, which no image of Logitech's read here holds.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.*
-* **R71** Bring a stuck remote back. *The reinstall request was never sent to a 600, and its safe mode is not checked.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *A 600 entered safe mode with Play held while the batteries went in and left it on a restart, and the version block tells safe mode apart by its software type; firmwareState sets the running version against the 0.3 Logitech's list names, which no image of Logitech's read here holds; no version read off a 600 in safe mode has been put through it.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.*
+* **R71** Bring a stuck remote back. *A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.*
 
 ### Logitech's service
 
@@ -237,9 +238,9 @@ Not there yet: 36. Not known to be possible: 2.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4, but safe mode was never entered on a 650.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.*
-* **R71** Bring a stuck remote back. *No recovery has been tried on a 650, and it has no staged application to reinstall.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.4 the libraries support for a 650 from a firmware file and stages it for safe mode to install; it was never sent to a 650.*
+* **R71** Bring a stuck remote back. *A 650 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.4 the libraries support, which was never sent to a 650.*
 
 ### Logitech's service
 
@@ -322,9 +323,9 @@ Not there yet: 43. Not known to be possible: 4.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; safe mode was never entered on a 665.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 allows staging Logitech's own image on a remote of this architecture, but no package of Logitech's for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.*
-* **R71** Bring a stuck remote back. *No recovery has been tried on a 665, and its flash holds no staged application to reinstall.*
+* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; a 665 entered safe mode with Play held while the batteries went in and left it on a restart, and its safe mode reports 0.5 as well, told apart by the software type alone; no version read off a 665 in safe mode has been put through firmwareState.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.*
+* **R71** Bring a stuck remote back. *A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.*
 
 ### Logitech's service
 
@@ -431,7 +432,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 300
 
-Not there yet: 34. Not known to be possible: 5.
+Not there yet: 35. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -490,6 +491,7 @@ Not there yet: 34. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, the software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 1.4 the libraries support go back on a 300 once its install route is read, and how an application image reaches a 300's program memory is not read yet.*
 * **R71** Bring a stuck remote back. *A battery pull recovered the unit; nothing recovers a stuck 300, whose safe mode image is a different, unread build.*
 
 ### Logitech's service
@@ -510,7 +512,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ## Harmony 350
 
-Not there yet: 34. Not known to be possible: 5.
+Not there yet: 35. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -566,6 +568,7 @@ Not there yet: 34. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, safe mode by its software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 1.4 the libraries support go back on a 350 once its install route is read, and how an application image reaches a 350's program memory is not read yet.*
 * **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; recovering through safe mode is not offered.*
 
 ### Logitech's service
@@ -586,7 +589,7 @@ Not there yet: 34. Not known to be possible: 5.
 
 ## Harmony Touch
 
-Not there yet: 32. Not known to be possible: 6.
+Not there yet: 33. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -644,6 +647,7 @@ Not there yet: 32. Not known to be possible: 6.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The firmware version is read, but its running or recovery state and whether a newer version exists are not.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.*
 
 ### Logitech's service
 

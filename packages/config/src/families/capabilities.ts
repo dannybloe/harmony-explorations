@@ -131,6 +131,32 @@ export interface ModelProperties {
    * refusal are one statement. Left out for a model no family serves.
    */
   readonly commandTuning?: Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
+  /**
+   * **The model's repair mode**, a second, smaller program in the remote that runs when the firmware or the configuration
+   * cannot be used, and that a person can start by hand. Logitech calls it safe mode. What it lets an application do is
+   * what a repair and a reset can do on the model: put firmware back and write a configuration, with the remote's own
+   * firmware out of the way. Left out for a model whose repair mode is not read.
+   *
+   * * `enteredByHolding`: the keys, any one of them held while the batteries go in, that start it, each by its printed
+   *   name and the drawing's word for it, `key`, by which an application finds it on the drawing.
+   * * `leftByRestart`: whether a restart with no key held leaves it, once the firmware checks out; false where only
+   *   software can end it.
+   * * `configurationReadable` and `configurationWritable`: whether the remote takes those reads and writes in it, by
+   *   its firmware. **The configuration writer of these libraries refuses a remote in it** all the same, since the
+   *   cache drop and the restart it sends are not read in this mode.
+   * * `installsStagedFirmware`: whether it installs firmware put in the remote's staging place, which is how
+   *   `installFirmware` puts firmware on.
+   * * `keepsStagedCopy`: whether the firmware staged stays there after an install, so the remote can put that copy back
+   *   on its own and the copy's version can be read off the remote. Whether a given remote holds one is the remote's.
+   */
+  readonly repairMode?: {
+    readonly enteredByHolding: readonly { readonly name: string; readonly key: string }[];
+    readonly leftByRestart: boolean;
+    readonly configurationReadable: boolean;
+    readonly configurationWritable: boolean;
+    readonly installsStagedFirmware: boolean;
+    readonly keepsStagedCopy: boolean;
+  };
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -189,12 +215,32 @@ function familyOfBenchModel(model: BenchModel): AnyFamily | undefined {
 
 /**
  * The properties a family states for every model it serves, beyond the model table: the 600 family's three activity
- * keys, the no screen family's one activity on its Watch TV key and its missing screen, and the Harmony Touch's
+ * keys and its repair mode, the no screen family's one activity on its Watch TV key and its missing screen, and the Harmony Touch's
  * favourites limit and its touch screen. A family not named here states none, which leaves the fields out. Each
  * value that is a reference page's and not a constant the family builds with names the page.
  */
 function familyProperties(family: AnyFamily | undefined): Partial<ModelProperties> {
-  if (family === FOUR_SLOT) return { activityKeys: Object.keys(ACTIVITY_KEYS) };
+  if (family === FOUR_SLOT) {
+    return {
+      activityKeys: Object.keys(ACTIVITY_KEYS),
+      // Read in the bootloader and in every safe mode image of the four models, and Play tried on a remote of each. OK
+      // is the firmware's word alone, and so is the key of scan code 0x06, which stays out since nobody knows which
+      // key gives it.
+      repairMode: {
+        enteredByHolding: [
+          { name: 'Play', key: 'Play' },
+          { name: 'OK', key: 'Select' },
+        ],
+        leftByRestart: true,
+        configurationReadable: true,
+        configurationWritable: true,
+        installsStagedFirmware: true,
+        keepsStagedCopy: true,
+      },
+      references: ['reference/architectures/harmony-600-650-700/firmware.md#safe-mode'],
+    };
+  }
+
   if (family === NO_SCREEN_FAMILY) {
     return {
       // The family builds one activity, started by the Watch TV key, the only key either model's face gives one.
@@ -313,6 +359,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     // screen shows none.
     ...(family === undefined || panel === 'none' ? {} : { languages: languagesOf(family) }),
     ...(family === undefined ? {} : { commandTuning: commandTuningOf(family) }),
+    ...(own.repairMode === undefined ? {} : { repairMode: own.repairMode }),
     references,
   };
 }

@@ -50,6 +50,25 @@ const TOUCH_VALUES = { holdMs: { least: 0 } };
 const NONE: NonNullable<ModelProperties['deviceKeys']> = [];
 
 /**
+ * The repair mode of the Harmony 600, 650, 665 and 700, safe mode, as the firmware page states it: Play or OK held while
+ * the batteries go in, left by a restart, the configuration read and written in it, the staged firmware installed and
+ * kept.
+ */
+const SAFE_MODE: NonNullable<ModelProperties['repairMode']> = {
+  enteredByHolding: [
+    { name: 'Play', key: 'Play' },
+    { name: 'OK', key: 'Select' },
+  ],
+  leftByRestart: true,
+  configurationReadable: true,
+  configurationWritable: true,
+  installsStagedFirmware: true,
+  keepsStagedCopy: true,
+};
+
+const SAFE_MODE_PAGE = 'reference/architectures/harmony-600-650-700/firmware.md#safe-mode';
+
+/**
  * The Harmony 300's and 350's four device keys, top left, top right, bottom left and bottom right, each with a short
  * and a long press, by the drawing's words for the printing: the European 300's, skin 79, and the 350's, skin 104.
  * The words are the ones `packages/silhouettes` draws at the four keys, held there by its own test.
@@ -75,20 +94,24 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    repairMode: SAFE_MODE, references: [SAFE_MODE_PAGE],
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    repairMode: SAFE_MODE, references: [SAFE_MODE_PAGE],
   },
   // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
     architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    repairMode: SAFE_MODE, references: [SAFE_MODE_PAGE],
   },
   'harmony-700': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
+    repairMode: SAFE_MODE, references: [SAFE_MODE_PAGE],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
   'harmony-525': {

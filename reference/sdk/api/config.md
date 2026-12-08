@@ -5836,6 +5836,32 @@ interface ModelProperties {
    * refusal are one statement. Left out for a model no family serves.
    */
   readonly commandTuning?: Readonly<Partial<Record<RecipeSendingValue, SendingRange>>>;
+  /**
+   * **The model's repair mode**, a second, smaller program in the remote that runs when the firmware or the configuration
+   * cannot be used, and that a person can start by hand. Logitech calls it safe mode. What it lets an application do is
+   * what a repair and a reset can do on the model: put firmware back and write a configuration, with the remote's own
+   * firmware out of the way. Left out for a model whose repair mode is not read.
+   *
+   * * `enteredByHolding`: the keys, any one of them held while the batteries go in, that start it, each by its printed
+   *   name and the drawing's word for it, `key`, by which an application finds it on the drawing.
+   * * `leftByRestart`: whether a restart with no key held leaves it, once the firmware checks out; false where only
+   *   software can end it.
+   * * `configurationReadable` and `configurationWritable`: whether the remote takes those reads and writes in it, by
+   *   its firmware. **The configuration writer of these libraries refuses a remote in it** all the same, since the
+   *   cache drop and the restart it sends are not read in this mode.
+   * * `installsStagedFirmware`: whether it installs firmware put in the remote's staging place, which is how
+   *   `installFirmware` puts firmware on.
+   * * `keepsStagedCopy`: whether the firmware staged stays there after an install, so the remote can put that copy back
+   *   on its own and the copy's version can be read off the remote. Whether a given remote holds one is the remote's.
+   */
+  readonly repairMode?: {
+    readonly enteredByHolding: readonly { readonly name: string; readonly key: string }[];
+    readonly leftByRestart: boolean;
+    readonly configurationReadable: boolean;
+    readonly configurationWritable: boolean;
+    readonly installsStagedFirmware: boolean;
+    readonly keepsStagedCopy: boolean;
+  };
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }

@@ -1211,9 +1211,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists.
 
 * **Harmony One**, open, waiting on a run on a unit: The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.
-* **Harmony 600**, open, waiting on the remote itself: Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech's list names, which no image of Logitech's read here holds.
-* **Harmony 650**, open, waiting on the remote itself: The version is read and firmwareState sets it against the newest Logitech's list names, 0.4, but safe mode was never entered on a 650.
-* **Harmony 665**, open, waiting on the remote itself: The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; safe mode was never entered on a 665.
+* **Harmony 600**, open, waiting on a run on a unit: A 600 entered safe mode with Play held while the batteries went in and left it on a restart, and the version block tells safe mode apart by its software type; firmwareState sets the running version against the 0.3 Logitech's list names, which no image of Logitech's read here holds; no version read off a 600 in safe mode has been put through it.
+* **Harmony 650**, open, waiting on a run on a unit: The version is read and firmwareState sets it against the newest Logitech's list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.
+* **Harmony 665**, open, waiting on a run on a unit: The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; a 665 entered safe mode with Play held while the batteries went in and left it on a restart, and its safe mode reports 0.5 as well, told apart by the software type alone; no version read off a 665 in safe mode has been put through firmwareState.
 * **Harmony 700**, open, waiting on a run on a unit: Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.
 * **Harmony 525**, open, waiting on the FHSDK: Safe mode is told apart by the version block measured on the unit, but Logitech's version list names no firmware for its skin, so whether a newer one exists is not known.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: Nothing tells a 515 in safe mode from a running one by its own measurement, and safe mode must not be entered to find out.
@@ -1227,27 +1227,27 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R70 Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18.
 
-* **Harmony One**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony 600**, open, waiting on the remote itself: Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.
-* **Harmony 650**, open, waiting on the remote itself: The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.
-* **Harmony 665**, open, waiting on the remote itself: Decision 18 allows staging Logitech's own image on a remote of this architecture, but no package of Logitech's for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.
+* **Harmony One**, open, waiting on its family: Decision 18 lets the 3.4 the libraries support go back on a One once its install route is read, and how an application image reaches a One is not read yet.
+* **Harmony 600**, open, waiting on a run on a unit: installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.
+* **Harmony 650**, open, waiting on a run on a unit: installFirmware takes the 0.4 the libraries support for a 650 from a firmware file and stages it for safe mode to install; it was never sent to a 650.
+* **Harmony 665**, open, waiting on a run on a unit: installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.
 * **Harmony 700**, proven by `packages/usb/test/write/firmware.test.ts`, "after staging and installing 2.8, the application is the 2.8 image and nothing else in internal flash or the staging region changed". Shown on a unit in `docs/test-notes/harmony-700.md#arrival-and-repair`.
-* **Harmony 525**, impossible: Logitech publishes no firmware package for the 525, and decision 18 allows the install on the 600, 650 and 700 only. `reference/remotes/harmony-525/firmware.md#harmony-525-firmware`.
-* **Harmony 515**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony 885**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony 785**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony 300**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony 350**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony Touch**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony Elite**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
-* **Harmony Hub**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
+* **Harmony 525**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 525. `reference/remotes/harmony-525/firmware.md#harmony-525-firmware`, `docs/decisions.md#d18`.
+* **Harmony 515**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 515. `docs/decisions.md#d18`.
+* **Harmony 885**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 885. `docs/decisions.md#d18`.
+* **Harmony 785**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 785. `docs/decisions.md#d18`.
+* **Harmony 300**, open, waiting on its family: Decision 18 lets the 1.4 the libraries support go back on a 300 once its install route is read, and how an application image reaches a 300's program memory is not read yet.
+* **Harmony 350**, open, waiting on its family: Decision 18 lets the 1.4 the libraries support go back on a 350 once its install route is read, and how an application image reaches a 350's program memory is not read yet.
+* **Harmony Touch**, open, waiting on its family and the remote itself: Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.
+* **Harmony Elite**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the Elite. `docs/decisions.md#d18`.
+* **Harmony Hub**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the hub. `docs/decisions.md#d18`.
 
 ### R71 Bring a stuck remote back.
 
 * **Harmony One**, open, waiting on its family: Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.
-* **Harmony 600**, open, waiting on the remote itself: The reinstall request was never sent to a 600, and its safe mode is not checked.
-* **Harmony 650**, open, waiting on the remote itself: No recovery has been tried on a 650, and it has no staged application to reinstall.
-* **Harmony 665**, open, waiting on the remote itself: No recovery has been tried on a 665, and its flash holds no staged application to reinstall.
+* **Harmony 600**, open, waiting on a run on a unit: A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.
+* **Harmony 650**, open, waiting on a run on a unit: A 650 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.4 the libraries support, which was never sent to a 650.
+* **Harmony 665**, open, waiting on a run on a unit: A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.
 * **Harmony 700**, proven by `packages/usb/test/write/firmware.test.ts`, "after the reinstall the application is the staged image, and only the damaged page changed". Shown on a unit in `docs/test-notes/harmony-700.md#arrival-and-repair`.
 * **Harmony 525**, open, waiting on its family: The unit left safe mode once, by hand, from a lab script; no library function does it.
 * **Harmony 515**, open, waiting on its family: Nothing in the libraries brings a stuck 515 back.

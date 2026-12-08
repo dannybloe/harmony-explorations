@@ -358,7 +358,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [ ] 12.4.5 The Touch, 300 and 350: their firmware read first, which are never opened now
 - [x] 12.5 The SDK's list of known firmware, per model the version and the fingerprint; and the lab's folder of every distinct firmware as zips, filled from the dumps, the three packages and the remotes' stored copies, registered; done: `SUPPORTED_FIRMWARE`, one version per model judged by fingerprint and held to the lab's files, and nine files in `firmware/files/` from `pack-lab-firmware.ts`
 - [ ] 12.6 Per model, read in the firmware first and on the bench only what that leaves: a. a repair mode, how a person enters it and how it is left (by the person, or only by software), b. the configuration readable in it, c. the reset possible in it, d. a stored copy of the firmware and its version readable; each answer a capability of the model and written in its reference
-  - [ ] 12.6.1 The 600, 650, 665 and 700
+  - [x] 12.6.1 The 600, 650, 665 and 700: safe mode, Play or OK held while the batteries go in, left by a restart, the configuration read and written in it, the staged firmware installed and kept; `repairMode` in `capabilitiesOf`, the firmware statuses of R69 to R71 brought up to date
   - [ ] 12.6.2 The One
   - [ ] 12.6.3 The 300 and 350
   - [ ] 12.6.4 The Touch
