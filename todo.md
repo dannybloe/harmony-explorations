@@ -369,7 +369,11 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.7.4 `installFirmware` takes the zip instead of Logitech's package, on the 600, 650, 665 and 700
   - [ ] 12.7.5 A bench run on the 700
   - [ ] 12.7.6 The One, 300, 350 and Touch, once 12.6 says how
-  - [ ] 12.7.7 A remote running a version not on the list: the install's start and restart admitted when the SDK finds their handlers in the remote's own dump, by a pattern held to every version we hold and shown to say no on altered copies (the 600's and 650's 0.2 read for it); repair mode only as the last resort; needs a decision, since it changes what the rail admits
+    - [ ] 12.7.6.1 The One, decision 62: the rail admits the stored copy's place, `0x3D0000` to `0x3F0000`, and the status byte at 2 alone; `installFirmware` and `readStoredFirmware` name it
+    - [ ] 12.7.6.2 The One on the bench: the spare's own 3.4 put back through it
+    - [ ] 12.7.6.3 The 300 and 350: the firmware file written to the remote, a step of its own
+    - [ ] 12.7.6.4 The Touch: no Touch firmware is supported yet
+  - [x] 12.7.7 Decided, decision 62: a version not on the list goes through safe mode, entered by hand; finding the handlers by a pattern is not built. It said: A remote running a version not on the list: the install's start and restart admitted when the SDK finds their handlers in the remote's own dump, by a pattern held to every version we hold and shown to say no on altered copies (the 600's and 650's 0.2 read for it); repair mode only as the last resort; needs a decision, since it changes what the rail admits
 - [x] 12.8 The reset recipe per model in the SDK, maintained and tested: `recipe.create` for the model is it, built from nothing on every release model; the 300's and the Touch's empty references added beside the others
 - [ ] 12.9 The reset: firmware where 12.7 allows, then the reset recipe or the person's own document, then the saved settings cleared where a model keeps any; the 300 and 350 checked for settings outside the configuration
   - [x] 12.9.1 `resetRemote` on `@freeharmony-sdk/remote/write` and `reset-remote.ts`, the 600, 650, 665 and 700: the configuration's dry run first, then the firmware, the configuration through the adoption record with its firmware build refreshed, and the saved delays, stopping loudly where firmware went on and no configuration followed
@@ -380,7 +384,10 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.10.1 The 600, 650, 665 and 700: `readStoredFirmware` reads the staged copy and its version, none on a 650 or 665 as they come, and `installFirmware` without a file has safe mode put it back
   - [ ] 12.10.2 The One, 300, 350 and Touch: `readStoredFirmware` reads the One's copy; putting it back waits on 12.7.6, and the 300 and 350 keep none that can be read
 - [x] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first; `adoptionAnswer` gives `supportedFirmware`, `runsSupportedFirmware` and `installFirst`
-- [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
+- [ ] 12.12 A user's own remote, through the adoption record, decision 62: firmware, repair and reset on a model and build a bench run of that path passed on
+  - [ ] 12.12.1 A repair keeps the configuration where the stored copy's version is the record's, and writes one otherwise
+  - [ ] 12.12.2 Adopting a remote that is in safe mode, tried on a bench unit (a 600 held in safe mode)
+  - [ ] 12.12.3 The door opened per path once 12.7.5, 12.9.2 and the repair have run on a unit
 - [x] 12.13 The requirements: R70 and R71 reworded, and R97 for the reset
 - [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages
 - [ ] 12.15 Firmware on archive.org, every firmware file of the lab uploaded as an item named after the file

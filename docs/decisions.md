@@ -680,13 +680,15 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **Never firmware alone.** A remote's configuration may not fit another firmware, so an install is always
      followed by a configuration written: the person's own, read in before, or the model's reset recipe, an empty
      configuration the libraries keep per model. That, with the remote's saved settings cleared where it keeps any,
-     is this project's reset. A repair, the remote putting back its own stored copy, keeps its configuration,
-     since the version is the one that configuration ran on.
+     is this project's reset. A repair, the remote putting back its own stored copy, keeps its configuration
+     only where the copy is the version that configuration ran on, decision 62; this said it always did, since the
+     version is the one that configuration ran on<!--superseded-->, until a stored copy was seen to be whatever was
+     last installed, which need not be what runs.
 
    What still holds unchanged: nothing writes the processor's flash or modifies an image, and generating
    configuration files remains the route to everything. Whether a version the libraries have never seen may be
-   installed over while it runs, on the strength of finding the install's handlers in its own dump, is a decision
-   of its own and not taken here.
+   installed over while it runs, on the strength of finding the install's handlers in its own dump, was left as a
+   decision of its own; decision 62 takes it, no.
 
 19. <a id="d19"></a>**The letters our configurations draw come from Oxanium.** *Taken by the project owner on 10 October
    2026, closing the first half of `todo-compile-650.md` 8.2.* A Logitech configuration's fonts hold only
@@ -1904,3 +1906,31 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    before this hold no held run. `packages/config/test/recipe/learning.test.ts` holds the rule on the filed captures
    and `packages/config/test/families/learned-held.test.ts` the held block in the Harmony 650's, the One's and the
    350's builds.
+
+62. <a id="d62"></a>**Firmware on the Harmony One, other versions through safe mode, and a person's own remote through its
+   adoption record.** *Taken on 8 December 2026, after the Harmony One's, 300's and 350's repair modes were read and
+   safe mode by keys was tried on the Harmony One and on the 600, 650, 665 and 700.* Three parts:
+
+   * **The Harmony One's install route opens, as narrow as decision 18 asks.** Its route is read,
+     `reference/architectures/harmony-one/firmware.md`, "Installing an application": the image written over the
+     stored copy at external `0x3D0000`, read back and compared, then the update status byte set to 2 and a restart,
+     after which safe mode copies 128 KiB from there over the application. The rail admits a write there and nowhere
+     else, the stored copy's own 128 KiB from `0x3D0000` to `0x3F0000`, and the status byte at 2 alone: at 6 the same
+     safe mode erases the application, and nothing of ours may send it. **Safe mode copies without checking**, so the
+     image is checked before the first erase and the written copy read back and compared before the byte is set; a
+     copy that does not verify is never left with the byte set. Tried first on the spare Harmony One, putting back
+     the 3.4 it runs. The Harmony 300 and 350, whose route is a file written to the remote, are a step of their own.
+   * **A version not on the list goes through safe mode.** The install's commands are sent from a running
+     application only on builds whose handling of them is read; any other build is installed over from safe mode,
+     which a person enters by holding Play or OK while the batteries go in, and which the rail already admits on
+     every unit. Finding the handlers by a pattern in the remote's own dump is not built. Asked for because entering
+     and leaving safe mode by hand is quick and certain on every model that has it.
+   * **A person's own remote gets firmware, repair and reset through its adoption record**, decision 47's door: the
+     remote matches its record, the record holds a whole backup, and the model and build are ones a bench run of
+     that path has passed on. **A repair keeps the configuration where the copy put back is the version the record
+     states the remote ran**; otherwise, or where the model keeps no copy and the repair is an install from a
+     firmware file, a configuration is written after it as decision 18 asks. Which version a configuration was made
+     for cannot be read off a remote, and a remote whose application is broken runs only its safe mode, so the record
+     is the only witness; a remote with no record gets the configuration step. **Adopting a remote that is in safe
+     mode**, the case of a person whose firmware is broken, is answered by its firmware and was never done, so it is
+     tried on a bench unit before the door takes it.
