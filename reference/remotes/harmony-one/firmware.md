@@ -18,17 +18,24 @@ Whether Logitech's software update service serves this model is not checked[^unc
 
 ## Safe mode and recovery
 
-* **Entered by holding Off while the battery goes in**, announced in about five seconds[^s190]. What safe
-  mode then does, and what the bootloader does before it, is
-  [the platform's](../../architectures/harmony-one/firmware.md#safe-mode-the-bootloader-and-recovery).
-* Safe mode does not stick: a plain power cycle boots normally again[^s190].
+* **Entered by holding Off while the battery goes in**, announced in about five seconds[^s190]. By the
+  firmware Play and OK held do the same, and "0" held keeps the bootloader instead; neither has been
+  tried[^r-one-start-keys]. What safe mode then does, and what the bootloader does before it, is
+  [the platform's](../../architectures/harmony-one/firmware.md#what-runs-at-a-start).
+* Safe mode does not stick: a plain power cycle boots normally again[^s190]. A host leaves it with the
+  restart a configuration write ends with, and in it the configuration can be read and written, by the
+  firmware and never tried[^r-one-start-keys].
+* **A stored copy of the application sits at external `0x3D0000`**, which safe mode copies over the running
+  one when asked; Logitech's client installs firmware that way. [Installing an
+  application](../../architectures/harmony-one/firmware.md#installing-an-application).
 
 ## Not checked
 
-* Which keys produce the bootloader's two key codes[^unchecked].
+* That the keys the key table names for the bootloader's and safe mode's codes are the ones that produce them, Off's code among them, which is inferred[^unchecked].
 * Any firmware update path for this model on Logitech's current services[^unchecked].
 
 [^s3]: Read in the firmware. [Section 3](../../../docs/findings.md#s3)
 [^s88]: Measured on a unit. [Section 88](../../../docs/findings.md#s88)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
 [^unchecked]: Not checked.
+[^r-one-start-keys]: Read in the firmware. The Harmony One's 3.4 bootloader and safe mode, internal page `0xFE`: the bootloader keeps itself for code `0x0E` and runs safe mode for `0x1E` at `0x0078`; safe mode stays for `0x25`, `0x1C` and `0x1E` at `0x6400`, and restarts on the escape's 2 or 3 at `0x6742`. The codes are "0", Play and OK by the model's key page, and `0x25` is on no key it names.

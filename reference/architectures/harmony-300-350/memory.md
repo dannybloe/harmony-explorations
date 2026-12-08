@@ -605,6 +605,32 @@ The variables' own transitions are in the same position, [the state variables](#
 variable walk, the order of the device key maps, the order of the timers, and the interleaving of the send lists.
 
 
+## The settings store
+
+**What a Harmony 300 or 350 keeps outside its configuration is a settings store that nothing a person does
+writes.** It is the Harmony 600, 650 and 700's store, [their memory page](../harmony-600-650-700/memory.md#the-settings-store),
+in the same place, two 1 KiB blocks from internal `0x01EC00`, with the same reader, append, copy to the other
+block and refusal of a setting of `0xFF` or more; it is not a file, so the file table above names
+it nowhere[^r-file-family-store]. Read in the 1.4 application of both models; whether safe mode writes it is not
+read[^unchecked].
+
+| what writes it | what it writes | who can make it happen |
+|---|---|---|
+| a host request of service `0xCD`, command `0x34` | any setting below `0xFF`, a value the request names | a host only; Logitech's client sends service `0xFF` alone, and this library's file transport refuses any other service |
+| action list opcode `0x6C` | a saved delay, into a four setting slot keyed by the device, as the Harmony 600's delay fixing menu saves one | a configuration that carries the opcode; none of the eight Harmony 300 and 350 configurations read here does |
+| action list opcode `0x07`, operand low byte `0xF2` | `0xFF` into the slots it sweeps, clearing saved delays | the same; none carries it either |
+
+* **Setting `0x80` is read at start and never written by the application** except through the host request,
+  so on a unit it is whatever the factory or an earlier host left; whether a unit's store holds it is not
+  read[^r-file-family-store][^unchecked].
+* **Neither model has a Help key**, so the delay fixing menu that saves a delay on the Harmony 600, 650 and
+  700 has no way in on either, and a Logitech configuration carries none of its instructions: in eight
+  configurations no action list holds opcode `0x6C` or an
+  opcode `0x07` with operand low byte `0x40` to `0x4F`, `0xF2` or `0xF3`, where two Harmony 600 and 650
+  configurations hold thousands of the first and one of each of the last two[^r-file-family-store-corpus]. That is
+  what these files contain; a configuration of ours could carry the opcodes and make the remote save a delay,
+  which has not been tried[^unchecked].
+
 ## Not checked
 
 * The external medium's part and size, and the RAM size[^unchecked].
@@ -692,3 +718,5 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-noscreen-attribution]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenattribution.test.ts)
 [^t-harmony-300-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_keys.py)
 [^t-harmony-300-group-4-send-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_group_4_send.py)
+[^r-file-family-store]: Read in the firmware. The Harmony 350's 1.4 application, and the Harmony 300's at the same addresses but the interpreter's arms, eight to ten bytes lower: the reader at `0x10004`, the append at `0x10160`, which refuses a setting of `0xFF` or more at `0x1016E`, and the write at `0x10316`, which on a full block swaps blocks through `0x0FA42`; the store's start in `0x0FF80` and the reads at start at `0x15DB0` and `0x15DDE`. The write has eight calls and no others: `0x0E268`, in the reply builder `0xE1EA` reached from `0xD5D6` for the request whose command byte is `0x34` and service byte `0xCD` (`0xD458`), the setting and value read off its parameters into `0xC2E` and `0xC2C`; `0x104B8`, in the slot clearing `0x10470`, reached through `0x1088C` from the action list interpreter's arm for opcode `0x07` with operand low byte `0xF2` at `0x11D1C`; and six in the keyed save `0x1063A`, reached from the arm for opcode `0x6C` at `0x116D8`. The arm for `0x40` to `0x4F` at `0x11C22` reads and marks slots and writes nothing. A computed jump was not excluded.
+[^r-file-family-store-corpus]: Measured in configurations. Every action list of base slot 10 in eight Harmony 300 and 350 configurations, 4869 instructions, holds no opcode `0x6C` and no opcode `0x07` with operand low byte `0x40` to `0x4F`, `0xF2` or `0xF3`; the same count over a Harmony 600 configuration and a Harmony 650 one finds 1888 and 3304 of `0x6C` and one each of `07 FFF2` and `07 FFF3`.

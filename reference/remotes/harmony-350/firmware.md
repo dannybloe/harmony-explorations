@@ -19,10 +19,14 @@ never itself; it is entered by a held key, by the reboot that asks for it, or by
 its checksum, and in safe mode the product string says `4-1.4.0`. The detail is
 [the family's](../../architectures/harmony-300-350/firmware.md#safe-mode-and-recovery)[^t-harmony-350-boot].
 
+**Nothing a person does writes the 350's settings store**, [the family's memory](../../architectures/harmony-300-350/memory.md#the-settings-store).
+
 ## Not checked
 
 * The version a unit runs, from its own `/sys/sysinfo`.
-* Which printed keys enter safe mode and the bootloader: the codes are read, the keys they are on are not.
+* Entering safe mode or the bootloader on a unit by a held key. The codes are read in the firmware and the
+  keys measured to send them, Play, Power and OK for safe mode and "0" for the bootloader, [the
+  keys](keys.md#scan-codes); holding them at power on has not been tried.
 
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)
 [^s193]: Measured on a unit. [Section 193](../../../docs/findings.md#s193)

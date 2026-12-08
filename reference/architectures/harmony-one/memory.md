@@ -90,7 +90,7 @@ it is good is that each image verifies its own header checksum[^s22][^s4].
 
 | page and offset | length | contents |
 |---|---|---|
-| `0xFE` `+0x0000` | 4096 | the **bootloader**, with no header of its own and the reset vector at zero. It scans the keypad at start and compares two codes, `0x0E` and `0x1E`. It is also a **USB flash programmer** of twelve commands, whose erase refuses any address below `0x001000` and so cannot erase itself[^s87][^s189] |
+| `0xFE` `+0x0000` | 4096 | the **bootloader**, with no header of its own and the reset vector at zero. It scans the keypad at start and compares two codes, `0x0E` and `0x1E`, "0" and Play, [the firmware page](firmware.md#what-runs-at-a-start). It is also a **USB flash programmer** of twelve commands, whose erase refuses any address below `0x001000` and so cannot erase itself[^s87][^s189] |
 | `0xFE` `+0x1000` | 45356 | the **safe mode image**, version 3.4, checksum `0xDB1C`. The bootloader runs it by a `GOTO 0x0100A` through its header, and a key code of `0x1E` runs it without validating it[^s189][^s190] |
 | `0xFF` `+0x0000` | 8438 | the **programmable logic image**, version 1.6, checksum `0xCB09`; its version is field 9 of the version block[^s206][^s212] |
 | `0xFF` `+0xE000` | 634 | the **external flash programmer**, version 3.4, checksum `0xD9E9`, opening with a run of `BRA`, so a jump table into a callable library. Five gates at `0x01E00C` to `0x01E014`, the AMD command set unlock at `0x022AAA` and `0x022555`, erase and program on separate gates, and a sleep routine that disables the external bus. It lives here because its callers cannot run from the bus while it is being programmed. Its version is field 8[^s191][^s212] |
@@ -175,7 +175,9 @@ write while the time is being set[^t-one-state-tables][^s432].
   but what the logic does is unread[^s206]. The likeliest reading is that it is the bus decoder: the
   version block's field 9 is a read of the decoder's register at `0x020024` and answers the stored image's
   version, 1.6, [the version block](../../usb-protocol/version-block.md#get_versions-twelve-bytes); that is an
-  inference from one unit[^unchecked].
+  inference from one unit[^unchecked]. Safe mode's start agrees with it: it compares that register with the
+  version byte of the logic's image at internal `0x010007` and takes a path of its own where the two
+  differ, [the firmware page](firmware.md#what-runs-at-a-start)[^r-one-safe-start].
 * **The processor's part number.** Most likely a `PIC18F87J50`, the 80 pin part with an external memory
   bus, inferred and not measured, because the device id is out of reach of every read; see
   [the comparison of architectures](../README.md#what-no-read-can-show)[^s3].
@@ -215,3 +217,4 @@ write while the time is being set[^t-one-state-tables][^s432].
 [^s432]: Measured in configurations. [Section 432](../../../docs/findings.md#s432)
 [^t-erase-contained]: Measured on a unit. [The test](../../../packages/remote/test/write/sync-adopted.test.ts)
 [^unchecked]: Not checked.
+[^r-one-safe-start]: Read in the firmware. The Harmony One's 3.4 safe mode, internal page `0xFE` from `+0x1000`: its start at `0x6328` calls `0x6780`, which checks the logic image at internal `0x010000`, and `0x67BA` compares external `0x020024` with the image's byte at `0x010007`, calling `0x6C9C` where they differ.

@@ -186,6 +186,8 @@ checked[^t-harmony-350-boot][^unchecked].
 |---|---|
 | the bootloader's reset vector `GOTO 0x0EFA`; its start decision at `0x0700`; the header test for `HG` at `0x001008`, `0x0782`; the keypad scan at `0x0360`; the command switch at `0x01A8`, the Harmony 600's | [^t-harmony-350-boot] |
 | safe mode's entry `0x758E` and start `0x520C`; the request kept or cleared at `0x717C`, `0x0F` at `0x53BC`, the install at `0x5424`; the keypad scan at `0x6948` and the key switch at `0x527E`; the application check at `0x53DE`, with the header checksum at `0x3FE0` | [^t-harmony-350-boot] |
+| the Harmony 300's bootloader: the loop at `0x082A` scanning through `0x0360` twice; `0x14` keeping the programmer, `0x2C` running safe mode at `0x0866`, and the `HG` test at `0x08A4` running it at `0x0870` | [^r-300-boot] |
+| the Harmony 300's safe mode 1.2: entry `0x72D2` and start `0x5034`; the request kept or cleared at `0x6EC0`, `0x0F` at `0x51E4`, the install at `0x524C`; the keypad scan at `0x668C` and the key switch at `0x50A6`; the application check at `0x5206` and the jump to `0x900A` at `0x50C2`; the file table at `0x1230`, the flush that stores 2 at `0x19C0` and the control switch at `0x14AA` | [^r-300-safe] |
 
 ## What validates the configuration
 
@@ -199,7 +201,7 @@ set is not checked[^t-harmony-350-file-write][^unchecked].
 | | what sets or clears it | evidence |
 |---|---|---|
 | at start | the validator at `0x16090`: `GSPM` at the start, `LWJL` at `0x47`, `PTYY` at `end_addr`, then the trailer checksum, seeded `0x4321`, over the little endian words from the start to the stored word at `end_addr - 2`, [the container](../../config-format/container.md#the-trailer-checksum) | [^t-harmony-350-file-write] |
-| the checksum's gate | skipped while bit 0 of setting `0x80` in the settings store is clear, the gate the Harmony 600, 650 and 700 have; an absent setting reads `0xFF`, so a store without one asks for the checksum | [^t-harmony-350-file-write], [^s354] |
+| the checksum's gate | skipped while bit 0 of setting `0x80` in [the settings store](memory.md#the-settings-store) is clear, the gate the Harmony 600, 650 and 700 have; an absent setting reads `0xFF`, so a store without one asks for the checksum | [^t-harmony-350-file-write], [^s354] |
 | a second call site in the main loop | the same validator again, only if the verdict is clear; that this is the end of a USB session is likely and not checked | [^t-harmony-350-file-write] |
 | an open of `/cfg/usercfg` for writing | clears it | [^t-harmony-350-file-write] |
 | the host's check answering `m` for `/cfg/usercfg` | sets it, on the stored checksum word alone and without `PTYY`, [usb.md](usb.md#what-the-firmware-does-with-a-write) | [^t-harmony-350-file-write] |
@@ -272,9 +274,13 @@ Harmony 350's keys](../../remotes/harmony-350/keys.md#scan-codes).
 
 The bootloader's two codes are the Harmony 600's, [the bootloader](../../usb-protocol/bootloader.md)[^t-harmony-350-boot].
 The restart the scan tests first is codes 6, 53 and 51 held together in the application and safe mode,
-Watch TV, the digit 8 and the up direction key, and codes 6, 20 and 51 in the bootloader[^t-harmony-350-boot].
-The key column rests on the Harmony 350's table, which is read and inferred from configurations, and none of
-it has been tried on a remote[^t-harmony-350-keys-c][^unchecked].
+Watch TV, the digit 8 and the up direction key, and codes 6, 20 and 51 in the Harmony 350's bootloader, 6, 53
+and 51 in the Harmony 300's[^t-harmony-350-boot][^t-harmony-300-350-images]. **The key column is measured on both
+models**: every one of these codes was heard from the key the table names, by pressing it with a receiver
+listening, on a Harmony 350 and on a Harmony 300, [the Harmony 350's keys](../../remotes/harmony-350/keys.md#scan-codes)
+and [the Harmony 300's](../../remotes/harmony-300/keys.md)[^t-harmony-350-keys-u][^t-harmony-300-keys-u].
+Holding any of them at power on has not been tried[^unchecked]. This said the column rested on a table read and
+inferred from configurations<!--superseded--> until the keys were pressed on both units.
 
 ### What each serves over USB
 
@@ -289,6 +295,10 @@ it has been tried on a remote[^t-harmony-350-keys-c][^unchecked].
   table, and `/fw/normalmode` is the resident application for reading and the staged copy for writing; a
   flush of the staged copy stores request 2 and its close reboots, so the next start installs
   it[^t-harmony-350-boot]. `/fw/bootloader` and `/fw/safemode` are writable rows there too.
+* **The staged copy cannot be read.** Its row is for writing only, in safe mode's table and the
+  application's, so whether a remote holds a staged application, and which version, cannot be asked over
+  USB; what can be read is the resident application, whose header states its
+  version[^t-harmony-350-boot][^t-harmony-350-file-write].
 * **The bootloader is the Microchip USB programmer** of the Harmony One and the Harmony 600, `04D8:000B`,
   with the Harmony 600's twelve commands and its erase that refuses anything below `0x001000`,
   [the bootloader](../../usb-protocol/bootloader.md). It writes internal flash only, and only when a host
@@ -318,7 +328,7 @@ stays in the programmer, which can rewrite internal flash above `0x001000`[^t-ha
 | a failing configuration | latches an error code, 8 for a missing marker and 4 for the checksum, which stands until the processor restarts, and switches four output pins on and off in a pattern counted from it, from the main loop. It neither stops nor restarts. That the pins are the remote's lights is not checked | [^t-harmony-350-recovery], [^unchecked] |
 | the firmware type `/sys/sysinfo` states | always 0, a constant in the code; safe mode's is 4 | [^t-harmony-350-recovery], [^t-harmony-350-boot] |
 | a request for the next start | a byte in data memory, `0x0F` from the reboot command's parameter `0x73` and 2 from a flush of `/fw/normalmode` open for writing, whose close then restarts; safe mode acts on both, [above](#what-runs-at-a-start) | [^t-harmony-350-recovery], [^t-harmony-350-boot] |
-| three keys held together | restart the processor, tested at the start of the keypad routine; safe mode tests the same three and the bootloader swaps one for key `0x14`. By the Harmony 350's key table they are Watch TV, the digit 8 and the up direction key, [above](#the-keypad-scan), which has not been tried | [^t-harmony-350-recovery], [^t-harmony-350-boot], [^t-harmony-350-keys-c], [^unchecked] |
+| three keys held together | restart the processor, tested at the start of the keypad routine; safe mode tests the same three, the Harmony 350's bootloader swaps one for key `0x14` and the Harmony 300's does not. By the Harmony 350's key table they are Watch TV, the digit 8 and the up direction key, [above](#the-keypad-scan), which has not been tried | [^t-harmony-350-recovery], [^t-harmony-350-boot], [^t-harmony-350-keys-c], [^unchecked] |
 | a way into the images below it | none: no call or jump in the application targets an address below `0x9000`, and its three reset instructions restart the processor with nothing written on the way, which runs the bootloader and then safe mode | [^t-harmony-350-recovery] |
 
 * **A configuration write cannot damage the firmware.** Its erase runs from `0x020000` to `0x07FFFF`, the
@@ -359,6 +369,15 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
   switching that port off; the two set up their ports and oscillator with different values; and the Harmony
   300's start code makes `PORTB` bit 3 an output where the Harmony 350's makes `PORTG` bit 0 one and drives
   it as a counted pattern[^t-harmony-300-350-images]. What those pins are wired to is not read[^unchecked].
+* **What runs at a start, and what safe mode serves, is the same in the Harmony 300's 1.2 as in the Harmony
+  350's 1.4.** The Harmony 300's safe mode start makes the same steps in the same order at moved addresses,
+  the request kept only after a `RESET`, the request `0x0F`, the install from the staged copy capped at
+  `0x15C00`, the keys `0x03`, `0x32` and `0x2C` that keep it, and the check of the application before the jump
+  to `0x900A`; its bootloader keeps itself for `0x14`, runs safe mode for `0x2C` and otherwise tests `HG`. Its
+  file table is the Harmony 350's row for row, `/cfg/usercfg` readable and writable and `/fw/normalmode`
+  resident for reading and staged for writing; the flush of the staged copy stores request 2 as 1.4's does,
+  and its control switch has the same five cases, the reboots among them. So the sections above hold for
+  the Harmony 300's two images as read, and none of it has been done to a unit[^r-300-boot][^r-300-safe][^unchecked].
 * **Neither runs a configuration.** The application interprets a configuration's action lists and these two
   do not, so a difference in them cannot change what a configuration does once the application runs; whether
   one changes how a configuration is written to a unit in safe mode is not read[^unchecked].
@@ -371,9 +390,9 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
 * That a Harmony 300 of the other printing, skin 78, runs the build a skin 79 unit does[^unchecked].
 * Which version a given remote runs: its `/sys/sysinfo` carries a version field, and only the product
   string's 1.4.0 has been read[^s193].
-* What a Harmony 300's bootloader and safe mode image do beyond how they differ from the Harmony 350's, and
-  any build of either but the two read; that the four start codes and the restart are the keys the Harmony 350's table names; and the eight bytes at the end of the safe mode image that
-  a read does not return[^unchecked].
+* What the Harmony 300's safe mode 1.2 does beyond its start, its file table, the flush and the control
+  switch, that the close after a flush restarts it as 1.4's does, and any build of either image but the two
+  read; and the eight bytes at the end of the safe mode image that a read does not return[^unchecked].
 * Whether a configuration that passes the validator and hangs while its state is loaded at start would
   keep a remote from the USB service, and whether the processor's watchdog is on, which is in the
   configuration words at internal `0x01FFF8`[^unchecked].
@@ -420,3 +439,7 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
 [^t-harmony-350-skin]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_skin.py)
 [^t-harmony-350-skin-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_350_skin.py)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
+[^r-300-boot]: Read in the firmware. The bootloader read off a Harmony 300, internal `0x000000`: the reset vector `GOTO 0x0E9E`; the loop calls `0x082A`, which scans through `0x0360` twice into `0x0AC`; `0x14` keeps the programmer, `0x2C` is `GOTO 0x100A` at `0x0866`, and otherwise the mark test at `0x08A4` leads to `GOTO 0x100A` at `0x0870` or keeps the programmer.
+[^r-300-safe]: Read in the firmware. The safe mode image 1.2 read off a Harmony 300, from internal `0x001000`: the entry at `0x72D2` calls the start at `0x5034`, whose steps are the Harmony 350's 1.4 start at `0x520C` in order, the request kept or cleared at `0x6EC0` with `RCON` tested at `0x7246` and the store at `0x6F48`, `0x0F` at `0x51E4`, the install at `0x524C` with its erase from `0x9000` capped at `0x15C00` and 4 and 7 treated as 2 and 6, the scan at `0x668C`, the switch on `0x03`, `0x32` and `0x2C` at `0x50A6`, the application check at `0x5206` with seeds `0x21` and `0x43`, and the jump to `0x900A` at `0x50C2`. The file table at `0x1230`, eleven rows of eleven bytes, equals 1.4's in names, flags, media, addresses and sizes; `0x19B2` tests the open file's mode for `W` and stores request 2 at `0x19C0`, as 1.4 does at `0x19F6`; the control switch at `0x14AA` decodes to the cases `0x00`, `0x62`, `0x66`, `0x6E` and `0x73`, as 1.4's at `0x14BE`.
+[^t-harmony-300-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_keys.py)
+[^t-harmony-350-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_350_keys.py)

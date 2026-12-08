@@ -27,22 +27,30 @@ keeps it, and how it differs between the Harmony 600 and 650, is
 
 ## How a remote gets there
 
-On the Harmony One, at every power on the bootloader configures the external memory bus, checks that
-external flash is programmed by requiring the byte at `0x020024` to be neither `0x00` nor `0xFF`, and then
+On the Harmony One, at every power on the bootloader configures the external memory bus, checks the bus
+decoder by requiring its identity byte at `0x020024` to be neither `0x00` nor `0xFF`, and then
 scans the keypad and compares the result against two literals[^s189]:
 
-| keypad byte | what the bootloader does |
-|---|---|
-| `0x0E` | stays resident, in its USB service loop |
-| `0x1E` | runs the image above `0x1000` without validating it |
-| anything else | validates that image's `48 47` header magic and runs it if present |
+| key held at power on | keypad byte | what the bootloader does |
+|---|---|---|
+| "0" | `0x0E` | stays resident, in its USB service loop |
+| Play | `0x1E` | runs the image above `0x1000` without validating it, and that image, safe mode, seeing Play still held, stays |
+| anything else | | validates that image's `48 47` header magic and runs it if present |
+
+This said the check is that external flash is programmed<!--superseded-->, until `0x020024` was read to be a
+register of the bus decoder and not flash, [the Harmony One's memory](../architectures/harmony-one/memory.md#external-flash-4-mib-parallel-nor).
 
 **When the external flash check fails the keypad scan is skipped**, which costs nothing: the path then
 falls through the validator to the image, or to a status that lands in the same loop. Every path that does
 not hand off ends in a USB service loop that never returns, so a remote whose image above `0x1000` is
 destroyed still attaches and answers. The scan reaches the keypad over the external memory bus, a `TBLWT`
-to `0x020020` and a `TBLRD` from `0x020021`, plus one `PORTB` read[^s189]. Which physical keys give
-`0x0E` is not known[^unchecked].
+to `0x020020` and a `TBLRD` from `0x020021`, plus one `PORTB` read[^s189]. **The scan is the
+application's**, the same computation in the bootloader, safe mode and the application, so the key names are
+the Harmony One's key table's, which was built from configurations[^r-one-boot-keys]. This said which keys
+give `0x0E` was not known<!--superseded--> until the three scans were compared. A scan before the decoder
+check only delays the start a little while the digit 5 is held, and a restart for "0", OK and the code `0x25`
+held together sits in the bootloader with no caller; safe mode's start is [the Harmony One's
+firmware page](../architectures/harmony-one/firmware.md#what-runs-at-a-start)[^r-one-boot-keys].
 
 **On the Harmony 600, 650, 665 and 700 the bootloader never starts the application**: at every power on
 it scans the keypad and then starts safe mode, which decides whether to install, stay or enter the
@@ -203,8 +211,9 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 ## Not checked
 
 * Any command sent to a bootloader, on any remote[^unchecked].
-* Which keys enter it on the Harmony One, and whether entering it by keys works as read on any
-  remote[^unchecked].
+* Whether entering it by keys works as read on any remote, and on the Harmony One whether "0" and Play
+  are the keys its table names for the two codes, a table built from configurations and not by pressing
+  keys[^unchecked].
 * On the Harmony 880 and 885, whether holding Power or OK at power on keeps it (an 880's keys are not
   pressed at all), which of the two
   flash parts is fitted, and that the bootloader serves `Harmony Bootloader` for the descriptor's
@@ -221,3 +230,4 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 [^t-885-boot-client]: Stated by Logitech, in their client. [The test](../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
 [^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.
+[^r-one-boot-keys]: Read in the firmware. The Harmony One's 3.4 bootloader, internal page `0xFE` `+0x0000`: the first scan at `0x0046`, where code `0x19` only adds a delay; the decoder check at `0x006E` through `0x00D8`; the second scan at `0x0078`, `0x0E` keeping the programmer and `0x1E` reaching `GOTO 0x100A` at `0x009E`; the scan at `0x08D8`, with the same literals and register operations as safe mode's at `0xA558` and the application's at `0x2BD5C`, whose code the application raises as a key code at `0x2BF34`; the restart test at `0x0890`, `RESET` at `0x08D4`, with no call or jump to it. Safe mode stays for `0x1E` at `0x6400`.

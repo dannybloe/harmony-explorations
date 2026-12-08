@@ -78,7 +78,10 @@ Generated from `packages/silhouettes/src/models/one.ts` by `make remote-referenc
   [modes and keys](../../config-format/modes-and-keys.md)'s. A held key, a key around the screen, a key bound to
   a sequence and an activity's key bound to a device outside the activity were not part of that[^unchecked].
 * **Off held while the battery goes in enters safe mode**, announced in about five seconds[^s190];
-  [firmware.md](firmware.md).
+  [firmware.md](firmware.md). **So Off is inferred to be scan code 37**, `0x25`: safe mode stays at power
+  on for three codes only, 37, 28 and 30, and 28 is OK and 30 Play in the table above[^r-one-off-code]. The
+  inference rests on the measurement and the reading together; no key press was decoded to 37, and the
+  table above leaves Off without a code for that reason.
 
 ## The two keys below the screen, and the page strips
 
@@ -151,7 +154,7 @@ on the screen is [display.md](display.md#where-a-touch-lands-the-hit-map).
 
 * The arrow pairs beyond the calibration setup's three devices[^unchecked].
 * The physical key matrix, which no read over USB can reach on this model[^unchecked].
-* Which keys give the bootloader's two key codes, `0x0E` and `0x1E`, read in the firmware[^s189].
+* That holding "0" and Play at power on gives the bootloader's two key codes, `0x0E` and `0x1E`, read in the firmware[^s189]: the bootloader scans with the application's computation, so the table above names them, and no key was held to try it[^r-one-off-code][^unchecked].
 
 [^s127]: Read in the firmware. [Section 127](../../../docs/findings.md#s127)
 [^s127b]: Measured on a unit. [Section 127](../../../docs/findings.md#s127)
@@ -175,3 +178,4 @@ on the screen is [display.md](display.md#where-a-touch-lands-the-hit-map).
 [^s128]: Measured in configurations. [Section 128](../../../docs/findings.md#s128)
 [^unchecked]: Not checked.
 [^s189]: Read in the firmware. [Section 189](../../../docs/findings.md#s189)
+[^r-one-off-code]: Read in the firmware. The Harmony One's 3.4 safe mode, internal page `0xFE` from `+0x1000`: the switch at `0x6400` after the scan at `0x63F6` keeps safe mode for codes `0x25`, `0x1C` and `0x1E` and goes on to the application check for any other; its scan computes the same code as the application's, which raises it as the key code.

@@ -41,11 +41,16 @@ decodes to 68952 bytes in two parts[^s3]:
 | bytes of the decoded region | length | loads at |
 |---|---|---|
 | `0x00000` to `0x022C6` | 8902 | external `0x002000`, the safe mode configuration |
-| `0x022C6` to `0x10D58` | 60050 | external `0x020000`, the application |
+| `0x022C6` to `0x10D58` | 60050 | external `0x3D0000`, the stored copy, which safe mode then copies to `0x020000` |
 
 The file states the split itself, as two phases typed `Configuration_Static` and `Firmware_Main`, and
 the safe mode configuration's own header marks the same boundary[^s87]. The Harmony 600, 650 and 700's
-packages keep the two parts in separate files instead[^s3].
+packages keep the two parts in separate files instead[^s3]. **Logitech's client writes the application part
+to the stored copy and never to `0x020000`**: its firmware sequence for this skin writes the `Firmware_Main`
+phase as region 2 at `0x3D0000` and the `Configuration_Static` phase as region 3 at `0x002000`, sets the status
+byte to 2 and restarts the remote, and safe mode does the rest, [below](#installing-an-application)[^r-one-install-client].
+This table said the application part loads at external `0x020000`<!--superseded-->, which is where it runs and
+not where a package writes it, until the client's sequence and safe mode's install were read.
 
 **The application a remote runs is the package's, byte for byte**, both the copy at `0x020000` and the
 stored copy at `0x3D0000`[^s88].
@@ -74,13 +79,68 @@ processor's own flash, table above, and not part of the application[^s189].
   `PORTF` and `PORTG`, the ports of the One's key matrix; that is what a running mode needs, and it says
   nothing about what enters safe mode[^s118].
 * **The bootloader is a USB flash programmer** that enumerates as a Microchip device and writes internal
-  flash only. At start it scans the keypad and compares two codes, `0x0E` and `0x1E`; the second runs
-  the safe mode image without validating it[^s189]. Otherwise it checks only that the image at `0x1000`
+  flash only. At start it scans the keypad and compares two codes, `0x0E` and `0x1E`, the keys "0" and Play
+  by [the key table](../../remotes/harmony-one/keys.md); the second runs
+  the safe mode image without validating it[^s189][^r-one-boot-keys]. Otherwise it checks only that the image at `0x1000`
   carries the `48 47` magic, so it validates that an image is present and not that it is intact[^s87].
 * **The application cannot erase its own configuration.** Its only route to the external eraser is the
   USB `ERASE_FLASH` handler, which takes the address from the request, so an erased block of the
   configuration is always a host's doing. Programming, which the firmware does unasked, only clears
   bits[^s243].
+
+### What runs at a start
+
+Read in the 3.4 bootloader and safe mode, internal page `0xFE`, and none of it but Off held has been done to a
+remote[^r-one-boot-keys][^r-one-safe-start]. The key names are [the key table](../../remotes/harmony-one/keys.md)'s:
+all three images scan the keypad with one computation, so a key has the same code in each and in a
+configuration[^r-one-boot-keys].
+
+| step | what happens | evidence |
+|---|---|---|
+| the bootloader | scans once, where the digit 5 held only makes it wait a little longer; checks that the bus decoder's identity byte at external `0x020024`, [memory.md](memory.md#external-flash-4-mib-parallel-nor), is neither 0 nor `0xFF`, and when it is scans again: "0" keeps the bootloader, as the USB programmer; Play runs safe mode without checking it; anything else runs safe mode where its `48 47` mark stands and keeps the programmer where it does not. It never runs the application | [^r-one-boot-keys] |
+| safe mode, first | keeps the status byte only after a restart by the `RESET` instruction and clears it after any other, a power on among them, as the Harmony 600, 650 and 700's safe mode does | [^r-one-safe-start] |
+| a status byte of 2 or 6 | installs, [below](#installing-an-application), then clears it | [^r-one-safe-install] |
+| the programmable logic | compares the decoder's identity byte at external `0x020024` with the version byte of the logic's image at internal `0x010007`, and tests that the logic echoes two values written to it; where it does not, safe mode stays | [^r-one-safe-start] |
+| a key held | codes `0x25`, `0x1C` and `0x1E`: safe mode stays. `0x1C` is OK and `0x1E` Play; `0x25` is on no key the table names, and Off is the one key measured to enter safe mode, so `0x25` is inferred to be Off | [^r-one-safe-start], [^s190] |
+| otherwise | checks the application at external `0x020000` against the checksum in its header, seeds `0x21` and `0x43`, and runs it at `0x02000A` when it matches; when it does not, safe mode stays | [^r-one-safe-start] |
+
+**Safe mode is left by software or by a start with no key held.** Staying, it serves USB until a host sends
+the escape with sub command 2 or 3, and then restarts the processor with `RESET`, which runs the bootloader and
+safe mode again with the status byte kept. A battery pull with no key held does the same with the status byte
+cleared, which is the power cycle that was measured to boot normally[^r-one-safe-start][^s190].
+
+**In safe mode the configuration can be read and written, and the restart a configuration write ends with
+runs**: its `READ_FLASH`, `WRITE_FLASH` and `ERASE_FLASH` reach the external flash through its own copy of the
+programmer, `WRITE_MISC` selector 2 is answered and clears two flag bits, and the escape's
+2 or 3 restarts it, [above](#safe-mode-the-bootloader-and-recovery)[^s191][^r-one-safe-start]. None of it has
+been performed on a remote[^unchecked].
+
+**The application, safe mode and the bootloader each hold a three key restart**, codes `0x25`, `0x1C` and `0x0E`
+held together, so Off, OK and "0" by the table and the inference above. Only the application's is called, from
+its keypad routine; the bootloader's and safe mode's have no caller[^r-one-three-keys]. None of it has been
+tried[^unchecked].
+
+### Installing an application
+
+**Safe mode installs from the stored copy at `0x3D0000`**, when it starts with the status byte at 2: it marks
+the byte 4, erases the 64 KiB sectors at external `0x020000` and `0x030000`, copies 128 KiB from `0x3D0000` to
+`0x020000`, and clears the byte. 4 is treated as 2, so an install cut off by a power loss runs again at the next
+start[^r-one-safe-install]. **It does not check the stored copy first**: a bad copy leaves a bad application, and
+the check of the same start then keeps the remote in safe mode, still on the cable[^r-one-safe-install].
+
+**A status byte of 6 copies the application onto itself after erasing it**: 6, and 7 treated as 6, takes
+`0x020000` as the source, and the source is erased before the copy starts, so by the image it leaves an erased
+application and a remote that stays in safe mode. It has not been done to a remote[^r-one-safe-install][^unchecked].
+
+**So a host installs an application in three steps**: write the image to the stored copy at `0x3D0000`, set
+the status byte to 2 with `WRITE_MISC` selector 6, and restart. That is Logitech's own sequence for this skin,
+which also writes the safe mode configuration at `0x002000`[^r-one-install-client]. The application and safe mode
+both take selector 6, and the start of each keeps the status byte only after a restart by the `RESET`
+instruction[^r-one-safe-start]. The stored copy
+can be read like any other flash, and its header states its version, so which application a remote would
+reinstall is readable[^s4][^s88]. **This library's write rails refuse the route today**: the ceiling of the
+writable region is `0x3D0000`, and the reinstall and staging paths name the Harmony 600, 650 and 700
+alone, [memory.md](memory.md).
 
 ### Which screen the 3.4 firmware draws
 
@@ -241,6 +301,10 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 
 * **A restore of a configuration through safe mode.** The code for it is read, and it has never been
   performed[^unchecked].
+* **An install through safe mode**, and entering safe mode by Play or OK, or the bootloader by "0", on a
+  remote[^unchecked].
+* **What the screen safe mode draws during an install shows**, and the routines safe mode runs where the
+  programmable logic's version differs from its image[^unchecked].
 * **What the programmable logic does**, and when its image is loaded into it[^unchecked].
 * **Any firmware but 3.4** on this architecture[^unchecked].
 
@@ -278,3 +342,8 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s238]: Read in the firmware. [Section 238](../../../docs/findings.md#s238)
 [^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
 [^r-one-battery-clamp]: Read in the firmware. The Harmony One's 3.4 image: the level routine at `0x23882` returns the level at `0x111` without measuring where `PORTB` bit 1 is set and `0x119` is not 0 (`0x23882` to `0x2388E`); after its walk, `0x2391A` to `0x23936` put the level at `0x111` back in place of the walk's answer where the bit is clear and the answer is lower, and where the bit is set and the answer is higher. The bit reads clear while charging, section 105.
+[^r-one-boot-keys]: Read in the firmware. The Harmony One's 3.4 bootloader, internal page `0xFE` `+0x0000`: the loop at `0x002C` scans at `0x0046` through `0x08D8`, where code `0x19` only adds a delay, checks the logic at `0x006E` through `0x00D8` (external `0x020024` neither 0 nor `0xFF`), and scans again at `0x0078`: `0x0E` keeps the programmer, `0x1E` is `GOTO 0x100A` at `0x009E`, and otherwise the mark test at `0x01FE` leads to `GOTO 0x100A` at `0x00A8` or the programmer at `0x00C4`. Its scan at `0x08D8` finds the row by a binary search over the drive masks and the column by the lowest return bit, code `8 * (row - 1) + column`, with the same literals and register operations as safe mode's at `0xA558` and the application's at `0x2BD5C`; the application stores the code at `0x2BED2` and raises `0x80` with it at `0x2BF34`, so it is the configuration's key code.
+[^r-one-safe-start]: Read in the firmware. The Harmony One's 3.4 safe mode, internal page `0xFE` from `+0x1000`: the start at `0x6328` calls `0xB100`, which clears the status byte through `0xB1D2` unless `RCON` bit 4 shows a `RESET` instruction (`0xBFFE`); the install at `0x6802` from `0x63A2`; the logic checks at `0x6780` and `0x58BE`; the scan at `0x63F6` and the switch at `0x6400`, codes `0x25`, `0x1C` and `0x1E` staying at `0x6460`; the application check at `0x6746` and the jump to `0x02000A` at `0x6418`. Staying, the loop at `0x6718` serves USB until the flag `0x66A`, set by the escape's 2 or 3 at `0x7D9E`, and then executes `RESET` at `0x6742`. `WRITE_MISC`'s switch at `0x7F5C`: 6 stores the status byte at `0x7F90`, 2 clears the cache flags at `0x7F7A`; `READ_MISC` 6 reads it at `0x855C`. The application's start at `0x2C85C` clears the byte unless the start was a `RESET`, tested at `0x2E92A`.
+[^r-one-safe-install]: Read in the firmware. The Harmony One's 3.4 safe mode: `0x6802` reads the status byte through `0xB1C6`, treats 4 as 2 and 7 as 6 and returns on any other value, stores 4 or 7, erases external `0x020000` and `0x030000` through `0xB6AC` and the programmer's sector erase at `0x9D6A`, copies `0x10000` words to `0x020000` from `0x3D0000` for 2 and from `0x020000` for 6, reading through `0xA968` and programming through `0xA8BC`, and stores 0 at `0x69BA`. No checksum of the source is computed before the erase.
+[^r-one-three-keys]: Read in the firmware. The Harmony One's 3.4 images: the application's restart test at `0x2BD10`, called from its keypad routine at `0x2BE70`; the bootloader's at `0x0890`, ending in `RESET` at `0x08D4`, and safe mode's at `0xA510`, ending in `RESET` at `0xA554`, each with no call or jump to it in its image. Each tests codes `0x25`, `0x1C` and `0x0E` held together. A computed jump was not excluded.
+[^r-one-install-client]: Stated by Logitech, in their client. MyHarmony's firmware upgrade template for skin 54, which maps region 2, normal mode, to `0x3D0000` and region 3, the embedded configuration, to `0x002000`, and sends `WRITE_MISC` selector 6 with 0, the cache drop, the erase and the writes, `WRITE_MISC` selector 6 with 2, a read of the status byte, and the escape's restart; and the client's map from a package phase's type to a region, `Firmware_Main` to 2 and `Configuration_Static` to 3.
