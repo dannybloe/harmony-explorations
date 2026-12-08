@@ -378,6 +378,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages
 - [ ] 12.15 A known firmware fetched from archive.org on the application's say, off by default: the item named after the file, so its address follows from the list of known firmware; a cache folder the application names looked in first; every download checked against the list by its fingerprint, so a changed file is refused; nothing of the person or the remote sent
   - [ ] 12.15.1 For research only: archive.org searched for firmware files of versions not on the list, listed and never installed
+- [ ] 12.16 Every firmware version we hold for the 650 (0.2 and 0.4) and the 700 (2.5 and 2.8) fully supported and tested on the bench unit running it: configuration write on the fast route, learning, saved settings, dump, install, repair and reset, each run on a unit on that version
 
 ## 13. Logitech's service
 
