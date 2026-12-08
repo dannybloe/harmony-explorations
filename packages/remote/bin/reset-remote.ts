@@ -46,6 +46,7 @@ import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
 import {
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
+  SAVED_DELAYS_CLEAR_UNITS,
   SavedDelaysClearRefusal,
   SavedDelaysClearStopped,
   resetRemote,
@@ -104,10 +105,18 @@ async function open(): Promise<FirmwareInstaller & DelaysClearer> {
     ? { productId: found.productId }
     : { productId: found.productId, path: found.path });
 
-  return new HarmonyRemote(transport, {
-    architecture: 14,
-    timeoutMs: 2000,
-  });
+  // The architecture is the remote's own answer, not pinned: a Harmony One goes through here as well as the 600,
+  // 650, 665 and 700, and the address rules of every read after this one follow from it.
+  const remote = new HarmonyRemote(transport, { timeoutMs: 2000 });
+
+  try {
+    await remote.getVersion();
+  } catch (error) {
+    await remote.close().catch(() => undefined);
+    throw error;
+  }
+
+  return remote;
 
 }
 
@@ -193,12 +202,15 @@ try {
         keepBackup: keepInFolder('staging-region-as-found.bin'),
       },
     }),
-    savedDelays: {
-      unit,
-      permittedUnit,
-      open,
-      keepBackup: keepInFolder('settings-store-as-found.bin'),
-    },
+    // The saved delays step on a model that saves them; a Harmony One keeps no settings store, so its reset has none.
+    ...(!(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit) ? {} : {
+      savedDelays: {
+        unit,
+        permittedUnit,
+        open,
+        keepBackup: keepInFolder('settings-store-as-found.bin'),
+      },
+    }),
     line,
     commit,
   });

@@ -80,10 +80,18 @@ async function open(): Promise<FirmwareInstaller> {
     ? { productId: found.productId }
     : { productId: found.productId, path: found.path });
 
-  return new HarmonyRemote(transport, {
-    architecture: 14,
-    timeoutMs: 2000,
-  });
+  // The architecture is the remote's own answer, not pinned: a Harmony One goes through here as well as the 600,
+  // 650, 665 and 700, and the address rules of every read after this one follow from it.
+  const remote = new HarmonyRemote(transport, { timeoutMs: 2000 });
+
+  try {
+    await remote.getVersion();
+  } catch (error) {
+    await remote.close().catch(() => undefined);
+    throw error;
+  }
+
+  return remote;
 
 }
 
