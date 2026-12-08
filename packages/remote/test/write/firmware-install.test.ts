@@ -174,6 +174,22 @@ describe('a firmware file installed', () => {
 
   });
 
+  it('reads a window of the staging region again when the remote answers one out of sequence', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      firstFlashReadFails: true,
+    });
+
+    assert.equal(run.result?.outcome, 'installed');
+    assert.equal(run.kept?.asFound, true);
+
+    // The first window asked twice, the second time read whole.
+    const reads = run.calls.filter((call) => call.startsWith('readFlash'));
+    assert.equal(reads[0], reads[1]);
+
+  });
+
   it('reads the 2.8 back out of the processor, byte for byte, before it says installed', LAB, () => {
 
     const run = withFlags({ file: FILE_700_28 });

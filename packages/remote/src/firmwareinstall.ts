@@ -53,6 +53,7 @@
  */
 import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
+import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import {
   SOFTWARE_TYPE_SAFE_MODE,
   architectureFromVersion,
@@ -186,7 +187,11 @@ const READ_BYTES = 0x8000;
 const FIRST_TRY_AFTER = 5000;
 const NEXT_TRY_AFTER = 2000;
 
-/** Bytes of external flash from `start`, in reads of `READ_BYTES`. */
+/**
+ * Bytes of external flash from `start`, in reads of `READ_BYTES`, each retried as every region reader here retries
+ * one: a running remote now and then answers a read with its chunks out of sequence, and a window read again is read
+ * whole, `readFlashWindow`.
+ */
 async function readRegion(
   remote: FirmwareInstaller,
   start: number,
@@ -196,7 +201,13 @@ async function readRegion(
   const out = new Uint8Array(length);
 
   for (let at = 0; at < length; at += READ_BYTES) {
-    out.set(await remote.readFlash(start + at, Math.min(READ_BYTES, length - at)), at);
+    const window = await readFlashWindow(
+      remote,
+      start + at,
+      Math.min(READ_BYTES, length - at),
+    );
+
+    out.set(window.bytes, at);
   }
 
   return out;

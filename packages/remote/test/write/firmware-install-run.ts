@@ -70,6 +70,8 @@ export interface InstallScenario {
   readonly copyFails?: boolean;
   /** Every read of the processor's flash after the restart fails. */
   readonly readsFail?: boolean;
+  /** The first read of external flash fails, as a read whose chunks came out of sequence does. */
+  readonly firstFlashReadFails?: boolean;
 }
 
 /** What a run did, as JSON carries it. */
@@ -117,6 +119,7 @@ export class PretendDevice {
   offline = 0;
   readonly copyFails: boolean;
   readonly readsFail: boolean;
+  flashReadFails: boolean;
 
   constructor(scenario: InstallScenario) {
 
@@ -126,6 +129,7 @@ export class PretendDevice {
     this.skin = scenario.skin ?? 66;
     this.copyFails = scenario.copyFails ?? false;
     this.readsFail = scenario.readsFail ?? false;
+    this.flashReadFails = scenario.firstFlashReadFails ?? false;
     this.program.set(unpackFirmware(labFile(FILE_700_25)).image, 0x9000);
 
     const staged = image28();
@@ -171,6 +175,12 @@ export class PretendDevice {
       },
       async readFlash(address, count) {
         device.calls.push(`readFlash 0x${address.toString(16)} ${count}`);
+
+        if (device.flashReadFails) {
+          device.flashReadFails = false;
+          throw new Error('flash chunk out of sequence');
+        }
+
         return device.flash.slice(address, address + count);
       },
       async readInternalMemory(page, offset, count) {
