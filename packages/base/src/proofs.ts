@@ -1179,6 +1179,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 61, models: ["harmony-300"],
+    test: "packages/bench/test/harmony-300-350/empty-300-runs.test.ts",
+    title: "the Harmony 300 was written the model's empty configuration through its record, read back identical",
+    bench: ["docs/test-notes/harmony-300.md#the-empty-configuration-through-the-record-and-safe-mode-tried-8-december-2026"],
+  },
+  {
     requirement: 61, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
     title: "a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read",
@@ -1539,6 +1545,18 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#5-november-2026-every-key-pressed-watched-over-usb"],
   },
   {
+    requirement: 70, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "the Harmony 600 installed its 0.2 from safe mode, read back byte for byte, over a staged 0.2 that was the file's",
+    bench: ["docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 70, models: ["harmony-665"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "the Harmony 665 installed its 0.5 from the application, read back byte for byte, and kept no staged copy before it",
+    bench: ["docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026"],
+  },
+  {
     requirement: 70, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
     title: "the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte",
@@ -1561,6 +1579,18 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/usb/test/write/firmware.test.ts",
     title: "after staging and installing 2.8, the application is the 2.8 image and nothing else in internal flash or the staging region changed",
     bench: ["docs/test-notes/harmony-700.md#arrival-and-repair"],
+  },
+  {
+    requirement: 71, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "a repair through the record had the ${unit.name}'s safe mode put its staged ${unit.version} back, held to its record before and after, the configuration kept",
+    bench: ["docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 71, models: ["harmony-665"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "a repair through the record had the ${unit.name}'s safe mode put its staged ${unit.version} back, held to its record before and after, the configuration kept",
+    bench: ["docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026"],
   },
   {
     requirement: 71, models: ["harmony-650"],
@@ -1785,6 +1815,18 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 97, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "a reset ran whole on the ${unit.name}: the ${unit.version} read back byte for byte, the empty document written, the store read",
+    bench: ["docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 97, models: ["harmony-665"],
+    test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
+    title: "a reset ran whole on the ${unit.name}: the ${unit.version} read back byte for byte, the empty document written, the store read",
+    bench: ["docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026"],
+  },
+  {
     requirement: 97, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
     title: "a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read",
@@ -1795,5 +1837,11 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/install-700-runs.test.ts",
     title: "a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty document written, the store read",
     bench: ["docs/test-notes/harmony-700.md#a-reset-8-december-2026"],
+  },
+  {
+    requirement: 97, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-install-runs.test.ts",
+    title: "a reset ran whole on the spare Harmony One: its 3.4 installed and read back byte for byte, the empty document written through its record",
+    bench: ["docs/test-notes/harmony-one.md#a-reset-through-the-record-8-december-2026"],
   },
 ];

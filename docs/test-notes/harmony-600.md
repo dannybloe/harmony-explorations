@@ -548,3 +548,26 @@ Play held while the batteries went in put the unit into safe mode, and a restart
 to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
 650, 665 and 700. OK held while the batteries went in, tried by hand after it on 8 December 2026, did the same on all four.
 
+
+## Firmware installed, repaired and reset from safe mode, 8 December 2026
+
+Every step of chapter 12 on the unit's 0.2, the version the libraries support on a Harmony 600, each from safe mode,
+entered by hand with Play held while the batteries went in, since 0.2's own install request is not read; each with its
+dry run first. The lab's `work/h600-install-run/` holds the journals.
+
+* **The install**, `install-firmware.ts --unit h600 --file harmony-600-0.2-8cf8422a.zip --commit`: the staged copy, a
+  0.2 that verifies, kept; the 0.2 staged and read back identical, the status byte set and the remote restarted into
+  its application; **the firmware read back out of the processor 0.2, 70336 bytes, byte for byte**, outcome `installed`.
+  `check-record.ts --adopted h600` then answered that the remote holds what its record says.
+* **The repair**, `reset-remote.ts --unit h600 --repair --commit`: the staged copy read as 0.2, the version the record
+  states, the remote held to its record before and after, the firmware read back 0.2 byte for byte, outcome `repaired`,
+  configuration kept. The first dry run got no answer to its first command, and a second answered.
+* **The reset**, `reset-remote.ts --unit h600 --firmware harmony-600-0.2-8cf8422a.zip --commit`, from safe mode: the
+  remote held to its record and the empty document built before the install, the 0.2 installed and read back byte for
+  byte, the model's empty document written through the record, and **the store holding two saved delays**, a power on
+  delay of 5 s and a delay between devices of 0.5 s, both of slot 0 and key 2; the store kept, the two cleared in one
+  run of 8 writes read back as predicted, and the store then holding no delay. Outcome `reset`; the screen showed the
+  empty configuration afterwards, seen at the bench.
+
+**The unit holds 0.2 and the empty configuration, its record current, and no saved delay.** Held by
+`packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts`.

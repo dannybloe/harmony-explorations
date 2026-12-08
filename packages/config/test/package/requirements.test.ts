@@ -184,8 +184,9 @@ test('a checklist ticks what is proven, says what an open one waits on, marks wh
   for (const number of [9, 12, 20, 25, 57, 60, 68, 73, 74, 75]) assert.ok(!lines.some((line) => / R(\d+) /.exec(line)?.[1] === String(number)), `R${number}`);
   // Every box is one line under a subject. 20 since the spare's subscreens and own icon run proved R27 and R36, 21
   // since the spare's first learn proved R54, 22 since its tuned commands run proved R95, 23 since its dry run reported
-  // its battery, R65, 25 since its install over its stored copy and its repair from safe mode proved R70 and R71.
-  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 25);
+  // its battery, R65, 25 since its install over its stored copy and its repair from safe mode proved R70 and R71, 26 since its reset
+  // through its record proved R97.
+  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 26);
 });
 
 test('a checklist keeps its header and the remote\'s own work as written, and refuses a file without its markers', () => {

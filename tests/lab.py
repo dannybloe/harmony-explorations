@@ -2179,6 +2179,15 @@ IMAGES = {
     # Then the 2.8 dumped off it and a repair from safe mode through its record.
     'h700_dump_28': 'work/h700-install-run/dump-28.bin',
     'h700_repair_journal': 'work/h700-install-run/repair-journal.txt',
+    # The bench Harmony 665 on 0.5: dump, install, repair and reset.
+    'h665_dump_05': 'work/h665-install-run/dump-05.bin',
+    'h665_install_journal': 'work/h665-install-run/install-journal.txt',
+    'h665_repair_journal': 'work/h665-install-run/repair-journal.txt',
+    'h665_reset_journal': 'work/h665-install-run/reset-journal.txt',
+    # The bench Harmony 600 on 0.2, from safe mode: install, repair and reset.
+    'h600_install_journal': 'work/h600-install-run/install-journal.txt',
+    'h600_repair_journal': 'work/h600-install-run/repair-journal.txt',
+    'h600_reset_journal': 'work/h600-install-run/reset-journal.txt',
     # The bench Harmony 650 taken from 0.2 to 0.4 in safe mode, and its configuration written after.
     'h650_install_04_journal': 'work/h650-install-run/install-02-to-04-journal.txt',
     'h650_install_configuration_journal': 'work/h650-install-run/configuration-journal.log',
@@ -2193,6 +2202,12 @@ IMAGES = {
     # The spare Harmony One's install over the copy it keeps, and the repair from safe mode through its record.
     'one_spare_install_journal': 'work/one-install-run/install-journal.txt',
     'one_spare_repair_journal': 'work/one-install-run/repair-journal.txt',
+    # Then a reset of the spare, its 3.4 and the empty document.
+    'one_spare_reset_journal': 'work/one-install-run/reset-journal.txt',
+    # The bench Harmony 300's empty document synced through its record.
+    'h300_empty_document': 'work/h300-empty/h300-empty.json',
+    'h300_empty_journal': 'work/h300-empty/h300-empty.json.sync-2026-12-08T194509703Z.log',
+    'h300_safe_mode_dry_run_journal': 'work/h300-empty/h300-empty.json.sync-2026-12-08T194839441Z.log',
     # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
     # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
     # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

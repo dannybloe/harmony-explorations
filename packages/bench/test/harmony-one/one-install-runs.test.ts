@@ -22,6 +22,10 @@
  *    host, and the outcome `repaired` with the configuration kept. The document named is the model's empty one, which
  *    a repair that keeps the configuration never writes.
  *
+ * 4. **A reset ran whole after both**, R97: the 3.4 written over the stored copy, installed and read back byte for byte,
+ *    then the model's empty document, kept beside the journal and read here, written through the record. The One keeps
+ *    nothing a person sets outside its configuration, so the reset has no store to clear.
+ *
  * **What would have falsified it**: a read back of another version or length, a region as found that does not verify
  * or differs from the package, an outcome other than `installed` or `repaired`, or a repair that wrote a document.
  *
@@ -130,6 +134,32 @@ test('a repair had the spare Harmony One\'s safe mode put its stored 3.4 back, h
 
     // The document named, kept beside the journal, is the model's empty one, and was not written.
     const document = recipe.open(JSON.parse(new TextDecoder().decode(beside(REPAIR, 'repair-document.json'))));
+    assert.equal(document.model.name, 'Harmony One');
+    assert.equal(document.devices.length, 0);
+    assert.equal(document.activities.length, 0);
+
+  });
+
+test('a reset ran whole on the spare Harmony One: its 3.4 installed and read back byte for byte, the empty document written through its record',
+  lab.skipUnless('one_spare_reset_journal'), () => {
+
+    proves(97, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-reset-through-the-record-8-december-2026']);
+
+    const lines = linesOf('one_spare_reset_journal');
+    const readBack = `firmware: after: the firmware read back is 3.4, ${the34().length} bytes, the image installed byte for byte`;
+    const written = 'configuration: sync: written, the remote new-configuration';
+
+    assert.match(lines[0]!, new RegExp(`^reset-remote: unit one_spare, the empty document, firmware .*${PACKAGE.replace(/\./g, '\\.')}, commit$`));
+    assert.ok(lines.includes('firmware: remote: firmware 3.4, application, architecture 12, skin 54'));
+    assert.ok(lines.includes('firmware: staged: 3.4, read back identical'));
+    assert.ok(lines.includes(readBack));
+    assert.ok(lines.includes('configuration: sync: the remote on the cable is the adopted Harmony One'));
+    assert.ok(lines.includes(written));
+    assert.ok(lines.indexOf(readBack) < lines.indexOf(written));
+    assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: reset');
+
+    // The document written, kept beside the journal: the model's empty one.
+    const document = recipe.open(JSON.parse(new TextDecoder().decode(beside('one_spare_reset_journal', 'reset-document.json'))));
     assert.equal(document.model.name, 'Harmony One');
     assert.equal(document.devices.length, 0);
     assert.equal(document.activities.length, 0);

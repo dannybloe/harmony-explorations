@@ -459,3 +459,31 @@ Play held while the batteries went in put the unit into safe mode, and a restart
 to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
 650, 665 and 700. OK held while the batteries went in, tried by hand after it on 8 December 2026, did the same on all four.
 
+
+## Firmware dumped, installed, repaired and reset, 8 December 2026
+
+Every step of chapter 12 on the unit's 0.5, the version the libraries support on a Harmony 665, each with its dry run
+first. The lab's `work/h665-install-run/` holds the journals.
+
+* **The dump**, `read-firmware.ts --label h665-dump-05`, read only: 75968 bytes, 0.5 by its header and by the remote,
+  the checksum verifying, the same image as the supported `harmony-665-0.5-35c1687e.zip`.
+* **The install**, from the application, `install-firmware.ts --unit h665 --file harmony-665-0.5-35c1687e.zip --commit`:
+  the staging region held no image that verifies, as on a 665 as it comes, and was kept; the 0.5 staged and read back
+  identical, the status byte set and the remote restarted; **the firmware read back out of the processor 0.5, 75968
+  bytes, byte for byte**, outcome `installed`. `check-record.ts --adopted h665` then answered that the remote holds what
+  its record says. The unit now keeps a staged copy.
+* **The repair**, in safe mode entered by hand, Play held while the batteries went in: `reset-remote.ts --unit h665
+  --repair`, the staged copy read as 0.5, the version the record states, the remote held to its record before and after,
+  the firmware read back 0.5 byte for byte, outcome `repaired`, configuration kept. The first dry run got no answer to
+  its first command, the usual first report after a start, and a second answered.
+* **The reset**, from the application, `reset-remote.ts --unit h665 --firmware harmony-665-0.5-35c1687e.zip --commit`:
+  the 0.5 installed again and read back byte for byte, the model's empty document written through the record, and the
+  store read, holding no delay. Outcome `reset`; the screen showed the empty configuration afterwards, seen at the bench.
+
+**The screen stayed lit before the run.** Off the cable, with the tuned test setup's build on it, whose document states
+a glow time of 20 seconds and whose build carries the five firmware timers with the light off at 10 s and the glow time
+at 20 s, the screen did not go dark, seen at the bench. After the install's restart it went dark again, with the
+configuration unchanged by the record's check. No cause is known; the memory was not read while it stayed lit.
+
+**The unit holds 0.5, staged and running, and the empty configuration, its record current.** Held by
+`packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts`.

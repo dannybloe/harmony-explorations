@@ -719,3 +719,14 @@ document named are the lab's `work/one-install-run/`, `one_spare_repair_journal`
 
 **Settled on this unit**: R70 and R71 on the Harmony One, held by
 `packages/bench/test/harmony-one/one-install-runs.test.ts`. The spare holds the configuration it held before both runs.
+
+## A reset through the record, 8 December 2026
+
+`reset-remote.ts --unit one_spare --firmware harmony-one-3.4-812350ea.zip --commit`, from the application after its dry
+run: the 3.4 written over the stored copy and read back identical, installed, **read back from external flash 3.4,
+60050 bytes, byte for byte**, then the model's empty document written through the record, eight blocks. The One keeps
+nothing a person sets outside its configuration, so there was no store to clear. Outcome `reset`; the screen showed the
+empty configuration afterwards, seen at the bench. The journal is the lab's `work/one-install-run/reset-journal.txt`.
+
+**The spare holds 3.4 and the empty configuration, its record current.** Held by
+`packages/bench/test/harmony-one/one-install-runs.test.ts`.

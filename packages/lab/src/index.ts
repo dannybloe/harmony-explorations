@@ -2375,6 +2375,18 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // copy it keeps put back and the configuration kept.
   h700_dump_28: 'work/h700-install-run/dump-28.bin',
   h700_repair_journal: 'work/h700-install-run/repair-journal.txt',
+  // The bench Harmony 665 on its 0.5: the firmware dumped, its own file installed from the application, which left the
+  // staging region holding a copy, a repair from safe mode through its record and a reset from the application. Read by
+  // `packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts`.
+  h665_dump_05: 'work/h665-install-run/dump-05.bin',
+  h665_install_journal: 'work/h665-install-run/install-journal.txt',
+  h665_repair_journal: 'work/h665-install-run/repair-journal.txt',
+  h665_reset_journal: 'work/h665-install-run/reset-journal.txt',
+  // The bench Harmony 600 on its 0.2, each run from safe mode: its own file installed, a repair through its record and
+  // a reset that cleared the two delays it had saved. Read by the same file.
+  h600_install_journal: 'work/h600-install-run/install-journal.txt',
+  h600_repair_journal: 'work/h600-install-run/repair-journal.txt',
+  h600_reset_journal: 'work/h600-install-run/reset-journal.txt',
   // The bench Harmony 650 taken from 0.2 to 0.4 in safe mode by `installFirmware`, and its configuration written through
   // its record on 0.4. Read by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`.
   h650_install_04_journal: 'work/h650-install-run/install-02-to-04-journal.txt',
@@ -2393,6 +2405,14 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // kept. Read by `packages/bench/test/harmony-one/one-install-runs.test.ts`.
   one_spare_install_journal: 'work/one-install-run/install-journal.txt',
   one_spare_repair_journal: 'work/one-install-run/repair-journal.txt',
+  // Then a reset of the spare: its 3.4 installed and the model's empty document written through its record.
+  one_spare_reset_journal: 'work/one-install-run/reset-journal.txt',
+  // The bench Harmony 300's empty document, the model's from `recipe.create`, synced through its record. Read by
+  // `packages/bench/test/harmony-300-350/empty-300-runs.test.ts`.
+  h300_empty_document: 'work/h300-empty/h300-empty.json',
+  h300_empty_journal: 'work/h300-empty/h300-empty.json.sync-2026-12-08T194509703Z.log',
+  // Then the same sync's dry run with the unit in safe mode, refused by the skin it states there.
+  h300_safe_mode_dry_run_journal: 'work/h300-empty/h300-empty.json.sync-2026-12-08T194839441Z.log',
   // A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
   // keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
   // count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

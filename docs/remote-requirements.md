@@ -81,16 +81,16 @@ Over the 79 requirements that have a status per model. Possible is every one but
 
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
-| Harmony One | 25 | 42 | 3 | 9 | 25 of 70 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 35 | 33 | 3 | 8 | 35 of 71 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony One | 26 | 41 | 3 | 9 | 26 of 70 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
+| Harmony 600 | 38 | 30 | 3 | 8 | 38 of 71 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
 | Harmony 650 | 35 | 33 | 2 | 9 | 35 of 70 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 665 | 23 | 44 | 4 | 8 | 23 of 71 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
+| Harmony 665 | 26 | 41 | 4 | 8 | 26 of 71 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
 | Harmony 700 | 23 | 44 | 4 | 8 | 23 of 71 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 53 | 10 | 10 | 6 of 69 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
 | Harmony 515 | 4 | 55 | 12 | 8 | 4 of 71 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
 | Harmony 885 | 10 | 55 | 4 | 10 | 10 of 69 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
 | Harmony 785 | 3 | 62 | 8 | 6 | 3 of 73 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
-| Harmony 300 | 15 | 36 | 5 | 23 | 15 of 56 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
+| Harmony 300 | 16 | 35 | 5 | 23 | 16 of 56 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
 | Harmony 350 | 16 | 36 | 5 | 22 | 16 of 57 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
 | Harmony Touch | 32 | 34 | 6 | 7 | 32 of 72 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
 | Harmony Elite | 0 | 63 | 10 | 6 | 0 of 73 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
@@ -102,16 +102,16 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 42 | 26 | 4 | 12 |
-| Harmony 600 | 33 | 20 | 7 | 6 |
+| Harmony One | 41 | 26 | 4 | 11 |
+| Harmony 600 | 30 | 20 | 7 | 3 |
 | Harmony 650 | 33 | 19 | 7 | 7 |
-| Harmony 665 | 44 | 22 | 5 | 17 |
+| Harmony 665 | 41 | 22 | 5 | 14 |
 | Harmony 700 | 44 | 22 | 7 | 15 |
 | Harmony 525 | 53 | 51 | 2 | 0 |
 | Harmony 515 | 55 | 54 | 1 | 0 |
 | Harmony 885 | 55 | 49 | 5 | 1 |
 | Harmony 785 | 62 | 60 | 1 | 1 |
-| Harmony 300 | 36 | 22 | 6 | 8 |
+| Harmony 300 | 35 | 22 | 6 | 7 |
 | Harmony 350 | 36 | 22 | 7 | 7 |
 | Harmony Touch | 34 | 17 | 9 | 8 |
 | Harmony Elite | 63 | 61 | 1 | 1 |

@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 42. Not known to be possible: 3.
+Not there yet: 41. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -82,7 +82,6 @@ Not there yet: 42. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote writes an empty configuration or the person's own document to a One through its adoption record, and installFirmware names the spare One, but no reset with its firmware has been run on it, and what a One keeps outside its configuration is not read.*
 
 ### Logitech's service
 
@@ -100,7 +99,7 @@ Not there yet: 42. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 33. Not known to be possible: 3.
+Not there yet: 30. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -156,9 +155,6 @@ Not there yet: 33. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *A 600 entered safe mode with Play held while the batteries went in and left it on a restart, and the version block tells safe mode apart by its software type; firmwareState sets the running version against the 0.3 Logitech's list names, which no image of Logitech's read here holds; no version read off a 600 in safe mode has been put through it.*
-* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.*
-* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.2 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 600.*
 
 ### Logitech's service
 
@@ -251,7 +247,7 @@ Not there yet: 33. Not known to be possible: 2.
 
 ## Harmony 665
 
-Not there yet: 44. Not known to be possible: 4.
+Not there yet: 41. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -318,9 +314,6 @@ Not there yet: 44. Not known to be possible: 4.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; a 665 entered safe mode with Play held while the batteries went in and left it on a restart, and its safe mode reports 0.5 as well, told apart by the software type alone; no version read off a 665 in safe mode has been put through firmwareState.*
-* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.*
-* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.5 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 665.*
 
 ### Logitech's service
 
@@ -427,7 +420,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 300
 
-Not there yet: 36. Not known to be possible: 5.
+Not there yet: 35. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -474,10 +467,6 @@ Not there yet: 36. Not known to be possible: 5.
 
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *The KPN's Channel Up the unit learned off the KPN box's own remote, given to the KPN's ChannelUp through the toolkit, builds for a 300 as one class 1 record, the one class whose player reads durations, that plays the capture word for word, every other record unchanged, and the 300 sends it from device mode's Channel Up: four presses heard on the receiver, each the record's four frames and the same frames as the box's own remote's, one repeat in sixteen reaching the receiver broken. The KPN box changes channel on it. No test builds a learned code into an input's command for a 300.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 300 configuration.*
-
-### Backup and restore
-
-* **R61** Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. *The empty configuration builds for the 300 and passes the writer's check, but was never written to a 300.*
 
 ### Status and identity
 

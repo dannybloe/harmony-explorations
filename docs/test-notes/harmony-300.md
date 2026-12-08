@@ -618,3 +618,21 @@ from a press; a count check needs a code whose tap sends fewer frames than the c
 PowerToggle twice, 5393 ms apart, the second with its toggle bit flipped; the second run's Off was the Denon's power off,
 the first run having left it on. **Settled on this unit**: the held key's wait and pace as stated. The unit holds this
 configuration. Held by `packages/bench/test/harmony-300-350/tuned-commands-300-runs.test.ts`.
+
+## The empty configuration through the record, and safe mode tried, 8 December 2026
+
+* **The empty configuration**: the model's empty document from `recipe.create`, the lab's `work/h300-empty/h300-empty.json`,
+  synced through the record, `file-family-sync.ts --adopted h300 --document ... --commit` with `HARMONY_ENABLE_WRITES=1
+  HARMONY_FILE_WRITE=1`, after its dry run: the remote held what its record says, 1297 bytes written in one write
+  command, 1293 read back identical less the end marker, and the reboot sent; written. The journal is beside the
+  document.
+* **Safe mode by a held key, the first time on a unit**: Play held while the batteries went in; the keys blinked, and
+  the product string on the cable read `Harmony Remote 4-1.2.0`, safe mode with the unit's safe mode image 1.2, as read
+  in its firmware. A dry run of the same sync then read `/cfg/usercfg` in safe mode, served as 1293 bytes, our empty
+  configuration, so **the configuration is readable in safe mode**. It then refused, correctly: **in safe mode the unit
+  states skin 78**, `0x4E`, where its application and its configuration state 79. Nothing was written. Its journal is beside the
+  document, the run of 19:48:39.
+
+**The unit holds the empty configuration, its record current**; whether it was started again out of safe mode is
+not recorded here. Held by
+`packages/bench/test/harmony-300-350/empty-300-runs.test.ts`.
