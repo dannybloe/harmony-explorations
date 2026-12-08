@@ -552,7 +552,7 @@ to its application, tried by hand on 8 December 2026 on all four bench units of 
 ## Firmware installed, repaired and reset from safe mode, 8 December 2026
 
 Every step of chapter 12 on the unit's 0.2, the version the libraries support on a Harmony 600, each from safe mode,
-entered by hand with Play held while the batteries went in, since 0.2's own install request is not read; each with its
+entered by hand with Play held while the batteries went in, since the install rail does not admit 0.2 from its application, though its status byte handler is read; each with its
 dry run first. The lab's `work/h600-install-run/` holds the journals.
 
 * **The install**, `install-firmware.ts --unit h600 --file harmony-600-0.2-8cf8422a.zip --commit`: the staged copy, a

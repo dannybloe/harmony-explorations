@@ -6,7 +6,7 @@
  * **What was run.** On the 665, on 0.5: `read-firmware.ts`, read only; `install-firmware.ts --file
  * harmony-665-0.5-35c1687e.zip --commit` from the application, since 0.5's install request is read; then, in safe mode
  * entered by hand, `reset-remote.ts --repair --commit`; then from the application `reset-remote.ts --firmware ...
- * --commit`. On the 600, on 0.2, whose own install request is not read, every run started in safe mode entered by hand:
+ * --commit`. On the 600, on 0.2, which the install rail does not admit from its application, every run started in safe mode entered by hand:
  * the install, the repair and the reset, the reset holding the remote to its record and building the document before
  * the install. Each commit followed its dry run.
  *

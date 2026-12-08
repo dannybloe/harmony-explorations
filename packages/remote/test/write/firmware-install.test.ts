@@ -296,6 +296,10 @@ describe('a remote brought back from what it holds staged', () => {
     assert.match(run.outcome, /^refused: the image staged on the remote cannot be installed as it stands; give a firmware file/);
     assert.deepEqual(changes(run), []);
 
+    // The journal says there is nothing, and names no version read out of erased bytes.
+    assert.ok(run.lines.includes('staged: nothing, the region is erased'));
+    assert.ok(!run.lines.some((text) => text.startsWith('staged: application')));
+
   });
 
   // The way back for such a remote is a file: a Harmony 600, and a 650 on 0.2 or 0.4, install from safe mode alone.

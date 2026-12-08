@@ -1306,7 +1306,7 @@ below. Held by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts
 ## A reset from safe mode, 8 December 2026
 
 `reset-remote.ts --unit h650 --firmware harmony-650-0.4-591df4b1.zip --commit`, the unit in safe mode by hand, Play
-held while the batteries went in, since 0.4's own install request is not read.
+held while the batteries went in, since the install rail does not admit 0.4 from its application, though its status byte handler is read.
 
 * **The first run stopped with nothing sent**: the reset asked the configuration write, in a dry run, whether it would
   go through, and the write refuses a remote in safe mode even then. `resetRemote` was changed: where a firmware is

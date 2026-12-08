@@ -436,8 +436,14 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     const staged = checkFirmwareImage(stagedBytes);
     const safeMode = softwareTypeFromVersion(versionBlock) === SOFTWARE_TYPE_SAFE_MODE;
 
-    line(`staged: application ${staged.version}, ${staged.size} bytes, `
-      + `${staged.verifies ? 'verifies' : 'does not verify'}`);
+    // A region holding nothing, every byte erased, is said as that: read as an image it would state a version and a
+    // length out of the erased bytes, which names a firmware no remote holds.
+    if (stagedBytes.every((byte) => byte === 0xff)) {
+      line('staged: nothing, the region is erased');
+    } else {
+      line(`staged: application ${staged.version}, ${staged.size} bytes, `
+        + `${staged.verifies ? 'verifies' : 'does not verify'}`);
+    }
     line(`update status: ${await remote.readUpdateStatus()}`);
 
     if (application === undefined) {

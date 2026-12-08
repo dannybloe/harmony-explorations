@@ -26,7 +26,7 @@
  * **A remote in safe mode.** Where a firmware is given, the remote's mode is read first, by the firmware step's own
  * dry run, which reads only. A remote in safe mode cannot be asked whether the configuration would be written, since
  * the configuration write refuses a remote in safe mode even in a dry run: its cache drop and restart are not read
- * there. And it is the one way in for an install on a build whose own install request is not read, the Harmony 650 on
+ * there. And it is the one way in for an install on a build the install rail does not admit from its application, the Harmony 650 on
  * 0.4 among them, so a reset that refused it could never install there. So the check before the install is made of
  * the two parts that do not need the write: **the remote holds what its record says**, `holdsWhatItsRecordSays`,
  * which reads only and is answered in safe mode, and **the document builds**, the sync's dry run against a pretend

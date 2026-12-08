@@ -32,7 +32,7 @@
  *    verifying before, nothing staged by the host, and the read back out of the processor 0.4 byte for byte after.
  *    The configuration came through it as its record says, by a dry run of a sync after.
  * 7. **A reset ran whole from safe mode**, R97: the unit in safe mode by hand, `reset-remote.ts --unit h650 --firmware
- *    harmony-650-0.4-591df4b1.zip --commit`, since 0.4's own install request is not read. Before anything changed the
+ *    harmony-650-0.4-591df4b1.zip --commit`, since the install rail does not admit 0.4 from its application. Before anything changed the
  *    remote it was held to its record and the empty document built, the configuration write not being asked in safe
  *    mode; then the 0.4 installed and read back out of the processor byte for byte, the empty document written through
  *    the record on 0.4, six erases each measured to stay inside their block, and the store read, holding no delay. A run
