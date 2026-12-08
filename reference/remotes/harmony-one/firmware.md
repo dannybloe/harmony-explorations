@@ -32,6 +32,20 @@ Whether Logitech's software update service serves this model is not checked[^unc
   firmware[^r-one-install-modes]. [Installing an
   application](../../architectures/harmony-one/firmware.md#installing-an-application).
 
+## What an application can do with the firmware
+
+What these libraries let an application do with the Harmony One's firmware, step by step. An application reads the
+same answer per model from `capabilitiesOf`, in `firmwareSteps`, where every step but saving the firmware as a file
+is a requirement and carries its status.
+
+| step | offered | how, or why not |
+|---|---|---|
+| saving the firmware as a file | yes | `readFirmware` reads the application at external `0x020000`, below the configuration, and keeps it only where its own checksum verifies[^t-firmware-read] |
+| installing firmware | yes | `installFirmware` takes 3.4, the one version supported, and writes it over the stored copy for safe mode to install, and a configuration is always written after it[^t-one-firmware][^d18] |
+| repairing a stuck remote | yes | `repairRemote` has safe mode put the stored copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise[^t-one-firmware][^d62] |
+| resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document; the One saves nothing outside its configuration[^t-one-firmware] |
+| knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known[^t-one-firmware] |
+
 ## Not checked
 
 * That the keys the key table names for the bootloader's and safe mode's codes are the ones that produce them, Off's code among them, which is inferred[^unchecked].
@@ -44,3 +58,7 @@ Whether Logitech's software update service serves this model is not checked[^unc
 [^unchecked]: Not checked.
 [^r-one-start-keys]: Read in the firmware. The Harmony One's 3.4 bootloader and safe mode, internal page `0xFE`: the bootloader keeps itself for code `0x0E` and runs safe mode for `0x1E` at `0x0078`; safe mode stays for `0x25`, `0x1C` and `0x1E` at `0x6400`, and restarts on the escape's 2 or 3 at `0x6742`. The codes are "0", Play and OK by the model's key page, and `0x25` is on no key it names.
 [^r-one-install-modes]: Read in the firmware. The Harmony One's 3.4 application and safe mode: `WRITE_MISC` selector 6 stores into data memory `0x100` in both, at `0x266CC` and `0x7F90`, the flash commands of both take the stored copy's addresses, and the application's restart at `0x28D4C` is a `RESET` that keeps the byte for safe mode's install.
+[^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
+[^t-one-firmware]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-install-runs.test.ts)
+[^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
+[^d62]: Chosen by this project. [Decision 62](../../../docs/decisions.md#d62)

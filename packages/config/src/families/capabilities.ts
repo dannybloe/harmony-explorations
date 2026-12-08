@@ -23,7 +23,7 @@
  */
 import {
   BENCH_MODELS, benchModel, REQUIREMENTS, requirementState,
-  type BenchModel, type BenchModelKey, type Requirement, type RequirementState,
+  type BenchModel, type BenchModelKey, type Requirement, type RequirementState, type RequirementStatus,
 } from '@freeharmony-sdk/base/requirements';
 import { hasLongPress, modelForSkin, type Panel } from '@freeharmony-sdk/base/models';
 import {
@@ -161,8 +161,63 @@ export interface ModelProperties {
     readonly installsStagedFirmware: boolean;
     readonly keepsStagedCopy: boolean;
   };
+  /**
+   * **What an application can do with the model's firmware**, one answer per step, always all five and in this order:
+   * `save`, saving the firmware the remote runs as a file; `install`, putting the firmware the libraries support on it;
+   * `repair`, having a stuck remote put its own stored copy back; `reset`, starting the remote over; and `state`,
+   * knowing whether it runs its application or its repair mode and whether a newer version exists. `FirmwareStep` says
+   * how each is answered. Present for the models whose family states the steps, the Harmony One, 300, 350, 600, 650,
+   * 665, 700 and Touch:
+   *
+   * * the Harmony One, 600, 650, 665 and 700: all five offered;
+   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`; the install and the repair not
+   *   built; the reset's function named but the step not offered, since it puts no firmware on; the state not offered;
+   * * the Harmony Touch: the state alone, the other four not offered, the firmware since no name of the remote serves
+   *   it and the repair since no function an application calls sends the remote's recovery requests.
+   *
+   * Left out for every other model.
+   */
+  readonly firmwareSteps?: readonly FirmwareStep[];
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
+}
+
+/**
+ * The five things an application can do with a remote's firmware, `ModelProperties.firmwareSteps`, in the order the
+ * answer lists them: `save` saves the firmware the remote runs as a file, `install` puts the firmware the libraries
+ * support on it, `repair` has a stuck remote put its stored copy back, `reset` starts it over, and `state` reads which
+ * program runs and whether a newer version exists.
+ */
+export type FirmwareStepName =
+  | 'save'
+  | 'install'
+  | 'repair'
+  | 'reset'
+  | 'state';
+
+/**
+ * **One step of what an application can do with a model's firmware.** Four of the five are requirements, and their
+ * status is that requirement's on the model, the same answer `ModelCapabilities.requirements` carries, never a copy;
+ * saving the firmware as a file, `save`, is no requirement and is answered by what the libraries offer for the model.
+ *
+ * * `function`: the function an application calls for the step, by its name and the entry it is on, where one does it
+ *   on the model; left out where none does.
+ * * `requirement` and `status`: the requirement the step is and its status on the model; both left out for `save`.
+ * * `offered`: whether an application offers the step on the model. For a step that is a requirement, exactly where
+ *   that requirement is met and a function does it; for `save`, where a function does it.
+ * * `why`: where it is not offered, why: the requirement's own sentence while it is not met, `RequirementState.why`,
+ *   and otherwise the family's, which says why no function does it.
+ *
+ * @privateRemarks
+ * The state is R69, the install R70, the repair R71 and the reset R97.
+ */
+export interface FirmwareStep {
+  readonly step: FirmwareStepName;
+  readonly function?: { readonly name: string; readonly entry: string };
+  readonly requirement?: number;
+  readonly status?: RequirementStatus;
+  readonly offered: boolean;
+  readonly why?: string;
 }
 
 /** One requirement and where it stands on the model asked about. */
@@ -218,13 +273,142 @@ function familyOfBenchModel(model: BenchModel): AnyFamily | undefined {
 }
 
 /**
+ * A family's half of one firmware step: the function that does it on the family's models, by its name and entry, and
+ * where none does, why, for a step that is no requirement or whose requirement may be met all the same. The status is
+ * the model's and is added by `firmwareStepsOf`, so a family never states one.
+ */
+interface FirmwareStepPlan {
+  readonly step: FirmwareStepName;
+  readonly function?: FirmwareStep['function'];
+  readonly why?: string;
+}
+
+/** What a family states: a model's properties, but the firmware steps as the family's plans, without a status. */
+type FamilyStated = Omit<Partial<ModelProperties>, 'firmwareSteps'> & {
+  readonly firmwareSteps?: readonly FirmwareStepPlan[];
+};
+
+/**
+ * The requirement each firmware step is, read by its number from the requirement data: the install, the repair, the
+ * reset and the state; saving the firmware is none.
+ */
+const FIRMWARE_STEP_REQUIREMENTS: Readonly<Record<FirmwareStepName, number | undefined>> = {
+  save: undefined,
+  install: 70,
+  repair: 71,
+  reset: 97,
+  state: 69,
+};
+
+// The entries the firmware steps' functions are on, by the package names an application imports them by. The codec
+// does not depend on either package, so they are named here and not imported: the remote package's tests hold every
+// name to a function on its entry.
+const USB_ENTRY = '@freeharmony-sdk/usb';
+const REMOTE_ENTRY = '@freeharmony-sdk/remote';
+const REMOTE_WRITE_ENTRY = '@freeharmony-sdk/remote/write';
+
+/**
+ * The firmware steps of the Harmony One and of the Harmony 600, 650, 665 and 700, which take the same five functions:
+ * the firmware read as the application in external flash on the One and in the processor's own flash on the others,
+ * `FIRMWARE_PLACES` in the remote package; the install, the repair and the reset through the remote's adoption record;
+ * and the state from the version block.
+ */
+const VERSION_BLOCK_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
+  { step: 'save', function: { name: 'readFirmware', entry: REMOTE_ENTRY } },
+  { step: 'install', function: { name: 'installFirmware', entry: REMOTE_WRITE_ENTRY } },
+  { step: 'repair', function: { name: 'repairRemote', entry: REMOTE_WRITE_ENTRY } },
+  { step: 'reset', function: { name: 'resetRemote', entry: REMOTE_WRITE_ENTRY } },
+  { step: 'state', function: { name: 'firmwareState', entry: USB_ENTRY } },
+];
+
+/**
+ * The Harmony 300's and 350's: the firmware read as the file `/fw/normalmode`; no install, since nothing of the FHSDK
+ * writes that file, and so no repair; the reset as the configuration step alone, `resetRemote` through the remote's
+ * record; and the state from the product string on the bus, since `openHarmony` does not open these two.
+ */
+const FILE_FAMILY_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
+  { step: 'save', function: { name: 'readFileFamilyFirmware', entry: REMOTE_ENTRY } },
+  { step: 'install' },
+  { step: 'repair' },
+  { step: 'reset', function: { name: 'resetRemote', entry: REMOTE_WRITE_ENTRY } },
+  { step: 'state', function: { name: 'firmwareStateOfProduct', entry: USB_ENTRY } },
+];
+
+/**
+ * The Harmony Touch's: the state from its identity file, and nothing else. Its firmware is not read since no name of
+ * its native program serves it, `reference/remotes/harmony-touch/firmware.md`; and its repair has no function, since
+ * it keeps no copy for a repair mode to put back and its recovery requests are a rail's own tier, sent one at a time by
+ * a script, `reference/architectures/harmony-touch/firmware.md` "Recovery". The install and the reset take their
+ * requirements' sentences.
+ */
+const TOUCH_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
+  {
+    step: 'save',
+    why: 'No name of the Touch\'s native program serves its firmware: /fw/otaupdate takes a package and has no length '
+      + 'slot, and no name reaches a flash partition, so Logitech\'s signed package for the version the remote reports '
+      + 'stands for it.',
+  },
+  { step: 'install' },
+  {
+    step: 'repair',
+    why: 'The Touch keeps no copy of firmware for a repair mode to put back; its recovery requests, the abort of a '
+      + 'sync, the delete of its stored documents and the restart, are behind a rail of their own, and no function an '
+      + 'application calls sends them.',
+  },
+  { step: 'reset' },
+  { step: 'state', function: { name: 'firmwareStateOfIdentity', entry: USB_ENTRY } },
+];
+
+/**
+ * **A model's firmware steps from its family's plans**, `ModelProperties.firmwareSteps`: each plan with its
+ * requirement's status on the model, read from the requirement data as `requirementState` gives it, and whether it is
+ * offered by the rule `FirmwareStep` states. A step whose requirement is not met takes the requirement's own sentence
+ * as its why, the same string, so the two cannot say different things.
+ */
+function firmwareStepsOf(model: BenchModel, plans: readonly FirmwareStepPlan[]): FirmwareStep[] {
+
+  return plans.map((plan) => {
+
+    const number = FIRMWARE_STEP_REQUIREMENTS[plan.step];
+    const done = plan.function === undefined ? {} : { function: plan.function };
+
+    if (number === undefined) {
+      const offered = plan.function !== undefined;
+      return {
+        step: plan.step,
+        ...done,
+        offered,
+        ...(offered || plan.why === undefined ? {} : { why: plan.why }),
+      };
+    }
+
+    const state = requirementState(model.key, number);
+    const met = state.status === 'met';
+    const offered = met && plan.function !== undefined;
+    const why = offered ? undefined : met ? plan.why : state.why;
+
+    return {
+      step: plan.step,
+      ...done,
+      requirement: number,
+      status: state.status,
+      offered,
+      ...(why === undefined ? {} : { why }),
+    };
+
+  });
+
+}
+
+/**
  * The properties a family states for every model it serves, beyond the model table: the Harmony One's repair mode, the
  * 600 family's three activity keys and its repair mode, the no screen family's one activity on its Watch TV key, its
  * missing screen and its repair mode, and the Harmony Touch's
- * favourites limit and its touch screen. A family not named here states none, which leaves the fields out. Each
- * value that is a reference page's and not a constant the family builds with names the page.
+ * favourites limit and its touch screen; and each of the four its firmware steps. A family not named here states none,
+ * which leaves the fields out. Each value that is a reference page's and not a constant the family builds with names
+ * the page.
  */
-function familyProperties(family: AnyFamily | undefined): Partial<ModelProperties> {
+function familyProperties(family: AnyFamily | undefined): FamilyStated {
   if (family === ONE) {
     return {
       // Off, Play and OK each measured to enter it on a unit, Off's code inferred from the one code the key table leaves
@@ -242,6 +426,7 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
         installsStagedFirmware: true,
         keepsStagedCopy: true,
       },
+      firmwareSteps: VERSION_BLOCK_FIRMWARE_STEPS,
       references: ['reference/architectures/harmony-one/firmware.md#safe-mode-the-bootloader-and-recovery'],
     };
   }
@@ -263,6 +448,7 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
         installsStagedFirmware: true,
         keepsStagedCopy: true,
       },
+      firmwareSteps: VERSION_BLOCK_FIRMWARE_STEPS,
       references: ['reference/architectures/harmony-600-650-700/firmware.md#safe-mode'],
     };
   }
@@ -288,6 +474,7 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
         installsStagedFirmware: true,
         keepsStagedCopy: false,
       },
+      firmwareSteps: FILE_FAMILY_FIRMWARE_STEPS,
       references: [
         'reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity',
         'reference/architectures/harmony-300-350/firmware.md#safe-mode-and-recovery',
@@ -299,7 +486,12 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
       favourites: FAVOURITES_LIMIT,
       touch: true,
       textOnBackground: { colour: 'white', leastContrast: TOUCH_BACKGROUND_CONTRAST },
-      references: ['reference/remotes/harmony-touch/display.md'],
+      firmwareSteps: TOUCH_FIRMWARE_STEPS,
+      references: [
+        'reference/remotes/harmony-touch/display.md',
+        'reference/remotes/harmony-touch/firmware.md',
+        'reference/architectures/harmony-touch/firmware.md#recovery',
+      ],
     };
   }
   return {};
@@ -403,6 +595,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     ...(family === undefined || panel === 'none' ? {} : { languages: languagesOf(family) }),
     ...(family === undefined ? {} : { commandTuning: commandTuningOf(family) }),
     ...(own.repairMode === undefined ? {} : { repairMode: own.repairMode }),
+    ...(own.firmwareSteps === undefined ? {} : { firmwareSteps: firmwareStepsOf(model, own.firmwareSteps) }),
     references,
   };
 }

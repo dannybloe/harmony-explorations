@@ -5708,6 +5708,49 @@ other in cycles, the shared assembly, the families and the registry among them; 
 its base defined when its own module runs, so the base has to be in a module no cycle passes through. The composers
 import it from [`shared/core.ts`](../../../packages/config/src/shared/core.ts), which re-exports it, and so does the main entry.
 
+### `FirmwareStep`
+
+```ts
+interface FirmwareStep {
+  readonly step: FirmwareStepName;
+  readonly function?: { readonly name: string; readonly entry: string };
+  readonly requirement?: number;
+  readonly status?: RequirementStatus;
+  readonly offered: boolean;
+  readonly why?: string;
+}
+```
+
+**One step of what an application can do with a model's firmware.** Four of the five are requirements, and their
+status is that requirement's on the model, the same answer [`ModelCapabilities.requirements`](#modelcapabilities) carries, never a copy;
+saving the firmware as a file, `save`, is no requirement and is answered by what the libraries offer for the model.
+
+* `function`: the function an application calls for the step, by its name and the entry it is on, where one does it
+  on the model; left out where none does.
+* [`requirement`](base.md#requirement) and `status`: the requirement the step is and its status on the model; both left out for `save`.
+* `offered`: whether an application offers the step on the model. For a step that is a requirement, exactly where
+  that requirement is met and a function does it; for `save`, where a function does it.
+* `why`: where it is not offered, why: the requirement's own sentence while it is not met, [`RequirementState.why`](base.md#requirementstate-type),
+  and otherwise the family's, which says why no function does it.
+
+Uses [`FirmwareStepName`](#firmwarestepname), [`RequirementStatus`](base.md#requirementstatus).
+
+### `FirmwareStepName`
+
+```ts
+type FirmwareStepName =
+  | 'save'
+  | 'install'
+  | 'repair'
+  | 'reset'
+  | 'state';
+```
+
+The five things an application can do with a remote's firmware, [`ModelProperties.firmwareSteps`](#modelproperties), in the order the
+answer lists them: `save` saves the firmware the remote runs as a file, `install` puts the firmware the libraries
+support on it, `repair` has a stuck remote put its stored copy back, `reset` starts it over, and `state` reads which
+program runs and whether a newer version exists.
+
 ### `ModelAsked`
 
 ```ts
@@ -5865,6 +5908,23 @@ interface ModelProperties {
     readonly installsStagedFirmware: boolean;
     readonly keepsStagedCopy: boolean;
   };
+  /**
+   * **What an application can do with the model's firmware**, one answer per step, always all five and in this order:
+   * `save`, saving the firmware the remote runs as a file; `install`, putting the firmware the libraries support on it;
+   * `repair`, having a stuck remote put its own stored copy back; `reset`, starting the remote over; and `state`,
+   * knowing whether it runs its application or its repair mode and whether a newer version exists. `FirmwareStep` says
+   * how each is answered. Present for the models whose family states the steps, the Harmony One, 300, 350, 600, 650,
+   * 665, 700 and Touch:
+   *
+   * * the Harmony One, 600, 650, 665 and 700: all five offered;
+   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`; the install and the repair not
+   *   built; the reset's function named but the step not offered, since it puts no firmware on; the state not offered;
+   * * the Harmony Touch: the state alone, the other four not offered, the firmware since no name of the remote serves
+   *   it and the repair since no function an application calls sends the remote's recovery requests.
+   *
+   * Left out for every other model.
+   */
+  readonly firmwareSteps?: readonly FirmwareStep[];
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -5872,7 +5932,7 @@ interface ModelProperties {
 
 What a model is, as far as the libraries hold it. A field left out is a value nothing here states.
 
-Uses [`Panel`](base.md#panel), [`RecipeSendingValue`](#recipesendingvalue), [`SendingRange`](#sendingrange).
+Uses [`Panel`](base.md#panel), [`RecipeSendingValue`](#recipesendingvalue), [`SendingRange`](#sendingrange), [`FirmwareStep`](#firmwarestep).
 
 * `Proof`: documented on [`@freeharmony-sdk/base`](base.md#proof).
 * `Requirement`: documented on [`@freeharmony-sdk/base`](base.md#requirement-type).

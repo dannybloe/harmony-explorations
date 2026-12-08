@@ -47,7 +47,7 @@ const TYPES = [
   'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'CutName', 'CutNamePlace', 'Device', 'DeviceCache', 'DeviceChannelTuning',
   'DeviceDelays', 'DeviceDriving', 'DeviceInput', 'DeviceInputs', 'DeviceListRow', 'DeviceModeMap', 'DevicePower',
   'DeviceQuery', 'DeviceSearch', 'DeviceSource', 'DeviceState', 'DeviceTiming', 'DocumentFamily', 'DocumentTypes', 'Edit', 'EditReport', 'EzHex',
-  'FoundDevice', 'Identification', 'InfraredCode', 'IntendedVersionField', 'IntroductionTour', 'Inventory', 'IrFrame', 'IrGroup',
+  'FirmwareStep', 'FirmwareStepName', 'FoundDevice', 'Identification', 'InfraredCode', 'IntendedVersionField', 'IntroductionTour', 'Inventory', 'IrFrame', 'IrGroup',
   'KeyCode', 'KeyLabel', 'LeftOutActivity', 'LeftOutReason', 'LongPressDirection', 'LongPressVersion', 'Metadata', 'MetadataCommand', 'MetadataDevice', 'ModelAsked', 'ModelCapabilities', 'ModelChoice', 'ModelIndexOptions', 'ModelIndexStatus', 'ModelNamed',
   'ModelProperties', 'NetworkArchiveOptions', 'NetworkArchiveSource', 'OurRecord', 'OurRecordOfAnotherVersion', 'PngHeader',
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Proof', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',

@@ -29,6 +29,20 @@ remote states with the one its model's record holds refuses a skin 79 unit in sa
 
 **Nothing a person does writes the 300's settings store**, [the family's memory](../../architectures/harmony-300-350/memory.md#the-settings-store).
 
+## What an application can do with the firmware
+
+What these libraries let an application do with the Harmony 300's firmware, step by step. An application reads the
+same answer per model from `capabilitiesOf`, in `firmwareSteps`, where every step but saving the firmware as a file
+is a requirement and carries its status.
+
+| step | offered | how, or why not |
+|---|---|---|
+| saving the firmware as a file | yes | `readFileFamilyFirmware` reads the application as the file `/fw/normalmode`, completes the eight bytes the remote does not serve and keeps it only where its own checksum verifies; not in safe mode[^t-firmware-read-300] |
+| installing firmware | no | the route is read, the image written as `/fw/normalmode` for safe mode to install, [restoring a remote](../../architectures/harmony-300-350/firmware.md#restoring-a-remote), but nothing in these libraries writes that file, and firmware goes on a model only once its install has been demonstrated[^d18] |
+| repairing a stuck remote | no | with no install there is no repair; and in safe mode the remote states skin 78, the family's base skin, where a unit of skin 79 states 79, so a check against its record refuses it there, and the staged copy cannot be read off the remote[^t-300-safe-mode] |
+| resetting it | no | `resetRemote` writes an empty configuration or the person's own document through the remote's record and puts no firmware on, where this project's reset puts the supported firmware on first[^d18]; nothing a person does is saved outside the configuration |
+| knowing its firmware state | no | `firmwareStateOfProduct` tells the application from safe mode by the product string on the bus, `4-1.2.0` in safe mode[^t-300-safe-mode], and the version from 1.4, but what the bootloader names on the bus is not read[^unchecked] |
+
 ## Not checked
 
 * The version a remote of this model runs, from its own `/sys/sysinfo`.
@@ -42,3 +56,5 @@ remote states with the one its model's record holds refuses a skin 79 unit in sa
 [^t-harmony-300-350-images-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
 [^r-safe-mode-skin]: Read in the firmware. The safe mode image 1.2 read off a Harmony 300, from internal `0x001000`: the identity file's builder appends `\nskin 0x` from `0x1197` at `0x2C64` and formats what `CALL 0x3726` returns, and `0x3726` is `RETLW 0x4E`; the Harmony 350's safe mode 1.4 appends the same text at `0x2CA4` and its getter at `0x3F6A` is `RETLW 0x68`.
 [^r-300-safe-mode]: Read in the firmware. The bootloader and the safe mode image 1.2 read off a Harmony 300: the bootloader's loop at `0x082A`, `0x14` keeping the programmer and `0x2C` running safe mode at `0x0866`; safe mode's start at `0x5034`, its key switch at `0x50A6` on `0x03`, `0x32` and `0x2C`, its file table at `0x1230` and the flush that stores request 2 at `0x19C0`. The codes are Power, OK, Play and "0" by the model's key page.
+[^t-firmware-read-300]: Read in the firmware. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
+[^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)

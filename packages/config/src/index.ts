@@ -245,8 +245,8 @@ export type { DocumentFamily, DocumentTypes } from './families/document.ts';
 // remote's face; a name and a skin of two different models are refused, `ModelMismatchError`.
 export { capabilitiesOf } from './families/capabilities.ts';
 export type {
-  BenchModelKey, ModelAsked, ModelCapabilities, ModelProperties, Proof, Requirement, RequirementAnswer, RequirementState, RequirementStatus,
-  RequirementWait,
+  BenchModelKey, FirmwareStep, FirmwareStepName, ModelAsked, ModelCapabilities, ModelProperties, Proof, Requirement, RequirementAnswer,
+  RequirementState, RequirementStatus, RequirementWait,
 } from './families/capabilities.ts';
 export { ComposeError } from './shared/core.ts';
 

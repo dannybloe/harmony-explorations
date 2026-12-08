@@ -68,6 +68,20 @@ byte, only by its version.
   own start program is the recovery system, and it installs a firmware drop or runs a factory reset before
   the system is mounted, [below the application](../../architectures/harmony-touch/firmware.md#below-the-application)[^t-touch-recovery].
 
+## What an application can do with the firmware
+
+What these libraries let an application do with the Harmony Touch's firmware, step by step. An application reads the
+same answer per model from `capabilitiesOf`, in `firmwareSteps`, where every step but saving the firmware as a file
+is a requirement and carries its status.
+
+| step | offered | how, or why not |
+|---|---|---|
+| saving the firmware as a file | no | no name of its native program serves the firmware, as above; Logitech's signed package for the version the remote reports stands for it[^r-touch-firmware-unread] |
+| installing firmware | no | Logitech's install is read, the remote checking Logitech's signature itself, but what it does with the write to `/fw/otaupdate` is not read, and the Touch's firmware is never written from these libraries[^d29] |
+| repairing a stuck remote | no | it keeps no second copy of the application and has no safe mode of the older remotes' kind[^t-touch-recovery]; the requests that undo a stopped sync, the abort, the delete of the stored documents and the restart, sit behind a rail of their own, and no function an application calls sends them[^t-touch-first-sync] |
+| resetting it | no | a sync of the empty document puts every row of its Settings back at Logitech's default, but what it keeps outside its documents stays, the provisioning cleared only by its own factory reset, [memory](memory.md#what-the-remote-keeps-outside-its-documents), and no Touch firmware is supported |
+| knowing its firmware state | yes | `firmwareStateOfIdentity` reads `fw_type`, `fw_ver` and `skin` from its identity file, against the newest build Logitech's update service serves for skin 99[^t-touch-firmware-state] |
+
 ## Not checked
 
 * The volumes the firmware and the configuration live on, looked at on a unit rather than read in the
@@ -91,3 +105,4 @@ byte, only by its version.
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-confighash.test.ts)
 [^t-touch-firmware-state]: Measured on a unit. [The test](../../../packages/usb/test/transport/protocol.test.ts)
 [^r-touch-firmware-unread]: Read in the firmware. The native program's name table in the 4.15.330 image, at `0x37940`: `/fw/otaupdate` fills its open, close, write and per name operation slots, handlers at `0xf5b8`, `0xfb04`, `0xfdc4` and `0xfba8`, and no length slot; no entry of the 54 names a flash partition, and `/sys/dropbear` reads one program file alone.
+[^d29]: Chosen by this project. [Decision 29](../../../docs/decisions.md#d29)

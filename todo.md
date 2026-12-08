@@ -427,7 +427,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
     - [x] 12.18.3.11 The Touch's firmware state answered from its identity file, since its product string states no version, against the newest now in the table, 4.15.330 (R69)
   - [ ] 12.18.5 Everything chapter 12 learned is in the API and its tests: each step an application calls is a library function on a write or read subpath with tests against pretend remotes, and each bench finding (the 300's safe mode skin, the stored copy a 665 lacks as it comes, the saved delays a reset clears) is where code leans on it, not only in a journal
   - [ ] 12.18.6 The documentation brought up to date with everything chapter 12 established: each release remote's `reference/remotes/<model>/firmware.md` and its architecture's pages, the generated API reference (`make api-reference-write`) and the SDK guide, read through per model rather than assumed current
-  - [ ] 12.18.4 A table per release remote of dump, install, repair, reset and firmware state, each run on a unit or marked with the reason it cannot be, kept in each model's capabilities (`capabilitiesOf`) and its `firmware.md`
+  - [x] 12.18.4 A table per release remote of dump, install, repair, reset and firmware state, each run on a unit or marked with the reason it cannot be, kept in each model's capabilities (`capabilitiesOf`) and its `firmware.md`
 
 ## 13. Logitech's service
 

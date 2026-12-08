@@ -58,6 +58,20 @@ builds' walk instruction for instruction with its data moved, plus 0.4's skip of
 and `-3` on a change on the 665 as on the 650, and a device's input sent every time does on it what it does
 there.[^t-transition-walk]
 
+## What an application can do with the firmware
+
+What these libraries let an application do with the Harmony 665's firmware, step by step. An application reads the
+same answer per model from `capabilitiesOf`, in `firmwareSteps`, where every step but saving the firmware as a file
+is a requirement and carries its status.
+
+| step | offered | how, or why not |
+|---|---|---|
+| saving the firmware as a file | yes | `readFirmware` reads the application out of the processor's own flash from `0x9000`, stopping below the settings store, and keeps it only where its own checksum verifies[^t-firmware-read] |
+| installing firmware | yes | `installFirmware` takes 0.5, the one version supported, and stages it for safe mode to install, and a configuration is always written after it[^t-install-600-665][^d18] |
+| repairing a stuck remote | yes | `repairRemote` has safe mode put the staged copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise[^t-install-600-665][^d62] |
+| resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document, then every delay the remote saved for itself cleared[^t-install-600-665] |
+| knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known[^t-firmware-state] |
+
 ## Not checked
 
 * This listed entering safe mode with OK held<!--superseded--> until Play and OK in and a restart with no key
@@ -81,3 +95,8 @@ there.[^t-transition-walk]
 [^unchecked]: Not checked.
 [^r-boot-665]: Read in the firmware. The internal page `0xFE` read off a Harmony 665 and a Harmony 600, compared byte for byte from `+0x0000` to `+0x1000`: they differ at `+0x0017` alone, the bootloader's version byte, which on each equals the version of the safe mode image above it.
 [^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.
+[^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
+[^t-install-600-665]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)
+[^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
+[^d62]: Chosen by this project. [Decision 62](../../../docs/decisions.md#d62)
+[^t-firmware-state]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts)
