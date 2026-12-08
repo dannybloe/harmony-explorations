@@ -25,6 +25,31 @@ data format and the firmware is its interpreter, so the firmware is the authorit
 every config field. Reading it turns format work from inference into fact-finding. Never
 propose firmware modification as a route to anything.
 
+## Every remote gets what its hardware can do
+
+**The aim is that every remote FreeHarmony supports gets as much of the same
+functionality as its hardware allows.** Decisions, requirements and todo items
+are working agreements made with what was known at the time, not a law book; a
+limit in one of them is a question to raise, never a reason to quietly leave a
+model out.
+
+So, while working:
+
+* **When a todo item, a requirement or a decision limits a feature to some
+  models, check that the limit is still right before building**, briefly and from
+  what is already known: is it the hardware, or a decision taken earlier? If it is
+  a decision, say so at the start and ask whether it still holds. No deep
+  investigation per item; this is about not taking a limit for granted.
+* **When something is built for one model, name the models it could reach as
+  well**, above all those on the same platform or with near identical firmware,
+  and say what it would take.
+* **Bring a possibility up when it shows up**, in the middle of other work too,
+  rather than finding it later as a missing model.
+
+Asked for on 8 December 2026, after firmware install was built for three models
+on the strength of decision 18 without the limit being raised, and the 665,
+on the same platform, left out.
+
 ## How a Harmony works, and why this is the first section
 
 **The operating concept of the product is `reference/how-a-harmony-works.md`, and not having it written
