@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { skipWithoutLab } from '@freeharmony-sdk/lab';
 
+import { foundAgain } from '../../src/reset.ts';
 import { runReset, type ResetRun, type ResetScenario } from './reset-run.ts';
 import { FIRMWARE_FLAGS, SETTINGS_FLAGS, standInEnvironment } from './no-hardware.ts';
 import type { SavedDelay } from './clear-delays-run.ts';
@@ -156,3 +157,22 @@ test('a remote that does not come back from its install stops the reset with no 
     assert.equal(run.left.length, 2);
 
   });
+
+test('after the install\'s restart the remote is found again by its product id, at the path it has now', () => {
+
+  const at = (path: string, productId = 0xc122) => ({
+    vendorId: 0x046d,
+    productId,
+    path,
+    product: 'Harmony Remote 0-2.8.0',
+    manufacturer: 'Logitech',
+    release: undefined,
+  });
+
+  // The bench Harmony 700 came back from its install at another path; the path it had before is gone.
+  assert.equal((foundAgain(at('before'), [at('after')]) as { path: string }).path, 'after');
+  assert.match(foundAgain(at('before'), []) as string, /^no remote with product id 0xc122 is on the cable/);
+  assert.match(foundAgain(at('before'), [at('a'), at('b')]) as string, /^2 remotes with product id 0xc122 are/);
+  assert.match(foundAgain(at('before'), [at('a', 0xc11f)]) as string, /^no remote/);
+
+});

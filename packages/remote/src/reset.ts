@@ -58,6 +58,7 @@ import {
 } from './sync.ts';
 import type { AdoptionRecord } from './adoption.ts';
 import type { Recipe } from '@freeharmony-sdk/config/node';
+import { listHarmony, type FoundRemote } from '@freeharmony-sdk/usb';
 
 /** What a reset is asked to do, and with what. */
 export interface RemoteReset {
@@ -142,6 +143,29 @@ function syncOnFirmware(
         keeper,
       },
   };
+
+}
+
+/** How many times the remote is looked for on the cable after the install, and the pause between two looks. */
+const FIND_AGAIN_TRIES = 15;
+const FIND_AGAIN_AFTER = 2000;
+
+/**
+ * **The remote found on the cable again after the install's restart**: a restart puts it on the bus at a new path, so
+ * the one found before it is gone, measured on the bench Harmony 700. The one attached with the product id it had, or
+ * a sentence saying why none is chosen where none or several are. Which unit it is, is not judged here: the
+ * configuration step compares its identity with the record before anything is written.
+ */
+export function foundAgain(
+  before: FoundRemote,
+  attached: readonly FoundRemote[],
+): FoundRemote | string {
+
+  const same = attached.filter((found) => found.productId === before.productId);
+  if (same.length === 1) return same[0]!;
+
+  return `${same.length === 0 ? 'no remote' : `${same.length} remotes`} with product id `
+    + `0x${before.productId.toString(16)} ${same.length === 0 ? 'is' : 'are'} on the cable after the install's restart`;
 
 }
 
@@ -236,6 +260,39 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     }
 
     sync = syncOnFirmware(sync, after.firmware);
+
+    // The restart moved the remote on the bus, so the one on the cable is found again before it is written.
+    const { remote } = sync;
+
+    if (remote.kind === 'attached') {
+
+      // A remote that restarts once more after its install is off the bus for a while, so it is looked for again.
+      const wait = firmware.wait ?? ((milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds)));
+      let found = foundAgain(remote.found, await listHarmony());
+
+      for (let tries = 1; typeof found === 'string' && tries < FIND_AGAIN_TRIES; tries += 1) {
+        await wait(FIND_AGAIN_AFTER);
+        found = foundAgain(remote.found, await listHarmony());
+      }
+
+      if (typeof found === 'string') {
+        return {
+          outcome: 'stopped',
+          firmware: installed,
+          message: `the firmware was installed and ${found}, so no configuration was written after it; the remote `
+            + 'needs one before it is used, by running the reset again',
+        };
+      }
+
+      sync = {
+        ...sync,
+        remote: {
+          ...remote,
+          found,
+        },
+      };
+
+    }
 
   }
 
