@@ -76,7 +76,7 @@ describe('the units and models are the library\'s, and hold what the script\'s t
     assert.deepEqual(CONFIG_WRITE_MODELS, {
       'Harmony 885': { architecture: 8, sequenceReadOn: ['4.4'], dropRequired: drop, installStatusAt: 0x100 },
       'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: [{ firmware: '3.4', flash: '1F:C8' }] },
-      'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }] },
+      'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }, { firmware: '0.4', flash: '15:1C' }] },
       'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }] },
       'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: [{ firmware: '2.8', flash: '15:1C' }] },
       'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: [{ firmware: '0.5', flash: '15:1C' }] },

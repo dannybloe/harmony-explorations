@@ -266,14 +266,18 @@ export const CONFIG_WRITE_MODELS = {
     sequenceReadOn: ['3.4'],
     eraseShownOn: [{ firmware: '3.4', flash: '1F:C8' }],
   },
-  // 0.2, the bench unit's, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's and 0.5's
-  // with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`; no 0.4 unit has
-  // been written.
-  // Shown on 0.2, the bench unit's writes, `docs/test-notes/harmony-650.md`, whose journals report flash id `15:1C`.
+  // 0.2, the bench unit's as it came, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's
+  // and 0.5's with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`.
+  // Shown on 0.2 and on 0.4, the bench unit's writes, `docs/test-notes/harmony-650.md`, whose journals report flash id
+  // `15:1C`: on 0.4 nine erases in two writes, each measured on both sides to stay inside its block,
+  // `install-650-runs.test.ts`.
   'Harmony 650': {
     architecture: 14,
     sequenceReadOn: ['0.2', '0.4'],
-    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+    eraseShownOn: [
+      { firmware: '0.2', flash: '15:1C' },
+      { firmware: '0.4', flash: '15:1C' },
+    ],
   },
   // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, `docs/test-notes/harmony-600.md`,
   // whose journals report flash id `15:1C`.

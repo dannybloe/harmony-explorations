@@ -2028,7 +2028,10 @@ const CONFIG_WRITE_MODELS = {
   'Harmony 650': {
     architecture: 14,
     sequenceReadOn: ['0.2', '0.4'],
-    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+    eraseShownOn: [
+      { firmware: '0.2', flash: '15:1C' },
+      { firmware: '0.4', flash: '15:1C' },
+    ],
   },
   'Harmony 600': {
     architecture: 14,

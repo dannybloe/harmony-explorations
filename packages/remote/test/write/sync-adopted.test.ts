@@ -445,14 +445,14 @@ test('after a write over a remote that differs the record the sync returns says 
 
 test('on the fast path a model, build and flash part of the table of demonstrated pairs is written with no read around an erase, and a pair outside it with every one', () => {
   // The table: each model the door writes, on the builds its bench unit was written on with every erase measured, each
-  // with the flash id that unit reported in the journals of those writes. The Harmony 650's 0.4 and the Harmony 700's
-  // 2.5 have their write end read and no unit written on them, so they are not in it, and the Harmony 885, written by
-  // the bench and not through a record, has none.
+  // with the flash id that unit reported in the journals of those writes. The Harmony 700's 2.5 has its write end read
+  // and no write with its erases measured, so it is not in it, and the Harmony 885, written by the bench and not
+  // through a record, has none.
   const shownOn = Object.fromEntries(Object.entries(CONFIG_WRITE_MODELS).map(([name, model]) => [name, 'eraseShownOn' in model ? model.eraseShownOn : []]));
   assert.deepEqual(shownOn, {
     'Harmony 885': [],
     'Harmony One': [{ firmware: '3.4', flash: '1F:C8' }],
-    'Harmony 650': [{ firmware: '0.2', flash: '15:1C' }],
+    'Harmony 650': [{ firmware: '0.2', flash: '15:1C' }, { firmware: '0.4', flash: '15:1C' }],
     'Harmony 600': [{ firmware: '0.2', flash: '15:1C' }],
     'Harmony 700': [{ firmware: '2.8', flash: '15:1C' }],
     'Harmony 665': [{ firmware: '0.5', flash: '15:1C' }],
@@ -460,7 +460,7 @@ test('on the fast path a model, build and flash part of the table of demonstrate
 
   const [shown, unshown, full, otherPart, shown700, otherPart700] = runAdoptedCommitted([
     { commit: true, checks: 'fast', model: 'Harmony 650' },
-    { commit: true, checks: 'fast', model: 'Harmony 650', recordFirmware: '0.4', remoteFirmware: 0x04 },
+    { commit: true, checks: 'fast', model: 'Harmony 700', recordFirmware: '2.5', remoteFirmware: 0x25 },
     { commit: true, model: 'Harmony 650' },
     // The build of the table on a part it does not list beside it: the 1 MiB part the Harmony 700's 2.8 package names
     // in its upgrade header, which no unit written has reported.
