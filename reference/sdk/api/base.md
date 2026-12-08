@@ -486,6 +486,11 @@ const NEWEST_FIRMWARE_BY_SKIN: Readonly<Record<number, string>>
 Stated by Logitech; the images the list points at are no longer served, so a version here newer than a remote's is
 a newer firmware that exists, not one this library can fetch.
 
+**The Harmony Touch, skin 99, is the one entry from elsewhere**: the list names no remote of the Touch's generation,
+and its newest is what Logitech's update service names on its production channel, 4.15.330, whose package was
+fetched and read and which the bench unit reports, [`reference/logitech/update-service.md`](../../logitech/update-service.md). A Touch has no safe mode,
+so its version is the whole of its firmware state.
+
 **Only the entries nothing read here contradicts.** The list names 1.2 for skins 67 and 68, which it calls the
 Harmony 510, and a Harmony 515, skin 67, runs an application 3.4, [`reference/remotes/harmony-515/firmware.md`](../../remotes/harmony-515/firmware.md),
 so the list's version for those two skins is not the version a remote reports and they are left out. The rest agree

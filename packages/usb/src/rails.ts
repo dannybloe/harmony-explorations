@@ -2098,8 +2098,9 @@ export const TOUCH_RECOVERY_DOOR: boolean = process.env['HARMONY_TOUCH_RECOVERY'
  * its handler", compared byte for byte as the other tiers are. Logitech's client sends none of the three, so
  * no recording holds their spelling; the remote's own screens send the abort.
  *
- * **What each answers is part of this rail's contract**, read in the production build 4.15.330 and none of
- * it tried on a unit:
+ * **What each answers is part of this rail's contract**, read in the production build 4.15.330; the abort and
+ * the restart were each sent once to the bench unit, recovering a sync that had stopped, and the delete never,
+ * `docs/test-notes/harmony-touch.md`:
  *
  * * **the abort**, `proxy.abort`, `api/proxy.md`: clears the sync flags and the set being gathered, empties
  *   the queue, reloads the stored configuration and answers 200. **On a remote whose configuration task has

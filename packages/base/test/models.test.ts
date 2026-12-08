@@ -214,7 +214,10 @@ test('no model this library describes offers a long press, and the list is why',
 test('whether a newer firmware exists is the version a remote runs against the newest Logitech names for its skin, and unknown where the list does not describe it', () => {
 
   // The table is the list's entries a remote or a package read here does not contradict, `NEWEST_FIRMWARE_BY_SKIN`.
-  assert.deepEqual(Object.keys(NEWEST_FIRMWARE_BY_SKIN).map(Number), [54, 66, 71, 72, 75, 78, 79, 104]);
+  assert.deepEqual(Object.keys(NEWEST_FIRMWARE_BY_SKIN).map(Number), [54, 66, 71, 72, 75, 78, 79, 99, 104]);
+  // The Touch's from the update service's production channel, which the bench unit runs; its preview 4.15.250 is older.
+  assert.equal(firmwareAgainstNewest(99, '4.15.330').kind, 'newest');
+  assert.equal(firmwareAgainstNewest(99, '4.15.250').kind, 'newer exists');
 
   // A Harmony 650 on 0.2 has a newer one, 0.4; on 0.4 it has the newest; the 600's 0.3 is newer than its 0.2.
   assert.deepEqual(firmwareAgainstNewest(72, '0.2'), { kind: 'newer exists', running: '0.2', newest: '0.4' });

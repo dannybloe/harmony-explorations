@@ -46,7 +46,8 @@ one image for the Harmony 300 and 350 under skin 104[^s196], which a Harmony 350
 99 and 112 receive the same file, as do skins 97 and 106[^s196]. What a package of the Linux generation
 holds is [that generation's firmware](../architectures/harmony-touch/firmware.md): the one opened, the
 hubs', carries an updater for a 32 bit big endian MIPS processor and a squashfs root
-filesystem[^unchecked], and the remotes' package has not been opened. The skin 104 image is an ordinary
+filesystem[^unchecked], and the remotes' package is a Linux system for TI's DA850 with a signature over what runs,
+[its page](../architectures/harmony-touch/firmware.md#the-remotes-package). The skin 104 image is an ordinary
 PIC18 firmware in the same package format as the older remotes' `.hfw` files, and its manifest states its
 checksum's seed and algorithm, [its page](../architectures/harmony-300-350/firmware.md)[^s196].
 
@@ -130,7 +131,6 @@ skins 67 and 68 left out and a regional skin the list does not name given no ans
 
 * Whether a firmware image the list names was ever needed before MyHarmony would program a
   remote[^unchecked].
-* What the remotes' package of the Linux generation runs on[^unchecked].
 
 [^s196]: Stated by Logitech, by their service. [Section 196](../../docs/findings.md#s196)
 [^x-versiondb]: Stated by Logitech. [MyHarmony's firmware version list](https://files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml)
