@@ -41,6 +41,8 @@ export interface WriteScenario {
   readonly architecture: 8 | 12 | 14;
   /** The firmware build the remote reports, as two nibbles; the model's own when absent. */
   readonly firmware?: number;
+  /** The software type the remote reports: 0, the application, when absent; 4 is safe mode. */
+  readonly softwareType?: number;
   /** Which unit is on the cable, by seed; 1, the recorded one, when absent. */
   readonly onCable?: number;
   /** Whether a record exists for the unit; true when absent. */
@@ -155,6 +157,7 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
   const remote = new FakeClassicRemote({
     architecture,
     firmware: scenario.firmware ?? FIRMWARE[architecture] as number,
+    softwareType: scenario.softwareType,
     flash,
     identity: identityFor(scenario.onCable ?? 1),
     ram: new Proxy({}, { get: (_, key) => (erased ? scenario.ramAfterErase : scenario.ram)?.[Number(key)] }),

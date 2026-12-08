@@ -399,6 +399,19 @@ describe('the writes, each in a process with the two flags set and the fake as t
     assert.match(other.error?.message ?? '', /^the Harmony 665 reports firmware 0\.2, and the cache drop and the restart this sends have been read in build 0\.5 only/);
     assert.ok(!other.calls.includes('readUnitIdentity'));
     assert.deepEqual(changes(other), []);
+    // Safe mode on a 665 reports 0.5, the very string of the application build the writer names, so the version alone
+    // would pass it; the software type is what tells the two apart, and safe mode's drop and restart are not read.
+    const safe = await runWrite({
+      sample: H665,
+      architecture: 14,
+      firmware: 0x05,
+      softwareType: 4,
+      label: 'h665',
+      commit: true,
+    });
+    assert.match(safe.error?.message ?? '', /^the Harmony 665 is in safe mode, firmware 0\.5, and the cache drop and the restart this sends have not been read in safe mode/);
+    assert.ok(!safe.calls.includes('readUnitIdentity'));
+    assert.deepEqual(changes(safe), []);
   });
 
   it('a Harmony 885: the status read before the first erase and before the restart, the drop and the restart its own', skipUnless(H885), () => {

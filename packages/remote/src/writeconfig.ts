@@ -86,7 +86,7 @@ import {
 } from '@freeharmony-sdk/usb/write';
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
-import { HARDWARE_FEATURE_BATTERY } from '@freeharmony-sdk/usb/protocol';
+import { HARDWARE_FEATURE_BATTERY, SOFTWARE_TYPE_SAFE_MODE } from '@freeharmony-sdk/usb/protocol';
 import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
 import {
   ACTION_QUEUE_INSTRUCTIONS,
@@ -1155,6 +1155,14 @@ async function identifyTheUnit(check: UnitCheck): Promise<IdentifiedUnit> {
     throw new ConfigWriteRefusal(`${unit.name} reports firmware ${identity.firmware}, and the cache drop and the `
       + `restart this sends have been read in ${model.sequenceReadOn.length === 0 ? 'no build of it yet'
         : `build ${model.sequenceReadOn.join(' and ')} only`}, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
+  }
+  // Safe mode is a program of its own that reports its own version, and on the Harmony 600, 650 and 665 that version
+  // is the string of an application build the list above names. Its cache drop is not read, so a remote in safe mode
+  // is refused as a build not read is, `reference/architectures/harmony-600-650-700/firmware.md`, "What safe mode
+  // answers on USB".
+  if ((commit || adopted !== undefined) && identity.softwareType === SOFTWARE_TYPE_SAFE_MODE) {
+    throw new ConfigWriteRefusal(`${unit.name} is in safe mode, firmware ${identity.firmware}, and the cache drop and `
+      + `the restart this sends have not been read in safe mode, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
   }
   // Before the unit check and before any comparison, so that a run which would leave the remote reading
   // a region while it is erased stops having read nothing but the version and the identity. Not only on

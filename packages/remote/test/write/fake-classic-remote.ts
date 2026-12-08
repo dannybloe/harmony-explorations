@@ -85,6 +85,8 @@ export interface FakeClassicRemoteOptions {
   readonly ram?: Readonly<Record<number, number>>;
   /** The skin the version block states, which an adoption reads the model by; 0 where a test does not need it. */
   readonly skin?: number;
+  /** The version block's software type: 0, the application, when absent; 4 is safe mode. */
+  readonly softwareType?: number;
   /** What the settings store answers, by setting; erased, `0xFF`, elsewhere. */
   readonly settings?: Readonly<Record<number, number>>;
   /**
@@ -131,6 +133,7 @@ export class FakeClassicRemote {
       firmware: this.options.firmware,
       flash: this.options.flashId ?? [0x1f, 0xc8],
       skin: this.options.skin ?? 0,
+      softwareType: this.options.softwareType ?? 0,
     });
   }
 
