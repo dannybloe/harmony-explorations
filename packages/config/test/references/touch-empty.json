@@ -1,0 +1,19 @@
+{
+ "version": 2,
+ "about": "The empty Harmony Touch",
+ "model": {
+  "name": "Harmony Touch",
+  "skin": 99
+ },
+ "devices": [],
+ "activities": [],
+ "settings": {
+  "TwelveHourClock": false,
+  "ScreenBrightness": 85,
+  "ScreenTimeout": 10,
+  "ScreenLockFlag": true,
+  "EditLock": false,
+  "KeyBrightness": 35,
+  "AccelFlag": true
+ }
+}

@@ -96,6 +96,14 @@
   "stampedAt": "2026-10-14T15:34:01"
  },
  {
+  "name": "h300-empty",
+  "about": "The empty Harmony 300",
+  "builtAt": "2026-12-08T12:00:00",
+  "sha256": "fb39fb24bf663c06ff74e5ccb13fd8b6403cf822ff352a3650a904ca6f3e931e",
+  "size": 1249,
+  "onRemote": "not on a remote: the reset's empty document for the Harmony 300, built from nothing"
+ },
+ {
   "name": "h350-empty",
   "about": "The empty Harmony 350",
   "builtAt": "2026-11-01T17:46:31",
@@ -119,5 +127,13 @@
   "sha256": "d311673c295a9f9cd9c078cc6fbb3e1e59fc4ceba400d484bf5abcf8323463a4",
   "size": 260651,
   "onRemote": "no: this build, from the document of version 2, has not been on a remote. The set the Harmony Touch ran, 38 of 38 codes heard, was built from the earlier form with the account's own identifiers; this one differs from that form's build in the control port of five devices, two screen entries, one pad label, one key's group and the order of each map's buttons, packages/remote/test/touch/touch-version-two-set.test.ts"
+ },
+ {
+  "name": "touch-empty",
+  "about": "The empty Harmony Touch",
+  "builtAt": "2026-12-08T12:00:00",
+  "sha256": "19297c0431e078421aa890fb0f09212f93799e497aecabdcb8d626dc1486649e",
+  "size": 3138,
+  "onRemote": "not as it is: the empty configuration the Harmony Touch ran held its own Context and Settings, where this is built with John Doe's account and the family's default settings"
  }
 ]

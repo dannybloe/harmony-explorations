@@ -23,6 +23,10 @@ as a [`ModelMismatchError`](config.md#modelmismatcherror) for a name and a skin 
 for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`. The model to give it for a remote on the
 cable, or for a skin it reported, is `capabilitiesOf(skin).recipeModel`.
 
+**It is also the reset's document**: a remote emptied is written this document as it stands, every choice and
+setting its family's default, and it builds with no archive, since it names no device. A Harmony Touch's is built
+with the account its adoption record holds.
+
 Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe).
 
 ### `recipe.open`

@@ -290,13 +290,16 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   // The devices the recipe carries, over the archive given, `catalogue/carried.ts`.
   const archive = carriedCatalogue(recipe, sources.archive);
   if (family.kind === 'document') {
-    if (archive === undefined) throw new RecipeError(`the ${model.name} is built from the catalogue, and the recipe carries no device and no archive was given`);
+    // A document that names no device needs nothing of a catalogue, the reset's empty document among them, so it is
+    // built with one that holds nothing and refuses every lookup, as a carried catalogue refuses what it does not hold.
+    const catalogue = archive ?? (recipe.devices.length === 0 ? carriedCatalogue({ ...recipe, protocols: [] }) : undefined);
+    if (catalogue === undefined) throw new RecipeError(`the ${model.name} is built from the catalogue, and the recipe carries no device and no archive was given`);
     if (sources.account === undefined) throw new RecipeError(`the ${model.name}'s documents carry its account's identifiers, and no account was given`);
     // The family reads the document with the activities that take no part taken out, as it was read here.
     const setup = family.readSetup(recipe);
     return {
       kind: 'documents', model: model.name, skin,
-      documents: family.build(setup, { archive, account: sources.account }) as SyncDocuments,
+      documents: family.build(setup, { archive: catalogue, account: sources.account }) as SyncDocuments,
       pictures: family.buildPictures(setup) as readonly OwnPicture[],
       leftOut,
       // The Harmony Touch draws its names itself, so nothing of ours cuts one, and its own words are the firmware's.

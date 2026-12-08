@@ -89,13 +89,14 @@ const build = (recipe: unknown, builtAt: string, record?: false): Built => build
   ...(record === false ? { record } : {}),
 });
 
-test('the references listed are the recipes there are, thirteen on seven models', () => {
+test('the references listed are the recipes there are, fifteen on eight models', () => {
   const recipes = readdirSync(FOLDER).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json')
     .map((f) => f.slice(0, -5)).sort();
   assert.deepEqual(REFERENCES.map((r) => r.name).sort(), recipes);
-  assert.equal(REFERENCES.length, 13);
+  assert.equal(REFERENCES.length, 15);
   const models = new Set(REFERENCES.map((r) => (recipeOf(r.name)['model'] as { name: string }).name));
   assert.deepEqual([...models].sort(), [
+    'Harmony 300',
     'Harmony 350',
     'Harmony 600 EMEA',
     'Harmony 650',
