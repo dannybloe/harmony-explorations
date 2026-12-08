@@ -93,6 +93,7 @@ export const NEWEST_FIRMWARE_BY_SKIN = {
     75: '0.5',
     78: '1.4.0',
     79: '1.4.0',
+    99: '4.15.330',
     104: '1.4.0',
 };
 export function firmwareAgainstNewest(skin, running) {

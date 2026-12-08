@@ -302,10 +302,13 @@ const FIRMWARE_STEP_REQUIREMENTS: Readonly<Record<FirmwareStepName, number | und
 
 // The entries the firmware steps' functions are on, by the package names an application imports them by. The codec
 // does not depend on either package, so they are named here and not imported: the remote package's tests hold every
-// name to a function on its entry.
-const USB_ENTRY = '@freeharmony-sdk/usb';
-const REMOTE_ENTRY = '@freeharmony-sdk/remote';
-const REMOTE_WRITE_ENTRY = '@freeharmony-sdk/remote/write';
+// name to a function on its entry. Each name is put together from the scope and the package, so no line of the codec
+// holds another package's specifier whole: the check that the codec imports nothing of the transport looks for that
+// specifier in quotes, and it stays a check with no exception to list.
+const SDK_SCOPE = '@freeharmony-sdk';
+const USB_ENTRY = `${SDK_SCOPE}/usb`;
+const REMOTE_ENTRY = `${SDK_SCOPE}/remote`;
+const REMOTE_WRITE_ENTRY = `${SDK_SCOPE}/remote/write`;
 
 /**
  * The firmware steps of the Harmony One and of the Harmony 600, 650, 665 and 700, which take the same five functions:

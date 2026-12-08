@@ -45,6 +45,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
+import { sameBytes } from '@freeharmony-sdk/base';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
 import { recipe } from '@freeharmony-sdk/config/node';
@@ -79,14 +80,9 @@ function outcomeOf(lines: readonly string[]): string | undefined {
   return lines.filter((line) => line.startsWith('outcome:')).at(-1);
 }
 
-/** Two images equal over their whole length. */
-function same(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === b.length && a.every((byte, i) => byte === b[i]);
-}
-
 test('the 0.5 dumped off the Harmony 665 is the supported file\'s image byte for byte', lab.skipUnless('h665_dump_05'), () => {
 
-  assert.ok(same(lab.require_('h665_dump_05'), image(FILE_665)));
+  assert.ok(sameBytes(lab.require_('h665_dump_05'), image(FILE_665)));
 
 });
 
