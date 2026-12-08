@@ -208,9 +208,9 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 34 | 34 | 2 | 9 | 34 of 70 |'));
+  assert.ok(text.includes('| Harmony 650 | 35 | 33 | 2 | 9 | 35 of 70 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 34 | 19 | 7 | 8 |'));
+  assert.ok(text.includes('| Harmony 650 | 33 | 19 | 7 | 7 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 55 | 54 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
@@ -224,7 +224,7 @@ test('the control: a document whose generated part was edited by hand differs, a
   const document = readFileSync(DOCUMENT, 'utf8');
   const introduction = introductionOf(document);
   assert.ok(introduction.length > 0, 'the introduction is found');
-  const edited = document.replace('| Harmony 650 | 34 |', '| Harmony 650 | 35 |');
+  const edited = document.replace('| Harmony 650 | 35 |', '| Harmony 650 | 36 |');
   assert.notEqual(edited, document, 'the document holds the row to edit');
   assert.notEqual(requirementsDocument(introductionOf(edited), PROOFS), edited);
   assert.equal(requirementsDocument(introductionOf(edited), PROOFS), document);

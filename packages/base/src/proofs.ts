@@ -1173,6 +1173,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 61, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
+    title: "a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read",
+    bench: ["docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026"],
+  },
+  {
     requirement: 61, models: ["harmony-one"],
     test: "packages/config/test/families/fromrecipe.test.ts",
     title: "an empty recipe gives each compiled family's own empty configuration, byte for byte",

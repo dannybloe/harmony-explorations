@@ -37,7 +37,9 @@
  *    mode; then the 0.4 installed and read back out of the processor byte for byte, the empty document written through
  *    the record on 0.4, six erases each measured to stay inside their block, and the store read, holding no delay. A run
  *    before it stopped with nothing sent, since the reset asked the configuration write about a remote in safe mode,
- *    and is the reason `resetRemote` checks such a remote by its record and a build instead.
+ *    and is the reason `resetRemote` checks such a remote by its record and a build instead. **The document it wrote
+ *    is the model's empty one**, R61, kept beside the journal: a Harmony 650's, with no device and no activity, and the
+ *    unit's screen showed the empty configuration afterwards, seen at the bench.
  *
  * **What would have falsified it**: an embedded configuration that differs from the package's, a read back of another
  * version or length, an outcome other than `installed`, or a configuration run not on 0.4 or not written.
@@ -56,6 +58,7 @@ import { dirname, join } from 'node:path';
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
+import { recipe } from '@freeharmony-sdk/config/node';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { text } from './runs650.ts';
@@ -158,8 +161,15 @@ test('a reset ran whole on the Harmony 650 from safe mode: held to its record, t
   lab.skipUnless('h650_reset_journal'), () => {
 
     proves(97, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026']);
+    proves(61, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026']);
 
     const lines = linesOf('h650_reset_journal');
+
+    // The document written, the one the journal's first line names, kept beside it: the model's empty one.
+    const document = recipe.open(JSON.parse(new TextDecoder().decode(beside('h650_reset_journal', 'reset-document.json'))));
+    assert.equal(document.model.name, 'Harmony 650');
+    assert.equal(document.devices.length, 0);
+    assert.equal(document.activities.length, 0);
     const written = 'configuration: sync: written, the remote new-configuration';
 
     assert.match(lines[0]!, /^reset-remote: unit h650, document .*, firmware .*harmony-650-0\.4-591df4b1\.zip, commit$/);

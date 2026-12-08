@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 34, of which 19 its own or its family's work, 7 the FHSDK's work alone and 8 a run on a unit alone.
+Open: 33, of which 19 its own or its family's work, 7 the FHSDK's work alone and 7 a run on a unit alone.
 
 ## The whole configuration
 
@@ -91,7 +91,7 @@ Open: 34, of which 19 its own or its family's work, 7 the FHSDK's work alone and
 
 - [x] R58 Back up a remote whole and keep it on the computer.
 - [x] R59 Put a backup back on the same remote.
-- [ ] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. (waits on a run on a unit)
+- [x] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 
 ## Status and identity
 

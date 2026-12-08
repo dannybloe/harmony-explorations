@@ -647,7 +647,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     53: unknown('No page says whether a 650 can show a slideshow; only the Harmony One\'s is described.'),
     94: open(SHARED_FAMILY, 'A document states a language, and the 650\'s list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language\'s file once one is listed, a word the file lacks in English and named.'),
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 650 configuration.'),
-    61: open(BENCH, 'The empty 650 builds to its fingerprint, but no test note records it running, and the build written differs.'),
     66: open(FAMILY, 'A read reports progress, but nothing makes the 650 show that it is being written.'),
     67: open(MODEL, 'The key watch uses the Harmony 600\'s memory address for every remote of its product id, and the 650\'s is not read.'),
     69: open(BENCH, 'The version is read and firmwareState sets it against the newest Logitech\'s list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.'),

@@ -1316,6 +1316,8 @@ held while the batteries went in, since 0.4's own install request is not read.
   says; the 0.4 staged and installed, **the firmware read back out of the processor 0.4, 75392 bytes, the image byte
   for byte**; the empty document written through the record on 0.4, six blocks, each erase measured on both sides to
   stay inside its block; and the store read, holding no delay, so nothing was cleared. Outcome `reset`.
+* **The screen afterwards** showed the empty configuration, seen at the bench. The document written, the model's
+  empty one with no device and no activity, is kept beside the journal as `reset-document.json`.
 
 **The unit holds 0.4, staged and running, and the empty configuration, its record current.** Held by
 `install-650-runs.test.ts`; the journal is the lab's `work/h650-install-run/reset-journal.txt`.

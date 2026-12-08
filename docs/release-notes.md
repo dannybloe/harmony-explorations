@@ -178,7 +178,7 @@ Not there yet: 33. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 34. Not known to be possible: 2.
+Not there yet: 33. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -228,10 +228,6 @@ Not there yet: 34. Not known to be possible: 2.
 ### Learning
 
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader, and a capture is kept as captured by codeOfCapture; nothing keeps one compactly in a 650 configuration.*
-
-### Backup and restore
-
-* **R61** Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. *The empty 650 builds to its fingerprint, but no test note records it running, and the build written differs.*
 
 ### Status and identity
 
