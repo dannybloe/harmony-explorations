@@ -22,6 +22,12 @@ in compiled Lua and its screens in Lua source; what it holds is
 [the platform's firmware](../../architectures/harmony-touch/firmware.md#the-remotes-package)[^t-touch-image].
 This said the image's contents had not been examined until it was read.
 
+**No name reads the firmware off a Touch.** `/fw/otaupdate` takes a package and has no length slot, so nothing can
+be read through it, and none of the native program's names reaches a flash partition, [the names](../../architectures/harmony-touch/api/names.md)[^r-touch-firmware-unread].
+So a Touch's firmware is not saved as a file off the remote, as the other release models' are; what stands for it
+is Logitech's signed package for the version the remote reports, which a unit cannot be compared with byte for
+byte, only by its version.
+
 ## Reset and restart
 
 * **The Touch resets itself three ways**, all read in its firmware and none tried: **Settings, General,
@@ -84,3 +90,4 @@ This said the image's contents had not been examined until it was read.
 [^t-touch-removal-of-theirs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-removal-runs.test.ts)
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-confighash.test.ts)
 [^t-touch-firmware-state]: Measured on a unit. [The test](../../../packages/usb/test/transport/protocol.test.ts)
+[^r-touch-firmware-unread]: Read in the firmware. The native program's name table in the 4.15.330 image, at `0x37940`: `/fw/otaupdate` fills its open, close, write and per name operation slots, handlers at `0xf5b8`, `0xfb04`, `0xfdc4` and `0xfba8`, and no length slot; no entry of the 54 names a flash partition, and `/sys/dropbear` reads one program file alone.
