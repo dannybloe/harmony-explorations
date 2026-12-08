@@ -295,6 +295,17 @@ What a learn is doing, in the order it does it: the remote read and judged, the 
 learn", the session open and waiting for a key, listening a moment longer once something was heard, the session
 being stopped, and the remote sent back from the learn screen. A learn that ends early leaves out the phases after.
 
+### `SettingWrite`
+
+```ts
+interface SettingWrite {
+  readonly setting: number;
+  readonly value: number;
+}
+```
+
+One record a settings write appends: a setting and its new value.
+
 ### `TouchAnswer`
 
 ```ts

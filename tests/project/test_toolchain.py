@@ -1803,7 +1803,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # it was made from, `work/chapter9-bench/h600-chapter9-b.json`, which that row names.
         # 298 with `work/firmware-install/`, the reading of how Logitech's client installs a firmware package.
         # 299 with `firmware/files/`, every distinct firmware of the supported models as a firmware file.
-        self.assertEqual(len(named), 299, "lab paths the register names")
+        # 300 with `work/repair-mode-600/`, the brief of a firmware reading of repair mode on the 600 family.
+        self.assertEqual(len(named), 300, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1952,8 +1953,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 254 with `work/bench-600-session/`.
         # 255 with `work/firmware-install/`.
         # 256 with `firmware/files/`.
-        self.assertEqual(len(rows), 256)
-        self.assertEqual(len(dict(rows)), 256, 'a duplicated path would make a query ambiguous')
+        # 257 with `work/repair-mode-600/`.
+        self.assertEqual(len(rows), 257)
+        self.assertEqual(len(dict(rows)), 257, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

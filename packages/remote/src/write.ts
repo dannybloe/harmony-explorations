@@ -58,6 +58,20 @@ export type {
   InstalledVersion,
 } from './firmwareinstall.ts';
 
+// Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
+export {
+  SAVED_DELAYS_CLEAR_UNITS,
+  SavedDelaysClearRefusal,
+  SavedDelaysClearStopped,
+  clearSavedDelays,
+} from './cleardelays.ts';
+export type {
+  DelaysClearer,
+  SavedDelaysClear,
+  SavedDelaysClearUnitLabel,
+  SavedDelaysCleared,
+} from './cleardelays.ts';
+
 // Answering a Harmony Touch's sync: the whole run, the switches it checks first, and what a caller hands it.
 export {
   RECOVERY, SYNC_LINES, TOUCH_SYNC_UNITS, answerTouchSync, assertTouchSyncAllowed, prepareSet,

@@ -1780,6 +1780,8 @@ To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a 
 
 Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged.
 
+Clearing every delay a Harmony 600, 650, 665 or 700 saved for itself, the reset's last step.
+
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
 ```ts
@@ -1895,6 +1897,23 @@ interface AdoptedUnit {
 **A user's own remote, as its adoption record states it**: the model, the unit's identity and the firmware build
 the remote ran when the record was taken. What the remote holds is not here: it is the write's `region`, the
 record's backup or what the last write through the record left, which every block is compared with.
+
+### `clearSavedDelays`
+
+```ts
+async function clearSavedDelays(request: SavedDelaysClear): Promise<SavedDelaysCleared>
+```
+
+**Empty every slot of the remote's saved delays.** Read first, the same in a dry run and a commit: the remote's
+version, which has to be this platform's on a build whose settings write is read; its identity block, against the
+record; the store, and in it every slot that holds a delay; and the whole plan against the store's room. Then, on a
+commit: the store handed to `keepBackup`, the writes sent two slots at a time, each run's store read back and
+compared with the prediction, and the store read again at the end, which must hold no delay.
+
+Refused with [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal) before anything is sent; a rail's refusal comes as the [`RailError`](usb.md#railerror) it throws,
+before its run is sent; a store read back otherwise than predicted stops the clear with [`SavedDelaysClearStopped`](#saveddelaysclearstopped).
+
+Uses [`SavedDelaysClear`](#saveddelaysclear), [`SavedDelaysCleared`](#saveddelayscleared).
 
 ### `CONFIG_WRITE_MODELS`
 
@@ -2192,6 +2211,34 @@ A label of [`CONFIG_WRITE_UNITS`](#config_write_units), which a caller's table c
 
 Uses [`CONFIG_WRITE_UNITS`](#config_write_units).
 
+### `DelaysClearer`
+
+```ts
+interface DelaysClearer {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** The identity block, as `HarmonyRemote.readUnitIdentity` gives it. */
+  readUnitIdentity(): Promise<Uint8Array>;
+  /** The settings store's two blocks, as `HarmonyRemote.readSettingsStore` gives them. */
+  readSettingsStore(): Promise<Uint8Array>;
+  /** `HarmonyRemote.writeSettings`, behind `assertSettingsWriteAllowed`. */
+  writeSettings(
+    p: { readonly permittedUnit: Uint8Array },
+    writes: readonly SettingWrite[],
+  ): Promise<{
+    readonly before: Uint8Array;
+    readonly after: Uint8Array;
+    readonly replies: readonly Uint8Array[];
+    readonly error?: string;
+  }>;
+  close(): Promise<void>;
+}
+```
+
+What a clear needs of a remote: the reads that judge it and the settings write.
+
+Uses [`SettingWrite`](usb-types.md#settingwrite).
+
 ### `FIRMWARE_INSTALL_UNITS`
 
 ```ts
@@ -2341,6 +2388,83 @@ a caller that handles every refusal handles this one; a class of its own, so a c
 choice to write anyway can tell it apart.
 
 Uses [`ConfigWriteRefusal`](#configwriterefusal).
+
+### `SAVED_DELAYS_CLEAR_UNITS`
+
+```ts
+const SAVED_DELAYS_CLEAR_UNITS: readonly ['h600', 'h650', 'h665', 'h700']
+```
+
+**The units a clear may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700, whose builds'
+settings write is read. The rail compares the remote's identity block with the record for the label.
+
+### `SavedDelaysClear`
+
+```ts
+interface SavedDelaysClear {
+  /** Which unit, by its record's name; any other is refused before anything is opened. */
+  readonly unit: string;
+  /** The unit's identity block as its record holds it, which the rail compares the remote's with. */
+  readonly permittedUnit: Uint8Array;
+  /** Opens the remote. */
+  readonly open: () => Promise<DelaysClearer>;
+  /**
+   * Keeps the store as it was found, and resolves once it is kept. Called on a commit with something to clear, and
+   * awaited before the first write; a rejection stops the clear with nothing sent.
+   */
+  readonly keepBackup?: (store: Uint8Array) => Promise<void>;
+  /** The journal: every line the clear reports, in order. */
+  readonly line: (text: string) => void;
+  /** Send the writes. Absent or false, the clear reads the remote, says what it would send and stops. */
+  readonly commit?: boolean;
+}
+```
+
+What a clear is asked to do, and with what.
+
+Uses [`DelaysClearer`](#delaysclearer).
+
+### `SavedDelaysCleared`
+
+```ts
+interface SavedDelaysCleared {
+  /**
+   * `nothing saved`, the store held no delay; `dry run`, nothing sent; `cleared`, every slot found is empty, on the
+   * store's bytes as read back.
+   */
+  readonly outcome: 'nothing saved' | 'dry run' | 'cleared';
+  /** The slots that held a delay when the store was read. */
+  readonly found: readonly DelaySlot[];
+}
+```
+
+What a clear did.
+
+Uses [`DelaySlot`](usb.md#delayslot).
+
+### `SavedDelaysClearRefusal`
+
+```ts
+class SavedDelaysClearRefusal extends Error {}
+```
+
+A clear that stops before sending anything, with the reason in its message.
+
+### `SavedDelaysClearStopped`
+
+```ts
+class SavedDelaysClearStopped extends Error {}
+```
+
+A clear that stopped part way, the remote's store not what was predicted, with what landed in its message.
+
+### `SavedDelaysClearUnitLabel`
+
+```ts
+type SavedDelaysClearUnitLabel = (typeof SAVED_DELAYS_CLEAR_UNITS)[number];
+```
+
+Uses [`SAVED_DELAYS_CLEAR_UNITS`](#saved_delays_clear_units).
 
 ### `UnitRecords`
 

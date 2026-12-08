@@ -59,9 +59,10 @@ test('the scan found the scripts, rather than nothing', () => {
   // the module it reads its comparison from, 89 with `remote/bin/touch-read-back.ts`, 90 with
   // `remote/bin/touch-file-transfer.ts`, 91 with `remote/bin/read-one-settings.ts`, 92 with `bench/bin/learn-code.ts`,
   // 93 with `usb/bin/read-version-repeat.ts`, 94 with `remote/bin/check-record.ts`, 95 with
-  // `remote/bin/read-firmware.ts`, 96 with `remote/bin/install-firmware.ts`, 97 with `remote/bin/pack-lab-firmware.ts`.
+  // `remote/bin/read-firmware.ts`, 96 with `remote/bin/install-firmware.ts`, 97 with `remote/bin/pack-lab-firmware.ts`,
+  // 98 with `remote/bin/clear-saved-delays.ts`.
   const all = scripts();
-  assert.equal(all.length, 97);
+  assert.equal(all.length, 98);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

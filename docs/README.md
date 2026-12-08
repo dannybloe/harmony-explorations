@@ -1938,6 +1938,12 @@ node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page f
                        whose tables are not read refused, and compare them with a lab dump of the same
                        unit's internal page `0xFF`. Section 304. All reads; a reply in any shape but
                        the one the firmware states stops the run with its bytes. Opens the device.
+node packages/remote/bin/clear-saved-delays.ts --unit <label> [--commit]
+                       empties every delay a bench Harmony 600, 650, 665 or 700 saved for itself,
+                       the reset's last step, through `clearSavedDelays`; a dry run without
+                       --commit lists them. Each run gets a folder in the lab's reads/ with its
+                       journal and, before the first write, the store as found. A write path behind
+                       HARMONY_ENABLE_WRITES=1 and HARMONY_SETTINGS_WRITE=1; opens the device.
 node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] [--commit]
                        installs a firmware file on the bench's Harmony 600, 650, 665 or 700 through
                        `installFirmware`, only the firmware the libraries support on the remote's
