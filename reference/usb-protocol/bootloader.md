@@ -57,8 +57,10 @@ application, [the platform's safe mode](../architectures/harmony-600-650-700/fir
 The scan is `4 * line + return` over fourteen drive lines and four return lines, the routine safe mode and
 the application scan with too, so the key names are the scan codes measured on the Harmony 600's
 keypad[^r-boot-arch14]. Holding "0", OK and the key of scan code `0x06` together makes it execute `RESET`
-before each scan[^r-boot-arch14]. Entering the bootloader or safe mode by keys has not been tried on either
-architecture[^unchecked]. This said the bootloader compares `0x14` and `0x2C`<!--superseded-->[^s87] without
+before each scan[^r-boot-arch14]. **Holding Play put a Harmony 600, 650, 665 and 700 each into safe mode, and a
+restart with no key held brought each back**[^r-safe-mode-play]; holding "0" or OK has not been tried, nor
+anything by keys on the other architecture[^unchecked]. This said nothing by keys had been tried on
+either<!--superseded--> until Play was. This said the bootloader compares `0x14` and `0x2C`<!--superseded-->[^s87] without
 saying what either does until the power on path was read.
 
 ## How a host recognises it
@@ -218,3 +220,4 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 [^t-885-keys-u]: Measured on a unit. [The test](../../tests/harmony_880_885/test_harmony_885_keys.py)
 [^t-885-boot-client]: Stated by Logitech, in their client. [The test](../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.

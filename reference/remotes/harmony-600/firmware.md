@@ -50,7 +50,9 @@ raised that way on this model[^s384].
 
 * **Safe mode is entered by holding Play or OK while the batteries go in**, and left by taking them out and
   putting them back with no key held; holding "0" instead keeps the bootloader. This is read in the 600's
-  bootloader and its 0.2 safe mode image and has not been tried[^t-status-byte][^unchecked]. How it works,
+  bootloader and its 0.2 safe mode image; Play in and a restart with no key held out were tried on a 600 and
+  did that, OK was not[^t-status-byte][^r-safe-mode-play]. This said it had not been tried<!--superseded-->
+  until then. How it works,
   the bootloader, the safe mode image and what it answers on USB are the architecture's,
   [its firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode).
 * **The configuration can be read and written in safe mode**, with the same commands as on a running remote,
@@ -66,7 +68,7 @@ raised that way on this model[^s384].
   moved addresses, two routines nothing calls and the model number[^s392].
 * What the routine swapped near the top of each build is for: the 228 byte one drives a pulse train on
   `LATG` bit 0 and has no direct caller[^s392].
-* Safe mode entry on a 600, by keys or otherwise, tried on a unit[^unchecked]. This listed what the 600's safe
+* Safe mode entry on a 600 with OK held, tried on a unit; Play was[^r-safe-mode-play][^unchecked]. This listed what the 600's safe
   mode does with an update status byte of 2<!--superseded--> as not checked until the image was read.
 * A reinstall of the stored copy run on a 600[^unchecked].
 
@@ -80,3 +82,4 @@ raised that way on this model[^s384].
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
 [^s295b]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.

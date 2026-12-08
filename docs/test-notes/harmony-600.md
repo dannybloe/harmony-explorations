@@ -541,3 +541,10 @@ first key that did came 2.3 to 2.4 s after the last device's stated wait had run
 the activity already ran, the keys pressed during the repeated start were sent after it; a step's pause measured from
 one code to the next came out longer than stated where another device's code fell inside it. **The unit holds document
 C's build**, its record current, and the Plasma's two delays saved at their defaults.
+
+## Safe mode by keys
+
+Play held while the batteries went in put the unit into safe mode, and a restart with no key held brought it back
+to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
+650, 665 and 700. OK held was not tried.
+

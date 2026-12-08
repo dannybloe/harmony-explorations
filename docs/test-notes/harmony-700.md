@@ -356,3 +356,10 @@ A dry run through the adoption record, `write-config.ts --document ../lab/work/c
 the configuration's header and wrote nothing. **The battery answered 2661 mV, judged fine**: low at or below 2475 mV by
 the curve the configuration holds, cut off below 2200 mV on 2.8; the read had answered 2682 twice before, where a multimeter on the cells out of the remote gave 2.55 V; no meter was put on them at this run. The journal is beside the document, the
 lab's `h700_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.
+
+## Safe mode by keys
+
+Play held while the batteries went in put the unit into safe mode, and a restart with no key held brought it back
+to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
+650, 665 and 700. OK held was not tried.
+

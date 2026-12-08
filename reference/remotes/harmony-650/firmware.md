@@ -82,7 +82,8 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   image is the 600's with its code moved, and installs as the Harmony 700's does: the status byte stored by
   selector 6, the install at `0x01A80` called once from `0x0107E`, and a restart on the escape's `0x02` or
   `0x03`; the configuration can be read and written in it with the commands of a running remote. Read in the
-  image and not tried[^t-status-byte][^unchecked], [the architecture's
+  image[^t-status-byte]; entering it with Play and leaving it by a restart with no key held were tried on a
+  650 and did that[^r-safe-mode-play], the rest not[^unchecked], [the architecture's
   firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode). This said its selector 6
   handler and its escape handler were **unread**<!--superseded--> until the image was read whole.
 * The reinstall route, which sets the update status byte and restarts so safe mode copies a staged
@@ -92,7 +93,9 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   copy of its identity, [memory.md](memory.md)[^s281]. So the reinstall route would first need an image
   staged, the staging route, which has been run on the Harmony 700 only. This is this reference's reading
   of two measurements and has **not** been tried[^unchecked].
-* Entering safe mode on this model has **not** been tried[^unchecked]. On the Harmony 525 it destroys the
+* Entering safe mode on this model with Play held was tried and left the application as it was, a restart with
+  no key held bringing it back[^r-safe-mode-play]. This said it had **not** been tried<!--superseded--> until
+  then. On the Harmony 525 it destroys the
   application, [its firmware page](../../architectures/harmony-5xx/firmware.md); on this platform the safe mode
   image copies nothing unless the update status byte asks for an install, and that byte is cleared at a power
   on[^t-status-byte].
@@ -103,7 +106,8 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   run are located and not compared[^s365][^s367][^s369]; this listed its walker too until the walk was
   compared, above.
 * Whether the 0.4 build differs from 0.2 in anything a person sees[^unchecked].
-* How a 650 behaves in safe mode on a unit, and entering it by keys[^unchecked]. This listed what the 650's
+* How a 650 behaves in safe mode on a unit beyond entering it with Play and leaving it by a restart, and
+  entering it with OK[^r-safe-mode-play][^unchecked]. This listed what the 650's
   safe mode does with a status byte of 2<!--superseded--> as not checked until the image was read.
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
@@ -120,3 +124,4 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)
 [^s367]: Read in the firmware. [Section 367](../../../docs/findings.md#s367)
 [^s369]: Read in the firmware. [Section 369](../../../docs/findings.md#s369)
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.
