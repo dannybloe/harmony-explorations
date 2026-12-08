@@ -139,10 +139,12 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # held key repeating the capture's last frame. The digest before it was e80f4e4a.
 # Repinned for decision 47 amended: the backup is the adoption's own call and a sync never takes one, and a read
 # only call says whether a remote still holds what its record says. The digest before it was a247852e.
-DECISIONS_DIGEST = "e14dda28e8fd7c2e38a9573ed7ed7fced71317e4f1452c93b70d3c0d5c7f75a6"
+# Repinned for decision 62, a new entry: firmware on the Harmony One through its stored copy, other versions through
+# safe mode, and a person's own remote through its adoption record. The digest before it was e14dda28.
+DECISIONS_DIGEST = "b16a13b0d0ab3a7f92e8b4955ac75755ed950f16e28c4d240f543a13db769f9a"
 
 SECTIONS = 436
-DECISIONS = 61
+DECISIONS = 62
 
 
 def anchor_problems(findings, decisions):

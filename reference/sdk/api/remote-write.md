@@ -2422,8 +2422,8 @@ Uses [`SettingWrite`](usb-types.md#settingwrite).
 const FIRMWARE_INSTALL_UNITS: readonly ['h600', 'h650', 'h665', 'h700', 'one_spare']
 ```
 
-**The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700 and the spare
-Harmony One. The rails compare the remote's identity block with the record for the label, so this list is what keeps
+**The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700 and a Harmony
+One. The rails compare the remote's identity block with the record for the label, so this list is what keeps
 a label for any other unit out. The Harmony 665 is on it as the platform's fourth model, its 0.5 build's status byte
 read; it holds nothing staged to be brought back from, which the install reads off it and says.
 
