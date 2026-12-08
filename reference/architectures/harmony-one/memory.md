@@ -42,6 +42,12 @@ processor reaches it as memory on its external bus[^s88][^s221].
 Everything else is erased, including all of `0x010000` to `0x020000` and `0x3DEA92` to
 `0x3F0000`[^s88][^s111].
 
+**The stored copy's place is two 64 KiB blocks, `0x3D0000` and `0x3E0000`**, and safe mode's install copies both,
+[the firmware page](firmware.md#installing-an-application); the `00 FF` block above them is a third, and the
+firmware accepts an erase of any of the three from a host, in the application and in safe mode[^r-one-copy-place]. Each
+is a sector of its own by Logitech's table for this part, eight sectors of 8 KiB and then 64 KiB ones to the top, so an
+erase at one does not reach the next[^s221c]; an erase there has not been measured[^unchecked].
+
 **The last two rows sit inside the declared configuration region.** That is why a write stops at
 `0x3D0000` and not at the top of the region: a writer that took the declared range at face value would
 erase the remote's own stored firmware[^s88]. The region's two ends close independently: concordance's
@@ -146,6 +152,7 @@ architecture while the remote runs its configuration[^s111]:
 
 | address | what |
 |---|---|
+| `0x100` | the update status byte: 2 asks safe mode to install the stored copy at its next start, [the firmware page](firmware.md#installing-an-application). `WRITE_MISC` and `READ_MISC` selector 6 reach it in the application and in safe mode, and safe mode clears it at any start but a `RESET`, so a power loss forgets it[^r-one-status-byte] |
 | `0x108 + n` | state variable `n`. The first seven are the clock[^s111][^s138] |
 | `0x108` up to `0x108 + 17` | the firmware's own state variables, 0 to 17[^s284] |
 | `0x110` | the display light band[^s111] |
@@ -217,4 +224,7 @@ write while the time is being set[^t-one-state-tables][^s432].
 [^s432]: Measured in configurations. [Section 432](../../../docs/findings.md#s432)
 [^t-erase-contained]: Measured on a unit. [The test](../../../packages/remote/test/write/sync-adopted.test.ts)
 [^unchecked]: Not checked.
+[^s221c]: Stated by Logitech, in their client. [Section 221](../../../docs/findings.md#s221)
+[^r-one-copy-place]: Read in the firmware. The Harmony One's 3.4 application and safe mode: one classifier each, at `0x2637A` and `0x7CAC`, sends every top byte below `0x40` to the external flash, and the erase handlers after it, at `0x265CE` and `0x7ED2`, send one sector erase command through a window of one 64 KiB page with no other test above `0x020000`.
+[^r-one-status-byte]: Read in the firmware. The Harmony One's 3.4 application stores selector 6's value into data memory `0x100` through `0x2CA4C`, and its safe mode through `0xB1D2`, the same five instructions, which its start at `0xB100` calls with 0 unless `RCON` bit 4 shows a `RESET` instruction.
 [^r-one-safe-start]: Read in the firmware. The Harmony One's 3.4 safe mode, internal page `0xFE` from `+0x1000`: its start at `0x6328` calls `0x6780`, which checks the logic image at internal `0x010000`, and `0x67BA` compares external `0x020024` with the image's byte at `0x010007`, calling `0x6C9C` where they differ.

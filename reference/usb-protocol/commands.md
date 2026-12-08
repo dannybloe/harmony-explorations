@@ -631,6 +631,11 @@ reads it[^s298].
   packet's third byte into `0x102` and its fourth into `0x103` and calls `0x19868`, which stores `0x103`
   into `0x100` when `0x102` is 0[^s297]. **On 2.8** the arm is at `0x0C400` and calls `0x1AB96`, the same
   five instructions[^s298].
+* **On the Harmony One's 3.4**, the application and safe mode alike, the arm takes the same two bytes into the
+  same `0x102` and `0x103` and stores into the same `0x100`, through five instructions of its own, and its safe
+  mode installs from the stored copy at `0x3D0000` on 2,
+  [its firmware page](../architectures/harmony-one/firmware.md#installing-an-application)[^r-one-status-byte].
+  None of the arms read on either platform tests the value, so 6 is stored as readily as 2[^r-one-status-byte][^s297].
 
 So `A3 06 00 02` means the same to the running application as to the safe mode image, which is what
 Logitech's firmware template for skin 66 assumes: it sends `A3 06 00 02`, reads it back with `B2 06 00`
@@ -1017,6 +1022,7 @@ list of remotes was read.
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
 [^t-885-end]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_write_end.py)
 [^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration templates of skin 66, whose remote description gives model 66 and architecture 14, and of skin 68, whose description gives model 68, architecture 9 and the name Harmony 510. Each step is a command builder with the bytes it sends and the acknowledgement it checks; the two restart commands are commented as the pre config update and the USB host's start update entry points; skin 66's constants make a chunk 400 packets; it holds no builder for selector 6, and its builder for reading the configuration back is inside a comment, noted as disabled for speed. Harmony Desktop's skin 66 template is the same file byte for byte.
+[^r-one-status-byte]: Read in the firmware. The Harmony One's 3.4 application: `WRITE_MISC`'s chain at `0x2666C` sends 6 to `0x266CC`, which moves the packet's third byte to `0x102` and its fourth to `0x103` and calls `0x2CA4C`, storing `0x103` into data memory `0x100` when `0x102` is 0; safe mode, internal page `0xFE`, at `0x7F90` through `0xB1D2`, the same five instructions. Neither tests the value.
 [^r-misc-650]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9 and switches on the selector from `0x0C314`, and the main loop's state chain from `0x0C684` sends state 9 to `0x0CAB0`, which sends `0xF0` and `0xA0`.
 [^r-entry-two]: Read in the firmware. The Harmony 650's 0.2 build, selector `0x0A`'s arm at `0x0C3AC`, and the Harmony 700's 2.8, at `0x0C448`: each compares the entry point with 7, 8, 5, 9 and 10 and nothing else, and any other entry point leaves the command in `WRITE_MISC`'s own state 9, set by its parse at `0x0C2CE` on the 0.2 build, which acknowledges. The Harmony 600's 0.2 and the Harmony 700's 2.5 hold the same arm at `0x0C3AC`, and the Harmony 650's 0.4 and the Harmony 665's 0.5 at `0x0C448`.
 [^r-client-templates]: Stated by Logitech, in their client. MyHarmony's template manager: it takes the list of templates for a remote's model from the service, attaches a bundled resource to a listed template whose skin and name match, uses that resource unless the listed version is higher than the resource's own, and otherwise downloads the template. The bundled resources are the driver's templates by skin; the configuration write templates among them are for skins 54, 66, 68, 78, 82, 86, 96, 97, 99, 100, 102 to 106, 108, 111 to 113, 115, 116 and 400.

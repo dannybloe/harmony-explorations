@@ -27,7 +27,9 @@ Whether Logitech's software update service serves this model is not checked[^unc
   restart a configuration write ends with, and in it the configuration can be read and written, by the
   firmware and never tried[^r-one-start-keys].
 * **A stored copy of the application sits at external `0x3D0000`**, which safe mode copies over the running
-  one when asked; Logitech's client installs firmware that way. [Installing an
+  one when asked; Logitech's client installs firmware that way. A host can ask from the running application as
+  well as from safe mode, so a person does not have to enter safe mode first, by the
+  firmware[^r-one-install-modes]. [Installing an
   application](../../architectures/harmony-one/firmware.md#installing-an-application).
 
 ## Not checked
@@ -41,3 +43,4 @@ Whether Logitech's software update service serves this model is not checked[^unc
 [^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK, and a restart with no key held brought it back to its application, as on the Harmony 600, 650, 665 and 700.
 [^unchecked]: Not checked.
 [^r-one-start-keys]: Read in the firmware. The Harmony One's 3.4 bootloader and safe mode, internal page `0xFE`: the bootloader keeps itself for code `0x0E` and runs safe mode for `0x1E` at `0x0078`; safe mode stays for `0x25`, `0x1C` and `0x1E` at `0x6400`, and restarts on the escape's 2 or 3 at `0x6742`. The codes are "0", Play and OK by the model's key page, and `0x25` is on no key it names.
+[^r-one-install-modes]: Read in the firmware. The Harmony One's 3.4 application and safe mode: `WRITE_MISC` selector 6 stores into data memory `0x100` in both, at `0x266CC` and `0x7F90`, the flash commands of both take the stored copy's addresses, and the application's restart at `0x28D4C` is a `RESET` that keeps the byte for safe mode's install.

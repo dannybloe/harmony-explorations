@@ -32,7 +32,12 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
   `0x05`[^s97].
 * **`WRITE_MISC`** services eight selectors, four of which do nothing here. `0x02` drops the cached
   region descriptors and writes no flash; `0x0A`, the learn and restart command of other models, does
-  nothing[^s97][^s246].
+  nothing[^s97][^s246]. `0x06` stores the update status byte at data memory `0x100`, whatever its value,
+  when the byte before the value is 0, and `READ_MISC` `0x06` answers it, in the application as in safe mode,
+  [the firmware page](firmware.md#installing-an-application)[^r-one-status-byte].
+* **The flash commands reach the stored copy of the application**, `0x3D0000` to `0x3F0000`, and the block
+  above it, in the application as in safe mode: the firmware's only bound is the top of the part. The rails
+  stop a write at `0x3D0000`, [memory.md](memory.md)[^r-one-copy-place].
 * **A write** is an announce, unanswered data packets and an acknowledged end, in transfers of 3150
   bytes[^s175][^s245]. The remote restarts itself afterwards, because it runs its configuration out of the
   flash an erase clears[^s247][^s251].
@@ -114,4 +119,6 @@ this library, [the One's features page](../../remotes/harmony-one/features.md#le
 [^s222]: Measured on a unit. [Section 222](../../../docs/findings.md#s222)
 [^unchecked]: Not checked.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)
+[^r-one-status-byte]: Read in the firmware. The Harmony One's 3.4 application: `WRITE_MISC` 6 at `0x266CC` stores the packet's fourth byte into data memory `0x100` through `0x2CA4C` when its third is 0, and `READ_MISC` 6 at `0x26D3E` answers it through `0x2CA40`; safe mode, internal page `0xFE`, does the same at `0x7F90` through `0xB1D2` and at `0x855C` through `0xB1C6`. Neither tests the value.
+[^r-one-copy-place]: Read in the firmware. The Harmony One's 3.4 application and safe mode: the classifiers at `0x2637A` and `0x7CAC` send every top byte below `0x40` to the external flash, and the erase and write handlers after them test nothing else above `0x020000`.
 [^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)

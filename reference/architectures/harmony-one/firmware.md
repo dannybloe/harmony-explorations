@@ -124,9 +124,18 @@ tried[^unchecked].
 
 **Safe mode installs from the stored copy at `0x3D0000`**, when it starts with the status byte at 2: it marks
 the byte 4, erases the 64 KiB sectors at external `0x020000` and `0x030000`, copies 128 KiB from `0x3D0000` to
-`0x020000`, and clears the byte. 4 is treated as 2, so an install cut off by a power loss runs again at the next
-start[^r-one-safe-install]. **It does not check the stored copy first**: a bad copy leaves a bad application, and
+`0x020000`, and clears the byte. **The 128 KiB are the whole of `0x3D0000` to `0x3F0000`**, read across both 64 KiB
+pages, so whatever stands at `0x3E0000` lands at `0x030000`, between the application and the
+configuration[^r-one-safe-install]. **It does not check the stored copy first**: a bad copy leaves a bad application, and
 the check of the same start then keeps the remote in safe mode, still on the cable[^r-one-safe-install].
+
+**An install cut off by a power loss does not run again by itself.** The status byte is a byte of data memory,
+`0x100`, which a power loss loses, and safe mode clears it at any start that was not the `RESET`
+instruction[^r-one-status-byte][^r-one-safe-start]. So such a remote comes up in safe mode, its application
+failing the check, and a host sets the byte to 2 and restarts it again; the stored copy is never erased by an
+install, so it is still there to copy[^r-one-safe-install]. 4 is treated as 2, and 7 as 6, only across a `RESET`;
+which restart would leave a 4 behind is not read[^unchecked]. This said 4 is treated as 2 "so an install cut off by a
+power loss runs again at the next start"<!--superseded--> until the byte was read to be data memory.
 
 **A status byte of 6 copies the application onto itself after erasing it**: 6, and 7 treated as 6, takes
 `0x020000` as the source, and the source is erased before the copy starts, so by the image it leaves an erased
@@ -134,13 +143,40 @@ application and a remote that stays in safe mode. It has not been done to a remo
 
 **So a host installs an application in three steps**: write the image to the stored copy at `0x3D0000`, set
 the status byte to 2 with `WRITE_MISC` selector 6, and restart. That is Logitech's own sequence for this skin,
-which also writes the safe mode configuration at `0x002000`[^r-one-install-client]. The application and safe mode
-both take selector 6, and the start of each keeps the status byte only after a restart by the `RESET`
-instruction[^r-one-safe-start]. The stored copy
+which also writes the safe mode configuration at `0x002000`[^r-one-install-client]. The stored copy
 can be read like any other flash, and its header states its version, so which application a remote would
 reinstall is readable[^s4][^s88]. **This library's write rails refuse the route today**: the ceiling of the
 writable region is `0x3D0000`, and the reinstall and staging paths name the Harmony 600, 650 and 700
 alone, [memory.md](memory.md).
+
+**All three steps work from the running application as from safe mode**, on 3.4:
+
+* **The status byte.** The application's `WRITE_MISC` selector 6 is the same store as safe mode's: the packet's
+  third byte must be 0 and its fourth is stored into data memory `0x100`, the byte safe mode's install reads, so
+  `A3 06 00 02` sets 2 in either mode. `READ_MISC` selector 6 with an index of 0 answers the byte in either
+  mode[^r-one-status-byte]. **Neither mode tests the value**: 6 and 7 are stored as readily as 2, and a packet whose
+  third byte is not 0 stores nothing and is acknowledged all the same, so only a read back shows what the byte
+  holds[^r-one-status-byte]. Selector 7 writes any byte of data memory, `0x100` among them, [usb.md](usb.md).
+* **The stored copy's place.** Read, erase and write take `0x3D0000` to `0x3F0000` in both modes: the one
+  classifier in each image sends every top byte below `0x40` to the external flash with no ceiling below the top of the part, and the
+  bit that guards a write is tested only below `0x020000`[^r-one-copy-place][^s192]. An erase is one sector erase
+  command at the address, through a window of one 64 KiB page; the part's sectors there are 64 KiB by Logitech's
+  table for it, which the measured erases of a configuration's blocks agree with, [memory.md](memory.md#external-flash-4-mib-parallel-nor).
+  So an erase at `0x3E0000` stops at `0x3F0000`. **An erase at `0x3F0000` is accepted too**, in both modes, and
+  takes the block above the stored copy[^r-one-copy-place].
+* **The restart.** The application's escape 2 or 3 sets a flag that its main loop turns into a short wait and
+  `RESET`, and nothing on that path writes the status byte; the bootloader that runs next writes neither the byte
+  nor the `RCON` bit that tells a `RESET` apart, so safe mode starts with the byte kept and
+  installs[^r-one-restart][^r-one-safe-start].
+
+**Logitech's client never asks for safe mode.** It writes firmware to a remote running its application when the
+remote's version is behind, and to a remote it finds in safe mode whatever its version, through the one template,
+which has no test of the mode[^r-one-install-client][^r-one-client-mode]. The 3.4 package itself states that it is
+for the application and for safe mode, and not for the bootloader or a test mode[^r-one-package-types]. **Their
+configuration write for this skin sets the byte to 2 before its restart as well**,
+[the command reference](../../usb-protocol/commands.md#a-configuration-write-in-order), so by the image a restart
+after one of their configuration writes is an install from the stored copy too; that has not been watched on a
+remote[^r-one-client-mode][^unchecked].
 
 ### Which screen the 3.4 firmware draws
 
@@ -301,8 +337,8 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 
 * **A restore of a configuration through safe mode.** The code for it is read, and it has never been
   performed[^unchecked].
-* **An install through safe mode**, and entering safe mode by Play or OK, or the bootloader by "0", on a
-  remote[^unchecked].
+* **An install through safe mode**, asked for from the application or from safe mode, and the bootloader
+  entered by "0", on a remote[^unchecked].
 * **What the screen safe mode draws during an install shows**, and the routines safe mode runs where the
   programmable logic's version differs from its image[^unchecked].
 * **What the programmable logic does**, and when its image is loaded into it[^unchecked].
@@ -348,3 +384,8 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^r-one-safe-install]: Read in the firmware. The Harmony One's 3.4 safe mode: `0x6802` reads the status byte through `0xB1C6`, treats 4 as 2 and 7 as 6 and returns on any other value, stores 4 or 7, erases external `0x020000` and `0x030000` through `0xB6AC` and the programmer's sector erase at `0x9D6A`, copies `0x10000` words to `0x020000` from `0x3D0000` for 2 and from `0x020000` for 6, reading through `0xA968` and programming through `0xA8BC`, and stores 0 at `0x69BA`. No checksum of the source is computed before the erase.
 [^r-one-three-keys]: Read in the firmware. The Harmony One's 3.4 images: the application's restart test at `0x2BD10`, called from its keypad routine at `0x2BE70`; the bootloader's at `0x0890`, ending in `RESET` at `0x08D4`, and safe mode's at `0xA510`, ending in `RESET` at `0xA554`, each with no call or jump to it in its image. Each tests codes `0x25`, `0x1C` and `0x0E` held together. A computed jump was not excluded.
 [^r-one-install-client]: Stated by Logitech, in their client. MyHarmony's firmware upgrade template for skin 54, which maps region 2, normal mode, to `0x3D0000` and region 3, the embedded configuration, to `0x002000`, and sends `WRITE_MISC` selector 6 with 0, the cache drop, the erase and the writes, `WRITE_MISC` selector 6 with 2, a read of the status byte, and the escape's restart; and the client's map from a package phase's type to a region, `Firmware_Main` to 2 and `Configuration_Static` to 3.
+[^r-one-status-byte]: Read in the firmware. The Harmony One's 3.4 application: `WRITE_MISC`'s chain at `0x2666C` sends 6 to `0x266CC`, which moves the packet's third byte to `0x102` and its fourth to `0x103` and calls `0x2CA4C`, five instructions storing `0x103` into data memory `0x100` when `0x102` is 0; its only callers are that arm and the start's clear at `0x2C878`, and its store at `0x2CA52` is the only direct write to `0x100` in the image. `READ_MISC`'s chain at `0x26D0C` sends 6 to `0x26D3E`, which answers `0x100` through `0x2CA40` when the index byte is 0 and 0 otherwise. Safe mode, internal page `0xFE`: the arm at `0x7F90` takes the same two bytes into the same two variables and calls `0xB1D2`, the same five instructions; `0xB1C6`, the same as `0x2CA40`, is what the install at `0x6806` and `READ_MISC` 6 at `0x855C` read. No arm tests the value.
+[^r-one-copy-place]: Read in the firmware. The Harmony One's 3.4 application: the classifier at `0x2637A`, called by the write, read and erase handlers at `0x26504`, `0x2654E` and `0x265A4`, admits a top byte of `0xFE` or `0xFF` as internal and any other below `0x40` as external, with no other bound; the erase at `0x265CE` sets the page register at external `0x020025` to the top byte less three, forces the top byte to `0x13` and calls the library's erase gate at `0x01E00E` through `0x2DECA`, which sends one sector erase command, and tests `0x020000` only to clear the low write bit at `0x26612`; the write at `0x268A4` tests that bit only below `0x020000`. Safe mode, internal page `0xFE`: the classifier at `0x7CAC` with the same `0x40`, the erase at `0x7ED2` and the write at `0x814E` with the same page register and window and no other test.
+[^r-one-restart]: Read in the firmware. The Harmony One's 3.4 application: the escape at `0x2642E` sets `0x32C` for 2 or 3 at `0x2646C`; the main loop at `0x28C30` makes that mode 3, which at `0x28D2A` sets a timeout through `0x2CCAC`, ticks it with `0x2CB86` until it expires, calls `0x2CB80` and executes `RESET` at `0x28D4C`, none of them a writer of `0x100`. The bootloader, internal page `0xFE` from `+0x0000`: no write of data memory `0x100` decodes in it, its initialised data table at `0x002A` is empty, and it touches `RCON` only at bit 7, at `0x0B06`. Safe mode's start at `0x6328` runs before its own data initialisation, and its one clearing loop, at `0xB0E8`, is given only the USB registers from `0xF4D` and the byte `0x65C`. A write through a computed `FSR` was not excluded.
+[^r-one-client-mode]: Stated by Logitech, in their client. MyHarmony's update manager, `IsFirmwareUpgradeRequired`, which updates a remote in safe mode whatever its version and otherwise one whose version is behind, and asks for no change of mode; the firmware upgrade template for skin 54, none of whose steps tests the mode; and the user configuration template for skin 54, which writes the status byte 0 before its erase and 2 after its writes, reads each back, and ends with the escape's restart where the file asks for one.
+[^r-one-package-types]: Stated by Logitech. The 3.4 package's `Region_2.EZUpgrade`, whose intended versions name architecture 12, skin 54 and flash `0x1F:0xC8` with software type 0 and, again, with software type 4, and whose list of versions it is not for names architecture 12 with software types 3 and 1.
