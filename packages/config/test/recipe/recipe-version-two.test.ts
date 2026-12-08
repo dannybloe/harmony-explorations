@@ -697,7 +697,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     'the device Television\'s command Guide, taken away',
   ]);
 
-  // The plain document states none. The references of the Harmony 350 are of version 1 and state none; those of the
+  // The plain document states none. The references of the Harmony 300 and 350 state none; those of the
   // Harmony One and the Harmony 600, 650 and 700 are of version 2 for the remote's settings, which their builds read,
   // and their test setups for Plasma kijken's sequence too, one of its own shown on its screen, which their builds
   // read as well; the Harmony Touch's states fields its build reads and nothing else, decision 43.
@@ -729,7 +729,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
       assert.deepEqual(unbuiltFields(read), [], file);
       continue;
     }
-    if (file.startsWith('h350-')) {
+    if (file.startsWith('h350-') || file.startsWith('h300-')) {
       assert.deepEqual(versionTwoFields(read), [], file);
       continue;
     }
@@ -737,7 +737,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     assert.equal(read.version, 2, file);
     const sequenced = ['one-test.json', 'h650-test.json', 'h665-test.json', 'h600-five.json', 'h700-test-bright.json'].includes(file);
     assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where, one.readBy]), [
-      ['settings', 'the remote\'s settings', ['compiled']],
+      // The Harmony Touch's settings are read by its document family's build, every other model's by a compiled one.
+      ['settings', 'the remote\'s settings', [file.startsWith('touch-') ? 'document' : 'compiled']],
       ...(sequenced ? [
         ['sequences', 'the activity Plasma kijken\'s sequences', ['compiled', 'document']],
         ['screen', 'the activity Plasma kijken\'s screen item 4, the sequence Radio', ['compiled', 'document']],

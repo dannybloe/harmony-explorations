@@ -475,17 +475,22 @@ export function heldRecords(c: Container): HeldRecord[][] {
 
 /**
  * The committed write's journal beside a document, the one whose command line ends in the flag: a dry run beside it
- * writes a journal too, and one that never reached the remote leaves its own.
+ * writes a journal too, and one that never reached the remote leaves its own. **The first committed write**, the one
+ * the bench run was made on: a document written to its unit again later, as the Harmony 650's and 700's were after
+ * their firmware was installed, leaves a journal of its own beside it, and the build that write kept is in the lab
+ * under the document's build name with that write's date after it, so the build kept under the plain name is still
+ * the first write's. The names carry the moment, so they sort by it.
  */
 export function committedJournal(document: string): string {
 
   const path = lab.imagePath(document)!;
   const found = readdirSync(dirname(path))
     .filter((one) => one.startsWith(`${basename(path)}.sync-`))
+    .sort()
     .map((one) => readFileSync(join(dirname(path), one), 'utf8'))
     .filter((one) => one.split('\n')[0]!.endsWith(' --commit'));
 
-  assert.equal(found.length, 1, 'one committed write');
+  assert.ok(found.length > 0, 'a committed write');
 
   return found[0]!;
 

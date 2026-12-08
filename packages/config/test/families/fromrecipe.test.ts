@@ -71,8 +71,10 @@ test('what an application is refused, each naming what is wrong', () => {
   const at = { builtAt: BUILT_AT };
   refused({ devices: [], activities: [] }, at, /names no model/);
   refused(empty('Harmony 9000', 1), at, /no model has skin 1/);
-  // The Touch's documents carry the account's identifiers, and its devices come from the catalogue.
-  refused(empty('Harmony Touch', 99), at, /no archive was given/);
+  // The Touch's devices come from the catalogue, and its documents carry the account's identifiers. An empty document
+  // names no device and needs no catalogue, the reset's among them, so it stops at the account.
+  refused({ ...(empty('Harmony Touch', 99) as object), devices: [{ name: 'TV', device: 'LG/OLED65G26LA' }] }, at, /no archive was given/);
+  refused(empty('Harmony Touch', 99), at, /no account was given/);
   // A Touch's own block, the earlier form, in a recipe for any model: the reader refuses it, naming the converter.
   refused({ ...(empty('Harmony One', 54) as object), touch: {} }, at, /a Harmony Touch's own block, touch, the earlier form .*describeTouchDocument/);
   // A device on a Harmony 300 or 350 needs its device key, and a key is checked as the recipe is read.
