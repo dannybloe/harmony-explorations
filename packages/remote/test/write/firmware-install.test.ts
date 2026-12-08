@@ -15,7 +15,10 @@
  * * **a dry run sends nothing that changes the remote**, and with the firmware flags shut the rails refuse the stage
  *   itself;
  * * **a recovery installs what is staged**, and only on a remote in safe mode;
- * * the remote is waited for after the restart and read again, and an install it never answers after says so.
+ * * the remote is waited for after the restart and read again, and an install it never answers after says so;
+ * * **an install is shown by the firmware read back out of the processor**, byte for byte against the image, and not
+ *   by the version it reports, which is the same number when the remote ran that version already: an application
+ *   left as it was, or a read back that fails, ends `not confirmed`.
  *
  * The runs that commit take a process of their own with the three firmware flags, since the rails read them once as
  * `rails.ts` loads, and refuse `node-hid` there, `firmware-install-run.ts`; the rest run here with the flags shut.
@@ -171,6 +174,55 @@ describe('a firmware file installed', () => {
 
   });
 
+  it('reads the 2.8 back out of the processor, byte for byte, before it says installed', LAB, () => {
+
+    const run = withFlags({ file: FILE_700_28 });
+
+    assert.equal(run.result?.outcome, 'installed');
+    assert.deepEqual(run.result?.running, {
+      version: '2.8',
+      size: run.result?.image.size,
+      sameAsImage: true,
+    });
+
+    // Every read of the processor's flash comes after the restart, so none of them is the application as it was.
+    const restart = run.calls.indexOf('requestFirmwareReinstall');
+    const first = run.calls.findIndex((call) => call.startsWith('readInternalMemory'));
+    assert.ok(first > restart);
+
+  });
+
+  it('is not confirmed when the processor still runs the 2.5, whatever the version reports', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      copyFails: true,
+    });
+
+    assert.equal(run.result?.outcome, 'not confirmed');
+    assert.equal(run.result?.after?.firmware, '2.8');
+    assert.equal(run.result?.running?.version, '2.5');
+    assert.equal(run.result?.running?.sameAsImage, false);
+
+  });
+
+  it('is not confirmed when the firmware cannot be read back in three openings', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      readsFail: true,
+    });
+
+    assert.equal(run.result?.outcome, 'not confirmed');
+    assert.equal(run.result?.running, undefined);
+    assert.ok(run.lines.some((line) => line.startsWith('after: the firmware could not be read back')));
+
+    // One opening for the version once back, then three for the read back, each read retried within it.
+    const restart = run.calls.indexOf('requestFirmwareReinstall');
+    assert.equal(run.calls.slice(restart).filter((call) => call === 'open').length, 4);
+
+  });
+
 });
 
 describe('a remote brought back from what it holds staged', () => {
@@ -185,6 +237,7 @@ describe('a remote brought back from what it holds staged', () => {
     assert.equal(run.result?.outcome, 'installed');
     assert.equal(run.result?.after?.firmware, '2.8');
     assert.equal(run.result?.after?.softwareType, 0);
+    assert.equal(run.result?.running?.sameAsImage, true);
     assert.deepEqual(changes(run), ['requestFirmwareReinstall']);
 
   });

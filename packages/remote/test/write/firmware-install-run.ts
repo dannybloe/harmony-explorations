@@ -66,6 +66,10 @@ export interface InstallScenario {
   readonly keeperFails?: boolean;
   /** How many opens fail after the restart before the remote answers; it never does when negative. */
   readonly opensFailing?: number;
+  /** The restart leaves the application as it was in the processor's flash, while the version reports the new one. */
+  readonly copyFails?: boolean;
+  /** Every read of the processor's flash after the restart fails. */
+  readonly readsFail?: boolean;
 }
 
 /** What a run did, as JSON carries it. */
@@ -90,6 +94,9 @@ export function labFile(name: string): Uint8Array {
   return new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', `${name}.zip`)));
 }
 
+/** The Harmony 700's 2.5, the application the pretend remote runs before an install. */
+export const FILE_700_25 = 'harmony-700-2.5-e6e95e5b';
+
 /** The 2.8 application, out of the lab's firmware file. */
 export function image28(): Uint8Array {
   return unpackFirmware(labFile(FILE_700_28)).image;
@@ -99,6 +106,8 @@ export function image28(): Uint8Array {
 export class PretendDevice {
 
   readonly flash = new Uint8Array(0x30000).fill(0xff);
+  /** The processor's own flash, program address 0 up, the application at `0x9000`. */
+  readonly program = new Uint8Array(0x20000).fill(0xff);
   readonly identity: Uint8Array;
   readonly calls: string[] = [];
   firmware: number;
@@ -106,6 +115,8 @@ export class PretendDevice {
   readonly skin: number;
   status = 0;
   offline = 0;
+  readonly copyFails: boolean;
+  readonly readsFail: boolean;
 
   constructor(scenario: InstallScenario) {
 
@@ -113,6 +124,9 @@ export class PretendDevice {
     this.firmware = scenario.firmware ?? 0x25;
     this.softwareType = scenario.softwareType ?? 0;
     this.skin = scenario.skin ?? 66;
+    this.copyFails = scenario.copyFails ?? false;
+    this.readsFail = scenario.readsFail ?? false;
+    this.program.set(unpackFirmware(labFile(FILE_700_25)).image, 0x9000);
 
     const staged = image28();
     if (scenario.staged !== 'image') staged[20] = (staged[20] as number) ^ 0xff;
@@ -159,6 +173,17 @@ export class PretendDevice {
         device.calls.push(`readFlash 0x${address.toString(16)} ${count}`);
         return device.flash.slice(address, address + count);
       },
+      async readInternalMemory(page, offset, count) {
+
+        device.calls.push(`readInternalMemory 0x${page.toString(16)}`);
+
+        if (device.readsFail && device.calls.includes('requestFirmwareReinstall')) throw new Error('no answer to a read');
+
+        const address = (page - 0xfe) * 0x10000 + offset;
+
+        return device.program.slice(address, address + count);
+
+      },
       async readUpdateStatus() {
         device.calls.push('readUpdateStatus');
         return device.status;
@@ -199,6 +224,11 @@ export class PretendDevice {
         // The restart: the safe mode image copies what is staged in, and the remote runs it.
         const staged = checkFirmwareImage(device.flash.slice(0, 0x15c00));
         const [major, minor] = staged.version.split('.').map(Number) as [number, number];
+
+        if (!device.copyFails) {
+          device.program.fill(0xff, 0x9000, 0x1ec00);
+          device.program.set(device.flash.slice(0, staged.size), 0x9000);
+        }
 
         device.firmware = (major << 4) | minor;
         device.softwareType = 0;

@@ -62,6 +62,7 @@ import {
 } from '@freeharmony-sdk/usb/protocol';
 
 import { remoteModel } from './attached.ts';
+import { readFirmware } from './firmware.ts';
 import {
   isSupportedFirmware,
   supportedFirmwareOf,
@@ -101,6 +102,8 @@ export interface FirmwareInstaller {
   readUnitIdentity(): Promise<Uint8Array>;
   /** Bytes of external flash, as `HarmonyRemote.readFlash` gives them, at most 32 KiB at a time here. */
   readFlash(address: number, count: number): Promise<Uint8Array>;
+  /** Bytes of the processor's own flash, page `0xFE` or `0xFF`, as `HarmonyRemote.readInternalMemory` gives them. */
+  readInternalMemory(subSelector: 0xfe | 0xff, offset: number, count: number): Promise<Uint8Array>;
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
   /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
@@ -148,12 +151,24 @@ export interface InstalledVersion {
 /** What an install did. */
 export interface FirmwareInstallResult {
   /**
-   * `dry run`, nothing sent that changes the remote; `installed`, the remote came back and runs the image it was given
-   * or held staged; `not back`, it was told to install and did not answer within `returnWithin`.
+   * `dry run`, nothing sent that changes the remote; `installed`, the remote came back running its application, and
+   * the firmware read back out of it is the image it was given or held staged, byte for byte; `not confirmed`, it came
+   * back and that could not be shown, in safe mode, running something else, or not read; `not back`, it was told to
+   * install and did not answer within `returnWithin`.
    */
-  readonly outcome: 'dry run' | 'installed' | 'not back';
+  readonly outcome: 'dry run' | 'installed' | 'not confirmed' | 'not back';
   readonly before: InstalledVersion;
   readonly after?: InstalledVersion;
+  /**
+   * The firmware read back out of the remote after its restart, where it could be read: its version, its length, and
+   * whether it is the image installed byte for byte. A version number alone cannot show an install happened, since a
+   * remote given the version it ran reports the same number either way.
+   */
+  readonly running?: {
+    readonly version: string;
+    readonly size: number;
+    readonly sameAsImage: boolean;
+  };
   /** The application the remote was given, or for a recovery the one it held staged. */
   readonly image: {
     readonly version: string;
@@ -268,6 +283,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
   const remote = await open();
   let image: FirmwareInstallResult['image'];
   let before: InstalledVersion;
+  // The bytes the remote should run afterwards, which the firmware read back out of it is compared with.
+  let expected: Uint8Array;
 
   try {
 
@@ -308,7 +325,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
     line(`unit: the remote is ${unit}, by its identity block`);
 
-    const staged = checkFirmwareImage(await readRegion(remote, staging.start, copyLimit));
+    const stagedBytes = await readRegion(remote, staging.start, copyLimit);
+    const staged = checkFirmwareImage(stagedBytes);
     const safeMode = softwareTypeFromVersion(versionBlock) === SOFTWARE_TYPE_SAFE_MODE;
 
     line(`staged: application ${staged.version}, ${staged.size} bytes, `
@@ -334,6 +352,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         version: staged.version,
         size: staged.size,
       };
+      expected = stagedBytes.slice(0, staged.size);
 
       line(`plan: status byte 2 and restart, and the remote installs the ${staged.version} it holds staged`);
 
@@ -364,6 +383,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         version: application.facts.version,
         size: application.facts.size,
       };
+      expected = application.image;
 
       line(`backup: the staging region, ${stagingBytes} bytes, read twice and identical`);
       line(`plan: status byte 0, erase the staging region, write ${application.image.length} bytes, read it back, `
@@ -414,12 +434,87 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
   line(`after: firmware ${after.firmware}, software type ${after.softwareType}, skin ${after.skin}`);
 
+  if (after.softwareType !== 0) {
+    line('after: the remote came back in safe mode, so it does not run what was installed');
+
+    return {
+      outcome: 'not confirmed',
+      before,
+      after,
+      image,
+    };
+  }
+
+  // The firmware read back out of the remote and compared with the image, byte for byte: the one check that shows
+  // the install happened, since a version number cannot when the remote ran that version already.
+  const read = await firmwareOnceBack(open, wait);
+
+  if (typeof read === 'string') {
+    line(`after: the firmware could not be read back, ${read}`);
+
+    return {
+      outcome: 'not confirmed',
+      before,
+      after,
+      image,
+    };
+  }
+
+  const sameAsImage = read.bytes.length === expected.length && read.bytes.every((byte, i) => byte === expected[i]);
+  const running = {
+    version: read.version,
+    size: read.bytes.length,
+    sameAsImage,
+  };
+
+  line(`after: the firmware read back is ${read.version}, ${read.bytes.length} bytes, `
+    + `${sameAsImage ? 'the image installed byte for byte' : 'not the image installed'}`);
+
   return {
-    outcome: 'installed',
+    outcome: sameAsImage ? 'installed' : 'not confirmed',
     before,
     after,
+    running,
     image,
   };
+
+}
+
+/** How many times the firmware is read back before the install is reported as not confirmed. */
+const READ_BACK_TRIES = 3;
+
+/**
+ * The firmware the remote runs, read out of it once it is back, or the last error where no read of it succeeded in
+ * `READ_BACK_TRIES` openings: a read of a hundred kilobytes over the cable can meet a dropped report, and one that
+ * does is not evidence about the install.
+ */
+async function firmwareOnceBack(
+  open: () => Promise<FirmwareInstaller>,
+  wait: (milliseconds: number) => Promise<void>,
+): Promise<{ version: string; bytes: Uint8Array } | string> {
+
+  let last = 'not read';
+
+  for (let tries = 0; tries < READ_BACK_TRIES; tries += 1) {
+
+    try {
+
+      const remote = await open();
+
+      try {
+        return await readFirmware(remote);
+      } finally {
+        await remote.close().catch(() => undefined);
+      }
+
+    } catch (error) {
+      last = error instanceof Error ? error.message : String(error);
+      await wait(NEXT_TRY_AFTER);
+    }
+
+  }
+
+  return last;
 
 }
 

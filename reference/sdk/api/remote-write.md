@@ -2384,6 +2384,8 @@ interface FirmwareInstaller {
   readUnitIdentity(): Promise<Uint8Array>;
   /** Bytes of external flash, as `HarmonyRemote.readFlash` gives them, at most 32 KiB at a time here. */
   readFlash(address: number, count: number): Promise<Uint8Array>;
+  /** Bytes of the processor's own flash, page `0xFE` or `0xFF`, as `HarmonyRemote.readInternalMemory` gives them. */
+  readInternalMemory(subSelector: 0xfe | 0xff, offset: number, count: number): Promise<Uint8Array>;
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
   /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
@@ -2409,12 +2411,24 @@ An install that stops before sending anything that changes the remote, with the 
 ```ts
 interface FirmwareInstallResult {
   /**
-   * `dry run`, nothing sent that changes the remote; `installed`, the remote came back and runs the image it was given
-   * or held staged; `not back`, it was told to install and did not answer within `returnWithin`.
+   * `dry run`, nothing sent that changes the remote; `installed`, the remote came back running its application, and
+   * the firmware read back out of it is the image it was given or held staged, byte for byte; `not confirmed`, it came
+   * back and that could not be shown, in safe mode, running something else, or not read; `not back`, it was told to
+   * install and did not answer within `returnWithin`.
    */
-  readonly outcome: 'dry run' | 'installed' | 'not back';
+  readonly outcome: 'dry run' | 'installed' | 'not confirmed' | 'not back';
   readonly before: InstalledVersion;
   readonly after?: InstalledVersion;
+  /**
+   * The firmware read back out of the remote after its restart, where it could be read: its version, its length, and
+   * whether it is the image installed byte for byte. A version number alone cannot show an install happened, since a
+   * remote given the version it ran reports the same number either way.
+   */
+  readonly running?: {
+    readonly version: string;
+    readonly size: number;
+    readonly sameAsImage: boolean;
+  };
   /** The application the remote was given, or for a recovery the one it held staged. */
   readonly image: {
     readonly version: string;

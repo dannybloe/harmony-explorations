@@ -121,6 +121,9 @@ try {
 
   line(`outcome: ${result.outcome}`);
 
+  // An install not shown by the firmware read back, or a remote that never came back, ends the run with a failure.
+  if (result.outcome === 'not confirmed' || result.outcome === 'not back') process.exit(2);
+
 } catch (error) {
 
   if (error instanceof FirmwareInstallRefusal || error instanceof RailError) {
