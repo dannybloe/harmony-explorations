@@ -1527,6 +1527,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#5-november-2026-every-key-pressed-watched-over-usb"],
   },
   {
+    requirement: 70, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
+    title: "the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte",
+    bench: ["docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026"],
+  },
+  {
     requirement: 70, models: ["harmony-700"],
     test: "packages/bench/test/harmony-600-650-700/install-700-runs.test.ts",
     title: "the second leg installed the 2.8 file and read it back out of the processor byte for byte",

@@ -2371,6 +2371,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h700_install_configuration_journal: 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-08T141937916Z.log',
   // The reset run on the same unit after it: the 2.8 file, the empty document through the record, the saved delays.
   h700_reset_journal: 'work/h700-install-run/reset-journal.txt',
+  // The bench Harmony 650 taken from 0.2 to 0.4 in safe mode by `installFirmware`, and its configuration written through
+  // its record on 0.4. Read by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`.
+  h650_install_04_journal: 'work/h650-install-run/install-02-to-04-journal.txt',
+  h650_install_configuration_journal: 'work/h650-install-run/configuration-journal.log',
   // A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
   // keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
   // count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

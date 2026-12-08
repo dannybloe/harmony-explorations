@@ -22,6 +22,12 @@ installs a package where it does is the architecture's,
 [how the client installs](../../architectures/harmony-600-650-700/firmware.md#how-logitechs-client-installs-a-package);
 the 0.4 package states the same two flash parts the 700's does, and the client compares neither.
 
+**The 0.4 installs on a 650 from 0.2 by the architecture's route**, staged and installed by safe mode, the remote
+coming back in its application on 0.4 with the firmware read out of its processor the package's application byte
+for byte, and the configuration it held left in place and running. The embedded configuration read off a 650 on 0.2 is
+the 0.4 package's region 3 byte for byte, so writing the application alone leaves nothing of the package
+unwritten.[^t-install-650]
+
 ## The 650's 0.2 is not the 600's 0.2
 
 **One program in two builds.** 1395 bytes differ position by position, 67333 of 70336 sit at the same
@@ -125,3 +131,4 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
 [^s367]: Read in the firmware. [Section 367](../../../docs/findings.md#s367)
 [^s369]: Read in the firmware. [Section 369](../../../docs/findings.md#s369)
 [^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.
+[^t-install-650]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-650-runs.test.ts)

@@ -1276,3 +1276,22 @@ Play held while the batteries went in put the unit into safe mode, and a restart
 to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
 650, 665 and 700. OK held while the batteries went in, tried by hand after it on 8 December 2026, did the same on all four.
 
+
+## Firmware 0.4 installed, 8 December 2026
+
+The unit went from its 0.2 to Logitech's 0.4, the version the libraries support on a Harmony 650.
+
+* **Before**: the embedded configuration at external `0x020000`, the screens safe mode shows, read off the unit,
+  was the 0.4 package's region 3 byte for byte, so the install writing the application alone leaves nothing of
+  Logitech's install undone. The staging region held no image that verifies, as on a 650 as it comes.
+* **The install**, in safe mode, entered by hand with Play held while the batteries went in, since an install from
+  0.2's application is not admitted: `install-firmware.ts --unit h650 --file harmony-650-0.4-591df4b1.zip --commit`
+  kept the staging region, staged the 0.4 and read it back identical, and set the status byte and restarted. The
+  remote came back in its application on 0.4, and **the firmware read back out of the processor was 0.4, 75392
+  bytes, the image byte for byte**, outcome `installed`.
+* **The configuration after**, decision 18: the one it held, document `h650-chapter7-tuned`, found intact through
+  the record and written again on 0.4, three blocks of its stamp, each erase measured on both sides to stay inside
+  its block, the first such measurement on 0.4. The remote worked as before, seen at the bench.
+
+**The unit holds 0.4, staged and running, and the chapter 7 document's build, its record current.** Held by
+`packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`; the files are the lab's `work/h650-install-run/`.
