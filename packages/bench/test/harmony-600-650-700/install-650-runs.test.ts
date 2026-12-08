@@ -25,6 +25,13 @@
  * 4. **The configuration was written on 0.4** through the record, the adopted unit matched, three erases each
  *    measured to stay inside their block, and a written result.
  *
+ * 5. **The 0.4 dumped off the unit is Logitech's**: `read-firmware.ts`, read only, its bytes the lab's 0.4 image byte
+ *    for byte.
+ * 6. **A repair put the staged 0.4 back**, R71: the unit in safe mode by hand again, `install-firmware.ts --unit h650
+ *    --commit` with no file, which asks safe mode to install what it keeps staged; the staged copy read as 0.4 and
+ *    verifying before, nothing staged by the host, and the read back out of the processor 0.4 byte for byte after.
+ *    The configuration came through it as its record says, by a dry run of a sync after.
+ *
  * **What would have falsified it**: an embedded configuration that differs from the package's, a read back of another
  * version or length, an outcome other than `installed`, or a configuration run not on 0.4 or not written.
  *
@@ -110,3 +117,32 @@ test('the Harmony 650\'s configuration was written through its record on 0.4', l
   assert.ok(lines.includes('sync: written, the remote new-configuration'));
 
 });
+
+test('the 0.4 dumped off the Harmony 650 is Logitech\'s byte for byte', lab.skipUnless('h650_dump_04'), () => {
+
+  const dumped = lab.require_('h650_dump_04');
+  const the04 = unpackFirmware(
+    new Uint8Array(readFileSync(join(lab.LAB!, 'firmware', 'files', 'harmony-650-0.4-591df4b1.zip'))),
+  ).image;
+
+  assert.equal(dumped.length, the04.length);
+  assert.ok(dumped.every((byte, i) => byte === the04[i]));
+
+});
+
+test('a repair had safe mode put the staged 0.4 back on the Harmony 650, read back byte for byte',
+  lab.skipUnless('h650_repair_journal'), () => {
+
+    proves(71, ['harmony-650'], ['docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026']);
+
+    const lines = linesOf('h650_repair_journal');
+
+    assert.match(lines[0]!, /^install-firmware: unit h650, no file, a recovery, commit$/);
+    assert.ok(lines.includes('remote: firmware 0.2, safe mode, architecture 14, skin 72'));
+    assert.ok(lines.includes('staged: application 0.4, 75392 bytes, verifies'));
+    assert.ok(!lines.some((line) => line.startsWith('staged: 0.4, read back identical')), 'nothing staged by the host');
+    assert.ok(lines.includes('after: firmware 0.4, software type 0, skin 72'));
+    assert.ok(lines.includes('after: the firmware read back is 0.4, 75392 bytes, the image installed byte for byte'));
+    assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: installed');
+
+  });

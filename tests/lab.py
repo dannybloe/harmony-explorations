@@ -2179,6 +2179,9 @@ IMAGES = {
     # The bench Harmony 650 taken from 0.2 to 0.4 in safe mode, and its configuration written after.
     'h650_install_04_journal': 'work/h650-install-run/install-02-to-04-journal.txt',
     'h650_install_configuration_journal': 'work/h650-install-run/configuration-journal.log',
+    # Then the 0.4 dumped off it and the repair from its staged copy.
+    'h650_dump_04': 'work/h650-install-run/dump-04.bin',
+    'h650_repair_journal': 'work/h650-install-run/repair-journal.txt',
     # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
     # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
     # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

@@ -1293,5 +1293,11 @@ The unit went from its 0.2 to Logitech's 0.4, the version the libraries support 
   the record and written again on 0.4, three blocks of its stamp, each erase measured on both sides to stay inside
   its block, the first such measurement on 0.4. The remote worked as before, seen at the bench.
 
+* **The dump**, `read-firmware.ts`, read only: 75392 bytes of 0.4, verifying, Logitech's 0.4 image byte for byte.
+* **The repair**, in safe mode by hand again: `install-firmware.ts --unit h650 --commit` with no file asked safe
+  mode to install the 0.4 it kept staged, nothing written to flash by the host; the remote came back on 0.4, the
+  firmware read back out of the processor the image byte for byte, and a dry run of a sync through the record
+  afterwards found the configuration as the record says.
+
 **The unit holds 0.4, staged and running, and the chapter 7 document's build, its record current.** Held by
 `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`; the files are the lab's `work/h650-install-run/`.

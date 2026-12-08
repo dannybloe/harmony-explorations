@@ -1545,6 +1545,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-700.md#arrival-and-repair"],
   },
   {
+    requirement: 71, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
+    title: "a repair had safe mode put the staged 0.4 back on the Harmony 650, read back byte for byte",
+    bench: ["docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026"],
+  },
+  {
     requirement: 71, models: ["harmony-touch"],
     test: "packages/usb/test/touch/touchsession.test.ts",
     title: "sends each recovery request in the provisioning read's shape with the flag, one line each",
