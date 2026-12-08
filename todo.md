@@ -377,8 +377,9 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
 - [ ] 12.13 The requirements: R70 and R71 reworded, and one for the reset
 - [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages
-- [ ] 12.15 A known firmware fetched from archive.org on the application's say, off by default: the item named after the file, so its address follows from the list of known firmware; a cache folder the application names looked in first; every download checked against the list by its fingerprint, so a changed file is refused; nothing of the person or the remote sent
-  - [ ] 12.15.1 For research only: archive.org searched for firmware files of versions not on the list, listed and never installed
+- [ ] 12.15 Firmware on archive.org, every firmware file of the lab uploaded as an item named after the file
+  - [x] 12.15.1 A known firmware fetched from archive.org on the application's say, off by default: the item named after the file, so its address follows from the list of known firmware; a cache folder the application names looked in first; every download checked against the list by its fingerprint, so a changed file is refused; nothing of the person or the remote sent
+  - [ ] 12.15.2 For research only: archive.org searched for firmware files of versions not on the list, listed and never installed
 - [ ] 12.16 The one fully supported version of the 650 (0.4) and the 700 (2.8) tested on the bench unit running it: configuration write on the fast route, learning, saved settings, dump, install, repair and reset; the 650 moved from 0.2 to 0.4 first; the other versions we hold (the 650's 0.2, the 700's 2.5) only read, backed up, dumped and left
 
 ## 13. Logitech's service

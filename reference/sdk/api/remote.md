@@ -11,6 +11,64 @@ each model's read needs. The sync of a document and the pretend remote are on [i
 
 The image and a description of it in one ZIP, named by its fingerprint, the image alone trusted.
 
+The supported firmware fetched from archive.org on the application's say, its cache looked in first, every file held to its fingerprint.
+
+### `FetchedFirmware`
+
+```ts
+interface FetchedFirmware {
+  /** The firmware file's name, less `.zip`. */
+  readonly name: string;
+  /** The firmware file as found, the bytes an install is given. */
+  readonly file: Uint8Array;
+  /** The file read, its image checked. */
+  readonly firmware: UnpackedFirmware;
+  /** Where it came from. */
+  readonly from: 'cache' | 'archive.org';
+}
+```
+
+A supported firmware found, and where.
+
+Uses [`UnpackedFirmware`](#unpackedfirmware).
+
+### `fetchSupportedFirmware`
+
+```ts
+async function fetchSupportedFirmware(
+  model: string,
+  options: FirmwareFetchOptions = {},
+): Promise<FetchedFirmware | undefined>
+```
+
+**The firmware the libraries support on `model`**, from the cache or, with `download`, from archive.org. Undefined
+when the cache does not hold it and `download` is not given. Refused with [`FirmwareFetchError`](#firmwarefetcherror) for a model with no
+supported firmware, for a download that fails or answers anything but the file, and for a file that is not the one
+the list names. A cached file that is not is passed over, and with `download` fetched again and replaced.
+
+Uses [`FirmwareFetchOptions`](#firmwarefetchoptions), [`FetchedFirmware`](#fetchedfirmware).
+
+### `firmwareAddress`
+
+```ts
+function firmwareAddress(name: string): string
+```
+
+The address of a firmware file on archive.org, by its name less `.zip`.
+
+### `FirmwareCache`
+
+```ts
+interface FirmwareCache {
+  /** The file of that name, or undefined when the cache holds none. */
+  read(name: string): Promise<Uint8Array | undefined>;
+  /** Keep the file under that name, replacing one the cache holds. */
+  write(name: string, file: Uint8Array): Promise<void>;
+}
+```
+
+Where the application keeps firmware files, by their names less `.zip`.
+
 ### `FirmwareDescription`
 
 ```ts
@@ -57,6 +115,31 @@ interface FirmwareFacts {
 
 What the image says of itself, computed from its bytes alone.
 
+### `FirmwareFetchError`
+
+```ts
+class FirmwareFetchError extends Error {}
+```
+
+A supported firmware that could not be had, with the reason in its message.
+
+### `FirmwareFetchOptions`
+
+```ts
+interface FirmwareFetchOptions {
+  /** The application's cache, looked in first and written to after a download. */
+  readonly cache?: FirmwareCache;
+  /** Fetch from archive.org when the cache does not hold the file. False when absent, so nothing goes out. */
+  readonly download?: boolean;
+  /** The way a request goes out, the platform's `fetch` unless the application gives its own. */
+  readonly fetch?: typeof fetch;
+}
+```
+
+How a supported firmware is to be found.
+
+Uses [`FirmwareCache`](#firmwarecache).
+
 ### `FirmwareFile`
 
 ```ts
@@ -82,7 +165,7 @@ A firmware file that cannot be written or read.
 ### `firmwareFileName`
 
 ```ts
-function firmwareFileName(model: string, facts: FirmwareFacts): string
+function firmwareFileName(model: string, facts: Pick<FirmwareFacts, 'version' | 'sha256'>): string
 ```
 
 The file's name without an extension: the model, the version and the first eight hex digits of the SHA-256.

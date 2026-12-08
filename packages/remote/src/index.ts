@@ -61,3 +61,8 @@ export type {
   SupportedFirmware,
   UnpackedFirmware,
 } from './firmwarefile.ts';
+
+// The supported firmware fetched from archive.org on the application's say, its cache looked in first, every file held
+// to its fingerprint.
+export { FirmwareFetchError, fetchSupportedFirmware, firmwareAddress } from './firmwarefetch.ts';
+export type { FetchedFirmware, FirmwareCache, FirmwareFetchOptions } from './firmwarefetch.ts';

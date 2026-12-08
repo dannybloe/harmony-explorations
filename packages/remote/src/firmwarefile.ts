@@ -234,7 +234,7 @@ function slugOf(model: string): string {
 }
 
 /** The file's name without an extension: the model, the version and the first eight hex digits of the SHA-256. */
-export function firmwareFileName(model: string, facts: FirmwareFacts): string {
+export function firmwareFileName(model: string, facts: Pick<FirmwareFacts, 'version' | 'sha256'>): string {
   return `${slugOf(model)}-${facts.version}-${facts.sha256.slice(0, 8)}`;
 }
 
