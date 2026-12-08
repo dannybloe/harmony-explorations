@@ -1805,8 +1805,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 299 with `firmware/files/`, every distinct firmware of the supported models as a firmware file.
         # 300 with `work/repair-mode-600/`, the brief of a firmware reading of repair mode on the 600 family.
         # 301 with `work/repair-mode-one-300/`, the same reading on the Harmony One, 300 and 350. 302 with
-        # `work/one-install-route/`, the Harmony One's install route read before its rail opens.
-        self.assertEqual(len(named), 302, "lab paths the register names")
+        # `work/one-install-route/`, the Harmony One's install route read before its rail opens. 303 with
+        # `work/h700-install-run/`, the bench 700 taken to 2.5 and back.
+        self.assertEqual(len(named), 303, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1956,9 +1957,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 255 with `work/firmware-install/`.
         # 256 with `firmware/files/`.
         # 257 with `work/repair-mode-600/`.
-        # 258 with `work/repair-mode-one-300/`. 259 with `work/one-install-route/`.
-        self.assertEqual(len(rows), 259)
-        self.assertEqual(len(dict(rows)), 259, 'a duplicated path would make a query ambiguous')
+        # 258 with `work/repair-mode-one-300/`. 259 with `work/one-install-route/`. 260 with `work/h700-install-run/`.
+        self.assertEqual(len(rows), 260)
+        self.assertEqual(len(dict(rows)), 260, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
