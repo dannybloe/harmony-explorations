@@ -65,6 +65,7 @@ const cli = commandLine({
     '       HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 HARMONY_SETTINGS_WRITE=1 \\',
     '         [HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1] \\',
     '         node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] --commit',
+    '       node packages/remote/bin/reset-remote.ts --unit <label> --repair [--document <file>] [--commit]',
   ].join('\n'),
   values: ['unit', 'firmware', 'document'],
   flags: ['commit', 'repair'],
