@@ -140,7 +140,7 @@ function recordOnFirmware(
  * The configuration step's request with the record stating `firmware`, where the remote is written through its
  * record; as given otherwise.
  */
-function syncOnFirmware(
+export function syncOnFirmware(
   sync: RemoteReset['sync'],
   firmware: string,
 ): RemoteReset['sync'] {
@@ -253,6 +253,57 @@ type Readiness =
   | { readonly ready: true; readonly configuration: SyncOutcome }
   | { readonly ready: false; readonly message: string; readonly configuration?: SyncOutcome };
 
+/** What holding a remote to its record found: whether the steps after it may go on, or a sentence saying why not. */
+export type HeldToRecord =
+  | { readonly goesOn: true }
+  | { readonly goesOn: false; readonly message: string };
+
+/**
+ * **The remote held to its adoption record, read only**, `holdsWhatItsRecordSays`, which a remote answers in safe mode
+ * as in its application: whether the steps after it may go on, which they may where it holds what its record says, or
+ * differs and the caller chose to write anyway. A remote with no adoption record behind it cannot be held to one.
+ */
+export async function heldToRecord(
+  sync: RemoteReset['sync'],
+  say: (text: string) => void,
+): Promise<HeldToRecord> {
+
+  const { remote } = sync;
+
+  if (remote.kind === 'pretend' || remote.keeper.kind !== 'adopted') {
+    return {
+      goesOn: false,
+      message: 'only an adoption record says what the remote holds without asking the write',
+    };
+  }
+
+  const { keeper } = remote;
+  const keeperOpen = keeper.open;
+
+  // The record check opens the remote as the keeper does, where the keeper opens it; through `openHarmony` otherwise.
+  const held: RecordHeld = remote.kind === 'adopted-pretend'
+    ? await holdsWhatItsRecordSays(remote.pretend, keeper.record, { journal: say })
+    : await holdsWhatItsRecordSays(
+      {
+        kind: 'attached',
+        found: remote.found,
+        ...(keeperOpen === undefined ? {} : { openFlash: async () => (await keeperOpen()).remote }),
+      },
+      keeper.record,
+      { journal: say },
+    );
+
+  if (held.answer === 'holds' || (held.answer === 'differs' && sync.whenTheRemoteDiffers === 'write')) {
+    return { goesOn: true };
+  }
+
+  return {
+    goesOn: false,
+    message: held.message,
+  };
+
+}
+
 /**
  * **The configuration step's check for a remote in safe mode**, which the write refuses to be asked: the remote held
  * to its record, read only, and the document built against a pretend remote of its model. A remote with no adoption
@@ -274,27 +325,11 @@ async function readyInSafeMode(
     };
   }
 
-  const { keeper } = remote;
-  const keeperOpen = keeper.open;
-
   say('the remote is in safe mode, so the write is not asked: the remote is held to its record and the document built');
 
-  // The record check opens the remote as the keeper does, where the keeper opens it; through `openHarmony` otherwise.
-  const held: RecordHeld = remote.kind === 'adopted-pretend'
-    ? await holdsWhatItsRecordSays(remote.pretend, keeper.record, { journal: say })
-    : await holdsWhatItsRecordSays(
-      {
-        kind: 'attached',
-        found: remote.found,
-        ...(keeperOpen === undefined ? {} : { openFlash: async () => (await keeperOpen()).remote }),
-      },
-      keeper.record,
-      { journal: say },
-    );
+  const held = await heldToRecord(sync, say);
 
-  const goesOn = held.answer === 'holds' || (held.answer === 'differs' && sync.whenTheRemoteDiffers === 'write');
-
-  if (!goesOn) {
+  if (!held.goesOn) {
     return {
       ready: false,
       message: held.message,
@@ -321,6 +356,38 @@ async function readyInSafeMode(
   return {
     ready: true,
     configuration: built,
+  };
+
+}
+
+/**
+ * **The configuration step's request with the remote found on the cable again after a restart**, which puts it on the
+ * bus at a new path, measured on the bench Harmony 700; or a sentence saying why none is chosen. A remote that restarts
+ * once more after its install is off the bus for a while, so it is looked for again. A pretend remote is as given.
+ */
+export async function syncFoundAgain(
+  sync: RemoteReset['sync'],
+  wait: (milliseconds: number) => Promise<void>,
+): Promise<RemoteReset['sync'] | string> {
+
+  const { remote } = sync;
+  if (remote.kind !== 'attached') return sync;
+
+  let found = foundAgain(remote.found, await listHarmony());
+
+  for (let tries = 1; typeof found === 'string' && tries < FIND_AGAIN_TRIES; tries += 1) {
+    await wait(FIND_AGAIN_AFTER);
+    found = foundAgain(remote.found, await listHarmony());
+  }
+
+  if (typeof found === 'string') return found;
+
+  return {
+    ...sync,
+    remote: {
+      ...remote,
+      found,
+    },
   };
 
 }
@@ -444,36 +511,18 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     sync = syncOnFirmware(sync, after.firmware);
 
     // The restart moved the remote on the bus, so the one on the cable is found again before it is written.
-    const { remote } = sync;
+    const again = await syncFoundAgain(sync, wait);
 
-    if (remote.kind === 'attached') {
-
-      // A remote that restarts once more after its install is off the bus for a while, so it is looked for again.
-      let found = foundAgain(remote.found, await listHarmony());
-
-      for (let tries = 1; typeof found === 'string' && tries < FIND_AGAIN_TRIES; tries += 1) {
-        await wait(FIND_AGAIN_AFTER);
-        found = foundAgain(remote.found, await listHarmony());
-      }
-
-      if (typeof found === 'string') {
-        return {
-          outcome: 'stopped',
-          firmware: installed,
-          message: `the firmware was installed and ${found}, so no configuration was written after it; the remote `
-            + 'needs one before it is used, by running the reset again',
-        };
-      }
-
-      sync = {
-        ...sync,
-        remote: {
-          ...remote,
-          found,
-        },
+    if (typeof again === 'string') {
+      return {
+        outcome: 'stopped',
+        firmware: installed,
+        message: `the firmware was installed and ${again}, so no configuration was written after it; the remote `
+          + 'needs one before it is used, by running the reset again',
       };
-
     }
+
+    sync = again;
 
   }
 

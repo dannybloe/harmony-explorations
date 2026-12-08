@@ -25,9 +25,11 @@ import {
   SavedDelaysClearRefusal,
   pretendReader,
   pretendRemote,
+  repairRemote,
   resetRemote,
   type DelaysClearer,
   type FirmwareInstaller,
+  type RemoteRepairResult,
   type RemoteResetResult,
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
@@ -63,6 +65,15 @@ export interface ResetScenario {
   readonly safeMode?: boolean;
   /** The configuration step's pretend holds something other than its record says. */
   readonly differs?: boolean;
+  /**
+   * Repair in place of reset, `repairRemote`: the firmware step's pretend in safe mode with the 2.8 staged and no file
+   * given, so the copy put back is 2.8.
+   */
+  readonly repair?: boolean;
+  /** A repair's pretend runs its application, 2.5, in place of safe mode. */
+  readonly running?: boolean;
+  /** The build the configuration's record states; 2.5 when absent, 3.4 on a Harmony One. */
+  readonly recordFirmware?: string;
   readonly commit?: boolean;
 }
 
@@ -76,6 +87,10 @@ export interface ResetRun {
       readonly result: string;
       readonly recordFirmware?: string;
     };
+  };
+  /** A repair's result, its reset's configuration carried as the reset's is. */
+  readonly repair?: Omit<RemoteRepairResult, 'reset'> & {
+    readonly reset?: NonNullable<ResetRun['result']>;
   };
   /** Every call the firmware pretend saw, in order. */
   readonly firmwareCalls: readonly string[];
@@ -174,9 +189,11 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   const lines: string[] = [];
 
   // The firmware step's pretend, running 2.5 with nothing that verifies staged, so the install is the 2.8 file's.
+  // A repair's pretend is in safe mode with the 2.8 staged, the copy it puts back.
   const device = new PretendDevice({
     firmware: 0x25,
-    ...(scenario.safeMode ? { softwareType: SOFTWARE_TYPE_SAFE_MODE } : {}),
+    ...(scenario.safeMode || (scenario.repair && !scenario.running) ? { softwareType: SOFTWARE_TYPE_SAFE_MODE } : {}),
+    ...(scenario.repair ? { staged: 'image' } : {}),
   });
   let restarted = false;
   const open = async (): Promise<FirmwareInstaller> => {
@@ -208,7 +225,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   const adopted = await adoptRemote(reader, profile);
   const record: AdoptionRecord = {
     ...adopted,
-    firmware: scenario.one ? '3.4' : '2.5',
+    firmware: scenario.recordFirmware ?? (scenario.one ? '3.4' : '2.5'),
   };
   let kept = 0;
 
@@ -219,53 +236,70 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
   let outcome = 'done';
   let result: RemoteResetResult | undefined;
+  let repaired: RemoteRepairResult | undefined;
+
+  const sync = {
+    remote: {
+      kind: 'adopted-pretend' as const,
+      pretend,
+      keeper: {
+        kind: 'adopted' as const,
+        record,
+        keep: () => {
+          kept += 1;
+        },
+      },
+    },
+    sources: { builtAt: BUILT_AT },
+    onEvent: () => undefined,
+  };
+  const firmware = {
+    unit: 'h700',
+    permittedUnit: identityFor(1),
+    open,
+    keepBackup: async () => undefined,
+    returnWithin: 20_000,
+    wait: async () => undefined,
+  };
+  const savedDelays = scenario.delays === undefined ? undefined : {
+    unit: 'h700',
+    permittedUnit: identityFor(1),
+    open: async () => store.remote,
+    keepBackup: async () => undefined,
+  };
+  const common = {
+    document,
+    sync,
+    ...(savedDelays === undefined ? {} : { savedDelays }),
+    line: (text: string) => lines.push(text),
+    commit: scenario.commit ?? true,
+    wait: async () => undefined,
+  };
 
   try {
-    result = await resetRemote({
-      document,
-      sync: {
-        remote: {
-          kind: 'adopted-pretend',
-          pretend,
-          keeper: {
-            kind: 'adopted',
-            record,
-            keep: () => {
-              kept += 1;
-            },
+    if (scenario.repair) {
+      repaired = await repairRemote({
+        ...common,
+        firmware,
+      });
+    } else {
+      result = await resetRemote({
+        ...common,
+        ...(scenario.firmware ? {
+          firmware: {
+            ...firmware,
+            firmwareFile: labFile(FILE_700_28),
           },
-        },
-        sources: { builtAt: BUILT_AT },
-        onEvent: () => undefined,
-      },
-      ...(scenario.firmware ? {
-        firmware: {
-          unit: 'h700',
-          permittedUnit: identityFor(1),
-          firmwareFile: labFile(FILE_700_28),
-          open,
-          keepBackup: async () => undefined,
-          returnWithin: 20_000,
-          wait: async () => undefined,
-        },
-      } : {}),
-      ...(scenario.delays === undefined ? {} : {
-        savedDelays: {
-          unit: 'h700',
-          permittedUnit: identityFor(1),
-          open: async () => store.remote,
-          keepBackup: async () => undefined,
-        },
-      }),
-      line: (text) => lines.push(text),
-      commit: scenario.commit ?? true,
-      wait: async () => undefined,
-    });
+        } : {}),
+      });
+    }
   } catch (error) {
     if (error instanceof FirmwareInstallRefusal || error instanceof SavedDelaysClearRefusal) {
       outcome = `refused: ${error.message}`;
     } else if (error instanceof RailError) {
       outcome = `rail: ${error.message}`;
+    } else if (error instanceof RangeError) {
+      outcome = `range: ${error.message}`;
     } else {
       throw error;
     }
@@ -283,6 +317,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   return {
     outcome,
     ...(result === undefined ? {} : { result: carried(result) }),
+    ...(repaired === undefined ? {} : { repair: carriedRepair(repaired) }),
     firmwareCalls: device.calls,
     delaysCalls: store.calls,
     kept,
@@ -307,6 +342,18 @@ function carried(result: RemoteResetResult): NonNullable<ResetRun['result']> {
       result: configuration.result,
       ...(recordFirmware === undefined ? {} : { recordFirmware }),
     },
+  };
+
+}
+
+/** A repair's result as JSON carries it, its reset's as `carried` does. */
+function carriedRepair(result: RemoteRepairResult): NonNullable<ResetRun['repair']> {
+
+  const { reset, ...rest } = result;
+
+  return {
+    ...rest,
+    ...(reset === undefined ? {} : { reset: carried(reset) }),
   };
 
 }

@@ -9,6 +9,82 @@ application calls `syncDocument`; the write paths below it are offered for tools
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## A repair through the adoption record
+
+The copy the remote keeps put back, its configuration kept where the copy is the version its record states, the document written otherwise.
+
+### `RemoteRepair`
+
+```ts
+interface RemoteRepair {
+  /**
+   * The configuration step, through the remote's adoption record: `syncDocument`'s request without the document,
+   * `commit` and `journal`. Its keeper's record is what says which version the remote ran.
+   */
+  readonly sync: RemoteReset['sync'];
+  /** The firmware step: `installFirmware`'s request without a file, `commit` and `line`, so the copy kept is put back. */
+  readonly firmware: Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line'>;
+  /**
+   * The document written where the copy is another version than the record's: the person's own, or the model's empty
+   * one. Kept until the repair ends, for the reason `RemoteReset.document` gives.
+   */
+  readonly document: RemoteReset['document'];
+  /** The saved delays step, taken only where the document is written: as `RemoteReset.savedDelays`. */
+  readonly savedDelays?: RemoteReset['savedDelays'];
+  /** The journal: every line of every step, in order, each with its step's name in front. */
+  readonly line: (text: string) => void;
+  /** Send what changes the remote. Absent or false, the repair reads and says what it would send. */
+  readonly commit?: boolean;
+  /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
+  readonly wait?: (milliseconds: number) => Promise<void>;
+}
+```
+
+What a repair is asked to do, and with what.
+
+Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall).
+
+### `RemoteRepairResult`
+
+```ts
+interface RemoteRepairResult {
+  /**
+   * `dry run`, nothing sent; `repaired`, the copy put back and the configuration kept or written; `stopped`, a step
+   * ended otherwise, `message` saying which and what the remote was left as.
+   */
+  readonly outcome: 'dry run' | 'repaired' | 'stopped';
+  /** The version of the copy the remote keeps, which a repair puts back. */
+  readonly copy: string;
+  /** The version the record says the remote ran. */
+  readonly recordFirmware: string;
+  /** Whether the configuration is kept, the copy being the record's version; false where the document is written. */
+  readonly configurationKept: boolean;
+  /** The firmware step's result where the configuration is kept: the dry run's, or the put back's on a commit. */
+  readonly firmware?: FirmwareInstallResult;
+  /** The reset's result where the document is written. */
+  readonly reset?: RemoteResetResult;
+  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  readonly message?: string;
+}
+```
+
+What a repair did.
+
+Uses [`FirmwareInstallResult`](#firmwareinstallresult), [`RemoteResetResult`](#remoteresetresult).
+
+### `repairRemote`
+
+```ts
+async function repairRemote(request: RemoteRepair): Promise<RemoteRepairResult>
+```
+
+**Repair a remote through its adoption record**: the copy it keeps put back, its configuration kept where the copy
+is the version its record states and the document written otherwise. Refused with `RangeError` where the
+configuration step does not go through an adoption record, and with the firmware step's [`FirmwareInstallRefusal`](#firmwareinstallrefusal)
+where the remote runs its application or its copy does not verify, both before anything is sent.
+
+Uses [`RemoteRepair`](#remoterepair), [`RemoteRepairResult`](#remoterepairresult).
+
 ## A reset
 
 The configuration checked first, then the firmware where one is given, the configuration written and the saved delays cleared, in that order.

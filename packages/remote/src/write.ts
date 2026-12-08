@@ -77,6 +77,11 @@ export type {
 export { resetRemote } from './reset.ts';
 export type { RemoteReset, RemoteResetResult } from './reset.ts';
 
+// A repair through the adoption record: the copy the remote keeps put back, its configuration kept where the copy is
+// the version its record states, the document written otherwise.
+export { repairRemote } from './repair.ts';
+export type { RemoteRepair, RemoteRepairResult } from './repair.ts';
+
 // Answering a Harmony Touch's sync: the whole run, the switches it checks first, and what a caller hands it.
 export {
   RECOVERY, SYNC_LINES, TOUCH_SYNC_UNITS, answerTouchSync, assertTouchSyncAllowed, prepareSet,
