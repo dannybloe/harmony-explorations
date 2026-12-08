@@ -9,6 +9,9 @@
  * verifies. Where that is per model, and why the image is cut there, is each architecture's
  * `firmware.md` under "Saving the firmware as a file".
  *
+ * The image is also kept as a firmware file, `packFirmware`'s ZIP of the image and its description, in the lab's
+ * `firmware/files/`, unless a file of that name, which is that same image, is there already.
+ *
  * `--compare` names a lab file holding the same image cut from an earlier read of the same unit, and
  * says whether the two are byte for byte the same; a file that is longer, such as a whole page or a
  * whole flash, is compared over the image's length from where `--at` says the image starts in it.
@@ -19,7 +22,8 @@
  * transport whose allow list holds only reads. The internal reads are even and stay within a page, which
  * `readFirmware` keeps and `readInternalMemory` refuses otherwise.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { LAB } from '@freeharmony-sdk/lab';
 import { HarmonyRemote, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -27,6 +31,8 @@ import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { profileFor } from '../src/index.ts';
 import { readFirmware } from '../src/firmware.ts';
 import { fileFirmware } from '../src/file.ts';
+import { remoteModel } from '../src/attached.ts';
+import { isSupportedFirmware, packFirmware } from '../src/firmwarefile.ts';
 
 const cli = commandLine({
   usage: 'usage: node packages/remote/bin/read-firmware.ts --label <name> [--compare <lab file> [--at 0x9000]] [--product <id>]',
@@ -91,6 +97,31 @@ try {
   process.stdout.write(`  ${saved.bytes.length} bytes, version ${saved.version} by its header, `
     + `${saved.reported} by the remote, checksum verified, in ${(durationMs / 1000).toFixed(1)}s\n`
     + `  filed as ${filed.config}\n  in ${filed.directory}\n`);
+
+  // The firmware file of the image, kept once in the lab's folder of every distinct firmware: a file of that name is
+  // that image, so one already there is left as it is.
+  const model = remoteModel(saved.skin)?.name ?? profile.model;
+  const file = packFirmware(saved.bytes, {
+    model,
+    skin: saved.skin,
+    architecture: saved.architecture,
+    reportedVersion: saved.reported,
+    source: 'remote',
+    date: new Date(),
+  });
+
+  const folder = join(LAB, 'firmware', 'files');
+  const target = join(folder, `${file.name}.zip`);
+  const known = existsSync(target);
+
+  if (!known) {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(target, file.bytes, { flag: 'wx' });
+  }
+
+  process.stdout.write(`  firmware file ${file.name}.zip ${known ? 'already in' : 'added to'} ${folder}; `
+    + `${isSupportedFirmware(model, file.description) ? 'the supported firmware' : 'not the supported firmware'} `
+    + `of the ${model}\n`);
 
   const compare = cli.value('compare');
   if (compare !== undefined) {

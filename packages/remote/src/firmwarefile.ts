@@ -122,6 +122,78 @@ function addedByTheSystem(name: string): boolean {
 
 }
 
+/** The one firmware version the libraries fully support on a model, known by its image's fingerprint. */
+export interface SupportedFirmware {
+  /** The model's name, as `remoteModel` gives it, `Harmony 650`. */
+  readonly model: string;
+  /** The version the image's own header states. */
+  readonly version: string;
+  /** The SHA-256 of the image, in lowercase hex. */
+  readonly sha256: string;
+}
+
+/**
+ * **The firmware the libraries support**, one version per model: the version they were built against and are tested
+ * on, every function of the model with it. A remote running anything else is read, backed up and its firmware dumped,
+ * and offered this version before anything is written to it.
+ *
+ * The fingerprint decides, never the version string: two builds can state the same version, as the Harmony 600's and
+ * 650's 0.2 do and differ, so a file is the supported firmware only when its image's SHA-256 is the one here.
+ *
+ * @privateRemarks
+ * Decision 18 as widened, and R70. Each fingerprint is held to the lab's firmware file of that image by
+ * `test/read/firmwarefile.test.ts`. The 650's is 0.4, Logitech's newest for it, while the bench 650 still runs 0.2:
+ * moving it is part of testing 0.4 on a unit. The other version held for each of the 650 and the 700, 0.2 and 2.5,
+ * is left out on purpose.
+ */
+export const SUPPORTED_FIRMWARE: readonly SupportedFirmware[] = [
+  {
+    model: 'Harmony One',
+    version: '3.4',
+    sha256: '812350eacfd9ff244fa9ec0a9e96fc1bcb6d3cfa7e274158a0f754b96c35c0f6',
+  },
+  {
+    model: 'Harmony 300',
+    version: '1.4',
+    sha256: 'd18c0f37001fef18a1e8fbd4f4110956b9210cc4ce1a8f73a85a3f6cad44560d',
+  },
+  {
+    model: 'Harmony 350',
+    version: '1.4',
+    sha256: '7762d37273b8a22fcb58e733ddb064d77ec91c358a65d5e6062d325f0649c300',
+  },
+  {
+    model: 'Harmony 600',
+    version: '0.2',
+    sha256: '8cf8422a3ec3ce6d8a313af72c4fb2eb3215884352fdedbb7ff060ed8f897841',
+  },
+  {
+    model: 'Harmony 650',
+    version: '0.4',
+    sha256: '591df4b1da4407deb59dbec7c6484a778366ba2ffcef60d5fda00703953b3a8f',
+  },
+  {
+    model: 'Harmony 665',
+    version: '0.5',
+    sha256: '35c1687e3ac026087362354f953b7c70bd281d4d213ffeebf5cd29f43cbaada3',
+  },
+  {
+    model: 'Harmony 700',
+    version: '2.8',
+    sha256: 'ae341df2d4255743de46466dcfca9081bc01d93f10a8ba1072a1c1be341d1cc3',
+  },
+];
+
+/** The firmware the libraries support on a model, or undefined for a model with none. */
+export function supportedFirmwareOf(model: string): SupportedFirmware | undefined {
+  return SUPPORTED_FIRMWARE.find((entry) => entry.model === model);
+}
+
+/** Whether an image is the firmware the libraries support on that model, judged by its fingerprint alone. */
+export function isSupportedFirmware(model: string, facts: FirmwareFacts): boolean {
+  return supportedFirmwareOf(model)?.sha256 === facts.sha256;
+}
+
 /** The image's own facts, refused unless the image is exactly the length its header states and verifies. */
 function factsOf(image: Uint8Array): FirmwareFacts {
 

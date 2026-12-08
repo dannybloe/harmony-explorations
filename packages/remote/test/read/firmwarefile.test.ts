@@ -19,10 +19,18 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { load, skipUnless } from '@freeharmony-sdk/lab';
+import { LAB, load, skipUnless, skipWithoutLab } from '@freeharmony-sdk/lab';
 import { readZip, writeZip } from '@freeharmony-sdk/config/internal';
 
-import { FirmwareFileError, packFirmware, unpackFirmware, type FirmwareOrigin } from '../../src/firmwarefile.ts';
+import {
+  FirmwareFileError,
+  SUPPORTED_FIRMWARE,
+  isSupportedFirmware,
+  packFirmware,
+  supportedFirmwareOf,
+  unpackFirmware,
+  type FirmwareOrigin,
+} from '../../src/firmwarefile.ts';
 
 /** Run Python with a script and return what it prints. */
 function python(script: string, ...args: string[]): string {
@@ -221,6 +229,52 @@ describe('a firmware file', skipUnless('h600_code_complete'), () => {
 
     assert.throws(() => unpackFirmware(writeZip([members[1]!])), /holds 0/);
     assert.throws(() => unpackFirmware(writeZip([members[0]!, { name: 'other.bin', bytes: members[0]!.bytes }])), /holds 2/);
+
+  });
+
+});
+
+describe('the firmware the libraries support', () => {
+
+  it('is one version for each model the libraries write, the 700\'s 2.8 and the 650\'s 0.4 among them', () => {
+    assert.deepEqual(
+      SUPPORTED_FIRMWARE.map((entry) => `${entry.model} ${entry.version}`),
+      [
+        'Harmony One 3.4',
+        'Harmony 300 1.4',
+        'Harmony 350 1.4',
+        'Harmony 600 0.2',
+        'Harmony 650 0.4',
+        'Harmony 665 0.5',
+        'Harmony 700 2.8',
+      ],
+    );
+  });
+
+  it('is each the image of the lab\'s firmware file of that name, read through the file', skipWithoutLab(), () => {
+
+    for (const entry of SUPPORTED_FIRMWARE) {
+
+      const name = `${entry.model.toLowerCase().replace(/ /g, '-')}-${entry.version}-${entry.sha256.slice(0, 8)}`;
+      const path = join(LAB!, 'firmware', 'files', `${name}.zip`);
+      const unpacked = unpackFirmware(new Uint8Array(readFileSync(path)));
+
+      assert.equal(unpacked.facts.sha256, entry.sha256, name);
+      assert.equal(unpacked.facts.version, entry.version, name);
+      assert.equal(unpacked.stated?.model, entry.model, name);
+      assert.ok(isSupportedFirmware(entry.model, unpacked.facts), name);
+    }
+
+  });
+
+  it('is judged by the fingerprint and not the version: the 650\'s 0.2 and the 600\'s 0.2 are not each other\'s', skipWithoutLab(), () => {
+
+    const h650 = unpackFirmware(new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', 'harmony-650-0.2-2f898126.zip'))));
+
+    assert.equal(h650.facts.version, '0.2');
+    assert.equal(isSupportedFirmware('Harmony 600', h650.facts), false);
+    assert.equal(isSupportedFirmware('Harmony 650', h650.facts), false);
+    assert.equal(supportedFirmwareOf('Harmony 525'), undefined);
 
   });
 

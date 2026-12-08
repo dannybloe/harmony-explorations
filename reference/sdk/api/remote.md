@@ -120,6 +120,16 @@ type FirmwareSource =
 Where an image came from: read off a remote that runs it, the copy a remote keeps of the firmware it installs, or
 cut from Logitech's own firmware package.
 
+### `isSupportedFirmware`
+
+```ts
+function isSupportedFirmware(model: string, facts: FirmwareFacts): boolean
+```
+
+Whether an image is the firmware the libraries support on that model, judged by its fingerprint alone.
+
+Uses [`FirmwareFacts`](#firmwarefacts).
+
 ### `packFirmware`
 
 ```ts
@@ -130,6 +140,46 @@ A firmware file of an image: refused unless the image is exactly the length its 
 its checksum.
 
 Uses [`FirmwareOrigin`](#firmwareorigin), [`FirmwareFile`](#firmwarefile).
+
+### `SUPPORTED_FIRMWARE`
+
+```ts
+const SUPPORTED_FIRMWARE: readonly SupportedFirmware[]
+```
+
+**The firmware the libraries support**, one version per model: the version they were built against and are tested
+on, every function of the model with it. A remote running anything else is read, backed up and its firmware dumped,
+and offered this version before anything is written to it.
+
+The fingerprint decides, never the version string: two builds can state the same version, as the Harmony 600's and
+650's 0.2 do and differ, so a file is the supported firmware only when its image's SHA-256 is the one here.
+
+Uses [`SupportedFirmware`](#supportedfirmware).
+
+### `SupportedFirmware`
+
+```ts
+interface SupportedFirmware {
+  /** The model's name, as `remoteModel` gives it, `Harmony 650`. */
+  readonly model: string;
+  /** The version the image's own header states. */
+  readonly version: string;
+  /** The SHA-256 of the image, in lowercase hex. */
+  readonly sha256: string;
+}
+```
+
+The one firmware version the libraries fully support on a model, known by its image's fingerprint.
+
+### `supportedFirmwareOf`
+
+```ts
+function supportedFirmwareOf(model: string): SupportedFirmware | undefined
+```
+
+The firmware the libraries support on a model, or undefined for a model with none.
+
+Uses [`SupportedFirmware`](#supportedfirmware).
 
 ### `UnpackedFirmware`
 
@@ -738,6 +788,8 @@ interface SavedFirmware {
   readonly architecture: number;
   /** The firmware version the remote's version block reports, which in safe mode is safe mode's own. */
   readonly reported: string;
+  /** The skin the remote's version block reports, which names the model a firmware file is for. */
+  readonly skin: number;
   /** The version the image's own header states. */
   readonly version: string;
   /** The image, exactly the length its header states, its checksum verifying. */

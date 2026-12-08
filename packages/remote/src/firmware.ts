@@ -85,6 +85,8 @@ export interface SavedFirmware {
   readonly architecture: number;
   /** The firmware version the remote's version block reports, which in safe mode is safe mode's own. */
   readonly reported: string;
+  /** The skin the remote's version block reports, which names the model a firmware file is for. */
+  readonly skin: number;
   /** The version the image's own header states. */
   readonly version: string;
   /** The image, exactly the length its header states, its checksum verifying. */
@@ -252,9 +254,12 @@ export async function readFirmware(
     );
   }
 
+  const reading = readVersion(version);
+
   return {
     architecture,
-    reported: readVersion(version).firmware,
+    reported: reading.firmware,
+    skin: reading.skin,
     version: check.version,
     bytes,
   };

@@ -43,12 +43,21 @@ export { FIRMWARE_PLACES, FirmwareCheckError, FirmwareReadRefusal, readFirmware 
 export type { FirmwarePlace, FirmwareReadOptions, FirmwareReader, SavedFirmware } from './firmware.ts';
 
 // A firmware file: the image and a description of it in one ZIP, named by its fingerprint, the image alone trusted.
-export { FirmwareFileError, firmwareFileName, packFirmware, unpackFirmware } from './firmwarefile.ts';
+export {
+  FirmwareFileError,
+  SUPPORTED_FIRMWARE,
+  firmwareFileName,
+  isSupportedFirmware,
+  packFirmware,
+  supportedFirmwareOf,
+  unpackFirmware,
+} from './firmwarefile.ts';
 export type {
   FirmwareDescription,
   FirmwareFacts,
   FirmwareFile,
   FirmwareOrigin,
   FirmwareSource,
+  SupportedFirmware,
   UnpackedFirmware,
 } from './firmwarefile.ts';
