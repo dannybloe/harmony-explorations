@@ -418,7 +418,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
     - [ ] 12.18.3.2 Start upgrade, `A3 0A 09`, which MyHarmony sends before each region on the 600, 650, 665 and 700 and our install does not: sent, or why not recorded as decision 51 did for the configuration write
     - [ ] 12.18.3.3 The Harmony One's install: MyHarmony's skin 54 template drops the cached region descriptors before the erase and puts `B2 00` after each command for a host issue; our staging sends neither, so each is added or why not recorded
     - [ ] 12.18.3.4 Install, repair and reset take a stop and report progress, as the configuration write and the sync do; an install takes minutes
-    - [ ] 12.18.3.5 The firmware fetch tries again and has the client's second address, where it now asks once
+    - [x] 12.18.3.5 The firmware fetch asks archive.org twice, as the client asks its first address twice; no second address, since the supported files live on archive.org alone and an application with one gives its own fetch
     - [ ] 12.18.3.6 The Touch's R71 is met by the stuck sync's recovery, abort and restart, while R71 asks for a stored copy put back, which a Touch does not keep: decide whether R71 is impossible on a Touch and which requirement the recovery belongs to
     - [ ] 12.18.3.7 The Touch's firmware install: decision 18 as widened names it and decision 29 says its firmware is never written; needs a decision before anything is read for it further
     - [ ] 12.18.3.8 The Touch's recovery, abort, delete and restart, runs on the bench unit alone through a bench script: decide whether an application may send it to a person's own Touch through its record

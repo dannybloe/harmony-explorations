@@ -57,6 +57,9 @@ export interface FetchedFirmware {
 /** A supported firmware that could not be had, with the reason in its message. */
 export class FirmwareFetchError extends Error {}
 
+/** How many times archive.org is asked for a file before the fetch gives up, Logitech's client's two on its first address. */
+const DOWNLOAD_ATTEMPTS = 2;
+
 /** The address of a firmware file on archive.org, by its name less `.zip`. */
 export function firmwareAddress(name: string): string {
   return `${ARCHIVE_DOWNLOADS}/${name}/${name}.zip`;
@@ -81,11 +84,38 @@ function checked(file: Uint8Array, sha256: string): UnpackedFirmware | string {
 
 }
 
+/** One request for a firmware file, answered with the file and its image checked, or the reason it failed. */
+async function downloadOnce(
+  send: typeof fetch,
+  name: string,
+  sha256: string,
+): Promise<{ file: Uint8Array; firmware: UnpackedFirmware } | string> {
+
+  let response;
+
+  try {
+    response = await send(firmwareAddress(name));
+  } catch (error) {
+    return `the request failed: ${(error as Error).message}`;
+  }
+
+  if (!response.ok) return `archive.org answered ${response.status}`;
+
+  const file = new Uint8Array(await response.arrayBuffer());
+  const firmware = checked(file, sha256);
+
+  if (typeof firmware === 'string') return `the file is not the firmware the libraries support: ${firmware}`;
+
+  return { file, firmware };
+
+}
+
 /**
  * **The firmware the libraries support on `model`**, from the cache or, with `download`, from archive.org. Undefined
  * when the cache does not hold it and `download` is not given. Refused with `FirmwareFetchError` for a model with no
- * supported firmware, for a download that fails or answers anything but the file, and for a file that is not the one
- * the list names. A cached file that is not is passed over, and with `download` fetched again and replaced.
+ * supported firmware, and for a download that fails, answers anything but the file, or gives a file that is not the one
+ * the list names, on each of its two tries. A cached file that is not is passed over, and with `download` fetched
+ * again and replaced.
  */
 export async function fetchSupportedFirmware(
   model: string,
@@ -118,24 +148,27 @@ export async function fetchSupportedFirmware(
   if (!download) return undefined;
 
   const send = options.fetch ?? globalThis.fetch;
-  let response;
+  const failures: string[] = [];
+  let found: { file: Uint8Array; firmware: UnpackedFirmware } | undefined;
 
-  try {
-    response = await send(firmwareAddress(name));
-  } catch (error) {
-    throw new FirmwareFetchError(`${name} could not be fetched: ${(error as Error).message}`);
+  // Asked twice before giving up, as Logitech's client asks its first address twice, so a transfer cut short or a
+  // passing refusal does not end the fetch. A file that fails its fingerprint is asked for again too, since a transfer
+  // cut short gives one. The client then tries a second address of its own service; the files the libraries support are kept on
+  // archive.org alone, so there is no second address here, and an application that has one gives its own `fetch`.
+  for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS && found === undefined; attempt++) {
+
+    const outcome = await downloadOnce(send, name, supported.sha256);
+
+    if (typeof outcome === 'string') failures.push(outcome);
+    else found = outcome;
+
   }
 
-  if (!response.ok) {
-    throw new FirmwareFetchError(`${name} could not be fetched: archive.org answered ${response.status}`);
+  if (found === undefined) {
+    throw new FirmwareFetchError(`${name} could not be had from archive.org in ${DOWNLOAD_ATTEMPTS} tries: ${failures.join('; ')}`);
   }
 
-  const file = new Uint8Array(await response.arrayBuffer());
-  const firmware = checked(file, supported.sha256);
-
-  if (typeof firmware === 'string') {
-    throw new FirmwareFetchError(`${name} from archive.org is not the firmware the libraries support: ${firmware}`);
-  }
+  const { file, firmware } = found;
 
   await cache?.write(name, file);
 

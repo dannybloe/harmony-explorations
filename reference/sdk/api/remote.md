@@ -43,8 +43,9 @@ async function fetchSupportedFirmware(
 
 **The firmware the libraries support on `model`**, from the cache or, with `download`, from archive.org. Undefined
 when the cache does not hold it and `download` is not given. Refused with [`FirmwareFetchError`](#firmwarefetcherror) for a model with no
-supported firmware, for a download that fails or answers anything but the file, and for a file that is not the one
-the list names. A cached file that is not is passed over, and with `download` fetched again and replaced.
+supported firmware, and for a download that fails, answers anything but the file, or gives a file that is not the one
+the list names, on each of its two tries. A cached file that is not is passed over, and with `download` fetched
+again and replaced.
 
 Uses [`FirmwareFetchOptions`](#firmwarefetchoptions), [`FetchedFirmware`](#fetchedfirmware).
 

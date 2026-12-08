@@ -6,7 +6,9 @@
  * * nothing goes out without `download`, and the cache is looked in first, a download kept in it;
  * * every file is held to the list's fingerprint, from archive.org and from the cache alike: another version of the
  *   model refused, a cached file that is not it passed over and fetched again;
- * * a model with no supported firmware and an answer that is not the file are refused.
+ * * a model with no supported firmware and an answer that is not the file are refused;
+ * * a failed request, a refusal or a wrong file is asked for once more, as Logitech's client asks its first address
+ *   twice, and the fetch gives up after the second, with both reasons.
  *
  * That the items on archive.org are these files byte for byte was checked by downloading each, by hand and not here.
  */
@@ -136,9 +138,10 @@ describe('the supported firmware fetched from archive.org', () => {
         fetch: archive.fetch,
       }),
       (error: unknown) => error instanceof FirmwareFetchError
-        && /harmony-650-0\.4-591df4b1 from archive\.org is not the firmware the libraries support: its image's fingerprint is 2f898126/.test(error.message),
+        && /harmony-650-0\.4-591df4b1 could not be had from archive\.org in 2 tries: the file is not the firmware the libraries support: its image's fingerprint is 2f898126/.test(error.message),
     );
     assert.deepEqual(cache.held, {});
+    assert.equal(archive.asked.length, 2);
 
   });
 
@@ -172,8 +175,49 @@ describe('the supported firmware fetched from archive.org', () => {
         download: true,
         fetch: pretendArchive({}).fetch,
       }),
-      /harmony-one-3\.4-812350ea could not be fetched: archive\.org answered 404/,
+      /harmony-one-3\.4-812350ea could not be had from archive\.org in 2 tries: archive\.org answered 404; archive\.org answered 404$/,
     );
+
+  });
+
+  it('asks a second time after a failed request or a refusal, and takes the file the second answer gives', LAB_ONLY, async () => {
+
+    const name = 'harmony-700-2.8-ae341df2';
+    const file = labFile(name);
+
+    for (const first of ['throws', 'refuses'] as const) {
+
+      let asked = 0;
+      const send = (async (): Promise<Response> => {
+        asked += 1;
+        if (asked === 1 && first === 'throws') throw new Error('connection reset');
+        if (asked === 1) return new Response('busy', { status: 503 });
+        return new Response(file.slice(), { status: 200 });
+      }) as typeof fetch;
+
+      const found = await fetchSupportedFirmware('Harmony 700', { download: true, fetch: send });
+
+      assert.equal(found?.from, 'archive.org', first);
+      assert.equal(found?.firmware.facts.version, '2.8', first);
+      assert.equal(asked, 2, first);
+
+    }
+
+  });
+
+  it('the control: a failed request asked for no more than twice, both reasons in the refusal', async () => {
+
+    let asked = 0;
+    const send = (async (): Promise<Response> => {
+      asked += 1;
+      throw new Error(`cut off ${asked}`);
+    }) as typeof fetch;
+
+    await assert.rejects(
+      fetchSupportedFirmware('Harmony One', { download: true, fetch: send }),
+      /in 2 tries: the request failed: cut off 1; the request failed: cut off 2$/,
+    );
+    assert.equal(asked, 2);
 
   });
 
