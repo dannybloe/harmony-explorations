@@ -531,6 +531,25 @@ interface AdoptionAnswer {
    * whose write end was read, for a Harmony Touch the ones whose request names were read.
    */
   readonly builds: readonly string[];
+  /**
+   * **The firmware version the libraries support on the model**, `SUPPORTED_FIRMWARE`, which is the one an install puts
+   * on; absent for a model with none. A remote reporting it runs the firmware on the list, as far as its version says;
+   * that its image is that firmware byte for byte is the fingerprint's to say, which an install checks.
+   */
+  readonly supportedFirmware?: string;
+  /**
+   * **Whether the remote runs the supported firmware**, where a firmware build was given and the model has one: the two
+   * compared by their numbers, since a remote may spell a version with a trailing part the list leaves out, a Harmony
+   * 300 reporting "1.4.0" for the list's "1.4".
+   */
+  readonly runsSupportedFirmware?: boolean;
+  /**
+   * **Whether installing the supported firmware first would make the remote written**, on a `build-not-read` answer
+   * alone: true where `supportedFirmware` is one of `builds`, so the way to a write is that firmware put on first;
+   * false where it is not, or the model has none. An install on a user's own remote is not built, so this says what the
+   * remote needs and not that the libraries can give it yet.
+   */
+  readonly installFirst?: boolean;
   /** Why not, where `adopt` or `write` is false: the first of the reasons that stops it. */
   readonly reason?: AdoptionReason;
   /** The same, in a sentence for the person whose remote it is. */

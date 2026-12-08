@@ -307,8 +307,11 @@ test('the door adds nothing to the bench\'s list, and the Harmony 300 and 350 ar
   assert.deepEqual(Object.keys(FILE_FAMILY_UNITS), ['h350', 'h300']);
   assert.ok((ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 300'));
   assert.ok((ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 350'));
-  assert.deepEqual(adoptionAnswer({ skin: 104 }), { model: 'Harmony 350', adopt: true, write: true, builds: ['1.4.0'] });
-  assert.deepEqual(adoptionAnswer({ skin: 79 }), { model: 'Harmony 300', adopt: true, write: true, builds: ['1.4.0'] });
+  assert.deepEqual(adoptionAnswer({ skin: 104 }), { model: 'Harmony 350', adopt: true, write: true, builds: ['1.4.0'], supportedFirmware: '1.4' });
+  assert.deepEqual(adoptionAnswer({ skin: 79 }), { model: 'Harmony 300', adopt: true, write: true, builds: ['1.4.0'], supportedFirmware: '1.4' });
+  // The remote spells its build with a third part the list of supported firmware leaves out, and the two are the same.
+  assert.equal(adoptionAnswer({ skin: 79, firmware: '1.4.0' }).runsSupportedFirmware, true);
+  assert.equal(adoptionAnswer({ skin: 79, firmware: '1.3.0' }).installFirst, true);
   // The skin every Harmony 300 enumerates with names the model, so a 300 found on the cable is answered before it is
   // opened, adopted; the control is a skin of no model, which is not.
   assert.equal(adoptionAnswer({ skin: 77 }).adopt, false);

@@ -378,7 +378,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [ ] 12.10 Repair: the remote's own stored copy put back where 12.6 says it has one, its version read first, so an application can choose repair or reset (R71)
   - [x] 12.10.1 The 600, 650, 665 and 700: `readStoredFirmware` reads the staged copy and its version, none on a 650 or 665 as they come, and `installFirmware` without a file has safe mode put it back
   - [ ] 12.10.2 The One, 300, 350 and Touch, once 12.6 says whether they keep a copy
-- [ ] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first
+- [x] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first; `adoptionAnswer` gives `supportedFirmware`, `runsSupportedFirmware` and `installFirst`
 - [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
 - [ ] 12.13 The requirements: R70 and R71 reworded, and one for the reset
 - [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages

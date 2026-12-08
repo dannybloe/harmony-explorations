@@ -682,13 +682,16 @@ test('a remote found on the cable is named from its listing alone, before anythi
 });
 
 test('asked before trying: whether a remote can be adopted and written, and why not', () => {
-  assert.deepEqual(adoptionAnswer({ skin: 54 }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
-  assert.deepEqual(adoptionAnswer({ skin: 59, firmware: '3.4' }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
+  assert.deepEqual(adoptionAnswer({ skin: 54 }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'], supportedFirmware: '3.4' });
+  assert.deepEqual(adoptionAnswer({ skin: 59, firmware: '3.4' }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'], supportedFirmware: '3.4', runsSupportedFirmware: true });
   // A build nobody has read: adopted, and not written, and the words say both.
   const unread = adoptionAnswer({ skin: 66, firmware: '2.7' });
   assert.deepEqual([unread.adopt, unread.write, unread.reason], [true, false, 'build-not-read']);
   assert.match(unread.message ?? '', /can be adopted/);
   assert.match(unread.message ?? '', /not written/);
+  // And what onboarding asks next: the firmware on the list for the model, and that putting it on first makes the
+  // remote written, since its build is one whose write end was read.
+  assert.deepEqual([unread.supportedFirmware, unread.runsSupportedFirmware, unread.installFirst], ['2.8', false, true]);
   assert.equal(adoptionAnswer({ skin: 66, firmware: '2.8' }).write, true);
   // And the build a Harmony 700 ran before Logitech's last update is read too.
   assert.equal(adoptionAnswer({ skin: 66, firmware: '2.5' }).write, true);
@@ -699,6 +702,8 @@ test('asked before trying: whether a remote can be adopted and written, and why 
   const touch = adoptionAnswer({ skin: 99, firmware: '4.15.329' });
   assert.deepEqual([touch.adopt, touch.write, touch.reason], [false, false, 'build-not-read']);
   assert.match(touch.message ?? '', /adopting one is a sync/);
+  // The control: the libraries support no Touch firmware, so no install would make it written.
+  assert.deepEqual([touch.supportedFirmware, touch.runsSupportedFirmware, touch.installFirst], [undefined, undefined, false]);
   assert.equal(adoptionAnswer({ skin: 17 }).reason, 'model-not-built');
   // A Harmony 350 is adopted and written through its record, its file put on it, `sync-attached-file.test.ts`.
   assert.deepEqual([adoptionAnswer({ skin: 104 }).adopt, adoptionAnswer({ skin: 104 }).write], [true, true]);
