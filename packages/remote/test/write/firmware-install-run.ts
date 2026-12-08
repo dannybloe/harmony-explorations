@@ -30,8 +30,10 @@ import {
 
 import {
   FirmwareInstallRefusal,
+  FirmwareInstallStopped,
   installFirmware,
   type FirmwareInstallResult,
+  type FirmwareInstallStep,
   type FirmwareInstaller,
 } from '../../src/write.ts';
 import { unpackFirmware } from '../../src/firmwarefile.ts';
@@ -72,11 +74,22 @@ export interface InstallScenario {
   readonly readsFail?: boolean;
   /** The first read of external flash fails, as a read whose chunks came out of sequence does. */
   readonly firstFlashReadFails?: boolean;
+  /**
+   * When the install is asked to stop: `before` it is called, `in-keep` while the backup is being kept, after every
+   * read and before anything that changes the remote, or `after-erase` inside the stage, once its first block is
+   * erased. Absent, it is never asked.
+   */
+  readonly stop?: 'before' | 'in-keep' | 'after-erase';
+  /** The install's `onStep` throws on every step, which must change nothing the remote is sent. */
+  readonly stepThrows?: boolean;
 }
 
 /** What a run did, as JSON carries it. */
 export interface InstallRun {
-  /** `done`, or `refused: ` and the message of a `FirmwareInstallRefusal`, or `rail: ` and a `RailError`'s. */
+  /**
+   * `done`, or `stopped: ` and the message of a `FirmwareInstallStopped`, or `refused: ` and the message of any other
+   * `FirmwareInstallRefusal`, or `rail: ` and a `RailError`'s.
+   */
   readonly outcome: string;
   readonly result?: FirmwareInstallResult;
   /** Every call the pretend remote saw, and the keeper's, in order. */
@@ -89,6 +102,8 @@ export interface InstallRun {
   };
   /** Whether the staging region ends holding the 2.8 image followed by erased flash. */
   readonly stagedThe28: boolean;
+  /** Every step the install told `onStep`, in order. */
+  readonly steps: readonly FirmwareInstallStep[];
 }
 
 /** A firmware file of the lab's, by its name less `.zip`. */
@@ -120,6 +135,8 @@ export class PretendDevice {
   readonly copyFails: boolean;
   readonly readsFail: boolean;
   flashReadFails: boolean;
+  /** Called inside the stage once its first block is erased, where a test asks for a stop the install must not honour. */
+  onErased: () => void = () => undefined;
 
   constructor(scenario: InstallScenario) {
 
@@ -198,7 +215,7 @@ export class PretendDevice {
         device.calls.push('readUpdateStatus');
         return device.status;
       },
-      async stageFirmware(p, image) {
+      async stageFirmware(p, image, onProgress) {
 
         assertStagingAllowed(
           device.permission(p.permittedUnit),
@@ -212,9 +229,60 @@ export class PretendDevice {
         device.calls.push(`stageFirmware ${image.length}`);
         device.status = 0;
 
+        // The stage as `HarmonyRemote.stageFirmware` reports it, each stage from 0 to its total: a block at a time for
+        // the erase, 32 KiB transfers for the write, and 32 KiB reads for the read back.
         const region = STAGING_REGION[14]!;
-        device.flash.fill(0xff, region.start, region.end);
-        device.flash.set(image, region.start);
+        const length = region.end - region.start;
+
+        onProgress?.({
+          stage: 'erasing',
+          done: 0,
+          total: length,
+        });
+
+        for (let block = region.start; block < region.end; block += 0x10000) {
+          device.flash.fill(0xff, block, block + 0x10000);
+          device.calls.push(`erase 0x${block.toString(16)}`);
+          onProgress?.({
+            stage: 'erasing',
+            done: block + 0x10000 - region.start,
+            total: length,
+          });
+          if (block === region.start) device.onErased();
+        }
+
+        onProgress?.({
+          stage: 'writing',
+          done: 0,
+          total: image.length,
+        });
+
+        for (let at = 0; at < image.length; at += 0x8000) {
+
+          const end = Math.min(image.length, at + 0x8000);
+
+          device.flash.set(image.subarray(at, end), region.start + at);
+          onProgress?.({
+            stage: 'writing',
+            done: end,
+            total: image.length,
+          });
+
+        }
+
+        onProgress?.({
+          stage: 'reading-back',
+          done: 0,
+          total: length,
+        });
+
+        for (let at = 0; at < length; at += 0x8000) {
+          onProgress?.({
+            stage: 'reading-back',
+            done: at + 0x8000,
+            total: length,
+          });
+        }
 
       },
       async requestFirmwareReinstall(p) {
@@ -260,6 +328,12 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
   const device = new PretendDevice(scenario);
   const before = device.flash.slice(0, 0x20000);
   const lines: string[] = [];
+  const steps: FirmwareInstallStep[] = [];
+  const stopper = new AbortController();
+
+  if (scenario.stop === 'before') stopper.abort();
+  if (scenario.stop === 'after-erase') device.onErased = () => stopper.abort();
+
   let kept: InstallRun['kept'];
   let restarted = false;
   let failing = scenario.opensFailing ?? 0;
@@ -284,6 +358,7 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
 
     device.calls.push('keepBackup');
 
+    if (scenario.stop === 'in-keep') stopper.abort();
     if (scenario.keeperFails) throw new Error('the disk is full');
 
     kept = {
@@ -308,9 +383,15 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
       commit: scenario.commit ?? true,
       returnWithin: 20_000,
       wait: async () => undefined,
+      ...(scenario.stop === undefined ? {} : { stop: stopper.signal }),
+      onStep: (at) => {
+        steps.push(at);
+        if (scenario.stepThrows) throw new Error('the screen failed');
+      },
     });
   } catch (error) {
-    if (error instanceof FirmwareInstallRefusal) outcome = `refused: ${error.message}`;
+    if (error instanceof FirmwareInstallStopped) outcome = `stopped: ${error.message}`;
+    else if (error instanceof FirmwareInstallRefusal) outcome = `refused: ${error.message}`;
     else if (error instanceof RailError) outcome = `rail: ${error.message}`;
     else throw error;
   }
@@ -325,6 +406,7 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
     lines,
     ...(kept === undefined ? {} : { kept }),
     stagedThe28: device.flash.slice(0, 0x20000).every((byte, i) => byte === expected[i]),
+    steps,
   };
 
 }

@@ -13,6 +13,14 @@
  *   nothing kept. So firmware never goes on that no configuration can follow, decision 18.
  * * **A remote that does not come back from its install stops the reset** with no configuration written and the
  *   saved delays left, the message saying the remote needs a configuration before it is used.
+ * * **A stop is honoured only where nothing has changed the remote or between whole steps**, and ends `stopped as
+ *   asked` with the steps taken: asked before the reset, nothing is sent; asked during the firmware's stage, the
+ *   install and the configuration after it both run, decision 18, and only the saved delays step is spared; with no
+ *   firmware, asked as the configuration step begins, the sync honours it before it writes; asked once the
+ *   configuration is written, the saved delays are left. **The control** for the configuration step: the same stop
+ *   with the firmware before it is not honoured there.
+ * * **The steps a screen is told arrive in the reset's order**, the configuration step's being the events its own
+ *   `onEvent` is called with, the same ones and not a second account; and an `onStep` that throws changes nothing sent.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -239,6 +247,135 @@ test('a store that never answers after the restart stops the reset with the conf
     assert.equal(run.result?.configuration?.recordFirmware, '2.8');
     assert.match(run.result?.message ?? '', /^the configuration was written and the saved delays were not cleared/);
     assert.equal(run.left.length, 2);
+
+  });
+
+test('a stop asked before the reset sends nothing: no firmware staged, no configuration written, no store opened',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, stop: 'before' });
+
+    assert.equal(run.outcome, 'done', run.lines.join('\n'));
+    assert.equal(run.result?.outcome, 'stopped as asked');
+    assert.deepEqual(run.result?.taken, []);
+    assert.equal(run.result?.message, 'before anything was sent, so the remote is as it was');
+    assert.deepEqual(changes(run), []);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.equal(run.kept, 0);
+    assert.equal(run.left.length, 2);
+
+  });
+
+test('a stop asked during the firmware\'s stage is not honoured until the configuration is written after it',
+  LAB, () => {
+
+    // With no saved delays step, nothing is left to spare: the reset runs to its end.
+    const plain = withFlags({ firmware: true, stop: 'after-erase' });
+
+    assert.equal(plain.result?.outcome, 'reset', plain.result?.message);
+    assert.equal(plain.result?.firmware?.outcome, 'installed');
+    assert.equal(plain.result?.configuration?.result, 'written');
+    assert.equal(plain.result?.configuration?.recordFirmware, '2.8');
+    assert.equal(plain.kept, 1);
+
+    // With one, the stop is honoured between the configuration and the store, the delays left.
+    const run = withFlags({ firmware: true, delays: TWO, stop: 'after-erase' });
+
+    assert.equal(run.result?.outcome, 'stopped as asked', run.result?.message);
+    assert.deepEqual(run.result?.taken, ['firmware', 'configuration']);
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.8');
+    assert.equal(run.result?.savedDelays, undefined);
+    assert.equal(run.delaysCalls.some((call) => call.startsWith('writeSettings')), false);
+    assert.equal(run.left.length, 2);
+
+  });
+
+test('with no firmware, a stop asked as the configuration step begins is honoured before it writes; after a firmware it is not',
+  LAB, () => {
+
+    const run = withFlags({ delays: TWO, stop: 'in-configuration' });
+
+    assert.equal(run.result?.outcome, 'stopped as asked', run.result?.message);
+    assert.deepEqual(run.result?.taken, []);
+    assert.equal(run.result?.configuration?.result, 'stopped');
+    assert.equal(run.result?.message, 'before the configuration was written, so the remote is as it was');
+    assert.deepEqual(changes(run), []);
+    assert.deepEqual(run.delaysCalls, []);
+
+    // The control: the same stop with the firmware before it, and the configuration is written all the same.
+    const after = withFlags({ firmware: true, delays: TWO, stop: 'in-configuration' });
+
+    assert.equal(after.result?.outcome, 'stopped as asked', after.result?.message);
+    assert.deepEqual(after.result?.taken, ['firmware', 'configuration']);
+    assert.equal(after.result?.configuration?.result, 'written');
+    assert.equal(after.left.length, 2);
+
+  });
+
+test('a stop asked once the configuration is written leaves the saved delays, with the record kept',
+  LAB, () => {
+
+    const run = withFlags({ delays: TWO, stop: 'after-configuration' });
+
+    assert.equal(run.result?.outcome, 'stopped as asked', run.result?.message);
+    assert.deepEqual(run.result?.taken, ['configuration']);
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.5');
+    assert.match(run.result?.message ?? '', /^after the configuration was written and before the saved delays were cleared/);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.equal(run.left.length, 2);
+
+  });
+
+test('the steps arrive in the reset\'s order, the configuration\'s being the events its own onEvent is called with',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO });
+
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+
+    const headlines = run.steps.filter((name, i, all) => name !== all[i - 1]);
+    const configuration = run.steps.filter((name) => name.startsWith('configuration '));
+
+    assert.deepEqual(headlines.slice(0, 11), [
+      'checking',
+      'firmware reading',
+      'firmware reading-backup',
+      'firmware keeping-backup',
+      'firmware erasing',
+      'firmware writing',
+      'firmware reading-back',
+      'firmware restarting',
+      'firmware waiting',
+      'firmware reading-result',
+      'finding-again',
+    ]);
+    assert.equal(run.steps.at(-1), 'saved-delays');
+    assert.equal(configuration.at(-1), 'configuration outcome written');
+    assert.ok(run.steps.indexOf(configuration[0]!) > run.steps.indexOf('finding-again'));
+
+    // The commit's events are the last ones the step's own onEvent heard, the same events in the same order: the
+    // dry run's came before them, and nothing was told twice.
+    assert.deepEqual(
+      configuration.map((name) => name.slice('configuration '.length)),
+      run.events.slice(-configuration.length),
+    );
+    assert.ok(run.events.length > configuration.length, 'the dry run\'s events reached onEvent and not onStep');
+
+  });
+
+test('an onStep that throws on every step stops nothing: the same calls go out and the reset completes',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, stepThrows: true });
+    const plain = withFlags({ firmware: true, delays: TWO });
+
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.deepEqual(run.firmwareCalls, plain.firmwareCalls);
+    assert.deepEqual(run.delaysCalls, plain.delaysCalls);
+    assert.deepEqual(run.steps, plain.steps);
+    assert.deepEqual(run.left, []);
 
   });
 

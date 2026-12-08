@@ -21,8 +21,8 @@
  * * a dry run unless `commit` is given, and a journal, `line`, which is required.
  *
  * **The other models keep nothing to clear.** The Harmony One keeps no setting outside its configuration, and a
- * Harmony Touch's settings are one of the documents a sync writes. Whether the Harmony 300 and 350 keep anything a
- * person set outside theirs is not checked.
+ * Harmony Touch's settings are one of the documents a sync writes. The Harmony 300 and 350 keep a settings store that
+ * nothing a person does writes, `reference/architectures/harmony-300-350/memory.md`, so they have no saved delay to clear.
  *
  * **Which remotes**: a unit of `SAVED_DELAYS_CLEAR_UNITS`, the bench's Harmony 600, 650, 665 and 700, by its record's
  * name and the identity block the record holds. A user's own remote is not among them yet.

@@ -499,10 +499,18 @@ const STAGE_RUN = `
   let outcome = 'staged';
   // A rail's refusal is told by its class, with instanceof, and its words by the outcome.
   let rail = false;
-  try { await remote.stageFirmware({ permittedUnit: unit }, img); } catch (error) { outcome = 'threw: ' + error.message; rail = error instanceof usb.RailError; }
+  // Every progress report, with the command log's length at the moment it came, so its place among the commands shows.
+  // STAGE_PROGRESS_THROWS makes the callback throw on every report, which must change nothing the remote is sent.
+  const progress = [];
+  const throws = process.env.STAGE_PROGRESS_THROWS === '1';
+  const onProgress = (report) => {
+    progress.push({ ...report, after: log.filter((l) => l !== 'version').length });
+    if (throws) throw new Error('the screen failed');
+  };
+  try { await remote.stageFirmware({ permittedUnit: unit }, img, onProgress); } catch (error) { outcome = 'threw: ' + error.message; rail = error instanceof usb.RailError; }
   const expected = new Uint8Array(0x20000).fill(0xff); expected.set(img, 0);
   const region = flash.subarray(base, base + 0x20000).every((b, i) => b === expected[i]);
-  console.log(JSON.stringify({ outcome, rail, log: log.filter((l) => l !== 'version'), region, status }));
+  console.log(JSON.stringify({ outcome, rail, log: log.filter((l) => l !== 'version'), region, status, progress }));
 `;
 
 test('stageFirmware sets the status to 0, erases the two staging blocks, writes in sixteen bit transfers and restarts nothing', () => {
@@ -514,6 +522,56 @@ test('stageFirmware sets the status to 0, erases the two staging blocks, writes 
     'status 0', 'erase 0x0', 'erase 0x10000',
     'write 0x0 count 32768', 'write 0x8000 count 32768', 'write 0x10000 count 11136',
   ]);
+});
+
+/**
+ * **The progress `stageFirmware` reports**, for a screen: each stage begins at 0 and ends at its total, the erase and
+ * the read back at the region's 128 KiB and the write at the image's length, in the order the commands go out, every
+ * erase report after its erase and every write report after its transfer. **And a callback that throws changes
+ * nothing**: the same commands go out and the region reads back as the image, which is the point of dropping what it
+ * throws, since between the erase and the write the region is blank.
+ */
+test('stageFirmware reports its erase, write and read back in order, each ending at its total, and a callback that throws changes nothing it sends', () => {
+
+  const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: '' }, STAGE_RUN));
+  const progress = run.progress as { stage: string; done: number; total: number; after: number }[];
+  const stages = progress.map((report) => report.stage).filter((stage, i, all) => stage !== all[i - 1]);
+
+  assert.equal(run.outcome, 'staged');
+  assert.deepEqual(stages, ['erasing', 'writing', 'reading-back']);
+
+  for (const stage of stages) {
+
+    const reports = progress.filter((report) => report.stage === stage);
+    const total = stage === 'writing' ? 76672 : 0x20000;
+
+    assert.equal(reports[0]!.done, 0, stage);
+    assert.equal(reports.at(-1)!.done, total, stage);
+    assert.ok(reports.every((report) => report.total === total), stage);
+    assert.ok(reports.every((report, i) => i === 0 || report.done > reports[i - 1]!.done), `${stage} only grows`);
+
+  }
+
+  // Each erase report after the erase it counts, and each write report after the transfer it counts.
+  const erases = progress.filter((report) => report.stage === 'erasing' && report.done > 0).map((report) => report.after);
+  const writes = progress.filter((report) => report.stage === 'writing' && report.done > 0).map((report) => report.after);
+
+  assert.deepEqual(erases, [2, 3]);
+  assert.deepEqual(writes, [4, 5, 6]);
+
+  // The control: a callback that throws on every report, and the same commands go out and the region is the image.
+  const throwing = JSON.parse(withEnv({
+    HARMONY_ENABLE_WRITES: '1',
+    HARMONY_FIRMWARE_STAGE: '1',
+    STAGE_WIDE_ERASE: '',
+    STAGE_PROGRESS_THROWS: '1',
+  }, STAGE_RUN));
+
+  assert.equal(throwing.outcome, 'staged');
+  assert.equal(throwing.region, true);
+  assert.deepEqual(throwing.log, run.log);
+  assert.equal(throwing.progress.length, progress.length);
+
 });
 
 test('an erase wider than a block is caught by the neighbour read, before the region compare', () => {

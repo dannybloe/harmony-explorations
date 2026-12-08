@@ -18,7 +18,13 @@
  * * the remote is waited for after the restart and read again, and an install it never answers after says so;
  * * **an install is shown by the firmware read back out of the processor**, byte for byte against the image, and not
  *   by the version it reports, which is the same number when the remote ran that version already: an application
- *   left as it was, or a read back that fails, ends `not confirmed`.
+ *   left as it was, or a read back that fails, ends `not confirmed`;
+ * * **a stop is honoured only before the first command that changes the remote**: asked before the install, or while
+ *   the backup is kept, it ends `FirmwareInstallStopped` with nothing staged or restarted, and for a recovery with no
+ *   restart; asked once the stage has erased its first block, it is not honoured and the install runs to its end;
+ * * **the steps a screen is told arrive in the order the install goes**, each count from 0 to its total, the backup's
+ *   two reads together twice the region, the erase and the read back the region and the write the image; and a
+ *   callback that throws changes nothing the remote is sent.
  *
  * The runs that commit take a process of their own with the three firmware flags, since the rails read them once as
  * `rails.ts` loads, and refuse `node-hid` there, `firmware-install-run.ts`; the rest run here with the flags shut.
@@ -273,6 +279,172 @@ describe('a remote brought back from what it holds staged', () => {
 
     assert.match(run.outcome, /^refused: the image staged on the remote cannot be installed/);
     assert.deepEqual(changes(run), []);
+
+  });
+
+});
+
+describe('a stop and the steps a screen is told', () => {
+
+  /** The steps' names in order, each run of one name told once, as a screen's headline would change. */
+  const headlines = (run: InstallRun): string[] => run.steps
+    .map((at) => at.step)
+    .filter((name, i, all) => name !== all[i - 1]);
+
+  /** The last count told for a step, and its total. */
+  const last = (run: InstallRun, name: string): { done: number; total: number } | undefined => {
+
+    const counted = run.steps.filter((at) => at.step === name && 'done' in at) as { done: number; total: number }[];
+    const end = counted.at(-1);
+
+    return end === undefined ? undefined : {
+      done: end.done,
+      total: end.total,
+    };
+
+  };
+
+  it('a stop asked before the install ends it stopped, with nothing staged, restarted or kept', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      stop: 'before',
+    });
+
+    assert.equal(run.outcome, 'stopped: stopped before anything was sent that changes the remote');
+    assert.deepEqual(changes(run), []);
+    assert.equal(run.calls.includes('keepBackup'), false);
+    assert.equal(run.stagedThe28, false);
+    assert.ok(run.lines.includes('stopped as asked, before the first command that changes the remote: nothing was sent'));
+
+    // The remote was still read and judged whole before the stop was honoured, so the account says what it holds.
+    assert.ok(run.lines.some((text) => text.startsWith('backup: the staging region')));
+
+  });
+
+  it('a stop asked while the backup is kept is honoured before the first erase', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      stop: 'in-keep',
+    });
+
+    assert.match(run.outcome, /^stopped: /);
+    assert.equal(run.kept?.asFound, true);
+    assert.deepEqual(changes(run), []);
+    assert.equal(run.calls.some((call) => call.startsWith('erase')), false);
+
+  });
+
+  it('a stop asked after the stage\'s first erase is not honoured, and the install runs to its end', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      stop: 'after-erase',
+    });
+
+    assert.equal(run.outcome, 'done', run.lines.join('\n'));
+    assert.equal(run.result?.outcome, 'installed');
+    assert.equal(run.stagedThe28, true);
+    assert.deepEqual(changes(run), ['stageFirmware 76672', 'requestFirmwareReinstall']);
+    assert.equal(run.lines.some((text) => text.startsWith('stopped as asked')), false);
+
+  });
+
+  it('a recovery asked to stop sends no restart, and without the stop it installs', LAB, () => {
+
+    const stopped = withFlags({
+      softwareType: 4,
+      staged: 'image',
+      stop: 'before',
+    });
+
+    assert.match(stopped.outcome, /^stopped: /);
+    assert.deepEqual(changes(stopped), []);
+
+    // The control: the same recovery with no stop asked.
+    const plain = withFlags({
+      softwareType: 4,
+      staged: 'image',
+    });
+
+    assert.equal(plain.result?.outcome, 'installed');
+    assert.deepEqual(changes(plain), ['requestFirmwareReinstall']);
+
+  });
+
+  it('tells the steps in the order the install goes, each count reaching its total', LAB, () => {
+
+    const run = withFlags({ file: FILE_700_28 });
+
+    assert.equal(run.result?.outcome, 'installed');
+    assert.deepEqual(headlines(run), [
+      'reading',
+      'reading-backup',
+      'keeping-backup',
+      'erasing',
+      'writing',
+      'reading-back',
+      'restarting',
+      'waiting',
+      'reading-result',
+    ]);
+
+    // The backup is the region read twice; the erase and the read back are the region, the write the image.
+    assert.deepEqual(last(run, 'reading-backup'), {
+      done: 2 * 0x20000,
+      total: 2 * 0x20000,
+    });
+    assert.deepEqual(last(run, 'erasing'), {
+      done: 0x20000,
+      total: 0x20000,
+    });
+    assert.deepEqual(last(run, 'writing'), {
+      done: 76672,
+      total: 76672,
+    });
+    assert.deepEqual(last(run, 'reading-back'), {
+      done: 0x20000,
+      total: 0x20000,
+    });
+
+    // Every count only grows, from 0.
+    for (const name of ['reading-backup', 'erasing', 'writing', 'reading-back']) {
+
+      const counted = run.steps.filter((at) => at.step === name) as { done: number }[];
+
+      assert.equal(counted[0]!.done, 0, name);
+      assert.ok(counted.every((at, i) => i === 0 || at.done > counted[i - 1]!.done), name);
+
+    }
+
+    // A dry run tells only what it reads, and a recovery has no backup and no stage.
+    const dry = withFlags({
+      file: FILE_700_28,
+      commit: false,
+    });
+    const recovery = withFlags({
+      softwareType: 4,
+      staged: 'image',
+    });
+
+    assert.deepEqual(headlines(dry), ['reading', 'reading-backup']);
+    assert.deepEqual(headlines(recovery), ['reading', 'restarting', 'waiting', 'reading-result']);
+
+  });
+
+  it('an onStep that throws on every step stops nothing: the same calls go out and the install completes', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      stepThrows: true,
+    });
+    const plain = withFlags({ file: FILE_700_28 });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'installed');
+    assert.deepEqual(run.calls, plain.calls);
+    assert.equal(run.steps.length, plain.steps.length);
 
   });
 

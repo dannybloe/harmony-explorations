@@ -1,7 +1,8 @@
 /**
- * Reset a bench Harmony 600, 650, 665, 700 or the spare Harmony One: the firmware file installed where one is given, the
- * model's empty document or another written through the unit's adoption record, and every delay the remote saved for
- * itself cleared where the model saves any. A thin script over `resetRemote`, `@freeharmony-sdk/remote/write`.
+ * Reset a bench Harmony 600, 650, 665, 700, the spare Harmony One, or a bench Harmony 300 or 350: the firmware file
+ * installed where one is given, the model's empty document or another written through the unit's adoption record, and
+ * every delay the remote saved for itself cleared where the model saves any. A thin script over `resetRemote`,
+ * `@freeharmony-sdk/remote/write`.
  *
  * **With `--repair`** it repairs instead, `repairRemote`: a remote in safe mode has the copy of firmware it keeps put
  * back, and keeps its configuration where that copy is the version its record states, or is given the document after
@@ -26,6 +27,19 @@
  * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt` by the firmware
  * and saved delays steps and with its record by the configuration step. The rails, the flags and the remote's own
  * checks are each step's own, and nothing here relaxes one.
+ *
+ * **The Harmony 300 and 350**, `--unit h300` or `--unit h350`, the units of the library's `FILE_FAMILY_UNITS`, are reset
+ * by the configuration step alone, written through their adoption record by the file write behind `syncDocument`, so a
+ * commit needs `HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1`. The remote is found as `file-family-sync.ts` finds it,
+ * on the file based family's list by its product id, and opened by the sync through the file protocol's own guard,
+ * never through `openHarmony`, which refuses it. There is no firmware step, since their firmware install is not built
+ * and needs a decision of its own, so `--firmware` is refused; no saved delays step, since nothing a person does writes
+ * their settings store, `reference/architectures/harmony-300-350/memory.md`; and `--repair` is refused, since a repair
+ * there is an install from a firmware file, decision 62, and that install is not built. The dry run reads only.
+ *
+ * **Ctrl-C asks the run to stop**, which the library honours only before anything changes the remote or between whole
+ * steps, never between the firmware and the configuration after it, `RemoteReset.stop`; a second Ctrl-C ends the
+ * process at once and says what the remote may then hold.
  */
 import {
   appendFileSync,
@@ -44,7 +58,16 @@ import { join } from 'node:path';
 import { LAB, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { localTimestamp, recipe } from '@freeharmony-sdk/config/node';
-import { HarmonyRemote, RailError, listHarmony, openHarmony, unitIdentityFromText } from '@freeharmony-sdk/usb';
+import {
+  HarmonyRemote,
+  RailError,
+  listFileBasedRemotes,
+  listHarmony,
+  openHarmony,
+  unitIdentityFromText,
+} from '@freeharmony-sdk/usb';
+import { HARMONY_300_350_PRODUCT_ID } from '@freeharmony-sdk/usb/internal';
+import { FILE_FAMILY_UNITS } from '@freeharmony-sdk/usb/write';
 
 import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
 import {
@@ -57,6 +80,9 @@ import {
   resetRemote,
   type DelaysClearer,
   type FirmwareInstaller,
+  type RemoteRepairStep,
+  type RemoteResetStep,
+  type SyncEvent,
 } from '../src/write.ts';
 
 const cli = commandLine({
@@ -77,12 +103,32 @@ const documentPath = cli.value('document');
 const commit = cli.flag('commit');
 const repair = cli.flag('repair');
 
-if (unit === undefined) fail(`--unit names the unit, one of ${FIRMWARE_INSTALL_UNITS.join(', ')}`);
+// The units this resets, from the library's own lists and never a copy: the firmware install's, the Harmony 600, 650,
+// 665 and 700 and the spare Harmony One, and the file write's, the Harmony 300 and 350.
+const units = [...FIRMWARE_INSTALL_UNITS, ...Object.keys(FILE_FAMILY_UNITS)];
+
+if (unit === undefined) fail(`--unit names the unit, one of ${units.join(', ')}`);
+if (!units.includes(unit)) fail(`${unit} is not a unit this resets; the list is ${units.join(', ')}`);
 if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
 if (repair && firmwarePath !== undefined) fail('--repair puts back the copy the remote keeps, so it takes no --firmware');
 
+// A Harmony 300 or 350, which keeps its configuration as a file and is reset by the configuration step alone.
+const fileFamily = Object.hasOwn(FILE_FAMILY_UNITS, unit);
+
+if (fileFamily && firmwarePath !== undefined) {
+  fail(`${unit} takes no --firmware: installing firmware on a Harmony 300 or 350 is not built, and needs a decision of `
+    + 'its own');
+}
+
+if (fileFamily && repair) {
+  fail(`${unit} takes no --repair: a repair of a Harmony 300 or 350 is an install from a firmware file, decision 62, `
+    + 'and that install is not built');
+}
+
+// The recorded identity the firmware and saved delays steps compare the remote's with; a Harmony 300 or 350 takes
+// neither step, and its configuration step compares the remote with its adoption record.
 const recorded = unitIdentity(unit);
-if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
+if (recorded === undefined && !fileFamily) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
 
 const recordPath = join(LAB, 'adopted', `${unit}.json`);
 if (!existsSync(recordPath)) fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${unit}`);
@@ -171,33 +217,106 @@ const document = documentPath === undefined
 const keptDocument = join(folder, 'document.json');
 writeFileSync(keptDocument, `${JSON.stringify(document, null, 2)}\n`);
 
-const attached = await listHarmony();
+// Enumerated only, nothing opened: a Harmony 300 or 350 on the file based family's list by its product id, which
+// leaves the Harmony Touch on the same list out, and every other remote on the classic list.
+const attached = fileFamily
+  ? (await listFileBasedRemotes()).filter((found) => found.productId === HARMONY_300_350_PRODUCT_ID)
+  : await listHarmony();
 if (attached.length !== 1) fail(`${attached.length} remotes are attached; this writes, so it refuses to guess`);
 
-const permittedUnit = unitIdentityFromText(recorded);
+const permittedUnit = recorded === undefined ? new Uint8Array(0) : unitIdentityFromText(recorded);
 
 line(`reset-remote: unit ${unit}, ${documentPath === undefined ? 'the empty document' : `document ${documentPath}`}`
   + `, ${repair ? 'a repair from the copy the remote keeps' : firmwarePath === undefined ? 'no firmware'
     : `firmware ${firmwarePath}`}${commit ? ', commit' : ', dry run'}`);
 
+// The configuration's keeper: for a Harmony 300 or 350 its record behind the file write, which keeps the file about to
+// be written and opens the remote through the file protocol's guard; for the others its record behind the write into
+// flash, which keeps the build with the record stating its moment.
+const keeper = fileFamily
+  ? {
+    kind: 'adopted-file' as const,
+    record,
+    keep: (bytes: Uint8Array) => {
+      writeFileSync(join(folder, 'configuration.built.bin'), bytes);
+    },
+  }
+  : {
+    kind: 'adopted' as const,
+    record,
+    // The build and the record stating its moment, kept before the remote is opened, as an application keeps them.
+    keep: (bytes: Uint8Array, about: AdoptionRecord) => {
+      writeFileSync(join(folder, 'configuration.built.bin'), bytes);
+      storeRecord(about);
+    },
+  };
+
 const sync = {
   remote: {
     kind: 'attached' as const,
     found: attached[0] as (typeof attached)[number],
-    keeper: {
-      kind: 'adopted' as const,
-      record,
-      // The build and the record stating its moment, kept before the remote is opened, as an application keeps them.
-      keep: (bytes: Uint8Array, about: AdoptionRecord) => {
-        writeFileSync(join(folder, 'configuration.built.bin'), bytes);
-        storeRecord(about);
-      },
-    },
+    keeper,
   },
   sources: { builtAt: localTimestamp(new Date()) },
   checks: 'fast' as const,
   onEvent: () => undefined,
 };
+
+// The first Ctrl-C asks the run to stop, honoured where the library says; the second ends the process.
+const stop = new AbortController();
+
+process.on('SIGINT', () => {
+
+  if (!stop.signal.aborted) {
+    line('interrupted: the run stops before anything changes the remote, or after the configuration is written; once '
+      + 'firmware has gone on, the configuration after it is written first. Ctrl-C again to end at once');
+    stop.abort();
+    return;
+  }
+
+  line('interrupted again: if a firmware install or a write had begun, the remote may hold neither the old nor the new; '
+    + `run the reset again with --document ${keptDocument}`);
+  process.exit(130);
+
+});
+
+// Where the run is, printed beside the account and marked, and kept out of the journal, which is the account's alone.
+// A step is printed when it changes, so a count of bytes does not fill the screen.
+let lastStep = '';
+
+/** A sync event in a few words, for the terminal. */
+function eventText(event: SyncEvent): string {
+
+  if (event.kind === 'phase') return `phase ${event.phase}`;
+  if (event.kind === 'progress') return `${event.phase} ${event.done} of ${event.total}`;
+  if (event.kind === 'attention') return `${event.attention}: ${event.message}`;
+
+  return `ended ${event.outcome.result}, the remote ${event.outcome.remote}`;
+
+}
+
+/** A step of the reset or the repair in a few words, a reset's step inside a repair as the reset's own. */
+function stepText(at: RemoteResetStep | RemoteRepairStep): string {
+
+  if (at.step === 'reset') return stepText(at.reset);
+  if (at.step === 'firmware') return `firmware ${at.install.step}`;
+  if (at.step === 'configuration') return `configuration ${eventText(at.event)}`;
+
+  return at.step;
+
+}
+
+/** Print a step of the reset or the repair when it differs from the last printed. */
+function onStep(at: RemoteResetStep | RemoteRepairStep): void {
+
+  const text = stepText(at);
+
+  if (text === lastStep) return;
+
+  lastStep = text;
+  process.stdout.write(`  [step] ${text}\n`);
+
+}
 
 // The saved delays step on a model that saves them; a Harmony One keeps no settings store, so its reset has none.
 const savedDelays = !(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit) ? undefined : {
@@ -222,6 +341,8 @@ try {
       ...(savedDelays === undefined ? {} : { savedDelays }),
       line,
       commit,
+      stop: stop.signal,
+      onStep,
     });
 
     // A repair that wrote the document returns the record to keep, as a reset does; one that kept the configuration
@@ -233,7 +354,7 @@ try {
       + `${repaired.configurationKept ? 'configuration kept' : 'document written'}`
       + `${repaired.message === undefined ? '' : `: ${repaired.message}`}`);
 
-    if (repaired.outcome === 'stopped') process.exit(2);
+    if (repaired.outcome === 'stopped' || repaired.outcome === 'stopped as asked') process.exit(2);
     process.exit(0);
 
   }
@@ -253,15 +374,18 @@ try {
     ...(savedDelays === undefined ? {} : { savedDelays }),
     line,
     commit,
+    stop: stop.signal,
+    onStep,
   });
 
   // The record to keep from now on, after the configuration step of a commit, whatever its outcome.
   const after = result.configuration?.record;
   if (commit && after !== undefined) storeRecord(after, result.configuration?.result === 'written');
 
-  line(`outcome: ${result.outcome}${result.message === undefined ? '' : `: ${result.message}`}`);
+  line(`outcome: ${result.outcome}${result.taken === undefined ? '' : `, steps taken: ${result.taken.length === 0
+    ? 'none' : result.taken.join(', ')}`}${result.message === undefined ? '' : `: ${result.message}`}`);
 
-  if (result.outcome === 'stopped') {
+  if (result.outcome === 'stopped' || result.outcome === 'stopped as asked') {
     if (commit) line(`to run it again, give the same document: --document ${keptDocument}`);
     process.exit(2);
   }

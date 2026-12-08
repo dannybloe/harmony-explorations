@@ -132,6 +132,20 @@ export interface RemoteOptions {
 }
 
 /**
+ * **Where `stageFirmware` is**, for a caller that shows it: the staging region's blocks erased, the image written and
+ * the region read back, each as bytes `done` of `total`. Each stage is told once at `done` 0, as it begins, and again
+ * after every block erased, every transfer written and every read made, so the last report of a stage has `done`
+ * equal to `total`: the region's length for the erase and the read back, the image's for the write.
+ *
+ * **Never the account and never able to stop the stage**: whatever the callback throws is dropped, since between an
+ * erase and its write the region is blank, and a screen that fails there must not be what leaves it so.
+ */
+export type StagingProgress =
+  | { readonly stage: 'erasing'; readonly done: number; readonly total: number }
+  | { readonly stage: 'writing'; readonly done: number; readonly total: number }
+  | { readonly stage: 'reading-back'; readonly done: number; readonly total: number };
+
+/**
  * The internal program memory window: two pages of 64 KiB, selected by the top address byte.
  *
  * `INTERNAL_OFFSET_MAX` is the firmware's own bound on the sixteen bit offset, `0x10000` minus one
@@ -1196,8 +1210,16 @@ export class HarmonyRemote {
    * The transfers are `STAGING_TRANSFER`'s per architecture: 32 KiB on arch 14, which is not Logitech's 25200
    * nor the configuration writer's 3150 and worked, section 297; the configuration writer's 3150 on the
    * Harmony One, the size every write to it has used.
+   *
+   * **`onProgress` is told where the stage is**, `StagingProgress`, and nothing it does reaches the remote: it is
+   * called between commands, never instead of one, and whatever it throws is dropped, so a caller's screen can neither
+   * stop the stage between its erase and its write nor change what is sent.
    */
-  async stageFirmware(p: Pick<WritePermission, 'permittedUnit'>, image: Uint8Array): Promise<void> {
+  async stageFirmware(
+    p: Pick<WritePermission, 'permittedUnit'>,
+    image: Uint8Array,
+    onProgress?: (progress: StagingProgress) => void,
+  ): Promise<void> {
     const version = await this.getVersion();
     const architecture = architectureFromVersion(version);
     if (architecture === undefined) {
@@ -1221,16 +1243,53 @@ export class HarmonyRemote {
       }
       return out;
     };
+    // The caller's screen, told between commands; what it throws is dropped, since it is never what stops a stage.
+    const tell = (progress: StagingProgress): void => {
+      try {
+        onProgress?.(progress);
+      } catch {
+        // A screen that fails is not a reason to leave the region blank.
+      }
+    };
+
     const before = await neighbour();
     await this.#setUpdateStatus(UPDATE_STATUS_NONE);
+    tell({
+      stage: 'erasing',
+      done: 0,
+      total: length,
+    });
+
     for (let block = region.start; block < region.end; block += 0x10000) {
       await this.#eraseFlashUnchecked(block);
+      tell({
+        stage: 'erasing',
+        done: block + 0x10000 - region.start,
+        total: length,
+      });
     }
+
+    tell({
+      stage: 'writing',
+      done: 0,
+      total: image.length,
+    });
+
     // In 32 KiB transfers, since a write's count is sixteen bits and an image is not. The first run
     // passed the whole image and was refused building its first packet, after the erase, section 297.
     for (let at = 0; at < image.length; at += transfer) {
-      await this.#writeFlashUnchecked(region.start + at, image.subarray(at, Math.min(image.length, at + transfer)));
+
+      const end = Math.min(image.length, at + transfer);
+
+      await this.#writeFlashUnchecked(region.start + at, image.subarray(at, end));
+      tell({
+        stage: 'writing',
+        done: end,
+        total: image.length,
+      });
+
     }
+
     // The neighbours first, so that a mismatch in the region cannot hide a change beside it.
     const after = await neighbour();
     if (after.some((byte, i) => byte !== before[i])) {
@@ -1239,7 +1298,21 @@ export class HarmonyRemote {
     const expected = new Uint8Array(length).fill(0xff);
     expected.set(image, 0);
     const back = new Uint8Array(length);
-    for (let at = 0; at < length; at += 0x8000) back.set(await this.readFlash(region.start + at, 0x8000), at);
+    tell({
+      stage: 'reading-back',
+      done: 0,
+      total: length,
+    });
+
+    for (let at = 0; at < length; at += 0x8000) {
+      back.set(await this.readFlash(region.start + at, 0x8000), at);
+      tell({
+        stage: 'reading-back',
+        done: at + 0x8000,
+        total: length,
+      });
+    }
+
     const first = back.findIndex((byte, i) => byte !== expected[i]);
     if (first >= 0) {
       throw new RemoteError(

@@ -30,7 +30,10 @@ import {
   type DelaysClearer,
   type FirmwareInstaller,
   type RemoteRepairResult,
+  type RemoteRepairStep,
   type RemoteResetResult,
+  type RemoteResetStep,
+  type SyncEvent,
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
 import { FILE_700_28, PretendDevice, labFile } from './firmware-install-run.ts';
@@ -75,6 +78,14 @@ export interface ResetScenario {
   /** The build the configuration's record states; 2.5 when absent, 3.4 on a Harmony One. */
   readonly recordFirmware?: string;
   readonly commit?: boolean;
+  /**
+   * When the reset or repair is asked to stop: `before` it is called; `after-erase` inside the firmware step's stage,
+   * once its first block is erased; `in-configuration` at the configuration step's first event on the commit, before
+   * it writes; `after-configuration` once the configuration step reports it written. Absent, it is never asked.
+   */
+  readonly stop?: 'before' | 'after-erase' | 'in-configuration' | 'after-configuration';
+  /** The `onStep` given throws on every step, which must change nothing the remotes are sent. */
+  readonly stepThrows?: boolean;
 }
 
 /** What a run did, as JSON carries it. */
@@ -103,6 +114,35 @@ export interface ResetRun {
   readonly lines: readonly string[];
   /** The delays the store holds at the end. */
   readonly left: readonly SavedDelay[];
+  /**
+   * Every step `onStep` was told, in order, by name: `checking`, `firmware ` and the install's step, `configuration `
+   * and the event's kind with its phase or result, and so on. Names alone, since an outcome event carries the record.
+   */
+  readonly steps: readonly string[];
+  /** Every event the configuration step's own `onEvent` was called with, named as `steps` names them. */
+  readonly events: readonly string[];
+}
+
+/** A sync event by name, as `ResetRun.steps` carries it. */
+function eventName(event: SyncEvent): string {
+
+  if (event.kind === 'phase') return `phase ${event.phase}`;
+  if (event.kind === 'progress') return `progress ${event.phase}`;
+  if (event.kind === 'attention') return `attention ${event.attention}`;
+
+  return `outcome ${event.outcome.result}`;
+
+}
+
+/** A reset's or a repair's step by name, a reset inside a repair named as the reset's own. */
+function stepName(at: RemoteResetStep | RemoteRepairStep): string {
+
+  if (at.step === 'reset') return stepName(at.reset);
+  if (at.step === 'firmware') return `firmware ${at.install.step}`;
+  if (at.step === 'configuration') return `configuration ${eventName(at.event)}`;
+
+  return at.step;
+
 }
 
 /** A pretend settings store of a Harmony 700 on 2.8, the settings rail asserted on every write. */
@@ -188,6 +228,12 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
   const lines: string[] = [];
 
+  const steps: string[] = [];
+  const events: string[] = [];
+  const stopper = new AbortController();
+
+  if (scenario.stop === 'before') stopper.abort();
+
   // The firmware step's pretend, running 2.5 with nothing that verifies staged, so the install is the 2.8 file's.
   // A repair's pretend is in safe mode with the 2.8 staged, the copy it puts back.
   const device = new PretendDevice({
@@ -195,6 +241,9 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     ...(scenario.safeMode || (scenario.repair && !scenario.running) ? { softwareType: SOFTWARE_TYPE_SAFE_MODE } : {}),
     ...(scenario.repair ? { staged: 'image' } : {}),
   });
+
+  if (scenario.stop === 'after-erase') device.onErased = () => stopper.abort();
+
   let restarted = false;
   const open = async (): Promise<FirmwareInstaller> => {
 
@@ -251,7 +300,9 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
       },
     },
     sources: { builtAt: BUILT_AT },
-    onEvent: () => undefined,
+    onEvent: (event: SyncEvent) => {
+      events.push(eventName(event));
+    },
   };
   const firmware = {
     unit: 'h700',
@@ -267,6 +318,18 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     open: async () => store.remote,
     keepBackup: async () => undefined,
   };
+  // Every step kept by name, the stop asked where the scenario says, and a throw on every step where it asks for one.
+  const onStep = (at: RemoteResetStep | RemoteRepairStep): void => {
+
+    const name = stepName(at);
+
+    steps.push(name);
+
+    if (scenario.stop === 'in-configuration' && name.startsWith('configuration ')) stopper.abort();
+    if (scenario.stop === 'after-configuration' && name === 'configuration outcome written') stopper.abort();
+    if (scenario.stepThrows) throw new Error('the screen failed');
+
+  };
   const common = {
     document,
     sync,
@@ -274,6 +337,8 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     line: (text: string) => lines.push(text),
     commit: scenario.commit ?? true,
     wait: async () => undefined,
+    ...(scenario.stop === undefined ? {} : { stop: stopper.signal }),
+    onStep,
   };
 
   try {
@@ -324,6 +389,8 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     ...(held === undefined ? {} : { holds: held.model.name }),
     lines,
     left,
+    steps,
+    events,
   };
 
 }

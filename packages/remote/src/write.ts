@@ -48,11 +48,13 @@ export type {
 export {
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
+  FirmwareInstallStopped,
   installFirmware,
 } from './firmwareinstall.ts';
 export type {
   FirmwareInstall,
   FirmwareInstallResult,
+  FirmwareInstallStep,
   FirmwareInstallUnitLabel,
   FirmwareInstaller,
   InstalledVersion,
@@ -75,12 +77,17 @@ export type {
 // A reset: the configuration checked first, then the firmware where one is given, the configuration written and the
 // saved delays cleared, in that order.
 export { resetRemote } from './reset.ts';
-export type { RemoteReset, RemoteResetResult } from './reset.ts';
+export type {
+  RemoteReset,
+  RemoteResetResult,
+  RemoteResetStep,
+  RemoteResetStepName,
+} from './reset.ts';
 
 // A repair through the adoption record: the copy the remote keeps put back, its configuration kept where the copy is
 // the version its record states, the document written otherwise.
 export { repairRemote } from './repair.ts';
-export type { RemoteRepair, RemoteRepairResult } from './repair.ts';
+export type { RemoteRepair, RemoteRepairResult, RemoteRepairStep } from './repair.ts';
 
 // Answering a Harmony Touch's sync: the whole run, the switches it checks first, and what a caller hands it.
 export {

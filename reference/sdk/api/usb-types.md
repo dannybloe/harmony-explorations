@@ -306,6 +306,23 @@ interface SettingWrite {
 
 One record a settings write appends: a setting and its new value.
 
+### `StagingProgress`
+
+```ts
+type StagingProgress =
+  | { readonly stage: 'erasing'; readonly done: number; readonly total: number }
+  | { readonly stage: 'writing'; readonly done: number; readonly total: number }
+  | { readonly stage: 'reading-back'; readonly done: number; readonly total: number };
+```
+
+**Where `stageFirmware` is**, for a caller that shows it: the staging region's blocks erased, the image written and
+the region read back, each as bytes `done` of `total`. Each stage is told once at `done` 0, as it begins, and again
+after every block erased, every transfer written and every read made, so the last report of a stage has `done`
+equal to `total`: the region's length for the erase and the read back, the image's for the write.
+
+**Never the account and never able to stop the stage**: whatever the callback throws is dropped, since between an
+erase and its write the region is blank, and a screen that fails there must not be what leaves it so.
+
 ### `TouchAnswer`
 
 ```ts

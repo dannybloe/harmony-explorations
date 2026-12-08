@@ -22,8 +22,11 @@ interface RemoteRepair {
    * `commit` and `journal`. Its keeper's record is what says which version the remote ran.
    */
   readonly sync: RemoteReset['sync'];
-  /** The firmware step: `installFirmware`'s request without a file, `commit` and `line`, so the copy kept is put back. */
-  readonly firmware: Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line'>;
+  /**
+   * The firmware step: `installFirmware`'s request without a file, `commit`, `line`, `stop` and `onStep`, so the copy
+   * kept is put back; the repair supplies the four.
+   */
+  readonly firmware: Omit<FirmwareInstall, 'firmwareFile' | 'commit' | 'line' | 'stop' | 'onStep'>;
   /**
    * The document written where the copy is another version than the record's: the person's own, or the model's empty
    * one. Kept until the repair ends, for the reason `RemoteReset.document` gives.
@@ -37,12 +40,29 @@ interface RemoteRepair {
   readonly commit?: boolean;
   /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
   readonly wait?: (milliseconds: number) => Promise<void>;
+  /**
+   * Where the repair is, for a caller that shows it, `RemoteRepairStep`. **Never the account**, which is `line`'s and
+   * is required, and **never able to stop a repair**: whatever this throws is dropped.
+   */
+  readonly onStep?: (step: RemoteRepairStep) => void;
+  /**
+   * Ask the repair to stop. Honoured on a commit **only before anything is sent**, ending the repair `stopped as
+   * asked`:
+   *
+   * * where the configuration is kept: once the remote is held to its record, and inside the firmware step up to the
+   *   status byte and the restart, `FirmwareInstall.stop`. After those the remote installs by itself, and the rest of
+   *   the repair only reads, so there is nothing left a stop could spare;
+   * * where the document is written: as the reset honours it, `RemoteReset.stop`, which also stops between the
+   *   configuration and the saved delays, `taken` on the reset's result saying which steps ran. Never between the copy
+   *   put back and the document written after it, since firmware is put on only with a configuration written after it.
+   */
+  readonly stop?: AbortSignal;
 }
 ```
 
 What a repair is asked to do, and with what.
 
-Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall).
+Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall), [`RemoteRepairStep`](#remoterepairstep).
 
 ### `RemoteRepairResult`
 
@@ -50,9 +70,11 @@ Uses [`RemoteReset`](#remotereset), [`FirmwareInstall`](#firmwareinstall).
 interface RemoteRepairResult {
   /**
    * `dry run`, nothing sent; `repaired`, the copy put back and the configuration kept or written; `stopped`, a step
-   * ended otherwise, `message` saying which and what the remote was left as.
+   * ended otherwise, `message` saying which and what the remote was left as; `stopped as asked`, a stop asked through
+   * `RemoteRepair.stop` was honoured, `message` saying what the remote was left as. **`stopped` is never a stop that
+   * was asked for**, as on the reset.
    */
-  readonly outcome: 'dry run' | 'repaired' | 'stopped';
+  readonly outcome: 'dry run' | 'repaired' | 'stopped' | 'stopped as asked';
   /** The version of the copy the remote keeps, which a repair puts back. */
   readonly copy: string;
   /** The version the record says the remote ran. */
@@ -71,6 +93,29 @@ interface RemoteRepairResult {
 What a repair did.
 
 Uses [`FirmwareInstallResult`](#firmwareinstallresult), [`RemoteResetResult`](#remoteresetresult).
+
+### `RemoteRepairStep`
+
+```ts
+type RemoteRepairStep =
+  | { readonly step: 'checking' }
+  | { readonly step: 'firmware'; readonly install: FirmwareInstallStep }
+  | { readonly step: 'finding-again' }
+  | { readonly step: 'checking-record' }
+  | { readonly step: 'reset'; readonly reset: RemoteResetStep };
+```
+
+**Where a repair is**, for a caller that shows it, [`RemoteRepair.onStep`](#remoterepair):
+
+* `checking`: the copy's version read by the firmware step's dry run, and where the configuration is kept the remote
+  held to its record, all before anything is sent.
+* `firmware`: a step of the copy put back, as [`installFirmware`](#installfirmware) reports it, where the configuration is kept.
+* `finding-again`: the remote looked for on the cable after the restart, which moved it on the bus.
+* `checking-record`: the remote held to its record again after the copy is back, which shows the configuration kept.
+* `reset`: a step of the reset, as [`resetRemote`](#resetremote) reports it, where the copy is another version than the record's and
+  the document is written after it.
+
+Uses [`FirmwareInstallStep`](#firmwareinstallstep), [`RemoteResetStep`](#remoteresetstep).
 
 ### `repairRemote`
 
@@ -100,10 +145,16 @@ interface RemoteReset {
    * the write that stopped, whose blocks the rerun then cannot recognise.
    */
   readonly document: Recipe;
-  /** The configuration step: `syncDocument`'s request without the document, `commit` and `journal`. */
-  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal'>;
-  /** The firmware step, where one is taken: `installFirmware`'s request without `commit` and `line`. */
-  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line'>;
+  /**
+   * The configuration step: `syncDocument`'s request without the document, `commit`, `journal` and `stop`, which the
+   * reset supplies; its `onEvent` is called with every event of the step, and the reset's `onStep` with the commit's.
+   */
+  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal' | 'stop'>;
+  /**
+   * The firmware step, where one is taken: `installFirmware`'s request without `commit`, `line`, `stop` and `onStep`,
+   * which the reset supplies.
+   */
+  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
   /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
   readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
   /** The journal: every line of every step, in order, each with its step's name in front. */
@@ -112,12 +163,33 @@ interface RemoteReset {
   readonly commit?: boolean;
   /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
   readonly wait?: (milliseconds: number) => Promise<void>;
+  /**
+   * Where the reset is, for a caller that shows it, `RemoteResetStep`. **Never the account**, which is `line`'s and is
+   * required, and **never able to stop a reset**: whatever this throws is dropped, as the firmware step and the
+   * configuration step drop what their own callbacks throw.
+   */
+  readonly onStep?: (step: RemoteResetStep) => void;
+  /**
+   * Ask the reset to stop. Honoured on a commit, at these points and no other, each ending the reset `stopped as asked`
+   * with `taken` saying which steps ran:
+   *
+   * * **before anything is sent**: once the checks before the commit are made, and inside the step that would send
+   *   first, the firmware step's own stop, `FirmwareInstall.stop`, or where no firmware is given the configuration
+   *   step's own, `SyncRequest.stop`, each honoured up to its first command that changes the remote;
+   * * **after the configuration is written and before the saved delays step**, between two whole steps, the remote
+   *   then holding the new configuration whole.
+   *
+   * **Never between the firmware and the configuration after it**: firmware is put on only with a configuration
+   * written after it, so once the firmware step has sent anything the configuration step takes no stop and runs, and so
+   * does the rest of the firmware step itself. Nor inside the saved delays step, which takes none.
+   */
+  readonly stop?: AbortSignal;
 }
 ```
 
 What a reset is asked to do, and with what.
 
-Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareInstall`](#firmwareinstall), [`SavedDelaysClear`](#saveddelaysclear).
+Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareInstall`](#firmwareinstall), [`SavedDelaysClear`](#saveddelaysclear), [`RemoteResetStep`](#remoteresetstep).
 
 ### `RemoteResetResult`
 
@@ -125,9 +197,17 @@ Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareInst
 interface RemoteResetResult {
   /**
    * `dry run`, every step a dry run and nothing sent; `reset`, every step given was taken; `stopped`, a step ended
-   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as.
+   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as;
+   * `stopped as asked`, a stop asked through `RemoteReset.stop` was honoured, `taken` saying which steps ran before it
+   * and `message` what the remote was left as. **`stopped` is never a stop that was asked for**: it is a step that
+   * ended otherwise than done, which a caller reads as a problem, where `stopped as asked` is the person's own choice.
    */
-  readonly outcome: 'dry run' | 'reset' | 'stopped';
+  readonly outcome: 'dry run' | 'reset' | 'stopped' | 'stopped as asked';
+  /**
+   * On `stopped as asked`, the steps that sent something before the stop was honoured, in order: none where nothing
+   * was sent, or the configuration, after the firmware where one was given. Absent on every other outcome.
+   */
+  readonly taken?: readonly RemoteResetStepName[];
   /** The firmware step's result, where it was taken. */
   readonly firmware?: FirmwareInstallResult;
   /**
@@ -144,7 +224,41 @@ interface RemoteResetResult {
 
 What a reset did.
 
-Uses [`FirmwareInstallResult`](#firmwareinstallresult), [`SyncOutcome`](#syncoutcome), [`SavedDelaysCleared`](#saveddelayscleared).
+Uses [`RemoteResetStepName`](#remoteresetstepname), [`FirmwareInstallResult`](#firmwareinstallresult), [`SyncOutcome`](#syncoutcome), [`SavedDelaysCleared`](#saveddelayscleared).
+
+### `RemoteResetStep`
+
+```ts
+type RemoteResetStep =
+  | { readonly step: 'checking' }
+  | { readonly step: 'firmware'; readonly install: FirmwareInstallStep }
+  | { readonly step: 'finding-again' }
+  | { readonly step: 'configuration'; readonly event: SyncEvent }
+  | { readonly step: 'saved-delays' };
+```
+
+**Where a reset is**, for a caller that shows it, [`RemoteReset.onStep`](#remotereset):
+
+* `checking`: the checks before anything is sent, the firmware step's dry run where one is given and the
+  configuration step's, which read only.
+* `firmware`: a step of the firmware install on the commit, as [`installFirmware`](#installfirmware) reports it, [`FirmwareInstallStep`](#firmwareinstallstep).
+* `finding-again`: the remote looked for on the cable after the install's restart, which moved it on the bus.
+* `configuration`: an event of the configuration step's commit, as [`syncDocument`](#syncdocument) reports it, [`SyncEvent`](#syncevent), the same
+  event the step's own `onEvent` is called with.
+* `saved-delays`: the saved delays step begun, which reports no steps of its own.
+
+Uses [`FirmwareInstallStep`](#firmwareinstallstep), [`SyncEvent`](#syncevent).
+
+### `RemoteResetStepName`
+
+```ts
+type RemoteResetStepName =
+  | 'firmware'
+  | 'configuration'
+  | 'saved delays';
+```
+
+A step of a reset that sends something, by name, as [`RemoteResetResult.taken`](#remoteresetresult) lists them.
 
 ### `resetRemote`
 
@@ -2455,12 +2569,29 @@ interface FirmwareInstall {
   readonly returnWithin?: number;
   /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
   readonly wait?: (milliseconds: number) => Promise<void>;
+  /**
+   * Where the install is, for a caller that shows it, `FirmwareInstallStep`. **Never the account**, which is `line`'s
+   * and is required, and **never able to stop an install**: whatever this throws is dropped, since a screen that fails
+   * between the erase and the write must not be what leaves the staging region blank.
+   */
+  readonly onStep?: (step: FirmwareInstallStep) => void;
+  /**
+   * Ask the install to stop. **Honoured only before the first command that changes the remote**, on a commit: once
+   * every read is made and judged, and again after the backup is kept, the last moment before the stage's first erase,
+   * or for a recovery before the status byte is set and the restart sent. There the install ends with
+   * `FirmwareInstallStopped` and nothing sent that changes the remote. **Asked later it is not honoured**, and the
+   * install runs to its end: between the erase and the write the staging region is blank; between the stage and the
+   * restart the region holds the new image while the remote runs the old, and on a Harmony One that region is the copy
+   * a later repair puts back and judges against the adoption record's version, so a stop there would change what a
+   * repair does; and after the restart the remote is installing and the rest of the run only reads.
+   */
+  readonly stop?: AbortSignal;
 }
 ```
 
 What an install is asked to do, and with what.
 
-Uses [`FirmwareInstaller`](#firmwareinstaller).
+Uses [`FirmwareInstaller`](#firmwareinstaller), [`FirmwareInstallStep`](#firmwareinstallstep).
 
 ### `FirmwareInstaller`
 
@@ -2476,8 +2607,15 @@ interface FirmwareInstaller {
   readInternalMemory(subSelector: 0xfe | 0xff, offset: number, count: number): Promise<Uint8Array>;
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
-  /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
-  stageFirmware(p: { readonly permittedUnit: Uint8Array }, image: Uint8Array): Promise<void>;
+  /**
+   * `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`; `onProgress` is told the erase, the write and the
+   * read back as they go, and what it throws is dropped.
+   */
+  stageFirmware(
+    p: { readonly permittedUnit: Uint8Array },
+    image: Uint8Array,
+    onProgress?: (progress: StagingProgress) => void,
+  ): Promise<void>;
   /** `HarmonyRemote.requestFirmwareReinstall`, behind `assertReinstallAllowed`. */
   requestFirmwareReinstall(p: { readonly permittedUnit: Uint8Array }): Promise<void>;
   close(): Promise<void>;
@@ -2485,6 +2623,8 @@ interface FirmwareInstaller {
 ```
 
 What an install needs of a remote: the reads that judge it and the library's two halves of the install.
+
+Uses [`StagingProgress`](usb-types.md#stagingprogress).
 
 ### `FirmwareInstallRefusal`
 
@@ -2529,6 +2669,48 @@ What an install did.
 
 Uses [`InstalledVersion`](#installedversion).
 
+### `FirmwareInstallStep`
+
+```ts
+type FirmwareInstallStep =
+  | { readonly step: 'reading' }
+  | { readonly step: 'reading-backup'; readonly done: number; readonly total: number }
+  | { readonly step: 'keeping-backup' }
+  | { readonly step: 'erasing'; readonly done: number; readonly total: number }
+  | { readonly step: 'writing'; readonly done: number; readonly total: number }
+  | { readonly step: 'reading-back'; readonly done: number; readonly total: number }
+  | { readonly step: 'restarting' }
+  | { readonly step: 'waiting' }
+  | { readonly step: 'reading-result' };
+```
+
+**Where an install is**, for a caller that shows it, [`FirmwareInstall.onStep`](#firmwareinstall), in the order a commit that stages
+passes through them; a recovery has no backup and no stage, and a dry run ends after `reading` and, with a file,
+`reading-backup`.
+
+* `reading`: the remote's version, its identity, the image it holds staged and its status byte, before anything is
+  judged.
+* `reading-backup`: the staging region read twice for the backup, `done` of `total` bytes over both reads.
+* `keeping-backup`: the region handed to `keepBackup`, awaited before anything is erased.
+* `erasing`, `writing` and `reading-back`: the stage itself, [`HarmonyRemote.stageFirmware`](usb.md#harmonyremote), as bytes `done` of
+  `total`: the region's for the erase and the read back, the image's for the write. **From the first `erasing` on a
+  stop is not honoured.**
+* `restarting`: the status byte set to 2 and the restart sent, after which the remote installs by itself.
+* `waiting`: the remote waited for, opened again until it answers after its restart.
+* `reading-result`: the firmware read back out of the remote, to compare with the image.
+
+### `FirmwareInstallStopped`
+
+```ts
+class FirmwareInstallStopped extends FirmwareInstallRefusal {}
+```
+
+The refusal of an install that was asked to stop, [`FirmwareInstall.stop`](#firmwareinstall): thrown only before the first command that
+changes the remote, so it always means nothing was sent that changes it. A refusal like any other for a caller that
+does not ask which.
+
+Uses [`FirmwareInstallRefusal`](#firmwareinstallrefusal).
+
 ### `FirmwareInstallUnitLabel`
 
 ```ts
@@ -2563,7 +2745,8 @@ on the remote's model, and the staging region twice. Then, on a commit: the regi
 again once it answers and its version read.
 
 Refused with [`FirmwareInstallRefusal`](#firmwareinstallrefusal) before anything that changes the remote is sent; a rail's refusal comes as
-the [`RailError`](usb.md#railerror) it throws, also before anything is sent.
+the [`RailError`](usb.md#railerror) it throws, also before anything is sent; a stop honoured comes as [`FirmwareInstallStopped`](#firmwareinstallstopped), only
+before anything is sent, [`FirmwareInstall.stop`](#firmwareinstall) says where. Where the install is goes to `onStep` as it goes.
 
 Uses [`FirmwareInstall`](#firmwareinstall), [`FirmwareInstallResult`](#firmwareinstallresult).
 

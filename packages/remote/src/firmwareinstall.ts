@@ -45,7 +45,9 @@
  * * **the restart waited out and the remote read again**, by opening it anew through the caller's `open`, so the
  *   result says which firmware the remote runs afterwards and in which mode;
  * * a dry run unless `commit` is given, which opens and reads the remote and says what would be sent, and a journal,
- *   `line`, which is required, as the configuration write's is.
+ *   `line`, which is required, as the configuration write's is;
+ * * **a stop and the steps for a screen**, as the configuration write offers them: `stop`, honoured only before the
+ *   first command that changes the remote, and `onStep`, told where the install is and never able to stop it.
  *
  * **Only the application region is written.** Logitech's client also writes a package's third region, the embedded
  * configuration with the remote's status screens, at `0x020000`, before the application; the rails keep that address
@@ -62,7 +64,7 @@
  * R70 and R71; decisions 18 and 62.
  */
 import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
-import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
+import { checkFirmwareImage, type StagingProgress } from '@freeharmony-sdk/usb/internal';
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import {
   SOFTWARE_TYPE_SAFE_MODE,
@@ -117,8 +119,15 @@ export interface FirmwareInstaller {
   readInternalMemory(subSelector: 0xfe | 0xff, offset: number, count: number): Promise<Uint8Array>;
   /** The update status byte, as `HarmonyRemote.readUpdateStatus` gives it. */
   readUpdateStatus(): Promise<number>;
-  /** `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`. */
-  stageFirmware(p: { readonly permittedUnit: Uint8Array }, image: Uint8Array): Promise<void>;
+  /**
+   * `HarmonyRemote.stageFirmware`, behind `assertStagingAllowed`; `onProgress` is told the erase, the write and the
+   * read back as they go, and what it throws is dropped.
+   */
+  stageFirmware(
+    p: { readonly permittedUnit: Uint8Array },
+    image: Uint8Array,
+    onProgress?: (progress: StagingProgress) => void,
+  ): Promise<void>;
   /** `HarmonyRemote.requestFirmwareReinstall`, behind `assertReinstallAllowed`. */
   requestFirmwareReinstall(p: { readonly permittedUnit: Uint8Array }): Promise<void>;
   close(): Promise<void>;
@@ -150,7 +159,51 @@ export interface FirmwareInstall {
   readonly returnWithin?: number;
   /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
   readonly wait?: (milliseconds: number) => Promise<void>;
+  /**
+   * Where the install is, for a caller that shows it, `FirmwareInstallStep`. **Never the account**, which is `line`'s
+   * and is required, and **never able to stop an install**: whatever this throws is dropped, since a screen that fails
+   * between the erase and the write must not be what leaves the staging region blank.
+   */
+  readonly onStep?: (step: FirmwareInstallStep) => void;
+  /**
+   * Ask the install to stop. **Honoured only before the first command that changes the remote**, on a commit: once
+   * every read is made and judged, and again after the backup is kept, the last moment before the stage's first erase,
+   * or for a recovery before the status byte is set and the restart sent. There the install ends with
+   * `FirmwareInstallStopped` and nothing sent that changes the remote. **Asked later it is not honoured**, and the
+   * install runs to its end: between the erase and the write the staging region is blank; between the stage and the
+   * restart the region holds the new image while the remote runs the old, and on a Harmony One that region is the copy
+   * a later repair puts back and judges against the adoption record's version, so a stop there would change what a
+   * repair does; and after the restart the remote is installing and the rest of the run only reads.
+   */
+  readonly stop?: AbortSignal;
 }
+
+/**
+ * **Where an install is**, for a caller that shows it, `FirmwareInstall.onStep`, in the order a commit that stages
+ * passes through them; a recovery has no backup and no stage, and a dry run ends after `reading` and, with a file,
+ * `reading-backup`.
+ *
+ * * `reading`: the remote's version, its identity, the image it holds staged and its status byte, before anything is
+ *   judged.
+ * * `reading-backup`: the staging region read twice for the backup, `done` of `total` bytes over both reads.
+ * * `keeping-backup`: the region handed to `keepBackup`, awaited before anything is erased.
+ * * `erasing`, `writing` and `reading-back`: the stage itself, `HarmonyRemote.stageFirmware`, as bytes `done` of
+ *   `total`: the region's for the erase and the read back, the image's for the write. **From the first `erasing` on a
+ *   stop is not honoured.**
+ * * `restarting`: the status byte set to 2 and the restart sent, after which the remote installs by itself.
+ * * `waiting`: the remote waited for, opened again until it answers after its restart.
+ * * `reading-result`: the firmware read back out of the remote, to compare with the image.
+ */
+export type FirmwareInstallStep =
+  | { readonly step: 'reading' }
+  | { readonly step: 'reading-backup'; readonly done: number; readonly total: number }
+  | { readonly step: 'keeping-backup' }
+  | { readonly step: 'erasing'; readonly done: number; readonly total: number }
+  | { readonly step: 'writing'; readonly done: number; readonly total: number }
+  | { readonly step: 'reading-back'; readonly done: number; readonly total: number }
+  | { readonly step: 'restarting' }
+  | { readonly step: 'waiting' }
+  | { readonly step: 'reading-result' };
 
 /** A remote's version as the install reports it, before and after. */
 export interface InstalledVersion {
@@ -190,6 +243,13 @@ export interface FirmwareInstallResult {
 /** An install that stops before sending anything that changes the remote, with the reason in its message. */
 export class FirmwareInstallRefusal extends Error {}
 
+/**
+ * The refusal of an install that was asked to stop, `FirmwareInstall.stop`: thrown only before the first command that
+ * changes the remote, so it always means nothing was sent that changes it. A refusal like any other for a caller that
+ * does not ask which.
+ */
+export class FirmwareInstallStopped extends FirmwareInstallRefusal {}
+
 /** A read's size here: a `READ_FLASH` count is sixteen bits and the region is not. */
 const READ_BYTES = 0x8000;
 
@@ -206,6 +266,7 @@ async function readRegion(
   remote: FirmwareInstaller,
   start: number,
   length: number,
+  onRead?: (bytes: number) => void,
 ): Promise<Uint8Array> {
 
   const out = new Uint8Array(length);
@@ -218,6 +279,7 @@ async function readRegion(
     );
 
     out.set(window.bytes, at);
+    onRead?.(window.bytes.length);
   }
 
   return out;
@@ -263,7 +325,8 @@ function imageOf(firmwareFile: Uint8Array): UnpackedFirmware {
  * again once it answers and its version read.
  *
  * Refused with `FirmwareInstallRefusal` before anything that changes the remote is sent; a rail's refusal comes as
- * the `RailError` it throws, also before anything is sent.
+ * the `RailError` it throws, also before anything is sent; a stop honoured comes as `FirmwareInstallStopped`, only
+ * before anything is sent, `FirmwareInstall.stop` says where. Where the install is goes to `onStep` as it goes.
  */
 export async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstallResult> {
 
@@ -277,7 +340,28 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     commit = false,
     returnWithin = 120_000,
     wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds)),
+    stop,
   } = request;
+
+  /** Tell the caller where the install is; what its callback throws is dropped, `FirmwareInstall.onStep`. */
+  const step = (at: FirmwareInstallStep): void => {
+    try {
+      request.onStep?.(at);
+    } catch {
+      // A caller's screen is never what stops an install.
+    }
+  };
+
+  /**
+   * A stop honoured, at the points `FirmwareInstall.stop` names and nowhere else: each is before the first command that
+   * changes the remote, so the refusal says nothing was sent.
+   */
+  const honourStop = (): void => {
+    if (stop?.aborted !== true) return;
+
+    line('stopped as asked, before the first command that changes the remote: nothing was sent');
+    throw new FirmwareInstallStopped('stopped before anything was sent that changes the remote');
+  };
 
   if (!(FIRMWARE_INSTALL_UNITS as readonly string[]).includes(unit)) {
     throw new FirmwareInstallRefusal(
@@ -308,6 +392,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
   let expected: Uint8Array;
 
   try {
+
+    step({ step: 'reading' });
 
     const versionBlock = await remote.getVersion();
     const version = readVersion(versionBlock);
@@ -393,8 +479,36 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
       line(`judged: ${model} ${application.facts.version}, the firmware the libraries support on it`);
 
-      const region = await readRegion(remote, staging.start, stagingBytes);
-      const again = await readRegion(remote, staging.start, stagingBytes);
+      // The backup's two reads told as one count, so a screen sees one bar for both.
+      let backupRead = 0;
+      const backupBytes = 2 * stagingBytes;
+      const counted = (bytes: number): void => {
+        backupRead += bytes;
+        step({
+          step: 'reading-backup',
+          done: backupRead,
+          total: backupBytes,
+        });
+      };
+
+      step({
+        step: 'reading-backup',
+        done: 0,
+        total: backupBytes,
+      });
+
+      const region = await readRegion(
+        remote,
+        staging.start,
+        stagingBytes,
+        counted,
+      );
+      const again = await readRegion(
+        remote,
+        staging.start,
+        stagingBytes,
+        counted,
+      );
 
       if (region.some((byte, i) => byte !== again[i])) {
         throw new FirmwareInstallRefusal('two reads of the staging region differ, so neither is a backup');
@@ -411,6 +525,11 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         + 'status byte 2 and restart');
 
       if (commit) {
+
+        // Every read made and judged, and nothing sent yet: a stop asked so far is honoured before the backup is kept.
+        honourStop();
+        step({ step: 'keeping-backup' });
+
         try {
           await keepBackup!(region);
         } catch (error) {
@@ -418,8 +537,21 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         }
 
         line('backup: kept');
-        await remote.stageFirmware({ permittedUnit }, application.image);
+
+        // The last moment a stop is honoured: the stage's first command erases. `FirmwareInstall.stop` says why none
+        // is honoured after it.
+        honourStop();
+        await remote.stageFirmware(
+          { permittedUnit },
+          application.image,
+          (progress) => step({
+            step: progress.stage,
+            done: progress.done,
+            total: progress.total,
+          }),
+        );
         line(`staged: ${application.facts.version}, read back identical`);
+
       }
 
     }
@@ -434,12 +566,19 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
       };
     }
 
+    // A recovery sends nothing before this, so a stop asked so far is honoured here; after a stage it is not, since the
+    // region already holds the new image, `FirmwareInstall.stop`.
+    if (application === undefined) honourStop();
+
+    step({ step: 'restarting' });
     await remote.requestFirmwareReinstall({ permittedUnit });
     line('install: status byte 2 and the restart sent');
 
   } finally {
     await remote.close().catch(() => undefined);
   }
+
+  step({ step: 'waiting' });
 
   const after = await versionOnceBack(open, wait, returnWithin);
 
@@ -468,6 +607,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
   // The firmware read back out of the remote and compared with the image, byte for byte: the one check that shows
   // the install happened, since a version number cannot when the remote ran that version already.
+  step({ step: 'reading-result' });
+
   const read = await firmwareOnceBack(open, wait);
 
   if (typeof read === 'string') {

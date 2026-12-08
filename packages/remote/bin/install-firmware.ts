@@ -22,6 +22,10 @@
  * The unit is the one `--unit` names, compared by its identity block with the lab's `units/<label>.txt`; the list of
  * labels is the library's, `FIRMWARE_INSTALL_UNITS`. The rails, the flags and the remote's own checks are
  * `installFirmware`'s and `HarmonyRemote`'s, and nothing here relaxes one.
+ *
+ * **Ctrl-C asks the install to stop**, which the library honours only before the first command that changes the
+ * remote, `FirmwareInstall.stop`, and not after it, since the staging region is blank between its erase and its write;
+ * a second Ctrl-C ends the process at once and says what the remote may then hold.
  */
 import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,7 +37,9 @@ import { HarmonyRemote, RailError, listHarmony, openHarmony, unitIdentityFromTex
 import {
   FIRMWARE_INSTALL_UNITS,
   FirmwareInstallRefusal,
+  FirmwareInstallStopped,
   installFirmware,
+  type FirmwareInstallStep,
   type FirmwareInstaller,
 } from '../src/write.ts';
 
@@ -115,6 +121,39 @@ async function keepBackup(region: Uint8Array): Promise<void> {
 line(`install-firmware: unit ${unit}, ${filePath === undefined ? 'no file, a recovery' : `file ${filePath}`}`
   + `${commit ? ', commit' : ', dry run'}`);
 
+// The first Ctrl-C asks the install to stop, honoured before the first command that changes the remote; the second
+// ends the process.
+const stop = new AbortController();
+
+process.on('SIGINT', () => {
+
+  if (!stop.signal.aborted) {
+    line('interrupted: the install stops if nothing that changes the remote has been sent; otherwise it runs to its '
+      + 'end. Ctrl-C again to end at once');
+    stop.abort();
+    return;
+  }
+
+  line('interrupted again: if the stage had begun, the staging region may be blank or part written and the status '
+    + `byte is 0, so nothing installs; the region as found is in ${folder}`);
+  process.exit(130);
+
+});
+
+// Where the install is, printed beside the account and marked, and kept out of the journal, which is the account's
+// alone; a step is printed when it changes, so a count of bytes does not fill the screen.
+let lastStep = '';
+
+/** Print a step of the install when it differs from the last printed. */
+function onStep(at: FirmwareInstallStep): void {
+
+  if (at.step === lastStep) return;
+
+  lastStep = at.step;
+  process.stdout.write(`  [step] ${at.step}\n`);
+
+}
+
 try {
 
   const result = await installFirmware({
@@ -125,6 +164,8 @@ try {
     keepBackup,
     line,
     commit,
+    stop: stop.signal,
+    onStep,
   });
 
   line(`outcome: ${result.outcome}`);
@@ -133,6 +174,12 @@ try {
   if (result.outcome === 'not confirmed' || result.outcome === 'not back') process.exit(2);
 
 } catch (error) {
+
+  // A stop honoured is the person's own choice and sent nothing, so it is told apart from a refusal.
+  if (error instanceof FirmwareInstallStopped) {
+    line(`stopped: ${error.message}`);
+    process.exit(2);
+  }
 
   if (error instanceof FirmwareInstallRefusal || error instanceof RailError) {
     line(`refused: ${error.message}`);

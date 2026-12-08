@@ -16,6 +16,8 @@
  * * **A repair needs an adoption record, and a remote in safe mode**: a remote running its application has nothing to
  *   repair and is refused by the firmware step before anything is sent.
  * * **A dry run sends nothing** and says which way the repair would go.
+ * * **A stop asked before the repair sends nothing**, ending `stopped as asked`, on either way; **the steps a screen is
+ *   told** follow the repair, the copy's install among them, and where the document is written they are the reset's.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -175,3 +177,68 @@ test('a dry run of a repair sends nothing and says which way it would go', LAB, 
   assert.equal(write.kept, 0);
 
 });
+
+test('a stop asked before a repair sends nothing, where the configuration is kept and where the document is written',
+  LAB, () => {
+
+    const keep = withFlags({
+      repair: true,
+      recordFirmware: '2.8',
+      stop: 'before',
+    });
+
+    assert.equal(keep.outcome, 'done', keep.lines.join('\n'));
+    assert.equal(keep.repair?.outcome, 'stopped as asked');
+    assert.equal(keep.repair?.configurationKept, true);
+    assert.equal(keep.repair?.message, 'before anything was sent, so the remote is as it was');
+    assert.deepEqual(changes(keep), []);
+    assert.equal(keep.kept, 0);
+
+    const write = withFlags({
+      repair: true,
+      recordFirmware: '2.5',
+      delays: ONE_DELAY,
+      stop: 'before',
+    });
+
+    assert.equal(write.repair?.outcome, 'stopped as asked');
+    assert.equal(write.repair?.configurationKept, false);
+    assert.equal(write.repair?.reset?.outcome, 'stopped as asked');
+    assert.deepEqual(write.repair?.reset?.taken, []);
+    assert.deepEqual(changes(write), []);
+    assert.equal(write.kept, 0);
+    assert.equal(write.left.length, 1);
+
+  });
+
+test('the steps of a repair that keeps the configuration follow it: checked, the copy put back, found again and held to its record',
+  LAB, () => {
+
+    const run = withFlags({
+      repair: true,
+      recordFirmware: '2.8',
+    });
+
+    assert.equal(run.repair?.outcome, 'repaired', run.repair?.message);
+    assert.deepEqual(run.steps.filter((name, i, all) => name !== all[i - 1]), [
+      'checking',
+      'firmware reading',
+      'firmware restarting',
+      'firmware waiting',
+      'firmware reading-result',
+      'finding-again',
+      'checking-record',
+    ]);
+
+    // Where the document is written, the steps are the reset's, the copy's install among them.
+    const other = withFlags({
+      repair: true,
+      recordFirmware: '2.5',
+    });
+
+    assert.equal(other.repair?.outcome, 'repaired', other.repair?.message);
+    assert.equal(other.steps[0], 'checking');
+    assert.ok(other.steps.includes('firmware restarting'));
+    assert.equal(other.steps.at(-1), 'configuration outcome written');
+
+  });

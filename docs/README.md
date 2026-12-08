@@ -1952,6 +1952,7 @@ node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zi
                        folder in the lab's reads/ with its journal and, before any erase, the staging
                        region as found. A write path behind HARMONY_ENABLE_WRITES=1,
                        HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1; opens the device.
+                       Ctrl-C asks the install to stop, honoured before anything changes the remote.
 node packages/remote/bin/pack-lab-firmware.ts [--write]
                        fills the lab's firmware/files/ with every distinct firmware the lab holds for
                        the models the FHSDK supports, each the firmware file `packFirmware` writes:
@@ -1966,7 +1967,10 @@ node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zi
                        the staging region and settings store as found. A write path behind
                        HARMONY_ENABLE_WRITES=1, HARMONY_FIRST_WRITE=1 and HARMONY_SETTINGS_WRITE=1,
                        and with --firmware HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1;
-                       opens the device.
+                       opens the device. A bench Harmony 300 or 350, --unit h300 or h350, is reset by
+                       the configuration step alone, through the file write behind
+                       HARMONY_ENABLE_WRITES=1 and HARMONY_FILE_WRITE=1, and refuses --firmware and
+                       --repair. Ctrl-C asks the run to stop where the library honours a stop.
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.

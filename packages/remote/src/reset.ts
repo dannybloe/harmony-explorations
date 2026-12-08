@@ -45,6 +45,12 @@
  * Nothing here asserts less or reaches past them. The journal, `line`, takes every step's lines, each with the step's
  * name in front.
  *
+ * **A stop and the steps for a screen**, as the configuration write offers them. `onStep` is told where the reset is,
+ * the firmware step's own steps and the configuration step's own events passed through as they come, and nothing it
+ * throws reaches the reset. `stop` is honoured only where nothing has changed the remote yet or between whole steps,
+ * and never between the firmware and the configuration after it, which is decision 18's order; `RemoteReset.stop` says
+ * exactly where.
+ *
  * **Which remotes**: all three steps on the Harmony 600, 650, 665 and 700, the firmware and the configuration on the
  * Harmony One, which saves nothing outside its configuration, each run on a bench unit; a person's own remote through
  * its adoption record, decision 62. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
@@ -54,9 +60,11 @@
  * R70 and R71, decision 18.
  */
 import {
+  FirmwareInstallStopped,
   installFirmware,
   type FirmwareInstall,
   type FirmwareInstallResult,
+  type FirmwareInstallStep,
 } from './firmwareinstall.ts';
 import {
   clearSavedDelays,
@@ -66,6 +74,7 @@ import {
 } from './cleardelays.ts';
 import {
   syncDocument,
+  type SyncEvent,
   type SyncOutcome,
   type SyncRequest,
 } from './sync.ts';
@@ -85,10 +94,16 @@ export interface RemoteReset {
    * the write that stopped, whose blocks the rerun then cannot recognise.
    */
   readonly document: Recipe;
-  /** The configuration step: `syncDocument`'s request without the document, `commit` and `journal`. */
-  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal'>;
-  /** The firmware step, where one is taken: `installFirmware`'s request without `commit` and `line`. */
-  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line'>;
+  /**
+   * The configuration step: `syncDocument`'s request without the document, `commit`, `journal` and `stop`, which the
+   * reset supplies; its `onEvent` is called with every event of the step, and the reset's `onStep` with the commit's.
+   */
+  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal' | 'stop'>;
+  /**
+   * The firmware step, where one is taken: `installFirmware`'s request without `commit`, `line`, `stop` and `onStep`,
+   * which the reset supplies.
+   */
+  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line' | 'stop' | 'onStep'>;
   /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
   readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
   /** The journal: every line of every step, in order, each with its step's name in front. */
@@ -97,15 +112,71 @@ export interface RemoteReset {
   readonly commit?: boolean;
   /** How a wait is made, for a test that runs without the clock; `setTimeout` when absent. */
   readonly wait?: (milliseconds: number) => Promise<void>;
+  /**
+   * Where the reset is, for a caller that shows it, `RemoteResetStep`. **Never the account**, which is `line`'s and is
+   * required, and **never able to stop a reset**: whatever this throws is dropped, as the firmware step and the
+   * configuration step drop what their own callbacks throw.
+   */
+  readonly onStep?: (step: RemoteResetStep) => void;
+  /**
+   * Ask the reset to stop. Honoured on a commit, at these points and no other, each ending the reset `stopped as asked`
+   * with `taken` saying which steps ran:
+   *
+   * * **before anything is sent**: once the checks before the commit are made, and inside the step that would send
+   *   first, the firmware step's own stop, `FirmwareInstall.stop`, or where no firmware is given the configuration
+   *   step's own, `SyncRequest.stop`, each honoured up to its first command that changes the remote;
+   * * **after the configuration is written and before the saved delays step**, between two whole steps, the remote
+   *   then holding the new configuration whole.
+   *
+   * **Never between the firmware and the configuration after it**: firmware is put on only with a configuration
+   * written after it, so once the firmware step has sent anything the configuration step takes no stop and runs, and so
+   * does the rest of the firmware step itself. Nor inside the saved delays step, which takes none.
+   *
+   * @privateRemarks
+   * Decision 18 is the rule that firmware goes on only with a configuration written after it.
+   */
+  readonly stop?: AbortSignal;
 }
+
+/**
+ * **Where a reset is**, for a caller that shows it, `RemoteReset.onStep`:
+ *
+ * * `checking`: the checks before anything is sent, the firmware step's dry run where one is given and the
+ *   configuration step's, which read only.
+ * * `firmware`: a step of the firmware install on the commit, as `installFirmware` reports it, `FirmwareInstallStep`.
+ * * `finding-again`: the remote looked for on the cable after the install's restart, which moved it on the bus.
+ * * `configuration`: an event of the configuration step's commit, as `syncDocument` reports it, `SyncEvent`, the same
+ *   event the step's own `onEvent` is called with.
+ * * `saved-delays`: the saved delays step begun, which reports no steps of its own.
+ */
+export type RemoteResetStep =
+  | { readonly step: 'checking' }
+  | { readonly step: 'firmware'; readonly install: FirmwareInstallStep }
+  | { readonly step: 'finding-again' }
+  | { readonly step: 'configuration'; readonly event: SyncEvent }
+  | { readonly step: 'saved-delays' };
+
+/** A step of a reset that sends something, by name, as `RemoteResetResult.taken` lists them. */
+export type RemoteResetStepName =
+  | 'firmware'
+  | 'configuration'
+  | 'saved delays';
 
 /** What a reset did. */
 export interface RemoteResetResult {
   /**
    * `dry run`, every step a dry run and nothing sent; `reset`, every step given was taken; `stopped`, a step ended
-   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as.
+   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as;
+   * `stopped as asked`, a stop asked through `RemoteReset.stop` was honoured, `taken` saying which steps ran before it
+   * and `message` what the remote was left as. **`stopped` is never a stop that was asked for**: it is a step that
+   * ended otherwise than done, which a caller reads as a problem, where `stopped as asked` is the person's own choice.
    */
-  readonly outcome: 'dry run' | 'reset' | 'stopped';
+  readonly outcome: 'dry run' | 'reset' | 'stopped' | 'stopped as asked';
+  /**
+   * On `stopped as asked`, the steps that sent something before the stop was honoured, in order: none where nothing
+   * was sent, or the configuration, after the firmware where one was given. Absent on every other outcome.
+   */
+  readonly taken?: readonly RemoteResetStepName[];
   /** The firmware step's result, where it was taken. */
   readonly firmware?: FirmwareInstallResult;
   /**
@@ -412,15 +483,53 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     line,
     commit = false,
     wait = (milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds)),
+    stop,
   } = request;
 
-  let { sync } = request;
+  // The configuration step takes the reset's stop and no other, and only where the reset gives it one: a stop of its
+  // own, which the type leaves out and a caller could still hand in, is taken off here, since a configuration step
+  // stopped after the firmware went on would leave the firmware without the configuration decision 18 asks for.
+  const given: RemoteReset['sync'] & { readonly stop?: AbortSignal } = request.sync;
+  const { stop: _itsOwnStop, ...configurationStep } = given;
+  let sync: RemoteReset['sync'] = configurationStep;
+
+  /** Whether a stop has been asked, read afresh each time, since it can be asked at any moment. */
+  const asked = (): boolean => stop?.aborted === true;
+
+  /** Tell the caller where the reset is; what its callback throws is dropped, `RemoteReset.onStep`. */
+  const step = (at: RemoteResetStep): void => {
+    try {
+      request.onStep?.(at);
+    } catch {
+      // A caller's screen is never what stops a reset.
+    }
+  };
+
+  /** The outcome of a stop honoured, with the steps taken before it and what the remote was left as. */
+  const stoppedAsAsked = (
+    taken: readonly RemoteResetStepName[],
+    message: string,
+    results: Pick<RemoteResetResult, 'firmware' | 'configuration'>,
+  ): RemoteResetResult => {
+
+    line(`reset: stopped as asked, ${message}`);
+
+    return {
+      outcome: 'stopped as asked',
+      taken,
+      ...results,
+      message,
+    };
+
+  };
 
   if (firmware !== undefined && savedDelays !== undefined && firmware.unit !== savedDelays.unit) {
     throw new RangeError(`the firmware step names ${firmware.unit} and the saved delays step ${savedDelays.unit}`);
   }
 
-  const journal = (step: string) => (text: string) => line(`${step}: ${text}`);
+  const journal = (name: string) => (text: string) => line(`${name}: ${text}`);
+
+  step({ step: 'checking' });
 
   // Where a firmware is given, its own dry run first, which reads only: it says whether the remote is in safe mode,
   // where the configuration write cannot be asked.
@@ -485,15 +594,49 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   }
 
+  // Every check made and nothing sent: a stop asked so far is honoured here, the remote as it was.
+  if (asked()) {
+    return stoppedAsAsked(
+      [],
+      'before anything was sent, so the remote is as it was',
+      {
+        configuration: ready,
+        ...(firmwareRun === undefined ? {} : { firmware: firmwareRun }),
+      },
+    );
+  }
+
   let installed: FirmwareInstallResult | undefined;
 
   if (firmware !== undefined) {
 
-    installed = await installFirmware({
-      ...firmware,
-      commit: true,
-      line: journal('firmware'),
-    });
+    // The firmware step takes the stop, honoured up to its first command that changes the remote; once it has sent
+    // one, nothing of the reset takes a stop until the configuration is written.
+    try {
+      installed = await installFirmware({
+        ...firmware,
+        commit: true,
+        line: journal('firmware'),
+        ...(stop === undefined ? {} : { stop }),
+        onStep: (install) => step({
+          step: 'firmware',
+          install,
+        }),
+      });
+    } catch (error) {
+
+      if (!(error instanceof FirmwareInstallStopped)) throw error;
+
+      return stoppedAsAsked(
+        [],
+        'before anything was sent, so the remote is as it was',
+        {
+          configuration: ready,
+          ...(firmwareRun === undefined ? {} : { firmware: firmwareRun }),
+        },
+      );
+
+    }
 
     // Back, and running the firmware it was given, or the configuration would go to firmware it was not meant for.
     const after = installed.after;
@@ -511,6 +654,8 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     sync = syncOnFirmware(sync, after.firmware);
 
     // The restart moved the remote on the bus, so the one on the cable is found again before it is written.
+    step({ step: 'finding-again' });
+
     const again = await syncFoundAgain(sync, wait);
 
     if (typeof again === 'string') {
@@ -526,12 +671,31 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   }
 
+  // The configuration step takes the stop only where no firmware went on before it, decision 18; its events go to its
+  // own `onEvent` as always and to the reset's `onStep` beside it, one event each, never a second account of them.
   const written = await syncDocument({
     ...sync,
     document,
     commit: true,
     journal: journal('configuration'),
+    ...(installed !== undefined || stop === undefined ? {} : { stop }),
+    onEvent: (event) => {
+      step({
+        step: 'configuration',
+        event,
+      });
+      sync.onEvent(event);
+    },
   });
+
+  // A sync stopped as asked has sent nothing, and it could take the stop only with no firmware before it.
+  if (written.result === 'stopped' && installed === undefined) {
+    return stoppedAsAsked(
+      [],
+      'before the configuration was written, so the remote is as it was',
+      { configuration: written },
+    );
+  }
 
   if (!CONFIGURATION_DONE.includes(written.result)) {
     return {
@@ -544,8 +708,23 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
     };
   }
 
+  // Between two whole steps: the configuration is written whole, and the saved delays step has sent nothing yet.
+  if (savedDelays !== undefined && asked()) {
+    return stoppedAsAsked(
+      installed === undefined ? ['configuration'] : ['firmware', 'configuration'],
+      'after the configuration was written and before the saved delays were cleared; running the reset again clears '
+        + 'them',
+      {
+        configuration: written,
+        ...(installed === undefined ? {} : { firmware: installed }),
+      },
+    );
+  }
+
   // A configuration written ends with the remote's restart, so the store is opened once the remote is back.
   let cleared: SavedDelaysCleared | undefined;
+
+  if (savedDelays !== undefined) step({ step: 'saved-delays' });
 
   // Past the configuration nothing is thrown: a caller that lost the configuration's outcome would lose its record,
   // which says what the remote now holds. So the step's refusal or failure is an outcome, the record kept with it.
