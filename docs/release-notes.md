@@ -156,7 +156,7 @@ Not there yet: 32. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode and the bootloader are not checked on a 600; firmwareState sets its version against the 0.3 Logitech's list names, which no image of Logitech's read here holds.*
-* **R70** Install Logitech's own unmodified firmware from a file the person has, since Logitech's update service serves none for these models; the 600, 650 and 700 only, by decision 18. *Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.*
 * **R71** Bring a stuck remote back. *The reinstall request was never sent to a 600, and its safe mode is not checked.*
 
 ### Logitech's service
@@ -238,7 +238,7 @@ Not there yet: 36. Not known to be possible: 2.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4, but safe mode was never entered on a 650.*
-* **R70** Install Logitech's own unmodified firmware from a file the person has, since Logitech's update service serves none for these models; the 600, 650 and 700 only, by decision 18. *The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.*
 * **R71** Bring a stuck remote back. *No recovery has been tried on a 650, and it has no staged application to reinstall.*
 
 ### Logitech's service
@@ -323,7 +323,7 @@ Not there yet: 43. Not known to be possible: 4.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; safe mode was never entered on a 665.*
-* **R70** Install Logitech's own unmodified firmware from a file the person has, since Logitech's update service serves none for these models; the 600, 650 and 700 only, by decision 18. *Decision 18 allows staging Logitech's own image on a remote of this architecture, but no package of Logitech's for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 allows staging Logitech's own image on a remote of this architecture, but no package of Logitech's for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.*
 * **R71** Bring a stuck remote back. *No recovery has been tried on a 665, and its flash holds no staged application to reinstall.*
 
 ### Logitech's service

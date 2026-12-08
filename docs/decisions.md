@@ -633,8 +633,9 @@ remote and 2 in the second, which is what section 117 measured as a generator er
     of record that holds decisions, and this is one.*
 
 
-18. <a id="d18"></a>**Logitech's own firmware may be staged on an arch 14 remote for it to install, and on nothing
-   else.** *Taken by Danny on 29 September 2026, prompted by sections 295 and 297.* It is the one
+18. <a id="d18"></a>**Logitech's own unmodified firmware may be put back on every supported model whose install route is
+   read, and never without the configuration being written after it.** *Taken by Danny on 29 September 2026,
+   prompted by sections 295 and 297, for arch 14 alone; widened on 8 December 2026, below.* It is the one
    exception to "firmware is never written", and it is narrow on purpose: an image Logitech built,
    unmodified and verifying, written into the external flash region an arch 14 remote installs an
    application from, `0x000000` to `0x020000`, for the remote's own safe mode image to copy in. Nothing
@@ -657,6 +658,35 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    checksum whose seed and algorithm are public does not show where an image came from. **The rail
    admits any arch 14 unit**, the 600 and the 650 on safe mode status byte handlers nobody has read,
    which is section 295's width carried over and not a reading.
+
+   **Widened on 8 December 2026.** *It said "on an arch 14 remote for it to install, and on nothing
+   else"<!--superseded-->, and a firmware install was built for three models on that wording without the limit being
+   questioned, the 665 on the same platform left out.* Every model FreeHarmony supports is to get what its hardware
+   allows, so the limit is now the install route rather than the platform:
+
+   * **Which firmware.** Logitech's own, unmodified, verifying by its own checksum: dumped off a remote, taken from
+     the copy a remote keeps of what it installs, or cut out of a package of Logitech's. Logitech's packages and
+     update service are not needed: the firmware the libraries support is the list of what they were built and
+     tested against, each by its fingerprint, and the files themselves stay outside both repositories, on the
+     person's machine or in a public archive the person chose.
+   * **Which models.** Every supported model once its install route is read and demonstrated on a bench unit; the
+     600, 650, 665 and 700 first, whose route is the one above, then the One, 300, 350 and Touch as theirs are read.
+     Adding a model is still one list per path: a model's install is its own rail entry, never a side effect of
+     another model's.
+   * **One version per model.** Each model has one firmware version the libraries fully support, its writes, its
+     learning, its settings, its install, repair and reset tested on a unit running it: the 700's 2.8, the 650's 0.4,
+     and the only version held for the others. Any other version is only read, backed up, dumped and left, so the
+     code carries no branch per version beyond what leaving it needs.
+   * **Never firmware alone.** A remote's configuration may not fit another firmware, so an install is always
+     followed by a configuration written: the person's own, read in before, or the model's reset recipe, an empty
+     configuration the libraries keep per model. That, with the remote's saved settings cleared where it keeps any,
+     is this project's reset. A repair, the remote putting back its own stored copy, keeps its configuration,
+     since the version is the one that configuration ran on.
+
+   What still holds unchanged: nothing writes the processor's flash or modifies an image, and generating
+   configuration files remains the route to everything. Whether a version the libraries have never seen may be
+   installed over while it runs, on the strength of finding the install's handlers in its own dump, is a decision
+   of its own and not taken here.
 
 19. <a id="d19"></a>**The letters our configurations draw come from Oxanium.** *Taken by the project owner on 10 October
    2026, closing the first half of `todo-compile-650.md` 8.2.* A Logitech configuration's fonts hold only

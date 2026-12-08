@@ -1225,7 +1225,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 
-### R70 Install Logitech's own unmodified firmware from a file the person has, since Logitech's update service serves none for these models; the 600, 650 and 700 only, by decision 18.
+### R70 Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18.
 
 * **Harmony One**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
 * **Harmony 600**, open, waiting on the remote itself: Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.
