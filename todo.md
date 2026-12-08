@@ -370,7 +370,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.7.5 A bench run on the 700: 2.8 to 2.5 by the bench script, back to 2.8 by `installFirmware` with the processor read back byte for byte, the configuration written after
   - [ ] 12.7.6 The One, 300, 350 and Touch, once 12.6 says how
     - [x] 12.7.6.1 The One, decision 62: the rail admits the stored copy's place, `0x3D0000` to `0x3F0000`, and the status byte at 2 alone; `installFirmware` and `readStoredFirmware` name it
-    - [ ] 12.7.6.2 The One on the bench: the spare's own 3.4 put back through it
+    - [x] 12.7.6.2 The One on the bench: the spare's own 3.4 put back through it; installed over its stored copy from the application and read back out of external flash byte for byte, the configuration held to its record after (`packages/bench/test/harmony-one/one-install-runs.test.ts`)
     - [ ] 12.7.6.3 The 300 and 350: the firmware file written to the remote, a step of its own
     - [ ] 12.7.6.4 The Touch: no Touch firmware is supported yet
   - [x] 12.7.7 Decided, decision 62: a version not on the list goes through safe mode, entered by hand; finding the handlers by a pattern is not built. It said: A remote running a version not on the list: the install's start and restart admitted when the SDK finds their handlers in the remote's own dump, by a pattern held to every version we hold and shown to say no on altered copies (the 600's and 650's 0.2 read for it); repair mode only as the last resort; needs a decision, since it changes what the rail admits
@@ -382,9 +382,9 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.9.5 A reset stopped mid write reruns with the same document, kept by `reset-remote.ts` beside its journal and named in its stop line, and `RemoteReset.document` saying an application keeps it: the empty document `recipe.create` makes takes a new random id each time and the id is built into the configuration, so a rerun built other bytes and the resume refused the blocks the stopped run had written (the bench 700); keep the document a reset writes, or give the reset's empty document an id that does not change
   - [x] 12.9.3 The One, 300 and 350: nothing a person sets is kept outside the configuration (the One's panel sensitivity lives in the panel itself, the 300 and 350's store is written by nothing a person does), so their reset is the configuration step alone, tried on a pretend One
   - [x] 12.9.4 The Touch: its own settings screens write the Settings document, which a sync carries as the remote holds it, so a reset putting them back to defaults needs a Settings of defaults composed; nothing to compose: a build writes every row the document does not state at Logitech's default, so the empty document is that Settings (`packages/config/test/recipe/toolkitsettings.test.ts`), and the premise that a sync carries the remote's is from before the build wrote Settings of its own
-- [ ] 12.10 Repair: the remote's own stored copy put back where 12.6 says it has one, its version read first, so an application can choose repair or reset (R71)
+- [x] 12.10 Repair: the remote's own stored copy put back where 12.6 says it has one, its version read first, so an application can choose repair or reset (R71)
   - [x] 12.10.1 The 600, 650, 665 and 700: `readStoredFirmware` reads the staged copy and its version, none on a 650 or 665 as they come, and `installFirmware` without a file has safe mode put it back
-  - [ ] 12.10.2 The One, 300, 350 and Touch: `readStoredFirmware` reads the One's copy; putting it back waits on 12.7.6, and the 300 and 350 keep none that can be read
+  - [x] 12.10.2 The One, 300, 350 and Touch: `readStoredFirmware` reads the One's copy, and a repair through the spare's record from safe mode put it back, the configuration kept (`one-install-runs.test.ts`); the 300 and 350 keep none that can be read, and the Touch none at all
 - [x] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first; `adoptionAnswer` gives `supportedFirmware`, `runsSupportedFirmware` and `installFirst`
 - [ ] 12.12 A user's own remote, through the adoption record, decision 62: firmware, repair and reset on a model and build a bench run of that path passed on
   - [x] 12.12.1 A repair keeps the configuration where the stored copy's version is the record's, and writes one otherwise; `repairRemote`, tested against pretend remotes, not yet run on a unit
@@ -395,7 +395,12 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [ ] 12.15 Firmware on archive.org, every firmware file of the lab uploaded as an item named after the file
   - [x] 12.15.1 A known firmware fetched from archive.org on the application's say, off by default: the item named after the file, so its address follows from the list of known firmware; a cache folder the application names looked in first; every download checked against the list by its fingerprint, so a changed file is refused; nothing of the person or the remote sent
   - [ ] 12.15.2 For research only: archive.org searched for firmware files of versions not on the list, listed and never installed
-- [ ] 12.16 The one fully supported version of the 650 (0.4) and the 700 (2.8) tested on the bench unit running it: configuration write on the fast route, learning, saved settings, dump, install, repair and reset; the 650 moved from 0.2 to 0.4 first; the other versions we hold (the 650's 0.2, the 700's 2.5) only read, backed up, dumped and left
+- [ ] 12.16 The one fully supported version of each model tested on the bench unit running it: configuration write on the fast route, learning, saved settings, dump, install, repair and reset; the 650 moved from 0.2 to 0.4 first; the other versions we hold (the 650's 0.2, the 700's 2.5) only read, backed up, dumped and left
+  - [x] 12.16.1 The 650 on 0.4 and the 700 on 2.8: every step run, the 650's learn and saved delays and the 700's dump and repair through its record last (`install-650-runs.test.ts`, `install-700-runs.test.ts`)
+  - [ ] 12.16.2 The 665 on 0.5: dump, install of its own file from the application (which also gives it a staged copy, none as it comes), repair from safe mode through its record, reset
+  - [ ] 12.16.3 The 600 on 0.2: install, repair from safe mode through its record, reset; its dump has run (12.4.3)
+  - [ ] 12.16.4 The spare Harmony One on 3.4: reset, the 3.4 installed and the empty document written through its record
+  - [ ] 12.16.5 The 300: the empty configuration written, R61, once the write is checked ready; the 300 and 350's reset as one step waits on `resetRemote` serving their family
 
 ## 13. Logitech's service
 

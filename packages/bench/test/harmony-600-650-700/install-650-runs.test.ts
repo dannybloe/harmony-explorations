@@ -41,6 +41,11 @@
  *    is the model's empty one**, R61, kept beside the journal: a Harmony 650's, with no device and no activity, and the
  *    unit's screen showed the empty configuration afterwards, seen at the bench.
  *
+ * 8. **On 0.4 the unit learned a code and held no saved delay**, R54: three sessions, the first frame of press 1 33 flashes
+ *    and pauses long and those of presses 2 and 3 35, counted here from the sessions filed beside the run, so the
+ *    verdict that the last two agreed is checked against the captures rather than taken from the journal; the code
+ *    kept is press 2's; and the store read before it holding no delay.
+ *
  * **What would have falsified it**: an embedded configuration that differs from the package's, a read back of another
  * version or length, an outcome other than `installed`, or a configuration run not on 0.4 or not written.
  *
@@ -194,5 +199,46 @@ test('a reset ran whole on the Harmony 650 from safe mode: held to its record, t
     );
     assert.ok(lines.findIndex((line) => line.startsWith('firmware: after: the firmware read back')) < lines.indexOf(written));
     assert.ok(lines.indexOf(written) < lines.indexOf('saved delays: saved: no delay; nothing to clear'));
+
+  });
+
+test('on 0.4 the Harmony 650 learned a code and held no saved delay',
+  lab.skipUnless('h650_learn_04_run', 'h650_learn_04_journal', 'h650_settings_04_read'), () => {
+
+    proves(54, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-learn-and-the-saved-delays-on-04-8-december-2026']);
+
+    const run = JSON.parse(new TextDecoder().decode(lab.require_('h650_learn_04_run')));
+    const lines = text('h650_learn_04_journal').split('\n');
+
+    // The run was on 0.4, its last two presses agreed and the second of them was kept.
+    assert.equal(run.unit, 'h650');
+    assert.equal(run.firmware, '0.4');
+    assert.equal(run.result, 'agreed');
+    assert.deepEqual(run.agreed, [2, 3]);
+    assert.equal(run.kept, 2);
+    assert.ok(lines.includes('firmware 0.4, skin 72'));
+    assert.ok(lines.includes('the unit on the cable is the recorded h650'));
+
+    // Agreement judged independently of the journal's verdict: the kept capture's first frame against press 3's, read
+    // from the sessions filed beside the run.
+    const firstFrame = (session: number): number[] => {
+
+      const filed = JSON.parse(new TextDecoder().decode(beside('h650_learn_04_run', `20261208T191145Z-h650-learn-${session}.json`)));
+      const durations: number[] = filed.capture.durations;
+      const gap = durations.findIndex((us, i) => i % 2 === 1 && us > 20000);
+
+      return durations.slice(0, gap);
+
+    };
+    assert.equal(firstFrame(1).length, 33);
+    assert.equal(firstFrame(2).length, 35);
+    assert.equal(firstFrame(3).length, 35);
+    assert.deepEqual(run.capture.durations, JSON.parse(new TextDecoder().decode(
+      beside('h650_learn_04_run', '20261208T191145Z-h650-learn-2.json'),
+    )).capture.durations);
+
+    const settings = text('h650_settings_04_read').split('\n');
+    assert.ok(settings.includes('firmware 0.4: 8 slots a table, from 0x00 and 0x20'));
+    assert.ok(settings.includes('no saved delays'));
 
   });

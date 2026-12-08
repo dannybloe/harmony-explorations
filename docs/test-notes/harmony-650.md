@@ -1321,3 +1321,18 @@ held while the batteries went in, since 0.4's own install request is not read.
 
 **The unit holds 0.4, staged and running, and the empty configuration, its record current.** Held by
 `install-650-runs.test.ts`; the journal is the lab's `work/h650-install-run/reset-journal.txt`.
+
+## A learn and the saved delays on 0.4, 8 December 2026
+
+On 0.4, the version the libraries support on a Harmony 650:
+
+* **The saved delays**, `read-settings.ts --product 0xc122`, read only: 65 settings read, no saved delay, so there was
+  nothing to clear. The output is kept as the lab's `work/h650-learn-04/settings-read.txt`.
+* **A learn**, `learn-code.ts --unit h650 --commit` with `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1`, one key of another
+  remote pressed close to the learning eye: three sessions, each heard, the first frame of press 1 holding 33 flashes
+  and pauses and those of presses 2 and 3 35, so press 1 agreed with neither and presses 2 and 3 agreed; the code of
+  press 2 kept. The carrier 57 kHz. The run, its sessions and the journal are the lab's `work/h650-learn-04/`.
+
+With these every step of the support on 0.4 has run on this unit: a configuration written on the fast route, a learn,
+the saved delays, the dump, the install, the repair and the reset. Held by
+`packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`.

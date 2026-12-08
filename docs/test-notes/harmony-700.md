@@ -407,3 +407,20 @@ The screen showed the empty configuration afterwards, seen at the bench.
 **The unit holds 2.8 and the empty configuration, its record current.** Held by
 `packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`; the journal is the lab's
 `work/h700-install-run/reset-journal.txt`.
+
+## The firmware dumped and a repair from safe mode, 8 December 2026
+
+* **The dump**, `read-firmware.ts --label h700-dump-28`, read only: 76672 bytes, version 2.8 by its header and by the
+  remote, the checksum verifying, filed as the lab's `work/h700-install-run/dump-28.bin`; the firmware file it would
+  have kept is the supported `harmony-700-2.8-ae341df2.zip` already in the lab, so the dump is Logitech's 2.8.
+* **The repair**, through the adoption record: the unit put in safe mode by hand, Play held while the batteries went
+  in, listed by `make remotes` as Harmony Remote 4-2.3.0, the safe mode image's own version. A dry run of
+  `reset-remote.ts --unit h700 --repair` read the staged copy as 2.8, verifying, the version the record says the remote
+  ran, and held the remote to its record; the commit set the status byte 2 and restarted, the remote came back in its
+  application on 2.8, **the firmware read back out of the processor 2.8, 76672 bytes, byte for byte**, and it was held
+  to its record again: outcome `repaired`, configuration kept, nothing written to the configuration region and the
+  record not replaced.
+
+**The unit holds 2.8 and the empty configuration, its record current**, as before. Held by
+`packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`; the journal is the lab's
+`work/h700-install-run/repair-journal.txt`.

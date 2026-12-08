@@ -693,3 +693,29 @@ A dry run through the adoption record, `write-config.ts --document ../lab/work/h
 the configuration's header and wrote nothing. **The battery answered 3899 mV, judged fine**: low at or below 3674 mV by
 the curve the configuration holds, cut off below 3400 mV on 3.4; the multimeter had shown 3.99 V before, when the read answered 3951; no meter was put on the cells at this run. The journal is beside the document, the
 lab's `one_spare_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-650-700/battery-runs.test.ts`. Nothing changed on the remote.
+
+## Firmware 3.4 installed over the stored copy, 8 December 2026
+
+The spare's application installed from Logitech's 3.4 package, `harmony-one-3.4-812350ea.zip`, through the route of
+decision 62: `install-firmware.ts --unit one_spare --file harmony-one-3.4-812350ea.zip --commit`, from the application
+on 3.4. The stored copy at external `0x3D0000` held a 3.4 that verifies; the run read that region twice, identical, and
+kept it beside the journal, wrote the status byte 0, erased the region, wrote the 60050 bytes in 3150 byte transfers,
+read them back identical, and set the status byte 2 and restarted. The remote came back in its application on 3.4, and
+**the firmware read back out of the processor was 3.4, 60050 bytes, the image byte for byte**, outcome `installed`.
+`check-record.ts --adopted one_spare` afterwards answered that the remote holds what its record says, so the
+configuration came through the install untouched. The journal and the region as found are the lab's
+`work/one-install-run/`, `one_spare_install_journal`.
+
+## A repair from safe mode through the record, 8 December 2026
+
+The spare put in safe mode by hand; `make remotes` listed it as Harmony Remote 4-3.4.0. A dry run of
+`reset-remote.ts --unit one_spare --repair` read the copy the remote keeps as 3.4, the version its record says it ran,
+and held the remote to its record, so the configuration was to be kept; the commit ran the same checks, set the status
+byte 2 and restarted, and the remote came back in its application on 3.4, **the firmware read back out of the processor
+3.4, 60050 bytes, byte for byte**, then found again and held to its record once more: outcome `repaired`, configuration
+kept. Nothing was written to the configuration region and the record was not replaced. A first dry run before it got
+no answer to its first command, the usual first report after a start, and a second answered. The journal and the
+document named are the lab's `work/one-install-run/`, `one_spare_repair_journal`.
+
+**Settled on this unit**: R70 and R71 on the Harmony One, held by
+`packages/bench/test/harmony-one/one-install-runs.test.ts`. The spare holds the configuration it held before both runs.

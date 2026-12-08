@@ -958,6 +958,12 @@ export const PROOFS: readonly Proof[] = [
   },
   {
     requirement: 54, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
+    title: "on 0.4 the Harmony 650 learned a code and held no saved delay",
+    bench: ["docs/test-notes/harmony-650.md#a-learn-and-the-saved-delays-on-04-8-december-2026"],
+  },
+  {
+    requirement: 54, models: ["harmony-650"],
     test: "packages/bench/test/harmony-600-650-700/learn-runs.test.ts",
     title: "the control: the kept captures of one key agree, and of two keys differ, the KPN's Mute and Channel Up among them",
     bench: ["docs/test-notes/harmony-650.md#learning-a-code-from-two-presses-that-agree-three-learns-1-december-2026", "docs/test-notes/harmony-650.md#three-learns-as-learn-steps-of-a-bench-test-1-december-2026", "docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026"],
@@ -1545,6 +1551,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-700.md#firmware-installed-from-a-file-8-december-2026"],
   },
   {
+    requirement: 70, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-install-runs.test.ts",
+    title: "the spare Harmony One's 3.4 went over its stored copy and was installed, read back out of the processor byte for byte",
+    bench: ["docs/test-notes/harmony-one.md#firmware-34-installed-over-the-stored-copy-8-december-2026"],
+  },
+  {
     requirement: 70, models: ["harmony-700"],
     test: "packages/usb/test/write/firmware.test.ts",
     title: "after staging and installing 2.8, the application is the 2.8 image and nothing else in internal flash or the staging region changed",
@@ -1555,6 +1567,18 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/install-650-runs.test.ts",
     title: "a repair had safe mode put the staged 0.4 back on the Harmony 650, read back byte for byte",
     bench: ["docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026"],
+  },
+  {
+    requirement: 71, models: ["harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/install-700-runs.test.ts",
+    title: "a repair through the record had the Harmony 700's safe mode put its staged 2.8 back, held to its record before and after, the configuration kept",
+    bench: ["docs/test-notes/harmony-700.md#the-firmware-dumped-and-a-repair-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 71, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-install-runs.test.ts",
+    title: "a repair had the spare Harmony One's safe mode put its stored 3.4 back, held to its record before and after, the configuration kept",
+    bench: ["docs/test-notes/harmony-one.md#a-repair-from-safe-mode-through-the-record-8-december-2026"],
   },
   {
     requirement: 71, models: ["harmony-touch"],

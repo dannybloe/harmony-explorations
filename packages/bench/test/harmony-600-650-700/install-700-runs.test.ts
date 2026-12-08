@@ -31,13 +31,19 @@
  *    its own run in the test notes. Two runs before it stopped and are the reason for two changes to `resetRemote`,
  *    the remote found again at its new path after the install and the store opened once the remote is back from the
  *    configuration's restart; the run that counts is the third.
+ * 6. **The 2.8 dumped off the unit is Logitech's**: `read-firmware.ts`, read only, its bytes the image cut from the
+ *    lab's 2.8 file byte for byte.
+ * 7. **A repair through the record from safe mode**, R71, `reset-remote.ts --repair`, `repairRemote`: the unit put in
+ *    safe mode by hand, the staged copy read as 2.8 and verifying, the version the record states, so the configuration
+ *    was kept; the remote held to its record before the install and again after it, nothing staged by the host and no
+ *    document written, and the firmware read back out of the processor 2.8 at the image's length, byte for byte.
  *
  * **What would have falsified it**: a second leg starting from anything but the 2.5 image, a read back of another
  * version or length, or an outcome other than `installed`; a configuration run that was a dry run or not on the
  * adopted unit.
  *
- * **What this does not show**: an install on the 600, 650 or 665, whose runs are their own; an install through safe
- * mode on this unit, since both legs ran from the application; and anything about the 2.5 build beyond that it
+ * **What this does not show**: an install on the 600, 650 or 665, whose runs are their own; an install of a file
+ * through safe mode on this unit, since both legs ran from the application and the repair installed the staged copy; and anything about the 2.5 build beyond that it
  * starts. **Which architectures**: 14, the Harmony 700 alone, one unit and one run.
  *
  * **Sources checked first**: the unit's test notes, `reference/architectures/harmony-600-650-700/firmware.md`
@@ -146,5 +152,47 @@ test('a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty documen
       lines.indexOf('configuration: sync: written, the remote new-configuration')
         < lines.indexOf('saved delays: saved: no delay; nothing to clear'),
     );
+
+  });
+
+test('the 2.8 dumped off the Harmony 700 is Logitech\'s byte for byte', lab.skipUnless('h700_dump_28'), () => {
+
+  const dumped = lab.require_('h700_dump_28');
+  const the28 = image('harmony-700-2.8-ae341df2');
+
+  assert.equal(dumped.length, the28.length);
+  assert.ok(dumped.every((byte, i) => byte === the28[i]));
+
+});
+
+test('a repair through the record had the Harmony 700\'s safe mode put its staged 2.8 back, held to its record before and after, the configuration kept',
+  lab.skipUnless('h700_repair_journal'), () => {
+
+    proves(71, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-firmware-dumped-and-a-repair-from-safe-mode-8-december-2026']);
+
+    const lines = linesOf('h700_repair_journal');
+    const holds = 'configuration: holds: the remote holds what its record says';
+    const readBack = `firmware: after: the firmware read back is 2.8, ${image('harmony-700-2.8-ae341df2').length} bytes, the image installed byte for byte`;
+
+    assert.match(lines[0]!, /^reset-remote: unit h700, the empty document, a repair from the copy the remote keeps, commit$/);
+    assert.ok(lines.includes('firmware: remote: firmware 2.3, safe mode, architecture 14, skin 66'));
+    assert.ok(lines.includes('firmware: staged: application 2.8, 76672 bytes, verifies'));
+    assert.ok(lines.includes(
+      'repair: the copy the remote keeps is 2.8, the version its record says it ran, so its configuration is kept',
+    ));
+    assert.ok(!lines.some((line) => line.startsWith('firmware: staged: 2.8, read back identical')), 'nothing staged by the host');
+    assert.ok(!lines.some((line) => line.startsWith('configuration: sync: written')), 'no document written');
+    assert.ok(lines.includes('firmware: after: firmware 2.8, software type 0, skin 66'));
+    assert.ok(lines.includes(readBack));
+    assert.equal(
+      lines.filter((line) => line.startsWith('outcome:')).at(-1),
+      'outcome: repaired, the copy 2.8, the record 2.8, configuration kept',
+    );
+
+    // Held to its record before the install and again once it was back.
+    const held = lines.flatMap((line, i) => (line === holds ? [i] : []));
+    assert.equal(held.length, 2);
+    assert.ok(held[0]! < lines.indexOf(readBack));
+    assert.ok(lines.indexOf(readBack) < held[1]!);
 
   });

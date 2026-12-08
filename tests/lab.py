@@ -2176,6 +2176,9 @@ IMAGES = {
     'h700_install_configuration_journal': 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-08T141937916Z.log',
     # The reset run on the same unit after it.
     'h700_reset_journal': 'work/h700-install-run/reset-journal.txt',
+    # Then the 2.8 dumped off it and a repair from safe mode through its record.
+    'h700_dump_28': 'work/h700-install-run/dump-28.bin',
+    'h700_repair_journal': 'work/h700-install-run/repair-journal.txt',
     # The bench Harmony 650 taken from 0.2 to 0.4 in safe mode, and its configuration written after.
     'h650_install_04_journal': 'work/h650-install-run/install-02-to-04-journal.txt',
     'h650_install_configuration_journal': 'work/h650-install-run/configuration-journal.log',
@@ -2183,6 +2186,13 @@ IMAGES = {
     'h650_dump_04': 'work/h650-install-run/dump-04.bin',
     'h650_repair_journal': 'work/h650-install-run/repair-journal.txt',
     'h650_reset_journal': 'work/h650-install-run/reset-journal.txt',
+    # A learn on the Harmony 650 on 0.4 and its saved delays read before it.
+    'h650_learn_04_run': 'work/h650-learn-04/20261208T191145Z-h650-learn-run.json',
+    'h650_learn_04_journal': 'work/h650-learn-04/learn-journal.txt',
+    'h650_settings_04_read': 'work/h650-learn-04/settings-read.txt',
+    # The spare Harmony One's install over the copy it keeps, and the repair from safe mode through its record.
+    'one_spare_install_journal': 'work/one-install-run/install-journal.txt',
+    'one_spare_repair_journal': 'work/one-install-run/repair-journal.txt',
     # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
     # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
     # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the
