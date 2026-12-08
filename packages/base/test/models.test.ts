@@ -215,7 +215,7 @@ test('whether a newer firmware exists is the version a remote runs against the n
 
   // The table is the list's entries a remote or a package read here does not contradict, `NEWEST_FIRMWARE_BY_SKIN`.
   assert.deepEqual(Object.keys(NEWEST_FIRMWARE_BY_SKIN).map(Number), [54, 66, 71, 72, 75, 78, 79, 99, 104]);
-  // The Touch's from the update service's production channel, which the bench unit runs; its preview 4.15.250 is older.
+  // The Touch's from the update service's production channel; its preview 4.15.250 is older.
   assert.equal(firmwareAgainstNewest(99, '4.15.330').kind, 'newest');
   assert.equal(firmwareAgainstNewest(99, '4.15.250').kind, 'newer exists');
 

@@ -360,7 +360,7 @@ const UNSERVED_TAIL = 8;
  * **Read a Harmony 300's or 350's firmware off it**, `SavedFirmware`, over the file protocol: the identity file first,
  * then the application as the file `/fw/normalmode`, `FILE_FAMILY_FIRMWARE_PATH`, completed with the eight bytes the
  * remote does not serve as `0xFF` and refused unless its header's checksum then verifies. Logitech's package holds those
- * eight as `0xFF`, and both bench units' applications verify that way, so a checksum that verifies is the image whole;
+ * eight as `0xFF`, and a Harmony 300's and a 350's applications read off them verify that way, so a checksum that verifies is the image whole;
  * one that does not is refused with `FirmwareCheckError`, never handed back with a guess at its end.
  *
  * Refused with `FirmwareReadRefusal`, before the firmware file is opened, for a remote whose identity file states

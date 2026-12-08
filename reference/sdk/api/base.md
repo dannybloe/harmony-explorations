@@ -488,7 +488,7 @@ a newer firmware that exists, not one this library can fetch.
 
 **The Harmony Touch, skin 99, is the one entry from elsewhere**: the list names no remote of the Touch's generation,
 and its newest is what Logitech's update service names on its production channel, 4.15.330, whose package was
-fetched and read and which the bench unit reports, [`reference/logitech/update-service.md`](../../logitech/update-service.md). A Touch has no safe mode,
+fetched and read and which a Touch reports on that channel's build, [`reference/logitech/update-service.md`](../../logitech/update-service.md). A Touch has no safe mode,
 so its version is the whole of its firmware state.
 
 **Only the entries nothing read here contradicts.** The list names 1.2 for skins 67 and 68, which it calls the
