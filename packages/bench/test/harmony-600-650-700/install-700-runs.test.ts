@@ -25,6 +25,12 @@
  *    gives only on that comparison.
  * 4. **The configuration was written after**, as decision 18 asks: a commit through the unit's record on the fast
  *    route, the remote matched to its record, and a written result.
+ * 5. **A reset ran whole on the unit after it**, R97, `reset-remote.ts --firmware`: the 2.8 file installed and read
+ *    back out of the processor byte for byte, the model's empty document written through the record, and the saved
+ *    delays step reading the store, which held none, so nothing was cleared; clearing a saved delay on this unit is
+ *    its own run in the test notes. Two runs before it stopped and are the reason for two changes to `resetRemote`,
+ *    the remote found again at its new path after the install and the store opened once the remote is back from the
+ *    configuration's restart; the run that counts is the third.
  *
  * **What would have falsified it**: a second leg starting from anything but the 2.5 image, a read back of another
  * version or length, or an outcome other than `installed`; a configuration run that was a dry run or not on the
@@ -51,6 +57,7 @@ import { text } from './runs650.ts';
 const TO_25 = 'h700_install_to_25_journal';
 const TO_28 = 'h700_install_to_28_journal';
 const CONFIGURATION = 'h700_install_configuration_journal';
+const RESET = 'h700_reset_journal';
 
 /** A firmware file of the lab's, by its name less `.zip`, unpacked to its application image. */
 function image(name: string): Uint8Array {
@@ -111,3 +118,33 @@ test('the configuration was written through the record after the install', lab.s
   assert.ok(lines.includes('sync: written, the remote new-configuration'));
 
 });
+
+test('a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty document written, the store read',
+  lab.skipUnless(RESET), () => {
+
+    proves(97, ['harmony-700'], ['docs/test-notes/harmony-700.md#a-reset-8-december-2026']);
+
+    const lines = linesOf(RESET);
+    const the28 = image('harmony-700-2.8-ae341df2');
+
+    assert.match(lines[0]!, /^reset-remote: unit h700, the empty document, firmware .*harmony-700-2\.8-ae341df2\.zip, commit$/);
+    assert.ok(lines.includes(
+      `firmware: after: the firmware read back is 2.8, ${the28.length} bytes, the image installed byte for byte`,
+    ));
+    assert.ok(lines.includes('configuration: sync: the remote on the cable is the adopted Harmony 700'));
+    assert.ok(lines.includes('configuration: sync: written, the remote new-configuration'));
+    assert.ok(lines.includes('saved delays: unit: the remote is h700, by its identity block'));
+    assert.ok(lines.includes('saved delays: saved: no delay; nothing to clear'));
+    assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: reset');
+
+    // The order: the firmware's last line before the configuration's write, the store read after the write.
+    assert.ok(
+      lines.findIndex((line) => line.startsWith('firmware: after: the firmware read back'))
+        < lines.indexOf('configuration: sync: written, the remote new-configuration'),
+    );
+    assert.ok(
+      lines.indexOf('configuration: sync: written, the remote new-configuration')
+        < lines.indexOf('saved delays: saved: no delay; nothing to clear'),
+    );
+
+  });

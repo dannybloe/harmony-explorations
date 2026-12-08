@@ -1742,4 +1742,10 @@ export const PROOFS: readonly Proof[] = [
     title: "a device put on the shelf after a sync leaves nothing to write, and what the remote holds reads back as the same document",
     bench: [],
   },
+  {
+    requirement: 97, models: ["harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/install-700-runs.test.ts",
+    title: "a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty document written, the store read",
+    bench: ["docs/test-notes/harmony-700.md#a-reset-8-december-2026"],
+  },
 ];

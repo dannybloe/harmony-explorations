@@ -2174,6 +2174,8 @@ IMAGES = {
     'h700_install_to_25_journal': 'work/h700-install-run/step1-28-to-25-journal.txt',
     'h700_install_to_28_journal': 'work/h700-install-run/step2-25-to-28-journal.txt',
     'h700_install_configuration_journal': 'work/chapter9-bench/h700-chapter9-b.json.sync-2026-12-08T141937916Z.log',
+    # The reset run on the same unit after it.
+    'h700_reset_journal': 'work/h700-install-run/reset-journal.txt',
     # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
     # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
     # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

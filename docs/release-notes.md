@@ -348,7 +348,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 45. Not known to be possible: 4.
+Not there yet: 44. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -418,7 +418,6 @@ Not there yet: 45. Not known to be possible: 4.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 2.8 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 700.*
 
 ### Logitech's service
 

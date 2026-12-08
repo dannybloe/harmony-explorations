@@ -385,3 +385,25 @@ firmware read out of the processor, rather than by a version it already ran.
 **The unit holds 2.8 and document B's build, its record current**, as before the run. The 2.5 image is in the
 staging region no longer: it holds the 2.8. Held by `packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`;
 the journals and the kept staging region are in the lab's `work/h700-install-run/`.
+
+## A reset, 8 December 2026
+
+`reset-remote.ts --unit h700 --firmware harmony-700-2.8-ae341df2.zip --commit`, after the install above: the 2.8
+installed again and read back out of the processor byte for byte, the model's empty document written through the
+record on the fast route and the remote restarted, and the settings store read, holding no saved delay, so nothing
+was cleared. Outcome `reset`.
+
+**It took three runs, and the first two are why `resetRemote` changed.** The first stopped after the install with
+nothing written: the restart had put the remote on the bus at a new path, and the configuration step looked for the
+old one, so the reset now finds the remote again by its product id. The second wrote the configuration and then
+opened the store while the remote was still restarting, and the read timed out; the store is now opened once the
+remote answers again, and a failure past the configuration no longer throws away the configuration's record. That
+second run left the record saying a write had begun, and a rerun could not resume it, since every empty document
+takes a new random id that is built into the configuration, todo.md 12.9.5. The unit was adopted again from what it
+held, by the read only adoption, and the third run went through.
+
+The screen showed the empty configuration afterwards, seen at the bench.
+
+**The unit holds 2.8 and the empty configuration, its record current.** Held by
+`packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`; the journal is the lab's
+`work/h700-install-run/reset-journal.txt`.
