@@ -1,5 +1,6 @@
 /**
- * **Installing Logitech's firmware on a Harmony 600, 650 or 700, and bringing one back from safe mode**,
+ * **Installing Logitech's firmware on a Harmony 600, 650, 665 or 700 from a firmware file, and bringing one back from
+ * safe mode**,
  * `installFirmware`, against a pretend Harmony 700 whose staging and install go through the real rails (R70, R71).
  *
  * What the install has to hold, each a test below:
@@ -7,8 +8,9 @@
  * * **the way back exists before the erase that needs it**: on a commit that stages, the staging region as it was
  *   found reaches `keepBackup` before the first call that changes the remote, and a keeper that fails stops the
  *   install with nothing sent;
- * * **the package is held to the remote it names**: the Harmony 650's 0.4 is refused on a remote reporting the
- *   Harmony 700's skin, before anything is sent;
+ * * **only the firmware the libraries support on the remote's model is installed**, judged by the image's
+ *   fingerprint: the Harmony 650's 0.4 is refused on a remote reporting the Harmony 700's skin, and so is the 700's
+ *   own 2.5, both before anything is sent; and bytes that are no firmware file open nothing;
  * * **the unit is the record's**, by its identity block, and a label off the list opens nothing;
  * * **a dry run sends nothing that changes the remote**, and with the firmware flags shut the rails refuse the stage
  *   itself;
@@ -23,10 +25,15 @@ import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { skipUnless } from '@freeharmony-sdk/lab';
+import { skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import { FIRMWARE_INSTALL_UNITS } from '../../src/write.ts';
-import { runInstall, type InstallRun, type InstallScenario } from './firmware-install-run.ts';
+import {
+  FILE_700_28,
+  runInstall,
+  type InstallRun,
+  type InstallScenario,
+} from './firmware-install-run.ts';
 import { FIRMWARE_FLAGS, standInEnvironment } from './no-hardware.ts';
 
 /** The pretend remote's calls that change it, which a run that is refused or dry must never reach. */
@@ -48,13 +55,13 @@ function withFlags(scenario: InstallScenario): InstallRun {
 
 }
 
-const LAB = skipUnless('h700_hfw', 'h650_hfw');
+const LAB = skipWithoutLab();
 
-describe('a package installed', () => {
+describe('a firmware file installed', () => {
 
   it('keeps the staging region as found before anything is erased, stages the 2.8 image and finds it running after', LAB, () => {
 
-    const run = withFlags({ package: 'h700_hfw' });
+    const run = withFlags({ file: FILE_700_28 });
 
     assert.equal(run.outcome, 'done');
     assert.equal(run.result?.outcome, 'installed');
@@ -72,7 +79,8 @@ describe('a package installed', () => {
       length: 0x20000,
       asFound: true,
     });
-    assert.equal(run.stagedThePackage, true);
+    assert.equal(run.stagedThe28, true);
+    assert.ok(run.lines.includes(`judged: Harmony 700 2.8, the firmware the libraries support on it`));
 
     // The keeper before the first change, and the install after the stage.
     assert.deepEqual(
@@ -85,7 +93,7 @@ describe('a package installed', () => {
   it('stops with nothing sent when the backup cannot be kept', LAB, () => {
 
     const run = withFlags({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       keeperFails: true,
     });
 
@@ -94,20 +102,43 @@ describe('a package installed', () => {
 
   });
 
-  it('refuses the Harmony 650\'s package on a remote reporting the Harmony 700\'s skin, before anything is sent', LAB, () => {
+  it('refuses the Harmony 650\'s 0.4 on a remote reporting the Harmony 700\'s skin, before anything is sent', LAB, () => {
 
-    const run = withFlags({ package: 'h650_hfw' });
+    const run = withFlags({ file: 'harmony-650-0.4-591df4b1' });
 
-    assert.match(run.outcome, /^refused: Region_2\.EZUpgrade is meant for skin 72, and the remote reports skin 66/);
+    assert.equal(
+      run.outcome,
+      'refused: harmony-650-0.4-591df4b1 is not the firmware the libraries support on the remote, skin 66, '
+        + 'which is Harmony 700 2.8',
+    );
     assert.deepEqual(changes(run), []);
     assert.equal(run.calls.includes('keepBackup'), false);
+
+  });
+
+  it('refuses the Harmony 700\'s own 2.5, a version the libraries do not support, before anything is sent', LAB, () => {
+
+    const run = withFlags({ file: 'harmony-700-2.5-e6e95e5b' });
+
+    assert.match(run.outcome, /^refused: harmony-700-2\.5-e6e95e5b is not the firmware the libraries support/);
+    assert.deepEqual(changes(run), []);
+    assert.equal(run.calls.includes('keepBackup'), false);
+
+  });
+
+  it('refuses bytes that are no firmware file before the remote is opened', async () => {
+
+    const run = await runInstall({ notAFirmwareFile: true });
+
+    assert.match(run.outcome, /^refused: the firmware file cannot be read: not a firmware file/);
+    assert.deepEqual(run.calls, []);
 
   });
 
   it('refuses a remote that is not the recorded unit, before anything is sent', LAB, () => {
 
     const run = withFlags({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       onCable: 2,
     });
 
@@ -119,7 +150,7 @@ describe('a package installed', () => {
   it('says so when the remote does not answer after its restart', LAB, () => {
 
     const run = withFlags({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       opensFailing: -1,
     });
 
@@ -131,7 +162,7 @@ describe('a package installed', () => {
   it('waits out a remote that is off the bus for a while and reads it once it answers', LAB, () => {
 
     const run = withFlags({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       opensFailing: 3,
     });
 
@@ -144,7 +175,7 @@ describe('a package installed', () => {
 
 describe('a remote brought back from what it holds staged', () => {
 
-  it('installs the staged image on a remote in safe mode, with no package and no erase', LAB, () => {
+  it('installs the staged image on a remote in safe mode, with no file and no erase', LAB, () => {
 
     const run = withFlags({
       softwareType: 4,
@@ -183,7 +214,7 @@ describe('with the flags shut, as the library ships', () => {
   it('a dry run reads the remote and sends nothing that changes it', LAB, async () => {
 
     const run = await runInstall({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       commit: false,
     });
 
@@ -196,11 +227,11 @@ describe('with the flags shut, as the library ships', () => {
 
   it('a commit keeps the backup and is then refused by the staging rail, with nothing erased', LAB, async () => {
 
-    const run = await runInstall({ package: 'h700_hfw' });
+    const run = await runInstall({ file: FILE_700_28 });
 
     assert.match(run.outcome, /^rail: writing is disabled/);
     assert.deepEqual(changes(run), []);
-    assert.equal(run.stagedThePackage, false);
+    assert.equal(run.stagedThe28, false);
 
   });
 
@@ -216,7 +247,7 @@ describe('with the flags shut, as the library ships', () => {
   it('a commit that stages and gives no keeper is refused before the remote is opened', LAB, async () => {
 
     const run = await runInstall({
-      package: 'h700_hfw',
+      file: FILE_700_28,
       noKeeper: true,
     });
 
@@ -225,8 +256,8 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('the units are the bench\'s Harmony 600, 650 and 700 and no others', () => {
-    assert.deepEqual([...FIRMWARE_INSTALL_UNITS], ['h600', 'h650', 'h700']);
+  it('the units are the bench\'s Harmony 600, 650, 665 and 700 and no others', () => {
+    assert.deepEqual([...FIRMWARE_INSTALL_UNITS], ['h600', 'h650', 'h665', 'h700']);
   });
 
 });

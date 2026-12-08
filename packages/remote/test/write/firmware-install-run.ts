@@ -15,8 +15,10 @@
  *
  * Not a test file itself, so the runner does not pick it up.
  */
-import { require_ } from '@freeharmony-sdk/lab';
-import { applicationOfPackage, readFirmwarePackage } from '@freeharmony-sdk/config/internal';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { LAB } from '@freeharmony-sdk/lab';
 import { checkFirmwareImage, encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
 import {
   RailError,
@@ -32,13 +34,19 @@ import {
   type FirmwareInstallResult,
   type FirmwareInstaller,
 } from '../../src/write.ts';
+import { unpackFirmware } from '../../src/firmwarefile.ts';
 import { identityFor } from './fake-classic-remote.ts';
 import { failIfTheCableWasAsked, refuseTheCable } from './no-hardware.ts';
 
-/** What a test asks for. Every field absent is the plain case: a 700 running 2.5, the 2.8 package, a commit. */
+/** The Harmony 700's 2.8, the firmware the libraries support on it, as the lab holds it. */
+export const FILE_700_28 = 'harmony-700-2.8-ae341df2';
+
+/** What a test asks for. Every field absent is the plain case: a 700 running 2.5 and a recovery, committed. */
 export interface InstallScenario {
-  /** The lab name of the package to install; none, a recovery from what is staged. */
-  readonly package?: string;
+  /** The name of the lab's firmware file to install, less `.zip`; none, a recovery from what is staged. */
+  readonly file?: string;
+  /** Hand the install bytes that are no firmware file at all, in place of `file`. */
+  readonly notAFirmwareFile?: boolean;
   /** The skin the remote reports; 66, the Harmony 700's, when absent. */
   readonly skin?: number;
   /** The firmware it runs, as two nibbles; `0x25` when absent. */
@@ -73,17 +81,18 @@ export interface InstallRun {
     readonly length: number;
     readonly asFound: boolean;
   };
-  /** Whether the staging region ends holding the package's image followed by erased flash. */
-  readonly stagedThePackage: boolean;
+  /** Whether the staging region ends holding the 2.8 image followed by erased flash. */
+  readonly stagedThe28: boolean;
 }
 
-/** The 2.8 application, cut at its stated length, out of the lab's package. */
+/** A firmware file of the lab's, by its name less `.zip`. */
+function labFile(name: string): Uint8Array {
+  return new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', `${name}.zip`)));
+}
+
+/** The 2.8 application, out of the lab's firmware file. */
 function image28(): Uint8Array {
-
-  const phase = applicationOfPackage(readFirmwarePackage(require_('h700_hfw'))).phase.payload;
-
-  return phase.slice(0, checkFirmwareImage(phase).size);
-
+  return unpackFirmware(labFile(FILE_700_28)).image;
 }
 
 /** A pretend Harmony 700 that persists across opens, as the unit does across its restart. */
@@ -251,7 +260,8 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
     result = await installFirmware({
       unit: scenario.unit ?? 'h700',
       permittedUnit: identityFor(1),
-      ...(scenario.package === undefined ? {} : { firmwarePackage: require_(scenario.package) }),
+      ...(scenario.file === undefined ? {} : { firmwareFile: labFile(scenario.file) }),
+      ...(scenario.notAFirmwareFile ? { firmwareFile: new TextEncoder().encode('not a zip') } : {}),
       open,
       ...(scenario.noKeeper ? {} : { keepBackup }),
       line: (text) => lines.push(text),
@@ -274,7 +284,7 @@ export async function runInstall(scenario: InstallScenario): Promise<InstallRun>
     calls: device.calls,
     lines,
     ...(kept === undefined ? {} : { kept }),
-    stagedThePackage: device.flash.slice(0, 0x20000).every((byte, i) => byte === expected[i]),
+    stagedThe28: device.flash.slice(0, 0x20000).every((byte, i) => byte === expected[i]),
   };
 
 }

@@ -1,12 +1,16 @@
 /**
- * Install Logitech's firmware package on a bench Harmony 600, 650 or 700, or bring one in safe mode back from the
- * image it holds staged. A thin script over `installFirmware`, `@freeharmony-sdk/remote/write`.
+ * Install a firmware file on a bench Harmony 600, 650, 665 or 700, or bring one in safe mode back from the image it
+ * holds staged. The file is a zip as `read-firmware.ts` keeps a dump, the lab's `firmware/files/` holds one per image
+ * known, and only the firmware the libraries support on the remote's model is installed. A thin script over `installFirmware`, `@freeharmony-sdk/remote/write`.
  *
- *   node packages/remote/bin/install-firmware.ts --unit h700 --package <file.hfw>
+ *   node packages/remote/bin/install-firmware.ts --unit h700 --file <firmware.zip>
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \
- *     node packages/remote/bin/install-firmware.ts --unit h700 --package <file.hfw> --commit
+ *     node packages/remote/bin/install-firmware.ts --unit h700 --file <firmware.zip> --commit
  *
- * Without `--package` it brings a remote in safe mode back from what it holds staged, which needs
+ * An install is followed by a configuration written, decision 18: the remote's own read in before, or the reset's.
+ * This script does not write one; `write-config.ts` does, after it.
+ *
+ * Without `--file` it brings a remote in safe mode back from what it holds staged, which needs
  * `HARMONY_FIRMWARE_REINSTALL=1` with `HARMONY_ENABLE_WRITES=1` alone.
  *
  * Without `--commit` it reads the remote and says what it would send, and sends nothing that changes it. Every run
@@ -35,16 +39,16 @@ import {
 
 const cli = commandLine({
   usage: [
-    'usage: node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw>]',
+    'usage: node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>]',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_FIRMWARE_STAGE=1 HARMONY_FIRMWARE_REINSTALL=1 \\',
-    '         node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw>] --commit',
+    '         node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] --commit',
   ].join('\n'),
-  values: ['unit', 'package'],
+  values: ['unit', 'file'],
   flags: ['commit'],
 });
 
 const unit = cli.value('unit');
-const packagePath = cli.value('package');
+const filePath = cli.value('file');
 const commit = cli.flag('commit');
 
 if (unit === undefined) fail(`--unit names the unit, one of ${FIRMWARE_INSTALL_UNITS.join(', ')}`);
@@ -100,7 +104,7 @@ async function keepBackup(region: Uint8Array): Promise<void> {
 
 }
 
-line(`install-firmware: unit ${unit}, ${packagePath === undefined ? 'no package, a recovery' : `package ${packagePath}`}`
+line(`install-firmware: unit ${unit}, ${filePath === undefined ? 'no file, a recovery' : `file ${filePath}`}`
   + `${commit ? ', commit' : ', dry run'}`);
 
 try {
@@ -108,7 +112,7 @@ try {
   const result = await installFirmware({
     unit,
     permittedUnit: unitIdentityFromText(recorded),
-    ...(packagePath === undefined ? {} : { firmwarePackage: new Uint8Array(readFileSync(packagePath)) }),
+    ...(filePath === undefined ? {} : { firmwareFile: new Uint8Array(readFileSync(filePath)) }),
     open,
     keepBackup,
     line,

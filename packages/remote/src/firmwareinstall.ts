@@ -1,7 +1,17 @@
 /**
- * **Installing Logitech's own firmware on a Harmony 600, 650 or 700**, from the package a person has, and **bringing
- * one back that is stuck in safe mode** from the image it holds staged (R70, R71). The one firmware path an
- * application calls, on `@freeharmony-sdk/remote/write`.
+ * **Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700**, from a firmware file, and **bringing one
+ * back that is stuck in safe mode** from the image it holds staged (R70, R71). The one firmware path an application
+ * calls, on `@freeharmony-sdk/remote/write`.
+ *
+ * **The firmware file is ours**, `firmwarefile.ts`: a zip holding one image and its description, as a dump of a
+ * remote's firmware is kept. Only the image is trusted, and it is installed only when it is the firmware the libraries
+ * support on the remote's model, `isSupportedFirmware`, judged by its fingerprint, one version per model. Logitech's
+ * packages and update service play no part.
+ *
+ * **An install is never the whole job.** Decision 18 permits firmware only with a configuration written after it,
+ * since the one the remote holds may not suit the new image: the person's own document read in before, or the
+ * reset's empty one. This function installs the image and reports the version the remote comes back on; the write
+ * after it is the caller's.
  *
  * **How a remote of this platform installs firmware**, `reference/architectures/harmony-600-650-700/firmware.md`:
  * the application image is written into external flash from `0x000000`, the staging region, the update status byte
@@ -17,9 +27,9 @@
  * less or reaches past them. What is added is what the bench's script did around them and an application should
  * not have to rebuild:
  *
- * * **the package read and judged before anything is opened**: its application image found by its type and checked
- *   whole by its own checksum, within what the safe mode image copies; and once the remote has said what it is,
- *   held to the remote the package names, by its skin, `packageFits`;
+ * * **the file read and judged before anything is opened**: its image checked whole by its own checksum, within what
+ *   the safe mode image copies; and once the remote has said what it is, held to the firmware the libraries support
+ *   on the model its skin names, by fingerprint;
  * * **the staging region read twice, identical, and handed to the caller before anything is erased**, `keepBackup`,
  *   awaited, so the way back exists before the erase that needs it; the bench script took a lab file for that and
  *   compared it, which an application has no lab to supply;
@@ -30,10 +40,10 @@
  *
  * **Only the application region is written.** Logitech's client also writes a package's third region, the embedded
  * configuration with the remote's status screens, at `0x020000`, before the application; the rails keep that address
- * out of reach, so it stays as the remote holds it. Whether a Harmony 650 taken
- * from 0.2 to 0.4 needs the 0.4 package's is not checked.
+ * out of reach and a firmware file carries no such region, so it stays as the remote holds it. Whether a Harmony 650
+ * taken from 0.2 to 0.4 needs the 0.4 package's is not checked.
  *
- * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650 and 700, by its record's name
+ * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650, 665 and 700, by its record's name
  * and the identity block the record holds, which the rails compare with the remote's own. A user's own remote is not
  * among them: installing firmware on one is not built, since it needs a decision of its own, as the adoption record
  * was for a configuration write.
@@ -42,7 +52,7 @@
  * R70 and R71; decision 18.
  */
 import { REINSTALL_MAX_IMAGE, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
-import { checkFirmwareImage, type FirmwareImageCheck } from '@freeharmony-sdk/usb/internal';
+import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import {
   SOFTWARE_TYPE_SAFE_MODE,
   architectureFromVersion,
@@ -50,27 +60,30 @@ import {
   softwareTypeFromVersion,
   type VersionReading,
 } from '@freeharmony-sdk/usb/protocol';
+
+import { remoteModel } from './attached.ts';
 import {
-  applicationOfPackage,
-  readFirmwarePackage,
-  type PackageRegion,
-  type PackageVersion,
-} from '@freeharmony-sdk/config/internal';
+  isSupportedFirmware,
+  supportedFirmwareOf,
+  unpackFirmware,
+  type UnpackedFirmware,
+} from './firmwarefile.ts';
 
 /**
- * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650 and 700. The rails compare
+ * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700. The rails compare
  * the remote's identity block with the record for the label, so this list is what keeps a label for any other unit
- * out. The Harmony 665 shares the platform; no package of Logitech's for it has been found, and it is not on the list.
+ * out. The Harmony 665 is on it as the platform's fourth model, its 0.5 build's status byte read; it holds nothing
+ * staged to be brought back from, which the install reads off it and says.
  *
  * @privateRemarks
  * The bench's three units of this platform, decision 18 and the permissions of 27 and 29 September 2026; the everyday
  * Harmony One's label is among those it keeps out.
  */
-export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h700'] as const;
+export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700'] as const;
 
 export type FirmwareInstallUnitLabel = (typeof FIRMWARE_INSTALL_UNITS)[number];
 
-/** The architecture whose install was read, the Harmony 600, 650 and 700's. */
+/** The architecture whose install was read, the Harmony 600, 650, 665 and 700's. */
 const ARCHITECTURE = 14;
 
 /** What an install needs of a remote: the reads that judge it and the library's two halves of the install. */
@@ -97,10 +110,10 @@ export interface FirmwareInstall {
   /** The unit's identity block as its record holds it, which the rails compare the remote's with. */
   readonly permittedUnit: Uint8Array;
   /**
-   * Logitech's package, the `.hfw` as the person has it. Absent, the remote is brought back from the image it holds
-   * staged, which it has to be in safe mode for.
+   * A firmware file, the zip `packFirmware` writes, holding the firmware the libraries support on the remote's model.
+   * Absent, the remote is brought back from the image it holds staged, which it has to be in safe mode for.
    */
-  readonly firmwarePackage?: Uint8Array;
+  readonly firmwareFile?: Uint8Array;
   /** Opens the remote; called once before the install and again, until it answers, after its restart. */
   readonly open: () => Promise<FirmwareInstaller>;
   /**
@@ -180,105 +193,32 @@ function installedVersion(version: VersionReading): InstalledVersion {
   };
 }
 
-/** Whether a field of a package's version entry matches the remote's version block, by the field's own notation. */
-function fieldMatches(
-  name: string,
-  value: string,
-  remote: VersionReading,
-): boolean {
+/** The image a firmware file carries, refused unless it can be read, verifies and fits what is copied. */
+function imageOf(firmwareFile: Uint8Array): UnpackedFirmware {
 
-  if (name === 'ARCHITECTURE') return Number(value) === remote.architecture;
-  if (name === 'SOFTWARETYPE') return Number(value) === remote.softwareType;
-  if (name === 'SKIN') return Number(value) === remote.skin;
-
-  // Any other field is not compared; `packageFits` says which and why.
-  return true;
-
-}
-
-/** Whether every field of one version entry matches the remote. */
-function entryMatches(entry: PackageVersion, remote: VersionReading): boolean {
-  return Object.entries(entry).every(([name, value]) => fieldMatches(name, value, remote));
-}
-
-/**
- * **Whether a package's application region is meant for the remote**: an entry of its intended list that matches,
- * and no entry of its not intended list that does. Undefined when it fits, otherwise the reason.
- *
- * **The skin is what decides**, and it is the one thing Logitech's client compares: it refuses a package whose
- * `Data.xml` does not list the remote's skin, and reads neither list in the region's header. That skin is the one the
- * header's intended list names, on the Harmony 650's 0.4, the 700's 2.8 and the One's 3.4 alike, so it is taken from
- * the header and `Data.xml`, which carries the account fields of whoever downloaded the package, stays unread. The
- * architecture and the software type are compared as well, which the client does not do and every remote of this
- * platform passes in its application and in safe mode. **The flash part is not compared**: the header states
- * `0x14:0x1C`, every unit read reports `15:1C`, and the client compares none for this platform, so comparing it would
- * refuse both of Logitech's packages on every remote they were built for. Without this check nothing stops an image
- * for another model: the rails judge the unit, the mode and the image, and the 650's image staged on a 700 passes
- * all three.
- *
- * @privateRemarks
- * `reference/architectures/harmony-600-650-700/firmware.md`, "How Logitech's client installs a package".
- */
-export function packageFits(region: PackageRegion, remote: VersionReading): string | undefined {
-
-  if (region.notIntended.some((entry) => entryMatches(entry, remote))) {
-    return `${region.name} says it is not meant for a remote of architecture ${remote.architecture} `
-      + `in software type ${remote.softwareType}`;
-  }
-
-  if (!region.intended.some((entry) => entryMatches(entry, remote))) {
-    const skins = [...new Set(region.intended.map((entry) => entry['SKIN']).filter((skin) => skin !== undefined))];
-
-    return `${region.name} is meant for skin ${skins.join(' or ') || 'none it names'}, `
-      + `and the remote reports skin ${remote.skin} in software type ${remote.softwareType}`;
-  }
-
-  return undefined;
-
-}
-
-/** The application a package carries and its region, refused unless it verifies and fits what is copied. */
-function applicationOf(firmwarePackage: Uint8Array): {
-  readonly region: PackageRegion;
-  readonly image: Uint8Array;
-  readonly check: FirmwareImageCheck;
-} {
-
-  let found;
+  let unpacked;
 
   try {
-    found = applicationOfPackage(readFirmwarePackage(firmwarePackage));
+    unpacked = unpackFirmware(firmwareFile);
   } catch (error) {
-    throw new FirmwareInstallRefusal(`the package cannot be read: ${(error as Error).message}`);
+    throw new FirmwareInstallRefusal(`the firmware file cannot be read: ${(error as Error).message}`);
   }
 
-  const check = checkFirmwareImage(found.phase.payload);
-
-  if (!check.verifies || check.size > found.phase.payload.length) {
+  if (unpacked.facts.size > REINSTALL_MAX_IMAGE) {
     throw new FirmwareInstallRefusal(
-      `the package's application, version ${check.version}, does not verify at the length its header states`,
+      `the file's image is ${unpacked.facts.size} bytes and the remote copies at most ${REINSTALL_MAX_IMAGE}`,
     );
   }
 
-  if (check.size > REINSTALL_MAX_IMAGE) {
-    throw new FirmwareInstallRefusal(
-      `the package's application is ${check.size} bytes and the remote copies at most ${REINSTALL_MAX_IMAGE}`,
-    );
-  }
-
-  return {
-    region: found.region,
-    image: found.phase.payload.slice(0, check.size),
-    check,
-  };
+  return unpacked;
 
 }
 
 /**
- * **Install the firmware a package carries, or bring a remote in safe mode back from what it holds staged.** Read
+ * **Install the firmware a file carries, or bring a remote in safe mode back from what it holds staged.** Read
  * first, the same in a dry run and a commit: the remote's version, which has to be this platform's; its identity
- * block, against the record; the image staged; and with a package, the package against the remote, `packageFits`, and
- * the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
+ * block, against the record; the image staged; and with a file, its image against the firmware the libraries support
+ * on the remote's model, and the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
  * `stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
  * again once it answers and its version read.
  *
@@ -290,7 +230,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
   const {
     unit,
     permittedUnit,
-    firmwarePackage,
+    firmwareFile,
     open,
     keepBackup,
     line,
@@ -305,12 +245,16 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     );
   }
 
-  // The package is read and judged whole before the remote is opened, so a file that is no package, or whose image
-  // does not verify, opens nothing.
-  const application = firmwarePackage === undefined ? undefined : applicationOf(firmwarePackage);
+  // The file is read and judged whole before the remote is opened, so a file that is no firmware file, or whose
+  // image does not verify, opens nothing.
+  const application = firmwareFile === undefined ? undefined : imageOf(firmwareFile);
 
   if (application !== undefined) {
-    line(`package: application ${application.check.version}, ${application.check.size} bytes, verifies`);
+    line(`file: ${application.name}, application ${application.facts.version}, ${application.facts.size} bytes, `
+      + 'verifies');
+
+    // What the description says is reported and never acted on: the image is what is judged.
+    for (const difference of application.differences) line(`file: ${difference}`);
   }
 
   if (commit && application !== undefined && keepBackup === undefined) {
@@ -332,7 +276,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
     if (architectureFromVersion(versionBlock) !== ARCHITECTURE) {
       throw new FirmwareInstallRefusal(
-        `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650 and `
+        `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650, 665 and `
           + '700 only, decision 18',
       );
     }
@@ -359,13 +303,13 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
       // A recovery installs what is staged, which is what the remote's safe mode image copies from.
       if (!safeMode) {
         throw new FirmwareInstallRefusal(
-          'the remote runs its application, so there is nothing to bring back; give a package to install one',
+          'the remote runs its application, so there is nothing to bring back; give a firmware file to install one',
         );
       }
 
       if (!staged.verifies || staged.size > REINSTALL_MAX_IMAGE) {
         throw new FirmwareInstallRefusal(
-          'the image staged on the remote cannot be installed as it stands; give a package to stage one',
+          'the image staged on the remote cannot be installed as it stands; give a firmware file to stage one',
         );
       }
 
@@ -378,8 +322,19 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
     } else {
 
-      const misfit = packageFits(application.region, version);
-      if (misfit !== undefined) throw new FirmwareInstallRefusal(misfit);
+      // The model is the one the remote's skin names, and the image has to be the one version the libraries support
+      // on it: an image for another model, or another version of this one, is refused before anything is erased.
+      const model = remoteModel(version.skin)?.name;
+      const supported = model === undefined ? undefined : supportedFirmwareOf(model);
+
+      if (model === undefined || !isSupportedFirmware(model, application.facts)) {
+        throw new FirmwareInstallRefusal(
+          `${application.name} is not the firmware the libraries support on the remote, skin ${version.skin}`
+            + (supported === undefined ? '' : `, which is ${model} ${supported.version}`),
+        );
+      }
+
+      line(`judged: ${model} ${application.facts.version}, the firmware the libraries support on it`);
 
       const region = await readRegion(remote, 0, STAGING_BYTES);
       const again = await readRegion(remote, 0, STAGING_BYTES);
@@ -389,8 +344,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
       }
 
       image = {
-        version: application.check.version,
-        size: application.check.size,
+        version: application.facts.version,
+        size: application.facts.size,
       };
 
       line(`backup: the staging region, ${STAGING_BYTES} bytes, read twice and identical`);
@@ -406,7 +361,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
         line('backup: kept');
         await remote.stageFirmware({ permittedUnit }, application.image);
-        line(`staged: ${application.check.version}, read back identical`);
+        line(`staged: ${application.facts.version}, read back identical`);
       }
 
     }

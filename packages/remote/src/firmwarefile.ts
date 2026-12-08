@@ -134,7 +134,7 @@ export interface SupportedFirmware {
 
 /**
  * **The firmware the libraries support**, one version per model: the version they were built against and are tested
- * on, every function of the model with it. A remote running anything else is read, backed up and its firmware dumped,
+ * on, every function of the model with it. A remote running anything else is read, backed up and its firmware saved,
  * and offered this version before anything is written to it.
  *
  * The fingerprint decides, never the version string: two builds can state the same version, as the Harmony 600's and

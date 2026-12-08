@@ -1778,7 +1778,7 @@ Uses [`RecipeModel`](config.md#recipemodel).
 
 To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 
-Installing Logitech's own firmware on a Harmony 600, 650 or 700 from a package, or bringing one in safe mode back from the image it holds staged.
+Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700 from a firmware file, or bringing one in safe mode back from the image it holds staged.
 
 ### `ADOPTED_CONFIG_WRITE_MODELS`
 
@@ -2195,12 +2195,13 @@ Uses [`CONFIG_WRITE_UNITS`](#config_write_units).
 ### `FIRMWARE_INSTALL_UNITS`
 
 ```ts
-const FIRMWARE_INSTALL_UNITS: readonly ['h600', 'h650', 'h700']
+const FIRMWARE_INSTALL_UNITS: readonly ['h600', 'h650', 'h665', 'h700']
 ```
 
-**The units an install may be pointed at**, by their records' names, a Harmony 600, 650 and 700. The rails compare
+**The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700. The rails compare
 the remote's identity block with the record for the label, so this list is what keeps a label for any other unit
-out. The Harmony 665 shares the platform; no package of Logitech's for it has been found, and it is not on the list.
+out. The Harmony 665 is on it as the platform's fourth model, its 0.5 build's status byte read; it holds nothing
+staged to be brought back from, which the install reads off it and says.
 
 ### `FirmwareInstall`
 
@@ -2211,10 +2212,10 @@ interface FirmwareInstall {
   /** The unit's identity block as its record holds it, which the rails compare the remote's with. */
   readonly permittedUnit: Uint8Array;
   /**
-   * Logitech's package, the `.hfw` as the person has it. Absent, the remote is brought back from the image it holds
-   * staged, which it has to be in safe mode for.
+   * A firmware file, the zip `packFirmware` writes, holding the firmware the libraries support on the remote's model.
+   * Absent, the remote is brought back from the image it holds staged, which it has to be in safe mode for.
    */
-  readonly firmwarePackage?: Uint8Array;
+  readonly firmwareFile?: Uint8Array;
   /** Opens the remote; called once before the install and again, until it answers, after its restart. */
   readonly open: () => Promise<FirmwareInstaller>;
   /**
@@ -2316,10 +2317,10 @@ A remote's version as the install reports it, before and after.
 async function installFirmware(request: FirmwareInstall): Promise<FirmwareInstallResult>
 ```
 
-**Install the firmware a package carries, or bring a remote in safe mode back from what it holds staged.** Read
+**Install the firmware a file carries, or bring a remote in safe mode back from what it holds staged.** Read
 first, the same in a dry run and a commit: the remote's version, which has to be this platform's; its identity
-block, against the record; the image staged; and with a package, the package against the remote, `packageFits`, and
-the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
+block, against the record; the image staged; and with a file, its image against the firmware the libraries support
+on the remote's model, and the staging region twice. Then, on a commit: the region handed to `keepBackup`, the image staged and read back by
 `stageFirmware`, the install asked for and the remote restarted by `requestFirmwareReinstall`, and the remote opened
 again once it answers and its version read.
 

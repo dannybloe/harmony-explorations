@@ -1938,9 +1938,10 @@ node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page f
                        whose tables are not read refused, and compare them with a lab dump of the same
                        unit's internal page `0xFF`. Section 304. All reads; a reply in any shape but
                        the one the firmware states stops the run with its bytes. Opens the device.
-node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw>] [--commit]
-                       installs Logitech's firmware package on the bench's Harmony 600, 650 or 700
-                       through `installFirmware`, or without --package brings one in safe mode back
+node packages/remote/bin/install-firmware.ts --unit <label> [--file <firmware.zip>] [--commit]
+                       installs a firmware file on the bench's Harmony 600, 650, 665 or 700 through
+                       `installFirmware`, only the firmware the libraries support on the remote's
+                       model, or without --file brings one in safe mode back
                        from the image it holds staged; a dry run without --commit. Each run gets a
                        folder in the lab's reads/ with its journal and, before any erase, the staging
                        region as found. A write path behind HARMONY_ENABLE_WRITES=1,
