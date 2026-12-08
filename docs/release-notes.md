@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 43. Not known to be possible: 3.
+Not there yet: 44. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -82,8 +82,9 @@ Not there yet: 43. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.*
-* **R71** Bring a stuck remote back. *A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote writes an empty configuration or the person's own document to a One through its adoption record, but puts no firmware on, since installFirmware does not name the One, and what a One keeps outside its configuration is not read.*
 
 ### Logitech's service
 
@@ -101,7 +102,7 @@ Not there yet: 43. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 32. Not known to be possible: 3.
+Not there yet: 33. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -157,8 +158,9 @@ Not there yet: 32. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *A 600 entered safe mode with Play held while the batteries went in and left it on a restart, and the version block tells safe mode apart by its software type; firmwareState sets the running version against the 0.3 Logitech's list names, which no image of Logitech's read here holds; no version read off a 600 in safe mode has been put through it.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.*
-* **R71** Bring a stuck remote back. *A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.2 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 600.*
 
 ### Logitech's service
 
@@ -176,7 +178,7 @@ Not there yet: 32. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 36. Not known to be possible: 2.
+Not there yet: 37. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -239,8 +241,9 @@ Not there yet: 36. Not known to be possible: 2.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.4 the libraries support for a 650 from a firmware file and stages it for safe mode to install; it was never sent to a 650.*
-* **R71** Bring a stuck remote back. *A 650 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.4 the libraries support, which was never sent to a 650.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *installFirmware takes the 0.4 the libraries support for a 650 from a firmware file and stages it for safe mode to install; it was never sent to a 650.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A 650 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.4 the libraries support, which was never sent to a 650.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.4 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 650.*
 
 ### Logitech's service
 
@@ -257,7 +260,7 @@ Not there yet: 36. Not known to be possible: 2.
 
 ## Harmony 665
 
-Not there yet: 43. Not known to be possible: 4.
+Not there yet: 44. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -324,8 +327,9 @@ Not there yet: 43. Not known to be possible: 4.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; a 665 entered safe mode with Play held while the batteries went in and left it on a restart, and its safe mode reports 0.5 as well, told apart by the software type alone; no version read off a 665 in safe mode has been put through firmwareState.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.*
-* **R71** Bring a stuck remote back. *A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.5 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 665.*
 
 ### Logitech's service
 
@@ -344,7 +348,7 @@ Not there yet: 43. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 44. Not known to be possible: 4.
+Not there yet: 45. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -414,6 +418,7 @@ Not there yet: 44. Not known to be possible: 4.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 2.8 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 700.*
 
 ### Logitech's service
 
@@ -432,7 +437,7 @@ Not there yet: 44. Not known to be possible: 4.
 
 ## Harmony 300
 
-Not there yet: 35. Not known to be possible: 5.
+Not there yet: 36. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -491,8 +496,9 @@ Not there yet: 35. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, the software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
-* **R71** Bring a stuck remote back. *A battery pull recovered the unit; its safe mode 1.2 is read and follows the 350's, keeping the configuration file readable and writable, and nothing recovers a stuck 300 through it, nor can a staged copy be read off it.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A battery pull recovered the unit; its safe mode 1.2 is read and follows the 350's, keeping the configuration file readable and writable, and nothing recovers a stuck 300 through it, nor can a staged copy be read off it.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote writes an empty configuration or the person's own document to a 300 through its adoption record, but puts no firmware on, since nothing of the FHSDK writes the firmware file; nothing a person does is saved outside the configuration.*
 
 ### Logitech's service
 
@@ -512,7 +518,7 @@ Not there yet: 35. Not known to be possible: 5.
 
 ## Harmony 350
 
-Not there yet: 35. Not known to be possible: 5.
+Not there yet: 36. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -568,8 +574,9 @@ Not there yet: 35. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, safe mode by its software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
-* **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; safe mode is read, keeping the configuration file readable and writable, and recovering through it is not offered, nor can a staged copy be read off it.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset. *A failed write was recovered by writing again on the unit; safe mode is read, keeping the configuration file readable and writable, and recovering through it is not offered, nor can a staged copy be read off it.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote writes an empty configuration or the person's own document to a 350 through its adoption record, but puts no firmware on, since nothing of the FHSDK writes the firmware file; nothing a person does is saved outside the configuration.*
 
 ### Logitech's service
 
@@ -589,7 +596,7 @@ Not there yet: 35. Not known to be possible: 5.
 
 ## Harmony Touch
 
-Not there yet: 33. Not known to be possible: 6.
+Not there yet: 34. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -647,7 +654,8 @@ Not there yet: 33. Not known to be possible: 6.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The firmware version is read, but its running or recovery state and whether a newer version exists are not.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.*
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.*
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *No reset is composed for a Touch: no Touch firmware is supported, and what it keeps outside its six documents is not read.*
 
 ### Logitech's service
 

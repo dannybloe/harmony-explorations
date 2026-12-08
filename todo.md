@@ -380,7 +380,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [ ] 12.10.2 The One, 300, 350 and Touch: `readStoredFirmware` reads the One's copy; putting it back waits on 12.7.6, and the 300 and 350 keep none that can be read
 - [x] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first; `adoptionAnswer` gives `supportedFirmware`, `runsSupportedFirmware` and `installFirst`
 - [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
-- [ ] 12.13 The requirements: R70 and R71 reworded, and one for the reset
+- [x] 12.13 The requirements: R70 and R71 reworded, and R97 for the reset
 - [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages
 - [ ] 12.15 Firmware on archive.org, every firmware file of the lab uploaded as an item named after the file
   - [x] 12.15.1 A known firmware fetched from archive.org on the application's say, off by default: the item named after the file, so its address follows from the list of known firmware; a cache folder the application names looked in first; every download checked against the list by its fingerprint, so a changed file is refused; nothing of the person or the remote sent

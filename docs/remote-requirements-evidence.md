@@ -1225,7 +1225,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
 
-### R70 Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18.
+### R70 Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18.
 
 * **Harmony One**, open, waiting on its family: The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.
 * **Harmony 600**, open, waiting on a run on a unit: installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.
@@ -1242,7 +1242,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the Elite. `docs/decisions.md#d18`.
 * **Harmony Hub**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the hub. `docs/decisions.md#d18`.
 
-### R71 Bring a stuck remote back.
+### R71 Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset.
 
 * **Harmony One**, open, waiting on its family: A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.
 * **Harmony 600**, open, waiting on a run on a unit: A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.
@@ -1258,6 +1258,23 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Touch**, proven by `packages/usb/test/touch/touchsession.test.ts`, "sends each recovery request in the provisioning read's shape with the flag, one line each"; `tests/harmony_touch/test_harmony_touch_recovery.py`, "TheCableStillReachesTheEngine.test_the_abort_cleans_the_store_before_it_reloads". Shown on a unit in `packages/remote/test/touch/touch-confighash.test.ts`, `docs/test-notes/harmony-touch.md`.
 * **Harmony Elite**, open, waiting on the remote itself: The recovery requests are refused to an Elite by its rail, and nothing else brings one back.
 * **Harmony Hub**, open, waiting on its family and the remote itself: Nothing brings a stuck hub back, and its own recovery is not read.
+
+### R97 Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared.
+
+* **Harmony One**, open, waiting on its family: resetRemote writes an empty configuration or the person's own document to a One through its adoption record, but puts no firmware on, since installFirmware does not name the One, and what a One keeps outside its configuration is not read.
+* **Harmony 600**, open, waiting on a run on a unit: resetRemote installs the 0.2 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 600.
+* **Harmony 650**, open, waiting on a run on a unit: resetRemote installs the 0.4 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 650.
+* **Harmony 665**, open, waiting on a run on a unit: resetRemote installs the 0.5 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 665.
+* **Harmony 700**, open, waiting on a run on a unit: resetRemote installs the 2.8 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 700.
+* **Harmony 525**, open, waiting on the FHSDK and the remote itself: No write path takes a 525 through an adoption record, so nothing resets one, and decision 18 keeps firmware off it.
+* **Harmony 515**, open, waiting on the FHSDK and the remote itself: No write path takes a 515 through an adoption record, so nothing resets one, and decision 18 keeps firmware off it.
+* **Harmony 885**, open, waiting on the FHSDK: An 885 is not adopted while no configuration of it is built from a document, so nothing resets one, and decision 18 keeps firmware off it.
+* **Harmony 785**, open, waiting on the FHSDK and the remote itself: No write path takes a 785 through an adoption record, so nothing resets one, and decision 18 keeps firmware off it.
+* **Harmony 300**, open, waiting on its family: resetRemote writes an empty configuration or the person's own document to a 300 through its adoption record, but puts no firmware on, since nothing of the FHSDK writes the firmware file; nothing a person does is saved outside the configuration.
+* **Harmony 350**, open, waiting on its family: resetRemote writes an empty configuration or the person's own document to a 350 through its adoption record, but puts no firmware on, since nothing of the FHSDK writes the firmware file; nothing a person does is saved outside the configuration.
+* **Harmony Touch**, open, waiting on its family and the remote itself: No reset is composed for a Touch: no Touch firmware is supported, and what it keeps outside its six documents is not read.
+* **Harmony Elite**, open, waiting on the FHSDK and the remote itself: No write path names an Elite, so nothing resets one.
+* **Harmony Hub**, open, waiting on the FHSDK and the remote itself: No write path names a hub, so nothing resets one.
 
 ## Logitech's service
 

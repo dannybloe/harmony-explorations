@@ -70,20 +70,20 @@ function everyState(): { label: string; state: RequirementState; needsBench: boo
   })));
 }
 
-test('the requirements are numbered from 1 with no gap and no repeat, 96 of them under fifteen subjects', () => {
+test('the requirements are numbered from 1 with no gap and no repeat, 97 of them under fifteen subjects', () => {
   // Exact, so a requirement added or taken out shows in this diff; a dropped one stays, withdrawn.
-  assert.equal(REQUIREMENTS.length, 96);
-  assert.deepEqual(REQUIREMENTS.map((one) => one.number), Array.from({ length: 96 }, (_, i) => i + 1));
+  assert.equal(REQUIREMENTS.length, 97);
+  assert.deepEqual(REQUIREMENTS.map((one) => one.number), Array.from({ length: 97 }, (_, i) => i + 1));
   assert.equal(REQUIREMENT_SUBJECTS.length, 15);
   // The subjects are listed in the order of their first requirement, and each subject's requirements are in number
   // order. A requirement added to a subject after a later one was numbered takes the next free number, since a number
   // is never moved, so a subject's numbers are one run but for those: R89, the devices' latest, R90 to R93, the activities',
-  // R94, the settings', R95, the devices' again, and R96, what an application builds on again.
+  // R94, the settings', R95, the devices' again, R96, what an application builds on again, and R97, the firmware's again.
   const firsts = REQUIREMENT_SUBJECTS.map((subject) => REQUIREMENTS.find((one) => one.subject === subject)!.number);
   assert.deepEqual(firsts, [...firsts].sort((a, b) => a - b));
   const late = REQUIREMENTS.filter((one, i, all) => i > 0 && one.subject !== all[i - 1]!.subject
     && REQUIREMENTS.some((other) => other.number < one.number && other.subject === one.subject));
-  assert.deepEqual(late.map((one) => [one.number, one.subject]), [[89, 'Devices and codes'], [90, 'Activities'], [94, 'Settings'], [95, 'Devices and codes'], [96, 'What an application builds on']]);
+  assert.deepEqual(late.map((one) => [one.number, one.subject]), [[89, 'Devices and codes'], [90, 'Activities'], [94, 'Settings'], [95, 'Devices and codes'], [96, 'What an application builds on'], [97, 'Firmware']]);
   for (const one of REQUIREMENTS) assert.ok(one.text.length > 0 && one.text.endsWith('.'), `R${one.number}`);
 });
 

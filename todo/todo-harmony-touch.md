@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 33, of which 16 its own or its family's work, 9 the FHSDK's work alone and 8 a run on a unit alone.
+Open: 34, of which 17 its own or its family's work, 9 the FHSDK's work alone and 8 a run on a unit alone.
 
 ## The whole configuration
 
@@ -107,8 +107,9 @@ Open: 33, of which 16 its own or its family's work, 9 the FHSDK's work alone and
 ## Firmware
 
 - [ ] R69 Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. (waits on the FHSDK and its family)
-- [ ] R70 Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. (waits on its family and the remote itself)
-- [x] R71 Bring a stuck remote back.
+- [ ] R70 Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. (waits on its family and the remote itself)
+- [x] R71 Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset.
+- [ ] R97 Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. (waits on its family and the remote itself)
 
 ## Logitech's service
 

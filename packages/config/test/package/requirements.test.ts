@@ -208,11 +208,11 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 31 | 36 | 2 | 9 | 31 of 69 |'));
+  assert.ok(text.includes('| Harmony 650 | 31 | 37 | 2 | 9 | 31 of 70 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 36 | 19 | 7 | 10 |'));
+  assert.ok(text.includes('| Harmony 650 | 37 | 19 | 7 | 11 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
-  assert.ok(text.includes('| Harmony 515 | 54 | 53 | 1 | 0 |'));
+  assert.ok(text.includes('| Harmony 515 | 55 | 54 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
   const evidence = evidenceDocument(PROOFS);
   const one = PROOFS.find((proof) => proof.requirement === 1 && proof.models !== 'every' && proof.models.includes('harmony-650'))!;

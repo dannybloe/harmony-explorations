@@ -77,24 +77,24 @@ is [the evidence](remote-requirements-evidence.md), and each bench remote's requ
 
 ## Where each remote stands
 
-Over the 78 requirements that have a status per model. Possible is every one but the impossible ones; the evidence behind each status is [the evidence](remote-requirements-evidence.md), and each remote's list of them its checklist.
+Over the 79 requirements that have a status per model. Possible is every one but the impossible ones; the evidence behind each status is [the evidence](remote-requirements-evidence.md), and each remote's list of them its checklist.
 
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
-| Harmony One | 23 | 43 | 3 | 9 | 23 of 69 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 35 | 32 | 3 | 8 | 35 of 70 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 31 | 36 | 2 | 9 | 31 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 665 | 23 | 43 | 4 | 8 | 23 of 70 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
-| Harmony 700 | 22 | 44 | 4 | 8 | 22 of 70 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
-| Harmony 525 | 6 | 52 | 10 | 10 | 6 of 68 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
-| Harmony 515 | 4 | 54 | 12 | 8 | 4 of 70 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
-| Harmony 885 | 10 | 54 | 4 | 10 | 10 of 68 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
-| Harmony 785 | 3 | 61 | 8 | 6 | 3 of 72 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
-| Harmony 300 | 15 | 35 | 5 | 23 | 15 of 55 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
-| Harmony 350 | 16 | 35 | 5 | 22 | 16 of 56 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
-| Harmony Touch | 32 | 33 | 6 | 7 | 32 of 71 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
-| Harmony Elite | 0 | 62 | 10 | 6 | 0 of 72 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
-| Harmony Hub | 0 | 55 | 14 | 9 | 0 of 69 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
+| Harmony One | 23 | 44 | 3 | 9 | 23 of 70 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
+| Harmony 600 | 35 | 33 | 3 | 8 | 35 of 71 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 31 | 37 | 2 | 9 | 31 of 70 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 665 | 23 | 44 | 4 | 8 | 23 of 71 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
+| Harmony 700 | 22 | 45 | 4 | 8 | 22 of 71 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony 525 | 6 | 53 | 10 | 10 | 6 of 69 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
+| Harmony 515 | 4 | 55 | 12 | 8 | 4 of 71 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
+| Harmony 885 | 10 | 55 | 4 | 10 | 10 of 69 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
+| Harmony 785 | 3 | 62 | 8 | 6 | 3 of 73 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
+| Harmony 300 | 15 | 36 | 5 | 23 | 15 of 56 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
+| Harmony 350 | 16 | 36 | 5 | 22 | 16 of 57 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
+| Harmony Touch | 32 | 34 | 6 | 7 | 32 of 72 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
+| Harmony Elite | 0 | 63 | 10 | 6 | 0 of 73 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
+| Harmony Hub | 0 | 56 | 14 | 9 | 0 of 70 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
 
 ## What the open ones wait on
 
@@ -102,20 +102,20 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 43 | 28 | 4 | 11 |
-| Harmony 600 | 32 | 20 | 7 | 5 |
-| Harmony 650 | 36 | 19 | 7 | 10 |
-| Harmony 665 | 43 | 22 | 5 | 16 |
-| Harmony 700 | 44 | 22 | 7 | 15 |
-| Harmony 525 | 52 | 50 | 2 | 0 |
-| Harmony 515 | 54 | 53 | 1 | 0 |
-| Harmony 885 | 54 | 49 | 4 | 1 |
-| Harmony 785 | 61 | 59 | 1 | 1 |
-| Harmony 300 | 35 | 21 | 6 | 8 |
-| Harmony 350 | 35 | 21 | 7 | 7 |
-| Harmony Touch | 33 | 16 | 9 | 8 |
-| Harmony Elite | 62 | 60 | 1 | 1 |
-| Harmony Hub | 55 | 52 | 2 | 1 |
+| Harmony One | 44 | 29 | 4 | 11 |
+| Harmony 600 | 33 | 20 | 7 | 6 |
+| Harmony 650 | 37 | 19 | 7 | 11 |
+| Harmony 665 | 44 | 22 | 5 | 17 |
+| Harmony 700 | 45 | 22 | 7 | 16 |
+| Harmony 525 | 53 | 51 | 2 | 0 |
+| Harmony 515 | 55 | 54 | 1 | 0 |
+| Harmony 885 | 55 | 49 | 5 | 1 |
+| Harmony 785 | 62 | 60 | 1 | 1 |
+| Harmony 300 | 36 | 22 | 6 | 8 |
+| Harmony 350 | 36 | 22 | 7 | 7 |
+| Harmony Touch | 34 | 17 | 9 | 8 |
+| Harmony Elite | 63 | 61 | 1 | 1 |
+| Harmony Hub | 56 | 53 | 2 | 1 |
 
 The 18 requirements of the FHSDK as a whole carry one status each, for every remote: R9 proven, R12 proven, R20 proven, R25 proven, R57 open, R60 proven, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 proven, R96 proven.
 
@@ -226,8 +226,9 @@ The 18 requirements of the FHSDK as a whole carry one status each, for every rem
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists.
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18.
-* **R71** Bring a stuck remote back.
+* **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18.
+* **R71** Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset.
+* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared.
 
 ### Logitech's service
 
