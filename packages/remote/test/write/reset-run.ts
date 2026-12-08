@@ -38,6 +38,9 @@ import { failIfTheCableWasAsked, refuseTheCable } from './no-hardware.ts';
 /** The Harmony 700 as a document names it. */
 const H700 = { name: 'Harmony 700', skin: 66 } as const;
 
+/** The Harmony One as a document names it, for the reset of a model whose firmware and saved delays are not reached. */
+const ONE = { name: 'Harmony One', skin: 54 } as const;
+
 /** The moment the configuration the pretend holds was built at, before the reset's. */
 const HELD_AT = '2026-11-01T12:00:00';
 
@@ -51,6 +54,8 @@ export interface ResetScenario {
   readonly delays?: readonly SavedDelay[];
   /** Give the reset a document of another model than the remote, which the sync refuses. */
   readonly otherModel?: boolean;
+  /** The configuration step's remote a Harmony One running 3.4 in place of the 700; no firmware or delays step. */
+  readonly one?: boolean;
   readonly commit?: boolean;
 }
 
@@ -170,9 +175,10 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
 
   // The configuration step's pretend, adopted holding the empty document built at another moment, so the reset's
   // build of it differs by its stamp and is written; its record stating 2.5.
+  const model = scenario.one ? ONE : H700;
   const pretend = pretendRemote({
-    model: H700,
-    holds: recipe.create(H700),
+    model,
+    holds: recipe.create(model),
     heldSources: { builtAt: HELD_AT },
     identity: identityFor(1),
   });
@@ -180,12 +186,12 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   const adopted = await adoptRemote(reader, profile);
   const record: AdoptionRecord = {
     ...adopted,
-    firmware: '2.5',
+    firmware: scenario.one ? '3.4' : '2.5',
   };
   let kept = 0;
 
   // The reset's document, the model's empty one; or one of another model, which the sync refuses.
-  const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : H700);
+  const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : model);
 
   const store = pretendStore(scenario.delays ?? []);
 

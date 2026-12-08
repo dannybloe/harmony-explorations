@@ -111,6 +111,24 @@ test('a reset with every step installs the firmware, writes the configuration wi
 
   });
 
+test('a Harmony One resets with the configuration step alone, its empty document written through its record and nothing else opened',
+  LAB, () => {
+
+    const run = withFlags({ one: true });
+
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '3.4');
+    assert.equal(run.result?.firmware, undefined);
+    assert.equal(run.result?.savedDelays, undefined);
+    assert.equal(run.holds, 'Harmony One');
+    assert.equal(run.kept, 1);
+    assert.deepEqual(run.firmwareCalls, []);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.ok(run.lines.every((line) => line.startsWith('configuration: ')), run.lines.join('\n'));
+
+  });
+
 test('a document the sync refuses stops the reset before the firmware or the store is opened, with nothing kept',
   LAB, () => {
 
