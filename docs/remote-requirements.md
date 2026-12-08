@@ -81,11 +81,11 @@ Over the 79 requirements that have a status per model. Possible is every one but
 
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
-| Harmony One | 26 | 41 | 3 | 9 | 26 of 70 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 38 | 30 | 3 | 8 | 38 of 71 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 35 | 33 | 2 | 9 | 35 of 70 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 665 | 26 | 41 | 4 | 8 | 26 of 71 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
-| Harmony 700 | 23 | 44 | 4 | 8 | 23 of 71 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony One | 27 | 40 | 3 | 9 | 27 of 70 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
+| Harmony 600 | 39 | 29 | 3 | 8 | 39 of 71 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 36 | 32 | 2 | 9 | 36 of 70 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 665 | 27 | 40 | 4 | 8 | 27 of 71 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
+| Harmony 700 | 24 | 43 | 4 | 8 | 24 of 71 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 53 | 10 | 10 | 6 of 69 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
 | Harmony 515 | 4 | 55 | 12 | 8 | 4 of 71 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
 | Harmony 885 | 10 | 55 | 4 | 10 | 10 of 69 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
@@ -102,11 +102,11 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 41 | 26 | 4 | 11 |
-| Harmony 600 | 30 | 20 | 7 | 3 |
-| Harmony 650 | 33 | 19 | 7 | 7 |
-| Harmony 665 | 41 | 22 | 5 | 14 |
-| Harmony 700 | 44 | 22 | 7 | 15 |
+| Harmony One | 40 | 26 | 4 | 10 |
+| Harmony 600 | 29 | 20 | 7 | 2 |
+| Harmony 650 | 32 | 19 | 7 | 6 |
+| Harmony 665 | 40 | 22 | 5 | 13 |
+| Harmony 700 | 43 | 22 | 7 | 14 |
 | Harmony 525 | 53 | 51 | 2 | 0 |
 | Harmony 515 | 55 | 54 | 1 | 0 |
 | Harmony 885 | 55 | 49 | 5 | 1 |

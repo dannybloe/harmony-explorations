@@ -163,11 +163,11 @@ test('a checklist ticks what is proven, says what an open one waits on, marks wh
   // R1 is proven on the One, R46 open, R40 unknown, R29 impossible: the One has no activity keys.
   assert.ok(lines.includes('- [x] R1 Read the configuration off the remote, whole and checked.'));
   // An open one says whose work is missing: R19, a command's own code, which no build of the One reads, waits on the
-  // FHSDK alone, R69, the firmware state, built and not yet run on the One, on a run on a unit, R46, a favourite with an icon, which the One's family does not build, on the family,
+  // FHSDK alone, R59, a backup put back, built and not yet run whole on the One, on a run on a unit, R46, a favourite with an icon, which the One's family does not build, on the family,
   // R10 on the FHSDK and the One's family, and R41, whose screens render, only on a run on a unit.
   assert.ok(lines.some((line) => line.startsWith('- [ ] R19 ') && line.endsWith(' (waits on the FHSDK)')));
   assert.ok(lines.includes('- [x] R65 The battery level, and a warning or refusal before a write when it is low.'));
-  assert.ok(lines.some((line) => line.startsWith('- [ ] R69 ') && line.endsWith(' (waits on a run on a unit)')));
+  assert.ok(lines.some((line) => line.startsWith('- [ ] R59 ') && line.endsWith(' (waits on a run on a unit)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R46 ') && line.endsWith(' (waits on its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R10 ') && line.endsWith(' (waits on the FHSDK and its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R41 ') && line.endsWith(' (waits on a run on a unit)')));
@@ -185,8 +185,9 @@ test('a checklist ticks what is proven, says what an open one waits on, marks wh
   // Every box is one line under a subject. 20 since the spare's subscreens and own icon run proved R27 and R36, 21
   // since the spare's first learn proved R54, 22 since its tuned commands run proved R95, 23 since its dry run reported
   // its battery, R65, 25 since its install over its stored copy and its repair from safe mode proved R70 and R71, 26 since its reset
-  // through its record proved R97.
-  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 26);
+  // through its record proved R97, 27 since its install and repair journals' version readings put through
+  // firmwareState proved R69.
+  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 27);
 });
 
 test('a checklist keeps its header and the remote\'s own work as written, and refuses a file without its markers', () => {
@@ -209,9 +210,9 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 35 | 33 | 2 | 9 | 35 of 70 |'));
+  assert.ok(text.includes('| Harmony 650 | 36 | 32 | 2 | 9 | 36 of 70 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 33 | 19 | 7 | 7 |'));
+  assert.ok(text.includes('| Harmony 650 | 32 | 19 | 7 | 6 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 55 | 54 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
@@ -225,7 +226,7 @@ test('the control: a document whose generated part was edited by hand differs, a
   const document = readFileSync(DOCUMENT, 'utf8');
   const introduction = introductionOf(document);
   assert.ok(introduction.length > 0, 'the introduction is found');
-  const edited = document.replace('| Harmony 650 | 35 |', '| Harmony 650 | 36 |');
+  const edited = document.replace('| Harmony 650 | 36 |', '| Harmony 650 | 37 |');
   assert.notEqual(edited, document, 'the document holds the row to edit');
   assert.notEqual(requirementsDocument(introductionOf(edited), PROOFS), edited);
   assert.equal(requirementsDocument(introductionOf(edited), PROOFS), document);

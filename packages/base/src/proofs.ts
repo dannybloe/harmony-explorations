@@ -1545,6 +1545,36 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#5-november-2026-every-key-pressed-watched-over-usb"],
   },
   {
+    requirement: 69, models: ["harmony-600"],
+    test: "packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts",
+    title: "the Harmony 600 read in safe mode on its 0.2 answers safe mode, not running, with no comparison",
+    bench: ["docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 69, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts",
+    title: "the Harmony 650 read in safe mode on its 0.2 answers safe mode, not running, with no comparison",
+    bench: ["docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026"],
+  },
+  {
+    requirement: 69, models: ["harmony-665"],
+    test: "packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts",
+    title: "the Harmony 665 answers safe mode on its safe mode reading and the newest on its application 0.5",
+    bench: ["docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026"],
+  },
+  {
+    requirement: 69, models: ["harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts",
+    title: "the Harmony 700 answers safe mode on its 2.3 safe mode reading, a newer one on its 2.5 and the newest on its 2.8",
+    bench: ["docs/test-notes/harmony-700.md#the-firmware-dumped-and-a-repair-from-safe-mode-8-december-2026"],
+  },
+  {
+    requirement: 69, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-install-runs.test.ts",
+    title: "what the spare Harmony One reported in safe mode and in its application, put through firmwareState: safe mode with no comparison, and 3.4 the newest",
+    bench: ["docs/test-notes/harmony-one.md#a-repair-from-safe-mode-through-the-record-8-december-2026"],
+  },
+  {
     requirement: 69, models: ["harmony-touch"],
     test: "packages/usb/test/transport/protocol.test.ts",
     title: "the bench Harmony Touch's identity file states its firmware running and the newest for its skin",

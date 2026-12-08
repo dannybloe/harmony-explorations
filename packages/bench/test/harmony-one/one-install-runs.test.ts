@@ -1,6 +1,6 @@
 /**
  * **The spare Harmony One's application installed over the copy it keeps, and repaired from safe mode through its
- * adoption record**, R70 and R71 on the Harmony One, decision 62.
+ * adoption record**, R70 and R71 on the Harmony One, decision 62, and what it reported of its firmware in both, R69.
  *
  * **What was run.** First `install-firmware.ts --unit one_spare --file harmony-one-3.4-812350ea.zip --commit`, from the
  * application on 3.4: the stored copy at external `0x3D0000` read twice and kept, erased, Logitech's 3.4 written over
@@ -42,11 +42,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { firmwareState } from '@freeharmony-sdk/usb';
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
 import { recipe } from '@freeharmony-sdk/config/node';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+
+import { versionOfJournalLine } from '../harmony-600-650-700/firmwarejournal.ts';
 
 const INSTALL = 'one_spare_install_journal';
 const REPAIR = 'one_spare_repair_journal';
@@ -163,5 +166,26 @@ test('a reset ran whole on the spare Harmony One: its 3.4 installed and read bac
     assert.equal(document.model.name, 'Harmony One');
     assert.equal(document.devices.length, 0);
     assert.equal(document.activities.length, 0);
+
+  });
+
+test('what the spare Harmony One reported in safe mode and in its application, put through firmwareState: safe mode with no comparison, and 3.4 the newest',
+  lab.skipUnless(INSTALL, REPAIR), () => {
+
+    proves(69, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-repair-from-safe-mode-through-the-record-8-december-2026']);
+
+    // The version block each run read off the remote before anything else, as its journal recorded it, R69.
+    const safe = linesOf(REPAIR).find((line) => line.startsWith('firmware: remote: firmware '));
+    const application = linesOf(INSTALL).find((line) => line.startsWith('remote: firmware '));
+
+    const inSafeMode = firmwareState(versionOfJournalLine(safe!));
+    assert.equal(inSafeMode.mode, 'safe mode');
+    assert.equal(inSafeMode.running, false);
+    assert.equal(inSafeMode.againstNewest.kind, 'unknown');
+
+    const running = firmwareState(versionOfJournalLine(application!));
+    assert.equal(running.mode, 'application');
+    assert.equal(running.running, true);
+    assert.deepEqual(running.againstNewest, { kind: 'newest', running: '3.4', newest: '3.4' });
 
   });

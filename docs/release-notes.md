@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 41. Not known to be possible: 3.
+Not there yet: 40. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -79,10 +79,6 @@ Not there yet: 41. Not known to be possible: 3.
 
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read and a write report progress, a write block by block, but nothing makes the One show it is being written.*
 
-### Firmware
-
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
-
 ### Logitech's service
 
 * **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the One, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
@@ -99,7 +95,7 @@ Not there yet: 41. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 30. Not known to be possible: 3.
+Not there yet: 29. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -152,10 +148,6 @@ Not there yet: 30. Not known to be possible: 3.
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.*
 
-### Firmware
-
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *A 600 entered safe mode with Play held while the batteries went in and left it on a restart, and the version block tells safe mode apart by its software type; firmwareState sets the running version against the 0.3 Logitech's list names, which no image of Logitech's read here holds; no version read off a 600 in safe mode has been put through it.*
-
 ### Logitech's service
 
 * **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the 600, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
@@ -172,7 +164,7 @@ Not there yet: 30. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 33. Not known to be possible: 2.
+Not there yet: 32. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -228,10 +220,6 @@ Not there yet: 33. Not known to be possible: 2.
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read reports progress, but nothing makes the 650 show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch uses the Harmony 600's memory address for every remote of its product id, and the 650's is not read.*
 
-### Firmware
-
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.*
-
 ### Logitech's service
 
 * **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still serves the 650, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
@@ -247,7 +235,7 @@ Not there yet: 33. Not known to be possible: 2.
 
 ## Harmony 665
 
-Not there yet: 41. Not known to be possible: 4.
+Not there yet: 40. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -311,10 +299,6 @@ Not there yet: 41. Not known to be possible: 4.
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id, and the 665's own address in its 0.5 build is not established: two variables of that build watched on the cable stayed at rest through a press, as they would whether or not they hold the key, since a remote on its cable runs no keypad handler.*
 
-### Firmware
-
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block names a running application 0.5, which firmwareState finds the newest Logitech's list names; a 665 entered safe mode with Play held while the batteries went in and left it on a restart, and its safe mode reports 0.5 as well, told apart by the software type alone; no version read off a 665 in safe mode has been put through firmwareState.*
-
 ### Logitech's service
 
 * **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service places skin 75, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
@@ -332,7 +316,7 @@ Not there yet: 41. Not known to be possible: 4.
 
 ## Harmony 700
 
-Not there yet: 44. Not known to be possible: 4.
+Not there yet: 43. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -398,10 +382,6 @@ Not there yet: 44. Not known to be possible: 4.
 * **R64** The firmware version and hardware details. *Firmware, flash, architecture and skin were read off the unit; the hardware version a 700 reports is not recorded.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id; the 700's own address is not chosen.*
-
-### Firmware
-
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *Safe mode was recognised on this unit, and firmwareState sets the running version against the 2.8 Logitech's list names for skin 66, the European skin 69 having no entry there; no state read off the unit has been put through it.*
 
 ### Logitech's service
 
