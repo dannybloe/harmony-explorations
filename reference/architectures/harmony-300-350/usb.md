@@ -68,6 +68,8 @@ start demands `PTYY` at `end_addr`, which the check does not look at, so an `m` 
 arrived. What that validator checks and what a failing configuration does is
 [the firmware page](firmware.md#what-validates-the-configuration)[^t-harmony-350-file-write].
 
+**For the staged application the check tests the image itself.** On `/fw/normalmode` opened for writing, its row in the table and so its handle, the check reads the external flash from the file's start: it answers `u` unless the `HG` mark stands at byte 8, and otherwise computes the image header's checksum, seeds `0x21` and `0x43`, over the image and answers `m` only when it equals the checksum the header stores. The type, seed, offset, length and expected value the host sends are not compared, so a package's own expected value makes no difference, and an `m` is the same test safe mode makes before it installs[^r-check-staged].
+
 **A write that fails half way can be sent again**: no file command waits on the configuration being valid,
 so a remote whose configuration was left erased or broken still answers every step of the sequence above,
 [recovery](firmware.md#safe-mode-and-recovery)[^t-harmony-350-recovery].
@@ -98,9 +100,9 @@ each rests on.
 * The unread files, `/sys/battery` and `/cfg/log` among them, on these two models[^unchecked].
 * The packet length these models use; it was 64 on a Harmony Touch only[^s200].
 * A learn on a build whose identity file states other than 1.4.0[^unchecked].
-* Anything on a unit about the write: every row of the table above is read in one firmware build, and no
-  write, check, flush or reset has been sent to a remote[^unchecked].
-* What the check answers for the files whose routines were not read, the firmware images, the
+* Anything on a unit about the firmware's write: every row of the table above is read in one firmware build,
+  and the open, write, check and flush of `/fw/normalmode` have not been sent to a remote[^unchecked].
+* What the check answers for the files whose routines were not read, the resident images, the
   bootloader and `/sys/sku`[^unchecked].
 
 [^s193]: Measured on a unit. [Section 193](../../../docs/findings.md#s193)
@@ -111,6 +113,7 @@ each rests on.
 [^s198]: Stated by Logitech, in their client. [Section 198](../../../docs/findings.md#s198)
 [^s201]: Measured on a unit. [Section 201](../../../docs/findings.md#s201)
 [^unchecked]: Not checked.
+[^r-check-staged]: Read in the firmware. The Harmony 350's 1.4 application: the check's switch on the handle at `0xD69C` sends handle 3, the external row of `/fw/normalmode`, to `0x149EA` with the place `0x000000`, which reads two bytes at the place plus 8 and returns 0 unless they are `HG`, reads the stored word with `0x14BA6`, computes the header checksum with `0x146BA`, whose seeds are `0x21` and `0x43`, and returns 1 only when the two are equal; the result is the reply's `m` or `u`.
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-harmony-350-recovery]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_recovery.py)
 [^t-harmony-300-350-images]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
