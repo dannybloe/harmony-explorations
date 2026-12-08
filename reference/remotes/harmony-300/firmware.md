@@ -17,8 +17,15 @@ comparison](../../architectures/harmony-300-350/firmware.md#the-two-models-image
 images read off a unit: Play held at power on runs safe mode and keeps it, Power and OK held keep it too, "0"
 held keeps the bootloader, and with no key held safe mode checks the application and runs it. A host leaves
 safe mode with the reboot, and in it the configuration can be read and written and an application staged
-for safe mode to install; the staged copy cannot be read. None of it has been done to a unit. The keys are
-the codes the 300's keys were measured to send. The detail is [the family's](../../architectures/harmony-300-350/firmware.md#safe-mode-and-recovery)[^r-300-safe-mode].
+for safe mode to install; the staged copy cannot be read. The keys are the codes the 300's keys were
+measured to send. The detail is [the family's](../../architectures/harmony-300-350/firmware.md#safe-mode-and-recovery)[^r-300-safe-mode].
+
+**On a unit, Play held while the batteries went in entered safe mode**: the keys blink, the product string on
+the bus reads `4-1.2.0`, the safe mode image's version, and the configuration file is served, read back at the
+length last written[^t-300-safe-mode]. **In safe mode the remote states skin 78, the family's base skin**,
+where a unit of skin 79 states 79 in its application and its configuration, so a check that compares the skin a
+remote states with the one its model's record holds refuses a skin 79 unit in safe mode[^t-300-safe-mode].
+Where safe mode takes the skin from is not read[^unchecked].
 
 **Nothing a person does writes the 300's settings store**, [the family's memory](../../architectures/harmony-300-350/memory.md#the-settings-store).
 
@@ -27,9 +34,11 @@ the codes the 300's keys were measured to send. The detail is [the family's](../
 * The version a remote of this model runs, from its own `/sys/sysinfo`.
 * Whether Logitech's software update service serves the image when asked by skin 78 or 79 as well as by
   104.
-* Entering safe mode or the bootloader on a unit by a held key, which has not been tried[^unchecked].
+* Entering the bootloader on a unit by a held key, and Power or OK for safe mode, which have not been tried[^unchecked].
+* Where safe mode takes the skin it states from[^unchecked].
 
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)
 [^unchecked]: Not checked.
+[^t-300-safe-mode]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/empty-300-runs.test.ts)
 [^t-harmony-300-350-images-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
 [^r-300-safe-mode]: Read in the firmware. The bootloader and the safe mode image 1.2 read off a Harmony 300: the bootloader's loop at `0x082A`, `0x14` keeping the programmer and `0x2C` running safe mode at `0x0866`; safe mode's start at `0x5034`, its key switch at `0x50A6` on `0x03`, `0x32` and `0x2C`, its file table at `0x1230` and the flush that stores request 2 at `0x19C0`. The codes are Power, OK, Play and "0" by the model's key page.

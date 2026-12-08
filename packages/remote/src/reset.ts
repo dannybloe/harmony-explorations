@@ -45,10 +45,10 @@
  * Nothing here asserts less or reaches past them. The journal, `line`, takes every step's lines, each with the step's
  * name in front.
  *
- * **Which remotes**: where all three steps reach, the bench's Harmony 600, 650, 665 and 700. A user's own remote is
- * not among them, since a firmware install and a saved delay cleared on one need a decision of their own, as the
- * adoption record was for a configuration write; on a model whose saved delays and firmware are not reached, a reset is
- * the configuration step alone.
+ * **Which remotes**: all three steps on the Harmony 600, 650, 665 and 700, the firmware and the configuration on the
+ * Harmony One, which saves nothing outside its configuration, each run on a bench unit; a person's own remote through
+ * its adoption record, decision 62. On a model whose firmware step is not reached, the Harmony 300 and 350 today, a
+ * reset is the configuration step alone, which `syncDocument` writes to them through their record.
  *
  * @privateRemarks
  * R70 and R71, decision 18.
