@@ -14,27 +14,18 @@
  * session cookie of whoever downloaded them, `src/harmony/ezfile.py`, so this reader skips every member whose name
  * ends `.xml` without inflating it, and nothing of it reaches a caller.
  *
- * **The archive is read through its central directory**, which states every member's name, method, sizes and
- * where its local header is, so a member written with a data descriptor reads the same as one without. Two
- * methods are read, stored and deflated, the second by the codec's own inflate; anything else is refused, as is a
- * member that does not inflate to the size the directory states.
+ * **The archive is read by the codec's one ZIP reader**, `support/zip.ts`, which refuses a member that does not
+ * come to the size and CRC-32 its central directory states; its refusals come back as a `FirmwarePackageError`.
  *
  * @privateRemarks
  * R70. The metadata archive a configuration carries is a ZIP of one member, read by `metadata.ts` from its local
  * header alone, since there it is found by searching a container for one; this reads a whole archive.
  */
-import { u16, u32 } from '../support/bytes.ts';
-import { inflateRaw } from '../support/deflate.ts';
+import { readZip, ZipError, type ZipMember } from '../support/zip.ts';
 import { decodePayload, readPhases, type EzPhase } from './ezhex.ts';
 
 /** A package that cannot be read: not a ZIP, a member that will not inflate, or no region at all. */
 export class FirmwarePackageError extends Error {}
-
-const LOCAL_HEADER = 0x04034b50;
-const CENTRAL_HEADER = 0x02014b50;
-const END_OF_DIRECTORY = 0x06054b50;
-const STORED = 0;
-const DEFLATED = 8;
 
 /**
  * One `<VERSION>` entry of an `<INTENDED>` or `<NOTINTENDED>` list, each field by its element name and the text it
@@ -58,95 +49,6 @@ export interface PackageRegion {
 /** A package's regions, in the order the archive lists them, `Data.xml` left out. */
 export interface FirmwarePackage {
   readonly regions: readonly PackageRegion[];
-}
-
-/** One member of the archive as its central directory states it. */
-interface Member {
-  readonly name: string;
-  readonly method: number;
-  readonly compressed: number;
-  readonly size: number;
-  readonly localHeader: number;
-}
-
-/** The archive's members, read off its central directory, which the end of directory record locates. */
-function membersOf(archive: Uint8Array): Member[] {
-
-  // The end record is 22 bytes and may be followed by a comment of up to 65535, so it is searched for backwards.
-  let end = -1;
-
-  for (let at = archive.length - 22; at >= 0 && at >= archive.length - 22 - 0xffff; at -= 1) {
-    if (u32(archive, at) === END_OF_DIRECTORY) {
-      end = at;
-      break;
-    }
-  }
-
-  if (end < 0) throw new FirmwarePackageError('not a ZIP archive: no end of central directory');
-
-  const count = u16(archive, end + 10);
-  const members: Member[] = [];
-  let at = u32(archive, end + 16);
-
-  for (let i = 0; i < count; i += 1) {
-
-    if (at + 46 > archive.length || u32(archive, at) !== CENTRAL_HEADER) {
-      throw new FirmwarePackageError(`the central directory's entry ${i} is not where the directory says`);
-    }
-
-    const nameLength = u16(archive, at + 28);
-    const extraLength = u16(archive, at + 30);
-    const commentLength = u16(archive, at + 32);
-
-    members.push({
-      name: new TextDecoder().decode(archive.subarray(at + 46, at + 46 + nameLength)),
-      method: u16(archive, at + 10),
-      compressed: u32(archive, at + 20),
-      size: u32(archive, at + 24),
-      localHeader: u32(archive, at + 42),
-    });
-
-    at += 46 + nameLength + extraLength + commentLength;
-  }
-
-  return members;
-
-}
-
-/** A member's bytes, inflated where it is deflated, and refused unless they come to the size the directory states. */
-function contentOf(archive: Uint8Array, member: Member): Uint8Array {
-
-  const at = member.localHeader;
-
-  if (at + 30 > archive.length || u32(archive, at) !== LOCAL_HEADER) {
-    throw new FirmwarePackageError(`${member.name}: no local header where the directory says`);
-  }
-
-  const start = at + 30 + u16(archive, at + 26) + u16(archive, at + 28);
-  const stream = archive.subarray(start, start + member.compressed);
-
-  if (stream.length !== member.compressed) {
-    throw new FirmwarePackageError(`${member.name}: the archive ends inside the member`);
-  }
-
-  let content: Uint8Array;
-
-  if (member.method === STORED) {
-    content = stream;
-  } else if (member.method === DEFLATED) {
-    content = inflateRaw(stream, member.size);
-  } else {
-    throw new FirmwarePackageError(`${member.name}: compression method ${member.method} is not read`);
-  }
-
-  if (content.length !== member.size) {
-    throw new FirmwarePackageError(
-      `${member.name}: ${content.length} bytes where the directory states ${member.size}`,
-    );
-  }
-
-  return content;
-
 }
 
 const LIST_ELEMENT = (tag: string): RegExp => new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`);
@@ -208,9 +110,19 @@ function regionOf(name: string, file: Uint8Array): PackageRegion {
  */
 export function readFirmwarePackage(archive: Uint8Array): FirmwarePackage {
 
-  const regions = membersOf(archive)
-    .filter((member) => !member.name.toLowerCase().endsWith('.xml'))
-    .map((member) => regionOf(member.name, contentOf(archive, member)));
+  const isXml = (name: string): boolean => name.toLowerCase().endsWith('.xml');
+  let members: ZipMember[];
+
+  try {
+    members = readZip(archive, { skip: isXml });
+  } catch (err) {
+    if (err instanceof ZipError) throw new FirmwarePackageError(err.message);
+    throw err;
+  }
+
+  const regions = members
+    .filter((member) => !isXml(member.name))
+    .map((member) => regionOf(member.name, member.bytes));
 
   if (regions.length === 0) throw new FirmwarePackageError('the archive holds no region');
 

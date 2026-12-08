@@ -361,7 +361,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 container built from nothing (frame, placer, assemble,
                                 statetables, firmwaresections, ourrecord, wiringparts,
                                 attribution); and
-                                src/support/, what everything leans on (bytes, deflate, the
+                                src/support/, what everything leans on (bytes, deflate, zip,
+                                the one reader of a ZIP archive and a writer of plain ones, the
                                 resources and their Node supplier, and copy.ts, the one copy of
                                 a document's value the changes hand back). ./internal carries the
                                 modules of container, inventory, infrared, catalogue, screens,
@@ -1944,6 +1945,11 @@ node packages/remote/bin/install-firmware.ts --unit <label> [--package <file.hfw
                        folder in the lab's reads/ with its journal and, before any erase, the staging
                        region as found. A write path behind HARMONY_ENABLE_WRITES=1,
                        HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1; opens the device.
+node packages/remote/bin/pack-lab-firmware.ts [--write]
+                       fills the lab's firmware/files/ with every distinct firmware the lab holds for
+                       the models the FHSDK supports, each the firmware file `packFirmware` writes:
+                       one ZIP of the image and its description, named by its fingerprint. Says what
+                       it would write without --write, never writes a file twice. Opens no remote.
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.

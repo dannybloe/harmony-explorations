@@ -41,3 +41,14 @@ export type { BatteryCutOff, BatteryJudgement, BatteryOptions, BatteryReader, Ba
 // A remote's firmware saved as a file of its own, cut by its header's length and checked whole by its checksum.
 export { FIRMWARE_PLACES, FirmwareCheckError, FirmwareReadRefusal, readFirmware } from './firmware.ts';
 export type { FirmwarePlace, FirmwareReadOptions, FirmwareReader, SavedFirmware } from './firmware.ts';
+
+// A firmware file: the image and a description of it in one ZIP, named by its fingerprint, the image alone trusted.
+export { FirmwareFileError, firmwareFileName, packFirmware, unpackFirmware } from './firmwarefile.ts';
+export type {
+  FirmwareDescription,
+  FirmwareFacts,
+  FirmwareFile,
+  FirmwareOrigin,
+  FirmwareSource,
+  UnpackedFirmware,
+} from './firmwarefile.ts';

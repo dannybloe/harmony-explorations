@@ -7,6 +7,162 @@ each model's read needs. The sync of a document and the pretend remote are on [i
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## A firmware file
+
+The image and a description of it in one ZIP, named by its fingerprint, the image alone trusted.
+
+### `FirmwareDescription`
+
+```ts
+interface FirmwareDescription {
+  /** The version of this description's layout. */
+  readonly format: 1;
+  /** The model's name, `Harmony 600`. */
+  readonly model: string;
+  /** The skin the remote reported, or the package named, where one is known. */
+  readonly skin?: number;
+  /** The platform number the remote reported, or the package named. */
+  readonly architecture: number;
+  /** The version the image's own header states. */
+  readonly version: string;
+  /** The version the remote reported when the image was read off it, where it was. */
+  readonly reportedVersion?: string;
+  /** The image's length in bytes. */
+  readonly size: number;
+  /** The SHA-256 of the image, in lowercase hex. */
+  readonly sha256: string;
+  /** The checksum the image's header stores, which the image verified against. */
+  readonly checksum: number;
+  /** Where the image came from. */
+  readonly source: FirmwareSource;
+  /** The day the image was taken, `YYYY-MM-DD`. */
+  readonly date: string;
+}
+```
+
+The description a firmware file carries beside its image, the `.json`.
+
+Uses [`FirmwareSource`](#firmwaresource).
+
+### `FirmwareFacts`
+
+```ts
+interface FirmwareFacts {
+  readonly version: string;
+  readonly size: number;
+  readonly sha256: string;
+  readonly checksum: number;
+}
+```
+
+What the image says of itself, computed from its bytes alone.
+
+### `FirmwareFile`
+
+```ts
+interface FirmwareFile {
+  readonly name: string;
+  readonly description: FirmwareDescription;
+  readonly bytes: Uint8Array;
+}
+```
+
+A firmware file: its name without an extension, its description, and the archive's bytes.
+
+Uses [`FirmwareDescription`](#firmwaredescription).
+
+### `FirmwareFileError`
+
+```ts
+class FirmwareFileError extends Error {}
+```
+
+A firmware file that cannot be written or read.
+
+### `firmwareFileName`
+
+```ts
+function firmwareFileName(model: string, facts: FirmwareFacts): string
+```
+
+The file's name without an extension: the model, the version and the first eight hex digits of the SHA-256.
+
+Uses [`FirmwareFacts`](#firmwarefacts).
+
+### `FirmwareOrigin`
+
+```ts
+interface FirmwareOrigin {
+  /** The model's name, `Harmony 600`. */
+  readonly model: string;
+  readonly skin?: number;
+  readonly architecture: number;
+  readonly reportedVersion?: string;
+  readonly source: FirmwareSource;
+  /** When the image was taken. */
+  readonly date: Date;
+}
+```
+
+What the image cannot say about itself, given by whoever packs it.
+
+Uses [`FirmwareSource`](#firmwaresource).
+
+### `FirmwareSource`
+
+```ts
+type FirmwareSource =
+  | 'remote'
+  | 'stored copy'
+  | 'package';
+```
+
+Where an image came from: read off a remote that runs it, the copy a remote keeps of the firmware it installs, or
+cut from Logitech's own firmware package.
+
+### `packFirmware`
+
+```ts
+function packFirmware(image: Uint8Array, origin: FirmwareOrigin): FirmwareFile
+```
+
+A firmware file of an image: refused unless the image is exactly the length its header states and verifies by
+its checksum.
+
+Uses [`FirmwareOrigin`](#firmwareorigin), [`FirmwareFile`](#firmwarefile).
+
+### `UnpackedFirmware`
+
+```ts
+interface UnpackedFirmware {
+  /** The member's name less `.bin`. */
+  readonly name: string;
+  /** The image, verified by its own checksum. */
+  readonly image: Uint8Array;
+  /** The version, size, fingerprint and checksum, computed from the image. */
+  readonly facts: FirmwareFacts;
+  /** The description as the file states it, parsed and not checked, or undefined where there is none to parse. */
+  readonly stated?: Partial<FirmwareDescription>;
+  /** Each way the description disagrees with the image or the name, in words; empty where nothing does. */
+  readonly differences: readonly string[];
+}
+```
+
+A firmware file read back: the image, what it says of itself, and the description as the file states it.
+
+Uses [`FirmwareFacts`](#firmwarefacts), [`FirmwareDescription`](#firmwaredescription).
+
+### `unpackFirmware`
+
+```ts
+function unpackFirmware(archive: Uint8Array): UnpackedFirmware
+```
+
+A firmware file read back. Refused unless the archive holds exactly one `.bin` and that image verifies; the
+description is parsed where there is one and every disagreement with the image is reported, never acted on.
+
+Uses [`UnpackedFirmware`](#unpackedfirmware).
+
 ## Reading a configuration off a remote
 
 The read, and what each model's read needs.

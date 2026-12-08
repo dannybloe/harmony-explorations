@@ -19,16 +19,17 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 /** The main entry's names that exist at run time. */
 const VALUES = [
   'BATTERY_CURVE_GROUP', 'BATTERY_CUT_OFFS', 'BatteryReadRefusal', 'FIRMWARE_PLACES', 'FirmwareCheckError',
-  'FirmwareReadRefusal', 'LOW_BATTERY_LEVEL', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES', 'PROFILES', 'ReadError',
-  'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel', 'judgeBattery', 'profileFor', 'readBattery', 'readConfig',
-  'readFirmware', 'readOneLiveSettings',
+  'FirmwareFileError', 'FirmwareReadRefusal', 'LOW_BATTERY_LEVEL', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES', 'PROFILES', 'ReadError',
+  'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel', 'firmwareFileName', 'judgeBattery', 'packFirmware', 'profileFor',
+  'readBattery', 'readConfig', 'readFirmware', 'readOneLiveSettings', 'unpackFirmware',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */
 const TYPES = [
   'BatteryCutOff', 'BatteryJudgement', 'BatteryOptions', 'BatteryReader', 'BatteryState', 'ConfigRead', 'ConfigReader',
-  'FirmwarePlace', 'FirmwareReadOptions', 'FirmwareReader', 'LiveSettingsReader', 'OneLiveAddresses', 'OneLiveSettings',
-  'ReadOptions', 'ReadProgress', 'RemoteProfile', 'SavedFirmware',
+  'FirmwareDescription', 'FirmwareFacts', 'FirmwareFile', 'FirmwareOrigin', 'FirmwarePlace', 'FirmwareReadOptions',
+  'FirmwareReader', 'FirmwareSource', 'LiveSettingsReader', 'OneLiveAddresses', 'OneLiveSettings', 'ReadOptions',
+  'ReadProgress', 'RemoteProfile', 'SavedFirmware', 'UnpackedFirmware',
 ];
 
 /** The adoption subpath, `./adopt`, an explicit list like the main entry's: its module also holds what the sync shares. */

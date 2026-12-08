@@ -32,6 +32,7 @@ export * from './container/summary.ts';
 export * from './inventory/language.ts';
 export * from './container/metadata.ts';
 export * from './support/deflate.ts';
+export * from './support/zip.ts';
 // The screen language, the fonts and the text, and the Harmony One's touch panel.
 export * from './screens/screen.ts';
 export * from './screens/font.ts';

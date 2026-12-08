@@ -375,6 +375,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [ ] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first
 - [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
 - [ ] 12.13 The requirements: R70 and R71 reworded, and one for the reset
+- [ ] 12.14 What these steps learn per model kept current as each one lands: the model's capabilities (`capabilitiesOf`), saying what firmware dump, install, repair and reset it offers, and the reference, each model's `firmware.md` and its architecture's pages
 
 ## 13. Logitech's service
 
