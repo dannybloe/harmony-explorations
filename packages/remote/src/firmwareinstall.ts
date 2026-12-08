@@ -51,7 +51,7 @@
  * @privateRemarks
  * R70 and R71; decision 18.
  */
-import { REINSTALL_MAX_IMAGE, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
+import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import {
   SOFTWARE_TYPE_SAFE_MODE,
@@ -83,8 +83,15 @@ export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700'] as const;
 
 export type FirmwareInstallUnitLabel = (typeof FIRMWARE_INSTALL_UNITS)[number];
 
-/** The architecture whose install was read, the Harmony 600, 650, 665 and 700's. */
-const ARCHITECTURE = 14;
+/**
+ * The architectures whose install was read and is built, the Harmony 600, 650, 665 and 700's. Where each keeps its
+ * staged copy and how much its install copies are the rails' tables, `STAGING_REGION` and `INSTALL_COPY_LIMIT`, read
+ * by the remote's own architecture.
+ */
+const INSTALL_ARCHITECTURES: readonly number[] = [14];
+
+/** The largest image any of them copies, which a file's image is held to before a remote is opened. */
+const LARGEST_COPY = Math.max(...INSTALL_ARCHITECTURES.map((architecture) => INSTALL_COPY_LIMIT[architecture]!));
 
 /** What an install needs of a remote: the reads that judge it and the library's two halves of the install. */
 export interface FirmwareInstaller {
@@ -157,9 +164,6 @@ export interface FirmwareInstallResult {
 /** An install that stops before sending anything that changes the remote, with the reason in its message. */
 export class FirmwareInstallRefusal extends Error {}
 
-/** The staging region's length, the two 64 KiB blocks the safe mode image installs from. */
-const STAGING_BYTES = STAGING_REGION[ARCHITECTURE]!.end - STAGING_REGION[ARCHITECTURE]!.start;
-
 /** A read's size here: a `READ_FLASH` count is sixteen bits and the region is not. */
 const READ_BYTES = 0x8000;
 
@@ -204,9 +208,9 @@ function imageOf(firmwareFile: Uint8Array): UnpackedFirmware {
     throw new FirmwareInstallRefusal(`the firmware file cannot be read: ${(error as Error).message}`);
   }
 
-  if (unpacked.facts.size > REINSTALL_MAX_IMAGE) {
+  if (unpacked.facts.size > LARGEST_COPY) {
     throw new FirmwareInstallRefusal(
-      `the file's image is ${unpacked.facts.size} bytes and the remote copies at most ${REINSTALL_MAX_IMAGE}`,
+      `the file's image is ${unpacked.facts.size} bytes and no remote copies more than ${LARGEST_COPY}`,
     );
   }
 
@@ -274,10 +278,23 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     line(`remote: firmware ${version.firmware}, ${version.softwareTypeName ?? `software type ${version.softwareType}`}, `
       + `architecture ${version.architecture}, skin ${version.skin}`);
 
-    if (architectureFromVersion(versionBlock) !== ARCHITECTURE) {
+    const architecture = architectureFromVersion(versionBlock);
+
+    if (architecture === undefined || !INSTALL_ARCHITECTURES.includes(architecture)) {
       throw new FirmwareInstallRefusal(
         `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650, 665 and `
           + '700 only, decision 18',
+      );
+    }
+
+    // Where this architecture keeps its staged copy and how much its install copies, both the rails' own tables.
+    const staging = STAGING_REGION[architecture]!;
+    const stagingBytes = staging.end - staging.start;
+    const copyLimit = INSTALL_COPY_LIMIT[architecture]!;
+
+    if (application !== undefined && application.facts.size > copyLimit) {
+      throw new FirmwareInstallRefusal(
+        `the file's image is ${application.facts.size} bytes and this remote copies at most ${copyLimit}`,
       );
     }
 
@@ -291,7 +308,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
     line(`unit: the remote is ${unit}, by its identity block`);
 
-    const staged = checkFirmwareImage(await readRegion(remote, 0, REINSTALL_MAX_IMAGE));
+    const staged = checkFirmwareImage(await readRegion(remote, staging.start, copyLimit));
     const safeMode = softwareTypeFromVersion(versionBlock) === SOFTWARE_TYPE_SAFE_MODE;
 
     line(`staged: application ${staged.version}, ${staged.size} bytes, `
@@ -307,7 +324,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         );
       }
 
-      if (!staged.verifies || staged.size > REINSTALL_MAX_IMAGE) {
+      if (!staged.verifies || staged.size > copyLimit) {
         throw new FirmwareInstallRefusal(
           'the image staged on the remote cannot be installed as it stands; give a firmware file to stage one',
         );
@@ -336,8 +353,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
       line(`judged: ${model} ${application.facts.version}, the firmware the libraries support on it`);
 
-      const region = await readRegion(remote, 0, STAGING_BYTES);
-      const again = await readRegion(remote, 0, STAGING_BYTES);
+      const region = await readRegion(remote, staging.start, stagingBytes);
+      const again = await readRegion(remote, staging.start, stagingBytes);
 
       if (region.some((byte, i) => byte !== again[i])) {
         throw new FirmwareInstallRefusal('two reads of the staging region differ, so neither is a backup');
@@ -348,7 +365,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
         size: application.facts.size,
       };
 
-      line(`backup: the staging region, ${STAGING_BYTES} bytes, read twice and identical`);
+      line(`backup: the staging region, ${stagingBytes} bytes, read twice and identical`);
       line(`plan: status byte 0, erase the staging region, write ${application.image.length} bytes, read it back, `
         + 'status byte 2 and restart');
 

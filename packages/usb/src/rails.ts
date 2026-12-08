@@ -987,6 +987,29 @@ export const ARCHITECTURES_WITH_A_REINSTALL_TARGET: readonly number[] = [14];
 export const REINSTALL_MAX_IMAGE = 0x15c00;
 
 /**
+ * **The most an install copies, per architecture**, the length a staged image may have and the length read back
+ * before an install is asked for: on the Harmony 600, 650, 665 and 700 `REINSTALL_MAX_IMAGE`, the clamp their safe
+ * mode puts on the header's size. An architecture with no entry has no install a host may start, whatever the other
+ * lists say.
+ */
+export const INSTALL_COPY_LIMIT: Readonly<Record<number, number>> = {
+  14: REINSTALL_MAX_IMAGE,
+};
+
+/** The copy limit of `architecture`, or a refusal naming it. */
+export function installCopyLimit(architecture: number): number {
+
+  const limit = INSTALL_COPY_LIMIT[architecture];
+
+  if (limit === undefined) {
+    throw new RailError(`architecture ${architecture} has no install copy limit read from its firmware`);
+  }
+
+  return limit;
+
+}
+
+/**
  * The named door, beside `HARMONY_ENABLE_WRITES` rather than instead of it.
  */
 export const FIRMWARE_REINSTALL: boolean = process.env['HARMONY_FIRMWARE_REINSTALL'] === '1';
@@ -1046,6 +1069,7 @@ export function assertReinstallAllowed(
     throw new RailError(`architecture ${p.architecture} has no reset escape read from its firmware`);
   }
   assertStatusByteReadOn(p.architecture, remote);
+  const limit = installCopyLimit(p.architecture);
   const staged = checkFirmwareImage(remote.staged);
   if (!staged.verifies) {
     throw new RailError(
@@ -1053,10 +1077,10 @@ export function assertReinstallAllowed(
         + 'and copy in an image its own start up check then refuses',
     );
   }
-  if (staged.size > REINSTALL_MAX_IMAGE) {
+  if (staged.size > limit) {
     throw new RailError(
       `the staged image is ${staged.size} bytes and the safe mode image copies at most `
-        + `${REINSTALL_MAX_IMAGE}, so it would install a truncated application`,
+        + `${limit}, so it would install a truncated application`,
     );
   }
 }
@@ -1163,6 +1187,7 @@ export function assertStagingAllowed(
     throw new RailError(`architecture ${p.architecture} has no staging region read from its firmware`);
   }
   assertStatusByteReadOn(p.architecture, remote);
+  const limit = installCopyLimit(p.architecture);
   const check = checkFirmwareImage(image);
   if (!check.verifies || check.size !== image.length) {
     throw new RailError(
@@ -1170,9 +1195,9 @@ export function assertStagingAllowed(
         + 'after copying it in',
     );
   }
-  if (check.size > REINSTALL_MAX_IMAGE || check.size > region.end - region.start) {
+  if (check.size > limit || check.size > region.end - region.start) {
     throw new RailError(
-      `the image is ${check.size} bytes and the safe mode image copies at most ${REINSTALL_MAX_IMAGE}`,
+      `the image is ${check.size} bytes and the safe mode image copies at most ${limit}`,
     );
   }
 }

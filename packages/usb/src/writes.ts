@@ -29,6 +29,8 @@ import {
   GET_VERSION,
   MISC_RESTART,
   MISC_UPDATE_STATUS,
+  UPDATE_STATUS_NEW,
+  UPDATE_STATUS_NONE,
   RESTART_START_LEARN,
   RESTART_STOP_LEARN,
   ProtocolError,
@@ -85,14 +87,23 @@ export function invalidateRequest(): Uint8Array {
 }
 
 /**
- * `A3 06 00 <value>`: set the arch 14 firmware update status byte, the shape Logitech's template sends.
+ * `A3 06 00 <value>`: set the firmware update status byte, the shape Logitech's template sends.
  *
  * One byte of address and one of value, **not** `writeMiscRequest`'s two and two, because the safe
  * mode image takes the value from the packet's third byte; `MISC_UPDATE_STATUS` has the reading.
+ *
+ * **Only 0 and 2 are built**: 0, nothing to install, and 2, install the staged copy. Every other value is refused
+ * here, where the bytes are made, so no caller can send one: the Harmony One's safe mode reads 6, and 7 as 6, as an
+ * install from the application's own place, which it erases before copying, leaving no application,
+ * `reference/architectures/harmony-one/firmware.md`, "Installing an application"; and 4 is the mark an install leaves
+ * while it runs, never the host's to set.
  */
 export function updateStatusWriteRequest(value: number): Uint8Array {
-  if (!Number.isInteger(value) || value < 0 || value > 0xff) {
-    throw new ProtocolError(`update status ${value} is not a byte`);
+  if (value !== UPDATE_STATUS_NONE && value !== UPDATE_STATUS_NEW) {
+    throw new ProtocolError(
+      `update status ${value} is refused: only ${UPDATE_STATUS_NONE}, nothing to install, and ${UPDATE_STATUS_NEW}, `
+        + 'install the staged copy, are sent; a 6 erases a Harmony One\'s application',
+    );
   }
   return encodeRequest(WRITE_MISC, [MISC_UPDATE_STATUS, 0x00, value]);
 }

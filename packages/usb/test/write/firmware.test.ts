@@ -167,6 +167,15 @@ test('the status requests are Logitech\'s own bytes for skin 66, not the general
   assert.deepEqual([...updateStatusReadRequest().subarray(0, 3)], [0xb2, 0x06, 0x00]);
 });
 
+test('the status byte is built at 0 and 2 alone: 6, which a Harmony One reads as an install that erases its application, and every other value is refused', () => {
+  assert.equal(updateStatusWriteRequest(0)[3], 0x00);
+  assert.equal(updateStatusWriteRequest(2)[3], 0x02);
+
+  for (const value of [1, 3, 4, 5, 6, 7, 8, 0xff, -1, 2.5, 0x102]) {
+    assert.throws(() => updateStatusWriteRequest(value), /is refused: only 0, nothing to install, and 2/, String(value));
+  }
+});
+
 /** A synthetic image that verifies, `length` bytes, padded with erased flash to `padTo`. */
 function syntheticImage(length: number, padTo: number): Uint8Array {
   const out = new Uint8Array(padTo).fill(0xff);

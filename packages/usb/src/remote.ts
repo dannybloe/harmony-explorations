@@ -67,7 +67,8 @@ import {
   assertStagingAllowed,
   assertSettingsWriteAllowed,
   assertUnitIsPermitted,
-  REINSTALL_MAX_IMAGE,
+  installCopyLimit,
+  RailError,
   STAGING_REGION,
   type WritePermission,
 } from './rails.ts';
@@ -1108,8 +1109,8 @@ export class HarmonyRemote {
    * **Everything the rail judges is read here, off the remote**, rather than handed in by a caller:
    * the architecture and the software type off the version block, the unit off its identity block,
    * and the staged image, so what the rail approves is what the remote holds. The caller supplies
-   * only the recorded identity of the unit it means. The staged copy is capped at
-   * `REINSTALL_MAX_IMAGE`, which is also the length read here, so all of what can be copied is checked.
+   * only the recorded identity of the unit it means. The staged copy is read from the architecture's
+   * `STAGING_REGION` at its `INSTALL_COPY_LIMIT`, so all of what can be copied is checked.
    * This took the architecture and the identity block from the caller until reviewer 2 of section
    * 295 found that a caller's wrong architecture reached the status write before anything refused.
    *
@@ -1123,10 +1124,17 @@ export class HarmonyRemote {
       throw new RemoteError('the version block does not say which architecture the remote is');
     }
     const identityBlock = await this.readUnitIdentity();
-    // In 32 KiB reads, since a `READ_FLASH` count is sixteen bits and the copy limit is not.
-    const staged = new Uint8Array(REINSTALL_MAX_IMAGE);
-    for (let at = 0; at < REINSTALL_MAX_IMAGE; at += 0x8000) {
-      staged.set(await this.readFlash(at, Math.min(0x8000, REINSTALL_MAX_IMAGE - at)), at);
+    // The staged copy where this architecture keeps it, as far as its install copies, refused here for an
+    // architecture with no staging region or copy limit before anything is read. In 32 KiB reads, since a
+    // `READ_FLASH` count is sixteen bits and the copy limit is not.
+    const region = STAGING_REGION[architecture];
+    if (region === undefined) {
+      throw new RailError(`architecture ${architecture} has no staging region read from its firmware`);
+    }
+    const limit = installCopyLimit(architecture);
+    const staged = new Uint8Array(limit);
+    for (let at = 0; at < limit; at += 0x8000) {
+      staged.set(await this.readFlash(region.start + at, Math.min(0x8000, limit - at)), at);
     }
     assertReinstallAllowed(
       { architecture, identityBlock, permittedUnit: p.permittedUnit },
