@@ -213,7 +213,7 @@ Not there yet: 31. Not known to be possible: 2.
 ### Status and identity
 
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read reports progress, but nothing makes the 650 show that it is being written.*
-* **R67** Show live which key is pressed on a connected remote. *The key watch uses the Harmony 600's memory address for every remote of its product id, and the 650's is not read.*
+* **R67** Show live which key is pressed on a connected remote. *The Harmony 600 on its cable runs no keypad handler, so no key can be watched there, reference/remotes/harmony-600/behaviour.md; whether the 650's builds scan their keypad on the cable is not read, and the key watch takes the 600's address for this product id.*
 
 ### Logitech's service
 
@@ -292,7 +292,7 @@ Not there yet: 40. Not known to be possible: 4.
 ### Status and identity
 
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
-* **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id, and the 665's own address in its 0.5 build is not established: two variables of that build watched on the cable stayed at rest through a press, as they would whether or not they hold the key, since a remote on its cable runs no keypad handler.*
+* **R67** Show live which key is pressed on a connected remote. *The Harmony 600 on its cable runs no keypad handler, so no key can be watched there; on the 665 two variables of its 0.5 build watched on the cable stayed at rest through a press, as they would if it does the same, and whether its build scans the keypad on the cable is not read.*
 
 ### Logitech's service
 
@@ -376,7 +376,7 @@ Not there yet: 43. Not known to be possible: 4.
 
 * **R64** The firmware version and hardware details. *Firmware, flash, architecture and skin were read off the unit; the hardware version a 700 reports is not recorded.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
-* **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id; the 700's own address is not chosen.*
+* **R67** Show live which key is pressed on a connected remote. *The Harmony 600 on its cable runs no keypad handler, so no key can be watched there; whether the 700's builds scan their keypad on the cable is not read, and the key watch takes the 600's address for this product id.*
 
 ### Logitech's service
 
