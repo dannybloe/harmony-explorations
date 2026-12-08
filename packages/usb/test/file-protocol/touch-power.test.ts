@@ -6,8 +6,8 @@
  *
  * * **The guard opens `/tde/powerstate` for reading on a transport opened on the Touch's product id**, and refuses it
  *   on one opened on the Harmony 300 and 350's product id, `0xc124`, and on one whose product it was not told, while
- *   the named door is shut. The allowance is a list keyed by product, `INERT_PATHS_OF_PRODUCT`, held here to its one
- *   product and its two names as a literal, each name with what it may be opened for, so a list emptied or widened
+ *   the named door is shut. The allowance is a list keyed by product, `INERT_PATHS_OF_PRODUCT`, held here whole as a
+ *   literal, the Touch's two names and the Harmony 300 and 350's one, each name with what it may be opened for, so a list emptied or widened
  *   fails: the power source, for reading, and the test switch `/tde/enable`, for reading here and written only on a
  *   route of its own behind a flag of its own, decision 57, whose write route `test/touch/touch-file-transfer.test.ts`
  *   holds.
@@ -68,7 +68,7 @@ const open = (path: string, mode: string, size?: number): Uint8Array => {
 };
 
 describe('the guard opens /tde/powerstate for reading on a Touch alone', () => {
-  it('holds one product with exactly two names, each opened for reading alone, and the family wide list holds neither', async () => {
+  it("holds the Touch's two names, each opened for reading alone, and the 300 and 350's one, and the family wide list holds none", async () => {
     // Each name the list may hold, with what it may be opened for. The power source is read and never written. The
     // test switch is read through this list, and written only through a route of its own, the one value 1 or 0,
     // behind the two request flags and the file transfer flag, decision 57 and `test/touch/touch-file-transfer.test.ts`.
@@ -76,8 +76,14 @@ describe('the guard opens /tde/powerstate for reading on a Touch alone', () => {
       ['/tde/powerstate', 'read'],
       ['/tde/enable', 'read; written 1 or 0 on its own route alone'],
     ];
-    assert.deepEqual([...INERT_PATHS_OF_PRODUCT], [[0xc12b, meant.map(([name]) => name)]]);
-    assert.equal(INERT_PATHS_OF_PRODUCT.size, 1);
+    // The whole list as a literal, so a product or a name added fails here: the Touch's two names, and the Harmony
+    // 300 and 350's application for reading, whose open is read in `FILE_FAMILY_FIRMWARE_PATH`'s docstring and whose
+    // test is `packages/remote/test/read/firmware-file-family.test.ts`.
+    assert.deepEqual([...INERT_PATHS_OF_PRODUCT], [
+      [0xc12b, meant.map(([name]) => name)],
+      [HARMONY_300_350, ['/fw/normalmode']],
+    ]);
+    assert.equal(INERT_PATHS_OF_PRODUCT.size, 2);
     assert.equal(INERT_PATHS_OF_PRODUCT.get(0xc12b)!.length, 2);
     assert.equal(TOUCH_PRODUCT_ID, 0xc12b);
     assert.equal(TOUCH_POWER_PATH, '/tde/powerstate');

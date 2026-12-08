@@ -341,6 +341,18 @@ stays in the programmer, which can rewrite internal flash above `0x001000`[^t-ha
   calls, which is therefore not read[^unchecked]. The check command tests the `HG` header in both internal
   images, so a remote can verify them without a read[^t-harmony-350-recovery].
 
+## Saving the firmware as a file
+
+**The application to save is the file `/fw/normalmode` read in the application**, the copy in the processor's own
+flash from program address `0x9000`. An open of it for reading looks the name up, reads the image header's length
+field out of program memory and answers; only an open for writing reaches an erase, so it is read on the same terms
+as the identity files[^t-firmware-read-300]. The remote serves the image less its last eight bytes, [above](#restoring-a-remote);
+completed with those eight as `0xFF`, as Logitech's package holds them, the application verifies whole on a Harmony
+300 and a Harmony 350 at 1.4, and the Harmony 300's is then byte for byte its supported firmware file[^t-firmware-read-300].
+A remote in safe mode is not read this way: safe mode is a program of its own on the same product id, and its open of
+the file is not read[^unchecked]. **The staged copy cannot be read**, so what a repair would install is not known from
+the remote.
+
 ## The two models' bootloaders and safe mode images
 
 **They are different builds, and the safe mode images are different versions.** Read off a Harmony 300 and
@@ -415,6 +427,7 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
 [^t-350-held-key-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
 [^r-class1-word]: Read in the firmware. The Harmony 350's 1.4: the word routine at `0x1A480` writes `CCPR1L` from `0x08D` at `0x1A4FA` for a flash or clears it at `0x1A504` for a pause, takes 6 off the duration, stops timer 0, subtracts the duration from what the timer has counted and writes it back, setting the overflow flag at `0x1A53A` where that leaves no borrow, the duration already past; with every address masked its 77 instructions around the timer's read are the Harmony 650's 0.2 routine at `0x196EE`. It is reached through the call at `0x09828` in the interrupt handler, made once `INTCON` shows timer 0's overflow and enable. 125 is added to the period and the on time and each divided by 250 from `0x1A3F4`, the period's quotient less one written to `PR2` at `0x1A41C`.
 [^s193]: Measured on a unit. [Section 193](../../../docs/findings.md#s193)
+[^t-firmware-read-300]: Read in the firmware, and measured on two units' reads. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-harmony-350-recovery]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_recovery.py)
 [^t-harmony-350-recovery-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_300_350/test_harmony_350_recovery.py)

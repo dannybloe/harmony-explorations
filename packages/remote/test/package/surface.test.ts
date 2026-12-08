@@ -22,7 +22,7 @@ const VALUES = [
   'FirmwareFetchError', 'FirmwareFileError', 'FirmwareReadRefusal', 'LOW_BATTERY_LEVEL', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES',
   'PROFILES', 'ReadError', 'STORED_FIRMWARE_PLACES', 'SUPPORTED_FIRMWARE', 'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel',
   'fetchSupportedFirmware', 'firmwareAddress', 'firmwareFileName', 'isSupportedFirmware', 'judgeBattery', 'packFirmware', 'profileFor', 'readBattery',
-  'readConfig', 'readFirmware', 'readOneLiveSettings', 'readStoredFirmware', 'supportedFirmwareOf', 'unpackFirmware',
+  'readConfig', 'readFileFamilyFirmware', 'readFirmware', 'readOneLiveSettings', 'readStoredFirmware', 'supportedFirmwareOf', 'unpackFirmware',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */

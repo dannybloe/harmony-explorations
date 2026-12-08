@@ -602,7 +602,8 @@ export async function readSysInfo(transport: Transport): Promise<Map<string, str
  * So the mode check is not sufficient and this list is the rail. It holds only paths that are
  * **evidently inert**: they carry a size, they return their contents, and nothing about their name or
  * their entry in the Harmony 300 and 350 file table suggests an effect. Everything else, including
- * every `/fw` path, the streams and the controls, needs `HARMONY_FILE_PATH_EXPERIMENT=1`, which is a
+ * every `/fw` path, the streams and the controls, needs `HARMONY_FILE_PATH_EXPERIMENT=1`, or a reading of its open
+ * on one product, `INERT_PATHS_OF_PRODUCT`, where the Harmony 300 and 350's application is; the door is a
  * named door in the manner of `HARMONY_ODD_READ_EXPERIMENT` rather than a source edit.
  */
 export const INERT_PATHS: readonly string[] = [
@@ -619,6 +620,34 @@ export const INERT_PATHS: readonly string[] = [
   '/cfg/usercfg',
   '/cfg/log',
 ];
+
+/** The product id a Harmony 300 and a Harmony 350 both enumerate as, in their application and in safe mode alike. */
+export const HARMONY_300_350_PRODUCT_ID = 0xc124;
+
+/**
+ * **The application a Harmony 300 or 350 runs, as a file**, which its row in the file table serves for reading out of
+ * the processor's own flash from program address `0x9000`, `reference/architectures/harmony-300-350/memory.md`. It is
+ * on `INERT_PATHS_OF_PRODUCT` for the Harmony 300 and 350's product id, and only for reading, because an open of it for
+ * reading was read in their 1.4 application, the Harmony 350's image, which the Harmony 300's differs from in one
+ * instruction elsewhere, `tests/harmony_300_350/test_harmony_300_350_images.py`:
+ *
+ * * The open's parser at `0xCB88` looks the name up in the file table, `0x12CF0`, which walks the rows comparing names
+ *   and the mode's flag bit and copies the matching row into the open file's struct at `0xF00`; the rows it treats
+ *   apart are file ids 6 and 15, and this row's id is 2. Only mode `W` reaches the erase setup (`0xCE92`).
+ * * For mode `R` (`0xCF8C`) it asks one routine for the size, `0xD5E2`, which for this row reads the image header's
+ *   length field with two table reads of program memory, `0x14BD2` and `0x1AA8E`, and writes nothing but data memory;
+ *   then it sets the state byte that makes the next pass of the main loop answer, so the loop's branch that erases
+ *   after an open for writing is never reached.
+ * * The read and the close are the ones every row of the processor's own flash takes, `/sys/guid` among them, which
+ *   `INERT_PATHS` has always held.
+ *
+ * Both bench units' applications were read through it, each twice and identical, `docs/test-notes/harmony-300.md` and
+ * `docs/test-notes/harmony-350.md`. **Not read: safe mode's open of it**, a program of its own on the same product
+ * id, so the one function that opens it, `readFileFamilyFirmware`, refuses a remote in safe mode before it opens
+ * anything. The staged copy in external flash is a second row of the same name for writing only, which no read
+ * reaches and the read route never opens for writing.
+ */
+export const FILE_FAMILY_FIRMWARE_PATH = '/fw/normalmode';
 
 /** The name a Harmony Touch reports its power source through, `INERT_PATHS_OF_PRODUCT`. */
 export const TOUCH_POWER_PATH = '/tde/powerstate';
@@ -652,10 +681,13 @@ export const TOUCH_POWER_PATH = '/tde/powerstate';
  *
  * **The write stays refused on every route.** Its write slot stores what is written into the power controller's
  * file, so a write is never wanted: the read route refuses any mode but `R`, the file write route opens
- * `FILE_WRITE_PATHS` alone and the request route `/sys/hlapi` alone, whatever their flags.
+ * `FILE_WRITE_PATHS` alone and the request route `/sys/hlapi` alone, whatever their flags. *
+ * **The Harmony 300 and 350's product id holds one name**, their application for reading, `FILE_FAMILY_FIRMWARE_PATH`,
+ * whose docstring says where its open was read; the Touch's names are not given to that product, nor it to the Touch.
  */
 export const INERT_PATHS_OF_PRODUCT: ReadonlyMap<number, readonly string[]> = new Map([
   [TOUCH_PRODUCT_ID, [TOUCH_POWER_PATH, TOUCH_SWITCH_PATH]],
+  [HARMONY_300_350_PRODUCT_ID, [FILE_FAMILY_FIRMWARE_PATH]],
 ]);
 
 /** Whether `path` is on the inert list of the product a guarded transport was opened on, `INERT_PATHS_OF_PRODUCT`. */

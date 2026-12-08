@@ -43,6 +43,7 @@ export {
   FIRMWARE_PLACES,
   FirmwareCheckError,
   FirmwareReadRefusal,
+  readFileFamilyFirmware,
   readFirmware,
   readStoredFirmware,
   STORED_FIRMWARE_PLACES,

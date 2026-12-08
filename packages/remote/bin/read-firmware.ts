@@ -25,11 +25,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LAB } from '@freeharmony-sdk/lab';
-import { HarmonyRemote, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
+import { HarmonyRemote, listFileBasedRemotes, listHarmony, openFileBasedRemote, openHarmony } from '@freeharmony-sdk/usb';
+import { HARMONY_300_350_PRODUCT_ID } from '@freeharmony-sdk/usb/internal';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
 import { profileFor } from '../src/index.ts';
-import { readFirmware } from '../src/firmware.ts';
+import { readFileFamilyFirmware, readFirmware, type SavedFirmware } from '../src/firmware.ts';
 import { fileFirmware } from '../src/file.ts';
 import { remoteModel } from '../src/attached.ts';
 import { isSupportedFirmware, packFirmware } from '../src/firmwarefile.ts';
@@ -48,6 +49,16 @@ const at = cli.value('at') === undefined ? 0 : Number(cli.value('at'));
 if (!Number.isInteger(at) || at < 0) fail(`--at is not an offset: ${cli.value('at')}`);
 
 const wanted = cli.value('product');
+
+// A Harmony 300 or 350 is read over the file protocol, `readFileFamilyFirmware`, and the rest of this script then
+// files what it read the same way; one of them attached alone takes that route.
+const fileFamily = (await listFileBasedRemotes()).filter((one) => one.productId === HARMONY_300_350_PRODUCT_ID);
+if (fileFamily.length > 0 && (wanted === undefined || Number.parseInt(wanted, 16) === HARMONY_300_350_PRODUCT_ID)) {
+  if (fileFamily.length > 1) fail(`${fileFamily.length} Harmony 300 or 350 remotes attached; attach one`);
+  await readFileFamily();
+  process.exit(0);
+}
+
 const attached = await listHarmony();
 const candidates = wanted === undefined
   ? attached
@@ -83,16 +94,37 @@ try {
   const durationMs = performance.now() - started;
   process.stdout.write('\n');
 
+  keep(saved, versionBlock, profile.productId, profile.model, durationMs);
+
+} finally {
+  await remote.close();
+}
+
+/**
+ * Files what was read in the lab, keeps its firmware file in `firmware/files/` once, and compares it with `--compare`
+ * when one is named: the same for every model, whichever route read it.
+ */
+function keep(
+  saved: SavedFirmware,
+  versionBlock: Uint8Array,
+  productId: number,
+  fallbackModel: string,
+  durationMs: number,
+): void {
+
+  if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
+
+  // `label` was checked at the top, where `fail` ends the run; the narrowing does not reach into a function.
   const filed = fileFirmware(LAB, {
     bytes: saved.bytes,
     architecture: saved.architecture,
     reported: saved.reported,
     version: saved.version,
     versionBlock,
-    productId: profile.productId,
-    model: profile.model,
+    productId,
+    model: remoteModel(saved.skin)?.name ?? fallbackModel,
     durationMs,
-  }, label, new Date());
+  }, label as string, new Date());
 
   process.stdout.write(`  ${saved.bytes.length} bytes, version ${saved.version} by its header, `
     + `${saved.reported} by the remote, checksum verified, in ${(durationMs / 1000).toFixed(1)}s\n`
@@ -100,7 +132,7 @@ try {
 
   // The firmware file of the image, kept once in the lab's folder of every distinct firmware: a file of that name is
   // that image, so one already there is left as it is.
-  const model = remoteModel(saved.skin)?.name ?? profile.model;
+  const model = remoteModel(saved.skin)?.name ?? fallbackModel;
   const file = packFirmware(saved.bytes, {
     model,
     skin: saved.skin,
@@ -138,6 +170,41 @@ try {
 
   }
 
-} finally {
-  await remote.close();
+
+}
+
+/**
+ * The Harmony 300 or 350 attached, read over the file protocol: the identity file stands where a version block does in
+ * the sidecar, since this family has none.
+ */
+async function readFileFamily(): Promise<void> {
+
+  process.stdout.write('Harmony 300 or 350, architecture 16, over the file protocol\n');
+  const transport = await openFileBasedRemote({ productId: HARMONY_300_350_PRODUCT_ID });
+
+  try {
+
+    const started = performance.now();
+    let lastPercent = -1;
+
+    const saved = await readFileFamilyFirmware(transport, {
+      onProgress: (read, total) => {
+        const percent = Math.floor((read / total) * 100);
+        if (percent === lastPercent) return;
+        lastPercent = percent;
+        process.stdout.write(`\r  reading ${read} of ${total} bytes (${percent}%)`);
+      },
+    });
+
+    const durationMs = performance.now() - started;
+    process.stdout.write('\n');
+
+    // The sidecar's version block: the identity file's architecture, skin and versions, never its guid.
+    const identity = new TextEncoder().encode(`arch 0x10 skin 0x${saved.skin.toString(16)} fw_ver ${saved.reported}`);
+    keep(saved, identity, HARMONY_300_350_PRODUCT_ID, 'Harmony 300 or 350', durationMs);
+
+  } finally {
+    await transport.close();
+  }
+
 }

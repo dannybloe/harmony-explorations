@@ -32,13 +32,21 @@
  * is even, the image's length rounded up and the rounding cut off again, and `readInternalMemory` refuses an odd one
  * whatever this module asks.
  *
- * **Which models**: the Harmony One and the Harmony 600, 650, 665 and 700, each read and verified on a unit. The
- * Harmony 300, 350 and Touch are not opened this way, and the Harmony 525, 515, 885, 785 and 880 are not built.
+ * **Which models**: the Harmony One and the Harmony 600, 650, 665 and 700 through `readFirmware`, each read and
+ * verified on a unit; the Harmony 300 and 350 through `readFileFamilyFirmware`, over the file protocol, whose two
+ * units' applications were read the same way and verify; the Touch's firmware is not read, and the Harmony 525, 515,
+ * 885, 785 and 880 are not built.
  *
  * @privateRemarks
  * No requirement names the save yet; R69 to R71 are the firmware's state and its install.
  */
-import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
+import {
+  FILE_FAMILY_FIRMWARE_PATH,
+  checkFirmwareImage,
+  readFile,
+  readSysInfo,
+} from '@freeharmony-sdk/usb/internal';
+import type { Transport } from '@freeharmony-sdk/usb';
 import { architectureFromVersion, readVersion } from '@freeharmony-sdk/usb/protocol';
 import { readFlashWindow, type FlashWindowReader, type WindowRetry } from '@freeharmony-sdk/usb/readwindow';
 
@@ -332,6 +340,95 @@ async function readImage(
     architecture,
     reported: reading.firmware,
     skin: reading.skin,
+    version: check.version,
+    bytes,
+  };
+
+}
+
+/** The architecture a Harmony 300 or 350 states in its identity file, `0x10`. */
+const FILE_FAMILY_ARCHITECTURE = 16;
+
+/**
+ * The bytes at the end of a Harmony 300 or 350 application the remote does not serve: its open for reading states the
+ * header's length field as the size, which is the image's length less 8, and in Logitech's package for the Harmony 350
+ * those eight are `0xFF`, `reference/architectures/harmony-300-350/firmware.md`.
+ */
+const UNSERVED_TAIL = 8;
+
+/**
+ * **Read a Harmony 300's or 350's firmware off it**, `SavedFirmware`, over the file protocol: the identity file first,
+ * then the application as the file `/fw/normalmode`, `FILE_FAMILY_FIRMWARE_PATH`, completed with the eight bytes the
+ * remote does not serve as `0xFF` and refused unless its header's checksum then verifies. Logitech's package holds those
+ * eight as `0xFF`, and both bench units' applications verify that way, so a checksum that verifies is the image whole;
+ * one that does not is refused with `FirmwareCheckError`, never handed back with a guess at its end.
+ *
+ * Refused with `FirmwareReadRefusal`, before the firmware file is opened, for a remote whose identity file states
+ * another architecture, and for one in safe mode, `fw_type` 4: safe mode is a program of its own on the same product
+ * id, and its open of the file is not read. Read only: the transport is the file protocol's guarded one, which opens
+ * the name for reading on the Harmony 300 and 350's product id alone, `INERT_PATHS_OF_PRODUCT`.
+ *
+ * `reported` is the version the identity file states, `fw_ver`, and `skin` its skin, which on a Harmony 300 names the
+ * family's base skin and not a unit's regional one.
+ */
+export async function readFileFamilyFirmware(
+  transport: Transport,
+  options: FirmwareReadOptions = {},
+): Promise<SavedFirmware> {
+
+  const { onProgress } = options;
+
+  const sysinfo = await readSysInfo(transport);
+  const architecture = Number(sysinfo.get('arch'));
+  const type = sysinfo.get('fw_type');
+
+  if (architecture !== FILE_FAMILY_ARCHITECTURE) {
+    throw new FirmwareReadRefusal(
+      `the remote states architecture ${sysinfo.get('arch') ?? 'none'}, not the Harmony 300 and 350's 0x10`,
+    );
+  }
+
+  if (type === undefined || Number(type) !== 0) {
+    throw new FirmwareReadRefusal(
+      `the remote states firmware type ${type ?? 'none'}, not the application's 0: in safe mode, type 4, what an open `
+        + 'of its firmware file does is not read, so it is not opened',
+    );
+  }
+
+  const served = await readFile(transport, FILE_FAMILY_FIRMWARE_PATH, {
+    onProgress: (progress) => onProgress?.(progress.done, progress.total + UNSERVED_TAIL),
+  });
+
+  if (served.length < HEADER_PROBE) throw new FirmwareReadRefusal(`the remote served ${served.length} bytes, too few for an image`);
+
+  const stated = checkFirmwareImage(served);
+  if (!stated.hasMagic) throw new FirmwareReadRefusal('no firmware header at the start of the file the remote served');
+
+  if (stated.size !== served.length + UNSERVED_TAIL) {
+    throw new FirmwareReadRefusal(
+      `the header states ${stated.size} bytes and the remote served ${served.length}, where it serves the length `
+        + `less ${UNSERVED_TAIL}`,
+    );
+  }
+
+  const bytes = new Uint8Array(stated.size).fill(0xff);
+  bytes.set(served, 0);
+
+  const check = checkFirmwareImage(bytes);
+  if (!check.verifies) {
+    throw new FirmwareCheckError(
+      `the image of ${stated.size} bytes, version ${check.version}, does not verify with its last ${UNSERVED_TAIL} `
+        + `bytes as 0xFF: its header states checksum 0x${check.storedChecksum.toString(16)} and the bytes give `
+        + `0x${check.computedChecksum.toString(16)}`,
+    );
+  }
+
+  onProgress?.(stated.size, stated.size);
+
+  return {
+    architecture,
+    reported: sysinfo.get('fw_ver') ?? '',
+    skin: Number(sysinfo.get('skin')),
     version: check.version,
     bytes,
   };

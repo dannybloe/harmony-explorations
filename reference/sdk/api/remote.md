@@ -777,6 +777,31 @@ class ReadError extends Error {}
 A read that cannot go on: a remote the read does not know, a configuration whose header, length, end marker or
 checksum is wrong, or fewer bytes than were asked for. Nothing is handed back when it is thrown.
 
+### `readFileFamilyFirmware`
+
+```ts
+async function readFileFamilyFirmware(
+  transport: Transport,
+  options: FirmwareReadOptions = {},
+): Promise<SavedFirmware>
+```
+
+**Read a Harmony 300's or 350's firmware off it**, [`SavedFirmware`](#savedfirmware), over the file protocol: the identity file first,
+then the application as the file `/fw/normalmode`, `FILE_FAMILY_FIRMWARE_PATH`, completed with the eight bytes the
+remote does not serve as `0xFF` and refused unless its header's checksum then verifies. Logitech's package holds those
+eight as `0xFF`, and both bench units' applications verify that way, so a checksum that verifies is the image whole;
+one that does not is refused with [`FirmwareCheckError`](#firmwarecheckerror), never handed back with a guess at its end.
+
+Refused with [`FirmwareReadRefusal`](#firmwarereadrefusal), before the firmware file is opened, for a remote whose identity file states
+another architecture, and for one in safe mode, `fw_type` 4: safe mode is a program of its own on the same product
+id, and its open of the file is not read. Read only: the transport is the file protocol's guarded one, which opens
+the name for reading on the Harmony 300 and 350's product id alone, `INERT_PATHS_OF_PRODUCT`.
+
+`reported` is the version the identity file states, `fw_ver`, and `skin` its skin, which on a Harmony 300 names the
+family's base skin and not a unit's regional one.
+
+Uses [`Transport`](usb.md#transport), [`FirmwareReadOptions`](#firmwarereadoptions), [`SavedFirmware`](#savedfirmware).
+
 ### `readFirmware`
 
 ```ts

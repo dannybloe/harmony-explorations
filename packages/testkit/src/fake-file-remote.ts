@@ -48,6 +48,12 @@ export interface FakeFileRemoteOptions {
   readonly answersChunks?: number;
   /** Refuse the reboot, as a restart that was not taken: its report is not accepted. */
   readonly rebootFails?: boolean;
+  /**
+   * The application, as `/fw/normalmode` serves it for reading: the image less its last eight bytes, which is what the
+   * 1.4 firmware states as its size. Not served when left out, so a remote without it answers an open of it with an
+   * error, as it does any name it does not hold.
+   */
+  readonly normalmode?: Uint8Array;
 }
 
 /** A report padded to the report length. */
@@ -93,6 +99,9 @@ export class FakeFileRemote implements Transport {
       ['/sys/guid', { handle: 7, bytes: () => options.guid }],
       ['/cfg/usercfg', { handle: USERCFG_HANDLE, bytes: () => this.servedConfiguration() }],
     ]);
+    const normalmode = options.normalmode;
+    // Its row in the file table is the handle, as for every file: row 2, the application in the processor's flash.
+    if (normalmode !== undefined) this.files.set('/fw/normalmode', { handle: 2, bytes: () => normalmode });
   }
 
   /** `end_addr - 0x020000` bytes, and none when the field is erased, which is the firmware's read size. */
