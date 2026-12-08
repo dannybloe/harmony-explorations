@@ -23,7 +23,8 @@
  * the model sends them, ours and then Logitech's in our build's numbering, through the bench's own `judge`. Ours hold
  * every verdict; Logitech's fail at exactly the two All Off steps and hold everywhere else.
  *
- * **What it does not show**: what the remote does. That is the run's.
+ * **What it does not show**: what the remote does. That is the run's, and one part of it is read here: Kodi kijken, the
+ * activity holding the Switch as a pass through device, R24, judged from the run file against the document and the build.
  *
  * **Which architectures**: architecture 14, the Harmony 650 alone. The same takeover of a compile for the 600, 665 or
  * 700 is not walked.
@@ -34,7 +35,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildFromRecipe, irGroups, parse, payloadOf, type Container } from '@freeharmony-sdk/config/node';
+import { beginTakeover, buildFromRecipe, irGroups, parse, payloadOf, type Container } from '@freeharmony-sdk/config/node';
 import {
   IR_ARCHIVE_SAMPLE,
   LAB,
@@ -43,6 +44,8 @@ import {
   skipWithoutIrArchiveSample,
   skipWithoutLab,
 } from '@freeharmony-sdk/lab';
+import * as lab from '@freeharmony-sdk/lab';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type TestDefinition } from '../../src/irsession.ts';
@@ -57,6 +60,7 @@ import {
   type Step,
 } from './takeoverbench.ts';
 import type { Sent } from './takeovermodel.ts';
+import { builtOf, documentOf, runOf } from '../harmony-600-650-700/runs650.ts';
 
 /**
  * Logitech's compile, by its lab name, the document taken over from it, and the build of it `make-document.ts` writes
@@ -288,5 +292,63 @@ test('the control: judged against what each file sends, ours holds every verdict
 
     assert.deepEqual(verdicts(mine), STEPS.map(() => true));
     assert.deepEqual(verdicts(compiled), STEPS.map((_, at) => !DIFFERING_STEPS.includes(at)));
+
+  });
+
+test('the Switch a pass through device in Kodi kijken on the unit: switched on and to its input with no key of its own, Play and Volume Up to the devices of their roles, and off at All Off',
+  lab.skipUnless('h650_takeover_document', 'h650_takeover_run'), () => {
+
+    proves(24, ['harmony-650'], [
+      'packages/bench/test/takeover/takeover650.test.ts',
+      'docs/test-notes/harmony-650.md#logitechs-compile-of-the-test-setup-taken-over-built-by-us-and-heard-27-november-2026',
+    ]);
+
+    // The document synced: the Switch in Kodi kijken on its input 2 with no role, so no key of the activity is its.
+    const document = documentOf('h650_takeover_document') as unknown as {
+      activities: { name: string; devices: { device: string; input?: string; roles: string[] }[] }[];
+    };
+    const kodiKijken = document.activities.find((one) => one.name === 'Kodi kijken')!;
+
+    assert.deepEqual(kodiKijken.devices.find((one) => one.device === 'Switch'), { device: 'Switch', input: 'Input 2', roles: [] });
+
+    // The build kept beside it: the Switch among the activity's devices, switched on and its input set, and no key
+    // sending to it.
+    const takeover = beginTakeover(parse(builtOf('h650_takeover_document')));
+    const switchAt = takeover.devices.findIndex((one) => one.name === 'Switch');
+    const activity = takeover.activities.find((one) => one.name === 'Kodi kijken')!;
+    const keysToSwitch = activity.keys
+      .filter((key) => key.steps.some((step) => 'device' in step && step.device === switchAt))
+      .length;
+
+    assert.ok(switchAt >= 0, 'the Switch is a device of the build');
+    assert.ok(activity.devices.includes(switchAt));
+    assert.ok(activity.switchesOn.includes(switchAt));
+    assert.ok(activity.inputs.some((one) => one.device === switchAt));
+    assert.equal(keysToSwitch, 0);
+
+    // The run: Kodi kijken started from off, then Play, Volume Up and All Off. The takeover's document names its devices
+    // by the catalogue and carries no protocol, so the presses are held to the run's own expectations, each a device and
+    // a code of the preview build or a device and a command, which the judge held press by press.
+    const run = runOf('h650_takeover_run');
+    const start = run.steps.findIndex((step) => step.instruction === 'Button beside Kodi kijken');
+    const step = (at: number) => run.steps[at] as unknown as {
+      expect: { device: string; code?: number; command?: string }[];
+      verdicts: { ok: boolean }[];
+      presses: unknown[];
+    };
+    const devicesOf = (at: number): string[] => step(at).expect.map((one) => one.device);
+
+    assert.equal(run.steps[start + 1]!.instruction, 'Play \u2192 Volume Up \u2192 All Off');
+
+    // The start: five presses, every one held, two of them the Switch's, its power and its input.
+    assert.deepEqual(devicesOf(start), ['LG_TV', 'Kodi', 'Switch', 'Switch', 'LG_TV']);
+    assert.equal(step(start).presses.length, 5);
+    assert.deepEqual(step(start).verdicts.map((one) => one.ok), [true, true, true, true, true]);
+
+    // Play to Kodi, Volume Up to the LG TV, the devices of those roles, and the Switch reached again only at All Off.
+    assert.deepEqual(step(start + 1).expect.slice(0, 2), [{ device: 'Kodi', command: 'Play' }, { device: 'LG_TV', command: 'VolumeUp' }]);
+    assert.deepEqual(devicesOf(start + 1).slice(2), ['Kodi', 'LG_TV', 'Switch']);
+    assert.equal(step(start + 1).presses.length, 5);
+    assert.deepEqual(step(start + 1).verdicts.map((one) => one.ok), [true, true, true, true, true]);
 
   });

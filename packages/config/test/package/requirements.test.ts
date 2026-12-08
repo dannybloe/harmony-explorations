@@ -186,8 +186,9 @@ test('a checklist ticks what is proven, says what an open one waits on, marks wh
   // since the spare's first learn proved R54, 22 since its tuned commands run proved R95, 23 since its dry run reported
   // its battery, R65, 25 since its install over its stored copy and its repair from safe mode proved R70 and R71, 26 since its reset
   // through its record proved R97, 27 since its install and repair journals' version readings put through
-  // firmwareState proved R69.
-  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 27);
+  // firmwareState proved R69, 30 since its three runs of what a document states, a sequence at a start and an end, a
+  // repeat count and an activity switched off and on again, proved R17, R30 and R92.
+  assert.equal(lines.filter((line) => line.startsWith('- [x] ')).length, 30);
 });
 
 test('a checklist keeps its header and the remote\'s own work as written, and refuses a file without its markers', () => {
@@ -210,9 +211,9 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 36 | 32 | 2 | 9 | 36 of 70 |'));
+  assert.ok(text.includes('| Harmony 650 | 37 | 31 | 2 | 9 | 37 of 70 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 32 | 19 | 7 | 6 |'));
+  assert.ok(text.includes('| Harmony 650 | 31 | 19 | 7 | 5 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 55 | 54 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
@@ -226,7 +227,7 @@ test('the control: a document whose generated part was edited by hand differs, a
   const document = readFileSync(DOCUMENT, 'utf8');
   const introduction = introductionOf(document);
   assert.ok(introduction.length > 0, 'the introduction is found');
-  const edited = document.replace('| Harmony 650 | 36 |', '| Harmony 650 | 37 |');
+  const edited = document.replace('| Harmony 650 | 37 |', '| Harmony 650 | 38 |');
   assert.notEqual(edited, document, 'the document holds the row to edit');
   assert.notEqual(requirementsDocument(introductionOf(edited), PROOFS), edited);
   assert.equal(requirementsDocument(introductionOf(edited), PROOFS), document);

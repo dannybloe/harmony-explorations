@@ -74,6 +74,15 @@ The state variables were once read as not loaded on the cable, on the strength o
 that read zero; those are variables of another kind and say nothing about the configuration's[^s387],
 [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#commands).
 
+## On the cable
+
+**A connected 600 does not scan its keypad**: on USB the keypad handler never runs, so the variable that holds the
+key being pressed never changes, and a host polling the remote's memory cannot see which key is pressed. With every
+row line parked low and the column port waiting for a change, a press shows only as its **column**, one of four, on
+the processor's port, never as the key; all 54 keys were pressed on the cable to measure it[^s48]. Naming the key
+over USB would need a write into the remote's memory to drive the rows, which this project does not do. The rest of
+the application does run on the cable, the table above. On the 650, 665 and 700 it is not measured whole[^unchecked].
+
 ## Not checked
 
 * Whether the 600 wakes when picked up; the manual says it does[^unchecked].
@@ -102,3 +111,4 @@ that read zero; those are variables of another kind and say nothing about the co
 [^s354]: Read in the firmware. [Section 354](../../../docs/findings.md#s354)
 [^s282]: Measured on a unit. [Section 282](../../../docs/findings.md#s282)
 [^s390]: Measured on a unit. [Section 390](../../../docs/findings.md#s390)
+[^s48]: Measured on a unit. [Section 48](../../../docs/findings.md#s48)

@@ -495,6 +495,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
+    requirement: 17, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-combined-runs.test.ts",
+    title: "each of the Plasma's commands was heard as the 5 frames of its block, its power codes and other devices' codes as their records, and with no count stated its input as 3",
+    bench: ["packages/bench/test/harmony-one/one-combined-runs.test.ts", "docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026"],
+  },
+  {
     requirement: 18, models: ["harmony-touch"],
     test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
     title: "the LG TV tuned as the document states, three digits and no OK, where its catalogue entry sends the number and then OK",
@@ -627,6 +633,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
   },
   {
+    requirement: 24, models: ["harmony-650"],
+    test: "packages/bench/test/takeover/takeover650.test.ts",
+    title: "the Switch a pass through device in Kodi kijken on the unit: switched on and to its input with no key of its own, Play and Volume Up to the devices of their roles, and off at All Off",
+    bench: ["packages/bench/test/takeover/takeover650.test.ts", "docs/test-notes/harmony-650.md#logitechs-compile-of-the-test-setup-taken-over-built-by-us-and-heard-27-november-2026"],
+  },
+  {
     requirement: 24, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-fromnothing.test.ts",
     title: "with the archive: the six documents from nothing read back as the bench setup, pass the gate, and give the favourites address to the tuning device alone",
@@ -709,6 +721,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
     title: "a step running a sequence at a start and at an end, and a pause and a command at a start and a command, a pause and a command at an end, each heard once where the build puts it, each pause at least what it states",
     bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
+    requirement: 30, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-combined-runs.test.ts",
+    title: "a step running a sequence at a start and at an end, and a pause and a command at a start and a command at an end, each heard once where the build puts it, the pauses kept",
+    bench: ["packages/bench/test/harmony-one/one-combined-runs.test.ts", "docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026"],
   },
   {
     requirement: 30, models: ["harmony-touch"],
@@ -1741,6 +1759,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts",
     title: "an activity switched off is left out of the build and named by the sync, and switched on in the next document it is the same activity, in its build, and its key started it",
     bench: ["packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts", "docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026"],
+  },
+  {
+    requirement: 92, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-combined-runs.test.ts",
+    title: "an activity switched off is left out of the build and named by the sync, the look at the list sent nothing, and switched on in the next document it started as walked",
+    bench: ["packages/bench/test/harmony-one/one-combined-runs.test.ts", "docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026"],
   },
   {
     requirement: 92, models: ["harmony-touch"],

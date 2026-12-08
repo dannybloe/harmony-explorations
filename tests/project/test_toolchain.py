@@ -1807,7 +1807,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 301 with `work/repair-mode-one-300/`, the same reading on the Harmony One, 300 and 350. 302 with
         # `work/one-install-route/`, the Harmony One's install route read before its rail opens. 303 with
         # `work/h700-install-run/`, the bench 700 taken to 2.5 and back. 304 with `work/h650-install-run/`, the 650 to 0.4.
-        self.assertEqual(len(named), 304, "lab paths the register names")
+        # 310 with the 600's, 665's and spare One's firmware runs, the 650's learn on 0.4, the 300's empty document and
+        # the chapter 12 reviews.
+        self.assertEqual(len(named), 310, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1958,8 +1960,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 256 with `firmware/files/`.
         # 257 with `work/repair-mode-600/`.
         # 258 with `work/repair-mode-one-300/`. 259 with `work/one-install-route/`. 260 with `work/h700-install-run/`. 261 with `work/h650-install-run/`.
-        self.assertEqual(len(rows), 261)
-        self.assertEqual(len(dict(rows)), 261, 'a duplicated path would make a query ambiguous')
+        # 267 with the six folders of the firmware runs, the 650's learn on 0.4, the 300's empty document and the reviews.
+        self.assertEqual(len(rows), 267)
+        self.assertEqual(len(dict(rows)), 267, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

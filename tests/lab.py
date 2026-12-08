@@ -1317,6 +1317,17 @@ IMAGES = {
     'h650_removals_document': 'work/removals-650/h650-removals.json',
     'h650_removals_run': 'reads/20261130T141218Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json',
     'h650_removals_monitor_log': 'reads/20261130T1408Z-ir-monitor.jsonl',
+    # The same session's three runs on the spare Harmony One: the test setup the documents were made from, the sequence
+    # step's document, run and log, the combined document, run and log, and the removals run and log.
+    'one_spare_test_document': 'work/fast-sync-one/one-test.json',
+    'one_spare_sequence_step_document': 'work/sequence-step-one/one-sequence-step.json',
+    'one_spare_sequence_step_run': 'reads/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json',
+    'one_spare_sequence_step_monitor_log': 'reads/20261130T1420Z-ir-monitor.jsonl',
+    'one_spare_combined_document': 'work/combined-one/one-combined.json',
+    'one_spare_combined_run': 'reads/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json',
+    'one_spare_combined_monitor_log': 'reads/20261130T1424Z-ir-monitor.jsonl',
+    'one_spare_removals_run': 'reads/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json',
+    'one_spare_removals_monitor_log': 'reads/20261130T1432Z-ir-monitor.jsonl',
     # The removals setup with a delay after an input change, a delay between commands, a key given a sequence and a
     # device key given nothing: the document, the bench run and the monitor's log it was filed from.
     'h650_three_runs_document': 'work/three-runs-650/h650-three-runs.json',

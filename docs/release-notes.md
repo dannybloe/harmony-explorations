@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 40. Not known to be possible: 3.
+Not there yet: 37. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -25,7 +25,6 @@ Not there yet: 40. Not known to be possible: 3.
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; a person's power type and steps in a recipe are built over the catalogue's, read back off the file. None of it has been heard on the One.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct inputs come from the catalogue, and a person's inputs in a recipe are built over them, read back off the file and not run; inputs through a menu are refused.*
 * **R16** Set a device's delays, and put them back to their defaults. *A power on delay was edited and written to the spare; a device's power on, key and input delays are built from a document and read back off the file; a power on delay stated in a document was heard on the spare, 4.0 seconds more before the input, the key and input delays not run and no test holding the run; a member taken out is the default again, but the One's build has no place for a delay between devices.*
-* **R17** Set how many times a device's commands repeat. *A device's repeat count is built from a document into every code of the device and read back off the file; a count of 5 on a device whose codes state 3 was heard on the spare as 5 frames; no test holds the run.*
 * **R18** Set how a device tunes a channel number. *Nothing sets how a device tunes a channel number.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; a count, a hold, a wait and a pace were heard on the spare as stated, on keys of an activity, and no tuned command sent by a start, a sequence or a screen entry, nor a lead in, has been heard.*
@@ -35,9 +34,7 @@ Not there yet: 40. Not known to be possible: 3.
 * **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys are mapped from roles and the Denon's volume was heard; the spare learns codes since its first learn, and whether the One's build lands a learned command with a standard name on its usual key by role is not checked.*
 * **R24** Include a pass through device in an activity. *The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.*
-* **R30** Add steps to an activity's start and end: commands, pauses, a sequence. *The One's build puts commands and pauses at an activity's start and end where Logitech's compile of a One puts them, and a step running one of the activity's sequences as a call of a copy of its list, which their software does not offer, the action queue's limit checked through the call; each is read back off the file, a sequence run taken over as a step running it, and on the spare a step running a sequence was heard at a start and at an end, a pause and a command as steps of their own at a start and a command at an end; no test holds the runs.*
 * **R90** Choose the order in which an activity switches its devices on and off. *The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.*
-* **R92** Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. *A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which it left out, and on the spare the list of activities did not show it; no test holds the run.*
 
 ### Keys and screens
 
@@ -95,7 +92,7 @@ Not there yet: 40. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 29. Not known to be possible: 3.
+Not there yet: 28. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -146,7 +143,6 @@ Not there yet: 29. Not known to be possible: 3.
 ### Status and identity
 
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show it is being written.*
-* **R67** Show live which key is pressed on a connected remote. *A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.*
 
 ### Logitech's service
 
@@ -164,7 +160,7 @@ Not there yet: 29. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 32. Not known to be possible: 2.
+Not there yet: 31. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -183,7 +179,6 @@ Not there yet: 32. Not known to be possible: 2.
 ### Activities
 
 * **R23** Set each device's input in an activity, or leave it alone. *Inputs set per activity were heard on the 650, the Denon's and the LG's; no device with inputs was left alone in any activity run.*
-* **R24** Include a pass through device in an activity. *A pass through device composes as Logitech's does, but the test notes do not record it on the 650.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order and the toolkit moves an activity's devices, but the build fixes an activity's device list order, and neither has a test note.*
 * **R90** Choose the order in which an activity switches its devices on and off. *The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.*
 
