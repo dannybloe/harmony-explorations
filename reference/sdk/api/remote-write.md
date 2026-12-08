@@ -9,6 +9,76 @@ application calls `syncDocument`; the write paths below it are offered for tools
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## A reset
+
+The configuration checked first, then the firmware where one is given, the configuration written and the saved delays cleared, in that order.
+
+### `RemoteReset`
+
+```ts
+interface RemoteReset {
+  /** The document the remote is left with: the model's empty one, `recipe.create(model)`, or the person's own. */
+  readonly document: Recipe;
+  /** The configuration step: `syncDocument`'s request without the document, `commit` and `journal`. */
+  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal'>;
+  /** The firmware step, where one is taken: `installFirmware`'s request without `commit` and `line`. */
+  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line'>;
+  /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
+  readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
+  /** The journal: every line of every step, in order, each with its step's name in front. */
+  readonly line: (text: string) => void;
+  /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
+  readonly commit?: boolean;
+}
+```
+
+What a reset is asked to do, and with what.
+
+Uses [`Recipe`](config.md#recipe), [`SyncRequest`](#syncrequest), [`FirmwareInstall`](#firmwareinstall), [`SavedDelaysClear`](#saveddelaysclear).
+
+### `RemoteResetResult`
+
+```ts
+interface RemoteResetResult {
+  /**
+   * `dry run`, every step a dry run and nothing sent; `reset`, every step given was taken; `stopped`, a step ended
+   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as.
+   */
+  readonly outcome: 'dry run' | 'reset' | 'stopped';
+  /** The firmware step's result, where it was taken. */
+  readonly firmware?: FirmwareInstallResult;
+  /**
+   * The configuration step's outcome: on a commit the write's, or the dry run's where the reset stopped before the
+   * firmware. Its `record`, where there is one, is the one to keep.
+   */
+  readonly configuration?: SyncOutcome;
+  /** The saved delays step's result, where it was taken. */
+  readonly savedDelays?: SavedDelaysCleared;
+  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  readonly message?: string;
+}
+```
+
+What a reset did.
+
+Uses [`FirmwareInstallResult`](#firmwareinstallresult), [`SyncOutcome`](#syncoutcome), [`SavedDelaysCleared`](#saveddelayscleared).
+
+### `resetRemote`
+
+```ts
+async function resetRemote(request: RemoteReset): Promise<RemoteResetResult>
+```
+
+**Reset a remote**: the configuration step's dry run first; then, on a commit, the firmware where one is given,
+the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
+run and stops at the first that would not go through.
+
+Refusals of the steps come as their own errors, [`FirmwareInstallRefusal`](#firmwareinstallrefusal), [`SavedDelaysClearRefusal`](#saveddelaysclearrefusal), a rail's
+[`RailError`](usb.md#railerror), and [`syncDocument`](#syncdocument)'s two rejections, all before the step sends anything; a step that ends otherwise than
+done is an outcome, `stopped`, with the steps after it not taken.
+
+Uses [`RemoteReset`](#remotereset), [`RemoteResetResult`](#remoteresetresult).
+
 ## Adopting a user's own Harmony Touch
 
 A sync that changes nothing, whose account is the record. Here and not on `./adopt` beside the reads that adopt the other models, because that sync is a write.
