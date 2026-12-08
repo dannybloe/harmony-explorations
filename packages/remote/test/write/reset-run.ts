@@ -16,6 +16,7 @@
 import { delaySlots, delayTablesOf, latestSettings } from '@freeharmony-sdk/usb';
 import { encodeVersionBlock, predictStoreAfter, type SettingWrite } from '@freeharmony-sdk/usb/internal';
 import { RailError, assertSettingsWriteAllowed } from '@freeharmony-sdk/usb/rails';
+import { SOFTWARE_TYPE_SAFE_MODE } from '@freeharmony-sdk/usb/protocol';
 import { recipe, type Recipe } from '@freeharmony-sdk/config/node';
 
 import { adoptRemote, type AdoptionRecord } from '../../src/adopt.ts';
@@ -58,6 +59,10 @@ export interface ResetScenario {
   readonly one?: boolean;
   /** How many times the settings pretend answers no version after the configuration's restart before it is back. */
   readonly delaysAway?: number;
+  /** The firmware step's pretend in safe mode, where the configuration write cannot be asked. */
+  readonly safeMode?: boolean;
+  /** The configuration step's pretend holds something other than its record says. */
+  readonly differs?: boolean;
   readonly commit?: boolean;
 }
 
@@ -169,7 +174,10 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   const lines: string[] = [];
 
   // The firmware step's pretend, running 2.5 with nothing that verifies staged, so the install is the 2.8 file's.
-  const device = new PretendDevice({ firmware: 0x25 });
+  const device = new PretendDevice({
+    firmware: 0x25,
+    ...(scenario.safeMode ? { softwareType: SOFTWARE_TYPE_SAFE_MODE } : {}),
+  });
   let restarted = false;
   const open = async (): Promise<FirmwareInstaller> => {
 
@@ -194,6 +202,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
     holds: recipe.create(model),
     heldSources: { builtAt: HELD_AT },
     identity: identityFor(1),
+    ...(scenario.differs ? { differs: true } : {}),
   });
   const { reader, profile } = pretendReader(pretend);
   const adopted = await adoptRemote(reader, profile);

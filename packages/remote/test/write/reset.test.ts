@@ -130,7 +130,7 @@ test('a Harmony One resets with the configuration step alone, its empty document
 
   });
 
-test('a document the sync refuses stops the reset before the firmware or the store is opened, with nothing kept',
+test('a document the sync refuses stops the reset before anything changes the remote: the firmware step only read, the store not opened, nothing kept',
   LAB, () => {
 
     const run = withFlags({ firmware: true, delays: TWO, otherModel: true });
@@ -138,9 +138,66 @@ test('a document the sync refuses stops the reset before the firmware or the sto
     assert.equal(run.result?.outcome, 'stopped');
     assert.equal(run.result?.configuration?.result, 'refused');
     assert.match(run.result?.message ?? '', /^the configuration would not be written, .*, so nothing was sent$/);
-    assert.deepEqual(run.firmwareCalls, []);
+    assert.equal(run.result?.firmware?.outcome, 'dry run');
+    assert.ok(run.firmwareCalls.length > 0);
+    assert.deepEqual(changes(run), []);
     assert.deepEqual(run.delaysCalls, []);
     assert.equal(run.kept, 0);
+
+  });
+
+test('a remote in safe mode is reset: held to its record and the document built before the install, then written on the new build and its delays cleared',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, safeMode: true });
+
+    assert.equal(run.outcome, 'done', run.lines.join('\n'));
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.equal(run.result?.firmware?.before.softwareType, 4);
+    assert.equal(run.result?.firmware?.after?.firmware, '2.8');
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.8');
+    assert.equal(run.holds, 'Harmony 700');
+    assert.equal(run.kept, 1);
+    assert.equal(run.result?.savedDelays?.outcome, 'cleared');
+    assert.deepEqual(run.left, []);
+    assert.ok(run.lines.some((line) => /^configuration: the remote is in safe mode, so the write is not asked/.test(line)));
+
+    // The control: out of safe mode that line is never said, since the write is asked.
+    const plain = withFlags({ firmware: true, delays: TWO });
+    assert.ok(!plain.lines.some((line) => /safe mode/.test(line)), plain.lines.join('\n'));
+
+  });
+
+test('a dry run of a remote in safe mode leaves its saved delays unread, saying they are read once it runs the application',
+  LAB, async () => {
+
+    const run = await runReset({ firmware: true, delays: TWO, safeMode: true, commit: false });
+
+    assert.equal(run.result?.outcome, 'dry run', run.result?.message);
+    assert.equal(run.result?.configuration?.result, 'dry-run');
+    assert.equal(run.result?.savedDelays, undefined);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.deepEqual(changes(run), []);
+    assert.ok(run.lines.includes('saved delays: the remote is in safe mode; the store is read once it runs the application again'));
+
+  });
+
+test('a remote in safe mode that does not hold what its record says stops the reset before anything changes it',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, safeMode: true, differs: true });
+
+    assert.equal(run.result?.outcome, 'stopped');
+    assert.match(run.result?.message ?? '', /^the configuration would not be written, .*, so nothing was sent$/);
+    assert.deepEqual(changes(run), []);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.equal(run.kept, 0);
+
+    // The control: the same remote out of safe mode is stopped by the write's own dry run, as before.
+    const plain = withFlags({ firmware: true, delays: TWO, differs: true });
+    assert.equal(plain.result?.outcome, 'stopped');
+    assert.deepEqual(changes(plain), []);
 
   });
 

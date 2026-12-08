@@ -23,6 +23,18 @@
  * new firmware stops it too, since a configuration written then would not be written to the firmware it was meant
  * for. The saved delays are cleared last, once the configuration is written, so a remote left part way still runs.
  *
+ * **A remote in safe mode.** Where a firmware is given, the remote's mode is read first, by the firmware step's own
+ * dry run, which reads only. A remote in safe mode cannot be asked whether the configuration would be written, since
+ * the configuration write refuses a remote in safe mode even in a dry run: its cache drop and restart are not read
+ * there. And it is the one way in for an install on a build whose own install request is not read, the Harmony 650 on
+ * 0.4 among them, so a reset that refused it could never install there. So the check before the install is made of
+ * the two parts that do not need the write: **the remote holds what its record says**, `holdsWhatItsRecordSays`,
+ * which reads only and is answered in safe mode, and **the document builds**, the sync's dry run against a pretend
+ * remote of the model with the same sources, so the same bytes. Which unit it is, is the firmware step's identity
+ * check and the record check's both. A remote in safe mode is reset through its adoption record only, since that is
+ * what says what it holds while it cannot be asked by the write; and its saved delays are read once it runs the
+ * application again, after the configuration, never in safe mode.
+ *
  * **The adoption record after a firmware install.** A record states the firmware build the remote ran when it was
  * adopted, and a sync through it judges the write by that build before anything is opened. After an install the
  * remote runs another, so the record is given the new build before the configuration step, and the outcome's record,
@@ -57,9 +69,12 @@ import {
   type SyncOutcome,
   type SyncRequest,
 } from './sync.ts';
+import { holdsWhatItsRecordSays, type RecordHeld } from './recordheld.ts';
+import { pretendRemote } from './syncpretend.ts';
 import type { AdoptionRecord } from './adoption.ts';
 import type { Recipe } from '@freeharmony-sdk/config/node';
 import { listHarmony, type FoundRemote } from '@freeharmony-sdk/usb';
+import { SOFTWARE_TYPE_SAFE_MODE } from '@freeharmony-sdk/usb/protocol';
 
 /** What a reset is asked to do, and with what. */
 export interface RemoteReset {
@@ -233,6 +248,83 @@ export function foundAgain(
 
 }
 
+/** What the check before the install found: ready, with the build's dry run, or a sentence saying why not. */
+type Readiness =
+  | { readonly ready: true; readonly configuration: SyncOutcome }
+  | { readonly ready: false; readonly message: string; readonly configuration?: SyncOutcome };
+
+/**
+ * **The configuration step's check for a remote in safe mode**, which the write refuses to be asked: the remote held
+ * to its record, read only, and the document built against a pretend remote of its model. A remote with no adoption
+ * record behind it is not checked and is not reset from safe mode.
+ */
+async function readyInSafeMode(
+  sync: RemoteReset['sync'],
+  document: Recipe,
+  say: (text: string) => void,
+): Promise<Readiness> {
+
+  const { remote } = sync;
+
+  if (remote.kind === 'pretend' || remote.keeper.kind !== 'adopted') {
+    return {
+      ready: false,
+      message: 'the remote is in safe mode, which the configuration write cannot be asked about, and only an adoption '
+        + 'record says what it holds without that',
+    };
+  }
+
+  const { keeper } = remote;
+  const keeperOpen = keeper.open;
+
+  say('the remote is in safe mode, so the write is not asked: the remote is held to its record and the document built');
+
+  // The record check opens the remote as the keeper does, where the keeper opens it; through `openHarmony` otherwise.
+  const held: RecordHeld = remote.kind === 'adopted-pretend'
+    ? await holdsWhatItsRecordSays(remote.pretend, keeper.record, { journal: say })
+    : await holdsWhatItsRecordSays(
+      {
+        kind: 'attached',
+        found: remote.found,
+        ...(keeperOpen === undefined ? {} : { openFlash: async () => (await keeperOpen()).remote }),
+      },
+      keeper.record,
+      { journal: say },
+    );
+
+  const goesOn = held.answer === 'holds' || (held.answer === 'differs' && sync.whenTheRemoteDiffers === 'write');
+
+  if (!goesOn) {
+    return {
+      ready: false,
+      message: held.message,
+    };
+  }
+
+  // The same sources, so the same bytes the write will build once the remote runs the application again.
+  const built = await syncDocument({
+    ...sync,
+    remote: pretendRemote({ model: document.model }),
+    document,
+    commit: false,
+    journal: say,
+  });
+
+  if (!CONFIGURATION_READY.includes(built.result)) {
+    return {
+      ready: false,
+      configuration: built,
+      message: built.message ?? built.result,
+    };
+  }
+
+  return {
+    ready: true,
+    configuration: built,
+  };
+
+}
+
 /**
  * **Reset a remote**: the configuration step's dry run first; then, on a commit, the firmware where one is given,
  * the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
@@ -263,32 +355,55 @@ export async function resetRemote(request: RemoteReset): Promise<RemoteResetResu
 
   const journal = (step: string) => (text: string) => line(`${step}: ${text}`);
 
-  // The configuration is checked, built and compared with the remote before anything changes it, so a firmware never
-  // goes on that no configuration can follow.
-  const ready = await syncDocument({
-    ...sync,
-    document,
+  // Where a firmware is given, its own dry run first, which reads only: it says whether the remote is in safe mode,
+  // where the configuration write cannot be asked.
+  const firmwareRun = firmware === undefined ? undefined : await installFirmware({
+    ...firmware,
     commit: false,
-    journal: journal('configuration'),
+    line: journal('firmware'),
   });
 
-  if (!CONFIGURATION_READY.includes(ready.result)) {
+  const inSafeMode = firmwareRun?.before.softwareType === SOFTWARE_TYPE_SAFE_MODE;
+
+  // The configuration is checked, built and compared with the remote before anything changes it, so a firmware never
+  // goes on that no configuration can follow.
+  const readiness: Readiness = inSafeMode
+    ? await readyInSafeMode(sync, document, journal('configuration'))
+    : await syncDocument({
+      ...sync,
+      document,
+      commit: false,
+      journal: journal('configuration'),
+    }).then((outcome): Readiness => CONFIGURATION_READY.includes(outcome.result)
+      ? {
+        ready: true,
+        configuration: outcome,
+      }
+      : {
+        ready: false,
+        configuration: outcome,
+        message: outcome.message ?? outcome.result,
+      });
+
+  if (!readiness.ready) {
     return {
       outcome: 'stopped',
-      configuration: ready,
-      message: `the configuration would not be written, ${ready.message ?? ready.result}, so nothing was sent`,
+      ...(readiness.configuration === undefined ? {} : { configuration: readiness.configuration }),
+      ...(firmwareRun === undefined ? {} : { firmware: firmwareRun }),
+      message: `the configuration would not be written, ${readiness.message}, so nothing was sent`,
     };
   }
 
+  const ready = readiness.configuration;
+
   if (!commit) {
 
-    const firmwareRun = firmware === undefined ? undefined : await installFirmware({
-      ...firmware,
-      commit: false,
-      line: journal('firmware'),
-    });
+    // A remote in safe mode has its saved delays read once it runs the application, never here.
+    if (inSafeMode && savedDelays !== undefined) {
+      line('saved delays: the remote is in safe mode; the store is read once it runs the application again');
+    }
 
-    const delaysRun = savedDelays === undefined ? undefined : await clearSavedDelays({
+    const delaysRun = savedDelays === undefined || inSafeMode ? undefined : await clearSavedDelays({
       ...savedDelays,
       commit: false,
       line: journal('saved delays'),
