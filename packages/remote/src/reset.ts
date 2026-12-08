@@ -1,0 +1,273 @@
+/**
+ * **Resetting a remote**: firmware first where the caller asks for it, then a configuration written, then every delay
+ * the remote saved for itself cleared, in that order and never with firmware left on without a configuration after it.
+ * The reset an application offers a person whose remote should start over, on `@freeharmony-sdk/remote/write`.
+ *
+ * **What a reset is.** Three steps, each a write path of its own that this function only puts in order:
+ *
+ * 1. **The firmware**, `installFirmware`, where the caller gives one: the firmware the libraries support on the model,
+ *    installed by the remote's own safe mode from a firmware file. Whether to take this step is the caller's, from the
+ *    remote's firmware state, `firmwareState`, and the person's say; a remote that already runs the supported firmware
+ *    needs none.
+ * 2. **The configuration**, `syncDocument`: the model's empty document, `recipe.create(model)`, for a reset to nothing,
+ *    or the person's own document, read in before, for a reset that keeps their setup.
+ * 3. **The saved delays**, `clearSavedDelays`, on a model that saves them, the Harmony 600, 650, 665 and 700: a delay
+ *    the remote saved for itself overrides the configuration's at every start, so a reset that leaves one behind does
+ *    not start over.
+ *
+ * **Why the order, and what this adds to the three.** Decision 18 permits firmware only with a configuration written
+ * after it, since the configuration the remote holds may not suit the new firmware. So before anything that changes
+ * the remote is sent, the configuration step is run as a dry run, which checks and builds the document and compares
+ * the remote with what its record says: a document that does not build, or a remote that is not what its record says,
+ * stops the reset before the firmware goes on. And a firmware install that leaves the remote anywhere but running the
+ * new firmware stops it too, since a configuration written then would not be written to the firmware it was meant
+ * for. The saved delays are cleared last, once the configuration is written, so a remote left part way still runs.
+ *
+ * **The adoption record after a firmware install.** A record states the firmware build the remote ran when it was
+ * adopted, and a sync through it judges the write by that build before anything is opened. After an install the
+ * remote runs another, so the record is given the new build before the configuration step, and the outcome's record,
+ * which the caller keeps, states it from then on.
+ *
+ * **What is the caller's.** Each step is handed in as its own request, without its `commit` and its journal, which
+ * this function supplies, so the switches, the unit lists and the rails of each are exactly those of the step alone.
+ * Nothing here asserts less or reaches past them. The journal, `line`, takes every step's lines, each with the step's
+ * name in front.
+ *
+ * **Which remotes**: where all three steps reach, the bench's Harmony 600, 650, 665 and 700. A user's own remote is
+ * not among them, since a firmware install and a saved delay cleared on one need a decision of their own, as the
+ * adoption record was for a configuration write; on a model whose saved delays and firmware are not reached, a reset is
+ * the configuration step alone.
+ *
+ * @privateRemarks
+ * R70 and R71, decision 18.
+ */
+import {
+  installFirmware,
+  type FirmwareInstall,
+  type FirmwareInstallResult,
+} from './firmwareinstall.ts';
+import {
+  clearSavedDelays,
+  type SavedDelaysClear,
+  type SavedDelaysCleared,
+} from './cleardelays.ts';
+import {
+  syncDocument,
+  type SyncOutcome,
+  type SyncRequest,
+} from './sync.ts';
+import type { AdoptionRecord } from './adoption.ts';
+import type { Recipe } from '@freeharmony-sdk/config/node';
+
+/** What a reset is asked to do, and with what. */
+export interface RemoteReset {
+  /** The document the remote is left with: the model's empty one, `recipe.create(model)`, or the person's own. */
+  readonly document: Recipe;
+  /** The configuration step: `syncDocument`'s request without the document, `commit` and `journal`. */
+  readonly sync: Omit<SyncRequest, 'document' | 'commit' | 'journal'>;
+  /** The firmware step, where one is taken: `installFirmware`'s request without `commit` and `line`. */
+  readonly firmware?: Omit<FirmwareInstall, 'commit' | 'line'>;
+  /** The saved delays step, on a model that saves them: `clearSavedDelays`'s request without `commit` and `line`. */
+  readonly savedDelays?: Omit<SavedDelaysClear, 'commit' | 'line'>;
+  /** The journal: every line of every step, in order, each with its step's name in front. */
+  readonly line: (text: string) => void;
+  /** Send what changes the remote. Absent or false, every step runs as a dry run and says what it would send. */
+  readonly commit?: boolean;
+}
+
+/** What a reset did. */
+export interface RemoteResetResult {
+  /**
+   * `dry run`, every step a dry run and nothing sent; `reset`, every step given was taken; `stopped`, a step ended
+   * otherwise and the steps after it were not taken, `message` saying which and what the remote was left as.
+   */
+  readonly outcome: 'dry run' | 'reset' | 'stopped';
+  /** The firmware step's result, where it was taken. */
+  readonly firmware?: FirmwareInstallResult;
+  /**
+   * The configuration step's outcome: on a commit the write's, or the dry run's where the reset stopped before the
+   * firmware. Its `record`, where there is one, is the one to keep.
+   */
+  readonly configuration?: SyncOutcome;
+  /** The saved delays step's result, where it was taken. */
+  readonly savedDelays?: SavedDelaysCleared;
+  /** Where it stopped and what the remote was left as, in a sentence for a person; absent unless `stopped`. */
+  readonly message?: string;
+}
+
+/** The outcomes of a configuration step that leave the reset free to go on: written, or already there. */
+const CONFIGURATION_DONE: readonly SyncOutcome['result'][] = ['written', 'nothing-to-write'];
+
+/** The outcomes of a configuration step's dry run that say a commit would go through. */
+const CONFIGURATION_READY: readonly SyncOutcome['result'][] = ['dry-run', 'nothing-to-write'];
+
+/** A record stating the firmware build the remote runs now. */
+function recordOnFirmware(
+  record: AdoptionRecord,
+  firmware: string,
+): AdoptionRecord {
+  return {
+    ...record,
+    firmware,
+  };
+}
+
+/**
+ * The configuration step's request with the record stating `firmware`, where the remote is written through its
+ * record; as given otherwise.
+ */
+function syncOnFirmware(
+  sync: RemoteReset['sync'],
+  firmware: string,
+): RemoteReset['sync'] {
+
+  const { remote } = sync;
+  if (remote.kind === 'pretend' || remote.keeper.kind !== 'adopted') return sync;
+
+  const keeper = {
+    ...remote.keeper,
+    record: recordOnFirmware(remote.keeper.record, firmware),
+  };
+
+  // A remote on the cable, or a pretend one through its record, with the same keeper stating the new build.
+  return {
+    ...sync,
+    remote: remote.kind === 'attached'
+      ? {
+        ...remote,
+        keeper,
+      }
+      : {
+        ...remote,
+        keeper,
+      },
+  };
+
+}
+
+/**
+ * **Reset a remote**: the configuration step's dry run first; then, on a commit, the firmware where one is given,
+ * the configuration written, and the saved delays cleared where asked. A dry run runs each step given as its own dry
+ * run and stops at the first that would not go through.
+ *
+ * Refusals of the steps come as their own errors, `FirmwareInstallRefusal`, `SavedDelaysClearRefusal`, a rail's
+ * `RailError`, and `syncDocument`'s two rejections, all before the step sends anything; a step that ends otherwise than
+ * done is an outcome, `stopped`, with the steps after it not taken.
+ */
+export async function resetRemote(request: RemoteReset): Promise<RemoteResetResult> {
+
+  const {
+    document,
+    firmware,
+    savedDelays,
+    line,
+    commit = false,
+  } = request;
+
+  let { sync } = request;
+
+  if (firmware !== undefined && savedDelays !== undefined && firmware.unit !== savedDelays.unit) {
+    throw new RangeError(`the firmware step names ${firmware.unit} and the saved delays step ${savedDelays.unit}`);
+  }
+
+  const journal = (step: string) => (text: string) => line(`${step}: ${text}`);
+
+  // The configuration is checked, built and compared with the remote before anything changes it, so a firmware never
+  // goes on that no configuration can follow.
+  const ready = await syncDocument({
+    ...sync,
+    document,
+    commit: false,
+    journal: journal('configuration'),
+  });
+
+  if (!CONFIGURATION_READY.includes(ready.result)) {
+    return {
+      outcome: 'stopped',
+      configuration: ready,
+      message: `the configuration would not be written, ${ready.message ?? ready.result}, so nothing was sent`,
+    };
+  }
+
+  if (!commit) {
+
+    const firmwareRun = firmware === undefined ? undefined : await installFirmware({
+      ...firmware,
+      commit: false,
+      line: journal('firmware'),
+    });
+
+    const delaysRun = savedDelays === undefined ? undefined : await clearSavedDelays({
+      ...savedDelays,
+      commit: false,
+      line: journal('saved delays'),
+    });
+
+    return {
+      outcome: 'dry run',
+      configuration: ready,
+      ...(firmwareRun === undefined ? {} : { firmware: firmwareRun }),
+      ...(delaysRun === undefined ? {} : { savedDelays: delaysRun }),
+    };
+
+  }
+
+  let installed: FirmwareInstallResult | undefined;
+
+  if (firmware !== undefined) {
+
+    installed = await installFirmware({
+      ...firmware,
+      commit: true,
+      line: journal('firmware'),
+    });
+
+    // Back, and running the firmware it was given, or the configuration would go to firmware it was not meant for.
+    const after = installed.after;
+    if (installed.outcome !== 'installed' || after === undefined || after.softwareType !== 0
+      || after.firmware !== installed.image.version) {
+      return {
+        outcome: 'stopped',
+        firmware: installed,
+        message: `the firmware was installed and the remote ${after === undefined ? 'did not come back'
+          : `came back on ${after.firmware}, software type ${after.softwareType}`}, so no configuration was written `
+          + 'after it; the remote needs one before it is used, by running the reset again',
+      };
+    }
+
+    sync = syncOnFirmware(sync, after.firmware);
+
+  }
+
+  const written = await syncDocument({
+    ...sync,
+    document,
+    commit: true,
+    journal: journal('configuration'),
+  });
+
+  if (!CONFIGURATION_DONE.includes(written.result)) {
+    return {
+      outcome: 'stopped',
+      configuration: written,
+      ...(installed === undefined ? {} : { firmware: installed }),
+      message: `the configuration was not written, ${written.message ?? written.result}`
+        + (installed === undefined ? '' : ', after the firmware was installed; the remote needs one before it is used, '
+          + 'by running the reset again'),
+    };
+  }
+
+  const cleared = savedDelays === undefined ? undefined : await clearSavedDelays({
+    ...savedDelays,
+    commit: true,
+    line: journal('saved delays'),
+  });
+
+  return {
+    outcome: 'reset',
+    configuration: written,
+    ...(installed === undefined ? {} : { firmware: installed }),
+    ...(cleared === undefined ? {} : { savedDelays: cleared }),
+  };
+
+}

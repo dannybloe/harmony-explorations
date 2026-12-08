@@ -1,0 +1,305 @@
+/**
+ * One run of `resetRemote` against pretend remotes, for `reset.test.ts`: the firmware step on the pretend Harmony 700 of
+ * `firmware-install-run.ts`, running 2.5 with the 2.8 file to install; the configuration step on a pretend Harmony 700
+ * adopted through its record, the record stating 2.5; and the saved delays step on a pretend settings store of the
+ * shape `clear-delays-run.ts` builds. Three pretends, since each step opens its own remote, and the reset is what puts
+ * them in order. **The rails are real**: the staging, the reinstall and the settings write each assert their rail on
+ * what the pretend holds.
+ *
+ * **Started as a process of its own** with the firmware and settings flags, since the rails read them once, when
+ * `rails.ts` loads; a dry run needs none and runs in the test's own process. A scenario goes in as JSON on standard
+ * input and the run comes back as JSON. **Nothing here can reach a device**: `node-hid` is refused before anything
+ * runs, and every remote handed in is a pretend one.
+ *
+ * Not a test file itself, so the runner does not pick it up.
+ */
+import { delaySlots, delayTablesOf, latestSettings } from '@freeharmony-sdk/usb';
+import { encodeVersionBlock, predictStoreAfter, type SettingWrite } from '@freeharmony-sdk/usb/internal';
+import { RailError, assertSettingsWriteAllowed } from '@freeharmony-sdk/usb/rails';
+import { recipe, type Recipe } from '@freeharmony-sdk/config/node';
+
+import { adoptRemote, type AdoptionRecord } from '../../src/adopt.ts';
+import {
+  FirmwareInstallRefusal,
+  SavedDelaysClearRefusal,
+  pretendReader,
+  pretendRemote,
+  resetRemote,
+  type DelaysClearer,
+  type FirmwareInstaller,
+  type RemoteResetResult,
+} from '../../src/write.ts';
+import { identityFor } from './fake-classic-remote.ts';
+import { FILE_700_28, PretendDevice, labFile } from './firmware-install-run.ts';
+import { storeOf, type SavedDelay } from './clear-delays-run.ts';
+import { BUILT_AT } from './sync-attached-run.ts';
+import { failIfTheCableWasAsked, refuseTheCable } from './no-hardware.ts';
+
+/** The Harmony 700 as a document names it. */
+const H700 = { name: 'Harmony 700', skin: 66 } as const;
+
+/** The moment the configuration the pretend holds was built at, before the reset's. */
+const HELD_AT = '2026-11-01T12:00:00';
+
+/** What a test asks for. Every field absent is a reset to the empty document with no firmware and no delays, committed. */
+export interface ResetScenario {
+  /** Take the firmware step: the 2.8 file onto the pretend 700 running 2.5. */
+  readonly firmware?: boolean;
+  /** The remote never answers after the restart the install asks for. */
+  readonly notBack?: boolean;
+  /** Take the saved delays step, with these delays in the store. */
+  readonly delays?: readonly SavedDelay[];
+  /** Give the reset a document of another model than the remote, which the sync refuses. */
+  readonly otherModel?: boolean;
+  readonly commit?: boolean;
+}
+
+/** What a run did, as JSON carries it. */
+export interface ResetRun {
+  /** `done`, or `refused: ` or `rail: ` and the message. */
+  readonly outcome: string;
+  /** The result, its configuration outcome's record left out since JSON does not carry its bytes. */
+  readonly result?: Omit<RemoteResetResult, 'configuration'> & {
+    readonly configuration?: {
+      readonly result: string;
+      readonly recordFirmware?: string;
+    };
+  };
+  /** Every call the firmware pretend saw, in order. */
+  readonly firmwareCalls: readonly string[];
+  /** Every call the settings pretend saw, in order. */
+  readonly delaysCalls: readonly string[];
+  /** What the configuration's keeper was asked to keep, by count. */
+  readonly kept: number;
+  /** The document the pretend 700 holds whole at the end, by its model's name, or undefined for none of ours. */
+  readonly holds?: string;
+  readonly lines: readonly string[];
+  /** The delays the store holds at the end. */
+  readonly left: readonly SavedDelay[];
+}
+
+/** A pretend settings store of a Harmony 700 on 2.8, the settings rail asserted on every write. */
+function pretendStore(saved: readonly SavedDelay[]): { remote: DelaysClearer; calls: string[]; store: () => Uint8Array } {
+
+  const identity = identityFor(1);
+  const calls: string[] = [];
+  let store = storeOf(saved, '2.8', 1);
+
+  const remote: DelaysClearer = {
+    async getVersion() {
+      calls.push('getVersion');
+
+      return encodeVersionBlock({
+        firmware: 0x28,
+        flash: [0x15, 0x1c],
+        architecture: 14,
+        softwareType: 0,
+        skin: 66,
+      });
+    },
+    async readUnitIdentity() {
+      calls.push('readUnitIdentity');
+      return identity;
+    },
+    async readSettingsStore() {
+      calls.push('readSettingsStore');
+      return store.slice();
+    },
+    async writeSettings(p, writes: readonly SettingWrite[]) {
+
+      assertSettingsWriteAllowed(
+        {
+          architecture: 14,
+          identityBlock: identity,
+          permittedUnit: p.permittedUnit,
+        },
+        {
+          firmware: '2.8',
+          store,
+        },
+        writes,
+      );
+
+      calls.push(`writeSettings ${writes.length}`);
+
+      const was = store.slice();
+      store = predictStoreAfter(store, writes).after;
+
+      return {
+        before: was,
+        after: store.slice(),
+        replies: writes.map(() => new Uint8Array(7)),
+      };
+
+    },
+    async close() {
+      calls.push('close');
+    },
+  };
+
+  return {
+    remote,
+    calls,
+    store: () => store,
+  };
+
+}
+
+/** Run one scenario in this process, whatever its flags. */
+export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
+
+  const lines: string[] = [];
+
+  // The firmware step's pretend, running 2.5 with nothing that verifies staged, so the install is the 2.8 file's.
+  const device = new PretendDevice({ firmware: 0x25 });
+  let restarted = false;
+  const open = async (): Promise<FirmwareInstaller> => {
+
+    if (device.calls.includes('requestFirmwareReinstall')) restarted = true;
+
+    if (restarted && scenario.notBack) {
+      device.calls.push('open failed');
+      throw new Error('not back on the bus');
+    }
+
+    device.calls.push('open');
+
+    return device.remote();
+
+  };
+
+  // The configuration step's pretend, adopted holding the empty document built at another moment, so the reset's
+  // build of it differs by its stamp and is written; its record stating 2.5.
+  const pretend = pretendRemote({
+    model: H700,
+    holds: recipe.create(H700),
+    heldSources: { builtAt: HELD_AT },
+    identity: identityFor(1),
+  });
+  const { reader, profile } = pretendReader(pretend);
+  const adopted = await adoptRemote(reader, profile);
+  const record: AdoptionRecord = {
+    ...adopted,
+    firmware: '2.5',
+  };
+  let kept = 0;
+
+  // The reset's document, the model's empty one; or one of another model, which the sync refuses.
+  const document: Recipe = recipe.create(scenario.otherModel ? { name: 'Harmony 650' } : H700);
+
+  const store = pretendStore(scenario.delays ?? []);
+
+  let outcome = 'done';
+  let result: RemoteResetResult | undefined;
+
+  try {
+    result = await resetRemote({
+      document,
+      sync: {
+        remote: {
+          kind: 'adopted-pretend',
+          pretend,
+          keeper: {
+            kind: 'adopted',
+            record,
+            keep: () => {
+              kept += 1;
+            },
+          },
+        },
+        sources: { builtAt: BUILT_AT },
+        onEvent: () => undefined,
+      },
+      ...(scenario.firmware ? {
+        firmware: {
+          unit: 'h700',
+          permittedUnit: identityFor(1),
+          firmwareFile: labFile(FILE_700_28),
+          open,
+          keepBackup: async () => undefined,
+          returnWithin: 20_000,
+          wait: async () => undefined,
+        },
+      } : {}),
+      ...(scenario.delays === undefined ? {} : {
+        savedDelays: {
+          unit: 'h700',
+          permittedUnit: identityFor(1),
+          open: async () => store.remote,
+          keepBackup: async () => undefined,
+        },
+      }),
+      line: (text) => lines.push(text),
+      commit: scenario.commit ?? true,
+    });
+  } catch (error) {
+    if (error instanceof FirmwareInstallRefusal || error instanceof SavedDelaysClearRefusal) {
+      outcome = `refused: ${error.message}`;
+    } else if (error instanceof RailError) {
+      outcome = `rail: ${error.message}`;
+    } else {
+      throw error;
+    }
+  }
+
+  const left = delaySlots(latestSettings(store.store()), delayTablesOf(14, '2.8')).map((slot) => ({
+    table: slot.table,
+    slot: slot.slot,
+    key: slot.key,
+    value: slot.value,
+  }));
+
+  const held = pretend.holds();
+
+  return {
+    outcome,
+    ...(result === undefined ? {} : { result: carried(result) }),
+    firmwareCalls: device.calls,
+    delaysCalls: store.calls,
+    kept,
+    ...(held === undefined ? {} : { holds: held.model.name }),
+    lines,
+    left,
+  };
+
+}
+
+/** The result as JSON carries it: the configuration outcome by its result and its record's firmware build alone. */
+function carried(result: RemoteResetResult): NonNullable<ResetRun['result']> {
+
+  const { configuration, ...rest } = result;
+  if (configuration === undefined) return rest;
+
+  const recordFirmware = configuration.record?.firmware;
+
+  return {
+    ...rest,
+    configuration: {
+      result: configuration.result,
+      ...(recordFirmware === undefined ? {} : { recordFirmware }),
+    },
+  };
+
+}
+
+async function main(): Promise<void> {
+
+  const asked = refuseTheCable();
+  const chunks: Buffer[] = [];
+
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+
+  const scenario = JSON.parse(Buffer.concat(chunks).toString('utf8')) as ResetScenario;
+  const run = await runReset(scenario);
+
+  failIfTheCableWasAsked(asked);
+  process.stdout.write(JSON.stringify(run));
+
+}
+
+if (import.meta.main) {
+  main().catch((error: unknown) => {
+    process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+    process.exit(1);
+  });
+}

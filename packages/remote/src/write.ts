@@ -72,6 +72,11 @@ export type {
   SavedDelaysCleared,
 } from './cleardelays.ts';
 
+// A reset: the configuration checked first, then the firmware where one is given, the configuration written and the
+// saved delays cleared, in that order.
+export { resetRemote } from './reset.ts';
+export type { RemoteReset, RemoteResetResult } from './reset.ts';
+
 // Answering a Harmony Touch's sync: the whole run, the switches it checks first, and what a caller hands it.
 export {
   RECOVERY, SYNC_LINES, TOUCH_SYNC_UNITS, answerTouchSync, assertTouchSyncAllowed, prepareSet,

@@ -86,17 +86,17 @@ export interface InstallRun {
 }
 
 /** A firmware file of the lab's, by its name less `.zip`. */
-function labFile(name: string): Uint8Array {
+export function labFile(name: string): Uint8Array {
   return new Uint8Array(readFileSync(join(LAB!, 'firmware', 'files', `${name}.zip`)));
 }
 
 /** The 2.8 application, out of the lab's firmware file. */
-function image28(): Uint8Array {
+export function image28(): Uint8Array {
   return unpackFirmware(labFile(FILE_700_28)).image;
 }
 
 /** A pretend Harmony 700 that persists across opens, as the unit does across its restart. */
-class PretendDevice {
+export class PretendDevice {
 
   readonly flash = new Uint8Array(0x30000).fill(0xff);
   readonly identity: Uint8Array;

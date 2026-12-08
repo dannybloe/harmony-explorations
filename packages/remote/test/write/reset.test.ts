@@ -1,0 +1,140 @@
+/**
+ * **A reset**, `resetRemote`: the configuration checked first, then the firmware, the configuration written and the
+ * saved delays cleared, on the pretend remotes of `reset-run.ts`. No remote is opened.
+ *
+ * **What is claimed.**
+ *
+ * * **A dry run runs every step as its own dry run** and sends nothing that changes a remote: no stage, no restart,
+ *   no settings write, nothing kept; and every line carries its step's name.
+ * * **A reset with every step**: the 2.8 file staged and installed, the empty document written through the record,
+ *   the record returned stating 2.8, the build the remote now runs, and the store's two delays cleared, in that order.
+ *   **The control**: a reset with no firmware step leaves the record stating 2.5, so the 2.8 is the install's doing.
+ * * **A document the sync refuses stops the reset before anything is sent**: no firmware opened, no settings opened,
+ *   nothing kept. So firmware never goes on that no configuration can follow, decision 18.
+ * * **A remote that does not come back from its install stops the reset** with no configuration written and the
+ *   saved delays left, the message saying the remote needs a configuration before it is used.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { skipWithoutLab } from '@freeharmony-sdk/lab';
+
+import { runReset, type ResetRun, type ResetScenario } from './reset-run.ts';
+import { FIRMWARE_FLAGS, SETTINGS_FLAGS, standInEnvironment } from './no-hardware.ts';
+import type { SavedDelay } from './clear-delays-run.ts';
+
+/** The firmware step installs the lab's firmware file of the Harmony 700's 2.8. */
+const LAB = skipWithoutLab();
+
+/** One run in a process of its own with the firmware and settings flags set; every remote is a pretend one. */
+function withFlags(scenario: ResetScenario): ResetRun {
+
+  const script = fileURLToPath(new URL('./reset-run.ts', import.meta.url));
+  const out = execFileSync(process.execPath, [script], {
+    input: JSON.stringify(scenario),
+    env: standInEnvironment({ ...FIRMWARE_FLAGS, ...SETTINGS_FLAGS }),
+    encoding: 'utf8',
+  });
+
+  return JSON.parse(out) as ResetRun;
+
+}
+
+/** Two delays the store holds, one of each table. */
+const TWO: readonly SavedDelay[] = [
+  {
+    table: 'power on',
+    slot: 0,
+    key: 10001,
+    value: 60,
+  },
+  {
+    table: 'inter device',
+    slot: 1,
+    key: 10002,
+    value: 15,
+  },
+];
+
+/** The calls that change a remote, of either pretend. */
+const changes = (run: ResetRun): string[] => [
+  ...run.firmwareCalls.filter((call) => /^(stageFirmware|requestFirmwareReinstall)/.test(call)),
+  ...run.delaysCalls.filter((call) => call.startsWith('writeSettings')),
+];
+
+test('a dry run runs every step as its own dry run, sends nothing and keeps nothing, each line named by its step',
+  LAB, async () => {
+
+    const run = await runReset({ firmware: true, delays: TWO, commit: false });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'dry run');
+    assert.equal(run.result?.configuration?.result, 'dry-run');
+    assert.equal(run.result?.firmware?.outcome, 'dry run');
+    assert.equal(run.result?.savedDelays?.outcome, 'dry run');
+    assert.deepEqual(changes(run), []);
+    assert.equal(run.kept, 0);
+    assert.equal(run.left.length, 2);
+    assert.ok(run.lines.length > 0);
+    assert.ok(run.lines.every((line) => /^(configuration|firmware|saved delays): /.test(line)), run.lines.join('\n'));
+
+  });
+
+test('a reset with every step installs the firmware, writes the configuration with the record on the new build, and clears the delays, in that order',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO });
+
+    assert.equal(run.outcome, 'done', run.lines.join('\n'));
+    assert.equal(run.result?.outcome, 'reset', run.result?.message);
+    assert.equal(run.result?.firmware?.after?.firmware, '2.8');
+    assert.equal(run.result?.configuration?.result, 'written');
+    assert.equal(run.result?.configuration?.recordFirmware, '2.8');
+    assert.equal(run.holds, 'Harmony 700');
+    assert.equal(run.result?.savedDelays?.outcome, 'cleared');
+    assert.deepEqual(run.left, []);
+
+    // The order: every firmware line before the first configuration line written on the commit, every saved delays
+    // line after the last configuration line.
+    const lastFirmware = run.lines.findLastIndex((line) => line.startsWith('firmware: '));
+    const firstDelays = run.lines.findIndex((line) => line.startsWith('saved delays: '));
+    const lastConfiguration = run.lines.findLastIndex((line) => line.startsWith('configuration: '));
+    assert.ok(lastFirmware < lastConfiguration && lastConfiguration < firstDelays);
+
+    // The control: with no firmware step the record keeps the build it stated.
+    const plain = withFlags({});
+    assert.equal(plain.result?.outcome, 'reset', plain.result?.message);
+    assert.equal(plain.result?.configuration?.recordFirmware, '2.5');
+    assert.deepEqual(changes(plain), []);
+
+  });
+
+test('a document the sync refuses stops the reset before the firmware or the store is opened, with nothing kept',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, otherModel: true });
+
+    assert.equal(run.result?.outcome, 'stopped');
+    assert.equal(run.result?.configuration?.result, 'refused');
+    assert.match(run.result?.message ?? '', /^the configuration would not be written, .*, so nothing was sent$/);
+    assert.deepEqual(run.firmwareCalls, []);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.equal(run.kept, 0);
+
+  });
+
+test('a remote that does not come back from its install stops the reset with no configuration written and the delays left',
+  LAB, () => {
+
+    const run = withFlags({ firmware: true, delays: TWO, notBack: true });
+
+    assert.equal(run.result?.outcome, 'stopped');
+    assert.equal(run.result?.firmware?.outcome, 'not back');
+    assert.match(run.result?.message ?? '', /did not come back, so no configuration was written after it; the remote needs one before it is used/);
+    assert.equal(run.kept, 0);
+    assert.deepEqual(run.delaysCalls, []);
+    assert.equal(run.left.length, 2);
+
+  });

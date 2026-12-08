@@ -60,9 +60,9 @@ test('the scan found the scripts, rather than nothing', () => {
   // `remote/bin/touch-file-transfer.ts`, 91 with `remote/bin/read-one-settings.ts`, 92 with `bench/bin/learn-code.ts`,
   // 93 with `usb/bin/read-version-repeat.ts`, 94 with `remote/bin/check-record.ts`, 95 with
   // `remote/bin/read-firmware.ts`, 96 with `remote/bin/install-firmware.ts`, 97 with `remote/bin/pack-lab-firmware.ts`,
-  // 98 with `remote/bin/clear-saved-delays.ts`.
+  // 98 with `remote/bin/clear-saved-delays.ts`, 99 with `remote/bin/reset-remote.ts`.
   const all = scripts();
-  assert.equal(all.length, 98);
+  assert.equal(all.length, 99);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

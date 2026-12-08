@@ -78,7 +78,7 @@ export interface ClearRun {
 }
 
 /** A store of two blocks holding `filler` records of setting `0x80` and then `saved`, block 1 erased. */
-function storeOf(
+export function storeOf(
   saved: readonly SavedDelay[],
   tablesFirmware: string,
   filler: number,

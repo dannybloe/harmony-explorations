@@ -1957,6 +1957,16 @@ node packages/remote/bin/pack-lab-firmware.ts [--write]
                        the models the FHSDK supports, each the firmware file `packFirmware` writes:
                        one ZIP of the image and its description, named by its fingerprint. Says what
                        it would write without --write, never writes a file twice. Opens no remote.
+node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] [--commit]
+                       resets a bench Harmony 600, 650, 665 or 700 through `resetRemote`: the
+                       firmware file installed where one is given, the model's empty document or the
+                       one given written through the unit's adoption record on the fast route, and
+                       every saved delay cleared, in that order; a dry run without --commit. Each run
+                       gets a folder in the lab's reads/ with its journal, the configuration built and
+                       the staging region and settings store as found. A write path behind
+                       HARMONY_ENABLE_WRITES=1, HARMONY_FIRST_WRITE=1 and HARMONY_SETTINGS_WRITE=1,
+                       and with --firmware HARMONY_FIRMWARE_STAGE=1 and HARMONY_FIRMWARE_REINSTALL=1;
+                       opens the device.
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.
