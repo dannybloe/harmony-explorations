@@ -42,7 +42,7 @@ export type { FoundRemote, RemoteSelector, Transport } from './transport.ts';
 // Reading a remote: its version block, its flash and its unit identity, through `HarmonyRemote`.
 export { HarmonyRemote, RemoteError } from './remote.ts';
 export type { RemoteOptions } from './remote.ts';
-export { architectureFromVersion, firmwareState, ProtocolError, readVersion, VERSION_FIELD_NAMES } from './protocol.ts';
+export { architectureFromVersion, firmwareState, firmwareStateOfIdentity, ProtocolError, readVersion, VERSION_FIELD_NAMES } from './protocol.ts';
 export type { FirmwareState, VersionReading } from './protocol.ts';
 
 // Which unit is on the cable: read off the unit and compared, never asserted by a caller. The values live with

@@ -24,7 +24,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 const VALUES = [
   'COMPARABLE_FIELDS', 'CompatibilityError', 'HarmonyRemote', 'LOGITECH_VENDOR', 'ProtocolError', 'RailError',
   'RemoteError', 'TOUCH_POWER_SOURCES', 'TransportError', 'UnitIdentityError', 'VERSION_FIELD_NAMES', 'architectureFromVersion',
-  'compareIntendedVersion', 'compareIntendedVersionAgainstBlock', 'delaySlots', 'delayTablesOf', 'firmwareState', 'firmwareStateOfProduct', 'identifiesAUnit',
+  'compareIntendedVersion', 'compareIntendedVersionAgainstBlock', 'delaySlots', 'delayTablesOf', 'firmwareState', 'firmwareStateOfIdentity', 'firmwareStateOfProduct', 'identifiesAUnit',
   'isFileBasedRemote', 'isHarmony', 'isMicrochipBootloader', 'isTunnelledRemote', 'latestSettings',
   'listFileBasedRemotes', 'listHarmony', 'listMicrochipBootloaders', 'listTunnelledRemotes', 'openFileBasedRemote',
   'openHarmony', 'parseSysInfo', 'readFile', 'readSysInfo', 'readTouchPowerSource', 'readVersion', 'sameUnit', 'skinId',

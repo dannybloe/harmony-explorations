@@ -13,6 +13,10 @@ Touch's own.
 | the image | the production package for skin 99, 13041774 bytes, byte identical to the file served for skin 112, the Harmony 950 | [^s196] |
 | a factory image | published on Logitech's content network with no key, for skin 99 and one hub skin only | [^s196] |
 
+**Its USB product string states no version**, only the remote's name, so what it runs and whether a newer build
+exists are answered from the identity file's `fw_type`, `fw_ver` and `skin`, against the newest build the update
+service serves for skin 99[^t-touch-firmware-state].
+
 The image is a Linux system for TI's DA850 processor, with a signature over what runs, the remote's engine
 in compiled Lua and its screens in Lua source; what it holds is
 [the platform's firmware](../../architectures/harmony-touch/firmware.md#the-remotes-package)[^t-touch-image].
@@ -79,3 +83,4 @@ This said the image's contents had not been examined until it was read.
 [^t-touch-recovery]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_recovery.py)
 [^t-touch-removal-of-theirs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-removal-runs.test.ts)
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-confighash.test.ts)
+[^t-touch-firmware-state]: Measured on a unit. [The test](../../../packages/usb/test/transport/protocol.test.ts)

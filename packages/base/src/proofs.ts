@@ -1545,6 +1545,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#5-november-2026-every-key-pressed-watched-over-usb"],
   },
   {
+    requirement: 69, models: ["harmony-touch"],
+    test: "packages/usb/test/transport/protocol.test.ts",
+    title: "the bench Harmony Touch's identity file states its firmware running and the newest for its skin",
+    bench: ["docs/test-notes/harmony-touch.md#arrival"],
+  },
+  {
     requirement: 70, models: ["harmony-600"],
     test: "packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts",
     title: "the Harmony 600 installed its 0.2 from safe mode, read back byte for byte, over a staged 0.2 that was the file's",

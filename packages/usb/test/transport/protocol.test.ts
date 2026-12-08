@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { exportedNames } from '../package/entries.ts';
 
-import { ProtocolError, architectureFromVersion, firmwareState, firmwareStateOfProduct, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
+import { ProtocolError, architectureFromVersion, firmwareState, firmwareStateOfIdentity, firmwareStateOfProduct, readVersion, VERSION_FIELD_NAMES } from '../../src/index.ts';
 import {
   COMMAND_NAMES,
   encodeVersionBlock,
@@ -53,6 +53,8 @@ import { ARCHITECTURES_WITH_A_WRITE_TARGET, CONFIG_REGION_BASE, WRITABLE_CEILING
 // By path, because the barrel deliberately does not carry these: `writes.ts` is the rail.
 import { eraseFlashRequest, writeFlashRequest, writeMiscRequest } from '../../src/writes.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+import { load, skipUnless } from '@freeharmony-sdk/lab';
+import { parseSysInfo } from '../../src/filepipe.ts';
 
 test('the length nibble mapping is the one the firmware implements', () => {
   for (let n = 0; n <= 7; n += 1) assert.equal(payloadLengthForNibble(n), n);
@@ -685,5 +687,47 @@ test('a product string states the firmware state off the bus: the software type 
   assert.equal(firmwareStateOfProduct({ product: 'Harmony Bootloader', release: undefined })?.mode, 'bootloader');
   assert.equal(firmwareStateOfProduct({ product: 'Harmony Keyboard', release: 0x1104 }), undefined);
   assert.equal(firmwareStateOfProduct({ product: undefined, release: 0x1104 }), undefined);
+
+});
+
+test('an identity file states the firmware state where the product string states none: fw_type, fw_ver and skin, a Touch against its newest and the file family\'s safe mode not compared', () => {
+
+  const identity = (lines: string): Map<string, string> => new Map(lines.split('\n').map((line) => {
+
+    const at = line.indexOf(' ');
+
+    return [line.slice(0, at), line.slice(at + 1)] as [string, string];
+
+  }));
+
+  // A Harmony Touch on 4.15.330, the newest the update service names for skin 99; on the preview's 4.15.250 a newer
+  // one exists.
+  assert.deepEqual(firmwareStateOfIdentity(identity('arch 0x11\nskin 0x63\nfw_ver 4.15.330\nfw_type 0x00')),
+    { mode: 'application', running: true, againstNewest: { kind: 'newest', running: '4.15.330', newest: '4.15.330' } });
+  assert.equal(firmwareStateOfIdentity(identity('skin 0x63\nfw_ver 4.15.250\nfw_type 0x00'))?.againstNewest.kind, 'newer exists');
+
+  // A Harmony 300 on its application, skin 79, and in safe mode, where the version is safe mode's own and not compared.
+  assert.equal(firmwareStateOfIdentity(identity('arch 0x10\nskin 0x4F\nfw_ver 1.4.0\nfw_type 0x00'))?.againstNewest.kind, 'newest');
+  const safe = firmwareStateOfIdentity(identity('arch 0x10\nskin 0x4E\nfw_ver 1.2.0\nfw_type 0x04'));
+  assert.equal(safe?.mode, 'safe mode');
+  assert.equal(safe?.running, false);
+  assert.equal(safe?.againstNewest.kind, 'unknown');
+
+  // The controls: no type or no version is no state, and a skin missing leaves the comparison unknown.
+  assert.equal(firmwareStateOfIdentity(identity('skin 0x63\nfw_ver 4.15.330')), undefined);
+  assert.equal(firmwareStateOfIdentity(identity('skin 0x63\nfw_type 0x00')), undefined);
+  assert.equal(firmwareStateOfIdentity(identity('fw_ver 4.15.330\nfw_type 0x00'))?.againstNewest.kind, 'unknown');
+
+});
+
+test('the bench Harmony Touch\'s identity file states its firmware running and the newest for its skin', skipUnless('touch_sysinfo'), () => {
+
+  proves(69, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#arrival']);
+
+  // The identity file as the unit served it on arrival, read through the read only route; a Touch has no safe mode, so
+  // running is its whole state, and its version is set against the update service's newest for skin 99.
+  const sysinfo = parseSysInfo(new TextDecoder().decode(load('touch_sysinfo')));
+  assert.deepEqual(firmwareStateOfIdentity(sysinfo),
+    { mode: 'application', running: true, againstNewest: { kind: 'newest', running: '4.15.330', newest: '4.15.330' } });
 
 });

@@ -575,7 +575,7 @@ Not there yet: 36. Not known to be possible: 5.
 
 ## Harmony Touch
 
-Not there yet: 34. Not known to be possible: 6.
+Not there yet: 33. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -632,7 +632,6 @@ Not there yet: 34. Not known to be possible: 6.
 
 ### Firmware
 
-* **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *A Touch has no safe mode or bootloader a computer can see, so running is its whole state, and the newest for skin 99 is known, 4.15.330, which the unit runs; its product string states no version, so the version is the identity file's, and no function answers the state from it yet.*
 * **R70** Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18. *Logitech's install is read in their client and on the remote, which checks Logitech's signature itself before installing; what the remote does with the write and the check of /fw/otaupdate, and the file system reset and restart on 4.15.330, are not read, and decision 18 as widened names the Touch where decision 29 says its firmware is never written, so the libraries support no Touch firmware.*
 * **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *A sync of the empty document writes a Touch's Settings with every row at Logitech's default, so its settings go back with its configuration; no reset has been run on a Touch, no Touch firmware is supported, and what it keeps outside its six documents is not read.*
 

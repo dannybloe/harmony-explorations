@@ -972,6 +972,45 @@ export function firmwareState(reading: VersionReading): FirmwareState {
 }
 
 /**
+ * **The firmware state an identity file states**, `/sys/sysinfo` of the file protocol, for the remotes whose product
+ * string states no version: the Harmony Touch's names none, `reference/remotes/harmony-touch/usb.md`, and its version
+ * is the identity file's alone. The same answer for a Harmony 300 or 350, whose identity file carries the same fields.
+ *
+ * * `fw_type` is the software type, `SOFTWARE_TYPE_NAMES`: 0 the application, 4 safe mode, 3 the bootloader, the
+ *   numbers Logitech's client reads it by; a Touch has no safe mode, so it states 0 whenever it answers.
+ * * `fw_ver` is the version and `skin` the skin, set against the newest Logitech names for that skin while the
+ *   remote runs its application, `firmwareAgainstNewest`.
+ *
+ * Undefined for an identity file that states no `fw_type` or no `fw_ver`, which is no state rather than a guess.
+ */
+export function firmwareStateOfIdentity(sysinfo: ReadonlyMap<string, string>): FirmwareState | undefined {
+
+  const typeText = sysinfo.get('fw_type');
+  const version = sysinfo.get('fw_ver');
+  if (typeText === undefined || version === undefined) return undefined;
+
+  const type = Number(typeText);
+  if (!Number.isInteger(type)) return undefined;
+
+  const mode = SOFTWARE_TYPE_NAMES[type] ?? `software type ${type}`;
+  if (type !== 0) {
+    return {
+      mode,
+      running: false,
+      againstNewest: { kind: 'unknown', running: version, why: `the remote is in ${mode}, so its version is not the application's` },
+    };
+  }
+
+  const skin = Number(sysinfo.get('skin'));
+  const againstNewest: FirmwareAgainstNewest = Number.isInteger(skin)
+    ? firmwareAgainstNewest(skin, version)
+    : { kind: 'unknown', running: version, why: 'the identity file states no skin' };
+
+  return { mode, running: true, againstNewest };
+
+}
+
+/**
  * The inverse of `readVersion`: a version block stating these six values.
  *
  * **Written because the alternative was a second copy of the layout.** The compatibility gate,
