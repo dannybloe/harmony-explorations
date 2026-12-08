@@ -20,9 +20,9 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 const VALUES = [
   'BATTERY_CURVE_GROUP', 'BATTERY_CUT_OFFS', 'BatteryReadRefusal', 'FIRMWARE_PLACES', 'FirmwareCheckError',
   'FirmwareFetchError', 'FirmwareFileError', 'FirmwareReadRefusal', 'LOW_BATTERY_LEVEL', 'LiveSettingsRefusal', 'ONE_LIVE_ADDRESSES',
-  'PROFILES', 'ReadError', 'SUPPORTED_FIRMWARE', 'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel',
+  'PROFILES', 'ReadError', 'STORED_FIRMWARE_PLACES', 'SUPPORTED_FIRMWARE', 'batteryCurveOf', 'batteryCutOffOf', 'batteryLevel',
   'fetchSupportedFirmware', 'firmwareAddress', 'firmwareFileName', 'isSupportedFirmware', 'judgeBattery', 'packFirmware', 'profileFor', 'readBattery',
-  'readConfig', 'readFirmware', 'readOneLiveSettings', 'supportedFirmwareOf', 'unpackFirmware',
+  'readConfig', 'readFirmware', 'readOneLiveSettings', 'readStoredFirmware', 'supportedFirmwareOf', 'unpackFirmware',
 ];
 
 /** The main entry's types and interfaces, which only the source shows. */

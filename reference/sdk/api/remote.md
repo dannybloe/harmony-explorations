@@ -839,6 +839,24 @@ interface ReadProgress {
 
 How far a read is, in bytes, as [`ReadOptions.onProgress`](#readoptions) is told after every chunk.
 
+### `readStoredFirmware`
+
+```ts
+async function readStoredFirmware(
+  reader: FirmwareReader,
+  options: FirmwareReadOptions = {},
+): Promise<SavedFirmware | undefined>
+```
+
+**Read the copy of firmware a remote keeps for its repair mode**, [`SavedFirmware`](#savedfirmware), or undefined where it keeps none:
+so an application knows, before it offers a repair, which version the repair would put back, and can choose a reset
+instead. Read only, the same reads as [`readFirmware`](#readfirmware) at the place [`STORED_FIRMWARE_PLACES`](#stored_firmware_places) gives. Undefined where no
+firmware header stands there; refused with [`FirmwareReadRefusal`](#firmwarereadrefusal) for a model whose stored copy is not read and for a
+header stating a length past the place, and with [`FirmwareCheckError`](#firmwarecheckerror) for a copy that does not verify, which the
+remote's repair mode would not install either.
+
+Uses [`FirmwareReader`](#firmwarereader), [`FirmwareReadOptions`](#firmwarereadoptions), [`SavedFirmware`](#savedfirmware).
+
 ### `RemoteProfile`
 
 ```ts
@@ -881,3 +899,18 @@ interface SavedFirmware {
 ```
 
 A remote's firmware, read and verified.
+
+### `STORED_FIRMWARE_PLACES`
+
+```ts
+const STORED_FIRMWARE_PLACES: Readonly<Record<number, FirmwarePlace>>
+```
+
+**Where each architecture keeps a stored copy of firmware**, the copy its repair mode can put back on its own, by the
+architecture its version block reports: 14, the Harmony 600, 650, 665 and 700, the staging region in external flash,
+which the remote installs from and which keeps the image after the install. What it holds differs per remote: the
+Harmony 600 comes with its own 0.2 there, the Harmony 650 and 665 with nothing, and a remote firmware was installed on
+keeps that firmware, [`reference/architectures/harmony-600-650-700/firmware.md`](../../architectures/harmony-600-650-700/firmware.md), "Installing firmware". The Harmony
+One's application sits in external flash itself and no stored copy of it is read.
+
+Uses [`FirmwarePlace`](#firmwareplace).

@@ -194,15 +194,75 @@ export async function readFirmware(
   options: FirmwareReadOptions = {},
 ): Promise<SavedFirmware> {
 
+  const saved = await readImage(
+    reader,
+    FIRMWARE_PLACES,
+    'its firmware',
+    options,
+  );
+
+  if (saved === undefined) throw new FirmwareReadRefusal('no firmware header where the application starts');
+
+  return saved;
+
+}
+
+/**
+ * **Where each architecture keeps a stored copy of firmware**, the copy its repair mode can put back on its own, by the
+ * architecture its version block reports: 14, the Harmony 600, 650, 665 and 700, the staging region in external flash,
+ * which the remote installs from and which keeps the image after the install. What it holds differs per remote: the
+ * Harmony 600 comes with its own 0.2 there, the Harmony 650 and 665 with nothing, and a remote firmware was installed on
+ * keeps that firmware, `reference/architectures/harmony-600-650-700/firmware.md`, "Installing firmware". The Harmony
+ * One's application sits in external flash itself and no stored copy of it is read.
+ */
+export const STORED_FIRMWARE_PLACES: Readonly<Record<number, FirmwarePlace>> = {
+  14: {
+    memory: 'external',
+    start: 0x000000,
+    end: 0x020000,
+  },
+};
+
+/**
+ * **Read the copy of firmware a remote keeps for its repair mode**, `SavedFirmware`, or undefined where it keeps none:
+ * so an application knows, before it offers a repair, which version the repair would put back, and can choose a reset
+ * instead. Read only, the same reads as `readFirmware` at the place `STORED_FIRMWARE_PLACES` gives. Undefined where no
+ * firmware header stands there; refused with `FirmwareReadRefusal` for a model whose stored copy is not read and for a
+ * header stating a length past the place, and with `FirmwareCheckError` for a copy that does not verify, which the
+ * remote's repair mode would not install either.
+ */
+export async function readStoredFirmware(
+  reader: FirmwareReader,
+  options: FirmwareReadOptions = {},
+): Promise<SavedFirmware | undefined> {
+  return readImage(
+    reader,
+    STORED_FIRMWARE_PLACES,
+    'a stored copy of its firmware',
+    options,
+  );
+}
+
+/**
+ * The image at the place `places` gives for the remote's architecture, read and verified; undefined where no firmware
+ * header stands there.
+ */
+async function readImage(
+  reader: FirmwareReader,
+  places: Readonly<Record<number, FirmwarePlace>>,
+  what: string,
+  options: FirmwareReadOptions,
+): Promise<SavedFirmware | undefined> {
+
   const { chunkBytes = DEFAULT_CHUNK_BYTES, onRetry, onProgress } = options;
   if (chunkBytes <= 0 || chunkBytes % 2 !== 0) throw new RangeError(`a read of ${chunkBytes} bytes; ask for an even number`);
 
   const version = await reader.getVersion();
   const architecture = architectureFromVersion(version);
-  const place = architecture === undefined ? undefined : FIRMWARE_PLACES[architecture];
+  const place = architecture === undefined ? undefined : places[architecture];
   if (architecture === undefined || place === undefined) {
     throw new FirmwareReadRefusal(
-      `the remote reports architecture ${String(architecture)}, and where its firmware is is not built`,
+      `the remote reports architecture ${String(architecture)}, and where it keeps ${what} is not built`,
     );
   }
 
@@ -215,7 +275,7 @@ export async function readFirmware(
   );
 
   const stated = checkFirmwareImage(head.bytes);
-  if (!stated.hasMagic) throw new FirmwareReadRefusal('no firmware header where the application starts');
+  if (!stated.hasMagic) return undefined;
 
   const room = place.end - place.start;
   if (stated.size < HEADER_PROBE) throw new FirmwareReadRefusal(`the header states ${stated.size} bytes, too few for an image`);

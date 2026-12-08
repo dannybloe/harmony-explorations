@@ -157,7 +157,7 @@ export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
   const remote = new FakeClassicRemote({
     architecture,
     firmware: scenario.firmware ?? FIRMWARE[architecture] as number,
-    softwareType: scenario.softwareType,
+    softwareType: scenario.softwareType ?? 0,
     flash,
     identity: identityFor(scenario.onCable ?? 1),
     ram: new Proxy({}, { get: (_, key) => (erased ? scenario.ramAfterErase : scenario.ram)?.[Number(key)] }),
