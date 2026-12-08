@@ -82,4 +82,4 @@ raised that way on this model[^s384].
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
 [^s295b]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.

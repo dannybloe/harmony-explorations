@@ -124,4 +124,4 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)
 [^s367]: Read in the firmware. [Section 367](../../../docs/findings.md#s367)
 [^s369]: Read in the firmware. [Section 369](../../../docs/findings.md#s369)
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.

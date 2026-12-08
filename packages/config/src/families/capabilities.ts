@@ -249,8 +249,8 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
   if (family === FOUR_SLOT) {
     return {
       activityKeys: Object.keys(ACTIVITY_KEYS),
-      // Read in the bootloader and in every safe mode image of the four models, Play tried on a remote of each and OK on
-      // the platform's remotes. The key of scan code 0x06 is the firmware's word alone, and stays out since nobody knows
+      // Read in the bootloader and in every safe mode image of the four models, Play and OK each tried on a remote of
+      // each. The key of scan code 0x06 is the firmware's word alone, and stays out since nobody knows
       // which key gives it.
       repairMode: {
         enteredByHolding: [

@@ -123,4 +123,4 @@ limit on what an install copies is the architecture's,
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
 [^s297b]: Stated by Logitech, in their client. [Section 297](../../../docs/findings.md#s297)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.
