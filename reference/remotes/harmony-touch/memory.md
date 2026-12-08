@@ -34,6 +34,25 @@ fetches its configuration itself[^s203].
 The Harmony 300 and 350's file table, read out of their firmware, is that family's and does not transfer
 either: this is a later generation[^s199].
 
+## What the remote keeps outside its documents
+
+**Everything a person sets on the Touch's own Settings screens is a row of its Settings document**, and a delay,
+an input, the start screen or an activity's icon changed on the remote is a change to a document, handed up to
+the computer at the next sync[^r-touch-kept-outside]. So a document written by a sync, the empty one included,
+sets all of that back. **What no document holds**, and a sync therefore leaves as it was[^r-touch-kept-outside]:
+
+* the time zone, set through the engine's own request, and the clock, set on its own screen;
+* the provisioning: the account number, the remote's number, the e-mail address, the language and the update
+  channel, [the setup requests](../../architectures/harmony-touch/api/setup.md);
+* the queue of changes the remote has not yet handed up, emptied when a sync takes them or is abandoned;
+* the radio pairing, [`/rf/deviceinfo`](#the-paths-that-open);
+* the update log and the usage log, [the system requests](../../architectures/harmony-touch/api/system.md).
+
+**Only the remote's own factory reset clears the provisioning**, and with it every document, after which the
+remote refuses a sync until it is provisioned again,
+[its reset](firmware.md#reset-and-restart). So a Touch reset to the empty configuration still carries the
+account and e-mail address it was provisioned with.
+
 ## Not checked
 
 * What `/tde/enable` is, and what `/sys/time` answers when read[^unchecked].
@@ -52,3 +71,4 @@ either: this is a later generation[^s199].
 [^s198b]: Stated by Logitech, in their client. [Section 198](../../../docs/findings.md#s198)
 [^s203]: Stated by Logitech, in their client. [Section 203](../../../docs/findings.md#s203)
 [^t-touch-api-names]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_names.py)
+[^r-touch-kept-outside]: Read in the firmware. The Settings screens' Lua in the 4.15.330 image, `opt/luadraws/juniper/settings/`: `changeDelay.lua`, `resetDelay.lua`, `startupScreen.lua`, `activityicon.lua` and `changeInputs.lua` each hand their change to the document store through `putResource`, and `setTimeZone.lua` calls the engine's `settimezone` request instead; the provisioning's fields as the setup requests answer them; the queue of puts as the start program and the engine keep it.
