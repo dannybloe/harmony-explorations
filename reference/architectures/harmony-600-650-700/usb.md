@@ -272,6 +272,15 @@ In the Harmony 700's 2.3 safe mode image selector `0x0A` starts nothing,
 [safe mode](firmware.md#what-safe-mode-answers-on-usb)[^t-status-byte]. This said the 600's, 650's and 665's
 safe mode images, and the escape in any of them, were not read<!--superseded--> until they were.
 
+**This library's install leaves out steps 1 and 2 and keeps the rest**: the status byte to 0, the erase, the write
+with a read back of the region and of the blocks on either side, the status byte to 2 with its read back, and the
+restart. Step 1 clears a command state that a remote answering every request is not left in, and step 2 runs
+whatever the running configuration holds at its leading list's entry 9, a blank screen in Logitech's compiles and
+whatever a configuration of another origin put there; in safe mode, where an install most often starts, step 2
+starts nothing at all. An install without either went through on a Harmony 600 and 650 from safe mode and on a
+Harmony 665 and 700 from their application, each read back out of the processor
+afterwards[^r-install-without-start][^t-install-runs].
+
 ### Learning a code
 
 A remote learns a code by listening to the original remote through its own infrared receiver and handing the
@@ -470,3 +479,5 @@ once[^r-client-learn-66][^t-learn].
 [^s30]: Read in the firmware. [Section 30](../../../docs/findings.md#s30)
 [^s297]: Measured on a unit. [Section 297](../../../docs/findings.md#s297)
 [^r-client-firmware-66]: Stated by Logitech, in their client. MyHarmony's driver: skin 66's firmware upgrade template, model 66 and architecture 14, nine command builders in order, reset USB `E0 01` with no answer, start config `A3 0A 09` checking `F0 A0`, the status byte written 0 and read back, the erase walking the block list `32,65536;1,14548992;128,1024` from the region's address to its address plus the file's length, the write in chunks of 400 packets of the report length less one with a done packet `F1 30`, the status byte written 2 and read back, and the restart `E0 02` conditioned on the order element's restart flag with a 30000 millisecond timeout and a wait for the reboot; no magic header for any region. Its script runner, which builds every command builder of the template for each order element of the package in turn, cuts a repeat's last chunk to what is left, and on a wait for reboot inserts the identify template once the remote has left the bus.
+[^r-install-without-start]: Read in the firmware. The arm of `WRITE_MISC` selector `0x0A` and the escape's `0x01` as cited above; which steps this library's install sends is `HarmonyRemote.stageFirmware` and `requestFirmwareReinstall` in `packages/usb/src/remote.ts`.
+[^t-install-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)

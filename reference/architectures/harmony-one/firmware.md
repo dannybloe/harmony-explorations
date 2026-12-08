@@ -181,6 +181,15 @@ configuration write for this skin sets the byte to 2 before its restart as well*
 after one of their configuration writes is an install from the stored copy too; that has not been watched on a
 remote[^r-one-client-mode][^unchecked].
 
+**Their install for this skin sends three requests this library's does not.** Its template opens with
+`WRITE_MISC` selector `0x0A`, entry point 9, which the Harmony One ignores along with the whole
+selector[^s97]; it drops the cached region descriptors before the erase, `A0 02`, which the configuration write
+sends because a One runs its configuration in place out of the flash being erased, and the stored copy at
+`0x3D0000` is not run from; and after many of its requests it sends `B2 00`, a read its template comments as a
+way around a fault of one Mac host between two requests that are answered alike[^r-one-install-client]. This
+library's install sends none of the three, and its 3.4 went over the stored copy and was installed from it, read
+back out of the processor byte for byte, and repaired from safe mode, on a Mac host[^t-one-install-runs].
+
 ### Which screen the 3.4 firmware draws
 
 A screen held in a Harmony One's configuration is shown because the configuration's own instructions ask
@@ -394,3 +403,5 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^r-one-restart]: Read in the firmware. The Harmony One's 3.4 application: the escape at `0x2642E` sets `0x32C` for 2 or 3 at `0x2646C`; the main loop at `0x28C30` makes that mode 3, which at `0x28D2A` sets a timeout through `0x2CCAC`, ticks it with `0x2CB86` until it expires, calls `0x2CB80` and executes `RESET` at `0x28D4C`, none of them a writer of `0x100`. The bootloader, internal page `0xFE` from `+0x0000`: no write of data memory `0x100` decodes in it, its initialised data table at `0x002A` is empty, and it touches `RCON` only at bit 7, at `0x0B06`. Safe mode's start at `0x6328` runs before its own data initialisation, and its one clearing loop, at `0xB0E8`, is given only the USB registers from `0xF4D` and the byte `0x65C`. A write through a computed `FSR` was not excluded.
 [^r-one-client-mode]: Stated by Logitech, in their client. MyHarmony's update manager, `IsFirmwareUpgradeRequired`, which updates a remote in safe mode whatever its version and otherwise one whose version is behind, and asks for no change of mode; the firmware upgrade template for skin 54, none of whose steps tests the mode; and the user configuration template for skin 54, which writes the status byte 0 before its erase and 2 after its writes, reads each back, and ends with the escape's restart where the file asks for one.
 [^r-one-package-types]: Stated by Logitech. The 3.4 package's `Region_2.EZUpgrade`, whose intended versions name architecture 12, skin 54 and flash `0x1F:0xC8` with software type 0 and, again, with software type 4, and whose list of versions it is not for names architecture 12 with software types 3 and 1.
+[^t-one-install-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-install-runs.test.ts)
+[^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
