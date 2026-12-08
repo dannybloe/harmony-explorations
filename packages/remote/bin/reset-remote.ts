@@ -1,7 +1,11 @@
 /**
- * Reset a bench Harmony 600, 650, 665 or 700: the firmware file installed where one is given, the model's empty document
- * or another written through the unit's adoption record, and every delay the remote saved for itself cleared. A thin
- * script over `resetRemote`, `@freeharmony-sdk/remote/write`.
+ * Reset a bench Harmony 600, 650, 665, 700 or the spare Harmony One: the firmware file installed where one is given, the
+ * model's empty document or another written through the unit's adoption record, and every delay the remote saved for
+ * itself cleared where the model saves any. A thin script over `resetRemote`, `@freeharmony-sdk/remote/write`.
+ *
+ * **With `--repair`** it repairs instead, `repairRemote`: a remote in safe mode has the copy of firmware it keeps put
+ * back, and keeps its configuration where that copy is the version its record states, or is given the document after
+ * it otherwise. `--repair` takes no `--firmware`.
  *
  *   node packages/remote/bin/reset-remote.ts --unit h700 [--firmware <firmware.zip>] [--document <file>]
  *   HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 HARMONY_SETTINGS_WRITE=1 \
@@ -49,6 +53,7 @@ import {
   SAVED_DELAYS_CLEAR_UNITS,
   SavedDelaysClearRefusal,
   SavedDelaysClearStopped,
+  repairRemote,
   resetRemote,
   type DelaysClearer,
   type FirmwareInstaller,
@@ -62,16 +67,18 @@ const cli = commandLine({
     '         node packages/remote/bin/reset-remote.ts --unit <label> [--firmware <firmware.zip>] [--document <file>] --commit',
   ].join('\n'),
   values: ['unit', 'firmware', 'document'],
-  flags: ['commit'],
+  flags: ['commit', 'repair'],
 });
 
 const unit = cli.value('unit');
 const firmwarePath = cli.value('firmware');
 const documentPath = cli.value('document');
 const commit = cli.flag('commit');
+const repair = cli.flag('repair');
 
 if (unit === undefined) fail(`--unit names the unit, one of ${FIRMWARE_INSTALL_UNITS.join(', ')}`);
 if (LAB === undefined) fail('no lab directory found; set HARMONY_LAB');
+if (repair && firmwarePath !== undefined) fail('--repair puts back the copy the remote keeps, so it takes no --firmware');
 
 const recorded = unitIdentity(unit);
 if (recorded === undefined) fail(`the lab has no recorded identity at ${unitIdentityPath(unit)}`);
@@ -83,7 +90,7 @@ if (!existsSync(recordPath)) fail(`no adoption record ${recordPath}; adopt the u
 const record = readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8')));
 
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-const folder = join(LAB, 'reads', `${stamp}-${unit}-reset`);
+const folder = join(LAB, 'reads', `${stamp}-${unit}-${repair ? 'repair' : 'reset'}`);
 mkdirSync(folder, { recursive: true });
 
 const journal = join(folder, 'journal.txt');
@@ -169,30 +176,70 @@ if (attached.length !== 1) fail(`${attached.length} remotes are attached; this w
 const permittedUnit = unitIdentityFromText(recorded);
 
 line(`reset-remote: unit ${unit}, ${documentPath === undefined ? 'the empty document' : `document ${documentPath}`}`
-  + `, ${firmwarePath === undefined ? 'no firmware' : `firmware ${firmwarePath}`}${commit ? ', commit' : ', dry run'}`);
+  + `, ${repair ? 'a repair from the copy the remote keeps' : firmwarePath === undefined ? 'no firmware'
+    : `firmware ${firmwarePath}`}${commit ? ', commit' : ', dry run'}`);
+
+const sync = {
+  remote: {
+    kind: 'attached' as const,
+    found: attached[0] as (typeof attached)[number],
+    keeper: {
+      kind: 'adopted' as const,
+      record,
+      // The build and the record stating its moment, kept before the remote is opened, as an application keeps them.
+      keep: (bytes: Uint8Array, about: AdoptionRecord) => {
+        writeFileSync(join(folder, 'configuration.built.bin'), bytes);
+        storeRecord(about);
+      },
+    },
+  },
+  sources: { builtAt: localTimestamp(new Date()) },
+  checks: 'fast' as const,
+  onEvent: () => undefined,
+};
+
+// The saved delays step on a model that saves them; a Harmony One keeps no settings store, so its reset has none.
+const savedDelays = !(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit) ? undefined : {
+  unit,
+  permittedUnit,
+  open,
+  keepBackup: keepInFolder('settings-store-as-found.bin'),
+};
 
 try {
 
+  if (repair) {
+
+    const repaired = await repairRemote({
+      document,
+      sync,
+      firmware: {
+        unit,
+        permittedUnit,
+        open,
+      },
+      ...(savedDelays === undefined ? {} : { savedDelays }),
+      line,
+      commit,
+    });
+
+    // A repair that wrote the document returns the record to keep, as a reset does; one that kept the configuration
+    // leaves the stored record as it is.
+    const configuration = repaired.reset?.configuration;
+    if (commit && configuration?.record !== undefined) storeRecord(configuration.record, configuration.result === 'written');
+
+    line(`outcome: ${repaired.outcome}, the copy ${repaired.copy}, the record ${repaired.recordFirmware}, `
+      + `${repaired.configurationKept ? 'configuration kept' : 'document written'}`
+      + `${repaired.message === undefined ? '' : `: ${repaired.message}`}`);
+
+    if (repaired.outcome === 'stopped') process.exit(2);
+    process.exit(0);
+
+  }
+
   const result = await resetRemote({
     document,
-    sync: {
-      remote: {
-        kind: 'attached',
-        found: attached[0] as (typeof attached)[number],
-        keeper: {
-          kind: 'adopted',
-          record,
-          // The build and the record stating its moment, kept before the remote is opened, as an application keeps them.
-          keep: (bytes, about) => {
-            writeFileSync(join(folder, 'configuration.built.bin'), bytes);
-            storeRecord(about);
-          },
-        },
-      },
-      sources: { builtAt: localTimestamp(new Date()) },
-      checks: 'fast',
-      onEvent: () => undefined,
-    },
+    sync,
     ...(firmwarePath === undefined ? {} : {
       firmware: {
         unit,
@@ -202,15 +249,7 @@ try {
         keepBackup: keepInFolder('staging-region-as-found.bin'),
       },
     }),
-    // The saved delays step on a model that saves them; a Harmony One keeps no settings store, so its reset has none.
-    ...(!(SAVED_DELAYS_CLEAR_UNITS as readonly string[]).includes(unit) ? {} : {
-      savedDelays: {
-        unit,
-        permittedUnit,
-        open,
-        keepBackup: keepInFolder('settings-store-as-found.bin'),
-      },
-    }),
+    ...(savedDelays === undefined ? {} : { savedDelays }),
     line,
     commit,
   });
