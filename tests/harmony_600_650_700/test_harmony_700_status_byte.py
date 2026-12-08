@@ -390,7 +390,7 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
 
     def test_the_status_byte_list_is_the_builds_whose_handler_is_read_here(self):
         listed = ts_builds('packages/usb/src/rails.ts',
-                           r'STATUS_BYTE_READ_ON_APPLICATION[^=]*= \{\s*14: \[([^\]]*)\]')
+                           r'STATUS_BYTE_READ_ON_APPLICATION[^=]*= \{[^}]*?\b14: \[([^\]]*)\]')
         self.assertLessEqual(listed, set(BUILDS))
         self.assertEqual(listed, {'2.5', '2.8', '0.5'})
         # The Harmony 650's 0.4 and the 600's and 650's 0.2 are read here and not listed: admitting a build to the

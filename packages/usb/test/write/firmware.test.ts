@@ -254,7 +254,10 @@ const CASES = `
   const cases = {
     'the whole of it': [{ architecture: 14, identityBlock: unit, permittedUnit: unit }, { softwareType: 4, staged: good }],
     'another unit': [{ architecture: 14, identityBlock: other, permittedUnit: unit }, { softwareType: 4, staged: good }],
-    'arch 12': [{ architecture: 12, identityBlock: unit, permittedUnit: unit }, { softwareType: 4, staged: good }],
+    'arch 9': [{ architecture: 9, identityBlock: unit, permittedUnit: unit }, { softwareType: 4, staged: good }],
+    'arch 12 in safe mode': [{ architecture: 12, identityBlock: unit, permittedUnit: unit }, { softwareType: 4, staged: good }],
+    'arch 12 running 3.4': [{ architecture: 12, identityBlock: unit, permittedUnit: unit }, { softwareType: 0, firmware: '3.4', staged: good }],
+    'arch 12 running 2.8': [{ architecture: 12, identityBlock: unit, permittedUnit: unit }, { softwareType: 0, firmware: '2.8', staged: good }],
     'running its application': [{ architecture: 14, identityBlock: unit, permittedUnit: unit }, { softwareType: 0, staged: good }],
     'running 2.5': [{ architecture: 14, identityBlock: unit, permittedUnit: unit }, { softwareType: 0, firmware: '2.5', staged: good }],
     'running 2.8': [{ architecture: 14, identityBlock: unit, permittedUnit: unit }, { softwareType: 0, firmware: '2.8', staged: good }],
@@ -271,18 +274,22 @@ const CASES = `
 
 test('with writing enabled and the reinstall door shut, every case is still refused', () => {
   const lines = withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_REINSTALL: '' }, CASES).split('\n');
-  assert.equal(lines.length, 10);
+  assert.equal(lines.length, 13);
   assert.ok(lines.every((line) => line.includes(': refused: a firmware reinstall needs HARMONY_FIRMWARE_REINSTALL=1')),
     lines.join('\n'));
 });
 
-test('with both flags, each condition refuses by itself, and the whole of it passes from safe mode, 2.5, 2.8 and 0.5', () => {
+test('with both flags, each condition refuses by itself, and the whole of it passes from safe mode, 2.5, 2.8 and 0.5, and on a Harmony One from safe mode and 3.4', () => {
   const lines = withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_REINSTALL: '1' }, CASES).split('\n');
   // Each refusal is matched on its own reason, so a case refused for some other reason fails here.
   const expected: [string, RegExp][] = [
     ['the whole of it', /^the whole of it: allowed$/],
     ['another unit', /^another unit: refused: the remote on the cable is not the unit/],
-    ['arch 12', /^arch 12: refused: architecture 12 has no reinstall target/],
+    ['arch 9', /^arch 9: refused: architecture 9 has no reinstall target/],
+    // The Harmony One's install from its stored copy, decision 62: its status byte handler read on 3.4 and in safe mode.
+    ['arch 12 in safe mode', /^arch 12 in safe mode: allowed$/],
+    ['arch 12 running 3.4', /^arch 12 running 3.4: allowed$/],
+    ['arch 12 running 2.8', /^arch 12 running 2.8: refused: .*application builds 3\.4 only/],
     ['running its application', /^running its application: refused: the remote reports software type 0/],
     // The application's own status byte handler is read on 2.5 and 2.8, sections 297 and 298, and on the Harmony 665's
     // 0.5, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`.
@@ -323,7 +330,9 @@ const STAGE_CASES = `
     'the whole of it': [p, running25, exact],
     'in safe mode': [p, { softwareType: 4 }, exact],
     'another unit': [{ ...p, identityBlock: other }, running25, exact],
-    'arch 12': [{ ...p, architecture: 12 }, running25, exact],
+    'arch 9': [{ ...p, architecture: 9 }, running25, exact],
+    'arch 12 running 3.4': [{ ...p, architecture: 12 }, { softwareType: 0, firmware: '3.4' }, exact],
+    'arch 12 running 2.5': [{ ...p, architecture: 12 }, running25, exact],
     'running 2.8': [p, { softwareType: 0, firmware: '2.8' }, exact],
     'running 0.5': [p, { softwareType: 0, firmware: '0.5' }, exact],
     'running 2.3': [p, { softwareType: 0, firmware: '2.3' }, exact],
@@ -339,18 +348,20 @@ const STAGE_CASES = `
 
 test('with writing enabled and the staging door shut, every staging case is refused', () => {
   const lines = withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '' }, STAGE_CASES).split('\n');
-  assert.equal(lines.length, 10);
+  assert.equal(lines.length, 12);
   assert.ok(lines.every((line) => line.includes(': refused: staging a firmware image needs HARMONY_FIRMWARE_STAGE=1')),
     lines.join('\n'));
 });
 
-test('with the staging door open, each condition refuses by itself, and the whole of it passes from 2.5, 2.8, 0.5 and safe mode', () => {
+test('with the staging door open, each condition refuses by itself, and the whole of it passes from 2.5, 2.8, 0.5 and safe mode, and on a Harmony One from 3.4', () => {
   const lines = withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1' }, STAGE_CASES).split('\n');
   const expected: [string, RegExp][] = [
     ['the whole of it', /^the whole of it: allowed$/],
     ['in safe mode', /^in safe mode: allowed$/],
     ['another unit', /: refused: the remote on the cable is not the unit/],
-    ['arch 12', /: refused: architecture 12 has no staging region/],
+    ['arch 9', /: refused: architecture 9 has no staging region/],
+    ['arch 12 running 3.4', /^arch 12 running 3.4: allowed$/],
+    ['arch 12 running 2.5', /: refused: .*application builds 3\.4 only/],
     ['running 2.8', /^running 2.8: allowed$/],
     ['running 0.5', /^running 0.5: allowed$/],
     ['running 2.3', /: refused: .*application builds 2\.5, 2\.8, 0\.5 only/],
@@ -413,6 +424,11 @@ test('after staging and installing 2.8, the application is the 2.8 image and not
  * announces more than a sixteen bit count, nothing restarts the remote, and the region reads back as
  * the image padded with `0xFF`. `wide` makes the simulated erase clear 128 KiB, which is the control:
  * the embedded configuration above the region changes and the method has to say so.
+ *
+ * **`STAGE_ARCH=12` makes it a Harmony One running 3.4**, decision 62: the region is the stored copy at `0x3D0000`,
+ * the configuration region's top block below it and the part's top sector above it are both watched, and the
+ * transfers are the configuration writer's 3150 bytes. `STAGE_WIDE_ERASE=down` clears the block below as well, the
+ * control for the lower neighbour.
  */
 const STAGE_RUN = `
   const unit = new Uint8Array(64).fill(0xee, 0, 16);
@@ -424,10 +440,17 @@ const STAGE_RUN = `
   img[8] = 0x48; img[9] = 0x47;
   const sum = usb.firmwareImageChecksum(img);
   img[0] = sum & 0xff; img[1] = sum >> 8;
-  const wide = process.env.STAGE_WIDE_ERASE === '1';
+  const one = process.env.STAGE_ARCH === '12';
+  img[7] = one ? 0x34 : 0x28;
+  img[0] = 0; img[1] = 0;
+  const resum = usb.firmwareImageChecksum(img);
+  img[0] = resum & 0xff; img[1] = resum >> 8;
+  const wide = process.env.STAGE_WIDE_ERASE ?? '';
+  const base = one ? 0x3d0000 : 0;
 
-  const flash = new Uint8Array(0x40000).fill(0xff);
-  for (let i = 0x20000; i < 0x30000; i += 1) flash[i] = (i * 5) & 0xff;
+  const flash = new Uint8Array(one ? 0x400000 : 0x40000).fill(0xff);
+  for (let i = base + 0x20000; i < base + 0x30000; i += 1) flash[i] = (i * 5) & 0xff;
+  if (one) for (let i = base - 0x10000; i < base; i += 1) flash[i] = (i * 3) & 0xff;
   const pageFF = new Uint8Array(0x10000).fill(0xff);
   pageFF.set(unit, usb.IDENTITY_OFFSET);
   const log = [];
@@ -447,7 +470,7 @@ const STAGE_RUN = `
     async write(r) {
       const code = r[0] & 0xf0;
       const payload = r.subarray(1, 1 + usb.payloadLengthForNibble(r[0] & 0x0f));
-      if (code === 0x10) { log.push('version'); reply(0x28, ...usb.encodeVersionBlock({ firmware: 0x25, architecture: 14, softwareType: 0 })); }
+      if (code === 0x10) { log.push('version'); reply(0x28, ...usb.encodeVersionBlock({ firmware: one ? 0x34 : 0x25, architecture: one ? 12 : 14, softwareType: 0 })); }
       else if (code === 0x50) {
         const a = (payload[0] << 16) | (payload[1] << 8) | payload[2], n = (payload[3] << 8) | payload[4];
         if (payload[0] === 0xff) stream(pageFF, a & 0xffff, n); else stream(flash, a, n);
@@ -457,7 +480,7 @@ const STAGE_RUN = `
       else if (code === 0xd0) {
         const a = (payload[0] << 16) | (payload[1] << 8) | payload[2];
         log.push('erase 0x' + a.toString(16));
-        flash.fill(0xff, a, a + (wide ? 0x20000 : 0x10000));
+        flash.fill(0xff, wide === 'down' ? a - 0x10000 : a, a + (wide === '1' ? 0x20000 : 0x10000));
         reply(0xf0, 0xd0);
       }
       else if (code === 0x30) {
@@ -478,7 +501,7 @@ const STAGE_RUN = `
   let rail = false;
   try { await remote.stageFirmware({ permittedUnit: unit }, img); } catch (error) { outcome = 'threw: ' + error.message; rail = error instanceof usb.RailError; }
   const expected = new Uint8Array(0x20000).fill(0xff); expected.set(img, 0);
-  const region = flash.subarray(0, 0x20000).every((b, i) => b === expected[i]);
+  const region = flash.subarray(base, base + 0x20000).every((b, i) => b === expected[i]);
   console.log(JSON.stringify({ outcome, rail, log: log.filter((l) => l !== 'version'), region, status }));
 `;
 
@@ -495,8 +518,25 @@ test('stageFirmware sets the status to 0, erases the two staging blocks, writes 
 
 test('an erase wider than a block is caught by the neighbour read, before the region compare', () => {
   const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: '1' }, STAGE_RUN));
-  assert.equal(run.outcome, 'threw: the block above the staging region changed during the erase');
+  assert.equal(run.outcome, 'threw: a block beside the staging region changed during the erase');
   assert.equal(run.rail, false, 'the neighbour read stops it, not a rail');
+});
+
+test('on a Harmony One running 3.4, stageFirmware writes the stored copy at 0x3D0000 in the configuration writer\'s 3150 byte transfers, the blocks on both sides watched', () => {
+  const run = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: '', STAGE_ARCH: '12' }, STAGE_RUN));
+  assert.equal(run.outcome, 'staged');
+  assert.equal(run.region, true, 'the stored copy reads as the image padded with 0xFF to 0x3F0000');
+  assert.equal(run.status, 0);
+  const writes = (run.log as string[]).filter((line) => line.startsWith('write '));
+  assert.deepEqual((run.log as string[]).slice(0, 3), ['status 0', 'erase 0x3d0000', 'erase 0x3e0000']);
+  assert.equal(writes.length, Math.ceil(76672 / 3150));
+  assert.equal(writes[0], 'write 0x3d0000 count 3150');
+  assert.equal(writes.at(-1), `write 0x${(0x3d0000 + 3150 * (writes.length - 1)).toString(16)} count ${76672 % 3150}`);
+  assert.ok(!(run.log as string[]).some((line) => line.startsWith('escape')), 'nothing restarts the remote');
+
+  // The control: an erase that clears the configuration's top block below the stored copy is caught.
+  const down = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1', HARMONY_FIRMWARE_STAGE: '1', STAGE_WIDE_ERASE: 'down', STAGE_ARCH: '12' }, STAGE_RUN));
+  assert.equal(down.outcome, 'threw: a block beside the staging region changed during the erase');
 });
 
 test('with the staging door shut, stageFirmware erases and writes nothing', () => {

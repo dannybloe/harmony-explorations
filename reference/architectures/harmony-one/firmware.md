@@ -145,9 +145,12 @@ application and a remote that stays in safe mode. It has not been done to a remo
 the status byte to 2 with `WRITE_MISC` selector 6, and restart. That is Logitech's own sequence for this skin,
 which also writes the safe mode configuration at `0x002000`[^r-one-install-client]. The stored copy
 can be read like any other flash, and its header states its version, so which application a remote would
-reinstall is readable[^s4][^s88]. **This library's write rails refuse the route today**: the ceiling of the
-writable region is `0x3D0000`, and the reinstall and staging paths name the Harmony 600, 650 and 700
-alone, [memory.md](memory.md).
+reinstall is readable[^s4][^s88]. **This library takes the route on the Harmony One since decision 62**: the
+staging write reaches the stored copy's own 128 KiB, `0x3D0000` to `0x3F0000`, and nothing else above the
+configuration's ceiling of `0x3D0000`, watching the blocks on both sides; the status byte is only ever set to 0 or
+2, and the RAM write refuses its address; the install is asked of 3.4 running its application and of safe
+mode[^d62][^t-one-install]. The application read back from `0x020000` afterwards is what shows the install, since
+safe mode's copy checks nothing; a stored copy that does not verify is not copied from, [memory.md](memory.md).
 
 **All three steps work from the running application as from safe mode**, on 3.4:
 
@@ -355,6 +358,8 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s4]: Read in the firmware. [Section 4](../../../docs/findings.md#s4)
 [^s87]: Read in the firmware. [Section 87](../../../docs/findings.md#s87)
 [^s88]: Measured on a unit. [Section 88](../../../docs/findings.md#s88)
+[^d62]: Chosen by this project. [Decision 62](../../../docs/decisions.md#d62)
+[^t-one-install]: Read in the firmware. [The test](../../../packages/remote/test/write/firmware-install-one.test.ts)
 [^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
 [^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK, and a restart with no key held brought it back to its application.

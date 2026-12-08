@@ -757,6 +757,14 @@ export function assertRamWriteAllowed(
         + 'flash there is a different question with different evidence behind it',
     );
   }
+  // The status byte safe mode installs from is not a variable to set: at 6 the Harmony One's safe mode erases its
+  // application and copies nothing back, and only the status write, with its 0 and 2, may change it. Decision 62.
+  if (dataAddress === UPDATE_STATUS_DATA_ADDRESS && ARCHITECTURES_WITH_A_REINSTALL_TARGET.includes(p.architecture)) {
+    throw new RailError(
+      `data address 0x${dataAddress.toString(16)} is the update status byte safe mode installs from, `
+        + 'and at 6 the Harmony One\'s erases its application: only the status write may change it',
+    );
+  }
   if (!Number.isInteger(dataAddress) || dataAddress < 0 || dataAddress >= SFR_PAGE_START) {
     // **The reason this bound exists is that "volatile" is an assumption about the address, not about
     // the command.** `writeRam`'s own comment called the write volatile and therefore harmless, and
@@ -972,13 +980,15 @@ export function assertResetAllowed(p: WritePermission): void {
  * is erased before the copy starts, so it gets a named door and a check of the staged image on top of
  * the ordinary rails.
  *
- * `[14]` because the install routine was read on the Harmony 700's 2.3 safe mode image and the
- * trigger in Logitech's template for skin 66, and nowhere else. Arch 12 (Harmony One) runs its
- * application in place and has no staging copy; arch 9 (Harmony 525) is a different mechanism
- * entirely, an EEPROM byte its bootloader reads, section 119, and entering its safe mode destroys
- * the application.
+ * `14` because the install routine was read on the Harmony 700's 2.3 safe mode image and the
+ * trigger in Logitech's template for skin 66. **`12` by decision 62**: the Harmony One's safe mode
+ * installs from the stored copy at external `0x3D0000`, its whole 128 KiB copied over the application
+ * at `0x020000` when it starts with the status byte at 2, read in its 3.4 safe mode, with the status
+ * byte's handler and the restart read in its 3.4 application, `reference/architectures/harmony-one/firmware.md`,
+ * "Installing an application". Arch 9 (Harmony 525) is a different mechanism entirely, an EEPROM byte
+ * its bootloader reads, section 119, and entering its safe mode destroys the application.
  */
-export const ARCHITECTURES_WITH_A_REINSTALL_TARGET: readonly number[] = [14];
+export const ARCHITECTURES_WITH_A_REINSTALL_TARGET: readonly number[] = [14, 12];
 
 /**
  * The largest image the arch 14 safe mode image will copy: it clamps the header's size to `0x15C00`,
@@ -989,10 +999,12 @@ export const REINSTALL_MAX_IMAGE = 0x15c00;
 /**
  * **The most an install copies, per architecture**, the length a staged image may have and the length read back
  * before an install is asked for: on the Harmony 600, 650, 665 and 700 `REINSTALL_MAX_IMAGE`, the clamp their safe
- * mode puts on the header's size. An architecture with no entry has no install a host may start, whatever the other
- * lists say.
+ * mode puts on the header's size; on the Harmony One 128 KiB, which its safe mode copies whole whatever the header
+ * states, from `0x3D0000` to `0x3F0000` over `0x020000` to `0x040000`. An architecture with no entry has no install a
+ * host may start, whatever the other lists say.
  */
 export const INSTALL_COPY_LIMIT: Readonly<Record<number, number>> = {
+  12: 0x20000,
   14: REINSTALL_MAX_IMAGE,
 };
 
@@ -1102,8 +1114,14 @@ export function assertReinstallAllowed(
  * addresses, the five instructions at `0x1AA14`, called from the arm and from the start up clearing alone, and the
  * restart read beside them, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`. Its safe mode image is a
  * 0.5 build of its own and is not read, which the safe mode branch below already admits for every unit.
+ *
+ * **The Harmony One's 3.4**, decision 62: `WRITE_MISC` selector 6 stores the packet's fourth byte into data memory
+ * `0x100` when its third is 0, the one direct write of that byte in the image, and the escape's restart writes
+ * nothing of it on its way to `RESET`; its safe mode stores the byte the same way,
+ * `reference/architectures/harmony-one/firmware.md`, "Installing an application".
  */
 export const STATUS_BYTE_READ_ON_APPLICATION: Readonly<Record<number, readonly string[]>> = {
+  12: ['3.4'],
   14: ['2.5', '2.8', '0.5'],
 };
 
@@ -1130,13 +1148,27 @@ function assertStatusByteReadOn(
 }
 
 /**
- * Where an arch 14 remote stages an application image before installing it: external flash from
+ * Where a remote stages an application image before installing it. Arch 14: external flash from
  * `0x000000`, Logitech's region 2 for skin 66, up to the embedded configuration at `0x020000`, their
  * region 3. Two 64 KiB erase blocks, and the copy limit fits inside them.
+ *
+ * **Arch 12 (Harmony One), decision 62**: the stored copy's own 128 KiB, `0x3D0000` to `0x3F0000`, the
+ * two 64 KiB sectors its safe mode copies from, and nowhere else: below it is the configuration region,
+ * whose ceiling is this region's start, and above it the part's top sector, which an erase is accepted
+ * at too and which nothing here reaches.
  */
 export const STAGING_REGION: Readonly<Record<number, { readonly start: number; readonly end: number }>> = {
+  12: { start: 0x3d0000, end: 0x3f0000 },
   14: { start: 0x000000, end: 0x020000 },
 };
+
+/**
+ * **Data memory `0x100`, the update status byte**, on the architectures whose safe mode installs when it
+ * reads 2 there. On the Harmony One it also takes 6, which erases the application and copies nothing
+ * over it, so no write path may put anything there but the status write's own 0 and 2: the RAM write
+ * refuses the address, `assertRamWriteAllowed`. Decision 62.
+ */
+export const UPDATE_STATUS_DATA_ADDRESS = 0x100;
 
 /**
  * The named door for writing a firmware image into the staging region. Beside `WRITES_ENABLED` and

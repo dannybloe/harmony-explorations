@@ -1,6 +1,6 @@
 /**
- * **Installing Logitech's own firmware on a Harmony 600, 650, 665 or 700**, from a firmware file, and **bringing one
- * back that is stuck in safe mode** from the image it holds staged (R70, R71). The one firmware path an application
+ * **Installing Logitech's own firmware on a Harmony 600, 650, 665, 700 or One**, from a firmware file, and **bringing
+ * one back that is stuck in safe mode** from the image it holds staged (R70, R71). The one firmware path an application
  * calls, on `@freeharmony-sdk/remote/write`.
  *
  * **The firmware file is ours**, `firmwarefile.ts`: a zip holding one image and its description, as a dump of a
@@ -18,7 +18,16 @@
  * is set to 2 and the remote restarts; its safe mode image then erases the application in the processor's own flash,
  * copies the staged one in, sets the byte back to 0 and runs the application only if its checksum holds. So this
  * writes nothing into the processor: the remote does that itself, from what is staged. Decision 18 permits exactly
- * this, on this platform alone, with an image Logitech built and nobody modified.
+ * this, with an image Logitech built and nobody modified.
+ *
+ * **The Harmony One installs the same way from another place**, decision 62,
+ * `reference/architectures/harmony-one/firmware.md`, "Installing an application": its staged copy is the stored copy
+ * at external `0x3D0000`, 128 KiB, which its safe mode copies whole over the application at external `0x020000` when
+ * it starts with the status byte at 2. **That copy checks nothing**, so the image is checked before the first erase
+ * and the copy written is read back and compared before the byte is set, both by the library's halves; the byte is
+ * only ever set to 0 or 2, and at 6 the same safe mode erases the application, which the RAM write's rail keeps out of
+ * reach. The stored copy is what the remote holds as it comes, the application it runs, so a recovery on a One brings
+ * back that.
  *
  * **What this adds to the library's two halves, and what it does not.** The halves are `HarmonyRemote.stageFirmware`
  * and `HarmonyRemote.requestFirmwareReinstall`, each behind its rail, `assertStagingAllowed` and
@@ -43,13 +52,14 @@
  * out of reach and a firmware file carries no such region, so it stays as the remote holds it. Whether a Harmony 650
  * taken from 0.2 to 0.4 needs the 0.4 package's is not checked.
  *
- * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650, 665 and 700, by its record's name
+ * **Which remotes**: a unit of `FIRMWARE_INSTALL_UNITS`, the bench's Harmony 600, 650, 665 and 700 and the spare
+ * Harmony One, by its record's name
  * and the identity block the record holds, which the rails compare with the remote's own. A user's own remote is not
  * among them: installing firmware on one is not built, since it needs a decision of its own, as the adoption record
  * was for a configuration write.
  *
  * @privateRemarks
- * R70 and R71; decision 18.
+ * R70 and R71; decisions 18 and 62.
  */
 import { INSTALL_COPY_LIMIT, STAGING_REGION, assertUnitIsPermitted } from '@freeharmony-sdk/usb/rails';
 import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
@@ -72,25 +82,25 @@ import {
 } from './firmwarefile.ts';
 
 /**
- * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700. The rails compare
- * the remote's identity block with the record for the label, so this list is what keeps a label for any other unit
- * out. The Harmony 665 is on it as the platform's fourth model, its 0.5 build's status byte read; it holds nothing
- * staged to be brought back from, which the install reads off it and says.
+ * **The units an install may be pointed at**, by their records' names, a Harmony 600, 650, 665 and 700 and the spare
+ * Harmony One. The rails compare the remote's identity block with the record for the label, so this list is what keeps
+ * a label for any other unit out. The Harmony 665 is on it as the platform's fourth model, its 0.5 build's status byte
+ * read; it holds nothing staged to be brought back from, which the install reads off it and says.
  *
  * @privateRemarks
- * The bench's three units of this platform, decision 18 and the permissions of 27 and 29 September 2026; the everyday
- * Harmony One's label is among those it keeps out.
+ * The bench's units of the 600's platform, decision 18 and the permissions of 27 and 29 September 2026, and the spare
+ * Harmony One, decision 62, tried first on it; the everyday Harmony One has no label here and is never written.
  */
-export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700'] as const;
+export const FIRMWARE_INSTALL_UNITS = ['h600', 'h650', 'h665', 'h700', 'one_spare'] as const;
 
 export type FirmwareInstallUnitLabel = (typeof FIRMWARE_INSTALL_UNITS)[number];
 
 /**
- * The architectures whose install was read and is built, the Harmony 600, 650, 665 and 700's. Where each keeps its
- * staged copy and how much its install copies are the rails' tables, `STAGING_REGION` and `INSTALL_COPY_LIMIT`, read
- * by the remote's own architecture.
+ * The architectures whose install was read and is built, the Harmony 600, 650, 665 and 700's and the Harmony One's.
+ * Where each keeps its staged copy and how much its install copies are the rails' tables, `STAGING_REGION` and
+ * `INSTALL_COPY_LIMIT`, read by the remote's own architecture.
  */
-const INSTALL_ARCHITECTURES: readonly number[] = [14];
+const INSTALL_ARCHITECTURES: readonly number[] = [14, 12];
 
 /** The largest image any of them copies, which a file's image is held to before a remote is opened. */
 const LARGEST_COPY = Math.max(...INSTALL_ARCHITECTURES.map((architecture) => INSTALL_COPY_LIMIT[architecture]!));
@@ -310,8 +320,8 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
 
     if (architecture === undefined || !INSTALL_ARCHITECTURES.includes(architecture)) {
       throw new FirmwareInstallRefusal(
-        `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650, 665 and `
-          + '700 only, decision 18',
+        `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650, 665, `
+          + '700 and One only, decisions 18 and 62',
       );
     }
 

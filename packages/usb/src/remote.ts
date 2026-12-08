@@ -70,6 +70,7 @@ import {
   installCopyLimit,
   RailError,
   STAGING_REGION,
+  ARCHITECTURES_WITH_A_REINSTALL_TARGET,
   type WritePermission,
 } from './rails.ts';
 // The four write encoders live in their own module, which `index.ts` does not re-export: see
@@ -1069,17 +1070,20 @@ export class HarmonyRemote {
   }
 
   /**
-   * The firmware update status byte of a Harmony 600, 650 or 700, `B2 06 00`, which is a read: 0 at rest, 2 while an
-   * image staged in the remote's external flash is waiting to be installed. Throws `RemoteError` on any other model.
+   * The firmware update status byte of a Harmony 600, 650, 665, 700 or One, `B2 06 00`, which is a read: 0 at rest, 2
+   * while an image staged in the remote's external flash is waiting to be installed. Throws `RemoteError` on any other
+   * model.
    *
    * @privateRemarks
-   * Section 295. Refused on any other architecture, since selector 6 is a different accessor elsewhere and a plausible byte from
-   * the wrong one is the failure `readRam` documents.
+   * Section 295; the Harmony One's by decision 62, its `READ_MISC` selector 6 answering data memory `0x100` for an
+   * index of 0 in the application and in safe mode alike. Refused on any other architecture, since selector 6 is a
+   * different accessor elsewhere and a plausible byte from the wrong one is the failure `readRam` documents.
    */
   async readUpdateStatus(): Promise<number> {
-    if (this.architecture !== 14) {
+    if (this.architecture === undefined || !ARCHITECTURES_WITH_A_REINSTALL_TARGET.includes(this.architecture)) {
       throw new RemoteError(
-        `the update status byte is read on arch 14 only, and this remote is ${this.architecture ?? 'unpinned'}`,
+        `the update status byte is read on the architectures that install from it, `
+          + `${ARCHITECTURES_WITH_A_REINSTALL_TARGET.join(' and ')}, and this remote is ${this.architecture ?? 'unpinned'}`,
       );
     }
     const reply = await this.exchange(updateStatusReadRequest());
@@ -1182,14 +1186,16 @@ export class HarmonyRemote {
    * the architecture, the software type and the firmware build off the version block, and the unit off
    * its identity block. The caller supplies the image and the recorded identity of the unit it means.
    *
-   * **The block above is read before and after**, since `ERASE_FLASH` carries no count: the embedded
-   * configuration at the region's end must come through byte for byte, or this throws. That detects a
-   * wider sector and does not prevent one.
+   * **The blocks beside the region are read before and after**, since `ERASE_FLASH` carries no count: the
+   * block above, on arch 14 the embedded configuration at the region's end, and on the Harmony One, whose
+   * region starts at `0x3D0000`, the configuration region's top block below it too, must come through
+   * byte for byte, or this throws. That detects a wider sector and does not prevent one.
    *
    * **It takes no backup and checks none**: the rule that the region must match a backup read before
-   * anything is erased is `reinstall-firmware.ts`'s, so another caller of this method does not get it.
-   * The transfers are 32 KiB, which is not Logitech's 25200 nor the configuration writer's 3150;
-   * it worked once, section 297.
+   * anything is erased is the caller's, `installFirmware`'s, so another caller of this method does not get it.
+   * The transfers are `STAGING_TRANSFER`'s per architecture: 32 KiB on arch 14, which is not Logitech's 25200
+   * nor the configuration writer's 3150 and worked, section 297; the configuration writer's 3150 on the
+   * Harmony One, the size every write to it has used.
    */
   async stageFirmware(p: Pick<WritePermission, 'permittedUnit'>, image: Uint8Array): Promise<void> {
     const version = await this.getVersion();
@@ -1205,9 +1211,14 @@ export class HarmonyRemote {
     );
     const region = STAGING_REGION[architecture]!;
     const length = region.end - region.start;
+    const transfer = STAGING_TRANSFER[architecture] ?? 0x8000;
+    // The block above, and the block below where the region does not start at the bottom of the part.
     const neighbour = async (): Promise<Uint8Array> => {
-      const out = new Uint8Array(0x10000);
-      for (let at = 0; at < out.length; at += 0x8000) out.set(await this.readFlash(region.end + at, 0x8000), at);
+      const starts = region.start === 0 ? [region.end] : [region.start - 0x10000, region.end];
+      const out = new Uint8Array(starts.length * 0x10000);
+      for (const [index, start] of starts.entries()) {
+        for (let at = 0; at < 0x10000; at += 0x8000) out.set(await this.readFlash(start + at, 0x8000), index * 0x10000 + at);
+      }
       return out;
     };
     const before = await neighbour();
@@ -1217,13 +1228,13 @@ export class HarmonyRemote {
     }
     // In 32 KiB transfers, since a write's count is sixteen bits and an image is not. The first run
     // passed the whole image and was refused building its first packet, after the erase, section 297.
-    for (let at = 0; at < image.length; at += 0x8000) {
-      await this.#writeFlashUnchecked(region.start + at, image.subarray(at, Math.min(image.length, at + 0x8000)));
+    for (let at = 0; at < image.length; at += transfer) {
+      await this.#writeFlashUnchecked(region.start + at, image.subarray(at, Math.min(image.length, at + transfer)));
     }
-    // The neighbour first, so that a mismatch in the region cannot hide a change above it.
+    // The neighbours first, so that a mismatch in the region cannot hide a change beside it.
     const after = await neighbour();
     if (after.some((byte, i) => byte !== before[i])) {
-      throw new RemoteError('the block above the staging region changed during the erase');
+      throw new RemoteError('a block beside the staging region changed during the erase');
     }
     const expected = new Uint8Array(length).fill(0xff);
     expected.set(image, 0);
@@ -1238,5 +1249,15 @@ export class HarmonyRemote {
     }
   }
 }
+
+/**
+ * **How many bytes one flash write of `stageFirmware` announces, per architecture**: 32 KiB on arch 14, which worked
+ * on the Harmony 700, section 297; on the Harmony One the configuration writer's 3150, `MAX_TRANSFER` in
+ * `blockwrite.ts`, the size every write to it has used, since a larger announce was never sent to one.
+ */
+const STAGING_TRANSFER: Readonly<Record<number, number>> = {
+  12: 3150,
+  14: 0x8000,
+};
 
 export { GET_VERSION, READ_FLASH };

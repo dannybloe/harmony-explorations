@@ -405,18 +405,21 @@ transport:
 
 * **Firmware is never written.** `WRITE_FLASH` is restricted to the config region for the detected
   architecture (One `0x040000`, 600/700 `0x030000`) and a write outside it is refused by the library,
-  not by the user interface. **Two firmware paths exist, both on arch 14 (Harmony 600, 650 and 700),
-  each behind a flag of its own on top of the two**:
+  not by the user interface. **Two firmware paths exist, on arch 14 (Harmony 600, 650, 665 and 700) and,
+  since decision 62, on arch 12 (Harmony One), each behind a flag of its own on top of the two**:
   * **The reinstall request** writes no flash from the host: on a remote in safe mode it sets the update
     status byte and restarts, and the safe mode image copies the application already staged in the
     remote's own external flash. Behind `HARMONY_FIRMWARE_REINSTALL=1`; `requestFirmwareReinstall` reads
     the architecture, the unit and the staged image off the remote, and `assertReinstallAllowed` refuses
     unless the unit matches the record the caller names, the remote is in safe mode or on a build whose
     status byte handler is read, and the staged image verifies and fits. Which records may be named is
-    `reinstall-firmware.ts`'s own list, the three arch 14 units. It repaired a Harmony 700 that arrived
-    stuck in safe mode.
-  * **The staging write**, decision 18: Logitech's own unmodified image into the staging region of an
-    arch 14 remote, for its safe mode image to install. Behind `HARMONY_FIRMWARE_STAGE=1` and
+    `reinstall-firmware.ts`'s own list, the arch 14 units, and `FIRMWARE_INSTALL_UNITS` for the install an
+    application calls, which adds the spare Harmony One. It repaired a Harmony 700 that arrived stuck in safe
+    mode. **On the Harmony One the status byte is only ever set to 0 or 2**: at 6 its safe mode erases the
+    application, so the RAM write refuses the byte's address, `0x100`, on both architectures.
+  * **The staging write**, decisions 18 and 62: Logitech's own unmodified image into the staging region of an
+    arch 14 remote, or over the Harmony One's stored copy at `0x3D0000` to `0x3F0000`, which its safe mode copies
+    unchecked, for the safe mode image to install. Behind `HARMONY_FIRMWARE_STAGE=1` and
     `assertStagingAllowed`, which checks the unit, the mode and build, and that the image verifies and
     fits. **Two things the documents require are not in the rail**: that the image is Logitech's and
     unmodified, which a checksum with a public seed cannot show, and a backup of that exact region

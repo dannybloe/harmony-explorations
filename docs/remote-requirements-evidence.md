@@ -1227,7 +1227,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R70 Install the one firmware version the libraries support for the model, from a firmware file accepted by its fingerprint and always followed by a configuration written; Logitech's own unmodified firmware only, by decision 18.
 
-* **Harmony One**, open, waiting on its family: The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.
+* **Harmony One**, open, waiting on a run on a unit: installFirmware installs the 3.4 on the spare One from its firmware file, by decision 62: the stored copy at 0x3D0000 kept, the image written over it and read back, the status byte set to 2 and a restart, and the application read back from 0x020000 afterwards, tested against a pretend One; it has not been run on the spare.
 * **Harmony 600**, open, waiting on a run on a unit: installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.
 * **Harmony 650**, proven by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`, "the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte". Shown on a unit in `docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026`.
 * **Harmony 665**, open, waiting on a run on a unit: installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.
@@ -1244,7 +1244,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R71 Repair a stuck remote: read which firmware it keeps for its repair mode and that copy's version, and have the remote put it back, so a person can choose between a repair and a reset.
 
-* **Harmony One**, open, waiting on its family: A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.
+* **Harmony One**, open, waiting on a run on a unit: A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; installFirmware with no file has safe mode copy it back where it verifies, tested against a pretend One, and not run on the spare.
 * **Harmony 600**, open, waiting on a run on a unit: A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.
 * **Harmony 650**, proven by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`, "a repair had safe mode put the staged 0.4 back on the Harmony 650, read back byte for byte". Shown on a unit in `docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026`.
 * **Harmony 665**, open, waiting on a run on a unit: A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.
@@ -1261,7 +1261,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R97 Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared.
 
-* **Harmony One**, open, waiting on its family: resetRemote writes an empty configuration or the person's own document to a One through its adoption record, but puts no firmware on, since installFirmware does not name the One, and what a One keeps outside its configuration is not read.
+* **Harmony One**, open, waiting on a run on a unit: resetRemote writes an empty configuration or the person's own document to a One through its adoption record, and installFirmware names the spare One, but no reset with its firmware has been run on it, and what a One keeps outside its configuration is not read.
 * **Harmony 600**, open, waiting on a run on a unit: resetRemote installs the 0.2 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 600.
 * **Harmony 650**, proven by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`, "a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read". Shown on a unit in `docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026`.
 * **Harmony 665**, open, waiting on a run on a unit: resetRemote installs the 0.5 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 665.

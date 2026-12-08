@@ -369,7 +369,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.7.4 `installFirmware` takes the zip instead of Logitech's package, on the 600, 650, 665 and 700
   - [x] 12.7.5 A bench run on the 700: 2.8 to 2.5 by the bench script, back to 2.8 by `installFirmware` with the processor read back byte for byte, the configuration written after
   - [ ] 12.7.6 The One, 300, 350 and Touch, once 12.6 says how
-    - [ ] 12.7.6.1 The One, decision 62: the rail admits the stored copy's place, `0x3D0000` to `0x3F0000`, and the status byte at 2 alone; `installFirmware` and `readStoredFirmware` name it
+    - [x] 12.7.6.1 The One, decision 62: the rail admits the stored copy's place, `0x3D0000` to `0x3F0000`, and the status byte at 2 alone; `installFirmware` and `readStoredFirmware` name it
     - [ ] 12.7.6.2 The One on the bench: the spare's own 3.4 put back through it
     - [ ] 12.7.6.3 The 300 and 350: the firmware file written to the remote, a step of its own
     - [ ] 12.7.6.4 The Touch: no Touch firmware is supported yet

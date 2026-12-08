@@ -435,8 +435,9 @@ class HarmonyRemote {
   /** The settings store's two blocks, internal program memory `0x01EC00` to `0x01F400`, read. */
   async readSettingsStore(): Promise<Uint8Array>;
   /**
-   * The firmware update status byte of a Harmony 600, 650 or 700, `B2 06 00`, which is a read: 0 at rest, 2 while an
-   * image staged in the remote's external flash is waiting to be installed. Throws `RemoteError` on any other model.
+   * The firmware update status byte of a Harmony 600, 650, 665, 700 or One, `B2 06 00`, which is a read: 0 at rest, 2
+   * while an image staged in the remote's external flash is waiting to be installed. Throws `RemoteError` on any other
+   * model.
    */
   async readUpdateStatus(): Promise<number>;
 }

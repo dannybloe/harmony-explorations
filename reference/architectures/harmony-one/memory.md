@@ -21,7 +21,7 @@ out in [the comparison of architectures](../README.md).
 | user configuration starts at | external 0x040000 | `CONFIG_REGION_BASE`, `rails.ts` |
 | highest address a write may reach | external 0x3D0000 | `WRITABLE_CEILING`, `rails.ts` |
 | erase block | 64 KiB | `ERASE_BLOCK_SIZE`, `rails.ts` |
-| firmware staging region | none | `STAGING_REGION`, `rails.ts` |
+| firmware staging region | external 0x3D0000 to 0x3F0000 | `STAGING_REGION`, `rails.ts` |
 | settings store | none read: its constants are architecture 14's | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `rails.ts` |
 
 Generated from `packages/usb/src/protocol.ts`, `rails.ts` and `settings.ts` by `make remote-reference-write`. Change the source, not this block.
@@ -50,7 +50,8 @@ erase at one does not reach the next[^s221c]; an erase there has not been measur
 
 **The last two rows sit inside the declared configuration region.** That is why a write stops at
 `0x3D0000` and not at the top of the region: a writer that took the declared range at face value would
-erase the remote's own stored firmware[^s88]. The region's two ends close independently: concordance's
+erase the remote's own stored firmware[^s88]. The firmware install alone writes those two blocks, the
+stored copy's own 128 KiB and no further, [the firmware page](firmware.md#installing-an-application). The region's two ends close independently: concordance's
 table puts the region's base at `0x040000`[^x-concordance], and `0x040000` plus 3840 KiB is `0x400000`, the
 end of the 4 MiB part, where the firmware's own address bound sits too[^s88].
 

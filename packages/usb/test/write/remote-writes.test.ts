@@ -131,7 +131,7 @@ test('a refused reinstall sends reads and nothing else: no flag, one flag of the
     ['the door alone', { HARMONY_FIRMWARE_REINSTALL: '1' }, safeMode, /^threw: writing is disabled: this build is read only/],
     ['writes alone', { HARMONY_ENABLE_WRITES: '1' }, safeMode, /^threw: a firmware reinstall needs HARMONY_FIRMWARE_REINSTALL=1/],
     ['another unit', REINSTALL_FLAGS, { ...safeMode, onCable: 2 }, /^threw: the remote on the cable is not the unit/],
-    ['a Harmony One', REINSTALL_FLAGS, { ...safeMode, architecture: 12 }, /^threw: architecture 12 has no reinstall target/],
+    ['a Harmony 525', REINSTALL_FLAGS, { ...safeMode, architecture: 9 }, /^threw: architecture 9 has no staging region read from its firmware/],
     ['a broken image', REINSTALL_FLAGS, { ...safeMode, stagedBroken: true }, /^threw: the image staged in external flash does not verify/],
   ];
 
@@ -141,8 +141,9 @@ test('a refused reinstall sends reads and nothing else: no flag, one flag of the
     assert.match(refused.outcome, refusal, name);
     assert.equal(refused.rail, true, `${name}: a RailError, by its class`);
 
-    // Everything the rail judged was read off the remote, and that is all the remote saw.
-    assert.deepEqual(refused.log, REINSTALL_READS, name);
+    // Everything the rail judged was read off the remote, and that is all the remote saw. A Harmony 525 has no staged
+    // copy to read, so it is refused after its version and its identity, read from its EEPROM.
+    assert.deepEqual(refused.log, name === 'a Harmony 525' ? ['version', 'read 0x200010 64'] : REINSTALL_READS, name);
     assert.equal(refused.status, 0, name);
   }
 

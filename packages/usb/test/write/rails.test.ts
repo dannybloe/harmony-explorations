@@ -707,7 +707,8 @@ test('with writing enabled, a RAM write still refuses an SFR address and a wrong
         out.push(name + ': refused by ' + refusedBy(error));
       }
     };
-    check('an ordinary variable', IDEAL, 0x100);
+    check('an ordinary variable', IDEAL, 0x108);
+    check('the update status byte', IDEAL, 0x100);
     check('the last byte below the SFR page', IDEAL, 0xf3f);
     check('the first byte of the SFR page', IDEAL, 0xf40);
     check('EECON1', IDEAL, 0xfa6);
@@ -715,17 +716,20 @@ test('with writing enabled, a RAM write still refuses an SFR address and a wrong
     check('TBLPTRU', IDEAL, 0xff8);
     check('a negative address', IDEAL, -1);
     check('not an integer', IDEAL, 1.5);
-    check('a Harmony 600', {...IDEAL, architecture: 14}, 0x100);
-    check('a Harmony 525', {...IDEAL, architecture: 9}, 0x100);
-    check('no architecture at all', {...IDEAL, architecture: undefined}, 0x100);
-    check('another unit on the cable', {...IDEAL, identityBlock: IDEAL.another}, 0x100);
-    check('an unidentifiable unit', {...IDEAL, identityBlock: IDEAL.noIdentity}, 0x100);
+    check('a Harmony 600', {...IDEAL, architecture: 14}, 0x108);
+    check('a Harmony 525', {...IDEAL, architecture: 9}, 0x108);
+    check('no architecture at all', {...IDEAL, architecture: undefined}, 0x108);
+    check('another unit on the cable', {...IDEAL, identityBlock: IDEAL.another}, 0x108);
+    check('an unidentifiable unit', {...IDEAL, identityBlock: IDEAL.noIdentity}, 0x108);
     console.log(JSON.stringify(out));
   `);
   assert.deepEqual(JSON.parse(output), [
     // Exactly two rows are allowed, and they are the two that should be: the flag being on is
     // necessary and every other condition still refuses on its own.
     'an ordinary variable: ALLOWED',
+    // On the Harmony One the byte safe mode installs from, where a 6 erases the application, decision
+    // 62: only the status write of the install path may change it.
+    'the update status byte: refused by RailError',
     'the last byte below the SFR page: ALLOWED',
     'the first byte of the SFR page: refused by RailError',
     'EECON1: refused by RailError',

@@ -325,8 +325,8 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('the units are the bench\'s Harmony 600, 650, 665 and 700 and no others', () => {
-    assert.deepEqual([...FIRMWARE_INSTALL_UNITS], ['h600', 'h650', 'h665', 'h700']);
+  it('the units are the bench\'s Harmony 600, 650, 665 and 700 and the spare Harmony One, and no others', () => {
+    assert.deepEqual([...FIRMWARE_INSTALL_UNITS], ['h600', 'h650', 'h665', 'h700', 'one_spare']);
   });
 
 });

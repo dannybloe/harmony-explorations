@@ -55,7 +55,7 @@ import {
   CONFIG_REGION_BASE,
   ERASE_BLOCK_SIZE,
   LEARN_READ_ON,
-  REINSTALL_MAX_IMAGE,
+  INSTALL_COPY_LIMIT,
   SETTINGS_WRITE_READ_ON,
   STAGING_REGION,
   STATUS_BYTE_READ_ON_APPLICATION,
@@ -788,7 +788,7 @@ function writeRails(architecture: number): string {
     ? `yes, on builds ${builds(LEARN_READ_ON)}`
     : 'no';
   const reinstall = ARCHITECTURES_WITH_A_REINSTALL_TARGET.includes(architecture)
-    ? `yes, at most ${REINSTALL_MAX_IMAGE} bytes; from a running application on builds ${builds(STATUS_BYTE_READ_ON_APPLICATION)}`
+    ? `yes, at most ${INSTALL_COPY_LIMIT[architecture]} bytes; from a running application on builds ${builds(STATUS_BYTE_READ_ON_APPLICATION)}`
     : 'no';
   return [
     '| path | open on this architecture | list |',
@@ -799,7 +799,7 @@ function writeRails(architecture: number): string {
     `| write a byte of data memory, \`WRITE_MISC\` 0x07 | ${on(ARCHITECTURES_WITH_A_RAM_WRITE_TARGET)} | \`ARCHITECTURES_WITH_A_RAM_WRITE_TARGET\` |`,
     `| append to the settings store | ${settings} | \`ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET\`, \`SETTINGS_WRITE_READ_ON\` |`,
     `| open a learn session, \`0x70\` and \`0x80\` | ${learn} | \`ARCHITECTURES_WITH_A_LEARN_TARGET\`, \`LEARN_READ_ON\` |`,
-    `| ask safe mode to install the staged firmware | ${reinstall} | \`ARCHITECTURES_WITH_A_REINSTALL_TARGET\`, \`REINSTALL_MAX_IMAGE\`, \`STATUS_BYTE_READ_ON_APPLICATION\` |`,
+    `| ask safe mode to install the staged firmware | ${reinstall} | \`ARCHITECTURES_WITH_A_REINSTALL_TARGET\`, \`INSTALL_COPY_LIMIT\`, \`STATUS_BYTE_READ_ON_APPLICATION\` |`,
     '',
     // This named "three units of this architecture" until the Harmony 525's folder took the block,
     // which is one architecture's count stated in a sentence every architecture's folder now carries.

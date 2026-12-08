@@ -61,7 +61,7 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 | write a byte of data memory, `WRITE_MISC` 0x07 | yes | `ARCHITECTURES_WITH_A_RAM_WRITE_TARGET` |
 | append to the settings store | no | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `SETTINGS_WRITE_READ_ON` |
 | open a learn session, `0x70` and `0x80` | yes, on builds 3.4 | `ARCHITECTURES_WITH_A_LEARN_TARGET`, `LEARN_READ_ON` |
-| ask safe mode to install the staged firmware | no | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `REINSTALL_MAX_IMAGE`, `STATUS_BYTE_READ_ON_APPLICATION` |
+| ask safe mode to install the staged firmware | yes, at most 131072 bytes; from a running application on builds 3.4 | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `INSTALL_COPY_LIMIT`, `STATUS_BYTE_READ_ON_APPLICATION` |
 
 Every row also needs `HARMONY_ENABLE_WRITES=1`, its own named door where it has one, and the unit check on the identity block. Which **unit** may be written is not in this table and cannot be: an architecture names a kind of remote, and the unit check compares the identity block read off the remote with a record of a permitted unit kept outside this repository.
 

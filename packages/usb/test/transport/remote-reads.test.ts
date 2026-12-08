@@ -148,31 +148,35 @@ test('readSettingsStore on a Harmony 525 and on a Harmony 885 is refused before 
 
 });
 
-test('readUpdateStatus on a Harmony 700 sends B2 06 00 and returns the byte the remote holds', async () => {
+test('readUpdateStatus on a Harmony 700 and a Harmony One sends B2 06 00 and returns the byte the remote holds', async () => {
 
-  for (const status of [0, 2, 4]) {
-    const { pretend, remote } = opened({
-      architecture: 14,
-      memory: [],
-      status,
-    });
+  // The Harmony One's READ_MISC selector 6 answers data memory 0x100 for an index of 0, as the 700's does, decision 62.
+  for (const architecture of [14, 12] as const) {
+    for (const status of [0, 2, 4]) {
+      const { pretend, remote } = opened({
+        architecture,
+        memory: [],
+        status,
+      });
 
-    assert.equal(await remote.readUpdateStatus(), status);
-    assert.deepEqual(pretend.log, ['read misc 0x6 0x0']);
-    assert.deepEqual(head(pretend.written[0], 3), [0xb2, 0x06, 0x00]);
+      assert.equal(await remote.readUpdateStatus(), status);
+      assert.deepEqual(pretend.log, ['read misc 0x6 0x0']);
+      assert.deepEqual(head(pretend.written[0], 3), [0xb2, 0x06, 0x00]);
+    }
   }
 
 });
 
-test('readUpdateStatus is refused on every architecture but 14, and while it is unknown, before anything is sent', async () => {
+test('readUpdateStatus is refused on every architecture but 14 and 12, and while it is unknown, before anything is sent', async () => {
 
-  for (const architecture of [8, 9, 12, 'unpinned'] as const) {
+  for (const architecture of [8, 9, 'unpinned'] as const) {
     const { pretend, remote } = opened({ architecture: 14, memory: [], status: 2 }, architecture);
 
     await assert.rejects(
       () => remote.readUpdateStatus(),
       (error: unknown) => error instanceof RemoteError
-        && error.message === `the update status byte is read on arch 14 only, and this remote is ${architecture}`,
+        && error.message === 'the update status byte is read on the architectures that install from it, 14 and 12, '
+          + `and this remote is ${architecture}`,
     );
     assert.deepEqual(pretend.log, []);
   }
