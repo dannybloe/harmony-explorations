@@ -5840,7 +5840,9 @@ interface ModelProperties {
    * **The model's repair mode**, a second, smaller program in the remote that runs when the firmware or the configuration
    * cannot be used, and that a person can start by hand. Logitech calls it safe mode. What it lets an application do is
    * what a repair and a reset can do on the model: put firmware back and write a configuration, with the remote's own
-   * firmware out of the way. Left out for a model whose repair mode is not read.
+   * firmware out of the way. Left out for a model that has none, the Harmony Touch, whose way back is a factory reset
+   * that keeps its firmware and erases its documents and its link to the account, and for a model whose repair mode is
+   * not read.
    *
    * * `enteredByHolding`: the keys, any one of them held while the batteries go in, that start it, each by its printed
    *   name and the drawing's word for it, `key`, by which an application finds it on the drawing.
