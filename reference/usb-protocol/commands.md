@@ -640,10 +640,12 @@ install routine at `0x02B90` then copies the application staged at external `0x0
 `0x9000`, clamped to `0x15C00` bytes, and stores 0 back[^s295]. `updateStatusWriteRequest` and
 `updateStatusReadRequest` in `packages/usb` build those bytes, and `requestFirmwareReinstall` sends them
 behind `assertReinstallAllowed`; a Harmony 700 asked this way, in safe mode and from its 2.5 application,
-installed its staged image both times[^s295b][^s297b][^t-status-byte]. The Harmony 600's and 650's 0.2
-safe mode images carry the routine's status normalisation, inside a routine at `0x01A80` called from
-`0x0107E`; their selector 6 handlers and every safe mode image's escape handler are not
-read[^s295][^unchecked].
+installed its staged image both times[^s295b][^s297b][^t-status-byte]. **Every safe mode image of the
+platform does the same**: the Harmony 600's and 650's 0.2 and the Harmony 665's 0.5 store the byte through
+the same five instructions as the 700's 2.3, install on 2 or 6, and restart on the escape's `0x02` and `0x03`,
+[the architecture's firmware page](../architectures/harmony-600-650-700/firmware.md#safe-mode)[^t-status-byte].
+This said their selector 6 handlers and every safe mode image's escape handler were not read<!--superseded-->
+until the four images were read whole.
 
 ### `WRITE_MISC` selector `0x0A` is the restart command
 

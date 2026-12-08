@@ -6,8 +6,8 @@ The program a Harmony 665 runs. How the images are laid out and installed is the
 | image | version | what is known |
 |---|---|---|
 | application | 0.5 | in the version block and the product string, `Harmony Remote 0-0.5.0`; read out of the processor's own flash, 75968 bytes from `0x9000`, entry point `0x1B85E`, its own header checksum verifying over all of it, and the USB descriptor inside it stating skin 75 and that product string[^t-harmony-665] |
-| safe mode image | 0.5 | at internal `0xFE` `+0x1000`, 26688 bytes, its checksum verifying; not read further[^t-harmony-665] |
-| bootloader | | internal `0xFE` `+0x0000` to `+0x1000`, not the Harmony 600's; not read[^t-harmony-665] |
+| safe mode image | 0.5 | at internal `0xFE` `+0x1000`, 26688 bytes, its checksum verifying[^t-harmony-665]; it stores the update status byte, installs and restarts as the other models' do, [safe mode](../../architectures/harmony-600-650-700/firmware.md#safe-mode)[^t-status-byte] |
+| bootloader | | internal `0xFE` `+0x0000` to `+0x1000`, the Harmony 600's but for its version byte, `0x05` at `+0x0017` where the 600's has `0x02`[^r-boot-665]. This said it was not the Harmony 600's<!--superseded--> and not read until the two were compared |
 | status screen library | | at external `0x020000`, 7115 bytes, the Harmony 600's section table byte for byte; it states skin 75, the 665's own, and was built on 2 February 2017, where the 600's states 71 and was built in 2009[^t-harmony-665] |
 
 **0.2 is what the forum table in `MODELS_BY_SKIN` names for skin 75**, in the generated table in
@@ -60,7 +60,10 @@ there.[^t-transition-walk]
 
 ## Not checked
 
-* The bootloader, and what the safe mode image does with the status byte.[^unchecked]
+* Entering safe mode by keys, Play or OK held at power on by the image, on a unit; this listed the bootloader
+  and what the safe mode image does with the status byte<!--superseded--> until both were read.[^unchecked]
+* The 665 keeps no stored copy of its application in external flash, so a reinstall would need an image staged
+  first, and no 0.5 package is known.[^t-harmony-665][^unchecked]
 * The regions where 0.5 and 0.4 differ, what they change, and the configuration validator and clock routines of
   0.5.[^unchecked]
 * Whether Logitech published a 0.5 package.[^unchecked]
@@ -74,3 +77,4 @@ there.[^t-transition-walk]
 [^t-slot-0]: Read in the firmware. [The test](../../../tests/firmware/test_base_slot_0_unread.py)
 [^r-against-04]: Read in the firmware. The 0.5 application and the Harmony 650's 0.4 package decoded from `0x9010` to their ends and aligned as sequences of instructions, each with its call target, its `MOVFF` addresses and its banked register set aside: 97.2 percent of the two sequences match. The cache drop, the restart, the status byte's arm and the light levels' fallback sit at the same addresses in both, while the routines the drop's erase and the status byte's arm call, the settings store's lookup and write and the status byte's store and start up routine, sit `0x216` and `0x1B0` bytes higher in 0.5; the section seeker and the header seek, at `0x10B72` and `0x10B5A` in 0.4, are at `0x18D1C` and `0x18D04` in 0.5. The larger differing runs start around `0xD892`, `0x108CA`, `0x18A74` and `0x19FCE` in 0.4.
 [^unchecked]: Not checked.
+[^r-boot-665]: Read in the firmware. The internal page `0xFE` read off a Harmony 665 and a Harmony 600, compared byte for byte from `+0x0000` to `+0x1000`: they differ at `+0x0017` alone, the bootloader's version byte, which on each equals the version of the safe mode image above it.

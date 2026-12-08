@@ -73,8 +73,12 @@ wrong or is about to.
 
 * **A Harmony 700 stuck in safe mode can reinstall its own application**, section 295, and this is
   the one route here that has been run to repair a remote. It was read on that model's 2.3 safe mode
-  image; the Harmony 600 and 650 are on the same architecture and the rail admits them, but on theirs
-  only part of the routine has been matched, so a run there is a new measurement. Read the symptom
+  image; the Harmony 600's and 650's 0.2 and the Harmony 665's 0.5 safe mode images are read whole since
+  and do the same, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`, but a run on any of them is
+  still a new measurement. This said only part of the routine had been matched on the 600 and
+  650<!--superseded--> until then. Safe mode on these four is entered by holding Play or OK while the
+  batteries go in and left by a battery pull with no key held, read and never tried,
+  `reference/architectures/harmony-600-650-700/firmware.md` "Entering and leaving it by hand". Read the symptom
   first: software type 4 in the version block, the application at internal `0x9000` failing its
   checksum, and the image at external `0x000000` verifying. That external copy is where an install
   **stages** the application, and the safe mode image copies it into internal flash at start up when

@@ -267,8 +267,10 @@ packet either way,
 and is not a reset, and entry point 9 starts the leading list's entry 9, which in every compile read enters a
 blank screen, [the leading list](compiler.md#the-firmwares-own-wiring-on-arch-14)[^r-learn-escape][^r-band-b0][^s286].
 In the Harmony 700's 2.3 safe mode image selector `0x0A` starts nothing,
-[the firmware page](firmware.md#how-logitechs-client-installs-a-package); the 600's, 650's and 665's safe mode
-images, and the escape in any of them, are not read[^unchecked].
+[the firmware page](firmware.md#how-logitechs-client-installs-a-package), and so it does in the 600's and 650's
+0.2 and the 665's 0.5; in all four the escape's `0x01` clears the command state and `0x02` and `0x03` restart,
+[safe mode](firmware.md#what-safe-mode-answers-on-usb)[^t-status-byte]. This said the 600's, 650's and 665's
+safe mode images, and the escape in any of them, were not read<!--superseded--> until they were.
 
 ### Learning a code
 

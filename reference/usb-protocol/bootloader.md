@@ -18,7 +18,9 @@ it with the same packets, and it can rewrite every part of the flash, its own 64
 
 The sections before the Harmony 880 and 885's are read in the Harmony One 3.4's and the Harmony 600 0.2's
 internal `0xFE` pages, whose command switches are at `0x0047C` and `0x001A8`[^s189]; this page described
-those two alone until the Harmony 880 and 885's bootloader was read.[^t-885-boot] Where each architecture
+those two alone until the Harmony 880 and 885's bootloader was read.[^t-885-boot] The Harmony 650's, 665's
+and 700's bootloaders hold the Harmony 600's command switch and erase routine byte for byte, since their pages
+equal the 600's below `+0x054A` but for the reset vector and a version byte[^r-boot-arch14]. Where each architecture
 keeps it, and how it differs between the Harmony 600 and 650, is
 [the Harmony One's memory](../architectures/harmony-one/memory.md) and
 [the Harmony 600, 650 and 700's](../architectures/harmony-600-650-700/memory.md).
@@ -40,9 +42,24 @@ falls through the validator to the image, or to a status that lands in the same 
 not hand off ends in a USB service loop that never returns, so a remote whose image above `0x1000` is
 destroyed still attaches and answers. The scan reaches the keypad over the external memory bus, a `TBLWT`
 to `0x020020` and a `TBLRD` from `0x020021`, plus one `PORTB` read[^s189]. Which physical keys give
-`0x0E` is not known[^unchecked]. On the Harmony 600, 650 and 700 the bootloader compares two other key
-codes, `0x14` and `0x2C`[^s87], and entering it by keys has not been tried on either
-architecture[^unchecked].
+`0x0E` is not known[^unchecked].
+
+**On the Harmony 600, 650, 665 and 700 the bootloader never starts the application**: at every power on
+it scans the keypad and then starts safe mode, which decides whether to install, stay or enter the
+application, [the platform's safe mode](../architectures/harmony-600-650-700/firmware.md#what-runs-at-power-on)[^r-boot-arch14]:
+
+| key held at power on | scan code | what the bootloader does |
+|---|---|---|
+| "0" | `0x14` | stays resident, in its USB service loop |
+| Play | `0x2C` | runs safe mode without checking it, and safe mode, seeing Play still held, stays |
+| anything else | | runs safe mode where its `48 47` header magic stands at `+0x1008`, and stays resident where it does not |
+
+The scan is `4 * line + return` over fourteen drive lines and four return lines, the routine safe mode and
+the application scan with too, so the key names are the scan codes measured on the Harmony 600's
+keypad[^r-boot-arch14]. Holding "0", OK and the key of scan code `0x06` together makes it execute `RESET`
+before each scan[^r-boot-arch14]. Entering the bootloader or safe mode by keys has not been tried on either
+architecture[^unchecked]. This said the bootloader compares `0x14` and `0x2C`<!--superseded-->[^s87] without
+saying what either does until the power on path was read.
 
 ## How a host recognises it
 
@@ -184,7 +201,8 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 ## Not checked
 
 * Any command sent to a bootloader, on any remote[^unchecked].
-* Which keys enter it, and whether entering it by keys works as read[^unchecked].
+* Which keys enter it on the Harmony One, and whether entering it by keys works as read on any
+  remote[^unchecked].
 * On the Harmony 880 and 885, whether holding Power or OK at power on keeps it (an 880's keys are not
   pressed at all), which of the two
   flash parts is fitted, and that the bootloader serves `Harmony Bootloader` for the descriptor's
@@ -194,6 +212,7 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 [^s189]: Read in the firmware. [Section 189](../../docs/findings.md#s189)
 [^unchecked]: Not checked.
 [^s87]: Read in the firmware. [Section 87](../../docs/findings.md#s87)
+[^r-boot-arch14]: Read in the firmware. The bootloader in internal page `0xFE` read off a Harmony 600, 650, 665 and 700, the same bytes below `+0x054A` but for the reset vector's target and the version byte at `+0x0017`: the loop at `+0x0700` scans through `+0x0360` twice, sends `0x14` to the service loop from `+0x075E`, `0x2C` to `GOTO 0x100A` at `+0x0744`, and otherwise checks `+0x1008` in `+0x0782` before entering `0x100A` from `+0x074E`; the scan from `+0x02FE` gives `4 * line + return`, so `0x14` is line 4 and return 4 and `0x2C` line 10 and return 4, and the probe at `+0x0378` executes `RESET` at `+0x038C` when lines 1, 4 and 12 read low on returns 2, 4 and 3, scan codes `0x06`, `0x14` and `0x33`. Code `0x14` is the key "0", `0x2C` Play and `0x33` OK on the Harmony 600's keypad, by the scan codes measured on it.
 [^s191]: Read in the firmware. [Section 191](../../docs/findings.md#s191)
 [^t-885-boot]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-keys-u]: Measured on a unit. [The test](../../tests/harmony_880_885/test_harmony_885_keys.py)

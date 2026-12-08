@@ -77,9 +77,14 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
 
 ## Safe mode and recovery
 
-* The 650's 0.2 safe mode image carries part of the reinstall routine the Harmony 700 uses: the status
-  normalisation at `0x01A8C`, in a routine at `0x01A80` called once from `0x0107E`. Its selector 6
-  handler and its escape handler are **unread**[^s295b].
+* **Safe mode is entered by holding Play or OK while the batteries go in**, and left by taking them out and
+  putting them back with no key held; holding "0" instead keeps the bootloader. The 650's 0.2 safe mode
+  image is the 600's with its code moved, and installs as the Harmony 700's does: the status byte stored by
+  selector 6, the install at `0x01A80` called once from `0x0107E`, and a restart on the escape's `0x02` or
+  `0x03`; the configuration can be read and written in it with the commands of a running remote. Read in the
+  image and not tried[^t-status-byte][^unchecked], [the architecture's
+  firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode). This said its selector 6
+  handler and its escape handler were **unread**<!--superseded--> until the image was read whole.
 * The reinstall route, which sets the update status byte and restarts so safe mode copies a staged
   application, **has been run on the Harmony 700 only**,
   [the architecture's firmware.md](../../architectures/harmony-600-650-700/firmware.md#installing-firmware)[^s295].
@@ -88,7 +93,9 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   staged, the staging route, which has been run on the Harmony 700 only. This is this reference's reading
   of two measurements and has **not** been tried[^unchecked].
 * Entering safe mode on this model has **not** been tried[^unchecked]. On the Harmony 525 it destroys the
-  application, [its firmware page](../../architectures/harmony-5xx/firmware.md).
+  application, [its firmware page](../../architectures/harmony-5xx/firmware.md); on this platform the safe mode
+  image copies nothing unless the update status byte asks for an install, and that byte is cleared at a power
+  on[^t-status-byte].
 
 ## Not checked
 
@@ -96,15 +103,14 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   run are located and not compared[^s365][^s367][^s369]; this listed its walker too until the walk was
   compared, above.
 * Whether the 0.4 build differs from 0.2 in anything a person sees[^unchecked].
-* What the 650's safe mode does with a status byte of 2, end to end[^unchecked].
-* How a 650 behaves in safe mode, and how it is entered[^unchecked].
+* How a 650 behaves in safe mode on a unit, and entering it by keys[^unchecked]. This listed what the 650's
+  safe mode does with a status byte of 2<!--superseded--> as not checked until the image was read.
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
 [^s30]: Read in the firmware. [Section 30](../../../docs/findings.md#s30)
 [^s295c]: Stated by Logitech, by their service. [Section 295](../../../docs/findings.md#s295)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s387]: Read in the firmware. [Section 387](../../../docs/findings.md#s387)
-[^s295b]: Read in the firmware. [Section 295](../../../docs/findings.md#s295)
 [^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
 [^unchecked]: Not checked.
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)

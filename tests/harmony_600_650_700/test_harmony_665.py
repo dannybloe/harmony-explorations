@@ -71,8 +71,10 @@ pairs. The application is cut out of them as the Harmony 600's was, `docs/findin
   product string `Harmony Remote 0-0.5.0`, the two values read off the live unit, so the image is the build the
   unit runs and not a copy of some other build left in flash.
 * **The safe mode image at `0xFE` `+0x1000` is 0.5 as well**, 26688 bytes, its checksum verifying, with everything
-  from its end to `0x9000` erased. The bootloader below it, `+0x0000` to `+0x1000`, is not the 600's, and is not
-  read.
+  from its end to `0x9000` erased. The bootloader below it, `+0x0000` to `+0x1000`, is the 600's but for its
+  version byte at `+0x0017`, `0x05` where the 600's has `0x02`; this said it was not the 600's and not read until the
+  two pages were compared, and its power on path is `reference/usb-protocol/bootloader.md`. What the safe mode image
+  does with the update status byte is asserted in `test_harmony_700_status_byte.py`.
 * **Page `0xFF` holds the identity block at `+0xF400`, the unit's record**, compared without printing. The bytes
   past the identity copy in the external flash, at `0x180`, `0x240` and `0x335`, equal the same offsets past the
   identity block in page `0xFF`, `+0xF580`, `+0xF640` and `+0xF735`, so the external copy follows the page from the

@@ -58,8 +58,8 @@ reports itself as EON's 2 MiB part, flash id `15:1C`[^s88b], on each of the thre
 
 | page and offset | contents | evidence |
 |---|---|---|
-| `0xFE` `+0x0000` | the **bootloader**, 4 KiB, with the reset vector at zero. At every start it scans the keypad and compares two key codes, `0x14` and `0x2C`, then checks that an image header is present at `+0x1000` before entering it. It also carries a USB flash programmer of twelve commands with an erase bound of `0x001000`. It differs between the 600 and the 650 | [^s87], [^s189], [^s281b] |
-| `0xFE` `+0x1000` | the **safe mode image**, up to `+0x9000`. Its length and version differ by model | [^s23], [^s295] |
+| `0xFE` `+0x0000` | the **bootloader**, 4 KiB, with the reset vector at zero. At every start it scans the keypad and compares two key codes, `0x14` and `0x2C`, then checks that an image header is present at `+0x1000` before entering it; it never starts the application, [safe mode](firmware.md#what-runs-at-power-on). It also carries a USB flash programmer of twelve commands with an erase bound of `0x001000`. It differs between the 600 and the 650 and between either and the 700 from `+0x054A` on; the 665's is the 600's but for its version byte at `+0x0017`, which equals the safe mode image's version on all four | [^s87], [^s189], [^s281b], [^r-boot-start-m] |
+| `0xFE` `+0x1000` | the **safe mode image**, up to `+0x9000`: 0.2 on the 600 and 650, 24320 bytes, 0.5 on the 665, 26688, and 2.3 on the 700, 29888. It decides at every start whether to install, stay or enter the application, [safe mode](firmware.md#what-runs-at-power-on) | [^s23], [^s295], [^t-status-byte] |
 | `0xFE` `+0x9000` | the **application**, entered through its own header, running on into page `0xFF`. Its length differs by build; an install copies at most up to `0xFF` `+0xEC00`, [firmware.md](firmware.md) | [^s23], [^s295] |
 | `0xFF` `+0xEC00` | the **settings store**, two blocks of 1 KiB, below | [^s282] |
 | `0xFF` `+0xF400` to `+0xF800` | the **identity block** and the records after it, below | [^s150b] |
@@ -229,3 +229,5 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^t-store-shape]: Read in the firmware. [The test](../../../packages/usb/test/transport/settings.test.ts)
 [^t-battery]: Read in the firmware. [The test](../../../packages/remote/test/read/battery.test.ts)
 [^r-battery-trim]: Measured on a unit. The processor's page `0xFF` read off a Harmony 600 and a Harmony 650 once each, off a Harmony 665 twice and off a Harmony 700 six times, equal each time, the four bytes at `0x01F580`: `00 04 05 E2` on the 600 and the 650, `00 04 1E 1E` on the 665 and `00 04 55 98` on the 700.
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
+[^r-boot-start-m]: Read in the firmware. The internal page `0xFE` read off a Harmony 600, 650, 665 and 700, compared byte for byte below `+0x1000`: the 650's differs from the 600's in 1152 bytes and the 700's in 1550, both from `+0x054A` on but for the reset vector's target and, on the 700, the version byte; the 665's differs from the 600's at `+0x0017` alone, `0x05` against `0x02`; the bootloader's power on path, `+0x0700` on every page, enters only `0x100A`, the safe mode image.

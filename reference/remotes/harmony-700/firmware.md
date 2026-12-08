@@ -90,8 +90,9 @@ limit on what an install copies is the architecture's,
   said "The 2.8 build's clock and validator routines"<!--superseded--> were not checked until those
   sections.
 * Whether the 2.8 build queues the welcome tour's start, which the Off screen's mark waits for[^s386].
-* Entering safe mode on a 700 by keys; the bootloader compares two scan codes[^s87], untried on this
-  model[^unchecked].
+* Entering safe mode on a 700 by keys, Play or OK held at power on by the bootloader and the 2.3 safe mode
+  image, [the architecture's safe mode](../../architectures/harmony-600-650-700/firmware.md#entering-and-leaving-it-by-hand),
+  untried on this model[^t-status-byte][^unchecked].
 * Why a 2.5 application can lose a page of program memory, as on the 700 that arrived in safe
   mode[^s295].
 
@@ -120,5 +121,5 @@ limit on what an install copies is the architecture's,
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
 [^s297b]: Stated by Logitech, in their client. [Section 297](../../../docs/findings.md#s297)
-[^s87]: Read in the firmware. [Section 87](../../../docs/findings.md#s87)
 [^unchecked]: Not checked.
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)

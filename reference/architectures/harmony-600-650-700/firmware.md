@@ -33,12 +33,12 @@ Read on each build named. Where a build is missing it is not read.
 | flash address classifier, ceiling `0x200000` | 600 0.2, 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s192], [^s281c], [^t-classifier] |
 | external flash eraser, SPI `0xD8`, 64 KiB | the same five | [^s281c], [^t-arch14-write] |
 | cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
-| restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
+| restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5; every safe mode image, 600 and 650 0.2, 665 0.5 and 700 2.3, with `0x03` alike | [^s97], [^s282], [^s298b], [^t-status-byte] |
 | settings store read and write, `0x13 0xB2` and `0x14 0xB3`: the version handler, the parser, the executor, the reply and the store's manager | 600 and 650 0.2; 650 0.4, 665 0.5 and 700 2.8, the same instructions with their data moved but for the gate's third range and the table picker's bounds, each build's addresses in the test. This row said 2.8's append was unread until the path was followed in it | [^s304], [^s305], [^t-arch14-write] |
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
-| update status byte, `WRITE_MISC` selector 6 | 650 0.4, 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
-| safe mode's `WRITE_MISC` selector chain: cases 1, 2, 5, 6, 7, 8, 10 and 11, where selector `0x0A` starts nothing, [installing firmware](#how-logitechs-client-installs-a-package) | the 700's 2.3 safe mode image, the chain at `0x0396C` | [^r-safe-misc] |
+| update status byte, `WRITE_MISC` selector 6 | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5; every safe mode image, 600 and 650 0.2, 665 0.5 and 700 2.3. This row named the 2.3 safe mode image alone until the others were read | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
+| safe mode's `WRITE_MISC` selector chain: cases 1, 2, 5, 6, 7, 8, 10 and 11, where selector `0x0A` starts nothing, [installing firmware](#how-logitechs-client-installs-a-package) | the 700's 2.3 safe mode image, the chain at `0x0396C`; 600 and 650 0.2 at `0x02860`, 665 0.5 at `0x038CE` | [^r-safe-misc], [^t-status-byte] |
 | the restart command, `WRITE_MISC` selector `0x0A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF4` queued, [usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration) | 600 and 650 0.2 and 700 2.5 at `0x0C3AC`, 650 0.4, 665 0.5 and 700 2.8 at `0x0C448` | [^s97], [^r-restart-arm] |
 | the learn session, [usb.md](usb.md#learning-a-code): the capture from `0x09010` to `0x094A4`, `0x70`'s handler at `0x0C21C`, the state 5 chain at `0x0C538`, the stop's executor at `0x0CA62`, the session's loop at `0x150EC` and the report arm at `0x154DC` | 600 and 650 0.2, byte for byte; 650 0.4, 665 0.5, 700 2.5 and 2.8, the same instructions with their data moved, at the addresses of [usb.md](usb.md#the-same-session-on-every-build-read) | [^t-learn] |
 | `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
@@ -181,14 +181,78 @@ cannot be used.
   can come from the configuration there only with that bit set[^s354]. A Harmony 650 ran a configuration
   that was the status screen library, moved, on those markers alone[^s354b].
 
+The safe mode images read are 0.2 on the Harmony 600 and 650, 24320 bytes, 0.5 on the Harmony 665, 26688
+bytes, and 2.3 on the Harmony 700, 29888 bytes, each verifying by its own header checksum. Everything below
+holds on all four, at each image's own addresses[^t-status-byte].
+
+### What runs at power on
+
+**At every power on the bootloader starts safe mode, and safe mode starts the application.** The bootloader
+never starts the application itself and never looks at the update status byte; whether to install and
+whether to stay are safe mode's decisions[^r-boot-start][^t-status-byte]. In order:
+
+1. **The bootloader scans the keypad**, twice, keeping the second. With "0" held, scan code `0x14`, it stays,
+   as [the flash programmer](../../usb-protocol/bootloader.md#the-protocol). With Play held, `0x2C`, it enters
+   safe mode without checking it. With neither, it enters safe mode where the safe mode image's two bytes
+   `48 47` stand at `+0x1008`, and stays a programmer where they do not[^r-boot-start].
+2. **Safe mode clears the update status byte unless the start came from the processor's `RESET`
+   instruction**, which it tells by `RCON` bit 4. So a restart over USB keeps a pending install and taking the
+   batteries out forgets it[^t-status-byte].
+3. **With the status byte at 2 or 6 it installs** the application staged at external `0x000000`, 4 counting
+   as 2 and 7 as 6, then stores 0, [installing firmware](#installing-firmware)[^t-status-byte].
+4. **It scans the keypad again.** With OK held, `0x33`, Play, `0x2C`, or the key of scan code `0x06` it
+   stays. Otherwise it checks the application's own header checksum at `0x9000` and jumps into it at
+   `0x900A`, the only way out of safe mode into the application; an application that fails the check leaves it
+   in safe mode, with a screen of its own drawn[^t-status-byte].
+5. **Staying, it serves USB** until a host asks for a restart, the escape's `0x02` or `0x03`, and then executes
+   `RESET`, so the start runs again from step 1 with the status byte kept[^t-status-byte].
+
+**Holding "0", OK and the key of scan code `0x06` together restarts the remote**, tested before every scan
+by the bootloader and by the application, so with those three held it never gets past the
+bootloader[^r-boot-start][^s13]. Which key gives `0x06` is not known,
+[the Harmony 600's keys](../../remotes/harmony-600/keys.md)[^unchecked].
+
+### Entering and leaving it by hand
+
+**So safe mode is entered by holding Play or OK while the batteries go in**, and holding "0" keeps the
+bootloader instead. It is left by taking the batteries out and putting them back with no key held, as long as
+the application verifies; a host leaves it by the escape's restart, or by setting the update status byte to 2
+first, which installs the staged copy on the way[^t-status-byte][^r-boot-start]. **None of this has been tried
+on a remote**[^unchecked]. The key names are the scan codes measured on the Harmony 600, which the 650's and
+700's drawings take unchanged and whose columns were pressed on a Harmony 665,
+[the Harmony 600's keys](../../remotes/harmony-600/keys.md); the bootloader's scan and every safe mode image's
+and application's scan read are one routine, the same 210 instructions with only their addresses
+moved[^r-keys-arch14].
+
+### What safe mode answers on USB
+
+**The application's framing, six of its seven commands and the escape**: version `0x10`, write flash `0x30`,
+read flash `0x50`, erase `0xD0`, write misc `0xA0` and read misc `0xB0`. There is no `0x70`. The escape's
+`0x01` clears the command state and `0x02` and `0x03` restart[^r-safe-usb][^t-status-byte].
+
+* **Write misc** takes selectors 1, 2, 5, 6, 7, 8, `0x0A` and `0x0B`: 6 stores the update status byte, 7
+  writes a byte of data memory, 2 clears two flag bits and sets a byte, what for is not read, and `0x0A`
+  starts nothing[^r-safe-usb][^r-safe-misc][^t-status-byte].
+* **Read misc** takes `0x0C`, 7, a byte of data memory, 6, the update status byte, and 1, which answers
+  zero[^r-safe-usb].
+* **Flash addresses go through a classifier of its own**: an address below `0x200000` is external flash, so
+  the configuration at `0x030000` is read, erased and written with the commands a running remote takes, and
+  an address on internal page `0xFE` or `0xFF` up to `+0xFFC0` is the processor's flash. By the image an erase
+  there erases a row of the processor's flash with no floor, the bootloader's included; whether the processor
+  protects any of it is not checked, and a write there is not read[^r-safe-usb][^unchecked].
+
+**A Harmony 700 in safe mode took a configuration written by Logitech's software**, which is that route
+measured once[^s295].
+
 ## Installing firmware
 
 Nothing here writes the processor's flash. Two routes exist and both make the **remote** install:
 
 1. **Reinstall what is staged**: set the update status byte to 2 and restart, and safe mode copies the
    application staged at external `0x000000`. Read on the 700's 2.3 safe mode image and run on a
-   700[^s295b][^s295]; the 600's and 650's 0.2 safe mode images carry part of the routine, at `0x01A8C`,
-   and are otherwise unread[^s295b].
+   700[^s295b][^s295], and read on the 600's and 650's 0.2 and the 665's 0.5 safe mode images, which
+   install the same way[^t-status-byte]. This said the 0.2 images carried part of the routine and were
+   otherwise unread<!--superseded--> until they were read whole.
 2. **Stage an image first**: Logitech's own unmodified image written into external `0x000000` to
    `0x020000`[^d18]; run on a 700, taking it from 2.5 to 2.8[^s297].
 
@@ -245,8 +309,11 @@ restart lets safe mode install.
 **The client runs the same template on a remote in safe mode as on one running its application.** On the
 Harmony 700's 2.3 safe mode image `WRITE_MISC`'s selector chain gives `0x0A` an arm that does nothing but what
 every arm does, so the template's start upgrade request starts no entry there; `0x06` is the status byte and
-`0x07` writes a byte of data memory, as in the application[^r-safe-misc]. What answer that arm sends, and the
-safe mode image's escape, are not read[^unchecked].
+`0x07` writes a byte of data memory, as in the application[^r-safe-misc]. The 600's and 650's 0.2 and the
+665's 0.5 safe mode images have the same chain, and in all four the escape's `0x01` clears the command state
+and is not a restart, [what safe mode answers](#what-safe-mode-answers-on-usb)[^t-status-byte]. What answer the
+`0x0A` arm sends is not read[^unchecked]. This said the safe mode image's escape was not read<!--superseded-->
+until it was.
 
 ## Saving the firmware as a file
 
@@ -272,16 +339,18 @@ application, so a saved copy is checked whole the same way before it is kept as 
   and 650's 0.2 builds differ is read: one program, its code moved and its model number its own[^s392].
   This listed "Why builds of the same version differ between the 600 and 650"<!--superseded--> as not
   checked until then.
-* The 600's and 650's safe mode handling of the status byte, end to end[^unchecked].
-* Safe mode entry by keys on any remote of this architecture: the bootloader compares two key codes,
-  `0x14` and `0x2C`[^s87], which is a reading and has not been tried[^unchecked].
+* Safe mode entry by keys on any remote of this architecture: Play or OK held at power on, read in the
+  bootloader and the safe mode images, [above](#entering-and-leaving-it-by-hand), and never
+  tried[^unchecked]. This listed the 600's and 650's safe mode handling of the status byte<!--superseded-->, and
+  the 600's, 650's and 665's safe mode selector chain and escape, as not checked until all four images were
+  read.
+* Which key gives scan code `0x06`, and whether the processor protects its own flash from a safe mode
+  erase[^unchecked].
 * The 0.4 package's validator and clock routines[^unchecked].
 * Logitech's firmware template sent to a remote: no install of a package by Logitech's client has been
   observed, so the order of regions and requests above is the client's and the template's, and what the
   remote answers to the escape's `0x01` and the start upgrade request in safe mode, or does with a region 3
   written while its application runs, is not measured[^unchecked].
-* The safe mode images of the Harmony 600, 650 and 665 for `WRITE_MISC`'s selector chain and the
-  escape[^unchecked].
 
 ## The USB stack inside the firmware
 
@@ -451,3 +520,6 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^r-client-skin-only]: Stated by Logitech, in their client. MyHarmony's driver: the rom manager, which for a firmware package of this kind refuses one whose `Data.xml` skin list lacks the unit's skin and otherwise builds one script per order element from the named template; the package reader, which takes from `Data.xml` the skins and, per order element, its name, region, version and restart flag; the upgrade file reader, which takes the data and nothing else from region 2, its `INTENDED` and `NOTINTENDED` accessors having no caller; the dependency manager, which stores the region's version and never uses it; the remote description, which compares a template's model id with the unit's, and its flash id and flash maker only where the template states them; and skin 66's firmware upgrade template, which states model 66 and architecture 14, no flash part, and the six region addresses.
 [^r-client-remotes-f]: Stated by Logitech, in their client. MyHarmony's driver configuration resource, its list of remotes, whose entry of model 66 names skins 66, 69, 71, 72, 73, 74 and 75 and gives them one set of templates, the firmware upgrade template among them; the unit's model id is looked up from its skin in that list, and the template manager gives a unit the templates of its model.
 [^r-safe-misc]: Read in the firmware. The Harmony 700's 2.3 safe mode image, in internal page `0xFE`: `WRITE_MISC`'s parse at `0x0392A` reads five bytes into `0xD09`, `0xD0B`, `0xD0A`, `0xD0D` and `0xD0C`, and the chain on `0xD09` from `0x0396C` sends `0x0B` to `0x039FE`, `0x0A` to `0x039F6`, `0x08` to `0x039EE`, `0x05` to `0x039DE`, `0x07` to `0x039CA`, which writes `0xD0D` to the data address `0xD0B:0xD0A` through `FSR0`, `0x06` to `0x039B6` and `0x02` to `0x0399A`, and `0x01` to `0x03992`; the arms at `0x039F6`, `0x039FE` and `0x039EE` set `0xD02` to 1 and branch out, which every arm does.
+[^r-boot-start]: Read in the firmware. The bootloader in internal page `0xFE` read off a Harmony 600, 650, 665 and 700, the same bytes below `+0x054A` but for the reset vector's target and the version byte at `+0x0017`, which equals the safe mode image's version on each, `0x02`, `0x02`, `0x05` and `0x23`; the 665's differs from the 600's in that byte alone. The reset vector reaches a loop calling `+0x0700` on every page, which scans the keypad through `+0x0360` twice, sends `0x14` to a status of 6 and the USB service loop from `+0x075E`, `0x2C` to `GOTO 0x100A` at `+0x0744`, and otherwise reads `+0x1008` by `TBLRD` in `+0x0782`, entering `0x100A` from `+0x074E` on `48 47` and the service loop with a status of 9 otherwise. The only transfers out of the 4 KiB are those two, command `0xFF`'s `GOTO 0x100A` at `+0x026A` and the interrupt vectors' `GOTO 0x9400` and `0x9800`; nothing reads data `0x100`, and the one `RCON` routine, at `+0x0EF8`, has no caller. Before each scan `+0x0378` drives `PORTE` bit 1, `PORTE` bit 4 and `PORTD` bit 2 low in turn, reads `PORTB` bits 5, 7 and 6, and executes `RESET` at `+0x038C` when all three read low.
+[^r-keys-arch14]: Read in the firmware. The scan at `+0x02FE` to `+0x050A` of each bootloader drives lines 0 to 6 on `PORTE` bits 0 to 6, 7 to 9 on `PORTA` bits 3 to 5 and 10 to 13 on `PORTD` bits 0 to 3, reads a low `PORTB` bit 4 to 7 as return 1 to 4, and gives `4 * line + return`; so `0x14` is line 4 and return 4, `0x2C` line 10 and return 4, `0x33` line 12 and return 3, `0x06` line 1 and return 2. With addresses set aside its 210 instructions are those of the scan in every safe mode image, `0x6114` on the 600 and 650, `0x6A8E` on the 665 and `0x74CE` on the 700, and in the applications, `0x17792` on the 600's and 650's 0.2, `0x18ECE` on the 650's 0.4, `0x1929C` on the 665's 0.5 and `0x190F6` on the 700's 2.8, where the 0.2 application's three key test is at `0x177AA` and its `RESET` at `0x177BE`.
+[^r-safe-usb]: Read in the firmware. The safe mode images in internal page `0xFE` read off a Harmony 600, 650, 665 and 700: the command chain at `0x26E6` on the 600 and 650, `0x3754` on the 665 and `0x37F6` on the 700 takes `0x10`, `0x30`, `0x50`, `0xD0`, `0xA0` and `0xB0`, the escape's chain after it takes 1, 2 and 3, and no case is `0x70`; the read misc chain at `0x2D72`, `0x3DE6` and `0x3E82` takes `0x0C`, 7, 6 and 1. The flash classifier at `0x1C80`, `0x2CEE` and `0x2D90`, called by erase, write and read, admits a high byte below `0x20` as external flash and `0xFE` or `0xFF` with an offset up to `0xFFC0` as internal; erase sends an internal address to a row erase, `EECON1` `0x14`, at `0x66DC` on the 600 and 650, `0x7056` on the 665 and `0x7CBA` on the 700, with no floor.

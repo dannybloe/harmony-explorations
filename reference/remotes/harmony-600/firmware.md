@@ -48,11 +48,15 @@ raised that way on this model[^s384].
 
 ## Safe mode and recovery
 
-* The bootloader, the safe mode image and how safe mode is entered are the architecture's,
-  [its firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode). Entering safe mode by
-  keys has not been tried on any unit of this architecture[^unchecked].
-* The 600's 0.2 safe mode image carries part of the reinstall routine the Harmony 700 uses, and is
-  otherwise unread, [the architecture's firmware.md](../../architectures/harmony-600-650-700/firmware.md#installing-firmware).
+* **Safe mode is entered by holding Play or OK while the batteries go in**, and left by taking them out and
+  putting them back with no key held; holding "0" instead keeps the bootloader. This is read in the 600's
+  bootloader and its 0.2 safe mode image and has not been tried[^t-status-byte][^unchecked]. How it works,
+  the bootloader, the safe mode image and what it answers on USB are the architecture's,
+  [its firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode).
+* **The configuration can be read and written in safe mode**, with the same commands as on a running remote,
+  and a host can restart it out of safe mode or ask it to install the stored copy first; read in the 0.2
+  safe mode image, which installs as the Harmony 700's does[^t-status-byte]. This said the 600's safe mode
+  image carried part of the reinstall routine and was otherwise unread<!--superseded--> until it was read whole.
 * **The 600 keeps a copy of its application** in external flash at `0x000000`, the image a reinstall would
   copy, [memory.md](memory.md). The reinstall route has been run on the Harmony 700 only[^s295b].
 
@@ -62,13 +66,15 @@ raised that way on this model[^s384].
   moved addresses, two routines nothing calls and the model number[^s392].
 * What the routine swapped near the top of each build is for: the 228 byte one drives a pulse train on
   `LATG` bit 0 and has no direct caller[^s392].
-* What the 600's safe mode does with an update status byte of 2, end to end[^unchecked].
-* Safe mode entry on a 600, by keys or otherwise[^unchecked].
+* Safe mode entry on a 600, by keys or otherwise, tried on a unit[^unchecked]. This listed what the 600's safe
+  mode does with an update status byte of 2<!--superseded--> as not checked until the image was read.
+* A reinstall of the stored copy run on a 600[^unchecked].
 
 [^s23]: Measured on a unit. [Section 23](../../../docs/findings.md#s23)
 [^x-forum]: Stated by a third party. [The comparison table of harmony-remote-forum.de](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^x-versiondb]: Stated by Logitech. [MyHarmony's firmware version list](https://files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml)
 [^unchecked]: Not checked.
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
 [^s295]: Stated by Logitech, by their service. [Section 295](../../../docs/findings.md#s295)
 [^s281]: Read in the firmware. [Section 281](../../../docs/findings.md#s281)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
