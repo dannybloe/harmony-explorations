@@ -40,6 +40,7 @@ Activities", page 9[^x-manual]. The 700 plays no click: its architecture has no 
 | a Harmony Desktop sync with the remote in safe mode rewrote the configuration and wrote no application into the processor | [^s295] |
 | **asked to install, the 700 installs its own firmware**: with the update status byte set to 2 and a restart, the safe mode image copies the application staged in external flash and runs it; [firmware.md](firmware.md) | [^s295], [^s297] |
 | after a power on, the application clears the update status byte; after the escape's own restart it leaves it | [^s298] |
+| **an install leaves the configuration and changes the application**: the screen shows "Upgrading" and then "Upgrade successful", the remote comes back reporting the version installed, the firmware read out of the processor is that image byte for byte, and the configuration it held before is still there and runs | [^t-install-700] |
 
 ## The Off screen
 
@@ -89,3 +90,4 @@ said whether the 700 wakes when picked up was not checked<!--superseded--> until
 [^s386b]: Measured in configurations. [Section 386](../../../docs/findings.md#s386)
 [^unchecked]: Not checked.
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
+[^t-install-700]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-700-runs.test.ts)

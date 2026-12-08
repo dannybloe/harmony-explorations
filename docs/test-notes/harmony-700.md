@@ -363,3 +363,25 @@ Play held while the batteries went in put the unit into safe mode, and a restart
 to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
 650, 665 and 700. OK held while the batteries went in, tried by hand after it on 8 December 2026, did the same on all four.
 
+
+## Firmware installed from a file, 8 December 2026
+
+The unit was taken from 2.8 to Logitech's 2.5 and back, so the install is shown by the version moving and by the
+firmware read out of the processor, rather than by a version it already ran.
+
+* **2.8 to 2.5**, by the bench's `packages/usb/bin/reinstall-firmware.ts` with the raw 2.5 image cut from the lab's
+  firmware file and, as its backup, the staging region read just before. The 2.5 was staged and read back identical,
+  the status byte set and the restart sent; the screen showed "Upgrading" and then "Upgrade successful", and the
+  remote came back reporting 2.5 in its application.
+* **2.5 to 2.8**, by `install-firmware.ts --file harmony-700-2.8-ae341df2.zip --commit`, `installFirmware`: the
+  staging region read twice and kept in the lab before the erase, holding the 2.5 the first leg installed; the 2.8
+  staged and read back identical; the screen showed "Upgrading", "Upgrade successful" and "USB Connected". The remote
+  came back reporting 2.8, and **the firmware read back out of the processor was 2.8, 76672 bytes, the image
+  installed byte for byte**, outcome `installed`.
+* **The configuration after**, decision 18: a dry run through the record found the remote holding its configuration
+  as the record says, the install having left it alone, and 10 bytes of the stamp differing in two blocks; the
+  commit wrote those two blocks, read them back and restarted the remote, `written`.
+
+**The unit holds 2.8 and document B's build, its record current**, as before the run. The 2.5 image is in the
+staging region no longer: it holds the 2.8. Held by `packages/bench/test/harmony-600-650-700/install-700-runs.test.ts`;
+the journals and the kept staging region are in the lab's `work/h700-install-run/`.

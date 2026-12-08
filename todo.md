@@ -367,7 +367,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [x] 12.7.2 Logitech's package read in the library: a `.hfw` to its application image, checked whole by its own checksum and against the remote it names, `Data.xml`'s account fields never kept
   - [x] 12.7.3 `installFirmware` on `@freeharmony-sdk/remote/write` for the bench's Harmony 600, 650 and 700, from Logitech's package (the image route not built): the staging region read twice and handed to the caller before any erase, staged, installed, the remote waited for and its version read; and a remote in safe mode brought back from the image it holds staged (R71); a dry run unless told to commit, a journal required, the rails as they are
   - [x] 12.7.4 `installFirmware` takes the zip instead of Logitech's package, on the 600, 650, 665 and 700
-  - [ ] 12.7.5 A bench run on the 700
+  - [x] 12.7.5 A bench run on the 700: 2.8 to 2.5 by the bench script, back to 2.8 by `installFirmware` with the processor read back byte for byte, the configuration written after
   - [ ] 12.7.6 The One, 300, 350 and Touch, once 12.6 says how
     - [ ] 12.7.6.1 The One, decision 62: the rail admits the stored copy's place, `0x3D0000` to `0x3F0000`, and the status byte at 2 alone; `installFirmware` and `readStoredFirmware` name it
     - [ ] 12.7.6.2 The One on the bench: the spare's own 3.4 put back through it

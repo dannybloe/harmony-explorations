@@ -1528,6 +1528,12 @@ export const PROOFS: readonly Proof[] = [
   },
   {
     requirement: 70, models: ["harmony-700"],
+    test: "packages/bench/test/harmony-600-650-700/install-700-runs.test.ts",
+    title: "the second leg installed the 2.8 file and read it back out of the processor byte for byte",
+    bench: ["docs/test-notes/harmony-700.md#firmware-installed-from-a-file-8-december-2026"],
+  },
+  {
+    requirement: 70, models: ["harmony-700"],
     test: "packages/usb/test/write/firmware.test.ts",
     title: "after staging and installing 2.8, the application is the 2.8 image and nothing else in internal flash or the staging region changed",
     bench: ["docs/test-notes/harmony-700.md#arrival-and-repair"],
