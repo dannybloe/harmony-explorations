@@ -66,9 +66,10 @@ The scan is `4 * line + return` over fourteen drive lines and four return lines,
 the application scan with too, so the key names are the scan codes measured on the Harmony 600's
 keypad[^r-boot-arch14]. Holding "0", OK and the key of scan code `0x06` together makes it execute `RESET`
 before each scan[^r-boot-arch14]. **Holding Play put a Harmony 600, 650, 665 and 700 each into safe mode, and a
-restart with no key held brought each back**[^r-safe-mode-play]; holding "0" or OK has not been tried, nor
-anything by keys on the other architecture[^unchecked]. This said nothing by keys had been tried on
-either<!--superseded--> until Play was. This said the bootloader compares `0x14` and `0x2C`<!--superseded-->[^s87] without
+restart with no key held brought each back, and OK held did the same**[^r-safe-mode-play]; on the Harmony One,
+Off, Play and OK held each put it into safe mode[^s190][^r-one-safe-keys]. Holding "0" has been tried on
+neither[^unchecked]. This said nothing by keys had been tried on either<!--superseded--> until Play was, and OK
+and the Harmony One's keys untried<!--superseded--> until they were. This said the bootloader compares `0x14` and `0x2C`<!--superseded-->[^s87] without
 saying what either does until the power on path was read.
 
 ## How a host recognises it
@@ -229,5 +230,7 @@ holding one at power on keeps the bootloader is not checked.[^t-885-keys-u][^t-8
 [^t-885-keys-u]: Measured on a unit. [The test](../../tests/harmony_880_885/test_harmony_885_keys.py)
 [^t-885-boot-client]: Stated by Logitech, in their client. [The test](../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.
+[^s190]: Measured on a unit. [Section 190](../../docs/findings.md#s190)
+[^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK, and a restart with no key held brought it back to its application.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.
 [^r-one-boot-keys]: Read in the firmware. The Harmony One's 3.4 bootloader, internal page `0xFE` `+0x0000`: the first scan at `0x0046`, where code `0x19` only adds a delay; the decoder check at `0x006E` through `0x00D8`; the second scan at `0x0078`, `0x0E` keeping the programmer and `0x1E` reaching `GOTO 0x100A` at `0x009E`; the scan at `0x08D8`, with the same literals and register operations as safe mode's at `0xA558` and the application's at `0x2BD5C`, whose code the application raises as a key code at `0x2BF34`; the restart test at `0x0890`, `RESET` at `0x08D4`, with no call or jump to it. Safe mode stays for `0x1E` at `0x6400`.

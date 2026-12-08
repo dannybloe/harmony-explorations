@@ -219,6 +219,9 @@ observation is argued.
 * **The screen light raised to 60 seconds** stayed lit about 60 seconds on the spare, section 400.
 * **Safe mode by holding Off while inserting the battery** was entered on a bench unit, announced in about
   five seconds, section 190.
+* **Safe mode by holding Play, and by holding OK**, while inserting the battery, tried by hand on 8 December 2026 on
+  a bench unit, which of the two not recorded: each entered safe mode, and a restart with no key held brought the
+  application back, as on the Harmony 600 family.
 
 ### Reads on the spare that the reference states without the unit
 

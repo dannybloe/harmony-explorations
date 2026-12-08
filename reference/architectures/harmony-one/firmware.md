@@ -101,13 +101,13 @@ configuration[^r-one-boot-keys].
 | safe mode, first | keeps the status byte only after a restart by the `RESET` instruction and clears it after any other, a power on among them, as the Harmony 600, 650 and 700's safe mode does | [^r-one-safe-start] |
 | a status byte of 2 or 6 | installs, [below](#installing-an-application), then clears it | [^r-one-safe-install] |
 | the programmable logic | compares the decoder's identity byte at external `0x020024` with the version byte of the logic's image at internal `0x010007`, and tests that the logic echoes two values written to it; where it does not, safe mode stays | [^r-one-safe-start] |
-| a key held | codes `0x25`, `0x1C` and `0x1E`: safe mode stays. `0x1C` is OK and `0x1E` Play; `0x25` is on no key the table names, and Off is the one key measured to enter safe mode, so `0x25` is inferred to be Off | [^r-one-safe-start], [^s190] |
+| a key held | codes `0x25`, `0x1C` and `0x1E`: safe mode stays. `0x1C` is OK and `0x1E` Play, both measured to enter safe mode; `0x25` is on no key the table names, and Off is the third key measured to, so `0x25` is inferred to be Off | [^r-one-safe-start], [^s190], [^r-one-safe-keys] |
 | otherwise | checks the application at external `0x020000` against the checksum in its header, seeds `0x21` and `0x43`, and runs it at `0x02000A` when it matches; when it does not, safe mode stays | [^r-one-safe-start] |
 
 **Safe mode is left by software or by a start with no key held.** Staying, it serves USB until a host sends
 the escape with sub command 2 or 3, and then restarts the processor with `RESET`, which runs the bootloader and
 safe mode again with the status byte kept. A battery pull with no key held does the same with the status byte
-cleared, which is the power cycle that was measured to boot normally[^r-one-safe-start][^s190].
+cleared, which is the power cycle that was measured to boot normally[^r-one-safe-start][^s190][^r-one-safe-keys].
 
 **In safe mode the configuration can be read and written, and the restart a configuration write ends with
 runs**: its `READ_FLASH`, `WRITE_FLASH` and `ERASE_FLASH` reach the external flash through its own copy of the
@@ -321,6 +321,7 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^s88]: Measured on a unit. [Section 88](../../../docs/findings.md#s88)
 [^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
+[^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK, and a restart with no key held brought it back to its application.
 [^s192]: Read in the firmware. [Section 192](../../../docs/findings.md#s192)
 [^s243]: Read in the firmware. [Section 243](../../../docs/findings.md#s243)
 [^s408]: Read in the firmware. [Section 408](../../../docs/findings.md#s408)

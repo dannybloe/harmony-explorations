@@ -90,10 +90,10 @@ limit on what an install copies is the architecture's,
   said "The 2.8 build's clock and validator routines"<!--superseded--> were not checked until those
   sections.
 * Whether the 2.8 build queues the welcome tour's start, which the Off screen's mark waits for[^s386].
-* Entering safe mode on a 700 with OK held at power on, by the bootloader and the 2.3 safe mode image,
-  [the architecture's safe mode](../../architectures/harmony-600-650-700/firmware.md#entering-and-leaving-it-by-hand),
-  untried on this model; Play in and a restart with no key held out were tried and did what the image
-  says[^t-status-byte][^r-safe-mode-play][^unchecked]. This listed Play as untried<!--superseded--> until then.
+* This listed entering safe mode on a 700 with OK held<!--superseded--> as untried until Play and OK in and a
+  restart with no key held out were tried and did what the image says,
+  [the architecture's safe mode](../../architectures/harmony-600-650-700/firmware.md#entering-and-leaving-it-by-hand)[^t-status-byte][^r-safe-mode-play].
+  This listed Play as untried<!--superseded--> until then.
 * Why a 2.5 application can lose a page of program memory, as on the 700 that arrived in safe
   mode[^s295].
 
@@ -122,6 +122,5 @@ limit on what an install copies is the architecture's,
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
 [^s297b]: Stated by Logitech, in their client. [Section 297](../../../docs/findings.md#s297)
-[^unchecked]: Not checked.
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.

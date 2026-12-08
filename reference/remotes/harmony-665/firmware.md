@@ -60,8 +60,8 @@ there.[^t-transition-walk]
 
 ## Not checked
 
-* Entering safe mode with OK held at power on, on a unit; Play in and a restart with no key held out were tried
-  on a 665 and did what the image says[^r-safe-mode-play]. This listed Play as untried<!--superseded--> until
+* This listed entering safe mode with OK held<!--superseded--> until Play and OK in and a restart with no key
+  held out were tried and did what the image says[^r-safe-mode-play]. This listed Play as untried<!--superseded--> until
   then, and the bootloader
   and what the safe mode image does with the status byte<!--superseded--> until both were read.[^unchecked]
 * The 665 keeps no stored copy of its application in external flash, so a reinstall would need an image staged
@@ -80,4 +80,4 @@ there.[^t-transition-walk]
 [^r-against-04]: Read in the firmware. The 0.5 application and the Harmony 650's 0.4 package decoded from `0x9010` to their ends and aligned as sequences of instructions, each with its call target, its `MOVFF` addresses and its banked register set aside: 97.2 percent of the two sequences match. The cache drop, the restart, the status byte's arm and the light levels' fallback sit at the same addresses in both, while the routines the drop's erase and the status byte's arm call, the settings store's lookup and write and the status byte's store and start up routine, sit `0x216` and `0x1B0` bytes higher in 0.5; the section seeker and the header seek, at `0x10B72` and `0x10B5A` in 0.4, are at `0x18D1C` and `0x18D04` in 0.5. The larger differing runs start around `0xD892`, `0x108CA`, `0x18A74` and `0x19FCE` in 0.4.
 [^unchecked]: Not checked.
 [^r-boot-665]: Read in the firmware. The internal page `0xFE` read off a Harmony 665 and a Harmony 600, compared byte for byte from `+0x0000` to `+0x1000`: they differ at `+0x0017` alone, the bootloader's version byte, which on each equals the version of the safe mode image above it.
-[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; holding OK was not tried.
+[^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on the platform's remotes.

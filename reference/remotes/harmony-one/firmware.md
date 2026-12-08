@@ -18,9 +18,10 @@ Whether Logitech's software update service serves this model is not checked[^unc
 
 ## Safe mode and recovery
 
-* **Entered by holding Off while the battery goes in**, announced in about five seconds[^s190]. By the
-  firmware Play and OK held do the same, and "0" held keeps the bootloader instead; neither has been
-  tried[^r-one-start-keys]. What safe mode then does, and what the bootloader does before it, is
+* **Entered by holding Off, Play or OK while the battery goes in**, Off announced in about five
+  seconds[^s190], and Play and OK tried after it, each left again by a restart with no key held, as the
+  firmware says[^r-one-safe-keys][^r-one-start-keys]; "0" held keeps the bootloader instead, by the firmware
+  and not tried. This said Play and OK were not tried<!--superseded--> until they were. What safe mode then does, and what the bootloader does before it, is
   [the platform's](../../architectures/harmony-one/firmware.md#what-runs-at-a-start).
 * Safe mode does not stick: a plain power cycle boots normally again[^s190]. A host leaves it with the
   restart a configuration write ends with, and in it the configuration can be read and written, by the
@@ -37,5 +38,6 @@ Whether Logitech's software update service serves this model is not checked[^unc
 [^s3]: Read in the firmware. [Section 3](../../../docs/findings.md#s3)
 [^s88]: Measured on a unit. [Section 88](../../../docs/findings.md#s88)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
+[^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK, and a restart with no key held brought it back to its application, as on the Harmony 600, 650, 665 and 700.
 [^unchecked]: Not checked.
 [^r-one-start-keys]: Read in the firmware. The Harmony One's 3.4 bootloader and safe mode, internal page `0xFE`: the bootloader keeps itself for code `0x0E` and runs safe mode for `0x1E` at `0x0078`; safe mode stays for `0x25`, `0x1C` and `0x1E` at `0x6400`, and restarts on the escape's 2 or 3 at `0x6742`. The codes are "0", Play and OK by the model's key page, and `0x25` is on no key it names.

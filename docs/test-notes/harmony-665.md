@@ -457,5 +457,5 @@ lab's `h665_battery_dry_run_journal`, held by `packages/bench/test/harmony-600-6
 
 Play held while the batteries went in put the unit into safe mode, and a restart with no key held brought it back
 to its application, tried by hand on 8 December 2026 on all four bench units of this platform, the Harmony 600,
-650, 665 and 700. OK held was not tried.
+650, 665 and 700. OK held while the batteries went in, tried by hand after it on 8 December 2026, did the same on this platform's units, by the report at the bench.
 

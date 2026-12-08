@@ -79,7 +79,8 @@ Generated from `packages/silhouettes/src/models/one.ts` by `make remote-referenc
   a sequence and an activity's key bound to a device outside the activity were not part of that[^unchecked].
 * **Off held while the battery goes in enters safe mode**, announced in about five seconds[^s190];
   [firmware.md](firmware.md). **So Off is inferred to be scan code 37**, `0x25`: safe mode stays at power
-  on for three codes only, 37, 28 and 30, and 28 is OK and 30 Play in the table above[^r-one-off-code]. The
+  on for three codes only, 37, 28 and 30, and 28 is OK and 30 Play in the table above, both measured to enter it
+  too[^r-one-off-code][^r-one-safe-keys]. The
   inference rests on the measurement and the reading together; no key press was decoded to 37, and the
   table above leaves Off without a code for that reason.
 
@@ -162,6 +163,7 @@ on the screen is [display.md](display.md#where-a-touch-lands-the-hit-map).
 [^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-one-key-choices]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-key-choices-runs.test.ts)
 [^s190]: Measured on a unit. [Section 190](../../../docs/findings.md#s190)
+[^r-one-safe-keys]: Measured on a unit. Play held while the battery went in put a Harmony One into safe mode, and so did OK.
 [^s275]: Measured in configurations. [Section 275](../../../docs/findings.md#s275)
 [^s401]: Measured in configurations. [Section 401](../../../docs/findings.md#s401)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)

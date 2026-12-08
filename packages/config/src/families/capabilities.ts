@@ -227,8 +227,8 @@ function familyOfBenchModel(model: BenchModel): AnyFamily | undefined {
 function familyProperties(family: AnyFamily | undefined): Partial<ModelProperties> {
   if (family === ONE) {
     return {
-      // Off measured to enter it on a unit, its code inferred from the one code the key table leaves unnamed; Play and
-      // OK read in the bootloader and safe mode of 3.4 and not tried. The stored copy at 0x3D0000 stays after an
+      // Off, Play and OK each measured to enter it on a unit, Off's code inferred from the one code the key table leaves
+      // unnamed; read in the bootloader and safe mode of 3.4. The stored copy at 0x3D0000 stays after an
       // install, which copies it to the application's place, and its header states its version.
       repairMode: {
         enteredByHolding: [
@@ -249,9 +249,9 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
   if (family === FOUR_SLOT) {
     return {
       activityKeys: Object.keys(ACTIVITY_KEYS),
-      // Read in the bootloader and in every safe mode image of the four models, and Play tried on a remote of each. OK
-      // is the firmware's word alone, and so is the key of scan code 0x06, which stays out since nobody knows which
-      // key gives it.
+      // Read in the bootloader and in every safe mode image of the four models, Play tried on a remote of each and OK on
+      // the platform's remotes. The key of scan code 0x06 is the firmware's word alone, and stays out since nobody knows
+      // which key gives it.
       repairMode: {
         enteredByHolding: [
           { name: 'Play', key: 'Play' },
