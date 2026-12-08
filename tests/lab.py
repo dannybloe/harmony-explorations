@@ -2182,6 +2182,7 @@ IMAGES = {
     # Then the 0.4 dumped off it and the repair from its staged copy.
     'h650_dump_04': 'work/h650-install-run/dump-04.bin',
     'h650_repair_journal': 'work/h650-install-run/repair-journal.txt',
+    'h650_reset_journal': 'work/h650-install-run/reset-journal.txt',
     # A bench session of nine tests on the Harmony 600, three documents each synced through the adoption record: A with
     # keys chosen, steps at a start and an end, a pass through device, a stated screen with subscreens, delays and a repeat
     # count stated and an activity switched off; B with a device and an activity removed, that activity on again and the

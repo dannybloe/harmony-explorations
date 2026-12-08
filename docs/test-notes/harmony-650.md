@@ -1299,5 +1299,23 @@ The unit went from its 0.2 to Logitech's 0.4, the version the libraries support 
   firmware read back out of the processor the image byte for byte, and a dry run of a sync through the record
   afterwards found the configuration as the record says.
 
-**The unit holds 0.4, staged and running, and the chapter 7 document's build, its record current.** Held by
-`packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`; the files are the lab's `work/h650-install-run/`.
+**The unit held 0.4, staged and running, and the chapter 7 document's build, its record current**, until the reset
+below. Held by `packages/bench/test/harmony-600-650-700/install-650-runs.test.ts`; the files are the lab's
+`work/h650-install-run/`.
+
+## A reset from safe mode, 8 December 2026
+
+`reset-remote.ts --unit h650 --firmware harmony-650-0.4-591df4b1.zip --commit`, the unit in safe mode by hand, Play
+held while the batteries went in, since 0.4's own install request is not read.
+
+* **The first run stopped with nothing sent**: the reset asked the configuration write, in a dry run, whether it would
+  go through, and the write refuses a remote in safe mode even then. `resetRemote` was changed: where a firmware is
+  given, its dry run is read first, and a remote in safe mode is held to its adoption record and the document built
+  against a pretend remote instead, its saved delays read only once it runs the application again.
+* **The second ran whole**, with the first run's document, the model's empty one: the remote held what its record
+  says; the 0.4 staged and installed, **the firmware read back out of the processor 0.4, 75392 bytes, the image byte
+  for byte**; the empty document written through the record on 0.4, six blocks, each erase measured on both sides to
+  stay inside its block; and the store read, holding no delay, so nothing was cleared. Outcome `reset`.
+
+**The unit holds 0.4, staged and running, and the empty configuration, its record current.** Held by
+`install-650-runs.test.ts`; the journal is the lab's `work/h650-install-run/reset-journal.txt`.

@@ -178,7 +178,7 @@ Not there yet: 33. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 35. Not known to be possible: 2.
+Not there yet: 34. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -241,7 +241,6 @@ Not there yet: 35. Not known to be possible: 2.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version is read and firmwareState sets it against the newest Logitech's list names, 0.4; a 650 entered safe mode with Play held while the batteries went in and left it on a restart, and no version read off a 650 in safe mode has been put through firmwareState.*
-* **R97** Reset a remote: the firmware the libraries support where the model installs one, then an empty configuration or the person's own document, then every setting the remote saved outside its configuration cleared. *resetRemote installs the 0.4 the libraries support from a firmware file, writes the configuration through the adoption record and clears every saved delay, tried on pretend remotes; it was never run on a 650.*
 
 ### Logitech's service
 

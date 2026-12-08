@@ -31,12 +31,19 @@
  *    --commit` with no file, which asks safe mode to install what it keeps staged; the staged copy read as 0.4 and
  *    verifying before, nothing staged by the host, and the read back out of the processor 0.4 byte for byte after.
  *    The configuration came through it as its record says, by a dry run of a sync after.
+ * 7. **A reset ran whole from safe mode**, R97: the unit in safe mode by hand, `reset-remote.ts --unit h650 --firmware
+ *    harmony-650-0.4-591df4b1.zip --commit`, since 0.4's own install request is not read. Before anything changed the
+ *    remote it was held to its record and the empty document built, the configuration write not being asked in safe
+ *    mode; then the 0.4 installed and read back out of the processor byte for byte, the empty document written through
+ *    the record on 0.4, six erases each measured to stay inside their block, and the store read, holding no delay. A run
+ *    before it stopped with nothing sent, since the reset asked the configuration write about a remote in safe mode,
+ *    and is the reason `resetRemote` checks such a remote by its record and a build instead.
  *
  * **What would have falsified it**: an embedded configuration that differs from the package's, a read back of another
  * version or length, an outcome other than `installed`, or a configuration run not on 0.4 or not written.
  *
  * **What this does not show**: the 0.4 build's behaviour past starting and running its configuration, which the screen
- * showed at the bench; a reset on the 650. **Which architectures**: 14, the Harmony 650 alone, one unit and one run.
+ * showed at the bench; a saved delay cleared by a reset, since the store held none. **Which architectures**: 14, the Harmony 650 alone, one unit and one run.
  *
  * **Sources checked first**: the unit's test notes, `reference/architectures/harmony-600-650-700/firmware.md` "How
  * Logitech's client installs a package", and `installFirmware`'s header.
@@ -144,5 +151,38 @@ test('a repair had safe mode put the staged 0.4 back on the Harmony 650, read ba
     assert.ok(lines.includes('after: firmware 0.4, software type 0, skin 72'));
     assert.ok(lines.includes('after: the firmware read back is 0.4, 75392 bytes, the image installed byte for byte'));
     assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: installed');
+
+  });
+
+test('a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read',
+  lab.skipUnless('h650_reset_journal'), () => {
+
+    proves(97, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026']);
+
+    const lines = linesOf('h650_reset_journal');
+    const written = 'configuration: sync: written, the remote new-configuration';
+
+    assert.match(lines[0]!, /^reset-remote: unit h650, document .*, firmware .*harmony-650-0\.4-591df4b1\.zip, commit$/);
+    assert.ok(lines.includes('firmware: remote: firmware 0.2, safe mode, architecture 14, skin 72'));
+    assert.ok(lines.includes('configuration: holds: the remote holds what its record says'));
+    assert.ok(lines.includes('firmware: after: the firmware read back is 0.4, 75392 bytes, the image installed byte for byte'));
+    assert.ok(lines.includes('configuration: firmware 0.4, flash id 15:1C, architecture 14, skin 72'));
+    assert.ok(lines.includes('configuration: sync: the remote on the cable is the adopted Harmony 650'));
+    assert.equal(
+      lines.filter((line) => line === 'configuration: the erase stayed inside its own block, measured on both sides').length,
+      6,
+    );
+    assert.ok(lines.includes(written));
+    assert.ok(lines.includes('saved delays: unit: the remote is h650, by its identity block'));
+    assert.ok(lines.includes('saved delays: saved: no delay; nothing to clear'));
+    assert.equal(lines.filter((line) => line.startsWith('outcome:')).at(-1), 'outcome: reset');
+
+    // The order: held to its record before the install, the install before the write, the store read after it.
+    assert.ok(
+      lines.indexOf('configuration: holds: the remote holds what its record says')
+        < lines.findIndex((line) => line.startsWith('firmware: after: the firmware read back')),
+    );
+    assert.ok(lines.findIndex((line) => line.startsWith('firmware: after: the firmware read back')) < lines.indexOf(written));
+    assert.ok(lines.indexOf(written) < lines.indexOf('saved delays: saved: no delay; nothing to clear'));
 
   });
