@@ -1227,7 +1227,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R70 Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18.
 
-* **Harmony One**, open, waiting on its family: Decision 18 lets the 3.4 the libraries support go back on a One once its install route is read, and how an application image reaches a One is not read yet.
+* **Harmony One**, open, waiting on its family: The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.
 * **Harmony 600**, open, waiting on a run on a unit: installFirmware takes the 0.2 the libraries support for a 600 from a firmware file and stages it for safe mode to install; it was never sent to a 600.
 * **Harmony 650**, open, waiting on a run on a unit: installFirmware takes the 0.4 the libraries support for a 650 from a firmware file and stages it for safe mode to install; it was never sent to a 650.
 * **Harmony 665**, open, waiting on a run on a unit: installFirmware takes the 0.5 the libraries support for a 665 from a firmware file, cut from the unit's own flash, and stages it for safe mode to install; it was never sent to a 665.
@@ -1236,15 +1236,15 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 515. `docs/decisions.md#d18`.
 * **Harmony 885**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 885. `docs/decisions.md#d18`.
 * **Harmony 785**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the 785. `docs/decisions.md#d18`.
-* **Harmony 300**, open, waiting on its family: Decision 18 lets the 1.4 the libraries support go back on a 300 once its install route is read, and how an application image reaches a 300's program memory is not read yet.
-* **Harmony 350**, open, waiting on its family: Decision 18 lets the 1.4 the libraries support go back on a 350 once its install route is read, and how an application image reaches a 350's program memory is not read yet.
+* **Harmony 300**, open, waiting on its family: The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.
+* **Harmony 350**, open, waiting on its family: The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.
 * **Harmony Touch**, open, waiting on its family and the remote itself: Decision 18 lets a firmware the libraries support go back on a Touch once its install route is read; the libraries support no Touch firmware yet, and its install route is not read.
 * **Harmony Elite**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the Elite. `docs/decisions.md#d18`.
 * **Harmony Hub**, impossible: Decision 18 lets firmware go back only on a model the libraries support a firmware for, and they support none for the hub. `docs/decisions.md#d18`.
 
 ### R71 Bring a stuck remote back.
 
-* **Harmony One**, open, waiting on its family: Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.
+* **Harmony One**, open, waiting on its family: A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.
 * **Harmony 600**, open, waiting on a run on a unit: A 600 enters safe mode by its keys and keeps its 0.2 staged, which the reinstall request has safe mode put back; the request was never sent to a 600.
 * **Harmony 650**, open, waiting on a run on a unit: A 650 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.4 the libraries support, which was never sent to a 650.
 * **Harmony 665**, open, waiting on a run on a unit: A 665 enters safe mode by its keys and keeps no application staged, so it is brought back by installing the 0.5 the libraries support, which was never sent to a 665.
@@ -1253,8 +1253,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: Nothing in the libraries brings a stuck 515 back.
 * **Harmony 885**, open, waiting on its family: Nothing in the libraries brings a stuck 885 back; its recovery has only been read in the firmware.
 * **Harmony 785**, open, waiting on its family: Nothing in the libraries brings a stuck 785 back.
-* **Harmony 300**, open, waiting on its family and the remote itself: A battery pull recovered the unit; nothing recovers a stuck 300, whose safe mode image is a different, unread build.
-* **Harmony 350**, open, waiting on its family: A failed write was recovered by writing again on the unit; recovering through safe mode is not offered.
+* **Harmony 300**, open, waiting on its family and the remote itself: A battery pull recovered the unit; its safe mode 1.2 is read and follows the 350's, keeping the configuration file readable and writable, and nothing recovers a stuck 300 through it, nor can a staged copy be read off it.
+* **Harmony 350**, open, waiting on its family: A failed write was recovered by writing again on the unit; safe mode is read, keeping the configuration file readable and writable, and recovering through it is not offered, nor can a staged copy be read off it.
 * **Harmony Touch**, proven by `packages/usb/test/touch/touchsession.test.ts`, "sends each recovery request in the provisioning read's shape with the flag, one line each"; `tests/harmony_touch/test_harmony_touch_recovery.py`, "TheCableStillReachesTheEngine.test_the_abort_cleans_the_store_before_it_reloads". Shown on a unit in `packages/remote/test/touch/touch-confighash.test.ts`, `docs/test-notes/harmony-touch.md`.
 * **Harmony Elite**, open, waiting on the remote itself: The recovery requests are refused to an Elite by its rail, and nothing else brings one back.
 * **Harmony Hub**, open, waiting on its family and the remote itself: Nothing brings a stuck hub back, and its own recovery is not read.

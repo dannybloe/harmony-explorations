@@ -359,8 +359,8 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
 - [x] 12.5 The SDK's list of known firmware, per model the version and the fingerprint; and the lab's folder of every distinct firmware as zips, filled from the dumps, the three packages and the remotes' stored copies, registered; done: `SUPPORTED_FIRMWARE`, one version per model judged by fingerprint and held to the lab's files, and nine files in `firmware/files/` from `pack-lab-firmware.ts`
 - [ ] 12.6 Per model, read in the firmware first and on the bench only what that leaves: a. a repair mode, how a person enters it and how it is left (by the person, or only by software), b. the configuration readable in it, c. the reset possible in it, d. a stored copy of the firmware and its version readable; each answer a capability of the model and written in its reference
   - [x] 12.6.1 The 600, 650, 665 and 700: safe mode, Play or OK held while the batteries go in, left by a restart, the configuration read and written in it, the staged firmware installed and kept; `repairMode` in `capabilitiesOf`, the firmware statuses of R69 to R71 brought up to date
-  - [ ] 12.6.2 The One
-  - [ ] 12.6.3 The 300 and 350
+  - [x] 12.6.2 The One: safe mode, Off, Play or OK held, left by a restart, the configuration read and written in it, a stored copy at 0x3D0000 kept and readable, installed unchecked on status byte 2
+  - [x] 12.6.3 The 300 and 350: safe mode, Play, Power or OK held, left by a restart, the configuration file read and written in it, a staged copy installed but not readable over USB
   - [ ] 12.6.4 The Touch
 - [ ] 12.7 Install from a firmware zip, accepted by its fingerprint on the list for that model (R70)
   - [x] 12.7.1 How Logitech's client installs a package on the 600, 650 and 700, read in MyHarmony: what it compares of the package with the remote (the upgrade header's intended versions, whose flash part `0x14:0x1C` is not the bench 700's `15:1C`, and `Data.xml`), which regions it writes where, region 3 at `0x020000` included, and its exchange; landed in the architecture's `firmware.md` and `usb.md`
@@ -377,7 +377,7 @@ R69 to R71. Logitech's own unmodified firmware only, put back on every supported
   - [ ] 12.9.3 The One, 300, 350 and Touch: what each keeps outside its configuration, and their reset
 - [ ] 12.10 Repair: the remote's own stored copy put back where 12.6 says it has one, its version read first, so an application can choose repair or reset (R71)
   - [x] 12.10.1 The 600, 650, 665 and 700: `readStoredFirmware` reads the staged copy and its version, none on a 650 or 665 as they come, and `installFirmware` without a file has safe mode put it back
-  - [ ] 12.10.2 The One, 300, 350 and Touch, once 12.6 says whether they keep a copy
+  - [ ] 12.10.2 The One, 300, 350 and Touch: `readStoredFirmware` reads the One's copy; putting it back waits on 12.7.6, and the 300 and 350 keep none that can be read
 - [x] 12.11 What onboarding needs from the SDK: whether a remote's firmware is on the list, and with that whether its configuration can be written back or a known firmware has to go on first; `adoptionAnswer` gives `supportedFirmware`, `runsSupportedFirmware` and `installFirst`
 - [ ] 12.12 A user's own remote, through the adoption record: needs a decision of its own, as the adoption record was for a write and learning still does
 - [ ] 12.13 The requirements: R70 and R71 reworded, and one for the reset

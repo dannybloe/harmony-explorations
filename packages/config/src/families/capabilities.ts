@@ -35,6 +35,7 @@ import {
   type SendingRange,
 } from '../recipe/recipe.ts';
 import { SCREEN_SIZES } from '../screens/render.ts';
+import { ONE } from './harmony-one/index.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
 import { ACTIVITY_KEYS } from './harmony-600-650-700/activitykeys.ts';
 import { DEVICE_KEYS, NO_SCREEN_DEVICE_KEY_WORDS, NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
@@ -146,8 +147,9 @@ export interface ModelProperties {
    *   cache drop and the restart it sends are not read in this mode.
    * * `installsStagedFirmware`: whether it installs firmware put in the remote's staging place, which is how
    *   `installFirmware` puts firmware on.
-   * * `keepsStagedCopy`: whether the firmware staged stays there after an install, so the remote can put that copy back
-   *   on its own and the copy's version can be read off the remote. Whether a given remote holds one is the remote's.
+   * * `keepsStagedCopy`: whether the firmware staged stays there after an install and can be read off the remote, so
+   *   the remote can put that copy back on its own and an application can tell beforehand which version it would put
+   *   back; false where either is not so. Whether a given remote holds one is the remote's.
    */
   readonly repairMode?: {
     readonly enteredByHolding: readonly { readonly name: string; readonly key: string }[];
@@ -214,12 +216,34 @@ function familyOfBenchModel(model: BenchModel): AnyFamily | undefined {
 }
 
 /**
- * The properties a family states for every model it serves, beyond the model table: the 600 family's three activity
- * keys and its repair mode, the no screen family's one activity on its Watch TV key and its missing screen, and the Harmony Touch's
+ * The properties a family states for every model it serves, beyond the model table: the Harmony One's repair mode, the
+ * 600 family's three activity keys and its repair mode, the no screen family's one activity on its Watch TV key, its
+ * missing screen and its repair mode, and the Harmony Touch's
  * favourites limit and its touch screen. A family not named here states none, which leaves the fields out. Each
  * value that is a reference page's and not a constant the family builds with names the page.
  */
 function familyProperties(family: AnyFamily | undefined): Partial<ModelProperties> {
+  if (family === ONE) {
+    return {
+      // Off measured to enter it on a unit, its code inferred from the one code the key table leaves unnamed; Play and
+      // OK read in the bootloader and safe mode of 3.4 and not tried. The stored copy at 0x3D0000 stays after an
+      // install, which copies it to the application's place, and its header states its version.
+      repairMode: {
+        enteredByHolding: [
+          { name: 'Off', key: 'Off' },
+          { name: 'Play', key: 'Play' },
+          { name: 'OK', key: 'Select' },
+        ],
+        leftByRestart: true,
+        configurationReadable: true,
+        configurationWritable: true,
+        installsStagedFirmware: true,
+        keepsStagedCopy: true,
+      },
+      references: ['reference/architectures/harmony-one/firmware.md#safe-mode-the-bootloader-and-recovery'],
+    };
+  }
+
   if (family === FOUR_SLOT) {
     return {
       activityKeys: Object.keys(ACTIVITY_KEYS),
@@ -248,7 +272,24 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
       activityKeys: ['Watch TV'],
       panel: 'none',
       touch: false,
-      references: ['reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity'],
+      // Read in the bootloader and safe mode of both models and tried on neither. A staged copy's file can be written
+      // and not read, so neither whether one is held nor its version can be known off the remote.
+      repairMode: {
+        enteredByHolding: [
+          { name: 'Play', key: 'Play' },
+          { name: 'Power', key: 'Power' },
+          { name: 'OK', key: 'Select' },
+        ],
+        leftByRestart: true,
+        configurationReadable: true,
+        configurationWritable: true,
+        installsStagedFirmware: true,
+        keepsStagedCopy: false,
+      },
+      references: [
+        'reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity',
+        'reference/architectures/harmony-300-350/firmware.md#safe-mode-and-recovery',
+      ],
     };
   }
   if (family === HARMONY_TOUCH_FAMILY) {

@@ -5851,8 +5851,9 @@ interface ModelProperties {
    *   cache drop and the restart it sends are not read in this mode.
    * * `installsStagedFirmware`: whether it installs firmware put in the remote's staging place, which is how
    *   `installFirmware` puts firmware on.
-   * * `keepsStagedCopy`: whether the firmware staged stays there after an install, so the remote can put that copy back
-   *   on its own and the copy's version can be read off the remote. Whether a given remote holds one is the remote's.
+   * * `keepsStagedCopy`: whether the firmware staged stays there after an install and can be read off the remote, so
+   *   the remote can put that copy back on its own and an application can tell beforehand which version it would put
+   *   back; false where either is not so. Whether a given remote holds one is the remote's.
    */
   readonly repairMode?: {
     readonly enteredByHolding: readonly { readonly name: string; readonly key: string }[];

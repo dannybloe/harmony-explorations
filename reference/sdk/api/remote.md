@@ -852,8 +852,9 @@ async function readStoredFirmware(
 so an application knows, before it offers a repair, which version the repair would put back, and can choose a reset
 instead. Read only, the same reads as [`readFirmware`](#readfirmware) at the place [`STORED_FIRMWARE_PLACES`](#stored_firmware_places) gives. Undefined where no
 firmware header stands there; refused with [`FirmwareReadRefusal`](#firmwarereadrefusal) for a model whose stored copy is not read and for a
-header stating a length past the place, and with [`FirmwareCheckError`](#firmwarecheckerror) for a copy that does not verify, which the
-remote's repair mode would not install either.
+header stating a length past the place, and with [`FirmwareCheckError`](#firmwarecheckerror) for a copy that does not verify. A Harmony
+600, 650, 665 or 700 would not install such a copy either; a Harmony One's safe mode copies it without a check and
+would be left with an application that does not start, so a repair is offered on a copy that verifies alone.
 
 Uses [`FirmwareReader`](#firmwarereader), [`FirmwareReadOptions`](#firmwarereadoptions), [`SavedFirmware`](#savedfirmware).
 
@@ -907,10 +908,16 @@ const STORED_FIRMWARE_PLACES: Readonly<Record<number, FirmwarePlace>>
 ```
 
 **Where each architecture keeps a stored copy of firmware**, the copy its repair mode can put back on its own, by the
-architecture its version block reports: 14, the Harmony 600, 650, 665 and 700, the staging region in external flash,
-which the remote installs from and which keeps the image after the install. What it holds differs per remote: the
-Harmony 600 comes with its own 0.2 there, the Harmony 650 and 665 with nothing, and a remote firmware was installed on
-keeps that firmware, [`reference/architectures/harmony-600-650-700/firmware.md`](../../architectures/harmony-600-650-700/firmware.md), "Installing firmware". The Harmony
-One's application sits in external flash itself and no stored copy of it is read.
+architecture its version block reports:
+
+* 12, the Harmony One: external flash from `0x3D0000`, the 128 KiB its safe mode copies to `0x020000` on an install,
+  and where Logitech's client writes a new application, [`reference/architectures/harmony-one/firmware.md`](../../architectures/harmony-one/firmware.md),
+  "Installing an application";
+* 14, the Harmony 600, 650, 665 and 700: the staging region in external flash, which the remote installs from and
+  which keeps the image after the install. What it holds differs per remote: the Harmony 600 comes with its own 0.2
+  there, the Harmony 650 and 665 with nothing, and a remote firmware was installed on keeps that firmware,
+  [`reference/architectures/harmony-600-650-700/firmware.md`](../../architectures/harmony-600-650-700/firmware.md), "Installing firmware".
+
+The Harmony 300 and 350 can hold a staged copy too, which no read over USB reaches.
 
 Uses [`FirmwarePlace`](#firmwareplace).

@@ -29,7 +29,10 @@ const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const FOUR_SLOT = { name: 'the Harmony 600, 650 and 700', kind: 'compiled' } as const;
 const NO_SCREEN = { name: 'the Harmony 300 and 350', kind: 'compiled' } as const;
 const ACTIVITY_KEYS = ['Watch TV', 'Watch a Movie', 'Listen to Music'];
-const NO_SCREEN_PAGES = ['reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity'];
+const NO_SCREEN_PAGES = [
+  'reference/how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity',
+  'reference/architectures/harmony-300-350/firmware.md#safe-mode-and-recovery',
+];
 
 /**
  * The values of how one command is sent a family's build takes, each with its range: the most the record of one code
@@ -68,6 +71,28 @@ const SAFE_MODE: NonNullable<ModelProperties['repairMode']> = {
 
 const SAFE_MODE_PAGE = 'reference/architectures/harmony-600-650-700/firmware.md#safe-mode';
 
+/** The Harmony One's: Off as well, measured, and a stored copy that can be read. */
+const ONE_SAFE_MODE: NonNullable<ModelProperties['repairMode']> = {
+  ...SAFE_MODE,
+  enteredByHolding: [
+    { name: 'Off', key: 'Off' },
+    ...SAFE_MODE.enteredByHolding,
+  ],
+};
+
+const ONE_SAFE_MODE_PAGE = 'reference/architectures/harmony-one/firmware.md#safe-mode-the-bootloader-and-recovery';
+
+/** The Harmony 300's and 350's: Power as well, and a staged copy that cannot be read off the remote. */
+const NO_SCREEN_SAFE_MODE: NonNullable<ModelProperties['repairMode']> = {
+  ...SAFE_MODE,
+  enteredByHolding: [
+    { name: 'Play', key: 'Play' },
+    { name: 'Power', key: 'Power' },
+    { name: 'OK', key: 'Select' },
+  ],
+  keepsStagedCopy: false,
+};
+
 /**
  * The Harmony 300's and 350's four device keys, top left, top right, bottom left and bottom right, each with a short
  * and a long press, by the drawing's words for the printing: the European 300's, skin 79, and the 350's, skin 104.
@@ -90,7 +115,8 @@ function deviceKeysNamed(words: readonly string[]): NonNullable<ModelProperties[
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
     architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE, references: [],
+    screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE,
+    repairMode: ONE_SAFE_MODE, references: [ONE_SAFE_MODE_PAGE],
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
@@ -136,12 +162,14 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-300': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: false, activitiesAtMost: 1, activityKeys: ['Watch TV'],
     deviceKeys: deviceKeysNamed(['Tv', 'CableSat', 'Dvd', 'VcrAux']),
-    commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
+    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE,
+    references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
   },
   'harmony-350': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: true, activitiesAtMost: 1, activityKeys: ['Watch TV'],
     deviceKeys: deviceKeysNamed(['TvMedia', 'CablePc', 'AvrGame', 'DvdMusic']),
-    commandTuning: NO_SCREEN_VALUES, references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
+    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE,
+    references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
   },
   'harmony-touch': {
     family: { name: 'the Harmony Touch', kind: 'document' }, favourites: 50, screen: { width: 240, height: 320 }, touch: true,

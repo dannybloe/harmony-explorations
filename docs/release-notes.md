@@ -82,8 +82,8 @@ Not there yet: 43. Not known to be possible: 3.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *The version block tells running from safe mode, and firmwareState sets the running version against the newest Logitech's list names for the skin, 3.4; no state read off a One has been put through it.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 3.4 the libraries support go back on a One once its install route is read, and how an application image reaches a One is not read yet.*
-* **R71** Bring a stuck remote back. *Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written to the stored copy at 0x3D0000, then the status byte set to 2 and a restart, and safe mode copies it over the application without a check; the rails refuse a write there and installFirmware does not name the One.*
+* **R71** Bring a stuck remote back. *A One enters safe mode by its keys, reads and writes its configuration in it, and keeps a stored copy readStoredFirmware reads with its version; nothing has safe mode put that copy back, since the install route is not built.*
 
 ### Logitech's service
 
@@ -491,8 +491,8 @@ Not there yet: 35. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, the software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 1.4 the libraries support go back on a 300 once its install route is read, and how an application image reaches a 300's program memory is not read yet.*
-* **R71** Bring a stuck remote back. *A battery pull recovered the unit; nothing recovers a stuck 300, whose safe mode image is a different, unread build.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
+* **R71** Bring a stuck remote back. *A battery pull recovered the unit; its safe mode 1.2 is read and follows the 350's, keeping the configuration file readable and writable, and nothing recovers a stuck 300 through it, nor can a staged copy be read off it.*
 
 ### Logitech's service
 
@@ -568,8 +568,8 @@ Not there yet: 35. Not known to be possible: 5.
 ### Firmware
 
 * **R69** Know the firmware state: running, safe mode or bootloader, and whether a newer version exists. *firmwareStateOfProduct reads the product string off the bus, safe mode by its software type and the version set against the 1.4.0 Logitech's list names; what the bootloader names on the bus is not read, and no unit has been read in safe mode.*
-* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *Decision 18 lets the 1.4 the libraries support go back on a 350 once its install route is read, and how an application image reaches a 350's program memory is not read yet.*
-* **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; recovering through safe mode is not offered.*
+* **R70** Install Logitech's own unmodified firmware from a firmware file, accepted by its fingerprint and always followed by a configuration written, on each model whose install route is read, by decision 18. *The install route is read: the image written as the file /fw/normalmode and a flush, which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.*
+* **R71** Bring a stuck remote back. *A failed write was recovered by writing again on the unit; safe mode is read, keeping the configuration file readable and writable, and recovering through it is not offered, nor can a staged copy be read off it.*
 
 ### Logitech's service
 
