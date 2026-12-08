@@ -2379,7 +2379,8 @@ export function adoptedTouch(
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
 says so; a Harmony Touch on such a build is not adopted either, since adopting one is a sync. A sync through a
 record has been run on a Harmony One, a Harmony 600, a Harmony 650, a Harmony 665, a Harmony 700, a Harmony 300, a
-Harmony 350 and a Harmony Touch.
+Harmony 350 and a Harmony Touch. Installing, repairing and resetting firmware do not reach a user's own remote yet: they
+run only on the units the libraries list, [firmware, repair and reset](#firmware-repair-and-reset).
 
 **The two printings of a model are one remote.** A document of either printing of a Harmony One, 600, 650 or 700, the
 model sold in Europe under the same name with "EMEA" added, checks, builds and syncs for a remote of either: the
@@ -2522,3 +2523,318 @@ SDK's learn is proven on, a Harmony One, 600, 650, 665, 700, 300, 350 and Touch,
 `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`; without them it ends `refused` before any session starts, with the
 check's own sentence in the journal. A user's own remote is not built yet: learning on one waits for a decision of its
 own, as writing to one did for the adoption record.
+
+## Firmware, repair and reset
+
+What an application can do with the program a remote runs, its firmware, as opposed to the configuration a sync
+writes: save it as a file, put the supported version on, have a stuck remote put its own copy back, start the remote
+over, and know which program runs and whether a newer one exists.
+
+**Installing, repairing and resetting firmware reach only the units the libraries list, and a person's own remote is
+not built yet.** Saving the firmware, the firmware state and the supported firmware's fetch work on any remote of the models
+below; the steps that change a remote's firmware refuse every unit outside the libraries' list before anything is
+opened. A reset with neither a firmware step nor the saved delays step is a sync of a document, and reaches a person's
+own remote through its adoption record as any sync does.
+
+**What a model offers is asked first**: `capabilitiesOf(model).properties.firmwareSteps` answers five steps, always in
+this order, `save`, `install`, `repair`, `reset` and `state`, each with the function that does it and the entry it is
+on, whether it is offered, why where it is not, and for the four that are requirements the requirement and its status.
+On a Harmony One, 600, 650, 665 and 700 all five are offered; on a Harmony 300 and 350 the firmware is saved as a file
+and the rest waits; on a Harmony Touch the state alone. `properties.repairMode` describes the model's repair mode,
+Logitech's safe mode: the keys a person holds while the batteries go in to start it, whether a restart leaves it, and
+whether the remote keeps a copy of its firmware there to put back.
+
+**Saving the firmware as a file.** `readFirmware`, given an opened `HarmonyRemote`, reads the application out of the
+remote and keeps it only where its own checksum verifies, `SavedFirmware`; `readFileFamilyFirmware` does the same for a
+Harmony 300 or 350 over the file protocol, and refuses one in safe mode; such a remote is found with `listAttached`, on
+`@freeharmony-sdk/remote/adopt`, and opened with the opener it names, `openFileBasedRemote({ path: found.path })`. `packFirmware` keeps the image as a firmware
+file, a zip of the image and a description of it, whose name carries the model, the version and the start of the
+image's fingerprint, `firmwareFileName`; `unpackFirmware` reads one back. Only the image is trusted: the description is
+reported and never acted on.
+
+**The supported firmware.** One version per model is supported, `SUPPORTED_FIRMWARE`, known by its image's fingerprint
+and never by its version string, since two builds can state the same version; `supportedFirmwareOf` gives a model's and
+`isSupportedFirmware` judges an image. Each supported file is kept on archive.org, not on Logitech's servers,
+and `fetchSupportedFirmware` fetches it on the application's say alone: **off by default**, it looks only
+in the application's cache unless given `download`, asks twice before it gives up, and keeps a file, from the cache or
+the download, only where its image's fingerprint is the list's. Nothing of the person or the remote is sent.
+`adoptionAnswer` says the same of a remote it is asked about: `supportedFirmware`, whether the remote runs it,
+`runsSupportedFirmware`, and on a firmware build nobody has read whether installing the supported one first would make
+the remote written, `installFirst`.
+
+**Installing.** `installFirmware`, on `@freeharmony-sdk/remote/write`, takes a firmware file of the supported version,
+stages its image in the remote and has the remote's safe mode install it, then opens the remote again through `open`
+once it is back and reads the firmware out of it, `installed` only where that is the image byte for byte. It is a dry
+run unless given `commit`; its journal, `line`, is required; and a commit that stages needs `keepBackup`, which is
+handed the staging region, read twice and identical, and awaited before anything is erased. **An install is never the
+whole job**: firmware goes on only with a configuration written after it, the person's own document or an empty one,
+and that write is the caller's, which `resetRemote` puts in order. **A Harmony 600, and a Harmony 650 on its 0.2 or
+0.4, install from safe mode**, which a person enters by holding Play or OK while the batteries go in; a Harmony 665,
+700 and One install from their application as well. It refuses a unit outside `FIRMWARE_INSTALL_UNITS`, the units a
+firmware install has run on, before anything is opened.
+
+**Repairing a stuck remote.** `repairRemote` goes through the remote's adoption record: it reads the copy the remote
+keeps, has safe mode put it back, keeps the configuration where the copy is the version the record says the remote ran,
+and writes the person's document after it otherwise. `readStoredFirmware` reads that copy first, read only, so an
+application knows which version a repair would put back, or that there is none: **a Harmony 650 and 665 as they come
+keep no copy**, and have one only once an install has staged one, so a reset with a firmware file is their way back.
+
+**Resetting.** `resetRemote` puts three steps in order: the firmware where one is given, then a configuration, the
+model's empty document or the person's own, then every delay the remote saved for itself cleared, `clearSavedDelays`,
+on the Harmony 600, 650, 665 and 700, whose saved delays [the sync section](#a-delay-the-remote-saved-for-itself)
+describes. **Keep `RemoteReset.document` until the reset ends**: a reset that stops part way is run again with the same
+document, since an empty document made again takes a new identifier, built into the configuration, and builds other
+bytes. A reset never leaves firmware on without trying the configuration after it, and where the remote does not come
+back from its install it stops there, saying the remote needs a configuration before it is used.
+
+**Knowing the firmware state.** `firmwareState`, on `@freeharmony-sdk/usb`, reads a version block: the mode the remote
+is in, whether it runs its application, and its version against the newest Logitech names for its skin,
+`firmwareAgainstNewest`. `firmwareStateOfProduct` reads the same off the product string a Harmony 300 or 350 states on
+the bus, without opening it, and `firmwareStateOfIdentity` off a Harmony Touch's identity file. **In safe mode the
+comparison is unknown**: a remote there reports its safe mode image's version, 2.3 on a Harmony 700 whose application is
+2.8, which says nothing of the application.
+
+**A stop and the steps for a screen**, as a sync offers them. `stop` is honoured only before the first command that
+changes the remote, and a reset never stops between a firmware and the configuration after it; an install stopped ends
+with `FirmwareInstallStopped`, a repair or a reset with the outcome `stopped as asked`. `onStep` is told where it is,
+`reading`, `reading-backup`, `keeping-backup`, `erasing`, `writing`, `reading-back`, `restarting`, `waiting` and
+`reading-result` for an install, the four that move bytes with `done` of `total`, and a repair's and a reset's own steps
+around them; it is never able to stop anything, and what it throws is dropped.
+
+<!-- example:packages/remote/examples/firmware.ts -->
+```ts
+// What an application offers for a remote's firmware, asked before anything
+// is opened: the steps the model offers, the firmware state off the bus, the
+// supported firmware and where it is fetched from, and a reset of a pretend
+// remote. The steps that change a remote's firmware run only on the units the
+// libraries list.
+import assert from 'node:assert/strict';
+import { appendFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { firmwareAgainstNewest } from '@freeharmony-sdk/base';
+import { capabilitiesOf, recipe } from '@freeharmony-sdk/config/node';
+import {
+  fetchSupportedFirmware,
+  FirmwareFetchError,
+  supportedFirmwareOf,
+  type FirmwareCache,
+} from '@freeharmony-sdk/remote';
+import {
+  adoptionAnswer,
+  FirmwareInstallRefusal,
+  installFirmware,
+  pretendRemote,
+  resetRemote,
+  type RemoteResetStep,
+} from '@freeharmony-sdk/remote/write';
+import {
+  firmwareStateOfIdentity,
+  firmwareStateOfProduct,
+} from '@freeharmony-sdk/usb';
+
+// Five steps for every model that states them, always in this order, each
+// with the function that does it and the entry it is on, or why it is not
+// offered. On a Harmony 650 all five are offered.
+const harmony650 = {
+  name: 'Harmony 650',
+};
+
+const harmony300 = {
+  name: 'Harmony 300',
+};
+
+const steps = capabilitiesOf(harmony650)!.properties.firmwareSteps!;
+
+assert.deepEqual(
+  steps.map((step) => step.step),
+  ['save', 'install', 'repair', 'reset', 'state'],
+);
+
+assert.ok(steps.every((step) => step.offered));
+
+const install = steps.find((step) => step.step === 'install')!;
+
+assert.deepEqual(install.function, {
+  name: 'installFirmware',
+  entry: '@freeharmony-sdk/remote/write',
+});
+
+// A step not offered says why. A Harmony 300's firmware is saved as a file,
+// and its install is not built.
+const forThe300 = capabilitiesOf(harmony300)!.properties.firmwareSteps!;
+const notYet = forThe300.find((step) => step.step === 'install')!;
+
+assert.equal(notYet.offered, false);
+assert.ok(notYet.why !== undefined && notYet.why.length > 0);
+
+// The repair mode, Logitech's safe mode, and the keys a person holds while
+// the batteries go in to start it: on a Harmony 600 and 650 that is also
+// where an install starts.
+const repairMode = capabilitiesOf(harmony650)!.properties.repairMode!;
+
+assert.deepEqual(
+  repairMode.enteredByHolding.map((key) => key.name),
+  ['Play', 'OK'],
+);
+
+// The firmware state, from what a remote states on the bus before it is
+// opened. A Harmony 700 on 2.5 is told a newer firmware exists.
+const running = firmwareStateOfProduct({
+  product: 'Harmony Remote 0-2.5.0',
+  release: 0x1066,
+});
+
+assert.equal(running?.running, true);
+assert.deepEqual(running?.againstNewest, {
+  kind: 'newer exists',
+  running: '2.5.0',
+  newest: '2.8',
+});
+
+// In safe mode it reports the version of its safe mode image, 2.3 on a
+// Harmony 700, which says nothing about its application, so nothing is
+// compared.
+const inSafeMode = firmwareStateOfProduct({
+  product: 'Harmony Remote 4-2.3.0',
+  release: 0x1066,
+});
+
+assert.equal(inSafeMode?.mode, 'safe mode');
+assert.equal(inSafeMode?.running, false);
+assert.equal(inSafeMode?.againstNewest.kind, 'unknown');
+
+// A Harmony Touch states its version in its identity file alone, and the
+// comparison is the same one, by skin.
+const touch = firmwareStateOfIdentity(new Map([
+  ['fw_type', '0'],
+  ['fw_ver', '4.15.330'],
+  ['skin', '99'],
+]));
+
+assert.equal(touch?.againstNewest.kind, 'newest');
+assert.equal(firmwareAgainstNewest(99, '4.15.330').kind, 'newest');
+
+// One firmware version per model is supported, known by its image's
+// fingerprint. Asked about a remote, the adoption answer says which, whether
+// the remote runs it and, on a build nobody has read, whether installing it
+// first would make the remote written: a Harmony 600 on Logitech's 0.3.
+assert.equal(supportedFirmwareOf('Harmony 650')?.version, '0.4');
+
+const answer = adoptionAnswer({
+  skin: 71,
+  firmware: '0.3',
+});
+
+assert.equal(answer.write, false);
+assert.equal(answer.reason, 'build-not-read');
+assert.equal(answer.supportedFirmware, '0.2');
+assert.equal(answer.runsSupportedFirmware, false);
+assert.equal(answer.installFirst, true);
+
+// The supported firmware is fetched on the application's say alone. Without
+// `download` only the application's cache is looked in, and nothing goes out.
+const empty: FirmwareCache = {
+  read: async () => undefined,
+  write: async () => {},
+};
+
+let requests = 0;
+
+/** A network that answers every request with a 404. */
+const nowhere = async (): Promise<Response> => {
+  requests += 1;
+
+  return new Response(null, {
+    status: 404,
+  });
+
+};
+
+const offline = await fetchSupportedFirmware('Harmony 650', {
+  cache: empty,
+  fetch: nowhere,
+});
+
+assert.equal(offline, undefined);
+assert.equal(requests, 0);
+
+// With `download` it is asked for twice before the fetch gives up, and a file
+// is kept only where its image's fingerprint is the list's.
+await assert.rejects(
+  fetchSupportedFirmware('Harmony 650', {
+    cache: empty,
+    download: true,
+    fetch: nowhere,
+  }),
+  FirmwareFetchError,
+);
+
+assert.equal(requests, 2);
+
+// An install opens a remote only for a unit on the libraries' list, the units
+// a firmware install has run on. Any other unit, a person's own remote
+// among them, is refused before anything is opened.
+let opened = 0;
+
+await assert.rejects(
+  installFirmware({
+    unit: 'living-room-650',
+    permittedUnit: new Uint8Array(16),
+    open: async () => {
+      opened += 1;
+      throw new Error('never opened');
+    },
+    line: () => {},
+  }),
+  FirmwareInstallRefusal,
+);
+
+assert.equal(opened, 0);
+
+// A reset with no firmware step is the configuration alone: the model's empty
+// document written. Keep the document until the reset ends: a reset that
+// stops part way is run again with the same one, since an empty document made
+// again takes a new identifier and builds other bytes.
+const model = {
+  name: 'Harmony One',
+};
+
+const document = recipe.create(model);
+const remote = pretendRemote({ model });
+
+// The journal is required, as for a sync, and kept where it outlives the
+// process. `onStep` is told where the reset is, the configuration step's own
+// events among them, and can never stop it.
+const folder = mkdtempSync(join(tmpdir(), 'reset-journal-'));
+const journal = join(folder, 'reset.log');
+const told: RemoteResetStep['step'][] = [];
+
+const reset = await resetRemote({
+  document,
+  sync: {
+    remote,
+    sources: {
+      builtAt: '2026-12-08T10:00:00',
+    },
+    onEvent: () => {},
+  },
+  line: (text) => appendFileSync(journal, `${text}\n`),
+  onStep: (step) => {
+    told.push(step.step);
+  },
+  commit: true,
+});
+
+assert.equal(reset.outcome, 'reset');
+assert.equal(reset.configuration?.result, 'written');
+assert.ok(told.includes('configuration'));
+assert.ok(!told.includes('firmware'));
+```
+<!-- /example -->
+
+**What is still not possible.** Installing, repairing and resetting firmware on a person's own remote: each waits on a
+run of that path through the adoption record's door on a remote, so they reach only the units the libraries list. The
+Harmony 300's and 350's install and repair are not built, and a Harmony Touch's firmware is neither saved nor
+installed.

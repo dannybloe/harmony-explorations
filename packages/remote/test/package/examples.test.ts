@@ -48,6 +48,7 @@ test('the examples are the ones the guide is written around, so one added or dro
     'change.ts',
     'check.ts',
     'create.ts',
+    'firmware.ts',
     'first.ts',
     'imports.ts',
     'keys.ts',

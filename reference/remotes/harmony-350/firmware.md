@@ -7,7 +7,7 @@ package, version, layout, routines and safe mode are stated once in
 
 | | value |
 |---|---|
-| version | 1.4[^s196]; the product string says `0-1.4.0`[^s193] |
+| version | 1.4[^s196]; the product string says `0-1.4.0`[^s193], and the identity file `/sys/sysinfo` `fw_ver 1.4.0`[^r-sysinfo-version] |
 | where it is served | Logitech's software update service, by product 104[^s196] |
 
 **MyHarmony asks the software update service for the Harmony 350 by name**, where the Harmony 600, 650 and
@@ -37,7 +37,6 @@ is a requirement and carries its status.
 
 ## Not checked
 
-* The version a unit runs, from its own `/sys/sysinfo`.
 * Entering safe mode or the bootloader on a unit by a held key. The codes are read in the firmware and the
   keys measured to send them, Play, Power and OK for safe mode and "0" for the bootloader, [the
   keys](keys.md#scan-codes); holding them at power on has not been tried.
@@ -47,5 +46,6 @@ is a requirement and carries its status.
 [^s295]: Stated by Logitech, in their client. [Section 295](../../../docs/findings.md#s295)
 [^t-harmony-350-boot]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_boot.py)
 [^t-firmware-read-300]: Read in the firmware. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
+[^r-sysinfo-version]: Measured on a unit. The identity file `/sys/sysinfo` read off a Harmony 300 and a Harmony 350, each in its application: `fw_ver 1.4.0` on both, beside `skin 0x4F` on the 300 and `skin 0x68` on the 350, and `fw_type 0x00`.
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
 [^unchecked]: Not checked.

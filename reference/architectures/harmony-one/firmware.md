@@ -90,8 +90,10 @@ processor's own flash, table above, and not part of the application[^s189].
 
 ### What runs at a start
 
-Read in the 3.4 bootloader and safe mode, internal page `0xFE`, and none of it but Off held has been done to a
-remote[^r-one-boot-keys][^r-one-safe-start]. The key names are [the key table](../../remotes/harmony-one/keys.md)'s:
+Read in the 3.4 bootloader and safe mode, internal page `0xFE`[^r-one-boot-keys][^r-one-safe-start]. **Off, Play
+and OK held have been done to a remote, and so has a start with the status byte at 2 after the escape's restart**,
+which kept the byte and installed; "0" held has not[^s190][^r-one-safe-keys][^t-one-install-runs][^unchecked]. This
+said none of it but Off held had been done<!--superseded--> until Play, OK and the install were. The key names are [the key table](../../remotes/harmony-one/keys.md)'s:
 all three images scan the keypad with one computation, so a key has the same code in each and in a
 configuration[^r-one-boot-keys].
 
@@ -112,8 +114,11 @@ cleared, which is the power cycle that was measured to boot normally[^r-one-safe
 **In safe mode the configuration can be read and written, and the restart a configuration write ends with
 runs**: its `READ_FLASH`, `WRITE_FLASH` and `ERASE_FLASH` reach the external flash through its own copy of the
 programmer, `WRITE_MISC` selector 2 is answered and clears two flag bits, and the escape's
-2 or 3 restarts it, [above](#safe-mode-the-bootloader-and-recovery)[^s191][^r-one-safe-start]. None of it has
-been performed on a remote[^unchecked].
+2 or 3 restarts it, [above](#safe-mode-the-bootloader-and-recovery)[^s191][^r-one-safe-start]. **A read and the
+restart have been performed on a remote**: a Harmony One in safe mode was held to its adoption record, which reads
+the configuration's header, stamp, checksum and the record kept in it, and then restarted by the escape with the
+status byte at 2; a write of the configuration in safe mode has not been[^t-one-install-runs][^unchecked]. This said
+none of it had been performed<!--superseded--> until the repair ran.
 
 **The application, safe mode and the bootloader each hold a three key restart**, codes `0x25`, `0x1C` and `0x0E`
 held together, so Off, OK and "0" by the table and the inference above. Only the application's is called, from
@@ -347,10 +352,12 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 
 ## Not checked
 
-* **A restore of a configuration through safe mode.** The code for it is read, and it has never been
-  performed[^unchecked].
-* **An install through safe mode**, asked for from the application or from safe mode, and the bootloader
-  entered by "0", on a remote[^unchecked].
+* **A restore of a configuration through safe mode**, a write of it while the remote is in safe mode. The code
+  for it is read, and a read of the configuration in safe mode has been performed, [above](#what-runs-at-a-start);
+  the write has not[^unchecked].
+* **The bootloader entered by "0"** on a remote[^unchecked]. This listed an install through safe mode, asked for
+  from the application or from safe mode<!--superseded-->, until both ran, [installing an
+  application](#installing-an-application)[^t-one-install-runs].
 * **What the screen safe mode draws during an install shows**, and the routines safe mode runs where the
   programmable logic's version differs from its image[^unchecked].
 * **What the programmable logic does**, and when its image is loaded into it[^unchecked].

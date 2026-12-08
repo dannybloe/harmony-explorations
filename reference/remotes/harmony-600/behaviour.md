@@ -69,6 +69,7 @@ held a saved inter device delay of 1.5 s, and no gap took the saved value[^s391]
 | on the cable the configuration's state variables are **live**: the clock in variables 0 to 6 ticks between two reads, and a variable reads the value its configuration starts it at, from `0xE10` on build 0.2 | [^s303], [^s387] |
 | a configuration that fails validation does **not** latch the status screen until the batteries come out, as a Harmony One's does: the 600 has the same poll, flag and validator and arms without consulting the verdict, so a failed validation re-arms. The resting state of a connected 600 was measured; the failing case itself is not tried | [^s252], [^s252b] |
 | the trailer checksum is checked only while bit 0 of setting `0x80` in the settings store is set, and it was clear on the unit read, so the 600 accepts a configuration on its three markers alone; "Configuration Corrupted" can then come only from the configuration | [^s354], [^s282] |
+| **an install and a repair**, each from safe mode entered by hand, end with the remote back in its application on 0.2, the firmware read out of the processor that image byte for byte, and the configuration still as its record says; **a reset** ends on the empty configuration's screens, seen at the unit, with the two delays the remote had saved cleared, [the architecture's reset](../../architectures/harmony-600-650-700/firmware.md#what-a-reset-does) | [^t-install-600-665] |
 
 The state variables were once read as not loaded on the cable, on the strength of five journal variables
 that read zero; those are variables of another kind and say nothing about the configuration's[^s387],
@@ -112,3 +113,4 @@ the application does run on the cable, the table above. On the 650, 665 and 700 
 [^s282]: Measured on a unit. [Section 282](../../../docs/findings.md#s282)
 [^s390]: Measured on a unit. [Section 390](../../../docs/findings.md#s390)
 [^s48]: Measured on a unit. [Section 48](../../../docs/findings.md#s48)
+[^t-install-600-665]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)

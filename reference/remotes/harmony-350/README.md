@@ -68,7 +68,6 @@ the remote also runs them as a configuration binds them, and a Harmony 300 ran t
 ## Not checked
 
 * The scan codes of the eleven keys a press has not tied to a code, [keys.md](keys.md#not-checked).
-* The firmware version a unit runs, beyond the product string's 1.4.0.
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 350 setup guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf)
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)

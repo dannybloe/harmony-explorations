@@ -23,6 +23,11 @@
  *   on the reads alone with nothing sent that changes the remote;
  *   a record's build not read, a damaged record, a label outside the list, a document of another model or printing and
  *   a keeper of another way, each before anything is opened.
+ * * **A Harmony 300 in safe mode is refused on the reads**, through the list and through a record: safe mode 1.2 states
+ *   skin 78, the family's base skin, as a constant of its own program, so a unit of skin 79 is not recognised there
+ *   and the check names both skins, `reference/remotes/harmony-300/firmware.md` "Safe mode and recovery". The check
+ *   is left as it is on purpose: taking the base skin in safe mode belongs with an install for these two models,
+ *   which is not built. The same unit running its application is the control.
  * * **The door adds nothing to the bench's list**, and `adoptionAnswer` answers the Harmony 300 and 350 as adopted and
  *   written, by the skin a Harmony 300 enumerates with as well as its own.
  *
@@ -301,6 +306,15 @@ test('a stop is honoured up to the open that erases and not after it', async () 
   const before = await runFileSync({ commit: true, stopAt: 'start' });
   assert.deepEqual(before.words, ['= stopped']);
   assert.equal(before.opened, 0);
+});
+
+test('a Harmony 300 in safe mode states skin 78 and is refused on the reads as another unit, naming both skins; the same unit in its application is the control', async () => {
+  const listed = await runFileSync({ model: 'Harmony 300', safeMode: true });
+  refusedAsItWas(listed, /the remote states skin 0x4e, and a Harmony 300 states 0x4f: this is not the unit h300 names/, 1);
+  const adopted = await runFileSync({ model: 'Harmony 300', keeper: 'adopted-file', safeMode: true });
+  refusedAsItWas(adopted, /the remote states skin 0x4e, and a Harmony 300 states 0x4f/, 1);
+  // The control: the same unit running its application, skin 79 and build 1.4.0, through the record.
+  assert.equal((await runFileSync({ model: 'Harmony 300', keeper: 'adopted-file' })).outcome.result, 'dry-run');
 });
 
 test('the door adds nothing to the bench\'s list, and the Harmony 300 and 350 are adopted and written through a record', () => {

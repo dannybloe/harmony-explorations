@@ -225,8 +225,13 @@ table names the two images below the application, the bootloader, 4 KiB at inter
 mode, 32 KiB at `0x001000`[^s199]; both run at every start before it, and the only thing either writes on
 its own is an install the application asked for[^t-harmony-350-boot]. What follows about the two images is
 read in a Harmony 350's copies, on 1.4, since Logitech's package carries the application alone; a Harmony 300's
-two are different builds, [compared below](#the-two-models-bootloaders-and-safe-mode-images), and none of it
-has been done to a unit[^unchecked].
+two are different builds, [compared below](#the-two-models-bootloaders-and-safe-mode-images). **On a unit, Play
+held while the batteries went in put a Harmony 300 into safe mode**, its product string `Harmony Remote 4-1.2.0`, and
+its configuration file was served there; in safe mode it states skin 78, the family's base skin, so a check of the
+skin a remote states against its record refuses a skin 79 unit there,
+[the Harmony 300's firmware](../../remotes/harmony-300/firmware.md#safe-mode-and-recovery)[^t-300-safe-mode]. Nothing
+else of it has been done to a unit, and nothing to a Harmony 350[^unchecked]. This said none of it had been done to a
+unit<!--superseded--> until Play was held on a Harmony 300.
 
 ### What runs at a start
 
@@ -280,7 +285,9 @@ and 51 in the Harmony 300's[^t-harmony-350-boot][^t-harmony-300-350-images]. **T
 models**: every one of these codes was heard from the key the table names, by pressing it with a receiver
 listening, on a Harmony 350 and on a Harmony 300, [the Harmony 350's keys](../../remotes/harmony-350/keys.md#scan-codes)
 and [the Harmony 300's](../../remotes/harmony-300/keys.md)[^t-harmony-350-keys-u][^t-harmony-300-keys-u].
-Holding any of them at power on has not been tried[^unchecked]. This said the column rested on a table read and
+Holding Play at power on put a Harmony 300 into safe mode[^t-300-safe-mode]; the other keys, and any key on a
+Harmony 350, have not been tried at power on[^unchecked]. This said holding any of them was untried<!--superseded-->
+until Play was. This said the column rested on a table read and
 inferred from configurations<!--superseded--> until the keys were pressed on both units.
 
 ### What each serves over USB
@@ -290,8 +297,10 @@ inferred from configurations<!--superseded--> until the keys were pressed on bot
   control and the check among them, and a file table of eleven rows. So the
   product id cannot tell the two apart; **the product string can**, `Harmony Remote 4-1.4.0` in safe mode
   against the application's `Harmony Remote 0-1.4.0`, and `/sys/sysinfo` states `fw_type` 4, which
-  Logitech's client calls safe mode[^t-harmony-350-boot][^t-harmony-350-recovery-client]. That every command
-  behaves as the application's does is not checked[^unchecked].
+  Logitech's client calls safe mode[^t-harmony-350-boot][^t-harmony-350-recovery-client]. A Harmony 300 in safe
+  mode named itself `Harmony Remote 4-1.2.0`, its safe mode image's version, and served `/cfg/usercfg`, read back at
+  the length last written[^t-300-safe-mode]. That every command behaves as the application's does is not
+  checked[^unchecked].
 * **It can take a configuration and an application.** `/cfg/usercfg` is readable and writable in its
   table, and `/fw/normalmode` is the resident application for reading and the staged copy for writing; a
   flush of the staged copy stores request 2 and its close reboots, so the next start installs
@@ -390,7 +399,9 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
   file table is the Harmony 350's row for row, `/cfg/usercfg` readable and writable and `/fw/normalmode`
   resident for reading and staged for writing; the flush of the staged copy stores request 2 as 1.4's does,
   and its control switch has the same five cases, the reboots among them. So the sections above hold for
-  the Harmony 300's two images as read, and none of it has been done to a unit[^r-300-boot][^r-300-safe][^unchecked].
+  the Harmony 300's two images as read[^r-300-boot][^r-300-safe]; on a unit, Play held at power on entered its safe
+  mode and its configuration was read there, and nothing more of it has been done[^t-300-safe-mode][^unchecked]. This
+  said none of it had been done to a unit<!--superseded--> until then.
 * **Neither runs a configuration.** The application interprets a configuration's action lists and these two
   do not, so a difference in them cannot change what a configuration does once the application runs; whether
   one changes how a configuration is written to a unit in safe mode is not read[^unchecked].
@@ -401,8 +412,8 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
   was the one for skin 104, and the Harmony 300 read runs a different build of the same version[^unchecked].
 * Which of the two applications is the later build: both say 1.4, and the Harmony 350's carries the mask[^unchecked].
 * That a Harmony 300 of the other printing, skin 78, runs the build a skin 79 unit does[^unchecked].
-* Which version a given remote runs: its `/sys/sysinfo` carries a version field, and only the product
-  string's 1.4.0 has been read[^s193].
+* This listed which version a given remote runs, from its `/sys/sysinfo`<!--superseded-->, until a Harmony 300 and a
+  Harmony 350 were read: each states `fw_ver 1.4.0` there, as its product string says[^r-sysinfo-version].
 * What the Harmony 300's safe mode 1.2 does beyond its start, its file table, the flush and the control
   switch, that the close after a flush restarts it as 1.4's does, and any build of either image but the two
   read; and the eight bytes at the end of the safe mode image that a read does not return[^unchecked].
@@ -427,7 +438,8 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
 [^unchecked]: Not checked.
 [^t-350-held-key-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
 [^r-class1-word]: Read in the firmware. The Harmony 350's 1.4: the word routine at `0x1A480` writes `CCPR1L` from `0x08D` at `0x1A4FA` for a flash or clears it at `0x1A504` for a pause, takes 6 off the duration, stops timer 0, subtracts the duration from what the timer has counted and writes it back, setting the overflow flag at `0x1A53A` where that leaves no borrow, the duration already past; with every address masked its 77 instructions around the timer's read are the Harmony 650's 0.2 routine at `0x196EE`. It is reached through the call at `0x09828` in the interrupt handler, made once `INTCON` shows timer 0's overflow and enable. 125 is added to the period and the on time and each divided by 250 from `0x1A3F4`, the period's quotient less one written to `PR2` at `0x1A41C`.
-[^s193]: Measured on a unit. [Section 193](../../../docs/findings.md#s193)
+[^r-sysinfo-version]: Measured on a unit. The identity file `/sys/sysinfo` read off a Harmony 300 and a Harmony 350, each in its application: `fw_ver 1.4.0` on both, beside `skin 0x4F` on the 300 and `skin 0x68` on the 350, and `fw_type 0x00`.
+[^t-300-safe-mode]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/empty-300-runs.test.ts)
 [^t-firmware-read-300]: Read in the firmware. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-harmony-350-recovery]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_recovery.py)

@@ -90,6 +90,40 @@ describe('the saved delays cleared', () => {
 
   });
 
+  // A device whose power on delay and delay between devices were both changed with Help held, as a Harmony 600 on 0.2
+  // was found holding them before a reset: one key, slot 0 of each table, both cleared in one run.
+  it('empties a power on and an inter device delay of one device on 0.2, slot 0 of each table, in one run', () => {
+
+    const run = withFlags({
+      firmware: 0x02,
+      saved: [
+        {
+          table: 'power on',
+          slot: 0,
+          key: 2,
+          value: 50,
+        },
+        {
+          table: 'inter device',
+          slot: 0,
+          key: 2,
+          value: 5,
+        },
+      ],
+    });
+
+    assert.equal(run.outcome, 'done');
+    assert.equal(run.result?.outcome, 'cleared');
+    assert.equal(run.result?.found.length, 2);
+    assert.deepEqual(run.left, []);
+    assert.equal(run.keptAsFound, true);
+    assert.deepEqual(
+      run.calls.filter((call) => call === 'keepBackup' || call.startsWith('writeSettings')),
+      ['keepBackup', 'writeSettings 8'],
+    );
+
+  });
+
   it('says there is nothing to clear on a store with no delay, and sends nothing', () => {
 
     const run = withFlags({});

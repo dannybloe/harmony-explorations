@@ -33,9 +33,14 @@ choice and not the remote's: given a 350's compile the 300's device keys selecte
 This said that holding one longer does nothing more<!--superseded--> on the 300, which is a property of
 Logitech's compile and not of the remote.
 
+## Safe mode
+
+Play held while the batteries go in puts a 300 into safe mode, and its keys blink; what safe mode is and what it
+serves is [its firmware page](firmware.md#safe-mode-and-recovery)[^t-300-safe-mode].
+
 ## Not checked
 
-* The 300 in use beyond its keys pressed one by one in device mode.
+* The 300 in use beyond its keys pressed one by one in device mode, and in safe mode beyond its keys blinking.
 * What Watch TV sends in a configuration Logitech compiled for a 300. Given a 350's compile it started and stopped its devices as a 350 does, [the family's page](../../architectures/harmony-300-350/README.md#making-a-harmony-300-behave-as-a-harmony-350).
 
 [^unchecked]: Not checked.
@@ -44,3 +49,4 @@ Logitech's compile and not of the remote.
 [^t-long-press]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)
 [^t-long-press-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)
 [^t-harmony-300-group-4-send-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_group_4_send.py)
+[^t-300-safe-mode]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/empty-300-runs.test.ts)

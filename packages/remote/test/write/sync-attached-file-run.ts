@@ -71,6 +71,11 @@ export interface FileScenario {
   readonly remoteFirmware?: string;
   /** The firmware build the record states, changed after the adoption. */
   readonly recordFirmware?: string;
+  /**
+   * The remote is in safe mode when it is synced: its identity file states what a Harmony 300's safe mode 1.2 states,
+   * `fw_type 0x04`, `fw_ver 1.2.0` and skin 78, the family's base skin, whatever the unit's own skin.
+   */
+  readonly safeMode?: boolean;
   /** One character of the stored record's backup changed, as storage that damaged it would. */
   readonly damaged?: boolean;
   /** The remote answers nothing, from the first request. */
@@ -128,10 +133,14 @@ const wordsOf = (events: readonly SyncEvent[]): string[] => events.map((event) =
     : event.kind === 'attention' ? `! ${event.attention}`
       : `= ${event.outcome.result}`));
 
-/** A model's identity file as the stand in serves it. */
-function sysinfoOf(skin: number, firmware: string): string {
-  return `arch 0x10\nskin 0x${skin.toString(16)}\nfw_ver ${firmware}\nlink_packet_length 64\n`;
+/** A model's identity file as the stand in serves it, with the software type where one is given. */
+function sysinfoOf(skin: number, firmware: string, type?: number): string {
+  const typed = type === undefined ? '' : `fw_type 0x${type.toString(16).padStart(2, '0')}\n`;
+  return `arch 0x10\nskin 0x${skin.toString(16)}\nfw_ver ${firmware}\n${typed}link_packet_length 64\n`;
 }
+
+/** What a Harmony 300's safe mode 1.2 states in its identity file: software type 4, its own version, skin 78. */
+const SAFE_MODE_300 = { skin: 0x4e, firmware: '1.2.0', type: 4 } as const;
 
 /** The configuration a document builds at a moment, whole, its end marker included. */
 function buildOf(document: Recipe, builtAt: string): Uint8Array {
@@ -169,7 +178,9 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
     : scenario.remoteHolds === 'partial' ? held.subarray(0, 200)
       : held;
   const options: FakeFileRemoteOptions = {
-    sysinfo: sysinfoOf(model.skin, scenario.remoteFirmware ?? '1.4.0'),
+    sysinfo: scenario.safeMode === true
+      ? sysinfoOf(SAFE_MODE_300.skin, SAFE_MODE_300.firmware, SAFE_MODE_300.type)
+      : sysinfoOf(model.skin, scenario.remoteFirmware ?? '1.4.0'),
     guid: identityFor(scenario.onCable ?? 1),
     usercfg: holds,
     ...(scenario.corruptAt === undefined ? {} : { corruptAt: scenario.corruptAt }),

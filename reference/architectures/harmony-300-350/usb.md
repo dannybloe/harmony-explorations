@@ -49,8 +49,10 @@ family.
 
 Logitech's client writes a configuration to these remotes in seven steps,
 [the file protocol](../../usb-protocol/file-protocol.md#writing-a-file-checked-by-the-remote). This library
-sends them through one railed path, below, and none has been sent to a remote; what follows is what the 1.4 firmware
-does with each, read in the image[^t-harmony-350-file-write].
+sends them through one railed path, below, and has written configurations through it to a Harmony 300 and a
+Harmony 350, each read back identical but for the end marker the remote does not serve[^t-300-empty][^r-350-write].
+This said none had been sent to a remote<!--superseded--> until then. What follows is what the 1.4 firmware does with
+each, read in the image[^t-harmony-350-file-write].
 
 | step | what the remote does |
 |---|---|
@@ -93,6 +95,7 @@ each rests on.
 | **one write path, for `/cfg/usercfg` alone**: `writeFileConfig` sends the client's seven steps, the end marker included, then reads the file back and compares it byte for byte. It refuses unless `HARMONY_ENABLE_WRITES=1` and `HARMONY_FILE_WRITE=1` are set, the remote states architecture 16, its `/sys/guid` matches the unit record the caller names, and the container passes the checks the firmware makes, no longer than the file's 256 KiB since the firmware bounds no write. Its own list, `ARCHITECTURES_WITH_A_FILE_WRITE_TARGET`; the command protocol's write lists do not name this architecture | `packages/usb/src/filewrite.ts`, `packages/usb/src/rails.ts` |
 | the transport passes a write, check, flush, close, file system reset or reboot only when that path authorised exactly those bytes, both flags are set and the report is one the path sends; an open for writing names `/cfg/usercfg` or is refused | `packages/usb/src/filepipe.ts` |
 | a configuration is read this way off both models, the end marker appended, [memory.md](memory.md)[^s262][^s264] | `packages/usb/src/filepipe.ts` |
+| **the application, read as `/fw/normalmode`**: one more path for reading, on `INERT_PATHS_OF_PRODUCT` for the product id `0xC124` alone, which the Harmony 300 and 350 share, because the open of that row for reading was read in their 1.4 application and erases nothing; a Harmony Touch is not given it, nor the 300 and 350 the Touch's names. `readFileFamilyFirmware` reads it and refuses a remote in safe mode before it opens anything, since safe mode's open of the row is not read; the staged copy, a second row of the same name, is for writing only and never opened[^t-firmware-read-300] | `packages/usb/src/filepipe.ts`, `packages/remote/src/firmware.ts` |
 | **a learn session, by a route of its own**: `fileLearnDialect` sends the open of `/ir/ir_cap`, one read of its handle, device control `0x06` with `0x06` and the close, and the firmware runs the command protocol's session behind them, [learning a code](../../usb-protocol/file-protocol.md#learning-a-code)[^t-filelearn]. Neither the open, which is not on `INERT_PATHS`, nor the device control, which is not a read, passes the guard as a read: those two reach a remote only by the guard's learn route, once `assertFileLearnAllowed` has judged the learn's four requests byte for byte on the handle the open answered, with `HARMONY_LEARN=1` on top of `HARMONY_ENABLE_WRITES=1`, architecture 16 and build 1.4.0 as the identity file states them, and `/sys/guid` matching the unit record the caller names, and the learn has authorised each; the read and the close are reads, which the guard passes as it passes any. Its own list, `ARCHITECTURES_WITH_A_FILE_LEARN_TARGET`[^d61]. A Harmony 300 and a Harmony 350 learn this way, each with a learning receiver, [the 300's learning](../../remotes/harmony-300/features.md#learning) and [the 350's](../../remotes/harmony-350/features.md#learning) | `packages/usb/src/filelearn.ts`, `packages/usb/src/rails.ts`, `packages/usb/src/filepipe.ts` |
 
 ## Not checked
@@ -119,4 +122,7 @@ each rests on.
 [^t-harmony-300-350-images]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_300_350_images.py)
 [^t-filelearn]: Read in the firmware. [The test](../../../packages/usb/test/write/filelearn.test.ts)
 [^d61]: Chosen by this project. [Decision 61](../../../docs/decisions.md#d61)
+[^t-300-empty]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/empty-300-runs.test.ts)
+[^r-350-write]: Measured on a unit. A Harmony 350 written the test setup through its adoption record: the file opened for writing, 43 write commands, the check answering `m`, and 132086 bytes read back identical to what was sent less the end marker.
+[^t-firmware-read-300]: Read in the firmware. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
 [^t-first-report]: Read in the firmware. [The test](../../../packages/usb/test/file-protocol/filepipe.test.ts)

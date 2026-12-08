@@ -88,17 +88,24 @@ every time, which rests on `-2`, does on a 650 running 0.4 what it does on 0.2.[
   image is the 600's with its code moved, and installs as the Harmony 700's does: the status byte stored by
   selector 6, the install at `0x01A80` called once from `0x0107E`, and a restart on the escape's `0x02` or
   `0x03`; the configuration can be read and written in it with the commands of a running remote. Read in the
-  image[^t-status-byte]; entering it with Play and leaving it by a restart with no key held were tried on a
-  650 and did that[^r-safe-mode-play], the rest not[^unchecked], [the architecture's
+  image[^t-status-byte]; entering it with Play or OK and leaving it by a restart with no key held were tried on
+  a 650 and did that[^r-safe-mode-play], and so did an install from it, below, [the architecture's
   firmware.md](../../architectures/harmony-600-650-700/firmware.md#safe-mode). This said its selector 6
-  handler and its escape handler were **unread**<!--superseded--> until the image was read whole.
-* The reinstall route, which sets the update status byte and restarts so safe mode copies a staged
-  application, **has been run on the Harmony 700 only**,
-  [the architecture's firmware.md](../../architectures/harmony-600-650-700/firmware.md#installing-firmware)[^s295].
-* **A 650 has no staged application to reinstall**: its external block at zero is erased apart from a
-  copy of its identity, [memory.md](memory.md)[^s281]. So the reinstall route would first need an image
-  staged, the staging route, which has been run on the Harmony 700 only. This is this reference's reading
-  of two measurements and has **not** been tried[^unchecked].
+  handler and its escape handler were **unread**<!--superseded--> until the image was read whole, and the rest
+  of safe mode untried<!--superseded--> until the install ran from it.
+* **A 650 installs from safe mode**, entered by hand with Play or OK held while the batteries go in: this
+  library sets the status byte from a running application only on the Harmony 700's 2.5 and 2.8 and the
+  Harmony 665's 0.5, and not on the 650's 0.2 or 0.4, whose handlers are read,
+  [where an install starts](../../architectures/harmony-600-650-700/firmware.md#installing-firmware)[^t-status-byte].
+  From safe mode the staging route took a 650 from 0.2 to 0.4, and the reinstall route, the status byte set and
+  a restart, then put the staged 0.4 back, each read back out of the processor the image byte for
+  byte[^t-install-650]. This said the reinstall route had been run on the Harmony 700 only<!--superseded--> until
+  both ran on a 650.
+* **A 650 as it comes has no staged application to reinstall**: its external block at zero is erased apart from
+  a copy of its identity, [memory.md](memory.md)[^s281], and held no image that verifies before the install. So a
+  repair has nothing to put back until an install has staged one; after the install the 650 keeps the 0.4 it
+  staged[^t-install-650]. This said a reinstall needing an image staged first had not been tried<!--superseded-->
+  until it ran.
 * Entering safe mode on this model with Play held was tried and left the application as it was, a restart with
   no key held bringing it back[^r-safe-mode-play]. This said it had **not** been tried<!--superseded--> until
   then. On the Harmony 525 it destroys the
@@ -115,7 +122,7 @@ is a requirement and carries its status.
 | step | offered | how, or why not |
 |---|---|---|
 | saving the firmware as a file | yes | `readFirmware` reads the application out of the processor's own flash from `0x9000`, stopping below the settings store, and keeps it only where its own checksum verifies[^t-firmware-read] |
-| installing firmware | yes | `installFirmware` takes 0.4, the one version supported, and stages it for safe mode to install, and a configuration is always written after it[^t-install-650][^d18] |
+| installing firmware | yes, from safe mode | `installFirmware` takes 0.4, the one version supported, and stages it for safe mode to install, and a configuration is always written after it[^t-install-650][^d18]. It starts from safe mode, which a person enters by holding Play or OK while the batteries go in; an install from a running application is admitted on the 2.5, 2.8 and 0.5 builds only, not the 650's 0.2 or 0.4[^t-status-byte] |
 | repairing a stuck remote | yes | `repairRemote` has safe mode put the staged copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise[^t-install-650][^d62] |
 | resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document, then every delay the remote saved for itself cleared[^t-install-650] |
 | knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known[^t-firmware-state] |
@@ -126,8 +133,8 @@ is a requirement and carries its status.
   run are located and not compared[^s365][^s367][^s369]; this listed its walker too until the walk was
   compared, above.
 * Whether the 0.4 build differs from 0.2 in anything a person sees[^unchecked].
-* How a 650 behaves in safe mode on a unit beyond entering it with Play or OK and leaving it by a
-  restart[^r-safe-mode-play][^unchecked]. This listed entering it with OK<!--superseded--> until it was tried. This listed what the 650's
+* How a 650 behaves in safe mode on a unit beyond entering it with Play or OK, leaving it by a restart and
+  installing from it[^r-safe-mode-play][^t-install-650][^unchecked]. This listed entering it with OK<!--superseded--> until it was tried, and an install from it<!--superseded--> until one ran. This listed what the 650's
   safe mode does with a status byte of 2<!--superseded--> as not checked until the image was read.
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
@@ -135,7 +142,6 @@ is a requirement and carries its status.
 [^s295c]: Stated by Logitech, by their service. [Section 295](../../../docs/findings.md#s295)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s387]: Read in the firmware. [Section 387](../../../docs/findings.md#s387)
-[^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
 [^unchecked]: Not checked.
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)

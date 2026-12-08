@@ -10,6 +10,8 @@ Harmony 300 skins and the Harmony 350's[^s196], at version 1.4[^s196]; a Harmony
 of it, which differs from the package in the `bcdDevice` word, one routine's mask on the send kind and the
 addresses that follow, and has a bootloader and a safe mode image, 1.2, of its own, [the
 comparison](../../architectures/harmony-300-350/firmware.md#the-two-models-images-compared)[^t-harmony-300-350-images-u].
+A Harmony 300 states its version in its identity file, `/sys/sysinfo`, as `fw_ver 1.4.0`, the version these
+libraries read off it[^r-sysinfo-version].
 
 ## Safe mode and recovery
 
@@ -45,7 +47,6 @@ is a requirement and carries its status.
 
 ## Not checked
 
-* The version a remote of this model runs, from its own `/sys/sysinfo`.
 * Whether Logitech's software update service serves the image when asked by skin 78 or 79 as well as by
   104.
 * Entering the bootloader on a unit by a held key, and Power or OK for safe mode, which have not been tried[^unchecked].
@@ -57,4 +58,5 @@ is a requirement and carries its status.
 [^r-safe-mode-skin]: Read in the firmware. The safe mode image 1.2 read off a Harmony 300, from internal `0x001000`: the identity file's builder appends `\nskin 0x` from `0x1197` at `0x2C64` and formats what `CALL 0x3726` returns, and `0x3726` is `RETLW 0x4E`; the Harmony 350's safe mode 1.4 appends the same text at `0x2CA4` and its getter at `0x3F6A` is `RETLW 0x68`.
 [^r-300-safe-mode]: Read in the firmware. The bootloader and the safe mode image 1.2 read off a Harmony 300: the bootloader's loop at `0x082A`, `0x14` keeping the programmer and `0x2C` running safe mode at `0x0866`; safe mode's start at `0x5034`, its key switch at `0x50A6` on `0x03`, `0x32` and `0x2C`, its file table at `0x1230` and the flush that stores request 2 at `0x19C0`. The codes are Power, OK, Play and "0" by the model's key page.
 [^t-firmware-read-300]: Read in the firmware. [The test](../../../packages/remote/test/read/firmware-file-family.test.ts)
+[^r-sysinfo-version]: Measured on a unit. The identity file `/sys/sysinfo` read off a Harmony 300 and a Harmony 350, each in its application: `fw_ver 1.4.0` on both, beside `skin 0x4F` on the 300 and `skin 0x68` on the 350, and `fw_type 0x00`.
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)

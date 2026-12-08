@@ -16,6 +16,14 @@ version list names 0.5 for skin 75, with a download address naming 0.4,
 [the update service page](../../logitech/update-service.md#myharmonys-own-version-list). MyHarmony skips
 firmware for skin 75 altogether, so it installs nothing on a 665, [the same page](../../logitech/update-service.md#myharmonys-own-version-list).
 
+**A 665 as it comes keeps no staged copy of its application**: its staging region at external `0x000000` held no
+image that verifies, so a repair has nothing to put back until an install has staged one. **The 0.5 these libraries
+install is a 665's own application**, read out of its processor and verified by its own checksum, since no
+Logitech package of 0.5 is known. Installed from the application on 0.5, it was staged and installed by safe mode,
+and a repair from safe mode then put the staged copy back, each read back out of the processor the image byte for
+byte; after the install the 665 keeps that copy[^t-install-600-665]. Where an install may start is the
+platform's, [installing firmware](../../architectures/harmony-600-650-700/firmware.md#installing-firmware).
+
 ## What a configuration write needs from 0.5
 
 **A configuration write ends with the cache drop and the restart, and both are the firmware's**, so the writer
@@ -78,8 +86,6 @@ is a requirement and carries its status.
   held out were tried and did what the image says[^r-safe-mode-play]. This listed Play as untried<!--superseded--> until
   then, and the bootloader
   and what the safe mode image does with the status byte<!--superseded--> until both were read.[^unchecked]
-* The 665 keeps no stored copy of its application in external flash, so a reinstall would need an image staged
-  first, and no 0.5 package is known.[^t-harmony-665][^unchecked]
 * The regions where 0.5 and 0.4 differ, what they change, and the configuration validator and clock routines of
   0.5.[^unchecked]
 * Whether Logitech published a 0.5 package.[^unchecked]

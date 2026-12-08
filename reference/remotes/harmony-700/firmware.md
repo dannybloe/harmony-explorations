@@ -12,7 +12,7 @@ checksums are in `docs/checksums.md`.
 |---|---|---|
 | **2.8** | Logitech's package `harmony_700_firmware_2_8__1_.hfw`: application 76672 bytes, entry `0x1BB38`, execution base `0x9000`; the descriptor names `Harmony Remote 0-2.8.0` and `bcdDevice` `0x1066`, [the transport](../../usb-protocol/transport.md). Installed and running on a 700 | [^s13], [^s297] |
 | **2.5** | an application of 71552 bytes, run by a 700 and found in its staging region | [^s295], [^s298] |
-| **2.3** | the safe mode image, 29888 bytes | [^s295] |
+| **2.3** | the safe mode image, 29888 bytes; the version a 700 in safe mode reports in its version block and product string, `Harmony Remote 4-2.3.0`, while its application is 2.8 | [^s295], [^t-firmware-state] |
 | 2.5.0 | the forum table's newest, which is out of date | [^x-forum] |
 | 2.8 | the version MyHarmony's own list, `VersionDbDefaults2.xml`, names for the 700, so the 2.8 package is the newest Logitech names; the image it names answers 404, as every image on that list does | [^x-versiondb] |
 
@@ -63,8 +63,10 @@ still serves firmware for it is not established[^s295].
 
 ## Installing firmware
 
-The 700 is the model both of the architecture's install routes were run on, and both make the **remote**
-install: nothing writes the processor's flash from the host.
+Both of the architecture's install routes were first run on a 700, and both make the **remote** install:
+nothing writes the processor's flash from the host. They have since run on the other three models of the
+platform as well, [installing firmware](../../architectures/harmony-600-650-700/firmware.md#installing-firmware).
+This said the 700 was the model both routes were run on<!--superseded--> until they ran on the others.
 
 1. **Reinstall what is staged**: set the update status byte to 2 and restart, and the safe mode image copies
    the application staged at external `0x000000`. Read on the 2.3 safe mode image, and run on a 700 stuck
@@ -72,6 +74,11 @@ install: nothing writes the processor's flash from the host.
 2. **Stage an image first**: Logitech's own unmodified 2.8 image written into external `0x000000` to
    `0x020000`, then the reinstall; it took a 700 from 2.5 to 2.8[^s297], under this project's rule that
    only Logitech's own image is staged[^d18]. The way back to 2.5 is the same route[^s298].
+
+**A 700 was taken from 2.8 to 2.5 and back by the second route, from its application**, the screen showing
+"Upgrading" and then "Upgrade successful", and the return to 2.8 read back out of the processor the image byte
+for byte; **from safe mode the first route then put the staged 2.8 back**, the configuration kept. A 700 installs
+from its application on 2.5 or 2.8 or from safe mode[^t-install-700].
 
 Logitech's own sequence for skin 66, `firmwareupgrade.xml`, sets the status byte, erases, writes, sets it to 2
 and restarts as the second route does[^s297b], and wraps it in more: it opens with the escape's `0x01` and a

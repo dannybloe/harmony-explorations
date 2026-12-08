@@ -59,8 +59,15 @@ raised that way on this model[^s384].
   and a host can restart it out of safe mode or ask it to install the stored copy first; read in the 0.2
   safe mode image, which installs as the Harmony 700's does[^t-status-byte]. This said the 600's safe mode
   image carried part of the reinstall routine and was otherwise unread<!--superseded--> until it was read whole.
-* **The 600 keeps a copy of its application** in external flash at `0x000000`, the image a reinstall would
-  copy, [memory.md](memory.md). The reinstall route has been run on the Harmony 700 only[^s295b].
+* **The 600 keeps a copy of its application** in external flash at `0x000000`, the image a reinstall
+  copies, [memory.md](memory.md). From safe mode the reinstall route, the status byte set and a restart, put
+  that copy back on a 600, and the staging route installed 0.2 over it, each read back out of the processor the
+  image byte for byte[^t-install-600-665]. This said the reinstall route had been run on the Harmony 700
+  only<!--superseded--> until both ran on a 600.
+* **A 600 installs from safe mode**, entered by hand with Play or OK held while the batteries go in: this
+  library sets the status byte from a running application only on the Harmony 700's 2.5 and 2.8 and the
+  Harmony 665's 0.5, and not on the 600's 0.2, whose handler is read,
+  [where an install starts](../../architectures/harmony-600-650-700/firmware.md#installing-firmware)[^t-status-byte].
 
 ## What an application can do with the firmware
 
@@ -71,7 +78,7 @@ is a requirement and carries its status.
 | step | offered | how, or why not |
 |---|---|---|
 | saving the firmware as a file | yes | `readFirmware` reads the application out of the processor's own flash from `0x9000`, stopping below the settings store, and keeps it only where its own checksum verifies[^t-firmware-read] |
-| installing firmware | yes | `installFirmware` takes 0.2, the one version supported, and stages it for safe mode to install, and a configuration is always written after it[^t-install-600-665][^d18] |
+| installing firmware | yes, from safe mode | `installFirmware` takes 0.2, the one version supported, and stages it for safe mode to install, and a configuration is always written after it[^t-install-600-665][^d18]. It starts from safe mode, which a person enters by holding Play or OK while the batteries go in; an install from a running application is admitted on the 2.5, 2.8 and 0.5 builds only, not the 600's 0.2[^t-status-byte] |
 | repairing a stuck remote | yes | `repairRemote` has safe mode put the staged copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise[^t-install-600-665][^d62] |
 | resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document, then every delay the remote saved for itself cleared[^t-install-600-665] |
 | knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known[^t-firmware-state] |
@@ -84,7 +91,6 @@ is a requirement and carries its status.
   `LATG` bit 0 and has no direct caller[^s392].
 * This listed safe mode entry with OK held as untried<!--superseded--> until it was[^r-safe-mode-play]. This listed what the 600's safe
   mode does with an update status byte of 2<!--superseded--> as not checked until the image was read.
-* A reinstall of the stored copy run on a 600[^unchecked].
 
 [^s23]: Measured on a unit. [Section 23](../../../docs/findings.md#s23)
 [^x-forum]: Stated by a third party. [The comparison table of harmony-remote-forum.de](https://www.harmony-remote-forum.de/harmony_compare.php)
@@ -95,7 +101,6 @@ is a requirement and carries its status.
 [^s281]: Read in the firmware. [Section 281](../../../docs/findings.md#s281)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
-[^s295b]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
 [^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.
 [^t-firmware-read]: Measured on a unit. [The test](../../../packages/remote/test/read/firmware.test.ts)
 [^t-install-600-665]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)

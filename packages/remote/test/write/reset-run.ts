@@ -75,6 +75,8 @@ export interface ResetScenario {
   readonly repair?: boolean;
   /** A repair's pretend runs its application, 2.5, in place of safe mode. */
   readonly running?: boolean;
+  /** A repair's pretend holds nothing staged, every byte erased, as a Harmony 650 and 665 come. */
+  readonly nothingStaged?: boolean;
   /** The build the configuration's record states; 2.5 when absent, 3.4 on a Harmony One. */
   readonly recordFirmware?: string;
   readonly commit?: boolean;
@@ -239,7 +241,7 @@ export async function runReset(scenario: ResetScenario): Promise<ResetRun> {
   const device = new PretendDevice({
     firmware: 0x25,
     ...(scenario.safeMode || (scenario.repair && !scenario.running) ? { softwareType: SOFTWARE_TYPE_SAFE_MODE } : {}),
-    ...(scenario.repair ? { staged: 'image' } : {}),
+    ...(scenario.repair ? { staged: scenario.nothingStaged ? 'nothing' : 'image' } : {}),
   });
 
   if (scenario.stop === 'after-erase') device.onErased = () => stopper.abort();

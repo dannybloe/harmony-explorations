@@ -90,6 +90,7 @@ not the cause[^s155][^t-first-report].
 | the re-check of the configuration runs on the cable's removal and not while it is in[^s251] |
 | after an incomplete write the screen said "USB CONNECTED" on the cable and "Go to Website to update settings" off it[^s242][^s244] |
 | safe mode does not stick: a plain power cycle boots normally[^s190] |
+| **an install over the stored copy, from the application, and a repair from safe mode** each end with the remote back in its application on 3.4, the firmware read out of the processor that image byte for byte, and the configuration still as its record says; **a reset** ends on the empty configuration's screens, seen at the unit[^t-one-install-runs] |
 
 The write sequence itself is [the command reference](../../usb-protocol/commands.md) and
 [the platform's USB page](../../architectures/harmony-one/usb.md).
@@ -146,3 +147,4 @@ shows of it is [display.md](display.md#the-clock-and-the-strip-along-the-top).
 [^s138]: Read in the firmware. [Section 138](../../../docs/findings.md#s138)
 [^s274]: Read in the firmware. [Section 274](../../../docs/findings.md#s274)
 [^s322]: Read in the firmware. [Section 322](../../../docs/findings.md#s322)
+[^t-one-install-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-install-runs.test.ts)

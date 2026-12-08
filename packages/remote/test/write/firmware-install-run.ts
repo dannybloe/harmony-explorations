@@ -55,8 +55,11 @@ export interface InstallScenario {
   readonly firmware?: number;
   /** 4 in safe mode; 0, its application, when absent. */
   readonly softwareType?: number;
-  /** What its staging region holds: the 2.8 image (`image`) or an image that does not verify (`broken`, the default). */
-  readonly staged?: 'image' | 'broken';
+  /**
+   * What its staging region holds: the 2.8 image (`image`), an image that does not verify (`broken`, the default), or
+   * nothing at all, every byte erased (`nothing`), as a Harmony 650 and 665 come.
+   */
+  readonly staged?: 'image' | 'broken' | 'nothing';
   /** Which unit is on the cable, by seed; 1, the recorded one, when absent. */
   readonly onCable?: number;
   /** The unit's label the install is given; `h700` when absent. */
@@ -149,10 +152,14 @@ export class PretendDevice {
     this.flashReadFails = scenario.firstFlashReadFails ?? false;
     this.program.set(unpackFirmware(labFile(FILE_700_25)).image, 0x9000);
 
-    const staged = image28();
-    if (scenario.staged !== 'image') staged[20] = (staged[20] as number) ^ 0xff;
+    // An erased region is the flash as it starts, every byte 0xFF; anything else holds the 2.8, whole or with one byte
+    // turned so its checksum fails.
+    if (scenario.staged !== 'nothing') {
+      const staged = image28();
+      if (scenario.staged !== 'image') staged[20] = (staged[20] as number) ^ 0xff;
 
-    this.flash.set(staged, 0);
+      this.flash.set(staged, 0);
+    }
 
     // Something of the embedded configuration above the staging region, which the stage must leave alone.
     this.flash.fill(0x5a, 0x20000, 0x20100);

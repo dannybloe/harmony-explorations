@@ -14,7 +14,9 @@
  * * **the unit is the record's**, by its identity block, and a label off the list opens nothing;
  * * **a dry run sends nothing that changes the remote**, and with the firmware flags shut the rails refuse the stage
  *   itself;
- * * **a recovery installs what is staged**, and only on a remote in safe mode;
+ * * **a recovery installs what is staged**, and only on a remote in safe mode; a region holding nothing, erased as a
+ *   Harmony 650 and 665 come, is refused as one that does not verify, and a file installs onto it from safe mode, the
+ *   erased region kept first;
  * * the remote is waited for after the restart and read again, and an install it never answers after says so;
  * * **an install is shown by the firmware read back out of the processor**, byte for byte against the image, and not
  *   by the version it reports, which is the same number when the remote ran that version already: an application
@@ -279,6 +281,45 @@ describe('a remote brought back from what it holds staged', () => {
 
     assert.match(run.outcome, /^refused: the image staged on the remote cannot be installed/);
     assert.deepEqual(changes(run), []);
+
+  });
+
+  // A Harmony 650 and 665 come with nothing staged, every byte of the region erased, which is not an image that fails
+  // its check but no image at all.
+  it('refuses a remote in safe mode holding nothing staged, before anything is sent', LAB, () => {
+
+    const run = withFlags({
+      softwareType: 4,
+      staged: 'nothing',
+    });
+
+    assert.match(run.outcome, /^refused: the image staged on the remote cannot be installed as it stands; give a firmware file/);
+    assert.deepEqual(changes(run), []);
+
+  });
+
+  // The way back for such a remote is a file: a Harmony 600, and a 650 on 0.2 or 0.4, install from safe mode alone.
+  it('installs a file on a remote in safe mode holding nothing staged, keeping the erased region first', LAB, () => {
+
+    const run = withFlags({
+      file: FILE_700_28,
+      softwareType: 4,
+      staged: 'nothing',
+    });
+
+    assert.equal(run.result?.outcome, 'installed');
+    assert.equal(run.result?.before?.softwareType, 4);
+    assert.equal(run.result?.after?.firmware, '2.8');
+    assert.equal(run.result?.after?.softwareType, 0);
+    assert.deepEqual(run.kept, {
+      length: 0x20000,
+      asFound: true,
+    });
+    assert.equal(run.stagedThe28, true);
+    assert.deepEqual(
+      run.calls.filter((call) => call === 'keepBackup' || CHANGES.test(call)),
+      ['keepBackup', 'stageFirmware 76672', 'requestFirmwareReinstall'],
+    );
 
   });
 

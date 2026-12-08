@@ -65,6 +65,7 @@ television, with "Activity" at the bottom[^s294][^s294b].
 | once, after a write, the screen stayed black off the cable until the batteries came out; seen once in two writes of the same shape and unexplained | [^s292] |
 | **a configuration with no device and no activity starts**: "USB Connected" on the cable, then the empty Activities screen; Devices and Activities lead to each other, an activity key shows the "add an Activity" screen and Exit returns, All Off shows "Turning system off" and comes back, the screen goes dark and wakes | [^s374] |
 | the status screen library, moved to `0x030000` and written as the configuration, is **accepted** on its three markers, the verdict in memory reading good: off the cable "Go to Website to update settings", on it a plain blue screen once and "USB CONNECTED" without its picture once, and no key changing anything | [^s353], [^s354] |
+| **an install of 0.4 over 0.2 and a repair**, each from safe mode entered by hand, end with the remote back in its application on 0.4, the firmware read out of the processor that image byte for byte; the configuration it held was still there and, written again on 0.4, worked as before; **a reset** ends on the empty configuration's screens, seen at the unit | [^t-install-650] |
 
 ## Power and held presses
 
@@ -129,3 +130,4 @@ television, with "Activity" at the bottom[^s294][^s294b].
 [^r-650-send-wait]: Read in the firmware. The 0.2 build's infrared queue, from the worker at `0x11D58` to the tick at `0x122B6`, with the scan at `0x11EA2`, the picker at `0x12030` and the delay between devices stopping every pick while it runs, at `0x126D4`.
 [^s346]: Measured on a unit. [Section 346](../../../docs/findings.md#s346)
 [^s326]: Read in the firmware. [Section 326](../../../docs/findings.md#s326)
+[^t-install-650]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-650-runs.test.ts)

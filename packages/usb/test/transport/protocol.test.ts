@@ -662,6 +662,15 @@ test('a version block states its firmware state: the mode by the software type, 
   assert.equal(safe.mode, 'safe mode');
   assert.equal(safe.running, false);
   assert.equal(safe.againstNewest.kind, 'unknown');
+  // A Harmony 700 in safe mode, skin 66: a remote there reports its safe mode image's version, 2.3, and not its
+  // application's, which on the unit measured was 2.8. Compared, 2.3 would read as a newer firmware existing, so
+  // nothing is compared, `reference/usb-protocol/version-block.md`.
+  const h700 = firmwareState(readVersion(encodeVersionBlock({ firmware: 0x23, architecture: 14, softwareType: 4, skin: 66 })));
+  assert.deepEqual(h700, {
+    mode: 'safe mode',
+    running: false,
+    againstNewest: { kind: 'unknown', running: '2.3', why: 'the remote is in safe mode, so its version is not the application\'s' },
+  });
   // A software type nobody has seen is named by its number.
   assert.equal(firmwareState(readVersion(encodeVersionBlock({ firmware: 0x34, architecture: 12, softwareType: 9, skin: 54 }))).mode, 'software type 9');
 

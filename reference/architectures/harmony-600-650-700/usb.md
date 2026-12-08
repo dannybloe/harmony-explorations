@@ -98,7 +98,9 @@ Generated from `packages/usb/src/rails.ts` by `make remote-reference-write`. Cha
 been read: 0.2 on the 600, 0.2 and 0.4 on the 650, 2.5 and 2.8 on the 700 and 0.5 on the 665, `packages/remote/src/writeconfig.ts`[^s282][^s299].
 The Harmony 665's 0.5 has both, read in its image as the 2.8 drop and the 2.5 and 2.8 restart at moved
 addresses[^t-cache-drop][^t-status-byte]. So does the Harmony 650's 0.4 package, at its own addresses, which is
-why the writer names it; no remote on 0.4 has been written[^t-cache-drop][^t-status-byte]. The Harmony 700's 2.5
+why the writer names it; a Harmony 650 on 0.4 has been written, each erase measured on both sides to stay inside
+its block[^t-cache-drop][^t-status-byte][^t-install-650]. This said no remote on 0.4 had been written<!--superseded-->
+until one was. The Harmony 700's 2.5
 has both as well, its drop the 0.2 builds' at its own addresses; no 700 on 2.5 has been
 written[^t-cache-drop][^t-status-byte].
 
@@ -110,11 +112,15 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
 ## Not checked
 
 * `bcdDevice` as the bus reports it on the 650 and 700[^unchecked].
-* Learning a code on a unit on the Harmony 650's 0.4 or the Harmony 700's 2.5, the two builds the rail names that no
-  learn has run on, [below](#learning-a-code)[^unchecked].
-* The settings read and write sent to a 650 or a 665: read in their builds' firmware and not sent to either. Sent to a
-  Harmony 600 on 0.2 and to a Harmony 700 on 2.8, where a saved delay was cleared and the store read back as
-  predicted[^r-700-settings-clear][^unchecked].
+* Learning a code on a unit on the Harmony 700's 2.5, the one build the rail names that no learn has run on,
+  [below](#learning-a-code)[^unchecked]. This listed the Harmony 650's 0.4 too<!--superseded--> until a 650 on 0.4
+  learned a code[^t-install-650].
+* The settings write sent to a 650 or a 665: read in their builds' firmware and not sent to either, since neither
+  held a saved delay to clear. The settings read was sent to a Harmony 650 on 0.4 and a Harmony 665 on 0.5, each store
+  holding no delay[^t-install-650][^t-install-runs]; both were sent to a Harmony 600 on 0.2, where two saved
+  delays were cleared, and to a Harmony 700 on 2.8, where one was, each store read back as
+  predicted[^t-install-runs][^r-700-settings-clear][^unchecked]. This listed the settings read as not sent to a
+  650 or a 665<!--superseded--> until it was.
 * The data memory, program memory and action queue members of the `0x1N` family, read and never
   sent[^unchecked].
 * `WRITE_MISC` selector `0x0A` on a remote. What is measured is the screen of a Harmony 650 changing to the
@@ -481,3 +487,4 @@ once[^r-client-learn-66][^t-learn].
 [^r-client-firmware-66]: Stated by Logitech, in their client. MyHarmony's driver: skin 66's firmware upgrade template, model 66 and architecture 14, nine command builders in order, reset USB `E0 01` with no answer, start config `A3 0A 09` checking `F0 A0`, the status byte written 0 and read back, the erase walking the block list `32,65536;1,14548992;128,1024` from the region's address to its address plus the file's length, the write in chunks of 400 packets of the report length less one with a done packet `F1 30`, the status byte written 2 and read back, and the restart `E0 02` conditioned on the order element's restart flag with a 30000 millisecond timeout and a wait for the reboot; no magic header for any region. Its script runner, which builds every command builder of the template for each order element of the package in turn, cuts a repeat's last chunk to what is left, and on a wait for reboot inserts the identify template once the remote has left the bus.
 [^r-install-without-start]: Read in the firmware. The arm of `WRITE_MISC` selector `0x0A` and the escape's `0x01` as cited above; which steps this library's install sends is `HarmonyRemote.stageFirmware` and `requestFirmwareReinstall` in `packages/usb/src/remote.ts`.
 [^t-install-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)
+[^t-install-650]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-650-runs.test.ts)

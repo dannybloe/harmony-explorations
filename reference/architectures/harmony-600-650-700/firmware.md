@@ -219,8 +219,11 @@ bootloader instead. It is left by taking the batteries out and putting them back
 the application verifies; a host leaves it by the escape's restart, or by setting the update status byte to 2
 first, which installs the staged copy on the way[^t-status-byte][^r-boot-start]. **Holding Play put a remote of
 each of the four models into safe mode, and a restart with no key held brought each back, and holding OK did the
-same**[^r-safe-mode-play]; holding "0", and the host's two ways out have not been tried on a remote of this
-platform[^unchecked]. This said none of it had been tried<!--superseded--> until Play was, and OK untried<!--superseded--> until it was. The key names are the scan codes measured on the Harmony 600, which the 650's and
+same**[^r-safe-mode-play]. **The host's way out through the status byte ran on all four**: from safe mode, the
+status byte set to 2 and the escape's restart had safe mode install the staged copy and start the application,
+on a Harmony 600, 650, 665 and 700[^t-install-600-665][^t-install-650][^t-install-700]. Holding "0", and the
+escape's restart from safe mode with the status byte left at 0, have not been tried on a remote of this
+platform[^unchecked]. This said none of it had been tried<!--superseded--> until Play was, OK untried<!--superseded--> until it was, and the host's two ways out untried<!--superseded--> until the status byte's ran. The key names are the scan codes measured on the Harmony 600, which the 650's and
 700's drawings take unchanged and whose columns were pressed on a Harmony 665,
 [the Harmony 600's keys](../../remotes/harmony-600/keys.md); the bootloader's scan and every safe mode image's
 and application's scan read are one routine, the same 210 instructions with only their addresses
@@ -258,6 +261,24 @@ Nothing here writes the processor's flash. Two routes exist and both make the **
 2. **Stage an image first**: Logitech's own unmodified image written into external `0x000000` to
    `0x020000`[^d18]; run on a 700, taking it from 2.5 to 2.8[^s297].
 
+**Both routes have run on all four models, each install read back out of the processor afterwards and the
+image it wrote byte for byte.** The second route installed 0.2 on a Harmony 600 and took a Harmony 650 from 0.2
+to 0.4, each from safe mode, and installed 0.5 on a Harmony 665 and took a Harmony 700 from 2.5 to 2.8, each
+from its application. The first route alone, from safe mode, put the staged copy back on all four, the
+configuration in place afterwards[^t-install-600-665][^t-install-650][^t-install-700]. **A Harmony 650 and a
+Harmony 665 hold no staged image that verifies as they come**, so the first route has nothing to install on
+them until the second has staged one; the 600 keeps a copy of its application there and the 700 the image last
+staged[^t-install-650][^t-install-600-665][^s281b].
+
+**Where an install starts depends on the build the remote runs.** The status byte's handler is read in every
+safe mode image and in every application build in [the table above](#routines-read-and-where), and this
+library sets it from a running application only on the Harmony 700's 2.5 and 2.8 and the Harmony 665's 0.5,
+`STATUS_BYTE_READ_ON_APPLICATION` in `packages/usb/src/rails.ts`; the 0.2 and 0.4 builds are read and not
+admitted, a choice of this project and not a limit of the remote[^t-status-byte][^d62]. **So a Harmony 600, and a
+Harmony 650 on 0.2 or 0.4, install from safe mode, which a person enters by holding Play or OK while the
+batteries go in**, [entering it by hand](#entering-and-leaving-it-by-hand); the 665 and the 700 install from their
+application as well[^t-install-600-665][^t-install-650][^t-install-700].
+
 **An install copies at most up to internal `0x1EC00`**, where the settings store begins: the install
 routine ends any copy there, so an application image can be at most 89088 bytes, `0x1EC00` less the
 `0x9000` it loads at[^s295b]. The Harmony 700's 2.8, at 76672 bytes and ending at `0xFF` `+0xBB80`, is
@@ -269,6 +290,28 @@ mode image resident, the application erased past the break and the staged copy a
 state the same request starts from[^s295].
 
 The rails and the named doors are in [usb.md](usb.md) and `packages/usb/src/rails.ts`.
+
+### What a reset does
+
+**A reset is three steps in this order**: the firmware where one is given, then a configuration, the model's
+empty one or the person's own, then every delay the remote saved for itself cleared from its settings store,
+`resetRemote`. The last step is this platform's own: a delay a person fixes through the remote's delay fixing
+menu is kept in its settings store outside the configuration and read back at every start, so a configuration
+written over it does not clear it, [the delay fixing menu](compiler.md#help-held-the-delay-fixing-menu)[^s303].
+**A Harmony 600 held two at its reset**, a power on delay of 5 seconds and a delay between devices of half a
+second, which the reset cleared and read back as predicted; a Harmony 650, 665 and 700 held none, so nothing was
+cleared on them[^t-install-600-665][^t-install-650][^t-install-700].
+
+* **The remote leaves the bus at the install's restart and comes back at another path**, so the configuration
+  step finds it again by its product id; and the configuration's own restart takes it away once more, so the
+  store is opened only once the remote answers again[^t-install-700].
+* **A reset that stops part way runs again with the document it began with.** An empty document takes a new
+  identifier each time it is made, and the identifier is built into the configuration, so an empty document made
+  again builds other bytes than the write that stopped, and the rerun could not recognise its blocks; an
+  application keeps the reset's document until the reset ends[^t-install-700].
+* **A remote in safe mode is held to its adoption record and its document built before anything changes it**,
+  since the configuration write is not asked anything in safe mode; its saved delays are read once it runs its
+  application again, after the configuration[^t-install-650].
 
 ### How Logitech's client installs a package
 
@@ -327,8 +370,8 @@ the configuration, which is in external flash. Cut that way, the application ver
 and a Harmony 650 at 0.2, a Harmony 665 at 0.5 and a Harmony 700 at 2.8[^t-firmware-read].
 
 **The staging region is not a copy of what runs.** It holds a stored copy of the application on the 600,
-nothing of one on the 650 and the 665, and on the 700 the image last staged, which runs only once an install
-has taken it, [memory](memory.md)[^s281b][^s297][^t-harmony-665].
+nothing of one on the 650 and the 665 as they come, until an install stages one, and on the 700 the image last
+staged, which runs only once an install has taken it, [memory](memory.md)[^s281b][^s297][^t-harmony-665][^t-install-650][^t-install-600-665].
 
 **A copy in the processor's flash can fail its own checksum.** A Harmony 700 that arrived stuck in safe mode
 held 2.5 at `0x9000` with one page differing from the image staged beside it, and the copy verified only after
@@ -349,8 +392,12 @@ application, so a saved copy is checked whole the same way before it is kept as 
 * The 0.4 package's validator and clock routines[^unchecked].
 * Logitech's firmware template sent to a remote: no install of a package by Logitech's client has been
   observed, so the order of regions and requests above is the client's and the template's, and what the
-  remote answers to the escape's `0x01` and the start upgrade request in safe mode, or does with a region 3
-  written while its application runs, is not measured[^unchecked].
+  remote does with a region 3 written while its application runs is not measured[^unchecked]. What safe mode
+  does with the escape's `0x01` and the start upgrade request is read in all four safe mode images, above, and
+  not sent; an install without either went through from safe mode on a Harmony 600 and 650 and from the
+  application on a Harmony 665 and 700, [usb.md](usb.md#logitechs-firmware-install-in-order)[^t-install-600-665][^t-install-650][^t-install-700].
+  This listed what safe mode answers to both as not measured<!--superseded--> until the images were read and the
+  installs ran without them.
 
 ## The USB stack inside the firmware
 
@@ -460,6 +507,7 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^s298b]: Read in the firmware. [Section 298](../../../docs/findings.md#s298)
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
+[^s303]: Read in the firmware. [Section 303](../../../docs/findings.md#s303)
 [^s305]: Read in the firmware. [Section 305](../../../docs/findings.md#s305)
 [^s310]: Read in the firmware. [Section 310](../../../docs/findings.md#s310)
 [^s284]: Read in the firmware. [Section 284](../../../docs/findings.md#s284)
@@ -485,6 +533,7 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^s353]: Measured in configurations. [Section 353](../../../docs/findings.md#s353)
 [^s354b]: Measured on a unit. [Section 354](../../../docs/findings.md#s354)
 [^d18]: Chosen by this project. [Decision 18](../../../docs/decisions.md#d18)
+[^d62]: Chosen by this project. [Decision 62](../../../docs/decisions.md#d62)
 [^unchecked]: Not checked.
 [^s19]: Read in the firmware. [Section 19](../../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../../tests/usb_protocol/test_usb_firmware.py)
@@ -523,4 +572,7 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^r-boot-start]: Read in the firmware. The bootloader in internal page `0xFE` read off a Harmony 600, 650, 665 and 700, the same bytes below `+0x054A` but for the reset vector's target and the version byte at `+0x0017`, which equals the safe mode image's version on each, `0x02`, `0x02`, `0x05` and `0x23`; the 665's differs from the 600's in that byte alone. The reset vector reaches a loop calling `+0x0700` on every page, which scans the keypad through `+0x0360` twice, sends `0x14` to a status of 6 and the USB service loop from `+0x075E`, `0x2C` to `GOTO 0x100A` at `+0x0744`, and otherwise reads `+0x1008` by `TBLRD` in `+0x0782`, entering `0x100A` from `+0x074E` on `48 47` and the service loop with a status of 9 otherwise. The only transfers out of the 4 KiB are those two, command `0xFF`'s `GOTO 0x100A` at `+0x026A` and the interrupt vectors' `GOTO 0x9400` and `0x9800`; nothing reads data `0x100`, and the one `RCON` routine, at `+0x0EF8`, has no caller. Before each scan `+0x0378` drives `PORTE` bit 1, `PORTE` bit 4 and `PORTD` bit 2 low in turn, reads `PORTB` bits 5, 7 and 6, and executes `RESET` at `+0x038C` when all three read low.
 [^r-keys-arch14]: Read in the firmware. The scan at `+0x02FE` to `+0x050A` of each bootloader drives lines 0 to 6 on `PORTE` bits 0 to 6, 7 to 9 on `PORTA` bits 3 to 5 and 10 to 13 on `PORTD` bits 0 to 3, reads a low `PORTB` bit 4 to 7 as return 1 to 4, and gives `4 * line + return`; so `0x14` is line 4 and return 4, `0x2C` line 10 and return 4, `0x33` line 12 and return 3, `0x06` line 1 and return 2. With addresses set aside its 210 instructions are those of the scan in every safe mode image, `0x6114` on the 600 and 650, `0x6A8E` on the 665 and `0x74CE` on the 700, and in the applications, `0x17792` on the 600's and 650's 0.2, `0x18ECE` on the 650's 0.4, `0x1929C` on the 665's 0.5 and `0x190F6` on the 700's 2.8, where the 0.2 application's three key test is at `0x177AA` and its `RESET` at `0x177BE`.
 [^r-safe-usb]: Read in the firmware. The safe mode images in internal page `0xFE` read off a Harmony 600, 650, 665 and 700: the command chain at `0x26E6` on the 600 and 650, `0x3754` on the 665 and `0x37F6` on the 700 takes `0x10`, `0x30`, `0x50`, `0xD0`, `0xA0` and `0xB0`, the escape's chain after it takes 1, 2 and 3, and no case is `0x70`; the read misc chain at `0x2D72`, `0x3DE6` and `0x3E82` takes `0x0C`, 7, 6 and 1. The flash classifier at `0x1C80`, `0x2CEE` and `0x2D90`, called by erase, write and read, admits a high byte below `0x20` as external flash and `0xFE` or `0xFF` with an offset up to `0xFFC0` as internal; erase sends an internal address to a row erase, `EECON1` `0x14`, at `0x66DC` on the 600 and 650, `0x7056` on the 665 and `0x7CBA` on the 700, with no floor.
+[^t-install-600-665]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-600-665-runs.test.ts)
+[^t-install-650]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-650-runs.test.ts)
+[^t-install-700]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-700-runs.test.ts)
 [^r-safe-mode-play]: Measured on a unit. Play held while the batteries went in put a Harmony 600, 650, 665 and 700 each into safe mode, and a restart with no key held brought each back to its application; OK held while the batteries went in did the same on each of the four.

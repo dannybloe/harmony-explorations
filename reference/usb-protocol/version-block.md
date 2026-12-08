@@ -169,9 +169,14 @@ differently:
 * **On a Harmony 525 three fields change**, the firmware version, the software type and the platform:
   entering safe mode copies a different image over the application, so a different program, of a
   different generation, is answering, [its usb page](../architectures/harmony-5xx/usb.md)[^s118][^s190].
-* **On the Harmony 600, 650 and 700** a Harmony 700 in safe mode answers software type 4[^s295], and the
-  Harmony 600's safe mode image carries the platform `0x0C` like its application[^s116]. What else such a
-  reply changes on a remote is not checked[^unchecked].
+* **On the Harmony 600, 650, 665 and 700 the firmware version changes with the software type**: a remote in
+  safe mode answers software type 4 and **the version of its safe mode image, not of its application**, its
+  architecture and skin as before. A Harmony 700 whose application is 2.8 answers 2.3 in safe mode, and a Harmony
+  650 whose application is 0.4 answers 0.2; a 600 on 0.2 and a 665 on 0.5 answer their application's number,
+  their safe mode images carrying the same one[^s295][^t-firmware-state]. So a version read in safe mode says
+  nothing about the application. The Harmony 600's safe mode image carries the platform `0x0C` like its
+  application[^s116]. The other fields of such a reply are not checked on a unit[^unchecked]. This said what
+  else such a reply changes was not checked<!--superseded--> until the four were read in safe mode.
 
 So a caller learns the state from field 4's low nibble and **must not** read field 6 as saying it. A zero
 in field 6 is measured only from a Harmony 525 in safe mode[^s118]. On the Harmony 880 and 885 a zero is
@@ -211,7 +216,8 @@ binary[^s113][^s392]. Neither has been read off a remote's bus[^unchecked].
 * What the low nibble of the reply byte `0x28` means, if anything[^unchecked].
 * That the bus decoder answering at `0x020024` is the programmable logic itself, and what a Harmony One with
   another logic image answers there[^unchecked].
-* What a Harmony 600 or 650 in safe mode answers beyond the software type[^unchecked].
+* What a Harmony 600, 650, 665 or 700 in safe mode answers beyond the software type, the firmware version, the
+  architecture and the skin[^unchecked].
 * What a Harmony 880 or 885 in its bootloader answers in field 6 on a unit[^unchecked].
 
 [^s19]: Read in the firmware. [Section 19](../../docs/findings.md#s19)
@@ -229,6 +235,7 @@ binary[^s113][^s392]. Neither has been read off a remote's bus[^unchecked].
 [^s190]: Measured on a unit. [Section 190](../../docs/findings.md#s190)
 [^s118]: Measured on a unit. [Section 118](../../docs/findings.md#s118)
 [^s295]: Measured on a unit. [Section 295](../../docs/findings.md#s295)
+[^t-firmware-state]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/firmware-state-runs.test.ts)
 [^s212]: Stated by Logitech, in their client. [Section 212](../../docs/findings.md#s212)
 [^s392]: Read in the firmware. [Section 392](../../docs/findings.md#s392)
 [^s57b]: Measured on a unit. [Section 57](../../docs/findings.md#s57)

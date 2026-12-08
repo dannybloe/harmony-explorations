@@ -125,7 +125,14 @@ names 1.2, as the Harmony 510, and a Harmony 515, which reports skin 67, runs an
 page](../remotes/harmony-515/firmware.md). The other entries for the remotes this project reads agree with a remote or
 a package of Logitech's where one was read: the Harmony One's 3.4, the 650's 0.4, the 665's 0.5, the 700's 2.8 and
 the 350's 1.4.0. So whether a newer firmware exists is answered from the list for those skins and the 600's and 300's,
-skins 67 and 68 left out and a regional skin the list does not name given no answer[^t-newest-firmware].
+skins 67 and 68 left out and a regional skin the list does not name given no answer[^t-newest-firmware]. **Skin 99,
+the Harmony Touch, is answered from the update service and not the list**, which names no remote of the Touch's
+generation: its newest is the production build the service serves for skin 99, 4.15.330, [the Touch's
+firmware](../remotes/harmony-touch/firmware.md)[^s196][^t-newest-firmware].
+
+**Since the images the list names are not served, the firmware these libraries install does not come from
+Logitech's servers**: each supported firmware file is kept elsewhere and fetched only on the application's say,
+checked against its image's fingerprint, [the SDK guide](../sdk/guide.md#firmware-repair-and-reset).
 
 ## Not checked
 

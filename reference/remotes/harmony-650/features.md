@@ -174,7 +174,8 @@ configuration is **not checked**[^unchecked].
 back as the infrared monitor heard them[^r-650-learn]; the session is
 [the platform's usb page](../../architectures/harmony-600-650-700/usb.md#learning-a-code) and
 [its own](usb.md#learning-a-code)[^t-learn]. This said learning on a 650 was not checked<!--superseded--> until the first learns
-on a unit.
+on a unit. **A 650 on 0.4 learns the same way**: three presses of one key, the last two agreeing, the code of the
+second kept[^t-install-650].
 
 **A learned code plays as it was learned, and a held one repeats**: a learned code with a held part, held down, sends
 its frames and then its last frame over and over at the original remote's rhythm,
@@ -194,6 +195,7 @@ model and kind[^t-650-learned-device].
 [^t-product-table]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^s340]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)
 [^unchecked]: Not checked.
+[^t-install-650]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/install-650-runs.test.ts)
 [^r-650-delay-menu-run]: Measured on a unit. A Harmony 650 run with Help held: a delay changed in the menu shortened the time between a device's power on and the next command from 11.0 s to 7.0 s, and it stayed 7.0 s after the batteries were taken out and put back in; a sync then reported the delay saved on the remote as 6.0 s where the document gives 10.0 s. The architecture's compiler page gives the run.
 [^r-650-subscreen-colours]: Measured on a unit. A Harmony 650 written with a document stating no colour for any subscreen: the default colours showed, each level darker, as predicted. Seen at the unit and compared with no preview.
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)

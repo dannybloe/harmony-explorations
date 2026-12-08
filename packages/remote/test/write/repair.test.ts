@@ -14,7 +14,8 @@
  * * **A remote that differs from its record stops the repair before anything is sent**, where the configuration would
  *   be kept, since nothing then says the copy suits what it holds.
  * * **A repair needs an adoption record, and a remote in safe mode**: a remote running its application has nothing to
- *   repair and is refused by the firmware step before anything is sent.
+ *   repair and is refused by the firmware step before anything is sent; so is a remote in safe mode that keeps no copy,
+ *   every byte of its staging region erased, as a Harmony 650 and 665 come.
  * * **A dry run sends nothing** and says which way the repair would go.
  * * **A stop asked before the repair sends nothing**, ending `stopped as asked`, on either way; **the steps a screen is
  *   told** follow the repair, the copy's install among them, and where the document is written they are the reset's.
@@ -145,6 +146,22 @@ test('a repair of a remote running its application is refused by the firmware st
   });
 
   assert.match(run.outcome, /^refused: the remote runs its application, so there is nothing to bring back/);
+  assert.equal(run.repair, undefined);
+  assert.deepEqual(changes(run), []);
+  assert.equal(run.kept, 0);
+
+});
+
+// A Harmony 650 and 665 come with no copy staged, so a repair has nothing to put back until an install has staged one.
+test('a repair of a remote in safe mode that keeps no copy is refused by the firmware step before anything is sent', LAB, () => {
+
+  const run = withFlags({
+    repair: true,
+    recordFirmware: '2.8',
+    nothingStaged: true,
+  });
+
+  assert.match(run.outcome, /^refused: the image staged on the remote cannot be installed as it stands/);
   assert.equal(run.repair, undefined);
   assert.deepEqual(changes(run), []);
   assert.equal(run.kept, 0);

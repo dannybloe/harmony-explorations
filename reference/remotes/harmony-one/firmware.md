@@ -25,11 +25,16 @@ Whether Logitech's software update service serves this model is not checked[^unc
   [the platform's](../../architectures/harmony-one/firmware.md#what-runs-at-a-start).
 * Safe mode does not stick: a plain power cycle boots normally again[^s190]. A host leaves it with the
   restart a configuration write ends with, and in it the configuration can be read and written, by the
-  firmware and never tried[^r-one-start-keys].
+  firmware[^r-one-start-keys]. **A read and the restart were done on a One in safe mode**: held to its adoption
+  record, which reads the configuration's header, stamp and checksum, and restarted with the status byte at 2, so
+  safe mode put the stored copy back and the configuration stayed as it was. A write of the configuration in safe
+  mode has not been tried[^t-one-firmware][^unchecked]. This said the configuration in safe mode was never
+  tried<!--superseded--> until the repair read it.
 * **A stored copy of the application sits at external `0x3D0000`**, which safe mode copies over the running
   one when asked; Logitech's client installs firmware that way. A host can ask from the running application as
   well as from safe mode, so a person does not have to enter safe mode first, by the
-  firmware[^r-one-install-modes]. [Installing an
+  firmware[^r-one-install-modes]; both were done on a One, an install from the application and a repair from
+  safe mode, each read back out of the processor byte for byte[^t-one-firmware]. [Installing an
   application](../../architectures/harmony-one/firmware.md#installing-an-application).
 
 ## What an application can do with the firmware
@@ -43,7 +48,7 @@ is a requirement and carries its status.
 | saving the firmware as a file | yes | `readFirmware` reads the application at external `0x020000`, below the configuration, and keeps it only where its own checksum verifies[^t-firmware-read] |
 | installing firmware | yes | `installFirmware` takes 3.4, the one version supported, and writes it over the stored copy for safe mode to install, and a configuration is always written after it[^t-one-firmware][^d18] |
 | repairing a stuck remote | yes | `repairRemote` has safe mode put the stored copy back, keeping the configuration where the copy is the version it ran on and writing the person's document after it otherwise[^t-one-firmware][^d62] |
-| resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document; the One saves nothing outside its configuration[^t-one-firmware] |
+| resetting it | yes | `resetRemote`: the firmware where one is given, then an empty configuration or the person's own document; the One saves nothing outside its configuration, so a reset has no saved delay to clear and clears nothing past the configuration[^t-one-firmware] |
 | knowing its firmware state | yes | `firmwareState` tells the application from safe mode by the version block and compares the version with the newest known[^t-one-firmware] |
 
 ## Not checked

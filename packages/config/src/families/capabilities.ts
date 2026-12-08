@@ -463,8 +463,10 @@ function familyProperties(family: AnyFamily | undefined): FamilyStated {
       activityKeys: ['Watch TV'],
       panel: 'none',
       touch: false,
-      // Read in the bootloader and safe mode of both models and tried on neither. A staged copy's file can be written
-      // and not read, so neither whether one is held nor its version can be known off the remote.
+      // Read in the bootloader and safe mode of both models. Play held at power on was tried on a Harmony 300 and
+      // entered safe mode, its configuration read there; Power and OK, and any key on a Harmony 350, are not tried.
+      // A staged copy's file can be written and not read, so neither whether one is held nor its version can be
+      // known off the remote.
       repairMode: {
         enteredByHolding: [
           { name: 'Play', key: 'Play' },

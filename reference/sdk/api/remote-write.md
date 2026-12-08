@@ -4,7 +4,10 @@
 The remote package's write subpath: the sync of a document to a remote, the pretend remote a sync can be tried
 against with nothing attached, and the write paths a sync runs on. Nothing here changes a remote unless the process
 was started with the switches that allow it, [the guide's last section](../guide.md#writing-to-a-remote). An
-application calls `syncDocument`; the write paths below it are offered for tools that drive one step at a time.
+application calls `syncDocument` to write a configuration, and `installFirmware`, `repairRemote`, `resetRemote` and
+`clearSavedDelays` for the firmware, a repair, a reset and the delays a remote saved, [the guide's firmware
+section](../guide.md#firmware-repair-and-reset); the write paths below those are offered for tools that drive one step
+at a time.
 <!-- /introduction -->
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
