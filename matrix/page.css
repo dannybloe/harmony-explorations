@@ -1,0 +1,292 @@
+/*
+  The release matrix's look. Calm and plain: system fonts, light and dark by the system's setting,
+  and no state told apart by colour alone. The person using it cannot tell red from green, so the
+  marks are shapes and letters first (a ticked box, an open box, a hyphen, B N D S), and where colour
+  helps it is strong blue against orange, which stay apart for that kind of colour vision.
+*/
+
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1d2228;
+  --muted: #5d6670;
+  --rule: #d5dbe1;
+  --soft: #f3f5f7;
+  --blue: #0a58ca;
+  --blue-soft: #e4eeff;
+  --orange: #b35200;
+  --orange-soft: #fff1e3;
+  --bar-h: 0px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16191d;
+    --fg: #e7e9ec;
+    --muted: #a0a9b3;
+    --rule: #363c44;
+    --soft: #1f2328;
+    --blue: #6aa8ff;
+    --blue-soft: #18283f;
+    --orange: #ffa04d;
+    --orange-soft: #35250f;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.top, main { padding: 0 1.25rem; }
+.top { padding-top: 1rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.15rem; margin: 1.25rem 0 .5rem; }
+.lead { margin: 0; color: var(--muted); max-width: 48rem; }
+.mode { margin: .25rem 0 0; font-size: .85rem; color: var(--muted); }
+.hint { color: var(--muted); font-size: .85rem; margin: .25rem 0 .5rem; }
+
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: var(--soft);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: .2rem .6rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--blue); border-color: var(--blue); color: var(--bg); font-weight: 600; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+select, input[type="text"] {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: .15rem .35rem;
+}
+
+/* The statistics: a row per remote, a column per release. */
+
+table.stats { border-collapse: collapse; margin-bottom: .5rem; }
+table.stats th, table.stats td {
+  border-bottom: 1px solid var(--rule);
+  padding: .25rem .5rem;
+  text-align: left;
+  vertical-align: middle;
+}
+table.stats thead th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+table.stats tbody th { font-weight: 500; white-space: nowrap; }
+table.stats tr.selected th, table.stats tr.selected td { background: var(--soft); }
+table.stats tr.whole th, table.stats tr.whole td { border-top: 2px solid var(--rule); font-weight: 600; }
+
+.stat {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 .6rem;
+  align-items: baseline;
+  min-width: 11rem;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: .15rem .35rem;
+}
+button.stat:hover { border-color: var(--rule); }
+.stat .numbers { font-variant-numeric: tabular-nums; }
+.stat .pct { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.stat .meter {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  margin-top: .2rem;
+  overflow: hidden;
+}
+.stat .meter span { display: block; height: 100%; background: var(--blue); }
+.stat.ready { background: var(--blue-soft); }
+.ready-mark { color: var(--blue); font-weight: 700; }
+.none { color: var(--muted); font-size: .85rem; }
+
+.add-release { display: flex; gap: .4rem; align-items: center; margin: .5rem 0 0; font-size: .9rem; }
+
+/* The filter bar stays at the top while the lists scroll under it. */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  padding: .5rem 0 .4rem;
+  margin-top: 1rem;
+}
+.filters { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; }
+.group { display: flex; align-items: center; gap: .2rem; flex-wrap: wrap; }
+.group-name { font-size: .8rem; color: var(--muted); margin-right: .2rem; }
+.group button { padding: .1rem .45rem; font-size: .85rem; border-radius: 999px; background: transparent; }
+.group button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--bg);
+  font-weight: 600;
+}
+.bar-foot { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; margin-top: .35rem; }
+.count { margin: 0; font-size: .9rem; }
+.message { margin: 0; font-size: .9rem; }
+.message.error { color: var(--orange); font-weight: 600; }
+.message.error::before { content: "Not saved: "; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  font-size: .8rem;
+  color: var(--muted);
+  margin: .6rem 0 0;
+}
+
+/* The two lists. */
+
+table.matrix {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 1.5rem;
+}
+table.matrix th, table.matrix td {
+  border-bottom: 1px solid var(--rule);
+  padding: .3rem .35rem;
+  vertical-align: top;
+  background: var(--bg);
+}
+table.matrix thead th {
+  position: sticky;
+  top: var(--bar-h);
+  z-index: 2;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  border-bottom: 2px solid var(--rule);
+}
+table.matrix thead th.line-head { text-align: left; }
+
+/* The line column stays in view when the table scrolls sideways on a narrow screen. */
+table.matrix .line-cell, table.matrix thead th.line-head {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 15rem;
+  max-width: 30rem;
+  text-align: left;
+}
+table.matrix thead th.line-head { z-index: 4; }
+
+.line-cell button.toggle {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-weight: 400;
+}
+.line-cell button.toggle::before {
+  content: "\25B8";
+  display: inline-block;
+  width: 1rem;
+  color: var(--muted);
+}
+.line-cell button.toggle[aria-expanded="true"]::before { content: "\25BE"; }
+
+td.release { text-align: center; font-size: .85rem; white-space: nowrap; width: 4rem; }
+td.cell { text-align: center; white-space: nowrap; width: 3.4rem; }
+td.cell button.cell-edit {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: .05rem .2rem;
+  border-radius: 4px;
+}
+td.cell button.cell-edit:hover { border-color: var(--rule); }
+td.cell.dim > * { opacity: .28; }
+
+tr.group-release th {
+  background: var(--soft);
+  font-size: .95rem;
+  text-align: left;
+  padding-top: .5rem;
+}
+tr.group-subject th {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  text-align: left;
+  padding-top: .6rem;
+}
+tr.group-release th span, tr.group-subject th span { position: sticky; left: .35rem; }
+
+tr.details td { background: var(--soft); font-size: .9rem; }
+.details-body { max-width: 52rem; }
+.details-body p { margin: .1rem 0 .35rem; }
+.details-body .technical { font-size: .8rem; color: var(--muted); }
+.details-body .label { font-weight: 600; }
+
+/* The marks inside a cell. */
+
+.box {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--muted);
+  border-radius: 3px;
+  vertical-align: -.2rem;
+  line-height: .8rem;
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
+}
+.box.ticked { background: var(--blue); border-color: var(--blue); color: var(--bg); }
+.box.open { background: transparent; }
+
+.mark { font-size: .75rem; font-weight: 700; margin-left: .15rem; }
+.mark.state-built { color: var(--blue); }
+.mark.state-not-built { color: var(--orange); }
+.mark.state-decision { color: var(--fg); }
+.mark.state-not-settled { color: var(--muted); }
+
+.dash { color: var(--muted); font-weight: 600; }
+.own-release {
+  font-size: .7rem;
+  font-weight: 600;
+  margin-left: .15rem;
+  padding: 0 .2rem;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+.empty { color: var(--muted); padding: .5rem 0 1rem; }
+
+/* The dialog for one cell. */
+
+dialog {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  max-width: 30rem;
+  width: calc(100% - 2rem);
+  padding: 1rem 1.25rem;
+}
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog h2 { margin-top: 0; }
+.dialog-line { margin: 0 0 .25rem; }
+label.check { display: block; margin: .75rem 0 .5rem; }
+label.field { display: grid; gap: .2rem; margin: .5rem 0; font-size: .9rem; }
+.error { color: var(--orange); font-weight: 600; }
+.buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }

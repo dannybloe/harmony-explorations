@@ -1,0 +1,635 @@
+// The release matrix page: statistics at the top, filters, the two lists, and (only when served by
+// serve.mjs) the controls that change matrix.json.
+//
+// Everything is drawn from one matrix object with `render()`, and every change the person makes is
+// sent to the server, which answers the new matrix; the page then draws again from that answer. So
+// the page never holds a version of the data the file does not, and the statistics follow at once.
+//
+// The DOM is built with createElement and textContent only, never innerHTML, so a note someone typed
+// beside a ticked box is shown as text and can never become markup.
+//
+// build.mjs inlines this file into index.html and removes the import below (the library is inlined
+// just before it), so keep it a single import from './lib.mjs'.
+
+import {
+  LISTS,
+  LIST_NAMES,
+  STATES,
+  STATE_LABELS,
+  cellRelease,
+  isBox,
+  lineRelease,
+  shortName,
+  statistics,
+} from './lib.mjs';
+
+/** What the page knows. `filters` is also kept in the address's #fragment, so a reload keeps it. */
+const state = {
+  matrix: null,
+  editable: false,
+  filters: { remote: 'all', release: 'all', list: 'all', open: false, state: 'all' },
+  expanded: new Set(),
+  filterSignature: '',
+};
+
+const $ = (id) => document.getElementById(id);
+
+/** A small helper for building elements: el('td', { className: 'x', title: 'y' }, child, 'text'). */
+function el(tag, properties = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(properties)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key === 'className') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key in node && typeof value !== 'string') node[key] = value;
+    else node.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+function remoteByKey(key) {
+  return state.matrix.remotes.find((remote) => remote.key === key);
+}
+
+/** The remote columns on show: all of them, or the one the remote filter picked. */
+function visibleRemotes() {
+  const all = state.matrix.remotes.map((remote) => remote.key);
+  return state.filters.remote === 'all' ? all : all.filter((key) => key === state.filters.remote);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Loading
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * Find the data. The read only index.html carries it inline in a JSON script element; the served page
+ * fetches it, and only the server's answer carries the header that switches editing on. A copy of the
+ * page served by anything else therefore shows the matrix and offers nothing it could not save.
+ */
+async function load() {
+  const inline = document.getElementById('matrix-data');
+  if (inline) {
+    state.matrix = JSON.parse(inline.textContent);
+    state.editable = false;
+  } else {
+    const response = await fetch('matrix.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`The matrix could not be loaded (the server answered ${response.status}).`);
+    state.editable = response.headers.get('X-Matrix-Editable') === 'yes';
+    state.matrix = await response.json();
+  }
+  readFiltersFromAddress();
+  $('mode').textContent = state.editable
+    ? 'Changes you make here are saved to matrix.json straight away.'
+    : 'Read only. Run "make matrix" to change the matrix.';
+  $('add-release').hidden = !state.editable;
+  render();
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Filters
+// ---------------------------------------------------------------------------------------------------
+
+function readFiltersFromAddress() {
+  const parameters = new URLSearchParams(location.hash.slice(1));
+  const f = state.filters;
+  const remotes = state.matrix.remotes.map((remote) => remote.key);
+  const remote = parameters.get('remote');
+  if (remote && remotes.includes(remote)) f.remote = remote;
+  const release = parameters.get('release');
+  if (release && state.matrix.releases.includes(release)) f.release = release;
+  const list = parameters.get('list');
+  if (list && LISTS.includes(list)) f.list = list;
+  f.open = parameters.get('open') === '1';
+  const stateFilter = parameters.get('state');
+  if (stateFilter && STATES.includes(stateFilter)) f.state = stateFilter;
+}
+
+function writeFiltersToAddress() {
+  const f = state.filters;
+  const parameters = new URLSearchParams();
+  if (f.remote !== 'all') parameters.set('remote', f.remote);
+  if (f.release !== 'all') parameters.set('release', f.release);
+  if (f.list !== 'all') parameters.set('list', f.list);
+  if (f.open) parameters.set('open', '1');
+  if (f.state !== 'all') parameters.set('state', f.state);
+  const hash = parameters.toString();
+  history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search);
+}
+
+function setFilters(changes) {
+  Object.assign(state.filters, changes);
+  // Choosing why a box is open only makes sense for open boxes, and showing all boxes again clears it.
+  if (changes.state !== undefined && changes.state !== 'all') state.filters.open = true;
+  if (changes.open === false) state.filters.state = 'all';
+  writeFiltersToAddress();
+  render();
+}
+
+/** Whether any filter narrows the cells, as opposed to only the lists or the columns. */
+function cellFilterActive() {
+  const f = state.filters;
+  return f.release !== 'all' || f.open || f.state !== 'all';
+}
+
+/** Whether one cell is what the filters ask for. A dash never is. */
+function cellMatches(line, cell) {
+  const f = state.filters;
+  if (!isBox(cell)) return false;
+  if (f.release !== 'all' && cellRelease(line, cell) !== f.release) return false;
+  if ((f.open || f.state !== 'all') && cell.shown === true) return false;
+  if (f.state !== 'all' && cell.state !== f.state) return false;
+  return true;
+}
+
+function lineVisible(line, remotes) {
+  const f = state.filters;
+  if (f.list !== 'all' && line.list !== f.list) return false;
+  if (!cellFilterActive()) return true;
+  if (remotes.some((key) => cellMatches(line, line.remotes[key]))) return true;
+  // A release filter on its own also keeps every line hung on that release, so a line whose boxes
+  // are all dashes on the chosen remote still shows where it belongs.
+  return f.release !== 'all' && !f.open && f.state === 'all' && lineRelease(line) === f.release;
+}
+
+/** One row of filter buttons; a pressed button is marked by aria-pressed, which the style shows. */
+function filterGroup(name, key, options) {
+  const group = el('div', { className: 'group', role: 'group', 'aria-label': name });
+  group.append(el('span', { className: 'group-name', text: name }));
+  for (const option of options) {
+    group.append(el('button', {
+      type: 'button',
+      text: option.label,
+      title: option.title,
+      'data-key': key,
+      'data-value': String(option.value),
+      onclick: () => setFilters({ [key]: option.value }),
+    }));
+  }
+  return group;
+}
+
+/**
+ * The filter bar is built once and only rebuilt when its options change (a release was added), so
+ * a click does not destroy the button that has the keyboard focus.
+ */
+function renderFilters() {
+  const m = state.matrix;
+  const signature = JSON.stringify([m.releases, m.remotes]);
+  if (signature !== state.filterSignature) {
+    state.filterSignature = signature;
+    const filters = $('filters');
+    filters.replaceChildren(
+      filterGroup('Remote', 'remote', [
+        { label: 'All', value: 'all' },
+        ...m.remotes.map((remote) => ({ label: shortName(remote.name), value: remote.key, title: remote.name })),
+      ]),
+      filterGroup('Release', 'release', [
+        { label: 'All', value: 'all' },
+        ...m.releases.map((release) => ({ label: release, value: release })),
+      ]),
+      filterGroup('List', 'list', [
+        { label: 'Both', value: 'all' },
+        ...LISTS.map((list) => ({ label: list === 'setup' ? 'Configuration' : 'Around it', value: list, title: LIST_NAMES[list] })),
+      ]),
+      filterGroup('Boxes', 'open', [
+        { label: 'All', value: false },
+        { label: 'Only open', value: true, title: 'Only boxes not yet shown on a remote' },
+      ]),
+      filterGroup('Why open', 'state', [
+        { label: 'Any', value: 'all' },
+        ...STATES.map((name) => ({
+          label: `${STATE_LABELS[name].mark} ${name}`,
+          value: name,
+          title: STATE_LABELS[name].words,
+        })),
+      ]),
+      el('button', {
+        type: 'button',
+        className: 'clear',
+        text: 'Clear filters',
+        onclick: () => setFilters({ remote: 'all', release: 'all', list: 'all', open: false, state: 'all' }),
+      }),
+    );
+  }
+  for (const button of $('filters').querySelectorAll('button[data-key]')) {
+    const current = String(state.filters[button.dataset.key]);
+    button.setAttribute('aria-pressed', String(current === button.dataset.value));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Statistics
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The table at the top: a row per remote, a column per release, "34 of 36" with the percentage and a
+ * clear "Ready" when every box is ticked. It counts the list the list filter picked, or both. A
+ * figure is a button: it filters the lists down to that remote's open boxes in that release, which is
+ * the question "what still needs a run on the Harmony 650 for 0.1" in one click.
+ */
+function renderStatistics() {
+  const m = state.matrix;
+  const all = statistics(m);
+  const scope = state.filters.list === 'all' ? 'together' : state.filters.list;
+  const counted = all[scope] || all.together;
+
+  $('statistics-scope').textContent = scope === 'together'
+    ? 'Counting both lists. A remote is ready for a release when every box it has in that release is ticked.'
+    : `Counting only "${LIST_NAMES[scope]}". A remote is ready for a release when every box it has in that release is ticked.`;
+
+  const head = el('tr', {}, el('th', { scope: 'col', text: 'Remote' }));
+  for (const release of counted.releases) head.append(el('th', { scope: 'col', text: `Release ${release}` }));
+
+  const body = el('tbody');
+  for (const remote of m.remotes) {
+    const row = el('tr', { className: state.filters.remote === remote.key ? 'selected' : undefined });
+    row.append(el('th', { scope: 'row', text: remote.name }));
+    for (const release of counted.releases) {
+      row.append(el('td', {}, statisticFigure(counted.remotes[remote.key][release], remote, release)));
+    }
+    body.append(row);
+  }
+
+  const whole = el('tr', { className: 'whole' }, el('th', { scope: 'row', text: 'Release as a whole' }));
+  for (const release of counted.releases) {
+    const figure = counted.perRelease[release];
+    let text;
+    if (figure.boxes === 0) text = 'Nothing in it yet';
+    else if (figure.ready) text = '✓ Ready';
+    else text = `Not ready: ${figure.remotesReady} of ${figure.remotesWithBoxes} remotes ready`;
+    whole.append(el('td', {
+      className: figure.ready ? 'ready-mark' : undefined,
+      title: figure.boxes ? `${figure.ticked} of ${figure.boxes} boxes ticked over all remotes` : undefined,
+      text,
+    }));
+  }
+  body.append(whole);
+
+  $('statistics-body').replaceChildren(el('table', { className: 'stats' }, el('thead', {}, head), body));
+}
+
+/**
+ * The thin bar under a figure. Its width is set through the style object rather than a style
+ * attribute, because the page's content security policy allows no inline style and a style
+ * attribute is inline style; setting a property from a script the policy allows is not.
+ */
+function meterFill(value) {
+  const fill = el('span');
+  fill.style.width = `${value}%`;
+  return fill;
+}
+
+function statisticFigure(figure, remote, release) {
+  if (figure.boxes === 0) return el('span', { className: 'none', text: 'nothing in it' });
+  const content = [
+    el('span', { className: 'numbers' }, `${figure.ticked} of ${figure.boxes}`),
+    el('span', { className: 'pct' }, figure.ready ? '' : `${figure.percent}%`,
+      figure.ready ? el('span', { className: 'ready-mark', text: '✓ Ready' }) : null),
+    el('span', { className: 'meter', 'aria-hidden': 'true' }, meterFill(figure.percent)),
+  ];
+  return el('button', {
+    type: 'button',
+    className: `stat${figure.ready ? ' ready' : ''}`,
+    title: `Show what is still open on the ${remote.name} for release ${release}`,
+    onclick: () => {
+      setFilters({ remote: remote.key, release, open: true, state: 'all' });
+      $('bar').scrollIntoView({ block: 'start' });
+    },
+  }, ...content);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The two lists
+// ---------------------------------------------------------------------------------------------------
+
+/** What a cell says in words, for the tooltip and for a screen reader. */
+function describeCell(line, remote, cell) {
+  if (!isBox(cell)) return `The ${remote.name} cannot do this`;
+  let text;
+  if (cell.shown === true) {
+    text = `Shown working on the ${remote.name}`;
+    if (cell.shownBy) text += ` (${cell.shownBy})`;
+  } else {
+    const why = cell.state && STATE_LABELS[cell.state] ? STATE_LABELS[cell.state].words : 'not shown yet';
+    text = `Open on the ${remote.name}: ${why}`;
+  }
+  if (typeof cell.release === 'string') {
+    text += `. Counts in release ${cell.release}, not the line's ${lineRelease(line)}`;
+  }
+  return text;
+}
+
+/** The marks inside a cell: a ticked box, an open box with the letter of its state, or a hyphen. */
+function cellMarks(cell) {
+  if (!isBox(cell)) return [el('span', { className: 'dash', 'aria-hidden': 'true', text: '-' })];
+  const marks = [];
+  if (cell.shown === true) {
+    marks.push(el('span', { className: 'box ticked', 'aria-hidden': 'true', text: '✓' }));
+  } else {
+    marks.push(el('span', { className: 'box open', 'aria-hidden': 'true' }));
+    if (cell.state && STATE_LABELS[cell.state]) {
+      const slug = cell.state.replace(/\s+/g, '-');
+      marks.push(el('span', { className: `mark state-${slug}`, 'aria-hidden': 'true', text: STATE_LABELS[cell.state].mark }));
+    }
+  }
+  if (typeof cell.release === 'string') {
+    marks.push(el('span', { className: 'own-release', 'aria-hidden': 'true', text: cell.release }));
+  }
+  return marks;
+}
+
+function renderCell(line, key) {
+  const remote = remoteByKey(key);
+  const cell = line.remotes ? line.remotes[key] : undefined;
+  const dim = cellFilterActive() && !cellMatches(line, cell);
+  const description = describeCell(line, remote, cell);
+  const td = el('td', { className: `cell${dim ? ' dim' : ''}`, title: description });
+  if (state.editable && isBox(cell)) {
+    td.append(el('button', {
+      type: 'button',
+      className: 'cell-edit',
+      'aria-label': `${description}. Change`,
+      onclick: () => openCellDialog(line.id, key),
+    }, ...cellMarks(cell)));
+  } else {
+    td.append(...cellMarks(cell));
+    td.setAttribute('aria-label', description);
+  }
+  return td;
+}
+
+function renderReleaseCell(line) {
+  const release = lineRelease(line);
+  if (!state.editable) return el('td', { className: 'release', text: release });
+  const select = el('select', {
+    'aria-label': `Release of "${line.line}"`,
+    onchange: (event) => send({ kind: 'line-release', line: line.id, release: event.target.value }),
+  });
+  for (const name of state.matrix.releases) {
+    select.append(el('option', { value: name, text: name, selected: name === release }));
+  }
+  return el('td', { className: 'release' }, select);
+}
+
+/** The hidden row under a line: how to check it, then smaller, the technical notes. */
+function renderDetails(line, columns) {
+  const body = el('div', { className: 'details-body' });
+  if (line.checkedBy) body.append(el('p', {}, el('span', { className: 'label', text: 'How to check: ' }), line.checkedBy));
+
+  const notesByRemote = [];
+  for (const remote of state.matrix.remotes) {
+    const cell = line.remotes ? line.remotes[remote.key] : undefined;
+    if (cell && cell.shown === true && cell.shownBy) notesByRemote.push(`${shortName(remote.name)}: ${cell.shownBy}`);
+  }
+  if (notesByRemote.length) {
+    body.append(el('p', {}, el('span', { className: 'label', text: 'Shown by: ' }), notesByRemote.join('; ')));
+  }
+  if (line.notes) body.append(el('p', { className: 'technical', text: line.notes }));
+  if (Array.isArray(line.old) && line.old.length) {
+    body.append(el('p', { className: 'technical', text: `Earlier requirements: ${line.old.join(', ')}` }));
+  }
+  return el('tr', {
+    className: 'details',
+    id: `details-${line.id}`,
+    hidden: !state.expanded.has(line.id),
+  }, el('td', { colspan: String(columns) }, body));
+}
+
+function renderLine(line, remotes) {
+  const expanded = state.expanded.has(line.id);
+  const toggle = el('button', {
+    type: 'button',
+    className: 'toggle',
+    'aria-expanded': String(expanded),
+    'aria-controls': `details-${line.id}`,
+    text: line.line,
+  });
+  const details = renderDetails(line, remotes.length + 2);
+  // Opening the details changes only this row, so the rest of the page keeps its place and focus.
+  toggle.addEventListener('click', () => {
+    const open = !state.expanded.has(line.id);
+    if (open) state.expanded.add(line.id);
+    else state.expanded.delete(line.id);
+    toggle.setAttribute('aria-expanded', String(open));
+    details.hidden = !open;
+  });
+  const row = el('tr', { className: 'line' }, el('th', { scope: 'row', className: 'line-cell' }, toggle), renderReleaseCell(line));
+  for (const key of remotes) row.append(renderCell(line, key));
+  return [row, details];
+}
+
+/**
+ * One list as a table, its rows grouped by the line's release and, inside it, by subject, both in the
+ * order they first appear. Returns the table and the counts the filter line reports.
+ */
+function renderList(list, remotes) {
+  const m = state.matrix;
+  const lines = m.lines.filter((line) => line.list === list && lineVisible(line, remotes));
+
+  let openBoxes = 0;
+  for (const line of lines) {
+    for (const key of remotes) {
+      const cell = line.remotes[key];
+      if (isBox(cell) && cell.shown !== true && (!cellFilterActive() || cellMatches(line, cell))) openBoxes += 1;
+    }
+  }
+
+  const section = el('section', { className: 'list' }, el('h2', { text: LIST_NAMES[list] || list }));
+  if (lines.length === 0) {
+    section.append(el('p', { className: 'empty', text: 'Nothing left in this list with these filters.' }));
+    return { section, lines: 0, openBoxes };
+  }
+
+  const head = el('tr', {},
+    el('th', { scope: 'col', className: 'line-head', text: 'Line (click for how to check it)' }),
+    el('th', { scope: 'col', text: 'Release' }));
+  for (const key of remotes) {
+    const remote = remoteByKey(key);
+    head.append(el('th', { scope: 'col', title: remote.name, text: shortName(remote.name) }));
+  }
+
+  const releaseOrder = [...m.releases];
+  for (const line of lines) if (!releaseOrder.includes(lineRelease(line))) releaseOrder.push(lineRelease(line));
+
+  const body = el('tbody');
+  const columns = remotes.length + 2;
+  for (const release of releaseOrder) {
+    const inRelease = lines.filter((line) => lineRelease(line) === release);
+    if (inRelease.length === 0) continue;
+    body.append(el('tr', { className: 'group-release' },
+      el('th', { colspan: String(columns), scope: 'colgroup' }, el('span', { text: `Release ${release}` }))));
+    const subjects = [];
+    for (const line of inRelease) if (!subjects.includes(line.subject)) subjects.push(line.subject);
+    for (const subject of subjects) {
+      body.append(el('tr', { className: 'group-subject' },
+        el('th', { colspan: String(columns), scope: 'colgroup' }, el('span', { text: subject }))));
+      for (const line of inRelease.filter((candidate) => candidate.subject === subject)) {
+        body.append(...renderLine(line, remotes));
+      }
+    }
+  }
+
+  section.append(el('table', { className: 'matrix' }, el('thead', {}, head), body));
+  return { section, lines: lines.length, openBoxes };
+}
+
+function renderLists() {
+  const remotes = visibleRemotes();
+  const lists = state.filters.list === 'all' ? LISTS : [state.filters.list];
+  const sections = [];
+  let lines = 0;
+  let openBoxes = 0;
+  for (const list of lists) {
+    const result = renderList(list, remotes);
+    sections.push(result.section);
+    lines += result.lines;
+    openBoxes += result.openBoxes;
+  }
+  $('lists').replaceChildren(...sections);
+
+  const total = state.matrix.lines.length;
+  const boxes = openBoxes === 1 ? '1 open box' : `${openBoxes} open boxes`;
+  $('count').textContent = lines === total
+    ? `Showing all ${total} lines, with ${boxes}.`
+    : `Showing ${lines} of ${total} lines, with ${boxes} among them.`;
+}
+
+function render() {
+  renderFilters();
+  renderStatistics();
+  renderLists();
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Changing the matrix
+// ---------------------------------------------------------------------------------------------------
+
+function showMessage(text, isError) {
+  const message = $('message');
+  message.textContent = text;
+  message.className = `message${isError ? ' error' : ''}`;
+  message.hidden = !text;
+}
+
+/**
+ * Send one change and draw again from the server's answer. A refusal comes back as a plain sentence,
+ * which is shown as it is; the page then redraws from the matrix it had, so a select that was moved
+ * goes back to what the file still says.
+ */
+async function send(change) {
+  try {
+    const response = await fetch('change', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(change),
+    });
+    const text = await response.text();
+    let answer = null;
+    try {
+      answer = JSON.parse(text);
+    } catch {
+      answer = null;
+    }
+    if (!response.ok) throw new Error(answer && answer.error ? answer.error : `The server answered ${response.status}.`);
+    state.matrix = answer;
+    showMessage('Saved.', false);
+    render();
+    return true;
+  } catch (error) {
+    showMessage(error.message, true);
+    render();
+    return false;
+  }
+}
+
+let dialogTarget = null;
+
+function openCellDialog(lineId, remoteKey) {
+  const line = state.matrix.lines.find((candidate) => candidate.id === lineId);
+  const remote = remoteByKey(remoteKey);
+  const cell = line.remotes[remoteKey];
+  dialogTarget = { lineId, remoteKey };
+
+  $('cell-dialog-title').textContent = remote.name;
+  $('cell-dialog-line').textContent = line.line;
+  $('cell-dialog-check').textContent = line.checkedBy ? `How to check: ${line.checkedBy}` : '';
+  $('cell-shown').checked = cell.shown === true;
+  $('cell-note').value = cell.shownBy || '';
+  $('cell-note').disabled = cell.shown !== true;
+
+  const select = $('cell-release');
+  select.replaceChildren(el('option', { value: '', text: `Same as the line (${lineRelease(line)})` }));
+  for (const name of state.matrix.releases) select.append(el('option', { value: name, text: name }));
+  select.value = typeof cell.release === 'string' ? cell.release : '';
+
+  $('cell-error').hidden = true;
+  $('cell-dialog').showModal();
+}
+
+/**
+ * Save the dialog as at most two changes, one for the box and its note and one for the release, and
+ * only those that differ from the file, so an unchanged field is never written.
+ */
+async function saveCellDialog() {
+  const { lineId, remoteKey } = dialogTarget;
+  const line = state.matrix.lines.find((candidate) => candidate.id === lineId);
+  const cell = line.remotes[remoteKey];
+
+  const shown = $('cell-shown').checked;
+  const note = $('cell-note').value.trim();
+  const release = $('cell-release').value || null;
+
+  const changes = [];
+  if (shown !== (cell.shown === true) || (shown && note !== (cell.shownBy || ''))) {
+    const change = { kind: 'cell-shown', line: lineId, remote: remoteKey, shown };
+    if (shown && note) change.shownBy = note;
+    changes.push(change);
+  }
+  const currentRelease = typeof cell.release === 'string' ? cell.release : null;
+  if (release !== currentRelease) changes.push({ kind: 'cell-release', line: lineId, remote: remoteKey, release });
+
+  for (const change of changes) {
+    const saved = await send(change);
+    if (!saved) {
+      $('cell-error').textContent = $('message').textContent;
+      $('cell-error').hidden = false;
+      return;
+    }
+  }
+  $('cell-dialog').close();
+}
+
+function wireControls() {
+  $('cell-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    saveCellDialog();
+  });
+  $('cell-cancel').addEventListener('click', () => $('cell-dialog').close());
+  $('cell-shown').addEventListener('change', (event) => {
+    $('cell-note').disabled = !event.target.checked;
+  });
+
+  $('add-release').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = $('add-release-name');
+    const release = input.value.trim();
+    if (!release) return;
+    if (await send({ kind: 'add-release', release })) input.value = '';
+  });
+
+  // The table headers sit just under the sticky filter bar, whose height changes as it wraps.
+  const bar = $('bar');
+  const measure = () => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  new ResizeObserver(measure).observe(bar);
+  measure();
+}
+
+wireControls();
+load().catch((error) => {
+  $('lists').replaceChildren(el('p', { className: 'empty', text: error.message }));
+});

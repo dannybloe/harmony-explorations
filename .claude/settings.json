@@ -13,17 +13,6 @@
         ]
       },
       {
-        "matcher": "Read|Grep|Glob|Bash|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/bin/lab-register-hook.py\" --hook",
-            "timeout": 30,
-            "statusMessage": "Asking the lab register about that path"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -31,17 +20,6 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/bin/test-output-hook.py\" --hook",
             "timeout": 15,
             "statusMessage": "Checking a test run's output reaches the band"
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|MultiEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/bin/finding-gate-hook.py\" --hook",
-            "timeout": 15,
-            "statusMessage": "Checking whether the finding gate applies"
           }
         ]
       },

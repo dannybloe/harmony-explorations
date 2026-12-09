@@ -1,0 +1,5666 @@
+{
+ "releases": [
+  "0.1",
+  "0.2"
+ ],
+ "remotes": [
+  {
+   "key": "harmony-one",
+   "name": "Harmony One"
+  },
+  {
+   "key": "harmony-300",
+   "name": "Harmony 300"
+  },
+  {
+   "key": "harmony-350",
+   "name": "Harmony 350"
+  },
+  {
+   "key": "harmony-600",
+   "name": "Harmony 600"
+  },
+  {
+   "key": "harmony-650",
+   "name": "Harmony 650"
+  },
+  {
+   "key": "harmony-665",
+   "name": "Harmony 665"
+  },
+  {
+   "key": "harmony-700",
+   "name": "Harmony 700"
+  },
+  {
+   "key": "harmony-touch",
+   "name": "Harmony Touch"
+  }
+ ],
+ "lines": [
+  {
+   "id": "configured-devices-end-up-on-the-remote-and-their-buttons-work",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "Configured devices end up on the remote and their buttons work",
+   "checkedBy": "In device mode, press some buttons of each device; the device reacts",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R4",
+    "R5",
+    "R10"
+   ],
+   "notes": "Catalogue devices heard on every model, each R10 reason. Choosing a code set version is a computer side choice (R10, kept FHSDK wide)."
+  },
+  {
+   "id": "every-button-and-screen-page-of-a-configured-device-works-in-device-mo",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "Every button and screen page of a configured device works in device mode",
+   "checkedBy": "Walk one device through every page and every button in device mode",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R33"
+   ],
+   "notes": "One: evidence file R33 partly, only Channel Up and Down pressed. 650: evidence file, done by the same yardstick, proof line missing. 300, 600: no map checked whole; the 600's rules differ from Logitech's on some devices (R33). Touch: nothing lays out a device mode map (R33). Wording drops \"as Logitech's software would\": a default map need not match Logitech's."
+  },
+  {
+   "id": "a-device-made-from-commands-taught-off-its-original-remote-works",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A device made from commands taught off its original remote works",
+   "checkedBy": "Press its buttons in device mode and a screen entry; the device reacts",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R11"
+   ],
+   "notes": "Built for every model (learnedDevice); run on the 600 and 650 only, evidence file."
+  },
+  {
+   "id": "a-taught-command-works-on-a-button",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A taught command works on a button",
+   "checkedBy": "Press the button; the device obeys the taught code",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R55"
+   ],
+   "notes": "Heard on all eight, R55 reasons and evidence file R11 rows."
+  },
+  {
+   "id": "a-taught-command-works-on-a-screen-button",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A taught command works on a screen button",
+   "checkedBy": "Press the screen button; the device obeys",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R55"
+   ],
+   "notes": "One: no test builds it. 665, 700: the firmware reading of a learned record from a screen entry is done in the 0.2 build only. Dash: no screen."
+  },
+  {
+   "id": "a-taught-command-works-as-an-input-switch",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A taught command works as an input switch",
+   "checkedBy": "Start an activity whose input is the taught command; the device changes input",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R55"
+   ],
+   "notes": "One, 300, 350: no test builds it. 665, 700: as above."
+  },
+  {
+   "id": "a-command-given-another-code-sends-that-code",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A command given another code sends that code",
+   "checkedBy": "Press the button; the new code is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R19"
+   ],
+   "notes": "Shown with a taught code on seven models. A catalogue code given to a command is refused as not built on the One, 300, 350 and Touch (probe \"command own code\"); on the Touch no build reads a command's own code (R19)."
+  },
+  {
+   "id": "a-command-taken-away-is-gone-from-the-remote",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A command taken away is gone from the remote",
+   "checkedBy": "The button that sent it sends nothing; the command is not on the screen",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R19"
+   ],
+   "notes": "Not built on any model (R19 reasons, probe \"command taken away\")."
+  },
+  {
+   "id": "a-device-switched-with-one-power-button-or-with-separate-on-and-off-bu",
+   "list": "setup",
+   "subject": "Power",
+   "line": "A device switched with one power button or with separate on and off buttons switches correctly",
+   "checkedBy": "Start and stop an activity; the device goes on and off",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R14"
+   ],
+   "notes": "One: built, not heard. 300: power type cannot be set. 350: both forms heard. 600, 650: built, not run. Touch: not set (R14)."
+  },
+  {
+   "id": "a-device-set-to-need-no-switching-is-left-alone",
+   "list": "setup",
+   "subject": "Power",
+   "line": "A device set to need no switching is left alone",
+   "checkedBy": "Start and stop an activity; nothing is sent to switch that device",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R14"
+   ],
+   "notes": "Built on the One and the 600 family (no power variable), not built on the 300, 350, Touch (probe \"power none\")."
+  },
+  {
+   "id": "a-device-set-as-always-on-is-never-switched-off",
+   "list": "setup",
+   "subject": "Power",
+   "line": "A device set as always on is never switched off",
+   "checkedBy": "Press All Off; that device gets nothing",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R14"
+   ],
+   "notes": "Not built on the One, 300, 350 (probe); 600 family: \"always on was not shown on any model\" (R14); Touch builds it (probe)."
+  },
+  {
+   "id": "a-device-kept-on-between-activities-stays-on-when-switching",
+   "list": "setup",
+   "subject": "Power",
+   "line": "A device kept on between activities stays on when switching",
+   "checkedBy": "Switch from one activity to another that does not use it; it stays on",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R14"
+   ],
+   "notes": "Dash: one activity only, how-a-harmony-works \"a remote with no screen holds exactly one activity\". 650: no test note."
+  },
+  {
+   "id": "extra-commands-to-power-a-device-up-are-sent",
+   "list": "setup",
+   "subject": "Power",
+   "line": "Extra commands to power a device up are sent",
+   "checkedBy": "Start an activity; the extra commands are heard after power on",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R14"
+   ],
+   "notes": "Built on the One and the 600 family as a person's power steps (R14); not on the others."
+  },
+  {
+   "id": "a-power-command-that-must-be-held-is-held-long-enough",
+   "list": "setup",
+   "subject": "Power",
+   "line": "A power command that must be held is held long enough",
+   "checkedBy": "Start an activity; the power code is heard held for its time",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R14",
+    "R89"
+   ],
+   "notes": "Held code ran on the 650; Touch held power off 44 frames over 1.93 s (R89 Touch)."
+  },
+  {
+   "id": "each-activity-puts-a-device-on-its-configured-input",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "Each activity puts a device on its configured input",
+   "checkedBy": "Start each activity; each device ends on its input",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R23"
+   ],
+   "notes": "Heard on all eight; evidence file R23 rows."
+  },
+  {
+   "id": "a-device-an-activity-leaves-on-its-input-is-not-switched",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "A device an activity leaves on its input is not switched",
+   "checkedBy": "Start an activity that leaves a device alone; no input code for it is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R23"
+   ],
+   "notes": "One and 600: status met, but the cited passage shows no input left alone (evidence file, thin yardsticks). 300, 350: met, passage not opened further."
+  },
+  {
+   "id": "a-device-s-own-list-of-inputs-as-configured-works",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "A device's own list of inputs, as configured, works",
+   "checkedBy": "Start an activity using an input of that list; the device ends there",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R15"
+   ],
+   "notes": "Built on the One and 600 family over the catalogue's; the 300, 350 and Touch builds do not read a person's inputs yet (R15)."
+  },
+  {
+   "id": "a-device-that-steps-through-its-inputs-ends-on-the-right-one",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "A device that steps through its inputs ends on the right one",
+   "checkedBy": "Start an activity; the device steps to the configured input",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R15"
+   ],
+   "notes": "300, 350: refused, no Logitech compile shows one. One, Touch: not stated as built (R15 reasons)."
+  },
+  {
+   "id": "a-device-that-picks-its-input-from-an-on-screen-menu-ends-on-the-right",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "A device that picks its input from an on-screen menu ends on the right one",
+   "checkedBy": "Start an activity; the device ends on the configured input",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R15"
+   ],
+   "notes": "Refused by the composer on every compiled model (R15 reasons)."
+  },
+  {
+   "id": "a-device-s-input-is-sent-every-time-an-activity-starts-when-set-so",
+   "list": "setup",
+   "subject": "Inputs",
+   "line": "A device's input is sent every time an activity starts, when set so",
+   "checkedBy": "Start the activity twice with the device already on that input; the input code is heard both times",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R95"
+   ],
+   "notes": "300, 350: an input that sets states is not built; check silent, build refuses (probe)."
+  },
+  {
+   "id": "switch-on-delays-work",
+   "list": "setup",
+   "subject": "Delays",
+   "line": "Switch on delays work",
+   "checkedBy": "Change a device's switch on delay; the gap from its power on to its next code changes by that much",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R16"
+   ],
+   "notes": "700: heard after a byte edit, not after a write from a configured value (evidence file). Touch: stated delays heard in band, none changed (R16)."
+  },
+  {
+   "id": "input-delays-work",
+   "list": "setup",
+   "subject": "Delays",
+   "line": "Input delays work",
+   "checkedBy": "Change a device's input delay; the gap after its input code changes by that much",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R16"
+   ],
+   "notes": "300, 350: not built (probe), whether their format has a place is not settled. 600: heard at one value only. 650: not heard, explained by the build (sequence and last code of the start)."
+  },
+  {
+   "id": "delays-between-commands-work",
+   "list": "setup",
+   "subject": "Delays",
+   "line": "Delays between commands work",
+   "checkedBy": "Change a device's delay between commands; the gap between two of its codes changes",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R16"
+   ],
+   "notes": "650: not heard in a sequence, which takes the device's own list quantity (test note 650, 1 December)."
+  },
+  {
+   "id": "delays-between-devices-work",
+   "list": "setup",
+   "subject": "Delays",
+   "line": "Delays between devices work",
+   "checkedBy": "Change the delay between devices; the gap to the next device's code changes",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R16"
+   ],
+   "notes": "One, 300, 350: not built (probe \"delay between devices\")."
+  },
+  {
+   "id": "a-device-s-commands-repeat-as-many-times-as-configured",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A device's commands repeat as many times as configured",
+   "checkedBy": "Set a count above what a tap sends; that many frames are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R17"
+   ],
+   "notes": "Touch: frames per tap not explained (R17 Touch, waits on the model)."
+  },
+  {
+   "id": "a-command-is-sent-as-many-times-per-press-as-configured",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A command is sent as many times per press as configured",
+   "checkedBy": "Set a count on one command; that many frames are heard per press",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "Touch: a press count is the device's alone, the remote's engine (R89 Touch). 300: a count of 3 was not told from a press."
+  },
+  {
+   "id": "a-command-is-held-for-as-long-as-configured",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A command is held for as long as configured",
+   "checkedBy": "Set a hold; the code is heard for that long",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "300, 350: not built, the family sends digits and inputs as copies that carry no hold (R89)."
+  },
+  {
+   "id": "a-held-button-waits-as-configured-before-it-repeats",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A held button waits as configured before it repeats",
+   "checkedBy": "Hold the button; the first repeat comes after the set wait",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "Touch: the remote's own program decides (R89 Touch)."
+  },
+  {
+   "id": "a-held-button-repeats-as-fast-as-configured",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A held button repeats as fast as configured",
+   "checkedBy": "Hold the button; repeats come at the set pace",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "As above."
+  },
+  {
+   "id": "a-silence-before-a-command-works",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A silence before a command works",
+   "checkedBy": "Set a silence; the code starts that much later",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "Touch: the silence is the device's (R89 Touch)."
+  },
+  {
+   "id": "a-command-keeps-its-count-and-hold-when-a-sequence-a-start-or-a-screen",
+   "list": "setup",
+   "subject": "Repeats",
+   "line": "A command keeps its count and hold when a sequence, a start or a screen button sends it",
+   "checkedBy": "Press the screen button or start the activity; the tuned count and hold are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R89"
+   ],
+   "notes": "650: count heard from all three, hold not. Others: not heard."
+  },
+  {
+   "id": "channel-numbers-are-tuned-as-configured",
+   "list": "setup",
+   "subject": "Channels",
+   "line": "Channel numbers are tuned as configured",
+   "checkedBy": "Tune a channel; the digits and finishing command are heard as set",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R18"
+   ],
+   "notes": "Built for the Touch only (probe \"channel tuning\", R18)."
+  },
+  {
+   "id": "configured-activities-end-up-on-the-remote-and-work",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Configured activities end up on the remote and work",
+   "checkedBy": "Start one, switch to another and stop; the right devices switch on and off",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R21",
+    "R92",
+    "R26",
+    "R61"
+   ],
+   "notes": "Met on all eight. A switched off or removed activity is a configuration without it, checked here."
+  },
+  {
+   "id": "a-device-that-only-passes-the-signal-through-is-switched-on-with-its-a",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "A device that only passes the signal through is switched on with its activity",
+   "checkedBy": "Start the activity; the pass through device is switched on",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R24"
+   ],
+   "notes": "One, 300, 350: no test or run (R24, waits on the family)."
+  },
+  {
+   "id": "an-activity-s-buttons-follow-its-devices-roles",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "An activity's buttons follow its devices' roles",
+   "checkedBy": "In the activity, press Volume and Channel; the receiver and the box answer",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R22"
+   ],
+   "notes": "300: only the channel role maps keys. Touch: built, not sent (R22)."
+  },
+  {
+   "id": "a-taught-command-with-a-usual-name-lands-on-its-usual-button",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "A taught command with a usual name lands on its usual button",
+   "checkedBy": "Press that button in the activity; the taught code is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R22"
+   ],
+   "notes": "Built for the 600 family; 600, 665, 700 not run. One not checked; 300, 350 not offered; Touch waits on R19."
+  },
+  {
+   "id": "extra-commands-at-an-activity-s-start-and-end-are-sent",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Extra commands at an activity's start and end are sent",
+   "checkedBy": "Start and stop the activity; the extra commands are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R30"
+   ],
+   "notes": "300, 350: the family build does not read extra steps (R30)."
+  },
+  {
+   "id": "pauses-at-an-activity-s-start-and-end-are-kept",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Pauses at an activity's start and end are kept",
+   "checkedBy": "Start the activity; the pause is heard before the next code",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R30"
+   ],
+   "notes": "600: inferred from its met."
+  },
+  {
+   "id": "a-sequence-run-at-an-activity-s-start-or-end-works",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "A sequence run at an activity's start or end works",
+   "checkedBy": "Start the activity; the sequence's codes and pauses are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R30",
+    "R37"
+   ],
+   "notes": "300, 350: no sequences; could be laid into Watch TV's list, not built."
+  },
+  {
+   "id": "a-channel-tuned-at-an-activity-s-start-is-tuned",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "A channel tuned at an activity's start is tuned",
+   "checkedBy": "Start the activity; the channel digits are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R30"
+   ],
+   "notes": "Refused as not built on the One, 300, 350 (probe \"activity start channel\"); 600 family: see the code table. Touch builds it, no run found."
+  },
+  {
+   "id": "devices-switch-on-and-off-in-the-configured-order",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "Devices switch on and off in the configured order",
+   "checkedBy": "Start and stop; the devices answer in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R90"
+   ],
+   "notes": "Touch: shown with Test Cinema (8.2), a composed set, not through the power order of a configuration (evidence file). Not built elsewhere (probe)."
+  },
+  {
+   "id": "an-activity-opens-on-the-configured-screen",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "An activity opens on the configured screen",
+   "checkedBy": "Start the activity; the set screen shows first",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R91"
+   ],
+   "notes": "Touch: Watch TV opened on its favourites, not the default, seen twice. Others: whether a remote can open elsewhere is not checked (R91). Dash: no screen."
+  },
+  {
+   "id": "an-activity-shows-its-icon",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "An activity shows its icon",
+   "checkedBy": "Open the activity menu; each activity shows its icon",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R27"
+   ],
+   "notes": "650: draws no activity icons (reference/remotes/harmony-650/display.md). 600, 665, 700: no page says (R27). Dash 300, 350: no screen."
+  },
+  {
+   "id": "the-activity-menu-is-in-the-configured-order",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "The activity menu is in the configured order",
+   "checkedBy": "Open the activity menu; activities are in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R28"
+   ],
+   "notes": "Built on all screen models; no run records the order. Dash: one activity."
+  },
+  {
+   "id": "an-activity-s-device-list-is-in-the-configured-order",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "An activity's device list is in the configured order",
+   "checkedBy": "Open the activity's device list; devices are in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R28"
+   ],
+   "notes": "Fixed by the build on the One and 600 family (R28). Dash: no screen."
+  },
+  {
+   "id": "the-activity-buttons-start-the-configured-activities",
+   "list": "setup",
+   "subject": "Activities",
+   "line": "The activity buttons start the configured activities",
+   "checkedBy": "Press each activity button; its activity starts",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R29"
+   ],
+   "notes": "Dash: One, Touch no activity buttons (keys pages); 300, 350 one activity on Watch TV."
+  },
+  {
+   "id": "a-button-in-an-activity-sends-another-configured-command",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A button in an activity sends another configured command",
+   "checkedBy": "Press it in the activity; the set command is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R31"
+   ],
+   "notes": "300, 350: Watch TV has no map of its own, not built (R31)."
+  },
+  {
+   "id": "a-button-in-an-activity-set-to-do-nothing-does-nothing",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A button in an activity set to do nothing does nothing",
+   "checkedBy": "Press it; nothing is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R31"
+   ],
+   "notes": "As above."
+  },
+  {
+   "id": "a-button-in-an-activity-runs-a-sequence",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A button in an activity runs a sequence",
+   "checkedBy": "Press it; the sequence's codes and pauses are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R31",
+    "R37"
+   ],
+   "notes": "One: a sequence heard from a screen entry only (evidence file R31)."
+  },
+  {
+   "id": "a-button-in-device-mode-sends-another-device-s-command",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A button in device mode sends another device's command",
+   "checkedBy": "In TV mode press Volume; the receiver answers",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R32"
+   ],
+   "notes": "300: done in another form (takeover routing). 650: only \"nothing\" shown (evidence file yardsticks)."
+  },
+  {
+   "id": "a-button-in-device-mode-set-to-do-nothing-does-nothing",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A button in device mode set to do nothing does nothing",
+   "checkedBy": "Press it in device mode; nothing is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R32"
+   ],
+   "notes": "Evidence shows \"nothing\" on device mode only on the 650."
+  },
+  {
+   "id": "a-held-button-sends-its-second-command",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "A held button sends its second command",
+   "checkedBy": "Hold the button; the second command is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": false
+    },
+    "harmony-700": {
+     "can": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R38"
+   ],
+   "notes": "Dash: no long press (One keys page; 600 features; 650 keys; 665 and 700 Logitech's service). 300, 350: only device keys take a long press."
+  },
+  {
+   "id": "the-device-buttons-put-a-device-in-charge-short-and-long-press",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "The device buttons put a device in charge, short and long press",
+   "checkedBy": "Press each device button short and long; the set device answers",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": false
+    },
+    "harmony-700": {
+     "can": false
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R39"
+   ],
+   "notes": "Dash: no device buttons (each model's keys page)."
+  },
+  {
+   "id": "touch-gestures-send-their-commands",
+   "list": "setup",
+   "subject": "Buttons",
+   "line": "Touch gestures send their commands",
+   "checkedBy": "Make each gesture; its command is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": false
+    },
+    "harmony-700": {
+     "can": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R40"
+   ],
+   "notes": "One: whether its panel reads gestures is not known. Dash: no touch panel or no screen."
+  },
+  {
+   "id": "commands-on-an-activity-s-screen-work-in-order",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "Commands on an activity's screen work, in order",
+   "checkedBy": "Open the activity's screen; press each entry; its command is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R34"
+   ],
+   "notes": "Dash: no screen."
+  },
+  {
+   "id": "a-label-of-the-person-s-own-shows-on-an-activity-s-screen",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "A label of the person's own shows on an activity's screen",
+   "checkedBy": "Open the screen; the label shows on its entry",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R34"
+   ],
+   "notes": "Built on all screen models, seen on none but the Touch."
+  },
+  {
+   "id": "an-activity-s-screen-with-more-entries-than-fit-pages-correctly",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "An activity's screen with more entries than fit pages correctly",
+   "checkedBy": "Page through the screen; every entry is there in order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R34"
+   ],
+   "notes": "No run showed more than one page outside the Touch (R34)."
+  },
+  {
+   "id": "an-icon-or-a-colour-circle-on-a-screen-entry-shows",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "An icon or a colour circle on a screen entry shows",
+   "checkedBy": "Open the screen; the icon or the circle shows",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R34",
+    "R35"
+   ],
+   "notes": "The 600 family draws text only, not built; Touch not built (probe). Whether the 600's grey panel can show one is not settled."
+  },
+  {
+   "id": "commands-on-a-device-s-screen-pages-work",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "Commands on a device's screen pages work",
+   "checkedBy": "In device mode open its screen; press each entry; its command is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R35"
+   ],
+   "notes": "One: evidence file says done by the same yardstick. 700: no stated screen sent."
+  },
+  {
+   "id": "a-screen-button-opens-a-page-of-the-person-s-own-commands-with-a-way-b",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "A screen button opens a page of the person's own commands, with a way back",
+   "checkedBy": "Press it; the page opens; press the way back; nothing is sent",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R36"
+   ],
+   "notes": "Touch: its documents have no form for it (R36, reference touch activities-and-buttons)."
+  },
+  {
+   "id": "such-a-page-shows-in-the-colour-configured",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "Such a page shows in the colour configured",
+   "checkedBy": "Open the page; it shows in the set colour",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R36"
+   ],
+   "notes": "One: not built (probe). 650: default shade seen, a set colour not run."
+  },
+  {
+   "id": "a-sequence-on-a-screen-button-works",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "A sequence on a screen button works",
+   "checkedBy": "Press it; the sequence's codes and pauses are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R37"
+   ],
+   "notes": "One: Radio heard (evidence file R37)."
+  },
+  {
+   "id": "the-chosen-letters-show-on-the-screen",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "The chosen letters show on the screen",
+   "checkedBy": "Look at the screens; the chosen letters are drawn",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R42"
+   ],
+   "notes": "Touch: typeface not offered (R42)."
+  },
+  {
+   "id": "the-chosen-colours-show-on-the-screen",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "The chosen colours show on the screen",
+   "checkedBy": "Look at the screens; the chosen colours are drawn",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R42"
+   ],
+   "notes": "600: grey panel (Logitech's manual, reference/architectures/harmony-600-650-700/README.md table). Touch: inks not offered."
+  },
+  {
+   "id": "a-background-of-the-person-s-choice-shows",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "A background of the person's choice shows",
+   "checkedBy": "Look at the screens; the chosen background shows",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R42"
+   ],
+   "notes": "Refused on the 650, 665, 700; not offered on the One. 600: grey panel, not settled."
+  },
+  {
+   "id": "the-remote-s-own-words-show-in-the-chosen-language",
+   "list": "setup",
+   "subject": "Screens",
+   "line": "The remote's own words show in the chosen language",
+   "checkedBy": "Choose a language; the fixed words on the screen are in it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R94"
+   ],
+   "notes": "Only English listed for the One and 600 family (R94)."
+  },
+  {
+   "id": "help-for-each-activity-asks-its-questions-and-fixes-with-the-right-cod",
+   "list": "setup",
+   "subject": "Help",
+   "line": "Help for each activity asks its questions and fixes with the right codes",
+   "checkedBy": "Press Help in an activity; answer No and Yes; the right codes are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R44"
+   ],
+   "notes": "Dash 300, 350: no Help button and no screen. 600, 665, 700: built, not run. Touch: nothing builds it."
+  },
+  {
+   "id": "help-with-nothing-running-works",
+   "list": "setup",
+   "subject": "Help",
+   "line": "Help with nothing running works",
+   "checkedBy": "Press Help with no activity on; its pages show",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R44"
+   ],
+   "notes": "650: pages drew cleanly."
+  },
+  {
+   "id": "a-delay-fixed-through-help-is-kept-and-used-at-every-start",
+   "list": "setup",
+   "subject": "Help",
+   "line": "A delay fixed through Help is kept and used at every start",
+   "checkedBy": "Fix a delay with Help held; take the batteries out; start; the new delay is heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R44",
+    "R60 decision"
+   ],
+   "notes": "One: the advanced help and delay fixing are not built. 700: the restore at start not run."
+  },
+  {
+   "id": "fix-it-now-after-all-off-offers-the-device-s-delay",
+   "list": "setup",
+   "subject": "Help",
+   "line": "\"Fix it now\" after All Off offers the device's delay",
+   "checkedBy": "Press All Off while a device missed a code; the offer opens its delay",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R44"
+   ],
+   "notes": "650: looked right, no test holds the run."
+  },
+  {
+   "id": "smart-or-full-help-works-as-configured",
+   "list": "setup",
+   "subject": "Help",
+   "line": "Smart or Full help works as configured",
+   "checkedBy": "Set Full; Help asks about devices the activity does not use",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R51"
+   ],
+   "notes": "Full help: no compile with it set exists and MyHarmony offers no such setting, so its screens cannot be read (R51). That is a decision whether to build it without one."
+  },
+  {
+   "id": "favourite-channels-end-up-on-the-remote-in-order-and-tune-their-channe",
+   "list": "setup",
+   "subject": "Favourites",
+   "line": "Favourite channels end up on the remote in order and tune their channel",
+   "checkedBy": "Press each favourite; its channel is tuned, in the set order",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R45"
+   ],
+   "notes": "Not built for the One and 600 family. 300, 350: order heard; a shortened list from the toolkit not run (evidence file)."
+  },
+  {
+   "id": "a-favourite-channel-shows-its-name",
+   "list": "setup",
+   "subject": "Favourites",
+   "line": "A favourite channel shows its name",
+   "checkedBy": "Look at the favourites; each shows its name",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R45"
+   ],
+   "notes": "Touch: the name is drawn nowhere on the unit (R45 Touch reason). Dash 300, 350: no screen."
+  },
+  {
+   "id": "a-favourite-channel-shows-its-icon",
+   "list": "setup",
+   "subject": "Favourites",
+   "line": "A favourite channel shows its icon",
+   "checkedBy": "Look at the favourites; each shows its icon",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R46"
+   ],
+   "notes": "665, 700: no page says (R46)."
+  },
+  {
+   "id": "how-long-the-screen-stays-lit-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "How long the screen stays lit works",
+   "checkedBy": "Set a time; the screen goes dark after it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R48"
+   ],
+   "notes": "600: only the default 20 s seen. Dash: no screen."
+  },
+  {
+   "id": "screen-brightness-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "Screen brightness works",
+   "checkedBy": "Set a brightness; the screen dims",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R48"
+   ],
+   "notes": "No brightness setting known for the One or the 600 family (R48)."
+  },
+  {
+   "id": "the-motion-sensor-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The motion sensor on or off works",
+   "checkedBy": "Switch it off; picking up the dark remote does not light it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R49"
+   ],
+   "notes": "Touch: the setting AccelFlag is in its configuration, but whether the remote has the sensor is not checked (R49 Touch)."
+  },
+  {
+   "id": "the-remote-assistant-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The Remote Assistant on or off works",
+   "checkedBy": "Switch it on; after a start the Assistant screen shows",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R50"
+   ],
+   "notes": "One: a configuration of ours holds no Assistant. Touch: not known whether it has one."
+  },
+  {
+   "id": "the-starting-activity-message-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The \"Starting Activity\" message on or off works",
+   "checkedBy": "Switch it off; a start shows no such message",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R50"
+   ],
+   "notes": "No compile of Logitech's switches it (R50)."
+  },
+  {
+   "id": "screen-sounds-on-or-off-work",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "Screen sounds on or off work",
+   "checkedBy": "Switch them off; a touch makes no sound",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "600, 650: no touch sound (R47)."
+  },
+  {
+   "id": "the-touch-screen-s-sensitivity-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The touch screen's sensitivity works",
+   "checkedBy": "Set it low; a light touch is not taken",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": false
+    },
+    "harmony-700": {
+     "can": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "Dash: no touch screen."
+  },
+  {
+   "id": "the-tour-after-the-first-write-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The tour after the first write on or off works",
+   "checkedBy": "Switch it off; no tour after the write",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "One: the tour switched on is not built. 600: never shown."
+  },
+  {
+   "id": "the-clock-shows-12-or-24-hours-as-configured",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The clock shows 12 or 24 hours as configured",
+   "checkedBy": "Set 24 hours; the clock shows it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": false
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R47",
+    "R52"
+   ],
+   "notes": "Dash: the 600, 650 and 700 show no clock (CLAUDE.md, display pages); 300, 350 show none. 665: not checked."
+  },
+  {
+   "id": "the-key-backlight-brightness-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The key backlight brightness works",
+   "checkedBy": "Set it low; the keys dim",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "Touch setting KeyBrightness; not seen on a unit."
+  },
+  {
+   "id": "the-lock-screen-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The lock screen on or off works",
+   "checkedBy": "Switch it on; the lock screen shows when the screen fades",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "Touch setting ScreenLockFlag."
+  },
+  {
+   "id": "the-edit-lock-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "The edit lock on or off works",
+   "checkedBy": "Switch it on; the remote's own edit menus are locked",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "Touch setting EditLock."
+  },
+  {
+   "id": "vibration-on-or-off-works",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "Vibration on or off works",
+   "checkedBy": "Switch it off; a touch does not vibrate",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "Touch HapticFlag, the vibration not done (R47 Touch). Whether the others have a vibration motor is stated nowhere."
+  },
+  {
+   "id": "a-slideshow-of-the-person-s-pictures-shows",
+   "list": "setup",
+   "subject": "Settings",
+   "line": "A slideshow of the person's pictures shows",
+   "checkedBy": "Leave the remote idle; the pictures show in turn",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R53"
+   ],
+   "notes": "Only the One's page describes one."
+  },
+  {
+   "id": "find-the-remotes-attached-to-the-computer-and-see-which-model-each-is",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Find the remotes attached to the computer and see which model each is",
+   "checkedBy": "Plug it in; the right model is named without the remote being taken",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R62"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "tell-one-remote-from-another-and-warn-when-the-wrong-one-is-attached",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Tell one remote from another, and warn when the wrong one is attached",
+   "checkedBy": "Attach another unit of the same model; it is refused by name",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R63"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "read-what-the-remote-holds",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Read what the remote holds",
+   "checkedBy": "Read it; the setup comes back whole and checked",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R1"
+   ],
+   "notes": "Touch: status open because pictures do not come back; decision 57 accepts that, the remote has no route for their bytes."
+  },
+  {
+   "id": "make-a-backup-of-the-remote",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Make a backup of the remote",
+   "checkedBy": "Make one; it is kept on the computer and matches the remote",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R58"
+   ],
+   "notes": "Touch: as above, decision 57."
+  },
+  {
+   "id": "put-a-backup-back",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Put a backup back",
+   "checkedBy": "Change the remote, put the backup back; the remote is as before",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R59"
+   ],
+   "notes": "One: evidence file, sections 247 and 248, the whole region back byte for byte; only the proof line is missing."
+  },
+  {
+   "id": "take-a-remote-as-the-person-s-own-so-only-that-remote-is-written",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Take a remote as the person's own, so only that remote is written",
+   "checkedBy": "Take a new remote; afterwards a write to another unit is refused",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R6"
+   ],
+   "notes": "Touch: open in the data only for the pictures, which the remote hands back by no route; decision 57 (a Touch backup without its pictures is accepted) settles it."
+  },
+  {
+   "id": "write-a-setup-to-the-remote-and-check-it-was-written",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Write a setup to the remote and check it was written",
+   "checkedBy": "Write it; it is read back and the remote runs it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R5"
+   ],
+   "notes": "Touch: the sync does not read the remote's tags back after its commit."
+  },
+  {
+   "id": "clear-the-remote-so-it-starts-empty",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Clear the remote so it starts empty",
+   "checkedBy": "Clear it; the remote shows no activities and no devices",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R61"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "see-which-firmware-the-remote-runs-and-its-hardware-details",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See which firmware the remote runs and its hardware details",
+   "checkedBy": "Read them; version and hardware are named",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R64"
+   ],
+   "notes": "700: its hardware version is not recorded."
+  },
+  {
+   "id": "see-the-battery-level-and-be-warned-before-a-write-on-a-low-battery",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See the battery level, and be warned before a write on a low battery",
+   "checkedBy": "Read the level; with low batteries the write warns or refuses",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R65"
+   ],
+   "notes": "300, 350: their battery file was never read. Touch: nothing reads its charge."
+  },
+  {
+   "id": "see-progress-while-the-remote-is-read-or-written",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See progress while the remote is read or written",
+   "checkedBy": "Read or write; progress moves on the computer",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R66"
+   ],
+   "notes": "Every reason says a read and a write report progress."
+  },
+  {
+   "id": "the-remote-shows-that-it-is-being-written",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "The remote shows that it is being written",
+   "checkedBy": "Write; the remote shows it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "release": "0.2",
+     "can": true,
+     "shown": false
+    },
+    "harmony-650": {
+     "release": "0.2",
+     "can": true,
+     "shown": false
+    },
+    "harmony-665": {
+     "release": "0.2",
+     "can": true,
+     "shown": false
+    },
+    "harmony-700": {
+     "release": "0.2",
+     "can": true,
+     "shown": false
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R66"
+   ],
+   "notes": "600, 650, 700: set aside by decision 51 (a write does not ask them for their sync screen); 665 inferred the same through decision 56. 300, 350: whether the keys light is not checked."
+  },
+  {
+   "id": "see-live-which-button-is-pressed",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See live which button is pressed",
+   "checkedBy": "Press buttons with the remote attached; each is named",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": false
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    }
+   },
+   "old": [
+    "R67"
+   ],
+   "notes": "Dash: on the cable the One and the 600 stop their keypad handler (behaviour pages). 650, 665, 700: likely the same, not read."
+  },
+  {
+   "id": "learn-a-command-from-the-original-remote",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Learn a command from the original remote",
+   "checkedBy": "Point the original remote at it and press; the command is captured",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R54"
+   ],
+   "notes": "Shown on a bench unit of every model, but learnCode accepts only the units in LEARN_UNITS (packages/remote/src/learn.ts:58-62, 132-134), so a person's own remote cannot learn yet."
+  },
+  {
+   "id": "see-changes-made-on-the-remote-itself-and-keep-or-drop-them",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See changes made on the remote itself and keep or drop them",
+   "checkedBy": "Fix a delay with Help on the remote; the computer shows it and can keep it",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R8"
+   ],
+   "notes": "600 family: read and offered; clearing on a person's own remote waits on a decision about the settings write rail. 300: whether it ever changes itself is not known."
+  },
+  {
+   "id": "clear-the-delays-the-remote-saved-itself",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Clear the delays the remote saved itself",
+   "checkedBy": "Clear them; at the next start the configured delays are heard",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": false
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "R8",
+    "R97"
+   ],
+   "notes": "Only the 600, 650, 665 and 700 keep saved delays. Shown on the bench units; SAVED_DELAYS_CLEAR_UNITS (cleardelays.ts:57) names those units only, so not a person's own remote."
+  },
+  {
+   "id": "see-whether-the-remote-runs-normally-or-is-in-repair-mode-and-whether-",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "See whether the remote runs normally or is in repair mode, and whether newer firmware exists",
+   "checkedBy": "Read it in both modes; each is named",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R69"
+   ],
+   "notes": "300, 350: the bootloader's name not read."
+  },
+  {
+   "id": "save-the-remote-s-firmware-as-a-file",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Save the remote's firmware as a file",
+   "checkedBy": "Save it; the file is the firmware the remote runs",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-touch": {
+     "can": false
+    }
+   },
+   "old": [
+    "none"
+   ],
+   "notes": "Touch: no route serves its firmware (capabilities.ts TOUCH_FIRMWARE_STEPS)."
+  },
+  {
+   "id": "put-the-supported-firmware-on-the-remote",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Put the supported firmware on the remote",
+   "checkedBy": "Install it; the remote runs that version and its setup",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    }
+   },
+   "old": [
+    "R70"
+   ],
+   "notes": "Shown on the bench units of the One, 600, 650, 665, 700; FIRMWARE_INSTALL_UNITS (firmwareinstall.ts:96, refused at 366) names only those, header lines 58 to 60: a person's own remote is not built. 300, 350: nothing writes the firmware file. Touch: decision 18 as widened names it, decision 29 says its firmware is never written."
+  },
+  {
+   "id": "repair-a-stuck-remote",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Repair a stuck remote",
+   "checkedBy": "Put it in repair mode; repair; it starts with its setup",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R71"
+   ],
+   "notes": "Same unit list as the install (repair.ts:33-34). 300: its repair mode reports skin 78 against its record 79. Touch: R71 met; its recovery requests are not sent by any function (capabilities.ts), so this tick rests on a read only."
+  },
+  {
+   "id": "reset-the-remote",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Reset the remote",
+   "checkedBy": "Reset it; it runs the supported firmware, the setup and no saved settings",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R97"
+   ],
+   "notes": "Shown on the bench units. reset.ts:54-56 says a person's own remote goes through its record, while the install it calls refuses units outside the bench list; that route is not traced here. 300, 350: puts no firmware on."
+  },
+  {
+   "id": "set-the-remote-s-clock-and-read-it-back",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Set the remote's clock and read it back",
+   "checkedBy": "Write; the clock read back is the right time",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "decision"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R52"
+   ],
+   "notes": "300: its firmware never moves the hour (reference/remotes/harmony-300/display.md). 600, 650, 665, 700: setting it over USB is deliberately not built (project rule on config writes), so a decision whether to build it."
+  },
+  {
+   "id": "read-the-remote-s-own-settings-off-it",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Read the remote's own settings off it",
+   "checkedBy": "Change a setting on the remote; the computer reads the new value",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not settled"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R47"
+   ],
+   "notes": "One: read off data memory on a unit, no test holds it."
+  },
+  {
+   "id": "take-over-a-setup-made-with-logitech-s-software",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Take over a setup made with Logitech's software",
+   "checkedBy": "Take it over, write it; every activity and button does what it did",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    }
+   },
+   "old": [
+    "R83"
+   ],
+   "notes": "Every reason: a device's delays and a device not found are not taken over (shared)."
+  },
+  {
+   "id": "show-each-screen-on-the-computer-as-the-remote-will-draw-it",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Show each screen on the computer as the remote will draw it",
+   "checkedBy": "Set the preview beside the remote; they match screen by screen",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-300": {
+     "can": false
+    },
+    "harmony-350": {
+     "can": false
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [
+    "R41"
+   ],
+   "notes": "600: what the grey panel makes of each colour not measured. Touch: nothing renders its screens."
+  },
+  {
+   "id": "draw-the-remote-and-know-which-button-is-which",
+   "list": "around",
+   "subject": "Around the setup",
+   "line": "Draw the remote and know which button is which",
+   "checkedBy": "Press every button; each lights on the drawing",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": true
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": true
+    }
+   },
+   "old": [
+    "R43"
+   ],
+   "notes": "Scan codes missing for some keys (R43)."
+  }
+ ]
+}

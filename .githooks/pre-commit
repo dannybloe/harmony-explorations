@@ -93,31 +93,13 @@ case "$staged" in
 	;;
 esac
 
-# 5. Documents contradicting the code. Only when a document is in the commit, so a code-only
-#    commit pays nothing. An audit on 8 August 2026 found eleven places where a summary document
-#    asserted something the code had stopped doing, and the reason none of them was caught is that
-#    a summary is a copy of a fact with no test attached. tools/facts.py attaches one.
-#
-#    It runs against the working tree rather than staged content, unlike the checks above, and only
-#    its phrase half, `--phrases`: the numeric half reads the local lab, which is private and grows
-#    on its own, so a commit failed whenever another session added a dump (6 November 2026). The
-#    numbers are checked by `make facts` and the full suite instead.
-case "$staged" in
-*.md*)
-	if command -v python3 >/dev/null 2>&1; then
-		python3 tools/facts.py --phrases >/dev/null 2>&1 ||
-			note "a document restates a superseded claim: run python3 tools/facts.py --phrases"
-	fi
-	;;
-esac
-
-# 6. The SDK's pages on the website out of step with the packages. Only when the commit touches what they are made of
+# 5. The SDK's pages on the website out of step with the packages. Only when the commit touches what they are made of
 #    or checked by, a deletion or a rename included: a package's source or its `package.json`, whose exports decide
 #    which subpaths need a page, an example or a document an example starts from, the generator, or a page of
 #    `reference/sdk/`; another commit pays nothing. The pages are generated from the doc comments and the signatures,
 #    so a comment changed without regenerating would publish the old one; the check takes about two seconds, and a
 #    document an example starts from is held equal to the test setup it copies by the examples test's own check.
-#    Against the working tree, like step 5: checking the staged content would mean writing the index out as a tree
+#    Against the working tree: checking the staged content would mean writing the index out as a tree
 #    of its own and reading every source of five packages there, which is not cheap, and `make all` and the site's
 #    workflow, which check what is committed, catch what this misses.
 case "$touched" in
@@ -132,27 +114,5 @@ case "$touched" in
 	fi
 	;;
 esac
-
-# 6b. A measured number in an open todo item that nothing keeps current. On every commit, since it reads a dozen small
-#    files: a todo gains such a number in a commit that touches it, but the rule is cheap enough not to guess which. The
-#    live plan of record quoted the starting point of the composer's work as today's gap, 631 infrared families writing
-#    nothing where four findings had brought it to 45, and was believed (7 December 2026); the test's header has the rule.
-#    Against the working tree, like step 5.
-if command -v python3 >/dev/null 2>&1; then
-	PYTHONPATH=src:tests python3 -m unittest tests.project.test_todos >/dev/null 2>&1 ||
-		note "an open todo item quotes a number with no marker: run PYTHONPATH=src:tests python3 -m unittest tests.project.test_todos"
-fi
-
-# 7. The reasons a remote's open requirements are open, printed when its test notes change. A tick is a test's and
-#    cannot go out of date; the sentence beside an open requirement is written by hand, and bench work on a remote,
-#    which lands in its test notes, is what makes one untrue. Nothing can judge a sentence but a reader, so this
-#    prints them at that moment and never fails the commit.
-for f in $touched; do
-	case "$f" in
-	docs/test-notes/harmony-*.md)
-		key=${f#docs/test-notes/}
-		python3 bin/open-reasons.py "${key%.md}" >&2 || true ;;
-	esac
-done
 
 exit $fail

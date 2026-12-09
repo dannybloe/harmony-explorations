@@ -82,3 +82,4 @@ reference/logitech/data-model/catalogue-model.pdf
 # What `make release-pack` writes: the compiled packages, their staging folders and the tarballs. Nothing here is
 # a source, and a tarball must never be committed.
 /release/
+matrix/index.html

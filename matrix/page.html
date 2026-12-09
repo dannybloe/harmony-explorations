@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release matrix</title>
+<!--
+  The release matrix page. Served by serve.mjs, which adds the editing controls, or inlined by
+  build.mjs into index.html, which opens from disk and only shows. The two tags below are replaced
+  by build.mjs exactly as written, so change them there too if they change here.
+-->
+<link rel="stylesheet" href="page.css">
+<script type="module" src="page.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Release matrix</h1>
+  <p class="lead">What each remote has to show working before a release. A ticked box means it was shown working on a real remote.</p>
+  <p id="mode" class="mode"></p>
+</header>
+
+<main>
+  <section id="statistics" aria-labelledby="statistics-title">
+    <h2 id="statistics-title">Is a release ready?</h2>
+    <p id="statistics-scope" class="hint"></p>
+    <div id="statistics-body"></div>
+    <form id="add-release" class="add-release" hidden>
+      <label for="add-release-name">Add a release</label>
+      <input id="add-release-name" type="text" inputmode="decimal" placeholder="0.3" size="6" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <div id="bar" class="bar">
+    <div id="filters" class="filters" aria-label="Filters"></div>
+    <div class="bar-foot">
+      <p id="count" class="count" aria-live="polite"></p>
+      <p id="message" class="message" role="status" hidden></p>
+    </div>
+  </div>
+
+  <section class="legend" aria-label="What the marks mean">
+    <span><span class="box ticked" aria-hidden="true">&#10003;</span> shown on a remote</span>
+    <span><span class="box open" aria-hidden="true"></span> open</span>
+    <span><span class="mark state-built">B</span> built, needs a run</span>
+    <span><span class="mark state-not-built">N</span> not built</span>
+    <span><span class="mark state-decision">D</span> waiting on a decision</span>
+    <span><span class="mark state-not-settled">S</span> not settled</span>
+    <span><span class="dash">-</span> the remote cannot do it</span>
+    <span><span class="own-release">0.2</span> this box counts in another release</span>
+  </section>
+
+  <div id="lists"></div>
+  <noscript>This page needs JavaScript to show the matrix.</noscript>
+</main>
+
+<dialog id="cell-dialog" aria-labelledby="cell-dialog-title">
+  <form id="cell-form">
+    <h2 id="cell-dialog-title"></h2>
+    <p id="cell-dialog-line" class="dialog-line"></p>
+    <p id="cell-dialog-check" class="hint"></p>
+    <label class="check"><input id="cell-shown" type="checkbox"> Shown working on a remote</label>
+    <label class="field">Note, optional
+      <input id="cell-note" type="text" maxlength="200" autocomplete="off" placeholder="for example the name of the run's recording">
+    </label>
+    <label class="field">Counts in release
+      <select id="cell-release"></select>
+    </label>
+    <p id="cell-error" class="error" role="alert" hidden></p>
+    <div class="buttons">
+      <button id="cell-cancel" type="button">Cancel</button>
+      <button id="cell-save" type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

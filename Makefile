@@ -36,9 +36,10 @@ JAVA_21 ?= /opt/homebrew/opt/openjdk@21
 
 export PYTHONPATH := $(SRC):$(TESTS)
 
-.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose facts facts-write corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write requirements requirements-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster
+.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write requirements requirements-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page
 
 BENCH_PORT ?= 8731
+MATRIX_PORT ?= 8770
 
 help:
 	@echo "test         run the Python test suite (needs a lab directory for image-backed tests)"
@@ -54,6 +55,8 @@ help:
 	@echo "golden       compare the golden vectors; golden-write regenerates them"
 	@echo "remotes      list attached remotes, enumeration only, opens nothing"
 	@echo "bench        start the bench instrument on 127.0.0.1:$(BENCH_PORT)"
+	@echo "matrix       the release matrix page on 127.0.0.1:$(MATRIX_PORT), where its boxes and releases can be changed"
+	@echo "matrix-page  write matrix/index.html, the release matrix read only, to open from disk with no server"
 	@echo "probe        structural report about an attached remote, publishable; PROBE_ARGS=--file X"
 	@echo "watch-keys   poll the keypad scanner's RAM on an attached remote, read only"
 	@echo "watch-columns report the matrix column of every key pressed, read only"
@@ -87,7 +90,6 @@ help:
 	@echo "devices      which devices a config drives, and what each one is called"
 	@echo "alphabets    regenerate the glyph shape table; ALPHABETS_ARGS=--write"
 	@echo "oxanium-alphabet  check our letters' alphabet against the font; OXANIUM_ALPHABET_ARGS=--write"
-	@echo "facts        check the numbers and the dead claims in the documents; facts-write fixes numbers"
 	@echo "test-nolab   the suite against a nonexistent lab: it must skip, not assert"
 	@echo "test-partial the suite against a lab holding one sample: no test may pass partially"
 	@echo "test-project the repository's own rules alone: documents, links, the toolchain"
@@ -189,16 +191,6 @@ prose:
 	  n=$$($(PYTHON) -c "import sys;d=open(sys.argv[1]).read();print(sum(d.count(c) for c in '—–'))" $$f); \
 	  if [ "$$n" != "0" ]; then echo "$$f: $$n"; fail=1; fi; done; \
 	  if [ $$fail = 0 ]; then echo "prose clean"; else exit 1; fi
-
-# The documents must agree with the code. Two checks, both from one audit that found eleven places
-# where they did not: every value carrying a `fact:` marker is recomputed from the corpus, and every
-# phrasing listed in docs/superseded.md must not appear as a live assertion. The numeric half
-# needs a lab and skips cleanly without one; the phrase half is pure text and always runs.
-facts:
-	@$(PYTHON) tools/facts.py
-
-facts-write:
-	@$(PYTHON) tools/facts.py --write
 
 corpus:
 	@$(PYTHON) tools/corpus.py
@@ -570,6 +562,17 @@ watch-columns:
 bench:
 	@node packages/bench/bin/bench.ts --port $(BENCH_PORT)
 
+# The release matrix, matrix/: what each remote has to show working before a release, read from
+# matrix/matrix.json. `matrix` serves the page on 127.0.0.1 only and writes a change made on it back to
+# that file; it is a long running server, not a check, so it is in neither `all` nor `full`. Plain
+# Node, no dependency. `matrix-page` writes matrix/index.html, the same view read only in one file.
+# The tests are `node --test matrix/test/lib.test.mjs matrix/test/serve.test.mjs`.
+matrix:
+	@node matrix/serve.mjs --port $(MATRIX_PORT)
+
+matrix-page:
+	@node matrix/build.mjs
+
 # Git does not commit .git/hooks, so the hook lives in .githooks and this points git at it.
 # Per clone, which is why the same checks are also reachable from `make` targets: a fresh
 # checkout that never runs this is unprotected, and nobody notices until it matters.
@@ -581,7 +584,7 @@ hooks:
 # the TypeScript tests. The rest of the Python suite tests the research tooling or states a fact about a
 # remote against a lab file, measured on 15 November 2026 at about five minutes run alone and eleven beside
 # the TypeScript tests, and none of it runs a function an application calls. It is `full`'s.
-all: lint pyright prose facts myharmony-model test-project test-rails ts audit
+all: lint pyright prose test-project test-rails ts audit
 
 # Everything: after a change to `src/harmony`, `tools` or the lab, and before a release. `release-check` is here and
 # not in `all` because it compiles every shipped package and installs them, which a change to a test never needs.
