@@ -1,5 +1,7 @@
 # Excavating the lab: what we are looking for, how it gets logged, and how the digging runs
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 The plan for step 9 in `todo.md`, which is the step, and decision 12, which is the argument.
 This document is the method. It exists because the same failure has now happened **six** times, most
 recently section 209, where the check was run correctly on the square the dig started in and the dig

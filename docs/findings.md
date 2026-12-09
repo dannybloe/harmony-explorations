@@ -1,5 +1,7 @@
 # Logitech Harmony firmware and config format: arch 12 ("Gin") and arch 14
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 Reverse engineering notes covering two remotes and three firmware images.
 
 Source material:

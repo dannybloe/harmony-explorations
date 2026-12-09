@@ -1,5 +1,7 @@
 # Test notes
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 This project's own units, accounts and configurations, kept apart from the reference, which describes a
 Harmony and never our bench.
 

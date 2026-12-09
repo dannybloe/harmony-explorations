@@ -1,5 +1,7 @@
 # Claims that are dead, and must not be restated
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 `tools/facts.py` reads the table below and fails if any of these phrasings appears in a document
 outside a correction. `make facts` runs it and so does the pre-commit hook.
 

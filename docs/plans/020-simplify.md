@@ -39,8 +39,9 @@ the reference.
   retired claims check, the todo number check, the lab register's tests and hook, the footnote, wording and link
   guards on the reference, and the test that counted documents naming the write path. The two hook scripts in `bin/`
   stay until no running session calls them, then go.
-- [ ] 4. The decisions, the findings, the list of retired claims, the per remote run notes, the requirement evidence
-  and the older plans moved to an archive as they are.
+- [x] 4. The decisions, the findings, the list of retired claims, the per remote run notes, the lab's register and
+  the status page marked as archive where they stand, with one line at the top. They are not moved: thousands of
+  links point at them and they go altogether in the clean up.
 - [ ] 5. The skills that prescribe the old way shortened or removed, and the saved notes pruned to what is still a
   preference.
 

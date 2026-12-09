@@ -1,5 +1,7 @@
 # Decisions, and what this project is
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 **The numbered decisions are load bearing and are cited by number** from `CLAUDE.md`, from
 `docs/findings.md` and from comments in the code. **The numbers never change.** A decision that turns
 out to be wrong is corrected in place with the reason, the way every other claim here is.

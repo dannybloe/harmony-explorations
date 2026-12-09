@@ -1,5 +1,7 @@
 # The lab register: every artefact on the site, what it is, and how deep anybody has been
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 The deliverable of step 9 in `docs/plans/002-the-roadmap.md`, and `docs/lab-excavation.md` is the method. **This is a
 catalogue, not a set of claims**, so it carries no tests and a marked guess is a legitimate row. What it
 is for is turning "did we already know this" from a memory exercise into a search.

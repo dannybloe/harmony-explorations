@@ -1,5 +1,7 @@
 # Where the work stands
 
+> **Archive.** Not kept up to date and never an instruction. What holds now is the code, the reference and `CLAUDE.md`.
+
 The current state of the reverse engineering: what reads, what is measured, what the corpus holds.
 A snapshot, dated by its commit, and it is the document [README.md](../README.md) points a reader at
 who wants more than the front page.
