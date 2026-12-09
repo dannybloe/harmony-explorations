@@ -29,11 +29,14 @@ the reference.
 
 ## First: what steers the work
 
-- [ ] 1. The instruction file replaced by a short one, and every decision given its outcome: a line on the rules page,
-  a line or column of the matrix, a gate that already holds it, a gate still to build or the rule dropped, or gone.
-  The lists of what may be written to a remote change only on request; no rule per remote beside them.
-- [ ] 2. The matrix: the data, the statistics and the page; the hand written reasons per requirement and the generated
-  requirement documents go once it carries what they said.
+- [x] 1. The instruction file replaced by a short one, which is also the rules page. Every decision has its outcome:
+  most are held by code already, five became checks with their reason in a comment, and the rest are lines of the
+  instruction file or of the matrix, or gone. The lists of what may be written to a remote change only on request;
+  no rule per remote beside them.
+- [ ] 2. The matrix: the data, the statistics and the page are there. The requirement numbers, their statuses and
+  the proof lines in tests come out of the SDK: an application asks only whether it can offer something on a remote,
+  yes or no, by readable names. Still to do after that: a model's capabilities by readable name, stated by the code
+  that builds for it, so the matrix can be checked against them.
 - [ ] 3. The checks: what tests code or protects a remote or the public repository stays; what guards documents,
   counts, wording, the list of retired claims and the lab's register goes, one by one. A first batch is gone: the
   retired claims check, the todo number check, the lab register's tests and hook, the footnote, wording and link
@@ -42,7 +45,7 @@ the reference.
 - [x] 4. The decisions, the findings, the list of retired claims, the per remote run notes, the lab's register and
   the status page marked as archive where they stand, with one line at the top. They are not moved: thousands of
   links point at them and they go altogether in the clean up.
-- [ ] 5. The skills that prescribe the old way shortened or removed, and the saved notes pruned to what is still a
+- [x] 5. The skills that prescribe the old way shortened or removed, and the saved notes pruned to what is still a
   preference.
 
 ## After that: the clean up
