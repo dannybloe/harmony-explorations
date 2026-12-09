@@ -38,14 +38,13 @@ conveniences over what Glob and Grep already do well.
 renderVariants"` and then a position based call is the normal shape, and there is nothing wrong with
 it. `ide_find_class` and `ide_find_file` are the alternative when the name is only half remembered.
 
-## Pitfalls, three measured on 12 August 2026 and the third of the four on 14 August
+## Pitfalls
 
 **`project_path` is not optional here.** Several projects are open in the IDE, this one among them, so
 every call without it fails with `multiple_projects_open`. Pass this repository's own checkout root,
 which is `${CLAUDE_PROJECT_DIR}` and which the error itself lists among `available_projects`. Written
 that way deliberately: an absolute path under somebody's home directory in a public repository is what
-`bin/check-publishable.py` refuses, and it refused this line on 14 August 2026, having never seen the
-file before because nothing had modified it since the rule existed.
+`bin/check-publishable.py` refuses.
 
 **The IDE does not index Python, and it does not say so.** A position on
 `def chunk_sizes` in `src/harmony/readloop.py` did not fail. It resolved to the **directory**
@@ -59,7 +58,7 @@ address producing a readable listing and a wrong register map producing a readab
 tool that answers confidently is the one to check.
 
 **A value reference can resolve to a type, and then the real declaration is reported as unused.**
-Measured on 14 August 2026. `ide_diagnostics` on `packages/config/test/container/sections.test.ts` reported
+`ide_diagnostics` on `packages/config/test/container/sections.test.ts` reported
 `Unused constant entries` at the `for (const [name, sets, entries] of HANDLER_SETS)` on line 307, and
 `ide_find_references` on that position agreed: zero usages. The variable is read three lines further
 down, at `assert.equal(total, entries)`. `ide_find_definition` on **that** occurrence is what explains
@@ -90,14 +89,11 @@ invisible. Do not read its absence as "nothing re-exports this".
   `tools/pic18_trace.py` is this project's reference finder for firmware, and the `trace-section`
   skill is the method around it, including the dead end that matters: it cannot see indirect access
   through `FSR`, so an empty trace means "look for the `LFSR`", not "nothing uses this".
-* **The documents.** `reference/` and the frozen archive `docs/findings.md`, which is nearly 60000 lines,
-  are prose and grep is the right tool for them. The same goes for `docs/superseded.md` and the `fact:`
-  markers, which `make facts` checks anyway.
+* **The documents.** `reference/` is prose and grep is the right tool for it.
 * **Bytes.** A config or an image is not source. That is `tools/gspm_parse.py`, `make coverage` and the
   codec's own readers.
-* **"Where is this number from"**, which is the question this project asks most. No index answers it.
-  The fact's footnote in `reference/` does, naming the archive section or the test that holds the
-  argument.
+* **"Where is this number from"**, which is the question this project asks most. No index answers it;
+  the reference page on that subject, or the test beside the code that uses the number, does.
 
 ## Before changing a signature
 

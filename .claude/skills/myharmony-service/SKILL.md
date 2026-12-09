@@ -22,7 +22,7 @@ re-measuring anything it states.
 
 **Read MyHarmony when the question is which call to make, in which order, with which arguments.** Its
 code is `../lab/work/myharmony/xap/`, the Silverlight assemblies, plus `../lab/software/MyHarmony/`.
-Decided on 28 August 2026: everything Harmony Desktop's web application can do MyHarmony can do too,
+Everything Harmony Desktop's web application can do MyHarmony can do too,
 and better, so a reading off the newer client describes the hub generation rather than the remotes on
 this bench, [the clients](../../../reference/logitech/clients.md#harmony-desktop).
 
@@ -56,7 +56,7 @@ hardware. Reach for it for those and for the `susKey`, and for nothing else.
 ## Two clients now, and which one to use
 
 **For adding devices, compiling and removing devices, use the repository's client**:
-`packages/remote/src/myharmony.ts` and `packages/remote/bin/harvest.ts`, written on 7 October 2026 for
+`packages/remote/src/myharmony.ts` and `packages/remote/bin/harvest.ts`, written for
 `todo/done/todo-secure-logitech.md` 1.1. The calls are the knowledge being secured, so they belong where this
 repository's checks can see them; the credentials still come from the lab's `credentials.env` (or
 `MYHARMONY_EMAIL<n>` and `MYHARMONY_PASSWORD<n>` in the environment), and every reply and compiled file
@@ -161,7 +161,7 @@ from what the client shows, never from a skin field.
 Do not trust the client's view either, in the other direction: it hides models it does not support
 (it cannot show a Harmony 525 at all, section 135), so the service can hold records the screen never
 shows. `GetMyHousehold` is the read that lists them; **look before answering**, because this question
-was got wrong four times in a row on 27 August 2026 by reasoning instead of querying.
+was got wrong four times in a row by reasoning instead of querying.
 
 ## What the service gives us, operation by operation
 
@@ -184,7 +184,7 @@ this list is how to use it and what to watch for.
   families got their measured rhythms (sections 160 to 163). It is behind the device door. A device
   added this way arrives with its input and power records already complete
   (`UserFeatureManager/GetUserFeatures`), so nothing else is needed before an activity names its
-  inputs, measured on seven devices on 8 October 2026.
+  inputs, measured on seven devices.
 * **Which activity each activity key starts is a button map**, saved through `SaveButtonMaps`, section
   340, [button maps](../../../reference/logitech/service.md#button-maps). **A device's "keep on when
   switching Activities"** is `IsPoweredOnBetweenActivities` in its power feature, saved with
@@ -192,7 +192,7 @@ this list is how to use it and what to watch for.
   options`.
 * **`UserAccountDirector/SaveActivities`** puts an activity on a record, one call per activity,
   behind its own door, `MYHARMONY_ALLOW_ACTIVITY_WRITE`. Read off MyHarmony's activity wizard and
-  first sent on 8 October 2026 by `packages/remote/bin/build-setup.ts`, four activities, each
+  first sent by `packages/remote/bin/build-setup.ts`, four activities, each
   accepted and listed back. `packages/remote/src/setup.ts` holds the payload and what each field
   means; the service fills in the ids, the power order, the start screen and the group itself.
   `build-setup.ts --stage resave` saves one activity again exactly as `ActivityList` returned it, what
@@ -203,7 +203,7 @@ this list is how to use it and what to watch for.
   door, `MYHARMONY_ALLOW_ACTIVITY_DELETE`, apart from `MYHARMONY_ALLOW_DELETE`, which opens
   `DeleteDevices` on the same manager. `build-setup.ts --stage remove` sends both, the activities first,
   to make room on a full record, and refuses to leave an activity naming a device it takes off.
-* **A compile can hang at `Compiling`**, and on 8 October 2026 one polled for about fifty answers
+* **A compile can hang at `Compiling`**, and once one polled for about fifty answers
   ended in `ErrorCode` 3, "Internal Error", source `DeEncrypt`: the compile was dropped, not
   refused. MyHarmony's own sync then compiled the same record and wrote it to the remote. So the
   route past a hung compile is a sync from MyHarmony, or one fresh compile, never a series of them.
@@ -213,7 +213,7 @@ this list is how to use it and what to watch for.
   contributor's serial is never used**: their hardware's identity is theirs. A remote given to the
   project is not a contributor's: the friend's Harmony One and Harmony 525 are the project's, serials
   included, decision 21, so either may be registered, synced or put at risk of a block; the friend's
-  One is linked to the first test account and carries its legacy setup since 11 October 2026.
+  One is linked to the first test account and carries its legacy setup.
 * **`AccountManager/RemoveAccountFromHousehold`** is the one write with an undo character:
   `cleanup.py` uses it and refuses any record holding a remote, a device or an activity unless
   named explicitly with `--record`.
@@ -224,7 +224,7 @@ this list is how to use it and what to watch for.
 * **A catalogue device's features**, power, inputs and the hold time of a power command, which the
   third party archive carries itself since its schema version 2, so read it there first: `UserFeatureManager/CopyFeaturesFromGlobalDevice` with
   `deviceId` 0 and `globalDeviceVersionId.Value` set to the archive's own `globalDeviceId`. Measured
-  a read on 1 October 2026, section 305, with the account record identical before and after; the
+  a read, section 305, with the account record identical before and after; the
   version id an account record names is refused. `GetGlobalFeatures` answers access denied.
   Two more catalogue reads answer on the `GlobalDeviceManager` base, both keyed by the **version id**
   (`Value` plus `VersionId`, as `CopyFeaturesFromGlobalDevice` reports it): `GetGlobalDevices` with
@@ -276,10 +276,9 @@ unidentified**, and both hub images are in the lab, so comparing them is what wo
 
 ## A remote's serial can be blocked, and a harvest did it
 
-**Read this before any write to either account.** On 7 October 2026 the family harvest of
+**Read this before any write to either account.** A family harvest of
 `todo/todo-logitech.md` G2.2 got the **spare Harmony One** blocked by Logitech's service, after about
-42 device adds with their removals on the one entry carrying its serial; Logitech lifted the block,
-reported on 12 October 2026. The remote kept working over USB, because the block is on the service's
+42 device adds with their removals on the one entry carrying its serial; Logitech lifted the block. The remote kept working over USB, because the block is on the service's
 side; what is lost while it lasts is everything that goes through their service for that serial. The
 Harmony 525's serial was found blocked the same day. What happened, step by step, which entry carries
 which remote's serial, and the stated quota that may be what was hit, is `docs/test-notes/accounts.md`.

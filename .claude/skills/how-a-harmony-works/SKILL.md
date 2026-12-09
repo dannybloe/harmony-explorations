@@ -5,7 +5,7 @@ description: "What a Harmony does from the point of view of somebody holding one
 
 # How a Harmony works, from the outside
 
-**This skill exists because of a mistake, and the mistake is the point of it.** On 22 August 2026 a
+**This skill exists because of a mistake, and the mistake is the point of it.** A
 device page was built in FreeHarmony that showed a keypad per **activity**, on the strength of a correct
 measurement over the corpus (every keypad binding sits in a map an activity installs), while the thing
 being designed was the **device mode** editor and nothing here said device mode exists. The file format
@@ -38,8 +38,7 @@ The argument for each is on the page above; these are the conclusions a design t
 * **A device page reads the device's own map, which the file states**, base slot 9's middle layer, the
   device's own screen record. It never reconstructs one from what the activities agree on: that
   reconstruction is wrong on 136 of the 1032 pairs where they agree and blind to 566 keys no activity
-  binds, `reference/config-format/modes-and-keys.md`. This skill called where a device's map lives
-  an open question<!--superseded--> long after section 271 had read it, until `todo/done/todo-reference.md` 6.2.
+  binds, `reference/config-format/modes-and-keys.md`.
 * **The buttons other devices hold are the activity editor's constraint**, never the device editor's.
 * **The screen is the bigger half of device mode in use**: what people build there is pages of a
   device's rarer commands. Which half is larger in a configuration varies, so neither is the main one.
@@ -47,8 +46,7 @@ The argument for each is on the page above; these are the conclusions a design t
 * **The Harmony 600, 650 and 700 show no clock**, so their clock is checked by reading memory over USB
   and never by asking anyone to look at the screen. Only the Harmony One shows the time.
 
-The phrasing `every keypad binding belongs to an activity` is dead and on `docs/superseded.md`'s
-list<!--superseded-->; do not restate it.
+The phrasing `every keypad binding belongs to an activity` is wrong; do not restate it.
 
 ## The rule this skill is really about
 

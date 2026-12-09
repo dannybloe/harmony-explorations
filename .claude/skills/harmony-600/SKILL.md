@@ -9,10 +9,6 @@ description: "Everything needed before working on the Harmony 600: where its fac
 has no other home.** The facts live in the public reference and are not repeated here, because two
 copies of a fact are two copies until one of them moves.
 
-The reason this exists is the Harmony 650's: a session once proposed checking that model's clock by
-looking at its screen, and the reference already said it shows none. The 600 shows none either.
-Nothing was missing; nobody had read it. So the first section below is not optional.
-
 ## 1. Read these before anything else
 
 In this order, every time, including in an agent:
@@ -31,7 +27,7 @@ In this order, every time, including in an agent:
    saved delays and its runs.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
-and land the answer in the reference afterwards with its source.
+and land the answer in the reference afterwards.
 
 **Two things about the 600 that differ from the 650 and catch a session out**, both in the reference:
 its screen is monochrome while its configuration carries colour pixels, and it **has delays saved on
@@ -40,9 +36,9 @@ nothing. Read `features.md` and `memory.md` on the settings store before any del
 
 ## 2. Writing a configuration to the bench 600
 
-The bench 600 is a permitted write target since 29 September 2026. Writing to it follows "Never write to a
-remote" in `CLAUDE.md` and the `writing-a-config` skill; this is the procedure on top of those, the same
-as the Harmony 650's in `harmony-650` with the 600's names.
+The bench 600 is a permitted write target. Writing to it follows the write rails in `packages/usb/src/rails.ts`
+and the `writing-a-config` skill; this is the procedure on top of those, the same as the Harmony 650's in
+`harmony-650` with the 600's names.
 
 1. **Read the remote's current region into the lab first**, the compare base and the restore point:
 
@@ -52,9 +48,9 @@ as the Harmony 650's in `harmony-650` with the 600's names.
    and in `tests/lab.py`, `PARSEABLE_EXCLUDED` in both, and `H600_DUMPS` in
    `packages/remote/bin/write-config.ts`. Then raise the two counts in `packages/lab/test/parity.test.ts`.
 
-   The sequence is `writeConfiguration` in `packages/remote/src/writeconfig.ts`, on `@freeharmony-sdk/remote/write`
-   since `todo/done/todo-sequence.md` 7.3.10, so an application writes through the same function; the script is its bench
-   front, and the steps here stay the script's.
+   The sequence is `writeConfiguration` in `packages/remote/src/writeconfig.ts`, on `@freeharmony-sdk/remote/write`,
+   so an application writes through the same function; the script is its bench front, and the steps here stay the
+   script's.
 3. **Dry run**, which reads only:
 
        node packages/remote/bin/write-config.ts --config <file> --dump <region name>
@@ -77,10 +73,10 @@ as the Harmony 650's in `harmony-650` with the 600's names.
        HARMONY_ENABLE_WRITES=1 HARMONY_SETTINGS_WRITE=1 \
          node packages/usb/bin/write-settings.ts --unit h600 --table 'power on' --key <key> --commit
 
-   This has been sent to the 600 on its build 0.2 and to the 700 on 2.8, `docs/test-notes/harmony-600.md` and `docs/test-notes/harmony-700.md`; the same script takes the 650, 665 and 700 and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
+   This has been sent to the 600 on its build 0.2 and to the 700 on 2.8; the same script takes the 650, 665 and 700 and the rail names builds 0.2, 0.4, 0.5 and 2.8 (`SETTINGS_WRITE_READ_ON`). The store's layout
    is `reference/architectures/harmony-600-650-700/memory.md`.
 
-**Through an adoption record, the route an application takes**, decision 47. No region read is registered
+**Through an adoption record, the route an application takes.** No region read is registered
 and no `--dump` is named: the record is the compare base and the restore point.
 
     node packages/remote/bin/adopt-remote.ts --unit h600
@@ -94,7 +90,7 @@ and no `--dump` is named: the record is the compare base and the restore point.
   will erase with the record's copy before the first erase. After a written result it keeps the record the sync
   returned in place of the old one, which goes beside it as `.before`. The next sync goes through the new one.
 * Give the document a folder of its own under the lab's `work/`, since the built file and the journals land
-  beside it, and register that folder.
+  beside it.
 * **Run the commit with `run_in_background` and watch its output file with a separate monitor.** A write
   started inside a monitor dies with it, and a monitor is stopped when its output runs too fast.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
@@ -103,8 +99,7 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: adopted and written through its record, then more syncs through it, and the unit's settings store cleared of a saved delay; the end of `docs/test-notes/harmony-600.md` says what it holds now, from "Adopted and written through its record" on. **The unit
-reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
+What the unit holds now is at the end of `docs/test-notes/harmony-600.md`. **The unit reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first. The 650 skill's notes on idle disconnects and out of sequence reads apply

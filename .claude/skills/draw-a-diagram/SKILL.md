@@ -23,7 +23,7 @@ belongs to `dot`.
 
 ## Why this is written down
 
-On 30 August 2026 the MyHarmony model diagram was drawn by about 250 lines of hand written layout in
+The MyHarmony model diagram once was drawn by about 250 lines of hand written layout in
 `tools/model_pdf.py`: boxes in columns by distance from the root, balanced on a midline, with lines
 drawn as three straight pieces through the midpoint between their two ends. It was written that way
 because no Mermaid renderer was installed and adding one meant pulling a headless browser through
@@ -34,7 +34,7 @@ It failed twice, and the second failure is the instructive one.
 
 * **The midpoint between two boxes with a third box between them is inside that third box.** Five of
   the thirteen relations reached across the picture, so five lines ran straight through whatever
-  stood in the way. Nobody had measured it; it was reported by Danny looking at the output.
+  stood in the way. Nobody had measured it; it was found by a person looking at the output.
 * **The fix for that looked correct and was not.** Lanes were reserved in the empty channels between
   columns, and a check that walks every line segment against every box reported four crossings
   still. The bug was requiring each free band to be twice the clearance wide when the clearance was
@@ -95,7 +95,7 @@ scaling. Keep the `viewBox`.
 ## The check that is worth having
 
 **Look at the output before believing it.** Render to PNG and read it. Every defect above was found
-by looking, none by a passing test, and two of them were reported by Danny rather than found here.
+by looking, none by a passing test, and two of them by a person looking rather than by this session.
 
 Where a geometric claim is worth pinning, the cheap one is to walk every drawn segment against every
 box and count the crossings. That check found four crossings in a fix that had been declared

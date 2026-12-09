@@ -5,7 +5,7 @@ description: "How a Harmony is recovered when a write goes wrong, per architectu
 
 # Recovering a remote, per architecture
 
-**Read this before deciding an operation is survivable, not after.** The rails in `CLAUDE.md` say a
+**Read this before deciding an operation is survivable, not after.** The write rails say a
 write needs a verified dump of that exact unit and a read back afterwards. This is the other half:
 what a restore would actually consist of, which differs enough between models that one architecture's
 success does not transfer to another. The mechanisms are the reference's, on each architecture's
@@ -16,13 +16,11 @@ Four things frame it.
 
 **Most of the routes below are readings, and a route that has not been exercised is a prediction.**
 Five units have had flash written, the spare Harmony One, the Harmony 525, the Harmony 650, the Harmony
-600 and the Harmony 700, and `CLAUDE.md` "Never write to a remote" is the record of each. One route here
+600 and the Harmony 700. One route here
 has been run to repair a remote: the reinstall request, which writes no flash from the host and repaired a
-Harmony 700 that arrived stuck in safe mode, section 295, and later, with Logitech's 2.8 image staged
-first, section 297, installed a different build on it. One other recovery was performed by hand, on the
-Harmony 525, from a script in the private lab. This said "four units" and "two writes" after both had
-stopped being true, and "one write has been performed" before that; it was corrected against `CLAUDE.md`
-by plan 009's step 6.2.
+Harmony 700 that arrived stuck in safe mode, and later, with Logitech's 2.8 image staged
+first, installed a different build on it. One other recovery was performed by hand, on the
+Harmony 525, from a script in the private lab.
 
 **Entering safe mode is not free on every model.** On the Harmony 525 it destroys the application
 firmware, and a power cycle does not leave it. That is the one-way door in this file and the reason
@@ -45,16 +43,11 @@ Its section below has the route.
 firmware's status screens are a library of 30 on the Harmony One and 35 on the Harmony 600, 650 and 700,
 three of them about the configuration and three **different** screens: an invalid configuration, a
 corrupted one, and a request to go to the website and update settings, `reference/config-format/screens.md`
-"Status screens", with the list in `packages/config/test/screens/status.test.ts`. **What selects a screen is read**,
-section 249: a status code, the same number on every architecture, plus a base per container. Cookies that
+"Status screens", with the list in `packages/config/test/screens/status.test.ts`. **What selects a screen is read**:
+a status code, the same number on every architecture, plus a base per container. Cookies that
 do not match give code 0, "Go to Website to update settings"; cookies that match with a trailer checksum
-that does not give code 26, "Configuration Corrupted". This said "what selects a screen is unread" until
-plan 009's step 6.2. On a Harmony One a failed validation **latches** until a power cycle, and the Harmony
+that does not give code 26, "Configuration Corrupted". On a Harmony One a failed validation **latches** until a power cycle, and the Harmony
 600, 650, 700 and 525 do not latch, `reference/remotes/harmony-one/behaviour.md` "After a write".
-
-Moved out of `CLAUDE.md` on 29 August 2026, where nine and a half thousand characters of firmware
-reading sat in every session's context to answer a question that only arises when something has gone
-wrong or is about to.
 
 ## The order of checks
 
@@ -71,12 +64,11 @@ wrong or is about to.
 
 ## The routes
 
-* **A Harmony 700 stuck in safe mode can reinstall its own application**, section 295, and this is
+* **A Harmony 700 stuck in safe mode can reinstall its own application**, and this is
   the one route here that has been run to repair a remote. It was read on that model's 2.3 safe mode
   image; the Harmony 600's and 650's 0.2 and the Harmony 665's 0.5 safe mode images are read whole since
   and do the same, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`, but a run on any of them is
-  still a new measurement. This said only part of the routine had been matched on the 600 and
-  650<!--superseded--> until then. Safe mode on these four is entered by holding Play or OK while the
+  still a new measurement. Safe mode on these four is entered by holding Play or OK while the
   batteries go in and left by a battery pull with no key held, read and never tried,
   `reference/architectures/harmony-600-650-700/firmware.md` "Entering and leaving it by hand". Read the symptom
   first: software type 4 in the version block, the application at internal `0x9000` failing its
@@ -101,11 +93,11 @@ wrong or is about to.
   **If the staged image does not verify either**, this route alone is closed, and staging a verifying
   image first, below, is the other half; the 2.8 package in the lab states two different flash parts,
   `reference/remotes/harmony-700/hardware.md`, so it is not a drop in answer.
-  **The same route installs a different build**, decision 18 and section 297: `--image <file> --backup
+  **The same route installs a different build**: `--image <file> --backup
   <region read>` stages a Logitech image first. That is how the bench 700 went from 2.5 to 2.8, and it
   is the way back: the 2.5 image the unit arrived with, cut out of its first staging read, as the image,
   and a fresh read of the region as it stands as the backup. From application mode it needs the build's
-  status byte handler read, `STATUS_BYTE_READ_ON_APPLICATION`, which is 2.5 and 2.8, section 298.
+  status byte handler read, `STATUS_BYTE_READ_ON_APPLICATION`, which is 2.5 and 2.8.
 
 * **Check what a file actually holds before trusting its name.** On the Harmony One `*-safe.bin` is
   flash `0x000000` to `0x010000`, which contains the safe mode `GSPM` container at `0x002000`, verified
@@ -122,8 +114,7 @@ wrong or is about to.
   bootloader chooses an image" and "Safe mode is a one way door"; what each window of its address space
   is, the EEPROM among them, is that folder's `memory.md`. **The recovery has been performed once and it
   worked**, by hand from the private lab, `docs/test-notes/harmony-525.md`. **This project must still not
-  be what performs that write**, and the reason changed without the conclusion changing. It used to be
-  that "arch 9 has no write target"<!--superseded-->; it has one now, section 269, and what refuses this
+  be what performs that write.** The Harmony 525 has a write target, and what refuses this
   write is the **range**: the writable window runs from the configuration at `0x820000` to the log area
   at `0x870000`, so the EEPROM at `0x200000` and both firmware images below `0x820000` are outside it.
   **Installing firmware on an irreplaceable unit is not what a write path this young should be doing**,
@@ -132,26 +123,25 @@ wrong or is about to.
 * **Safe mode has a published entry procedure and it is a cold boot key test**: charge, pull the battery,
   hold Off, insert the battery while still holding, up to 30 seconds. So it involves no config, no host
   and no USB command, which is why searching the running firmware for it failed. The source is a third
-  party repair business rather than Logitech, and it has been confirmed on a Harmony 525, section 118,
-  and on a Harmony One, section 190, where it does not stick: a plain power cycle boots normally. This
-  said the cheap confirmation on the Harmony One was still to do until plan 009's step 6.2. **A reading
+  party repair business rather than Logitech, and it has been confirmed on a Harmony 525
+  and on a Harmony One, where it does not stick: a plain power cycle boots normally. **A reading
   that a routine does not test something can come from the test's guard**: the Harmony One bootloader was
-  written up as testing no key, "zero port reads so it does not test the key"<!--superseded-->, because a
-  guard selecting direct accesses discarded the one `MOVFF` that reads, section 189.
+  once written up as testing no key, because a guard selecting direct accesses discarded the one `MOVFF`
+  that reads.
 
-* **The Harmony One's bootloader is a USB flash programmer, and that is the recovery route**, section
-  189, `reference/architectures/harmony-one/firmware.md` "Safe mode, the bootloader and recovery" and
+* **The Harmony One's bootloader is a USB flash programmer, and that is the recovery route**,
+  `reference/architectures/harmony-one/firmware.md` "Safe mode, the bootloader and recovery" and
   `reference/usb-protocol/bootloader.md`. Every path that does not hand off converges on its USB service
   loop, including the one taken when the image is gone. **Unlike the Harmony 525 it copies nothing**, so
   entering recovery on a Harmony One destroys nothing and the 525's one way door does not transfer.
-  **The limit is per level**, section 191: the bootloader writes only internal flash, so it cannot restore
-  a configuration, and this file said that of recovery as a whole for a few hours. The **safe mode image**
+  **The limit is per level**: the bootloader writes only internal flash, so it cannot restore
+  a configuration. The **safe mode image**
   carries its own external flash programmer and six of the application's seven commands, both flash
-  commands among them, so the restore route needs no protocol work, section 192, and **what is left is a
+  commands among them, so the restore route needs no protocol work, and **what is left is a
   rehearsal**: a restore through safe mode has never been performed.
 
-* **A flash address is classified before it is used, and that is the write protect interlock**, section
-  192, `reference/usb-protocol/commands.md` and `reference/architectures/harmony-one/memory.md`. A top byte
+* **A flash address is classified before it is used, and that is the write protect interlock**,
+  `reference/usb-protocol/commands.md` and `reference/architectures/harmony-one/memory.md`. A top byte
   of `0xFE` or `0xFF` means internal program flash, a top byte below the architecture's ceiling means the
   external medium, and anything else selects nothing. **It rests at refuse**, so a rejected address is a
   no operation rather than a write elsewhere, and it **composes** with section 175's bit rather than
@@ -161,8 +151,8 @@ wrong or is about to.
 
 * **The caller erases**: neither the Harmony One nor the Harmony 600 erases before it programs,
   `reference/usb-protocol/commands.md`. **And a blind reviewer's statement is scoped to its packet**:
-  section 186's reviewer said the external flash programmer was in nothing this project holds, which was
-  true of the review packet and false of the repository, section 191. Copying a reviewer's statement out of
+  a reviewer once said the external flash programmer was in nothing this project holds, which was
+  true of the review packet and false of the repository. Copying a reviewer's statement out of
   its scope is how a withhold list produces a wrong claim rather than a missing one.
 
 ## The Harmony 300 and 350
@@ -385,8 +375,7 @@ The route, in order:
    set that carries all three favourites documents and the pictures. 9.2's put back, `9.2-empty-back`, carries the three
    favourites documents and the eight logos as the remote held them, delivered and committed once; no set carries the
    two user backgrounds, so after a delete those would be lost; ask first. `proxy.resource?put` of the corrected document would also do, saved
-   before its reload is tried, and is not on any tier: putting content is the answerer's, `todo/done/todo-touch.md`
-   6.6. Then restart.
+   before its reload is tried, and is not on any tier: putting content is the answerer's. Then restart.
 5. **The restart.** `setup.firmware?reboot`, `--step reboot` with the same flags, restarts the remote two
    seconds after it answers 200, without the configuration task; **it answers 202 and restarts nothing
    while a sync flag is set**, so a parked sync takes `--step abort` first, a run of its own, since the
@@ -410,8 +399,7 @@ The route, in order:
    of ours to measure. If it goes wrong, `setup.sync?deleteresources` first leaves the remote no tag to send,
    and the factory reset above is the fallback.
 
-**The request rail carries the three recovery requests in a tier of their own**, decided on 5 November 2026
-under decision 29: `proxy.abort`, `setup.sync?deleteresources` and `setup.firmware?reboot`,
+**The request rail carries the three recovery requests in a tier of their own**: `proxy.abort`, `setup.sync?deleteresources` and `setup.firmware?reboot`,
 `TOUCH_RECOVERY_REQUESTS` in `rails.ts`, behind `HARMONY_TOUCH_RECOVERY=1` on top of
 `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`, checked by the rail on the whole line and by the
 transport on the bytes. **In order, one per run of `packages/usb/bin/touch-recover.ts`**: `--step abort`,
@@ -420,8 +408,8 @@ then `--step delete --backup <lab folder>` only when the stored set itself is wh
 `setup.firmware?` and `setup.sync?` verb stays refused, and so do `proxy.finished`, which commits a gathered
 set without loading it, and `proxy.resource?put`. **The rail still reads no answer's content**, so answers
 that are valid JSON and lack a list, a type name or another field the reader needs are saved as written; **the protection is the answerer
-refusing a set the codec's reader and check reject before any of it is written**, `todo/done/todo-touch.md` 6.6, and
-the tier is the way back when that fails. The abort and the restart have been sent to a unit once, after the first sync of ours stopped mid sync (`todo/done/todo-touch.md` 6.7): `getconfighash` 202, abort 200, `getconfighash` 200 with the tags unchanged, restart 200, the remote starting normally. The delete has never been sent.
+refusing a set the codec's reader and check reject before any of it is written**, and
+the tier is the way back when that fails. The abort and the restart have been sent to a unit once, after the first sync of ours stopped mid sync: `getconfighash` 202, abort 200, `getconfighash` 200 with the tags unchanged, restart 200, the remote starting normally. The delete has never been sent.
 
 **What still needs the remote's own factory reset, step 6, and Logitech's client**: a remote whose system
 does not start, below, which nothing over USB reaches; and a remote whose provisioning is gone, which only
@@ -459,9 +447,8 @@ What must never be part of that route:
 ## The Harmony 880 and 885
 
 **Read before planning any write to this platform, and before deciding what a recovery would be.** The two
-Harmony 885s on the bench may be written, unit A first, decision 30, and arch 8 is in
-`ARCHITECTURES_WITH_A_WRITE_TARGET` for the flash block path since `todo/done/todo-compile-885.md` 1.2; this said
-they "are read only" and the platform "not in" the list<!--superseded--> until then. Nothing has been
+Harmony 885s on the bench may be written, unit A first, and this platform is in
+`ARCHITECTURES_WITH_A_WRITE_TARGET` for the flash block path. Nothing has been
 written to either yet, so this section is still what a recovery would consist of, and not a record of one. Everything in it is read in the firmware, the application 4.4 and both bootloader builds 4.0,
 the 880's and the 885's; none of it has been run on a unit, and no command has been sent to a bootloader on
 any remote. The facts are `reference/architectures/harmony-880-885/firmware.md`, `memory.md` and `usb.md`,

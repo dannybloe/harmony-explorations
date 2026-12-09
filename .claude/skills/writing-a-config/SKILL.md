@@ -15,37 +15,34 @@ three, each needing a battery pull.
 Before changing any byte of a container: an edit in `packages/config/src/edit/edit.ts`, a relocation through
 `relocate.ts`, a composer that builds a device, an activity, a sequence, a menu or a screen, the write path
 in `packages/usb` and the configuration write, `writeConfiguration` in `packages/remote/src/writeconfig.ts`
-(on `@freeharmony-sdk/remote/write` since `todo/done/todo-sequence.md` 7.3.10) with `packages/remote/bin/write-config.ts` its script,
+(on `@freeharmony-sdk/remote/write`) with `packages/remote/bin/write-config.ts` its script,
 and whenever somebody asks whether an edit is safe. Before writing build code in `packages/config/src`, load `code-for-a-family` as well.
 
 ## What frames it
 
 * **Version 1 of the application is read only**, and every write path sits behind
   `HARMONY_ENABLE_WRITES=1`, so reaching these rails is deliberate.
-* **These rails have been exercised on hardware.** Seven units may be written and five have had flash
-  written, `CLAUDE.md` "Never write to a remote". Several rails below came from a write that went wrong
+* **These rails have been exercised on hardware.** Several rails below came from a write that went wrong
   in exactly the way the rail describes: the painted over variable, the bare send, the saved delay that
-  won, the hang. This skill used to say nothing here had ever written to a
-  remote, which stopped being true with the first write.
-* **The hardware rails are separate** and stay in `CLAUDE.md`, always loaded: never write to a remote
-  outside the permitted units, firmware is never written, no write without a verified dump of that exact
+  won, the hang.
+* **The hardware rails are separate**, in `packages/usb/src/rails.ts` and the write path, with what is
+  never done in `CLAUDE.md`: never write to a remote outside the permitted units, firmware is never written, no write without a verified dump of that exact
   unit, every write read back and compared. Those are about the device; these are about the file.
-* **The evidence lives in the reference now.** Each item names the page and heading that holds the
-  measurement, the counts and the archive section; this skill keeps the rule, the trap and the code that
-  enforces it. The one line table is below; `CLAUDE.md` keeps only the instruction to load this skill.
+* **The evidence lives in the reference.** Each item names the page and heading that holds the
+  measurement and the counts; this skill keeps the rule, the trap and the code that enforces it. The one
+  line table is below.
 
 ## Every rail in one line
 
-Moved here from `CLAUDE.md` on 4 November 2026, so a session sees every rail at once before reading the
-checklist that argues each.
+So a session sees every rail at once before reading the checklist that argues each.
 
 | the rail | what a writer must do |
 |---|---|
 | base slot 13's `narrow` and `wide` size the state variable storage, and `count` does not | so appending a variable moves **two** words of that header. The firmware allocates `narrow + 2 * wide` and paints `0xFE` over everything above it at each boot, while the seeding loop runs over `count`, so raising the count alone buys a variable that is seeded and then erased, silently. Ours did: the device appeared on the menu, beeped and started nothing. `assertStateTableConsistent` |
-| a configuration holds at most 128 state variables | a write names its variable in seven bits, and Logitech's own eight device compiles hold 112 to 124, section 331. A device costs three plus its inputs. The model's device count, eight on a Harmony 650, is checked first and binds before the ceiling on every configuration measured; the ceiling refused only compositions past that count |
-| on arch 8 (Harmony 880 and 885) the state variables have 64 bytes | keep `narrow + 2 * wide` at most 64: 63 variables with the one wide variable every configuration there declares, 45 of them the configuration's own, and `narrow` at least 18. The firmware checks nothing, and past 64 the start's seeding writes over the two counts that follow the storage, inferred from the arithmetic. The sixteen containers read, six configurations, use 34 to 42. `tests/harmony_880_885/test_harmony_885_state.py`; the side keys family refuses a composed device that would pass it, `families/harmony-880-885/sends.ts`, and nothing else in `packages/config` checks it yet, `todo/done/todo-compile-885.md` 4.3 |
-| every send is paired with a `0x7C` naming the same device | emit `{0x7D, 0x7C}`, never the send alone. All 4267<!--fact:send_lists--> send lists of the user configurations are the pair and none is bare, and a bare one sends from a key press and **nothing** from an activity's transition, measured on the spare Harmony One, section 278. On arch 14 each also opens with a `0x7F` delay step of three lists, and the composer emits it, section 287 |
-| base slot 13's first seven records are the clock | stamp them, and reuse none of the firmware's block: 0 to 17 on arch 8, 12, 14 and 16 (Harmony 880 and 885, Harmony One, Harmony 600, 650 and 700, Harmony 300 and 350) and 0 to 12 on arch 9 (Harmony 525), section 284 and `tests/harmony_300_350/test_harmony_350_clock.py`. Eight values, since the year's maximum always moves with it; the day counts from 0, so a 31st is 30 and its maximum stays 30, section 322. Arch 9 (Harmony 525) keeps its own |
+| a configuration holds at most 128 state variables | a write names its variable in seven bits, and Logitech's own eight device compiles hold 112 to 124. A device costs three plus its inputs. The model's device count, eight on a Harmony 650, is checked first and binds before the ceiling on every configuration measured; the ceiling refused only compositions past that count |
+| on arch 8 (Harmony 880 and 885) the state variables have 64 bytes | keep `narrow + 2 * wide` at most 64: 63 variables with the one wide variable every configuration there declares, 45 of them the configuration's own, and `narrow` at least 18. The firmware checks nothing, and past 64 the start's seeding writes over the two counts that follow the storage, inferred from the arithmetic. The sixteen containers read, six configurations, use 34 to 42. `tests/harmony_880_885/test_harmony_885_state.py`; the side keys family refuses a composed device that would pass it, `families/harmony-880-885/sends.ts`, and nothing else in `packages/config` checks it yet |
+| every send is paired with a `0x7C` naming the same device | emit `{0x7D, 0x7C}`, never the send alone. All 4267 send lists of the user configurations are the pair and none is bare, and a bare one sends from a key press and **nothing** from an activity's transition, measured on the spare Harmony One. On arch 14 each also opens with a `0x7F` delay step of three lists, and the composer emits it |
+| base slot 13's first seven records are the clock | stamp them, and reuse none of the firmware's block: 0 to 17 on arch 8, 12, 14 and 16 (Harmony 880 and 885, Harmony One, Harmony 600, 650 and 700, Harmony 300 and 350) and 0 to 12 on arch 9 (Harmony 525), `tests/harmony_300_350/test_harmony_350_clock.py`. Eight values, since the year's maximum always moves with it; the day counts from 0, so a 31st is 30 and its maximum stays 30. Arch 9 (Harmony 525) keeps its own |
 | base slot 3's timestamp is stamped at write time | never copied. The one field where a round trip and a save differ |
 | on arch 8 (Harmony 880 and 885) base slot 3 is the zero point of a counter, not the clock | stamp it and base slot 13's records 0 to 6 from one moment, keep the tag and the terminator, which Logitech's client finds the record by, and the three zero bytes every configuration carries, and never emit an opcode from `0x0F` to `0x1E` with a low byte `0xC3` or `0xC7`, whose index 3 reaches the scheduler's byte `0x1CE`. No corpus configuration uses the counter. `tests/harmony_880_885/test_harmony_885_stamp.py` |
 | on arch 8 (Harmony 880 and 885) base slot 8's leading list runs only when it holds exactly one instruction | keep its count at 1; two or more and nothing runs at start, with no error. All sixteen containers read hold one. `tests/harmony_880_885/test_harmony_885_slots.py` |
@@ -56,25 +53,25 @@ checklist that argues each.
 | base slot 15's group lengths are demanded | a group whose length differs is silently replaced by compiled in defaults. A group index is **not** portable between architectures |
 | base slot 15's entry count is demanded | 9 on arch 14 (Harmony 600 and 700) and arch 8 (Harmony 880 and 885), 11 on arch 12 (Harmony One). A different count is a silent no-op, not an error. Arch 8's group lengths are `PARAMETER_GROUP_COUNTS`'s row since `tests/harmony_880_885/test_harmony_885_parameters.py` |
 | a timer fires one instruction, not a list | and keep its duration at or below 65535 seconds: the firmware keeps only the low sixteen bits, so a longer one wraps; the compare and the store are read on the Harmony 880, 885, 720, 600, 650, 700 and One, and whether anything later on the last four reads the third byte is not, `tests/harmony_880_885/test_harmony_885_timers.py`. On arch 8 (Harmony 880 and 885) two run at once, a third start is lost, and while a place is free a running timer started again runs twice, so cancel before restarting |
-| a queued screen program runs entry `operand & 0xff` | so a program of ours takes a free base slot 11 entry below 256 and is never appended; entry 6653 ran as 253 and stalled a Harmony 650 in a loop. Read on the Harmony 600, 650, 700 and One images, section 369 |
+| a queued screen program runs entry `operand & 0xff` | so a program of ours takes a free base slot 11 entry below 256 and is never appended; entry 6653 ran as 253 and stalled a Harmony 650 in a loop. Read on the Harmony 600, 650, 700 and One images |
 | infrared duration blocks are shared | check who else names a block before editing it in place |
 | a record's three block pointers are once, held and tail | slot 1 repeats for as long as the key is down, so its trailing gap **is** the repeat rate. A duration word caps at 32767 us |
-| how many times a press sends the code is how many **copies of the held block end the first block** | so changing it adds or removes a whole copy and its gap, which is a length change and goes through `relocate.ts`. Reading the first block's copies alone gets a two code family wrong: 6 copies and 2 is the same 3 sends as 3 copies and 1. Dividing the two, as this said<!--superseded-->, reads 1 on a code followed by short repeat frames at any count and counts a start that is a frame of its own as one more, `pressRepetitions` |
-| a power on delay holds back one device, not the sequence | so raising it does nothing at all unless that activity sends the same device a later command, which 37<!--fact:delay_unfelt--> of 129<!--fact:delay_pairs--> activity and device pairs here do not. An editor that presents it as a pause in the activity is wrong about most of them |
-| on arch 14 a delay saved on the remote wins at start | the configuration copies a saved value over its own `first` at start, seen across three on the Harmony 600, so a changed delay does nothing on a unit with one saved for it, and only the remote's settings store says which have one. The Harmony 600 had two, section 303 |
-| a frame can be written, and its tail is emitted for the families that have a rule and copied otherwise | 140 distinct tail shapes, a rule for 29<!--fact:protocol_tails--> of the rhythm table's 37<!--fact:protocol_measured--> measured entries plus 33<!--fact:protocol_tails_stated--> derived from Logitech's own statement, and none for the rest. 226 records hold a second, different code in the tail |
-| a toggling code's record holds two groups, the code as stated and then with its toggle bit flipped | the firmware flips one bit per infrared group on each send and plays the first group while it is set, read on the Harmony 650 and the Harmony One, and on arch 8 (Harmony 880 and 885) with eight bits, `tests/harmony_880_885/test_harmony_885_infrared.py`; a release goes in the record's third pointer as its own block. Section 365 |
+| how many times a press sends the code is how many **copies of the held block end the first block** | so changing it adds or removes a whole copy and its gap, which is a length change and goes through `relocate.ts`. Reading the first block's copies alone gets a two code family wrong: 6 copies and 2 is the same 3 sends as 3 copies and 1. Dividing the two reads 1 on a code followed by short repeat frames at any count and counts a start that is a frame of its own as one more, `pressRepetitions` |
+| a power on delay holds back one device, not the sequence | so raising it does nothing at all unless that activity sends the same device a later command, which 37 of 129 activity and device pairs here do not. An editor that presents it as a pause in the activity is wrong about most of them |
+| on arch 14 a delay saved on the remote wins at start | the configuration copies a saved value over its own `first` at start, seen across three on the Harmony 600, so a changed delay does nothing on a unit with one saved for it, and only the remote's settings store says which have one. The Harmony 600 had two |
+| a frame can be written, and its tail is emitted for the families that have a rule and copied otherwise | 140 distinct tail shapes, a rule for 29 of the rhythm table's 37 measured entries plus 33 derived from Logitech's own statement, and none for the rest. 226 records hold a second, different code in the tail |
+| a toggling code's record holds two groups, the code as stated and then with its toggle bit flipped | the firmware flips one bit per infrared group on each send and plays the first group while it is set, read on the Harmony 650 and the Harmony One, and on arch 8 (Harmony 880 and 885) with eight bits, `tests/harmony_880_885/test_harmony_885_infrared.py`; a release goes in the record's third pointer as its own block |
 | a record's carrier period is truncated, not rounded | `floor(1e9 / f)` nanoseconds, per record rather than per device; on arch 8 (Harmony 880 and 885) the PWM rounds to 250 ns, so for a carrier in whole hundreds of hertz from 16 to 100 kHz either plays the same there |
 | on arch 8 (Harmony 880 and 885) the player reads a record through its own start | keep the own start exact, one or two pointer groups, at most 256 records a group, and a carrier from about 15.6 kHz up, since nothing clamps it; end every once and held block with a `0x0001` word, where a released key stops, and write no word whose duration bits are 0 to 5 other than the bare `0x0000` and `0x0001`, which plays as about 65.5 ms. Groups 8 and up toggle with groups 0 and up. `tests/harmony_880_885/test_harmony_885_infrared.py` |
-| on arch 8 (Harmony 880 and 885) the codes a switch sends open with a silence of the device's own, inferred to be the delay between devices | so changing it rewrites each such record's opening words, a length change through `relocate.ts`, and a device composed without it switches back to back. The silence holds every later code, to every device; since `todo/done/todo-compile-885.md` 2.3 the side keys family composes this silence in front of both power records of every device it composes, the long press version included, `SendShape.powerStep`; its other page keys still send the 50 ms form, 2.9. `tests/harmony_880_885/test_harmony_885_delay.py`, `packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts` |
+| on arch 8 (Harmony 880 and 885) the codes a switch sends open with a silence of the device's own, inferred to be the delay between devices | so changing it rewrites each such record's opening words, a length change through `relocate.ts`, and a device composed without it switches back to back. The silence holds every later code, to every device; the side keys family composes this silence in front of both power records of every device it composes, the long press version included, `SendShape.powerStep`; its other page keys still send the 50 ms form. `tests/harmony_880_885/test_harmony_885_delay.py`, `packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts` |
 | a picture's position is implied by everything before it | inserting or resizing one moves every later address |
 | on arch 8 (Harmony 880 and 885) the screen language is eleven opcodes and the end | 22 and 23 do not exist and any other byte ends a page silently; 21 inverts and carries no address; keep fills and inverts inside 128 by 160 and never a width of 0, since the fill clips only at `160 - x` and a 0 runs 256 pixels; the bytes after a switch are its default arm; a text byte is one code, with no wide code. `tests/harmony_880_885/test_harmony_885_screens.py` |
 | every mode page's tagged list has a second copy | nothing reads it and an editor must still change both. Its position is implied, not stated |
-| a one page screen deadens the two page turn keys | so growing a menu from one page to two must **undo** that, or the second page is unreachable while every count closes and both checksums pass. Both keys on 538 of 538 single page modes, neither on 0 of 58 multi page ones, arch 12 (Harmony One). The header's total and each page's number have to be restated too, section 293. `paginate` |
+| a one page screen deadens the two page turn keys | so growing a menu from one page to two must **undo** that, or the second page is unreachable while every count closes and both checksums pass. Both keys on 538 of 538 single page modes, neither on 0 of 58 multi page ones, arch 12 (Harmony One). The header's total and each page's number have to be restated too. `paginate` |
 | a section's size is not the gap to the next pointer | base slot 5's group arrays sit inside base slot 4's gap |
 | on arch 12 (Harmony One) the log area's writer refuses out of range rather than erroring | and a good config is what disarms it |
 | on arch 8 (Harmony 880 and 885) base slot 2 chooses where the remote's log append writes | the firmware checks the address only against `0x010000`, so keep the slot at `15360, 0x1E0000, 0x1FE000` and emit `0x0F` with a low byte `0xE0` to `0xE2` only on purpose; two corpus configurations do. `tests/harmony_880_885/test_harmony_885_log_area.py` |
-| a glyph or an encoded picture re-encodes to its original bytes | Logitech writes one greedy stream of the several that draw an image, and our encoders reproduce it on arch 8, 10, 12 and 14, section 363; still carry anything unchanged through as it is |
+| a glyph or an encoded picture re-encodes to its original bytes | Logitech writes one greedy stream of the several that draw an image, and our encoders reproduce it on arch 8, 10, 12 and 14; still carry anything unchanged through as it is |
 | a favourite channel is not a key binding | it touches four sections and adds no key binding and no infrared group |
 | and it is not one mechanism either | a channel that survives being written as an integer goes through base slot 16; one with a leading zero is spelled out digit by digit. Each side has its own precondition |
 | a record's three digit tables are three pointers and may be shared | the same check base slot 5's duration blocks need |
@@ -97,8 +94,8 @@ checklist that argues each.
   refuses a variable at 128; the model's device count, `maxDevices` in `packages/usb`'s model table and
   checked by `composeCatalogueDevices`, binds first on every configuration measured. **On arch 8 (Harmony
   880 and 885) 64 bytes bind before the 128 does**, `narrow + 2 * wide` at most 64, same section: the
-  firmware checks nothing, and the codec holds it for a composed device only, the side keys family's send, the
-  rest being `todo/done/todo-compile-885.md` 4.3. Whether it binds before the fifteen device limit
+  firmware checks nothing, and the codec holds it for a composed device only, the side keys family's send.
+  Whether it binds before the fifteen device limit
   is not established.
 * **The clock is the first seven records and the firmware owns more**, "Variables 0 to 6 are the clock",
   "Variables 7 to 17 belong to the firmware too" and "What a writer does with the clock". Stamp eight
@@ -106,9 +103,8 @@ checklist that argues each.
   its maximum stays 30. Reuse none of the firmware's block, 0 to 17 or 0 to 12 by architecture,
   `firmwareStateVariableMax`. `clockStateEdits` does the stamping. On the Harmony 300 and 350 the clock
   records carry no transitions in any configuration read, so the remote's clock stops at the minute; write none there either,
-  `reference/architectures/harmony-300-350/memory.md`. This page once said a 31st needed its
-  maximum raised to 31, that a save on a 31st writes a day of 31 against a range that stops at
-  30, which set every clock we wrote a day ahead.
+  `reference/architectures/harmony-300-350/memory.md`. Raising the maximum to 31 for a 31st set every
+  clock we wrote a day ahead.
 * **A delay saved on the remote wins over the configuration's at start**, arch 14 (Harmony 600, 650 and
   700), "On arch 14 a delay saved on the remote wins". **Read the settings store before writing a delay**;
   the Harmony 600's KPN box went to 45 tenths in flash and the remote kept 10. A configuration built from a
@@ -123,8 +119,7 @@ checklist that argues each.
   between architectures. Arch 8 (Harmony 880 and 885) demands 9 groups, and its lengths are a row of
   `PARAMETER_GROUP_COUNTS` like the others.
 * **A timer fires one instruction, not a list**, "Base slot 12: the timer table". Keep a duration at or
-  below 65535 seconds: the firmware keeps the low sixteen bits and a longer one wraps, which this page said
-  was clamped with no error<!--superseded--> until the compare was evaluated on six images. On arch 8
+  below 65535 seconds: the firmware keeps the low sixteen bits and a longer one wraps. On arch 8
   (Harmony 880 and 885) at most two timers run at once, a third start is lost, and while a place is free
   starting a running timer again runs it twice: open a screen with a cancel all, as Logitech's compiles do, and cancel before
   restarting.
@@ -156,7 +151,7 @@ checklist that argues each.
   arch 14, eight variables per device". A power transition with the command alone switches on with no
   wait.
 * **A power on delay holds back one device, not the activity**, "`0x7C` is a per device delay in tenths
-  of a second". 37<!--fact:delay_unfelt--> of 129<!--fact:delay_pairs--> activity and device pairs here
+  of a second". 37 of 129 activity and device pairs here
   can never show it, so an interface that calls it a pause in the activity is wrong for a quarter of them.
 * **A sequence is bounded by the action queue's peak depth, forty, and an oversized one is refused, not
   warned about**, "The action queue holds forty instructions" and "A sequence is one action list of calls
@@ -181,8 +176,8 @@ checklist that argues each.
   means the remote will not refuse the file, not that it is right.
 * **A config that parses is not a config that arrived**, container.md "Telling a configuration that
   arrived from one that parses". A read can insert bytes; `packages/remote/src/read.ts` checks the end
-  marker against `end_addr` and the checksum after every read. This rail once said a real generator got
-  `end_addr` wrong; that file was a damaged read, and no generator did.
+  marker against `end_addr` and the checksum after every read. A file that seemed to show a real
+  generator getting `end_addr` wrong was a damaged read; no generator did.
 
 ### Relocation and layout, `reference/config-format/relocation.md` and `layout.md`, "For a writer"
 
@@ -246,11 +241,11 @@ checklist that argues each.
 * **On arch 8 the delay between devices is, by inference, the codes' opening silence**, `reference/infrared/sending.md`, "The
   delay between devices on the Harmony 880 and 885": changing it is a relocation. A power step composed for these
   remotes opens with the device's `interDeviceDelay` and is sent at a quantity of 1, as their compiles spell it, the
-  long press version included, `SendShape.powerStep` in `families/harmony-880-885/sends.ts`, `todo/done/todo-compile-885.md` 2.3;
+  long press version included, `SendShape.powerStep` in `families/harmony-880-885/sends.ts`;
   `composeDevice` still gives a Harmony One's power step no lead, which its compiles do carry.
 * **A carrier period is truncated, not rounded**, per record.
 * **A frame can be rebuilt; its tail cannot be copied from a sibling**, which may carry the sibling's
-  second command, `reference/infrared/families.md`. 62<!--fact:protocol_tails_all--> of the rhythm
-  table's 681<!--fact:protocol_entries--> entries can emit a whole record: a rule for
-  29<!--fact:protocol_tails--> of its 37<!--fact:protocol_measured--> measured entries and
-  33<!--fact:protocol_tails_stated--> derived from Logitech's statement, and the rest only a frame.
+  second command, `reference/infrared/families.md`. 62 of the rhythm
+  table's 681 entries can emit a whole record: a rule for
+  29 of its 37 measured entries and
+  33 derived from Logitech's statement, and the rest only a frame.

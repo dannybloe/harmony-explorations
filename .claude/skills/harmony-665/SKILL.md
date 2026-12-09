@@ -1,6 +1,6 @@
 ---
 name: harmony-665
-description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 of its own, read out of its processor's flash and closest to the 650's 0.4, the 700's face with its own model number, a whole flash read and its processor's second page that carry the unit's identity), how the bench unit was read, and what the configuration writer needs before its first write to it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
+description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 of its own, read out of its processor's flash and closest to the 650's 0.4, the 700's face with its own model number, a whole flash read and its processor's second page that carry the unit's identity), how the bench unit was read, and what the configuration writer needs before its first write to it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, and in every agent brief for 665 work."
 ---
 
 # Working on the Harmony 665
@@ -10,7 +10,7 @@ other home.** The facts live in the public reference and are not repeated here.
 
 **The 665 runs on the platform of the Harmony 600, 650 and 700 and is none of them.** Its application is 0.5, read
 off the unit into the lab, where the 600 and 650 run 0.2 and the 700 2.8; its face is the 700's with its own
-model number. **Every rail of `CLAUDE.md`'s "Never write to a remote" applies to it**, and every procedure in the
+model number. **Every write rail in `packages/usb/src/rails.ts` applies to it**, and every procedure in the
 `harmony-600`, `harmony-650` and `harmony-700` skills was established on those builds: none of it is carried to
 the 665 without reading the 665's own build first.
 
@@ -22,7 +22,7 @@ In this order, every time, including in an agent:
 2. `reference/architectures/harmony-600-650-700/README.md`, `memory.md`, `firmware.md` and `usb.md`: the
    platform, and the builds each routine was read in.
 3. `docs/test-notes/harmony-665.md`: what has been done to the bench unit, in order.
-4. `todo/todo-harmony-665.md`: the remote's own work.
+4. The Harmony 665's column of the matrix, `matrix/matrix.json`: what it still has to show.
 5. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
 6. The `recovering-a-remote` skill before planning any write.
 
@@ -59,11 +59,11 @@ as the whole flash read is. Never an odd count internal read.
 
 ## 4. Writing
 
-**Decision 56 permits writing the bench 665.** Its 0.5 build's cache drop and restart are read, and our record may go
+**Writing the bench 665 is permitted.** Its 0.5 build's cache drop and restart are read, and our record may go
 into a 665 configuration. **The configuration writer names it**: `CONFIG_WRITE_MODELS` holds the Harmony 665 on 0.5 and
 `CONFIG_WRITE_UNITS` the unit as `h665`, and `write-config.ts` and `rehearse-block.ts` take the label, each checking the
 identity block read off the remote against the lab's `units/h665.txt`. **It is one of `ADOPTABLE_MODELS` and
-`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, on 0.5, since the unit was adopted and written
+`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door, on 0.5, since the unit was adopted and written
 through its record.
 
 The compare base is its configuration region, read twice from `0x030000` and registered as `h665_config_region`:
@@ -128,8 +128,8 @@ Denon's power codes nor the Sony's Function.
 |---|---|
 | the public reference | `reference/remotes/harmony-665/`, `reference/architectures/harmony-600-650-700/` |
 | the bench unit's record | `docs/test-notes/harmony-665.md`, and the prediction `docs/predictions/harmony-665.md` |
-| the remote's own work | `todo/todo-harmony-665.md` |
-| the reads | the lab, named `h665_*` in `packages/lab` and `tests/lab.py`; the configuration also in `dumps/danny/harmony-665-asfound/` |
+| what it still has to show | its column of `matrix/matrix.json` |
+| the reads | the lab, named `h665_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/`, `harmony-665-asfound/` |
 | the unit record | the lab's `units/h665.txt`, never copied into this repository |
 | what the reads show | `tests/harmony_600_650_700/test_harmony_665.py` |
 | the drawing | `packages/silhouettes/src/models/h665.ts`, the 700's taken by reference, rendered into `reference/silhouettes/h665.svg` |

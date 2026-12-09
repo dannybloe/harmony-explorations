@@ -1,6 +1,6 @@
 ---
 name: onboarding-a-remote
-description: "Everything that has to happen when a remote joins the bench, in order, from the first enumeration to the last document: the prediction committed before the read, enumeration without opening, the identity recorded, the reads per family (classic, file based, Touch like, hub like) with their exact commands, every lab read filed and registered, the test notes, the tests that pin the reads, the public reference pages, the code tables, the drawing a person has to supply, the per remote skill and checklist, and what is a decision and not part of onboarding (a write permission and the adoption that follows it, joining the bench models, CLAUDE.md). Use when a new remote or a new unit of a known model arrives, before plugging it in for the first time, and in every agent brief for onboarding work."
+description: "Everything that has to happen when a remote joins the bench, in order, from the first enumeration to the last document: the prediction committed before the read, enumeration without opening, the identity recorded, the reads per family (classic, file based, Touch like, hub like) with their exact commands, every lab read filed and named for the scripts and tests, the tests over the reads, the public reference pages, the code tables, the drawing a person has to supply, the per remote skill, the matrix, and what is a decision and not part of onboarding (a write permission and the adoption that follows it, joining the bench models). Use when a new remote or a new unit of a known model arrives, before plugging it in for the first time, and in every agent brief for onboarding work."
 ---
 
 # Onboarding a remote
@@ -23,9 +23,8 @@ Load first: `probe-remote` (the rails and what works on this machine), the skill
 Enumeration first, since it sends the remote nothing; then write what the reads will show, field by field, and
 **commit it before anything opens the device**. A prediction written afterwards refutes nothing.
 
-* A file of its own, `docs/predictions/harmony-<model>.md`, with "What was already seen" for the enumeration, the
-  predictions, and an "Outcomes" section added beside them later (785, Elite, Hub, 300, 350).
-* Or a "Prediction" section in the unit's test notes, step 6 (555).
+A file of its own, `docs/predictions/harmony-<model>.md`, with "What was already seen" for the enumeration, the
+predictions, and an "Outcomes" section added beside them later (785, Elite, Hub, 300, 350).
 
 ## 2. Enumeration, without opening
 
@@ -83,40 +82,32 @@ script and are a step of their own.
 container, so the family's end marker is appended before a parser sees it; the firmware it serves as files, read
 twice (300, 350). **Touch like**: no configuration file exists; the request channel's two reads,
 `touch-request.ts --request provisioning|confighash --unit <label>`, need the unit on the rail's skin list and the
-request flags, which is a rail change and a decision (Elite, decision 36). **Hub like**: the identity only; its
+request flags, which is a rail change and a decision (Elite). **Hub like**: the identity only; its
 channel stays closed until its engine is read in its own image (Hub).
 
-## 5. Filing and registering every read
+## 5. Filing and naming every read
 
-* **The as found configuration** goes to `dumps/danny/harmony-<model>-<source>/` as `h<model>-<source>-asfound-config.bin`
+* **The as found configuration** goes to `dumps/<person>/harmony-<model>-<source>/` as `h<model>-<source>-asfound-config.bin`
   with the reader's JSON and a `META.md` in the shape of `harmony-515-onyiaic/`: provenance, permission, the device
   as read, what is in the folder and what else was read off the unit (515, 525 friend, 300, 350, 555).
 * **Every read the tests use is named** in `packages/lab/src/index.ts` and `tests/lab.py`, the same key and the same
   comment in both, `h<model>_*`; a contributed image it is compared with gets a name too (`h515_contributed_*`).
   A bench read that holds a configuration goes on both exclusion lists, since a bench configuration joins no corpus
   wide total until a decision brings it in; then the counts in `packages/lab/test/parity.test.ts`.
-* **A new lab directory gets a row** in `docs/lab-register.md`, which moves the count of named paths in
-  `tests/project/test_toolchain.py`; `make lab-check PATH_ARG=<path>` shows what is already there.
-* **`docs/test-notes/corpus.md`**: a sentence in the architecture's row saying what was read and that it sits outside
-  the corpus wide totals.
 
-## 6. The test notes
+## 6. The documents that list the bench
 
-`docs/test-notes/harmony-<model>.md`, our unit only: "The unit" (where it came from, whether it may be written),
-the prediction if it lives there, then one section per session with a table of what was read and the outcome, and
-the lab names. Then the documents that list the bench, each moved with the new remote (515, 785, 555):
+Each moves with the new remote (515, 785, 555):
 
-* **`docs/test-notes/README.md`**: the list entry, the unit row and the unit count with its history.
 * **The root `README.md`**: the sentence naming the bench remotes, and the paragraph saying what can be done with
   each; a model on a sibling's platform says what it shares and what is its own.
 * **`docs/status.md`**: the places that count bench models.
 
-## 7. The tests that pin the reads
+## 7. The tests over the reads
 
 `tests/<platform folder>/test_harmony_<model>.py`, in the shape of `tests/harmony_5xx/test_harmony_515.py`: the
 measured descriptor and version block as constants, then the readers (`gspm.parse`, `usbdesc.summary`) run over the
-lab reads with `lab.require`, the calibration on a sibling, and the header holding the argument, the negative
-results and what it does not settle. `proves(...)` only for a model in `BENCH_MODELS`. A new file moves the test
+lab reads with `lab.require`, and the calibration on a sibling. `proves(...)` only for a model in `BENCH_MODELS`. A new file moves the test
 file counts in `tests/project/test_toolchain.py`. No identity value, no bytes beyond what a reference page may
 quote.
 
@@ -126,15 +117,14 @@ quote.
 
 1. `reference/remotes/harmony-<model>/`, the ten files `MODEL_FILES` names (README, keys, display, features,
    behaviour, hardware, memory, firmware, usb, misc), **all ten made at onboarding, however little is measured**,
-   copied in shape from a sibling, every fact with a footnote in `reference/README.md`'s convention:
-   `[^t-harmony-<model>]: Measured on a unit. [The test](...)`, `-c` for "Measured in configurations.",
-   `[^x-<name>]` for a third party, `[^unchecked]: Not checked.` The placeholders are part of the page:
+   copied in shape from a sibling, each fact stated plainly for the models it covers and a guess written as a guess.
+   The placeholders are part of the page:
    * **The generated blocks**, copied as empty marker pairs and filled by step 2's generator, never by hand:
      `<!-- generated:skins -->` in the README, `keys` in keys.md, `display` in display.md, `capabilities` in
      features.md and `usb-identity` in usb.md, each closed by `<!-- /generated -->`. Without a
      drawing the keys and display blocks say none exists, and the hand written text above them says so too.
-   * **A "Not checked" section** at the end of every topic page (not the README), listing what is open for this model, each line with
-     `[^unchecked]`: the face and keys, the scan codes, the screen, what a sibling's page states that this model
+   * **A "Not checked" section** at the end of every topic page (not the README), listing what is open for this
+     model: the face and keys, the scan codes, the screen, what a sibling's page states that this model
      was never measured for. A sibling's fact is never carried over as this model's.
 2. Its row in `REMOTES`, `packages/silhouettes/bin/remotes.ts`: folder, skins, architecture, and `drawing` only once
    one exists. Then `make remote-reference-write` and `make remote-reference`.
@@ -142,7 +132,7 @@ quote.
 4. The hand written parts that summarise models: `reference/remotes/README.md` (the skins confirmed by a remote),
    the architecture folder's model table and the pages where the model differs (`usb.md`, `firmware.md`),
    `reference/architectures/README.md`, and `reference/config-format/header-records.md` when a record was
-   measured. That is the `finding` skill's sweep.
+   measured.
 5. `python3 tools/reference_guards.py`.
 
 Established on the 515 and 785 at onboarding, the 300, 350 and Touch earlier; the Elite and Hub have none yet.
@@ -163,38 +153,33 @@ what to read first, the unit, the reads that were taken with their commands, whe
 things live. One per bench model. Once writing is permitted, the write procedure goes in it too, the route through an
 adoption record included, as in `harmony-650`.
 
-## 11. The checklist
+## 11. The matrix
 
-`todo/todo-harmony-<model>.md`. **The list in it is generated** by `make requirements-write` from the model's row
-in `BENCH_MODELS` and its statuses in `packages/base/src/requirements.ts`, with the requirements documents, the
-proofs and a line in `todo.md` chapter 1. **Joining `BENCH_MODELS` is a decision**, as it was for the 785, the 515
-and the Elite and Hub (decisions 34, 35, 40). Until it is taken the file holds the empty marker pair and "The
-remote's own work" written by hand, which the generator keeps.
+**The work list for remotes is `matrix/matrix.json`**, with its page, `make matrix`: a remote is a column of it,
+and what it has to show is its boxes on the lines. **Joining `BENCH_MODELS` is a decision**, as it was for the 785,
+the 515 and the Elite and Hub, step 12.
 
 ## 12. What is a decision and not onboarding
 
-* **A write permission**, its own entry in `docs/decisions.md`, then the unit in a rail's list, one block written
-  back unchanged and only then a real write. Never part of onboarding.
-* **Adoption**, the door through which an application writes a user's own remote, decision 47. It reads only,
+* **A write permission**, asked for, then the unit in a rail's list, one block written back unchanged and only then
+  a real write. Never part of onboarding.
+* **Adoption**, the door through which an application writes a user's own remote. It reads only,
   `node packages/remote/bin/adopt-remote.ts --unit <label>`, the identity checked against step 3's record and the
   whole configuration region read twice into the lab's `adopted/<label>.json`, but its only purpose is a write, so
   it follows the write permission and never comes before it. It applies to a model `adoptionAnswer` says the
   libraries write (the Harmony One, 600, 650 and 700); the 300 and 350 are adopted by `adoptFileBasedRemote` with
   no bench script, and the Touch through a sync that changes nothing. A write through the record is in the model's
-  skill; the spare Harmony One and the 650 have been through it (`docs/test-notes/`).
+  skill; the spare Harmony One and the 650 have been through it.
 * **Joining the corpus wide totals**, `BENCH_MODELS`, and opening a request channel.
-* **`CLAUDE.md`**: its architecture table and the bench table under "Never write to a remote" are edited by the
-  coordinating session only. An onboarding session proposes the lines and does not touch the file.
 
 ## 13. Finishing
 
 ```sh
-make prose facts remote-reference requirements ts-typecheck
+make prose remote-reference requirements ts-typecheck
 NO_COLOR=1 python3 -m unittest discover -s tests/project -t .
 NO_COLOR=1 python3 -m unittest tests.<platform folder>.test_harmony_<model>
 python3 tools/reference_guards.py
 ```
 
 Run the tests bare, without a pipe; from a worktree, set `HARMONY_LAB` to the lab, which is found by itself only
-beside the main checkout. The `finding` skill's two reviewers read the diff before the commit when the
-reads changed a fact in the reference. The commit says what the unit showed, not which files moved.
+beside the main checkout. The commit says what the unit showed, not which files moved.

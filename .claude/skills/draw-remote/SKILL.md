@@ -47,7 +47,7 @@ page from another manual to be raster: the Harmony 300's button drawing is an em
 **A photograph otherwise.** `../lab/reference/forum-images/<model>-full.jpg`. Both stay in the lab: not
 published, not committed, not copied into FreeHarmony.
 
-**Tracing was decided by Danny on 21 August 2026, against a recorded objection**, and the objection is
+**Tracing was decided against a recorded objection**, and the objection is
 kept here because a decision without the argument it beat reads as an oversight. The objection: a traced
 path is arguably Logitech's own expression rather than a fact about the product, and this repository is
 public and MIT. What outweighed it is the measurement in the paragraph above, that no drawing measured
@@ -265,7 +265,7 @@ the physical keys flanking the display.
 ## Step 5: printed text and symbols
 
 **Only the shapes and the contours come from the traced drawing. The symbols and the words are ours.**
-Decided on 21 August 2026. The reason is not taste: one readable face across every model is the
+The reason is not taste: one readable face across every model is the
 requirement the drawings exist for, and a traced document can be wrong about its own product, which the
 Harmony 525's is twice over. It prints text on the two central bars that the product does not have, and
 it prints `Off` under the power key where the product prints nothing.
@@ -314,8 +314,7 @@ point of one set is that the other models move with it.
 **Leave out what is not the remote.** The Logitech logo's **artwork** is in the drawings and stays out;
 `bin/extract.ts` reports marks belonging to no key, which is how it was found rather than assumed. Where
 a face prints `Logitech` in place of a model name, as the Harmony 300 and the Harmony Touch do, the
-nameplate says the word `Logitech` in our own type and draws no mark, Danny's decision of 4 October
-2026: it tells a person which face this is, and the artwork would be copying Logitech's. So do the
+nameplate says the word `Logitech` in our own type and draws no mark: it tells a person which face this is, and the artwork would be copying Logitech's. So do the
 decorative relief lines across a face, any on screen rectangles, and a battery indicator drawn
 inside a screen, because a screen's contents come from a config and not from here.
 
@@ -391,10 +390,8 @@ otherwise.
 A model joins the reference and the drawings together, and the reference's layout is plan 009's.
 
 1. Make `reference/remotes/harmony-<model>/` with the same ten files, README, keys, display, features,
-   behaviour, hardware, memory, firmware, usb and misc, copying the headings of an existing folder. Every
-   fact in them carries a footnote in plan 009 section 4's convention, and nothing about our unit goes
-   there: the unit's notes start `docs/test-notes/harmony-<model>.md`, and `docs/test-notes/README.md`
-   gets its row.
+   behaviour, hardware, memory, firmware, usb and misc, copying the headings of an existing folder. Nothing
+   about our unit goes there.
 2. Add the model to `REMOTES` in `packages/silhouettes/bin/remotes.ts`: its skins, the drawing it uses
    and its architecture. A model with no drawing of its own uses its sibling's where the manual or the
    person holding both says the face is shared, and says so in `keys.md`; a model nobody has drawn yet

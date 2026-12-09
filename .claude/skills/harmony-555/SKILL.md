@@ -66,7 +66,7 @@ whole configuration once a writer serves this platform.
 | the public reference | `reference/remotes/harmony-555/`, `reference/architectures/harmony-5xx/` |
 | the bench unit's record | `docs/test-notes/harmony-555.md` |
 | the remote's own work | `todo/todo-harmony-555.md` |
-| the reads | the lab, named `h555_*` in `packages/lab` and `tests/lab.py`; the configuration also in `dumps/danny/harmony-555-asfound/` |
+| the reads | the lab, named `h555_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/`, `harmony-555-asfound/` |
 | the unit record | the lab's `units/h555.txt`, never copied into this repository |
 | what the reads show | `tests/harmony_5xx/test_harmony_555.py` |
 | the drawing | none yet; `draw-remote` once photographs or a line drawing exist |

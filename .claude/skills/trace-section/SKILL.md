@@ -64,7 +64,7 @@ Prefer that kind of conclusion: a described change that leaves a structure untou
 structure out, and ruling out is cheap and does not decay.
 
 **Do not start from scratch. Every slot from 3 to 17 already has a named firmware entry point**,
-in `docs/findings.md` section 35 and the slot index of `reference/config-format/README.md`: the routine `0x10B92` on the Harmony 700 image takes the slot
+in the slot index of `reference/config-format/README.md`: the routine `0x10B92` on the Harmony 700 image takes the slot
 number in a register that callers load with a literal, so one scan produced the whole map. Go
 straight to the consumer for the slot you want and skip steps 2 and 3 below.
 
@@ -77,8 +77,8 @@ routine converts "which slot is which" from nineteen separate digs into one scan
 
 | architecture | the remote | the seeker | slots its callers load |
 |---|---|---|---|
-| 14 | Harmony 700 reference image | `0x10B92` | 3 to 17, section 35 |
-| 16 | Harmony 300 and 350, skin 104 | `0x10BCE` | 3 to 12, from 14 call sites, section 259 |
+| 14 | Harmony 700 reference image | `0x10B92` | 3 to 17 |
+| 16 | Harmony 300 and 350, skin 104 | `0x10BCE` | 3 to 12, from 14 call sites |
 | 12 | Harmony One 3.4 | `0x2BA76` | section 274 |
 | 9 | Harmony 525 | `0x066A8` | section 274 |
 
@@ -125,7 +125,7 @@ of named nodes under `Root`, and slot 1 is a seven byte record stating the archi
 
 The container header is read at load time, so look for the routine that walks the pointer
 table at header offset `0x0B` onwards, four bytes an item, `{ u8 spare; u24 address }`. It is not a
-`u32` table at `0x0C`, which is what both early parsers had,<!--superseded--> one slot short;
+`u32` table at `0x0C`, which reads one slot short;
 `reference/config-format/container.md` has it. On arch 14 start from the callers of the SPI byte read
 at `0x1B9AC`:
 
@@ -157,16 +157,15 @@ A prior worth having, from the person who designed the format: the table points 
 each of the various subsystems (IR sending, state variables, menus, action lists etc)". Use it
 to generate candidates, never as evidence.
 
-## Before you read: grep the findings for the structure's own constants
+## Before you read: grep for the structure's own constants
 
-**One grep, every time, and it is not optional.** Section 256 is why: a dig into the Harmony 525's
-action list interpreter met a range chain, read it out of the image, published it as an opcode band,
-and had to be corrected an hour later. The correct reading had been in `docs/findings.md` since 9
-August, in section 72, on a different architecture, and the constant was in
-`src/harmony/gspm.py` with that section number in its comment.
+**One grep, every time, and it is not optional.** A dig into the Harmony 525's action list interpreter
+once met a range chain, read it out of the image, published it as an opcode band, and had to be
+corrected: the correct reading had been written down already, on a different architecture, and the
+constant was in `src/harmony/gspm.py` with its reading in the comment.
 
-Nothing in the image announces that a structure has been read before, and the four places rule only
-makes a claim findable **if somebody looks**. So look, before reading rather than after:
+Nothing in the image announces that a structure has been read before. So look, before reading rather
+than after:
 
 * grep `docs/findings.md` **and `reference/`** for the **constants** the structure is built out of, in
   both spellings:
@@ -174,26 +173,24 @@ makes a claim findable **if somebody looks**. So look, before reading rather tha
 * grep it for the **phrase** you would use to describe what you are about to claim, "operand's high
   byte", "second copy", "container select".
 * grep `src/harmony/` and `packages/config/src/` for the same constants. A value that is already a
-  named constant in the library has a section number in its docstring.
+  named constant in the library has its reading in its docstring.
 
 **A hit on another architecture counts.** That is the case that fails, because the dig is forwards
-from an address and the prior reading is filed under a different image. `docs/findings.md` is 32000
-lines and grepping it costs nothing; re-deriving a claim wrongly costs an afternoon and puts a wrong
-statement in the record.
+from an address and the prior reading is filed under a different image. Grepping costs nothing;
+re-deriving a claim wrongly costs an afternoon and puts a wrong statement in the reference.
 
-**A hit on the same architecture counts most, and it happened**, section 257: section 139's entry 23
-already held the Harmony 525's whole band ladder, at the same addresses, and an afternoon re-derived
-it anyway. So this check is not only for cross architecture work.
+**A hit on the same architecture counts most, and it happened**: the Harmony 525's whole band ladder had
+already been read, at the same addresses, and an afternoon re-derived it anyway. So this check is not
+only for cross architecture work.
 
 **The library answers faster than the prose**, and both re-derivations were sitting in it as named
-constants with the section number in the comment: `OPERAND_HIGH_BAND` in `src/harmony/gspm.py` and
+constants with their reading in the comment: `OPERAND_HIGH_BAND` in `src/harmony/gspm.py` and
 `BANDS_3F_ARCH9` in `packages/config/src/container/actions.ts`. Grep `src/harmony/` and `packages/*/src/` first
 for that reason, and read the comment rather than only the value.
 
-**A collision is not a contradiction, and check it anyway.** Two constants in section 257's audit hit
-prior art at the same address in a sibling image, and both were coincidences between two builds. Where
-the value was is in the checking: it found that a finding had presented one build's addresses as its
-architecture's. **An address does not transfer between two builds of the same firmware**, so a table
+**A collision is not a contradiction, and check it anyway.** Two constants in one audit hit prior art at
+the same address in a sibling image, and both were coincidences between two builds. Where the value was
+is in the checking: it found one build's addresses presented as its architecture's. **An address does not transfer between two builds of the same firmware**, so a table
 of addresses names an image, and a claim that spans an architecture has to be asserted over both.
 
 ## Pitfalls, all of which have cost time here
@@ -206,7 +203,7 @@ of addresses names an image, and a claim that spans an architecture has to be as
   differently from confirmed ones; do not quietly promote them.
 * **A callee can set the bank its caller writes in, and then the tracer answers with the wrong
   address rather than with silence.** This is worse than the `FSR` dead end above and it is the
-  second one, section 253. On the Harmony 525 a routine calls a wrapper and then masks one bit into
+  second one. On the Harmony 525 a routine calls a wrapper and then masks one bit into
   a flags byte; the `MOVLB` that selects the bank is **inside the wrapper**, after the call and
   before the return, so a linear reading and the tracer both attribute the write to the caller's
   own bank. The tracer then reports it against a plausible neighbouring address where it finds
@@ -220,11 +217,10 @@ of addresses names an image, and a claim that spans an architecture has to be as
   check the margin over the runner-up.
 * **Do not trust a 600 image cut at 64 KiB for disassembly.** concordance's dump stops at 65536 of
   70336 bytes and the entry point is in the missing tail. The complete image read off the remote is in
-  the lab now, above; this entry said "use the 700 image" until that read existed.
+  the lab, above.
 * **A key code is an event type plus a scan code**, `0xC0` and `0x3F`, not a matrix address with
-  bit 7 as a flag. That misreading stood here for a while and produced a whole paragraph of wrong
-  reasoning about the 600's table being unable to describe its own keypad. It can: 54 scan codes
-  times three event types. See `docs/findings.md` section 17.
+  bit 7 as a flag. That misreading produced a whole paragraph of wrong reasoning about the 600's table
+  being unable to describe its own keypad. It can: 54 scan codes times three event types.
 
 * **PIC18 opcode ranges.** `SUBFWB` is `0x54-0x57`, `SUBWFB` is `0x58-0x5B`, `INCFSZ` is
   `0x3C-0x3F`, `INFSNZ` is `0x48-0x4B`. An early version of the disassembler had these wrong,
@@ -236,14 +232,13 @@ of addresses names an image, and a claim that spans an architecture has to be as
   including a semantic check that does not depend on the datasheet.
 * **The SFR map is per part, and choosing wrong is silent.** `isa.PARTS` holds two: the
   PIC18F67J50 / 87J50 map for arch 12 and arch 14, and the **PIC18F4550** map for arch 9, which
-  disagrees about 65 of 139 shared addresses. Pass `--part 4550` for a 525 listing. Section 80.
+  disagrees about 65 of 139 shared addresses. Pass `--part 4550` for a 525 listing.
 * **The 67J50 map is not the generic PIC18 map either.** This family
   moves the whole capture, compare and analogue block, and puts the USB registers at `0xF4C`
   to `0xF65` where classic parts put the parallel port. `UCON` is `0xF65`, `WDTCON` is
   `0xFC0`, `CCP1CON` is `0xFBB`. The table here was the generic map until it was checked, and
   eight of 93 names were wrong. Authoritative source, installed locally:
-  `$(brew --prefix)/share/gputils/header/p18f67j50.inc` and `p18f87j50.inc`. `docs/findings.md`
-  section 18.
+  `$(brew --prefix)/share/gputils/header/p18f67j50.inc` and `p18f87j50.inc`.
 * **`WDTCON` bit 4 is `ADSHR`, and it changes what ten addresses mean.** Setting it swaps a
   shadow register in, so the same address is `ADCON1` or `ANCON0` depending on a bit set two
   instructions earlier. `disasm.py` tracks it; a hand reading of a listing must too.
@@ -265,7 +260,7 @@ of addresses names an image, and a claim that spans an architecture has to be as
   `u24` values looked like an undiscovered pointer table into the picture region, and twice it was
   base slot 10's own array read one byte late: a real entry with a constant high byte puts that
   constant in the low position and multiplies every delta by 256. Check the alignment against a
-  known table before believing a new one. `docs/findings.md` sections 49 and 55.
+  known table before believing a new one.
 * **"Prefer arch 14, then port" is a rule about reading code, not about finding data.** Base slots
   17 and 2 both stayed unnamed for a while because arch 14 never seeks them: the touch hit map is
   arch 12 only, and the log area's writer is arch 12's and arch 8's. If a slot looks empty on the
@@ -278,31 +273,25 @@ Two dynamic routes exist, both read-only:
 * **RAM over USB, and which architecture decides whether it is any use.** `READ_MISC` with
   sub-command `MISC_RAM 0x06` reads live RAM off a running remote; `packages/usb` is built and
   `read-ram.ts` is the instrument, and each architecture's `usb.md` says what it answers. **On arch 12
-  (Harmony One) it can label a section**, section 111: a connected Harmony One has read its base slot 15
+  (Harmony One) it can label a section**: a connected Harmony One has read its base slot 15
   and is executing, so a candidate variable can hold a real value. **On arch 14 the configuration's
-  state variables are live on the cable too**, section 387, on the Harmony 600, 650 and 700; this entry
-  said a connected 600 had not loaded its config<!--superseded-->, section 110, until `todo/done/todo-reference.md`
-  6.2, and section 110's zero variables were journal variables, another kind. Whether a per subsystem
+  state variables are live on the cable too**, on the Harmony 600, 650 and 700; zero variables read there
+  were journal variables, another kind. Whether a per subsystem
   pointer variable is live there is not checked. Two things temper it everywhere. A remote on USB is in USB
   mode, so its normal user interface cannot be driven by hand and the values are whatever the last
   normal mode pass left; and its analogue sampler does not run, so anything downstream of a
-  measurement is frozen. Use it for hardware state the firmware sets up regardless, which is what
-  sections 105 and 110 used it for, and for asking whether a variable a config should have filled is
-  filled.
-  **This entry said "a remote on USB has not loaded its config" flat, for one day**<!--superseded-->, on the strength
-  of one architecture. That is the mistake the rule about reading code near the top of this file warns
-  about, made in the dynamic route rather than the static one.
-* **The emulator**, deferred by decision 5 in `docs/decisions.md`. If a question genuinely needs
+  measurement is frozen. Use it for hardware state the firmware sets up regardless, and for asking whether
+  a variable a config should have filled is filled. Do not conclude from one architecture that a remote
+  on USB has not loaded its config: that is the mistake the rule about reading code near the top of this
+  file warns about, made in the dynamic route rather than the static one.
+* **The emulator**, deferred. If a question genuinely needs
   an ordered trace of every config byte read, that is the argument for building it, and it
   should be made explicitly rather than by drifting into it.
 
 ## Finishing
 
-A labelled section is a finding, so it lands in the `finding` skill's four places: the fact in its
-home, the slot's page under `reference/config-format/` with the routine's address in the
-architecture's `firmware.md` routine table, both footnoted; the reasoning and the trace in the header of
-the regression test, since `docs/findings.md` is a frozen archive; the test itself; and the sweep. Use
-the `finding` skill, which does exactly that and refuses to skip the test.
+A labelled section goes to the slot's page under `reference/config-format/`, with the routine's address in
+the architecture's `firmware.md` routine table, and a test where code leans on it.
 
-Two independent samples minimum. Mark anything single-sample as unconfirmed, in the document,
-in those words, and say which architectures were checked (decision 16).
+Two independent samples minimum. Mark anything single-sample as unconfirmed, in the document, in those
+words, and say which architectures were checked.

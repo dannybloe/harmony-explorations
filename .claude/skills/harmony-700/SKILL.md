@@ -9,10 +9,6 @@ description: "Everything needed before working on the Harmony 700: where its fac
 has no other home.** The facts live in the public reference and are not repeated here, because two
 copies of a fact are two copies until one of them moves.
 
-The reason this exists is the Harmony 650's: a session once proposed checking that model's clock by
-looking at its screen, and the reference already said it shows none. The 700 shows none either.
-Nothing was missing; nobody had read it. So the first section below is not optional.
-
 ## 1. Read these before anything else
 
 In this order, every time, including in an agent:
@@ -24,12 +20,11 @@ In this order, every time, including in an agent:
    architecture 14. In conversation say "the Harmony 700", never the bare architecture number.
 3. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
 
-**The 700's memory map was written before any 700 was measured**, was corrected against the bench unit
-on 9 October 2026, and is folded into the reference's `memory.md`; the unit's own history is
+**The 700's memory map is the reference's `memory.md`**, measured on the bench unit; the unit's own history is
 `docs/test-notes/harmony-700.md`.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
-and land the answer in the reference afterwards with its source.
+and land the answer in the reference afterwards.
 
 **What differs from the 650 and catches a session out**: the 700 runs build 2.8, not 0.2, so no address
 read on the 0.2 builds transfers without checking; its first modes are a charging battery, so every mode
@@ -38,9 +33,9 @@ its adaptor rather than on a computer.
 
 ## 2. Writing a configuration to the bench 700
 
-The bench 700 is a permitted write target since 29 September 2026. Writing to it follows "Never write to a
-remote" in `CLAUDE.md` and the `writing-a-config` skill; this is the procedure on top of those, the same
-as the Harmony 650's in `harmony-650` with the 700's names.
+The bench 700 is a permitted write target. Writing to it follows the write rails in `packages/usb/src/rails.ts`
+and the `writing-a-config` skill; this is the procedure on top of those, the same as the Harmony 650's in
+`harmony-650` with the 700's names.
 
 1. **Read the remote's current region into the lab first**, the compare base and the restore point:
 
@@ -51,9 +46,9 @@ as the Harmony 650's in `harmony-650` with the 700's names.
    and in `tests/lab.py`, `PARSEABLE_EXCLUDED` in both, and `H700_DUMPS` in
    `packages/remote/bin/write-config.ts`. Then raise the two counts in `packages/lab/test/parity.test.ts`.
 
-   The sequence is `writeConfiguration` in `packages/remote/src/writeconfig.ts`, on `@freeharmony-sdk/remote/write`
-   since `todo/done/todo-sequence.md` 7.3.10, so an application writes through the same function; the script is its bench
-   front, and the steps here stay the script's.
+   The sequence is `writeConfiguration` in `packages/remote/src/writeconfig.ts`, on `@freeharmony-sdk/remote/write`,
+   so an application writes through the same function; the script is its bench front, and the steps here stay the
+   script's.
 3. **Dry run**, which reads only:
 
        node packages/remote/bin/write-config.ts --config <file> --dump <region name>
@@ -67,7 +62,7 @@ as the Harmony 650's in `harmony-650` with the 700's names.
    build other than 2.8, whose cache drop and restart were read,
    `reference/architectures/harmony-600-650-700/firmware.md`.
 
-**Through an adoption record, the route an application takes**, decision 47. No region read is registered
+**Through an adoption record, the route an application takes.** No region read is registered
 and no `--dump` is named: the record is the compare base and the restore point.
 
     node packages/remote/bin/adopt-remote.ts --unit h700
@@ -81,7 +76,7 @@ and no `--dump` is named: the record is the compare base and the restore point.
   will erase with the record's copy before the first erase. After a written result it keeps the record the sync
   returned in place of the old one, which goes beside it as `.before`. The next sync goes through the new one.
 * Give the document a folder of its own under the lab's `work/`, since the built file and the journals land
-  beside it, and register that folder.
+  beside it.
 * **Run the commit with `run_in_background` and watch its output file with a separate monitor.** A write
   started inside a monitor dies with it, and a monitor is stopped when its output runs too fast.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
@@ -90,13 +85,13 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-Done so far: adopted and written through its record, then more syncs, a learn and a saved delay cleared over USB on 2.8; the end of `docs/test-notes/harmony-700.md` says what it holds now. After the first write the
-remote stopped answering on the cable until it was restarted off the cable, which that section records.
+What the unit holds now is at the end of `docs/test-notes/harmony-700.md`. After the first write through its record
+the remote stopped answering on the cable until it was restarted off the cable.
 
 **A delay the remote saved may override the configuration's.** Read the store with `read-settings.ts --product 0xc122`
 and clear a saved slot with `write-settings.ts --unit h700 --table 'power on' --key <key>`, read only without `--commit`;
 `--commit` needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`. The clear ran on the bench 700 on 2.8 and the
-store read back as predicted, `docs/test-notes/harmony-700.md`, "A saved delay cleared over USB". The rail is
+store read back as predicted. The rail is
 `assertSettingsWriteAllowed` and names the builds 0.2, 0.4, 0.5 and 2.8, so the 700's 2.5 is refused.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
@@ -112,7 +107,7 @@ reference's `firmware.md` first. The script is `packages/usb/bin/reinstall-firmw
       node packages/usb/bin/reinstall-firmware.ts --unit h700 --commit
 
 reinstalls what is staged. Staging Logitech's own unmodified image first adds `--image <file> --backup
-<lab read of the staging region>` and `HARMONY_FIRMWARE_STAGE=1`, decision 18; the backup must equal the
+<lab read of the staging region>` and `HARMONY_FIRMWARE_STAGE=1`; the backup must equal the
 remote's region before anything is erased, which is the script's check and not the rail's. Nothing here
 writes the processor's flash and nothing modifies firmware.
 
