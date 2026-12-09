@@ -567,6 +567,12 @@ Decision 40, R84 to R88. **After the first release**, decided on 7 December 2026
 
 - [ ] 16.1 What fits no chapter: bench instruments, records to correct, questions with no requirement behind them, [todo-loose-ends.md](todo/todo-loose-ends.md)
 - [ ] 16.2 Pictures of the person's own, inside the document as base64: a favourite's logo first; not built now (decision 49), moved out of chapter 7 on 5 December 2026, where it was 7.9
+- [ ] 16.3 The requirements reworked from the review in the lab's `work/chapter12-review/requirements-review.md`, a proposal waiting on a decision: two plain lists in place of the per remote requirements, what a configuration can hold and what can be done around it, each line with a box or a dash per release remote and the release that needs it, the statistics per remote and release generated from them, and a page to look at them and to hang a line on a release
+  - [ ] 16.3.1 The lists corrected and decided: the lines, their wording, which release each belongs to, and whether decision 51's "the release does not wait for it" still stands
+  - [ ] 16.3.2 The data and the generated tables, checklists and statistics, every requirement number kept
+  - [ ] 16.3.3 The page, shown as one sample first
+  - [ ] 16.3.4 What the review's check of the code against the statuses found, each settled: a favourites limit answered for the One and the 600s whose builds refuse a favourite; the Harmony 300's long press answered as none while its device buttons take one; on the 300 and 350 a setting the check passes and the build refuses, and settings ignored without a word; a delay after an input accepted with no effect where that input is not sent; and the firmware steps and learning answered as offered where the functions reach only the listed units
+  - [ ] 16.3.5 What the second audit of the runs found, the lab's `runs-still-needed-2.md`: the runs already done given their proofs, the written reasons that are wrong or out of date corrected, and the proofs that rest on a section that does not show them given the right one
 
 ---
 
