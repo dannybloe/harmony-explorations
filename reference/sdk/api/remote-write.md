@@ -2212,6 +2212,11 @@ Uses [`SavedDelaysClear`](#saveddelaysclear), [`SavedDelaysCleared`](#saveddelay
 const CONFIG_WRITE_MODELS = {
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
+    logArea: {
+      capacity: 15360,
+      start: 0x1e0000,
+      limit: 0x1fe000,
+    },
   },
   'Harmony One': {
     architecture: 12,
@@ -2359,6 +2364,16 @@ interface ConfigWriteModel {
    * firmware, or undefined where it cannot.
    */
   readonly installStatusAt?: number;
+  /**
+   * The log area every configuration of this model states in base slot 2: its capacity in records, its first byte
+   * and one past its last. A configuration stating another is refused once the unit is known, in a dry run too.
+   * Undefined where the writer does not hold the slot to a value.
+   */
+  readonly logArea?: {
+    readonly capacity: number;
+    readonly start: number;
+    readonly limit: number;
+  };
   /**
    * **The firmware builds and flash parts on which a write of this model has shown that an erase stays inside its
    * block**: the table of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a remote that reports a

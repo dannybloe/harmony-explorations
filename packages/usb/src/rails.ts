@@ -394,10 +394,9 @@ export const ERASE_BLOCK_SIZE: Readonly<Record<number, number>> = {
 /**
  * The build flag. Off unless the environment says otherwise, and it is read once, here.
  *
- * Version 1 of the application is read only: the write code exists so that it is written and
- * reviewed rather than improvised later, and it does not run. An environment variable rather than
- * a compile time constant because it has to be provable from the outside: you can check what a
- * shipped build will do without reading it.
+ * Writes are off unless the switch is set, so that nothing writes a remote by accident. An
+ * environment variable rather than a compile time constant because it has to be provable from the
+ * outside: you can check what a shipped build will do without reading it.
  */
 export const WRITES_ENABLED: boolean = process.env['HARMONY_ENABLE_WRITES'] === '1';
 
@@ -1195,7 +1194,8 @@ export const FIRMWARE_STAGE: boolean = process.env['HARMONY_FIRMWARE_STAGE'] ===
  * **What this does not check**, since the documents say more than the code does: that the image is
  * Logitech's and unmodified, which a verifying checksum does not show, the seed and the algorithm
  * being public; and that the region matches a lab backup, which is `reinstall-firmware.ts`'s check and
- * not this function's. Both are the operator's, recorded in section 297.
+ * not this function's. Both are the operator's, recorded in section 297. So this rail cannot tell
+ * Logitech's image from a changed one: the fingerprint check is the install's, `installFirmware`.
  */
 export function assertStagingAllowed(
   p: Pick<WritePermission, 'architecture' | 'identityBlock' | 'permittedUnit'>,

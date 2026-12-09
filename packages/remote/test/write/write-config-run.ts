@@ -20,6 +20,8 @@ import { require_ } from '@freeharmony-sdk/lab';
 import { RailError, unitIdentityText, type HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
+import { parse } from '@freeharmony-sdk/config/node';
+import { LOG_AREA_SLOT, applyEdits, sectionStartOf } from '@freeharmony-sdk/config/internal';
 
 import { stampForWrite } from '../../src/stamp.ts';
 import {
@@ -61,6 +63,8 @@ export interface WriteScenario {
   readonly remoteHolds?: 'region' | 'written' | 'erased-first' | 'other';
   /** A byte of the region read to change, so the configuration differs from it there. */
   readonly regionFlip?: number;
+  /** A start for base slot 2's log area, written into the configuration with its checksum made good. */
+  readonly logAreaStart?: number;
   /** A byte of the configuration to change, damaging it. */
   readonly configFlip?: number;
   /** The name the region read goes by; `r`, the unit's own, when absent. */
@@ -127,11 +131,29 @@ export function writtenBytes(config: Uint8Array, stamp: WriteScenario['stamp']):
   }
 }
 
+/** A configuration with base slot 2's start, the three bytes after its two byte capacity, replaced. */
+function withLogAreaStart(config: Uint8Array, start: number): Uint8Array {
+
+  const container = parse(config);
+  const slot = sectionStartOf(container, LOG_AREA_SLOT);
+  if (slot === undefined) throw new Error('the configuration has no base slot 2');
+
+  const edit = {
+    start: slot + 2,
+    bytes: Uint8Array.of(start & 0xff, (start >> 8) & 0xff, start >> 16),
+    owner: 'slot-2-log',
+  };
+
+  return applyEdits(container, [edit]).bytes;
+
+}
+
 export async function runWrite(scenario: WriteScenario): Promise<WriteRun> {
   const architecture = scenario.architecture;
   const base = CONFIG_REGION_BASE[architecture] as number;
   const blockSize = ERASE_BLOCK_SIZE[architecture] as number;
-  const config = Uint8Array.from(require_(scenario.sample));
+  let config: Uint8Array = Uint8Array.from(require_(scenario.sample));
+  if (scenario.logAreaStart !== undefined) config = withLogAreaStart(config, scenario.logAreaStart);
   if (scenario.configFlip !== undefined) config[scenario.configFlip]! ^= 0x01;
 
   // The region read: the configuration from the base, whole blocks, and one block of remains above it.

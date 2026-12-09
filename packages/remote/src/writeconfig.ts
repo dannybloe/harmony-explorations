@@ -21,7 +21,8 @@
  * 3. The leftovers drained, the version read; the unit chosen among `units` by the architecture the remote
  *    states and the region read named; the firmware build against the model's, on a commit; `--no-invalidate`
  *    refused where the drop is required; the unit's record, then its identity block read and
- *    `assertUnitIsPermitted`; then, where the caller asks, the delays the remote saved and its battery, both reads.
+ *    `assertUnitIsPermitted`; the configuration's log area against the model's, where the model holds one; then,
+ *    where the caller asks, the delays the remote saved and its battery, both reads.
  * 4. The compatibility gate's account, the blocks that differ, each block bounded, every block read and
  *    compared before any erase, and on a Harmony 885 the staged install status read.
  * 5. On a commit: `assertFirstWriteAllowed`, the stamped file handed to `saveStamped`, then the drop alone,
@@ -94,6 +95,7 @@ import {
   CLOCK_RECORD_SLOT,
   TRAILER_CHECKSUM_OFFSET,
   clockRecord,
+  logArea,
   ourRecordExtent,
   trailerChecksum,
   worstQueueRun,
@@ -209,6 +211,16 @@ export interface ConfigWriteModel {
    */
   readonly installStatusAt?: number;
   /**
+   * The log area every configuration of this model states in base slot 2: its capacity in records, its first byte
+   * and one past its last. A configuration stating another is refused once the unit is known, in a dry run too.
+   * Undefined where the writer does not hold the slot to a value.
+   */
+  readonly logArea?: {
+    readonly capacity: number;
+    readonly start: number;
+    readonly limit: number;
+  };
+  /**
    * **The firmware builds and flash parts on which a write of this model has shown that an erase stays inside its
    * block**: the table of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a remote that reports a
    * build and a flash id listed together here, a fast write leaves out the reads that measure each erase and each write,
@@ -258,6 +270,12 @@ export const CONFIG_WRITE_MODELS = {
   // but no 880 has been written.
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
+    // `reference/architectures/harmony-880-885/memory.md`, "What the remote writes on its own".
+    logArea: {
+      capacity: 15360,
+      start: 0x1e0000,
+      limit: 0x1fe000,
+    },
   },
   // Every write to the spare Harmony One on 3.4, its blocks each measured, `docs/test-notes/harmony-one.md`; its
   // journals report flash id `1F:C8`.
@@ -893,6 +911,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       records,
     });
 
+    logAreaIsTheModels(request, wanted, identified);
     await readSavedDelays(request, remote, identified);
     await readTheBattery(request, remote, identified);
 
@@ -1009,6 +1028,40 @@ function recordsOf(request: ConfigWrite | AdoptedConfigWrite): UnitRecords {
     : request.records;
 
   return records;
+
+}
+
+/** A log area as a refusal says it: capacity, then the region. */
+const logAreaText = (area: NonNullable<ConfigWriteModel['logArea']>): string =>
+  `${area.capacity} records from 0x${area.start.toString(16)} to 0x${area.limit.toString(16)}`;
+
+/**
+ * Refuse a configuration whose base slot 2 is not the log area its model's configurations state, where the model
+ * holds one, `ConfigWriteModel.logArea`. Nothing has been sent but reads.
+ */
+function logAreaIsTheModels(
+  request: ConfigWrite | AdoptedConfigWrite,
+  wanted: Uint8Array,
+  identified: IdentifiedUnit,
+): void {
+
+  // The remote writes its own flash where this pointer says.
+  const expected = identified.model.logArea;
+  if (expected === undefined) return;
+
+  const stated = logArea(parse(wanted));
+
+  const same = stated !== undefined
+    && stated.capacity === expected.capacity
+    && stated.start === expected.start
+    && stated.limit === expected.limit;
+
+  if (same) return;
+
+  throw new ConfigWriteRefusal(`${request.config.name} states a log area of `
+    + `${stated === undefined ? 'nothing readable' : logAreaText(stated)}, and every configuration of the `
+    + `${identified.unit.model} states ${logAreaText(expected)}: the remote appends to its log wherever this says, `
+    + 'so it is refused here. Nothing was erased or written');
 
 }
 

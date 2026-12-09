@@ -74,7 +74,17 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       + 'configuration until the restart, and the firmware runs from the same flash part, so without it the '
       + 'remote can read a block between its erase and its write';
     assert.deepEqual(CONFIG_WRITE_MODELS, {
-      'Harmony 885': { architecture: 8, sequenceReadOn: ['4.4'], dropRequired: drop, installStatusAt: 0x100 },
+      'Harmony 885': {
+        architecture: 8,
+        sequenceReadOn: ['4.4'],
+        dropRequired: drop,
+        installStatusAt: 0x100,
+        logArea: {
+          capacity: 15360,
+          start: 0x1e0000,
+          limit: 0x1fe000,
+        },
+      },
       'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: [{ firmware: '3.4', flash: '1F:C8' }] },
       'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }, { firmware: '0.4', flash: '15:1C' }] },
       'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }] },
@@ -261,6 +271,17 @@ describe('the shipped state, the flags unset', () => {
     const run = await runWrite({ sample: H885, architecture: 8, invalidate: false });
     assert.match(run.error!.message, /^--no-invalidate is refused for the Harmony 885 unit A: on the Harmony 885 the cache drop/);
     assert.deepEqual(run.calls, ['drainLeftovers', 'getVersion', 'close']);
+  });
+
+  it('on a Harmony 885 refuses a configuration whose log area starts elsewhere, before anything is erased, and takes its own', skipUnless(H885), async () => {
+    // The remote writes its own flash where this pointer says.
+    const moved = await runWrite({ sample: H885, architecture: 8, logAreaStart: 0x0c0000 });
+    assert.match(moved.error!.message, /^x\.bin states a log area of 15360 records from 0xc0000 to 0x1fe000, and every configuration of the Harmony 885 states 15360 records from 0x1e0000 to 0x1fe000: /);
+    assert.equal(moved.error!.refusal, true);
+    assert.deepEqual(moved.calls, ['drainLeftovers', 'getVersion', 'readUnitIdentity', 'close']);
+    // The control: the same configuration put through the same edit with its own start goes on to the dry run.
+    const own = await runWrite({ sample: H885, architecture: 8, logAreaStart: 0x1e0000 });
+    assert.equal(own.outcome?.outcome, 'dry run');
   });
 
   it('on a Harmony 885 reads the install status before the first erase, in a dry run too, and refuses one that is set', skipUnless(H885), async () => {

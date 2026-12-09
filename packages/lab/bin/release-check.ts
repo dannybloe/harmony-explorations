@@ -10,8 +10,8 @@
  * tarball.
  *
  * **What it covers:** the file list of every tarball against an allowed list written here and not taken from the pack
- * script, the manifests, the install, the load of every subpath of every packed `exports` map with no flag (so Node's
- * refusal to strip types under `node_modules` would show), that the codec's Node entry reads its fonts and the icon
+ * script, every packed font with its licence file beside it, the manifests, the install, the load of every subpath
+ * of every packed `exports` map with no flag (so Node's refusal to strip types under `node_modules` would show), that the codec's Node entry reads its fonts and the icon
  * package from the installed copies, and a type check of an import of every subpath by a consumer.
  *
  * **What it does not cover:** the native HID binding. `node-hid` is a dependency of `usb`, loaded only when a remote
@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
+import { fontsWithoutLicence } from './fontlicence.ts';
 
 const cli = commandLine({
   usage: [
@@ -143,6 +144,7 @@ for (const file of tarballs) {
     }
   }
   if (bad === 0) ok(`${file}: ${files.length} files, all on the allowed list`);
+  for (const font of fontsWithoutLicence(files)) fail(`${file}: ${font} is a font with no licence file beside it`);
   packed.push({ file, manifest: JSON.parse(readFileSync(join(into, 'package.json'), 'utf8')), files });
 }
 

@@ -51,6 +51,7 @@ const NOT_RUN: Readonly<Record<string, string>> = {
   'config/bin/drawings.ts': "the calibration drawings' keys, read by the codec's tests",
   'config/bin/takeoverbehaviour.ts': 'what a configuration makes a remote do, read by the takeover census and its round trip tests',
   'keyreader/bin/drawings.ts': "the drawn models' words, read by bin/build.ts and the key reader's tests",
+  'lab/bin/fontlicence.ts': 'which packed fonts have no licence beside them, read by the release check and its test',
 };
 
 test('the scan found the scripts, rather than nothing', () => {
@@ -60,9 +61,9 @@ test('the scan found the scripts, rather than nothing', () => {
   // `remote/bin/touch-file-transfer.ts`, 91 with `remote/bin/read-one-settings.ts`, 92 with `bench/bin/learn-code.ts`,
   // 93 with `usb/bin/read-version-repeat.ts`, 94 with `remote/bin/check-record.ts`, 95 with
   // `remote/bin/read-firmware.ts`, 96 with `remote/bin/install-firmware.ts`, 97 with `remote/bin/pack-lab-firmware.ts`,
-  // 98 with `remote/bin/clear-saved-delays.ts`, 99 with `remote/bin/reset-remote.ts`.
+  // 98 with `remote/bin/clear-saved-delays.ts`, 99 with `remote/bin/reset-remote.ts`, 100 with `lab/bin/fontlicence.ts`.
   const all = scripts();
-  assert.equal(all.length, 99);
+  assert.equal(all.length, 100);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

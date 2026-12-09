@@ -115,4 +115,23 @@ case "$touched" in
 	;;
 esac
 
+# 6. A file of the device database archive. The archive's files are Logitech's data.
+#    Each pattern is the shape one kind of the archive's files has at its top level or in its compact lines: the
+#    manifest, the three indexes, a codeset's command lines, a device and a protocol. A file of ours that embeds a
+#    device or a protocol holds those fields nested deeper and passes. A test that plants one on purpose carries the
+#    marker below, as step 2's does. The bracket in the manifest's pattern keeps this file from matching itself.
+archive_allow='pre-commit-allow-archive-sample'
+archive='"source": "Logitech[ ]Harmony"|^\{"c":[0-9]+,"n":"|^\{"f":"[^"]*\.json","id":[0-9]+,"m":"|^\{"carrierHz":[0-9]+,"f":"|^\{"keycode":"|^  "globalDeviceId": [0-9]|^  "logitechProtocolId": [0-9]'
+for f in $staged; do
+	case "$f" in
+	*codesets/[0-9a-f][0-9a-f]/[0-9a-f]*.json) note "$f is laid out as a file of the device database archive" ;;
+	esac
+	blob=$(git show ":$f" 2>/dev/null || true)
+	[ -n "$blob" ] || continue
+	if printf '%s' "$blob" | grep -qF "$archive_allow"; then continue; fi
+	if printf '%s' "$blob" | grep -qIE "$archive"; then
+		note "$f has the shape of a file of the device database archive"
+	fi
+done
+
 exit $fail
