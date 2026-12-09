@@ -29,7 +29,7 @@
  * and that is not checked on a unit. It was chosen because turning a mode of one page into Logitech's form moves the
  * title and the items out of a program other programs point into by text reference, which a first composer should
  * not have to do. How these remotes draw a screen is not yet written up as a screen family of the codec, and until
- * it is, which form a builder of the screens should take stays open, requirement R35.
+ * it is, which form a builder of the screens should take stays open.
  *
  * **The pictures, the fonts and the queued program are the configuration's own, borrowed off a page it already
  * draws**, as the Harmony 650's composers borrowed before they drew their own: a device page's off one of the
@@ -66,7 +66,7 @@ export const SIDE_KEYS_RIGHT_END = 125;
 /**
  * The widest label of one line the compiles draw, 59 pixels: the right column's widest, and the left column's
  * labels end by x 62, which from x 3 is 59 too. A label of ours is held to it rather than cut or wrapped, since
- * the compiler's rule for wrapping a label onto two lines is not read here, requirement R35.
+ * the compiler's rule for wrapping a label onto two lines is not read here.
  */
 export const SIDE_KEYS_LABEL_WIDTH = 59;
 

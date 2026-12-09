@@ -929,7 +929,7 @@ test('what the side keys family refuses rather than guesses',
     const a = open('h885_a_config');
     // A whole device needs the keys a device mode's commands take, which no compile of an 885 has been read for.
     assert.throws(() => composeCatalogueDevice(a, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: 'Sony', model: 'DAV-C540', label: 'Sony HT', full: true }),
-      (error: unknown) => error instanceof ComposeError && /requirement R33/.test(error.message));
+      (error: unknown) => error instanceof ComposeError && /which command each key takes in a device mode/.test(error.message));
     // Nine commands are a second page of a device mode.
     assert.throws(() => composeCatalogueDevice(a, archiveAt(IR_ARCHIVE_SAMPLE!), {
       ...SONY, commands: [...SONY.commands, 'Eject'], labels: [...SONY.labels, 'Eject'],
@@ -947,12 +947,12 @@ test('what the side keys family refuses rather than guesses',
     const once = parse(composeSony().bytes);
     assert.throws(() => composeCatalogueDevice(once, archiveAt(IR_ARCHIVE_SAMPLE!), {
       manufacturer: 'Plex', model: 'Plex_Player', label: 'Kodi', commands: ['Play'], labels: ['Play'],
-    }), /room on its last page.*requirement R10/);
+    }), /room on its last page/);
     // Unit B's copies have two pages each, the second with room: the ordinary case of a free cell, refused too.
     if (load('h885_b_config') !== undefined) {
       assert.throws(() => composeCatalogueDevice(open('h885_b_config'), archiveAt(IR_ARCHIVE_SAMPLE!), {
         ...SONY, commands: [...SONY.commands], labels: [...SONY.labels],
-      }), /copy at mode 86 has room on its last page.*requirement R10/);
+      }), /copy at mode 86 has room on its last page/);
     }
   });
 

@@ -22,7 +22,7 @@
  *   sequence, a menu row and keys of an activity map this family has none of, and the shared input composer's
  *   send, whose inputs send whole records after the input delay where this family's send one block copies after
  *   a tenth; the activity composer builds both its own way.
- * * **Not measured yet**: the wiring the builders check against, requirement R4; the sequences the send refuses,
+ * * **Not measured yet**: the wiring the builders check against; the sequences the send refuses,
  *   which no compile of this family holds. The state tables are the family's own, `statetables.ts`.
  *
  * A data member that cannot be stated refuses when it is read, `refusing` below, so a shared composer that asks
@@ -95,7 +95,7 @@ export const NO_SCREEN_FAMILY: Family = {
   // The facts measured on the family's 13 compiles, `statetables.ts`; the allocator beside them numbers a
   // setup's own variables, `noScreenStateVariables`.
   stateTables: NO_SCREEN_STATE_TABLES,
-  wiring: { check: refuses(`the wiring is not built for ${NAME} yet, requirement R4`) },
+  wiring: { check: refuses(`the wiring is not built for ${NAME} yet`) },
   fonts: {
     faces: [],
     faceOf: () => ({ refusal: `${NO_SCREEN}, so nothing is lettered` }),

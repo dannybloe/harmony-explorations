@@ -180,5 +180,5 @@ export const SIDE_KEYS_SENDS: SendShape = {
   newSendLists: notYet('a sequence', 'R37'),
   // Not measured on these remotes; see the header.
   sequenceRecords: 'named',
-  oneBlockCopyRefusal: `a one block copy is not composed for ${SIDE_KEYS_NAME}: no sequence has been, requirement R37`,
+  oneBlockCopyRefusal: `a one block copy is not composed for ${SIDE_KEYS_NAME}: no sequence has been`,
 };

@@ -42,7 +42,7 @@
  * address whether it was handed over or not. A restart does not clear it: the queued puts are kept in a file.
  *
  * @privateRemarks
- * Decision 51, requirement R6.
+ * Decision 51.
  */
 import { randomUUID } from 'node:crypto';
 

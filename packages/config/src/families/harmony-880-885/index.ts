@@ -42,9 +42,9 @@ function refusing<T extends object>(why: string): T {
   });
 }
 
-/** A member that is a function and refuses when called, naming the requirement that would measure it. */
-const notYet = (what: string, requirement: string) => (): never => {
-  throw new ComposeError(`${what} is not composed for ${SIDE_KEYS_NAME} yet, requirement ${requirement}`);
+/** A member that is a function and refuses when called. */
+const notYet = (what: string) => (): never => {
+  throw new ComposeError(`${what} is not composed for ${SIDE_KEYS_NAME} yet`);
 };
 
 export const SIDE_KEYS: Family = {
@@ -60,28 +60,28 @@ export const SIDE_KEYS: Family = {
   // A getter rather than a refusing object: the one caller iterates the table, and iterating asks for a symbol,
   // which `refusing` answers as absent, so the refusal would come out as a type error and not as this reason.
   get deviceModeKeys(): readonly HardKey[] {
-    throw new ComposeError(`which command each key takes in a device mode of ${SIDE_KEYS_NAME} is not read, requirement R33`);
+    throw new ComposeError(`which command each key takes in a device mode of ${SIDE_KEYS_NAME} is not read`);
   },
-  activityKeyRules: refusing<ActivityKeyRules>(`an activity's keys are not composed for ${SIDE_KEYS_NAME} yet, requirement R22`),
-  stateTables: refusing<StateTableFacts>(`the state tables of ${SIDE_KEYS_NAME} are not built yet, requirement R4`),
-  wiring: { check: notYet('checking the wiring', 'R4') },
+  activityKeyRules: refusing<ActivityKeyRules>(`an activity's keys are not composed for ${SIDE_KEYS_NAME} yet`),
+  stateTables: refusing<StateTableFacts>(`the state tables of ${SIDE_KEYS_NAME} are not built yet`),
+  wiring: { check: notYet('checking the wiring') },
   fonts: {
     faces: [],
-    faceOf: () => ({ refusal: `no face of ours is measured for ${SIDE_KEYS_NAME} yet, requirement R42` }),
+    faceOf: () => ({ refusal: `no face of ours is measured for ${SIDE_KEYS_NAME} yet` }),
     sharesGlyphs: false,
-    refusal: () => `no face of ours is measured for ${SIDE_KEYS_NAME} yet, requirement R42`,
+    refusal: () => `no face of ours is measured for ${SIDE_KEYS_NAME} yet`,
   } satisfies FamilyFonts,
   sends: SIDE_KEYS_SENDS,
-  activityStart: refusing<ActivityStart>(`an activity's start is not composed for ${SIDE_KEYS_NAME} yet, requirement R21`),
-  screenItems: notYet('reading a device page\'s items for an activity', 'R22'),
-  drawsName: notYet('reading a device page\'s items for an activity', 'R22'),
-  activityScreenItems: notYet('reading an activity\'s screen', 'R22'),
+  activityStart: refusing<ActivityStart>(`an activity's start is not composed for ${SIDE_KEYS_NAME} yet`),
+  screenItems: notYet('reading a device page\'s items for an activity'),
+  drawsName: notYet('reading a device page\'s items for an activity'),
+  activityScreenItems: notYet('reading an activity\'s screen'),
   composeDeviceScreen: (c, label, rows, options) => composeSideKeysDeviceScreen(c, label, commandRows(rows), options),
-  activityMenu: notYet('the activity menu', 'R21'),
-  menuMarkerWriter: notYet('the activity menu', 'R21'),
-  composeActivityRow: notYet('an activity\'s row', 'R21'),
-  activityDeviceList: notYet('an activity\'s device list', 'R21'),
-  composeActivityScreen: notYet('an activity\'s screen', 'R21'),
+  activityMenu: notYet('the activity menu'),
+  menuMarkerWriter: notYet('the activity menu'),
+  composeActivityRow: notYet('an activity\'s row'),
+  activityDeviceList: notYet('an activity\'s device list'),
+  composeActivityScreen: notYet('an activity\'s screen'),
 };
 
 export { composeSideKeysDeviceScreen } from './devicescreen.ts';

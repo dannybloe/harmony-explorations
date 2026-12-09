@@ -32,7 +32,7 @@
  * words, `NOT_ADOPTED_BECAUSE`.
  *
  * @privateRemarks
- * Decision 47, requirement R6. No code keeps the everyday Harmony One of this project's bench out of this door:
+ * Decision 47. No code keeps the everyday Harmony One of this project's bench out of this door:
  * nothing here names it, and it is never written.
  */
 import { createHash } from 'node:crypto';

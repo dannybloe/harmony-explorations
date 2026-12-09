@@ -63,7 +63,7 @@
  *
  * Found by structure in any language, R94, a question read back in the sentences of the language spoken, and rebuilt
  * byte for byte from Logitech's English compiles; skin 54 and the European skin 59. The Harmony One alone, the One family's; the Harmony 600,
- * 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`, requirement R44.
+ * 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`.
  * Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
