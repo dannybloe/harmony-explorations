@@ -59,7 +59,6 @@ import assert from 'node:assert/strict';
 
 import { beginTakeover, buildFromRecipe, finishTakeover, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { capturesAgree, type LearnCapture } from '@freeharmony-sdk/usb/write';
 
 import {
@@ -210,11 +209,6 @@ test('the document built again is the file the unit was given, byte for byte, at
 
 test('the build the unit was given is taken over as Old TV, learned, Acme X1 of type 1, its keys and screen sending its codes, and finished as learned/0 with its three commands',
   lab.skipUnless(DOCUMENT, RUN, LOG), () => {
-
-    proves(11, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-learned-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
 
     const document = documentOf(DOCUMENT) as unknown as Recipe;
     const takeover = beginTakeover(parse(builtOf(DOCUMENT)));

@@ -15,7 +15,6 @@ import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/
 import '../../src/support/resources.node.ts';
 import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import { archiveAt, buildFromRecipe, carryCodes, readRecipe, type Built } from '../../src/node.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const BUILT_AT = '2026-11-09T12:00:00';
 
@@ -35,7 +34,6 @@ const bytes = (built: Built): Uint8Array => {
 };
 
 test('a recipe with its codes carried builds as the archive does, byte for byte, with no archive', skipWithoutIrArchiveSample(), () => {
-  proves(73, 'every');
   const carried = carryCodes(SMALL, IR_ARCHIVE_SAMPLE!);
   // Our record left out on both: it carries the document, and the two documents differ by the codes one carries.
   const fromArchive = bytes(buildFromRecipe(SMALL, { builtAt: BUILT_AT, archive: archiveAt(IR_ARCHIVE_SAMPLE!), record: false }));

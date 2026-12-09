@@ -70,7 +70,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { buildFromRecipe, parse, recipe } from '@freeharmony-sdk/config/node';
 import { stateRecords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
 import type { RunPress } from '../../src/irsession.ts';
@@ -362,8 +361,6 @@ test('Harmony One: Mute held a second on one press sent eight frames, the build\
 
 test('Harmony One: Film kijken chosen again while it runs sent the Plasma\'s HDMI 2 and the Denon\'s Media Player, where the build before predicts the Media Player alone',
   lab.skipUnless(...FILES), () => {
-
-    proves(95, ['harmony-one'], ['packages/bench/test/harmony-one/one-tuned-commands-runs.test.ts']);
 
     assert.deepEqual(heardNames(documentOf(DOCUMENT), runOf(RUN))[7], ['Plasma InputHdmi2', 'Denon InputMediaPlayer']);
 

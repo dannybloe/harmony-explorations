@@ -69,7 +69,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
@@ -269,8 +268,6 @@ test('Watch TV alone names a picture of its own, and the picture and its twin de
     assert.deepEqual(bytes(ours.addresses.picture), ours.picture);
     assert.deepEqual(bytes(ours.addresses.twin), ours.twin);
 
-    proves(27, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026']);
-
   });
 
 test('every press but the first favourite\'s first is named by the set, step by step as the engine predicts: the favourites\' digits and the sequence\'s two commands at the start',
@@ -349,8 +346,6 @@ test('the LG TV tuned as the document states, three digits and no OK, where its 
 
     assert.deepEqual(predicted(configurationOf(asTheEntry))[FIRST_FAVOURITE]!.slice(-2), ['LG TV 7', 'LG TV OK']);
 
-    proves(18, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026']);
-
   });
 
 test('the sequence at Watch a Blu-ray\'s start: Stop and TopMenu after the start\'s inputs, TopMenu 1212 ms after Stop, past the second its pause states',
@@ -369,8 +364,6 @@ test('the sequence at Watch a Blu-ray\'s start: Stop and TopMenu after the start
     const at = (command: string): number => step.presses[presses.findIndex((names) => names.includes(`Blu-ray ${command}`))]!.atMs;
 
     assert.equal(at('TopMenu') - at('Stop'), 1212);
-
-    proves(30, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026']);
 
   });
 

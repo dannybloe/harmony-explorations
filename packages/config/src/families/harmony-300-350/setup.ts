@@ -150,10 +150,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   // R40: a file built without it would leave the key doing what the builders give it, so the recipe is refused.
   const chosen = statedKeys(recipe);
   const unbuilt = chosen.find((one) => one.owner === 'activity' || (one.key.press ?? 'short') !== 'short');
-  if (unbuilt !== undefined) {
-    const requirement = unbuilt.owner === 'activity' ? 31 : unbuilt.key.press === 'double' ? 40 : 38;
-    notBuilt(`composeNoScreenSetup for ${unbuilt.where}`, requirement);
-  }
+  if (unbuilt !== undefined) notBuilt(`composeNoScreenSetup for ${unbuilt.where}`);
   const skin = (c.versionWord ?? -1) & 0xff;
   if (recipe.model.skin !== undefined && recipe.model.skin !== skin) {
     throw new ComposeError(`the setup is for skin ${recipe.model.skin} and the configuration is skin ${skin}`);
@@ -221,18 +218,18 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
     const device = recipe.devices.find((one) => one.name === name)!;
     const sending = commandSendingOf(device);
     if (sending !== undefined && kept.includes(name)) {
-      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its commands tuned`, 89);
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its commands tuned`);
     }
 
     const learned = learnedCodesOf(device);
     if (learned !== undefined && kept.includes(name)) {
-      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, a code of it held as pulses`, 19);
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, a code of it held as pulses`);
     }
 
     // Its delays and repeat count, R16 and R17, over the catalogue's in every plan of its records.
     const timing = device.timing;
     if (timing !== undefined && kept.includes(name)) {
-      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its delays or repeat count`, 16);
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its delays or repeat count`);
     }
 
     return {
@@ -252,7 +249,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
     const { action } = one.key;
     if ('sequence' in action) throw new ComposeError(`${one.where} runs a sequence, and a device has none`);
     const held = kept.find((name) => name === one.name || ('device' in action && name === action.device));
-    if (held !== undefined) notBuilt(`composeNoScreenSetup for ${one.where}, on the device ${held} the configuration holds`, 32);
+    if (held !== undefined) notBuilt(`composeNoScreenSetup for ${one.where}, on the device ${held} the configuration holds`);
     if ('device' in action) store.set(action.device, [...(store.get(action.device) ?? []), action.command]);
   }
 

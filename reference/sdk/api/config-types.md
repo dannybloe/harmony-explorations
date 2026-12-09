@@ -346,8 +346,6 @@ interface BuildRefusal {
     | 'over-limit'
     | 'names-not-judged'
     | 'unfinished';
-  /** With `not-built`, the requirement the build waits on, by its number; absent with every other code. */
-  readonly requirement?: number;
   readonly severity?: 'note';
   readonly message: string;
 }
@@ -358,11 +356,10 @@ toolkit's `check` lists it and the build refuses it in the same words: a device'
 long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
 family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
 `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model cannot do,
-`not-built` for what its build does not do yet, with the requirement that waits, [`requirement`](base.md#requirement), and `over-limit`
+`not-built` for what its build does not do yet, and `over-limit`
 for what is more than the model takes, such as a sequence too large for its action queue. **The two are kept
 apart because an application acts on them differently**: what a model cannot do it never offers on that model, and
-what is not built yet it may offer later, so a family says `not-built` only of what a later build could take, and
-names the requirement so that nobody has to look the number up.
+what is not built yet it may offer later, so a family says `not-built` only of what a later build could take.
 **A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
 named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
 device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
@@ -2057,10 +2054,10 @@ interface FamilySettings {
   /** Every setting the build writes, in the order it writes them, each with how an interface shows it. */
   readonly rows: readonly FamilySetting[];
   /**
-   * The settings the remote has and the build does not write yet, by name, each with the requirement it waits on: a
-   * document stating one is not built, where a name in neither list is a setting the model does not have.
+   * The settings the remote has and the build does not write yet, by name: a document stating one is not built, where a
+   * name in neither list is a setting the model does not have.
    */
-  readonly notBuilt: Readonly<Record<string, number>>;
+  readonly notBuilt: readonly string[];
   /**
    * **The settings that take a colour**, `#rrggbb`, each by name with its label, `FamilyColour`: each written only
    * where the document states it, with no default, since unstated the build draws what it draws on its own, a Harmony
@@ -2082,11 +2079,11 @@ interface FamilySettings {
    */
   refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
   /**
-   * The requirement a value of the row `name` waits on where the build writes the row but not yet that value, such as
-   * a Remote Assistant switched on where every build leaves the Assistant out; undefined where the build writes the
-   * value. Asked only of a value `refusedValue` takes. Absent where every value a row takes is built.
+   * Whether the build writes the row `name` but not yet this value of it, such as a Remote Assistant switched on where
+   * every build leaves the Assistant out; false where the build writes the value. Asked only of a value
+   * `refusedValue` takes. Absent where every value a row takes is built.
    */
-  unbuiltValue?(name: string, value: RecipeSetting): number | undefined;
+  unbuiltValue?(name: string, value: RecipeSetting): boolean;
   /**
    * **The members of the family's own choices that its settings set**, by name, where its builders read a setting among
    * their choices: a document states the setting in `settings` and never these in `choices`, so `unstatedChoices` asks

@@ -499,7 +499,7 @@ test('every model whose family has no maps and builds no keys answers each quest
   ] as const;
   for (const model of ['Harmony 880', 'Harmony 885', 'Harmony 785']) {
     for (const [name, call] of calls(leastOf(model))) {
-      assert.throws(call, (error: unknown) => error instanceof NotBuiltError && error.requirement === 77 && error.contract === `recipe.${name} for the ${model}`, `${name} on the ${model}`);
+      assert.throws(call, (error: unknown) => error instanceof NotBuiltError && error.contract === `recipe.${name} for the ${model}`, `${name} on the ${model}`);
     }
   }
 
@@ -766,8 +766,8 @@ function checkSays(document: Recipe, place: { owner: Owner; key: string }, actio
     .filter((one) => JSON.stringify(one.place) === JSON.stringify({ kind: 'key', owner: place.owner, key: place.key }));
   if (here.length === 0) return 'ok';
   const first = here[0]!;
-  // Not built is a code of its own, with its requirement, so the sentence is not what tells it from not on this model.
-  if (first.code === 'not-built') return here.every((one) => one.code === 'not-built' && one.requirement !== undefined) ? 'ok, but not built' : 'not built';
+  // Not built is a code of its own, so the sentence is not what tells it from not on this model.
+  if (first.code === 'not-built') return here.every((one) => one.code === 'not-built') ? 'ok, but not built' : 'not built';
   return first.code.startsWith('unknown-') ? 'unknown' : first.code as KeySaid;
 }
 

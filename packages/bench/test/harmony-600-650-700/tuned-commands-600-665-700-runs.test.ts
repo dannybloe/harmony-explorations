@@ -89,7 +89,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { buildFromRecipe, parse, recipe } from '@freeharmony-sdk/config/node';
 import { stateRecords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
 import type { RunPress } from '../../src/irsession.ts';
@@ -568,10 +567,6 @@ for (const unit of UNITS) {
 
 test('the Plasma\'s input was sent again on a start that put it on the input it was on, on the 600, the 665 and the 700 alike',
   lab.skipUnless(...UNITS.flatMap(filesOf)), () => {
-
-    proves(95, ['harmony-600', 'harmony-665', 'harmony-700'], [
-      'packages/bench/test/harmony-600-650-700/tuned-commands-600-665-700-runs.test.ts',
-    ]);
 
     // Once on the 600 and the 700, twice on the 665, whose step pressed Watch a Movie twice.
     assert.deepEqual(UNITS.map((unit) => secondStart(unit).filter((one) => one === 'Plasma InputHdmi2').length), [1, 2, 1]);

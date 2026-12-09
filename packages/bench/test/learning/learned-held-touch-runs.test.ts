@@ -88,7 +88,6 @@ import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
 import { list, written } from '@freeharmony-sdk/testkit/touch-recording';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 
 import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
@@ -479,13 +478,5 @@ lab.skipUnless(SET, RUN, LOG), () => {
 
   assert.equal(off.length, 17 + 5 + 2);
   assert.ok(off.every((us) => us <= PERIOD_SLACK_US), `periods off by ${off.join(', ')} microseconds`);
-
-  // A learned code given to a device's command, sent from device mode's key and heard whole on the receiver. The Touch
-  // finds every command by its name in the device list, whatever names it, a key, a screen button or an activity's
-  // input step (reference/architectures/harmony-touch/devices-and-infrared.md, "From a key press to the lamp"), so the
-  // one raw code in the device list is what each of them sends.
-  proves(55, ['harmony-touch'], [
-    'docs/test-notes/harmony-touch.md#a-learned-channel-up-held-down-4-december-2026',
-  ]);
 
 });

@@ -225,7 +225,7 @@ test('a language the Touch is not offered is refused by its build where a docume
   // The build's guard refuses it first, as a field its family does not read, naming the requirement.
   assert.throws(
     () => build('ru'),
-    (error) => error instanceof NotBuiltError && error.requirement === 94 && /the remote's language/.test(error.message),
+    (error) => error instanceof NotBuiltError && /the remote's language/.test(error.message),
   );
   // And the Context's writer refuses it too, for a caller that reaches it without the guard.
   assert.throws(

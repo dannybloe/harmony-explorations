@@ -94,7 +94,6 @@ import { bytes, compilerHash, stateRecords, stateVariables, taggedList } from '.
 import { familyOf, familyOfArchitecture } from '../../../src/families/registry.ts';
 import { onceWithoutLeadIn, recordKey, spelled, spelledMap } from './noscreenparts.ts';
 import { archiveAt } from '../../../src/catalogue/catalogue.node.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 /** Logitech's compile of the test setup, by its path in the lab, as `packages/bench/test/harmony-300-350/setup350.test.ts` names it. */
 const COMPILE = 'work/setups/h350-test/compile-Result.EzHex';
@@ -510,7 +509,6 @@ test('a DVD recorder composes with its ten digit copies on the Harmony 300 and 3
     assert.throws(() => composeNoScreenDevice(donor, archive, player), (error: unknown) => {
 
       assert.ok(error instanceof NotBuiltError, String(error));
-      assert.equal(error.requirement, 10);
       assert.match(error.message, /^composeNoScreenDevice for Pioneer DVL-909 on the Harmony 300 and 350, a device of Logitech's type 28, /);
       assert.match(error.message, /stores copies of its digit codes for favourite channels \(the compiles read hold the types 1, 2, 16, 18, 23, 34, 35, 4, 5, 7, 21, 22, 30\)/);
       // The sentence ends on what is not built; the requirement is the field held above.
@@ -620,7 +618,6 @@ function longComposed() {
 
 test('a long press device takes group 4 plus its key\'s place on all four keys, the group Logitech\'s compile gives the same device',
   needsAll, () => {
-    proves(39, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
     const { ours, theirs, outs } = longComposed();
     assert.ok(ours.allChecksPass);
     // Logitech's group for each, read off its compile by the device's name.

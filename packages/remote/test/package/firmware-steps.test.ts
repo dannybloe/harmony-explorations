@@ -20,7 +20,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { BENCH_MODELS } from '@freeharmony-sdk/base/requirements';
+import { BENCH_MODELS } from '@freeharmony-sdk/base/models';
 import { capabilitiesOf } from '@freeharmony-sdk/config';
 
 import { FIRMWARE_PLACES } from '../../src/index.ts';

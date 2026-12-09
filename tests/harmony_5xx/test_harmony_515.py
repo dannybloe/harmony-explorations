@@ -91,7 +91,6 @@ that the safe mode container names its own model "as the Harmony One's does".
 import unittest
 
 import lab
-from proves import proves
 from harmony import gspm, usbdesc
 
 # Read off the unit, not out of any file: these are the hardware half of the closure.
@@ -114,12 +113,10 @@ def slot_bytes(data: bytes, slot: int) -> bytes:
 class TheFirmwareAndTheConfigurationBothStateSkin67(unittest.TestCase):
 
     def test_the_measured_descriptor_reads_as_skin_67_under_the_plain_rule(self):
-        proves(62, ['harmony-515'], ['docs/test-notes/harmony-515.md#the-first-session-3-november-2026'])
         self.assertEqual(MEASURED_BCD_DEVICE >> 8, 9, 'the protocol, in the high byte')
         self.assertEqual(usbdesc.skin_id(MEASURED_BCD_DEVICE), SKIN)
 
     def test_the_version_fields_state_the_same_skin_and_firmware_3_4(self):
-        proves(64, ['harmony-515'], ['docs/test-notes/harmony-515.md#the-first-session-3-november-2026'])
         fields = MEASURED_VERSION_FIELDS
         self.assertEqual((fields[0] >> 4, fields[0] & 0xF), (3, 4), 'firmware 3.4')
         self.assertEqual((fields[1] >> 4, fields[1] & 0xF), (1, 0), 'hardware 1.0')
@@ -190,12 +187,10 @@ class TheConfigurationRegion(unittest.TestCase):
         self.region = lab.load('h515_region')
 
     def test_the_two_reads_are_identical_and_five_blocks_long(self):
-        proves(58, ['harmony-515'], ['docs/test-notes/harmony-515.md#the-second-session-13-november-2026'])
         self.assertEqual(len(self.region), 5 * 0x10000)
         self.assertEqual(self.region, lab.load('h515_region_2'))
 
     def test_it_holds_the_configuration_read_earlier_whole_and_nothing_after_it(self):
-        proves(1, ['harmony-515'], ['docs/test-notes/harmony-515.md#the-first-session-3-november-2026', 'docs/test-notes/harmony-515.md#the-second-session-13-november-2026'])
         config = lab.load('h515_onyiaic_asfound_config')
         self.assertEqual(len(config), 117443)
         self.assertEqual(self.region[:len(config)], config)

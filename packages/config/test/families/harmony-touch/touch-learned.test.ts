@@ -66,7 +66,6 @@ import {
 import { mergedIntervals, type Pulse } from '../../../src/infrared/irframe.ts';
 import { PROTOCOLS, type StatedProtocol } from '../../../src/infrared/protocols.ts';
 import { pulsesOfStatedRow, statedCode, statedProtocol } from '../../../src/infrared/stated.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const mark = (us: number): Pulse => ({ mark: true, us });
 const space = (us: number): Pulse => ({ mark: false, us });
@@ -235,7 +234,6 @@ test('the calibration renders three codes of every row whose name states a width
 });
 
 test('at four per cent of jitter 890 of 1678 codes come back as their row and value, 9 wrong and 669 raw', () => {
-  proves(56, ['harmony-touch']);
   // 890 of 1678 right, 96 the same lamp under another name or the other way up, 9 wrong: 9 of the 995 codes
   // answered with a row of the table. The rest are refused and go raw or get a row of our own. By shape, two
   // cells: 758 right, 78 the same lamp, 8 wrong, 14 a row of our own, 373 raw; biphase: 132, 18, 1, 0, 140; the

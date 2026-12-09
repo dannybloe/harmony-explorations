@@ -113,9 +113,20 @@ set at start and not moved by the keys. The 785, skin 45, gets no entry.
 
 Uses [`Watch`](#watch-type).
 
-## Requirements
+## The model table
 
-What the FHSDK must do for an application, numbered for good, and each model's status on every requirement with its evidence. The config package's [`capabilitiesOf`](config.md#capabilitiesof) joins these to a model's properties.
+A skin to a model and what its hardware can do, and the bench models.
+
+### `architectureHasTouch`
+
+```ts
+function architectureHasTouch(architecture: number): boolean
+```
+
+Whether an architecture has a touch panel in any model this table knows.
+
+The question a reader of base slot 17 wants answered, and it is per architecture rather than per
+model because that is how the firmware differs: only the Harmony One's seeks that slot as a hit map.
 
 ### `BENCH_MODELS`
 
@@ -123,10 +134,9 @@ What the FHSDK must do for an application, numbered for good, and each model's s
 const BENCH_MODELS: readonly BenchModel[]
 ```
 
-The fourteen models the SDK proves its abilities on, with a remote of each to run on, in the order the list of
-requirements lists them: the models with a screen first, then the two without, then the Harmony Touch and the two of
-its generation that work as a set, the Harmony Elite and the Harmony Hub. Each with the skins the library tells
-apart as that model; a regional twin whose keypad differs is left out.
+The fourteen models with a unit on the bench, in a fixed order: the models with a screen first, then the two
+without, then the Harmony Touch and the two of its generation that work as a set, the Harmony Elite and the Harmony
+Hub. Each with the skins the library tells apart as that model; a regional twin whose keypad differs is left out.
 
 Uses [`BenchModel`](#benchmodel-type).
 
@@ -139,10 +149,18 @@ interface BenchModel {
   readonly name: string;
   /**
    * The skins a remote of this model reports, which is how a connected remote finds its model, the first the one the
-   * family registry chooses the model's family by. The skins and their models are `models.ts` and, for the models
+   * family registry chooses the model's family by. The skins and their models are the table above and, for the models
    * that table holds no record of, the registry's `MODELS_OUTSIDE_THE_TABLE`.
    */
   readonly skins: readonly number[];
+  /**
+   * **The parts of a remote this model's face or screen has none of**, so a document asking for one is refused as not
+   * on this model rather than waiting for a build: `activityIcon`, no place on the screen for an activity's own icon;
+   * `activityKeys`, no key that starts an activity a person chooses; `deviceKeys`, no key that a device is put on.
+   * Each is stated by a page of the reference, named beside the model below. Left out where the model has all three
+   * or where whether it has one is not read.
+   */
+  readonly lacks?: readonly ('activityIcon' | 'activityKeys' | 'deviceKeys')[];
 }
 ```
 
@@ -168,191 +186,6 @@ type BenchModelKey =
 
 The models of [`BENCH_MODELS`](#bench_models) by a stable key an application can store: the name of the model's folder under
 `reference/remotes/`, so a key also finds the model's facts.
-
-### `Proof`
-
-```ts
-interface Proof {
-  /** The requirement's number. */
-  readonly requirement: number;
-  /** The keys of the models it is proven for, `BenchModelKey`, or `'every'` for one that does not depend on the remote. */
-  readonly models: readonly string[] | 'every';
-  /** The test file, from the repository's root. */
-  readonly test: string;
-  /** The test's title, or for a Python test its class and method. */
-  readonly title: string;
-  /** Where it was shown on a remote of the model: a test that ran on one, or a passage of the test notes by its heading's anchor. */
-  readonly bench: readonly string[];
-}
-```
-
-One call of `proves` in a test.
-
-### `Requirement` (type)
-
-```ts
-interface Requirement {
-  /** The permanent number, `R` and this. Never renumbered, never reused. */
-  readonly number: number;
-  /** The subject it is listed under, one of `REQUIREMENT_SUBJECTS`. */
-  readonly subject: string;
-  /** What an application can do, in one sentence. */
-  readonly text: string;
-  readonly scope: RequirementScope;
-  /**
-   * Whether met needs a run on a remote of the model as well as a test: true where the ability shows on a remote, a
-   * configuration it runs, a device it drives, a read or a write over the cable; false where a test can show it
-   * whole, reading a configuration's bytes, searching the catalogue, writing Pronto Hex.
-   */
-  readonly needsBench: boolean;
-  /** Set when the requirement is dropped. It stays in the list, so its number is never given to another. */
-  readonly withdrawn?: true;
-}
-```
-
-One thing the SDK must do for an application, by its permanent number, with its subject, its text and its scope.
-
-Uses [`RequirementScope`](#requirementscope).
-
-### `requirement`
-
-```ts
-function requirement(number: number): Requirement | undefined
-```
-
-The requirement with this number, or undefined for a number never given.
-
-Uses [`Requirement`](#requirement-type).
-
-### `REQUIREMENT_STATUS_NAMES`
-
-```ts
-const REQUIREMENT_STATUS_NAMES: readonly RequirementStatus[]
-```
-
-The four statuses, in the order a table or a count lists them.
-
-Uses [`RequirementStatus`](#requirementstatus).
-
-### `REQUIREMENT_SUBJECTS`
-
-```ts
-const REQUIREMENT_SUBJECTS: readonly string[]
-```
-
-The subjects, in the order the requirements are numbered and the document lists them.
-
-### `REQUIREMENT_WAIT_NAMES`
-
-```ts
-const REQUIREMENT_WAIT_NAMES: readonly RequirementWait[]
-```
-
-The four, in the order a table or a count lists them: the widest first, the run on a unit last.
-
-Uses [`RequirementWait`](#requirementwait).
-
-### `REQUIREMENTS`
-
-```ts
-const REQUIREMENTS: readonly Requirement[]
-```
-
-Every requirement, in number order, withdrawn ones included.
-
-Uses [`Requirement`](#requirement-type).
-
-### `RequirementScope`
-
-```ts
-type RequirementScope = 'model' | 'whole';
-```
-
-Whether a requirement has a status per model, or one for the FHSDK as a whole. A whole one is about how the
-libraries are built and delivered, offline, in a browser, as published packages, or about an ability that works
-on a recipe or the catalogue alone, and no remote changes it.
-
-### `RequirementState` (type)
-
-```ts
-interface RequirementState {
-  readonly status: RequirementStatus;
-  /** The test files whose proofs make it met, in the order of the proofs. Empty but for met. */
-  readonly tests: readonly string[];
-  /** Where it was shown on a remote of the model, the proofs' records of such runs together. Empty but for met. */
-  readonly bench: readonly string[];
-  /** The proofs a met rests on, each naming its test by file and title. Empty but for met. */
-  readonly proofs: readonly Proof[];
-  /**
-   * The reference pages a status rests on: for impossible the page that says the model cannot, or the entry of
-   * `docs/decisions.md` that rules it out, one of the two required; for unknown the page that leaves the question
-   * open, where one does.
-   */
-  readonly reference: readonly string[];
-  /**
-   * In one sentence: what is missing, why not, or what is not known, as written; for a met, generated from its
-   * proofs, saying how many tests prove it and whether it was shown on a unit, since the tests' own titles say what.
-   */
-  readonly why: string;
-  /**
-   * For an open status, whose work is missing, every owner its reason names, in the order of
-   * `REQUIREMENT_WAIT_NAMES`: never empty, and `bench` only alone, since anything else missing has no run on a unit
-   * either. Empty for the other three statuses.
-   */
-  readonly waitsOn: readonly RequirementWait[];
-}
-```
-
-One requirement's status on one model, with what it rests on. Every path is relative to the repository's root and
-names a file that exists, a passage of the test notes by its heading's anchor. A met is never written by hand: it is
-derived from the tests that prove the requirement, and the other three statuses carry their reason.
-
-Uses [`RequirementStatus`](#requirementstatus), [`Proof`](#proof), [`RequirementWait`](#requirementwait).
-
-### `requirementState`
-
-```ts
-function requirementState(model: BenchModelKey, number: number): RequirementState
-```
-
-The status of a requirement on a model: the model's own, or for a requirement about the FHSDK as a whole, the one
-every model shares; met where the committed proofs, [`proofs.ts`](../../../packages/base/src/proofs.ts), prove it. Throws for a number never given, since
-asking for one is a mistake in the caller and not a status. Every model has a status for every requirement.
-
-Uses [`BenchModelKey`](#benchmodelkey), [`RequirementState`](#requirementstate-type).
-
-### `RequirementStatus`
-
-```ts
-type RequirementStatus = 'met' | 'open' | 'impossible' | 'unknown';
-```
-
-Where a requirement stands on one model.
-
-### `RequirementWait`
-
-```ts
-type RequirementWait = 'shared' | 'family' | 'model' | 'bench';
-```
-
-What an open requirement waits on, the owner of the work that is missing: `shared`, the FHSDK for every model
-alike; `family`, the model's family, or the lack of one; `model`, this model's own; `bench`, nothing but a run on
-a remote of the model.
-
-## The model table
-
-A skin to a model and what its hardware can do.
-
-### `architectureHasTouch`
-
-```ts
-function architectureHasTouch(architecture: number): boolean
-```
-
-Whether an architecture has a touch panel in any model this table knows.
-
-The question a reader of base slot 17 wants answered, and it is per architecture rather than per
-model because that is how the firmware differs: only the Harmony One's seeks that slot as a hit map.
 
 ### `FirmwareAgainstNewest` (type)
 

@@ -77,7 +77,6 @@ import assert from 'node:assert/strict';
 
 import { activities, beginTakeover, parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Run } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
@@ -280,15 +279,6 @@ test('the first run is the bench test\'s steps, every press a code the build sto
 test('keys chosen in an activity sent the command, the sequence or nothing chosen; in device mode a key given another device\'s command sent it, one given nothing sent nothing, and the key beside them its own',
   lab.skipUnless(DOCUMENT, KEYS_RUN, LOG, BEFORE), () => {
 
-    proves(31, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-    proves(32, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-
     assert.deepEqual(chosenIn('activities', 'TV kijken'), [
       { key: 'ChannelUp', action: { device: 'Denon', command: 'Mute' } },
       { key: 'ChannelDown', action: { nothing: true } },
@@ -336,11 +326,6 @@ test('keys chosen in an activity sent the command, the sequence or nothing chose
 
 test('a step running a sequence at a start and at an end, and a pause and a command at a start and a command, a pause and a command at an end, each heard once where the build puts it, each pause at least what it states',
   lab.skipUnless(DOCUMENT, KEYS_RUN), () => {
-
-    proves(30, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
 
     const built = builtOf(DOCUMENT);
     const c = parse(built);
@@ -411,11 +396,6 @@ test('a step running a sequence at a start and at an end, and a pause and a comm
 test('the Denon a pass through device in Kodi kijken: switched on and to its input with no key of its own, Volume Up and Play sent to the devices of their roles, and left on going to TV kijken',
   lab.skipUnless(DOCUMENT, PASS_RUN, LOG), () => {
 
-    proves(24, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-
     // The document: five devices in the activity's setup, the Denon on its Media Player input with no role.
     const document = documentOf(DOCUMENT) as unknown as {
       devices: unknown[];
@@ -469,11 +449,6 @@ test('the Denon a pass through device in Kodi kijken: switched on and to its inp
 
 test('an activity switched off is left out of the build and named by the sync, and switched on in the next document it is the same activity, in its build, and its key started it',
   lab.skipUnless(DOCUMENT, DRY_RUN, JOURNAL, KEYS_RUN, LATER, LATER_RUN), () => {
-
-    proves(92, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
 
     type Activity = { name: string; enabled?: boolean };
     const document = documentOf(DOCUMENT) as unknown as { activities: Activity[] };

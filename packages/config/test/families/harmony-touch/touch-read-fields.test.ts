@@ -12,10 +12,9 @@
  * believing the case:
  *
  * * **read**: the part is read by the Touch's kind of family, and the six documents differ from the reference's;
- * * **not read**: the part is read by no kind the Touch is, and the build refuses as not built, naming the part and the
- *   requirement the table gives it; this is the control, that a change the table does not mark read is stopped rather
+ * * **not read**: the part is read by no kind the Touch is, and the build refuses as not built, naming the part; this is the control, that a change the table does not mark read is stopped rather
  *   than built and found equal;
- * * **none**: the part waits on no requirement, `highestIds`, the document's id and where a device's definition came
+ * * **none**: the table marks the part one no build reads, `highestIds`, the document's id and where a device's definition came
  *   from, and the documents are the reference's.
  *
  * Two rows every build reads, decision 44: an activity switched off is a read part whose documents differ, the activity
@@ -316,7 +315,7 @@ test('each case states the part it says, and the table says of it what the case 
     one.change(document);
     const part = versionTwoFields(readRecipe(document)).find((stated) => stated.where === one.where);
     assert.ok(part !== undefined, `${one.label}: no part ${one.where}`);
-    const said: Expect = part.requirement === undefined ? 'none' : part.readBy.includes('document') ? 'read' : 'not read';
+    const said: Expect = part.inert === true ? 'none' : part.readBy.includes('document') ? 'read' : 'not read';
     assert.equal(said, one.expect, one.label);
   }
 });
@@ -333,8 +332,7 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     one.change(document);
     if (one.expect === 'not read') {
-      const part = versionTwoFields(readRecipe(document)).find((stated) => stated.where === one.where)!;
-      assert.throws(() => build(document), (error: unknown) => error instanceof NotBuiltError && error.requirement === part.requirement
+      assert.throws(() => build(document), (error: unknown) => error instanceof NotBuiltError
         && error.message.includes(one.where), one.label);
     } else {
       assert.equal(build(document) !== plain, one.expect === 'read' && one.sameDocuments !== true, one.label);

@@ -2,7 +2,7 @@
   "name": "@freeharmony-sdk/testkit",
   "version": "0.0.0",
   "private": true,
-  "description": "What this workspace's tests share across packages: a recorded Touch sync read out of the lab, a pretend Touch, a pretend Harmony 300 or 350, a pretend Harmony 650, 300 or 350 learning a code, a pretend USB bus, the names an entry exports, and the line in a test that says which requirement it proves. Never a product dependency",
+  "description": "What this workspace's tests share across packages: a recorded Touch sync read out of the lab, a pretend Touch, a pretend Harmony 300 or 350, a pretend Harmony 650, 300 or 350 learning a code, a pretend USB bus and the names an entry exports. Never a product dependency",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -11,8 +11,7 @@
     "./fake-file-remote": "./src/fake-file-remote.ts",
     "./fake-learner": "./src/fake-learner.ts",
     "./fake-bus": "./src/fake-bus.ts",
-    "./surface": "./src/surface.ts",
-    "./proof": "./src/proof.ts"
+    "./surface": "./src/surface.ts"
   },
   "dependencies": {
     "@freeharmony-sdk/base": "workspace:*",

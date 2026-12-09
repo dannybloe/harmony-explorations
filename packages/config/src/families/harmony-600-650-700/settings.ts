@@ -58,10 +58,8 @@ import { glowTimeRefusal } from './wiring.ts';
 /** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
 const LONGEST_GLOW_TIME = 0xffff;
 
-/** The requirement a yes or no setting switched on waits on, the module header: Full help, R51. */
-const ON_WAITS: Readonly<Record<string, number>> = {
-  FullHelp: 51,
-};
+/** The yes or no settings whose value on the build does not write yet, the module header: Full help. */
+const ON_WAITS: readonly string[] = ['FullHelp'];
 
 /**
  * The kind of help an activity's Help is, Logitech's Smart help where off: questions about the devices the activity
@@ -159,9 +157,9 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
       notKnown: `What Full help shows on these models is not known. ${NOT_CHECKED_ON_THE_665}`,
     },
   ],
-  notBuilt: {},
+  notBuilt: [],
   refusedValue: (name, value) => (name === 'GlowTime' ? glowTimeRefusal(value) : yesOrNoRefusal(name, value)),
-  unbuiltValue: (name, value) => (value === true ? ON_WAITS[name] : undefined),
+  unbuiltValue: (name, value) => value === true && ON_WAITS.includes(name),
 };
 
 /** The members of the choices' `settings` the document's settings set, refused when the choices state one. */

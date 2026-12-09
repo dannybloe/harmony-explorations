@@ -38,8 +38,7 @@
  * press device already, a device whose catalogue states no power steps, a television on a model with no fifth
  * favourite key measured, and a configuration whose key maps, start up instructions or timers name a state variable at
  * or above `narrow`, which the shared composer renumbers in action lists and the name tree only. A device whose type
- * no compile shows, `DIGIT_COPIES_BY_TYPE`, is not built yet, `NotBuiltError` naming the requirement to add a device
- * from the catalogue, since what is missing is a measurement and not a limit of the remote.
+ * no compile shows, `DIGIT_COPIES_BY_TYPE`, is not built yet, `NotBuiltError`, since what is missing is a measurement and not a limit of the remote.
  *
  * **What it does not do**: a receiver composed onto a configuration does not take over the volume of the devices
  * already there, which Logitech's service would give it, and the test setup's LG television's second stored but
@@ -632,7 +631,6 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
       `composeNoScreenDevice for ${request.manufacturer} ${request.model} on the Harmony 300 and 350, a device of `
         + `Logitech's type ${type}, for which no compile read shows whether Logitech stores copies of its digit codes `
         + `for favourite channels (the compiles read hold the types ${measured})`,
-      10,
     );
   }
 

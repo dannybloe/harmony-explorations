@@ -29,7 +29,7 @@
  * keeps its configuration as a file, through `writeFileFamilyConfiguration` and nothing else; a sync to an attached
  * Harmony Touch, a remote that asks for its documents and is answered, through `answerTouchSync` and nothing else; and
  * the pretend remote, R80, which answers a sync of the same models and a read of a configuration, below. A sync of a
- * document of any other model refuses by name, `NotBuiltError`, with the requirement it waits on, before anything is
+ * document of any other model refuses by name, `NotBuiltError`, before anything is
  * opened, to a pretend remote as to an attached one.
  *
  * **What an attached sync adds to the write path is nothing.** It checks and builds the document, hands what was
@@ -1031,7 +1031,7 @@ export async function syncDocument(request: SyncRequest): Promise<SyncOutcome> {
   // `writeConfiguration` and built from no document yet, which its build says.
   const way = wayOf(request.document.model);
   if (way === undefined) {
-    throw new NotBuiltError(`syncDocument for ${remote.kind === 'attached' ? 'an attached' : 'a pretend'} ${model}`, 79);
+    throw new NotBuiltError(`syncDocument for ${remote.kind === 'attached' ? 'an attached' : 'a pretend'} ${model}`);
   }
   if (remote.kind === 'pretend') return syncPretend(request, remote, way);
   // A pretend remote through a user's own adoption record: the pretend path with the keeper, never an attached one, so

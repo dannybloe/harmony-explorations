@@ -244,7 +244,7 @@ test('a subscreen is built on the Harmony One and not on the Harmony Touch, and 
     json.model = model;
     delete json.choices;
     delete json.settings;
-    return unbuiltFields(readRecipe(json)).filter((one) => one.requirement === 36).map((one) => one.where);
+    return unbuiltFields(readRecipe(json)).filter((one) => /subscreen/.test(one.where)).map((one) => one.where);
   };
 
   // The Harmony Touch has no form for a subscreen, so each place that states one waits on R36.

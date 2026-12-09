@@ -76,7 +76,6 @@ import {
   type BuildSources, type Recipe, type TouchAccount,
 } from '@freeharmony-sdk/config/node';
 import { pretendRemote, syncDocument, type SyncEvent, type SyncOutcome } from '@freeharmony-sdk/remote/write';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 /**
  * The references' invented account, John Doe's, with a household address on the domain that resolves nowhere, as the
@@ -307,7 +306,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.equal(build(document).documents.Settings?.Settings?.length, 9);
     // What a person cannot set, each answered as what it is: the vibration, a setting the remote has and the build does
     // not write yet, not built; a setting the Touch does not have; and a timeout of no seconds, outside its range.
-    assert.throws(() => recipe.setSetting(document, 'HapticFlag', false), (error: unknown) => error instanceof NotBuiltError && error.requirement === 47);
+    assert.throws(() => recipe.setSetting(document, 'HapticFlag', false), (error: unknown) => error instanceof NotBuiltError);
     assert.throws(() => recipe.setSetting(document, 'TouchSound', true), (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === 'not-on-this-model');
     assert.throws(() => recipe.setSetting(document, 'ScreenTimeout', 0), (error: unknown) => error instanceof recipe.ChangeRefused && error.reason === 'invalid');
     // One changed: the screen's timeout at 30 seconds, where the default is 10, and answered as the person's.
@@ -508,8 +507,6 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
 
     // 10. A third round: the film activity switched off, decision 44. The build leaves it out and says so, the sync's
     // journal and outcome name it, and switched on again it is built under the id it had.
-    // On a unit both halves were synced and looked at: the activity gone with the rest as it was, then back and heard.
-    proves(92, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again']);
     const withFilm = document;
     document = recipe.setActivity(document, 'a2', { enabled: false }).document;
     assert.deepEqual(recipe.activities(document).map((one) => [one.id, one.enabled]), [['a1', true], ['a2', false]]);

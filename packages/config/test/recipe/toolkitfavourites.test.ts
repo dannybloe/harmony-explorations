@@ -171,7 +171,6 @@ test('on a model whose build writes no favourite channel the change is not built
     const error = refusal(() => recipe.setFavourites(document, idOf(document, 'KPN'), [{ channel: '1' }]));
     assert.ok(error instanceof NotBuiltError, model.name);
     assert.equal(error.contract, `recipe.setFavourites for the ${model.name}`);
-    assert.equal(error.requirement, 45);
   }
 });
 

@@ -67,7 +67,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, builtDigest, harmonyTouch, readRecipe, recipe, RecipeError, type Built } from '../../src/node.ts';
@@ -389,7 +388,6 @@ const marks = (document: Recipe): Record<string, string[]> => Object.fromEntries
   .map((one) => [one.id!, one.attention!.flatMap((reason) => [`${reason.happened} ${reason.device ?? ''}`, ...(reason.keys === undefined ? ['unknown'] : reason.keys.map(pressed))])]));
 
 test('on the Harmony One and the Harmony Touch removing a device marks every activity that used it, with every press whose answer changed', () => {
-  proves(93, ['harmony-one', 'harmony-touch']);
   // The receiver: every activity that used it, its volume presses sending nothing now.
   for (const [model, name, device, users, keys] of [
     ['Harmony One', 'one-test', 'd3', ['a1', 'a2'], ONE_VOLUME],
@@ -437,7 +435,6 @@ test('on the Harmony One and the Harmony Touch removing a device marks every act
 });
 
 test('on a Harmony 600, 650, 665 and 700 removing a device marks every activity that used it, with every press whose answer changed', () => {
-  proves(93, ['harmony-600', 'harmony-650', 'harmony-665', 'harmony-700']);
   // The plasma screen, in each model's reference: the activity watching a film used it and none of its keys changed, so
   // it is marked with an empty list; the activity watching the plasma took its volume from it, and with no other device
   // of that activity holding volume, those three send nothing.

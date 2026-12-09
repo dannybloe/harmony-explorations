@@ -108,7 +108,6 @@ import {
   type Recipe,
 } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Run } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
@@ -271,15 +270,6 @@ const framesOf = (heard: readonly [string, number][], wanted: readonly string[])
 test('the toolkit\'s removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its keys sending nothing',
   lab.skipUnless(A, B, KEYS_RUN, REMOVALS_RUN, LOG), () => {
 
-    proves(13, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-    proves(26, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-
     // A with Plasma kijken on again, the Kodi removed and then Kodi kijken, and the timing back: B but its description.
     const a = recipe.open(documentOf(A) as unknown as Recipe);
     const idOf = (kind: 'devices' | 'activities', name: string): string => a[kind].find((one) => one.name === name)!.id!;
@@ -395,11 +385,6 @@ test('the removals run is the bench test\'s steps, every press a code the build 
 
 test('the repeat count: A\'s build writes 5 into the Plasma\'s commands and B\'s the definition\'s 3, each heard as that many frames, the power codes and another device\'s as before',
   lab.skipUnless(A, B, KEYS_RUN, REMOVALS_RUN, LOG), () => {
-
-    proves(17, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
 
     const documentA = documentOf(A) as unknown as { devices: { name: string; timing?: Record<string, number> }[] };
     const documentB = documentOf(B) as unknown as { devices: { name: string; timing?: Record<string, number> }[] };

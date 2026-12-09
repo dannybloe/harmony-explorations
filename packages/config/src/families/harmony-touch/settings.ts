@@ -476,7 +476,7 @@ export const TOUCH_SETTINGS: FamilySettings = {
       ...TOUCH_SETTING_SHOWN[name as keyof typeof TOUCH_SETTING_DEFAULTS],
     };
   }),
-  notBuilt: { HapticFlag: 47, HapticEffect: 47, ActivityPressDuration: 47, BackgroundImage: 42, UserImages: 42 },
+  notBuilt: ['HapticFlag', 'HapticEffect', 'ActivityPressDuration', 'BackgroundImage', 'UserImages'],
   // The background drawn as one colour, seen on a unit, `reference/remotes/harmony-touch/display.md`.
   colours: [
     {

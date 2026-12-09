@@ -319,8 +319,6 @@ export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalog
           ...(favourite === undefined ? {} : { favourite }),
         },
         code,
-        // What is not built waits on the favourite channels' own requirement, which travels as a field.
-        ...(code === 'not-built' ? { requirement: 45 } : {}),
         message: `${one.device}'s favourite channels: ${message}`,
       });
     };

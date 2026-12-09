@@ -55,7 +55,6 @@ import assert from 'node:assert/strict';
 
 import { beginTakeover, parse, type TakeoverStep } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
@@ -242,15 +241,6 @@ test('the Denon\'s screen is the one the document states: one command entry, its
 
 test('a command on the stated screen and inside a subscreen sends the code the document states there, once, and opening, paging and leaving send nothing',
   lab.skipUnless(DOCUMENT, RUN, LOG), () => {
-
-    proves(35, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
-    proves(36, ['harmony-600'], [
-      'packages/bench/test/harmony-600-650-700/session-600-screens-runs.test.ts',
-      'docs/test-notes/harmony-600.md#a-bench-session-of-nine-tests-7-december-2026',
-    ]);
 
     const run = runOf(RUN);
     const names = heardNames(documentOf(DOCUMENT), run);

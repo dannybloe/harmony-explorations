@@ -50,7 +50,6 @@ import assert from 'node:assert/strict';
 import { parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
 import { judgeBattery, type BatteryState } from '@freeharmony-sdk/remote';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { builtOf, text } from './runs650.ts';
 
@@ -151,14 +150,6 @@ for (const unit of UNITS) {
 
 test('a sync reported each unit\'s battery, judged against the unit\'s own curve and its build\'s cut off, every one fine',
   lab.skipUnless(...UNITS.flatMap((unit) => [unit.journal, unit.document])), () => {
-
-    proves(65, ['harmony-600', 'harmony-650', 'harmony-665', 'harmony-700', 'harmony-one'], [
-      'docs/test-notes/harmony-600.md#the-battery-reported-by-a-sync-7-december-2026',
-      'docs/test-notes/harmony-650.md#the-battery-reported-by-a-sync-7-december-2026',
-      'docs/test-notes/harmony-665.md#the-battery-reported-by-a-sync-7-december-2026',
-      'docs/test-notes/harmony-700.md#the-battery-reported-by-a-sync-7-december-2026',
-      'docs/test-notes/harmony-one.md#the-battery-reported-by-a-sync-7-december-2026',
-    ]);
 
     for (const unit of UNITS) {
 

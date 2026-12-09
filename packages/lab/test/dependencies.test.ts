@@ -25,7 +25,6 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -138,7 +137,7 @@ const FOR_DEVELOPMENT: Readonly<Record<string, readonly string[]>> = {
   config: ['@freeharmony-sdk/lab', '@freeharmony-sdk/testkit', '@freeharmony-sdk/usb'],
   // The page's `src` loads `@freeharmony-sdk/base` and `@freeharmony-sdk/usb`, bundled for a browser by `bin/build.ts`.
   keyreader: ['@freeharmony-sdk/base', '@freeharmony-sdk/lab', '@freeharmony-sdk/silhouettes', '@freeharmony-sdk/usb'],
-  // A test says which requirement it proves through the kit, `@freeharmony-sdk/testkit/proof`.
+  // The API reference's test reads an entry's names through the kit, `@freeharmony-sdk/testkit/surface`.
   lab: ['@freeharmony-sdk/testkit'],
   probe: ['@freeharmony-sdk/testkit'],
   remote: ['@freeharmony-sdk/base', '@freeharmony-sdk/lab', '@freeharmony-sdk/testkit'],
@@ -385,7 +384,6 @@ function unreached(name: string): string[] {
 }
 
 test('every module of a library\'s src is reached from one of its entries, or listed with why not', () => {
-  proves(73, 'every');
   // A module no entry reaches is offered to no application. It is an experiment, which lives beside its script,
   // plan 013 decision 7, or a library part missing from an entry, or a part only scripts use. Each listed here is
   // one of the last two, as found when this walk was first run; a module joining the list is a decision about which. The

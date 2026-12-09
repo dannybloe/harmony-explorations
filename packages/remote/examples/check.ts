@@ -53,20 +53,14 @@ for (const problem of problems) {
 }
 
 // Not built yet is a code of its own, apart from `not-on-this-model`, which
-// is what the remote cannot do at all. It carries the number of the
-// requirement that waits, and the model's capabilities list that requirement
-// with its sentence and where it stands, so an application says "not yet"
-// without knowing any number itself. They are asked of the document itself,
-// by the model it states.
+// is what the remote cannot do at all, so an application says "not yet" and
+// not "never". Whether the model builds at all is asked of the document
+// itself, by the model it states.
 const [, waiting] = problems;
 const capabilities = capabilitiesOf(document)!;
 
-const requirement = capabilities.requirements.find((answer) => {
-  return answer.requirement.number === waiting!.requirement;
-});
-
-assert.ok(requirement!.requirement.text.length > 0);
-assert.notEqual(requirement!.state.status, 'met');
+assert.equal(waiting!.code, 'not-built');
+assert.equal(capabilities.builds, true);
 
 // Given back to the catalogue's value, the error is gone; the note stays
 // until the activity has a device.

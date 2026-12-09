@@ -44,7 +44,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
   ARCHIVE_RELEASE, ArchiveError, archiveReleases, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
@@ -132,7 +131,6 @@ test('the archive over the network finds what the archive on disk finds, and ask
     assert.equal(await network.release(), ARCHIVE_RELEASE);
     assert.ok(asked.every((path) => !path.startsWith('codesets/') && !path.startsWith('protocols/')), 'a search reads no codeset and no definition');
     assert.equal(new Set(asked).size, asked.length, 'no file is fetched twice');
-    proves(81, 'every');
   });
 
 /** The sample's top index: every manufacturer of the release, its slug and how many devices it lists. */
@@ -193,8 +191,6 @@ test('a search by the model alone, the model indexes not here, says what is miss
 
 test('the model indexes are fetched when asked: stopped part way, taken up where they stopped, then a search by the model alone answers as the archive on disk',
   skipWithoutIrArchiveSample(), async () => {
-
-    proves(9, 'every');
 
     const cache = memoryCache();
     const { asked, fetch } = sampleFetch();

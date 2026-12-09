@@ -98,7 +98,6 @@ import {
   pulsesOfWords,
 } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
@@ -423,11 +422,6 @@ test('each run is its bench test\'s steps, every press a code its build stores a
 test('a step running a sequence at a start and at an end, and a pause and a command at a start and a command at an end, each heard once where the build puts it, the pauses kept',
   skips('sequence', 'combined'), () => {
 
-    proves(30, ['harmony-one'], [
-      'packages/bench/test/harmony-one/one-combined-runs.test.ts',
-      'docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026',
-    ]);
-
     // TV kijken's sequences: the start is the first step after the preamble, Off the second.
     {
       const built = builtOf(RUNS.sequence.document);
@@ -533,11 +527,6 @@ test('the build writes the document\'s count of 5 into the Plasma\'s commands, w
 test('each of the Plasma\'s commands was heard as the 5 frames of its block, its power codes and other devices\' codes as their records, and with no count stated its input as 3',
   skips('combined', 'removals'), () => {
 
-    proves(17, ['harmony-one'], [
-      'packages/bench/test/harmony-one/one-combined-runs.test.ts',
-      'docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026',
-    ]);
-
     // Every press of both runs is its build's own frames, from its first.
     assert.ok(heardOf('combined').every((one) => one.asStored), 'combined');
     assert.ok(heardOf('removals').every((one) => one.asStored), 'removals');
@@ -566,11 +555,6 @@ test('each of the Plasma\'s commands was heard as the 5 frames of its block, its
 
 test('an activity switched off is left out of the build and named by the sync, the look at the list sent nothing, and switched on in the next document it started as walked',
   skips('combined', 'removals'), () => {
-
-    proves(92, ['harmony-one'], [
-      'packages/bench/test/harmony-one/one-combined-runs.test.ts',
-      'docs/test-notes/harmony-one.md#three-runs-on-the-spare-of-what-a-document-states-30-november-2026',
-    ]);
 
     type Activities = { activities: { name: string; enabled?: boolean }[] };
     const document = documentOf(RUNS.combined.document) as unknown as Activities;

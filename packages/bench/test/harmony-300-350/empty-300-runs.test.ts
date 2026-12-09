@@ -32,7 +32,6 @@ import assert from 'node:assert/strict';
 
 import * as lab from '@freeharmony-sdk/lab';
 import { recipe } from '@freeharmony-sdk/config/node';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 /** A lab text file as lines. */
 function linesOf(name: string): string[] {
@@ -41,8 +40,6 @@ function linesOf(name: string): string[] {
 
 test('the Harmony 300 was written the model\'s empty configuration through its record, read back identical',
   lab.skipUnless('h300_empty_document', 'h300_empty_journal'), () => {
-
-    proves(61, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-empty-configuration-through-the-record-and-safe-mode-tried-8-december-2026']);
 
     const document = recipe.open(JSON.parse(new TextDecoder().decode(lab.require_('h300_empty_document'))));
     assert.equal(document.model.name, 'Harmony 300');

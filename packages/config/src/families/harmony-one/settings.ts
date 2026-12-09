@@ -106,11 +106,8 @@ const CLOCK_NAMES = [
   { value: false, name: '24 hour' },
 ];
 
-/** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50, the tour R47. */
-const ON_WAITS: Readonly<Record<string, number>> = {
-  startupAssistant: 50,
-  welcomeTour: 47,
-};
+/** The yes or no settings whose value on the build does not write yet, the module header: the Assistant and the tour. */
+const ON_WAITS: readonly string[] = ['startupAssistant', 'welcomeTour'];
 
 /**
  * **The Harmony One's settings as its family states them**: the six rows, each with the default the family's builders
@@ -206,13 +203,13 @@ export const ONE_SETTINGS: FamilySettings = {
       },
     },
   ],
-  notBuilt: {},
+  notBuilt: [],
   refusedValue: (name, value) => {
     if (name === 'GlowTime') return screenLightRefusal(value);
     if (name === 'screenSensitivity') return sensitivityRefusal(value);
     return yesOrNoRefusal(name, value);
   },
-  unbuiltValue: (name, value) => (value === true ? ON_WAITS[name] : undefined),
+  unbuiltValue: (name, value) => value === true && ON_WAITS.includes(name),
   settingChoices: Object.values(ONE_SETTING_CHOICES),
 };
 

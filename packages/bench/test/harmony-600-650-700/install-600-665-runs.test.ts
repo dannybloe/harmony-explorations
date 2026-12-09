@@ -49,7 +49,6 @@ import { sameBytes } from '@freeharmony-sdk/base';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
 import { recipe } from '@freeharmony-sdk/config/node';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { text } from './runs650.ts';
 
@@ -89,8 +88,6 @@ test('the 0.5 dumped off the Harmony 665 is the supported file\'s image byte for
 test('the Harmony 665 installed its 0.5 from the application, read back byte for byte, and kept no staged copy before it',
   lab.skipUnless('h665_install_journal'), () => {
 
-    proves(70, ['harmony-665'], ['docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026']);
-
     const lines = linesOf('h665_install_journal');
     const the05 = image(FILE_665);
 
@@ -109,8 +106,6 @@ test('the Harmony 665 installed its 0.5 from the application, read back byte for
 
 test('the Harmony 600 installed its 0.2 from safe mode, read back byte for byte, over a staged 0.2 that was the file\'s',
   lab.skipUnless('h600_install_journal'), () => {
-
-    proves(70, ['harmony-600'], ['docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026']);
 
     const lines = linesOf('h600_install_journal');
     const the02 = image(FILE_600);
@@ -136,10 +131,6 @@ for (const unit of [
 
   test(`a repair through the record had the ${unit.name}'s safe mode put its staged ${unit.version} back, held to its record before and after, the configuration kept`,
     lab.skipUnless(`${unit.label}_repair_journal`), () => {
-
-      // A proof is read off its literal arguments, so each unit's is written out.
-      if (unit.label === 'h665') proves(71, ['harmony-665'], ['docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026']);
-      else proves(71, ['harmony-600'], ['docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026']);
 
       const lines = linesOf(`${unit.label}_repair_journal`);
       const length = image(unit.file).length;
@@ -169,9 +160,6 @@ for (const unit of [
 
   test(`a reset ran whole on the ${unit.name}: the ${unit.version} read back byte for byte, the empty document written, the store read`,
     lab.skipUnless(`${unit.label}_reset_journal`), () => {
-
-      if (unit.label === 'h665') proves(97, ['harmony-665'], ['docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026']);
-      else proves(97, ['harmony-600'], ['docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026']);
 
       const name = `${unit.label}_reset_journal`;
       const lines = linesOf(name);

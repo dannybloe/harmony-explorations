@@ -90,7 +90,6 @@ import {
 } from '@freeharmony-sdk/config/node';
 import { DEVICE_QUANTITY, SEND_INFRARED } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Run } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
@@ -414,14 +413,6 @@ test('the run is the bench test\'s steps, judged by nothing at the bench, every 
 test('TV kijken\'s Channel Up given the sequence Twice Mute sent the LG TV\'s Mute twice, two presses of two frames named so by the build alone, 324 ms apart start to start with a silence of 214 ms between them',
   lab.skipUnless(DOCUMENT, RUN, LOG), () => {
 
-    // Shown on the unit by this run and the run of keys chosen before it, by their tests and their test notes.
-    proves(31, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts',
-      'packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts',
-      'docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026',
-      'docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026',
-    ]);
-
     const built = builtOf(DOCUMENT);
     const c = parse(built);
     const run = runOf(RUN);
@@ -445,14 +436,6 @@ test('TV kijken\'s Channel Up given the sequence Twice Mute sent the LG TV\'s Mu
 
 test('the KPN\'s Channel Up in device mode given nothing sent nothing, no press and no frame in its step, and its Channel Down beside it sent the KPN\'s own ChannelDown, one press of four frames',
   lab.skipUnless(DOCUMENT, RUN, LOG), () => {
-
-    // Shown on the unit by this run and the run of keys chosen before it, by their tests and their test notes.
-    proves(32, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/keys-and-delays-runs.test.ts',
-      'packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts',
-      'docs/test-notes/harmony-650.md#a-delay-after-an-input-change-a-delay-between-commands-a-key-given-a-sequence-and-a-device-key-given-nothing-1-december-2026',
-      'docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026',
-    ]);
 
     const built = builtOf(DOCUMENT);
     const run = runOf(RUN);

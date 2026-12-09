@@ -86,7 +86,6 @@ import { skipUnless } from '@freeharmony-sdk/lab';
 
 import { RECOVERY, SYNC_BUSY_RETRIES, SYNC_LINES, TOUCH_NOT_FOUND, keptCopyTag, ourTag, setTag, type RemoteRequest, type SetAnswer, type TouchSyncOutcome } from '../../src/touchsync.ts';
 import { recordedSyncAnswers, refusedByTheEngine, type Scenario } from './touch-sync-run.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const FULL = 'touch_full_sync_recording';
 const TRIAL = 'touch_sync_recording';
@@ -505,7 +504,6 @@ describe('a set of the remote\'s own documents', () => {
   const ownSet = (): SetAnswer[] => setOf(smallest()).map((a) => ({ ...a, etag: setTag(a, 'made-up') }));
 
   it('answers the six 200 with the document and its tag, the favourites 304 so the remote keeps its own, and the tagged pictures 304', () => {
-    proves(59, ['harmony-touch'], ['packages/remote/test/touch/touch-answer-rule-runs.test.ts', 'docs/test-notes/harmony-touch.md']);
     const answers = ownSet();
     const r = run({ mode: { kind: 'set', set: { answers } }, sync: secondRunShape(tagged) });
     assert.equal(r.outcome.ending, 'finished', r.outcome.reason);

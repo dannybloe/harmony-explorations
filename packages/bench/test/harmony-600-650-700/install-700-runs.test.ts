@@ -56,7 +56,6 @@ import { dirname, join } from 'node:path';
 
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { text } from './runs650.ts';
 
@@ -92,8 +91,6 @@ test('the first leg took the Harmony 700 from 2.8 to the lab\'s 2.5', lab.skipUn
 test('the second leg installed the 2.8 file and read it back out of the processor byte for byte',
   lab.skipUnless(TO_28), () => {
 
-    proves(70, ['harmony-700'], ['docs/test-notes/harmony-700.md#firmware-installed-from-a-file-8-december-2026']);
-
     const lines = linesOf(TO_28);
     const the25 = image('harmony-700-2.5-e6e95e5b');
     const the28 = image('harmony-700-2.8-ae341df2');
@@ -127,8 +124,6 @@ test('the configuration was written through the record after the install', lab.s
 
 test('a reset ran whole on the Harmony 700: the 2.8 confirmed, the empty document written, the store read',
   lab.skipUnless(RESET), () => {
-
-    proves(97, ['harmony-700'], ['docs/test-notes/harmony-700.md#a-reset-8-december-2026']);
 
     const lines = linesOf(RESET);
     const the28 = image('harmony-700-2.8-ae341df2');
@@ -167,8 +162,6 @@ test('the 2.8 dumped off the Harmony 700 is Logitech\'s byte for byte', lab.skip
 
 test('a repair through the record had the Harmony 700\'s safe mode put its staged 2.8 back, held to its record before and after, the configuration kept',
   lab.skipUnless('h700_repair_journal'), () => {
-
-    proves(71, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-firmware-dumped-and-a-repair-from-safe-mode-8-december-2026']);
 
     const lines = linesOf('h700_repair_journal');
     const holds = 'configuration: holds: the remote holds what its record says';

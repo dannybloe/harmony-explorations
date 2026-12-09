@@ -10,6 +10,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BENCH_MODELS,
+  benchModel,
   MODELS_BY_SKIN,
   MODELS_WITHOUT_A_SKIN,
   SKINS_WITHOUT_A_MODEL_RECORD,
@@ -22,10 +24,8 @@ import {
   modelForSkin,
 } from '../src/index.ts';
 import { regionalTwin } from '../src/models.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 test('the six confirmed skins name the models they were confirmed as', () => {
-  proves(62, ['harmony-525'], ['docs/test-notes/harmony-525.md#the-first-session-8-august-2026']);
   // From firmware literals and live remotes, none of which consulted Logitech's client table.
   // `reference/remotes/README.md`, "What each field is worth". These are the calibration for every
   // other row.
@@ -238,4 +238,43 @@ test('whether a newer firmware exists is the version a remote runs against the n
   // A remote ahead of the list says the list does not describe it.
   assert.match((firmwareAgainstNewest(54, '3.5') as { why: string }).why, /newer than the 3.4/);
 
+});
+
+test('the bench models are found by key and by every skin they report, and each skin by one model alone', () => {
+  assert.deepEqual(BENCH_MODELS.map((model) => model.key), [
+    'harmony-one', 'harmony-600', 'harmony-650', 'harmony-665', 'harmony-700', 'harmony-525', 'harmony-515', 'harmony-885',
+    'harmony-785', 'harmony-300', 'harmony-350', 'harmony-touch', 'harmony-elite', 'harmony-hub',
+  ]);
+  const skins = BENCH_MODELS.flatMap((model) => model.skins);
+  assert.equal(new Set(skins).size, skins.length, 'no skin is two models');
+  for (const model of BENCH_MODELS) {
+    assert.equal(benchModel(model.key), model);
+    for (const skin of model.skins) assert.equal(benchModel(skin), model, `skin ${skin}`);
+  }
+  assert.equal(benchModel(18), undefined, 'the 520, not a bench model');
+});
+
+test('a skin the model table holds is that model there, or its European twin', () => {
+  // The model table is the other list of skins to models; the two may not disagree about a bench model. The 300, 350
+  // and Touch have no record there, by design, and the codec's registry holds their skins, its own test. The Elite and
+  // the hub have none either and no family yet, so nothing but the bench list holds their skins.
+  for (const model of BENCH_MODELS) {
+    for (const skin of model.skins) {
+      const record = MODELS_BY_SKIN[skin];
+      if (record === undefined) continue;
+      assert.ok([model.name, `${model.name} EMEA`].includes(`Harmony ${record.name}`), `skin ${skin} is the Harmony ${record.name}`);
+    }
+  }
+  assert.deepEqual(BENCH_MODELS.flatMap((model) => model.skins).filter((skin) => MODELS_BY_SKIN[skin] === undefined), [79, 104, 99, 111, 106]);
+});
+
+test('a bench model\'s skins are its first skin and that skin\'s regional twin, where it has one', () => {
+  // Two lists say which skins are one remote: these skins, which `capabilitiesOf` and the sync's compare of models read,
+  // and the model table's twins, `regionalTwin`, which a build of a twin's document is laid out by. Held equal here so
+  // that a printing the sync takes for a model is always one the build lays out as that model.
+  for (const model of BENCH_MODELS) {
+    const [first] = model.skins;
+    const twin = regionalTwin(first!);
+    assert.deepEqual(model.skins, twin === undefined ? [first] : [first, twin], model.name);
+  }
 });

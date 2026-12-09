@@ -31,7 +31,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../src/support/resources.node.ts';
 import {
   activities,
@@ -239,8 +238,6 @@ for (const [model, reference, refusedAtTheLast] of [
 }
 
 test('the Harmony One\'s test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare', () => {
-  proves(13, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit']);
-  proves(26, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit']);
 
   // The two removals of the bench run, in its order: the device first, which takes the Switch out of Kodi kijken and
   // marks that activity for the person, then the activity.

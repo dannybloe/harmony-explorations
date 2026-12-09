@@ -82,7 +82,6 @@ import { fileURLToPath } from 'node:url';
 import { devices, parse, recipe } from '@freeharmony-sdk/config/node';
 import { irClass, irGroups } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { judge, testDefinitions, type Verdict } from '../../src/irsession.ts';
 import { codeBytes, type Step } from '../takeover/takeoverbench.ts';
@@ -309,8 +308,6 @@ test('after Watch TV, Channel Up and Skip send the learned record in TV kijken, 
 
 test('the three steps heard 3, 3 and 2 presses of four frames, each first frame named as the learned record by the build alone but one of Skip\'s, 10, 7 and 7 frames whole and 2, 5 and 1 broken',
   lab.skipUnless(DOCUMENT, RUN, LOG), () => {
-
-    proves(22, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-learned-command-on-its-usual-keys-by-its-devices-role-1-december-2026']);
 
     const run = runOf(RUN);
 

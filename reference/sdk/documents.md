@@ -290,7 +290,6 @@ interface Problem {
   readonly code: ProblemCode;
   readonly place: Place;
   readonly message: string;
-  readonly requirement?: number;
 }
 ```
 
@@ -414,12 +413,7 @@ class NotBuiltError extends Error {
    * `recipe.setFavourites for the Harmony One`.
    */
   readonly contract: string;
-  /**
-   * The requirement that waits, by its number: the one `capabilitiesOf(model).requirements` lists under the same
-   * number, with its sentence and where it stands on the model.
-   */
-  readonly requirement: number;
-  constructor(contract: string, requirement: number);
+  constructor(contract: string);
 }
 ```
 

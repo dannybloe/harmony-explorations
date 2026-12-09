@@ -64,7 +64,6 @@ import { buildFromRecipe, parse, recipe, type Container } from '@freeharmony-sdk
 import { handlerSets, screenLightTimer, taggedList, timers } from '@freeharmony-sdk/config/internal';
 import { trailerChecksum } from '@freeharmony-sdk/base/trailer';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { builtOf, committedJournal, documentOf, stampOf, text } from './runs650.ts';
 
@@ -198,11 +197,6 @@ for (const unit of UNITS) {
 
   test(`${unit.model}: the build with the tilt sensor off holds no tilt flag and no tilt event, the one with it on three lists and one binding in entry 2, and both the glow time of ${unit.glowTime} seconds`,
     lab.skipUnless(unit.off, unit.on), () => {
-
-      proves(49, ['harmony-600', 'harmony-700'], [
-        'docs/test-notes/harmony-600.md#the-tilt-sensor-off-and-on-and-the-remote-assistant-6-december-2026',
-        'docs/test-notes/harmony-700.md#the-tilt-sensor-off-and-on-the-remote-assistant-and-the-glow-time-at-40-6-december-2026',
-      ]);
 
       const off = parse(builtOf(unit.off));
       const on = parse(builtOf(unit.on));

@@ -40,8 +40,7 @@
  * writes it in this shape, `harmonyTouch.describeTouchDocument` on the codec's `./build`. That form is read only by the
  * Touch family's reader of it, for the converter and for the tests that rebuild what was sent to a remote from it.
  */
-import { SKINS_WITHOUT_A_MODEL_RECORD, type Model } from '@freeharmony-sdk/base/models';
-import { BENCH_MODELS, benchModel, requirementState } from '@freeharmony-sdk/base/requirements';
+import { BENCH_MODELS, benchModel, SKINS_WITHOUT_A_MODEL_RECORD, type Model } from '@freeharmony-sdk/base/models';
 import type {
   DeviceChannelTuning,
   DeviceInput,
@@ -941,10 +940,10 @@ export interface StatedField {
   /** Where it is, for a refusal: "the device Television's delays". */
   readonly where: string;
   /**
-   * The requirement whose build will read it, `docs/remote-requirements.md`; undefined for a field no build has
-   * anything to read in, `highestIds`, which changes no byte a remote receives.
+   * True for a field no build has anything to read in, `highestIds`, which changes no byte a remote receives, so no
+   * build refuses it; absent for every field a build reads or will read.
    */
-  readonly requirement: number | undefined;
+  readonly inert?: true;
   /** The kinds of family whose build reads it, `VERSION_TWO`; empty where none does yet. */
   readonly readBy: readonly BuildKind[];
   /**
@@ -954,11 +953,11 @@ export interface StatedField {
   readonly command?: string;
 }
 
-/** One part of a stated field of version 2: what it is called after its owner's name, what its build waits on, who reads it. */
+/** One part of a stated field of version 2: what it is called after its owner's name, whether a build reads it, who reads it. */
 export interface VersionTwoPart {
   readonly what: string;
-  /** A requirement's number, or `none` for a part no build has anything to read in. */
-  readonly requirement: number | 'none';
+  /** True for a part no build has anything to read in; absent for every part a build reads or will read. */
+  readonly inert?: true;
   /** The kinds of family whose build reads this part; absent is none. */
   readonly readBy?: readonly BuildKind[];
   /** The command of the device this part is about, where it is about one, `StatedField.command`. */
@@ -967,8 +966,8 @@ export interface VersionTwoPart {
 
 /**
  * One field version 2 adds, `VERSION_TWO`: a member of its own, or a form of version 2 inside a member version 1
- * already has, `form`, such as a double press among a map's keys. **Every field states the requirements its parts
- * wait on, or `none`**, so a member added here cannot leave the guard's view: the reader takes exactly the members
+ * already has, `form`, such as a double press among a map's keys. **Every field states whether a build reads it**, by
+ * `inert` where none does, so a member added here cannot leave the guard's view: the reader takes exactly the members
  * this table names and gates exactly its forms, and the test walks the table, a sample for every field.
  */
 export interface VersionTwoField {
@@ -977,8 +976,8 @@ export interface VersionTwoField {
   readonly member: string;
   /** For a form inside a member of version 1, its name: `double`, `label`, `sequence`. */
   readonly form?: string;
-  /** Every requirement a part of this field can wait on, `none` where nothing is built from it. */
-  readonly requirements: readonly [number | 'none', ...(number | 'none')[]];
+  /** True for a field nothing is built from, every part of it inert; absent for every field a build reads. */
+  readonly inert?: true;
   /**
    * The parts a stated value holds; for a form, the occurrences in the member's value, none where it holds none. Given
    * the document's model too, for a field whose readers are told by the model's family rather than by its kind alone,
@@ -1070,7 +1069,7 @@ function activityIconReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
- * **Whether a model has no place for an activity's own icon**: R27 impossible on it, by a page of the reference, the
+ * **Whether a model has no place for an activity's own icon**: its bench model lacks one, by a page of the reference, the
  * Harmony 650's display and the Harmony 300's and 350's, which have no screen. A build of such a model ignores an icon
  * a document states, decision 49, and the check says so once, as a note. False for a model whose reference says
  * nothing either way, the Harmony 600, 665 and 700, and for a model no family serves.
@@ -1087,14 +1086,10 @@ export function showsNoActivityIcon(model: RecipeModel): boolean {
   }
 }
 
-/** `showsNoActivityIcon` by the skin a model was chosen by: the requirement's status on its bench model. */
+/** `showsNoActivityIcon` by the skin a model was chosen by: what its bench model lacks, `BenchModel.lacks`. */
 function showsNoActivityIconOn(skin: number): boolean {
-  const bench = benchModel(skin);
-  return bench !== undefined && requirementState(bench.key, ACTIVITY_ICON_REQUIREMENT).status === 'impossible';
+  return benchModel(skin)?.lacks?.includes('activityIcon') === true;
 }
-
-/** An activity's own icon, the requirement whose status says which models have no place for one. */
-const ACTIVITY_ICON_REQUIREMENT = 27;
 
 /**
  * **Who reads a favourite channel's name**: the build of a model whose family builds favourite channels,
@@ -1311,7 +1306,7 @@ const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefi
   } catch (error) {
     if (!(error instanceof NoFamilyError)) throw error;
   }
-  return [{ what: 'screen', requirement: 35, readBy }, ...deviceEntryParts(items, model, name, 'screen item')];
+  return [{ what: 'screen', readBy }, ...deviceEntryParts(items, model, name, 'screen item')];
 };
 
 /**
@@ -1321,15 +1316,15 @@ const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefi
  */
 function deviceEntryParts(items: readonly RecipeDeviceScreenItem[], model: RecipeModel, name: unknown, called: string): VersionTwoPart[] {
   const others = items.flatMap((item, at) => (!isSubscreenEntry(item) && item.device !== name
-    ? [{ what: `${called} ${at + 1}, ${item.device}'s ${item.command}`, requirement: 35, readBy: DOCUMENTS }]
+    ? [{ what: `${called} ${at + 1}, ${item.device}'s ${item.command}`, readBy: DOCUMENTS }]
     : []));
-  return [...others, ...subscreenEntryParts(items, model, called), ...entryLooks(items, model, 35, called)];
+  return [...others, ...subscreenEntryParts(items, model, called), ...entryLooks(items, model, called)];
 }
 
 /** The entries among a screen's or a subscreen's that open a subscreen, each a part read by `subscreensReadBy`. */
 function subscreenEntryParts(items: readonly unknown[], model: RecipeModel, called: string): VersionTwoPart[] {
   return items.flatMap((item, at) => (isSubscreenEntry(item)
-    ? [{ what: `${called} ${at + 1}, opening the subscreen ${item.subscreen}`, requirement: 36, readBy: subscreensReadBy(model) }]
+    ? [{ what: `${called} ${at + 1}, opening the subscreen ${item.subscreen}`, readBy: subscreensReadBy(model) }]
     : []));
 }
 
@@ -1340,11 +1335,11 @@ function subscreenEntryParts(items: readonly unknown[], model: RecipeModel, call
 function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeModel, called: string): VersionTwoPart[] {
   return [
     ...items.flatMap((item, at) => ('device' in item && item.label !== undefined
-      ? [{ what: `${called} ${at + 1}'s label`, requirement: 34, readBy: screenLabelsReadBy(model) }]
+      ? [{ what: `${called} ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }]
       : [])),
-    ...entryLooks(items, model, 34, called),
+    ...entryLooks(items, model, called),
     ...items.flatMap((item, at) => ('sequence' in item
-      ? [{ what: `${called} ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }]
+      ? [{ what: `${called} ${at + 1}, the sequence ${item.sequence}`, readBy: sequencesReadBy(model) }]
       : [])),
     ...subscreenEntryParts(items, model, called),
   ];
@@ -1381,7 +1376,7 @@ function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
 function subscreenColourParts(subscreens: readonly RecipeSubscreen<unknown>[], model: RecipeModel): VersionTwoPart[] {
   return subscreens.flatMap((subscreen) => (subscreen.colour === undefined
     ? []
-    : [{ what: `subscreen ${subscreen.name}'s colour`, requirement: 36, readBy: subscreenColoursReadBy(model) }]));
+    : [{ what: `subscreen ${subscreen.name}'s colour`, readBy: subscreenColoursReadBy(model) }]));
 }
 
 /** Who reads a subscreen's own colour, `subscreenColourParts`. */
@@ -1423,26 +1418,29 @@ function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly
  * behind it, each a part of its own waiting on `requirement`, R35 on a device's screen and R34 on an activity's, read by
  * `entryLookReadBy`. A circle stated `false` asks for nothing to be drawn, so every build reads it.
  */
-function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, requirement: number, called = 'screen item'): VersionTwoPart[] {
+function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, called = 'screen item'): VersionTwoPart[] {
   return items.flatMap((item, at): VersionTwoPart[] => {
     if (!('device' in item)) return [];
     const shown = item.icon !== undefined ? `${called} ${at + 1}'s icon` : item.blank === true ? `${called} ${at + 1} showing nothing` : undefined;
     return [
-      ...(shown === undefined ? [] : [{ what: shown, requirement, readBy: entryLookReadBy(model, 'shows') }]),
+      ...(shown === undefined ? [] : [{ what: shown, readBy: entryLookReadBy(model, 'shows') }]),
       ...(item.circle === undefined || item.circle === false ? []
-        : [{ what: `${called} ${at + 1}'s circle`, requirement, readBy: entryLookReadBy(model, 'circle') }]),
+        : [{ what: `${called} ${at + 1}'s circle`, readBy: entryLookReadBy(model, 'circle') }]),
     ];
   });
 }
 
-/** A field stated whole: one part, what it is called, what it waits on and who reads it. */
-const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
-  (): readonly VersionTwoPart[] => [{ what, requirement, ...(readBy === undefined ? {} : { readBy }) }];
+/** A field stated whole: one part, what it is called and who reads it. */
+const entire = (what: string, readBy?: readonly BuildKind[]) =>
+  (): readonly VersionTwoPart[] => [{ what, ...(readBy === undefined ? {} : { readBy }) }];
+
+/** A field stated whole that no build has anything to read in, so none refuses it: one inert part, what it is called. */
+const ignored = (what: string) => (): readonly VersionTwoPart[] => [{ what, inert: true }];
 
 /** The double presses among a map's keys, each a part waiting on R40: a double press is a gesture's alone. */
 const doubles = (readBy?: readonly BuildKind[]) => (value: unknown): VersionTwoPart[] => ((value ?? []) as readonly RecipeKey[])
   .filter((key) => key.press === 'double')
-  .map((key) => ({ what: `${key.key} key, pressed twice`, requirement: 40, ...(readBy === undefined ? {} : { readBy }) }));
+  .map((key) => ({ what: `${key.key} key, pressed twice`, ...(readBy === undefined ? {} : { readBy }) }));
 
 /**
  * **Who reads an activity's extra steps that send a command or pause**, at its start or its end: every document family's
@@ -1540,21 +1538,20 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
   const running = steps.flatMap((step, at) => ('sequence' in step
     ? [{
       what: `step ${at + 1} ${which}, running the sequence ${step.sequence}`,
-      requirement: 30,
       readBy: runner,
     }]
     : []));
   const tuning = steps.flatMap((step, at) => ('channel' in step
-    ? [{ what: `step ${at + 1} ${which}, tuning the channel ${step.channel} through ${step.device}`, requirement: 30, readBy: DOCUMENTS }]
+    ? [{ what: `step ${at + 1} ${which}, tuning the channel ${step.channel} through ${step.device}`, readBy: DOCUMENTS }]
     : []));
   const sending = steps.length - running.length - tuning.length;
-  const parts = [...(sending > 0 ? [{ what: `steps ${which}`, requirement: 30, readBy: activityStepsReadBy(model) }] : [])];
+  const parts = [...(sending > 0 ? [{ what: `steps ${which}`, readBy: activityStepsReadBy(model) }] : [])];
 
   return [...parts, ...running, ...tuning];
 };
 
 /**
- * **Every field version 2 adds, the requirement each waits on, and which builds read it**, decision 43. The one list the
+ * **Every field version 2 adds, and which builds read it**, decision 43. The one list the
  * reader takes its members of version 2 from, the guard of every build walks, `refuseUnbuiltFields`, and the toolkit's
  * check lists from, `unbuiltFields`.
  *
@@ -1601,13 +1598,12 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'document',
     member: 'settings',
-    requirements: [47],
-    parts: (_value, model) => [{ what: 'settings', requirement: 47, readBy: settingsReadBy(model) }],
+    parts: (_value, model) => [{ what: 'settings', readBy: settingsReadBy(model) }],
   },
-  { owner: 'document', member: 'highestIds', requirements: ['none'], parts: entire('highest ids given', 'none') },
+  { owner: 'document', member: 'highestIds', inert: true, parts: ignored('highest ids given') },
   // The document's own id changes no byte a remote receives but our record's, which every build that carries one
   // writes, so no build waits on anything to read it.
-  { owner: 'document', member: 'id', requirements: ['none'], parts: entire('id', 'none') },
+  { owner: 'document', member: 'id', inert: true, parts: ignored('id') },
   // A favourite channel's name: read by the build of a model whose family builds favourite channels, `favouritesReadBy`.
   // The Harmony Touch's writes it into the tuning device's favourites document, where its screens keep it; the Harmony
   // 300 and 350's has no screen to show it, so the document keeps it for the person and the build reads it by writing
@@ -1616,12 +1612,10 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     owner: 'document',
     member: 'favourites',
     form: 'name',
-    requirements: [45],
     parts: (value, model) => (value as readonly RecipeFavourites[]).flatMap((one) => one.channels
       .filter((entry) => typeof entry !== 'string' && entry.name !== undefined)
       .map((entry) => ({
         what: `favourite channel ${favouriteChannel(entry)} of ${one.device}'s name`,
-        requirement: 45,
         readBy: favouritesReadBy(model),
       }))),
   },
@@ -1630,13 +1624,12 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'document',
     member: 'language',
-    requirements: [94],
-    parts: (value, model) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', requirement: 94, readBy: languageReadBy(model, value as string) }]),
+    parts: (value, model) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', readBy: languageReadBy(model, value as string) }]),
   },
   {
     // The members the build of the document's model reads are its delays and its repeat count, each read by every build
     // that reads all of those stated; a member that build does not read is named by itself, so a refusal says which.
-    owner: 'device', member: 'timing', requirements: [16, 17],
+    owner: 'device', member: 'timing',
     parts: (value, model) => {
 
       const members = Object.keys(value as object);
@@ -1648,11 +1641,11 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
         .filter((kind) => group.every((one) => timingReadBy(model, one).includes(kind)));
 
       return [
-        ...(delays.length > 0 ? [{ what: 'delays', requirement: 16, readBy: readingAll(delays) }] : []),
-        ...(counts.length > 0 ? [{ what: 'repeat count', requirement: 17, readBy: readingAll(counts) }] : []),
+        ...(delays.length > 0 ? [{ what: 'delays', readBy: readingAll(delays) }] : []),
+        ...(counts.length > 0 ? [{ what: 'repeat count', readBy: readingAll(counts) }] : []),
         ...members
           .filter((one) => !own.includes(one))
-          .map((one) => ({ what: one, requirement: REPEAT_COUNTS.includes(one) ? 17 : 16, readBy: timingReadBy(model, one) })),
+          .map((one) => ({ what: one, readBy: timingReadBy(model, one) })),
       ];
 
     },
@@ -1660,45 +1653,43 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     // Always on is read by the Harmony Touch's build; the catalogue's members by a compiled family's that composes them,
     // `buildsStatedPower`, and by no other.
-    owner: 'device', member: 'power', requirements: [14],
+    owner: 'device', member: 'power',
     parts: (value, model) => {
       const members = Object.keys(value as object);
       const readBy = statedPowerReadBy(model);
       return [
-        ...(members.includes('alwaysOn') ? [{ what: 'power', requirement: 14, readBy: DOCUMENTS }] : []),
-        ...members.filter((one) => one !== 'alwaysOn').map((one) => ({ what: `power ${one}`, requirement: 14, readBy })),
+        ...(members.includes('alwaysOn') ? [{ what: 'power', readBy: DOCUMENTS }] : []),
+        ...members.filter((one) => one !== 'alwaysOn').map((one) => ({ what: `power ${one}`, readBy })),
       ];
     },
   },
   // A person's inputs: read by a compiled family's build that composes them over the catalogue's, `buildsStatedInputs`;
   // every other build, the Harmony Touch's among them, reads the definition's inputs from the catalogue, so it refuses a
   // document stating them rather than build the definition's in their place.
-  { owner: 'device', member: 'inputs', requirements: [15], parts: (_value, model) => [{ what: 'inputs', requirement: 15, readBy: statedInputsReadBy(model) }] },
+  { owner: 'device', member: 'inputs', parts: (_value, model) => [{ what: 'inputs', readBy: statedInputsReadBy(model) }] },
   // A device's states: read by the same compiled builds, since the composer that takes a person's inputs plans the
   // states they set beside them, `inputPlan`, and by the Harmony Touch's, which writes them into the device's record;
   // every other build reads the definition's states, so it refuses a document stating them rather than build the
   // definition's in their place.
-  { owner: 'device', member: 'states', requirements: [15], parts: (_value, model) => [{ what: 'states', requirement: 15, readBy: statedStatesReadBy(model) }] },
+  { owner: 'device', member: 'states', parts: (_value, model) => [{ what: 'states', readBy: statedStatesReadBy(model) }] },
   // A device's input sent every time: read by the build of a model whose family builds it, `buildsAlwaysSentInput`;
   // stated false it is what every build does already, so it waits on nothing.
   {
     owner: 'device',
     member: 'alwaysSendInput',
-    requirements: [95],
     parts: (value, model) => (value === true
-      ? [{ what: 'input sent every time', requirement: 95, readBy: alwaysSentInputReadBy(model) }]
+      ? [{ what: 'input sent every time', readBy: alwaysSentInputReadBy(model) }]
       : []),
   },
-  { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
-  { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
+  { owner: 'device', member: 'channelTuning', parts: entire('channel tuning', DOCUMENTS) },
+  { owner: 'device', member: 'screen', parts: deviceScreen },
   // A device's subscreens: read by the build of a model whose family builds one, `subscreensReadBy`; each
   // subscreen's entries are parts as the device's screen's are.
   {
     owner: 'device',
     member: 'subscreens',
-    requirements: [36, 35],
     parts: (value, model, owner) => [
-      { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      { what: 'subscreens', readBy: subscreensReadBy(model) },
       ...subscreenColourParts(value as readonly RecipeSubscreen<RecipeDeviceScreenItem>[], model),
       ...(value as readonly RecipeSubscreen<RecipeDeviceScreenItem>[]).flatMap((subscreen) =>
         deviceEntryParts(subscreen.screen, model, (owner as { readonly name?: unknown } | undefined)?.name, `subscreen ${subscreen.name}'s item`)),
@@ -1709,46 +1700,45 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
     // value stated, each read by the build of a model whose family builds that value, `sendingReadBy`, so a refusal
     // names the value a family does not build.
-    owner: 'device', member: 'commands', requirements: [19, 89],
+    owner: 'device', member: 'commands',
     parts: (value, model) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
       ...(command.code === undefined ? [] : [
         'learned' in command.code
-          ? { what: `command ${name}'s code held as pulses`, requirement: 19, readBy: learnedReadBy(model), command: name }
-          : { what: `command ${name}'s code`, requirement: 19, command: name },
+          ? { what: `command ${name}'s code held as pulses`, readBy: learnedReadBy(model), command: name }
+          : { what: `command ${name}'s code`, command: name },
       ]),
       ...SENDING_VALUES
         .filter((one) => command.sending?.[one] !== undefined)
-        .map((one) => ({ what: `command ${name}'s ${one}`, requirement: 89, readBy: sendingReadBy(model, one), command: name })),
-      ...(command.removed === true ? [{ what: `command ${name}, taken away`, requirement: 19, command: name }] : []),
+        .map((one) => ({ what: `command ${name}'s ${one}`, readBy: sendingReadBy(model, one), command: name })),
+      ...(command.removed === true ? [{ what: `command ${name}, taken away`, command: name }] : []),
     ]),
   },
-  { owner: 'device', member: 'keys', form: 'double', requirements: [40], parts: doubles() },
+  { owner: 'device', member: 'keys', form: 'double', parts: doubles() },
   // Where a carried definition came from changes no byte a remote receives, so no build has anything to read in it.
   {
     owner: 'device',
     member: 'definition',
     form: 'source',
-    requirements: ['none'],
-    parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', requirement: 'none' }]),
+    inert: true,
+    parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', inert: true }]),
   },
   // Nor the release of the catalogue it was fetched at.
   {
     owner: 'device',
     member: 'definition',
     form: 'release',
-    requirements: ['none'],
-    parts: (value) => ((value as RecipeDefinition).release === undefined ? [] : [{ what: 'definition\'s release', requirement: 'none' }]),
+    inert: true,
+    parts: (value) => ((value as RecipeDefinition).release === undefined ? [] : [{ what: 'definition\'s release', inert: true }]),
   },
   // The library entry a device was copied from changes no byte a remote receives, so no build has anything to read in it.
-  { owner: 'device', member: 'copiedFrom', requirements: ['none'], parts: entire('library entry it was copied from', 'none') },
-  { owner: 'activity', member: 'opensOn', requirements: [91], parts: entire('opening screen', 91, DOCUMENTS) },
+  { owner: 'device', member: 'copiedFrom', inert: true, parts: ignored('library entry it was copied from') },
+  { owner: 'activity', member: 'opensOn', parts: entire('opening screen', DOCUMENTS) },
   // The activity key an activity states, a place or none: read by the build of a model whose family puts an activity on
   // a given key, `activityKeysReadBy`.
   {
     owner: 'activity',
     member: 'activityKey',
-    requirements: [29],
-    parts: (_value, model) => [{ what: 'activity key', requirement: 29, readBy: activityKeysReadBy(model) }],
+    parts: (_value, model) => [{ what: 'activity key', readBy: activityKeysReadBy(model) }],
   },
   // An activity's own icon: read by the build of a model whose family draws it, and by that of a model with no place
   // for one, which draws nothing, `activityIconReadBy`; every other build refuses a document stating it rather than
@@ -1756,63 +1746,60 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'activity',
     member: 'icon',
-    requirements: [27],
-    parts: (_value, model) => [{ what: 'icon', requirement: 27, readBy: activityIconReadBy(model) }],
+    parts: (_value, model) => [{ what: 'icon', readBy: activityIconReadBy(model) }],
   },
-  { owner: 'activity', member: 'favourites', requirements: [45], parts: entire('hold on the favourites', 45, DOCUMENTS) },
-  { owner: 'activity', member: 'powerOrder', requirements: [90], parts: entire('power order', 90, DOCUMENTS) },
-  { owner: 'activity', member: 'start', requirements: [30], parts: extraSteps('at its start') },
-  { owner: 'activity', member: 'end', requirements: [30], parts: extraSteps('at its end') },
+  { owner: 'activity', member: 'favourites', parts: entire('hold on the favourites', DOCUMENTS) },
+  { owner: 'activity', member: 'powerOrder', parts: entire('power order', DOCUMENTS) },
+  { owner: 'activity', member: 'start', parts: extraSteps('at its start') },
+  { owner: 'activity', member: 'end', parts: extraSteps('at its end') },
   // An activity's own sequences and a screen entry naming one: read by the Touch's build, and by a compiled family's
   // where the family builds them, `sequencesReadBy`.
   {
     owner: 'activity',
     member: 'sequences',
-    requirements: [37],
-    parts: (_value, model) => [{ what: 'sequences', requirement: 37, readBy: sequencesReadBy(model) }],
+    parts: (_value, model) => [{ what: 'sequences', readBy: sequencesReadBy(model) }],
   },
   {
-    owner: 'activity', member: 'screen', form: 'label', requirements: [34],
+    owner: 'activity', member: 'screen', form: 'label',
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, requirement: 34, readBy: screenLabelsReadBy(model) }] : [])),
+      ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, readBy: screenLabelsReadBy(model) }] : [])),
   },
   // What an activity's screen entry shows in place of a text, and a circle behind it, decision 53: read by the build of
   // a model whose family draws them, `entryLookReadBy`. A circle stated false asks nothing to be drawn, so every build
   // reads it.
   {
-    owner: 'activity', member: 'screen', form: 'shows', requirements: [34],
-    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model, 34)
+    owner: 'activity', member: 'screen', form: 'shows',
+    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model)
       .filter((one) => !one.what.endsWith('circle')),
   },
   {
-    owner: 'activity', member: 'screen', form: 'circle', requirements: [34],
-    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model, 34)
+    owner: 'activity', member: 'screen', form: 'circle',
+    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model)
       .filter((one) => one.what.endsWith('circle')),
   },
   {
-    owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],
+    owner: 'activity', member: 'screen', form: 'sequence',
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('sequence' in item ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }] : [])),
+      ('sequence' in item ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, readBy: sequencesReadBy(model) }] : [])),
   },
   // An entry of an activity's screen opening a subscreen of the activity, and the subscreens: read by the build of a model
   // whose family builds one, `subscreensReadBy`; each subscreen's entries are parts as the activity's screen's are.
   {
-    owner: 'activity', member: 'screen', form: 'subscreen', requirements: [36],
+    owner: 'activity', member: 'screen', form: 'subscreen',
     parts: (value, model) => subscreenEntryParts((value ?? []) as readonly RecipeScreenItem[], model, 'screen item'),
   },
   {
     owner: 'activity',
     member: 'subscreens',
-    requirements: [36, 34, 37],
     parts: (value, model) => [
-      { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      { what: 'subscreens', readBy: subscreensReadBy(model) },
       ...subscreenColourParts(value as readonly RecipeSubscreen[], model),
       ...(value as readonly RecipeSubscreen[]).flatMap((subscreen) => activityEntryParts(subscreen.screen, model, `subscreen ${subscreen.name}'s item`)),
     ],
   },
-  { owner: 'activity', member: 'keys', form: 'double', requirements: [40], parts: doubles(DOCUMENTS) },
-  { owner: 'activity', member: 'enabled', requirements: [92], parts: entire('switch', 92, EVERY_BUILD) },
-  { owner: 'activity', member: 'attention', requirements: [93], parts: entire('attention mark', 93, EVERY_BUILD) },
+  { owner: 'activity', member: 'keys', form: 'double', parts: doubles(DOCUMENTS) },
+  { owner: 'activity', member: 'enabled', parts: entire('switch', EVERY_BUILD) },
+  { owner: 'activity', member: 'attention', parts: entire('attention mark', EVERY_BUILD) },
 ];
 
 /**
@@ -1848,7 +1835,7 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
       for (const part of field.parts(stated, recipe.model, value)) {
         out.push({
           field: field.member, owner, where: `${whose} ${part.what}`,
-          requirement: part.requirement === 'none' ? undefined : part.requirement, readBy: part.readBy ?? [],
+          ...(part.inert === true ? { inert: true } : {}), readBy: part.readBy ?? [],
           ...(part.command === undefined ? {} : { command: part.command }),
         });
       }
@@ -1861,8 +1848,8 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
 }
 
 /**
- * **The fields of version 2 a recipe states that a build of `kind` does not read yet**, each with the requirement it
- * waits on, so that what a document states is either in what is built or the reason nothing is: never left out, where
+ * **The fields of version 2 a recipe states that a build of `kind` does not read yet**, each with where it is, so
+ * that what a document states is either in what is built or the reason nothing is: never left out, where
  * a configuration built without a person's timing would pass every check and send at the catalogue's pace. Empty for
  * every document of version 1.
  *
@@ -1871,7 +1858,7 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
  */
 export function unbuiltFields(recipe: Recipe, kind?: BuildKind): StatedField[] {
   const reader = kind ?? kindOfModel(recipe.model);
-  return versionTwoFields(recipe).filter((one) => one.requirement !== undefined && (reader === undefined || !one.readBy.includes(reader)));
+  return versionTwoFields(recipe).filter((one) => one.inert !== true && (reader === undefined || !one.readBy.includes(reader)));
 }
 
 /** The kind of the family that builds for a model, or undefined where none serves it. */
@@ -1886,7 +1873,7 @@ function kindOfModel(model: RecipeModel): BuildKind | undefined {
 
 /**
  * **Refuse a build of a recipe that states a field a build of `kind` does not read yet**, as a function not built,
- * `route` naming the build and the field's requirement the refusal: `buildFromRecipe for the device Television's
+ * `route` naming the build and the field the refusal: `buildFromRecipe for the device Television's
  * delays`. Called first by every function that builds from a recipe, the one build, each family's `fromRecipe`, the
  * composers of a setup and the Harmony Touch's builder, each saying which kind of family's build it is, so that no
  * route to a configuration or a set of documents passes one by, and a field the Touch's build reads still stops a
@@ -1894,7 +1881,7 @@ function kindOfModel(model: RecipeModel): BuildKind | undefined {
  */
 export function refuseUnbuiltFields(recipe: Recipe, route: string, kind: BuildKind): void {
   const unbuilt = unbuiltFields(recipe, kind)[0];
-  if (unbuilt !== undefined) notBuilt(`${route} for ${unbuilt.where}`, unbuilt.requirement!);
+  if (unbuilt !== undefined) notBuilt(`${route} for ${unbuilt.where}`);
 }
 
 /** A device key, `RecipeDevice.key`. */
@@ -2434,11 +2421,10 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
  * family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
  * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model cannot do,
- * `not-built` for what its build does not do yet, with the requirement that waits, `requirement`, and `over-limit`
+ * `not-built` for what its build does not do yet, and `over-limit`
  * for what is more than the model takes, such as a sequence too large for its action queue. **The two are kept
  * apart because an application acts on them differently**: what a model cannot do it never offers on that model, and
- * what is not built yet it may offer later, so a family says `not-built` only of what a later build could take, and
- * names the requirement so that nobody has to look the number up.
+ * what is not built yet it may offer later, so a family says `not-built` only of what a later build could take.
  * **A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
  * named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
  * device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
@@ -2469,8 +2455,6 @@ export interface BuildRefusal {
     | 'over-limit'
     | 'names-not-judged'
     | 'unfinished';
-  /** With `not-built`, the requirement the build waits on, by its number; absent with every other code. */
-  readonly requirement?: number;
   readonly severity?: 'note';
   readonly message: string;
 }

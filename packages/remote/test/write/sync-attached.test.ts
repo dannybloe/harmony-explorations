@@ -175,7 +175,7 @@ test('a sync to an attached remote of a model no write path takes a document of 
     }) as SyncRequest;
     await assert.rejects(() => syncDocument(untouched), (error: unknown) => {
       assert.ok(error instanceof NotBuiltError);
-      assert.deepEqual([error.contract, error.requirement], [`syncDocument for an attached ${name}`, 79]);
+      assert.equal(error.contract, `syncDocument for an attached ${name}`);
       return true;
     });
   }

@@ -21,8 +21,8 @@
  * a block of its own, is refused by the reader, naming the converter.
  *
  * **What the family does not read is refused before anything is built**: a field of the recipe's version 2 that the
- * build of the model's kind of family does not read stops the build as a function not built does, with the requirement
- * it waits on, `refuseUnbuiltFields` over `VERSION_TWO`, which says per part which kind of family reads it. Refused
+ * build of the model's kind of family does not read stops the build as a function not built does,
+ * `refuseUnbuiltFields` over `VERSION_TWO`, which says per part which kind of family reads it. Refused
  * rather than left out, since a configuration built without a person's timing or power order is one the remote accepts
  * and that does something else than the document says. Here first, before any source is asked for, and again by every
  * route below it, each family's `fromRecipe`, the composers of a setup and the Harmony Touch's builder, since this
@@ -257,7 +257,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   // A family that builds nothing from a recipe, the Harmony 880 and 885's today: what is missing is the build, R4. The
   // question is the registry's `buildsFromRecipe`, which `capabilitiesOf` asks too, so the answer an application reads
   // beforehand and this refusal are one.
-  if (!buildsFromRecipe(family)) notBuilt(`buildFromRecipe for ${family.name}`, 4);
+  if (!buildsFromRecipe(family)) notBuilt(`buildFromRecipe for ${family.name}`);
   const read = readRecipe(json);
   // A field of version 2 this kind of family's build does not read, before anything is built or any source is asked for.
   refuseUnbuiltFields(read, 'buildFromRecipe', family.kind);
@@ -275,7 +275,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     && (family.recipeKeys === undefined || (family.recipeKeys.owners !== undefined && family.recipeKeys.owners !== one.owner)));
   if (chosen !== undefined) {
     // An activity's key is R31, a device's own R32.
-    notBuilt(`buildFromRecipe for ${chosen.where} on ${family.name}`, chosen.owner === 'device' ? 32 : 31);
+    notBuilt(`buildFromRecipe for ${chosen.where} on ${family.name}`);
   }
   // A device the document carries no definition of is built from the archive, which is then a source the caller must
   // give; without it the catalogue's own refusal would come from deep inside a family, of a class no caller expects.
@@ -338,7 +338,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
   // the record out. Asked after the family's build, so a model the family itself does not
   // build is refused for that first, in the family's words. Which build the remote runs is the write's to check.
-  if ((family.recordReadOn?.[skin] ?? []).length === 0) notBuilt(`our record in a configuration for the ${model.name}`, 3);
+  if ((family.recordReadOn?.[skin] ?? []).length === 0) notBuilt(`our record in a configuration for the ${model.name}`);
   // The record put in after the tree, and read back off the result, so what the build says it wrote is what an
   // application reading the remote will find.
   const carried = withOurRecord(bytes, record);

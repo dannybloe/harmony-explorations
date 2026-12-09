@@ -45,7 +45,6 @@ import assert from 'node:assert/strict';
 
 import { parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
@@ -188,8 +187,6 @@ test('a command inside a subscreen sends the code the document states there, onc
 
     // Exit on the Sound subscreen: the Denon's Back, which the document's definition also names Return.
     assert.deepEqual(names[9], ['Denon Back or Denon Return']);
-
-    proves(36, ['harmony-650'], ['docs/test-notes/harmony-650.md#subscreens-on-the-denons-screen-and-on-tv-kijken-28-november-2026']);
 
   });
 

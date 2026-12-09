@@ -45,7 +45,6 @@ import {
   skipWithoutLab,
 } from '@freeharmony-sdk/lab';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
 import { judge, testDefinitions, type Expectation, type TestDefinition } from '../../src/irsession.ts';
@@ -297,11 +296,6 @@ test('the control: judged against what each file sends, ours holds every verdict
 
 test('the Switch a pass through device in Kodi kijken on the unit: switched on and to its input with no key of its own, Play and Volume Up to the devices of their roles, and off at All Off',
   lab.skipUnless('h650_takeover_document', 'h650_takeover_run'), () => {
-
-    proves(24, ['harmony-650'], [
-      'packages/bench/test/takeover/takeover650.test.ts',
-      'docs/test-notes/harmony-650.md#logitechs-compile-of-the-test-setup-taken-over-built-by-us-and-heard-27-november-2026',
-    ]);
 
     // The document synced: the Switch in Kodi kijken on its input 2 with no role, so no key of the activity is its.
     const document = documentOf('h650_takeover_document') as unknown as {

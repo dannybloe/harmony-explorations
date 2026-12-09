@@ -48,7 +48,6 @@ import { parse, type Container } from '@freeharmony-sdk/config/node';
 import { fourSlotBottomWords, fourSlotOpenedScreens, fourSlotWayBack } from '@freeharmony-sdk/config/build';
 import { modeRecords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
@@ -175,8 +174,6 @@ test('the key under the screen on each subscreen draws the word the run pressed,
       .filter((key) => key.startsWith('< '));
 
     assert.deepEqual(pressed, ['< Denon', '< Inputs', '< Denon', '< TV kijken']);
-
-    proves(36, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-subscreens-way-back-on-the-key-under-the-screen-28-november-2026']);
 
   });
 

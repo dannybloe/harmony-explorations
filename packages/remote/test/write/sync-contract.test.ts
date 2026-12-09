@@ -53,10 +53,9 @@ import {
   type Recipe,
   type RecipeModel,
 } from '@freeharmony-sdk/config/node';
-import { BENCH_MODELS, type BenchModel } from '@freeharmony-sdk/base/requirements';
+import { BENCH_MODELS, type BenchModel } from '@freeharmony-sdk/base/models';
 import { modelForSkin } from '@freeharmony-sdk/base';
 import { readVersion } from '@freeharmony-sdk/usb';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { ReadError, readConfig, type ReadProgress } from '../../src/index.ts';
 import { MAX_WINDOW_RETRIES } from '../../src/read.ts';
 import {
@@ -159,8 +158,6 @@ test('a sync to a pretend Harmony One runs its seven phases in order with progre
 
 test('a device put on the shelf after a sync leaves nothing to write, and what the remote holds reads back as the same document', async () => {
 
-  proves(96, 'every');
-
   // A Harmony One's document holding one device copied from the reference's LG TV, synced to a pretend remote.
   const reference = recipe.open(JSON.parse(readFileSync(new URL('one-test.json', REFERENCES), 'utf8')));
   const lg = reference.devices.find((one) => one.name === 'LG TV')!.id!;
@@ -234,7 +231,7 @@ test('a document of a model whose sync is not built is refused by name to a pret
   // The Harmony 785 is a model the library knows that no write path takes a document of.
   await assert.rejects(() => run(recipe.create({ name: 'Harmony 785' }), pretendRemote({ model: { name: 'Harmony 785' } })), (error: unknown) => {
     assert.ok(error instanceof NotBuiltError);
-    assert.deepEqual([error.contract, error.requirement], ['syncDocument for a pretend Harmony 785', 79]);
+    assert.equal(error.contract, 'syncDocument for a pretend Harmony 785');
     return true;
   });
   // The control: a Harmony 600, whose configuration is written into flash, is synced.
@@ -280,7 +277,6 @@ async function syncKind(model: BenchModel): Promise<SyncKind> {
   } catch (error) {
 
     const refused = error instanceof NotBuiltError
-      && error.requirement === 79
       && error.contract === `syncDocument for a pretend ${model.name}`;
 
     assert.ok(refused, String(error));
@@ -608,7 +604,6 @@ test('a failure asked for in each phase of a Harmony 350\'s sync ends where and 
 // ---------------------------------------------------------------------------------------------------
 
 test('a pretend remote is read through readConfig as a remote on the cable is, with its progress, and a failure asked for stops the read part way after its retries', async () => {
-  proves(80, 'every');
   const document = recipe.create(ONE);
   const remote = pretendRemote({ model: ONE, holds: document, heldSources: SOURCES });
   const built = buildFromRecipe(document, SOURCES);

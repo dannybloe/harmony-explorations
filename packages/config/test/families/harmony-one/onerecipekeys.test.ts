@@ -68,7 +68,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../../src/support/resources.node.ts';
 import {
   activities, beginTakeover, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
@@ -278,8 +277,6 @@ test('three keys chosen, two activity keys and the television\'s volume up in de
   for (const [key, codes] of Object.entries(expected)) assert.ok(codes !== undefined && codes !== before.get(key), `${key} changes`);
   assert.deepEqual(differences(before, after), expected);
   assert.equal(Object.keys(differences(before, after)).length, 3);
-  // A device's own map sending another device's command, as built here and as heard on a unit.
-  proves(32, ['harmony-one'], ['packages/bench/test/harmony-one/one-key-choices-runs.test.ts', 'docs/test-notes/harmony-one.md#four-keys-chosen-in-a-document']);
 });
 
 test('a key chosen to do nothing is swallowed in an activity\'s map and in device mode\'s, and no other key changes', slow(), () => {
@@ -338,7 +335,7 @@ test('a held press answers not built, and a scan no map binds, an unknown device
   // The one build answers the same, not built.
   const heldInfo = withKeys({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } });
   assert.throws(() => buildFromRecipe(heldInfo, { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38);
+    (error: unknown) => error instanceof NotBuiltError);
 });
 
 test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry runs', slow(), () => {
@@ -385,7 +382,7 @@ test('every family that builds no key choice of an owner answers not built for a
     // The Harmony 300 and 350's family builds a device's key and no activity's, whose activity has no map: an
     // activity's key choice is R31, and the one build names the family and the place.
     assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT, account: {} as never }),
-      (error: unknown) => error instanceof NotBuiltError && error.requirement === 31
+      (error: unknown) => error instanceof NotBuiltError
         && error.contract === `buildFromRecipe for the activity ${first.name}'s VolumeUp key on ${chooseByModel(json.model).family.name}`,
       name);
   }
@@ -398,7 +395,7 @@ test('every family that builds no key choice of an owner answers not built for a
   const h350 = readRecipe({ ...recipeJson('h350-test'), activities: (recipeJson('h350-test').activities as Json[]).map((one, k) => (k === 0 ? { ...one, keys: key } : one)) });
   const noScreen = chooseByModel(h350.model);
   assert.throws(() => noScreen.family.kind === 'compiled' && noScreen.family.fromRecipe?.(h350, noScreen.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(h350) as never }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 31 && /^composeNoScreenSetup for the activity /.test(error.contract));
+    (error: unknown) => error instanceof NotBuiltError && /^composeNoScreenSetup for the activity /.test(error.contract));
   // A Harmony Touch's setup file of the earlier form takes its keys from its own block and refuses the recipe's.
   const touch = JSON.parse(readFileSync(new URL('../harmony-touch/touch-test-earlier-form.json', import.meta.url), 'utf8')) as Json;
   (touch.activities as Json[])[0]!.keys = key;
@@ -414,7 +411,7 @@ test('the Harmony 600 family\'s own route takes a recipe stating keys to the sha
   // The family states its keys, so a key choice is no longer refused as a whole, R32: a held press is judged as one, R38,
   // and a word of the Harmony One's that is no key of this family is refused by the family's name.
   assert.throws(route(keyed({ key: 'VolumeUp', press: 'held' })),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
+    (error: unknown) => error instanceof NotBuiltError
       && error.contract === `composeSetupParts for the device ${first.name}'s VolumeUp key, held`);
   assert.throws(route(keyed({ key: 'Activities' })),
     (error: unknown) => error instanceof AssemblyError

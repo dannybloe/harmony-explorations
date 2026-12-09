@@ -73,7 +73,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
   buildFromRecipe,
@@ -120,8 +119,6 @@ function lgOnShelf(): { readonly entry: library.Entry; readonly document: Recipe
 // ---------------------------------------------------------------------------------------------------
 
 test('a device put on the shelf, copied onto a document and put on again is the same entry, equal to its copy', () => {
-
-  proves(96, 'every');
 
   const { entry, document: noted } = lgOnShelf();
 
@@ -216,8 +213,6 @@ test('a device compares equal, behind, changed here, changed on both sides and d
 
 test('which are behind: the document holding the earlier version is listed, the newer one and a deleted entry are not', () => {
 
-  proves(96, 'every');
-
   const { entry } = lgOnShelf();
   const older = library.copyOnto(recipe.create(ONE), entry);
   const changed = recipe.setDeviceCommand(older.document, older.device, 'Ambilight', { code: LEARNED }).document;
@@ -242,8 +237,6 @@ test('which are behind: the document holding the earlier version is listed, the 
 // ---------------------------------------------------------------------------------------------------
 
 test('a foreign device that notes nothing is found on the shelf by its content, and one that differs has its nearest entry', () => {
-
-  proves(96, 'every');
 
   const { entry } = lgOnShelf();
   const shelf = [entry];
@@ -304,8 +297,6 @@ test('a device\'s version is its entry\'s: the same device elsewhere and under a
 // ---------------------------------------------------------------------------------------------------
 
 test('an entry mixing the archive\'s codes, a learned code and a typed one keeps each code\'s origin through a document', () => {
-
-  proves(96, 'every');
 
   const document = oneTest();
   const lg = idOf(document, 'LG TV');
@@ -369,8 +360,6 @@ test('a document builds the same bytes with a note on every device as without on
 });
 
 test('the note is no change of what a remote holds: shelving, renaming an entry or a new note match the same record', () => {
-
-  proves(96, 'every');
 
   // A document with one device copied from the shelf, and the record its build carries, built with nothing to build.
   const { entry } = lgOnShelf();
@@ -594,8 +583,6 @@ function bothOnto(model: Recipe['model']) {
 
 test('two entries of one catalogue device go into one document, each keeping its own definition, and the check passes', () => {
 
-  proves(96, 'every');
-
   const { entry, variant, document, living, bedroom } = bothOnto(ONE);
 
   assert.equal(variant.device.device, entry.device.device, 'one catalogue device');
@@ -787,8 +774,6 @@ const keysOf = (document: Recipe, id: string): string[][] => (deviceOf(document,
 
 test('a device\'s own layout goes on the shelf with it and comes back whole on the same model', () => {
 
-  proves(96, 'every');
-
   const { entry, document, denon } = arrangedDenon();
 
   assert.deepEqual(entry.layouts, {
@@ -964,8 +949,6 @@ test('an entry with no layout behaves as before: no layout kept, the default lai
 
 test('a replacement keeps the keys and screen the document arranged for the device, matched by command name', () => {
 
-  proves(96, 'every');
-
   const { entry: arranged } = arrangedDenon();
 
   // The reference's Denon with an arrangement of its own in this setup: its Info key on Eco and a screen of one entry.
@@ -1119,8 +1102,6 @@ test('a rename keeps the version, so no document is behind it, and a name with n
 // ---------------------------------------------------------------------------------------------------
 
 test('a device replaced by another entry keeps its place, and what the entry cannot serve is said first and kept', () => {
-
-  proves(96, 'every');
 
   // The reference with the LG TV's own Info key on its Netflix and Watch TV putting it on its Smart TV input, two
   // things the Panasonic plasma has not.

@@ -77,7 +77,6 @@ import {
   type ScreenInstruction,
 } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { groupOf, walk, type Step } from '../takeover/takeoverbench.ts';
 import {
@@ -350,8 +349,6 @@ test('the left key below each subscreen draws the word the run pressed, on every
       oneWaysBack(c, modes.extra)[0]!.label,
     ]);
 
-    proves(36, ['harmony-one'], ['docs/test-notes/harmony-one.md#subscreens-and-an-activitys-own-icon-28-november-2026']);
-
   });
 
 test('the control: the commands stated on the other subscreens disagree with every press of a subscreen\'s command',
@@ -393,7 +390,5 @@ test('Muziek\'s own icon is the gamepad\'s: the build holds the pictures of Muzi
     // The control: Muziek drawn by its own type holds pictures the remote was not given, its start up icon among them.
     assert.notDeepEqual(keys(remote), keys(plain));
     assert.ok(!keys(remote).includes(startupIcon(plain, 'Muziek')!), 'the type\'s start up icon is not on the remote');
-
-    proves(27, ['harmony-one'], ['docs/test-notes/harmony-one.md#subscreens-and-an-activitys-own-icon-28-november-2026']);
 
   });

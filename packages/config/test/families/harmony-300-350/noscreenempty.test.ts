@@ -101,7 +101,6 @@ import {
 } from '../../../src/build.ts';
 import { nameNodes, stateRecords, taggedListBytes, trailerChecksum } from '../../../src/internal.ts';
 import { allLists, maps, namer, spelled } from './noscreenparts.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const MOMENT = '2026-11-01T12:00:00';
 const FLASH_BASE = 0x020000;
@@ -224,7 +223,6 @@ function account(bytes: Uint8Array, skin: number, builtAt: string): { disagreeme
 }
 
 test('the empty Harmony 350 and Harmony 300 configurations pass the writer\'s check, from a skin and a moment alone', () => {
-  proves(61, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenemptyunit.test.ts']);
   // 1105 bytes on both models: the entry binding event 0xFF, and eight infrared groups on the Harmony 300 as on the
   // 350, where Logitech's compiles give a 300 four.
   for (const [skin, length, groups] of [[104, 1105, 8], [79, 1105, 8]] as const) {

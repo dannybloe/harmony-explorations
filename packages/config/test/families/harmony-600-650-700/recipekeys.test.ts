@@ -309,7 +309,7 @@ test('a sequence of the activity\'s own on its Info key is the only key that cha
 test('on the Harmony 650 a held press answers not built, a sequence on a key whose pause no instruction carries is refused, and a key no map binds is refused by name', slow(), () => {
   // Not built rather than refused: a held press, R38, is in the contract.
   assert.throws(familyRoute({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
+    (error: unknown) => error instanceof NotBuiltError
       && error.contract === 'composeSetupParts for the activity TV kijken\'s Info key, held');
   assert.throws(familyRoute({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, sequences: MUZIEK_SLEEP }),
     (error: unknown) => error instanceof ComposeError && SLEEP_REFUSED.test(error.message));

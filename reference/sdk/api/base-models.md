@@ -33,3 +33,10 @@ every other skin.
 
 * `SKINS_WITH_A_LONG_PRESS`: documented on [`@freeharmony-sdk/base`](base.md#skins_with_a_long_press).
 * `SKINS_WITHOUT_A_MODEL_RECORD`: documented on [`@freeharmony-sdk/base`](base.md#skins_without_a_model_record).
+
+## The bench models
+
+* `BENCH_MODELS`: documented on [`@freeharmony-sdk/base`](base.md#bench_models).
+* `BenchModel`: documented on [`@freeharmony-sdk/base`](base.md#benchmodel-type).
+* `benchModel`: documented on [`@freeharmony-sdk/base`](base.md#benchmodel).
+* `BenchModelKey`: documented on [`@freeharmony-sdk/base`](base.md#benchmodelkey).

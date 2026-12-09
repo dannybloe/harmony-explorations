@@ -225,7 +225,7 @@ export function composeSetupParts(
       if (at >= 0) unbuiltStep ??= `the activity ${one.name}'s step ${at + 1} at its ${when}`;
     }
   }
-  if (unbuiltStep !== undefined) notBuilt(`composeSetupParts for ${unbuiltStep}`, 30);
+  if (unbuiltStep !== undefined) notBuilt(`composeSetupParts for ${unbuiltStep}`);
   const donorStepping = stepping.find((one) => donorActivities.has(one.name));
   if (donorStepping !== undefined) {
     throw new AssemblyError(`the activity ${donorStepping.name} states steps at its start or end, and it is the donor's `
@@ -238,29 +238,29 @@ export function composeSetupParts(
   for (const wanted of setup.devices) {
     const tuned = Object.entries(wanted.commands ?? {}).find((entry) => entry[1].sending !== undefined);
     if (tuned !== undefined && labelOf(wanted.name) !== undefined) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${tuned[0]}, tuned`, 89);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${tuned[0]}, tuned`);
     }
     // A code held as pulses likewise, since a donor's device keeps the donor's records.
     const held = Object.keys(learnedCodesOf(wanted) ?? {})[0];
     if (held !== undefined && labelOf(wanted.name) !== undefined) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`, 19);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`);
     }
     // And a device's own screen, R35, which is laid out as the device is composed: a donor's keeps the donor's pages.
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`);
     }
     // And a person's power, inputs and states, R14 and R15, and delays and repeat count, R16 and R17, which are composed
     // with the device: a donor's keeps the donor's. So does its input sent every time, R95, which is its states composed
     // otherwise.
     if (labelOf(wanted.name) !== undefined && (wanted.power !== undefined || wanted.inputs !== undefined || wanted.states !== undefined)) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`, wanted.power === undefined ? 15 : 14);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`);
     }
     if (labelOf(wanted.name) !== undefined && wanted.alwaysSendInput === true) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s input sent every time`, 95);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s input sent every time`);
     }
     if (labelOf(wanted.name) !== undefined && wanted.timing !== undefined) {
       const counts = Object.keys(wanted.timing).every((one) => one === 'pressMinRepeats' || one === 'minRepeats');
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s delays or repeat count`, counts ? 17 : 16);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s delays or repeat count`);
     }
   }
 
@@ -524,10 +524,9 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
   // A device stated as having none asks for nothing, so a document that keeps it builds here as one without it.
   return (setup.favourites ?? []).filter((one) => one.channels.length > 0).map((one): BuildRefusal => ({
     owner: { favourites: one.device },
-    // Not built, and not something the model lacks: these remotes have favourite channels, and the requirement says
-    // where the build of them stands, so an application can tell a person "not yet" and not "never".
+    // Not built, and not something the model lacks: these remotes have favourite channels, so an application can tell a
+    // person "not yet" and not "never".
     code: 'not-built',
-    requirement: 45,
     message: `favourite channels are not built for a ${setup.model.name} yet, and the document states some for ${one.device}`,
   }));
 }
@@ -1409,18 +1408,18 @@ function checkStatedKeys(
   if (builder === undefined) {
     // Not built rather than refused: the family builds no key choice yet, R31 for an activity's key and R32 for a device's.
     const first = chosen[0] as StatedKey;
-    notBuilt(`composeSetupParts for ${first.where} on ${family.name}`, first.owner === 'device' ? 32 : 31);
+    notBuilt(`composeSetupParts for ${first.where} on ${family.name}`);
   }
   for (const one of chosen) {
     const { key, where } = one;
     // A held press and a double press alike: built as a short press, either would give a key that does something
     // else than the recipe says.
     // `where` names the press already, `, held` or `, double`.
-    if (key.press === 'held') notBuilt(`composeSetupParts for ${where}`, 38);
-    if (key.press === 'double') notBuilt(`composeSetupParts for ${where}`, 40);
+    if (key.press === 'held') notBuilt(`composeSetupParts for ${where}`);
+    if (key.press === 'double') notBuilt(`composeSetupParts for ${where}`);
     if ('sequence' in key.action) {
       const { sequence } = key.action;
-      if (!buildsSequences(family)) notBuilt(`composeSetupParts for ${where}, running the sequence ${sequence}`, 37);
+      if (!buildsSequences(family)) notBuilt(`composeSetupParts for ${where}, running the sequence ${sequence}`);
       if (one.owner === 'device') throw new AssemblyError(`${where} runs the sequence ${sequence}, and a device has no sequences`);
       const activity = setup.activities.find((each) => each.name === one.name);
       if (activity === undefined || sequenceNamed(activity, sequence) === undefined) {

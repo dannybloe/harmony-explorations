@@ -99,7 +99,7 @@ test('the table is the value Logitech\'s Settings states, each the row\'s own de
 test('every row of Logitech\'s Settings is a row of the table, a row not built yet, or one nothing on the remote reads', lab.skipUnless(EARLIEST), () => {
   const names = settingsRows(EARLIEST).map((one) => one.Name);
   const table = TOUCH_SETTINGS.rows.map((one) => one.name);
-  const notBuilt = Object.keys(TOUCH_SETTINGS.notBuilt);
+  const notBuilt = TOUCH_SETTINGS.notBuilt;
   const readByNothing = ['IsWiFiEnabled', 'TimeZoneFlag'];
   assert.equal(names.length, 11);
   for (const name of names) {
@@ -117,8 +117,8 @@ test('the table is the seven rows a Settings of ours writes from a document, in 
     assert.equal(settingText(row.name, row.default), asText(row.default), row.name);
     assert.equal(TOUCH_SETTINGS.refusedValue(row.name, row.default), undefined, row.name);
   }
-  // The rows the firmware knows that no document states yet, each with the requirement it waits on.
-  assert.deepEqual(TOUCH_SETTINGS.notBuilt, { HapticFlag: 47, HapticEffect: 47, ActivityPressDuration: 47, BackgroundImage: 42, UserImages: 42 });
+  // The rows the firmware knows that no document states yet.
+  assert.deepEqual(TOUCH_SETTINGS.notBuilt, ['HapticFlag', 'HapticEffect', 'ActivityPressDuration', 'BackgroundImage', 'UserImages']);
 });
 
 test('the control: the table differs from the firmware\'s own defaults on exactly the clock and the lock screen', () => {

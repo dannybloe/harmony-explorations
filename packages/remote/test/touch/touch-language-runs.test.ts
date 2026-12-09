@@ -85,7 +85,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { archiveAt, buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   checkAnswers,
   keptWrite,
@@ -270,11 +269,6 @@ BUILDS, () => {
 
 test('the Context answered states nl-NL where the record\'s states en-US, and the two differ in the language alone',
   lab.skipUnless(KEPT, RECORD), () => {
-
-    proves(94, ['harmony-touch'], [
-      'packages/remote/test/touch/touch-language-runs.test.ts',
-      'docs/test-notes/harmony-touch.md#the-screens-in-dutch-4-december-2026',
-    ]);
 
     const sent = contextOf(setOf(KEPT));
     const held = recordContext().resource as Record<string, unknown>;

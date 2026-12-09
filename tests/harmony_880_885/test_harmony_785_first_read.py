@@ -86,7 +86,6 @@ import re
 import unittest
 
 import lab
-from proves import proves
 
 FLASH = ('h785_a_flash', 'h785_a_flash_2')
 FLASH_END = 0x1FE000
@@ -142,7 +141,6 @@ class TheWholeFlash(unittest.TestCase):
         self.flash = lab.load('h785_a_flash')
 
     def test_the_two_reads_are_identical_and_end_at_the_device_window(self):
-        proves(58, ['harmony-785'], ['docs/test-notes/harmony-785.md#the-first-unit-h785_a'])
         second = lab.load('h785_a_flash_2')
         self.assertEqual(len(self.flash), FLASH_END)
         self.assertEqual(hashlib.sha256(self.flash).digest(), hashlib.sha256(second).digest())
@@ -172,7 +170,6 @@ class TheWholeFlash(unittest.TestCase):
         self.assertEqual(self.flash[0:0x10000].count(text), 1)
 
     def test_the_configuration_region_holds_the_configuration_read(self):
-        proves(1, ['harmony-785'], ['docs/test-notes/harmony-785.md#the-first-unit-h785_a'])
         lab.require('h785_a_config')
         config = lab.load('h785_a_config')
         self.assertEqual(len(config), 425953)
@@ -216,7 +213,6 @@ class UnitB(unittest.TestCase):
         self.flash = lab.load('h785_b_flash')
 
     def test_the_two_reads_are_identical(self):
-        proves(58, ['harmony-785'], ['docs/test-notes/harmony-785.md#the-second-unit-h785_b'])
         second = lab.load('h785_b_flash_2')
         self.assertEqual(len(self.flash), FLASH_END)
         self.assertEqual(hashlib.sha256(self.flash).digest(), hashlib.sha256(second).digest())
@@ -247,7 +243,6 @@ class UnitB(unittest.TestCase):
         self.assertEqual(sum(1 for i in range(0x10000) if a[i] != self.flash[i]), 20884)
 
     def test_the_configuration_region_holds_the_configuration_read(self):
-        proves(1, ['harmony-785'], ['docs/test-notes/harmony-785.md#the-second-unit-h785_b'])
         lab.require('h785_b_config')
         config = lab.load('h785_b_config')
         self.assertEqual(len(config), 518269)
@@ -263,7 +258,6 @@ class UnitB(unittest.TestCase):
         self.assertEqual(a[LOG:LOG + 8], entry)
 
     def test_base_slots_1_and_2_state_what_unit_as_do(self):
-        proves(1, ['harmony-785'], ['docs/test-notes/harmony-785.md#the-second-unit-h785_b'])
         lab.require('h785_b_config')
         config = lab.load('h785_b_config')
         def slot(n):

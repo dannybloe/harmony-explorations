@@ -203,7 +203,7 @@ def lines_naming_a_todo(text):
 class CodeAndTestsNameNoTodo(unittest.TestCase):
     """Decision 33: code and tests never name a todo, since a todo is renumbered, archived and removed and a comment
     that cites one breaks then. A comment says what the code does and why in its own words, and points, where the
-    evidence is outside the code, at `reference/`, a decision or a requirement of `docs/remote-requirements.md`.
+    evidence is outside the code, at `reference/` or a decision.
 
     Written once the sweep had taken out what was there: 2067 lines in 697 files named a todo when it was counted,
     and three remained, each in `NAMES_A_TODO_WITH_A_REASON` with its reason, until the document checks that held them
@@ -426,8 +426,8 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, the first Harmony
         # 880's reads and its keys. 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py`
-        # went with the document checks they held.
-        self.assertEqual(len(files), 118, 'the Python test files')
+        # went with the document checks they held. 117 once `tests/project/test_proves.py` went with the helper it tested.
+        self.assertEqual(len(files), 117, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -502,7 +502,8 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one. 118 with
         # `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, which carry one each.
         # 116 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went, which carried one each.
-        self.assertEqual(with_block, 116,
+        # 115 once `tests/project/test_proves.py` went, which carried one.
+        self.assertEqual(with_block, 115,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -1040,8 +1041,9 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`.
-        # 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went.
-        self.assertEqual(len(scanned), 118, 'Python test files, which moves when one is added')
+        # 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went. 117 once
+        # `tests/project/test_proves.py` went.
+        self.assertEqual(len(scanned), 117, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):

@@ -9,10 +9,10 @@
  * which a document states by the name the family gives it, `Recipe.settings`. So a family names **every row its build
  * writes**, with the kind of value it takes, the value the build writes when the document states none, and **how an
  * interface shows it**, a label, the unit its value counts in and what is not known of it, `SettingShown`; the **rows
- * the remote has that its build does not write yet**, each with the requirement it waits on, so a document naming one
+ * the remote has that its build does not write yet**, so a document naming one
  * is told "not built" rather than "no such setting"; **its own judgement of a value**, the one its build refuses with,
  * so the change, the check and the build never disagree about a value; where a row is written for some of its values
- * and not yet for others, **the requirement such a value waits on**, so that value is not built rather than refused;
+ * and not yet for others, **which values those are**, so that value is not built rather than refused;
  * and where the family's builders read a setting among their own choices, **which of those choices the settings set**,
  * so a document never states one there. Any other name is a setting the model does not have.
  *
@@ -103,10 +103,10 @@ export interface FamilySettings {
   /** Every setting the build writes, in the order it writes them, each with how an interface shows it. */
   readonly rows: readonly FamilySetting[];
   /**
-   * The settings the remote has and the build does not write yet, by name, each with the requirement it waits on: a
-   * document stating one is not built, where a name in neither list is a setting the model does not have.
+   * The settings the remote has and the build does not write yet, by name: a document stating one is not built, where a
+   * name in neither list is a setting the model does not have.
    */
-  readonly notBuilt: Readonly<Record<string, number>>;
+  readonly notBuilt: readonly string[];
   /**
    * **The settings that take a colour**, `#rrggbb`, each by name with its label, `FamilyColour`: each written only
    * where the document states it, with no default, since unstated the build draws what it draws on its own, a Harmony
@@ -128,11 +128,11 @@ export interface FamilySettings {
    */
   refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
   /**
-   * The requirement a value of the row `name` waits on where the build writes the row but not yet that value, such as
-   * a Remote Assistant switched on where every build leaves the Assistant out; undefined where the build writes the
-   * value. Asked only of a value `refusedValue` takes. Absent where every value a row takes is built.
+   * Whether the build writes the row `name` but not yet this value of it, such as a Remote Assistant switched on where
+   * every build leaves the Assistant out; false where the build writes the value. Asked only of a value
+   * `refusedValue` takes. Absent where every value a row takes is built.
    */
-  unbuiltValue?(name: string, value: RecipeSetting): number | undefined;
+  unbuiltValue?(name: string, value: RecipeSetting): boolean;
   /**
    * **The members of the family's own choices that its settings set**, by name, where its builders read a setting among
    * their choices: a document states the setting in `settings` and never these in `choices`, so `unstatedChoices` asks
@@ -165,14 +165,14 @@ export function yesOrNoRefusal(name: string, value: RecipeSetting): string | und
  * **What a family says of one setting a document states**, the one judgement the toolkit's `setSetting` and `check`
  * and every build that reads settings take, so none of them passes what another refuses: nothing where the build writes
  * the row and takes the value; `invalid` for a value the build refuses, in the build's own words, `refusedValue`; not
- * built, with the requirement and what waits, for a row the remote has and the build does not write yet, or for a value
+ * built, with what waits, for a row the remote has and the build does not write yet, or for a value
  * of a row the build writes that it does not write yet, `unbuiltValue`; and not on this model for any other name,
  * naming the ones a document states. `stated` is every setting the document states with this one, which a colour and
  * a limit are judged with; the setting alone where not given.
  */
 export type SettingVerdict =
   | { readonly reason: 'invalid' | 'not-on-this-model'; readonly message: string }
-  | { readonly requirement: number; readonly what: string };
+  | { readonly notBuilt: true; readonly what: string };
 
 export function settingVerdict(
   family: FamilySettings,
@@ -192,11 +192,10 @@ export function settingVerdict(
     }
 
     // A value of a row the build writes, which it does not write yet: said with the value, since the row itself is.
-    const waits = family.unbuiltValue?.(name, value);
-    if (waits === undefined) return undefined;
+    if (family.unbuiltValue?.(name, value) !== true) return undefined;
 
     return {
-      requirement: waits,
+      notBuilt: true,
       what: `setting ${name} at ${JSON.stringify(value)}`,
     };
   }
@@ -210,10 +209,9 @@ export function settingVerdict(
     return why === undefined ? undefined : { reason: 'invalid', message: why };
   }
 
-  // Own names only, so a name such as `constructor` is no setting the table inherits.
-  if (Object.hasOwn(family.notBuilt, name)) {
+  if (family.notBuilt.includes(name)) {
     return {
-      requirement: family.notBuilt[name]!,
+      notBuilt: true,
       what: `setting ${name}`,
     };
   }
@@ -270,11 +268,11 @@ export function statedSettings(
     );
     if (verdict === undefined) continue;
 
-    if (!('requirement' in verdict)) throw new ComposeError(verdict.message);
+    if (!('notBuilt' in verdict)) throw new ComposeError(verdict.message);
 
     // A value of a row the route builds whole is passed; a row the build does not write at all never is.
     const ofValue = family.rows.some((one) => one.name === name);
-    if (!(everyValue && ofValue)) notBuilt(`${route} for the ${model}'s ${verdict.what}`, verdict.requirement);
+    if (!(everyValue && ofValue)) notBuilt(`${route} for the ${model}'s ${verdict.what}`);
   }
 
   const out: Record<string, boolean | number> = {};

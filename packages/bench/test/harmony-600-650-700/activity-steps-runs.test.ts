@@ -67,7 +67,6 @@ import assert from 'node:assert/strict';
 
 import { parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Run } from '../../src/irsession.ts';
 import type { Step } from '../takeover/takeoverbench.ts';
@@ -173,12 +172,6 @@ for (const way of ['sequence', 'pauseFirst'] as const) {
 
 test('a step running a sequence at a start and at an end, and a pause and a command at a start and a command at an end, each heard once where the build puts it, the pauses kept',
   skips('sequence', 'pauseFirst', 'combined', 'repeatCount'), () => {
-
-    proves(30, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts',
-      'docs/test-notes/harmony-650.md#an-activitys-start-and-end-running-a-sequence-30-november-2026',
-      'docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026',
-    ]);
 
     // The sequences: Watch TV is the step after the preamble in the second run and the one after All Off in the first.
     const sequenceKpnPower: number[] = [];

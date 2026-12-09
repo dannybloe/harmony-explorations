@@ -23,7 +23,6 @@ import { HARMONY_TOUCH_FAMILY } from '../../src/families/harmony-touch/family.ts
 import { buildEmptyFourSlotConfiguration, buildEmptyNoScreenConfiguration, buildEmptyOneConfiguration, fourSlotChoices } from '../../src/build.ts';
 import { OUR_FOUR_SLOT_CHOICES } from '../../src/families/harmony-600-650-700/choices.ts';
 import { ONE_CHOICES } from '../../src/families/harmony-one/choices.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { CONFIG_REGION_BASE, WRITABLE_CEILING } from '@freeharmony-sdk/usb/rails';
 
 const BUILT_AT = '2026-11-09T12:00:00';
@@ -42,7 +41,6 @@ function bytesOf(json: unknown): Uint8Array {
 }
 
 test('an empty recipe gives each compiled family\'s own empty configuration, byte for byte', () => {
-  proves(61, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   assert.deepEqual(bytesOf(empty('Harmony One', 54)), buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT }).bytes, 'Harmony One');
   // A build from nothing takes our look, `OUR_FOUR_SLOT_CHOICES`, on the three models of the family.
   for (const [name, skin] of [['Harmony 650', 72], ['Harmony 600', 71], ['Harmony 700', 66]] as const) {
@@ -64,7 +62,6 @@ test('the control: the stamp and a choice in the recipe reach the bytes', () => 
 });
 
 test('what an application is refused, each naming what is wrong', () => {
-  proves(7, ['harmony-one', 'harmony-350']);
   const refused = (json: unknown, sources: Parameters<typeof buildFromRecipe>[1], message: RegExp): void => {
     assert.throws(() => buildFromRecipe(json, sources), (error: unknown) => error instanceof Error && message.test(error.message));
   };
@@ -161,7 +158,6 @@ test('a build states the skin the remote reports, either printing of the documen
 });
 
 test('a recipe\'s choices reach the Harmony One, and a reference recipe can say it states them all', () => {
-  proves(4, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   // Every choice and every setting stated at its default builds as none stated; one changed changes the bytes. The
   // One's screen light, Assistant at start, tour, screen sounds, screen sensitivity and clock's hours are settings, named as the settings name them, so the choices that
   // carry them in the family's builders are no choices of a document's.
@@ -307,7 +303,7 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
   // The control: a document that is not one, and a function not built, are the two other answers and no refusal of a
   // build, so an application tells the three apart by class.
   assert.throws(() => buildFromRecipe({ devices: [], activities: [] }, { builtAt: BUILT_AT }), (error: unknown) => error instanceof RecipeError && !(error instanceof ComposeError));
-  assert.ok(!(new NotBuiltError('recipe.setLook', 42) instanceof ComposeError));
+  assert.ok(!(new NotBuiltError('recipe.setLook') instanceof ComposeError));
 });
 
 test('a name too wide for its place is drawn cut short with two dots and reported where, the document keeping the whole name, on the Harmony 650 and the Harmony One', () => {
@@ -407,11 +403,11 @@ test('what is missing answers in one of two classes on every model: a build not 
   // not built on the Harmony 300 and 350, whose activity has no map, R31, where a device's key is; and a held press is
   // built on no compiled family, R38, the Harmony 650 standing for the families that do build a chosen key.
   assert.throws(() => buildFromRecipe(empty('Harmony 885', 17), { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 4 && error.contract === 'buildFromRecipe for the Harmony 880 and 885');
-  for (const [name, owner, press, requirement] of [['h650-test', 'devices', 'held', 38], ['h350-test', 'activities', 'short', 31]] as const) {
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'buildFromRecipe for the Harmony 880 and 885');
+  for (const [name, owner, press] of [['h650-test', 'devices', 'held'], ['h350-test', 'activities', 'short']] as const) {
     const keyed = JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<typeof owner, { keys?: unknown }[]>;
     keyed[owner][0]!.keys = [{ key: 'VolumeUp', press, action: { nothing: true } }];
-    assert.throws(() => buildFromRecipe(keyed, { builtAt: BUILT_AT }), (error: unknown) => error instanceof NotBuiltError && error.requirement === requirement, name);
+    assert.throws(() => buildFromRecipe(keyed, { builtAt: BUILT_AT }), (error: unknown) => error instanceof NotBuiltError, name);
   }
   // A missing source: a device that carries no definition, built with no archive, on a model of every kind. The class
   // is the one "no account was given" answers with, and the message names the device and what to give.

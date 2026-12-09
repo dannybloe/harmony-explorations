@@ -184,7 +184,7 @@ test('a place past the three keys is not on the model and one that is no whole n
   // The Harmony 785, whose keys are not read: not built, naming the requirement.
   const h785 = recipe.open({ ...JSON.parse(JSON.stringify(document)), model: { name: 'Harmony 785' } });
   assert.throws(() => recipe.setActivity(h785, muziek, { activityKey: 0 }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 29 && /Harmony 785/.test(error.contract));
+    (error: unknown) => error instanceof NotBuiltError && /Harmony 785/.test(error.contract));
 
   // The 600, 665 and 700 take it, one family building all four.
   for (const file of ['h600-five.json', 'h665-test.json', 'h700-test-bright.json']) {

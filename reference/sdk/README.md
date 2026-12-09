@@ -34,11 +34,9 @@ hands it to a build or a sync. It never needs to know how a remote's files are l
 ## Which models
 
 The models are those on [the remotes pages](../remotes/README.md), and how far each is served differs per model and
-per ability. That is written down requirement by requirement in
-[the list of requirements and their status per remote](../../docs/remote-requirements.md), and an application asks
-the same at run time with [`capabilitiesOf`](api/config.md#capabilitiesof), which answers for each model the list
-keeps whether an ability is there, still open, not possible on that model, or not known. An application offers an
-ability where it is there.
+per ability. An application asks at run time with [`capabilitiesOf`](api/config.md#capabilitiesof), which answers for
+each model whether its documents build, what the model has, and for each step of its firmware whether it is offered,
+with the function that does it or the reason none does. An application offers an ability where it is offered.
 
 ## Licence, version and how to get it
 

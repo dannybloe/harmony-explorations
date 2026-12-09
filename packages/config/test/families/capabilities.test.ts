@@ -1,6 +1,5 @@
 /**
- * `capabilitiesOf`, the one answer an application gets per bench model: its properties and the status of every
- * requirement, decision 33.
+ * `capabilitiesOf`, the one answer an application gets per bench model: its properties and whether its documents build.
  *
  * The properties are asserted whole and exactly for all fourteen models, so a value that changes, appears or disappears is
  * a line in this file's diff and gets asked whether it belongs. Each comes from the model table, the model's family, or
@@ -12,17 +11,13 @@
  * the models it is true for are a literal below, so a family that gains or loses its build is a line in this diff.
  *
  * **What an application can do with a model's firmware**, `firmwareSteps`, five steps for each release model: saving
- * it as a file, installing, repairing, resetting and its state. Four are requirements, and a step that is one carries
- * that requirement's status and, while it is not met, its sentence, read from the requirement data and never copied;
- * a step is offered where its requirement is met and a function does it. The table below writes per model the function
- * each step names and whether it is offered, as the claim, and takes the statuses from the data. The claims beyond the
- * table: every release model answers all five in order and no other model any; the Harmony Touch saves no firmware and
- * repairs nothing, each with its reason; the Harmony 300 and 350 neither install nor repair. **The control** shows both
- * halves of an offer are needed, the Touch's repair met and not offered and the 300's reset named and not offered, and
- * that the check of a status fails on a step carrying another; run once more by a string replacement in the source,
- * an offer taken on the met alone, which failed four of these tests, and reversed the same way. That the functions
- * named are functions on the entries named is `packages/remote/test/package/firmware-steps.test.ts`, since the codec
- * does not depend on the packages they are in.
+ * it as a file, installing, repairing, resetting and its state. A step is offered exactly where a function does it on
+ * the model, and where none does it carries the family's sentence saying why. The table below writes per model the
+ * function each step names, whether it is offered and its sentence, as the claim. The claims beyond the table: every
+ * release model answers all five in order and no other model any; the Harmony Touch saves no firmware and repairs
+ * nothing, each with its reason; the Harmony 300 and 350 neither install nor repair. That the functions named are
+ * functions on the entries named is `packages/remote/test/package/firmware-steps.test.ts`, since the codec does not
+ * depend on the packages they are in.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,11 +25,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   BENCH_MODELS,
-  REQUIREMENTS,
-  requirementState,
   type BenchModel,
   type BenchModelKey,
-} from '@freeharmony-sdk/base/requirements';
+} from '@freeharmony-sdk/base/models';
 import { buildFromRecipe, NotBuiltError, recipe, type BuildSources, type Recipe } from '../../src/node.ts';
 import { ArchiveError } from '../../src/catalogue/archive.ts';
 import { capabilitiesOf, type FirmwareStepName, type ModelProperties } from '../../src/families/capabilities.ts';
@@ -66,8 +59,9 @@ const NO_SCREEN_VALUES = { copies: COUNT, heldDelayMs: TIME, heldPaceMs: TIME };
 const TOUCH_VALUES = { holdMs: { least: 0 } };
 
 /**
- * The device keys of a model that has none, R39 impossible: an empty list, so "none" is an answer in the same field
- * the Harmony 300 and 350 answer in. The 785, the Elite and the Hub, whose R39 is not known, leave the field out.
+ * The device keys of a model that has none, as its bench model states it: an empty list, so "none" is an answer in the
+ * same field the Harmony 300 and 350 answer in. The 785, the Elite and the Hub, whose keys are not read for it, leave the
+ * field out.
  */
 const NONE: NonNullable<ModelProperties['deviceKeys']> = [];
 
@@ -145,45 +139,40 @@ const FIRMWARE_FUNCTIONS: Readonly<Record<string, string>> = {
   firmwareStateOfIdentity: '@freeharmony-sdk/usb',
 };
 
-/** The requirement each firmware step is: the state, the install, the repair and the reset; saving the firmware none. */
-const FIRMWARE_REQUIREMENTS: Readonly<Record<FirmwareStepName, number | undefined>> = {
-  save: undefined,
-  install: 70,
-  repair: 71,
-  reset: 97,
-  state: 69,
-};
-
-/** The Harmony Touch's own reasons, for the two steps whose why is not a requirement's. */
+/** The Harmony Touch's own reasons, one for each step no function does. */
 const TOUCH_SAVE_WHY = 'No name of the Touch\'s native program serves its firmware: /fw/otaupdate takes a package and has '
   + 'no length slot, and no name reaches a flash partition, so Logitech\'s signed package for the version the remote '
   + 'reports stands for it.';
 const TOUCH_REPAIR_WHY = 'The Touch keeps no copy of firmware for a repair mode to put back; its recovery requests, the '
   + 'abort of a sync, the delete of its stored documents and the restart, are behind a rail of their own, and no '
   + 'function an application calls sends them.';
+const TOUCH_INSTALL_WHY = 'The Touch checks Logitech\'s signature itself before installing, but what it does with a write '
+  + 'of /fw/otaupdate is not read, so no function an application calls installs its firmware.';
+const TOUCH_RESET_WHY = 'No function an application calls resets a Touch: a sync of the empty document puts its Settings '
+  + 'back to Logitech\'s defaults, but its firmware is not put back, and only its own factory reset clears its '
+  + 'provisioning.';
+
+/** The Harmony 300's and 350's reasons, for the install and the repair, which no function does. */
+const FILE_FAMILY_INSTALL_WHY = 'The install route is read: the image written as the file /fw/normalmode and a flush, '
+  + 'which stores the install request, and safe mode installs it; nothing of the FHSDK writes that file.';
+const FILE_FAMILY_REPAIR_WHY = 'Safe mode is read, keeping the configuration file readable and writable, but no '
+  + 'function an application calls recovers a stuck remote through it, nor can a staged copy be read off it.';
 
 /**
- * A model's five firmware steps as expected: per step the function named, or none, whether it is offered, written
- * here as the claim, and the reason a step gives where it is not offered and its requirement is met all the same or it
- * is none. The status and a not met requirement's why are the requirement data's, read here as the answer reads them,
- * so this table holds the functions and the offers and the data stays the one place a status lives.
+ * A model's five firmware steps as expected: per step the function named, or none, whether it is offered, and the
+ * reason a step gives where it is not offered, all written here as the claim.
  */
 function firmwareSteps(
-  model: BenchModelKey,
   steps: readonly (readonly [FirmwareStepName, string | undefined, boolean, string?])[],
 ): NonNullable<ModelProperties['firmwareSteps']> {
 
   return steps.map((one) => {
 
-    const [step, name, offered, own] = one;
-    const number = FIRMWARE_REQUIREMENTS[step];
-    const state = number === undefined ? undefined : requirementState(model, number);
-    const why = offered ? undefined : state === undefined || state.status === 'met' ? own : state.why;
+    const [step, name, offered, why] = one;
 
     return {
       step,
       ...(name === undefined ? {} : { function: { name, entry: FIRMWARE_FUNCTIONS[name]! } }),
-      ...(number === undefined ? {} : { requirement: number, status: state!.status }),
       offered,
       ...(why === undefined ? {} : { why }),
     };
@@ -193,54 +182,50 @@ function firmwareSteps(
 }
 
 /** The five steps of the Harmony One, 600, 650, 665 and 700, every one offered. */
-function everyFirmwareStep(model: BenchModelKey): NonNullable<ModelProperties['firmwareSteps']> {
-  return firmwareSteps(model, [
+const EVERY_FIRMWARE_STEP = firmwareSteps([
     ['save', 'readFirmware', true],
     ['install', 'installFirmware', true],
     ['repair', 'repairRemote', true],
     ['reset', 'resetRemote', true],
     ['state', 'firmwareState', true],
-  ]);
-}
+]);
 
-/** The Harmony 300's and 350's: the firmware saved as a file, the reset named and not offered, the rest not offered. */
-function fileFamilyFirmwareSteps(model: BenchModelKey): NonNullable<ModelProperties['firmwareSteps']> {
-  return firmwareSteps(model, [
-    ['save', 'readFileFamilyFirmware', true],
-    ['install', undefined, false],
-    ['repair', undefined, false],
-    ['reset', 'resetRemote', false],
-    ['state', 'firmwareStateOfProduct', false],
-  ]);
-}
+/** The Harmony 300's and 350's: the firmware saved as a file, the reset and the state offered, the rest not. */
+const FILE_FAMILY_FIRMWARE_STEPS = firmwareSteps([
+  ['save', 'readFileFamilyFirmware', true],
+  ['install', undefined, false, FILE_FAMILY_INSTALL_WHY],
+  ['repair', undefined, false, FILE_FAMILY_REPAIR_WHY],
+  ['reset', 'resetRemote', true],
+  ['state', 'firmwareStateOfProduct', true],
+]);
 
 /** Every bench model's properties, exactly. */
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
     architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
     screen: { width: 176, height: 220 }, touch: true, longPress: false, deviceKeys: NONE, languages: ['en'], commandTuning: EVERY_VALUE,
-    repairMode: ONE_SAFE_MODE, firmwareSteps: everyFirmwareStep('harmony-one'), references: [ONE_SAFE_MODE_PAGE],
+    repairMode: ONE_SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [ONE_SAFE_MODE_PAGE],
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
-    repairMode: SAFE_MODE, firmwareSteps: everyFirmwareStep('harmony-600'), references: [SAFE_MODE_PAGE],
+    repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
-    repairMode: SAFE_MODE, firmwareSteps: everyFirmwareStep('harmony-650'), references: [SAFE_MODE_PAGE],
+    repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
   'harmony-665': {
     architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
-    repairMode: SAFE_MODE, firmwareSteps: everyFirmwareStep('harmony-665'), references: [SAFE_MODE_PAGE],
+    repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   'harmony-700': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, deviceKeys: NONE, activityKeys: ACTIVITY_KEYS, languages: ['en'], commandTuning: EVERY_VALUE,
-    repairMode: SAFE_MODE, firmwareSteps: everyFirmwareStep('harmony-700'), references: [SAFE_MODE_PAGE],
+    repairMode: SAFE_MODE, firmwareSteps: EVERY_FIRMWARE_STEP, references: [SAFE_MODE_PAGE],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
   'harmony-525': {
@@ -265,13 +250,13 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-300': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: false, activitiesAtMost: 1, activityKeys: ['Watch TV'],
     deviceKeys: deviceKeysNamed(['Tv', 'CableSat', 'Dvd', 'VcrAux']),
-    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE, firmwareSteps: fileFamilyFirmwareSteps('harmony-300'),
+    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE, firmwareSteps: FILE_FAMILY_FIRMWARE_STEPS,
     references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-300/display.md'],
   },
   'harmony-350': {
     family: NO_SCREEN, panel: 'none', touch: false, longPress: true, activitiesAtMost: 1, activityKeys: ['Watch TV'],
     deviceKeys: deviceKeysNamed(['TvMedia', 'CablePc', 'AvrGame', 'DvdMusic']),
-    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE, firmwareSteps: fileFamilyFirmwareSteps('harmony-350'),
+    commandTuning: NO_SCREEN_VALUES, repairMode: NO_SCREEN_SAFE_MODE, firmwareSteps: FILE_FAMILY_FIRMWARE_STEPS,
     references: [...NO_SCREEN_PAGES, 'reference/remotes/harmony-350/display.md'],
   },
   'harmony-touch': {
@@ -280,11 +265,11 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
     // The firmware's languages in Latin letters, English first, Russian not among them: `touch-language.test.ts`.
     languages: ['en', 'da', 'de', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sv'],
     commandTuning: TOUCH_VALUES,
-    firmwareSteps: firmwareSteps('harmony-touch', [
+    firmwareSteps: firmwareSteps([
       ['save', undefined, false, TOUCH_SAVE_WHY],
-      ['install', undefined, false],
+      ['install', undefined, false, TOUCH_INSTALL_WHY],
       ['repair', undefined, false, TOUCH_REPAIR_WHY],
-      ['reset', undefined, false],
+      ['reset', undefined, false, TOUCH_RESET_WHY],
       ['state', 'firmwareStateOfIdentity', true],
     ]),
     references: [
@@ -306,13 +291,11 @@ test('every bench model\'s properties are exactly these', () => {
   assert.deepEqual(Object.keys(PROPERTIES), BENCH_MODELS.map((model) => model.key));
 });
 
-test('the answer carries every requirement in number order, with the status the data gives the model', () => {
+test('the answer carries the bench model\'s name and skins', () => {
   for (const model of BENCH_MODELS) {
     const answer = capabilitiesOf(model.key)!;
     assert.equal(answer.name, model.name);
     assert.deepEqual(answer.skins, model.skins);
-    assert.deepEqual(answer.requirements.map((one) => one.requirement.number), REQUIREMENTS.map((one) => one.number));
-    for (const one of answer.requirements) assert.equal(one.state, requirementState(model.key, one.requirement.number));
   }
 });
 
@@ -372,8 +355,8 @@ const EMPTY_SOURCES: BuildSources = {
 /**
  * Whether the build of a document gets past the build's own not built refusal, the one `builds` answers beforehand:
  * true where it builds, false where it throws that refusal, `NotBuiltError` naming `buildFromRecipe` for the model's
- * family with the build's requirement. Anything else is thrown on, a not built of another kind among it, so the test
- * cannot read some other refusal as the answer.
+ * family. Anything else is thrown on, a not built of another kind among it, so the test cannot read some other refusal
+ * as the answer.
  */
 function getsPastTheGate(document: Recipe, sources: BuildSources = EMPTY_SOURCES): boolean {
 
@@ -383,7 +366,6 @@ function getsPastTheGate(document: Recipe, sources: BuildSources = EMPTY_SOURCES
   } catch (error) {
 
     const gate = error instanceof NotBuiltError
-      && error.requirement === 4
       && /^buildFromRecipe for the /.test(error.contract);
 
     if (gate) return false;
@@ -449,7 +431,7 @@ test('the control: the answer follows what a family states, and the gate is told
   assert.equal(buildsFromRecipe(HARMONY_TOUCH_FAMILY), true);
 
   // A document of a model that builds, asking for a held press, which the build does not choose yet, is refused as not
-  // built by another requirement after the gate; the classifier throws it on rather than reading it as "does not build".
+  // built for the press after the gate; the classifier throws it on rather than reading it as "does not build".
   // The build judges every name it draws before it reaches the press, for a letter our faces lack; a name too wide for
   // a corner, `Television` at 71 pixels in the label font against a corner's 59, would be cut short, decision 54.
   const keyed = recipe.open({
@@ -478,7 +460,7 @@ test('the control: the answer follows what a family states, and the gate is told
 
   assert.throws(
     () => getsPastTheGate(keyed, withoutTheDevice),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38,
+    (error: unknown) => error instanceof NotBuiltError && /^composeSetupParts for .*, held$/.test(error.contract),
   );
 
 });
@@ -503,23 +485,6 @@ type AnsweredStep = NonNullable<ModelProperties['firmwareSteps']>[number];
 /** A model's answer for one firmware step. */
 function stepOf(model: BenchModelKey, step: FirmwareStepName): AnsweredStep {
   return capabilitiesOf(model)!.properties.firmwareSteps!.find((one) => one.step === step)!;
-}
-
-/**
- * Whether a step that is a requirement carries that requirement exactly as the data has it on the model: its number,
- * its status, and while it is not met its sentence as the step's why, the same string. A step that is no requirement
- * passes when it names none.
- */
-function carriesItsRequirement(model: BenchModelKey, step: AnsweredStep): boolean {
-
-  const number = FIRMWARE_REQUIREMENTS[step.step];
-  if (number === undefined) return step.requirement === undefined && step.status === undefined;
-
-  const state = requirementState(model, number);
-  const why = state.status === 'met' || step.why === state.why;
-
-  return step.requirement === number && step.status === state.status && why;
-
 }
 
 test('every release model answers all five firmware steps in order, and no other model answers any', () => {
@@ -548,12 +513,11 @@ test('every release model answers all five firmware steps in order, and no other
 
 });
 
-test('a firmware step that is a requirement carries exactly that requirement\'s status, and is offered only where it is met', () => {
+test('a firmware step is offered exactly where a function does it', () => {
 
   for (const model of RELEASE_MODELS) {
     for (const one of capabilitiesOf(model)!.properties.firmwareSteps!) {
-      assert.ok(carriesItsRequirement(model, one), `${model} ${one.step}`);
-      if (one.requirement !== undefined && one.offered) assert.equal(one.status, 'met', `${model} ${one.step}`);
+      assert.equal(one.offered, one.function !== undefined, `${model} ${one.step}`);
     }
   }
 
@@ -576,33 +540,25 @@ test('the Touch saves no firmware and repairs nothing, each with its reason, and
       const one = stepOf(model, step);
       assert.equal(one.offered, false, `${model} ${step}`);
       assert.equal(one.function, undefined, `${model} ${step}`);
-      assert.equal(one.why, requirementState(model, one.requirement!).why, `${model} ${step}`);
+      assert.equal(one.why, step === 'install' ? FILE_FAMILY_INSTALL_WHY : FILE_FAMILY_REPAIR_WHY, `${model} ${step}`);
     }
   }
 
 });
 
-test('the control: an offer needs both the met requirement and a function, and a step carrying another status is caught', () => {
+test('the control: a function named is what makes a step offered, as the 300\'s reset and the Touch\'s state show', () => {
 
-  // The Touch's repair requirement is met by its recovery requests, which no function an application calls sends, so
-  // the step is not offered and gives the family's reason rather than the met's sentence.
-  const touchRepair = stepOf('harmony-touch', 'repair');
-  assert.equal(requirementState('harmony-touch', 71).status, 'met');
-  assert.equal(touchRepair.status, 'met');
-  assert.equal(touchRepair.offered, false);
-
-  // The 300's reset names the function that resets it, and its requirement is open, since that reset puts no firmware
-  // on, so it is not offered, with the requirement's sentence.
+  // The 300's reset names the function that resets it, which writes its configuration and puts no firmware on: offered,
+  // since an application calls that function for the step.
   const reset300 = stepOf('harmony-300', 'reset');
   assert.equal(reset300.function?.name, 'resetRemote');
-  assert.equal(reset300.status, 'open');
-  assert.equal(reset300.offered, false);
+  assert.equal(reset300.offered, true);
+  assert.equal(reset300.why, undefined);
 
-  // The check above can fail: the same step with another status, sentence or requirement is not carried exactly.
-  const install = stepOf('harmony-350', 'install');
-  assert.equal(carriesItsRequirement('harmony-350', install), true);
-  assert.equal(carriesItsRequirement('harmony-350', { ...install, status: 'met' }), false);
-  assert.equal(carriesItsRequirement('harmony-350', { ...install, why: 'some other sentence' }), false);
-  assert.equal(carriesItsRequirement('harmony-350', { ...install, requirement: 71 }), false);
+  // The Touch's repair names no function, so it is not offered and gives the family's reason.
+  const touchRepair = stepOf('harmony-touch', 'repair');
+  assert.equal(touchRepair.function, undefined);
+  assert.equal(touchRepair.offered, false);
+  assert.equal(touchRepair.why, TOUCH_REPAIR_WHY);
 
 });

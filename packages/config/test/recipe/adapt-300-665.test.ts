@@ -32,7 +32,7 @@
  * * **A model stated with another model's skin is refused**, for both, and so is the 300's other printing, skin
  *   78, which no family of the library serves yet.
  *
- * **How a thing left is held**: by what it is, whom it belongs to, its reason and its requirement, and never by
+ * **How a thing left is held**: by what it is, whom it belongs to and its reason, and never by
  * its sentence, which names the model and is the toolkit's to word.
  *
  * **What is not claimed**: that an imported document runs on a remote. That each builds is the slow tier's
@@ -133,7 +133,7 @@ function firstActivityOnly(document: Recipe, model: RecipeModel): Adapted {
 
 }
 
-/** What was left, each thing without its sentence: what it is, whose, why, and under which requirement. */
+/** What was left, each thing without its sentence: what it is, whose and why. */
 function things(left: readonly AdaptedLeft[]): Record<string, unknown>[] {
 
   return left.map((one) => {
@@ -281,7 +281,7 @@ test('a copy into an empty 665 document brings an activity\'s devices, a whole s
   assert.deepEqual(things(touch.left), [
     { left: 'key', owner: { device: 'd1' }, key: 'Menu', press: 'held', reason: 'not-on-this-model' },
     { left: 'key', owner: { device: 'd2' }, key: 'Info', press: 'held', reason: 'not-on-this-model' },
-    { left: 'activity-part', activity: 'a1', part: 'opensOn', reason: 'not-built', requirement: 91 },
+    { left: 'activity-part', activity: 'a1', part: 'opensOn', reason: 'not-built' },
     { left: 'key', owner: { activity: 'a1' }, key: 'Menu', press: 'held', reason: 'not-on-this-model' },
   ]);
 

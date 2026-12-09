@@ -28,7 +28,6 @@ import { fileURLToPath } from 'node:url';
 import { devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
 import { IR_ARCHIVE_SAMPLE, LAB, needing, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { BENCH_CODESETS, BENCH_CONFIGS, CodeBook } from '../../src/irmonitor.ts';
 import { type Expectation, type TestDefinition, testDefinitions } from '../../src/irsession.ts';
 import { Remote, type Action, type Key, type Send } from './filemodel.ts';
@@ -126,8 +125,6 @@ test('the instructions name only the keys the model presses, in order, as the Eu
 
 test('the four long press steps send from infrared groups 4 to 7, the four favourite keys send the KPN\'s digits, and Teletext sends nothing',
   needing(skipWithoutLab()), () => {
-    // The build this reads went to the bench 300 through its record, and all four long press devices were heard.
-    proves(39, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
     const { c } = container();
     const sends = derived(c);
     for (const [step, group] of LONG_PRESS_GROUPS) assert.equal(sends[step]!.at(-1)!.group, group, `step ${step + 1}`);
@@ -144,10 +141,6 @@ test('the four long press steps send from infrared groups 4 to 7, the four favou
 
 test('every expectation in the file is what the monitor will name the code the file sends',
   needing(skipWithoutLab(), skipWithoutIrArchiveSample()), () => {
-    // That run heard a build made as a 300 whole: Watch TV off and on, each sequence complete, and the input set.
-    proves(4, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
-    proves(21, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
-    proves(23, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
     const { c, blob } = container();
     assert.ok(BENCH_CONFIGS.includes(OURS), 'the file is on the bench\'s list, so the monitor names its codes');
     const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);

@@ -659,7 +659,7 @@ function sequenceOf(sequence: RecipeSequence, what: string): OwnSequence {
  * The settings as the remote reads a row, as text: every row a Settings of ours writes, `TOUCH_SETTINGS`, the document's
  * value where it states one and the family's default where it does not, `TOUCH_SETTING_DEFAULTS`, each through
  * `settingText`, the check every route to a Touch's Settings takes. A row the remote has and a Settings of ours does not
- * write from a document yet is not built, with the requirement it waits on; any other name is a setting a Harmony Touch
+ * write from a document yet is not built; any other name is a setting a Harmony Touch
  * does not have and is refused. The toolkit's `setSetting` and `check` judge a name and a value by the same table and
  * the same check, so neither passes what this refuses.
  */
@@ -676,8 +676,7 @@ function settingsOf(document: Recipe): Record<string, string> {
       if (why !== undefined) refuse(why);
       continue;
     }
-    // Own names only, so a name such as `constructor` is no row the table inherits.
-    if (Object.hasOwn(TOUCH_SETTINGS.notBuilt, name)) notBuilt(`the Harmony Touch's Settings for the setting ${name}`, TOUCH_SETTINGS.notBuilt[name]!);
+    if (TOUCH_SETTINGS.notBuilt.includes(name)) notBuilt(`the Harmony Touch's Settings for the setting ${name}`);
     refuse(`a Harmony Touch has no setting ${name}: the settings a document states are ${rows.join(', ')}`);
   }
   const out: Record<string, string> = {};
@@ -782,7 +781,6 @@ export function touchTypeRefusals(document: Recipe): BuildRefusal[] {
     return [{
       owner: { activity: activity.name },
       code: 'not-built',
-      requirement: 21,
       message: `activity ${activity.name} is of the type ${activity.type}, which is not built for a Harmony Touch yet: `
         + `the types built are ${built}`,
     }];

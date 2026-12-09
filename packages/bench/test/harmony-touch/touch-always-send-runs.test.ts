@@ -58,7 +58,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
@@ -267,8 +266,6 @@ test('on the switch to Watch a Blu-ray the LG TV\'s HDMI 1 is heard with the set
 
     // Nothing of the forcing to Antenna: the LG TV's one code in that step is HDMI 1.
     assert.deepEqual(heard('on')[SWITCH]!.flat().filter((one) => one.startsWith(`${LG} `)), ['LG TV InputHdmi1']);
-
-    proves(95, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#a-stated-device-state-and-a-devices-input-sent-on-every-start-heard-both-ways-28-november-2026']);
 
   });
 

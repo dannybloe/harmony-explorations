@@ -47,7 +47,6 @@ import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
 import { recipe } from '@freeharmony-sdk/config/node';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { versionOfJournalLine } from '../harmony-600-650-700/firmwarejournal.ts';
 
@@ -82,8 +81,6 @@ function the34(): Uint8Array {
 test('the spare Harmony One\'s 3.4 went over its stored copy and was installed, read back out of the processor byte for byte',
   lab.skipUnless(INSTALL), () => {
 
-    proves(70, ['harmony-one'], ['docs/test-notes/harmony-one.md#firmware-34-installed-over-the-stored-copy-8-december-2026']);
-
     const lines = linesOf(INSTALL);
     const image = the34();
 
@@ -108,8 +105,6 @@ test('the spare Harmony One\'s 3.4 went over its stored copy and was installed, 
 
 test('a repair had the spare Harmony One\'s safe mode put its stored 3.4 back, held to its record before and after, the configuration kept',
   lab.skipUnless(REPAIR), () => {
-
-    proves(71, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-repair-from-safe-mode-through-the-record-8-december-2026']);
 
     const lines = linesOf(REPAIR);
     const holds = 'configuration: holds: the remote holds what its record says';
@@ -146,8 +141,6 @@ test('a repair had the spare Harmony One\'s safe mode put its stored 3.4 back, h
 test('a reset ran whole on the spare Harmony One: its 3.4 installed and read back byte for byte, the empty document written through its record',
   lab.skipUnless('one_spare_reset_journal'), () => {
 
-    proves(97, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-reset-through-the-record-8-december-2026']);
-
     const lines = linesOf('one_spare_reset_journal');
     const readBack = `firmware: after: the firmware read back is 3.4, ${the34().length} bytes, the image installed byte for byte`;
     const written = 'configuration: sync: written, the remote new-configuration';
@@ -171,8 +164,6 @@ test('a reset ran whole on the spare Harmony One: its 3.4 installed and read bac
 
 test('what the spare Harmony One reported in safe mode and in its application, put through firmwareState: safe mode with no comparison, and 3.4 the newest',
   lab.skipUnless(INSTALL, REPAIR), () => {
-
-    proves(69, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-repair-from-safe-mode-through-the-record-8-december-2026']);
 
     // The version block each run read off the remote before anything else, as its journal recorded it, R69.
     const safe = linesOf(REPAIR).find((line) => line.startsWith('firmware: remote: firmware '));

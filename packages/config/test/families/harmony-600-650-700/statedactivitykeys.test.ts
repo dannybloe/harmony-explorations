@@ -30,7 +30,6 @@ import '../../../src/support/resources.node.ts';
 import { activities, buildFromRecipe, type Container, parse, recipe, type Recipe } from '../../../src/node.ts';
 import { activityKeys } from '../../../src/families/harmony-600-650-700/activitykeys.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -102,15 +101,6 @@ for (const model of MODELS) {
 
     assert.deepEqual(keysOf(built(document, builtAt)), model.before);
     assert.deepEqual(keysOf(built(puttingOn(document, model.swap), builtAt)), model.after);
-
-    // The same document, synced to the bench unit, started on each key the activity it states, heard 7 of 7.
-    if (model.name === 'h650-test') proves(29, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose']);
-    // The 650's run started Muziek and switched from it to TV kijken; composed activities ended by All Off before it.
-    if (model.name === 'h650-test') proves(4, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose']);
-    if (model.name === 'h650-test') proves(21, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose', 'docs/test-notes/harmony-650.md#bench-runs']);
-    if (model.name === 'h665-test') proves(29, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-activity-keys-a-person-chose-26-november-2026']);
-    if (model.name === 'h700-test-bright') proves(29, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-activity-keys-a-person-chose']);
-    if (model.name === 'h600-five') proves(29, ['harmony-600'], ['docs/test-notes/harmony-600.md#the-activity-keys-a-person-chose']);
 
   });
 

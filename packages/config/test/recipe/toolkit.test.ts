@@ -4,7 +4,7 @@
  *
  * **What is claimed.** That every function of the toolkit and of the search exists on the entry an application
  * imports, and that calling one that is not built throws `NotBuiltError` naming the function as an application
- * calls it and the requirement it waits on. The lists below are exact, so they are also the measure of what is
+ * calls it. The lists below are exact, so they are also the measure of what is
  * left: a function that gets built moves from one list to the other in the same diff, and a function added to the
  * toolkit without a line here fails.
  *
@@ -33,10 +33,8 @@ import {
 import type { Recipe } from '../../src/index.ts';
 import { archiveSourceAt } from '../../src/node.ts';
 
-/** Every function of the toolkit that is not built, with the requirement its refusal names. */
-const NOT_BUILT: Record<string, number> = {
-  setLook: 42,
-};
+/** Every function of the toolkit that is not built. */
+const NOT_BUILT: readonly string[] = ['setLook'];
 
 /**
  * The functions of the toolkit that are built, each held by a test of its own below, but the questions about keys and
@@ -66,27 +64,26 @@ async function refusal(call: () => unknown): Promise<unknown> {
   }
 }
 
-/** Hold one refusal to the contract's form: the class, the name as called, and the requirement. */
-function assertNotBuilt(error: unknown, contract: string, requirement: number): void {
+/** Hold one refusal to the contract's form: the class and the name as called. */
+function assertNotBuilt(error: unknown, contract: string): void {
   assert.ok(error instanceof NotBuiltError, `${contract} did not refuse as a function that is not built`);
   assert.equal(error.contract, contract);
-  assert.equal(error.requirement, requirement);
-  // The sentence names no requirement number: the number travels as the field held above.
+  // The sentence names no requirement number.
   assert.equal(error.message, `${contract} is not built yet`);
   assert.doesNotMatch(error.message, /\bR[0-9]+\b/);
 }
 
-test('every function of the document toolkit is on the main entry and refuses by name with its requirement', async () => {
+test('every function of the document toolkit is on the main entry and refuses by name', async () => {
   const toolkit = recipe as unknown as Record<string, unknown>;
   // A class is a function too; the one the toolkit exports is its refusal of a change, which is not called here.
   const functions = Object.keys(toolkit).filter((name) => typeof toolkit[name] === 'function' && name !== 'ChangeRefused').sort();
-  // Every function is in exactly one of the two lists: built, or refusing with its requirement.
-  assert.deepEqual(functions, [...Object.keys(NOT_BUILT), ...BUILT].sort());
-  assert.deepEqual(BUILT.filter((name) => name in NOT_BUILT), []);
-  for (const name of Object.keys(NOT_BUILT)) {
+  // Every function is in exactly one of the two lists: built, or refusing as not built.
+  assert.deepEqual(functions, [...NOT_BUILT, ...BUILT].sort());
+  assert.deepEqual(BUILT.filter((name) => NOT_BUILT.includes(name)), []);
+  for (const name of NOT_BUILT) {
     // No argument at all: a function that is not built refuses before it reads one.
     const error = await refusal(() => (toolkit[name] as () => unknown)());
-    assertNotBuilt(error, `recipe.${name}`, NOT_BUILT[name]!);
+    assertNotBuilt(error, `recipe.${name}`);
   }
 });
 
@@ -102,11 +99,10 @@ test('the device search is built whole: the search, the fetch, the disk\'s sourc
 
 test('the control: a function that answers, and one that refuses some other way, are both seen', async () => {
   assert.equal(await refusal(() => 1), undefined);
-  assert.throws(() => assertNotBuilt(undefined, 'recipe.check', 78), /did not refuse as a function that is not built/);
-  assert.throws(() => assertNotBuilt(new RecipeError('no'), 'recipe.check', 78), /did not refuse as a function that is not built/);
-  // The right class under another name or requirement is not the contract's refusal either.
-  assert.throws(() => assertNotBuilt(new NotBuiltError('recipe.check', 77), 'recipe.check', 78));
-  assert.throws(() => assertNotBuilt(new NotBuiltError('recipe.checks', 78), 'recipe.check', 78));
+  assert.throws(() => assertNotBuilt(undefined, 'recipe.check'), /did not refuse as a function that is not built/);
+  assert.throws(() => assertNotBuilt(new RecipeError('no'), 'recipe.check'), /did not refuse as a function that is not built/);
+  // The right class under another name is not the contract's refusal either.
+  assert.throws(() => assertNotBuilt(new NotBuiltError('recipe.checks'), 'recipe.check'));
 });
 
 test('a problem code is stated once, and the toolkit\'s refusal of a change is a recipe error with its place', () => {
@@ -238,7 +234,7 @@ test('a fresh document is empty, states its model and the version, and reads as 
   // A bench model no family serves yet is not built, the answer every call gives it; a name no model has names no
   // remote, and is refused with the registry's own sentence.
   assert.throws(() => recipe.create({ name: 'Harmony 525' }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.create for the Harmony 525' && error.requirement === 76);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.create for the Harmony 525');
   assert.throws(() => recipe.create({ name: 'Harmony 9999' }), (error: unknown) => error instanceof RecipeError && /no model is called Harmony 9999/.test(error.message));
 });
 
@@ -459,13 +455,13 @@ test('a key\'s choice is refused for an owner, a device, a command or a sequence
   assert.deepEqual(refused(() => recipe.setKey(document, { ...key, key: 'Activities' }, { nothing: true })), ['unknown', { ...place, key: 'Activities' }]);
   // A model whose builder takes a device's own key alone, the Harmony 350, whose activity has no map: a device's key is
   // written, a word of the family's builder and a command of another device of the document among them, and an
-  // activity's refuses by name, with the requirement of the map asked for; a choice held is given back all the same.
+  // activity's refuses by name; a choice held is given back all the same.
   const other = recipe.open({ ...least(), model: { name: 'Harmony 350' }, devices: [{ name: 'Television', device: 'Sony/KDL-32W705B', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }] });
   assert.deepEqual(recipe.setKey(other, { owner: { device: 'd1' }, key: 'Favorite5' }, { device: 'd1', command: 'Home' }).document.devices[0]!.keys,
     [{ key: 'VolumeUp', action: { nothing: true } }, { key: 'Favorite5', action: { device: 'Television', command: 'Home' } }]);
   assert.deepEqual(refused(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'Dance' }, { nothing: true })), ['unknown', { kind: 'key', owner: { device: 'd1' }, key: 'Dance' }]);
   assert.throws(() => recipe.setKey(other, { owner: { activity: 'a1' }, key: 'VolumeUp' }, { nothing: true }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350' && error.requirement === 31);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350');
   assert.equal('keys' in recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, 'default').document.devices[0]!, false);
   // A device that carries no definition takes any command's name, since nothing here can say otherwise: the
   // build, which is given a catalogue, is where that one is refused.
@@ -512,9 +508,9 @@ test('the keys of a document\'s model are its family\'s places as data, 44 on th
   // model no family serves answers not built too, the one answer every call gives it.
   assert.equal(recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 350' } })).length, 54);
   assert.throws(() => recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 885' } })),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 885' && error.requirement === 77);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 885');
   assert.throws(() => recipe.keyNames(readRecipe({ ...least(), model: { name: 'Harmony 525' } })),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 525' && error.requirement === 77);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 525');
 });
 
 test('the check lists every problem with its place and code, and a document without the fault lists none', () => {

@@ -68,7 +68,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample, slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   archiveSourceAt,
   buildFromRecipe,
@@ -558,8 +557,6 @@ test('ErrorCode 5 stops the source for good, and a sign in refused fails this so
 
 test('one search asks the archive, Logitech\'s service and the person\'s own shelf at once, each result naming its source',
   skipWithoutIrArchiveSample(), async () => {
-
-    proves(82, 'every');
 
     const archive = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
     const { source: service } = sourceOver(pretendService());

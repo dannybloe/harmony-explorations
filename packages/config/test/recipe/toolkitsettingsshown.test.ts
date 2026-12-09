@@ -140,7 +140,7 @@ test('the Harmony 300 and 350, whose family states no settings, answer not built
     assert.throws(
       () => recipe.settings(document),
       (error: unknown) => error instanceof NotBuiltError
-        && error.requirement === 47
+
         && error.contract === `recipe.settings for the ${model}`,
       model,
     );

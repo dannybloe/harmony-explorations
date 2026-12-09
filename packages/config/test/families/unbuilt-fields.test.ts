@@ -3,8 +3,7 @@
  * 43, and **which build reads which field is one table**, `VERSION_TWO` in `recipe/recipe.ts`. A build that went ahead
  * without a field would give a configuration the remote accepts and that does something else than the document says,
  * and every check downstream would pass it. So every build refuses on the first field its kind of family does not read,
- * as a function not built does, with the requirement the field waits on, before it builds anything or asks for any
- * source.
+ * as a function not built does, before it builds anything or asks for any source.
  *
  * **The two kinds of family read differently.** The Harmony Touch's documents are made from most of these fields, so its
  * build reads them, and a field it reads does not stop it; the compiled families' builds read none of these yet, so the
@@ -40,7 +39,7 @@
  * build of either kind, and the check lists neither.
  *
  * Held here one stated field per kind on the Harmony One, of a compiled family, and on the Harmony Touch, the document
- * family, each with its requirement and whether the Touch reads it; the control, a document of version 2 stating only
+ * family, each with whether the Touch reads it; the control, a document of version 2 stating only
  * what no build has to read, the highest ids given and where a device's definition came from, goes past the refusal
  * on both. **And every other route to a build refuses the same**, each
  * family's own `fromRecipe`, the Harmony Touch's builder, and the composers of a setup, since this repository's scripts
@@ -97,59 +96,57 @@ const ONE = { name: 'Harmony One', skin: 54 } as const;
 const TOUCH = { name: 'Harmony Touch' } as const;
 
 /**
- * One stated field of each kind, the requirement the refusal names, the words that say where it is, and **whether the
+ * One stated field of each kind, the words that say where it is, and **whether the
  * Harmony Touch's build reads it**, stated here as the expectation rather than read off the table, so the table moving
  * shows as a failure. No compiled family's build reads any of them.
  */
-const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number, string, boolean])[] = [
+const KINDS: readonly (readonly [string, Parameters<typeof document>[1], string, boolean])[] = [
   // A device's delays and its repeat count have no rows here but the two no build reads: the Harmony One's build writes
   // most of them, so they do not stop the One's build, and who reads each member is told by the model's family, held
   // apart below, `TIMING`.
-  ['hold delay', { device: { timing: { holdInterDeviceDelay: 300 } } }, 16, 'the device Television\'s holdInterDeviceDelay', false],
-  ['second repeat count', { device: { timing: { minRepeats: 2 } } }, 17, 'the device Television\'s minRepeats', false],
-  ['power', { device: { power: { alwaysOn: true } } }, 14, 'the device Television\'s power', true],
+  ['hold delay', { device: { timing: { holdInterDeviceDelay: 300 } } }, 'the device Television\'s holdInterDeviceDelay', false],
+  ['second repeat count', { device: { timing: { minRepeats: 2 } } }, 'the device Television\'s minRepeats', false],
+  ['power', { device: { power: { alwaysOn: true } } }, 'the device Television\'s power', true],
   // A device's power type and steps, its inputs and its states have no row here: the Harmony One's build composes them
   // over the catalogue's, so none stops the One's build, and who reads them is told by the model's family, held apart
   // below, `STATED_DRIVING`.
-  ['channel tuning', { device: { channelTuning: { fixedDigits: 2 } } }, 18, 'the device Television\'s channel tuning', true],
+  ['channel tuning', { device: { channelTuning: { fixedDigits: 2 } } }, 'the device Television\'s channel tuning', true],
   // A device's own screen has no row here: the Harmony One's build reads it, so it does not stop the One's build, and
   // who reads it is told by the model's family, held apart below, `DEVICE_SCREEN`.
-  ['command code', { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' } } } } }, 19, 'the device Television\'s command Netflix\'s code', false],
+  ['command code', { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' } } } } }, 'the device Television\'s command Netflix\'s code', false],
   // How a command is sent has no row here: the Harmony One's build reads every value of it, so none stops the One's
   // build, and who reads each value is told by the model's family, held apart below, `SENDING`, where the Harmony 350's
   // build is the one each value but the count stops.
   [
     'command taken away',
     { device: { commands: { Netflix: { removed: true } } } },
-    19,
     'the device Television\'s command Netflix, taken away',
     false,
   ],
-  ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the device Television\'s Play key, pressed twice', false],
-  ['opening screen', { activity: { opensOn: 'Favorites' } }, 91, 'the activity Watch TV\'s opening screen', true],
+  ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 'the device Television\'s Play key, pressed twice', false],
+  ['opening screen', { activity: { opensOn: 'Favorites' } }, 'the activity Watch TV\'s opening screen', true],
   // An activity's own icon has no row here: the Harmony One's build draws it, so it does not stop the One's build, and
   // who reads it is told by the model's family, held apart below, `ACTIVITY_ICON`.
   // An activity key stops the Harmony One's build, which has none, and the Touch's: it is read by the build of a model
   // whose family puts an activity on a stated key, the Harmony 600, 650 and 700's, `statedactivitykeys.test.ts`.
-  ['activity key', { activity: { activityKey: 0 } }, 29, 'the activity Watch TV\'s activity key', false],
+  ['activity key', { activity: { activityKey: 0 } }, 'the activity Watch TV\'s activity key', false],
   // A language other than English is read by the Touch's build, which writes it into the Context, and by no compiled
   // family's while their lists hold English alone, `touch-language.test.ts`.
-  ['language', { top: { language: 'nl' } }, 94, 'the remote\'s language', true],
-  ['favourites', { activity: { favourites: true } }, 45, 'the activity Watch TV\'s hold on the favourites', true],
-  ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 90, 'the activity Watch TV\'s power order', true],
+  ['language', { top: { language: 'nl' } }, 'the remote\'s language', true],
+  ['favourites', { activity: { favourites: true } }, 'the activity Watch TV\'s hold on the favourites', true],
+  ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 'the activity Watch TV\'s power order', true],
   // An activity's commands, pauses and sequences run at its start and end have no row here: the Harmony One's build
   // reads them, so none stops the One's build, and who reads each is told by the model's family, held apart below,
   // `STEPS` and `SEQUENCE_STEP`. A step tuning a channel the One's build does not read, so its row stays.
   [
     'a start step tuning a channel',
     { activity: { start: [{ device: 'Television', channel: '07' }] } },
-    30,
     'the activity Watch TV\'s step 1 at its start, tuning the channel 07 through Television',
     true,
   ],
   // An activity screen entry's label of its own has no row here: the Harmony One's build draws it, so it does not stop
   // the One's build, and who reads it is told by the model's family, held apart below, `SCREEN_LABEL`.
-  ['activity double press', { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the activity Watch TV\'s Play key, pressed twice', true],
+  ['activity double press', { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 'the activity Watch TV\'s Play key, pressed twice', true],
 ];
 
 /**
@@ -184,9 +181,9 @@ const STATED_DRIVING: Parameters<typeof document>[1] = {
   },
 };
 const STATED_DRIVING_PARTS = [
-  ['the device Television\'s power type', 14],
-  ['the device Television\'s inputs', 15],
-  ['the device Television\'s states', 15],
+  'the device Television\'s power type',
+  'the device Television\'s inputs',
+  'the device Television\'s states',
 ] as const;
 
 /**
@@ -316,19 +313,18 @@ const DEFINITION_WITH_A_SOURCE = {
 } as const;
 
 /**
- * The two fields every build reads, decision 44, each with its requirement and the words that say where it is: the
+ * The two fields every build reads, decision 44, each with the words that say where it is: the
  * builds take a switched off activity out before any family sees the document, and a mark changes nothing built.
  */
-const EVERY_BUILD_READS: readonly (readonly [string, Parameters<typeof document>[1], number, string])[] = [
-  ['switched off', { activity: { enabled: false } }, 92, 'the activity Watch TV\'s switch'],
-  ['attention mark', { activity: { attention: [{ happened: 'marked', message: 'the receiver is new' }] } }, 93, 'the activity Watch TV\'s attention mark'],
+const EVERY_BUILD_READS: readonly (readonly [string, Parameters<typeof document>[1], string])[] = [
+  ['switched off', { activity: { enabled: false } }, 'the activity Watch TV\'s switch'],
+  ['attention mark', { activity: { attention: [{ happened: 'marked', message: 'the receiver is new' }] } }, 'the activity Watch TV\'s attention mark'],
 ];
 
-/** That a call stops as not built, with the contract and requirement given. */
-function stopsAsNotBuilt(call: () => unknown, contract: string, requirement: number, label: string): void {
+/** That a call stops as not built, with the contract given. */
+function stopsAsNotBuilt(call: () => unknown, contract: string, label: string): void {
   assert.throws(call, (error: unknown) => {
     assert.ok(error instanceof NotBuiltError, `${label}: ${String(error)}`);
-    assert.equal(error.requirement, requirement, label);
     assert.equal(error.contract, contract, label);
     return true;
   }, label);
@@ -344,12 +340,11 @@ function passesTheGuard(call: () => unknown, label: string): void {
 }
 
 test('the table says per part which kind of family reads it: the Harmony Touch\'s build reads what its documents are made from, a compiled family\'s none', () => {
-  for (const [kind, on, requirement, where, touchReads] of KINDS) {
+  for (const [kind, on, where, touchReads] of KINDS) {
     const stated = versionTwoFields(readRecipe(document(TOUCH, on)));
     // The sample with a sequence states the activity's sequences too, read by the Touch; the part named is the step.
     const part = stated.find((one) => one.where === where);
     assert.ok(part !== undefined, `${kind}: ${JSON.stringify(stated)}`);
-    assert.equal(part.requirement, requirement, kind);
     assert.deepEqual(part.readBy, touchReads ? ['document'] : [], kind);
     // `unbuiltFields` by kind, and by the document's own model.
     assert.equal(unbuiltFields(readRecipe(document(TOUCH, on)), 'document').some((one) => one.where === where), !touchReads, `${kind} on the Touch`);
@@ -358,10 +353,10 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     assert.equal(unbuiltFields(readRecipe(document(ONE, on))).some((one) => one.where === where), true, `${kind} on the One, by its model`);
   }
   // The two every build reads: both kinds named, and listed by neither as unbuilt.
-  for (const [kind, on, requirement, where] of EVERY_BUILD_READS) {
+  for (const [kind, on, where] of EVERY_BUILD_READS) {
     for (const model of [ONE, TOUCH]) {
       const read = readRecipe(document(model, on));
-      assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[where, requirement, ['compiled', 'document']]], `${kind} on the ${model.name}`);
+      assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [[where, ['compiled', 'document']]], `${kind} on the ${model.name}`);
       assert.deepEqual(unbuiltFields(read), [], `${kind} on the ${model.name}`);
     }
   }
@@ -388,7 +383,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
-    row.requirements.every((one) => one === 'none');
+    row.inert === true;
   const waiting = VERSION_TWO.filter((one) => !waitingOnNothing(one));
   const onNothing = VERSION_TWO
     .filter(waitingOnNothing)
@@ -403,16 +398,16 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   ]);
   for (const model of [ONE, TOUCH]) {
     const read = readRecipe(document(model, DEFINITION_WITH_A_SOURCE));
-    const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);
+    const parts = versionTwoFields(read).map((one) => [one.where, one.readBy]);
     const source = 'the device Television\'s definition\'s source';
 
-    assert.deepEqual(parts, [[source, undefined, []]], model.name);
+    assert.deepEqual(parts, [[source, []]], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
   }
   // No other part of the table names a compiled family as its reader: none of their builds reads any other field of
   // version 2 yet, the settings, the sequences and the sending values a family builds being held below. Each sample's
   // own part, since the sample of a start step running a sequence states the sequence too.
-  const all = KINDS.flatMap(([, on, , where]) => versionTwoFields(readRecipe(document(ONE, on))).filter((one) => one.where === where));
+  const all = KINDS.flatMap(([, on, where]) => versionTwoFields(readRecipe(document(ONE, on))).filter((one) => one.where === where));
   assert.equal(all.length, KINDS.length);
   assert.deepEqual(all.filter((one) => one.readBy.includes('compiled')), []);
 });
@@ -421,7 +416,7 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, SCREEN_LABEL));
     const part = versionTwoFields(read).filter((one) => one.where === SCREEN_LABEL_PART);
-    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[34, readBy]], model.name);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, SCREEN_LABEL), { builtAt: BUILT_AT }), `a screen label on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, SCREEN_LABEL))).filter((one) => one.message.includes(SCREEN_LABEL_PART));
@@ -429,8 +424,8 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   }
   // The control: the Harmony 350's family draws no screen, so its build is stopped on the label and its check lists it.
   const read = readRecipe(document(H350, SCREEN_LABEL));
-  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[SCREEN_LABEL_PART, 34, ['document']]]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SCREEN_LABEL), { builtAt: BUILT_AT }), `buildFromRecipe for ${SCREEN_LABEL_PART}`, 34, 'a screen label on the 350');
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[SCREEN_LABEL_PART, ['document']]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SCREEN_LABEL), { builtAt: BUILT_AT }), `buildFromRecipe for ${SCREEN_LABEL_PART}`, 'a screen label on the 350');
   const listed = recipe.check(recipe.open(document(H350, SCREEN_LABEL)))
     .filter((one) => one.message === `the document states ${SCREEN_LABEL_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
@@ -440,7 +435,7 @@ test('an activity\'s own icon is read by the build of a model whose family draws
   for (const [model, readBy] of [[ONE, ['compiled']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
     const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
-    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[27, readBy]], model.name);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `an activity's icon on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes(ACTIVITY_ICON_PART));
@@ -451,7 +446,7 @@ test('an activity\'s own icon is read by the build of a model whose family draws
   for (const model of [H650, H300, H350]) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
     const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
-    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[27, ['compiled']]], model.name);
+    assert.deepEqual(part.map((one) => one.readBy), [['compiled']], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `an activity's icon on the ${model.name}`);
     const notes = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes('activity icon'));
@@ -462,8 +457,8 @@ test('an activity\'s own icon is read by the build of a model whose family draws
   // The control: the Harmony 600's screen is not answered for by any page, so its build stops on the icon as not built
   // and its check lists it, with no note.
   const read = readRecipe(document(H600, ACTIVITY_ICON));
-  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ACTIVITY_ICON_PART, 27, []]]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H600, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 27, 'an activity\'s icon on the 600');
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[ACTIVITY_ICON_PART, []]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H600, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 'an activity\'s icon on the 600');
   const listed = recipe.check(recipe.open(document(H600, ACTIVITY_ICON)));
   assert.deepEqual(
     listed.filter((one) => one.message.includes('icon')).map((one) => [one.severity, one.message]),
@@ -495,9 +490,9 @@ test('a Harmony 650\'s and a Harmony 350\'s test setup with an activity\'s own i
 
 test('a device\'s power type, its inputs and its states are read by the build of a model whose family composes them over the catalogue\'s, the states by the Touch\'s too, and the rest stop the Touch\'s build and the build of one whose family composes none', () => {
   const parts = (model: { readonly name: string; readonly skin?: number }) => versionTwoFields(readRecipe(document(model, STATED_DRIVING)))
-    .map((one) => [one.where, one.requirement, one.readBy]);
+    .map((one) => [one.where, one.readBy]);
   for (const model of [ONE, H650]) {
-    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, ['compiled']]), model.name);
+    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map((where) => [where, ['compiled']]), model.name);
     assert.deepEqual(unbuiltFields(readRecipe(document(model, STATED_DRIVING))), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `power and inputs on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-built');
@@ -506,13 +501,13 @@ test('a device\'s power type, its inputs and its states are read by the build of
   // The control: the Harmony 350's family composes none, so its build is stopped on the first, the power type, and its
   // check lists all three. The Touch's build writes a stated state into the device's record, decision 55, and takes
   // its power and inputs from the catalogue, so it is stopped on the power type and its check lists the two.
-  const readByTouch = new Set<string>([STATED_DRIVING_PARTS[2][0]]);
+  const readByTouch = new Set<string>([STATED_DRIVING_PARTS[2]]);
   for (const [model, reads] of [[H350, new Set<string>()], [TOUCH, readByTouch]] as const) {
-    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, reads.has(where) ? ['document'] : []]), model.name);
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `buildFromRecipe for ${STATED_DRIVING_PARTS[0][0]}`, 14, `power and inputs on the ${model.name}`);
+    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map((where) => [where, reads.has(where) ? ['document'] : []]), model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `buildFromRecipe for ${STATED_DRIVING_PARTS[0]}`, `power and inputs on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-built');
-    const unread = STATED_DRIVING_PARTS.filter(([where]) => !reads.has(where));
-    assert.deepEqual(listed.map((one) => one.message), unread.map(([where]) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
+    const unread = STATED_DRIVING_PARTS.filter((where) => !reads.has(where));
+    assert.deepEqual(listed.map((one) => one.message), unread.map((where) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
   }
 });
 
@@ -520,7 +515,7 @@ test('a device\'s input sent every time is read by the build of a model whose fa
   for (const [model, readBy] of [[ONE, ['compiled']], [H650, ['compiled']], [H350, ['compiled']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, ALWAYS_SEND));
     const part = versionTwoFields(read).filter((one) => one.where === ALWAYS_SEND_PART);
-    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[95, readBy]], model.name);
+    assert.deepEqual(part.map((one) => one.readBy), [readBy], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, ALWAYS_SEND), { builtAt: BUILT_AT }), `an input sent every time on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, ALWAYS_SEND))).filter((one) => one.message.includes(ALWAYS_SEND_PART));
@@ -530,7 +525,7 @@ test('a device\'s input sent every time is read by the build of a model whose fa
   assert.deepEqual(versionTwoFields(readRecipe(document(ONE, { device: { alwaysSendInput: false } }))), []);
   // The control: the Harmony 885's family builds nothing from a document yet, so its check lists the field.
   const read = readRecipe(document(H885, ALWAYS_SEND));
-  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ALWAYS_SEND_PART, 95, []]]);
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.readBy]), [[ALWAYS_SEND_PART, []]]);
   const listed = recipe.check(recipe.open(document(H885, ALWAYS_SEND)))
     .filter((one) => one.message === `the document states ${ALWAYS_SEND_PART}, which the Harmony 885's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
@@ -540,7 +535,7 @@ test('the remote\'s settings are read by the build of a model whose family state
   const where = 'the remote\'s settings';
   for (const [model, kind] of [[ONE, 'compiled'], [H650, 'compiled'], [TOUCH, 'document']] as const) {
     const read = readRecipe(document(model, SETTINGS));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[where, 47, [kind]]], model.name);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [[where, [kind]]], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, SETTINGS), { builtAt: BUILT_AT }), `settings on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, SETTINGS))).filter((one) => one.message.includes(where));
@@ -548,9 +543,9 @@ test('the remote\'s settings are read by the build of a model whose family state
   }
   // The control: the Harmony 350's family states none, so its build is stopped and its check lists the field.
   const read = readRecipe(document(H350, SETTINGS));
-  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[where, 47, []]]);
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [[where, []]]);
   assert.deepEqual(unbuiltFields(read).map((one) => one.where), [where]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SETTINGS), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 47, 'settings on the 350');
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SETTINGS), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 'settings on the 350');
   const listed = recipe.check(recipe.open(document(H350, SETTINGS)))
     .filter((one) => one.message === `the document states ${where}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
@@ -559,7 +554,7 @@ test('the remote\'s settings are read by the build of a model whose family state
 test('an activity\'s own sequences and a screen entry naming one are read by the Touch\'s build and by the build of a model whose family builds them, and stop the build of one whose family builds none', () => {
   for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, SEQUENCES));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), SEQUENCE_PARTS.map((where) => [where, 37, readBy]), model.name);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), SEQUENCE_PARTS.map((where) => [where, readBy]), model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     // Past the guard each family meets its own refusals: here no device carries a definition and no archive is given.
     passesTheGuard(() => buildFromRecipe(document(model, SEQUENCES), { builtAt: BUILT_AT }), `sequences on the ${model.name}`);
@@ -568,9 +563,9 @@ test('an activity\'s own sequences and a screen entry naming one are read by the
   }
   // The control: the Harmony 350's family builds none, so its build is stopped on the first and its check lists both.
   const read = readRecipe(document(H350, SEQUENCES));
-  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), SEQUENCE_PARTS.map((where) => [where, 37, ['document']]));
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), SEQUENCE_PARTS.map((where) => [where, ['document']]));
   assert.deepEqual(unbuiltFields(read).map((one) => one.where), SEQUENCE_PARTS);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SEQUENCES), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_PARTS[0]}`, 37, 'sequences on the 350');
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SEQUENCES), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_PARTS[0]}`, 'sequences on the 350');
   const listed = recipe.check(recipe.open(document(H350, SEQUENCES)))
     .filter((one) => SEQUENCE_PARTS.some((where) => one.message === `the document states ${where}, which the Harmony 350's build does not read yet`));
   assert.deepEqual(listed.map((one) => one.severity), ['error', 'error']);
@@ -579,7 +574,7 @@ test('an activity\'s own sequences and a screen entry naming one are read by the
 test('an activity\'s extra commands and pauses at its start and end are read by the Touch\'s build and by the build of a model whose family builds them, and stop the build of one whose family builds none', () => {
   for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, STEPS));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), STEP_PARTS.map((where) => [where, 30, readBy]), model.name);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), STEP_PARTS.map((where) => [where, readBy]), model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     // Past the guard each family meets its own refusals: here no device carries a definition and no archive is given.
     passesTheGuard(() => buildFromRecipe(document(model, STEPS), { builtAt: BUILT_AT }), `steps on the ${model.name}`);
@@ -589,9 +584,9 @@ test('an activity\'s extra commands and pauses at its start and end are read by 
   // The control: the Harmony 350's family builds none, so its build is stopped on the first and its check lists both.
   for (const model of [H350]) {
     const read = readRecipe(document(model, STEPS));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), STEP_PARTS.map((where) => [where, 30, ['document']]), model.name);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), STEP_PARTS.map((where) => [where, ['document']]), model.name);
     assert.deepEqual(unbuiltFields(read).map((one) => one.where), STEP_PARTS, model.name);
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, STEPS), { builtAt: BUILT_AT }), `buildFromRecipe for ${STEP_PARTS[0]}`, 30, `steps on the ${model.name}`);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, STEPS), { builtAt: BUILT_AT }), `buildFromRecipe for ${STEP_PARTS[0]}`, `steps on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, STEPS)))
       .filter((one) => STEP_PARTS.some((where) => one.message === `the document states ${where}, which the ${model.name}'s build does not read yet`));
     assert.deepEqual(listed.map((one) => one.severity), ['error', 'error'], model.name);
@@ -601,7 +596,7 @@ test('an activity\'s extra commands and pauses at its start and end are read by 
   const where = 'the activity Watch TV\'s step 2 at its start, tuning the channel 07 through Television';
   assert.deepEqual(unbuiltFields(readRecipe(document(H650, tuning))).map((one) => one.where), [where]);
   assert.deepEqual(unbuiltFields(readRecipe(document(TOUCH, tuning))), []);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H650, tuning), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 30, 'a channel step on the 650');
+  stopsAsNotBuilt(() => buildFromRecipe(document(H650, tuning), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 'a channel step on the 650');
 });
 
 test('an activity\'s extra step running one of its sequences is read by the build of a model whose compiled family builds steps and sequences and by the Touch\'s, and stops the 350\'s', () => {
@@ -610,9 +605,9 @@ test('an activity\'s extra step running one of its sequences is read by the buil
     const read = readRecipe(document(model, SEQUENCE_STEP));
     // A Touch's sequences and its steps are read by the document families' build, the only kind that builds for it.
     const readBy = model === TOUCH ? ['document'] : ['compiled', 'document'];
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
-      [SEQUENCE_STEP_PART, 30, readBy],
-      [SEQUENCE_PART, 37, readBy],
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [
+      [SEQUENCE_STEP_PART, readBy],
+      [SEQUENCE_PART, readBy],
     ], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, SEQUENCE_STEP), { builtAt: BUILT_AT }), `a sequence step on the ${model.name}`);
@@ -622,12 +617,12 @@ test('an activity\'s extra step running one of its sequences is read by the buil
   // The control: the 350's family builds no step at all and no sequence, so its build stops on the step and its check
   // lists both.
   const read = readRecipe(document(H350, SEQUENCE_STEP));
-  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
-    [SEQUENCE_STEP_PART, 30, ['document']],
-    [SEQUENCE_PART, 37, ['document']],
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [
+    [SEQUENCE_STEP_PART, ['document']],
+    [SEQUENCE_PART, ['document']],
   ]);
   assert.deepEqual(unbuiltFields(read).map((one) => one.where), [SEQUENCE_STEP_PART, SEQUENCE_PART]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SEQUENCE_STEP), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_STEP_PART}`, 30, 'a sequence step on the Harmony 350');
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SEQUENCE_STEP), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_STEP_PART}`, 'a sequence step on the Harmony 350');
   const listed = recipe.check(recipe.open(document(H350, SEQUENCE_STEP)))
     .filter((one) => one.message === `the document states ${SEQUENCE_STEP_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
@@ -638,7 +633,7 @@ test('a device\'s own screen is read by the Touch\'s build and by the build of a
   const own = { device: { screen: [{ device: 'Television', command: 'Netflix' }] } };
   for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, own));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[DEVICE_SCREEN_PART, 35, readBy]], model.name);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [[DEVICE_SCREEN_PART, readBy]], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, own), { builtAt: BUILT_AT }), `a device screen on the ${model.name}`);
   }
@@ -646,20 +641,20 @@ test('a device\'s own screen is read by the Touch\'s build and by the build of a
   // a part the Touch's build reads and theirs stop on, and their checks list.
   for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']]] as const) {
     const read = readRecipe(document(model, DEVICE_SCREEN));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
-      [DEVICE_SCREEN_PART, 35, readBy],
-      [OTHER_DEVICE_PART, 35, ['document']],
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [
+      [DEVICE_SCREEN_PART, readBy],
+      [OTHER_DEVICE_PART, ['document']],
     ], model.name);
     assert.deepEqual(unbuiltFields(read).map((one) => one.where), [OTHER_DEVICE_PART], model.name);
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, DEVICE_SCREEN), { builtAt: BUILT_AT }), `buildFromRecipe for ${OTHER_DEVICE_PART}`, 35, `another device's entry on the ${model.name}`);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, DEVICE_SCREEN), { builtAt: BUILT_AT }), `buildFromRecipe for ${OTHER_DEVICE_PART}`, `another device's entry on the ${model.name}`);
   }
   assert.deepEqual(unbuiltFields(readRecipe(document(TOUCH, DEVICE_SCREEN))), []);
   // The control: the Harmony 350's family builds no device screen, so its build is stopped on the screen and its check
   // lists it.
   const read = readRecipe(document(H350, own));
-  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[DEVICE_SCREEN_PART, 35, ['document']]]);
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.readBy]), [[DEVICE_SCREEN_PART, ['document']]]);
   assert.deepEqual(unbuiltFields(read).map((one) => one.where), [DEVICE_SCREEN_PART]);
-  stopsAsNotBuilt(() => buildFromRecipe(document(H350, own), { builtAt: BUILT_AT }), `buildFromRecipe for ${DEVICE_SCREEN_PART}`, 35, 'a device screen on the 350');
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, own), { builtAt: BUILT_AT }), `buildFromRecipe for ${DEVICE_SCREEN_PART}`, 'a device screen on the 350');
   const listed = recipe.check(recipe.open(document(H350, own)))
     .filter((one) => one.message === `the document states ${DEVICE_SCREEN_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
@@ -670,7 +665,7 @@ test('a subscreen and the entry opening it are read by the build of a model whos
   const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, ['compiled']], [H650, ['compiled']], [H350, []], [TOUCH, []]];
   for (const [model, readBy] of readers) {
     const read = readRecipe(document(model, SUBSCREENS));
-    const parts = versionTwoFields(read).filter((one) => one.requirement === 36);
+    const parts = versionTwoFields(read).filter((one) => /subscreen/.test(one.where));
     assert.deepEqual(parts.map((one) => [one.where, one.readBy]), [[SUBSCREEN_OPENER_PART, readBy], [SUBSCREENS_PART, readBy]], String(model.name));
     const unread = recipe.check(recipe.open(document(model, SUBSCREENS)))
       .filter((one) => one.message === `the document states ${SUBSCREENS_PART}, which the ${String(model.name)}'s build does not read yet`);
@@ -678,12 +673,12 @@ test('a subscreen and the entry opening it are read by the build of a model whos
       assert.deepEqual(unread, [], String(model.name));
       continue;
     }
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, SUBSCREENS), { builtAt: BUILT_AT }), `buildFromRecipe for ${model === H350 ? 'the device Television\'s screen' : SUBSCREEN_OPENER_PART}`, model === H350 ? 35 : 36, `a subscreen on the ${String(model.name)}`);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, SUBSCREENS), { builtAt: BUILT_AT }), `buildFromRecipe for ${model === H350 ? 'the device Television\'s screen' : SUBSCREEN_OPENER_PART}`, `a subscreen on the ${String(model.name)}`);
     assert.deepEqual(unread.map((one) => one.severity), ['error'], String(model.name));
   }
   // The control: the same device stating its screen alone stops no build on a subscreen.
   const plain = { device: { screen: [{ device: 'Television', command: 'Netflix' }] } };
-  for (const [model] of readers) assert.deepEqual(versionTwoFields(readRecipe(document(model, plain))).filter((one) => one.requirement === 36), [], String(model.name));
+  for (const [model] of readers) assert.deepEqual(versionTwoFields(readRecipe(document(model, plain))).filter((one) => /subscreen/.test(one.where)), [], String(model.name));
 });
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {
@@ -699,15 +694,15 @@ test('how a command is sent is read value by value by the build of a model whose
   ];
   for (const [model, kind, values] of built) {
     const read = readRecipe(document(model, SENDING));
-    const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);
-    const expected = SENDING_PARTS.map((where) => [where, 89, values.includes(where.split(' ').at(-1)!) ? [kind] : []]);
+    const parts = versionTwoFields(read).map((one) => [one.where, one.readBy]);
+    const expected = SENDING_PARTS.map((where) => [where, values.includes(where.split(' ').at(-1)!) ? [kind] : []]);
     assert.deepEqual(parts, expected, model.name);
     // What no build reads is listed, value by value, as the first the build stops on.
     const unread = SENDING_PARTS.filter((where) => !values.includes(where.split(' ').at(-1)!));
     assert.deepEqual(unbuiltFields(read).map((one) => one.where), unread, model.name);
     // A model whose family builds every value goes past the guard, to its own refusals of the stand ins here.
     if (unread.length === 0) passesTheGuard(() => buildFromRecipe(document(model, SENDING), { builtAt: BUILT_AT }), `sending on the ${model.name}`);
-    else stopsAsNotBuilt(() => buildFromRecipe(document(model, SENDING), { builtAt: BUILT_AT }), `buildFromRecipe for ${unread[0]}`, 89, `sending on the ${model.name}`);
+    else stopsAsNotBuilt(() => buildFromRecipe(document(model, SENDING), { builtAt: BUILT_AT }), `buildFromRecipe for ${unread[0]}`, `sending on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, SENDING)))
       .filter((one) => SENDING_PARTS.some((where) => one.message === `the document states ${where}, which the ${model.name}'s build does not read yet`));
     assert.deepEqual(listed.length, unread.length, model.name);
@@ -741,15 +736,15 @@ test('a device\'s timing is read member by member by the build of a model whose 
       ...(kind === 'compiled' && reads.includes(member) ? ['compiled'] : []),
     ].sort();
     const parts = versionTwoFields(readRecipe(document(model, TIMING)))
-      .map((one) => [one.where, one.requirement, [...one.readBy].sort()]);
+      .map((one) => [one.where, [...one.readBy].sort()]);
     const delays = reads.filter((one) => !counts.includes(one));
     const grouped = [
-      [where('delays'), 16, kind === 'document' ? ['document'] : ['compiled', 'document']],
-      [where('repeat count'), 17, kind === 'document' ? ['document'] : ['compiled', 'document']],
+      [where('delays'), kind === 'document' ? ['document'] : ['compiled', 'document']],
+      [where('repeat count'), kind === 'document' ? ['document'] : ['compiled', 'document']],
     ];
     const named = members
       .filter((one) => !reads.includes(one))
-      .map((one) => [where(one), counts.includes(one) ? 17 : 16, readBy(one)]);
+      .map((one) => [where(one), readBy(one)]);
     assert.deepEqual(parts, [...(delays.length > 0 ? grouped : grouped.slice(1)), ...named], model.name);
     // What the model's build does not read is listed, member by member, and stops the build.
     const unread = named.map((one) => one[0]);
@@ -757,7 +752,6 @@ test('a device\'s timing is read member by member by the build of a model whose 
     stopsAsNotBuilt(
       () => buildFromRecipe(document(model, TIMING), { builtAt: BUILT_AT }),
       `buildFromRecipe for ${unread[0]}`,
-      counts.includes(members.find((one) => where(one) === unread[0])!) ? 17 : 16,
       `timing on the ${model.name}`,
     );
   }
@@ -773,14 +767,14 @@ test('a device\'s timing is read member by member by the build of a model whose 
   assert.deepEqual(between.map((one) => one.severity), ['error']);
 });
 
-test('a field of version 2 stops the one build as not built, with its requirement, on the Harmony One always and on the Harmony Touch where its build does not read it', () => {
-  for (const [kind, on, requirement, where, touchReads] of KINDS) {
-    stopsAsNotBuilt(() => buildFromRecipe(document(ONE, on), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, requirement, `${kind} on the One`);
+test('a field of version 2 stops the one build as not built on the Harmony One always and on the Harmony Touch where its build does not read it', () => {
+  for (const [kind, on, where, touchReads] of KINDS) {
+    stopsAsNotBuilt(() => buildFromRecipe(document(ONE, on), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, `${kind} on the One`);
     if (touchReads) {
       // Past the guard the Touch meets its own refusals: here no device carries a definition and no archive is given.
       passesTheGuard(() => buildFromRecipe(document(TOUCH, on), { builtAt: BUILT_AT }), `${kind} on the Touch`);
     } else {
-      stopsAsNotBuilt(() => buildFromRecipe(document(TOUCH, on), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, requirement, `${kind} on the Touch`);
+      stopsAsNotBuilt(() => buildFromRecipe(document(TOUCH, on), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, `${kind} on the Touch`);
     }
   }
 });
@@ -800,13 +794,13 @@ test('the control: a document of version 2 stating only what no build reads, or 
 });
 
 test('the toolkit\'s check lists each field the build of the document\'s model does not read as an error, from the same table', () => {
-  for (const [kind, on, , where, touchReads] of KINDS) {
+  for (const [kind, on, where, touchReads] of KINDS) {
     // A double press is said by the key's own problem, the rest by where the field is.
     if (kind.endsWith('double press')) continue;
     for (const [model, listed] of [[ONE, true], [TOUCH, !touchReads]] as const) {
       const opened = recipe.open(document(model, on));
-      // Not built, a code of its own, and with the requirement the field waits on.
-      const problems = recipe.check(opened).filter((one) => one.code === 'not-built' && one.requirement !== undefined && one.message === `the document states ${where}, which the ${model.name}'s build does not read yet`);
+      // Not built, a code of its own.
+      const problems = recipe.check(opened).filter((one) => one.code === 'not-built' && one.message === `the document states ${where}, which the ${model.name}'s build does not read yet`);
       assert.deepEqual(problems.map((one) => one.severity), listed ? ['error'] : [], `${kind} on the ${model.name}`);
     }
   }
@@ -868,8 +862,8 @@ test('every route to a build refuses a field its kind of family does not read be
     ['touchSetupOfDocument', 'the Harmony Touch\'s documents', 'document', (on) => touchSetupOfDocument(touch(on), nothing as CatalogueSource)],
   ];
   for (const [route, contract, kind, call] of routes) {
-    stopsAsNotBuilt(() => call(unreadByAll), `${contract} for the device Television's holdInterDeviceDelay`, 16, route);
-    if (kind === 'compiled') stopsAsNotBuilt(() => call(readByTouch), `${contract} for the device Television's power`, 14, route);
+    stopsAsNotBuilt(() => call(unreadByAll), `${contract} for the device Television's holdInterDeviceDelay`, route);
+    if (kind === 'compiled') stopsAsNotBuilt(() => call(readByTouch), `${contract} for the device Television's power`, route);
     else passesTheGuard(() => call(readByTouch), `${route}, a field the Touch reads`);
     // The control: without the field the same call goes past the guard and fails on its stand ins, or builds.
     passesTheGuard(() => call({}), `${route} without the field`);

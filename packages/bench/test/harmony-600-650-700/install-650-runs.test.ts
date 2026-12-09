@@ -64,7 +64,6 @@ import { checkFirmwareImage } from '@freeharmony-sdk/usb/internal';
 import * as lab from '@freeharmony-sdk/lab';
 import { unpackFirmware } from '@freeharmony-sdk/remote';
 import { recipe } from '@freeharmony-sdk/config/node';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { text } from './runs650.ts';
 
@@ -97,8 +96,6 @@ test('the Harmony 650\'s embedded configuration is the 0.4 package\'s region 3 b
 
 test('the Harmony 650 went from 0.2 in safe mode to 0.4, read back out of the processor byte for byte',
   lab.skipUnless(INSTALL), () => {
-
-    proves(70, ['harmony-650'], ['docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026']);
 
     const lines = linesOf(INSTALL);
     const the04 = unpackFirmware(
@@ -148,8 +145,6 @@ test('the 0.4 dumped off the Harmony 650 is Logitech\'s byte for byte', lab.skip
 test('a repair had safe mode put the staged 0.4 back on the Harmony 650, read back byte for byte',
   lab.skipUnless('h650_repair_journal'), () => {
 
-    proves(71, ['harmony-650'], ['docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026']);
-
     const lines = linesOf('h650_repair_journal');
 
     assert.match(lines[0]!, /^install-firmware: unit h650, no file, a recovery, commit$/);
@@ -164,9 +159,6 @@ test('a repair had safe mode put the staged 0.4 back on the Harmony 650, read ba
 
 test('a reset ran whole on the Harmony 650 from safe mode: held to its record, the 0.4 confirmed, the empty document written, the store read',
   lab.skipUnless('h650_reset_journal'), () => {
-
-    proves(97, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026']);
-    proves(61, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-reset-from-safe-mode-8-december-2026']);
 
     const lines = linesOf('h650_reset_journal');
 
@@ -204,8 +196,6 @@ test('a reset ran whole on the Harmony 650 from safe mode: held to its record, t
 
 test('on 0.4 the Harmony 650 learned a code and held no saved delay',
   lab.skipUnless('h650_learn_04_run', 'h650_learn_04_journal', 'h650_settings_04_read'), () => {
-
-    proves(54, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-learn-and-the-saved-delays-on-04-8-december-2026']);
 
     const run = JSON.parse(new TextDecoder().decode(lab.require_('h650_learn_04_run')));
     const lines = text('h650_learn_04_journal').split('\n');

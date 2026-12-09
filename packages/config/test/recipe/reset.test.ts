@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { BenchModelKey } from '@freeharmony-sdk/base/requirements';
+import type { BenchModelKey } from '@freeharmony-sdk/base/models';
 
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, capabilitiesOf, recipe } from '../../src/node.ts';

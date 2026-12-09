@@ -36,7 +36,7 @@ JAVA_21 ?= /opt/homebrew/opt/openjdk@21
 
 export PYTHONPATH := $(SRC):$(TESTS)
 
-.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write requirements requirements-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page
+.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page
 
 BENCH_PORT ?= 8731
 MATRIX_PORT ?= 8770
@@ -70,8 +70,6 @@ help:
 	@echo "key-reader   rebuild the browser page that reads a remote's keys, reference/key-reader/"
 	@echo "remote-reference  check the generated blocks of reference/remotes and reference/architectures"
 	@echo "remote-reference-write  rewrite those blocks from the code"
-	@echo "requirements  check the proofs in the tests, the requirements documents and the bench checklists agree"
-	@echo "requirements-write  regenerate the proofs module, both requirements documents and the bench checklists"
 	@echo "api-reference  check the website's SDK pages, reference/sdk/, against the packages' sources and examples"
 	@echo "api-reference-write  regenerate the API pages and the example and shape blocks of the SDK pages"
 	@echo "sdk-diagrams  check the SDK overview's drawings, reference/sdk/diagrams/, against the sources; -write redraws (needs dot)"
@@ -450,20 +448,6 @@ remote-reference:
 
 remote-reference-write:
 	@node packages/silhouettes/bin/remotes.ts --write
-
-# The FHSDK's requirements and every bench model's status on each, decision 33. A met is proven by a test, which
-# carries a call of `proves` naming the requirement, the models and the bench record; the generator reads those off
-# every test source statically and writes `packages/base/src/proofs.ts`, which an application reads, then
-# `docs/remote-requirements.md` but for its introduction, `docs/remote-requirements-evidence.md`,
-# `docs/release-notes.md` and each bench
-# remote's checklist in the todo folder, from the proofs and the statuses written in `packages/base/src/requirements.ts`.
-# The check fails naming each file that differs, and runs in `make ts` too, packages/config/test/package/requirements.test.ts.
-# No lab, no network, no remote.
-requirements:
-	@node packages/config/bin/requirements.ts
-
-requirements-write:
-	@node packages/config/bin/requirements.ts --write
 
 # The SDK's section of the website, `reference/sdk/`: a page per public entry of the five packages, generated from
 # their sources with the installed TypeScript compiler, each name's signature or shape and its doc comment as the

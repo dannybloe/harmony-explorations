@@ -64,7 +64,6 @@ import assert, { AssertionError } from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { recipe, type BuildSources, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   SYNC_ENDINGS, pretendRemote, syncDocument, type PretendOptions, type SyncEvent, type SyncOutcome,
 } from '../../src/write.ts';
@@ -273,7 +272,6 @@ const FLASH_ONLY = [
 ];
 
 test('a sync to a pretend Harmony One reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a write into flash', async () => {
-  proves(80, 'every');
   const attached = await attachedRuns(ONE_CASES, runSync, runSyncCommittedAll);
   const reached = new Set<string>();
   for (const [k, one] of ONE_CASES.entries()) {
@@ -335,7 +333,6 @@ const TOUCH_CASES: readonly Case<TouchScenario>[] = [
 ];
 
 test('a sync to a pretend Harmony Touch reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of an answered sync', async () => {
-  proves(80, 'every');
   const attached = await attachedRuns(TOUCH_CASES, runTouchSync, runTouchSyncCommittedAll);
   const reached = new Set<string>();
   for (const [k, one] of TOUCH_CASES.entries()) {
@@ -412,7 +409,6 @@ const FILE_CASES: readonly Case<FileScenario>[] = [
 ];
 
 test('a sync to a pretend Harmony 300 or 350 reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a file put on the remote', async () => {
-  proves(80, 'every');
   const attached = (await attachedRuns(FILE_CASES, runFileSync, runFileSyncCommittedAll)).map(reportedFile);
   const reached = new Set<string>();
   for (const [k, one] of FILE_CASES.entries()) {

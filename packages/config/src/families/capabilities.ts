@@ -1,15 +1,13 @@
 /**
- * What a bench model is and how far the FHSDK serves it, in one answer: the model's properties, as the model table
- * and the model's family state them, and the status of every requirement with its evidence, decision 33.
+ * What a bench model is and what an application can offer on it, in one answer: the model's properties, as the model
+ * table and the model's family state them.
  *
  * **One call for an application.** `capabilitiesOf` takes the model's key, `harmony-650`, or a skin a connected
- * remote reported, and answers with everything an interface needs to decide what to offer: a feature is offered
- * where its requirement is met on that model; the other statuses, open, impossible and unknown, are for a developer,
- * each with the sentence that says why. An open one also says whose work is missing, `state.waitsOn`: the FHSDK's
- * for every model, the family's, the model's own, or only a run on a unit. Whether a document of the model builds at
- * all is `builds`, so a Build button is offered or left out before anything is built. The requirements and their statuses are data in the base,
- * `@freeharmony-sdk/base/requirements`, which has no import at all; this module joins them to what only the codec knows, the
- * family that builds for the model and the screen it draws on, so it sits beside the registry it asks.
+ * remote reported, and answers with everything an interface needs to decide what to offer, each by a readable name:
+ * whether a document of the model builds at all, `builds`, so a Build button is offered or left out before anything is
+ * built, and per firmware step whether it is offered, with the family's sentence where it is not. The bench models are
+ * the model table's, `@freeharmony-sdk/base/models`; this module joins them to what only the codec knows, the family
+ * that builds for the model and the screen it draws on, so it sits beside the registry it asks.
  *
  * **A property the libraries do not hold is left out, never guessed.** Each comes from one of three places, said on
  * its field: the model table, `packages/base/src/models.ts`, whose capability fields are a community table's and
@@ -22,10 +20,14 @@
  * Loads anywhere, like the rest of the main entry: nothing here imports a Node module.
  */
 import {
-  BENCH_MODELS, benchModel, REQUIREMENTS, requirementState,
-  type BenchModel, type BenchModelKey, type Requirement, type RequirementState, type RequirementStatus,
-} from '@freeharmony-sdk/base/requirements';
-import { hasLongPress, modelForSkin, type Panel } from '@freeharmony-sdk/base/models';
+  BENCH_MODELS,
+  benchModel,
+  hasLongPress,
+  modelForSkin,
+  type BenchModel,
+  type BenchModelKey,
+  type Panel,
+} from '@freeharmony-sdk/base/models';
 import {
   DEFAULT_LANGUAGE,
   modelsDisagree,
@@ -53,8 +55,8 @@ import {
   type ModelNamed,
 } from './registry.ts';
 
-// The requirement types an application meets in an answer, so it needs no second import to name them.
-export type { BenchModelKey, Proof, Requirement, RequirementState, RequirementStatus, RequirementWait } from '@freeharmony-sdk/base/requirements';
+// The key type an application meets in an answer, so it needs no second import to name it.
+export type { BenchModelKey } from '@freeharmony-sdk/base/models';
 
 /** What a model is, as far as the libraries hold it. A field left out is a value nothing here states. */
 export interface ModelProperties {
@@ -93,11 +95,9 @@ export interface ModelProperties {
    * `key`, by which an application finds it on the drawing, where the family names one for the model's printing. The
    * long press is the 300's too: Logitech's service gives the 300 none, a choice of the service, and a build of ours
    * with all four long presses ran on a Harmony 300, `reference/remotes/harmony-300/keys.md`. **An empty list for a
-   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch; left out where whether a model
-   * has any is not known, the 785, the Elite and the Hub.
-   *
-   * @privateRemarks
-   * R39, whose status per model says which have none, with the page that shows it.
+   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch, as the bench model states it,
+   * `BenchModel.lacks`, with the page that shows it; left out where whether a model has any is not known, the 785, the
+   * Elite and the Hub.
    */
   readonly deviceKeys?: readonly {
     readonly place: number;
@@ -170,10 +170,12 @@ export interface ModelProperties {
    * 665, 700 and Touch:
    *
    * * the Harmony One, 600, 650, 665 and 700: all five offered;
-   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`; the install and the repair not
-   *   built; the reset's function named but the step not offered, since it puts no firmware on; the state not offered;
+   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`, the reset, `resetRemote`, which
+   *   writes the configuration and puts no firmware on, and the state, `firmwareStateOfProduct`; the install and the
+   *   repair not offered, since no function does them;
    * * the Harmony Touch: the state alone, the other four not offered, the firmware since no name of the remote serves
-   *   it and the repair since no function an application calls sends the remote's recovery requests.
+   *   it, the install and the reset since no function an application calls does them, and the repair since no
+   *   function an application calls sends the remote's recovery requests.
    *
    * Left out for every other model.
    */
@@ -196,39 +198,22 @@ export type FirmwareStepName =
   | 'state';
 
 /**
- * **One step of what an application can do with a model's firmware.** Four of the five are requirements, and their
- * status is that requirement's on the model, the same answer `ModelCapabilities.requirements` carries, never a copy;
- * saving the firmware as a file, `save`, is no requirement and is answered by what the libraries offer for the model.
+ * **One step of what an application can do with a model's firmware.**
  *
  * * `function`: the function an application calls for the step, by its name and the entry it is on, where one does it
  *   on the model; left out where none does.
- * * `requirement` and `status`: the requirement the step is and its status on the model; both left out for `save`.
- * * `offered`: whether an application offers the step on the model. For a step that is a requirement, exactly where
- *   that requirement is met and a function does it; for `save`, where a function does it.
- * * `why`: where it is not offered, why: the requirement's own sentence while it is not met, `RequirementState.why`,
- *   and otherwise the family's, which says why no function does it.
- *
- * @privateRemarks
- * The state is R69, the install R70, the repair R71 and the reset R97.
+ * * `offered`: whether an application offers the step on the model: exactly where a function does it.
+ * * `why`: where it is not offered, the family's sentence saying why no function does it.
  */
 export interface FirmwareStep {
   readonly step: FirmwareStepName;
   readonly function?: { readonly name: string; readonly entry: string };
-  readonly requirement?: number;
-  readonly status?: RequirementStatus;
   readonly offered: boolean;
   readonly why?: string;
 }
 
-/** One requirement and where it stands on the model asked about. */
-export interface RequirementAnswer {
-  readonly requirement: Requirement;
-  readonly state: RequirementState;
-}
-
 /**
- * A model of `BENCH_MODELS`, its properties, whether a document of it builds, and the status of every requirement on
- * it, in number order.
+ * A model of `BENCH_MODELS`, its properties and whether a document of it builds.
  *
  * @privateRemarks
  * A bench model.
@@ -259,7 +244,6 @@ export interface ModelCapabilities {
    * can still ask for something the build does not do yet, which the build then names, `NotBuiltError`.
    */
   readonly builds: boolean;
-  readonly requirements: readonly RequirementAnswer[];
 }
 
 /** The family the registry chooses for a model by its name and first skin, or undefined where it refuses. */
@@ -273,9 +257,9 @@ function familyOfBenchModel(model: BenchModel): AnyFamily | undefined {
 }
 
 /**
- * A family's half of one firmware step: the function that does it on the family's models, by its name and entry, and
- * where none does, why, for a step that is no requirement or whose requirement may be met all the same. The status is
- * the model's and is added by `firmwareStepsOf`, so a family never states one.
+ * A family's half of one firmware step: the function that does it on the family's models, by its name and entry, or
+ * where none does, the sentence saying why. Whether it is offered follows from the two, `firmwareStepsOf`, so a family
+ * never states that itself.
  */
 interface FirmwareStepPlan {
   readonly step: FirmwareStepName;
@@ -283,21 +267,9 @@ interface FirmwareStepPlan {
   readonly why?: string;
 }
 
-/** What a family states: a model's properties, but the firmware steps as the family's plans, without a status. */
+/** What a family states: a model's properties, but the firmware steps as the family's plans. */
 type FamilyStated = Omit<Partial<ModelProperties>, 'firmwareSteps'> & {
   readonly firmwareSteps?: readonly FirmwareStepPlan[];
-};
-
-/**
- * The requirement each firmware step is, read by its number from the requirement data: the install, the repair, the
- * reset and the state; saving the firmware is none.
- */
-const FIRMWARE_STEP_REQUIREMENTS: Readonly<Record<FirmwareStepName, number | undefined>> = {
-  save: undefined,
-  install: 70,
-  repair: 71,
-  reset: 97,
-  state: 69,
 };
 
 // The entries the firmware steps' functions are on, by the package names an application imports them by. The codec
@@ -331,8 +303,16 @@ const VERSION_BLOCK_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
  */
 const FILE_FAMILY_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
   { step: 'save', function: { name: 'readFileFamilyFirmware', entry: REMOTE_ENTRY } },
-  { step: 'install' },
-  { step: 'repair' },
+  {
+    step: 'install',
+    why: 'The install route is read: the image written as the file /fw/normalmode and a flush, which stores the '
+      + 'install request, and safe mode installs it; nothing of the FHSDK writes that file.',
+  },
+  {
+    step: 'repair',
+    why: 'Safe mode is read, keeping the configuration file readable and writable, but no function an application '
+      + 'calls recovers a stuck remote through it, nor can a staged copy be read off it.',
+  },
   { step: 'reset', function: { name: 'resetRemote', entry: REMOTE_WRITE_ENTRY } },
   { step: 'state', function: { name: 'firmwareStateOfProduct', entry: USB_ENTRY } },
 ];
@@ -341,8 +321,8 @@ const FILE_FAMILY_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
  * The Harmony Touch's: the state from its identity file, and nothing else. Its firmware is not read since no name of
  * its native program serves it, `reference/remotes/harmony-touch/firmware.md`; and its repair has no function, since
  * it keeps no copy for a repair mode to put back and its recovery requests are a rail's own tier, sent one at a time by
- * a script, `reference/architectures/harmony-touch/firmware.md` "Recovery". The install and the reset take their
- * requirements' sentences.
+ * a script, `reference/architectures/harmony-touch/firmware.md` "Recovery". Its install and its reset have no
+ * function either, each with its own sentence.
  */
 const TOUCH_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
   {
@@ -351,52 +331,41 @@ const TOUCH_FIRMWARE_STEPS: readonly FirmwareStepPlan[] = [
       + 'slot, and no name reaches a flash partition, so Logitech\'s signed package for the version the remote reports '
       + 'stands for it.',
   },
-  { step: 'install' },
+  {
+    step: 'install',
+    why: 'The Touch checks Logitech\'s signature itself before installing, but what it does with a write of '
+      + '/fw/otaupdate is not read, so no function an application calls installs its firmware.',
+  },
   {
     step: 'repair',
     why: 'The Touch keeps no copy of firmware for a repair mode to put back; its recovery requests, the abort of a '
       + 'sync, the delete of its stored documents and the restart, are behind a rail of their own, and no function an '
       + 'application calls sends them.',
   },
-  { step: 'reset' },
+  {
+    step: 'reset',
+    why: 'No function an application calls resets a Touch: a sync of the empty document puts its Settings back to '
+      + 'Logitech\'s defaults, but its firmware is not put back, and only its own factory reset clears its provisioning.',
+  },
   { step: 'state', function: { name: 'firmwareStateOfIdentity', entry: USB_ENTRY } },
 ];
 
 /**
- * **A model's firmware steps from its family's plans**, `ModelProperties.firmwareSteps`: each plan with its
- * requirement's status on the model, read from the requirement data as `requirementState` gives it, and whether it is
- * offered by the rule `FirmwareStep` states. A step whose requirement is not met takes the requirement's own sentence
- * as its why, the same string, so the two cannot say different things.
+ * **A model's firmware steps from its family's plans**, `ModelProperties.firmwareSteps`: a step is offered exactly
+ * where a function does it, since that function is what an application calls; where none does, the family's sentence
+ * says why.
  */
-function firmwareStepsOf(model: BenchModel, plans: readonly FirmwareStepPlan[]): FirmwareStep[] {
+function firmwareStepsOf(plans: readonly FirmwareStepPlan[]): FirmwareStep[] {
 
   return plans.map((plan) => {
 
-    const number = FIRMWARE_STEP_REQUIREMENTS[plan.step];
-    const done = plan.function === undefined ? {} : { function: plan.function };
-
-    if (number === undefined) {
-      const offered = plan.function !== undefined;
-      return {
-        step: plan.step,
-        ...done,
-        offered,
-        ...(offered || plan.why === undefined ? {} : { why: plan.why }),
-      };
-    }
-
-    const state = requirementState(model.key, number);
-    const met = state.status === 'met';
-    const offered = met && plan.function !== undefined;
-    const why = offered ? undefined : met ? plan.why : state.why;
+    const offered = plan.function !== undefined;
 
     return {
       step: plan.step,
-      ...done,
-      requirement: number,
-      status: state.status,
+      ...(plan.function === undefined ? {} : { function: plan.function }),
       offered,
-      ...(why === undefined ? {} : { why }),
+      ...(offered || plan.why === undefined ? {} : { why: plan.why }),
     };
 
   });
@@ -540,14 +509,11 @@ function commandTuningOf(family: AnyFamily): Partial<Record<RecipeSendingValue, 
 
 }
 
-/** Putting devices on the device keys, a short and a long press each: impossible on a model that has none. */
-const DEVICE_KEYS_REQUIREMENT = 39;
-
 /**
  * **A model's device keys**, `ModelProperties.deviceKeys`: the no screen family's four from its table, with the drawing's
- * word for each on `skin`'s printing where the family names one; none for a model whose R39, putting devices on the
- * device keys, is impossible, which is a model without them, the requirement's page saying so; undefined otherwise,
- * where it is not known. Asked of the family and of the requirement's status, never of a model by name.
+ * word for each on `skin`'s printing where the family names one; none for a model the bench model states has none,
+ * `BenchModel.lacks`, with the page saying so; undefined otherwise, where it is not known. Asked of the family and of
+ * the bench model, never of a model by name.
  */
 function deviceKeysOf(model: BenchModel, family: AnyFamily | undefined): ModelProperties['deviceKeys'] {
 
@@ -564,7 +530,7 @@ function deviceKeysOf(model: BenchModel, family: AnyFamily | undefined): ModelPr
     });
   }
 
-  if (requirementState(model.key, DEVICE_KEYS_REQUIREMENT).status === 'impossible') return [];
+  if (model.lacks?.includes('deviceKeys') === true) return [];
 
   return undefined;
 
@@ -600,7 +566,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     ...(family === undefined || panel === 'none' ? {} : { languages: languagesOf(family) }),
     ...(family === undefined ? {} : { commandTuning: commandTuningOf(family) }),
     ...(own.repairMode === undefined ? {} : { repairMode: own.repairMode }),
-    ...(own.firmwareSteps === undefined ? {} : { firmwareSteps: firmwareStepsOf(model, own.firmwareSteps) }),
+    ...(own.firmwareSteps === undefined ? {} : { firmwareSteps: firmwareStepsOf(own.firmwareSteps) }),
     references,
   };
 }
@@ -702,12 +668,11 @@ function askedModel(asked: ModelAsked): { readonly model: BenchModel; readonly s
 }
 
 /**
- * **What a model is and how far the SDK serves it**: its properties, whether `buildFromRecipe` builds a document of
- * it, the model a document of it is made for, `recipeModel`, the drawing of its face, and the status of every
- * requirement on it, for the models of `BENCH_MODELS`. Asked by the model's key, by a skin a remote of it reported, by
- * a model's name with or without its skin, or by a document; undefined where what is asked names none of those models,
- * a remote these statuses were never judged for: a skin the libraries hold no such model for, the Harmony 300's US
- * printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
+ * **What a model is and what an application can offer on it**: its properties, whether `buildFromRecipe` builds a
+ * document of it, the model a document of it is made for, `recipeModel`, and the drawing of its face, for the models
+ * of `BENCH_MODELS`. Asked by the model's key, by a skin a remote of it reported, by a model's name with or without its
+ * skin, or by a document; undefined where what is asked names none of those models: a skin the libraries hold no such
+ * model for, the Harmony 300's US printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
  * `ModelMismatchError`, naming both.
  *
  * @privateRemarks
@@ -739,7 +704,6 @@ export function capabilitiesOf(asked: ModelAsked): ModelCapabilities | undefined
     ...(silhouette === undefined ? {} : { silhouette }),
     properties: propertiesOf(model),
     builds,
-    requirements: REQUIREMENTS.map((requirement) => ({ requirement, state: requirementState(model.key, requirement.number) })),
   };
 
 }

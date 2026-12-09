@@ -42,7 +42,6 @@ import { layOutContainer, takeApart, withOurRecord } from '../../src/build.ts';
 import { claims, coverage, encodeOurRecord, ourRecordExtent, roundTrip, trailerAgrees, type OurRecord } from '../../src/internal.ts';
 import { readRecipe } from '../../src/recipe/recipe.ts';
 import { documentChecksum, matchRecord, recordContentOf } from '../../src/recipe/record.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const BUILT_AT = '2026-11-18T12:00:00';
 const REFERENCES = new URL('../references/', import.meta.url);
@@ -88,9 +87,6 @@ test('the build with our record is the build without it and the record, byte for
 });
 
 test('on every compiled family a recorded configuration lays out again, emits, sums and accounts as itself', () => {
-  // The Harmony 300 and 350's configuration is a file the remote package's read does not serve, so what an application
-  // reads it back with is this, the codec's reader over the file's bytes.
-  proves(3, ['harmony-300', 'harmony-350']);
   for (const [name, skin] of MODELS) {
     const json = empty(name, skin);
     const bytes = withOurRecord(bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT, record: false })), recordOf(json));
@@ -227,11 +223,11 @@ test('every skin a compiled family builds from a recipe has firmware builds read
   delete lists[75];
   try {
     assert.throws(() => buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT }),
-      (error: unknown) => error instanceof NotBuiltError && error.requirement === 3 && /Harmony 665/.test(error.message));
+      (error: unknown) => error instanceof NotBuiltError && /Harmony 665/.test(error.message));
     assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT, record: false })))), undefined);
     const said = recipe.check(recipe.open(empty('Harmony 665', 75)));
-    // Not built, with the requirement as a field and no number in the sentence.
-    assert.deepEqual(said.map((one) => [one.code, one.requirement]), [['not-built', 3]]);
+    // Not built, with no number in the sentence.
+    assert.deepEqual(said.map((one) => one.code), ['not-built']);
     assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet: none of its firmware builds is read for it/);
     assert.doesNotMatch(said[0]!.message, /\bR[0-9]+\b/);
     assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75)), { record: false }), []);

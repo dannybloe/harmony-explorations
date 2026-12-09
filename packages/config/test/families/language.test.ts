@@ -183,7 +183,7 @@ for (const [name, model, languages, english, given, lacking] of [
     const without = inTestLanguage(name);
     assert.deepEqual(without.listed, ['en']);
     assert.equal(without.errors.filter((message) => message.includes(TEST)).length, 1, JSON.stringify(without.errors));
-    assert.throws(() => buildFromRecipe(without.document, SOURCES), (error: unknown) => error instanceof NotBuiltError && error.requirement === 94);
+    assert.throws(() => buildFromRecipe(without.document, SOURCES), (error: unknown) => error instanceof NotBuiltError);
 
     const englishBuilt = buildFromRecipe(recipe.open(reference(name)), SOURCES);
     assert.equal(englishBuilt.kind, 'configuration');

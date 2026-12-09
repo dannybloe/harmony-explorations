@@ -47,7 +47,6 @@
  */
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
@@ -82,12 +81,6 @@ function refusedAsItWas(run: AdoptedRun, words: RegExp): void {
 }
 
 test('a committed sync through a record writes each built model and ends with the record of what the remote holds', () => {
-  // Each of these models has a bench unit that was adopted and written through its record, the route tested here.
-  proves(6, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-spare-adopted-and-written-through-its-record']);
-  proves(6, ['harmony-600'], ['docs/test-notes/harmony-600.md#adopted-and-written-through-its-record']);
-  proves(6, ['harmony-650'], ['docs/test-notes/harmony-650.md#adopted-and-written-through-its-record']);
-  proves(6, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
-  proves(6, ['harmony-665'], ['docs/test-notes/harmony-665.md#adopted-and-written-through-its-record-26-november-2026']);
   const runs = runAdoptedCommitted([
     { commit: true, then: 'same' },
     { commit: true, model: 'Harmony 600', then: 'later' },
@@ -659,13 +652,6 @@ const LISTED_ON_THE_BENCH = [
 ] as const;
 
 test('a remote found on the cable is named from its listing alone, before anything is opened', () => {
-  proves(62, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-spare-listed-by-the-libraries']);
-  proves(62, ['harmony-600'], ['docs/test-notes/harmony-600.md#listed-by-the-libraries']);
-  proves(62, ['harmony-650'], ['docs/test-notes/harmony-650.md#listed-by-the-libraries']);
-  proves(62, ['harmony-665'], ['docs/test-notes/harmony-665.md#listed-by-the-libraries']);
-  proves(62, ['harmony-700'], ['docs/test-notes/harmony-700.md#listed-by-the-libraries']);
-  proves(62, ['harmony-350'], ['docs/test-notes/harmony-350.md#listed-by-the-libraries']);
-  proves(62, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#listed-by-the-libraries']);
 
   // The walk an application takes: which list the device is on by its product id, the skin out of the release word,
   // and the model's name out of the answer about that skin. Nothing here opens a device.

@@ -1726,5 +1726,5 @@ export function documentTakeoverOf(given: { readonly model: string; readonly ski
 
 /** A document family that takes nothing over yet, refused by name. */
 function notBuiltTakeover(): never {
-  throw new NotBuiltError('beginTakeover', 83);
+  throw new NotBuiltError('beginTakeover');
 }

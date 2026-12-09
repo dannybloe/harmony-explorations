@@ -305,22 +305,22 @@ test('the Harmony One and the Harmony 650 answer their families\' settings, six 
 test('on a model whose build reads no setting from a document, settings is not built, and setSetting writes what the check lists as not read', () => {
   for (const name of ['h350-test']) {
     const document = recipe.open(reference(name));
-    assert.throws(() => recipe.settings(document), (error: unknown) => error instanceof NotBuiltError && error.requirement === 47
+    assert.throws(() => recipe.settings(document), (error: unknown) => error instanceof NotBuiltError
       && error.contract === `recipe.settings for the ${document.model.name}`, name);
     const set = recipe.setSetting(document, 'Anything', 3).document;
     assert.equal(set.settings!['Anything'], 3, name);
     const listed = recipe.check(set).filter((one) => one.message.includes('settings'));
-    assert.deepEqual(listed.map((one) => [one.severity, one.code, one.requirement, one.place]), [['error', 'not-built', 47, { kind: 'document' }]], name);
+    assert.deepEqual(listed.map((one) => [one.severity, one.code, one.place]), [['error', 'not-built', { kind: 'document' }]], name);
   }
   // A model no family serves answers not built from both.
   const h525 = { ...recipe.create({ name: 'Harmony One', skin: 54 }), model: { name: 'Harmony 525' } } as Recipe;
-  assert.throws(() => recipe.settings(h525), (error: unknown) => error instanceof NotBuiltError && error.requirement === 47);
-  assert.throws(() => recipe.setSetting(h525, 'ScreenTimeout', 30), (error: unknown) => error instanceof NotBuiltError && error.requirement === 47);
+  assert.throws(() => recipe.settings(h525), (error: unknown) => error instanceof NotBuiltError);
+  assert.throws(() => recipe.setSetting(h525, 'ScreenTimeout', 30), (error: unknown) => error instanceof NotBuiltError);
 });
 
-/** One answer of the three, in a form the three can be compared in: ok, a reason, or not built with its requirement. */
+/** One answer of the three, in a form the three can be compared in: ok, a reason, or not built. */
 // 'refused' is said by the build alone, which refuses a value and a name alike; the change and the check tell them apart.
-type Said = 'ok' | 'invalid' | 'not-on-this-model' | 'refused' | `not built R${number}`;
+type Said = 'ok' | 'invalid' | 'not-on-this-model' | 'refused' | 'not built';
 
 /** What `setSetting` says of a setting. */
 function changeSays(document: Recipe, name: string, value: RecipeSetting): Said {
@@ -332,7 +332,7 @@ function changeSays(document: Recipe, name: string, value: RecipeSetting): Said 
       assert.deepEqual(error.place, { kind: 'setting', setting: name });
       return error.reason as Said;
     }
-    if (error instanceof NotBuiltError) return `not built R${error.requirement}`;
+    if (error instanceof NotBuiltError) return 'not built';
     throw error;
   }
 }
@@ -344,12 +344,9 @@ function checkSays(document: Recipe): Said {
   assert.equal(at.length, 1, JSON.stringify(at));
   const [one] = at;
   assert.equal(one!.severity, 'error');
-  // Not built is a code of its own and its requirement a field: the sentence names no number to read one out of.
+  // Not built is a code of its own: the sentence names no requirement number.
   assert.doesNotMatch(one!.message, /\bR[0-9]+\b/);
-  if (one!.code === 'not-built') {
-    assert.ok(one!.requirement !== undefined, 'a problem coded not-built carries no requirement');
-    return `not built R${one!.requirement}`;
-  }
+  if (one!.code === 'not-built') return 'not built';
   return one!.code as Said;
 }
 
@@ -359,7 +356,7 @@ function buildSays(document: Recipe): Said {
     buildFromRecipe(document, SOURCES);
     return 'ok';
   } catch (error) {
-    if (error instanceof NotBuiltError) return `not built R${error.requirement}`;
+    if (error instanceof NotBuiltError) return 'not built';
     // The family's refusal, of either reason: the build does not tell the two apart, the change and the check do.
     if (error instanceof ComposeError) return 'refused';
     throw error;
@@ -387,7 +384,7 @@ function cases(family: FamilySettings): [string, RecipeSetting][] {
     const { min, max } = limit.takes;
     out.push([limit.name, min], [limit.name, max], [limit.name, (min + max) / 2], [limit.name, min - 0.5], [limit.name, max + 1], [limit.name, String(max)], [limit.name, true]);
   }
-  for (const name of Object.keys(family.notBuilt)) out.push([name, true]);
+  for (const name of family.notBuilt) out.push([name, true]);
   out.push(['IsWiFiEnabled', true], ['TouchSound', true], ['constructor', 1]);
   return out;
 }
@@ -423,7 +420,7 @@ test('the change, the check and the build agree on every setting: every row in a
   // Four yes or no rows of four values taken and two refused, three number rows of three taken and five refused, the
   // background's colour with two taken and four refused, its least contrast with three taken and four refused; five
   // rows not built, two of them the look's; three names the model does not have.
-  assert.deepEqual(counted, { ok: 30, invalid: 31, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
+  assert.deepEqual(counted, { ok: 30, invalid: 31, 'not built': 5, 'not-on-this-model': 3 });
 });
 
 test('the change, the check and the build agree on every setting of the Harmony One and the Harmony 650 too', () => {
@@ -433,11 +430,11 @@ test('the change, the check and the build agree on every setting of the Harmony 
   // switch off taken, on not built, and four other values refused; the screen's sounds both ways, and four refused; the
   // sensitivity at both ends of 0 to 5 taken, and six refused as the light's are; the clock's twelve hours and twenty
   // four both taken, and four refused; three names the One does not have.
-  assert.deepEqual(one.counted, { ok: 10, invalid: 28, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
+  assert.deepEqual(one.counted, { ok: 10, invalid: 28, 'not built': 2, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
   // The glow time from 0; the tilt sensor and the Assistant both ways; Full help on not built.
-  assert.deepEqual(four.counted, { ok: 7, invalid: 18, 'not built R51': 1, 'not-on-this-model': 3 });
+  assert.deepEqual(four.counted, { ok: 7, invalid: 18, 'not built': 1, 'not-on-this-model': 3 });
 });
 
 /**

@@ -232,7 +232,7 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
   // An input that sets the device's states sends nothing on this family, so it cannot be sent every time; one of a code
   // of its own needs nothing more, Watch TV sending it on every start already.
   if (shape.kind === 'states' && device.alwaysSendInput === true) {
-    notBuilt(`composeNoScreenActivity for ${device.name}'s input ${device.input!} sent every time, which sets the device's states`, 95);
+    notBuilt(`composeNoScreenActivity for ${device.name}'s input ${device.input!} sent every time, which sets the device's states`);
   }
   if (shape.kind === 'sends') {
     const unmeasured = keyDelayRefusal(device.name, planned.driving.timing.interKeyDelay);

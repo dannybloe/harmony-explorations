@@ -136,7 +136,6 @@ import { nameOfLabel } from '../../../src/shared/core.ts';
 import { allLists, maps, records, recordKey, senders, startUp, timerRecords, transitions } from './noscreenparts.ts';
 import { archiveAt } from '../../../src/catalogue/catalogue.node.ts';
 import { sameBytes } from '../../../src/support/bytes.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const needsArchive = needing(skipWithoutIrArchiveSample());
 const needs = needing(skipWithoutLab(), skipWithoutIrArchiveSample());
@@ -223,8 +222,6 @@ const same = sameBytes;
 
 test('the whole test setup builds with no Logitech file: every device, Watch TV with its flag and inputs, and the favourites, and passes the writer\'s checks',
   needsArchive, () => {
-    proves(4, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
-    proves(23, ['harmony-350'], ['docs/test-notes/harmony-350.md']);
     const { out, ours } = built();
     assert.ok(ours.allChecksPass);
     assertFileFamilyContainer(out.bytes);
@@ -521,7 +518,6 @@ function mapDifferences(a: Container, b: Container): Record<string, string[]> {
 
 test('the test setup builds for the Harmony 300\'s own skin as for the 350, every device and long press in the same eight groups, and differs from the 350\'s build only where the European keypad does and where each model routes the volume',
   needsArchive, () => {
-    proves(7, ['harmony-300']);
     // Four favourite channels, the European keypad's four keys: the fifth has no key there, and is refused saying so.
     const four = [{ device: 'KPN', channels: ['1', '2', '3', '666'] }];
     const as300: Recipe = { ...RECIPE, model: { name: 'Harmony 300', skin: 79 }, favourites: four };

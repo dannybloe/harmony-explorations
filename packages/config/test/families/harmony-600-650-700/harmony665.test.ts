@@ -36,7 +36,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { require_, skipUnless, slow } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../../src/support/resources.node.ts';
 import {
   beginTakeover, buildFromRecipe, devices, finishTakeover, parse, payloadOf, recipe, type Container,
@@ -196,8 +195,6 @@ function withDevices(name: string, skin: number, count: number): Record<string, 
 }
 
 test('the Harmony 665 takes ten devices and refuses an eleventh, where the 650 and the 700 refuse a ninth', slow(), () => {
-
-  proves(7, ['harmony-665']);
 
   const overLimit = (document: Record<string, unknown>): string[] => recipe.check(recipe.open(document), { record: false })
     .filter((one) => one.code === 'over-limit')

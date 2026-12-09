@@ -43,7 +43,7 @@ import type { DeviceId, Place } from './toolkit.ts';
  *    on, a setting of the remote, its language, its favourite channels. Where the model has no such place the change
  *    is refused as **not on this model**, `ChangeRefused` with `not-on-this-model`: a held press on a Harmony One, a
  *    gesture in a device's own map, a screen on a remote without one. Where the model has the place and the build
- *    for it is not written yet, the change answers **not built**, `NotBuiltError`, with the requirement that waits.
+ *    for it is not written yet, the change answers **not built**, `NotBuiltError`.
  *    So a choice about a part of the remote never enters a document unjudged.
  * 3. **What the choice says about a device, a command or an activity is written, whatever the model.** How a device
  *    is switched and timed, its inputs and states, a command's code and how it is sent, a command taken away, an
@@ -51,7 +51,7 @@ import type { DeviceId, Place } from './toolkit.ts';
  *    screen, what each shows and the subscreens they open: these are the document's own and the same on every model,
  *    so the change writes them, a person's choice is kept while the build for their model catches up, and a document
  *    moved to another model keeps them. Whether the model's build reads the field yet is `check`'s to list, as
- *    `not-built` with the requirement, and the build refuses it with the same requirement, `NotBuiltError`. **One
+ *    `not-built`, and the build refuses it as not built too, `NotBuiltError`. **One
  *    thing of this kind is refused at the change**: a value of how one command is sent that is outside the range the
  *    model's build takes for it, `invalid`, with the range in the sentence, `recipe.setDeviceCommand`.
  * 4. **`check` lists what only shows in the whole document or needs a device's definition**: an activity with no
@@ -62,10 +62,7 @@ import type { DeviceId, Place } from './toolkit.ts';
  *
  * **Two answers an application acts on differently: not on this model, and not built yet.** What a
  * model cannot do it never offers on that model. What is not built yet it may offer later: a change says so with
- * `NotBuiltError` and the check with the code `not-built`, each carrying the number of the requirement that waits,
- * `requirement`. An application never writes such a number down: it looks the one it was given up in
- * `capabilitiesOf(model).requirements`, which has the requirement's sentence and where it stands on the model, and asks
- * the same list beforehand whether to offer a thing at all.
+ * `NotBuiltError` and the check with the code `not-built`, each with a sentence an application may show a person.
  *
  * **Two exceptions to the rule, each kept for a reason.** A choice the document has no field for cannot be written,
  * so it answers not built from the change though it is not about a place of the remote: the look, a favourite

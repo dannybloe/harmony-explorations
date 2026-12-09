@@ -55,7 +55,6 @@ import {
   pulsesOfWords,
 } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { framesOfTrain, sameFrame } from '../../src/irmonitor.ts';
 import type { Run } from '../../src/irsession.ts';
@@ -188,11 +187,6 @@ test('the build writes the document\'s count into the Plasma\'s commands, a firs
 
 test('each of the Plasma\'s commands was heard as the frames of its block, three at a count of 3 and five at a count of 5, its power codes and other devices\' as before',
   skips('three', 'five'), () => {
-
-    proves(17, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts',
-      'docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026',
-    ]);
 
     const counted = (way: Way, names: readonly string[]): [string, number][] => heardOf(way)
       .filter((one) => names.includes(one.name))

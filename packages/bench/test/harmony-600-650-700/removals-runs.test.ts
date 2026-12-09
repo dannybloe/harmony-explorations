@@ -66,7 +66,6 @@ import {
   type Recipe,
 } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
@@ -139,15 +138,6 @@ function placeOf(
 
 test('the toolkit\'s removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its key sending nothing',
   lab.skipUnless(DOCUMENT, RUN, LOG, PLAIN, BEFORE, BEFORE_RUN), () => {
-
-    proves(13, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/removals-runs.test.ts',
-      'docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026',
-    ]);
-    proves(26, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/removals-runs.test.ts',
-      'docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026',
-    ]);
 
     // The toolkit's removal of the test setup, the Kodi and then Plasma kijken, is the document but for the two delays.
     const setup = recipe.open(documentOf(PLAIN) as unknown as Recipe);

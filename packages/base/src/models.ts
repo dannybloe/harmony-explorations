@@ -404,8 +404,8 @@ const REGIONAL_SUFFIX = ' EMEA';
  * not a twin, `Model.alias`: the 520 and 525, the 880 and 885, the 720 and 785 and the 510 and 515 name each other and
  * differ in their keypads, and none of those names carries the regional word. The Harmony 300's two printings, skins 78
  * and 79, have no record here, `SKINS_WITHOUT_A_MODEL_RECORD`, and their keypads differ too, so neither has a twin.
- * The bench models' skins, `BENCH_MODELS` in `requirements.ts`, are each a skin and its twin, which
- * `test/requirements.test.ts` holds to this function.
+ * The bench models' skins, `BENCH_MODELS` below, are each a skin and its twin, which `test/models.test.ts` holds to
+ * this function.
  */
 export function regionalTwin(skin: number): number | undefined {
 
@@ -435,4 +435,103 @@ export function architectureHasTouch(architecture: number): boolean {
   return Object.values(MODELS_BY_SKIN).some(
     (m) => m.architecture === architecture && m.touch,
   );
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The bench models
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The models of `BENCH_MODELS` by a stable key an application can store: the name of the model's folder under
+ * `reference/remotes/`, so a key also finds the model's facts.
+ */
+export type BenchModelKey =
+  | 'harmony-one' | 'harmony-600' | 'harmony-650' | 'harmony-665' | 'harmony-700' | 'harmony-525' | 'harmony-515'
+  | 'harmony-885' | 'harmony-785' | 'harmony-300' | 'harmony-350' | 'harmony-touch' | 'harmony-elite' | 'harmony-hub';
+
+export interface BenchModel {
+  readonly key: BenchModelKey;
+  /** Logitech's name for the model, as the family registry's `chooseByModel` asks for it with the first skin. */
+  readonly name: string;
+  /**
+   * The skins a remote of this model reports, which is how a connected remote finds its model, the first the one the
+   * family registry chooses the model's family by. The skins and their models are the table above and, for the models
+   * that table holds no record of, the registry's `MODELS_OUTSIDE_THE_TABLE`.
+   */
+  readonly skins: readonly number[];
+  /**
+   * **The parts of a remote this model's face or screen has none of**, so a document asking for one is refused as not
+   * on this model rather than waiting for a build: `activityIcon`, no place on the screen for an activity's own icon;
+   * `activityKeys`, no key that starts an activity a person chooses; `deviceKeys`, no key that a device is put on.
+   * Each is stated by a page of the reference, named beside the model below. Left out where the model has all three
+   * or where whether it has one is not read.
+   */
+  readonly lacks?: readonly ('activityIcon' | 'activityKeys' | 'deviceKeys')[];
+}
+
+/**
+ * The fourteen models with a unit on the bench, in a fixed order: the models with a screen first, then the two
+ * without, then the Harmony Touch and the two of its generation that work as a set, the Harmony Elite and the Harmony
+ * Hub. Each with the skins the library tells apart as that model; a regional twin whose keypad differs is left out.
+ *
+ * @privateRemarks
+ * **The skins are only those this library can tell apart as this model.** The Harmony One and the 600, 650 and 700
+ * each have a European skin beside the American one, the same hardware in another region, `regionalTwin`, which a
+ * document of either is built as and which `test/models.test.ts` holds these to. The Harmony 525 is skin 22 alone:
+ * skin 18, the 520, is the same row of the comparison table and a different keypad, without the colour keys. The
+ * Harmony 515 is skin 67 alone: skin 68, the 510, is its regional twin by the model table, and whether the 510's face
+ * is the 515's is not checked. The Harmony 885 is skin 17 alone for the same reason, the 880, skin 15, carrying a pair
+ * of chevrons where the 885 has the colour keys. The Harmony 785 is skin 45 alone: the model table names skin 44, the
+ * Harmony 720, its regional twin, but the 785's face carries keys the 720's does not,
+ * `reference/remotes/harmony-785/README.md`. The Harmony 665 is skin 75, with no regional twin known. The Harmony 300
+ * is skin 79, the European one a unit of which is on the bench; skin 78 is its American printing, which the registry
+ * does not choose a family for, so it is left out. The Harmony 350 is skin 104 and the Harmony Touch skin 99,
+ * `reference/remotes/harmony-touch/README.md`. The Harmony Elite is skin 111, Logitech's `HarmonyElitePlus`, the
+ * remote sold with a hub; skin 112, their `HarmonyElite`, is the same name sold alone as the Harmony 950 and is left
+ * out, no unit of it being on the bench. The Harmony Hub is skin 106 alone: skin 97, the other hub, is not on the
+ * bench. `reference/remotes/README.md` has the names.
+ *
+ * What each model lacks, `lacks`, and the page that says so:
+ *
+ * * the Harmony One: no activity keys, one Activities key opening the list, and no device keys, a device picked from
+ *   the list the Devices key opens, `reference/remotes/harmony-one/keys.md`;
+ * * the Harmony 600 and 700: no device keys, device mode a list under the centre key,
+ *   `reference/remotes/harmony-600/behaviour.md` and `reference/remotes/harmony-700/behaviour.md`;
+ * * the Harmony 650: no device keys, `reference/remotes/harmony-650/keys.md`, and no activity icon, its screen drawing
+ *   no device or activity icons, `reference/remotes/harmony-650/display.md`;
+ * * the Harmony 665: the 700's face, with no device keys, `reference/remotes/harmony-665/keys.md`;
+ * * the Harmony 525 and 515: no activity keys and no device keys, the Activities and Devices keys each opening a
+ *   list, `reference/remotes/harmony-525/keys.md` and `reference/remotes/harmony-515/keys.md`;
+ * * the Harmony 885: no activity keys, activities starting from its menu, and one Device key with a device list,
+ *   `reference/remotes/harmony-885/keys.md`;
+ * * the Harmony 300 and 350: no screen for an activity icon, `reference/remotes/harmony-300/display.md` and
+ *   `reference/remotes/harmony-350/display.md`, and one activity, always started by the Watch TV key, so no activity
+ *   key to choose, `reference/how-a-harmony-works.md`;
+ * * the Harmony Touch: no activity keys and no device keys among its keypad keys and touch zones,
+ *   `reference/remotes/harmony-touch/keys.md`.
+ *
+ * The Harmony 785, the Elite and the Hub state none: whether their keys pick a device or start an activity is not read.
+ */
+export const BENCH_MODELS: readonly BenchModel[] = [
+  { key: 'harmony-one', name: 'Harmony One', skins: [54, 59], lacks: ['activityKeys', 'deviceKeys'] },
+  { key: 'harmony-600', name: 'Harmony 600', skins: [71, 73], lacks: ['deviceKeys'] },
+  { key: 'harmony-650', name: 'Harmony 650', skins: [72, 74], lacks: ['activityIcon', 'deviceKeys'] },
+  { key: 'harmony-665', name: 'Harmony 665', skins: [75], lacks: ['deviceKeys'] },
+  { key: 'harmony-700', name: 'Harmony 700', skins: [66, 69], lacks: ['deviceKeys'] },
+  { key: 'harmony-525', name: 'Harmony 525', skins: [22], lacks: ['activityKeys', 'deviceKeys'] },
+  { key: 'harmony-515', name: 'Harmony 515', skins: [67], lacks: ['activityKeys', 'deviceKeys'] },
+  { key: 'harmony-885', name: 'Harmony 885', skins: [17], lacks: ['activityKeys', 'deviceKeys'] },
+  { key: 'harmony-785', name: 'Harmony 785', skins: [45] },
+  { key: 'harmony-300', name: 'Harmony 300', skins: [79], lacks: ['activityIcon', 'activityKeys'] },
+  { key: 'harmony-350', name: 'Harmony 350', skins: [104], lacks: ['activityIcon', 'activityKeys'] },
+  { key: 'harmony-touch', name: 'Harmony Touch', skins: [99], lacks: ['activityKeys', 'deviceKeys'] },
+  { key: 'harmony-elite', name: 'Harmony Elite', skins: [111] },
+  { key: 'harmony-hub', name: 'Harmony Hub', skins: [106] },
+];
+
+/** The model of `BENCH_MODELS` a key or a reported skin names, or undefined where it names none. */
+export function benchModel(keyOrSkin: BenchModelKey | number): BenchModel | undefined {
+  return typeof keyOrSkin === 'number'
+    ? BENCH_MODELS.find((model) => model.skins.includes(keyOrSkin))
+    : BENCH_MODELS.find((model) => model.key === keyOrSkin);
 }

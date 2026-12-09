@@ -55,8 +55,6 @@ import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
 
-import { proves } from '@freeharmony-sdk/testkit/proof';
-
 import '../../src/support/resources.node.ts';
 import {
   type Adapted,
@@ -248,9 +246,6 @@ test('an import gives ids afresh in the source\'s order, says which became which
 
 test('the 650\'s setup imported into an empty One is the One\'s, and back again nothing is left', () => {
 
-  // R60 is a requirement of the FHSDK as a whole: an import is a change of the document, judged by the toolkit's changes.
-  proves(60, 'every');
-
   const h650 = reference('h650-test');
   const one = reference('one-test');
 
@@ -343,23 +338,23 @@ test('the Touch\'s setup into an empty 350 asks for four activities fewer, and w
     owner: { readonly device: string } | { readonly activity: string },
     key: string,
     press: 'short' | 'held',
-    requirement: number,
+    // What is not built: a held press on any compiled family, or any key of an activity on the 350.
+    waits: 'held press' | 'activity map',
   ): AdaptedLeft => ({
     left: 'key',
     owner,
     key,
     press,
     reason: 'not-built',
-    message: requirement === 38
+    message: waits === 'held press'
       ? 'recipe.setKey for a held press is not built yet'
       : 'recipe.setKey for the Harmony 350 is not built yet',
-    requirement,
   });
 
   assert.deepEqual(moved.questions, []);
   assert.deepEqual(moved.left, [
-    notBuilt({ device: 'd1' }, 'Menu', 'held', 38),
-    notBuilt({ device: 'd2' }, 'Info', 'held', 38),
+    notBuilt({ device: 'd1' }, 'Menu', 'held', 'held press'),
+    notBuilt({ device: 'd2' }, 'Info', 'held', 'held press'),
     {
       left: 'activity-part',
       activity: 'a1',
@@ -367,7 +362,7 @@ test('the Touch\'s setup into an empty 350 asks for four activities fewer, and w
       reason: 'not-on-this-model',
       message: 'a Harmony 350 has no screen, so an activity opens on none',
     },
-    notBuilt({ activity: 'a1' }, 'Menu', 'held', 31),
+    notBuilt({ activity: 'a1' }, 'Menu', 'held', 'activity map'),
     { left: 'screen', owner: { activity: 'a1' }, reason: 'not-on-this-model', message: 'a Harmony 350 has no screen' },
   ]);
   assert.deepEqual(kinds(moved.left), { key: 3, 'activity-part': 1, screen: 1 });
@@ -453,9 +448,9 @@ test('the controls: each cause taken away, the thing is carried', () => {
   // The screen an activity opens on: not built for the One's family, which names no screens yet; carried to its own
   // model, above, and to none on the 350, which has no screen.
   const opens = touchToOne.left.filter((one) => one.left === 'activity-part');
-  assert.deepEqual(opens.map((one) => (one.left === 'activity-part' ? [one.activity, one.part, one.reason, one.requirement] : [])), [
-    ['a1', 'opensOn', 'not-built', 91],
-    ['a2', 'opensOn', 'not-built', 91],
+  assert.deepEqual(opens.map((one) => (one.left === 'activity-part' ? [one.activity, one.part, one.reason] : [])), [
+    ['a1', 'opensOn', 'not-built'],
+    ['a2', 'opensOn', 'not-built'],
   ]);
 
   assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2 });
@@ -475,11 +470,10 @@ test('the controls: each cause taken away, the thing is carried', () => {
   assert.deepEqual(h350ToOne.left.at(-1), {
     left: 'favourites',
     device: 'd4',
-    // Not built, with the requirement the check gave it: a Harmony One has favourite channels and its build writes
+    // Not built, as the check gave it: a Harmony One has favourite channels and its build writes
     // none yet, which is another answer than a model that has none.
     reason: 'not-built',
     message: 'favourite channels are not built for a Harmony One yet, and the document states some for KPN',
-    requirement: 45,
   });
   assert.deepEqual(h350ToOne.left[0], {
     left: 'device-part',

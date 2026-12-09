@@ -452,7 +452,7 @@ test('the controls: each way the pages and the code can part is found', () => {
   // A new function that throws, on no page and in no row.
   const planted = sitesIn(
     'packages/config/src/planted.ts',
-    'export function planted(): never {\n  return notBuilt(\'planted\', 1);\n}\n',
+    'export function planted(): never {\n  return notBuilt(\'planted\');\n}\n',
   );
 
   assert.deepEqual(planted, [{ file: 'packages/config/src/planted.ts', fn: 'planted', line: 2 }]);
@@ -463,7 +463,7 @@ test('the controls: each way the pages and the code can part is found', () => {
   // A site in an unnamed callback belongs to the function around it, where its throw arrives.
   const callback = sitesIn(
     'packages/config/src/planted.ts',
-    'export function outer(items: number[]) {\n  return items.map(() => new NotBuiltError(\'outer\', 1));\n}\n',
+    'export function outer(items: number[]) {\n  return items.map(() => new NotBuiltError(\'outer\'));\n}\n',
   );
 
   assert.deepEqual(callback.map((site) => site.fn), ['outer']);

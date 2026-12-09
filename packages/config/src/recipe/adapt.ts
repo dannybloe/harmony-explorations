@@ -13,7 +13,7 @@
  * **What the target can hold is never judged here.** The document is built by the toolkit's own changes, `setDevice`,
  * `setDeviceCommand`, `addActivity`, `setActivity`, `addSequence`, `setKey` and `setScreen`, each given what the
  * source states, and what a change refuses is what the target cannot hold: a `ChangeRefused`, with its reason and its
- * sentence, or a `NotBuiltError`, with the requirement it waits on. So a key the model has no place for, a press it
+ * sentence, or a `NotBuiltError`, with what is not built yet. So a key the model has no place for, a press it
  * lacks or a screen on a model without one is left out in the toolkit's words, and nothing here holds a second copy of
  * a rule. A limit is the toolkit's too: the import counts what the toolkit refuses as over the limit and asks.
  *
@@ -94,14 +94,12 @@ import {
 
 /**
  * Why a change could not be carried, in the toolkit's terms: a reason a change is refused, `RefusalReason`, with the
- * sentence it was refused in, or `not-built`, a function nobody has written yet, with the requirement it waits on. An
- * application words the reason itself and has the sentence for a person where it does not.
+ * sentence it was refused in, or `not-built`, a function nobody has written yet, with its sentence. An application
+ * words the reason itself and has the sentence for a person where it does not.
  */
 export interface AdaptedWhy {
   readonly reason: RefusalReason | 'not-built';
   readonly message: string;
-  /** For `not-built`: the requirement the function waits on, `docs/remote-requirements.md`. */
-  readonly requirement?: number;
 }
 
 /** A member of a device a change writes on its own, `DeviceChanges`, as `AdaptedLeft` names one left out. */
@@ -420,7 +418,7 @@ function attempt<T>(change: () => T): { readonly done: T } | { readonly why: Ada
   } catch (error) {
     if (error instanceof ChangeRefused) return { why: { reason: error.reason, message: error.message } };
     if (error instanceof NotBuiltError) {
-      return { why: { reason: 'not-built', message: error.message, requirement: error.requirement } };
+      return { why: { reason: 'not-built', message: error.message } };
     }
     throw error;
   }
@@ -954,7 +952,6 @@ class Adapter {
           entry: at,
           reason: 'not-built',
           message: `it opens the subscreen ${item.subscreen}, and a subscreen is not carried to another model yet`,
-          requirement: 36,
         });
         return;
       }
@@ -1052,14 +1049,12 @@ class Adapter {
       if (problem.severity !== 'error' || problem.place.kind !== 'favourite') continue;
       if (refused.has(problem.place.device)) continue;
 
-      // Not built is its own answer, with the requirement the check gave it, as a change's `NotBuiltError` is told
-      // here: the target's remotes have favourite channels and its build does not write them yet, which is not the
+      // Not built is its own answer, as a change's `NotBuiltError` is told here: the target's remotes have favourite channels and its build does not write them yet, which is not the
       // same as a model that has none.
       if (problem.code === 'not-built') {
         refused.set(problem.place.device, {
           reason: 'not-built',
           message: problem.message,
-          ...(problem.requirement === undefined ? {} : { requirement: problem.requirement }),
         });
         continue;
       }

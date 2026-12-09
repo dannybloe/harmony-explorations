@@ -91,7 +91,6 @@ import assert from 'node:assert/strict';
 
 import { durationsAgree } from '@freeharmony-sdk/base/agreement';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   FRAME_GAP_US,
   capturesAgree,
@@ -619,10 +618,6 @@ for (const expected of RUNS) {
 
 test('the Harmony Touch\'s learn as MyHarmony drives it: two presses that agree, the kept code the 650\'s',
   lab.skipWithoutLab(), () => {
-
-    proves(54, ['harmony-touch'], [
-      'docs/test-notes/harmony-touch.md#the-learn-as-myharmony-drives-it-the-kpns-channel-up-4-december-2026',
-    ]);
 
     const run = runNamed('touch_myharmony_learn_run');
     const reference = runNamed(REFERENCE).capture!;

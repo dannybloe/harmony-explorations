@@ -235,7 +235,6 @@ test('on the Harmony 350 the receiver\'s inputs of codes of their own are sent e
   assert.deepEqual(bytesOf(sending(document, 'Denon', true), builtAt), bytesOf(document, builtAt));
   assert.throws(() => bytesOf(sending(document, 'LG TV', true), builtAt), (error: unknown) => {
     assert.ok(error instanceof NotBuiltError, String(error));
-    assert.equal(error.requirement, 95);
     assert.equal(error.contract, 'composeNoScreenActivity for LG TV\'s input HDMI 1 sent every time, which sets the device\'s states');
     return true;
   });

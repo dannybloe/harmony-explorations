@@ -44,8 +44,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { proves } from '@freeharmony-sdk/testkit/proof';
-
 import { buildFromRecipe, NotBuiltError, readRecipe, recipe, RecipeError } from '../../src/index.ts';
 import type { CatalogueSource } from '../../src/catalogue/catalogue.ts';
 import { carriedCatalogue } from '../../src/catalogue/carried.ts';
@@ -92,9 +90,9 @@ function refused(call: () => unknown): [string, unknown] | undefined {
   }
 }
 
-/** Whether a call refused as a function not built, under this contract and requirement. */
-const notBuilt = (contract: string, requirement: number) => (error: unknown): boolean =>
-  error instanceof NotBuiltError && error.contract === contract && error.requirement === requirement;
+/** Whether a call refused as a function not built, under this contract. */
+const notBuilt = (contract: string) => (error: unknown): boolean =>
+  error instanceof NotBuiltError && error.contract === contract;
 
 /**
  * How often a name stands as a value in a document's own words: its JSON without the carried definitions and the
@@ -155,8 +153,6 @@ function oneStated(): Recipe {
 // ---------------------------------------------------------------------------------------------------
 
 test('on both references a device renamed follows it into every field that names it, and renamed back is the document before', () => {
-  // R12 is a requirement of the FHSDK as a whole: a rename is a change of the document, which no family takes part in.
-  proves(12, 'every');
   for (const [model, document, id, name] of [['Harmony One', oneStated(), 'd4', 'KPN'], ['Harmony Touch', touchTest(), 'd5', 'KPN'], ['Harmony Touch', touchTest(), 'd3', 'Blu-ray']] as const) {
     const before = mentions(document, name);
     // The control for the count: the old name stands where it was counted, the new one nowhere.
@@ -171,8 +167,6 @@ test('on both references a device renamed follows it into every field that names
 });
 
 test('on both references an activity renamed changes its name alone, a name another activity holds is refused, and renamed back is the document before', () => {
-  // R25 is a requirement of the FHSDK as a whole, for the same reason as R12.
-  proves(25, 'every');
   for (const [model, open] of BOTH) {
     const document = open();
     const [first, second] = document.activities;
@@ -487,7 +481,7 @@ test('the check lists a pad choice the Touch\'s family refuses with the family\'
   delete h350.settings;
   delete h350.choices;
   const said = recipe.check(recipe.open(h350)).filter((p) => p.place.kind === 'key' && /sequence/.test(p.message));
-  assert.deepEqual(said.map((p) => [p.code, p.requirement, p.place]), [['not-built', 37, { kind: 'key', owner: { activity: 'a1' }, key: 'Info' }]]);
+  assert.deepEqual(said.map((p) => [p.code, p.place]), [['not-built', { kind: 'key', owner: { activity: 'a1' }, key: 'Info' }]]);
   assert.match(said[0]!.message, /puts a sequence on the Info key, which nothing builds for a Harmony 350 yet/);
 });
 
@@ -517,7 +511,7 @@ test('on both references a screen is stated whole for an activity and a device, 
     assert.deepEqual(refused(() => recipe.setScreen(document, { device: 'd2' }, [{ sequence: sequence!.id }])), ['invalid', { kind: 'screen-item', owner: { device: 'd2' }, item: 0 }]);
     assert.deepEqual(refused(() => recipe.setScreen(document, { device: 'd2' }, [{ device: 'd1', command: 'Dance' }])), ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
     assert.deepEqual(refused(() => recipe.setScreen(document, { activity }, [{ subscreen: 'More' }])), ['unknown', { kind: 'screen-item', owner: { activity }, item: 0 }]);
-    assert.throws(() => recipe.setScreen(document, { activity }, [{ label: 'Go', sequence: sequence!.id }]), notBuilt('recipe.setScreen for a label of a sequence\'s own', 34));
+    assert.throws(() => recipe.setScreen(document, { activity }, [{ label: 'Go', sequence: sequence!.id }]), notBuilt('recipe.setScreen for a label of a sequence\'s own'));
   }
 });
 
@@ -947,10 +941,10 @@ test('on both references a command taken away is offered by no key, listed as ta
     // states no field its build does not read.
     const where = 'the device KPN\'s command Info, taken away';
     assert.deepEqual(unbuiltFields(document), [], model);
-    assert.deepEqual(unbuiltFields(gone).map((one) => [one.where, one.requirement]), [[where, 19]], model);
+    assert.deepEqual(unbuiltFields(gone).map((one) => one.where), [where], model);
     assert.throws(
       () => buildFromRecipe(gone, { builtAt: '2026-11-18T12:00:00' }),
-      notBuilt(`buildFromRecipe for ${where}`, 19),
+      notBuilt(`buildFromRecipe for ${where}`),
       model,
     );
     const listed = recipe
@@ -1196,7 +1190,7 @@ test('the screen an activity opens on is held to the words the Touch\'s family n
   assert.deepEqual(recipe.check(recipe.open(json)), []);
   // The One's family names no screens yet, so no word is judged there: not built, R91, rather than refused.
   assert.throws(() => recipe.setActivity(oneTest(), 'a1', { opensOn: 'Gesturepad' }),
-    notBuilt('recipe.setActivity for the screen a Harmony One\'s activity opens on', 91));
+    notBuilt('recipe.setActivity for the screen a Harmony One\'s activity opens on'));
   // A model without a screen opens an activity on none: not on this model, whatever the word.
   const tv = fetched(oneTest(), 'LG TV');
   let none = recipe.addDevice(recipe.create({ name: 'Harmony 300' }), { name: 'Television', device: tv }).document;
@@ -1227,16 +1221,16 @@ test('a document of the Harmony 525 or 515, which no family serves, answers not 
     json.model = { name };
     const document = recipe.open(json);
     const tv = fetched(document, 'LG TV');
-    const calls: [string, number, () => unknown][] = [
-      ['recipe.setKey', 76, () => recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Info' }, { nothing: true })],
-      ['recipe.setScreen', 76, () => recipe.setScreen(document, { activity: 'a1' }, [])],
-      ['recipe.addDevice', 76, () => recipe.addDevice(document, { name: 'Second', device: tv })],
-      ['recipe.addActivity', 76, () => recipe.addActivity(document, { name: 'Again', type: 'Custom', devices: [] })],
-      ['recipe.keyNames', 77, () => recipe.keyNames(document)],
-      ['recipe.key', 77, () => recipe.key(document, { owner: { activity: 'a1' }, key: 'Info' })],
-      ['recipe.check', 78, () => recipe.check(document)],
+    const calls: [string, () => unknown][] = [
+      ['recipe.setKey', () => recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Info' }, { nothing: true })],
+      ['recipe.setScreen', () => recipe.setScreen(document, { activity: 'a1' }, [])],
+      ['recipe.addDevice', () => recipe.addDevice(document, { name: 'Second', device: tv })],
+      ['recipe.addActivity', () => recipe.addActivity(document, { name: 'Again', type: 'Custom', devices: [] })],
+      ['recipe.keyNames', () => recipe.keyNames(document)],
+      ['recipe.key', () => recipe.key(document, { owner: { activity: 'a1' }, key: 'Info' })],
+      ['recipe.check', () => recipe.check(document)],
     ];
-    for (const [contract, requirement, call] of calls) assert.throws(call, notBuilt(`${contract} for the ${name}`, requirement), `${contract} on the ${name}`);
+    for (const [contract, call] of calls) assert.throws(call, notBuilt(`${contract} for the ${name}`), `${contract} on the ${name}`);
     // The control: a change that needs no family is taken.
     assert.equal(recipe.setDevice(document, 'd1', { name: 'Screen' }).document.devices[0]!.name, 'Screen', name);
   }

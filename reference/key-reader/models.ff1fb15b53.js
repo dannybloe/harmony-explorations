@@ -137,3 +137,24 @@ export function regionalTwin(skin) {
 export function architectureHasTouch(architecture) {
     return Object.values(MODELS_BY_SKIN).some((m) => m.architecture === architecture && m.touch);
 }
+export const BENCH_MODELS = [
+    { key: 'harmony-one', name: 'Harmony One', skins: [54, 59], lacks: ['activityKeys', 'deviceKeys'] },
+    { key: 'harmony-600', name: 'Harmony 600', skins: [71, 73], lacks: ['deviceKeys'] },
+    { key: 'harmony-650', name: 'Harmony 650', skins: [72, 74], lacks: ['activityIcon', 'deviceKeys'] },
+    { key: 'harmony-665', name: 'Harmony 665', skins: [75], lacks: ['deviceKeys'] },
+    { key: 'harmony-700', name: 'Harmony 700', skins: [66, 69], lacks: ['deviceKeys'] },
+    { key: 'harmony-525', name: 'Harmony 525', skins: [22], lacks: ['activityKeys', 'deviceKeys'] },
+    { key: 'harmony-515', name: 'Harmony 515', skins: [67], lacks: ['activityKeys', 'deviceKeys'] },
+    { key: 'harmony-885', name: 'Harmony 885', skins: [17], lacks: ['activityKeys', 'deviceKeys'] },
+    { key: 'harmony-785', name: 'Harmony 785', skins: [45] },
+    { key: 'harmony-300', name: 'Harmony 300', skins: [79], lacks: ['activityIcon', 'activityKeys'] },
+    { key: 'harmony-350', name: 'Harmony 350', skins: [104], lacks: ['activityIcon', 'activityKeys'] },
+    { key: 'harmony-touch', name: 'Harmony Touch', skins: [99], lacks: ['activityKeys', 'deviceKeys'] },
+    { key: 'harmony-elite', name: 'Harmony Elite', skins: [111] },
+    { key: 'harmony-hub', name: 'Harmony Hub', skins: [106] },
+];
+export function benchModel(keyOrSkin) {
+    return typeof keyOrSkin === 'number'
+        ? BENCH_MODELS.find((model) => model.skins.includes(keyOrSkin))
+        : BENCH_MODELS.find((model) => model.key === keyOrSkin);
+}

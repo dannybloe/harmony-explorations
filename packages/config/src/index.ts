@@ -239,14 +239,12 @@ export { chooseByModel, familyKind, familyOfModel, modelName, NoFamilyError } fr
 export type { AnyFamily, ModelChoice, ModelNamed } from './families/registry.ts';
 export type { DocumentFamily, DocumentTypes } from './families/document.ts';
 
-// What a model can do: its properties, and how far the FHSDK serves it, the status of every requirement with its
-// evidence. An application offers a feature where its requirement is met on the model. Asked by the skin a remote
-// reported or by a document, it also gives the model a document is made for, `recipeModel`, and the drawing of the
-// remote's face; a name and a skin of two different models are refused, `ModelMismatchError`.
+// What a model can do: its properties, whether a document of it builds and which firmware steps are offered on it.
+// Asked by the skin a remote reported or by a document, it also gives the model a document is made for, `recipeModel`,
+// and the drawing of the remote's face; a name and a skin of two different models are refused, `ModelMismatchError`.
 export { capabilitiesOf } from './families/capabilities.ts';
 export type {
-  BenchModelKey, FirmwareStep, FirmwareStepName, ModelAsked, ModelCapabilities, ModelProperties, Proof, Requirement, RequirementAnswer,
-  RequirementState, RequirementStatus, RequirementWait,
+  BenchModelKey, FirmwareStep, FirmwareStepName, ModelAsked, ModelCapabilities, ModelProperties,
 } from './families/capabilities.ts';
 export { ComposeError } from './shared/core.ts';
 

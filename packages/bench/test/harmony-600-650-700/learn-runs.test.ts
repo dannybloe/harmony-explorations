@@ -60,7 +60,6 @@ import assert from 'node:assert/strict';
 import { durationsAgree } from '@freeharmony-sdk/base/agreement';
 import { captureNumbers } from '@freeharmony-sdk/config/node';
 import { skipWithoutLab } from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   capturesAgree,
   firstFrame,
@@ -297,11 +296,5 @@ test('the control: the kept captures of one key agree, and of two keys differ, t
       });
 
     assert.deepEqual(places, [32, 33, 34]);
-
-    proves(54, ['harmony-650'], [
-      'docs/test-notes/harmony-650.md#learning-a-code-from-two-presses-that-agree-three-learns-1-december-2026',
-      'docs/test-notes/harmony-650.md#three-learns-as-learn-steps-of-a-bench-test-1-december-2026',
-      'docs/test-notes/harmony-650.md#a-learned-code-the-box-obeys-the-kpns-channel-up-as-the-650-learned-it-1-december-2026',
-    ]);
 
   });

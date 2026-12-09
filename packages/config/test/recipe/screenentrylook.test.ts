@@ -154,15 +154,15 @@ test('decision 53: the Harmony 650 draws text alone, so its check lists an entry
   ]);
   const notRead = (one: Recipe) => recipe
     .check(one)
-    // Not built, a code of its own, and each with the requirement the build waits on.
-    .filter((problem) => problem.code === 'not-built' && problem.requirement !== undefined && /screen item/.test(problem.message))
+    // Not built, a code of its own.
+    .filter((problem) => problem.code === 'not-built' && /screen item/.test(problem.message))
     .map((problem) => problem.message);
 
   assert.deepEqual(notRead(looks), [
     'the document states the device LG TV\'s screen item 1\'s icon, which the Harmony 650\'s build does not read yet',
     'the document states the device LG TV\'s screen item 2\'s circle, which the Harmony 650\'s build does not read yet',
   ]);
-  assert.throws(() => buildFromRecipe(looks, { builtAt: '2026-11-01T12:00:00' }), (error: unknown) => error instanceof NotBuiltError && error.requirement === 35);
+  assert.throws(() => buildFromRecipe(looks, { builtAt: '2026-11-01T12:00:00' }), (error: unknown) => error instanceof NotBuiltError);
 
   // The control: the same entries with neither an icon nor a circle other than false are read.
   const plain = withLgScreen(document, [{ command: 'Netflix' }, { command: 'Home' }, { command: 'Red', circle: false }, { command: 'Info' }]);

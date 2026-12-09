@@ -23,7 +23,6 @@ import {
 } from '@freeharmony-sdk/usb';
 import { assertConfigIsForThisRemote } from '@freeharmony-sdk/usb/rails';
 import { encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 /**
  * Every config in the corpus whose wrapper states a version, with the remote it was built for.
@@ -132,7 +131,6 @@ test('a config read off a remote states nothing, and that is not a match',
   });
 
 test('the wrong remote is refused for every config in the corpus', lab.skipUnless(...ALL), () => {
-  proves(7, ['harmony-600', 'harmony-650']);
   // The control, and it is the one that gives the test above its meaning: every wrapper, against
   // every **other** architecture's remote, must disagree. Without this, a comparison that always
   // returned compatible would pass the test above on all eleven.

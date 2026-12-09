@@ -13,7 +13,6 @@ an independent artefact.
 import unittest
 
 import lab
-from proves import proves
 
 # One row per physical button, in the order they were pressed, with the column the device
 # reported. Columns are 1 to 4, matching the firmware's own column reader, which returns 1 for
@@ -75,7 +74,6 @@ class TestTheHarmony600Keypad(unittest.TestCase):
         55 and 56 are unoccupied. Those two sit in columns 3 and 4, and the measured census is short
         by exactly one in column 3 and one in column 4.
         """
-        proves(43, ['harmony-600'])
         import collections
 
         from harmony import gspm
@@ -174,7 +172,6 @@ class TestTheHarmony665Keypad(unittest.TestCase):
 
     def test_the_census_matches_the_config_read_off_the_same_unit(self):
         """The closure on the 665 itself: the presses against Logitech's compile read off the unit."""
-        proves(43, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-keypad-pressed-26-november-2026'])
         import collections
 
         from harmony import gspm

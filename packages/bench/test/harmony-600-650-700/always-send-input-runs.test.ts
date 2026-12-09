@@ -59,7 +59,6 @@ import { basename, dirname, join } from 'node:path';
 import { parse, type Container } from '@freeharmony-sdk/config/node';
 import { stateRecords } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { CodeBook } from '../../src/irmonitor.ts';
 import type { Run, RunPress } from '../../src/irsession.ts';
@@ -282,8 +281,6 @@ test('on the second press of Watch a Movie the Plasma\'s HDMI 2 is heard with th
 
     assert.deepEqual(named('on')[SECOND_PRESS], ['Plasma InputHdmi2', 'Denon InputMediaPlayer']);
     assert.deepEqual(named('off')[SECOND_PRESS], ['Denon InputMediaPlayer']);
-
-    proves(95, ['harmony-650'], ['docs/test-notes/harmony-650.md#a-devices-input-sent-on-every-start-heard-both-ways-28-november-2026']);
 
   });
 

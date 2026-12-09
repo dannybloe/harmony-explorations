@@ -60,7 +60,6 @@ import { basename, dirname, join } from 'node:path';
 
 import { activities, parse } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import type { Step } from '../takeover/takeoverbench.ts';
 import {
@@ -203,12 +202,6 @@ test('a key chosen in an activity sent the command chosen, and one given nothing
 
 test('an activity switched off is left out of the build and named by the sync, its key sent nothing, and switched on in the next document its key started it',
   lab.skipUnless(DOCUMENT, RUN, LOG, LATER, LATER_RUN), () => {
-
-    proves(92, ['harmony-650'], [
-      'packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts',
-      'docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026',
-      'docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026',
-    ]);
 
     const document = documentOf(DOCUMENT) as unknown as { activities: { name: string; enabled?: boolean }[] };
 

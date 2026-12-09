@@ -4760,14 +4760,12 @@ Uses [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`recipe.ActivityId`]
 interface AdaptedWhy {
   readonly reason: RefusalReason | 'not-built';
   readonly message: string;
-  /** For `not-built`: the requirement the function waits on, `docs/remote-requirements.md`. */
-  readonly requirement?: number;
 }
 ```
 
 Why a change could not be carried, in the toolkit's terms: a reason a change is refused, `RefusalReason`, with the
-sentence it was refused in, or `not-built`, a function nobody has written yet, with the requirement it waits on. An
-application words the reason itself and has the sentence for a person where it does not.
+sentence it was refused in, or `not-built`, a function nobody has written yet, with its sentence. An application
+words the reason itself and has the sentence for a person where it does not.
 
 Uses [`recipe.RefusalReason`](config-recipe.md#reciperefusalreason).
 
@@ -5634,21 +5632,13 @@ class NotBuiltError extends Error {
    * `recipe.setFavourites for the Harmony One`.
    */
   readonly contract: string;
-  /**
-   * The requirement that waits, by its number: the one `capabilitiesOf(model).requirements` lists under the same
-   * number, with its sentence and where it stands on the model.
-   */
-  readonly requirement: number;
-  constructor(contract: string, requirement: number);
+  constructor(contract: string);
 }
 ```
 
-A function of the contract that nothing is behind yet, by its name and the requirement it waits on.
+A function of the contract that nothing is behind yet, by its name.
 
-**The sentence names no requirement number**: `message` is what an application may show a person, who has no list of
-requirements, so it says what is not built yet and no more. The number travels as [`requirement`](base.md#requirement), which an
-application looks up in the answer [`capabilitiesOf`](#capabilitiesof) gives for the model, the requirement's sentence and its status
-with it, and never needs to write down itself.
+**The sentence is what an application may show a person**, so it says what is not built yet and no more.
 
 ## The Harmony Touch's configuration
 
@@ -5660,7 +5650,7 @@ A namespace: every name of [`harmonyTouch`](config-harmony-touch.md), as `harmon
 
 ## What a model can do
 
-Its properties, and how far the FHSDK serves it, the status of every requirement with its evidence. An application offers a feature where its requirement is met on the model. Asked by the skin a remote reported or by a document, it also gives the model a document is made for, `recipeModel`, and the drawing of the remote's face; a name and a skin of two different models are refused, [`ModelMismatchError`](#modelmismatcherror).
+Its properties, whether a document of it builds and which firmware steps are offered on it. Asked by the skin a remote reported or by a document, it also gives the model a document is made for, `recipeModel`, and the drawing of the remote's face; a name and a skin of two different models are refused, [`ModelMismatchError`](#modelmismatcherror).
 
 * `BenchModelKey`: documented on [`@freeharmony-sdk/base`](base.md#benchmodelkey).
 
@@ -5670,12 +5660,11 @@ Its properties, and how far the FHSDK serves it, the status of every requirement
 function capabilitiesOf(asked: ModelAsked): ModelCapabilities | undefined
 ```
 
-**What a model is and how far the SDK serves it**: its properties, whether [`buildFromRecipe`](#buildfromrecipe) builds a document of
-it, the model a document of it is made for, `recipeModel`, the drawing of its face, and the status of every
-requirement on it, for the models of [`BENCH_MODELS`](base.md#bench_models). Asked by the model's key, by a skin a remote of it reported, by
-a model's name with or without its skin, or by a document; undefined where what is asked names none of those models,
-a remote these statuses were never judged for: a skin the libraries hold no such model for, the Harmony 300's US
-printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
+**What a model is and what an application can offer on it**: its properties, whether [`buildFromRecipe`](#buildfromrecipe) builds a
+document of it, the model a document of it is made for, `recipeModel`, and the drawing of its face, for the models
+of [`BENCH_MODELS`](base.md#bench_models). Asked by the model's key, by a skin a remote of it reported, by a model's name with or without its
+skin, or by a document; undefined where what is asked names none of those models: a skin the libraries hold no such
+model for, the Harmony 300's US printing, 78, among them, and a name no model has. **A name and a skin of two different models are refused**,
 [`ModelMismatchError`](#modelmismatcherror), naming both.
 
 Uses [`ModelAsked`](#modelasked), [`ModelCapabilities`](#modelcapabilities).
@@ -5714,26 +5703,19 @@ import it from [`shared/core.ts`](../../../packages/config/src/shared/core.ts), 
 interface FirmwareStep {
   readonly step: FirmwareStepName;
   readonly function?: { readonly name: string; readonly entry: string };
-  readonly requirement?: number;
-  readonly status?: RequirementStatus;
   readonly offered: boolean;
   readonly why?: string;
 }
 ```
 
-**One step of what an application can do with a model's firmware.** Four of the five are requirements, and their
-status is that requirement's on the model, the same answer [`ModelCapabilities.requirements`](#modelcapabilities) carries, never a copy;
-saving the firmware as a file, `save`, is no requirement and is answered by what the libraries offer for the model.
+**One step of what an application can do with a model's firmware.**
 
 * `function`: the function an application calls for the step, by its name and the entry it is on, where one does it
   on the model; left out where none does.
-* [`requirement`](base.md#requirement) and `status`: the requirement the step is and its status on the model; both left out for `save`.
-* `offered`: whether an application offers the step on the model. For a step that is a requirement, exactly where
-  that requirement is met and a function does it; for `save`, where a function does it.
-* `why`: where it is not offered, why: the requirement's own sentence while it is not met, [`RequirementState.why`](base.md#requirementstate-type),
-  and otherwise the family's, which says why no function does it.
+* `offered`: whether an application offers the step on the model: exactly where a function does it.
+* `why`: where it is not offered, the family's sentence saying why no function does it.
 
-Uses [`FirmwareStepName`](#firmwarestepname), [`RequirementStatus`](base.md#requirementstatus).
+Uses [`FirmwareStepName`](#firmwarestepname).
 
 ### `FirmwareStepName`
 
@@ -5795,14 +5777,12 @@ interface ModelCapabilities {
    * can still ask for something the build does not do yet, which the build then names, `NotBuiltError`.
    */
   readonly builds: boolean;
-  readonly requirements: readonly RequirementAnswer[];
 }
 ```
 
-A model of [`BENCH_MODELS`](base.md#bench_models), its properties, whether a document of it builds, and the status of every requirement on
-it, in number order.
+A model of [`BENCH_MODELS`](base.md#bench_models), its properties and whether a document of it builds.
 
-Uses [`BenchModelKey`](base.md#benchmodelkey), [`RecipeModel`](#recipemodel), [`ModelProperties`](#modelproperties), [`RequirementAnswer`](#requirementanswer).
+Uses [`BenchModelKey`](base.md#benchmodelkey), [`RecipeModel`](#recipemodel), [`ModelProperties`](#modelproperties).
 
 ### `ModelProperties`
 
@@ -5843,8 +5823,9 @@ interface ModelProperties {
    * `key`, by which an application finds it on the drawing, where the family names one for the model's printing. The
    * long press is the 300's too: Logitech's service gives the 300 none, a choice of the service, and a build of ours
    * with all four long presses ran on a Harmony 300, `reference/remotes/harmony-300/keys.md`. **An empty list for a
-   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch; left out where whether a model
-   * has any is not known, the 785, the Elite and the Hub.
+   * model that has none**, the Harmony One, 525, 515, 600, 650, 665, 700, 885 and Touch, as the bench model states it,
+   * `BenchModel.lacks`, with the page that shows it; left out where whether a model has any is not known, the 785, the
+   * Elite and the Hub.
    */
   readonly deviceKeys?: readonly {
     readonly place: number;
@@ -5917,10 +5898,12 @@ interface ModelProperties {
    * 665, 700 and Touch:
    *
    * * the Harmony One, 600, 650, 665 and 700: all five offered;
-   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`; the install and the repair not
-   *   built; the reset's function named but the step not offered, since it puts no firmware on; the state not offered;
+   * * the Harmony 300 and 350: the firmware saved as a file, `readFileFamilyFirmware`, the reset, `resetRemote`, which
+   *   writes the configuration and puts no firmware on, and the state, `firmwareStateOfProduct`; the install and the
+   *   repair not offered, since no function does them;
    * * the Harmony Touch: the state alone, the other four not offered, the firmware since no name of the remote serves
-   *   it and the repair since no function an application calls sends the remote's recovery requests.
+   *   it, the install and the reset since no function an application calls does them, and the repair since no
+   *   function an application calls sends the remote's recovery requests.
    *
    * Left out for every other model.
    */
@@ -5933,23 +5916,3 @@ interface ModelProperties {
 What a model is, as far as the libraries hold it. A field left out is a value nothing here states.
 
 Uses [`Panel`](base.md#panel), [`RecipeSendingValue`](#recipesendingvalue), [`SendingRange`](#sendingrange), [`FirmwareStep`](#firmwarestep).
-
-* `Proof`: documented on [`@freeharmony-sdk/base`](base.md#proof).
-* `Requirement`: documented on [`@freeharmony-sdk/base`](base.md#requirement-type).
-
-### `RequirementAnswer`
-
-```ts
-interface RequirementAnswer {
-  readonly requirement: Requirement;
-  readonly state: RequirementState;
-}
-```
-
-One requirement and where it stands on the model asked about.
-
-Uses [`Requirement`](base.md#requirement-type), [`RequirementState`](base.md#requirementstate-type).
-
-* `RequirementState`: documented on [`@freeharmony-sdk/base`](base.md#requirementstate-type).
-* `RequirementStatus`: documented on [`@freeharmony-sdk/base`](base.md#requirementstatus).
-* `RequirementWait`: documented on [`@freeharmony-sdk/base`](base.md#requirementwait).

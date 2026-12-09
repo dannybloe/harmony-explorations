@@ -12,11 +12,9 @@
  *
  * **What is claimed**, each with the case beside it that is taken:
  *
- * * **Not built is a code of its own and carries its requirement.** Every problem the check codes `not-built` has a
- *   requirement number, no problem of another code has one, and the number is one `capabilitiesOf` lists for the
- *   model, with its sentence, so an application looks it up and writes none down. What a model cannot do is coded
- *   `not-on-this-model`.
- * * **No sentence names a requirement number**, of a problem or of a refusal: the number is a field.
+ * * **Not built is a code of its own.** Every problem the check codes `not-built` is an error, and what a model
+ *   cannot do is coded `not-on-this-model`, so an application tells "not yet" from "never" by the code alone.
+ * * **No sentence names a requirement number**, of a problem or of a refusal.
  * * **An activity's type is held to Logitech's list**, by `addActivity`, by `setActivity`, by the reader and by the
  *   check of a document that came through none of them; every type of the list is taken, and the list an
  *   application offers a choice from is on the main entry, beside the screens an activity may open on.
@@ -107,7 +105,7 @@ const INSIDE: Readonly<Record<RecipeSendingValue, number>> = {
 
 const VALUES = Object.keys(INSIDE) as RecipeSendingValue[];
 
-/** What a change threw, as an application reads it: its class, and its reason and place or its requirement. */
+/** What a change threw, as an application reads it: its class, and its reason and place or that it is not built. */
 function answered(call: () => unknown): Json {
 
   try {
@@ -123,7 +121,7 @@ function answered(call: () => unknown): Json {
 
     if (error instanceof NotBuiltError) {
       return {
-        notBuilt: error.requirement,
+        notBuilt: true,
         message: error.message,
       };
     }
@@ -142,7 +140,7 @@ const NOT_FOR_A_PERSON = /\bR[0-9]+\b|(^|\s)--[a-z]|\.ts\b|\.md\b|packages\/|\(0
 // Not built, told from not on this model
 // ---------------------------------------------------------------------------------------------------
 
-test('the check codes what a build does not do yet as not-built with the requirement that waits, and what a model lacks as not-on-this-model with none', () => {
+test('the check codes what a build does not do yet as not-built, and what a model lacks as not-on-this-model', () => {
 
   // A Harmony One: its build does not write a device's delay between devices yet, and its keys have no held press at
   // all. The first is put in by the toolkit's own change, which writes it; the second no change takes, so it is put
@@ -168,20 +166,12 @@ test('the check codes what a build does not do yet as not-built with the require
     .check(written as Recipe)
     .filter((problem) => !before.has(JSON.stringify(problem)));
 
-  const told = found.map((problem) => [problem.code, problem.requirement, problem.place.kind]);
+  const told = found.map((problem) => [problem.code, problem.place.kind]);
 
   assert.deepEqual(told, [
-    ['not-on-this-model', undefined, 'key'],
-    ['not-built', 16, 'device'],
+    ['not-on-this-model', 'key'],
+    ['not-built', 'device'],
   ]);
-
-  // The number is one the model's capabilities list, with its sentence and where it stands: all an application needs to
-  // say "not yet" for it, and nothing it has to know beforehand.
-  const listed = capabilitiesOf('harmony-one')!.requirements.find((one_) => one_.requirement.number === 16);
-
-  assert.ok(listed !== undefined);
-  assert.ok(listed.requirement.text.length > 0);
-  assert.notEqual(listed.state.status, 'met');
 
   // The control: the document before states neither, and lists neither.
   assert.equal(activity!.id, 'a1');
@@ -189,7 +179,7 @@ test('the check codes what a build does not do yet as not-built with the require
 
 });
 
-test('every problem coded not-built carries a requirement the model\'s capabilities list, no other code carries one, and no sentence names a number', () => {
+test('every problem coded not-built is an error, and no sentence names a number', () => {
 
   // Each model's reference with everything a document of version 2 can state about one command put into a copy, so
   // the check meets the fields a model's build does not read whichever model it is.
@@ -214,20 +204,14 @@ test('every problem coded not-built carries a requirement the model\'s capabilit
     written.devices[0].power = { alwaysOn: true };
     written.activities[0].favourites = true;
 
-    const numbers = new Set(capabilitiesOf(model.key)!.requirements.map((one) => one.requirement.number));
-
     for (const problem of recipe.check(written as Recipe)) {
 
       assert.doesNotMatch(problem.message, NOT_FOR_A_PERSON, `${model.name}: ${problem.message}`);
 
-      if (problem.code !== 'not-built') {
-        assert.equal(problem.requirement, undefined, `${model.name}: ${problem.message}`);
-        continue;
-      }
+      if (problem.code !== 'not-built') continue;
 
       notBuilt[model.name]! += 1;
       assert.equal(problem.severity, 'error', problem.message);
-      assert.ok(numbers.has(problem.requirement!), `${model.name}: ${problem.message} carries ${problem.requirement}`);
 
     }
 
@@ -245,7 +229,7 @@ test('every problem coded not-built carries a requirement the model\'s capabilit
 
 });
 
-test('a change that answers not built carries the requirement as a number, and its sentence names none', () => {
+test('a change that answers not built says so, and its sentence names no number', () => {
 
   // Favourite channels on a Harmony One: its remotes have them and its build writes none yet.
   const one = reference('one-test');
@@ -253,7 +237,7 @@ test('a change that answers not built carries the requirement as a number, and i
   const said = answered(() => recipe.setFavourites(one, television!.id, [{ channel: '1' }]));
 
   assert.deepEqual(said, {
-    notBuilt: 45,
+    notBuilt: true,
     message: 'recipe.setFavourites for the Harmony One is not built yet',
   });
   assert.doesNotMatch(said.message, NOT_FOR_A_PERSON);
@@ -363,7 +347,7 @@ test('the screens an activity may open on are on the main entry, and are the one
 
 });
 
-test('an activity of a type the Harmony Touch\'s build does not make yet is listed as not built, with its requirement, and one it makes is not', () => {
+test('an activity of a type the Harmony Touch\'s build does not make yet is listed as not built, and one it makes is not', () => {
 
   const touch = reference('touch-test');
   const [activity] = recipe.activities(touch);
@@ -376,8 +360,8 @@ test('an activity of a type the Harmony Touch\'s build does not make yet is list
     .check(surfing)
     .filter((problem) => /of the type SurfWeb/.test(problem.message));
 
-  assert.deepEqual(listed.map((problem) => [problem.severity, problem.code, problem.requirement, problem.place]), [
-    ['error', 'not-built', 21, { kind: 'activity', activity: activity!.id }],
+  assert.deepEqual(listed.map((problem) => [problem.severity, problem.code, problem.place]), [
+    ['error', 'not-built', { kind: 'activity', activity: activity!.id }],
   ]);
   assert.match(listed[0]!.message, /is not built for a Harmony Touch yet: the types built are Custom, WatchTV, WatchDvd, ListenToMusic, PlayGame$/);
 
@@ -529,14 +513,13 @@ test('which values a model takes is answered beforehand with their ranges, and t
         continue;
       }
 
-      // A value it does not take is listed once, not built, at the command, with the requirement of a command's
-      // tuning.
+      // A value it does not take is listed once, not built, at the command.
       waiting += 1;
-      assert.deepEqual(unbuilt.map((problem) => [problem.requirement, problem.place]), [[89, {
+      assert.deepEqual(unbuilt.map((problem) => problem.place), [{
         kind: 'command',
         device: at.device,
         command: at.command,
-      }]], `${model.name} ${value}`);
+      }], `${model.name} ${value}`);
 
     }
 

@@ -66,7 +66,6 @@ import { basename, dirname, join } from 'node:path';
 
 import { beginTakeover, buildFromRecipe, finishTakeover, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import * as lab from '@freeharmony-sdk/lab';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import type { LearnCapture } from '@freeharmony-sdk/usb/write';
 
 import { CodeBook } from '../../src/irmonitor.ts';
@@ -227,11 +226,6 @@ test('the document built again is the file the unit was given, byte for byte, at
 
 test('the build the unit was given is taken over as Old TV, learned, Acme X1 of type 1, its keys and screen sending its codes, and finished as learned/0 with its three commands',
   lab.skipUnless(DOCUMENT, RUN), () => {
-
-    proves(11, ['harmony-650'], [
-      'docs/test-notes/harmony-650.md#a-device-made-of-learned-codes-4-december-2026',
-      'packages/bench/test/harmony-600-650-700/learned-device-runs.test.ts',
-    ]);
 
     const document = documentOf(DOCUMENT) as unknown as Recipe;
     const takeover = beginTakeover(parse(builtOf(DOCUMENT)));

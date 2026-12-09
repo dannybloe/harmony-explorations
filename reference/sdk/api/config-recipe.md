@@ -186,17 +186,11 @@ interface Problem {
   readonly code: ProblemCode;
   readonly place: Place;
   readonly message: string;
-  readonly requirement?: number;
 }
 ```
 
 One problem of a document. An `error` is something a build or a sync refuses on; a `note` is worth showing
 and stops nothing. `place` is what it concerns, `message` an English sentence naming it.
-
-**[`requirement`](base.md#requirement) comes with the code `not-built` and with no other**: the number of the requirement the build
-waits on, the same number [`NotBuiltError.requirement`](config.md#notbuilterror) carries when the build refuses the document. It is there so
-an application acts on it without knowing any number itself: `capabilitiesOf(model).requirements` lists the
-requirement under that number, with its sentence and where it stands on the model. The message names no number.
 
 Uses [`recipe.ProblemCode`](#recipeproblemcode), [`recipe.Place`](#recipeplace).
 
@@ -253,7 +247,7 @@ turns on what the choice is about:
    on, a setting of the remote, its language, its favourite channels. Where the model has no such place the change
    is refused as **not on this model**, [`ChangeRefused`](#recipechangerefused) with `not-on-this-model`: a held press on a Harmony One, a
    gesture in a device's own map, a screen on a remote without one. Where the model has the place and the build
-   for it is not written yet, the change answers **not built**, [`NotBuiltError`](config.md#notbuilterror), with the requirement that waits.
+   for it is not written yet, the change answers **not built**, [`NotBuiltError`](config.md#notbuilterror).
    So a choice about a part of the remote never enters a document unjudged.
 3. **What the choice says about a device, a command or an activity is written, whatever the model.** How a device
    is switched and timed, its inputs and states, a command's code and how it is sent, a command taken away, an
@@ -261,7 +255,7 @@ turns on what the choice is about:
    screen, what each shows and the subscreens they open: these are the document's own and the same on every model,
    so the change writes them, a person's choice is kept while the build for their model catches up, and a document
    moved to another model keeps them. Whether the model's build reads the field yet is [`check`](#recipecheck)'s to list, as
-   `not-built` with the requirement, and the build refuses it with the same requirement, [`NotBuiltError`](config.md#notbuilterror). **One
+   `not-built`, and the build refuses it as not built too, [`NotBuiltError`](config.md#notbuilterror). **One
    thing of this kind is refused at the change**: a value of how one command is sent that is outside the range the
    model's build takes for it, `invalid`, with the range in the sentence, `recipe.setDeviceCommand`.
 4. **[`check`](#recipecheck) lists what only shows in the whole document or needs a device's definition**: an activity with no
@@ -272,10 +266,7 @@ turns on what the choice is about:
 
 **Two answers an application acts on differently: not on this model, and not built yet.** What a
 model cannot do it never offers on that model. What is not built yet it may offer later: a change says so with
-[`NotBuiltError`](config.md#notbuilterror) and the check with the code `not-built`, each carrying the number of the requirement that waits,
-[`requirement`](base.md#requirement). An application never writes such a number down: it looks the one it was given up in
-`capabilitiesOf(model).requirements`, which has the requirement's sentence and where it stands on the model, and asks
-the same list beforehand whether to offer a thing at all.
+[`NotBuiltError`](config.md#notbuilterror) and the check with the code `not-built`, each with a sentence an application may show a person.
 
 **Two exceptions to the rule, each kept for a reason.** A choice the document has no field for cannot be written,
 so it answers not built from the change though it is not about a place of the remote: the look, a favourite
@@ -439,8 +430,7 @@ write may fill is over the limit, naming the size built and the room there is, a
 
 **Two codes for what the model does not take, and an application acts on them differently.** What the model cannot
 do at all is `not-on-this-model`: a key it lacks, a press a key does not have, a language it has no words in. What
-its build does not do yet is `not-built`, always an error and always with [`Problem.requirement`](#recipeproblem), the number of the
-requirement that waits, which `capabilitiesOf(model).requirements` lists with its sentence: a field the build does
+its build does not do yet is `not-built`, always an error: a field the build does
 not read, a key's choice or a setting the build does not write, favourite channels on a model whose build writes
 none, an activity of a type the build does not make. **A problem about one command of a device is at the command**,
 [`Place`](#recipeplace) of the kind `command`: a value of how it is sent, its code, its being taken away.
@@ -870,7 +860,7 @@ Change one command of a device, in the document's own commands of it, [`RecipeDe
 of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member
 by member; `'original'` to drop both and send the definition's code as the definition sends it; and `'removed'` to
 take a command away. **This writes the document**: whether the model's build reads a stated code, tuning or a command
-taken away is what [`check`](#recipecheck) lists, as not built with the requirement that waits. **Two things about a tuning are
+taken away is what [`check`](#recipecheck) lists, as not built. **Two things about a tuning are
 refused here**, `invalid` at the command, since no later step could make them right: a hold beside a held key's
 wait or pace, which exclude each other on every model, [`RecipeSending`](config.md#recipesending); and a value outside the range the model's
 build takes for it, with the range in the sentence, asked of the model's family for each value its build takes,

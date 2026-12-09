@@ -31,7 +31,6 @@ import assert from 'node:assert/strict';
 
 import * as lab from '@freeharmony-sdk/lab';
 import { firmwareState } from '@freeharmony-sdk/usb';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import { versionOfJournalLine } from './firmwarejournal.ts';
 import { text } from './runs650.ts';
@@ -88,8 +87,6 @@ test('the control: a journal line rebuilds into the block it was printed from, a
 test('the Harmony 600 read in safe mode on its 0.2 answers safe mode, not running, with no comparison',
   lab.skipUnless('h600_install_journal', 'h600_repair_journal', 'h600_reset_journal'), () => {
 
-    proves(69, ['harmony-600'], ['docs/test-notes/harmony-600.md#firmware-installed-repaired-and-reset-from-safe-mode-8-december-2026']);
-
     for (const name of ['h600_install_journal', 'h600_repair_journal', 'h600_reset_journal']) assertSafeMode(name, '0.2');
 
   });
@@ -97,16 +94,12 @@ test('the Harmony 600 read in safe mode on its 0.2 answers safe mode, not runnin
 test('the Harmony 650 read in safe mode on its 0.2 answers safe mode, not running, with no comparison',
   lab.skipUnless('h650_install_04_journal', 'h650_repair_journal', 'h650_reset_journal'), () => {
 
-    proves(69, ['harmony-650'], ['docs/test-notes/harmony-650.md#firmware-04-installed-8-december-2026']);
-
     for (const name of ['h650_install_04_journal', 'h650_repair_journal', 'h650_reset_journal']) assertSafeMode(name, '0.2');
 
   });
 
 test('the Harmony 665 answers safe mode on its safe mode reading and the newest on its application 0.5',
   lab.skipUnless('h665_install_journal', 'h665_repair_journal', 'h665_reset_journal'), () => {
-
-    proves(69, ['harmony-665'], ['docs/test-notes/harmony-665.md#firmware-dumped-installed-repaired-and-reset-8-december-2026']);
 
     // The same version from both, told apart by the software type alone.
     assertSafeMode('h665_repair_journal', '0.5');
@@ -124,8 +117,6 @@ test('the Harmony 665 answers safe mode on its safe mode reading and the newest 
 
 test('the Harmony 700 answers safe mode on its 2.3 safe mode reading, a newer one on its 2.5 and the newest on its 2.8',
   lab.skipUnless('h700_repair_journal', 'h700_install_to_28_journal', 'h700_reset_journal'), () => {
-
-    proves(69, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-firmware-dumped-and-a-repair-from-safe-mode-8-december-2026']);
 
     assertSafeMode('h700_repair_journal', '2.3');
 

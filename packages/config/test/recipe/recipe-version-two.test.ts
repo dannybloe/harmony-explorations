@@ -471,7 +471,8 @@ test('the steps, screens and keys of version 2 name what the document holds: the
 /**
  * **One sample per entry of `VERSION_TWO`**, the table the reader takes its members of version 2 from and the guard
  * of every build walks, keyed as `owner.member` or `owner.member.form`. Each states that field alone, apart from what
- * it needs beside it to read, and `requirements` is what the table must give for it. `alone`, where given, is the
+ * it needs beside it to read, `parts` is how many parts the table must list for it and `inert` whether the table marks
+ * it as a field no build reads. `alone`, where given, is the
  * document of version 1 to refuse instead, for a form whose neighbour would be refused first.
  */
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
@@ -481,39 +482,39 @@ const H350 = { name: 'Harmony 350', skin: 104 } as const;
 const H600 = { name: 'Harmony 600 EMEA', skin: 73 } as const;
 /** A model whose family builds nothing from a document yet, so its build reads no device's input sent every time. */
 const H885 = { name: 'Harmony 885', skin: 17 } as const;
-const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly requirements: readonly (number | undefined)[]; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
+const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly parts: number; readonly inert?: true; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
   // On the Harmony 350, whose family states no settings, so its build reads none: who reads the settings is told by the
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
-  'document.settings': { on: { top: { model: H350, settings: { Brightness: 20 } } }, requirements: [47] },
-  'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
+  'document.settings': { on: { top: { model: H350, settings: { Brightness: 20 } } }, parts: 1 },
+  'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, parts: 1, inert: true },
   // The document's own id, decision 52, which no build reads but into our record, so nothing waits on it.
-  'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, requirements: [undefined] },
+  'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, parts: 1, inert: true },
   // A favourite channel's name, on the Harmony One, whose build writes no favourite channel: read by the build of a
   // model whose family builds them, the Harmony 300, 350 and Touch's, so it waits on R45 here.
   'document.favourites.name': {
     on: { top: { favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
-    requirements: [45],
+    parts: 1,
   },
   // A language other than English, which is the one that waits: English stated waits on nothing.
-  'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
+  'document.language': { on: { top: { language: 'nl' } }, parts: 1 },
   // On the Harmony 350, whose family keeps no place for an input delay and whose build reads no second repeat count: who
   // reads each member is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One most are read by its
   // compiled build.
-  'device.timing': { on: { top: { model: H350 }, device: { timing: { inputDelay: 300, minRepeats: 2 } } }, requirements: [16, 17] },
-  'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
+  'device.timing': { on: { top: { model: H350 }, device: { timing: { inputDelay: 300, minRepeats: 2 } } }, parts: 2 },
+  'device.power': { on: { device: { power: { alwaysOn: true } } }, parts: 1 },
   // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
   // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
-  'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
+  'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, parts: 1 },
   // A device's states, decision 55, on the Harmony 350 for the same reason: the builds that read a person's inputs read
   // the states they set beside them.
-  'device.states': { on: { top: { model: H350 }, device: { states: { Picture: { values: [{ name: 'Aerial' }] } } } }, requirements: [15] },
+  'device.states': { on: { top: { model: H350 }, device: { states: { Picture: { values: [{ name: 'Aerial' }] } } } }, parts: 1 },
   // On the Harmony 885, whose family builds nothing from a document yet: who reads it is told by the model's family,
   // `buildsAlwaysSentInput`, and on the Harmony One it is read by its compiled build.
-  'device.alwaysSendInput': { on: { top: { model: H885 }, device: { alwaysSendInput: true } }, requirements: [95] },
-  'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
+  'device.alwaysSendInput': { on: { top: { model: H885 }, device: { alwaysSendInput: true } }, parts: 1 },
+  'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, parts: 1 },
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
-  'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, requirements: [35] },
+  'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, parts: 1 },
   // A device's subscreen, on the Harmony 350, whose remotes show no screen: who reads one is told by the model's family,
   // `buildsSubscreens`. Its one entry sends another device's command, the part of a device's screen no compiled family
   // builds, so the subscreen's entries are listed as the device's own screen's are.
@@ -525,13 +526,13 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
         subscreens: [{ name: 'Inputs', screen: [{ device: 'Receiver', command: 'InputTuner' }] }],
       },
     },
-    requirements: [36, 35],
+    parts: 2,
   },
   // On the Harmony 350, whose family builds no lead in, since it sends digits and inputs as copies that carry none: who
   // reads each value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the
   // Harmony One every value is read by its compiled build.
-  'device.commands': { on: { top: { model: H350 }, device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } } } }, requirements: [19, 89] },
-  'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
+  'device.commands': { on: { top: { model: H350 }, device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } } } }, parts: 2 },
+  'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, parts: 1 },
   // Where a definition came from changes no byte a remote receives, so no build has anything to refuse in it.
   'device.definition.source': {
     on: {
@@ -543,7 +544,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
         },
       },
     },
-    requirements: [undefined],
+    parts: 1, inert: true,
   },
   // Nor the release of the catalogue it was fetched at.
   'device.definition.release': {
@@ -556,37 +557,37 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
         },
       },
     },
-    requirements: [undefined],
+    parts: 1, inert: true,
   },
   // Nor the entry of a person's device library a device was copied from, decision 58.
-  'device.copiedFrom': { on: { device: { copiedFrom: { entry: 'e1', version: 'v1' } } }, requirements: [undefined] },
-  'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, requirements: [91] },
+  'device.copiedFrom': { on: { device: { copiedFrom: { entry: 'e1', version: 'v1' } } }, parts: 1, inert: true },
+  'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, parts: 1 },
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
   // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.
-  'activity.activityKey': { on: { activity: { activityKey: 1 } }, requirements: [29] },
+  'activity.activityKey': { on: { activity: { activityKey: 1 } }, parts: 1 },
   // On the Harmony 600, whose family draws no icon and of whose screen no page says whether it could show one: who reads
   // an activity's own icon is told by the model's family, `buildsActivityIcons`, the Harmony One's and the Touch's, and by
   // the model having no place for one, the Harmony 650's, 300's and 350's, `unbuilt-fields.test.ts`.
-  'activity.icon': { on: { top: { model: H600 }, activity: { icon: 'television-play' } }, requirements: [27] },
-  'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
-  'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
+  'activity.icon': { on: { top: { model: H600 }, activity: { icon: 'television-play' } }, parts: 1 },
+  'activity.favourites': { on: { activity: { favourites: true } }, parts: 1 },
+  'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, parts: 1 },
   // On the Harmony 350, whose family builds no extra step, as the sequences are: who reads an activity's steps is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One its commands and pauses are read by its
   // compiled build.
-  'activity.start': { on: { top: { model: H350 }, activity: { start: [{ pause: 5 }] } }, requirements: [30] },
-  'activity.end': { on: { top: { model: H350 }, activity: { end: [{ pause: 5 }] } }, requirements: [30] },
+  'activity.start': { on: { top: { model: H350 }, activity: { start: [{ pause: 5 }] } }, parts: 1 },
+  'activity.end': { on: { top: { model: H350 }, activity: { end: [{ pause: 5 }] } }, parts: 1 },
   // On the Harmony 350, whose family builds no sequence, as the settings are: who reads an activity's sequences is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
-  'activity.sequences': { on: { top: { model: H350 }, activity: { sequences: FILMS } }, requirements: [37] },
+  'activity.sequences': { on: { top: { model: H350 }, activity: { sequences: FILMS } }, parts: 1 },
   // On the Harmony 350, whose family draws no screen, as the sequences are: who reads an entry's label of its own is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One it is drawn by its compiled build.
-  'activity.screen.label': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, requirements: [34] },
+  'activity.screen.label': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, parts: 1 },
   // What an entry shows and the circle behind it, decision 53, on the Harmony 350, whose family draws no screen: who
   // reads them is told by the model's family, `buildsScreenIcons` and `buildsScreenCircles`.
-  'activity.screen.shows': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', icon: 'filmstrip' }] } }, requirements: [34] },
-  'activity.screen.circle': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', circle: 'red' }] } }, requirements: [34] },
+  'activity.screen.shows': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', icon: 'filmstrip' }] } }, parts: 1 },
+  'activity.screen.circle': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', circle: 'red' }] } }, parts: 1 },
   'activity.screen.sequence': {
-    on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, requirements: [37],
+    on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, parts: 1,
     alone: { top: { model: H350 }, activity: { screen: [{ sequence: 'Films' }] } },
   },
   // An activity's screen entry opening a subscreen, and the subscreen, on the Harmony 350 for the same reason: who reads
@@ -600,7 +601,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
         subscreens: [{ name: 'Extra', screen: [{ device: 'Television', command: 'Netflix' }] }],
       },
     },
-    requirements: [36],
+    parts: 1,
   },
   'activity.subscreens': {
     on: {
@@ -611,29 +612,29 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
         subscreens: [{ name: 'Extra', screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }, { sequence: 'Films' }] }],
       },
     },
-    requirements: [36, 34, 37],
+    parts: 3,
   },
-  'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
+  'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, parts: 1 },
   // Read by every build, decision 44: a switched off activity is left out, and a mark changes nothing built.
-  'activity.enabled': { on: { activity: { enabled: false } }, requirements: [92], everyBuild: true },
-  'activity.attention': { on: { activity: { attention: [{ happened: 'marked', message: 'the receiver is new' }] } }, requirements: [93], everyBuild: true },
+  'activity.enabled': { on: { activity: { enabled: false } }, parts: 1, everyBuild: true },
+  'activity.attention': { on: { activity: { attention: [{ happened: 'marked', message: 'the receiver is new' }] } }, parts: 1, everyBuild: true },
 };
 
-test('every entry of the table of version 2 has a sample, reads in version 2, is listed with its requirements and is refused in version 1', () => {
+test('every entry of the table of version 2 has a sample, reads in version 2, is listed with its parts and is refused in version 1', () => {
   const keyOf = (one: (typeof VERSION_TWO)[number]): string => [one.owner, one.member, ...(one.form === undefined ? [] : [one.form])].join('.');
   // Both ways: a member added to the table without a sample here fails, and so does a sample of a member gone.
   assert.deepEqual(Object.keys(SAMPLES).sort(), VERSION_TWO.map(keyOf).sort());
   for (const entry of VERSION_TWO) {
     const key = keyOf(entry);
     const sample = SAMPLES[key]!;
-    // The table's own statement of what the entry waits on, which is what the guard refuses with.
-    assert.deepEqual(entry.requirements.map((one) => (one === 'none' ? undefined : one)), sample.requirements, `${key}: the table's requirements`);
+    // The table's own statement of whether the entry is a field no build reads, which the guard never refuses.
+    assert.equal(entry.inert === true, sample.inert === true, `${key}: the table's inert mark`);
     const read = readBack(document(sample.on));
     const stated = versionTwoFields(read).filter((one) => one.field === entry.member);
-    assert.deepEqual(stated.map((one) => one.requirement), sample.requirements, `${key}: what versionTwoFields lists`);
-    // What waits on nothing is no reason to refuse a build, nor what every build reads; everything else is.
-    assert.deepEqual(unbuiltFields(read).filter((one) => one.field === entry.member).map((one) => one.requirement),
-      sample.everyBuild === true ? [] : sample.requirements.filter((one) => one !== undefined), key);
+    assert.deepEqual(stated.map((one) => one.inert === true), Array.from({ length: sample.parts }, () => sample.inert === true), `${key}: what versionTwoFields lists`);
+    // What no build reads is no reason to refuse a build, nor what every build reads; everything else is.
+    assert.equal(unbuiltFields(read).filter((one) => one.field === entry.member).length,
+      sample.everyBuild === true || sample.inert === true ? 0 : sample.parts, key);
     assert.deepEqual(stated.map((one) => one.readBy.includes('compiled')), stated.map(() => sample.everyBuild === true), `${key}: read by a compiled build`);
     for (const version of [1, null]) {
       assert.throws(() => readRecipe(document({ ...(sample.alone ?? sample.on), version })), /is of version 2, and the recipe is of version 1/, `${key}, version ${String(version)}`);
@@ -659,13 +660,13 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
       enabled: false, attention: [{ happened: 'marked', message: 'the receiver is new' }],
     },
   }));
-  assert.deepEqual(versionTwoFields(all).map((one) => [one.field, one.requirement]), [
-    ['settings', 47], ['highestIds', undefined],
-    ['timing', 16], ['timing', 17], ['power', 14], ['inputs', 15], ['states', 15], ['channelTuning', 18], ['screen', 35],
-    ['commands', 19], ['commands', 89],
-    ['commands', 19], ['keys', 40], ['definition', undefined],
-    ['opensOn', 91], ['favourites', 45], ['powerOrder', 90], ['start', 30], ['end', 30], ['sequences', 37], ['screen', 34], ['screen', 37], ['keys', 40],
-    ['enabled', 92], ['attention', 93],
+  assert.deepEqual(versionTwoFields(all).map((one) => [one.field, one.inert === true]), [
+    ['settings', false], ['highestIds', true],
+    ['timing', false], ['timing', false], ['power', false], ['inputs', false], ['states', false], ['channelTuning', false], ['screen', false],
+    ['commands', false], ['commands', false],
+    ['commands', false], ['keys', false], ['definition', true],
+    ['opensOn', false], ['favourites', false], ['powerOrder', false], ['start', false], ['end', false], ['sequences', false], ['screen', false], ['screen', false], ['keys', false],
+    ['enabled', false], ['attention', false],
   ]);
   // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
   // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, the
@@ -681,11 +682,9 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
   assert.deepEqual(refusedThere, []);
-  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 37), []);
-  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 89), []);
-  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 35), []);
-  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 34), []);
-  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 15), []);
+  // The sequences and the screens, of the device and of the activity, the held key's pace, and the inputs and states.
+  assert.deepEqual(unbuiltFields(all).filter((one) => ['sequences', 'screen', 'inputs', 'states'].includes(one.field)), []);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.where.endsWith('heldPaceMs')), []);
   assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 16);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.

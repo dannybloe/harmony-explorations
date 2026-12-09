@@ -294,7 +294,6 @@ so an application offers a build only where it is true, rather than finding out 
 // is started.
 import assert from 'node:assert/strict';
 
-import { REQUIREMENT_STATUS_NAMES } from '@freeharmony-sdk/base';
 import {
   buildFromRecipe,
   capabilitiesOf,
@@ -342,12 +341,12 @@ assert.throws(() => recipe.create(notYet), NotBuiltError);
 
 // A Harmony 885's document can be started and changed, and its build is what
 // is not built yet. So a model's `create` succeeding does not mean its
-// document builds. `NotBuiltError` names the requirement it waits on.
+// document builds. `NotBuiltError` says what is not built yet.
 const later = recipe.create({
   name: 'Harmony 885',
 });
 
-let waitsOn: number | undefined;
+let refused: NotBuiltError | undefined;
 
 try {
   buildFromRecipe(later, {
@@ -355,33 +354,22 @@ try {
   });
 } catch (error) {
   assert.ok(error instanceof NotBuiltError);
-  waitsOn = error.requirement;
+  refused = error;
 }
+
+// Its message is a sentence an application may show a person.
+assert.match(refused!.message, /is not built yet/);
 
 // So an application asks first, of the document itself or of the model's
 // name. `capabilitiesOf` says whether a document of the model builds at all,
-// `builds`, which decides whether to offer a build; it answers, requirement
-// by requirement, whether an ability is there (`met`), still open, not
-// possible on that model, or not known; and it gives the model's own
-// properties.
+// `builds`, which decides whether to offer a build, and it gives the model's
+// own properties.
 const capabilities = capabilitiesOf(one)!;
 
 assert.equal(capabilities.builds, true);
 assert.equal(capabilitiesOf(later)!.builds, false);
 assert.equal(capabilities.name, 'Harmony One');
 assert.equal(capabilities.properties.maxDevices, 15);
-
-for (const answer of capabilities.requirements) {
-  assert.ok(answer.requirement.text.length > 0);
-  assert.ok(REQUIREMENT_STATUS_NAMES.includes(answer.state.status));
-}
-
-// The requirement the Harmony 885's build waits on is one its answers list as
-// still open.
-const forThe885 = capabilitiesOf(later)!.requirements;
-const build = forThe885.find((answer) => answer.requirement.number === waitsOn);
-
-assert.equal(build?.state.status, 'open');
 ```
 <!-- /example -->
 
@@ -1198,20 +1186,14 @@ for (const problem of problems) {
 }
 
 // Not built yet is a code of its own, apart from `not-on-this-model`, which
-// is what the remote cannot do at all. It carries the number of the
-// requirement that waits, and the model's capabilities list that requirement
-// with its sentence and where it stands, so an application says "not yet"
-// without knowing any number itself. They are asked of the document itself,
-// by the model it states.
+// is what the remote cannot do at all, so an application says "not yet" and
+// not "never". Whether the model builds at all is asked of the document
+// itself, by the model it states.
 const [, waiting] = problems;
 const capabilities = capabilitiesOf(document)!;
 
-const requirement = capabilities.requirements.find((answer) => {
-  return answer.requirement.number === waiting!.requirement;
-});
-
-assert.ok(requirement!.requirement.text.length > 0);
-assert.notEqual(requirement!.state.status, 'met');
+assert.equal(waiting!.code, 'not-built');
+assert.equal(capabilities.builds, true);
 
 // Given back to the catalogue's value, the error is gone; the note stays
 // until the activity has a device.

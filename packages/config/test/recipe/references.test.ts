@@ -54,7 +54,6 @@ import '../../src/support/resources.node.ts';
 import {
   buildFromRecipe, builtDigest, parse, recipe, SCREEN_COLOUR_KEYS, saveEdits, unstatedChoices, type Built, type Recipe,
 } from '../../src/node.ts';
-import { proves } from '@freeharmony-sdk/testkit/proof';
 import { restamped } from '../../src/shared/core.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
@@ -230,26 +229,6 @@ function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
 }
 
 test('the references a remote ran are its bench files byte for byte, stamped as their writes stamped them', slow(skipWithoutLab()), () => {
-  proves(4, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
-  proves(4, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
-  proves(4, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
-  proves(4, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
-  proves(21, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
-  proves(21, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
-  proves(37, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
-  // The Harmony 665's test setup: four of its five activities started from the keys and the menu, switched between
-  // and ended by All Off, every code the run listed heard from its device, and the Radio sequence's pause of 20 tenths
-  // heard as 2.23 s.
-  proves(4, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
-  proves(21, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
-  proves(37, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
-  proves(39, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
-  proves(61, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
-  proves(61, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
-  proves(61, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
-  // The Harmony 665's empty configuration, written through its adoption record: read back identical and, off the
-  // cable, no activity and no device in its lists.
-  proves(61, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-empty-configuration-26-november-2026']);
   const ran = REFERENCES.filter((r) => r.benchFile !== undefined);
   assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright', 'h350-test']);
   assert.deepEqual(ran.filter((r) => r.synced === true).map((r) => r.name), ['h665-empty', 'h665-test']);
