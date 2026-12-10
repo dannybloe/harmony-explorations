@@ -4,7 +4,7 @@ The 600 has 54 keys. Most sit on the **keypad** and do what the running activity
 device mode, says they do. The rest are keys **the screen speaks for**: the four beside the screen, the
 three below it and the activity keys, whose meaning is whatever the current screen draws next to them.
 The manual's button page names every key with the words printed on the remote, "The buttons on your
-Harmony 600" on page 5[^x-manual].
+Harmony 600" on page 5.
 
 **The 600's drawing is also the Harmony 650's and 700's.** The three share one face, one layout and one
 form factor, [the architecture's README](../../architectures/harmony-600-650-700/README.md), so the 650
@@ -80,86 +80,73 @@ Generated from `packages/silhouettes/src/models/h600.ts` by `make remote-referen
 ## Where the scan codes come from
 
 A scan code is the number the remote gives a key internally; a configuration binds commands to scan codes.
-**The scan codes on the drawing were measured on the 600**, and the table above footnotes each with where
-it came from. 36 were named through a configuration generated for this model by Logitech's own service:
-each code a key sends was decoded and looked up in that service's named commands and button maps for the
-same configuration[^s133]. Logitech's maps name 40 buttons, those 36 and the four up and down keys, with
-none left over in either direction[^s145].
+36 of the scan codes on the drawing are named through a configuration Logitech's service compiled for this
+model: the code each key sends, looked up in that service's named commands and button maps for the same
+configuration. Logitech's maps name 40 buttons, those 36 and the four up and down keys, with none left over
+in either direction.
 
 **The four up and down keys are decided by the devices' own maps.** Every activity gives the two up keys
-one command and the two down keys another, so no activity tells them apart[^s133]. The devices' own maps
+one command and the two down keys another, so no activity tells them apart. The devices' own maps
 state `DirectionUp` and `DirectionDown` and no arrows, and each device's own record binds 50 and 42 and
 leaves 26 and 27 unbound, so 26 is `UpArrow`, 27 `DownArrow`, 50 `DirectionUp` and 42
-`DirectionDown`[^s323].
+`DirectionDown`.
 
 **Help is scan 3**: every activity Logitech compiles for this architecture binds Help's release there, to
-that activity's own help, and no device's map binds it[^s333].
+that activity's own help, and no device's map binds it.
 
 So the 650 and 700 carry the 600's numbers.
 
-**There are 54**, and three routes agree: the key table's split of a key code into an event and a
-scan[^s17]; the keys pressed one by one on a unit, which fall into the four columns of the keypad matrix
-as 14, 14, 13 and 13[^t-keypad]; and the drawing. The keypad scanner is a matrix of 14 rows by 4 columns,
-found in the Harmony 700's 2.8 image[^s13], the same architecture, and it returns `(row - 1) * 4 + column`
-with the row counted from one, so the codes run from 1 to 56[^s17b]; no 600 has been opened to check the
-board[^unchecked].
+**There are 54**, and three things agree: the key table's split of a key code into an event and a scan;
+the keys of a 600, which fall into the four columns of the keypad matrix as 14, 14, 13 and 13; and the
+drawing. The keypad scanner is a matrix of 14 rows by 4 columns, read in the Harmony 700's 2.8 image, and it
+returns `(row - 1) * 4 + column` with the row counted from one, so the codes run from 1 to 56.
 
 ## The two populations
 
 A key is either on the **keypad**, bound by the activity and device maps, or one **the screen speaks
-for**. On this architecture the two share no scan code[^s128]. The manual: "The arrow buttons below the
+for**. On this architecture the two share no scan code. The manual: "The arrow buttons below the
 screen allow you to move through various options on the remote screen. The center button below the
-remote screen and the side buttons beside the screen let you choose those options."[^x-manual]
+remote screen and the side buttons beside the screen let you choose those options."
 
 **The labels of the side keys sit in two rows**, at pixel rows 35 and 79 with a line pitch of 14: the
-top row belongs to keys 2 and 8, left then right, and the bottom row to 9 and 34[^s128]. Which side is
+top row belongs to keys 2 and 8, left then right, and the bottom row to 9 and 34. Which side is
 which comes from behaviour, since every label whose activity is known is drawn centred: the help screens draw
 "No" at x 5 and "Yes" at x 97, and scan 9's action list differs from one help screen to the next while
-scan 34's is identical on all of them, which is what a retry and a finish look like[^s128]. Measured over
+scan 34's is identical on all of them, which is what a retry and a finish look like. This holds over
 the configurations of this architecture, so the Harmony 650 and 700, which share the face, place their
-labels the same way[^s128].
+labels the same way.
 
 ## What the drawing does not yet carry
 
-| key | the measurement | evidence |
-|---|---|---|
-| the four screen corners and the centre key below the screen | 8, 2, 9 and 34 for the corners, 25 for the centre key | [^s285], [^s311] |
-| Watch TV, Watch a Movie, Listen to Music | 5, 1 and 7; Listen to Music by elimination | [^s314] |
-| More Activities | 4, **not measured** | [^s314] |
+These scan codes are known, in Logitech's compiles read, and not yet on the drawing.
+
+| key | the scan code |
+|---|---|
+| the four screen corners and the centre key below the screen | 8, 2, 9 and 34 for the corners, 25 for the centre key |
+| Watch TV, Watch a Movie, Listen to Music | 5, 1 and 7; Listen to Music by elimination |
+| More Activities | 4, **not confirmed** |
 
 The drawing calls the activity keys and Help `screen` keys, which is a statement about the drawing's
-layers; in the configuration they are hard keys bound by the key map that is always installed[^s314].
+layers; in the configuration they are hard keys bound by the key map that is always installed.
 
 ## What pressing a key raises
 
 Three events per key, press, release and repeat: the event in the top two bits of a key code and the
-scan code in the low six[^s17]. The firmware's own reading of them, and that it tells no long press from
-a short one, was read on the Harmony 650's 0.2 build[^s340]; the 600's 0.2 build is the same program in
-another build, [firmware.md](firmware.md), and its key handler is **not read** separately[^unchecked].
+scan code in the low six. The firmware's own reading of them, and that it tells no long press from
+a short one, is read on the Harmony 650's 0.2 build; the 600's 0.2 build is the same program in
+another build, [firmware.md](firmware.md), and its key handler is **not read** separately.
 
 **Mode 0**, the screen an activity key with no activity opens, binds every scan code from 1 to 54 and
-swallows all but the centre key, which returns[^s311].
+swallows all but the centre key, which returns.
 
-## Not checked
+## Not known
 
-* The scan codes of the two arrows below the screen, All Off, Enter and More Activities[^unchecked].
-* The key handler on the 600's own 0.2 build[^unchecked].
-* Whether a skin 73 unit's keypad differs in its printing. The 600's and 700's safe mode configurations
-  differ in 83 bytes, almost all in the key table, and nothing has read why[^s24].
+* The scan codes of the two arrows below the screen, All Off, Enter and More Activities.
+* The key handler on the 600's own 0.2 build.
+* The keypad matrix on a 600's board, which has not been opened.
+* Whether a skin 73 remote's keypad differs in its printing. The 600's and 700's safe mode configurations
+  differ in 83 bytes, almost all in the key table, and why is not known.
 
-[^x-manual]: Stated by Logitech, in the manual. [The Harmony 600 user manual](https://www.manualslib.com/manual/634914/Logitech-Harmony-600.html)
 [^s133]: Measured in configurations. [Section 133](../../../docs/findings.md#s133)
-[^s145]: Stated by Logitech, by their service. [Section 145](../../../docs/findings.md#s145)
-[^s17]: Measured in configurations. [Section 17](../../../docs/findings.md#s17)
-[^t-keypad]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_keypad.py)
-[^s13]: Read in the firmware. [Section 13](../../../docs/findings.md#s13)
-[^s17b]: Read in the firmware. [Section 17](../../../docs/findings.md#s17)
-[^unchecked]: Not checked.
-[^s128]: Measured in configurations. [Section 128](../../../docs/findings.md#s128)
 [^s323]: Measured in configurations. [Section 323](../../../docs/findings.md#s323)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
-[^s285]: Measured in configurations. [Section 285](../../../docs/findings.md#s285)
-[^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)
-[^s314]: Measured in configurations. [Section 314](../../../docs/findings.md#s314)
-[^s340]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)
-[^s24]: Measured on a unit. [Section 24](../../../docs/findings.md#s24)
