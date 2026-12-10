@@ -12,6 +12,6 @@ say. The platform is described once in [the architecture folder](../../architect
 
 * The processor, the flash, the batteries, the transmitters, the radio and the learning sensor.[^unchecked]
 
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.

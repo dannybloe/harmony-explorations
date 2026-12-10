@@ -30,6 +30,6 @@ use one: the remote does not answer the command reports the rows describe.
 
 * Any of it on a cable.[^unchecked]
 
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s113]: Measured in configurations. [Section 113](../../../docs/findings.md#s113)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s113]: Measured in configurations. [Section 113](../../../archive/findings.md#s113)
 [^unchecked]: Not checked.

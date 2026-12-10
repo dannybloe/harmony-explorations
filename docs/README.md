@@ -10,13 +10,13 @@ and the rules it argues are stated briefly there.
                                 Logitech's software rather than for a contributor: what the problem
                                 is, what FreeHarmony will be, where the work stands in plain words,
                                 and links out for the detail. No architecture numbers, no licence
-                                argument, no call for dumps, per decision 10 in docs/decisions.md
-docs/status.md                  where the work stands: what reads, what the corpus holds per
+                                argument, no call for dumps, per decision 10 in archive/decisions.md
+archive/status.md                  where the work stands: what reads, what the corpus holds per
                                 architecture, the headline findings, what is still open, and what
                                 moved most recently. A snapshot, not the plan. The last three
                                 sections moved out of this file on 29 August 2026, because carrying
                                 them here cost about 12600 tokens in every session to restate
-                                claims that live in docs/findings.md with a test each
+                                claims that live in archive/findings.md with a test each
 todo.md                         THE sequence, and the only place it lives, of the FHSDK's work only: a
                                 chapter of the bench remotes, then the abilities, as markdown
                                 checkboxes, sub-items indented, one line each. Either
@@ -29,12 +29,12 @@ todo/                           a checklist per bench remote, todo-<model key>.m
                                 requirements-write; the header and the part for the remote's own
                                 work below the list are written by hand and kept. Beside them the
                                 file of abilities too long for a few lines (todo-logitech.md; the
-                                help's, todo-help.md, is done and in todo/done/), todo-loose-ends.md, and todo-fh.md, the
-                                FreeHarmony items kept for reference. todo/done/ holds the finished
+                                help's, todo-help.md, is done and in archive/todo/), todo-loose-ends.md, and todo-fh.md, the
+                                FreeHarmony items kept for reference. archive/todo/ holds the finished
                                 tracks under the names they always had, so a mention such as
-                                "todo/done/todo-compile-650 3.9" still finds it, each with one
+                                "archive/todo/todo-compile-650 3.9" still finds it, each with one
                                 line in its header saying where its open items went.
-docs/decisions.md               the numbered decisions, plus what this project is and its
+archive/decisions.md               the numbered decisions, plus what this project is and its
                                 context. **The numbers are cited from here, from findings.md and
                                 from code comments, so they never change**; a decision that turns
                                 out wrong is corrected in place
@@ -61,12 +61,12 @@ docs/plans/                     one worked out plan per planning session, NNN-sl
                                 001 is the first proposal, 002 the retired roadmap, kept for the
                                 reasoning behind every step taken, and 003 the live plan for
                                 chapter 1
-docs/findings.md                authoritative technical reference, narrative
+archive/findings.md                authoritative technical reference, narrative
 reference/config-format/        the config format spec, structured, for tools to track, one file per
                                 subject; its README ends with the per base slot summary that used to
                                 sit in this file
 reference/glossary.md           the vocabulary: which terms are Logitech's, which are standard
-docs/glossary.md                this project's own words: the corpus, the tooling and the process
+archive/glossary.md                this project's own words: the corpus, the tooling and the process
 reference/usb-protocol/         the USB protocol spec: transport, commands, the version block, the
                                 bootloader and the file based protocol
 reference/infrared/             how a code becomes light: frames, families, sending
@@ -83,7 +83,7 @@ reference/logitech/data-model/  everything about the vendor platform, one subjec
   model.md                      THE reading: what an account holds, every field name, what an
                                 activity does, and the vocabularies. **Consult it before naming a
                                 field or designing anything about devices, activities or remotes**,
-                                here and in FreeHarmony. Decision 14 in docs/decisions.md is why it is
+                                here and in FreeHarmony. Decision 14 in archive/decisions.md is why it is
                                 here rather than in the lab, and section 218 is the evidence
   model.json                    the schema as data, for a tool to read: 1352 types, 470 service
                                 contracts, 366 references, 1291 enum values. Schema only and
@@ -124,10 +124,10 @@ reference/config-format/relocation.md
                                 implied positions and the three restamped fields. The survey behind
                                 edit.ts's refusal to change a length, and since section 172 also the
                                 spec of relocate.ts, the separate entry point that performs it
-docs/plans/003-how-an-activity-is-built.md
+archive/plans/003-how-an-activity-is-built.md
                                 the plan itself, status open, which chapter 1 of the sequence worked out;
                                 two files carry the number 003, this plan and its anatomy beside it
-docs/plans/003-how-an-activity-is-built-anatomy.md
+archive/plans/003-how-an-activity-is-built-anatomy.md
                                 the anatomy of an activity, written from the factory Harmony One's
                                 single activity and then scored against a second and third specimen.
                                 Its load bearing claim is that an activity **sets a device's state
@@ -139,7 +139,7 @@ docs/adding-a-device.md         THE checklist for one goal: pick an appliance ou
                                 appliance respond. Nine phases, each ending in a check that can
                                 fail, and the document tracks which are ticked. The write and the
                                 button press are behind a gate Danny opened on 25 August 2026
-docs/lab-excavation.md          the method for step 9: the seventeen things worth finding in the lab as
+archive/lab-excavation.md          the method for step 9: the seventeen things worth finding in the lab as
                                 greppable tags, the register's schema, and the loop per square. Its
                                 load bearing rule is that **a catalogue is not a claim and only a
                                 claim needs a test**, taken by Danny on 28 August 2026, because
@@ -148,7 +148,7 @@ reference/how-a-harmony-works.md
                                 the operating concept: activities, device mode, the Devices key, what
                                 the keypad and the screen each do. Read before designing anything about
                                 behaviour, since every other document here is about bytes
-docs/review-before-first-write.md
+archive/review-before-first-write.md
                                 the brief for an independent review of the write path, one of whose
                                 four jobs is **blind**: a re-derivation from the firmware by a
                                 reviewer that has not seen ours. **It carries a withhold list and
@@ -167,7 +167,7 @@ docs/predictions/harmony-350-programmed.md
 docs/predictions/harmony-350-keys.md
                                 what every key of the bench Harmony 350 should send in its TV's and
                                 its receiver's mode, written before the keys were pressed with the
-                                Flirc listening, todo/done/todo-compile-350 2.2
+                                Flirc listening, archive/todo/todo-compile-350 2.2
 docs/predictions/sequence-delay.md
                                 the same for how a sequence states its delays. **Scored on
                                 29 August 2026 and its headline prediction was wrong**: the pause is
@@ -180,20 +180,20 @@ docs/predictions/power-hold.md
                                 stated time into copies of the code, six compiles in four rounds on the test
                                 account's Harmony 650 and 700 records, each predicted before it ran
                                 and scored after, for todo L9. The last one is what settled the rule
-docs/plans/001-generating-configs.md                    the earlier proposal, superseded, kept for its arguments
-docs/plans/010-emulator-design.md the emulator harness, deferred, not built
+archive/plans/001-generating-configs.md                    the earlier proposal, superseded, kept for its arguments
+archive/plans/010-emulator-design.md the emulator harness, deferred, not built
 src/harmony/                    the research library, see below
 tools/                          thin command line wrappers, no logic of their own
 tools/ghidra/                   headless script plus extracted branch target seeds
 tests/                          one regression test per documented finding, in folders by subject since
-                                todo/done/todo-sequence.md 7.3.12: firmware/, config_format/, usb_protocol/, logitech/, one
+                                archive/todo/todo-sequence.md 7.3.12: firmware/, config_format/, usb_protocol/, logitech/, one
                                 per family of models (harmony_300_350/ and the rest) and project/, with
                                 lab.py, reference_keys.py and proves.py at the top; proves.py is the
                                 line a test carries to say which requirement it proves, the Python
                                 half of packages/testkit's `./proof`
 docs/checksums.md               provenance, load addresses, public sample checksums
-docs/superseded.md              claims a finding killed, which no document may restate
-docs/test-notes/                this project's own units, accounts and configurations, kept out of
+archive/superseded.md              claims a finding killed, which no document may restate
+archive/test-notes/                this project's own units, accounts and configurations, kept out of
                                 the reference
 docs/predictions/               predictions written down before a measurement, then scored
 reference/remotes/README.md     every model: a generated index of every skin with its record from
@@ -224,10 +224,10 @@ reference/architectures/        what one architecture's models share, stated onc
                                 configurations, images and Logitech's own material, the 880 and 890
                                 having model folders beside them, reference/remotes/harmony-885/ and
                                 harmony-890/, and the 720 one of its own, harmony-720/, since
-                                todo/done/todo-prepare-885.md 2.5.3. Its README compares the execution models, and
+                                archive/todo/todo-prepare-885.md 2.5.3. Its README compares the execution models, and
                                 each folder's memory.md carries the architecture's memory layout,
                                 since plan 009's step 3.2; a model's own rows are in its model
-                                folder's memory.md and what is one unit's is in docs/test-notes/
+                                folder's memory.md and what is one unit's is in archive/test-notes/
 reference/silhouettes/          the front face of a model, one SVG per model, **generated** from
                                 packages/silhouettes/src/models/<id>.ts and never edited by hand.
                                 The geometry is traced from Logitech's own documentation, by hand,
@@ -247,18 +247,18 @@ reference/sdk/                  the SDK's own section of the website: an opening
                                 SVG graphviz draws from it, **generated** by
                                 packages/lab/bin/sdk-diagrams.ts (`make sdk-diagrams-write`)
 reference/key-reader/           a browser page that reads which key is pressed on a Harmony, through
-                                WebHID, read only, todo/done/todo-prepare-885.md 2.6. **Generated** by
+                                WebHID, read only, archive/todo/todo-prepare-885.md 2.6. **Generated** by
                                 packages/keyreader/bin/build.ts (`make key-reader`) and never edited
                                 by hand; the website copies the folder as it is, at /key-reader/
-docs/lab-register.md            the lab, artefact by artefact: what each thing is, how deep anybody
+archive/lab-register.md            the lab, artefact by artefact: what each thing is, how deep anybody
                                 has been, and which of the excavation's seventeen want list tags it
                                 might answer. **A catalogue and not a set of claims**, so it carries
-                                no tests of its own, per the rule in docs/lab-excavation.md. Two
+                                no tests of its own, per the rule in archive/lab-excavation.md. Two
                                 things about its frame are tested, that every path it names exists
                                 and that every artefact in the lab has a row, which is the check the
                                 directory level one could not make
 docs/concordance-notes.md       the two concordance defects, with patches
-docs/two-repositories.md        the argument for the two repositories, moved out of `CLAUDE.md` word for
+archive/two-repositories.md        the argument for the two repositories, moved out of `CLAUDE.md` word for
                                 word so that it is read when needed: where the line between library and
                                 product runs, the measurements behind it and the licence reasoning
 bin/setup-ghidra.sh             build or refresh the Ghidra project
@@ -271,7 +271,7 @@ bin/open-reasons.py             prints why each open requirement of a remote is 
                                 test's and cannot go stale while the hand written reason beside an open
                                 requirement can. Never fails a commit
 bin/finding-gate-hook.py       the same shape for the `finding` skill: interrupts once per session
-                                when docs/findings.md gains a section, and points at the two
+                                when archive/findings.md gains a section, and points at the two
                                 reviewers. Added 6 September 2026 because the gate covers the claim
                                 a session knows it is making and not the sentences beside it, which
                                 is how section 271 landed a wrong one. Fails open by design
@@ -295,11 +295,11 @@ bin/check-partial-lab.py        runs the suite against a deliberately incomplete
                                 `make test-nolab` cannot see, since a loop that skips half its samples
                                 keeps its claim and reports a pass. `make test-partial` calls it
 pyrightconfig.json              what pyright checks and, at length, what it deliberately does not
-mkdocs.yml                      the reference website, todo/done/todo-reference.md 7.1: built from reference/
+mkdocs.yml                      the reference website, archive/todo/todo-reference.md 7.1: built from reference/
                                 alone, the navigation of plan 009 section 1, every link check at
                                 warning level and strict unless SITE_STRICT=false. The built site/
                                 is never committed
-tools/site/                     what that build needs: hooks.py publishes docs/findings.md one page
+tools/site/                     what that build needs: hooks.py publishes archive/findings.md one page
                                 per section under archive/ and sends every other link that leaves
                                 reference/ to the file on GitHub; requirements.txt pins MkDocs,
                                 Material and all they pull in, by hash, with the check of each
@@ -308,7 +308,7 @@ tools/site/                     what that build needs: hooks.py publishes docs/f
                                 it has got. It holds no skill file
 .agents/skills/                 the project skills, as relative symlinks into .claude/skills/, so a
                                 second agent runs the same rituals rather than a copy of them. Not
-                                every skill is: this said "all eleven" until `todo/done/todo-sequence.md` 7.3.9, and the
+                                every skill is: this said "all eleven" until `archive/todo/todo-sequence.md` 7.3.9, and the
                                 per remote skills were missing from it until they were linked
                                 too, so the directory's own listing is the list; `harmony-remote`
                                 under `.claude/skills/` is a plugin with hooks and no skill, so
@@ -327,14 +327,14 @@ tools/site/                     what that build needs: hooks.py publishes docs/f
 samples/                        empty by policy
 ```
 
-The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
+The TypeScript workspace, per `archive/plans/002-the-roadmap.md` step 4:
 
 ```packages/config/                 TS: the one config codec, container through compiler. Reading and
                                 writing a container, the byte accounting behind M2, the emitter that
                                 reads it back, same length edits with their refusals, the screen's
                                 text, the renderer, and the infrared frame decoder and encoder.
                                 Outside the families the source is grouped by what a module is
-                                for, todo/done/todo-sequence.md 7.3.8, with the four entries left at the top:
+                                for, archive/todo/todo-sequence.md 7.3.8, with the four entries left at the top:
                                 src/container/, the container and its sections, read and
                                 encoded (gspm with clock and slots, ezhex, sections, tables,
                                 valuemap, actions, queue, memo, modezero, ourrecord, emit,
@@ -457,23 +457,23 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 remote would refuse or ignore, tested in test/families/harmony-touch/touch-reader.test.ts
                                 and test/families/harmony-touch/touch-check.test.ts. Its settings.ts composes a Touch's
                                 Settings as a change of the rows the remote holds and its Context
-                                from a description of the seven fields a Touch reads, todo/done/todo-touch.md
+                                from a description of the seven fields a Touch reads, archive/todo/todo-touch.md
                                 8.4, tested in test/families/harmony-touch/touch-settings.test.ts. Its remove.ts takes
                                 devices and activities of the remote's own out of the documents
-                                with everything that names them, todo/done/todo-touch.md 8.5, tested in
+                                with everything that names them, archive/todo/todo-touch.md 8.5, tested in
                                 test/families/harmony-touch/touch-removal.test.ts. Its setup.ts composes a whole setup,
                                 every device and activity, from a description onto a set with the
                                 four lists emptied, carrying each device's catalogue record, and
-                                describes a set as such a description, todo/done/todo-touch.md 8.6, with
+                                describes a set as such a description, archive/todo/todo-touch.md 8.6, with
                                 the ordered form of a map, composeButtons, in compose.ts; tested in
                                 test/families/harmony-touch/touch-setup.test.ts. Its empty.ts builds the empty
                                 configuration, no device and no activity, and says what a commit
-                                of it keeps of the favourites and the pictures, todo/done/todo-touch.md 9.2,
+                                of it keeps of the favourites and the pictures, archive/todo/todo-touch.md 9.2,
                                 tested in test/families/harmony-touch/touch-empty.test.ts. Its fromnothing.ts and
                                 archivedevice.ts write every document and a background picture
                                 from a setup file, the archive of the catalogue, our rhythm table
                                 and a description of the account, with no Logitech document as
-                                input, todo/done/todo-touch.md 9.1. Two routes reach them, decision 43:
+                                input, archive/todo/todo-touch.md 9.1. Two routes reach them, decision 43:
                                 buildTouchDocuments, what buildFromRecipe and the family's build call,
                                 reads a document of version 2 through recipemaps.ts; earlierform.ts
                                 reads a setup file of the earlier form, with the Touch's own block,
@@ -492,12 +492,12 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 digits also send, R89; tested in
                                 test/families/harmony-touch/touch-command-hold.test.ts.
                                 Its engine.ts models what the remote's engine sends for a press,
-                                and when, from the documents, todo/done/todo-touch.md 7.1, moved from
-                                packages/bench in todo/done/todo-sequence.md 7.3.1 as knowledge about the remote; the
+                                and when, from the documents, archive/todo/todo-touch.md 7.1, moved from
+                                packages/bench in archive/todo/todo-sequence.md 7.3.1 as knowledge about the remote; the
                                 receiver's cut of a frame is handed to it, and packages/bench's
                                 tests calibrate and hold it. The folder is not
                                 touch.ts, which is the Harmony One's touch screen.
-                                Four entries, plan 013 decisions 5 and 6, todo/done/todo-sequence.md 7.3.5 and 7.3.6:
+                                Four entries, plan 013 decisions 5 and 6, archive/todo/todo-sequence.md 7.3.5 and 7.3.6:
                                 @freeharmony-sdk/config, src/index.ts, is what an application reads, names,
                                 edits, starts a build with, checks before a write and learns codes
                                 with, in explicit names that test/package/surface.test.ts holds to a list,
@@ -521,7 +521,7 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 data, src/screens/oxaniumalphabet.ts, held to the font by
                                 test/screens/oxaniumalphabet.test.ts, and test/package/mainentryreads.test.ts
                                 reads every family through the main entry with nothing supplied
-packages/testkit/               TS: what the tests of several packages share, todo/done/todo-sequence.md 7.3.6, never a
+packages/testkit/               TS: what the tests of several packages share, archive/todo/todo-sequence.md 7.3.6, never a
                                 product's dependency, only a dev dependency: `./touch-recording`, a
                                 recorded Touch sync read out of the lab by name with the readers of
                                 a run of the answerer, over packages/usb's decoder;
@@ -551,7 +551,7 @@ packages/lab/                   TS: finds the private lab directory, mirrors tes
                                 they need whose list and checksums are ir-archive-sample.sha256
                                 here, taken by packages/config/bin/archive-sample.ts, `make
                                 archive-sample`. And src/cli.ts, `@freeharmony-sdk/lab/cli`, the one reader of a
-                                script's command line, todo/done/todo-sequence.md 7.3.7: every script under
+                                script's command line, archive/todo/todo-sequence.md 7.3.7: every script under
                                 packages/<name>/bin reads its options through it, so each answers
                                 --help with its usage and exits 0 before doing anything, and an
                                 option is read as the 68 hand written readers it replaced read it
@@ -593,7 +593,7 @@ packages/base/                  TS: what every other package needs and nothing n
                                 its hardware capabilities, src/models.ts; the container's trailer
                                 checksum, src/trailer.ts; and where each model keeps the key being
                                 pressed, src/keys.ts, shared with the key reader page; and the one
-                                byte comparison, src/bytes.ts, `sameBytes`, since todo/done/todo-sequence.md 7.3.7, which
+                                byte comparison, src/bytes.ts, `sameBytes`, since archive/todo/todo-sequence.md 7.3.7, which
                                 the codec re-exports and packages/usb's guards use; the room two
                                 measured durations of an infrared code agree within,
                                 src/agreement.ts, `durationsAgree`, which a learn's two presses in
@@ -622,7 +622,7 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 `@freeharmony-sdk/usb/write` subpath, which carries the three rails a block
                                 writer asserts, so that a third write caller is a decision visible
                                 in a diff. The file write for the Harmony 300 and 350 is on it too,
-                                `writeFileConfig` and, since `todo/done/todo-sequence.md` 7.3.10, the whole run an
+                                `writeFileConfig` and, since `archive/todo/todo-sequence.md` 7.3.10, the whole run an
                                 application calls, `writeFileFamilyConfiguration`, with
                                 bin/write-file-config.ts its script. Learning a code is on it as
                                 well: src/learn.ts reads a learn session's reports into a capture
@@ -733,31 +733,31 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 as to this repository's tests, off every entry an application uses.
                                 The Touch's experiments, the set builders of its numbered bench
                                 steps, live in `experiments/` beside the scripts in `bin/` that run
-                                them and outside `src/`, since `todo/done/todo-sequence.md` 7.3.1 and plan 013
+                                them and outside `src/`, since `archive/todo/todo-sequence.md` 7.3.1 and plan 013
                                 decision 7: no library imports them and the barrel exports none.
                                 They are `experiments/touchownset.ts`, which builds a set of a Touch's own
-                                documents for it to deliver, `todo/done/todo-touch.md` 6.8, and
+                                documents for it to deliver, `archive/todo/todo-touch.md` 6.8, and
                                 `experiments/touchchangedset.ts`, which changes one value of such a set,
-                                `todo/done/todo-touch.md` 6.9, and `experiments/touchfavouritesset.ts`, which builds a
+                                `archive/todo/todo-touch.md` 6.9, and `experiments/touchfavouritesset.ts`, which builds a
                                 set's favourites documents and pictures of ours and their put back
-                                from what the remote holds, `todo/done/todo-touch.md` 8.3, and
+                                from what the remote holds, `archive/todo/todo-touch.md` 8.3, and
                                 `experiments/touchsettingsset.ts`, which builds a set with a Settings and a
-                                Context of ours and its put back, `todo/done/todo-touch.md` 8.4, and
+                                Context of ours and its put back, `archive/todo/todo-touch.md` 8.4, and
                                 `experiments/touchremovalset.ts`, which builds a set with devices and
                                 activities of the remote's own taken out and its put back,
-                                `todo/done/todo-touch.md` 8.5, and `experiments/touchsetupset.ts`, which builds a set
+                                `archive/todo/todo-touch.md` 8.5, and `experiments/touchsetupset.ts`, which builds a set
                                 with the whole setup composed from a description, compares it with
                                 Logitech's documents field by field and builds its put back,
-                                `todo/done/todo-touch.md` 8.6, tested in `test-archive/touch/touch-setup-set.test.ts`, and
+                                `archive/todo/todo-touch.md` 8.6, tested in `test-archive/touch/touch-setup-set.test.ts`, and
                                 `experiments/touchemptyset.ts`, which builds the empty configuration and its
                                 put back with the favourites documents and logos the remote held,
-                                `todo/done/todo-touch.md` 9.2, tested in `test-archive/touch/touch-empty-set.test.ts`, and
+                                `archive/todo/todo-touch.md` 9.2, tested in `test-archive/touch/touch-empty-set.test.ts`, and
                                 `experiments/touchnothingset.ts`, which builds the set from nothing, its put
                                 back and its comparison with 8.6's set field by field and command by
-                                command, `todo/done/todo-touch.md` 9.1, tested in `test/touch/touch-nothing-set.test.ts`,
+                                command, `archive/todo/todo-touch.md` 9.1, tested in `test/touch/touch-nothing-set.test.ts`,
                                 and `experiments/touchattribution.ts`, which credits every field of such a set
                                 to the generator that wrote it by running each step of the build again,
-                                `todo/done/todo-touch.md` 9.3, tested in `test/touch/touch-attribution.test.ts`, with
+                                `archive/todo/todo-touch.md` 9.3, tested in `test/touch/touch-attribution.test.ts`, with
                                 the 9.4 run rehearsed on the fake remote in
                                 `test/touch/touch-nothing-run.test.ts`; the setup file it is built from is
                                 `setups/touch-test.json`; the
@@ -769,7 +769,7 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 test/package/surface.test.ts; `./read` the reader module whole, which loads
                                 without the transport; `./write` the configuration write and the
                                 Touch's sync, `writeConfiguration` and `answerTouchSync`, as functions
-                                an application calls, `todo/done/todo-sequence.md` 7.3.10, test/package/write-surface.test.ts;
+                                an application calls, `archive/todo/todo-sequence.md` 7.3.10, test/package/write-surface.test.ts;
                                 `./file` filing a read in the lab corpus; and `./logitech`,
                                 `src/logitech.ts`, Logitech's service as a source of devices for
                                 `findDevices`, reads only through the session of `src/myharmony.ts`
@@ -808,10 +808,10 @@ packages/bench/                 TS: the bench instrument, a server plus three pa
                                 run file, src/irsession.ts.
                                 For a Harmony Touch, the codec's `families/harmony-touch/engine.ts` models
                                 what its engine sends and when, and `src/touchbench.ts` times it as
-                                the monitor hears it, `BenchTouchEngine`, and derives `todo/done/todo-touch.md`
+                                the monitor hears it, `BenchTouchEngine`, and derives `archive/todo/todo-touch.md`
                                 7.1's bench tests from the documents the remote holds; the plans of
                                 the later bench tests, 8.1 to 9.1, are in `experiments/`, beside the
-                                scripts in `bin/` that write them, since `todo/done/todo-sequence.md` 7.3.1; the monitor
+                                scripts in `bin/` that write them, since `archive/todo/todo-sequence.md` 7.3.1; the monitor
                                 names a Touch's codes from those documents, `BENCH_TOUCH_SETS`.
                                 The main entry is what starts the instrument, test/package/surface.test.ts;
                                 `./internal` its modules whole
@@ -921,7 +921,7 @@ side reads infrared durations and does not decode them into a bit frame, because
 the two decoders disagreed about 37 records of one arch 8 (Harmony 880) config. A reader that exists
 twice is the state this file's oldest rule forbids, so the direction to add one is towards
 `packages/config` and the direction to remove one is away from Python. `packages/config/src/container/coverage.ts` is the M2 progress number and
-`make coverage` prints it; the current figures are in `docs/status.md`.
+`make coverage` prints it; the current figures are in `archive/status.md`.
 
 **This paragraph used to end "it stops there and another reader will not move it", and that was<!--superseded-->
 wrong twice over.** It read 26.3% of a Harmony 700 against 98.1% today, and seven readers have
@@ -978,7 +978,7 @@ specifies it and as a remote answers it is `reference/usb-protocol/file-protocol
 speaks it, its refusal bytes, its silenced session, the `0x80` string encoding and the paths that are
 actions are `reference/remotes/harmony-touch/usb.md` and `reference/architectures/harmony-touch/`, with
 provisioning in place of a compile in the latter's `usb.md`; what was tried on the bench unit, the six
-configuration spellings among it, is `docs/test-notes/harmony-touch.md`. Sections 198 and 200 to 202. **The
+configuration spellings among it, is `archive/test-notes/harmony-touch.md`. Sections 198 and 200 to 202. **The
 rail that came out of it stays here because it is about this library**: a path on this protocol can be an
 action, so `INERT_PATHS` is an allow list and `HARMONY_FILE_PATH_EXPERIMENT=1` the named door, and a rail
 derived from what a command is can be defeated by what an operand names.
@@ -1105,7 +1105,7 @@ above, because the test is often the only thing that can tell you which of two i
 When something new is confirmed, four things happen together:
 
 1. the **structured fact** goes in `reference/config-format/README.md`, which is what other tools consume
-2. the **reasoning and evidence** goes in `docs/findings.md`, which is why it is believed
+2. the **reasoning and evidence** goes in `archive/findings.md`, which is why it is believed
 3. a **regression test** goes in `tests/`, which is what stops it silently rotting
 4. **everything that summarised the old answer gets swept**, which is what stops the rest of the
    documents drifting away from it
@@ -1114,14 +1114,14 @@ Step 3 is not optional. The analysis here is AI-produced and published as such, 
 that is not executable is only an assertion.
 
 **Step 4 was added on 8 August 2026 after an audit found eleven places where the documents
-contradicted the code.** `docs/findings.md` had not drifted at all, because every section in it
+contradicted the code.** `archive/findings.md` had not drifted at all, because every section in it
 carries step 3; the documents that summarise it had, because a summary is a copy of a fact with no
 test. So the copies are executable now, and `make facts` is the check:
 
 * a number quoted in prose carries a marker naming the fact it states,
   `22846<!--fact:screen_programs-->`, invisible when rendered. `tools/facts.py` recomputes it from
   the corpus, `make facts-write` updates every copy, and `--list` shows what is available.
-* a claim that a finding kills goes into `docs/superseded.md` **in the same commit**, and the
+* a claim that a finding kills goes into `archive/superseded.md` **in the same commit**, and the
   check then refuses that wording anywhere outside a correction. Quoting a dead claim in order to
   refute it is what `<!--superseded-->` on the line is for.
 * **the phrase half reads the source too**, `.ts` and `.py`, since section 139. It walked `*.md` alone,
@@ -1162,9 +1162,9 @@ right hand column and at most 380 pixels tall, by `tools/site/hooks.py` and the 
 
 | label | where the argument is | the definition links to |
 |---|---|---|
-| `[^s424]` | section 424 of the findings archive, `docs/findings.md` | that section |
+| `[^s424]` | section 424 of the findings archive, `archive/findings.md` | that section |
 | `[^s424b]` | the same section, backing a fact of a second kind on the same page | that section |
-| `[^d25]` | a choice this project made, decision 25 in `docs/decisions.md` | that decision |
+| `[^d25]` | a choice this project made, decision 25 in `archive/decisions.md` | that decision |
 | `[^t-name]` | established after the findings archive froze, argued in the header of the test that holds it | that test file |
 | `[^x-name]` | a public outside source with no archive section, such as a repair shop's procedure | its public address |
 | `[^unchecked]` | nowhere: nobody has established it | nothing |
@@ -1173,7 +1173,7 @@ A label may be used several times on a page and is defined once, in order of fir
 one section, so a fact resting on two carries two footnotes. A definition reads, on a model page:
 
 ```
-[^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
 ```
 
 The evidence words that open a definition are listed for readers on `reference/README.md`; `x` labels
@@ -1202,7 +1202,7 @@ change the code it comes from and run the write target. The names are `remote-re
 
 The project skills carry the rituals that are easy to half-perform, and three of them exist
 because the guidance was too long to keep in this file. Among them (this said "eleven" until
-`todo/done/todo-sequence.md` 7.3.9, with more than that in `.claude/skills/`, which is the list):
+`archive/todo/todo-sequence.md` 7.3.9, with more than that in `.claude/skills/`, which is the list):
 
 * **`trace-section`**, the method for labelling a config section by finding the firmware code
   that consumes its pointer, with the pitfalls that have already cost time here.
@@ -1264,7 +1264,7 @@ needing the batteries out.
   surfaces with the write paths on write subpaths, the test kit and the lab kept out of what a product
   loads, one reader for every script, experiments beside their scripts, names by subject, and where a
   new model goes, with the test that holds each rule. Load it before adding a package, a module, a
-  public name, a subpath, a dependency, a script or an experiment. Written in `todo/done/todo-sequence.md` 7.3.9 with the
+  public name, a subpath, a dependency, a script or an experiment. Written in `archive/todo/todo-sequence.md` 7.3.9 with the
   checks it names: `packages/lab/test/dependencies.test.ts` holds the dependencies between packages,
   what a library's `src` loads and reaches, the test kit and the lab; `packages/config/test/package/generic.test.ts`
   every family's folder; `packages/base/test/bytes.test.ts` the one byte comparison; and
@@ -1303,7 +1303,7 @@ make lab-check     what the lab register already says about a path, PATH_ARG=<la
                    re-derived something the lab held, and the last two happened in the session that
                    fixed the sixth, each having checked the paths it meant to open and then followed
                    a name into one it had not, sections 209 and 213
-make lab-progress  where the lab excavation stands, per want list tag of `docs/lab-excavation.md`,
+make lab-progress  where the lab excavation stands, per want list tag of `archive/lab-excavation.md`,
                    recomputed from the register, so that no document has to carry a count of it
 make ghidra        build or refresh the Ghidra project
 make ts            typecheck and test the TypeScript packages, the slow tier included
@@ -1420,7 +1420,7 @@ make alphabets     regenerate the glyph shape table from the hand read seeds; AL
 make oxanium-alphabet
                    check src/screens/oxaniumalphabet.ts, our own letters' alphabet computed from Oxanium and
                    written as data so the main entry reads a configuration with no font supplied, a
-                   fix to todo/done/todo-sequence.md 7.3.5; OXANIUM_ALPHABET_ARGS=--write regenerates it. No lab
+                   fix to archive/todo/todo-sequence.md 7.3.5; OXANIUM_ALPHABET_ARGS=--write regenerates it. No lab
 make remotes       list attached remotes, enumeration only, opens nothing. Four buckets, and the
                    three extra ones exist because each was once invisible or once wrongly claimed. A
                    device in a Microchip bootloader is reported separately, which is what a Harmony
@@ -1479,7 +1479,7 @@ make watch-columns report the keypad column of every key pressed on an attached 
                    cable gives, `packages/usb/bin/watch-columns.ts`
 make site          build the reference website into site/, strict: any broken link, anchor or page
                    missing from the navigation fails it. SITE_STRICT=false prints the same warnings
-                   and builds anyway, for as long as todo/done/todo-reference.md chapters 3 and 4 run. Its
+                   and builds anyway, for as long as archive/todo/todo-reference.md chapters 3 and 4 run. Its
                    environment is made once under ~/.cache, never inside the checkout
 make site-offline  the same site with every link an explicit .html file and the search index inlined,
                    so site/index.html opens in a browser straight from disk with no server
@@ -1507,7 +1507,7 @@ tools/facts.py         [--write] [--list]   the document checks behind `make fac
 tools/reference_guards.py [--counts] [--pin]   the five guards of reference/ (no bench, no person,
                        no copy of Logitech's database, footnotes well formed, links resolve), their
                        counts per folder, and --pin to shrink the list tests/project/test_reference.py holds
-tools/archive_digest.py [--write]   print the digest of the freeze of `docs/findings.md` and `docs/decisions.md`,
+tools/archive_digest.py [--write]   print the digest of the freeze of `archive/findings.md` and `archive/decisions.md`,
                        and with `--write` add the allowed anchors and correct the link targets of moved
                        files: the one script allowed to touch them. The digest removes the anchors and
                        blanks every link target, so what is left is the archive's wording
@@ -1629,16 +1629,16 @@ node packages/usb/bin/read-file-identity.ts [--product 0xc12b] [--raw] [--record
                        Reads only. Opens the device.
 node packages/usb/bin/write-file-config.ts --unit h350 --config <file> --backup <file> [--commit] [--no-reboot]
                        write a configuration to a Harmony 350 or 300 through the file protocol,
-                       `todo/done/todo-compile-350.md` 1.6. Without `--commit` it reads the identity file,
+                       `archive/todo/todo-compile-350.md` 1.6. Without `--commit` it reads the identity file,
                        `/sys/guid` and the configuration and says what a commit would do; a refusal
                        there is the one a commit would meet. `--commit` needs HARMONY_ENABLE_WRITES=1
                        **and** HARMONY_FILE_WRITE=1, and runs `writeFileConfig`, by way of
-                       `writeFileFamilyConfiguration` since `todo/done/todo-sequence.md` 7.3.10: the file system
+                       `writeFileFamilyConfiguration` since `archive/todo/todo-sequence.md` 7.3.10: the file system
                        reset, the open for writing (which erases the configuration before it is
                        answered), the chunks, the check, the flush, the close, a read back compared
                        byte for byte, and the reboot. A file read off a remote has its end marker put
                        back. Every line is journalled beside `--config`. Run on a bench Harmony 350 and 300,
-                       `docs/test-notes/harmony-350.md`.
+                       `archive/test-notes/harmony-350.md`.
 node packages/remote/bin/file-family-sync.ts --unit h350 --backup <file> --document <file> [--commit]
 node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <file> [--commit]
                        sync a document to a Harmony 350 or 300 through `syncDocument`, the function an
@@ -1650,16 +1650,16 @@ node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <file> 
                        Without `--commit` a dry run that reads only; `--commit` needs
                        HARMONY_ENABLE_WRITES=1 **and** HARMONY_FILE_WRITE=1. The document has to be in
                        the lab; the journal and the built configuration go beside it. Run on a bench Harmony
-                       350 and 300, `docs/test-notes/harmony-350.md`.
+                       350 and 300, `archive/test-notes/harmony-350.md`.
 node packages/usb/bin/touch-request.ts --request provisioning|confighash [--commit]
                        ask a Harmony Touch one of the two reads its request channel carries,
-                       `todo/done/todo-touch.md` 6.4. Without `--commit` it opens nothing and prints the reports
+                       `archive/todo/todo-touch.md` 6.4. Without `--commit` it opens nothing and prints the reports
                        a commit would send. `--commit` needs HARMONY_ENABLE_WRITES=1 **and**
                        HARMONY_TOUCH_REQUESTS=1, since even a read is a write into `/sys/hlapi`, and the
                        lab's `units/touch.txt`; it opens a session through `touchsession.ts`, whose rail
                        is `assertTouchRequestAllowed` and whose route on the transport decodes the
                        request name off the bytes it sends, and keeps the answer in the lab's `reads/`.
-                       Run on the bench Harmony Touch, `docs/test-notes/harmony-touch.md`.
+                       Run on the bench Harmony Touch, `archive/test-notes/harmony-touch.md`.
 node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab folder>] [--commit]
                        send a Harmony Touch one step of the request rail's recovery tier, by hand,
                        after a write has gone wrong, decision 29: the abort of a sync, the delete of
@@ -1671,7 +1671,7 @@ node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab
                        **and** HARMONY_TOUCH_RECOVERY=1 and the lab's `units/touch.txt`; `delete`
                        also needs `--backup`, a lab folder holding a file, checked before anything
                        else. Keeps the answer in the lab's `reads/`. Run on the bench Harmony Touch, to recover a
-                       sync by abort and restart, `docs/test-notes/harmony-touch.md`.
+                       sync by abort and restart, `archive/test-notes/harmony-touch.md`.
 node packages/remote/bin/touch-read-back.ts [--clear] --document <name or address> [--commit]
                        read one stored document back off the bench Harmony Touch, decision 51, through
                        `readBackTouchDocument` in `src/touchreadback.ts`: a resource put that names one
@@ -1683,7 +1683,7 @@ node packages/remote/bin/touch-read-back.ts [--clear] --document <name or addres
                        and prints the document, the steps and the flags, never the line or a tag.
                        `--commit` needs HARMONY_ENABLE_WRITES=1 **and** HARMONY_TOUCH_REQUESTS=1 and the
                        lab's `units/touch.txt`, and keeps every exchange and the document in the lab's
-                       `reads/`. Run on the bench Harmony Touch, `docs/test-notes/harmony-touch.md`.
+                       `reads/`. Run on the bench Harmony Touch, `archive/test-notes/harmony-touch.md`.
 node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [--file <name>] [--commit]
                        one step of a staged try of the bench Harmony Touch's file transfer, decision 57,
                        the one request that returns a file's contents, for the stored pictures no other
@@ -1699,7 +1699,7 @@ node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [
                        exchange (the request, the answer's bytes as they arrived, the decoded text) in
                        the lab's `reads/` and prints lengths, the status and a picture's signature and
                        size, never a file's content. Run on the bench Harmony Touch, no picture came back,
-                       `docs/test-notes/harmony-touch.md`.
+                       `archive/test-notes/harmony-touch.md`.
 node packages/remote/bin/check-record.ts --adopted <unit>
                        ask the one remote attached whether it still holds what the lab's adoption
                        record `adopted/<unit>.json` says, through `holdsWhatItsRecordSays`, the call
@@ -1710,7 +1710,7 @@ node packages/remote/bin/check-record.ts --adopted <unit>
 node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> [--commit]
 node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
                        drive a Harmony Touch's sync down end to end through the answerer,
-                       `todo/done/todo-touch.md` 6.6: the provisioning read, the remote's own changes handed
+                       `archive/todo/todo-touch.md` 6.6: the provisioning read, the remote's own changes handed
                        up and kept in the lab first, the sync, and every request list answered until
                        `proxy://Finished` or `proxy://Abort`. `--unchanged` answers every document
                        304 against the tag the remote sends and refuses one it sends none for;
@@ -1746,29 +1746,29 @@ node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file
                        the bench Touch and committed,
                        `packages/remote/test/touch/touch-document-sync-runs.test.ts`.
 node packages/bench/bin/touch-tests.ts [--write]
-                       derive `todo/done/todo-touch.md` 7.1's bench tests for the Harmony Touch from the set
+                       derive `archive/todo/todo-touch.md` 7.1's bench tests for the Harmony Touch from the set
                        the bench unit holds and the recorded favourites, through the engine model
                        `packages/config/src/families/harmony-touch/engine.ts`, and print them, or with `--write` write
                        `irtests/touch-7-1-*.json`; `test/harmony-touch/touch-full-bench-predicted.test.ts` holds the files equal to
                        what this gives, and `test/harmony-touch/touch-full-bench-runs.test.ts` the ten runs of them at the
                        bench. Reads the lab only. Opens nothing, sends nothing. The same ten files are
-                       `todo/done/todo-touch.md` 8.6's bench test, `experiments/touchsetuptest.ts`: `test/harmony-touch/touch-setup-predicted.test.ts` holds
+                       `archive/todo/todo-touch.md` 8.6's bench test, `experiments/touchsetuptest.ts`: `test/harmony-touch/touch-setup-predicted.test.ts` holds
                        that the whole setup composed from `packages/remote/touch-setups/8.6-test-setup.json`
                        derives them file for file, with a control, and `test/harmony-touch/touch-setup-runs.test.ts` the
                        ten runs of them on the remote holding that setup, 418 of 418, with the three
-                       attempts started again. They are `todo/done/todo-touch.md` 9.1's bench test as well,
+                       attempts started again. They are `archive/todo/todo-touch.md` 9.1's bench test as well,
                        `experiments/touchfromnothingtest.ts`: `test/harmony-touch/touch-from-nothing-predicted.test.ts` holds that the set built from nothing
                        derives them file for file, and `test/harmony-touch/touch-from-nothing-runs.test.ts` the run of test 1
                        on the remote holding that set in 9.4, 38 of 38, with two attempts started again.
 node packages/bench/bin/touch-device-tests.ts [--write]
-                       derive `todo/done/todo-touch.md` 8.1's bench test, a device of ours in device mode, from
+                       derive `archive/todo/todo-touch.md` 8.1's bench test, a device of ours in device mode, from
                        the lab's `8.1-device` set and the recorded favourites through the same engine
                        model, the plan in `experiments/touchdevicetest.ts`, and print it, or with `--write` write
                        `irtests/touch-8-1-device-mode.json`, kept in `irtests/done/` after its run; `test/harmony-touch/touch-device-predicted.test.ts` holds the file
                        equal to what this gives, and `test/harmony-touch/touch-device-runs.test.ts` its run at the bench.
                        Reads the lab only. Opens nothing, sends nothing.
 node packages/bench/bin/touch-activity-tests.ts [--write]
-                       derive `todo/done/todo-touch.md` 8.2's bench test, an activity of ours started, used,
+                       derive `archive/todo/todo-touch.md` 8.2's bench test, an activity of ours started, used,
                        switched and stopped, from the lab's `8.1-device-back` set with the activity of
                        `packages/remote/touch-activities/test-cinema.json` added and the recorded
                        favourites, through the same engine model, the plan in `experiments/touchactivitytest.ts`, and print
@@ -1777,7 +1777,7 @@ node packages/bench/bin/touch-activity-tests.ts [--write]
                        `test/harmony-touch/touch-activity-runs.test.ts` its run at the bench. Reads the lab only. Opens
                        nothing, sends nothing.
 node packages/bench/bin/touch-favourites-tests.ts [--write]
-                       derive `todo/done/todo-touch.md` 8.3's bench test, every favourite tapped in the order the
+                       derive `archive/todo/todo-touch.md` 8.3's bench test, every favourite tapped in the order the
                        favourites screen is to show them, from the lab's `8.2-activity-back` set with the
                        favourites of `packages/remote/touch-favourites/8.3-favourites.json` composed onto
                        the recorded favourites documents, through the same engine model, the plan in
@@ -1786,7 +1786,7 @@ node packages/bench/bin/touch-favourites-tests.ts [--write]
                        to what this gives, and `test/harmony-touch/touch-favourites-runs.test.ts` its run at the bench. Reads
                        the lab only. Opens nothing, sends nothing.
 node packages/bench/bin/touch-removal-tests.ts [--write]
-                       derive `todo/done/todo-touch.md` 8.5's bench test, the activities that lost a device taken
+                       derive `archive/todo/todo-touch.md` 8.5's bench test, the activities that lost a device taken
                        out started, used, switched and ended without a code of it, from the lab's
                        `8.5-removal` set and the recorded favourites, through the same engine model, the
                        plan in `experiments/touchremovaltest.ts`, and print it, or with `--write` write
@@ -1795,7 +1795,7 @@ node packages/bench/bin/touch-removal-tests.ts [--write]
                        its run at the bench. Reads the lab only. Opens nothing, sends nothing.
 node packages/remote/bin/touch-own-set.ts --build <lab folder> --requests <list> [--handed-up <answers>]
 node packages/remote/bin/touch-own-set.ts --check <set folder> [--hash <answer>] [--list <list>]
-                       build the set `todo/done/todo-touch.md` 6.8 delivers to a Harmony Touch, its own six
+                       build the set `archive/todo/todo-touch.md` 6.8 delivers to a Harmony Touch, its own six
                        documents with tags of ours, `experiments/touchownset.ts`: from the recorded full sync,
                        a document a hand over of ours wrote back replacing its copy, each only when the
                        tag the remote last asked with equals its source's. `--check` reads the set back
@@ -1807,7 +1807,7 @@ node packages/remote/bin/touch-changed-set.ts --build <lab folder> --from <set f
   --pointer <JSON Pointer> --was <value> --to <value>
 node packages/remote/bin/touch-changed-set.ts --check <set folder> [--same-as <set>] [--written <answers>] \
   [--hash <answer>] [--list <list>]
-                       build a set with one value of one document changed, `todo/done/todo-touch.md` 6.9,
+                       build a set with one value of one document changed, `archive/todo/todo-touch.md` 6.9,
                        `experiments/touchchangedset.ts`: a copy of a set the remote holds, the value checked
                        against `--was` first, that document alone under a new tag so the answerer
                        answers the other five 304, and no tag the chain of sets has stated before; a
@@ -1836,7 +1836,7 @@ node packages/remote/bin/touch-device-set.ts --build <lab folder> --from <set fo
 node packages/remote/bin/touch-device-set.ts --build <lab folder> --from <empty set folder> --empty-back
 node packages/remote/bin/touch-device-set.ts --check <set folder> [--same-as <set>] [--written <answers>] \
   [--hash <answer>] [--list <list>]
-                       build a set with a device of ours added, or taken out again, `todo/done/todo-touch.md`
+                       build a set with a device of ours added, or taken out again, `archive/todo/todo-touch.md`
                        8.1, or with an activity of ours, 8.2: the device composed from a description such as
                        `packages/remote/touch-devices/test-projector.json` by the codec's
                        `composeTouchDeviceOfRow` and added by `withTouchDevice`, or taken out by
@@ -1904,7 +1904,7 @@ node packages/remote/bin/touch-device-set.ts --check <set folder> [--same-as <se
                        that holds none of the six, which it did until it was changed to pass them over.
 node packages/remote/bin/touch-nothing-set.ts --build <new lab folder> --setup <file> --account <lab file> | --build <new lab folder> --back <set> --from <set> | --describe-account <set> --out <new lab file> | --check <set> [options]
                        build a Harmony Touch set from a setup file with no Logitech document as input,
-                       `todo/done/todo-touch.md` 9.1: `--build --setup` writes the six documents and our background
+                       `archive/todo/todo-touch.md` 9.1: `--build --setup` writes the six documents and our background
                        and its twin from `packages/remote/setups/touch-test.json`, the archive of the
                        catalogue and the lab's description of the account, each under a digest of its
                        content, `withNothing` in `experiments/touchnothingset.ts`; `--build --back` the put back,
@@ -1913,10 +1913,10 @@ node packages/remote/bin/touch-nothing-set.ts --build <new lab folder> --setup <
                        with `--against`, compares it with that set field by field, `compareNothing`, and
                        command by command, `waveformClosure`, NOT OK on anything no row explains; with
                        `--held`, the answers and the size of the write for a remote holding that set.
-                       `--attribute`, `todo/done/todo-touch.md` 9.3, credits every field to the generator that
+                       `--attribute`, `archive/todo/todo-touch.md` 9.3, credits every field to the generator that
                        wrote it, `attributeNothingSet` in `experiments/touchattribution.ts`, NOT OK on a field no
                        generator reproduces. `--hash`, `--list` and `--written` judge a run's kept files,
-                       `todo/done/todo-touch.md` 9.4: a `getconfighash` answer against the set's four tags, a request
+                       `archive/todo/todo-touch.md` 9.4: a `getconfighash` answer against the set's four tags, a request
                        list against the set's tags, and a kept write of answers against the set's
                        content, a write that answers none of the set's passed over by name. Opens
                        nothing; prints counts, names and verdicts, never a tag, an address or a value of
@@ -2080,7 +2080,7 @@ node packages/usb/bin/rehearse-block.ts --dump <image> --block 0x040000 [--commi
                        earns more on arch 9 than on arch 12, because the block one step below the
                        configuration is the running application firmware and nothing in that remote
                        refuses an erase of it. Sections 175, 221, 222, 267 and 269, plus the job 3
-                       review in docs/review-before-first-write.md
+                       review in archive/review-before-first-write.md
 node packages/usb/bin/reinstall-firmware.ts --unit <label> [--commit]
                        ask a Harmony 700 stuck in safe mode to reinstall the application already
                        staged in its own external flash, section 295; it also takes the Harmony 600

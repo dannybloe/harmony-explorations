@@ -1,7 +1,7 @@
 # Predictions for base slot 16, written before the sample existed
 
 > **Settled on 23 August 2026.** The sample was fetched and read; the scoring is at the bottom of this
-> file and the finding is `docs/findings.md` section 154. Nothing above the scoring has been edited,
+> file and the finding is `archive/findings.md` section 154. Nothing above the scoring has been edited,
 > which is the whole point of the file: two of the fourteen predictions were wrong and the record of
 > which two is worth more than a document that agrees with the outcome.
 
@@ -9,7 +9,7 @@
 Base slot 16 is the one section of the config format that was read entirely out of firmware and never
 once exercised by a file. All 21 containers in the corpus carry a count of zero, so
 `reference/config-format/state.md`'s layout for it rests on the code alone, and two of its fields could not be
-read from anything: what `flags` bits above 2 do, and what `base` is for. `docs/findings.md` section 39
+read from anything: what `flags` bits above 2 do, and what `base` is for. `archive/findings.md` section 39
 is the reading.
 
 **On 23 August 2026 Danny created three favourite channels** on a Harmony One in a MyHarmony account,

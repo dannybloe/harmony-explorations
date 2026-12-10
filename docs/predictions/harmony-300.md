@@ -53,7 +53,7 @@ image for both models.
 
 ## Scored
 
-Five right, one half wrong and one wrong, in `docs/findings.md` section 264.
+Five right, one half wrong and one wrong, in `archive/findings.md` section 264.
 
 P3 came out the way this document hoped: **four groups**, the model's stated maximum, so the infrared
 table is allocated by the skin across two models rather than being one model's constant.

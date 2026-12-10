@@ -300,11 +300,11 @@ No Logitech package of this firmware is known; the images were read off remotes 
 * How a recovery through the bootloader goes on a unit; what the built in configuration offers beyond its
   message screens; how long a tick of the timer is.[^unchecked]
 
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
-[^s116]: Read in the firmware. [Section 116](../../../docs/findings.md#s116)
-[^s7]: Stated by Logitech. [Section 7](../../../docs/findings.md#s7)
-[^s144]: Read in the firmware. [Section 144](../../../docs/findings.md#s144)
+[^s116]: Read in the firmware. [Section 116](../../../archive/findings.md#s116)
+[^s7]: Stated by Logitech. [Section 7](../../../archive/findings.md#s7)
+[^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
 [^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)

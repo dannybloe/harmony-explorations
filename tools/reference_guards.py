@@ -60,9 +60,10 @@ COPY_PATTERNS = (
     # (`archived` is not `archive`), and not the findings archive, which the reference names as an
     # "archive section" or "the findings archive" when it names it in words at all. The hyphenated
     # lookbehinds are the same two names as a link's anchor, `container.md#the-metadata-archive`,
-    # which the guard counted as the copy when a heading was first named that way.
+    # which the guard counted as the copy when a heading was first named that way. Nor the repository's own
+    # `archive/` folder as a link's target, `../../archive/findings.md`, which is a path and not the copy.
     ('the archive, meaning the copy',
-     r'(?<!metadata )(?<!metadata-)(?<!test-)(?<!findings )(?<!findings-)\barchive\b(?!\s+sections?\b)'
+     r'(?<!metadata )(?<!metadata-)(?<!test-)(?<!findings )(?<!findings-)\barchive\b(?!/)(?!\s+sections?\b)'
      r'|\bcatalogue, archived\b'
      r'|config/src/catalogue/archive\w*\.ts'),
 )

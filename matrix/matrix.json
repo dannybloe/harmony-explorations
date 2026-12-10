@@ -104,7 +104,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md (\"Four keys chosen in a document\", \"Three runs on the spare\", \"Subscreens and an activity's own icon\"); docs/findings.md sections 401 and 435",
+      "record": "archive/test-notes/harmony-one.md (\"Four keys chosen in a document\", \"Three runs on the spare\", \"Subscreens and an activity's own icon\"); archive/findings.md sections 401 and 435",
       "what": "On the spare, device mode was used on many devices but each only in part: the LG TV's Volume Up and Down, the Denon's Mute and Volume Up, its Inputs and Sound pages and their subscreens, the Plasma's Menu, the KPN box's Volume Up and Channel Up and three of its screen rows, the LG TV's page and its PowerOn, and the two keys below the screen labelled and working on every page of all five devices composed onto Logitech's file.",
       "differs": "No single device was walked through every button and every screen page."
      }
@@ -170,7 +170,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"A learned code sent by the spare\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json steps 7, 8 and 12",
+      "record": "archive/test-notes/harmony-one.md \"A learned code sent by the spare\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json steps 7, 8 and 12",
       "what": "The spare learned the KPN box's Channel Up off the box's own remote; that taught code was put into the KPN device and written; in device mode three presses were heard, each matching the box's own remote to within 118, 18 and 18 microseconds, and the box went up a channel.",
       "differs": "It was one taught command put into a device from the database, not a device made from taught commands alone, and no screen entry was pressed."
      }
@@ -181,7 +181,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json; docs/test-notes/harmony-300.md, \"A learned code sent by the 300\"",
+      "record": "../lab/reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json; archive/test-notes/harmony-300.md, \"A learned code sent by the 300\"",
       "what": "Firmware 1.4.0. The KPN box's Channel Up, taught to the 300 off the box's own remote, was put into the KPN device in place of its database code and written; in VCR/Aux mode every press sent the taught code with the original remote's shape, four frames each, 15 of 16 frames whole, and Channel Down beside it still sent the database code; afterwards the box changed channel on it, as said at the bench, with no record kept of that.",
       "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was written to the 300."
      }
@@ -192,7 +192,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json; docs/test-notes/harmony-350.md, \"A learned code sent by the 350\"",
+      "record": "../lab/reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json; archive/test-notes/harmony-350.md, \"A learned code sent by the 350\"",
       "what": "Firmware 1.4.0. The KPN box's Channel Up, taught to the 350 off the box's own remote, was put into the KPN device in place of its database code and written; in DVD/Music mode three presses each sent the taught code with the original remote's shape, four frames, 11 of 12 frames whole, Channel Down still sent the database code, and pointed at the KPN box Channel Up moved it up a channel.",
       "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was written to the 350."
      }
@@ -211,7 +211,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
+      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
       "what": "Firmware 0.5. A Channel Up the 665 learned off the KPN box's own remote was put into the KPN box from the database and written; in device mode its three presses came out within 158, 19 and 18 microseconds of the original remote's first frame, and the box went up a channel. On the Harmony 600, a device made only of three codes the 600 learned, Old TV, sent each learned code from its keys and its screen.",
       "differs": "On the 665 the taught code replaced one command of a database device; no device made only of taught commands was ever written to a 665. The device of taught codes alone was seen on the Harmony 600 only."
      }
@@ -222,7 +222,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-700.md, \"A learned code sent by the 700\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
+      "record": "archive/test-notes/harmony-700.md, \"A learned code sent by the 700\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
       "what": "Firmware 2.8. The KPN box's Channel Up, taught to the 700 off the box's own remote, was put into the KPN device and written; in device mode three presses were heard with the original remote's shape and the box went up a channel.",
       "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was ever written to the 700."
      }
@@ -233,7 +233,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json",
+      "record": "archive/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json",
       "what": "One command taught off the KPN box's own remote was put on the KPN's Channel Up and synced; the box changed channel from device mode, and on the infrared monitor a brief press sent the taught frames, 3 of 3 named.",
       "differs": "Only one taught command was put into a device from the catalogue; no device made wholly from taught commands was synced, and no screen entry with a taught command was pressed."
      }
@@ -308,7 +308,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"A learned code sent by the spare\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
+      "record": "archive/test-notes/harmony-one.md \"A learned code sent by the spare\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
       "what": "A taught Channel Up for the KPN box was sent by the spare in device mode, three presses heard with the original remote's shape, and the box obeyed.",
       "differs": "It sat on a physical button, Channel Up, not on a screen entry."
      }
@@ -333,7 +333,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
+      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session C test 9",
       "what": "Firmware 0.5. The 665's taught Channel Up was heard from the Channel Up key in the KPN box's device mode and obeyed by the box. On the Harmony 600, Old TV's screen entry Power Toggle sent the KPN box's Mute as the 600 had learned it.",
       "differs": "On the 665 the taught command was only ever pressed on a physical key; a taught command on a screen entry was seen on the Harmony 600 only, not on a 665."
      }
@@ -453,7 +453,7 @@
     "harmony-touch": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; packages/bench/test/learning/learned-held-touch-runs.test.ts: The KPN's Channel Up was given a taught code in place of Logitech's code and synced: the box changed channel, and on the infrared monitor a brief press gave the taught code's 3 frames, all named, and a press held about two seconds gave the taught frames over and over, 22 of 24 frames named and 2 heard broken at their start."
+     "shownBy": "archive/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; packages/bench/test/learning/learned-held-touch-runs.test.ts: The KPN's Channel Up was given a taught code in place of Logitech's code and synced: the box changed channel, and on the infrared monitor a brief press gave the taught code's 3 frames, all named, and a press held about two seconds gave the taught frames over and over, 22 of 24 frames named and 2 heard broken at their start."
     }
    },
    "old": [
@@ -585,12 +585,12 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Three runs on the spare of what a document states\"; ../lab/reads/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json and ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json: On our build on the spare, starting TV kijken sent the LG TV's and the Denon's separate PowerOn and the KPN box's single PowerToggle, and Off sent the LG TV's and the Denon's PowerOff and the KPN box's PowerToggle again; the Plasma got PowerOn and PowerOff and Kodi its PowerToggle the same way, each code matched to the build's own."
+     "shownBy": "archive/test-notes/harmony-one.md \"Three runs on the spare of what a document states\"; ../lab/reads/20261130T142328Z-ir-test-spare-harmony-one-an-activity-s-start-and-end-run-a-sequence.json and ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json: On our build on the spare, starting TV kijken sent the LG TV's and the Denon's separate PowerOn and the KPN box's single PowerToggle, and Off sent the LG TV's and the Denon's PowerOff and the KPN box's PowerToggle again; the Plasma got PowerOn and PowerOff and Kodi its PowerToggle the same way, each code matched to the build's own."
     },
     "harmony-300": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json; docs/test-notes/harmony-300.md, \"The recorded infrared run\": Firmware 1.4.0. In the setup built as a 300 from a document whose devices come with separate on and off (the LG TV, the Denon) or one power button (the KPN box), Watch TV switching off sent the LG TV its Power Off, the Denon its power off and the KPN box its Power Toggle, and switching on sent the LG TV its Power On, the Denon its power on and the KPN box its Power Toggle, each sequence whole. This box is marked not built in the matrix; the power way came from the database, since the 300 cannot be told one."
+     "shownBy": "../lab/reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json; archive/test-notes/harmony-300.md, \"The recorded infrared run\": Firmware 1.4.0. In the setup built as a 300 from a document whose devices come with separate on and off (the LG TV, the Denon) or one power button (the KPN box), Watch TV switching off sent the LG TV its Power Off, the Denon its power off and the KPN box its Power Toggle, and switching on sent the LG TV its Power On, the Denon its power on and the KPN box its Power Toggle, each sequence whole. This box is marked not built in the matrix; the power way came from the database, since the 300 cannot be told one."
     },
     "harmony-350": {
      "can": true,
@@ -599,7 +599,7 @@
     "harmony-600": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts: Firmware 0.2. In our build from a document that sets the LG TV, the Plasma and the Denon to separate on and off commands and the KPN box and Kodi to one power button, Listen to Music sent the LG TV its Power On, the KPN box its Power Toggle and the Denon its Power On, Watch a Movie sent the Plasma its Power On and Kodi its Power Toggle, and each All Off switched the devices off the same way, the LG TV, the Denon and the Plasma with their Power Off and the KPN box with its Power Toggle; every frame matched the build. The devices themselves were not watched."
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts: Firmware 0.2. In our build from a document that sets the LG TV, the Plasma and the Denon to separate on and off commands and the KPN box and Kodi to one power button, Listen to Music sent the LG TV its Power On, the KPN box its Power Toggle and the Denon its Power On, Watch a Movie sent the Plasma its Power On and Kodi its Power Toggle, and each All Off switched the devices off the same way, the LG TV, the Denon and the Plasma with their Power Off and the KPN box with its Power Toggle; every frame matched the build. The devices themselves were not watched."
     },
     "harmony-650": {
      "can": true,
@@ -644,7 +644,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"A configuration of Logitech's taken over\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json steps 7, 8 and 13 to 18: In the taken over setup built by us, Kodi is stated as needing no switching; Kodi kijken, HDMI Extra, Chromecast and Heos/Spotify were started and stopped and no power code of Kodi was heard in any of them, 61 of 61 expectations held."
+     "shownBy": "archive/test-notes/harmony-one.md \"A configuration of Logitech's taken over\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json steps 7, 8 and 13 to 18: In the taken over setup built by us, Kodi is stated as needing no switching; Kodi kijken, HDMI Extra, Chromecast and Heos/Spotify were started and stopped and no power code of Kodi was heard in any of them, 61 of 61 expectations held."
     },
     "harmony-300": {
      "can": true,
@@ -755,7 +755,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a device set as always on in every set and document written to the Touch, and for an Off step leaving a device alone; the words always on, never switched off, kept on, power always on. Every Off heard switches every device of the activity off, and no set synced to the unit states a device as always on. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "Looked for a device set as always on in every set and document written to the Touch, and for an Off step leaving a device alone; the words always on, never switched off, kept on, power always on. Every Off heard switches every device of the activity off, and no set synced to the unit states a device as always on. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -777,7 +777,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Three runs on the spare\", combined run; ../lab/reads/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json step 4, and ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json step 4: The KPN box is set to stay on between activities; switching from TV kijken to Film kijken, which does not use it, switched the LG TV off and sent nothing to the KPN box, and only Off sent its power code, heard in both runs."
+     "shownBy": "archive/test-notes/harmony-one.md \"Three runs on the spare\", combined run; ../lab/reads/20261130T142851Z-ir-test-spare-harmony-one-keys-chosen-steps-at-a-start-and-an-end-a-repeat-count-and-an-activity-switched-off.json step 4, and ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json step 4: The KPN box is set to stay on between activities; switching from TV kijken to Film kijken, which does not use it, switched the LG TV off and sent nothing to the KPN box, and only Off sent its power code, heard in both runs."
     },
     "harmony-300": {
      "can": false
@@ -805,7 +805,7 @@
     "harmony-touch": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261107T091226Z-ir-test-harmony-touch-7-1-switching-between-activities.json; docs/test-notes/harmony-touch.md, section on the whole test setup composed by us; packages/bench/test/harmony-touch/touch-setup-runs.test.ts: On a setup composed by us that states the Denon receiver as kept on between activities, switching from Watch TV to Switch Box, which does not use the receiver, sent no power off to it, and the next switch to Watch a Blu-ray only changed its input: the switching test held 30 of 30. The same was heard earlier on Logitech's own documents, 28 of 30, and Off then switched the receiver off."
+     "shownBy": "../lab/reads/20261107T091226Z-ir-test-harmony-touch-7-1-switching-between-activities.json; archive/test-notes/harmony-touch.md, section on the whole test setup composed by us; packages/bench/test/harmony-touch/touch-setup-runs.test.ts: On a setup composed by us that states the Denon receiver as kept on between activities, switching from Watch TV to Switch Box, which does not use the receiver, sent no power off to it, and the next switch to Watch a Blu-ray only changed its input: the switching test held 30 of 30. The same was heard earlier on Logitech's own documents, 28 of 30, and Off then switched the receiver off."
     }
    },
    "old": [
@@ -829,7 +829,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a device with extra power on commands set for it (\"power steps\", a power on list of more than one command, \"after power on\", \"OK after power\") in every One document in the lab and the records. The test setup's Plasma is set to go to TV after power on, a database setting about its input, and that code was not heard (\"plasma TV heard 0 of 1\" in the run on the empty One). Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for a device with extra power on commands set for it (\"power steps\", a power on list of more than one command, \"after power on\", \"OK after power\") in every One document in the lab and the records. The test setup's Plasma is set to go to TV after power on, a database setting about its input, and that code was not heard (\"plasma TV heard 0 of 1\" in the run on the empty One). Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -848,7 +848,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 7); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1)",
+      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 7); archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1)",
       "what": "Firmware 0.2. Film kijken's start was given a pause of 3.0 seconds and the Plasma's Aspect as extra steps, and Aspect was heard once, in five frames, last in the start, 3623 ms after the code before it.",
       "differs": "These were extra commands of the activity's start, not power up commands set on the device itself; no 600 document gave a device power up steps of its own."
      }
@@ -921,7 +921,7 @@
     "harmony-600": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json; packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts (point 4); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (tests 1 and 5): Firmware 0.2. The Plasma's Power On and Power Off are set in the document to be held for one second; at every Watch a Movie and All Off of both session runs each was heard as one long press of seven frames, where the Plasma's other commands went in five frames in one run and three in the other. The Plasma itself was not watched, so only the signal was checked."
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json; packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts (point 4); archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (tests 1 and 5): Firmware 0.2. The Plasma's Power On and Power Off are set in the document to be held for one second; at every Watch a Movie and All Off of both session runs each was heard as one long press of seven frames, where the Plasma's other commands went in five frames in one run and three in the other. The Plasma itself was not watched, so only the signal was checked."
     },
     "harmony-650": {
      "can": true,
@@ -1012,7 +1012,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for an activity that states no input for a device that has inputs (\"input left alone\", \"no input\", \"keeps its input\", an activity device with no input in the One documents of the lab, the takeover document included). None of the One documents does it; only the Harmony 665 ran it. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for an activity that states no input for a device that has inputs (\"input left alone\", \"no input\", \"keeps its input\", an activity device with no input in the One documents of the lab, the takeover document included). None of the One documents does it; only the Harmony 665 ran it. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -1084,7 +1084,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"A configuration of Logitech's taken over\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json",
+      "record": "archive/test-notes/harmony-one.md \"A configuration of Logitech's taken over\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json",
       "what": "In the taken over setup each device carries its own list of inputs as the remote held them, not the database's, and all eight activities ended the devices on inputs from those lists: the television on HDMI 2 and the Denon on CBL/SAT, Game 1, Media Player, Bluetooth, TV Audio, Game 2, Blu-ray and HEOS, all heard as expected.",
       "differs": "The lists came over from Logitech's setup as they were; no run changed a database list (renamed, shortened or given another command) and used it."
      }
@@ -1138,7 +1138,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json; docs/test-notes/harmony-700.md, \"The configurations run on it\"",
+      "record": "../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json; archive/test-notes/harmony-700.md, \"The configurations run on it\"",
       "what": "Firmware 2.8. Activities ended devices on inputs taken from each device's list in the setup: the LG TV on HDMI 1, the Plasma on HDMI 2 and HDMI 1, the Denon on CBL/SAT and Media Player, the Sony on Audio 2 by three steps, all heard as the file predicted.",
       "differs": "The lists were the database's as they came; no document written to the 700 renamed an input, left one out or gave one another command."
      }
@@ -1167,7 +1167,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Three runs on the spare\" (removals) and \"Subscreens and an activity's own icon\"; ../lab/reads/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json step 4: The Sony home theatre has only an Input button that steps to the next input; starting Muziek, set to its Audio 2, sent its power and then its Function code three times, about 1.2 seconds apart, as the build predicts, in two runs on the spare and also in the composed setup run."
+     "shownBy": "archive/test-notes/harmony-one.md \"Three runs on the spare\" (removals) and \"Subscreens and an activity's own icon\"; ../lab/reads/20261130T143549Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-and-a-power-on-delay-stated.json step 4: The Sony home theatre has only an Input button that steps to the next input; starting Muziek, set to its Audio 2, sent its power and then its Function code three times, about 1.2 seconds apart, as the build predicts, in two runs on the spare and also in the composed setup run."
     },
     "harmony-300": {
      "can": true,
@@ -1230,7 +1230,7 @@
     "harmony-300": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; docs/test-notes/harmony-300.md, \"An input that holds a key and steps\": Firmware 1.4.0. A Philips television whose inputs are picked from its own menu was put in Watch TV on its Satellite input, built by us and written; Watch TV sent Source, a pause, Up held for nineteen frames, Down once and OK, the order Logitech's compile of the same input holds and every frame a code of the build. The television was not watched. This box is marked not built in the matrix, with the note that the composer refuses it; on the 300 it was built and heard."
+     "shownBy": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; archive/test-notes/harmony-300.md, \"An input that holds a key and steps\": Firmware 1.4.0. A Philips television whose inputs are picked from its own menu was put in Watch TV on its Satellite input, built by us and written; Watch TV sent Source, a pause, Up held for nineteen frames, Down once and OK, the order Logitech's compile of the same input holds and every frame a code of the build. The television was not watched. This box is marked not built in the matrix, with the note that the composer refuses it; on the 300 it was built and heard."
     },
     "harmony-350": {
      "can": true,
@@ -1356,7 +1356,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; for the siblings docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7, and docs/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
+      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; for the siblings archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7, and archive/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
       "what": "Firmware 0.5. Each device's wait after its power on was heard at the value the database gives it: in the test setup run the LG TV's input came 10.57 s after its power on (stated 10.0 s), the Plasma's 6.16 s (stated 5.0 s), the Denon's 2.66 s (stated 2.0 s), and the Sony's first input step 1.79 s after its power (stated 1.5 s); in the tuned run the Plasma's input again 6.2 s after its power on.",
       "differs": "No switch on delay was ever changed on a 665, so a gap moving with a changed value was not seen; that was seen on the Harmony 600 (the Plasma lowered from 5.0 to 3.0 s through Help, its input moving from 6.64 to 5.44 s after its power on) and the Harmony 650 (the Plasma stated at 9.0 s), not on a 665."
      }
@@ -1367,7 +1367,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/findings.md section 301; ../lab/reads/20261001T073229Z, 080353Z and 081524Z-ir-test-harmony-700-the-denon-s-power-on-delay.json",
+      "record": "archive/findings.md section 301; ../lab/reads/20261001T073229Z, 080353Z and 081524Z-ir-test-harmony-700-the-denon-s-power-on-delay.json",
       "what": "Firmware 2.8. The Denon's switch on delay was raised from 6 to 9 seconds and put back, and the gap from its power on to its input was heard to grow by 2.995 seconds and shrink by 2.996, while the television's untouched gap moved at most 13 milliseconds.",
       "differs": "Done by a hand edit of bytes on Logitech's own configuration, not by a value set in a document of ours; in our builds the switch on delays were only heard at the one value the setup states, never changed."
      }
@@ -1378,7 +1378,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on the first full bench test, the activity of ours and the whole test setup; ../lab/reads/20261106T124813Z-ir-test-harmony-touch-8-2-test-cinema-an-activity-of-ours.json",
+      "record": "archive/test-notes/harmony-touch.md, sections on the first full bench test, the activity of ours and the whole test setup; ../lab/reads/20261106T124813Z-ir-test-harmony-touch-8-2-test-cinema-an-activity-of-ours.json",
       "what": "The switch on delays the documents state were heard inside their bands on every start, for example the TV's input about 10.4 seconds after its power on.",
       "differs": "No switch on delay was ever changed and heard at a new value; every set synced to the unit keeps the delays Logitech's set had."
      }
@@ -1405,7 +1405,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"Three runs on the spare\" (removals); docs/findings.md section 236",
+      "record": "archive/test-notes/harmony-one.md \"Three runs on the spare\" (removals); archive/findings.md section 236",
       "what": "The Plasma's power on delay was stated as 9.0 seconds instead of 5.0, and the gap from its PowerOn to its input grew from 6122 ms to 10097 ms; earlier a hand edit of the receiver's power on delay from 6 to 10 seconds stretched the gap before its input by the same amount.",
       "differs": "Both changed the wait after power on, not the wait after an input code."
      }
@@ -1468,7 +1468,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on the first full bench test and the whole test setup; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
+      "record": "archive/test-notes/harmony-touch.md, sections on the first full bench test and the whole test setup; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
       "what": "The input delays the documents state, such as the receiver's, were heard as pauses inside their bands after each input code in the start tests.",
       "differs": "No input delay was ever changed and heard at a new value."
      }
@@ -1495,7 +1495,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a change of a device's delay between its own commands (\"delay between commands\", \"inter key\", \"interKeyDelay\", \"gap between two of its codes\") in the One documents and records. The only delay changes on the spare were power on delays; a build stating a delay between devices for the Denon was refused. The Sony's three Function codes were heard about 1.2 seconds apart, at its database values, never changed. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for a change of a device's delay between its own commands (\"delay between commands\", \"inter key\", \"interKeyDelay\", \"gap between two of its codes\") in the One documents and records. The only delay changes on the spare were power on delays; a build stating a delay between devices for the Denon was refused. The Sony's three Function codes were heard about 1.2 seconds apart, at its database values, never changed. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -1537,7 +1537,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 4 and session B test 6 (../lab/reads/20261207T135554Z and 20261207T142503Z run files)",
+      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 4 and session B test 6 (../lab/reads/20261207T135554Z and 20261207T142503Z run files)",
       "what": "On the Harmony 600, firmware 0.2, the LG TV's delay between commands stated at 1.5 s gave its first Mute 3.79 s after its input, and back at its default the same press gave it 2.38 s after, 1.41 s sooner where the two values differ by 1.4 s.",
       "differs": "Seen on the Harmony 600 only, not on a 665: no document written to the 665 changed a delay between commands, and no 665 run measured two of one device's own codes held apart."
      }
@@ -1557,7 +1557,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on a first change (the sequence's delay); ../lab/reads/20261105T150025Z-ir-test-harmony-touch-the-test-sequence-s-delay.json",
+      "record": "archive/test-notes/harmony-touch.md, section on a first change (the sequence's delay); ../lab/reads/20261105T150025Z-ir-test-harmony-touch-the-test-sequence-s-delay.json",
       "what": "The pause step inside a sequence on the Yellow key was changed from 1 to 3 seconds and back: the silence between the Blu-ray's Stop and TopMenu grew by 1984 ms on average and came back. A favourite's digits were heard about half a second apart.",
       "differs": "That was a pause step of a sequence, not a device's own delay between commands; no device's delay between commands was changed."
      }
@@ -1607,7 +1607,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Watch TV\"); frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings docs/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
+      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Watch TV\"); frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings archive/test-notes/harmony-650.md, \"A device and an activity removed, and two delays stated\"",
       "what": "Firmware 0.5. Between devices at a start the remote paused about as the database states (0.5 s for each device used): at Watch TV the KPN box's power came 0.75 s after the LG TV's, start to start, and the Denon's 0.68 s after the KPN box's.",
       "differs": "Only the database value was heard on a 665; no delay between devices was changed there. A changed one (the Denon at 2.0 s) was heard on the Harmony 650, and the Harmony 600 has this ticked, not on a 665."
      }
@@ -1627,7 +1627,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on the first full bench test; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
+      "record": "archive/test-notes/harmony-touch.md, section on the first full bench test; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
       "what": "The delays between devices the documents state, 500 and 700 ms, were heard inside their bands when activities switched.",
       "differs": "No delay between devices was ever changed and heard at a new value."
      }
@@ -1669,7 +1669,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json; docs/test-notes/harmony-350.md, \"The KPN's Channel Down sent five times a press\"",
+      "record": "../lab/reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json; archive/test-notes/harmony-350.md, \"The KPN's Channel Down sent five times a press\"",
       "what": "Firmware 1.4.0. The KPN box's Channel Down set to five times a press was built and written; each short tap sent six frames where untuned it sends two, and the learned Channel Up beside it kept its four.",
       "differs": "That was one command's count, not a count set for all of a device's commands; no device wide count was ever written to the 350."
      }
@@ -1688,7 +1688,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json; frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json)",
+      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; ../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json; frames in ../lab/reads/20261126T0620Z-ir-monitor.jsonl; for the siblings archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json)",
       "what": "Firmware 0.5. The Plasma's, the Denon's and the Sony's codes were heard as three frames each, as their database codes state, and the LG TV's and the KPN box's as one frame and its short repeat marks.",
       "differs": "No device count was set on a 665, and the three frames are the codes' own count. A count of 5 set on the Plasma and heard as five frames on every Plasma code was seen on the Harmony 650 (and the Harmony 600), not on a 665."
      }
@@ -1699,7 +1699,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json step 7; docs/test-notes/harmony-700.md, \"Three commands tuned and the Plasma's input sent again\"",
+      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json step 7; archive/test-notes/harmony-700.md, \"Three commands tuned and the Plasma's input sent again\"",
       "what": "Firmware 2.8. The KPN box's Info, set to be sent three times, gave four frames on one press, 106.8, 214.7 and 323.5 milliseconds after the first, where untuned it gives two.",
       "differs": "That count is for one command; no count for all of a device's commands was set and listened for. The setup's own counts (the Denon's and the Sony's commands as a frame and two repeats) show in the run files but were never changed or judged."
      }
@@ -1710,7 +1710,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on a device of ours added (Test Projector); ../lab/reads/20261106T115546Z-ir-test-harmony-touch-8-1-test-projector-in-device-mode.json",
+      "record": "archive/test-notes/harmony-touch.md, section on a device of ours added (Test Projector); ../lab/reads/20261106T115546Z-ir-test-harmony-touch-8-1-test-projector-in-device-mode.json",
       "what": "Test Projector, a device of ours, was synced with a repeat count of 3: its taps gave 3 frames for some keys, 4 for others and 5 for the volume keys, while the Blu-ray's taps gave 3 each.",
       "differs": "The count heard did not follow the configured count for six of the eleven taps, and the reason is not recorded; no count was changed to see the frames follow it."
      }
@@ -1936,7 +1936,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a silence set before a command (\"silence\", \"lead in\", \"leadInMs\", \"quiet before\") in every One document in the lab and the records; only a Harmony 650 document states one. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for a silence set before a command (\"silence\", \"lead in\", \"leadInMs\", \"quiet before\") in every One document in the lab and the records; only a Harmony 650 document states one. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -1968,7 +1968,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\" (../lab/reads/20261205T180816Z run file)",
+      "record": "archive/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\" (../lab/reads/20261205T180816Z run file)",
       "what": "On the Harmony 650, firmware 0.2, the Plasma's HDMI 1 given a silence of 2 s before it came 8.51 s after the Plasma's power on at Plasma kijken's start, where every untuned start of that activity took 6.47 to 6.64 s.",
       "differs": "Seen on the Harmony 650 only; no document written to a 665 gave a command a silence before it."
      }
@@ -2007,7 +2007,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "packages/bench/test/harmony-one/one-combined-runs.test.ts header point 3; docs/test-notes/harmony-one.md \"Three runs on the spare\", combined run",
+      "record": "packages/bench/test/harmony-one/one-combined-runs.test.ts header point 3; archive/test-notes/harmony-one.md \"Three runs on the spare\", combined run",
       "what": "The Plasma was set to send its commands 5 times where its codes say 3, and that count was heard on its input sent by Film kijken's start, on its Aspect sent as a step of the start, on its Mute sent as a step of the end and on its Menu, each 5 frames.",
       "differs": "Only the count was checked, and only from a start and an end; a held time sent from a start, a sequence or a screen button was not tried, and no sequence or screen entry sent a tuned command."
      }
@@ -2018,7 +2018,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; docs/test-notes/harmony-300.md, \"An input that holds a key and steps\"",
+      "record": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; archive/test-notes/harmony-300.md, \"An input that holds a key and steps\"",
       "what": "Firmware 1.4.0. Watch TV's start put the Philips television on its Satellite input and sent its Up button held, nineteen frames about 108 milliseconds apart over two seconds, between Source and Down and OK, exactly as the stored held block says.",
       "differs": "The hold was the one the database states for that input step, not a count or hold a person set on a command; no tuned command was ever sent by Watch TV or a favourite on the 300, the two tuned commands being pressed on their own buttons."
      }
@@ -2062,7 +2062,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; for the siblings docs/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\"",
+      "record": "../lab/reads/20261205T134803Z-ir-test-harmony-665-three-commands-tuned-and-the-plasma-s-input-sent-again.json; ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json; for the siblings archive/test-notes/harmony-650.md, \"A lead in, a count from a key, a sequence and a screen entry, and the Plasma's Mute held\"",
       "what": "Firmware 0.5. The tuned commands were heard as set (Info four frames, Volume Up held at 600 then 200 ms, Play held a second in ten frames), each pressed on a physical key in device mode; the Plasma's power, set to be held a second, was heard as seven frames when an activity start and All Off sent it.",
       "differs": "No tuned command was sent by a sequence, a start or a screen entry on a 665; the Plasma's held power is the device's power setting, not a tuned command. On the Harmony 650 a count was heard from a key, a sequence and a screen entry and a start, a hold from a key only; not on a 665."
      }
@@ -2206,7 +2206,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/findings.md section 436 (the second review of the bench file); ../lab/reads/20261017T102729Z-ir-test-harmony-one-the-test-setup-composed-onto-logitech-s-compile.json step 5; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: The Switch in Kodi kijken has no role, only an input; starting Kodi kijken sent its power and its Input 2 as the file predicts, decoded from the run; in the taken over setup the television, with no role in TV kijken, PlayStation 3, Kodi kijken and HDMI Extra, was switched on and set to HDMI 2 in each, 61 of 61 expectations held."
+     "shownBy": "archive/findings.md section 436 (the second review of the bench file); ../lab/reads/20261017T102729Z-ir-test-harmony-one-the-test-setup-composed-onto-logitech-s-compile.json step 5; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: The Switch in Kodi kijken has no role, only an input; starting Kodi kijken sent its power and its Input 2 as the file predicts, decoded from the run; in the taken over setup the television, with no role in TV kijken, PlayStation 3, Kodi kijken and HDMI Extra, was switched on and set to HDMI 2 in each, 61 of 61 expectations held."
     },
     "harmony-300": {
      "can": true,
@@ -2244,7 +2244,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 2 (../lab/reads/20261207T131737Z run file); ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json",
+      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 2 (../lab/reads/20261207T131737Z run file); ../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json",
       "what": "On the Harmony 600, firmware 0.2, Kodi kijken with the Denon in it on its Media Player input and no role was started, and the Denon was switched on and to that input.",
       "differs": "Not on a 665: the test setup there has Kodi kijken with the HDMI switch passing the signal through, but no 665 run ever started Kodi kijken; the switch was only pressed in its own device mode."
      }
@@ -2317,7 +2317,7 @@
     "harmony-touch": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261122T152038Z-ir-test-harmony-touch-an-activity-switched-off-and-on-again-through-the-document.json; docs/test-notes/harmony-touch.md, section on an activity switched off and on again: In a document of ours where Listen to Music states the Denon as its volume device and names no keys, Volume Up in that activity sent the Denon's Volume Up, 1 of 1; in the removal run, with the receiver's volume role taken out, the volume keys sent nothing. On this remote the volume role is what picks the volume keys' device; the channel keys were not pressed for this, and the channel role was only heard through the favourites, whose digits went to the TV."
+     "shownBy": "../lab/reads/20261122T152038Z-ir-test-harmony-touch-an-activity-switched-off-and-on-again-through-the-document.json; archive/test-notes/harmony-touch.md, section on an activity switched off and on again: In a document of ours where Listen to Music states the Denon as its volume device and names no keys, Volume Up in that activity sent the Denon's Volume Up, 1 of 1; in the removal run, with the receiver's volume role taken out, the volume keys sent nothing. On this remote the volume role is what picks the volume keys' device; the channel keys were not pressed for this, and the channel role was only heard through the favourites, whose digits went to the TV."
     }
    },
    "old": [
@@ -2356,7 +2356,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; docs/test-notes/harmony-600.md, \"A learned code sent by the 600\"",
+      "record": "../lab/reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; archive/test-notes/harmony-600.md, \"A learned code sent by the 600\"",
       "what": "Firmware 0.2. Codes the 600 learned were put into devices under their usual names, and in device mode each sat on its usual button: Old TV's taught Mute on Mute and its taught Volume Up on Volume Up, each sending the code the 600 learned, and the KPN box's taught Channel Up on Channel Up, heard with the original remote's shape and obeyed by the box.",
       "differs": "All of this was in device mode; no taught command was pressed in an activity, and Old TV is in no activity."
      }
@@ -2371,7 +2371,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; for the siblings docs/test-notes/harmony-650.md, \"A learned command on its usual keys by its device's role\"",
+      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; for the siblings archive/test-notes/harmony-650.md, \"A learned command on its usual keys by its device's role\"",
       "what": "Firmware 0.5. The taught Channel Up, under its usual name in the KPN box, sat on the Channel Up key of the KPN box's device mode and sent the learned code, three presses and later a hold of 25 frames.",
       "differs": "On the 665 only in device mode; no taught command was pressed in an activity. A taught command on its usual key in an activity, by its device's role, was seen on the Harmony 650, not on a 665."
      }
@@ -2436,7 +2436,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
+      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
       "what": "On the Harmony 650, firmware 0.2, Film kijken's start sent the Plasma's Aspect once after its input and its end the Plasma's Mute once; the Harmony 600 heard the same kind of steps.",
       "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 had steps at an activity's start or end."
      }
@@ -2498,7 +2498,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); docs/test-notes/harmony-650.md, \"An activity's start and end running a sequence\"",
+      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-650.md, \"An activity's start and end running a sequence\"",
       "what": "On the Harmony 650, firmware 0.2, a pause of 3.0 s at Film kijken's start put the Plasma's Aspect 3625 ms after the Plasma's input.",
       "differs": "Seen on the Harmony 650 (and ticked on the 600) only; no document written to a 665 had a pause at an activity's start or end."
      }
@@ -2560,7 +2560,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"An activity's start and end running a sequence\" (../lab/reads/20261130T130907Z run file)",
+      "record": "archive/test-notes/harmony-650.md, \"An activity's start and end running a sequence\" (../lab/reads/20261130T130907Z run file)",
       "what": "On the Harmony 650, firmware 0.2, TV kijken's start ran the sequence Radio, the KPN box's 1 and 2 with a pause of 2.0 s, and its end the KPN box's 0, each heard once.",
       "differs": "Seen on the Harmony 650 only; on the 665 the sequence Radio was only run from a screen entry, never from a start or an end."
      }
@@ -2633,7 +2633,7 @@
     "harmony-touch": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261116T065316Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json; docs/test-notes/harmony-touch.md, section on a set built from the one document shape: The test setup's document has Switch Box tune the KPN box to channel 7 at its start; started from Off the remote sent the KPN's Info and then its 7, part of 7 of 7 for that start, and the same was heard on the set built from nothing, on the composed setup and on Logitech's own documents."
+     "shownBy": "../lab/reads/20261116T065316Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json; archive/test-notes/harmony-touch.md, section on a set built from the one document shape: The test setup's document has Switch Box tune the KPN box to channel 7 at its start; started from Off the remote sent the KPN's Info and then its 7, part of 7 of 7 for that start, and the same was heard on the set built from nothing, on the composed setup and on Logitech's own documents."
     }
    },
    "old": [
@@ -2712,7 +2712,7 @@
      "state": "not built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for an activity set to open on a screen other than its usual one (\"opens on\", \"first screen\", \"start screen\", \"favourites first\") in the One documents and records. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for an activity set to open on a screen other than its usual one (\"opens on\", \"first screen\", \"start screen\", \"favourites first\") in the One documents and records. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -2738,7 +2738,7 @@
      "state": "not built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/findings.md section 344",
+      "record": "archive/findings.md section 344",
       "what": "Firmware 0.2. On Logitech's compile with favourite channels, TV kijken was seen opening on its commands page, with Favorite Channels as a button leading to a second page.",
       "differs": "That was the opening screen Logitech's compile gives; no configuration of ours chose another opening screen and none was looked at. Searched also for \"opens on\" in the 650 documents, test notes, bench tests and runs: nothing."
      }
@@ -2836,7 +2836,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"A configuration of Logitech's taken over\" and \"A device and an activity removed through the toolkit\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: The taken over setup lists eight activities in its own order, Kodi kijken, Bluetooth and LG WebOS, then PlayStation 3, TV kijken and HDMI Extra, then Chromecast and Heos/Spotify; each was found on the page that order puts it on and started as predicted, and in the removal run the menu showed TV kijken, Film kijken and Muziek with Kodi kijken alone on page 2, as the document lists them."
+     "shownBy": "archive/test-notes/harmony-one.md \"A configuration of Logitech's taken over\" and \"A device and an activity removed through the toolkit\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: The taken over setup lists eight activities in its own order, Kodi kijken, Bluetooth and LG WebOS, then PlayStation 3, TV kijken and HDMI Extra, then Chromecast and Heos/Spotify; each was found on the page that order puts it on and started as predicted, and in the removal run the menu showed TV kijken, Film kijken and Muziek with Kodi kijken alone on page 2, as the document lists them."
     },
     "harmony-300": {
      "can": false
@@ -2852,7 +2852,7 @@
     "harmony-650": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json; also todo/done/todo-compile-650.md item 7.5 and ../lab/reads/20261013T052917Z-ir-test-harmony-650-the-test-setup-built-from-nothing.json: Firmware 0.2. Our build orders the menu as the setup file lists the activities, where Logitech's compile of the same setup has another order (four of 639 items differ for that reason); on the remote the menu showed TV kijken and Film kijken on page 1 of 3, Muziek and Kodi kijken on page 2 and Plasma kijken on page 3, as the setup file has them, and the adoption sync of the long names document showed its menu as the file draws it."
+     "shownBy": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json; also archive/todo/todo-compile-650.md item 7.5 and ../lab/reads/20261013T052917Z-ir-test-harmony-650-the-test-setup-built-from-nothing.json: Firmware 0.2. Our build orders the menu as the setup file lists the activities, where Logitech's compile of the same setup has another order (four of 639 items differ for that reason); on the remote the menu showed TV kijken and Film kijken on page 1 of 3, Muziek and Kodi kijken on page 2 and Plasma kijken on page 3, as the setup file has them, and the adoption sync of the long names document showed its menu as the file draws it."
     },
     "harmony-665": {
      "can": true,
@@ -2870,7 +2870,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on an activity of ours added, a first change, and an activity and a device taken out",
+      "record": "archive/test-notes/harmony-touch.md, sections on an activity of ours added, a first change, and an activity and a device taken out",
       "what": "Test Cinema, an activity of ours given the last place, was seen last in the activity list; a renamed activity was seen at its third place; after a removal four activities were listed.",
       "differs": "The order of the activities was never changed and looked at; the order after the removal was not reported."
      }
@@ -2898,7 +2898,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "todo/done/todo-compile-one.md 4.3.3; ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json step 3",
+      "record": "archive/todo/todo-compile-one.md 4.3.3; ../lab/reads/20261024T083314Z-ir-test-spare-harmony-one-the-test-setup-on-the-empty-one.json step 3",
       "what": "On the spare, TV kijken's device list opened with the LG TV, the KPN box and the Denon first, the devices its start switches on.",
       "differs": "That is the order the build gives on this remote; no order chosen by a person was set and looked at."
      }
@@ -2959,7 +2959,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on a device of ours added (Test Projector)",
+      "record": "archive/test-notes/harmony-touch.md, section on a device of ours added (Test Projector)",
       "what": "Test Projector, a device of ours, was seen last in the remote's list of devices.",
       "differs": "That is the remote's whole device list, not an activity's, and no order was changed and looked at."
      }
@@ -3052,7 +3052,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
+      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
       "what": "On the Harmony 650 and 600, firmware 0.2, TV kijken's Channel Up, given the Denon's Mute, sent the Denon's Mute.",
       "differs": "Seen on the Harmony 650 and 600 only; on a 665 every activity key followed its devices' roles, none was given another command."
      }
@@ -3114,7 +3114,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
+      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
       "what": "On the Harmony 650 and 600, firmware 0.2, TV kijken's Channel Down, set to nothing, sent nothing.",
       "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 set an activity key to nothing."
      }
@@ -3154,7 +3154,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261017T121331Z-ir-test-harmony-one-the-click-on-composed-screen-rows.json step 4; docs/test-notes/harmony-one.md \"Three runs on the spare\" (sequence run)",
+      "record": "../lab/reads/20261017T121331Z-ir-test-harmony-one-the-click-on-composed-screen-rows.json step 4; archive/test-notes/harmony-one.md \"Three runs on the spare\" (sequence run)",
       "what": "The sequence Radio, the KPN box's 1, a pause and its 2, was heard from an entry on Plasma kijken's screen, the two codes 2.29 seconds apart, and from a step of TV kijken's start, 2368 ms apart.",
       "differs": "It ran from a screen entry and from a start, never from a physical button."
      }
@@ -3183,7 +3183,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Radio (lower right), then wait 10 s\"); for the siblings docs/test-notes/harmony-650.md, \"A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing\"",
+      "record": "../lab/reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json (step \"Radio (lower right), then wait 10 s\"); for the siblings archive/test-notes/harmony-650.md, \"A delay after an input change, a delay between commands, a key given a sequence and a device key given nothing\"",
       "what": "Firmware 0.5. The sequence Radio, on a screen entry of Plasma kijken, sent the KPN box's 1 and then its 2 2.23 s later, for a pause of 2.0 s.",
       "differs": "On the 665 the sequence ran from a screen entry, not a physical button; a physical key in an activity running a sequence was seen on the Harmony 650 (and is ticked on the 600), not on a 665."
      }
@@ -3261,7 +3261,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
+      "record": "archive/test-notes/harmony-650.md, \"Keys chosen, steps of their own, a repeat count and an activity switched off\" (../lab/reads/20261130T133830Z run file); archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
       "what": "On the Harmony 650 and 600, firmware 0.2, the KPN box's own Volume Up, given the Denon's Volume Up, sent the Denon's Volume Up in the KPN box's device mode.",
       "differs": "Seen on the Harmony 650 and 600 only; no document written to a 665 gave a device mode key another device's command."
      }
@@ -3281,7 +3281,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a key in device mode sending another device's command: the two device mode tests and the Test Projector test send each key to the device whose page is open, and the Home button check only shows the key leaving device mode. Words: device mode, another device, other device, Devices. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "Looked for a key in device mode sending another device's command: the two device mode tests and the Test Projector test send each key to the device whose page is open, and the Home button check only shows the key leaving device mode. Words: device mode, another device, other device, Devices. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -3303,7 +3303,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Four keys chosen in a document\"; ../lab/reads/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json step 6; packages/bench/test/harmony-one/one-key-choices-runs.test.ts: The Denon's Mute was set to do nothing in the Denon's device mode; pressed there it sent no code, the monitor logged nothing and the person at the bench reported no infrared, while Volume Up beside it still sent the Denon's own."
+     "shownBy": "archive/test-notes/harmony-one.md \"Four keys chosen in a document\"; ../lab/reads/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json step 6; packages/bench/test/harmony-one/one-key-choices-runs.test.ts: The Denon's Mute was set to do nothing in the Denon's device mode; pressed there it sent no code, the monitor logged nothing and the person at the bench reported no infrared, while Volume Up beside it still sent the Denon's own."
     },
     "harmony-300": {
      "can": true,
@@ -3330,7 +3330,7 @@
     "harmony-600": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 13); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts (point 3); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1): Firmware 0.2. The document set the KPN box's own Channel Down to do nothing in its device mode; pressed there it sent no code, with no frame in the monitor's log over the step, while Volume Up beside it sent the Denon's Volume Up it was given and Channel Up the KPN box's own code."
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 13); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts (point 3); archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1): Firmware 0.2. The document set the KPN box's own Channel Down to do nothing in its device mode; pressed there it sent no code, with no frame in the monitor's log over the step, while Volume Up beside it sent the Denon's Volume Up it was given and Channel Up the KPN box's own code."
     },
     "harmony-650": {
      "can": true,
@@ -3342,7 +3342,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Volume Up, Channel Up, Play, OK, Menu\"); for the siblings docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
+      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Volume Up, Channel Up, Play, OK, Menu\"); for the siblings archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 1",
       "what": "Firmware 0.5. In the HDMI switch's device mode five keys the switch has no command for, Volume Up, Channel Up, Play, OK and Menu, sent nothing. On the Harmony 600 the KPN box's Channel Down, set to nothing in its device mode, sent nothing.",
       "differs": "On the 665 the silent keys were empty because the device has no such command, not because a key was set to nothing; a key set to nothing was seen on the Harmony 600, not on a 665."
      }
@@ -3362,7 +3362,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json; docs/test-notes/harmony-touch.md, same section",
+      "record": "../lab/reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json; archive/test-notes/harmony-touch.md, same section",
       "what": "The Blu-ray's own screen was synced without its Power Off entry, and its page was seen with no Power Off on it.",
       "differs": "That is an entry left off a device's screen, not a key in device mode set to do nothing and pressed; no such key was pressed."
      }
@@ -3498,7 +3498,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Gestures were in the composed setup and the set built from nothing but never performed: no step of any Touch bench test or run file makes a gesture. Words: gesture, swipe, gesture screen. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "Gestures were in the composed setup and the set built from nothing but never performed: no step of any Touch bench test or run file makes a gesture. Words: gesture, swipe, gesture screen. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -3571,7 +3571,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"Subscreens and an activity's own icon\"; ../lab/reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json",
+      "record": "archive/test-notes/harmony-one.md \"Subscreens and an activity's own icon\"; ../lab/reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json",
       "what": "TV kijken's screen showed an entry named Extra, a name given in the document, which opened a subscreen titled Extra.",
       "differs": "It is the name of a subscreen, not a person's own label on a command entry; the taken over setup carries such labels on TV kijken's screen but nobody looked at that screen."
      }
@@ -3599,7 +3599,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Adopted and written through its record\"; also ../lab/reads/20261009T140835Z-ir-test-harmony-650-the-test-setup-rebuilt-by-our-composers.json",
+      "record": "archive/test-notes/harmony-650.md, \"Adopted and written through its record\"; also ../lab/reads/20261009T140835Z-ir-test-harmony-650-the-test-setup-rebuilt-by-our-composers.json",
       "what": "Firmware 0.2. Entries on activity screens were seen with their names: TeletextSubtitle on Plasma kijken's screen on two lines as the file draws it, and the sequence the person named Radio in Plasma kijken's corner, pressed and heard.",
       "differs": "Those are a command's own name and a sequence's name; no entry for a command was given a label of the person's own in any document written to the 650."
      }
@@ -3610,7 +3610,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Devices, KPN, upper left ...\"); docs/test-notes/harmony-665.md, \"The combined bench document\"",
+      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (step \"Devices, KPN, upper left ...\"); archive/test-notes/harmony-665.md, \"The combined bench document\"",
       "what": "Firmware 0.5. The KPN box's own screen was stated with its Guide entry labelled Gids, and that entry, pressed at the upper left of the first page, sent the KPN box's Guide.",
       "differs": "The label was on a device's screen, not an activity's, and no record says that \"Gids\" was seen on it; no activity screen entry was given a label of its own on a 665."
      }
@@ -3652,7 +3652,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"Subscreens and an activity's own icon\" and \"A subscreen's way back marked with <\"",
+      "record": "archive/test-notes/harmony-one.md \"Subscreens and an activity's own icon\" and \"A subscreen's way back marked with <\"",
       "what": "The Denon's Inputs subscreen held six inputs on page 1 and Tuner on page 2; it was paged through, every entry was there and its codes were heard.",
       "differs": "That is a device's subscreen, not an activity's screen; the taken over setup's PlayStation 3 and TV kijken screens hold 19 and 17 entries, but nobody paged through them."
      }
@@ -3691,7 +3691,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (steps \"Devices, KPN, ...\" and \"Right arrow, ...\"); docs/test-notes/harmony-665.md, \"The combined bench document\"",
+      "record": "../lab/reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json (steps \"Devices, KPN, ...\" and \"Right arrow, ...\"); archive/test-notes/harmony-665.md, \"The combined bench document\"",
       "what": "Firmware 0.5. The KPN box's own screen of eight entries paged over two pages, and all eight, Guide, Info, Menu, Exit, then Record, Stop, Play and Pause, were heard in that order from the corners the document put them in; the HDMI switch's two pages likewise.",
       "differs": "Both are a device's screens; no activity screen on the 665 held more than four entries, so none had a second page."
      }
@@ -3732,7 +3732,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-one.md \"Subscreens and an activity's own icon\"",
+      "record": "archive/test-notes/harmony-one.md \"Subscreens and an activity's own icon\"",
       "what": "Muziek was given a game controller icon, and it showed on Muziek's row of the activity menu and on its start up screen.",
       "differs": "The icon belongs to the activity, not to an entry on a screen; no entry icon or colour circle was looked at on the spare."
      }
@@ -3862,7 +3862,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 3 (../lab/reads/20261207T131845Z run file); docs/test-notes/harmony-650.md, \"Subscreens on the Denon's screen and on TV kijken\"",
+      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session A test 3 (../lab/reads/20261207T131845Z run file); archive/test-notes/harmony-650.md, \"Subscreens on the Denon's screen and on TV kijken\"",
       "what": "On the Harmony 600, firmware 0.2, TV kijken's Extra entry opened its page, Mode Movie on it was heard, and opening, paging and every way back sent nothing; the Harmony 650 the same.",
       "differs": "Seen on the Harmony 600 and 650 only; no document written to a 665 had such a page."
      }
@@ -4018,7 +4018,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/findings.md sections 399 and 400; docs/test-notes/harmony-one.md \"Help in an activity, built by us\"; ../lab/reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json: Every configuration written to the spare since our look draws its words in our letters; the screens showed in the new design at the bench, and in the help run the person read and typed each question off the screen, such as \"is the lg set to hdmi1 input?\"."
+     "shownBy": "archive/findings.md sections 399 and 400; archive/test-notes/harmony-one.md \"Help in an activity, built by us\"; ../lab/reads/20261205T145229Z-ir-test-harmony-one-help-in-an-activity.json: Every configuration written to the spare since our look draws its words in our letters; the screens showed in the new design at the bench, and in the help run the person read and typed each question off the screen, such as \"is the lg set to hdmi1 input?\"."
     },
     "harmony-300": {
      "can": false
@@ -4067,7 +4067,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "todo/done/todo-compile-one.md 4.10.2; docs/test-notes/harmony-one.md \"Help in an activity, built by us\"",
+      "record": "archive/todo/todo-compile-one.md 4.10.2; archive/test-notes/harmony-one.md \"Help in an activity, built by us\"",
       "what": "Our own colours were seen on the spare: the settings buttons orange, the help screens titled in orange, our blue activity boxes.",
       "differs": "Those are our default colours; no person's choice of other colours was written and looked at."
      }
@@ -4084,7 +4084,7 @@
     "harmony-650": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261011T124108Z-ir-test-harmony-650-one-flat-background-colour-per-screen-state.json; also todo/done/todo-compile-650.md item 9.1.2.1: Firmware 0.2. A build with bright test colours chosen for the backgrounds, yellow for the menus, red for device pages and blue for activity screens, showed every screen state in its chosen colour, the corner matching, and every code as bound."
+     "shownBy": "../lab/reads/20261011T124108Z-ir-test-harmony-650-one-flat-background-colour-per-screen-state.json; also archive/todo/todo-compile-650.md item 9.1.2.1: Firmware 0.2. A build with bright test colours chosen for the backgrounds, yellow for the menus, red for device pages and blue for activity screens, showed every screen state in its chosen colour, the corner matching, and every code as bound."
     },
     "harmony-665": {
      "can": true,
@@ -4130,7 +4130,7 @@
      "state": "not built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/findings.md sections 387 and 391; ../lab/reads/20261014T150706Z-ir-test-harmony-600-the-empty-configuration-with-the-off-screen-s-mark-at-0.json (step 2); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
+      "record": "archive/findings.md sections 387 and 391; ../lab/reads/20261014T150706Z-ir-test-harmony-600-the-empty-configuration-with-the-off-screen-s-mark-at-0.json (step 2); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
       "what": "Firmware 0.2. Backgrounds our build chose were seen: our green came out as a mid grey (\"gray but not very dark\"), the grey the project then picked for every screen was judged good, and the six device setup's screens were noted as looking good.",
       "differs": "A plain colour chosen by the project, not a picture or colour of the person's own choosing."
      }
@@ -4291,7 +4291,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for Help pressed with no activity running (\"Help\", \"nothing running\", \"after Off\", \"power off help\", \"Did that fix\") in the One records; Help was only run inside activities. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for Help pressed with no activity running (\"Help\", \"nothing running\", \"after Off\", \"power off help\", \"Did that fix\") in the One records; Help was only run inside activities. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -4319,7 +4319,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261129T124439Z-ir-test-harmony-650-help-with-everything-off.json; docs/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
+      "record": "../lab/reads/20261129T124439Z-ir-test-harmony-650-help-with-everything-off.json; archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
       "what": "On the Harmony 650, firmware 0.2, Help with everything off showed its pages, drawn cleanly.",
       "differs": "Seen on the Harmony 650 only; Help was never pressed on a 665 in any record."
      }
@@ -4379,7 +4379,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7 (../lab/reads/20261207T142915Z run file); docs/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
+      "record": "archive/test-notes/harmony-600.md, \"A bench session of nine tests\", session B test 7 (../lab/reads/20261207T142915Z run file); archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
       "what": "On the Harmony 600, firmware 0.2, the Plasma's power on delay lowered from 5.0 to 3.0 s with Help held put its input 5.44 s after its power on instead of 6.64 s, the same after the batteries were out; on the Harmony 650 the LG TV's went from 11.0 to 7.0 s and stayed 7.0 after the batteries.",
       "differs": "Seen on the Harmony 600 and 650 only; on the 665 the reset found no saved delay, and Help was never held there."
      }
@@ -4390,7 +4390,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-700.md, \"A saved delay cleared over USB\"; ../lab/reads/20261205T1830Z-h700-settings-journal.txt",
+      "record": "archive/test-notes/harmony-700.md, \"A saved delay cleared over USB\"; ../lab/reads/20261205T1830Z-h700-settings-journal.txt",
       "what": "Firmware 2.8. Through Help held, the KPN box's switch on delay was raised one step on the remote itself, and a read of the remote's memory over the cable found it kept, 2 seconds for the KPN box.",
       "differs": "It was read back, not heard at a start, and the batteries were not taken out; it was then cleared before any start."
      }
@@ -4434,7 +4434,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 7)",
+      "record": "../lab/reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json; archive/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 7)",
       "what": "Firmware 0.2. The delay menu, opened by holding Help, led to the Plasma's power on delay; it was lowered from 5.0 to 3.0 seconds and the Plasma's input then came 5.44 seconds after its power on instead of 6.64, the same after the batteries were taken out, and 6.65 again after Set to default.",
       "differs": "The menu was reached by holding Help, not through the offer after All Off; the offer itself was never brought up on the 600."
      }
@@ -4449,7 +4449,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261129T125553Z-ir-test-harmony-650-all-off-offers-to-fix-a-delay.json; docs/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
+      "record": "../lab/reads/20261129T125553Z-ir-test-harmony-650-all-off-offers-to-fix-a-delay.json; archive/test-notes/harmony-650.md, \"Its own help built from a document, run in three parts\"",
       "what": "On the Harmony 650, firmware 0.2, All Off offered to fix a delay and it \"looked right at the bench\"; a dry run after it found the KPN box's delay between devices saved at 1.0 s.",
       "differs": "Seen on the Harmony 650 only, and only by eye; never brought up on a 665."
      }
@@ -4709,7 +4709,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261014T143039Z-ir-test-harmony-600-the-empty-configuration-built-from-nothing.json (step 7); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 11); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 6); docs/findings.md sections 387, 389 and 391",
+      "record": "../lab/reads/20261014T143039Z-ir-test-harmony-600-the-empty-configuration-built-from-nothing.json (step 7); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 11); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 6); archive/findings.md sections 387, 389 and 391",
       "what": "Firmware 0.2. With the time set to 20 seconds the screen went dark after 20 seconds, noted at the bench in three runs.",
       "differs": "Only 20 seconds, the usual value, was ever set on the 600, so a different chosen time was never seen acting."
      }
@@ -4725,7 +4725,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\"; for the siblings ../lab/reads/20261009T101603Z-ir-test-harmony-650-the-test-setup-composed-onto-logitech-s-starting-configuration.json",
+      "record": "archive/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\"; for the siblings ../lab/reads/20261009T101603Z-ir-test-harmony-650-the-test-setup-composed-onto-logitech-s-starting-configuration.json",
       "what": "Firmware 0.5. Every document written to the 665 states 20 seconds; once, with the tuned build on it, the screen stayed lit and did not go dark, and after the install's restart it went dark again, with nothing timed.",
       "differs": "On the 665 no time was measured and only 20 s was ever set; on the Harmony 650 a screen set to 10 s went dark after about 10 s and at 20 s after 20 s, and the Harmony 700 has this ticked, not on a 665."
      }
@@ -4824,7 +4824,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/findings.md section 346; the unused compile with the sensor off is ../lab/reads/20261009T0950Z-h650-tilt-off-config.bin",
+      "record": "archive/findings.md section 346; the unused compile with the sensor off is ../lab/reads/20261009T0950Z-h650-tilt-off-config.bin",
       "what": "Firmware 0.2. With the tilt sensor on (Logitech's compile), tilting the remote while its screen was dark lit the screen, seen at the bench; every build of ours also has it on.",
       "differs": "It was never written with the sensor off, so \"off\" was never seen; the one sighting was on Logitech's compile, not one of ours. Logitech's compile with it off is in the lab but no run used it."
      }
@@ -4835,7 +4835,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\" (packages/bench/irtests/done/600-tilt-off.json and 600-tilt-on.json)",
+      "record": "archive/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\" (packages/bench/irtests/done/600-tilt-off.json and 600-tilt-on.json)",
       "what": "On the Harmony 600, firmware 0.2, with the sensor off the dark remote stayed dark when picked up twice, and with it on the screen and keypad lit both times.",
       "differs": "Seen on the Harmony 600 (and ticked on the 700) only; on the 665 the sensor is on in every document and picking it up was never checked."
      }
@@ -4850,7 +4850,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "The setting was never switched and watched. The one related look found: the remote's settings menu showed no Tilt Sensor or Vibration entry, which the firmware shows only when the part is fitted. Words: motion, tilt, sensor, accelerometer. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "The setting was never switched and watched. The one related look found: the remote's settings menu showed no Tilt Sensor or Vibration entry, which the firmware shows only when the part is fitted. Words: motion, tilt, sensor, accelerometer. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -4894,7 +4894,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\"; docs/test-notes/harmony-650.md, \"The Remote Assistant built by us\"",
+      "record": "archive/test-notes/harmony-600.md, \"The tilt sensor off and on, and the Remote Assistant\"; archive/test-notes/harmony-650.md, \"The Remote Assistant built by us\"",
       "what": "On the Harmony 600, firmware 0.2, with the Assistant on, Listen to Music showed the Assistant screen, and after Turn off Assistant it showed no more; the Harmony 650 showed our Assistant too.",
       "differs": "Seen on the Harmony 600 and 650 (and ticked on the 700) only; every document written to the 665 has the Assistant off, and no record says whether a screen showed after a start."
      }
@@ -4929,7 +4929,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for \"Starting\", \"start message\", \"Starting Activity\" as a setting written to the spare and checked. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for \"Starting\", \"start message\", \"Starting Activity\" as a setting written to the spare and checked. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -4953,7 +4953,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json; also todo/done/todo-compile-650.md item 7.5",
+      "record": "../lab/reads/20261010T071954Z-ir-test-harmony-650-the-test-setup-with-chapter-7-s-screens.json; also archive/todo/todo-compile-650.md item 7.5",
       "what": "Firmware 0.2. In our builds the start message shows, for example \"Starting Plasma kijken\" on one line, seen at the bench.",
       "differs": "Only the message switched on was seen; no build switched it off."
      }
@@ -4975,7 +4975,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261014T133750Z-ir-test-harmony-700-the-start-up-and-off-titles-two-rows-lower.json step 1; docs/findings.md section 386",
+      "record": "../lab/reads/20261014T133750Z-ir-test-harmony-700-the-start-up-and-off-titles-two-rows-lower.json step 1; archive/findings.md section 386",
       "what": "Firmware 2.8. In our builds the message shows: \"Starting TV kijken\" was looked at while it showed and its title judged good.",
       "differs": "Only the message switched on was seen; no build switched it off."
      }
@@ -4986,7 +4986,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on the set built from nothing and on the Blu-ray's Power Off held two seconds",
+      "record": "archive/test-notes/harmony-touch.md, sections on the set built from nothing and on the Blu-ray's Power Off held two seconds",
       "what": "The remote's progress screens were photographed while activities started and stopped, in English and in Dutch.",
       "differs": "The message was only seen in its default state; no document switched it off."
      }
@@ -5133,7 +5133,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-665.md, \"The test setup written and heard\"",
+      "record": "archive/test-notes/harmony-665.md, \"The test setup written and heard\"",
       "what": "Firmware 0.5. Every build of ours leaves the tour out, and after the first whole write and its restart the person at the bench saw the test setup's activities on the remote.",
       "differs": "Only the tour off, as our builds' fixed choice, and no record says outright that no tour came up; the tour switched on was never written to a 665."
      }
@@ -5144,7 +5144,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "../lab/reads/20261014T053805Z-ir-test-harmony-700-the-empty-configuration-built-from-nothing.json step 1; ../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 1; docs/findings.md section 386",
+      "record": "../lab/reads/20261014T053805Z-ir-test-harmony-700-the-empty-configuration-built-from-nothing.json step 1; ../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 1; archive/findings.md section 386",
       "what": "Firmware 2.8. Every build of ours leaves the tour out, and after each write the remote came off the cable to its Activities screen with nothing else noted.",
       "differs": "Only the tour switched off was seen, as our builds' fixed behaviour; the tour switched on was never run on the 700."
      }
@@ -5199,7 +5199,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "The test notes say nobody has recorded looking at its clock; no run changed the 12 or 24 hour setting. Words: clock, 12 hour, 24 hour, time. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "The test notes say nobody has recorded looking at its clock; no run changed the 12 or 24 hour setting. Words: clock, 12 hour, 24 hour, time. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -5251,7 +5251,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on a Settings of ours and a Context composed by us",
+      "record": "archive/test-notes/harmony-touch.md, section on a Settings of ours and a Context composed by us",
       "what": "A settings document of ours lowered the screen brightness from 100 to 20 and the screen was seen dimmed, then restored.",
       "differs": "That was the screen's brightness; the keys' backlight was never changed by a document, and its slider was only seen at its maximum on the remote itself."
      }
@@ -5304,7 +5304,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, bench checks of the early firmware reading and the first syncs answered by this project",
+      "record": "archive/test-notes/harmony-touch.md, bench checks of the early firmware reading and the first syncs answered by this project",
       "what": "Screen lock was switched off by hand on the remote, and after the syncs of ours it was seen still off.",
       "differs": "It was changed on the remote itself, not by a document of ours, and the lock screen itself was not watched coming up."
      }
@@ -5357,7 +5357,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Only the Remote Lock entry was seen in the settings menu; the edit lock was never switched by a document or on the remote. Words: edit lock, remote lock, lock. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "Only the Remote Lock entry was seen in the settings menu; the edit lock was never switched by a document or on the remote. Words: edit lock, remote lock, lock. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -5480,7 +5480,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "nothing found",
-      "searched": "No slideshow was set or watched; only single backgrounds were seen (a picture of ours and a plain blue colour). Words: slideshow, pictures, photo, idle. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "No slideshow was set or watched; only single backgrounds were seen (a picture of ours and a plain blue colour). Words: slideshow, pictures, photo, idle. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -5821,7 +5821,7 @@
      "state": "not built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on the six stored documents read back",
+      "record": "archive/test-notes/harmony-touch.md, section on the six stored documents read back",
       "what": "After a sync of ours each of the six documents was read back off the remote and was, in content, the one delivered, and the remote then ran the set.",
       "differs": "The read back was a separate run, not part of the write itself."
      }
@@ -6061,7 +6061,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-350.md, \"The first writes\" (on the 350)",
+      "record": "archive/test-notes/harmony-350.md, \"The first writes\" (on the 350)",
       "what": "On the Harmony 350, after each failed write left its setup erased and the remote restarted, the lights under its device buttons flashed eight times, its error for a missing setup, and after the first whole write the flashing had stopped.",
       "differs": "That was on the 350 and shows a missing setup after a restart, not a write in progress; nothing records the 300's buttons lighting while it was written."
      }
@@ -6072,7 +6072,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-350.md, \"The first writes\"",
+      "record": "archive/test-notes/harmony-350.md, \"The first writes\"",
       "what": "After each failed write left the setup erased and the remote restarted, the lights under the device buttons flashed eight times, the remote's error for a missing setup, and once the first whole write had gone through the flashing had stopped.",
       "differs": "That shows a missing setup after a restart, not a write in progress; nothing records the buttons lighting while the 350 was being written."
      }
@@ -6092,7 +6092,7 @@
      "shown": false,
      "evidence": {
       "answer": "another form",
-      "record": "reference/remotes/harmony-650/display.md, \"The sync screen\"; docs/decisions.md decision 51",
+      "record": "reference/remotes/harmony-650/display.md, \"The sync screen\"; archive/decisions.md decision 51",
       "what": "Firmware 0.2. While Logitech's software writes a configuration the 650 shows the USB symbol between two curved arrows; during our writes it keeps showing \"USB Connected\", and the restart at the end was seen on the remote.",
       "differs": "The writing screen was seen only under Logitech's software; our write does not ask for it, so the remote shows only that it is on the cable."
      }
@@ -6114,7 +6114,7 @@
      "shown": false,
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-700.md, \"Firmware installed from a file\"; ../lab/work/h700-install-run/",
+      "record": "archive/test-notes/harmony-700.md, \"Firmware installed from a file\"; ../lab/work/h700-install-run/",
       "what": "Firmware 2.8 to 2.5 and back. While its firmware was installed the 700 showed \"Upgrading\" and then \"Upgrade successful\", seen at the bench.",
       "differs": "That is a firmware install, not a setup being written; for our setup writes nothing records the screen showing a write, and the person saw \"USB Connected\"."
      }
@@ -6125,7 +6125,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "nothing found",
-      "searched": "No record says what the screen showed while a sync of ours ran; it is recorded as not looked at, and during a learn the screen kept the standard USB page. Words: sync complete, syncing, sync screen, being written, progress. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "No record says what the screen showed while a sync of ours ran; it is recorded as not looked at, and during a learn the screen kept the standard USB page. Words: sync complete, syncing, sync screen, being written, progress. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -6189,7 +6189,7 @@
      "state": "not settled",
      "evidence": {
       "answer": "nothing found",
-      "searched": "No run read key presses off the remote over the cable. Words: button pressed, live, key press, keypad. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+      "searched": "No run read key presses off the remote over the cable. Words: button pressed, live, key press, keypad. Places: archive/test-notes/harmony-touch.md whole, archive/todo/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, archive/findings.md and runs-still-needed-2.md."
      }
     }
    },
@@ -6211,7 +6211,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"The first learn on the spare\" and \"The learn as MyHarmony drives it\"; ../lab/reads/20261201T162709Z-one_spare-learn-run.json: The spare learned the KPN box's Channel Up off its own remote twice, two agreeing presses each time, and the code it kept was later sent and obeyed by the box. This is the bench unit; a person's own remote cannot learn yet."
+     "shownBy": "archive/test-notes/harmony-one.md \"The first learn on the spare\" and \"The learn as MyHarmony drives it\"; ../lab/reads/20261201T162709Z-one_spare-learn-run.json: The spare learned the KPN box's Channel Up off its own remote twice, two agreeing presses each time, and the code it kept was later sent and obeyed by the box. This is the bench unit; a person's own remote cannot learn yet."
     },
     "harmony-300": {
      "can": true,
@@ -6236,7 +6236,7 @@
     "harmony-665": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261201T162246Z-h665-learn-run.json; ../lab/reads/20261204T085433Z-h665-learn-run.json; docs/test-notes/harmony-665.md, \"The first learn, the KPN's Channel Up\" and \"The learn as MyHarmony drives it\": Firmware 0.5. On the bench unit, with the computer attached, the KPN box's own remote was pointed at it and Channel Up pressed: twice two presses were captured that agree, at 56291 Hz, matching the Harmony 650's capture of the same key within 1 and 4 microseconds, and that capture, built in, was obeyed by the box. The matrix marks this not built because a person's own remote cannot learn yet; on the bench unit it was seen."
+     "shownBy": "../lab/reads/20261201T162246Z-h665-learn-run.json; ../lab/reads/20261204T085433Z-h665-learn-run.json; archive/test-notes/harmony-665.md, \"The first learn, the KPN's Channel Up\" and \"The learn as MyHarmony drives it\": Firmware 0.5. On the bench unit, with the computer attached, the KPN box's own remote was pointed at it and Channel Up pressed: twice two presses were captured that agree, at 56291 Hz, matching the Harmony 650's capture of the same key within 1 and 4 microseconds, and that capture, built in, was obeyed by the box. The matrix marks this not built because a person's own remote cannot learn yet; on the bench unit it was seen."
     },
     "harmony-700": {
      "can": true,
@@ -6246,7 +6246,7 @@
     "harmony-touch": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261204T084655Z-touch-learn-run.json; docs/test-notes/harmony-touch.md, section on the learn as MyHarmony drives it: The bench Touch learned the KPN's Channel Up off the box's own remote: two presses captured at the first try, 56478 Hz, agreeing with each other and with the Harmony 650's capture of the same key."
+     "shownBy": "../lab/reads/20261204T084655Z-touch-learn-run.json; archive/test-notes/harmony-touch.md, section on the learn as MyHarmony drives it: The bench Touch learned the KPN's Channel Up off the box's own remote: two presses captured at the first try, 56478 Hz, agreeing with each other and with the Harmony 650's capture of the same key."
     }
    },
    "old": [
@@ -6309,7 +6309,7 @@
      "state": "not built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, sections on Logitech's service and this unit and on the first sync answered by this project",
+      "record": "archive/test-notes/harmony-touch.md, sections on Logitech's service and this unit and on the first sync answered by this project",
       "what": "Settings changed on the remote were handed up to the computer in a sync, once through Logitech's client and once to our own sync, which kept the document in the lab.",
       "differs": "Nothing showed the change to a person or offered to keep or drop it."
      }
@@ -6479,7 +6479,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Firmware 3.4 installed over the stored copy\"; ../lab/work/one-install-run/install-journal.txt: Logitech's own 3.4 program was put on the spare and read back out of it byte for byte, and its setup came through untouched. This is the bench unit; a person's own remote is not built."
+     "shownBy": "archive/test-notes/harmony-one.md \"Firmware 3.4 installed over the stored copy\"; ../lab/work/one-install-run/install-journal.txt: Logitech's own 3.4 program was put on the spare and read back out of it byte for byte, and its setup came through untouched. This is the bench unit; a person's own remote is not built."
     },
     "harmony-300": {
      "can": true,
@@ -6504,7 +6504,7 @@
     "harmony-665": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/work/h665-install-run/install-journal.txt; docs/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. On the bench unit the supported 0.5 was staged, read back identical, installed, and read back out of the processor byte for byte, outcome installed, the setup still the record's. The matrix marks this not built for a person's own remote; on the bench unit it was seen."
+     "shownBy": "../lab/work/h665-install-run/install-journal.txt; archive/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. On the bench unit the supported 0.5 was staged, read back identical, installed, and read back out of the processor byte for byte, outcome installed, the setup still the record's. The matrix marks this not built for a person's own remote; on the bench unit it was seen."
     },
     "harmony-700": {
      "can": true,
@@ -6535,7 +6535,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"A repair from safe mode through the record\"; ../lab/work/one-install-run/repair-journal.txt: The spare, put in safe mode by hand, was repaired: it came back in its program, read back byte for byte, with its setup kept. This is the bench unit; a person's own remote is not built."
+     "shownBy": "archive/test-notes/harmony-one.md \"A repair from safe mode through the record\"; ../lab/work/one-install-run/repair-journal.txt: The spare, put in safe mode by hand, was repaired: it came back in its program, read back byte for byte, with its setup kept. This is the bench unit; a person's own remote is not built."
     },
     "harmony-300": {
      "can": true,
@@ -6560,7 +6560,7 @@
     "harmony-665": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/work/h665-install-run/repair-journal.txt; docs/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. On the bench unit, put in repair mode by hand (Play held while the batteries went in), the kept copy 0.5 was put back and read back byte for byte, outcome repaired, the setup kept and still the record's. The matrix marks this not built for a person's own remote; on the bench unit it was seen."
+     "shownBy": "../lab/work/h665-install-run/repair-journal.txt; archive/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. On the bench unit, put in repair mode by hand (Play held while the batteries went in), the kept copy 0.5 was put back and read back byte for byte, outcome repaired, the setup kept and still the record's. The matrix marks this not built for a person's own remote; on the bench unit it was seen."
     },
     "harmony-700": {
      "can": true,
@@ -6590,7 +6590,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"A reset through the record\"; ../lab/work/one-install-run/reset-journal.txt: A reset of the spare put its supported program version back, read back byte for byte, and wrote the empty setup; the screen showed the empty setup afterwards, and this remote keeps nothing a person sets outside its setup, so there was nothing else to clear."
+     "shownBy": "archive/test-notes/harmony-one.md \"A reset through the record\"; ../lab/work/one-install-run/reset-journal.txt: A reset of the spare put its supported program version back, read back byte for byte, and wrote the empty setup; the screen showed the empty setup afterwards, and this remote keeps nothing a person sets outside its setup, so there was nothing else to clear."
     },
     "harmony-300": {
      "can": true,
@@ -6605,22 +6605,22 @@
     "harmony-600": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-600.md, \"Firmware installed, repaired and reset from safe mode\"; ../lab/work/h600-install-run/reset-journal.txt: Firmware 0.2. The unit, put in safe mode by hand, was reset: its supported version 0.2 staged, installed and read back byte for byte, the empty setup written through its record and read back, and the two delays it had saved cleared, leaving none; the screen showed the empty setup afterwards. This is the bench unit."
+     "shownBy": "archive/test-notes/harmony-600.md, \"Firmware installed, repaired and reset from safe mode\"; ../lab/work/h600-install-run/reset-journal.txt: Firmware 0.2. The unit, put in safe mode by hand, was reset: its supported version 0.2 staged, installed and read back byte for byte, the empty setup written through its record and read back, and the two delays it had saved cleared, leaving none; the screen showed the empty setup afterwards. This is the bench unit."
     },
     "harmony-650": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/work/h650-install-run/reset-journal.txt; docs/test-notes/harmony-650.md, \"A reset from safe mode\": The unit, in safe mode by hand, was reset: Logitech's 0.4, the supported version, staged and installed and read back byte for byte, the empty configuration written and its screen seen at the bench, and the saved delays read as none; outcome reset, on firmware 0.4."
+     "shownBy": "../lab/work/h650-install-run/reset-journal.txt; archive/test-notes/harmony-650.md, \"A reset from safe mode\": The unit, in safe mode by hand, was reset: Logitech's 0.4, the supported version, staged and installed and read back byte for byte, the empty configuration written and its screen seen at the bench, and the saved delays read as none; outcome reset, on firmware 0.4."
     },
     "harmony-665": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/work/h665-install-run/reset-journal.txt; docs/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. The unit was reset from its normal program: the supported 0.5 installed again and read back byte for byte, the model's empty setup written and every block read back, the saved delays read as none, outcome reset; the screen showed the empty setup afterwards, seen at the bench."
+     "shownBy": "../lab/work/h665-install-run/reset-journal.txt; archive/test-notes/harmony-665.md, \"Firmware dumped, installed, repaired and reset\": Firmware 0.5. The unit was reset from its normal program: the supported 0.5 installed again and read back byte for byte, the model's empty setup written and every block read back, the saved delays read as none, outcome reset; the screen showed the empty setup afterwards, seen at the bench."
     },
     "harmony-700": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-700.md, \"A reset\"; ../lab/work/h700-install-run/reset-journal.txt: Firmware 2.8. A reset put the supported 2.8 back, read back out of the processor byte for byte, wrote the empty setup and read the remote's saved settings, which held no saved delay; the screen showed the empty setup afterwards."
+     "shownBy": "archive/test-notes/harmony-700.md, \"A reset\"; ../lab/work/h700-install-run/reset-journal.txt: Firmware 2.8. A reset put the supported 2.8 back, read back out of the processor byte for byte, wrote the empty setup and read the remote's saved settings, which held no saved delay; the screen showed the empty setup afterwards."
     },
     "harmony-touch": {
      "can": true,
@@ -6704,7 +6704,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"Its settings set by the document\"; ../lab/reads/20261129T103802Z-ir-test-harmony-one-its-settings-set-by-the-document.json: After the person turned the screen sounds on and the touch sensitivity to its highest on the remote's own Options, the computer read sounds on and level 5 off the running spare, where it had read off and level 1 before."
+     "shownBy": "archive/test-notes/harmony-one.md \"Its settings set by the document\"; ../lab/reads/20261129T103802Z-ir-test-harmony-one-its-settings-set-by-the-document.json: After the person turned the screen sounds on and the touch sensitivity to its highest on the remote's own Options, the computer read sounds on and level 5 off the running spare, where it had read off and level 1 before."
     },
     "harmony-300": {
      "can": true,
@@ -6768,7 +6768,7 @@
     "harmony-one": {
      "can": true,
      "shown": true,
-     "shownBy": "docs/test-notes/harmony-one.md \"A configuration of Logitech's taken over, built by us and heard\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: A setup made with Logitech's software, five devices and eight activities, was taken over, built by us and written to the spare; every activity was started, Play, Volume Up and Off pressed in each, a few more keys and the Denon's device mode, and all 61 expected codes were heard. Only the order of the switch off codes at Off differs from Logitech's own build, and not every button was pressed."
+     "shownBy": "archive/test-notes/harmony-one.md \"A configuration of Logitech's taken over, built by us and heard\"; ../lab/reads/20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json: A setup made with Logitech's software, five devices and eight activities, was taken over, built by us and written to the spare; every activity was started, Play, Volume Up and Off pressed in each, a few more keys and the Denon's device mode, and all 61 expected codes were heard. Only the order of the switch off codes at Off differs from Logitech's own build, and not every button was pressed."
     },
     "harmony-300": {
      "can": true,
@@ -6798,7 +6798,7 @@
     "harmony-650": {
      "can": true,
      "shown": true,
-     "shownBy": "../lab/reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json; docs/test-notes/harmony-650.md, \"Logitech's compile of the test setup taken over\": Firmware 0.2. Logitech's compile of the test setup (seven devices, five activities) was taken over into a document, built by us and synced; every activity, its keys and All Off sent what was predicted, 45 of 46, the one miss being a press made outside the Denon's device mode, which sent the Denon's Info when pressed again."
+     "shownBy": "../lab/reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json; archive/test-notes/harmony-650.md, \"Logitech's compile of the test setup taken over\": Firmware 0.2. Logitech's compile of the test setup (seven devices, five activities) was taken over into a document, built by us and synced; every activity, its keys and All Off sent what was predicted, 45 of 46, the one miss being a press made outside the Denon's device mode, which sent the Denon's Info when pressed again."
     },
     "harmony-665": {
      "can": true,
@@ -6820,7 +6820,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-touch.md, section on a set of Logitech's taken over from the record and synced; ../lab/reads/20261127T132819Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json",
+      "record": "archive/test-notes/harmony-touch.md, section on a set of Logitech's taken over from the record and synced; ../lab/reads/20261127T132819Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json",
       "what": "Logitech's own six documents were put back, read off the remote, taken over into a document of ours and synced; every activity started from Off and ended with Off sent what Logitech's set sent, 38 of 38, and the favourites stayed.",
       "differs": "Only the starts and Off were heard; no key or screen entry of the taken over set was pressed, and the favourites, pictures, the TV's inputs and some control details were not taken over."
      }
@@ -6847,7 +6847,7 @@
      "state": "built",
      "evidence": {
       "answer": "nothing found",
-      "searched": "Looked for a screen picture made on the computer set beside the spare and compared (\"preview\", \"render\", \"rendered\", \"beside the remote\", \"screen by screen\"). Pictures were made and shown before writing and the written screens were seen at the bench, but no record compares the two screen by screen. Places: the One's test notes whole, todo/done/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), docs/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
+      "searched": "Looked for a screen picture made on the computer set beside the spare and compared (\"preview\", \"render\", \"rendered\", \"beside the remote\", \"screen by screen\"). Pictures were made and shown before writing and the written screens were seen at the bench, but no record compares the two screen by screen. Places: the One's test notes whole, archive/todo/todo-compile-one.md and the other finished tracks, every one-* bench test in packages/bench/irtests/done and its run file in ../lab/reads, the shared learn tests, the One's write logs and documents in ../lab/work (combined-one, removals-one, sequence-step-one, tuned-bench, help-one, subscreens-one-spare, settings-one-spare, takeover-one, one-track), archive/findings.md grepped for the spare and sections 236, 242, 247, 276 to 279, 293 and 393 to 436 read, the One run tests under packages/bench/test, and runs-still-needed-2.md"
      }
     },
     "harmony-300": {
@@ -6867,7 +6867,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "docs/test-notes/harmony-650.md, \"Adopted and written through its record\"; also ../lab/reads/20261006T153704Z-ir-test-harmony-650-the-whole-plasma-on-seven-pages.json and ../lab/reads/20261011T100142Z-ir-test-harmony-650-the-test-setup-placed-our-way.json",
+      "record": "archive/test-notes/harmony-650.md, \"Adopted and written through its record\"; also ../lab/reads/20261006T153704Z-ir-test-harmony-650-the-whole-plasma-on-seven-pages.json and ../lab/reads/20261011T100142Z-ir-test-harmony-650-the-test-setup-placed-our-way.json",
       "what": "Firmware 0.2. Screens were checked on the remote against what the file draws: the activity menu, start up screens and TeletextSubtitle on two lines \"as the file draws them, by eye\", the Plasma's seven pages corner by corner, and a file placed our way showing every screen as the one before.",
       "differs": "No run set the computer's pictures of the screens beside the remote and compared them screen by screen; the checks were against expectations written from the file."
      }
@@ -6889,7 +6889,7 @@
      "state": "built",
      "evidence": {
       "answer": "another form",
-      "record": "todo/done/todo-compile-700.md items 1.2 and 2.3; docs/findings.md section 386; ../lab/work/h700-from-nothing/render/ and render-seven/",
+      "record": "archive/todo/todo-compile-700.md items 1.2 and 2.3; archive/findings.md section 386; ../lab/work/h700-from-nothing/render/ and render-seven/",
       "what": "Firmware 2.8. The empty configuration's sheet of screens was looked over before writing and its charging frames then seen on the remote, and the setup's menus, device pages, activity screens and titles were checked on the remote against what the file draws, which found the top of the \"f\" of \"Turning system off\" looking cut off.",
       "differs": "No run set the computer's pictures beside the remote and compared them screen by screen; the checks were against expectations written from the file."
      }

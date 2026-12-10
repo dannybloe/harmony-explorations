@@ -37,8 +37,8 @@ true for eighteen skins, and neither of these is among them, so it compiles noth
 * Anything a person sets up on a unit, and what the radio channels are used for.[^unchecked]
 
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s136b]: Measured in configurations. [Section 136](../../../docs/findings.md#s136)
-[^s181]: Measured in configurations. [Section 181](../../../docs/findings.md#s181)
-[^s184]: Measured in configurations. [Section 184](../../../docs/findings.md#s184)
+[^s136b]: Measured in configurations. [Section 136](../../../archive/findings.md#s136)
+[^s181]: Measured in configurations. [Section 181](../../../archive/findings.md#s181)
+[^s184]: Measured in configurations. [Section 184](../../../archive/findings.md#s184)
 [^unchecked]: Not checked.
-[^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)

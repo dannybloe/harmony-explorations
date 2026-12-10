@@ -23,6 +23,6 @@ nothing has been read of.
 
 * Nothing in this file is a claim about a remote beyond the cited sources.[^unchecked]
 
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s197]: Stated by Logitech. [Section 197](../../../docs/findings.md#s197)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s197]: Stated by Logitech. [Section 197](../../../archive/findings.md#s197)
 [^unchecked]: Not checked.

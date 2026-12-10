@@ -60,9 +60,9 @@ checked<!--superseded--> until one was read.[^t-harmony-880]
 
 * Whether an 885 of a hardware version other than 2.1 answers the same.[^unchecked]
 
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s113]: Read in the firmware. [Section 113](../../../docs/findings.md#s113)
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s113]: Read in the firmware. [Section 113](../../../archive/findings.md#s113)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
 [^t-usbdesc]: Measured on a unit. [The test](../../../tests/usb_protocol/test_usbdesc.py)

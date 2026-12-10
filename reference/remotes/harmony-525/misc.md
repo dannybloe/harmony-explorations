@@ -22,7 +22,7 @@ every model, [screens](../../config-format/screens.md).[^s149]
 * Nothing in this file is a claim about the remote beyond the cited sources.[^unchecked]
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
-[^s135b]: Stated by Logitech, in their client. [Section 135](../../../docs/findings.md#s135)
+[^s135b]: Stated by Logitech, in their client. [Section 135](../../../archive/findings.md#s135)
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
-[^s149]: Measured in configurations. [Section 149](../../../docs/findings.md#s149)
+[^s149]: Measured in configurations. [Section 149](../../../archive/findings.md#s149)
 [^unchecked]: Not checked.

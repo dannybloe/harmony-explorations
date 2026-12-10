@@ -57,11 +57,11 @@ are not drawn.[^unchecked]
 | [usb.md](usb.md) | its identity on the cable |
 | [misc.md](misc.md) | the rest |
 
-[^s182]: Measured in configurations. [Section 182](../../../docs/findings.md#s182)
+[^s182]: Measured in configurations. [Section 182](../../../archive/findings.md#s182)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s115]: Measured in configurations. [Section 115](../../../docs/findings.md#s115)
-[^s179]: Measured in configurations. [Section 179](../../../docs/findings.md#s179)
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s115]: Measured in configurations. [Section 115](../../../archive/findings.md#s115)
+[^s179]: Measured in configurations. [Section 179](../../../archive/findings.md#s179)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
 [^t-printing-890pro]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^unchecked]: Not checked.

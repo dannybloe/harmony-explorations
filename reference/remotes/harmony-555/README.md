@@ -56,5 +56,5 @@ and 41 the Harmony 550,[^s207] and the forum table pairs the two as regional nam
 [^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
 [^t-harmony-555-c]: Measured in configurations. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
 [^unchecked]: Not checked.
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)

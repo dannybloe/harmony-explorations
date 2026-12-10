@@ -96,7 +96,7 @@ lights as an observation with no verdict, since the mapping of pins to lights is
 the lights are those pins,* by a long press device sending with the KPN's light and not the LG TV's. If no key
 lights in any step, the half about lights is not tested.
 
-> **Result, added after the run: P7 was wrong<!--superseded-->.** The group 4 send raises event `0xFF`, not `0x2D`, and nothing is bound to it, so the send never starts; `tests/harmony_300_350/test_harmony_300_group_4_send.py`, `docs/test-notes/harmony-300.md` 4.3. The prediction stays as written.
+> **Result, added after the run: P7 was wrong<!--superseded-->.** The group 4 send raises event `0xFF`, not `0x2D`, and nothing is bound to it, so the send never starts; `tests/harmony_300_350/test_harmony_300_group_4_send.py`, `archive/test-notes/harmony-300.md` 4.3. The prediction stays as written.
 
 **P8. Teletext is code 11.** In the KPN's mode the key sends channel 3 (P6). Its press in the TV's mode, not
 tested here, was heard as the TV's Teletext.
@@ -115,7 +115,7 @@ two images disagree. The colour keys and the rest of the 350's key table were he
 ## Results, added after the runs
 
 The predictions above stay as written. Three runs of the file as Logitech compiled it, each ending at the first
-send from group 4 (`docs/test-notes/harmony-300.md` 4.3); then, after `tests/harmony_300_350/test_harmony_300_group_4_send.py` read why,
+send from group 4 (`archive/test-notes/harmony-300.md` 4.3); then, after `tests/harmony_300_350/test_harmony_300_group_4_send.py` read why,
 the same file with one entry added, firmware event `0xFF` bound in key map 0 to the list event `0x30` runs, the
 trace's prediction (c). That file was run through the whole test once, with steps 1 and 2 done again and step 6
 done again live (`packages/bench/test/harmony-300-350/eventff300.test.ts`). **Scored on the file with the entry, unless it says

@@ -53,5 +53,5 @@ teletext keys the 720's does not, so the faces differ and the 720 has a folder o
 [^t-785-first-read]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_785_first_read.py)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^t-printing-720]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
-[^s129]: Measured in configurations. [Section 129](../../../docs/findings.md#s129)
+[^s129]: Measured in configurations. [Section 129](../../../archive/findings.md#s129)
 [^unchecked]: Not checked.

@@ -76,7 +76,7 @@ test('the 525 reads at 0x820000 and its container counts from 0x020000', () => {
   // assert the opposite of every line of it: that the base was `0x020000`, that the entry was
   // `unverified`, and that no profile may ever carry `0x820000` because bit 23 was a flag. The
   // remote settled it in one command, being silent at `0x020000` and answering `AHCM` at
-  // `0x820000`. `docs/findings.md` section 76.
+  // `0x820000`. `archive/findings.md` section 76.
   assert.equal(profileFor(H525).architecture, 9);
   assert.equal(profileFor(H525).configBase, 0x820000);
   assert.equal(profileFor(H525).containerBase, 0x020000);

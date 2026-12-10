@@ -55,9 +55,9 @@ is the model's own, and so far that is very little.
   page](../../architectures/harmony-880-885/memory.md#the-address-space).[^t-885-boot]
 * What the remains past a configuration were, and whether a factory configuration is among them.[^unchecked]
 
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
-[^s182]: Measured in configurations. [Section 182](../../../docs/findings.md#s182)
-[^s113]: Measured in configurations. [Section 113](../../../docs/findings.md#s113)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
+[^s182]: Measured in configurations. [Section 182](../../../archive/findings.md#s182)
+[^s113]: Measured in configurations. [Section 113](../../../archive/findings.md#s113)
 [^unchecked]: Not checked.
 [^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)

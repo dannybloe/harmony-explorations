@@ -22,9 +22,9 @@ duplicate chunks of it and still parse: [the architecture's USB page](../../arch
 
 * Anything off a unit: the flash part and size, and what lies outside the configuration.[^unchecked]
 
-[^s115]: Measured in configurations. [Section 115](../../../docs/findings.md#s115)
-[^s122]: Measured in configurations. [Section 122](../../../docs/findings.md#s122)
-[^s179]: Measured in configurations. [Section 179](../../../docs/findings.md#s179)
-[^s181]: Measured in configurations. [Section 181](../../../docs/findings.md#s181)
-[^s185]: Measured in configurations. [Section 185](../../../docs/findings.md#s185)
+[^s115]: Measured in configurations. [Section 115](../../../archive/findings.md#s115)
+[^s122]: Measured in configurations. [Section 122](../../../archive/findings.md#s122)
+[^s179]: Measured in configurations. [Section 179](../../../archive/findings.md#s179)
+[^s181]: Measured in configurations. [Section 181](../../../archive/findings.md#s181)
+[^s185]: Measured in configurations. [Section 185](../../../archive/findings.md#s185)
 [^unchecked]: Not checked.

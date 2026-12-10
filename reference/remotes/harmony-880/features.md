@@ -30,8 +30,8 @@ one.[^unchecked]
 
 * Anything a person sets up on a unit: activities, sequences, favourite channels.[^unchecked]
 
-[^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
-[^s136b]: Measured in configurations. [Section 136](../../../docs/findings.md#s136)
-[^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^s131]: Stated by Logitech, by their service. [Section 131](../../../archive/findings.md#s131)
+[^s136b]: Measured in configurations. [Section 136](../../../archive/findings.md#s136)
+[^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
 [^unchecked]: Not checked.
 [^r-arch8-learn]: Read in the firmware. Application 4.4: `0x70` sets the command state to 5 at `0x158CA`, each report opens with `0x90` and the sequence at `0x10B40`, and state 7 answers `0xF0 0x70` at `0x15E6C`.

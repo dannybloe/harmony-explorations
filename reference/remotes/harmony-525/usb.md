@@ -51,15 +51,15 @@ safe mode from the application: only the product string does.[^s118]
   parameter 0 moving with the clock.[^unchecked]
 * A learn capture.[^unchecked]
 
-[^s76]: Measured on a unit. [Section 76](../../../docs/findings.md#s76)
+[^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
 [^t-harmony-515]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_515.py)
-[^s195]: Measured on a unit. [Section 195](../../../docs/findings.md#s195)
-[^s118]: Measured on a unit. [Section 118](../../../docs/findings.md#s118)
-[^s268]: Measured on a unit. [Section 268](../../../docs/findings.md#s268)
+[^s195]: Measured on a unit. [Section 195](../../../archive/findings.md#s195)
+[^s118]: Measured on a unit. [Section 118](../../../archive/findings.md#s118)
+[^s268]: Measured on a unit. [Section 268](../../../archive/findings.md#s268)
 [^unchecked]: Not checked.
-[^s119b]: Measured on a unit. [Section 119](../../../docs/findings.md#s119)
-[^s270]: Measured on a unit. [Section 270](../../../docs/findings.md#s270)
-[^s137]: Measured on a unit. [Section 137](../../../docs/findings.md#s137)
-[^s90]: Read in the firmware. [Section 90](../../../docs/findings.md#s90)
-[^s90b]: Measured on a unit. [Section 90](../../../docs/findings.md#s90)
-[^s269]: Measured on a unit. [Section 269](../../../docs/findings.md#s269)
+[^s119b]: Measured on a unit. [Section 119](../../../archive/findings.md#s119)
+[^s270]: Measured on a unit. [Section 270](../../../archive/findings.md#s270)
+[^s137]: Measured on a unit. [Section 137](../../../archive/findings.md#s137)
+[^s90]: Read in the firmware. [Section 90](../../../archive/findings.md#s90)
+[^s90b]: Measured on a unit. [Section 90](../../../archive/findings.md#s90)
+[^s269]: Measured on a unit. [Section 269](../../../archive/findings.md#s269)

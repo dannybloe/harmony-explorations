@@ -25,7 +25,7 @@ below follow once those three have come back. The sender is the spare Harmony On
 `work/fast-sync-one/one-test.json`, then the original remotes of four of its devices as the control.
 
 This section said each learn was started from the chat by the coordinating session, with the learn script, once
-the 650 was back on the cable. That was how the two learns of the earlier attempt ran, `docs/test-notes/harmony-650.md`,
+the 650 was back on the cable. That was how the two learns of the earlier attempt ran, `archive/test-notes/harmony-650.md`,
 "Learning a code", and the first of them showed why the bench needs its own start: the remote left the bus during
 the session and the script stopped with nothing filed.
 

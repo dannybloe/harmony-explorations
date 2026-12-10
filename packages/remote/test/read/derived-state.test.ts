@@ -26,7 +26,7 @@ import { HarmonyRemote, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
 const ONE = 0xc121;
 const HARDWARE = process.env['HARMONY_HARDWARE_TESTS'] === '1';
 
-/** The display light state, in the One's data memory. `docs/findings.md` section 103. */
+/** The display light state, in the One's data memory. `archive/findings.md` section 103. */
 const BAND = 0x110;
 const SAVED_STATE = 0x112;
 const CACHED_LEVEL = 0x113;

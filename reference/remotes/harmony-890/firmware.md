@@ -10,6 +10,6 @@ code.[^s115] What that leaves open is in [the architecture's firmware page](../.
 
 * Which version a unit runs.[^unchecked]
 
-[^s115]: Measured in configurations. [Section 115](../../../docs/findings.md#s115)
+[^s115]: Measured in configurations. [Section 115](../../../archive/findings.md#s115)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.

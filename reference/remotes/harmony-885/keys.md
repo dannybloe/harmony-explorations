@@ -347,16 +347,16 @@ remote as read is not checked.[^unchecked]
 * The Harmony 785's keys and where it keeps the key held.[^unchecked]
 * The 880 Pro's Glow key's code, and the 880 Pro's keys on a second unit.[^unchecked]
 
-[^s144]: Read in the firmware. [Section 144](../../../docs/findings.md#s144)
-[^s144b]: Measured in configurations. [Section 144](../../../docs/findings.md#s144)
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
-[^s128]: Measured in configurations. [Section 128](../../../docs/findings.md#s128)
+[^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)
+[^s144b]: Measured in configurations. [Section 144](../../../archive/findings.md#s144)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
+[^s128]: Measured in configurations. [Section 128](../../../archive/findings.md#s128)
 [^unchecked]: Not checked.
 [^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
 [^t-885-keys]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
 [^t-885-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
-[^s17]: Measured in configurations. [Section 17](../../../docs/findings.md#s17)
+[^s17]: Measured in configurations. [Section 17](../../../archive/findings.md#s17)
 [^t-printing-880]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-880-keys-c]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_880_keys.py)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)

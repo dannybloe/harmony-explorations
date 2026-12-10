@@ -10,7 +10,7 @@ the record of what was expected and how it scored.
 
 Eight of the nine identity predictions held exactly. The one that failed was not in the list at all, and
 it is the one that blocked the configuration read: the address a `READ_FLASH` must name. Full argument in
-[findings.md](../findings.md#s76) section 76.
+[findings.md](../../archive/findings.md#s76) section 76.
 
 ## The identity, predicted field by field
 

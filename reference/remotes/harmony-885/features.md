@@ -55,10 +55,10 @@ configuration for this model from here.
 
 * Anything a person sets up on a unit: activities, sequences, favourite channels.[^unchecked]
 
-[^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
-[^s136b]: Measured in configurations. [Section 136](../../../docs/findings.md#s136)
-[^s42]: Stated by Logitech, in the manual. [Section 42](../../../docs/findings.md#s42)
-[^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^s131]: Stated by Logitech, by their service. [Section 131](../../../archive/findings.md#s131)
+[^s136b]: Measured in configurations. [Section 136](../../../archive/findings.md#s136)
+[^s42]: Stated by Logitech, in the manual. [Section 42](../../../archive/findings.md#s42)
+[^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
 [^unchecked]: Not checked.
 [^t-885-number-sender]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_number_sender.py)
 [^t-885-number-sender-corpus]: Measured in configurations. [The test](../../../tests/harmony_880_885/test_harmony_885_number_sender.py)

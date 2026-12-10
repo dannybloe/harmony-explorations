@@ -62,6 +62,8 @@ given a new configuration; its firmware is never changed.
   configuration can be accepted by a remote and still harm it, and is read before changing configuration bytes.
 - `../lab`: private material that is never published, with a short file of its own.
 - `docs/plans/020-simplify.md`: where the change to this way of working stands.
+- `archive/`: what was written down before, for looking things up. It is never an instruction and never up
+  to date; nothing is added to it.
 - Skills: one per bench remote, loaded before work on it; `recovering-a-remote` before anything that could leave a
   remote unable to start.
 

@@ -41,5 +41,5 @@ through the hub, [behaviour.md](behaviour.md).
 * Which paths open on an Elite beyond the identity file and the request channel[^unchecked].
 
 [^r-elite-sysinfo]: Measured on a unit. Its USB descriptor, and its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
-[^d36]: Chosen by this project. [Decision 36](../../../docs/decisions.md#d36)
+[^d36]: Chosen by this project. [Decision 36](../../../archive/decisions.md#d36)
 [^unchecked]: Not checked.

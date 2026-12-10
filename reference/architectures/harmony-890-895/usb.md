@@ -54,11 +54,11 @@ damaged stream ends 27 bytes past a multiple of 54.[^s122]
 * Anything on a cable here: the descriptors, the services, the datagram format.[^unchecked]
 * Whether a read through Logitech's own client damages a configuration the same way.[^unchecked]
 
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
-[^s113]: Measured in configurations. [Section 113](../../../docs/findings.md#s113)
-[^s182]: Measured in configurations. [Section 182](../../../docs/findings.md#s182)
-[^s122]: Measured in configurations. [Section 122](../../../docs/findings.md#s122)
-[^s115]: Measured in configurations. [Section 115](../../../docs/findings.md#s115)
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
+[^s113]: Measured in configurations. [Section 113](../../../archive/findings.md#s113)
+[^s182]: Measured in configurations. [Section 182](../../../archive/findings.md#s182)
+[^s122]: Measured in configurations. [Section 122](../../../archive/findings.md#s122)
+[^s115]: Measured in configurations. [Section 115](../../../archive/findings.md#s115)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
 [^unchecked]: Not checked.

@@ -31,6 +31,6 @@ How a configuration draws a page is [screens](../../config-format/screens.md).
 
 * The panel's size and backlight, and how many cells a full screen page has on this model.[^unchecked]
 
-[^s129]: Measured in configurations. [Section 129](../../../docs/findings.md#s129)
+[^s129]: Measured in configurations. [Section 129](../../../archive/findings.md#s129)
 [^t-printing-785]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^unchecked]: Not checked.

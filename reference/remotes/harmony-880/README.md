@@ -54,7 +54,7 @@ the configuration read off it.[^t-harmony-880] The two application images differ
 
 [^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s129]: Measured in configurations. [Section 129](../../../docs/findings.md#s129)
-[^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
+[^s129]: Measured in configurations. [Section 129](../../../archive/findings.md#s129)
+[^s131]: Stated by Logitech, by their service. [Section 131](../../../archive/findings.md#s131)

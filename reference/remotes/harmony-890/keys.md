@@ -103,6 +103,6 @@ fourth event type beside press, release and repeat, which is not read.[^s177]
 * The Harmony 890's and 895's own faces, which are not drawn.[^unchecked]
 * Whether a Harmony 890's key table is the 895's: the table was compared on the 895.[^unchecked]
 
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
 [^unchecked]: Not checked.
 [^t-printing-890pro]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)

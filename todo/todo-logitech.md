@@ -15,10 +15,10 @@ it was compiled for, the family present or the setting seen to change something.
 **Every compile writes to the test account**: devices added, a compile requested, devices removed. That needs a
 go-ahead and is paced rather than fired in bulk; the `myharmony-service` skill holds the accounts and the rails. A
 compiled file is Logitech's output and stays in the lab; only names and numbers about it come into this repository.
-The two old tracks, with their ticked items, are `todo/done/todo-secure-logitech.md` and `todo/done/todo-process-logitech.md`;
+The two old tracks, with their ticked items, are `archive/todo/todo-secure-logitech.md` and `archive/todo/todo-process-logitech.md`;
 the numbers here are theirs with a G or a P in front.
 
-**How big the gap is now is `docs/status.md`, "What the catalogue composer writes"**, the census of the whole archive
+**How big the gap is now is `archive/status.md`, "What the catalogue composer writes"**, the census of the whole archive
 with the date it was taken; this file does not quote it, since the archive and the composer both move and a figure here
 goes stale with nothing to catch it. At the start of the gathering 631<!--then--> families wrote nothing; on 7 December
 2026 it was 45, and the commands still refused were mostly the two groups G2.6 names.
@@ -37,7 +37,7 @@ goes stale with nothing to catch it. At the start of the gathering 631<!--then--
   - Why pausing costs little (a note, nothing to do): of the 641<!--then--> families, 482<!--then--> lack only the number of times a press repeats the code; the count is the device's own, `timing.pressMinRepeats`, findings section 348, and the composer uses it (P2.2), so the harvest is not needed for those families' infrared to work; three as a default would have been wrong on 299<!--then--> records of our own compiles
   - [ ] G2.2.3 Resume only much slower, on a serial whose loss costs nothing (a Harmony One or 525 that may come from a friend), adding devices once and leaving them on, and stopping for good at the first refusal; that serial exists since 11 October 2026, the friend's Harmony One, now the project owner's and linked to the first test account (decision 21)
 - [ ] G2.4 The families that write except for a few odd codes: compile a device holding those codes, and check the codes are in it
-- [ ] G2.6 The commands the composer still refuses for want of a compile, P2.2.2 (a device mixing two counts), P2.2.4 (a count of 0) and P2.4 (the odd codes), counted in `docs/status.md`: a few devices holding them, compiled on the test account under 2.2.3's rules; parked on 10 October 2026, the Harmony 650 track goes first
+- [ ] G2.6 The commands the composer still refuses for want of a compile, P2.2.2 (a device mixing two counts), P2.2.4 (a count of 0) and P2.4 (the odd codes), counted in `archive/status.md`: a few devices holding them, compiled on the test account under 2.2.3's rules; parked on 10 October 2026, the Harmony 650 track goes first
 
 ### G3. How the compiler handles every feature, on every supported model
 
@@ -62,7 +62,7 @@ goes stale with nothing to catch it. At the start of the gathering 631<!--then--
 ### G5. What lands in this repository
 
 - [x] G5.1 How the service is used: which calls, in which order, to put devices on an account, compile and fetch the file, in `reference/logitech/data-model/`: `reference/logitech/data-model/calls.md`, fifteen calls in order with what each refuses and fills in, read off our client and MyHarmony's
-- [x] G5.2 An index of the harvest: per family and per feature, which lab compile holds the answer and for which model, names and numbers only, so nothing gathered is findable only in the lab: `docs/test-notes/harvest.md`, every compile of a setup of ours by family and by feature with its control; what was not settled is listed there
+- [x] G5.2 An index of the harvest: per family and per feature, which lab compile holds the answer and for which model, names and numbers only, so nothing gathered is findable only in the lab: `archive/test-notes/harvest.md`, every compile of a setup of ours by family and by feature with its control; what was not settled is listed there
 
 ### G6. Two more that only the service can answer
 
@@ -74,8 +74,8 @@ goes stale with nothing to catch it. At the start of the gathering 631<!--then--
 ### P2. The infrared families the composer refuses
 
 - [ ] P2.2 The families that lacked only the press repeat count, 482<!--then--> of them with about 339000<!--then--> commands at the start: take it from the device, `timing.pressMinRepeats` in the archive, where the family states none; `driving.ts` reads it and the composer uses it (`cataloguePressRepeats`), scored against the Logitech compiles in the lab, `pressrepeats.test.ts`; left are P2.2.2 and P2.2.4 and naming the families it gets wrong, `Kreatel IP 22 Bit`'s intro section and the two Memorex families first; the archive's README names it as the count (commits ca0349b and fdbaffa)
-  - [ ] P2.2.2 A device whose code set holds a family stating a count other than its own; two devices were written at their main family's count, an unconfirmed reading, so these are refused, counted in `docs/status.md`; the compiles that would settle it are G2.6
-  - [ ] P2.2.4 A device stating a count of 0, which no compile in the lab shows, counted in `docs/status.md`; the compile is G2.6
+  - [ ] P2.2.2 A device whose code set holds a family stating a count other than its own; two devices were written at their main family's count, an unconfirmed reading, so these are refused, counted in `archive/status.md`; the compiles that would settle it are G2.6
+  - [ ] P2.2.4 A device stating a count of 0, which no compile in the lab shows, counted in `archive/status.md`; the compile is G2.6
 - [ ] P2.4 The families that compose except for a few odd codes; Logitech's own version of those codes is G2.4
 
 ### P3. The inputs the composer refuses

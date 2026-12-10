@@ -15,5 +15,5 @@ files, and a kind of note that recurs gets a file of its own.
 * Nothing in this file is a claim about a remote beyond the cited sources.[^unchecked]
 
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
 [^unchecked]: Not checked.

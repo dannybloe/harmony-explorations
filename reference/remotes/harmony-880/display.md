@@ -29,6 +29,6 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 * The panel's size, its colour depth as the panel shows it, its backlight, and anything a unit's screen
   showed.[^unchecked]
 
-[^s129]: Measured in configurations. [Section 129](../../../docs/findings.md#s129)
+[^s129]: Measured in configurations. [Section 129](../../../archive/findings.md#s129)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^unchecked]: Not checked.

@@ -28,7 +28,7 @@ import { encodeVersionBlock } from '@freeharmony-sdk/usb/internal';
  * Every config in the corpus whose wrapper states a version, with the remote it was built for.
  *
  * The blocks come from what each unit reports: for the three bench remotes that is `concordance -i`
- * plus this project's own `GET_VERSION`, both recorded in `docs/findings.md`'s source list, and the
+ * plus this project's own `GET_VERSION`, both recorded in `archive/findings.md`'s source list, and the
  * Harmony 525's whole reply is in `reference/remotes/harmony-525/usb.md` verbatim. The Harmony 700's
  * block is assembled from what its configs' own wrappers state, which makes those rows a check that the
  * reader and the comparison agree rather than an independent measurement. They are labelled so, because a
@@ -162,7 +162,7 @@ test('the wrong remote is refused for every config in the corpus', lab.skipUnles
 
 /**
  * The Harmony 885: a configuration file against the version block a unit reported, row D10 of
- * `docs/plans/012-the-legacy-remotes.md`.
+ * `archive/plans/012-the-legacy-remotes.md`.
  *
  * **What was measured.** Both bench 885s answer `GET_VERSION` with `44 21 49 01 80 11 08`: firmware 4.4,
  * hardware 2.1, flash fields 3 and 2 `01:49`, architecture 8, software type 0, skin 17, field 6 `0x08`.
@@ -199,7 +199,7 @@ test('the wrong remote is refused for every config in the corpus', lab.skipUnles
  * trap on the Harmony One and the 600, 650 and 700, where field 6 is `0x0C` on both, cannot show on
  * this platform and nothing here would have caught a reader taking `PROTOCOL` from field 6.
  *
- * **Sources checked before the work.** `reference/config-format/ezhex.md`, `docs/findings.md` sections
+ * **Sources checked before the work.** `reference/config-format/ezhex.md`, `archive/findings.md` sections
  * 87 and 225, the platform's reference pages, and Logitech's classic client, whose
  * `VersionHelper.matchVersionTag` compares `BOARD`, `FLASH`, `SOFTWARETYPE`, `PROTOCOL`, `ARCHITECTURE`
  * and `SKIN` and is what its update operation runs on `INTENDEDVERSION`, so by its reading it would

@@ -27,8 +27,8 @@ place and moves nothing.
 
 * Nothing in this file is a claim about a remote beyond the cited sources.[^unchecked]
 
-[^s7]: Stated by Logitech. [Section 7](../../../docs/findings.md#s7)
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
+[^s7]: Stated by Logitech. [Section 7](../../../archive/findings.md#s7)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s131]: Stated by Logitech, by their service. [Section 131](../../../archive/findings.md#s131)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.

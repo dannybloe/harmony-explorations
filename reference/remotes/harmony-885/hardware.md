@@ -14,7 +14,7 @@ The processor and the flash are the platform's and are stated once in
 
 * The batteries or cells, the charger, the transmitters and their number, the processor and flash parts.[^unchecked]
 
-[^s144]: Read in the firmware. [Section 144](../../../docs/findings.md#s144)
-[^s177]: Measured in configurations. [Section 177](../../../docs/findings.md#s177)
-[^s42]: Stated by Logitech, in the manual. [Section 42](../../../docs/findings.md#s42)
+[^s144]: Read in the firmware. [Section 144](../../../archive/findings.md#s144)
+[^s177]: Measured in configurations. [Section 177](../../../archive/findings.md#s177)
+[^s42]: Stated by Logitech, in the manual. [Section 42](../../../archive/findings.md#s42)
 [^unchecked]: Not checked.

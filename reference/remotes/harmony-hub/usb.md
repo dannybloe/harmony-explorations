@@ -52,5 +52,5 @@ No write path of this library names a hub[^d36]; reaching one over the network i
 [^r-hub-sysinfo]: Measured on a unit. Its USB descriptor, and its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^r-hub-usb-names]: Read in the firmware. The hubs' production image 4.15.600, its native USB program, a big endian MIPS executable of 363640 bytes put back together from the image's blocks: the name table at address `0x462610`, 59 entries of 56 bytes in the Touch's layout, each name's open, generate, write and close slots.
 [^r-hub-hlapi]: Read in the firmware. The same name table of the same program in the hubs' production image 4.15.600, at address `0x462610`.
-[^d36]: Chosen by this project. [Decision 36](../../../docs/decisions.md#d36)
+[^d36]: Chosen by this project. [Decision 36](../../../archive/decisions.md#d36)
 [^unchecked]: Not checked.

@@ -13,7 +13,7 @@ of the bench Harmony 600, so the two remotes now carry the same equipment.
 * five favourite channels on the set top box, numbered 1, 2, 3, 4 and 666
 
 The point of writing this down is the one section 194 and section 125 both make: a reader that is
-run first and interpreted afterwards agrees with itself. These are scored in `docs/findings.md` after
+run first and interpreted afterwards agrees with itself. These are scored in `archive/findings.md` after
 the read, wrong ones included.
 
 ## The predictions
@@ -61,7 +61,7 @@ a slot is unread or simply unused, and this is the file that can.
 
 ## Scored
 
-Scored in `docs/findings.md` section 262 and repeated here so the document carries its own verdict.
+Scored in `archive/findings.md` section 262 and repeated here so the document carries its own verdict.
 Five right or partly right, three wrong.
 
 | | outcome |
@@ -112,7 +112,7 @@ that device did not move.
 
 ### Scored
 
-Six of the seven yes, in `docs/findings.md` section 263. Q4 was the open one and it is answered: the
+Six of the seven yes, in `archive/findings.md` section 263. Q4 was the open one and it is answered: the
 Playstation owned group 2, so the devices that carry codes own groups 2, 1 and 0 in the order the
 archive names them, which is the **reverse** of the order section 261 proposed as a candidate. That
 candidate is refuted rather than confirmed, which is the more useful outcome: it was fitted to a

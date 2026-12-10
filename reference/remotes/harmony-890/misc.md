@@ -14,5 +14,5 @@ the other files, and a kind of note that recurs gets a file of its own.
 * Nothing in this file is a claim about a remote beyond the cited sources.[^unchecked]
 
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s182]: Measured in configurations. [Section 182](../../../docs/findings.md#s182)
+[^s182]: Measured in configurations. [Section 182](../../../archive/findings.md#s182)
 [^unchecked]: Not checked.

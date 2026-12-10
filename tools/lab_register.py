@@ -3,7 +3,7 @@
 
 A session that derives something the lab has already written down wastes the work, and a paragraph
 telling the next session to remember does not stop it. Making the check cheap does: one command,
-answered from `docs/lab-register.md`, so the check costs a line rather than a grep-and-read of a 58
+answered from `archive/lab-register.md`, so the check costs a line rather than a grep-and-read of a 58
 row table.
 
 **Run it on the directory you are about to open, not on the topic you are working on.** A dig opens
@@ -82,7 +82,7 @@ def covering(query, entries):
     return hits
 
 
-#: The want list in `docs/lab-excavation.md`, in its own order. Held here so the progress report can
+#: The want list in `archive/lab-excavation.md`, in its own order. Held here so the progress report can
 #: name a tag with **no** rows at all, which a scan of the register cannot do: an untagged want is
 #: indistinguishable from a want nobody has found anything for, and the two need different action.
 WANT_LIST = ('compiler', 'ir-db', 'ir-learn', 'scan-codes', 'models', 'intermediate', 'write-path',

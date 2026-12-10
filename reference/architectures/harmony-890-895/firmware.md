@@ -31,10 +31,10 @@ can be said about the platform, and this page lists what it leaves open.
   40.[^unchecked]
 * Safe mode, the bootloader and recovery.[^unchecked]
 
-[^s115]: Measured in configurations. [Section 115](../../../docs/findings.md#s115)
-[^s122]: Measured in configurations. [Section 122](../../../docs/findings.md#s122)
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
+[^s115]: Measured in configurations. [Section 115](../../../archive/findings.md#s115)
+[^s122]: Measured in configurations. [Section 122](../../../archive/findings.md#s122)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
 [^unchecked]: Not checked.
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s183]: Measured in configurations. [Section 183](../../../docs/findings.md#s183)
-[^s113]: Measured in configurations. [Section 113](../../../docs/findings.md#s113)
+[^s183]: Measured in configurations. [Section 183](../../../archive/findings.md#s183)
+[^s113]: Measured in configurations. [Section 113](../../../archive/findings.md#s113)

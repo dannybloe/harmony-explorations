@@ -151,7 +151,7 @@ Two architecture 14 configs of the **same Harmony 700**, posted publicly by
 982340 and 982398 bytes, skin 66, `UserId` 0, no session data. These are the only config
 samples from the same model as the arch 14 firmware image analysed here, and the only
 **controlled pair** in the corpus: one remote, one installation, one change between the two.
-That is what `docs/findings.md` section 16 rests on, and it is worth more than a fifth
+That is what `archive/findings.md` section 16 rests on, and it is worth more than a fifth
 architecture would be.
 
 `harmony700-2.EZHex` is the older of the two. Their owner posted a written account of what
@@ -161,7 +161,7 @@ differs alongside them, which is what makes the pair a controlled sample rather 
 Two architecture 14 configs of **two other Harmony 650s**, posted publicly by their owners as
 harmony-decompiler [issue 36](https://github.com/trelowney/harmony-decompiler/issues/36) and
 [issue 8](https://github.com/trelowney/harmony-decompiler/issues/8), downloaded on 7 October 2026. Skin
-72, two and four activities. Used for the activity key calibration of `docs/findings.md` section 323 and
+72, two and four activities. Used for the activity key calibration of `archive/findings.md` section 323 and
 kept out of the corpus, as the bench 650's own configuration is:
 
 | File | SHA-256 |
@@ -182,7 +182,7 @@ for anything about the 700 itself and as a second arch 14 sample.
 
 Eleven configs and two firmware images, posted as issues 18 to 28 and discussion 17 of
 harmony-decompiler. The **first arch 8 firmware and the first arch 10 configs** anywhere in this
-project. `docs/findings.md` sections 113, 114 and 115.
+project. `archive/findings.md` sections 113, 114 and 115.
 
 The firmware was dumped with `concordance -b -f`, which returns the complete firmware region on arch
 8 and nothing usable on arch 12 or arch 14; `docs/concordance-notes.md` has why. Two images of
@@ -393,7 +393,7 @@ python3 -c "import sys; sys.path.insert(0, 'src'); from harmony import ezfile, g
 
 ### The hub generation packages, catalogued and not dug into
 
-A **catalogue entry**, per `docs/lab-excavation.md`: the hub family is that plan's stated exclusion,
+A **catalogue entry**, per `archive/lab-excavation.md`: the hub family is that plan's stated exclusion,
 so this records what the packages are and stops rather than pretending the question is open work. No
 test, because nothing here is a claim this project depends on.
 

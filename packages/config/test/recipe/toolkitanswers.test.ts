@@ -706,7 +706,7 @@ test('the control: the pattern for what is no sentence for a person finds each t
     'recipe.setLook is in the contract and not built yet, requirement R42',
     'run it again with --when-differs write',
     'see packages/config/src/recipe/toolkit.ts',
-    'read docs/decisions.md',
+    'read archive/decisions.md',
     'G:Toshiba 32 Bit:(0x20DF40BF)(Repeat)():3 has nothing to repeat',
     'the code has no held block here',
     'the first block would be 61037636 bytes',

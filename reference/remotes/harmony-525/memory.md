@@ -32,15 +32,15 @@ first, and what its configurations hold.
   read on the other architectures and not on this one.[^s276]
 * What the remote keeps in data memory while it runs: no read reaches it.[^unchecked]
 
-[^s76]: Measured on a unit. [Section 76](../../../docs/findings.md#s76)
-[^s269]: Measured on a unit. [Section 269](../../../docs/findings.md#s269)
-[^s267]: Read in the firmware. [Section 267](../../../docs/findings.md#s267)
-[^s137]: Measured on a unit. [Section 137](../../../docs/findings.md#s137)
-[^s90]: Read in the firmware. [Section 90](../../../docs/findings.md#s90)
-[^s82]: Read in the firmware. [Section 82](../../../docs/findings.md#s82)
-[^s89c]: Measured in configurations. [Section 89](../../../docs/findings.md#s89)
-[^s284]: Read in the firmware. [Section 284](../../../docs/findings.md#s284)
-[^s274]: Read in the firmware. [Section 274](../../../docs/findings.md#s274)
-[^s270]: Measured on a unit. [Section 270](../../../docs/findings.md#s270)
-[^s276]: Read in the firmware. [Section 276](../../../docs/findings.md#s276)
+[^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
+[^s269]: Measured on a unit. [Section 269](../../../archive/findings.md#s269)
+[^s267]: Read in the firmware. [Section 267](../../../archive/findings.md#s267)
+[^s137]: Measured on a unit. [Section 137](../../../archive/findings.md#s137)
+[^s90]: Read in the firmware. [Section 90](../../../archive/findings.md#s90)
+[^s82]: Read in the firmware. [Section 82](../../../archive/findings.md#s82)
+[^s89c]: Measured in configurations. [Section 89](../../../archive/findings.md#s89)
+[^s284]: Read in the firmware. [Section 284](../../../archive/findings.md#s284)
+[^s274]: Read in the firmware. [Section 274](../../../archive/findings.md#s274)
+[^s270]: Measured on a unit. [Section 270](../../../archive/findings.md#s270)
+[^s276]: Read in the firmware. [Section 276](../../../archive/findings.md#s276)
 [^unchecked]: Not checked.

@@ -2,7 +2,7 @@
 
 These nine files test one off set builders: the code in `../experiments/` and `../bin/touch-*-set.ts` that built the
 sets of documents for single bench experiments on a Harmony Touch. Each file was the check of one experiment, whose run
-is recorded in `docs/test-notes/harmony-touch.md`:
+is recorded in `archive/test-notes/harmony-touch.md`:
 
 | file | the experiment it checked |
 |---|---|

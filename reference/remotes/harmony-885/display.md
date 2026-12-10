@@ -43,9 +43,9 @@ outside every activity, each listing every device, and a page's cells, labels, s
 
 * The panel's size, its colour depth as the panel shows it, and its backlight.[^unchecked]
 
-[^s129]: Measured in configurations. [Section 129](../../../docs/findings.md#s129)
-[^s179]: Measured in configurations. [Section 179](../../../docs/findings.md#s179)
-[^s180]: Measured in configurations. [Section 180](../../../docs/findings.md#s180)
+[^s129]: Measured in configurations. [Section 129](../../../archive/findings.md#s129)
+[^s179]: Measured in configurations. [Section 179](../../../archive/findings.md#s179)
+[^s180]: Measured in configurations. [Section 180](../../../archive/findings.md#s180)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
 [^t-885-screens]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_screens.py)

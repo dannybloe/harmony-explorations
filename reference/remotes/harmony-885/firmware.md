@@ -26,8 +26,8 @@ read off it and compared with the image, which also showed the image's own strin
 
 * Which bootloader version a unit runs; only the application was read off one.[^unchecked]
 
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
-[^s116]: Read in the firmware. [Section 116](../../../docs/findings.md#s116)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
+[^s116]: Read in the firmware. [Section 116](../../../archive/findings.md#s116)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)

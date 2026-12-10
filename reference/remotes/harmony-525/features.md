@@ -93,16 +93,16 @@ capture's words mean what the 650's do, and a learn on a unit, are not checked.[
 * Learning, and any setting the remote keeps itself.[^unchecked]
 
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
-[^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
-[^s145]: Stated by Logitech, by their service. [Section 145](../../../docs/findings.md#s145)
+[^s136]: Stated by Logitech, by their service. [Section 136](../../../archive/findings.md#s136)
+[^s145]: Stated by Logitech, by their service. [Section 145](../../../archive/findings.md#s145)
 [^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^x-forum]: Stated by a third party. [The forum comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
-[^s34]: Read in the firmware. [Section 34](../../../docs/findings.md#s34)
-[^s135]: Stated by Logitech, by their service. [Section 135](../../../docs/findings.md#s135)
-[^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
-[^s135b]: Stated by Logitech, in their client. [Section 135](../../../docs/findings.md#s135)
+[^s34]: Read in the firmware. [Section 34](../../../archive/findings.md#s34)
+[^s135]: Stated by Logitech, by their service. [Section 135](../../../archive/findings.md#s135)
+[^s292]: Stated by Logitech, by their service. [Section 292](../../../archive/findings.md#s292)
+[^s135b]: Stated by Logitech, in their client. [Section 135](../../../archive/findings.md#s135)
 [^unchecked]: Not checked.
-[^s235]: Measured in configurations. [Section 235](../../../docs/findings.md#s235)
-[^s254]: Read in the firmware. [Section 254](../../../docs/findings.md#s254)
-[^s123]: Read in the firmware. [Section 123](../../../docs/findings.md#s123)
+[^s235]: Measured in configurations. [Section 235](../../../archive/findings.md#s235)
+[^s254]: Read in the firmware. [Section 254](../../../archive/findings.md#s254)
+[^s123]: Read in the firmware. [Section 123](../../../archive/findings.md#s123)
 [^r-arch9-learn]: Read in the firmware. The Harmony 525's application 3.0: `0x70` at `0x02F56`, the report's `0x90` and sequence at `0x061C0`, the stop's answer at `0x033F6`.

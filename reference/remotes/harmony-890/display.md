@@ -31,7 +31,7 @@ screen opcode's operand is wider than elsewhere, [the architecture's memory page
 
 * The panel's size and backlight.[^unchecked]
 
-[^s179]: Measured in configurations. [Section 179](../../../docs/findings.md#s179)
-[^s180]: Measured in configurations. [Section 180](../../../docs/findings.md#s180)
+[^s179]: Measured in configurations. [Section 179](../../../archive/findings.md#s179)
+[^s180]: Measured in configurations. [Section 180](../../../archive/findings.md#s180)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.

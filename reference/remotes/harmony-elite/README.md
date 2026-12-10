@@ -74,7 +74,7 @@ checked[^unchecked].
   skins 99 and 112 only[^s196][^unchecked].
 
 [^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
-[^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)
+[^s196]: Stated by Logitech, by their service. [Section 196](../../../archive/findings.md#s196)
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^r-elite-sysinfo]: Measured on a unit. Its USB descriptor, and its identity file `/sys/sysinfo`, read over the cable with one open, one read and one close of the file protocol.
 [^r-elite-reads]: Measured on a unit. The two reads its request channel carries for this model, the provisioning information and the tags of its stored configuration, each answered.

@@ -59,15 +59,15 @@ both memories is [the architecture's memory.md](../../architectures/harmony-5xx/
 * What the motion sensor is.[^unchecked]
 * Learning on a 525.[^unchecked]
 
-[^s119]: Read in the firmware. [Section 119](../../../docs/findings.md#s119)
+[^s119]: Read in the firmware. [Section 119](../../../archive/findings.md#s119)
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
 [^unchecked]: Not checked.
-[^s80]: Read in the firmware. [Section 80](../../../docs/findings.md#s80)
-[^s76]: Measured on a unit. [Section 76](../../../docs/findings.md#s76)
-[^s268]: Measured on a unit. [Section 268](../../../docs/findings.md#s268)
+[^s80]: Read in the firmware. [Section 80](../../../archive/findings.md#s80)
+[^s76]: Measured on a unit. [Section 76](../../../archive/findings.md#s76)
+[^s268]: Measured on a unit. [Section 268](../../../archive/findings.md#s268)
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
-[^s267]: Read in the firmware. [Section 267](../../../docs/findings.md#s267)
-[^s269]: Measured on a unit. [Section 269](../../../docs/findings.md#s269)
-[^s90]: Read in the firmware. [Section 90](../../../docs/findings.md#s90)
-[^s123]: Read in the firmware. [Section 123](../../../docs/findings.md#s123)
-[^s89b]: Measured on a unit. [Section 89](../../../docs/findings.md#s89)
+[^s267]: Read in the firmware. [Section 267](../../../archive/findings.md#s267)
+[^s269]: Measured on a unit. [Section 269](../../../archive/findings.md#s269)
+[^s90]: Read in the firmware. [Section 90](../../../archive/findings.md#s90)
+[^s123]: Read in the firmware. [Section 123](../../../archive/findings.md#s123)
+[^s89b]: Measured on a unit. [Section 89](../../../archive/findings.md#s89)

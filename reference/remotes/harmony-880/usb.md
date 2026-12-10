@@ -45,5 +45,5 @@ files are against an 885's block.[^t-version-880]
 [^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
 [^t-version-880]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
-[^s113]: Read in the firmware. [Section 113](../../../docs/findings.md#s113)
+[^s113]: Read in the firmware. [Section 113](../../../archive/findings.md#s113)
 [^unchecked]: Not checked.

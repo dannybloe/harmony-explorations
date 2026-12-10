@@ -260,10 +260,10 @@ MyHarmony holds no learn template for these models[^unchecked].
 * Whether the USB controller drops a report that arrives while a packet is programmed with interrupts off,
   and what the restart's write to it does.[^unchecked]
 
-[^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
-[^s113]: Read in the firmware. [Section 113](../../../docs/findings.md#s113)
-[^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)
-[^s116]: Read in the firmware. [Section 116](../../../docs/findings.md#s116)
+[^s207]: Stated by Logitech, in their client. [Section 207](../../../archive/findings.md#s207)
+[^s113]: Read in the firmware. [Section 113](../../../archive/findings.md#s113)
+[^s114]: Read in the firmware. [Section 114](../../../archive/findings.md#s114)
+[^s116]: Read in the firmware. [Section 116](../../../archive/findings.md#s116)
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
 [^t-arch8-read]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)

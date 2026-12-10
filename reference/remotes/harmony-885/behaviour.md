@@ -55,7 +55,7 @@ bootloader's own key scan restarts on the same three.[^t-885-end][^t-885-boot][^
 * Everything a unit would show: the screens on start, on the cable and with low batteries, the help, the
   timers; and what the built in configuration offers after its message.[^unchecked]
 
-[^s151]: Stated by Logitech, in the manual. [Section 151](../../../docs/findings.md#s151)
+[^s151]: Stated by Logitech, in the manual. [Section 151](../../../archive/findings.md#s151)
 [^unchecked]: Not checked.
 [^t-885-start]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^t-885-end]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_write_end.py)
