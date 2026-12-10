@@ -13,9 +13,8 @@ copies of a fact are two copies until one of them moves.
 
 In this order, every time, including in an agent:
 
-1. `reference/remotes/harmony-650/README.md`: the key numbers and the map of its nine topic files; the
-   unit on the bench is in `docs/test-notes/harmony-650.md`. Then open the topic file the task
-   touches: `keys.md`, `display.md`, `features.md`, `behaviour.md`, `memory.md`, `firmware.md`, `usb.md`, `hardware.md`, `misc.md`.
+1. `reference/remotes/harmony-650/README.md`: the key numbers and the map of its nine topic files. Then
+   open the topic file the task touches: `keys.md`, `display.md`, `features.md`, `behaviour.md`, `memory.md`, `firmware.md`, `usb.md`, `hardware.md`, `misc.md`.
 2. `reference/architectures/harmony-600-650-700/README.md`: what the 650 shares with the 600 and 700,
    architecture 14, including its memory layout. In conversation say "the Harmony 650", never the bare
    architecture number.
@@ -81,7 +80,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-What the unit holds now is at the end of `docs/test-notes/harmony-650.md`.
+What the unit holds now: the lab's `adopted/h650.json` is the copy of what was last written through it, and a
+read of the remote is what says what it holds.
 
 **A delay the remote saved may override the configuration's.** `read-settings.ts` reads the store and
 `write-settings.ts --unit h650 --table 'power on' --key <key>` clears a slot, read only without `--commit`; `--commit`
@@ -139,7 +139,7 @@ prove it wrong.
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-650/` and `reference/architectures/harmony-600-650-700/` |
-| the bench unit: its reads, writes, account and bench runs | `docs/test-notes/harmony-650.md`, with the account in `docs/test-notes/accounts.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-650.md` |
 | the drawing | `packages/silhouettes/src/models/h650.ts`, rendered into `reference/silhouettes/h650.svg` |
 | the unit record | the lab's `units/h650.txt`, never copied into this repository |
 | region reads and compiles | the lab's `reads/`, named in `packages/lab` and `tests/lab.py` with the prefix `h650_` |

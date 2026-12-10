@@ -23,8 +23,6 @@ In this order, every time, including in an agent:
    architecture's `memory.md`, which holds the 0.2 build's data memory.
 4. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person: activities,
    device mode, Help, the device list.
-5. `docs/test-notes/harmony-600.md` when the task touches the bench unit: its backups, its writes, its
-   saved delays and its runs.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
 and land the answer in the reference afterwards.
@@ -99,7 +97,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-What the unit holds now is at the end of `docs/test-notes/harmony-600.md`. **The unit reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
+What the unit holds now: the lab's `adopted/h600.json` is the copy of what was last written through it, and a
+read of the remote is what says what it holds. **The unit reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first. The 650 skill's notes on idle disconnects and out of sequence reads apply
@@ -121,11 +120,12 @@ they apply unchanged. The 600's runs are in `packages/bench/irtests/done/`, thos
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-600/` and `reference/architectures/harmony-600-650-700/` |
-| the measured map | `reference/remotes/harmony-600/memory.md`, and what is the bench unit's own in `docs/test-notes/harmony-600.md` |
+| the measured map | `reference/remotes/harmony-600/memory.md` |
 | the firmware image to read | `600-0.2-code-base0x9000-COMPLETE.bin` in the lab's `firmware/derived/` |
 | the unit record | the lab's `units/h600.txt`, never copied into this repository |
 | region reads and compiles | the lab's `reads/`, named in `packages/lab` and `tests/lab.py` with the prefix `h600_` |
-| the button map's calibration | `docs/test-notes/accounts.md`, the configuration `calibration_h600`; the scan codes are `packages/silhouettes/src/models/h600.ts` |
+| the button map's calibration | the lab's configuration `calibration_h600`, compiled through the calibration account; the scan codes are `packages/silhouettes/src/models/h600.ts` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-600.md` |
 
 ## Related
 

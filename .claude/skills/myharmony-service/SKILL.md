@@ -15,8 +15,8 @@ withdrawn without notice, which is one of the two reasons the hardware rails nev
 
 **This skill is the instrument and its rules.** What the services are and what they answered is in
 those two pages and in [the data model](../../../reference/logitech/data-model/model.md); what our
-accounts hold and what happened on them is `docs/test-notes/accounts.md`. Read the page before
-re-measuring anything it states.
+accounts hold now is what `GetMyHousehold` answers for each. Read the page before re-measuring anything
+it states.
 
 ## MyHarmony is the reference client, not Harmony Desktop
 
@@ -27,12 +27,11 @@ and better, so a reading off the newer client describes the hub generation rathe
 this bench, [the clients](../../../reference/logitech/clients.md#harmony-desktop).
 
 **And it is decompiled to C# in the lab**, `work/myharmony/src/`, thirteen assemblies and 3414 `.cs`
-files: the first seven held 1999, five more followed, and the dashboard assembly
-`Web.MartiniWeb.Tasks.Dashboard.Main` came with section 351. Other assemblies in
+files, the dashboard assembly `Web.MartiniWeb.Tasks.Dashboard.Main` among them. Other assemblies in
 `xap/` are still compiled only; `ilspycmd` with `DOTNET_ROOT` set to Homebrew's dotnet decompiles one.
-Read that, not the compiled DLLs beside it: section 202 was a wrong reading published in four
-documents because a method name found by searching an assembly looked like a call site, and the source
-was there the whole time.
+Read that, not the compiled DLLs beside it: a wrong reading was once published in four documents
+because a method name found by searching an assembly looked like a call site, and the source was there
+the whole time.
 
 **Its sync picks a route per product from the product's declared capabilities**, compile for a
 Harmony One or 600 and provisioning for a Harmony Touch, which never compiles:
@@ -56,16 +55,15 @@ hardware. Reach for it for those and for the `susKey`, and for nothing else.
 ## Two clients now, and which one to use
 
 **For adding devices, compiling and removing devices, use the repository's client**:
-`packages/remote/src/myharmony.ts` and `packages/remote/bin/harvest.ts`, written for
-`todo/done/todo-secure-logitech.md` 1.1. The calls are the knowledge being secured, so they belong where this
-repository's checks can see them; the credentials still come from the lab's `credentials.env` (or
+`packages/remote/src/myharmony.ts` and `packages/remote/bin/harvest.ts`. The calls are the knowledge
+to secure while the service answers, so they belong where this repository's checks can see them; the credentials still come from the lab's `credentials.env` (or
 `MYHARMONY_EMAIL<n>` and `MYHARMONY_PASSWORD<n>` in the environment), and every reply and compiled file
 is filed in the lab, never here. Its writes sit behind **the same named doors** as the lab client's, so a
 go-ahead for one door means the same thing for both. **For those three steps the lab client is retired**;
 do not extend it for them.
 
 **For everything else, the lab client below is still the instrument**: the other doors (adding a
-remote, migrating, `UpdateMyData`), the evidence directories, and the reads the earlier sections cite.
+remote, migrating, `UpdateMyData`), the evidence directories, and the reads already filed through it.
 A further kind of write goes into the repository's client, not into a third one.
 
 ## The lab's client
@@ -126,8 +124,8 @@ what follows is what a script has to get right.
   rather than the request being wrong, and the two that answer are the control that says so.
   **`FunctionList` is the one worth knowing**: it is the layer that names a device's commands, which no
   configuration holds, [what a device's commands are called](../../../reference/logitech/service.md#what-a-devices-commands-are-called).
-  Test accounts' contents change, so a capture of it is evidence about a moment:
-  `tests/logitech/test_function_maps.py` reads dated copies and section 220 says why.
+  Test accounts' contents change, so a capture of it is evidence about a moment, and a test reads a
+  dated copy, never the account.
 * Some requests need a WCF contract marker, `__type: 'SomeRequest:#Namespace'`, or the formatter
   binds only the base class and reports a missing field that is plainly in the payload. Read the
   shape off a client's own call site rather than guessing, which is how `migrate.py` got its payload.
@@ -142,24 +140,25 @@ what follows is what a script has to get right.
 ## The two accounts
 
 **Read the two address keys in `credentials.env` before assuming which selector is which**, and check
-the `Email` field of each account's own `GetMyHousehold`: this section once named the wrong account as
-the real, read only one, and the map is `docs/test-notes/accounts.md`, which also says what each holds.
+the `Email` field of each account's own `GetMyHousehold`: a map written from memory once named the wrong
+account as the real, read only one. `GetMyHousehold` is also what says what each account holds now.
 **Neither account is read only.** The standing rule is per operation and not per account: reads freely
 on both, writes only through an existing named door, and a new kind of write needs a go-ahead each
-time. When an account is full and the question is which record can go, the disposable records and the
-protected one are in that file.
+time. When an account is full and the question is which record can go, the records kept as evidence are
+refused by number, `PROTECTED` in the lab's `cleanup.py` and `PROTECTED_RECORDS` in the repository's
+client; notes of earlier runs on both accounts are in `archive/test-notes/accounts.md`, for looking up.
 
 ### The trap: a record's skin field does not name the model
 
 **`GlobalRemoteSkinId` is not the model.** It reads 22, the Harmony 525, on every record created with
 that remote's serial, whatever model the record is for; the model the client shows comes from the
 record's `ProductIdentifier`, `LastProductIdentifier` and `OriginalProductIdentifier`, and the 525 is
-not a MyHarmony model at all. The measurement is `docs/test-notes/accounts.md`. So when the question is
+not a MyHarmony model at all. So when the question is
 which remote to remove, answer from what the records hold, a remote plus devices plus activities, and
 from what the client shows, never from a skin field.
 
 Do not trust the client's view either, in the other direction: it hides models it does not support
-(it cannot show a Harmony 525 at all, section 135), so the service can hold records the screen never
+(it cannot show a Harmony 525 at all), so the service can hold records the screen never
 shows. `GetMyHousehold` is the read that lists them; **look before answering**, because this question
 was got wrong four times in a row by reasoning instead of querying.
 
@@ -181,12 +180,12 @@ this list is how to use it and what to watch for.
   compiles of one account are not the same file unless they share a build stamp, so a diff between two
   compiles is mostly noise and not the change that was made.
 * **`DeviceManager/UpdateMultiple`** puts a catalogue device on an account, which is how the protocol
-  families got their measured rhythms (sections 160 to 163). It is behind the device door. A device
+  families got their measured rhythms. It is behind the device door. A device
   added this way arrives with its input and power records already complete
   (`UserFeatureManager/GetUserFeatures`), so nothing else is needed before an activity names its
   inputs, measured on seven devices.
-* **Which activity each activity key starts is a button map**, saved through `SaveButtonMaps`, section
-  340, [button maps](../../../reference/logitech/service.md#button-maps). **A device's "keep on when
+* **Which activity each activity key starts is a button map**, saved through `SaveButtonMaps`,
+  [button maps](../../../reference/logitech/service.md#button-maps). **A device's "keep on when
   switching Activities"** is `IsPoweredOnBetweenActivities` in its power feature, saved with
   `UserFeatureManager/SaveUserFeatures` behind `MYHARMONY_ALLOW_FEATURE_WRITE`, `build-setup.ts --stage
   options`.
@@ -209,22 +208,23 @@ this list is how to use it and what to watch for.
   route past a hung compile is a sync from MyHarmony, or one fresh compile, never a series of them.
 * **`UserAccountDirector/AddRemoteToAccount`** works only with a serial `ValidateRemote` accepts,
   [registering a remote](../../../reference/logitech/service.md#registering-a-remote): a synthetic one is
-  refused with `ErrorCode 5` (section 136), so a model nobody here owns cannot be registered, and **a
+  refused with `ErrorCode 5`, so a model nobody here owns cannot be registered, and **a
   contributor's serial is never used**: their hardware's identity is theirs. A remote given to the
   project is not a contributor's: the friend's Harmony One and Harmony 525 are the project's, serials
-  included, decision 21, so either may be registered, synced or put at risk of a block; the friend's
+  included, so either may be registered, synced or put at risk of a block; the friend's
   One is linked to the first test account and carries its legacy setup.
 * **`AccountManager/RemoveAccountFromHousehold`** is the one write with an undo character:
   `cleanup.py` uses it and refuses any record holding a remote, a device or an activity unless
   named explicitly with `--record`.
 * **`infraredAnalysisManager/AnalyzeInfrared`** is the analyser, the second opinion behind
-  `make analyze`. **Retired as evidence for a rhythm** (sections 160 and 162),
+  `make analyze`. **Retired as evidence for a rhythm**, because
+  it contradicts the rhythm Logitech's own compiler states,
   [the analysis service](../../../reference/logitech/service.md#the-analysis-service). Lab captured
   codes **may** be sent to it; that permission is standing, do not re-ask.
 * **A catalogue device's features**, power, inputs and the hold time of a power command, which the
   third party archive carries itself since its schema version 2, so read it there first: `UserFeatureManager/CopyFeaturesFromGlobalDevice` with
   `deviceId` 0 and `globalDeviceVersionId.Value` set to the archive's own `globalDeviceId`. Measured
-  a read, section 305, with the account record identical before and after; the
+  a read, with the account record identical before and after; the
   version id an account record names is refused. `GetGlobalFeatures` answers access denied.
   Two more catalogue reads answer on the `GlobalDeviceManager` base, both keyed by the **version id**
   (`Value` plus `VersionId`, as `CopyFeaturesFromGlobalDevice` reports it): `GetGlobalDevices` with
@@ -232,13 +232,13 @@ this list is how to use it and what to watch for.
   input type and named inputs. `DeviceManager/GetGlobalDevices` with plain ids answers an internal
   error. Replies in `responses/20261001-catalogue-reads/`.
 * **Button maps**: `UserButtonMappingManager/GetButtonMaps`, [button maps](../../../reference/logitech/service.md#button-maps).
-  The drawings' scan codes came from it, through the calibration account, `docs/test-notes/accounts.md`.
+  The drawings' scan codes came from it, through the calibration account.
 
 ## There is a second service, and it serves firmware
 
 The **software update service**, `sus.dhg.myharmony.com`, hands out firmware images to an anonymous
 request: its endpoints, channels, the factory route and what it serves are
-[the update service](../../../reference/logitech/update-service.md). Section 196.
+[the update service](../../../reference/logitech/update-service.md).
 
 **How it was found, because that is the part that is easy to lose**: both MyHarmony clients carry a
 hidden recovery tool, reached with **Alt-F9** after signing in to Silverlight MyHarmony and with shift
@@ -263,12 +263,13 @@ failure. Any claim about a channel needs two names that disagree.
 server, whose images are gone, [MyHarmony's own version list](../../../reference/logitech/update-service.md#myharmonys-own-version-list).
 The list is filed in the lab's `firmware/packages/versiondb/`. Whether the missing images are where
 MyHarmony's sync of the 600 and the 700 stopped is not established, and the bench Harmony 650 does not
-fit that reading, `docs/test-notes/harmony-650.md`.
+fit that reading: MyHarmony programmed it at 0.2 while the list names 0.4 for the 650, so on that unit a
+sync did not wait for the listed version.
 
 **What is already downloaded, so nobody fetches it twice**: eleven images in
 `../lab/firmware/packages/sus/`, with a `META.md` and a `MANIFEST.json` of sizes, digests and source
 URLs; the digests are also published in `docs/checksums.md`. The one that matters to this project is
-skin 104, the Harmony 300 and 350 firmware, which `tests/harmony_300_350/test_harmony_350_firmware.py` pins,
+skin 104, the Harmony 300 and 350 firmware,
 [its page](../../../reference/architectures/harmony-300-350/firmware.md). The Linux generation's images
 are [that generation's firmware](../../../reference/architectures/harmony-touch/firmware.md); only the
 hubs' package has been opened, so the remotes' processor is not known. **`xmppupdate` is
@@ -276,12 +277,11 @@ unidentified**, and both hub images are in the lab, so comparing them is what wo
 
 ## A remote's serial can be blocked, and a harvest did it
 
-**Read this before any write to either account.** A family harvest of
-`todo/todo-logitech.md` G2.2 got the **spare Harmony One** blocked by Logitech's service, after about
+**Read this before any write to either account.** A family harvest got the **spare Harmony One** blocked by Logitech's service, after about
 42 device adds with their removals on the one entry carrying its serial; Logitech lifted the block. The remote kept working over USB, because the block is on the service's
 side; what is lost while it lasts is everything that goes through their service for that serial. The
-Harmony 525's serial was found blocked the same day. What happened, step by step, which entry carries
-which remote's serial, and the stated quota that may be what was hit, is `docs/test-notes/accounts.md`.
+Harmony 525's serial was found blocked the same day. Which entry carries which remote's serial is
+read off the entry, as the first rule below says.
 **Not known**: the threshold, whether it counts adds, removals or both, whether a time window applies,
 and whether a block is ever lifted by itself.
 
@@ -299,7 +299,7 @@ and whether a block is ever lifted by itself.
   chooses one deliberately and spreads it over entries and over time.
 * **There is no made up serial to fall back on.** The service validates a serial when an entry is
   registered and refuses an invented one, `ErrorCode` 5 from `ValidateRemote`, measured for a Harmony
-  880 and a Harmony 300 in section 136. So every entry that can compile carries a real remote's serial.
+  880 and a Harmony 300. So every entry that can compile carries a real remote's serial.
 * **Whether a serial is blocked is a read**: `UserAccountDirector/GetGlobalRemote` with the entry's
   `SerialNumber` answers `IsBanished`, the flag MyHarmony itself checks before a sync. The flag only
   shows a block after the fact, so it protects nothing by itself.
@@ -309,8 +309,7 @@ and whether a block is ever lifted by itself.
 * Nothing here ever syncs a config to a remote. The compile is taken as a **file**; the sync step
   is the desktop application's and is not implemented.
 * **Per operation, not per account**: reads freely on both, writes only through an existing named
-  door, and a new kind of write needs a go-ahead each time. This rail used to read "account 1:
-  reads only", which named the wrong account and has been withdrawn: see the accounts section.
+  door, and a new kind of write needs a go-ahead each time.
 * The update service is **read only by nature** and stays that way. Fetching an image is a download;
   putting one on a remote goes only through the firmware rails in `CLAUDE.md`, never through this
   service. Its key is Logitech's, read from the mirrored client at the time of use, never copied into a

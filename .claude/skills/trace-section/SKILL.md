@@ -35,7 +35,8 @@ their load addresses are each architecture's `firmware.md` and `docs/checksums.m
 
 **That is a rule about reading code, not about where data is.** Two things exist outside arch 14 and
 arch 14 never reads them: the touch hit map, on arch 12 alone, and the log area's writer, on arch 12
-and on arch 8 (`tests/harmony_880_885/test_harmony_885_log_area.py`), each with a base slot of its own. So when a slot
+and on arch 8, the Harmony 880 and 885 (`reference/architectures/harmony-880-885/memory.md`, "What the
+remote writes on its own"), each with a base slot of its own. So when a slot
 looks empty or unread on arch 14, read the others before concluding anything about the slot.
 
 ## Step 1: get the actual pointer values
@@ -53,9 +54,10 @@ Harmony 700 config, the latter from the same model as the reference firmware ima
 
 Two configs of the **same remote** with a known difference between them beat two configs of two
 remotes by a wide margin. The corpus has one such pair, the two Harmony 700 configs, with their
-owner's written account of the change. Use it, but read `docs/findings.md` section 16 first: it
-narrows the search a great deal and it still does not hand over a small edit, because Logitech's
-generator rewrites whole sections that the change did not touch. Only one section changed *size*,
+owner's written account of the change (`reference/remotes/harmony-700/misc.md`). Use it knowing two
+things: their build timestamps order them the opposite way round from the owner's stated direction of
+the change, and the pair narrows the search a great deal but still does not hand over a small edit,
+because Logitech's generator rewrites whole sections that the change did not touch. Only one section changed *size*,
 which is not the same as only one section changing.
 
 The pair's most reliable output is negative. It established that the key table is **not** the
@@ -79,8 +81,8 @@ routine converts "which slot is which" from nineteen separate digs into one scan
 |---|---|---|---|
 | 14 | Harmony 700 reference image | `0x10B92` | 3 to 17 |
 | 16 | Harmony 300 and 350, skin 104 | `0x10BCE` | 3 to 12, from 14 call sites |
-| 12 | Harmony One 3.4 | `0x2BA76` | section 274 |
-| 9 | Harmony 525 | `0x066A8` | section 274 |
+| 12 | Harmony One 3.4 | `0x2BA76` | 2 to 19 except 8, its NULL slot, from 24 call sites |
+| 9 | Harmony 525 | `0x066A8` | 2 to 17, from 17 call sites |
 
 Both the arch 14 and arch 16 rows are also in the routine tables of their architecture's `firmware.md`.
 
@@ -103,14 +105,14 @@ How to find it on an image nobody has scanned:
 Two things to keep straight when this is used again. **The literal set is not the whole map**, because
 a slot can be sought through a variable rather than a literal, so an absent slot is a lead and not a
 proof. And **name only the slots the callers actually reach**: `ARCH16_SLOT_MAP` in
-`packages/config/src/container/gspm.ts` leaves thirteen entries `undefined` meaning **unread**, which is the
-opposite of arch 10's map where `undefined` means the slot does not exist. Getting those two senses
+`packages/config/src/container/slots.ts` leaves thirteen entries `undefined` meaning **unread**, which is the
+opposite of the map for arch 10, the Harmony 890 and 895, where `undefined` means the slot does not exist. Getting those two senses
 of `undefined` confused would silently claim a slot.
 
 **A section's size is not the distance to the next pointer**, it is an upper bound on it. Base
 slot 4 holds 125 bytes and the gap to slot 5 is up to 1532, because slot 5's infrared group arrays
-live in between. Read the consumer to learn where the section's own data ends. See
-`docs/findings.md` section 36.
+live in between. Read the consumer to learn where the section's own data ends;
+`reference/config-format/container.md` says the same for every slot.
 
 Look at the bytes the pointer lands on before touching the firmware. Only **slot 0** is
 `0xFEED` framed, so for every other slot the size comes from the distance to the next
@@ -144,8 +146,8 @@ python3 tools/pic18_trace.py <image> 0x9000 0x3BD 0x3BE
 ```
 
 Then disassemble around each reader until the routine's purpose is obvious: which hardware it
-touches, which SFR it writes, what it does with the bytes it fetched. `docs/findings.md`
-section 13 lists the SFRs already identified, which is usually what turns a routine into a
+touches, which SFR it writes, what it does with the bytes it fetched. The SFR names are the per
+part map in `src/harmony/pic18/isa.py`, `PARTS`, which is usually what turns a routine into a
 name.
 
 ## Step 4: name the section by what the consumer does
@@ -167,8 +169,8 @@ constant was in `src/harmony/gspm.py` with its reading in the comment.
 Nothing in the image announces that a structure has been read before. So look, before reading rather
 than after:
 
-* grep `docs/findings.md` **and `reference/`** for the **constants** the structure is built out of, in
-  both spellings:
+* grep `reference/` for the **constants** the structure is built out of, in both spellings, and
+  `archive/findings.md` too, where an earlier reading may sit that the reference never took in:
   `0xC000` and `0xC0`, an address, an opcode value, a length.
 * grep it for the **phrase** you would use to describe what you are about to claim, "operand's high
   byte", "second copy", "container select".

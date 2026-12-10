@@ -31,8 +31,7 @@ In this order, every time, including in an agent:
    `reference/usb-protocol/file-protocol.md` for the protocol the family speaks.
 3. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person: on these two a
    device key **is** device mode, and neither has a screen.
-4. `docs/test-notes/harmony-300.md` and `docs/test-notes/harmony-350.md` for what was read off each bench
-   unit, and `docs/predictions/harmony-3*.md` for what was predicted first.
+4. `docs/predictions/harmony-3*.md` for what was predicted first.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
 and land the answer in the reference afterwards. **What somebody did in Logitech's client is knowable
@@ -123,10 +122,10 @@ Harmony 350's first, `packages/bench/irtests/done/350-1-8-delay-*.json`, is the 
 | the transport | `packages/usb/src/filepipe.ts`, with `INERT_PATHS` |
 | the read scripts | `packages/usb/bin/read-file.ts` and `read-file-identity.ts` |
 | the predictions | `docs/predictions/harmony-3*.md` |
-| each unit's notes | `docs/test-notes/harmony-300.md` and `docs/test-notes/harmony-350.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-300.md` and `archive/test-notes/harmony-350.md` |
 | the configurations read so far | the lab's `reads/` and `dumps/`, named in `packages/lab` and `tests/lab.py` as `h350_config`, `h350_programmed_config`, `h350_three_devices_config`, `h300_config` and `h300_programmed_config` |
 | the firmware image | the lab's `firmware/`, named `h350_code` and `h350_package` in `packages/lab` |
-| the bench 350's bootloader and safe mode image | the lab's `reads/`, named `h350_bootloader` and `h350_safemode`; what they do is `tests/harmony_300_350/test_harmony_350_boot.py`, and safe mode is safe to enter on this family, `recovering-a-remote` |
+| the bench 350's bootloader and safe mode image | the lab's `reads/`, named `h350_bootloader` and `h350_safemode`; what they do is `reference/architectures/harmony-300-350/firmware.md`, "The two models' bootloaders and safe mode images", and safe mode is safe to enter on this family, `recovering-a-remote` |
 
 ## Related
 

@@ -1,6 +1,6 @@
 ---
 name: harmony-880
-description: "Everything needed before working on the Harmony 880: where its facts are (read them first), what it shares with the Harmony 885 and what it does not (the 885's application 4.4 with its own skin, and a bootloader build of its own), the bench unit, the reads that were taken and how, the key page and Glow, and where writing stands (permitted by decision 59, no write path names the unit, nothing written). Use before any task on the Harmony 880, before plugging the 880 in, before reading, writing or composing an 880 configuration, before any item of todo/todo-harmony-880.md, and in every agent brief for 880 work."
+description: "Everything needed before working on the Harmony 880: where its facts are (read them first), what it shares with the Harmony 885 and what it does not (the 885's application 4.4 with its own skin, and a bootloader build of its own), the bench unit, the reads that were taken and how, the key page and Glow, and where writing stands (a permitted write target, no write path names the unit, nothing written). Use before any task on the Harmony 880, before plugging the 880 in, before reading, writing or composing an 880 configuration, and in every agent brief for 880 work."
 ---
 
 # Working on the Harmony 880
@@ -26,9 +26,7 @@ In this order, every time, including in an agent:
    cable. Its write procedure, section 4, names the 885 units and is not this unit's until section 4 below is done.
 3. `reference/architectures/harmony-880-885/README.md`, `memory.md`, `firmware.md` and `usb.md`, whose "How a write
    ends" is the write sequence.
-4. `docs/test-notes/harmony-880.md`: what has been done to the bench unit, in order.
-5. `todo/todo-harmony-880.md`: the remote's own work.
-6. The `recovering-a-remote` skill's section "The Harmony 880 and 885" **before planning any write**, and before
+4. The `recovering-a-remote` skill's section "The Harmony 880 and 885" **before planning any write**, and before
    anything that touches the bootloader, the staged install or the identity block.
 
 In conversation say "the Harmony 880", or "the Harmony 880 and 885" for the platform, never the bare architecture
@@ -64,8 +62,8 @@ turned the screen off and dropped the connection. The confirming pass was not ru
 
 ## 4. Writing
 
-**The unit may be written, decision 59, and no write path names it yet; nothing has been written.** The order is
-the 885s', each step its own item in `todo/todo-harmony-880.md`:
+**The unit may be written, since it was given to the project and is its own, and no write path names it yet;
+nothing has been written.** The order is the 885s', one step at a time:
 
 1. The whole flash in the lab twice and identical. Done: `h880_flash` and `h880_flash_2`.
 2. The 880's bootloader read where the 885's write end passes through it: the restart's start up, the staged
@@ -73,7 +71,7 @@ the 885s', each step its own item in `todo/todo-harmony-880.md`:
    is the 885's build and is read.
 3. The unit in the block rehearsal's list, which is a change to the rails and its own commit, then one block of
    remains written back unchanged. Choose a block with no live configuration either side: the configuration ends
-   at `0x08CC3A`, and the test notes say what lies after it.
+   at `0x08CC3A`, and the whole flash read, `h880_flash`, shows what lies after it.
 4. Then a whole configuration through `write-config.ts`, the unit's own restamped first.
 
 **Never** send the unlock, `WRITE_MISC` selector 7 or selector `0x0A`, and never set the install status: the
@@ -84,13 +82,11 @@ the 885s', each step its own item in `todo/todo-harmony-880.md`:
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-880/`, `reference/architectures/harmony-880-885/` |
-| the bench unit's record | `docs/test-notes/harmony-880.md` |
-| the remote's own work | `todo/todo-harmony-880.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-880.md` |
 | the drawing | `packages/silhouettes/src/models/h880.ts`, rendered into `reference/silhouettes/h880.svg` |
 | the reads | the lab, named `h880_*` in `packages/lab` and `tests/lab.py` |
 | the unit record | the lab's `units/h880.txt`, never copied into this repository |
-| what the reads show | `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py` |
-| the decision | `docs/decisions.md` decision 59 |
+| what the key reads show | `tests/harmony_880_885/test_harmony_880_pressed_keys.py` |
 
 ## Related
 

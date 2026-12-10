@@ -27,8 +27,6 @@ In this order, every time, including in an agent:
 3. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person, then the
    One's own `behaviour.md` for the four keys around its screen and the click and wait before a screen
    command.
-4. `docs/test-notes/harmony-one.md` when the task touches the bench units: what was read and written on
-   each, the strandings, the bench runs.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
 and land the answer in the reference afterwards.
@@ -111,7 +109,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-What the spare holds now is at the end of `docs/test-notes/harmony-one.md`.
+What the spare holds now: the lab's `adopted/one_spare.json` is the copy of what was last written through it, and
+a read of the remote is what says what it holds.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its battery out first.
@@ -136,7 +135,7 @@ devices, so a monitor sees it later than the same command on a key. The One's ru
 | the public reference | `reference/remotes/harmony-one/` |
 | its architecture: compiler, memory, firmware, USB | `reference/architectures/harmony-one/` |
 | the long form of the memory | `reference/architectures/harmony-one/memory.md` |
-| the bench units, their reads, writes, strandings and runs | `docs/test-notes/harmony-one.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-one.md` |
 | the firmware images | the 3.4 package and its derived files in the lab's `firmware/`, `docs/checksums.md` |
 | the spare's unit record | the lab's `units/one_spare.txt`, never copied into this repository |
 | region reads and configurations | the lab's `reads/` and `dumps/`, named in `packages/lab` and `tests/lab.py` with the prefixes `one_` and `one_spare_` |

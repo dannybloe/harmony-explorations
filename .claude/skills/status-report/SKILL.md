@@ -6,7 +6,7 @@ description: "Write a short, plain status update: what changed, one concrete exa
 # A status update that can be read in a minute
 
 The person reading this did not just read the code. They may be away from the bench, on a phone, or
-picking the project up after a week. They want to know where it stands, to feel that it moved, and to be
+picking the project up after a break. They want to know where it stands, to feel that it moved, and to be
 able to answer with one word.
 
 So this is not a smaller version of a commit message. Three registers, one subject:
@@ -28,12 +28,12 @@ Five parts, in this order, and every one of them short.
    most often left out. "Er stond dat er meer dan 65.000 lettertekens uit de configs moeten komen,
    terwijl het er 170.922 zijn" lands where a percentage does not.
 4. **Where that puts us on the matrix**, `matrix/matrix.json`, the one work list for remotes. Name the
-   line and the remote that moved and say whether a box was ticked; the statistics per remote and per
-   release come from its page, `make matrix`, or `node matrix/build.mjs` for a read only copy. **Read it
-   before writing this, do not recall it**: boxes get ticked and lines added and removed by either of us,
-   and the matrix changes under you. If nothing moved, "de matrix staat waar hij stond, dit was
-   onderhoud" is a complete and useful answer. Where a claim is about how much of the format reads, that
-   number lives in `docs/status.md`.
+   line and the remote that moved and say whether a box was ticked. The statistics per remote and per
+   release are the ones the matrix page shows at its top: `make matrix` serves the page, `make
+   matrix-page` writes the same view read only to `matrix/index.html`, and both count with `statistics`
+   in `matrix/lib.mjs`. **Read it before writing this, do not recall it**: boxes get ticked and lines
+   added and removed by either of us, and the matrix changes under you. If nothing moved, "de matrix
+   staat waar hij stond, dit was onderhoud" is a complete and useful answer.
 5. **One next step**, concrete enough that "doe maar" is a complete reply. One, not a menu.
 
 Then, if it applies, **one honest note**: what failed, what is still unexplained, what you did not do.
@@ -42,8 +42,7 @@ a report that only ever contains good news stops being read as information.
 
 ## The register
 
-* **Plain words.** No opcode numbers, no test names, no file paths, no section numbers as the subject of
-  a sentence. A section number is fine as a pointer at the end; it is not the news.
+* **Plain words.** No opcode numbers, no test names, no file paths, no section or decision numbers.
 * **Name the remote, never the architecture number alone.** "de Harmony One", "de Harmony 600", not
   "arch 12". This is a standing rule for all conversation here and it matters most in a report, because
   the numbers are this project's internal handle and map to nothing on the desk.

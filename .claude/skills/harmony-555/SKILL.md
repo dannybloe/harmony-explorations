@@ -1,6 +1,6 @@
 ---
 name: harmony-555
-description: "Everything needed before working on the Harmony 555: where its facts are (read them first), what it shares with the Harmony 525 and what it does not (an application 3.0 of its own under the 525's version string, a safe mode build that differs between units, a face nobody has drawn, the same platform hazards: an erase bounded only by the flash part, the application one block below the configuration, safe mode destroying the application), how the bench unit was read, and why it stays read only until a decision permits writing it. Use before any task on the Harmony 555 or 550, before plugging the 555 in, before reading or composing a 555 configuration, before any item of todo/todo-harmony-555.md, and in every agent brief for 555 work."
+description: "Everything needed before working on the Harmony 555: where its facts are (read them first), what it shares with the Harmony 525 and what it does not (an application 3.0 of its own under the 525's version string, a safe mode build that differs between units, the 525's face with two keys more, the same platform hazards: an erase bounded only by the flash part, the application one block below the configuration, safe mode destroying the application), how the bench unit was read, and why it stays read only until a decision permits writing it. Use before any task on the Harmony 555 or 550, before plugging the 555 in, before reading or composing a 555 configuration, and in every agent brief for 555 work."
 ---
 
 # Working on the Harmony 555
@@ -9,7 +9,7 @@ description: "Everything needed before working on the Harmony 555: where its fac
 other home.** The facts live in the public reference and are not repeated here.
 
 **The 555 runs on the Harmony 525's platform and is not a 525.** Its application is a build of its own that names
-the 525's version, 3.0; its face has not been drawn and is not taken to be the 525's. **Every rail of the
+the 525's version, 3.0; its face is the 525's with two keys more and two printed otherwise, drawn on its own. **Every rail of the
 `harmony-525` skill applies to it**, and every procedure there was established on a 525: none of it is carried to
 the 555 without checking the 555's own memory first.
 
@@ -22,9 +22,7 @@ In this order, every time, including in an agent:
    application on the 525 and is never entered as an experiment**, and **an erase is bounded only by the flash
    part**, with the application one 64 KiB block below the configuration.
 3. `reference/architectures/harmony-5xx/README.md`, `memory.md` and `firmware.md`.
-4. `docs/test-notes/harmony-555.md`: what has been done to the bench unit, in order.
-5. `todo/todo-harmony-555.md`: the remote's own work.
-6. The `recovering-a-remote` skill before planning any write.
+4. The `recovering-a-remote` skill before planning any write.
 
 In conversation say "the Harmony 555", never the bare architecture number.
 
@@ -54,8 +52,8 @@ script, so that is a step of its own and **never an odd count internal read**.
 
 ## 4. Writing
 
-**No decision permits writing the 555**, so it is read only. A permission is a decision of its own in
-`docs/decisions.md`, never a side effect of other work; after it the order is the 515's: the 525's rails and
+**No decision permits writing the 555**, so it is read only. A permission is a decision of its own, asked for,
+never a side effect of other work; after it the order is the 515's: the 525's rails and
 addresses checked against the 555's memory, one block of its configuration region written back unchanged, then a
 whole configuration once a writer serves this platform.
 
@@ -64,12 +62,10 @@ whole configuration once a writer serves this platform.
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-555/`, `reference/architectures/harmony-5xx/` |
-| the bench unit's record | `docs/test-notes/harmony-555.md` |
-| the remote's own work | `todo/todo-harmony-555.md` |
-| the reads | the lab, named `h555_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/`, `harmony-555-asfound/` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-555.md` |
+| the reads | the lab, named `h555_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/danny/harmony-555-asfound/` |
 | the unit record | the lab's `units/h555.txt`, never copied into this repository |
-| what the reads show | `tests/harmony_5xx/test_harmony_555.py` |
-| the drawing | none yet; `draw-remote` once photographs or a line drawing exist |
+| the drawing | `packages/silhouettes/src/models/h555.ts` |
 
 ## Related
 

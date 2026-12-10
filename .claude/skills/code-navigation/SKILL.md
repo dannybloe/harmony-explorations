@@ -48,8 +48,7 @@ that way deliberately: an absolute path under somebody's home directory in a pub
 
 **The IDE does not index Python, and it does not say so.** A position on
 `def chunk_sizes` in `src/harmony/readloop.py` did not fail. It resolved to the **directory**
-`src/harmony` and returned 32 references, every one of them a mention of a path in `docs/findings.md`
-and `CLAUDE.md`. That is the dangerous kind of wrong: a plausible answer to a question nobody asked.
+`src/harmony` and returned 32 references, every one of them a mention of that path in a document. That is the dangerous kind of wrong: a plausible answer to a question nobody asked.
 
 So **read `resolvedSymbol` in every reply before believing the list.** It echoes what was actually
 searched, including its `kind`. If that is not the function, type or constant intended, the answer is

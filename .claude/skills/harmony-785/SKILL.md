@@ -1,6 +1,6 @@
 ---
 name: harmony-785
-description: "Everything needed before working on the Harmony 785: where its facts are (read them first), what it shares with the Harmony 885 and what it does not (the Harmony 720's application 4.5 and a bootloader that differs per unit), the two bench units and how to tell them apart, the reads that are safe and how they were taken, and why no write path opens before its write end is read in 4.5. Use before any task on the Harmony 785, before plugging either 785 in, before reading, writing or composing a 785 configuration, before any item of todo/todo-harmony-785.md, and in every agent brief for 785 work."
+description: "Everything needed before working on the Harmony 785: where its facts are (read them first), what it shares with the Harmony 885 and what it does not (the Harmony 720's application 4.5 and a bootloader that differs per unit), the two bench units and how to tell them apart, the reads that are safe and how they were taken, and why no write path opens before its write end is read in 4.5. Use before any task on the Harmony 785, before plugging either 785 in, before reading, writing or composing a 785 configuration, and in every agent brief for 785 work."
 ---
 
 # Working on the Harmony 785
@@ -23,9 +23,7 @@ In this order, every time, including in an agent:
 2. The `harmony-885` skill, sections 1 to 3 and 5: the platform's read hazards, the backup a write needs, and the
    cable. Its write procedure, section 4, is the 885's and is not this model's until the steps below are done.
 3. `reference/architectures/harmony-880-885/README.md`, `firmware.md` ("The Harmony 720's images") and `usb.md`.
-4. `docs/test-notes/harmony-785.md`: what has been done to the two bench units, in order.
-5. `todo/todo-harmony-785.md`: the generated checklist and, below it, the remote's own work.
-6. The `recovering-a-remote` skill's section "The Harmony 880 and 885" **before planning any write**.
+4. The `recovering-a-remote` skill's section "The Harmony 880 and 885" **before planning any write**.
 
 In conversation say "the Harmony 785", never the bare architecture number.
 
@@ -54,8 +52,8 @@ is unknown. A read that fails after its retries is reported, not rerun blind.
 
 ## 4. Writing
 
-**Both units may be written, decision 34, and no write path names a 785 yet.** The order, each step its own item
-in `todo/todo-harmony-785.md`:
+**Both units may be written, and no write path names a 785 yet**: each path opens as its own step with its own
+demonstration, one block written back unchanged before a real write. The order, one step at a time:
 
 1. The write end read in application 4.5: the cache drop, the restart and the staged install status address. The
    configuration writer refuses a commit on any build whose write end is not read, so this is not optional.
@@ -71,12 +69,9 @@ in `todo/todo-harmony-785.md`:
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-785/`, `reference/architectures/harmony-880-885/` |
-| the bench units' record | `docs/test-notes/harmony-785.md` |
-| the checklist and the remote's own work | `todo/todo-harmony-785.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-785.md` |
 | the reads | the lab, named `h785_a_*` and `h785_b_*` in `packages/lab` and `tests/lab.py` |
 | the unit records | the lab's `units/h785_a.txt` and `units/h785_b.txt`, never copied into this repository |
-| what the reads show | `tests/harmony_880_885/test_harmony_785_first_read.py` |
-| the decision | `docs/decisions.md` decision 34 |
 
 ## Related
 

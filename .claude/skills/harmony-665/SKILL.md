@@ -21,10 +21,9 @@ In this order, every time, including in an agent:
 1. `reference/remotes/harmony-665/README.md` and the topic file the task touches.
 2. `reference/architectures/harmony-600-650-700/README.md`, `memory.md`, `firmware.md` and `usb.md`: the
    platform, and the builds each routine was read in.
-3. `docs/test-notes/harmony-665.md`: what has been done to the bench unit, in order.
-4. The Harmony 665's column of the matrix, `matrix/matrix.json`: what it still has to show.
-5. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
-6. The `recovering-a-remote` skill before planning any write.
+3. The Harmony 665's column of the matrix, `matrix/matrix.json`: what it still has to show.
+4. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
+5. The `recovering-a-remote` skill before planning any write.
 
 In conversation say "the Harmony 665", never the bare architecture number. **Whether the 665's screen shows a
 clock is not checked**; its clock, like the 600's, 650's and 700's, is checked by reading memory over USB, never by
@@ -70,7 +69,7 @@ The compare base is its configuration region, read twice from `0x030000` and reg
 
     node packages/remote/bin/read-region.ts --label h665-config-region --address 0x30000 --count 0x1d0000 --product 0xc122
 
-What it has taken, in order, `docs/test-notes/harmony-665.md`: one block written back unchanged,
+What it has taken, in order: one block written back unchanged,
 
     node packages/usb/bin/rehearse-block.ts --dump h665_config_region --block 0x030000
     HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/usb/bin/rehearse-block.ts \
@@ -97,19 +96,18 @@ with the document in a folder of its own under the lab's `work/`, as `work/adopt
 read in place of every block, a whole backup first where it differs, no neighbour read on 0.5 with flash part `15:1C`, which the
 writer's table `eraseShownOn` lists, and one read back, per block. Without it the full sequence runs.
 
-**Where the unit stands now.** Through the record it took the test setup, the empty configuration and the combined
-bench document; then its own configuration as found was put back around the record, against the region read under the
-combined document, `h665_combined_on`:
+**Its own configuration as found goes back around the record** against a region read of what the remote holds;
+against the region read under the combined bench document, `h665_combined_on`, that was:
 
     HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
       --config ../lab/work/adoption-665/h665-asfound-restore.bin --as-is --dump h665_combined_on --commit
 
-So the unit held its own configuration again, the whole region from `0x030000` equal to `h665_config_region`, and the
-adoption record was stale until the unit was adopted again, `adopt-remote.ts --unit h665 --force`, which the script
-needs since it keeps an existing record otherwise. That was done, and the unit has since taken more documents through
-its record: activity keys a person chose, a learned code, and a tuned test setup synced with `--fast`. **It now holds
-the tuned test setup, and the record is the one the last sync returned**, the end of `docs/test-notes/harmony-665.md`. Its
-keys were pressed for their column, `watch-columns.ts`, the 600's census button for button; which variable of 0.5
+That leaves the whole region from `0x030000` equal to `h665_config_region`, and the adoption record stale until the
+unit is adopted again, `adopt-remote.ts --unit h665 --force`, which the script needs since it keeps an existing record
+otherwise.
+
+**What the unit holds now**: the lab's `adopted/h665.json` is the copy of what was last written through it, and a read
+of the remote is what says what it holds. Its keys were pressed for their column, `watch-columns.ts`, the 600's census button for button; which variable of 0.5
 holds a pressed key is not established, since a remote on the cable runs no keypad handler.
 
 **A delay the remote saved may override the configuration's.** `write-settings.ts --unit h665 --table 'power on' --key <key>`
@@ -127,11 +125,11 @@ Denon's power codes nor the Sony's Function.
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-665/`, `reference/architectures/harmony-600-650-700/` |
-| the bench unit's record | `docs/test-notes/harmony-665.md`, and the prediction `docs/predictions/harmony-665.md` |
+| the prediction | `docs/predictions/harmony-665.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-665.md` |
 | what it still has to show | its column of `matrix/matrix.json` |
-| the reads | the lab, named `h665_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/`, `harmony-665-asfound/` |
+| the reads | the lab, named `h665_*` in `packages/lab` and `tests/lab.py`; the configuration also in the lab's `dumps/danny/harmony-665-asfound/` |
 | the unit record | the lab's `units/h665.txt`, never copied into this repository |
-| what the reads show | `tests/harmony_600_650_700/test_harmony_665.py` |
 | the drawing | `packages/silhouettes/src/models/h665.ts`, the 700's taken by reference, rendered into `reference/silhouettes/h665.svg` |
 
 ## Related

@@ -34,8 +34,8 @@ them in, not a ranking of what to believe:
 2. **The firmware**, which is the authority when the two disagree. Where to look per architecture is that
    architecture's `memory.md` and `firmware.md` under `reference/architectures/`, and what each command
    does is `reference/usb-protocol/`.
-3. **`reference/`** for what is already established, and **`docs/findings.md`**, the frozen archive, by
-   grep rather than by memory for the argument behind it.
+3. **`reference/`** for what is already established, and, for looking up the argument behind a statement,
+   **`archive/findings.md`**, by grep rather than by memory.
 
 Then write down which of the three you checked, in the commit. **The absence of that
 line is the signal**, because nothing can test that somebody failed to look somewhere.
@@ -101,8 +101,7 @@ rule is the narrow one:
 ## What a bench session does to a remote
 
 What to expect, so that it is not re-derived: each of these cost a round of hardware. The facts are the
-reference's, `reference/remotes/harmony-one/behaviour.md` "On the cable", and the history is
-`docs/test-notes/harmony-one.md` "Stranding".
+reference's, `reference/remotes/harmony-one/behaviour.md` "On the cable".
 
 * **A clean read only session leaves a remote normally**, so a session needs to send nothing at the end.
   USB mode is left on the cable's removal while the command state is zero, and a completed read clears
@@ -119,7 +118,9 @@ reference's, `reference/remotes/harmony-one/behaviour.md` "On the cable", and th
   bounded retries are the only ones: everything after the first request stays strict.
 * **What strands a remote until its battery comes out is unexplained, and it is parked.** Expect it, a
   battery pull clears it, and nothing here knows why. What reopens it is another occurrence, nothing
-  else, and **do not re-derive the dead leads**, which the test notes list.
+  else, and **do not re-derive the dead leads**: the cable's removal on its own, a hang corrupting data
+  memory (a hang ends in a genuine reset), and the move from the charger to USB were each followed and
+  each left the remote normal.
 
 **Two things to capture if a stranding happens**, because the two occurrences that needed a battery pull
 lost both: how many commands this session had sent, and whether the screen still said USB mode before

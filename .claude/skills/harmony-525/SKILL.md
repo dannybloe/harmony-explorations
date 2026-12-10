@@ -25,8 +25,7 @@ In this order, every time, including in an agent:
 2. `reference/architectures/harmony-5xx/README.md`: what is the architecture's, measured on this model,
    above all its `memory.md`, `firmware.md` and `usb.md`. In conversation say "the Harmony 525", never
    the bare architecture number.
-3. `docs/predictions/harmony-525.md` and `docs/test-notes/harmony-525.md`: what was predicted before the
-   remote arrived and how it scored, and what has been done to the bench unit, in order.
+3. `docs/predictions/harmony-525.md`: what was predicted before the remote arrived and how it scored.
 4. The `recovering-a-remote` skill **before anything that touches safe mode, the bootloader or the
    EEPROM**, including a plan that only mentions them.
 5. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
@@ -39,10 +38,11 @@ and land the answer in the reference afterwards with its source.
 All three are `CLAUDE.md`'s, from "Never write to a remote", and are restated here only as what they
 require of a session. The mechanisms are in the reference, linked per rail.
 
-* **The 525 is a permitted write target.** One of the units that section names, and its first write, one
-  block of its own bytes put back unchanged, is findings section 269 and `docs/test-notes/harmony-525.md`. **Permitted is not capable**:
-  nothing can compile a configuration for this model, so there is no vendor built file to check one of
-  ours against, and the next step on it is requirement R21 and the preparation items in the checklist `todo/todo-harmony-525.md`, rather than anything improvised.
+* **The 525 is a permitted write target**, and its first write, one block of its own bytes put back
+  unchanged, has been made. **Permitted is not capable**: nothing can compile a configuration for this
+  model, so there is no vendor built file to check one of ours against, and the next step on it is a
+  configuration of ours whose activities end up on the remote and work, prepared step by step, rather
+  than anything improvised.
 * **An erase is bounded only by the flash part.** The firmware erases any of the eight 64 KiB blocks it is
   handed, and the block directly below the configuration holds the application firmware, the one below
   that the safe mode image. `packages/usb/src/rails.ts` is the only thing that refuses a wrong address, so
@@ -52,8 +52,8 @@ require of a session. The mechanisms are in the reference, linked per rail.
 * **Entering safe mode destroys the application firmware, and it must never be entered as an
   experiment.** Holding Off while the batteries go in is that entry: never ask for it, never suggest it as
   a reset, and never write EEPROM byte 0, which is what installs an image. A power cycle does not leave
-  safe mode. Leaving it was done once, by hand, from a script in the private lab,
-  `docs/test-notes/harmony-525.md`, and this project's write path does not do it. What the bootloader does
+  safe mode. Leaving it was done once, by hand, from a script in the private lab, and this project's
+  write path does not do it. What the bootloader does
   with each value of byte 0 is `reference/architectures/harmony-5xx/firmware.md`.
 
 And the paths that are closed on this model and stay closed: the restart, the data memory write and the
@@ -75,8 +75,9 @@ this is the procedure on top of those.
    and register it under a name like `h525_region_<what>`: `IMAGES` in `packages/lab/src/index.ts` and in
    `tests/lab.py`, `PARSEABLE_EXCLUDED` in both (a region read is not a container), and `H525_DUMPS` in
    `rehearse-block.ts`. Then raise the two counts in `packages/lab/test/parity.test.ts`.
-2. **Pick a block that can prove something.** The reference's `memory.md` and findings section 270 say
-   which blocks hold content and which are erased throughout; a rehearsal on an erased block cannot tell a
+2. **Pick a block that can prove something.** `tests/harmony_5xx/test_harmony_525_region.py` says which of
+   the five blocks hold content and which are erased throughout, and the reference's `memory.md` why the
+   space past a configuration's end can hold content; a rehearsal on an erased block cannot tell a
    working write from one that sent nothing.
 3. **Dry run**, which reads only, checks the unit off its identity block, compares the block with the
    dump and prints what a commit would send:
@@ -107,8 +108,7 @@ as it happened and rerun only with the same arguments once the cause is understo
 `usb.md`: the first `GET_VERSION` of a session can go unanswered and a retry covers it; and the data
 memory window and every `READ_MISC` selector but 1 answer zeros, which is the firmware and not the
 cable. **Selector 1 is served**, with its value in the byte after the one a naive decoder takes,
-`reference/architectures/harmony-5xx/usb.md`; this said every data memory read answers zeros until
-`todo/done/todo-reference.md` 6.2.
+`reference/architectures/harmony-5xx/usb.md`.
 
 ## 4. Bench tests
 
@@ -122,7 +122,8 @@ corner of the screen.
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-525/`, `reference/architectures/harmony-5xx/` |
-| the predictions and the bench unit's record | `docs/predictions/harmony-525.md`, `docs/test-notes/harmony-525.md` |
+| the predictions | `docs/predictions/harmony-525.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-525.md` |
 | the drawing | `packages/silhouettes/src/models/h525.ts`, rendered into `reference/silhouettes/h525.svg` |
 | the writer | `packages/usb/bin/rehearse-block.ts`, with `H525_DUMPS` |
 | the rails | `packages/usb/src/rails.ts`: `CONFIG_REGION_BASE`, `WRITABLE_CEILING`, `ERASE_BLOCK_SIZE` and the per path lists |

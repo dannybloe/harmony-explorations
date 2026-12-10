@@ -89,7 +89,7 @@ that does not give code 26, "Configuration Corrupted". On a Harmony One a failed
   internal pages again and compare, which is how the 700's repair was shown to have changed exactly
   the damaged page. **Failure modes**: an interrupted install leaves safe mode, an erased application
   and the staged copy untouched, so the same command runs again; a status that does not survive the
-  restart does nothing. **Logitech's clients did not repair it**, `docs/test-notes/harmony-700.md`.
+  restart does nothing. **Logitech's clients did not repair it.**
   **If the staged image does not verify either**, this route alone is closed, and staging a verifying
   image first, below, is the other half; the 2.8 package in the lab states two different flash parts,
   `reference/remotes/harmony-700/hardware.md`, so it is not a drop in answer.
@@ -113,7 +113,7 @@ that does not give code 26, "Configuration Corrupted". On a Harmony One a failed
   setting EEPROM byte 0 to 2 and restarting, `reference/architectures/harmony-5xx/firmware.md` "How the
   bootloader chooses an image" and "Safe mode is a one way door"; what each window of its address space
   is, the EEPROM among them, is that folder's `memory.md`. **The recovery has been performed once and it
-  worked**, by hand from the private lab, `docs/test-notes/harmony-525.md`. **This project must still not
+  worked**, by hand from the private lab. **This project must still not
   be what performs that write.** The Harmony 525 has a write target, and what refuses this
   write is the **range**: the writable window runs from the configuration at `0x820000` to the log area
   at `0x870000`, so the EEPROM at `0x200000` and both firmware images below `0x820000` are outside it.
@@ -144,8 +144,8 @@ that does not give code 26, "Configuration Corrupted". On a Harmony One a failed
   `reference/usb-protocol/commands.md` and `reference/architectures/harmony-one/memory.md`. A top byte
   of `0xFE` or `0xFF` means internal program flash, a top byte below the architecture's ceiling means the
   external medium, and anything else selects nothing. **It rests at refuse**, so a rejected address is a
-  no operation rather than a write elsewhere, and it **composes** with section 175's bit rather than
-  replacing it. On the Harmony 525 the firmware bounds an erase to the part and nowhere finer, and the
+  no operation rather than a write elsewhere, and it **composes** with the Harmony One's other guard, the bit
+  that refuses a write below `0x020000` unless a low erase has just cleared it, rather than replacing it. On the Harmony 525 the firmware bounds an erase to the part and nowhere finer, and the
   interlock its image does have guards internal flash only, `reference/architectures/harmony-5xx/firmware.md`
   "The erase hazard".
 
@@ -159,9 +159,7 @@ that does not give code 26, "Configuration Corrupted". On a Harmony One a failed
 
 **Read before any write to this family, and before anything near its safe mode.** What the firmware does
 is `reference/architectures/harmony-300-350/firmware.md` "Safe mode and recovery" and `usb.md` "What the
-firmware does with a write", and the argument is the headers of `tests/harmony_300_350/test_harmony_350_boot.py` (the
-bootloader and safe mode, read off the bench Harmony 350), `tests/harmony_300_350/test_harmony_350_recovery.py` (the
-application's side) and `tests/harmony_300_350/test_harmony_350_file_write.py`. One build, 1.4, and the bench 350's own two
+firmware does with a write". One build, 1.4, and the bench 350's own two
 images; the Harmony 300's bootloader and safe mode have not been read. None of the routes below has been
 run on a unit.
 
@@ -247,29 +245,14 @@ What must never be part of that route:
 **Read before any write to a Harmony Touch, and before anything near its reset or restart.** The Touch
 reports 17 for its architecture and Logitech's templates file it under 18; say "the Harmony Touch".
 Everything here is read, in the production firmware 4.15.330 and in Logitech's two clients, and **little of
-it has been run on a unit**: thirty five syncs of ours have run on the bench Touch, the first stopped mid sync and
-cleared by the abort and the restart below, the second committed with every answer a 304 or the finish, the third
-committed with the remote's own six documents delivered with 200 under tags of ours, the fourth answered 304
-against those tags, the next four each delivered one document with one value changed or put back and were
-committed and acted on, the ninth answered 304 again, the next two added a device of ours to three documents and
-took it out again, both committed and acted on, the twelfth answered 304 again, the next two added an activity of
-ours to two documents and took it out again, both committed and acted on, the fifteenth answered 304 again, the
-next two delivered the user's favourites document and a logo of ours and put both back, both committed and acted
-on, the eighteenth answered 304 again, the next two delivered a Settings and a Context of ours and put both back,
-both committed and acted on, the twenty first answered 304 again, the twenty second stopped on a USB read timeout
-inside its first write of answers, the remote seen restarting, and left the committed set as it was, the next two
-took an activity and a device of Logitech's out of four documents and put them back, both committed and acted on,
-the twenty fifth answered 304 again, the next two delivered the whole test setup composed by us under ids of
-ours in four documents, a 16 chunk write, and put the remote's own back, a 19 chunk write, both committed and acted
-on, the twenty eighth answered 304 again, the next two delivered the empty configuration, no device and no activity, and
-put the remote's own back with its three favourites documents, both committed, the remote restarted by hand in
-between and starting on the empty set, the thirty first answered 304 again, the next two delivered a set built from
-nothing, all six documents and a background written by us with no Logitech document as input, a 13 chunk write, and
-put the remote's own six back, a 19 chunk write, both committed and acted on, the thirty fourth answered 304
-again, and the thirty fifth delivered that set built from nothing again from its recipe, committed; the remote now holds tags of ours for all six documents, which matters to step 7 below; the delete has never been sent, and the only other
-recovery a Touch has been through was Logitech's hidden recovery tool, `docs/test-notes/harmony-touch.md`. The facts are
-`reference/architectures/harmony-touch/firmware.md` "Recovery", the argument is the header of
-`tests/harmony_touch/test_harmony_touch_recovery.py`, and the working note with every file and line is the lab's
+it has been run on a unit**: syncs of ours have run on the bench Touch, committed and acted on, from the remote's own
+documents delivered under tags of ours to a set built from nothing. One stopped mid sync and was cleared by the abort
+and the restart below; one stopped on a USB read timeout inside its first write of answers, the remote seen
+restarting, and left the committed set as it was. A Touch synced by us holds tags of ours, which matters to step 7
+below; what the bench Touch holds now is in the lab's `adopted/touch.json`, the copy of what was last written through
+it, and a read of the remote is what says what it holds. The delete has never been sent, and the only other
+recovery a Touch has been through was Logitech's hidden recovery tool. The facts are
+`reference/architectures/harmony-touch/firmware.md` "Recovery", and the working note with every file and line is the lab's
 `work/touch-firmware/notes/6.1-recovery.md`. How a sync is answered at all is `answering-a-sync.md` in the
 same folder.
 
@@ -448,13 +431,12 @@ What must never be part of that route:
 
 **Read before planning any write to this platform, and before deciding what a recovery would be.** The two
 Harmony 885s on the bench may be written, unit A first, and this platform is in
-`ARCHITECTURES_WITH_A_WRITE_TARGET` for the flash block path. Nothing has been
-written to either yet, so this section is still what a recovery would consist of, and not a record of one. Everything in it is read in the firmware, the application 4.4 and both bootloader builds 4.0,
+`ARCHITECTURES_WITH_A_WRITE_TARGET` for the flash block path. No recovery has been
+run on either, so this section is what a recovery would consist of, and not a record of one. Everything in it is read in the firmware, the application 4.4 and both bootloader builds 4.0,
 the 880's and the 885's; none of it has been run on a unit, and no command has been sent to a bootloader on
 any remote. The facts are `reference/architectures/harmony-880-885/firmware.md`, `memory.md` and `usb.md`,
-and `reference/usb-protocol/bootloader.md` "The Harmony 880 and 885"; the arguments are the headers of
-`tests/harmony_880_885/test_harmony_885_bootloader.py`, `test_harmony_885_start_check.py`,
-`test_harmony_885_erase_and_write.py`, `test_harmony_885_write_end.py` and `test_harmony_885_reads.py`.
+and `reference/usb-protocol/bootloader.md` "The Harmony 880 and 885"; the start check is held by
+`tests/harmony_880_885/test_harmony_885_start_check.py`.
 
 **There is no safe mode image here, and two things do its work.** The bootloader, the bottom 64 KiB, is a
 complete program: when it does not start the application it stays on the cable and answers the
@@ -579,7 +561,7 @@ The route, in order:
   client and concordance disagree and no datasheet was compared.
 * Whether holding 2 or 33 at power on works as read, and whether holding all three through a restart
   leaves the remote in its bootloader. On an 885 the three are Power (2), OK (33) and 0 (32), pressed on a
-  unit, `tests/harmony_880_885/test_harmony_885_keys.py`; an 880's keys were not pressed.
+  unit, `reference/remotes/harmony-885/keys.md`; an 880's keys were not pressed.
 * What sits at `0x1D0000` on a unit, and what could interrupt a staged copy and leave status 4 or 7.
 * Whether the board has in circuit programming pads, and whether the bottom 64 KiB is in the processor or
   in the external part.

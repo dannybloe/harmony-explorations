@@ -202,7 +202,7 @@ outline one.
 ## Step 4: names, scan codes, and where each came from
 
 A key's identity is a name from **Logitech's own vocabulary**, so that "which key is the mute key"
-is one lookup on every model. The names Logitech's button maps gave, section 133: `VolumeMute`,
+is one lookup on every model. The names Logitech's button maps gave: `VolumeMute`,
 `Play`, `Pause`, `Rewind`, `SkipBack`, `SkipForward`, `FastForward`, `Stop`, `Record`, `Select`,
 `Menu`, `Exit`, `Info`, `Guide`, `ChannelUp`, `ChannelDown`, `VolumeUp`, `VolumeDown`,
 `PrevChannel`, `NumberPlus`, `Number0` to `Number9`, `DirectionLeft`, `DirectionRight`,
@@ -214,12 +214,13 @@ Every key carries where its name came from:
   to a known setup; such a key always carries the scan code it was named against.
 * `src: 'printed'`, we chose the name because the marking on the key says it, `Help` or `Activities`.
 
-**The scan codes are the drawing's data, and nowhere else.** Until plan 009's step 3.3 they were also a
-table in `reference/button-maps.md`, which tests parsed back out of Markdown; that file is gone and the
-drawing is the one copy. `scan` carries a code and `scanFrom` the archive section that established it, one
-of `SCAN_SOURCES` in `src/types.ts`: 133 for the button maps, 323 and 398 for the arrow pairs the devices'
-own maps decided on the Harmony 600 and the Harmony One, 125 for the One's touch hit map, 333 for Help on
-the 600. Since the archive is frozen a new source is a test's footnote label instead of a section,
+**The scan codes are the drawing's data, and nowhere else**: the drawing is the one copy, and no test
+parses a code back out of Markdown. `scan` carries a code and `scanFrom` where it was established, a key
+of `SCAN_SOURCES` in `src/types.ts` with the sentence that says how: Logitech's button maps for a
+configuration compiled to a known setup, the devices' own maps for the arrow pairs on the Harmony 600 and
+the Harmony One, the One's touch hit map, Help on the 600, and keys heard or read on a remote. The
+numbered keys, 133, 323, 398, 125 and 333, are the numbers of the archived findings sections those
+sources came from and stay as they are; a new source is a test's footnote label,
 `t-harmony-350-keys-u` for the Harmony 350's keys heard by pressing them. `make remote-reference` prints
 each as a footnote on the model's keys page, `[^s133]` or `[^t-harmony-350-keys-u]`, so a keys page must
 define that footnote, and a new source is a new row in `SCAN_SOURCES` with its own sentence.
@@ -231,31 +232,31 @@ carried no `data-scan` at all, on the reasoning that filling one in would mean g
 not, since leaving the attribute off is exactly what says unknown. FreeHarmony reads the attribute, which
 is why it may never carry a guess.
 
-**Never invent a scan code.** `scan` is present only where an archive section or, since the archive was
-frozen, a test established it, which is 38 of 44 keys on a Harmony One, 41 of 54 on a Harmony 600, none of
+**Never invent a scan code.** `scan` is present only where a source of `SCAN_SOURCES` established it,
+which is 38 of 44 keys on a Harmony One, 41 of 54 on a Harmony 600, none of
 the 50 on a Harmony 525, 53 of the 55 on a Harmony 350 and 49 of the 55 on the Harmony 300's European
 printing, heard by pressing them, and none on its US printing, which nobody here has pressed. A wrong scan code is invisible: the interface then shows the wrong assignment
 beside a key with complete confidence. `test/models.test.ts` pins the count per source and names every
 code that did not come from the button maps; `packages/config/test/infrared/irframe.test.ts` checks every button
 map code against the frames it sends in the calibration configurations. Where the name is settled and the
 code is only narrowed, use `scanCandidates`: the Harmony 525's four soft keys, a block of four from the
-firmware's matrix, section 89, and the Harmony 350's four unheard favourites and its Live key. The four arrow keys of a Harmony One and a Harmony 600 were candidates
-until the devices' own maps decided them.
+firmware's matrix, and the Harmony 350's four unheard favourites and its Live key. The four arrow keys of a Harmony One and a Harmony 600 are not
+candidates: the devices' own maps decided them.
 
 **What a scan code does not tell you, so do not try.**
 
-* **Where the key is.** Section 48 derived the electrical column on the Harmony 600 as `(scan - 1) mod 4`,
+* **Where the key is.** The electrical column on the Harmony 600 reads as `(scan - 1) mod 4`,
   and under it the digits 1, 2 and 3 sit in columns 3, 2 and 2; no modulus and no offset makes a row of
   three digits one line, checked over every divisor up to 19 both ways, and a test in
   `packages/config/test/infrared/irframe.test.ts` keeps it checked. A matrix position is a wiring decision, so a
   key's place comes from the traced drawing and never from its code.
 * **That a key is unknown when it has none.** Leaving `scan` off is exactly what says a code is not
-  established, so a drawing carries a code on the keys an archive section names and no attribute on the
+  established, so a drawing carries a code on the keys a source established and no attribute on the
   rest. Filling in the other keys would be the guess this step forbids.
 * **A key that sends no code.** The Harmony 600's activity keys are hard keys in Logitech's maps and are
   never named through a frame, because an activity key selects a handler set and sends nothing itself.
-  They are named by section 120's chain, the other population of section 128, and Logitech keeps them in
-  a `RootButtonMap` of their own, section 145.
+  They are named by following the key's binding to the action list that writes the activity state, and
+  Logitech keeps them in a `RootButtonMap` of their own.
 
 `kind` records which population a key is in, and the two do not overlap: a key bound by a screen
 page is one the screen speaks for, and a key bound by a keypad set is one on the keypad. On a
@@ -366,9 +367,8 @@ drawing coordinates, so anything expressed in screen pixels lands in the right p
 * its angles accounted for in `a model that has no tilted key says so by measurement` in
   `test/models.test.ts`: a traced model goes in `LEVEL`, since its tilt is in the path and every `angle`
   is 0, and a model measured off a photograph stays off it, so the test demands at least one key at an
-  angle and a drawing that forgot step 3 fails. This bullet asked every model for an angled row until
-  `todo/done/todo-reference.md` 6.2. Every model was traced and level until the Harmony 885, the first measured
-  off a photograph, `h885.ts`, since no line drawing of it exists and its manual's picture is raster
+  angle and a drawing that forgot step 3 fails. The Harmony 885 is measured off a photograph, `h885.ts`,
+  since no line drawing of it exists and its manual's picture is raster
 
 ## Step 8: the check that actually decides it
 
@@ -387,7 +387,7 @@ otherwise.
 
 ## Adding a model
 
-A model joins the reference and the drawings together, and the reference's layout is plan 009's.
+A model joins the reference and the drawings together.
 
 1. Make `reference/remotes/harmony-<model>/` with the same ten files, README, keys, display, features,
    behaviour, hardware, memory, firmware, usb and misc, copying the headings of an existing folder. Nothing
@@ -397,7 +397,7 @@ A model joins the reference and the drawings together, and the reference's layou
    person holding both says the face is shared, and says so in `keys.md`; a model nobody has drawn yet
    leaves the drawing out, and its keys and display blocks say none exists, as the Harmony 890's does;
    a skin a folder serves whose face differs from every drawing of it may be listed as `undrawn`, which no
-   row uses since the Harmony 880 was drawn as the 885's second printing. **A model sold in two printings
+   row uses: the Harmony 880 is drawn as the 885's second printing. **A model sold in two printings
    gets a drawing per printing**, each serving its own skins, the first as `drawing` and the others as
    `printings`, and its keys page carries a keys block for each,
    `keys-<drawing>`: the Harmony 300's US printing, skin 78, is `h300` and its European one, skin 79,

@@ -20,8 +20,7 @@ In this order, every time, including in an agent:
    architecture 14. In conversation say "the Harmony 700", never the bare architecture number.
 3. `reference/how-a-harmony-works.md` when the task touches what the remote does for a person.
 
-**The 700's memory map is the reference's `memory.md`**, measured on the bench unit; the unit's own history is
-`docs/test-notes/harmony-700.md`.
+**The 700's memory map is the reference's `memory.md`**, measured on the bench unit.
 
 **When the reference does not answer a question about the remote, ask** before designing around the gap,
 and land the answer in the reference afterwards.
@@ -85,8 +84,9 @@ and no `--dump` is named: the record is the compare base and the restore point.
   every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
   table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
-What the unit holds now is at the end of `docs/test-notes/harmony-700.md`. After the first write through its record
-the remote stopped answering on the cable until it was restarted off the cable.
+What the unit holds now: the lab's `adopted/h700.json` is the copy of what was last written through it, and a
+read of the remote is what says what it holds. A write through its record has left the remote not answering on the
+cable until it was restarted off the cable.
 
 **A delay the remote saved may override the configuration's.** Read the store with `read-settings.ts --product 0xc122`
 and clear a saved slot with `write-settings.ts --unit h700 --table 'power on' --key <key>`, read only without `--commit`;
@@ -122,11 +122,11 @@ they apply unchanged. The 700's runs are in `packages/bench/irtests/done/`, thos
 | what | where |
 |---|---|
 | the public reference | `reference/remotes/harmony-700/` and `reference/architectures/harmony-600-650-700/` |
-| the bench unit: its arrival, repair, firmware update, writes and runs | `docs/test-notes/harmony-700.md` |
+| notes of earlier runs, for looking up | `archive/test-notes/harmony-700.md` |
 | the firmware images | `700-2.8-Region_2-code-base0x9000.bin` and the 2.8 package in the lab's `firmware/` |
 | the unit record | the lab's `units/h700.txt`, never copied into this repository |
 | region reads and compiles | the lab's `reads/`, named in `packages/lab` and `tests/lab.py` with the prefix `h700_` |
-| the published pair of a contributor's 700 | `h700_config` and its sibling, `docs/test-notes/corpus.md` and `docs/checksums.md` |
+| the published pair of a contributor's 700 | `h700_config` and its sibling, `reference/remotes/harmony-700/misc.md` and `docs/checksums.md` |
 
 ## Related
 

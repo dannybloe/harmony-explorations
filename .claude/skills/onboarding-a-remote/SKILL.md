@@ -101,14 +101,12 @@ Each moves with the new remote (515, 785, 555):
 
 * **The root `README.md`**: the sentence naming the bench remotes, and the paragraph saying what can be done with
   each; a model on a sibling's platform says what it shares and what is its own.
-* **`docs/status.md`**: the places that count bench models.
 
 ## 7. The tests over the reads
 
-`tests/<platform folder>/test_harmony_<model>.py`, in the shape of `tests/harmony_5xx/test_harmony_515.py`: the
-measured descriptor and version block as constants, then the readers (`gspm.parse`, `usbdesc.summary`) run over the
-lab reads with `lab.require`, and the calibration on a sibling. `proves(...)` only for a model in `BENCH_MODELS`. A new file moves the test
-file counts in `tests/project/test_toolchain.py`. No identity value, no bytes beyond what a reference page may
+`tests/<platform folder>/test_harmony_<model>.py`: the measured descriptor and version block as constants, then
+the readers (`gspm.parse`, `usbdesc.summary`) run over the lab reads with `lab.require`, and the calibration on a
+sibling. A new file moves the test file counts in `tests/project/test_toolchain.py`. No identity value, no bytes beyond what a reference page may
 quote.
 
 ## 8. The public reference
@@ -175,7 +173,7 @@ the 515 and the Elite and Hub, step 12.
 ## 13. Finishing
 
 ```sh
-make prose remote-reference requirements ts-typecheck
+make prose remote-reference ts-typecheck
 NO_COLOR=1 python3 -m unittest discover -s tests/project -t .
 NO_COLOR=1 python3 -m unittest tests.<platform folder>.test_harmony_<model>
 python3 tools/reference_guards.py
