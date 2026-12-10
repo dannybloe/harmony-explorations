@@ -9,7 +9,7 @@ the remote decides what is behind it. What is known is which paths open, from ni
 |---|---|---|
 | `/sys/sysinfo` | 234 bytes | fourteen lines of a name and a value: architecture, skin, firmware version and type, hardware version, the USB link, `ram_size`, status, feature, a serial. On the Harmony 300 and 350 the same path is generated on request rather than stored |
 | `/rf/deviceinfo` | 83 bytes | the word `Response`, a comma and a JSON object: a radio identity, a list of paired devices and their count. A query answered when opened, not storage |
-| `/tde/enable` | 1 byte | not read |
+| `/tde/enable` | 1 byte | the test mode switch: a write of `1` turns test mode on, any other write turns it off, and a read answers whether it is on, [the names](../../architectures/harmony-touch/api/names.md) |
 | `/fw/otaupdate`, `/ir/ir_cap` | 0 bytes | not read |
 | `/sys/hlapi` | 0 bytes | **the remote's request and answer file**: a request is written into it and the answer read back, which is how Logitech's client syncs the remote in both directions, [usb.md](usb.md), and how the SDK answers a sync in Logitech's place, [answering a sync](../../architectures/harmony-touch/answering-a-sync.md). It opens at 0 bytes outside a sync |
 | `/sys/time` | 0 bytes | Logitech's client writes the time and a time zone into it during a sync down, and in both syncs down recorded the remote refused the write; a hand over of the remote's changes wrote nothing to it; not read |
@@ -65,6 +65,6 @@ account and e-mail address it was provisioned with.
 
 ## Not known
 
-* What `/tde/enable` is, and what `/sys/time` answers when read.
+* What `/sys/time` answers when read.
 * Whether `/sys/sysinfo` is generated on request or stored.
 * The flash and RAM sizes.

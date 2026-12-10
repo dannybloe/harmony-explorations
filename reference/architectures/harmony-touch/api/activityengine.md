@@ -6,10 +6,10 @@ state. It answers three requests. **On a Harmony Touch only one of them matters*
 the remote's own screens start and stop an activity; the other two serve the rules, which run only on a hub.
 How a request line reaches the engine over the cable is the [API overview](README.md).
 
-**Everything here was read in the Touch's production firmware, build 4.15.330**, in the engine and in the
-screens; nothing was sent to a remote[^t-touch-api-engine]. A Touch's host name is `juniper` and its
-provisioning mode, as measured, 0[^t-touch-answers]; the activity engine does its own work only in mode 3,
-the hub's, and that branch is described where it decides an answer and is otherwise not checked.
+**Everything here is read in the Touch's production firmware, build 4.15.330**, in the engine and in the
+screens, and none of it was tried on a remote. A Touch's host name is `juniper` and its provisioning mode is 0;
+the activity engine does its own work only in mode 3, the hub's, and that branch is described only where it
+decides an answer.
 
 The activity started is one of the activity list, [activities and buttons](../activities-and-buttons.md),
 started in the order of [starting, switching and stopping](../activities-and-buttons.md#starting-switching-and-stopping).
@@ -27,7 +27,7 @@ the one only this group uses below.
 | `harmony.activityengine?suntimes` | today's sunrise and sunset, in local time | read | `HasParams`, `Default` |
 
 **None of the three restarts, erases, resets or writes firmware**; `runactivity` sends the infrared that
-starting an activity sends[^t-touch-api-engine].
+starting an activity sends.
 
 ## The verifier only this group uses
 
@@ -40,21 +40,21 @@ API overview's table: neither refuses on a Touch, [the checks before a handler](
 
 The state digest is the engine's own record of the running activity, kept for a hub's clients; outside mode 3
 the engine does not update it itself, so on a Touch it stays at no activity, `-1`, and status 0, whatever
-runs[^t-touch-api-engine]. A client can still write any field of it, in any mode, through
+runs. A client can still write any field of it, in any mode, through
 `connect.statedigest?update`, [connect](connect.md#connectstatedigestupdate); only the engine's own moving of
 the field is mode 3's. Which activity runs is in the engine's loaded account instead, and that is what
 `isValidActivity` reports when it refuses.
 
 **The refusal reports the running activity.** A refusal with 569 carries `activityId=` and the number of the
 activity the engine's account says is running, at once, so it reaches a cable host; with a made up activity
-number this is the one request that tells a cable host which activity runs[^t-touch-api-engine]. That has
-not been seen on a remote[^unchecked].
+number this is the one request that tells a cable host which activity runs. This is read in the firmware
+and has not been seen on a remote.
 
 ## Each request
 
 ### harmony.activityengine?runactivity
 
-Starts an activity, or turns the running activity off, the way the remote's own screens do it[^t-touch-api-engine].
+Starts an activity, or turns the running activity off, the way the remote's own screens do it.
 
 **Handler**: `processCmdRunActivity` in `tasks/activityengine/apihandler/activityengine.lua`.
 
@@ -66,13 +66,13 @@ Starts an activity, or turns the running activity off, the way the remote's own 
   first unless the activity list holds an activity of that number.
 * `args`: a table, or JSON text decoded into one, holding `rule`: `start`, the default, or `end`. Text that
   does not decode answers 504, an insufficient-arguments refusal; how the decoder's result is used for text that does
-  is not checked[^unchecked].
+  is not checked.
 * `channel`: a channel to tune once the activity has started.
 * `noRestart`: compared with the number 1, so it has no effect from the cable, where it is text. With it, a
   request for the activity the state digest names only tunes `channel`, through
   [`harmony.engine?changechannel`](engine.md#harmonyenginechangechannel).
 
-**What it does**, on a Touch[^t-touch-api-engine]:
+**What it does**, on a Touch:
 
 1. With the engine restarting the last activity after a start up, it answers 510, a not-ready refusal. On a
    Touch that restart does not happen, as above.
@@ -85,7 +85,7 @@ Starts an activity, or turns the running activity off, the way the remote's own 
    activity turned into `-1`; in mode 3 the activity engine's programs take it instead.
 
 **Answers.** 200 at once; the start's progress and its end then go to the asking client and to every
-client as for `startactivity`, which a cable host does not receive[^t-touch-api-engine]. 500 when the
+client as for `startactivity`, which a cable host does not receive. 500 when the
 activity number is missing after the verifiers.
 
 **Who calls it.** The screens start and stop every activity with it, through `startActivity` in
@@ -93,26 +93,26 @@ activity number is missing after the verifiers.
 `launcher.lua`, `init.lua`, `style.lua` and `sleeptimer.lua`, sending `activityId`, `args` with `start` or
 `end`, and `async`, which nothing in the engine reads; the light and blind scene screens, `lampScenesMode.lua`
 and `blindScenesMode.lua`, start a scene the same way through `setScene`. Inside the engine the home control
-manager, `hamanager.lua`, sends it to start or end a program from a home control key[^t-touch-api-engine].
+manager, `hamanager.lua`, sends it to start or end a program from a home control key.
 
 ### harmony.activityengine?locationupdate
 
-Hands the activity engine a user's location, for rules that start an activity on arriving home[^t-touch-api-engine].
+Hands the activity engine a user's location, for rules that start an activity on arriving home.
 
 **Handler**: `processCmdLocationUpdate` in `tasks/activityengine/apihandler/activityengine.lua`.
 
 **Parameters**: `user` and `location`, both required, or 500.
 
 **What it does.** Announces the location inside the engine as `location_update`. The activity engine listens
-for it and, in this build, does nothing with it in any mode[^t-touch-api-engine].
+for it and, in this build, does nothing with it in any mode.
 
 **Answers.** 200 at once.
 
-**Who calls it.** Nothing on the image sends this name; it is for a phone app talking to a hub[^t-touch-api-engine].
+**Who calls it.** Nothing on the image sends this name; it is for a phone app talking to a hub.
 
 ### harmony.activityengine?suntimes
 
-Today's sunrise and sunset, converted to local time, as the activity engine's rules use them[^t-touch-api-engine].
+Today's sunrise and sunset, converted to local time, as the activity engine's rules use them.
 
 **Handler**: `processCmdSunTimes` in `tasks/activityengine/apihandler/activityengine.lua`.
 
@@ -120,24 +120,20 @@ Today's sunrise and sunset, converted to local time, as the activity engine's ru
 
 **Answers.** 200 with `sunrise` and `sunset`, or 500, a missing-context error, when the
 activity engine has no sunrise, sunset and time zone in its context. **The activity engine fills that context
-only in mode 3**, the hub's, from the location and the clock, so on a Touch this answers 500[^t-touch-api-engine].
+only in mode 3**, the hub's, from the location and the clock, so on a Touch this answers 500.
 
-**Who calls it.** Nothing on the image sends this name[^t-touch-api-engine].
+**Who calls it.** Nothing on the image sends this name.
 
 ## Does any request read a document back
 
 No. `runactivity` and `locationupdate` change state, and `suntimes` reports a calculation, which a Touch
 does not make. The one thing this group reports from the configuration is the running activity's number, in
-`isValidActivity`'s refusal above[^t-touch-api-engine].
+`isValidActivity`'s refusal above.
 
-## Not checked
+## Not known
 
-* What a text `args` that decodes does, since the decoder is native code and its second result is what the
-  handler keeps[^unchecked].
-* That the refusal with 569 carries the running activity to a cable host on a remote[^unchecked].
-* Everything in mode 3: the programs, the rules, the sun and the location[^unchecked].
-* Other host names, other modes, other builds and other products of the generation[^unchecked].
-
-[^t-touch-api-engine]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
-[^t-touch-answers]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-recorded-syncs.test.ts)
-[^unchecked]: Not checked.
+* What a text `args` that decodes does: the decoder is native code and its second result is what the
+  handler keeps.
+* Whether the refusal with 569 carries the running activity to a cable host on a remote.
+* Everything in mode 3: the programs, the rules, the sun and the location.
+* Other host names, other modes, other builds and other products of the generation.
