@@ -376,9 +376,13 @@ function renderReleaseCell(line) {
   return el('td', { className: 'release' }, select);
 }
 
-/** The hidden row under a line: how to check it, then smaller, the technical notes. */
+/** The hidden row under a line: what it means, how to check it, then smaller, the technical notes. */
 function renderDetails(line, columns) {
   const body = el('div', { className: 'details-body' });
+  // What the line means, in plain words, comes first: the sentence of a line is short, and this says what is meant.
+  if (line.explain) body.append(el('p', { className: 'explain', text: line.explain }));
+  // An explanation whose writer was not sure what the line means says so, since such a line probably needs rewording.
+  if (line.explainUnsure) body.append(el('p', { className: 'unsure', text: 'Not sure this is what the line means. Worth a look.' }));
   if (line.checkedBy) body.append(el('p', {}, el('span', { className: 'label', text: 'How to check: ' }), line.checkedBy));
 
   const notesByRemote = [];

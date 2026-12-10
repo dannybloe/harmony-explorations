@@ -43,6 +43,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "Configured devices end up on the remote and their buttons work",
+   "explain": "A device is one thing the remote controls, such as a television, an amplifier or a set top box. A person picks it from a large database of known devices, which comes with all its commands. This line is about the basic promise: the device is on the remote afterwards and pressing its buttons makes it respond, for example the television's volume and channel buttons.",
    "checkedBy": "In device mode, press some buttons of each device; the device reacts",
    "release": "0.1",
    "remotes": {
@@ -91,6 +92,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "Every button and screen page of a configured device works in device mode",
+   "explain": "In device mode the whole remote acts as one device's own original remote: pick the television and every button drives the television only. Besides the buttons, a device gets pages on the remote's screen for the commands that have no button, such as picture settings. Where the line above asks that some buttons work, this one asks that the whole layout works, every button and every screen page.",
    "checkedBy": "Walk one device through every page and every button in device mode",
    "release": "0.1",
    "remotes": {
@@ -142,6 +144,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A device made from commands taught off its original remote works",
+   "explain": "Some devices are not in the database, or their codes there are wrong. Then the remote can be taught each command by pointing the device's original remote at it and pressing the button, and a new device is made from those taught commands alone. This line is about such a device working like any other, from its buttons and from its screen.",
    "checkedBy": "Press its buttons in device mode and a screen entry; the device reacts",
    "release": "0.1",
    "remotes": {
@@ -194,6 +197,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A taught command works on a button",
+   "explain": "A taught command is one the remote copied from the device's original remote, for example a Netflix button the database does not know. This line is about such a command placed on one of the remote's physical buttons and the device obeying it. The next two lines are the same command on the screen and as an input switch.",
    "checkedBy": "Press the button; the device obeys the taught code",
    "release": "0.1",
    "remotes": {
@@ -240,6 +244,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A taught command works on a screen button",
+   "explain": "The same as the line above, but the taught command sits on the remote's screen instead of on a physical button. For example a taught \"Sleep timer\" for the television shown as an entry on the screen, which the device obeys when it is pressed.",
    "checkedBy": "Press the screen button; the device obeys",
    "release": "0.1",
    "remotes": {
@@ -287,6 +292,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A taught command works as an input switch",
+   "explain": "Devices like a television have several inputs, such as HDMI 1 for the set top box and HDMI 2 for the game console. When an activity like \"Watch TV\" starts (an activity switches several devices on and to the right inputs at once), the remote sends the command that chooses the input. This line is about that input command being a taught one, copied from the original remote, and the device actually changing to that input.",
    "checkedBy": "Start an activity whose input is the taught command; the device changes input",
    "release": "0.1",
    "remotes": {
@@ -338,6 +344,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A command given another code sends that code",
+   "explain": "Each command is a specific infrared signal, its code. Sometimes the database's code for a command does not work on a person's device, for example its Volume Up does nothing on that amplifier. This line is about replacing the code behind such a command, for instance with one taught from the original remote, and the remote then sending the new code wherever that command is used.",
    "checkedBy": "Press the button; the new code is heard",
    "release": "0.1",
    "remotes": {
@@ -385,6 +392,7 @@
    "list": "setup",
    "subject": "Devices",
    "line": "A command taken away is gone from the remote",
+   "explain": "A person can remove a command from a device altogether, for example a \"Demo mode\" command they never want pressed by accident. This line is about it then being gone everywhere: no button sends it and it no longer appears on the screen. It is different from a button set to do nothing, where the command itself still exists.",
    "checkedBy": "The button that sent it sends nothing; the command is not on the screen",
    "release": "0.1",
    "remotes": {
@@ -439,6 +447,7 @@
    "list": "setup",
    "subject": "Power",
    "line": "A device switched with one power button or with separate on and off buttons switches correctly",
+   "explain": "Devices are switched in one of two ways. Some have a single Power button that turns them on when off and off when on; others have separate On and Off commands. This line is about the remote using the way that was set for each device, so that starting an activity switches it on and ending it switches it off, and not the other way round.",
    "checkedBy": "Start and stop an activity; the device goes on and off",
    "release": "0.1",
    "remotes": {
@@ -490,6 +499,7 @@
    "list": "setup",
    "subject": "Power",
    "line": "A device set to need no switching is left alone",
+   "explain": "Some devices are never switched by the remote at all, for example a device without a power button or one that stays on by itself. When a device is set that way, the remote sends it no power command when an activity starts, when it ends, or anywhere else. This differs from \"always on\" below, which is about never switching a device off.",
    "checkedBy": "Start and stop an activity; nothing is sent to switch that device",
    "release": "0.1",
    "remotes": {
@@ -544,6 +554,8 @@
    "list": "setup",
    "subject": "Power",
    "line": "A device set as always on is never switched off",
+   "explain": "Some devices should never be switched off by the remote, for example a set top box that must stay on to record, even when the person presses All Off to end everything. This line is about such a device getting no off command at all. It differs from a device that needs no switching, which the remote leaves alone entirely.",
+   "explainUnsure": true,
    "checkedBy": "Press All Off; that device gets nothing",
    "release": "0.1",
    "remotes": {
@@ -598,6 +610,7 @@
    "list": "setup",
    "subject": "Power",
    "line": "A device kept on between activities stays on when switching",
+   "explain": "An activity, such as \"Watch TV\", switches on the devices it needs. When a person moves to another activity, such as \"Listen to Music\", the remote normally switches off the devices the new one does not use. This setting keeps a device on during such a switch, for example a television that takes long to start, and only All Off turns it off.",
    "checkedBy": "Switch from one activity to another that does not use it; it stays on",
    "release": "0.1",
    "remotes": {
@@ -645,6 +658,7 @@
    "list": "setup",
    "subject": "Power",
    "line": "Extra commands to power a device up are sent",
+   "explain": "Some devices need more than a power command to be properly on. For example a projector may show a menu after power on that needs an OK press, or a receiver may need a second command to wake up. This line is about such extra commands, set for the device, being sent each time the remote switches it on.",
    "checkedBy": "Start an activity; the extra commands are heard after power on",
    "release": "0.1",
    "remotes": {
@@ -699,6 +713,7 @@
    "list": "setup",
    "subject": "Power",
    "line": "A power command that must be held is held long enough",
+   "explain": "Some devices only switch on or off when their power button is held down for a while, like keeping a finger on it for two seconds. The remote then has to send the power signal continuously for that time on a single action. This line is about the remote keeping the power signal going long enough that the device actually reacts.",
    "checkedBy": "Start an activity; the power code is heard held for its time",
    "release": "0.1",
    "remotes": {
@@ -752,6 +767,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "Each activity puts a device on its configured input",
+   "explain": "Devices like a television or an amplifier have several inputs, such as HDMI 1 for the set top box and HDMI 2 for the game console. An activity, such as \"Watch TV\" or \"Play Games\", switches several devices on together and sets each to the input it needs. This line is about each device ending up on the input that was chosen for that activity.",
    "checkedBy": "Start each activity; each device ends on its input",
    "release": "0.1",
    "remotes": {
@@ -798,6 +814,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "A device an activity leaves on its input is not switched",
+   "explain": "An activity can be set to leave a device's input as it is, for example when the amplifier is only switched on and should keep whatever input it had. This line is about the remote then sending that device no input command at all when the activity starts.",
    "checkedBy": "Start an activity that leaves a device alone; no input code for it is heard",
    "release": "0.1",
    "remotes": {
@@ -848,6 +865,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "A device's own list of inputs, as configured, works",
+   "explain": "The database lists which inputs a device has and the command for each. A person can change that list, for example rename \"HDMI 3\" to \"Kodi\", leave out inputs that are not used, or give an input another command. This line is about activities using that changed list and the device ending on the input picked from it.",
    "checkedBy": "Start an activity using an input of that list; the device ends there",
    "release": "0.1",
    "remotes": {
@@ -902,6 +920,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "A device that steps through its inputs ends on the right one",
+   "explain": "Some devices have no command per input, only one Input button that moves to the next input on each press. To reach the right input the remote has to press that button the right number of times, counting from where the device was. This line is about the device ending on the configured input that way, unlike devices that have a direct command for each input.",
    "checkedBy": "Start an activity; the device steps to the configured input",
    "release": "0.1",
    "remotes": {
@@ -954,6 +973,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "A device that picks its input from an on-screen menu ends on the right one",
+   "explain": "Some devices change input through a menu on their own screen: press Input, a list of inputs appears on the television, and the choice is made with arrow buttons and OK. The remote has to send that whole series of presses. This line is about the device ending on the configured input that way, unlike devices that step through inputs or have a direct command for each.",
    "checkedBy": "Start an activity; the device ends on the configured input",
    "release": "0.1",
    "remotes": {
@@ -1008,6 +1028,7 @@
    "list": "setup",
    "subject": "Inputs",
    "line": "A device's input is sent every time an activity starts, when set so",
+   "explain": "The remote remembers which input it last put each device on, and normally sends no input command when it believes the device is already there. That goes wrong if someone changed the input with the device's own remote in between. This setting makes the remote send the input command every time an activity starts, whatever it remembers.",
    "checkedBy": "Start the activity twice with the device already on that input; the input code is heard both times",
    "release": "0.1",
    "remotes": {
@@ -1056,6 +1077,7 @@
    "list": "setup",
    "subject": "Delays",
    "line": "Switch on delays work",
+   "explain": "After a device is switched on it often needs a moment before it listens to anything else, a television for example may take several seconds to start up. The remote can wait that moment after the power command before it sends that device its next command, such as the input. This line is about that wait being the length that was configured for the device.",
    "checkedBy": "Change a device's switch on delay; the gap from its power on to its next code changes by that much",
    "release": "0.1",
    "remotes": {
@@ -1105,6 +1127,7 @@
    "list": "setup",
    "subject": "Delays",
    "line": "Input delays work",
+   "explain": "After a device is told to switch to another input, it needs a moment before it listens again. The remote can wait that moment before it sends that device anything else. This line is about that wait being the length that was configured.",
    "checkedBy": "Change a device's input delay; the gap after its input code changes by that much",
    "release": "0.1",
    "remotes": {
@@ -1159,6 +1182,7 @@
    "list": "setup",
    "subject": "Delays",
    "line": "Delays between commands work",
+   "explain": "Some devices miss a command when two arrive too close together, for example when the remote sends the digits of a channel number one after another. A device can be given a minimum gap between two of its own commands. This line is about the remote keeping that gap, unlike the delay between devices, which is about moving on to the next device.",
    "checkedBy": "Change a device's delay between commands; the gap between two of its codes changes",
    "release": "0.1",
    "remotes": {
@@ -1212,6 +1236,7 @@
    "list": "setup",
    "subject": "Delays",
    "line": "Delays between devices work",
+   "explain": "When an activity starts, the remote works through several devices in turn: the television, then the amplifier, then the set top box. A delay between devices is a pause after one device's commands before the remote moves on to the next. This line is about that pause being the length that was set, unlike the delay between two commands to the same device.",
    "checkedBy": "Change the delay between devices; the gap to the next device's code changes",
    "release": "0.1",
    "remotes": {
@@ -1264,6 +1289,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A device's commands repeat as many times as configured",
+   "explain": "A press on the remote sends a short infrared signal, and many devices only react reliably when it arrives a few times in a row. A device can be given a repeat count that applies to all its commands, for example every command to an older amplifier sent five times. This line is about that count being used for every command of the device, unlike the next line, which tunes one single command.",
    "checkedBy": "Set a count above what a tap sends; that many frames are heard",
    "release": "0.1",
    "remotes": {
@@ -1315,6 +1341,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A command is sent as many times per press as configured",
+   "explain": "The same idea as the device wide repeat count above, but for one command only. For example only the television's Power command is sent three times per press, because it is the one the television sometimes misses, while all its other commands are sent normally.",
    "checkedBy": "Set a count on one command; that many frames are heard per press",
    "release": "0.1",
    "remotes": {
@@ -1361,6 +1388,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A command is held for as long as configured",
+   "explain": "Some commands only work when the button on the original remote is held down for a while, for example a set top box that opens its settings only after Menu is held for two seconds. A command can be set so that a single press on the Harmony sends it as if held for that time. Unlike the held power command under Power, this applies to any command the person picks.",
    "checkedBy": "Set a hold; the code is heard for that long",
    "release": "0.1",
    "remotes": {
@@ -1409,6 +1437,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A held button waits as configured before it repeats",
+   "explain": "When a person holds down a button such as Volume Up, the remote sends it once, waits a moment, and then starts repeating it. That first wait is what stops a short press from turning into two. This line is about the wait before repeating starts being the length that was set for that command.",
    "checkedBy": "Hold the button; the first repeat comes after the set wait",
    "release": "0.1",
    "remotes": {
@@ -1454,6 +1483,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A held button repeats as fast as configured",
+   "explain": "Once a held button such as Volume Up starts repeating, it repeats at a certain pace, which decides how quickly the volume climbs. This line is about that pace being the one that was set for the command. The line above is about the wait before the repeating starts.",
    "checkedBy": "Hold the button; repeats come at the set pace",
    "release": "0.1",
    "remotes": {
@@ -1499,6 +1529,8 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A silence before a command works",
+   "explain": "A command can be set to start with a short silence before its infrared signal is actually sent. Some devices need that quiet moment to tell a new command apart from the one before it. This line is about the signal starting that much later than it otherwise would.",
+   "explainUnsure": true,
    "checkedBy": "Set a silence; the code starts that much later",
    "release": "0.1",
    "remotes": {
@@ -1550,6 +1582,7 @@
    "list": "setup",
    "subject": "Repeats",
    "line": "A command keeps its count and hold when a sequence, a start or a screen button sends it",
+   "explain": "A command that was tuned, for example to be sent three times or held for two seconds, can be sent from many places: a button, a screen entry, a series of commands on one button, or the start of an activity. This line is about the tuning going along to all those places, so the command behaves the same however it is sent, and not only on a physical button.",
    "checkedBy": "Press the screen button or start the activity; the tuned count and hold are heard",
    "release": "0.1",
    "remotes": {
@@ -1602,6 +1635,7 @@
    "list": "setup",
    "subject": "Channels",
    "line": "Channel numbers are tuned as configured",
+   "explain": "To go to channel 101 the remote presses one, zero, one on the set top box, and many boxes also need something after the digits, such as OK or Enter, or a fixed number of digits like 0, 1, 0, 1. How a device takes a channel number can be set for each device. This line is about the remote tuning a channel exactly that way, with the right digits and the right finishing command.",
    "checkedBy": "Tune a channel; the digits and finishing command are heard as set",
    "release": "0.1",
    "remotes": {
@@ -1655,6 +1689,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "Configured activities end up on the remote and work",
+   "explain": "An activity is what Harmony calls a thing a person wants to do, such as \"Watch TV\" or \"Listen to Music\": pressing it switches the right devices on and to the right inputs, and the buttons then drive all of them together. This line is the basic promise for activities: they are on the remote, starting one switches the right devices on, switching to another changes devices as needed, and ending switches them off.",
    "checkedBy": "Start one, switch to another and stop; the right devices switch on and off",
    "release": "0.1",
    "remotes": {
@@ -1704,6 +1739,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "A device that only passes the signal through is switched on with its activity",
+   "explain": "Some devices in an activity are only there to pass the picture or sound on, such as an HDMI switch or an amplifier that the picture runs through. No button in the activity drives them, but they still have to be on and set to the right input. This line is about such a device being switched on when its activity starts.",
    "checkedBy": "Start the activity; the pass through device is switched on",
    "release": "0.1",
    "remotes": {
@@ -1755,6 +1791,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "An activity's buttons follow its devices' roles",
+   "explain": "In an activity each device has a job, which Harmony calls its role: the television shows the picture, the amplifier takes the volume, the set top box changes channels. The buttons follow those jobs, so in \"Watch TV\" the Volume buttons go to the amplifier and the Channel buttons to the box. This line is about the buttons landing on the device whose job matches, without setting each button by hand.",
    "checkedBy": "In the activity, press Volume and Channel; the receiver and the box answer",
    "release": "0.1",
    "remotes": {
@@ -1803,6 +1840,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "A taught command with a usual name lands on its usual button",
+   "explain": "When a command is taught from an original remote it gets a name, and many names are the usual ones, such as Play, Pause or Guide. This line is about such a taught command going by itself to the button that usually carries that name in an activity, so a taught Play ends up on the Play button.",
    "checkedBy": "Press that button in the activity; the taught code is heard",
    "release": "0.1",
    "remotes": {
@@ -1856,6 +1894,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "Extra commands at an activity's start and end are sent",
+   "explain": "Besides switching devices on and setting inputs, an activity can send extra commands of the person's choice when it starts or ends. For example \"Watch a Movie\" could open the media player's home screen at the start, or set the amplifier to night mode. This line is about those extra commands being sent when the activity starts and ends.",
    "checkedBy": "Start and stop the activity; the extra commands are heard",
    "release": "0.1",
    "remotes": {
@@ -1906,6 +1945,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "Pauses at an activity's start and end are kept",
+   "explain": "Among the extra steps at an activity's start or end, a person can put a pause, so the remote waits a few seconds before the next step. For example a pause to give a media player time to finish starting before a command is sent to it. This line is about that pause being kept, at the length that was set.",
    "checkedBy": "Start the activity; the pause is heard before the next code",
    "release": "0.1",
    "remotes": {
@@ -1956,6 +1996,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "A sequence run at an activity's start or end works",
+   "explain": "A sequence is a series of commands with pauses between them, sent from one action, what most people would call a macro. This line is about a sequence being run as part of an activity's start or end, for example a series that opens a streaming app on the television each time \"Watch Netflix\" starts.",
    "checkedBy": "Start the activity; the sequence's codes and pauses are heard",
    "release": "0.1",
    "remotes": {
@@ -2007,6 +2048,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "A channel tuned at an activity's start is tuned",
+   "explain": "An activity can be set to go to a particular channel when it starts, for example \"Watch News\" switching the television and the set top box on and then tuning the box to channel 1. This line is about the remote sending that channel's digits at the start of the activity.",
    "checkedBy": "Start the activity; the channel digits are heard",
    "release": "0.1",
    "remotes": {
@@ -2061,6 +2103,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "Devices switch on and off in the configured order",
+   "explain": "When an activity starts, the remote switches several devices on one after another, and when it ends, off again. The order can matter, for example the amplifier may have to be on before the television so the sound is found. This line is about the devices being switched in the order that was set.",
    "checkedBy": "Start and stop; the devices answer in the set order",
    "release": "0.1",
    "remotes": {
@@ -2114,6 +2157,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "An activity opens on the configured screen",
+   "explain": "When an activity starts, the remote shows a screen for it, for example the list of the activity's commands or its favourite channels. Where a remote has more than one screen to choose from, a person can say which one an activity opens on. This line is about the activity opening on that screen.",
    "checkedBy": "Start the activity; the set screen shows first",
    "release": "0.1",
    "remotes": {
@@ -2163,6 +2207,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "An activity shows its icon",
+   "explain": "In the menu of activities on the remote's screen, each activity can carry a small picture next to its name, such as a television for \"Watch TV\" or a note for \"Listen to Music\". This line is about each activity showing the picture that was chosen for it.",
    "checkedBy": "Open the activity menu; each activity shows its icon",
    "release": "0.1",
    "remotes": {
@@ -2209,6 +2254,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "The activity menu is in the configured order",
+   "explain": "The remote's screen shows a menu of all activities to pick from, such as \"Watch TV\", \"Watch a Movie\" and \"Listen to Music\". A person can choose the order, for example the most used one at the top. This line is about the menu showing the activities in that order.",
    "checkedBy": "Open the activity menu; activities are in the set order",
    "release": "0.1",
    "remotes": {
@@ -2259,6 +2305,8 @@
    "list": "setup",
    "subject": "Activities",
    "line": "An activity's device list is in the configured order",
+   "explain": "Each activity uses several devices, and the remote can show them as a list on its screen for that activity, for example to reach one of them directly. A person can choose the order of that list. This line is about the list showing the activity's devices in that order, which is a different list from the menu of activities.",
+   "explainUnsure": true,
    "checkedBy": "Open the activity's device list; devices are in the set order",
    "release": "0.1",
    "remotes": {
@@ -2309,6 +2357,7 @@
    "list": "setup",
    "subject": "Activities",
    "line": "The activity buttons start the configured activities",
+   "explain": "Some remotes have buttons printed with an activity, such as \"Watch TV\", \"Watch a Movie\" or \"Listen to Music\", which start one with a single press. A person can choose which activity each of those buttons starts. This line is about each button starting the activity that was chosen for it.",
    "checkedBy": "Press each activity button; its activity starts",
    "release": "0.1",
    "remotes": {
@@ -2351,6 +2400,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A button in an activity sends another configured command",
+   "explain": "In an activity the buttons are filled in automatically: Volume to the amplifier, Channel to the set top box, and so on. A person can change what a button does in that activity, to any command of any device the activity uses, for example making the Menu button open the television's menu instead of the box's. This line is about the button then sending the chosen command.",
    "checkedBy": "Press it in the activity; the set command is heard",
    "release": "0.1",
    "remotes": {
@@ -2401,6 +2451,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A button in an activity set to do nothing does nothing",
+   "explain": "A person can switch a button off in an activity, for example the Power button during \"Watch a Movie\" so it cannot be pressed by mistake. This line is about that button then sending nothing at all in that activity.",
    "checkedBy": "Press it; nothing is heard",
    "release": "0.1",
    "remotes": {
@@ -2451,6 +2502,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A button in an activity runs a sequence",
+   "explain": "A sequence is a series of commands with pauses between them, sent from one press, what most people would call a macro. For example one button that sends channel two, zero, zero and then OK, or switches the amplifier to night mode and the television to its cinema picture. This line is about a physical button in an activity running such a sequence.",
    "checkedBy": "Press it; the sequence's codes and pauses are heard",
    "release": "0.1",
    "remotes": {
@@ -2503,6 +2555,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A button in device mode sends another device's command",
+   "explain": "In device mode the remote acts as one device's own remote, the television's for example, and every button drives that device. A person can still make one button send another device's command, the classic case being the Volume buttons in television mode going to the amplifier because the sound comes from there. This line is about that button sending the other device's command.",
    "checkedBy": "In TV mode press Volume; the receiver answers",
    "release": "0.1",
    "remotes": {
@@ -2555,6 +2608,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A button in device mode set to do nothing does nothing",
+   "explain": "In device mode the remote acts as one device's own remote. A person can switch a button off there, for example a button that would change a setting they never want touched. This line is about that button sending nothing in device mode; the line about activities is a separate setting.",
    "checkedBy": "Press it in device mode; nothing is heard",
    "release": "0.1",
    "remotes": {
@@ -2608,6 +2662,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "A held button sends its second command",
+   "explain": "A button can have two jobs: a short press sends one command and holding it a little longer sends another. For example a short press on a number goes to that channel, and a long press goes to a favourite channel. This is not the same as a button that keeps repeating while held, like Volume Up; this line is about holding the button giving its second command.",
    "checkedBy": "Hold the button; the second command is heard",
    "release": "0.1",
    "remotes": {
@@ -2651,6 +2706,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "The device buttons put a device in charge, short and long press",
+   "explain": "Some remotes have a row of device buttons, each standing for one device, so a press makes the remote act as that device's remote. Each button can hold two devices, one for a short press and one for a long press, for example the television on a short press and the DVD player on a long one. This line is about each button putting the right device in charge for both kinds of press.",
    "checkedBy": "Press each device button short and long; the set device answers",
    "release": "0.1",
    "remotes": {
@@ -2691,6 +2747,7 @@
    "list": "setup",
    "subject": "Buttons",
    "line": "Touch gestures send their commands",
+   "explain": "On a remote with a touch screen, an activity can react to finger movements on the screen, such as a swipe left, a swipe right or a tap, each sending a command. For example a swipe to the right skips forward on the media player. This line is about each gesture sending the command that was chosen for it.",
    "checkedBy": "Make each gesture; its command is heard",
    "release": "0.1",
    "remotes": {
@@ -2733,6 +2790,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "Commands on an activity's screen work, in order",
+   "explain": "Besides the physical buttons, an activity can put commands on the remote's screen, for the things that have no button, such as Subtitles, Guide or Picture mode. A person chooses which commands appear and in what order. This line is about each entry on the screen sending its command, with the entries in the chosen order.",
    "checkedBy": "Open the activity's screen; press each entry; its command is heard",
    "release": "0.1",
    "remotes": {
@@ -2777,6 +2835,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "A label of the person's own shows on an activity's screen",
+   "explain": "Each entry on an activity's screen normally carries the command's own name, which can be cryptic, such as \"Input HDMI3\". A person can give an entry a name of their own, such as \"Kodi\". This line is about the remote showing that name on the entry.",
    "checkedBy": "Open the screen; the label shows on its entry",
    "release": "0.1",
    "remotes": {
@@ -2826,6 +2885,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "An activity's screen with more entries than fit pages correctly",
+   "explain": "The remote's screen only shows a few entries at a time. When an activity has more commands on its screen than fit, the rest go to further pages that the person pages through with the arrows or page buttons. This line is about every entry being on one of those pages, none lost and in the right order.",
    "checkedBy": "Page through the screen; every entry is there in order",
    "release": "0.1",
    "remotes": {
@@ -2875,6 +2935,8 @@
    "list": "setup",
    "subject": "Screens",
    "line": "An icon or a colour circle on a screen entry shows",
+   "explain": "An entry on the screen can show a small picture instead of, or next to, its name, such as a play symbol. It can also show a coloured circle, red, green, yellow or blue, like the coloured buttons on a set top box's own remote. This line is about the picture or the circle appearing on that entry.",
+   "explainUnsure": true,
    "checkedBy": "Open the screen; the icon or the circle shows",
    "release": "0.1",
    "remotes": {
@@ -2926,6 +2988,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "Commands on a device's screen pages work",
+   "explain": "In device mode, where the remote acts as one device's own remote, the screen holds pages of that device's commands, especially the many rarely used ones that have no button, such as Sleep timer or Picture settings. This line is about each of those entries sending its command. The lines above are about an activity's screen; this one is about a device's.",
    "checkedBy": "In device mode open its screen; press each entry; its command is heard",
    "release": "0.1",
    "remotes": {
@@ -2971,6 +3034,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "A screen button opens a page of the person's own commands, with a way back",
+   "explain": "An entry on the screen can work like a folder: pressing it opens a page of its own with commands the person put together, for example a \"Sound\" entry that opens a page of amplifier settings. That page has a way back to the screen it came from. This line is about opening the page, using it and going back, without the remote sending anything just for opening or leaving it.",
    "checkedBy": "Press it; the page opens; press the way back; nothing is sent",
    "release": "0.1",
    "remotes": {
@@ -3018,6 +3082,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "Such a page shows in the colour configured",
+   "explain": "The folder like page of the line above can be given a colour of its own, so a person can see at a glance which page they are on. If no colour is chosen, it takes a shade of the screen it was opened from. This line is about the page showing in the colour that was chosen.",
    "checkedBy": "Open the page; it shows in the set colour",
    "release": "0.1",
    "remotes": {
@@ -3068,6 +3133,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "A sequence on a screen button works",
+   "explain": "A sequence is a series of commands with pauses between them, sent from one action, what most people would call a macro. Here it sits on an entry on the screen rather than on a physical button, for example a \"Radio\" entry that switches the amplifier to its tuner and picks a station. This line is about pressing that entry running the whole series.",
    "checkedBy": "Press it; the sequence's codes and pauses are heard",
    "release": "0.1",
    "remotes": {
@@ -3112,6 +3178,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "The chosen letters show on the screen",
+   "explain": "The remote's screen draws its text in a particular lettering, its typeface. A person can choose another one. This line is about the screens drawing their text in the lettering that was chosen.",
    "checkedBy": "Look at the screens; the chosen letters are drawn",
    "release": "0.1",
    "remotes": {
@@ -3158,6 +3225,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "The chosen colours show on the screen",
+   "explain": "The remote's screen has colours for its text, its buttons and its backgrounds. A person can choose other colours, for example a darker scheme. This line is about the screens showing the colours that were chosen.",
    "checkedBy": "Look at the screens; the chosen colours are drawn",
    "release": "0.1",
    "remotes": {
@@ -3204,6 +3272,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "A background of the person's choice shows",
+   "explain": "Behind the entries on the remote's screen there is a background, normally a plain colour or Logitech's own picture. A person can choose another one, for example a photo of their own. This line is about the screens showing that background.",
    "checkedBy": "Look at the screens; the chosen background shows",
    "release": "0.1",
    "remotes": {
@@ -3253,6 +3322,7 @@
    "list": "setup",
    "subject": "Screens",
    "line": "The remote's own words show in the chosen language",
+   "explain": "Besides the names a person gives to devices and activities, the remote shows fixed words of its own, such as \"Devices\", \"Activities\" or Help's question \"Did that fix the problem?\". A person can choose the language of those fixed words. This line is about the remote showing them in the chosen language; names the person typed stay as typed.",
    "checkedBy": "Choose a language; the fixed words on the screen are in it",
    "release": "0.1",
    "remotes": {
@@ -3302,6 +3372,7 @@
    "list": "setup",
    "subject": "Help",
    "line": "Help for each activity asks its questions and fixes with the right codes",
+   "explain": "Sometimes a device misses a command, and then for example the television stays off when \"Watch TV\" starts. Pressing Help during an activity makes the remote resend the power and input commands and then ask, device by device, \"Is the television on?\" and similar questions. This line is about those questions being the right ones for that activity, and a No answer making the remote send exactly the command that should fix it.",
    "checkedBy": "Press Help in an activity; answer No and Yes; the right codes are heard",
    "release": "0.1",
    "remotes": {
@@ -3350,6 +3421,7 @@
    "list": "setup",
    "subject": "Help",
    "line": "Help with nothing running works",
+   "explain": "Help can also be pressed when no activity is running, typically because a device is still on after everything was switched off. The remote then resends the off commands to the devices and asks \"Did that fix the problem?\". This line is about Help working in that state, with its own questions, and not only during an activity.",
    "checkedBy": "Press Help with no activity on; its pages show",
    "release": "0.1",
    "remotes": {
@@ -3399,6 +3471,7 @@
    "list": "setup",
    "subject": "Help",
    "line": "A delay fixed through Help is kept and used at every start",
+   "explain": "If a device keeps missing commands because it starts up slowly, a person can hold Help for several seconds to reach an advanced Help that lets them make that device's waiting time longer on the remote itself. The remote stores that adjusted wait. This line is about the adjusted wait being kept, even after the batteries are taken out, and used every time an activity starts from then on.",
    "checkedBy": "Fix a delay with Help held; take the batteries out; start; the new delay is heard",
    "release": "0.1",
    "remotes": {
@@ -3448,6 +3521,7 @@
    "list": "setup",
    "subject": "Help",
    "line": "\"Fix it now\" after All Off offers the device's delay",
+   "explain": "When Help has had to fix the same device many times, the remote notices. The next time All Off is pressed it shows a message such as \"The television does not seem to turn on correctly\" with a \"Fix it now\" choice, which leads the person through setting that device's waiting time. This line is about that offer appearing and leading to the right device's waiting time.",
    "checkedBy": "Press All Off while a device missed a code; the offer opens its delay",
    "release": "0.1",
    "remotes": {
@@ -3497,6 +3571,7 @@
    "list": "setup",
    "subject": "Help",
    "line": "Smart or Full help works as configured",
+   "explain": "Help can work in two ways. Smart help asks only about the devices the running activity uses; Full help asks about every device the remote knows. This line is about Help asking about the set of devices that matches the choice made.",
    "checkedBy": "Set Full; Help asks about devices the activity does not use",
    "release": "0.1",
    "remotes": {
@@ -3547,6 +3622,7 @@
    "list": "setup",
    "subject": "Favourites",
    "line": "Favourite channels end up on the remote in order and tune their channel",
+   "explain": "A favourite channel is a shortcut to a channel a person watches often, such as BBC One on 101, shown as an entry on the screen (or, on a remote without a screen, under a button). Pressing it sends the channel's digits to the set top box. This line is about the favourites being there in the order the person chose, and each one tuning its own channel.",
    "checkedBy": "Press each favourite; its channel is tuned, in the set order",
    "release": "0.1",
    "remotes": {
@@ -3598,6 +3674,7 @@
    "list": "setup",
    "subject": "Favourites",
    "line": "A favourite channel shows its name",
+   "explain": "Each favourite channel can carry a name, such as \"BBC One\", so a person does not have to remember the number. This line is about the remote showing that name on the favourite.",
    "checkedBy": "Look at the favourites; each shows its name",
    "release": "0.1",
    "remotes": {
@@ -3646,6 +3723,7 @@
    "list": "setup",
    "subject": "Favourites",
    "line": "A favourite channel shows its icon",
+   "explain": "Each favourite channel can carry a small picture, typically the channel's logo, so the favourites can be recognised at a glance. This line is about the remote showing that picture on the favourite.",
    "checkedBy": "Look at the favourites; each shows its icon",
    "release": "0.1",
    "remotes": {
@@ -3695,6 +3773,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "How long the screen stays lit works",
+   "explain": "The remote's screen and buttons light up when it is used and go dark after a while to save the batteries. A person can choose how long it stays lit, for example 20 seconds. This line is about the screen going dark after the time that was chosen.",
    "checkedBy": "Set a time; the screen goes dark after it",
    "release": "0.1",
    "remotes": {
@@ -3742,6 +3821,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "Screen brightness works",
+   "explain": "The remote's screen has a brightness that can be set, a bright screen for a daylit room or a dim one for watching in the dark. This line is about the screen showing at the brightness that was chosen.",
    "checkedBy": "Set a brightness; the screen dims",
    "release": "0.1",
    "remotes": {
@@ -3791,6 +3871,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The motion sensor on or off works",
+   "explain": "Some remotes have a motion sensor that lights the screen as soon as the remote is picked up, without pressing anything. A person can switch that off. This line is about the remote then staying dark when picked up, and lighting up when it is on.",
    "checkedBy": "Switch it off; picking up the dark remote does not light it",
    "release": "0.1",
    "remotes": {
@@ -3843,6 +3924,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The Remote Assistant on or off works",
+   "explain": "The Remote Assistant is a screen the remote shows after an activity starts, saying in effect \"if any device did not switch on, press Help now\". Some people find it useful and others want it gone. This line is about that screen appearing when the setting is on and not appearing when it is off.",
    "checkedBy": "Switch it on; after a start the Assistant screen shows",
    "release": "0.1",
    "remotes": {
@@ -3890,6 +3972,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The \"Starting Activity\" message on or off works",
+   "explain": "While an activity is starting, the remote can show a \"Starting Activity\" message on its screen until all devices have been switched. A person can switch that message off. This line is about the message showing or not, as chosen.",
    "checkedBy": "Switch it off; a start shows no such message",
    "release": "0.1",
    "remotes": {
@@ -3940,6 +4023,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "Screen sounds on or off work",
+   "explain": "A remote with a touch screen can make a small click sound each time the screen is touched, so the person knows the touch was taken. This line is about that sound being there when the setting is on and silent when it is off.",
    "checkedBy": "Switch them off; a touch makes no sound",
    "release": "0.1",
    "remotes": {
@@ -3989,6 +4073,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The touch screen's sensitivity works",
+   "explain": "A touch screen can be set to react to a light touch or only to a firmer press, which helps against accidental touches. This line is about the screen reacting according to the level that was chosen.",
    "checkedBy": "Set it low; a light touch is not taken",
    "release": "0.1",
    "remotes": {
@@ -4030,6 +4115,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The tour after the first write on or off works",
+   "explain": "The first time a remote is set up, it can show a short guided tour on its screen explaining how to use it. People who know the remote do not need it. This line is about the tour being shown or skipped as chosen.",
    "checkedBy": "Switch it off; no tour after the write",
    "release": "0.1",
    "remotes": {
@@ -4084,6 +4170,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The clock shows 12 or 24 hours as configured",
+   "explain": "A remote that shows the time on its screen can show it in 12 hour form, such as 8:30 PM, or 24 hour form, such as 20:30. This line is about the clock using the form that was chosen.",
    "checkedBy": "Set 24 hours; the clock shows it",
    "release": "0.1",
    "remotes": {
@@ -4128,6 +4215,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The key backlight brightness works",
+   "explain": "The physical buttons can be lit from behind so they can be found in the dark. A person can choose how bright that light is. This line is about the buttons being lit at the level that was chosen.",
    "checkedBy": "Set it low; the keys dim",
    "release": "0.1",
    "remotes": {
@@ -4178,6 +4266,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The lock screen on or off works",
+   "explain": "A remote can show a lock screen when its screen fades, which has to be swiped away before the remote can be used again, like on a phone. This line is about the lock screen appearing when the setting is on and not appearing when it is off.",
    "checkedBy": "Switch it on; the lock screen shows when the screen fades",
    "release": "0.1",
    "remotes": {
@@ -4228,6 +4317,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "The edit lock on or off works",
+   "explain": "Some remotes let a person change things on the remote itself, through its own menus, for example rearranging activities or gestures. The edit lock closes those menus, so children or guests cannot change the setup by accident. This line is about the menus being locked when it is on and open when it is off.",
    "checkedBy": "Switch it on; the remote's own edit menus are locked",
    "release": "0.1",
    "remotes": {
@@ -4278,6 +4368,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "Vibration on or off works",
+   "explain": "A remote with a touch screen can give a small vibration when it is touched, so the person feels the touch was taken. This line is about that vibration being there when the setting is on and absent when it is off.",
    "checkedBy": "Switch it off; a touch does not vibrate",
    "release": "0.1",
    "remotes": {
@@ -4332,6 +4423,7 @@
    "list": "setup",
    "subject": "Settings",
    "line": "A slideshow of the person's pictures shows",
+   "explain": "A remote with a colour screen can show a slideshow of a person's own photos while it is not in use, for example while it sits in its charging station, like a small photo frame. This line is about the chosen pictures being shown one after another.",
    "checkedBy": "Leave the remote idle; the pictures show in turn",
    "release": "0.1",
    "remotes": {
@@ -4382,6 +4474,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Find the remotes attached to the computer and see which model each is",
+   "explain": "When a remote is plugged into the computer with its cable, the program has to see that it is there and which model it is, for example a Harmony One or a Harmony 650. This line is about doing that by only looking, without starting a conversation with the remote, so nothing happens to it just by being plugged in.",
    "checkedBy": "Plug it in; the right model is named without the remote being taken",
    "release": "0.1",
    "remotes": {
@@ -4428,6 +4521,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Tell one remote from another, and warn when the wrong one is attached",
+   "explain": "Two remotes of the same model look identical to the computer at first sight, for example one in the living room and one in the bedroom. Each remote does carry an identity of its own inside, and the program reads it. This line is about recognising which exact remote is on the cable, and warning before anything is written when it is not the one expected.",
    "checkedBy": "Attach another unit of the same model; it is refused by name",
    "release": "0.1",
    "remotes": {
@@ -4474,6 +4568,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Read what the remote holds",
+   "explain": "Everything a remote does is stored inside it as its setup: its devices, activities, buttons and screens. This line is about the computer reading that setup off the remote completely, and checking that what it read is intact. It is the starting point for seeing and editing a remote's setup.",
    "checkedBy": "Read it; the setup comes back whole and checked",
    "release": "0.1",
    "remotes": {
@@ -4520,6 +4615,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Make a backup of the remote",
+   "explain": "A backup is a complete copy of what is stored on the remote, kept on the computer, so the remote can always be returned to how it was. This line is about making such a copy and it matching the remote exactly, unlike merely reading the setup to look at it or edit it.",
    "checkedBy": "Make one; it is kept on the computer and matches the remote",
    "release": "0.1",
    "remotes": {
@@ -4566,6 +4662,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Put a backup back",
+   "explain": "After a remote has been changed, a backup made earlier can be written back to it. This line is about the remote then being exactly as it was when the backup was made, every activity and button included.",
    "checkedBy": "Change the remote, put the backup back; the remote is as before",
    "release": "0.1",
    "remotes": {
@@ -4612,6 +4709,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Take a remote as the person's own, so only that remote is written",
+   "explain": "The first time a person connects their remote, the program records which exact remote it is and makes a full backup of it. From then on it only writes to that one remote, so a setup meant for the living room remote can never land on another remote by mistake. This line is about that first step and the protection it gives afterwards.",
    "checkedBy": "Take a new remote; afterwards a write to another unit is refused",
    "release": "0.1",
    "remotes": {
@@ -4658,6 +4756,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Write a setup to the remote and check it was written",
+   "explain": "Writing a setup means sending the devices, activities, buttons and screens a person made on the computer to the remote. Afterwards the program reads it back and compares it, so a fault in the transfer is caught, and the remote restarts and runs the new setup. This line is about that whole round: write, check, and the remote working with it.",
    "checkedBy": "Write it; it is read back and the remote runs it",
    "release": "0.1",
    "remotes": {
@@ -4705,6 +4804,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Clear the remote so it starts empty",
+   "explain": "Sometimes a person wants to start over, or pass a remote on. Clearing writes an empty setup to the remote. This line is about the remote afterwards holding no activities and no devices, ready to be set up from scratch.",
    "checkedBy": "Clear it; the remote shows no activities and no devices",
    "release": "0.1",
    "remotes": {
@@ -4751,6 +4851,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See which firmware the remote runs and its hardware details",
+   "explain": "Firmware is the program inside the remote that makes it work, and it has a version number, such as 3.4. The remote can also report hardware details, such as its hardware revision and the memory chip it has. This line is about the computer reading and showing those.",
    "checkedBy": "Read them; version and hardware are named",
    "release": "0.1",
    "remotes": {
@@ -4798,6 +4899,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See the battery level, and be warned before a write on a low battery",
+   "explain": "If the batteries run out halfway through writing a setup, the remote can be left without a working setup. This line is about the computer showing how full the batteries are, and warning, or refusing to start, before writing to a remote whose batteries are low.",
    "checkedBy": "Read the level; with low batteries the write warns or refuses",
    "release": "0.1",
    "remotes": {
@@ -4847,6 +4949,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See progress while the remote is read or written",
+   "explain": "Reading or writing a remote can take a while. This line is about the computer showing how far along it is, so the person knows it is still working and when it will be done. The next line is about the remote's own screen.",
    "checkedBy": "Read or write; progress moves on the computer",
    "release": "0.1",
    "remotes": {
@@ -4893,6 +4996,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "The remote shows that it is being written",
+   "explain": "While a new setup is being written, the remote itself can show this, for example a message on its screen or lit buttons, so the person does not pick it up or unplug it in the middle. This line is about the remote showing that, unlike the progress shown on the computer.",
    "checkedBy": "Write; the remote shows it",
    "release": "0.1",
    "remotes": {
@@ -4947,6 +5051,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See live which button is pressed",
+   "explain": "With the remote on the cable, the computer can show which button is being pressed at that moment. That helps to check a drawing of the remote, or to find out what a particular button is called. This line is about each press being named on the computer as it happens.",
    "checkedBy": "Press buttons with the remote attached; each is named",
    "release": "0.1",
    "remotes": {
@@ -4997,6 +5102,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Learn a command from the original remote",
+   "explain": "A Harmony can copy a command from another remote: the device's original remote is pointed at the Harmony, a button is pressed, and the Harmony captures the infrared signal. This is how a command the database lacks, or gets wrong, is added. This line is about capturing that signal through the remote with the computer attached.",
    "checkedBy": "Point the original remote at it and press; the command is captured",
    "release": "0.1",
    "remotes": {
@@ -5051,6 +5157,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See changes made on the remote itself and keep or drop them",
+   "explain": "Some things can be changed on the remote itself, without the computer, for example a device's waiting time adjusted through Help, or a setting in the remote's own menu. The computer's copy of the setup does not know about those. This line is about the computer reading such changes off the remote, showing them, and letting the person keep them in their setup or drop them.",
    "checkedBy": "Fix a delay with Help on the remote; the computer shows it and can keep it",
    "release": "0.1",
    "remotes": {
@@ -5105,6 +5212,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Clear the delays the remote saved itself",
+   "explain": "When a waiting time is adjusted through Help on the remote, the remote stores its own value, which then overrides the one in the setup. This line is about the computer clearing those stored values, so the remote goes back to using the waiting times from the setup.",
    "checkedBy": "Clear them; at the next start the configured delays are heard",
    "release": "0.1",
    "remotes": {
@@ -5152,6 +5260,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "See whether the remote runs normally or is in repair mode, and whether newer firmware exists",
+   "explain": "Besides its normal program, a remote has a small fallback program it runs when the normal one cannot start, which this checklist calls repair mode. This line is about the computer telling which of the two the remote is running, and whether a newer version of its normal program exists than the one it has.",
    "checkedBy": "Read it in both modes; each is named",
    "release": "0.1",
    "remotes": {
@@ -5200,6 +5309,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Save the remote's firmware as a file",
+   "explain": "Firmware is the program inside the remote that makes it work. This line is about copying that program off the remote into a file on the computer, a copy of exactly what the remote runs.",
    "checkedBy": "Save it; the file is the firmware the remote runs",
    "release": "0.1",
    "remotes": {
@@ -5245,6 +5355,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Put the supported firmware on the remote",
+   "explain": "Firmware is the program inside the remote that makes it work, and remotes in the wild run various versions of it. This line is about installing the one version this project supports for that model, which is Logitech's own unchanged program, and the remote afterwards running that version with its setup.",
    "checkedBy": "Install it; the remote runs that version and its setup",
    "release": "0.1",
    "remotes": {
@@ -5299,6 +5410,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Repair a stuck remote",
+   "explain": "A remote can get stuck, for example after a failed update, and then only start its small fallback program. Many remotes keep a spare copy of their normal program inside. This line is about having the remote put that copy back, so it starts normally again with its setup.",
    "checkedBy": "Put it in repair mode; repair; it starts with its setup",
    "release": "0.1",
    "remotes": {
@@ -5352,6 +5464,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Reset the remote",
+   "explain": "A reset returns a remote to a known clean state in one go. This line is about the remote afterwards running the supported version of its program, holding either an empty setup or the person's own, and having forgotten everything it saved by itself, such as waiting times adjusted through Help.",
    "checkedBy": "Reset it; it runs the supported firmware, the setup and no saved settings",
    "release": "0.1",
    "remotes": {
@@ -5406,6 +5519,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Set the remote's clock and read it back",
+   "explain": "A remote keeps a clock, whether or not it shows the time on its screen, and that clock can drift or be wrong after the batteries were out. This line is about the computer setting the clock to the right time, and reading it back off the remote to check.",
    "checkedBy": "Write; the clock read back is the right time",
    "release": "0.1",
    "remotes": {
@@ -5458,6 +5572,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Read the remote's own settings off it",
+   "explain": "Some settings are changed on the remote itself, in its own menu, for example how long the screen stays lit or its brightness. This line is about the computer reading the current value of those settings off the remote, so it knows what the person set there.",
    "checkedBy": "Change a setting on the remote; the computer reads the new value",
    "release": "0.1",
    "remotes": {
@@ -5512,6 +5627,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Take over a setup made with Logitech's software",
+   "explain": "Most people's remotes were set up with Logitech's own program. This line is about taking such a remote's existing setup into the new program so it can be edited there, without entering every device and activity again. Afterwards the remote should do exactly what it did before.",
    "checkedBy": "Take it over, write it; every activity and button does what it did",
    "release": "0.1",
    "remotes": {
@@ -5566,6 +5682,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Show each screen on the computer as the remote will draw it",
+   "explain": "Before writing a setup, the computer can show a picture of every screen the remote will display: the activity menu, the screen pages, the favourites. This line is about those pictures matching what the remote really draws, screen by screen, so the person can see the result before writing it.",
    "checkedBy": "Set the preview beside the remote; they match screen by screen",
    "release": "0.1",
    "remotes": {
@@ -5616,6 +5733,7 @@
    "list": "around",
    "subject": "Around the setup",
    "line": "Draw the remote and know which button is which",
+   "explain": "The program shows a picture of the person's remote, with its buttons where they really are. This line is about that drawing being right and knowing which button is which, so a person can click a button on the picture to change what it does, and a press on the real remote lights up the same button on the drawing.",
    "checkedBy": "Press every button; each lights on the drawing",
    "release": "0.1",
    "remotes": {
