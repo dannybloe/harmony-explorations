@@ -251,7 +251,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -270,12 +270,12 @@
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
@@ -379,7 +379,7 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     }
    },
    "old": [
@@ -927,7 +927,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
@@ -1328,7 +1328,7 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     }
    },
    "old": [
@@ -1746,17 +1746,17 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-600": {
      "can": true,
@@ -1802,7 +1802,7 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-350": {
      "can": true,
@@ -2313,7 +2313,7 @@
     "harmony-one": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-300": {
      "can": false
@@ -2324,22 +2324,22 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-650": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-665": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "built"
     },
     "harmony-touch": {
      "can": true,
