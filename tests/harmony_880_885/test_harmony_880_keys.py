@@ -14,7 +14,7 @@ the device's own infrared code, and Logitech's device database, the infrared arc
 it: decoded and looked up in the device's codeset, a bound code is `Pause`, or `5`, or `Mute`. Logitech's
 compiler put a device's `Pause` on the key it calls Pause, so a compile for skin 15 says which code its
 Pause key is, without anybody pressing it. That is the claim this file tests, and the 885 is where it can be
-scored, because every one of its keys was pressed on a unit, `MEASURED` in `tests/harmony_880_885/test_harmony_885_keys.py`.
+scored, because every one of its keys was pressed on a unit, `MEASURED` below.
 
 ## Sources checked before the work
 
@@ -27,8 +27,8 @@ scored, because every one of its keys was pressed on a unit, `MEASURED` in `test
   chevron candidates; sections 177 (the key table states the hardware: an 880's 53 codes are an 885's less
   19 and 60) and 128; section 133, the same naming route for the Harmony One and 600, there through
   Logitech's button maps.
-* **The firmware**: the 880's keypad routines are the 885's byte for byte, `TheSameOnTheOtherBuilds` in
-  `tests/harmony_880_885/test_harmony_885_keys.py`, so the arithmetic from line and input to code is shared; which key the
+* **The firmware**: the 880's keypad routines are the 885's byte for byte, `reference/remotes/harmony-880/`,
+  so the arithmetic from line and input to code is shared; which key the
   board wires to which line and input is not in the firmware.
 * **The archive**, read through `packages/config/src/catalogue/catalogue.ts` as `packages/config/test/catalogue/catalogue.test.ts`
   does, and the earlier scratch of this step, a lead re-derived here rather than adopted.
@@ -131,10 +131,6 @@ only key name either carries is the game console's `SkipBack` and `SkipForward`,
 codes each, so which chevron raises which is beyond what a compile can say. The unit answered it: the left key,
 printed with an up chevron, raised 20 and the right one 52, `tests/harmony_880_885/test_harmony_880_pressed_keys.py`.
 
-**The board survey**: the contributor's legend of an 880's circuit board has Fwd 52, Pause 53, Play 54 and
-Info 55 (and Skip 51), which the 885's units contradicted. The 880's compiles put those four keys on 54, 55,
-56 and 51, the units' codes, so as far as compiles can say the survey is wrong for an 880 too.
-
 **Devices with no name at all**: five devices decode to no number `irFrame` reads, three media centre PCs,
 a satellite receiver and one with no label, and three more match no codeset; their bindings carry no name.
 
@@ -186,8 +182,25 @@ import unittest
 
 import lab
 from harmony import ezfile
-from .test_harmony_885_keys import MEASURED, survey
 from .test_harmony_885_start_check import by_name
+
+#: Every key of the Harmony 885's face and the scan code it raised on the two bench units, read off their key
+#: page; the configuration's key table leaves 4, 9, 28, 30, 39, 42, 47, 49 and 64 empty.
+MEASURED = {
+    'Activities': 1, 'Power': 2, 'Help': 3,
+    'screen left 1': 5, 'screen left 2': 6, 'screen left 3': 7, 'screen left 4': 8,
+    'Device': 10, 'Mute': 11, 'arrow left below the screen': 12,
+    'Vol +': 13, 'd-pad left': 14, 'Vol -': 15, 'd-pad up': 16,
+    'Menu': 17, 'Exit': 18, 'Green': 19, 'Red': 20,
+    'Stop': 21, 'Rec': 22, 'Rew': 23, 'Replay': 24,
+    '1': 25, '4': 26, '8': 27, '7': 29, 'Clear': 31, '0': 32,
+    'OK': 33, 'd-pad down': 34, 'd-pad right': 35, 'Ch -': 36,
+    'Ch +': 37, 'Media': 38, 'Prev': 40, 'Glow': 41,
+    'arrow right below the screen': 43,
+    'screen right 4': 44, 'screen right 1': 45, 'screen right 2': 46, 'screen right 3': 48,
+    'Guide': 50, 'Info': 51, 'Blue': 52, 'Skip': 53, 'Fwd': 54, 'Pause': 55, 'Play': 56,
+    '2': 57, '3': 58, '6': 59, 'Yellow': 60, '5': 61, '9': 62, 'Enter': 63,
+}
 
 #: The configurations, each with who contributed it and which installation of theirs it is. A file is not a
 #: sample: one installation compiled several times is one setup, so evidence is counted per device of an
@@ -216,7 +229,7 @@ SKIN_17 = (
 BENCH = (('h885_a_config', 'bench', 'bench a'), ('h885_b_config', 'bench', 'bench b'))
 SKIN_39 = (('H880-Pro.EZHex', 'kkong42', 'kkong42 880 pro'),)
 
-#: The drawing's name for each key the bench map names, `MEASURED` in `tests/harmony_880_885/test_harmony_885_keys.py`.
+#: The drawing's name for each key the bench map names, `MEASURED` below.
 DRAWING = {
     'Activities': 'Activities', 'Power': 'AllOff', 'Help': 'Help',
     'screen left 1': 'ScreenLeft1', 'screen left 2': 'ScreenLeft2', 'screen left 3': 'ScreenLeft3',
@@ -845,14 +858,6 @@ class TheHarmony880(unittest.TestCase):
             counts[name] = tuple(tally)
         self.assertEqual(counts, PER_FILE)
         self.assertEqual([sum(one[n] for one in counts.values()) for n in range(4)], [1447, 1341, 92, 14])
-
-    def test_the_legend_s_codes_are_not_an_880_s_either(self):
-        """The board survey's codes for Info, Fwd, Pause and Play, read off an 880, against its compiles."""
-        legend, _ = survey()
-        four = {'Info': 'Info', 'Fwd': 'FastForward', 'Pause': 'Pause', 'Play': 'Play'}
-        self.assertEqual({n: legend[n] for n in four}, {'Fwd': 52, 'Pause': 53, 'Play': 54, 'Info': 55})
-        self.assertEqual({n: ESTABLISHED_880[k] for n, k in four.items()},
-                         {'Info': 51, 'Fwd': 54, 'Pause': 55, 'Play': 56})
 
 
 class TheWidth(unittest.TestCase):

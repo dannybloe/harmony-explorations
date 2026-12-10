@@ -94,7 +94,7 @@ help:
 	@echo "release-pack  compile the shipped packages and pack them into release/tarballs; RELEASE_ARGS=--dry-run lists without packing. Publishes nothing"
 	@echo "release-check  install those tarballs offline into a throwaway project and load every subpath they export"
 	@echo "test-archive the archived tests of one off bench builders, packages/remote/test-archive; in neither all nor full"
-	@echo "test-rails   the nine Python files that hold numbers in packages/usb/src to the firmware and to Logitech's client"
+	@echo "test-rails   the fourteen Python files that hold the write rails' numbers and build lists in packages/ to the firmware and to Logitech's client"
 	@echo "all          the everyday run: the checks, the repository's rules and the TypeScript tests"
 	@echo "full         all, and the Python suite with its two lab checks: after the research tooling or the lab changes, and before a release"
 
@@ -110,14 +110,19 @@ test:
 test-project:
 	@$(PYTHON) -m unittest discover -s $(TESTS)/project -t $(TESTS)
 
-# The Python tests that read a TypeScript source of `packages/usb` and hold a number in it to the firmware or to
-# Logitech's client: the write rails, the command protocol, the write commands and the paths never opened on a
-# file based remote. They are the only tie between those numbers and their source, so they stay in the everyday
-# run although the rest of the Python suite left it. One discovery per file keeps the tests' own imports resolving.
+# The Python tests that read a TypeScript source of the SDK and hold a number or a list in it that decides what is
+# written to a remote to the firmware or to Logitech's client: the write rails, the command protocol, the write
+# commands and the paths never opened on a file based remote in `packages/usb`; the firmware builds whose cache
+# drop, restart, status byte and inputs sent every time are read, in `packages/remote/src/writeconfig.ts` and
+# `packages/config/src/compose/inputs.ts`; the builds the codec writes our record for, in
+# `packages/config/src/families`; and the action queue size the codec's queue rail counts against. They are the
+# only tie between those numbers and their source, so they stay in the everyday run although the rest of the
+# Python suite left it. One discovery per file keeps the tests' own imports resolving.
 RAILS_TESTS = test_harmony_525_flash.py test_harmony_525_region.py test_arch14_write_target.py \
               test_host_client.py test_concordance_notes.py test_findings.py test_client_templates.py \
-              test_usb_firmware.py test_harmony_touch_api_names.py
-
+              test_usb_firmware.py test_harmony_touch_api_names.py test_harmony_700_status_byte.py \
+              test_harmony_700_cache_drop.py test_base_slot_0_unread.py test_transition_walker.py \
+              test_status_screens.py
 test-rails:
 	@for one in $(RAILS_TESTS); do $(PYTHON) -m unittest discover -s $(TESTS) -p $$one || exit 1; done
 

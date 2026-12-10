@@ -15,7 +15,7 @@ build while it runs, `STATUS_BYTE_READ_ON_APPLICATION`.
 The two builds carry the same code at shifted addresses, so one table of addresses per build drives
 every assertion, and a claim that holds on one and not the other fails by name.
 
-**The Harmony 665's 0.5 is a third**, cut out of the unit's own internal flash, `test_harmony_665.py`. The
+**The Harmony 665's 0.5 is a third**, cut out of the unit's own internal flash, `reference/remotes/harmony-665/firmware.md`. The
 selector chain, the arm and the escape handler sit at 2.8's addresses; the store at `0x1AA14`, the restart flag at
 `0x1FF`, 2.5's address, and its reader at `0x160DC`, which puts the top level mode at `0x399` to 3; mode 3's block
 at `0x161BC` waits as 2.8's does and executes `RESET` at `0x161DA`; and the start up routine at `0x1A90C`, called

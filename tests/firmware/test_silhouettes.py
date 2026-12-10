@@ -819,7 +819,7 @@ class TestTheHarmony885Silhouette(_SilhouetteConventions, unittest.TestCase):
 
     NAME = 'h885.svg'
     # The units' count: 55 keys raised 55 codes on a Harmony 885, exactly the press codes of its key table,
-    # and none raised one of the nine codes the table leaves empty, `tests/harmony_880_885/test_harmony_885_keys.py`.
+    # and none raised one of the nine codes the table leaves empty, `MEASURED` in `tests/harmony_880_885/test_harmony_880_keys.py`.
     EXPECTED_BUTTONS = 55
     # `MEASURED` there is named by what the bench was asked to press; this is how each of those names is
     # called on the drawing. Stated rather than derived, so a renamed key shows in this file's diff.
@@ -847,7 +847,7 @@ class TestTheHarmony885Silhouette(_SilhouetteConventions, unittest.TestCase):
         each key was pressed, under the drawing's names, in both directions. A code typed wrongly into the
         model file fails here, and no key carries a set of candidates.
         """
-        from harmony_880_885.test_harmony_885_keys import MEASURED
+        from harmony_880_885.test_harmony_880_keys import MEASURED
         self.assertEqual(sorted(self.DRAWING_NAMES), sorted(MEASURED))
         buttons = _buttons(_tree(self.NAME).getroot())
         codes = {e.get('data-name'): int(e.get('data-scan')) for e in buttons.values() if e.get('data-scan')}
@@ -878,7 +878,7 @@ class TestTheHarmony885Silhouette(_SilhouetteConventions, unittest.TestCase):
     def test_the_colour_keys_run_red_green_yellow_blue_left_to_right(self):
         """
         As the manual draws them and as the units were pressed by position, `ThePositionCheck` in
-        `tests/harmony_880_885/test_harmony_885_keys.py`; each states its own colour.
+        `MEASURED` in `tests/harmony_880_885/test_harmony_880_keys.py`; each states its own colour.
         """
         text = _text(self.NAME)
         buttons = _buttons(_tree(self.NAME).getroot())
@@ -1053,7 +1053,7 @@ class TestTheHarmony880ProSilhouette(_TheProPrinting, unittest.TestCase):
         exactly the 55 the keys of a Harmony 885 raised on a unit, so the 880 Pro has the 885's 55 positions
         and the drawing's 55 keys are that many. It does not say which printed key raises which code.
         """
-        from harmony_880_885.test_harmony_885_keys import MEASURED
+        from harmony_880_885.test_harmony_880_keys import MEASURED
         self.assertEqual(_press_codes('H880-Pro.EZHex'), set(MEASURED.values()))
 
 
@@ -1133,7 +1133,7 @@ class TestTheHarmony720Silhouette(_SilhouetteConventions, unittest.TestCase):
         self.assertEqual(len(self.PRESS_CODES), 49)
         codes = _press_codes('H720-Config.EZHex')
         self.assertEqual(sorted(codes), self.PRESS_CODES)
-        from harmony_880_885.test_harmony_885_keys import MEASURED
+        from harmony_880_885.test_harmony_880_keys import MEASURED
         self.assertEqual(sorted(codes - set(MEASURED.values())), [4, 9, 39, 42, 47, 49])
 
     def test_the_six_keys_beside_the_screen_are_the_screen_s_and_read_in_rows(self):

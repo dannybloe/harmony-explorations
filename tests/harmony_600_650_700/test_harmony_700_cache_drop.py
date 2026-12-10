@@ -12,7 +12,7 @@ handler's use of the flag, the store's lookup and write, and the cache walk with
 instruction for instruction with only data addresses and call targets moved. The restart on 2.8 is
 section 97's and is asserted in `test_harmony_700_status_byte.py`.
 
-**The Harmony 665's 0.5**, cut out of the unit's own internal flash, `test_harmony_665.py`, holds the same
+**The Harmony 665's 0.5**, cut out of the unit's own internal flash, `reference/remotes/harmony-665/firmware.md`, holds the same
 seven routines over the same windows, compared with 0.2 the same way and mapped one to one; the arm sits at
 2.8's address, and its second flag is `0x0E9`, the one the Harmony 650's 0.4 package sets, whose reader on the
 boot path is asserted for both in `test_arch14_write_target.py`. The four records and their entries are 2.8's

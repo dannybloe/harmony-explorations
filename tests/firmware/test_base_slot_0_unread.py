@@ -55,9 +55,9 @@ own 1.4). The Harmony 525's seeker census is section 274's and its header seek i
 configuration for it, so no record is written there. The Harmony 880, 885, 890 and 895 are not read for this.
 
 **Sources checked before the work**: sections 47, 81, 274, 298, 354 and 392 of `docs/findings.md`, the routine table
-of `reference/architectures/harmony-600-650-700/firmware.md`, and `tests/firmware/test_state_seeder.py`, whose census
+of `reference/architectures/harmony-600-650-700/firmware.md`, whose census
 this repeats on six more images. The Harmony 665's 0.5 was cut out of the unit's own internal flash,
-`tests/harmony_600_650_700/test_harmony_665.py`; the light level's fallback and its moves sit at the Harmony 650's
+`reference/remotes/harmony-665/firmware.md`; the light level's fallback and its moves sit at the Harmony 650's
 0.4 addresses, and its seeker and header seek at `0x18D1C` and `0x18D04`, where 0.4's are at `0x10B72` and `0x10B5A`. Logitech's client was not read: the question is what the remote reads, which only
 its firmware answers.
 """

@@ -427,14 +427,16 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, the first Harmony
         # 880's reads and its keys. 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py`
         # went with the document checks they held. 117 once `tests/project/test_proves.py` went with the helper it tested.
-        self.assertEqual(len(files), 117, 'the Python test files')
+        # 37 once the tests that only restated what a lab file holds went: 80 files deleted whole, and the files that
+        # tie a number in the SDK's code to its source kept with those tests alone.
+        self.assertEqual(len(files), 37, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
                 lines = handle.read().splitlines()
             at = [i for i, line in enumerate(lines) if line.startswith('if __name__')]
             if not at:
-                continue          # two files have none, which is also fine
+                continue          # one file has none, `test_silhouettes.py`, which is also fine
             with_block += 1
             hidden = [line.split('(')[0] for line in lines[at[0] + 1:]
                       if line.startswith('class ') or line.startswith('def ')]
@@ -442,8 +444,8 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
                              '%s calls unittest.main() at line %d and defines %d thing(s) below '
                              'it, which running the file directly will not see: %s'
                              % (os.path.basename(path), at[0] + 1, len(hidden), ', '.join(hidden)))
-        # And the check has teeth only if most files actually carry a block. Exact: all but two do,
-        # and the two that do not are named in the comment above rather than left to a tolerance.
+        # And the check has teeth only if most files actually carry a block. Exact: all but one do,
+        # and the one that does not is named in the comment above rather than left to a tolerance.
         # 35 since `tests/harmony_5xx/test_harmony_525_region.py`, section 270, which carries one.
         # 39 since `tests/firmware/test_firmware_state_block.py`, section 284.
         # 40 since `tests/harmony_600_650_700/test_harmony_700_settings_store.py`, section 296, which carries one.
@@ -502,8 +504,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one. 118 with
         # `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, which carry one each.
         # 116 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went, which carried one each.
-        # 115 once `tests/project/test_proves.py` went, which carried one.
-        self.assertEqual(with_block, 115,
+        # 115 once `tests/project/test_proves.py` went, which carried one. 36 once the 80 files of lab facts went,
+        # 79 of which carried one.
+        self.assertEqual(with_block, 36,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -598,12 +601,13 @@ class ASampleLoopStatesItsPopulation(unittest.TestCase):
         # reporting a clean tree, which is the failure mode this whole class is about.
         #
         # **Deliberately a bound and not the count**, which is the one exception section 143 argues
-        # for: the population is every test function in the repository, 832 of them, and it grows
+        # for: the population is every test function in the repository, 586 of them once the tests of
+        # lab facts went (832 when this was written, so the floor came down from 600 to 500), and it grows
         # with any unrelated commit that adds a test. An exact number here would be updated
         # mechanically every few days, and a number nobody reads while changing it has stopped
         # being a measurement. The two neighbouring populations, test files and TypeScript test
         # files, are exact because adding one of those is a deliberate act.
-        self.assertGreater(scanned, 600, 'only %d test functions scanned' % scanned)
+        self.assertGreater(scanned, 500, 'only %d test functions scanned' % scanned)
         self.assertEqual(
             {name: len(found) for name, found in counted.items()},
             SAMPLE_LOOPS_WITHOUT_A_STATED_POPULATION,
@@ -921,10 +925,6 @@ class ABoundOnACorpusTotalIsExact(unittest.TestCase):
 #: rewritten by unrelated work often enough that nobody would read it while changing it.
 PYTHON_BOUNDS_WITH_A_REASON = {
     # A physical band.
-    ('tests/firmware/test_backlight.py', 'CURVE_HIGH_ON_CHARGE / 4', '>', 1023):
-        'a ten bit converter, so the scale is what is being ruled out',
-    ('tests/firmware/test_clock.py', 'per_day / 60', '>', 5):
-        'a pair of bounds on a rate, deliberately not a measurement, see the open question',
     ('tests/config_format/test_gspm.py', 'gap', '>', 20000):
         'a forward jump of many kilobytes against an off by one',
     # Per item in a loop, where "not one" or "not empty" is the whole claim.
@@ -933,11 +933,8 @@ PYTHON_BOUNDS_WITH_A_REASON = {
     ('tests/config_format/test_gspm.py', 'len(deltas)', '>', 1): 'more than one delta is the exception itself',
     ('tests/project/test_toolchain.py', 'len(why.split())', '>=', 2):
         'two words, a shape rather than a length, so an empty reason cannot pass',
-    # Somebody else's source, whose exact shape is not ours to pin.
-    ('tests/usb_protocol/test_concordance_notes.py', "body.count('cb(')", '>', 1):
-        'upstream libconcord, which may reformat',
     # A churning population, argued at the site.
-    ('tests/project/test_toolchain.py', 'scanned', '>', 600):
+    ('tests/project/test_toolchain.py', 'scanned', '>', 500):
         'every test function in the repository, which grows with unrelated work',
 }
 
@@ -967,7 +964,7 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
 
     #: One site the scan has to find, so a pattern that stops matching fails here rather than
     #: reporting a clean tree.
-    CONTROL = ('tests/firmware/test_clock.py', 'per_day / 60', '>', 5)
+    CONTROL = ('tests/config_format/test_gspm.py', 'gap', '>', 20000)
 
     def _bounds(self):
         found, scanned = {}, []
@@ -1042,8 +1039,9 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
         # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`.
         # 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went. 117 once
-        # `tests/project/test_proves.py` went.
-        self.assertEqual(len(scanned), 117, 'Python test files, which moves when one is added')
+        # `tests/project/test_proves.py` went. 37 once the 80 files of lab facts went, and the control moved from
+        # `tests/firmware/test_clock.py`, one of them, to a bound in `tests/config_format/test_gspm.py`.
+        self.assertEqual(len(scanned), 37, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
@@ -1221,7 +1219,7 @@ class TheTwoParameterGroupTablesAgree(unittest.TestCase):
         """The control: a parse that returns nothing would make the test above vacuous."""
         table = self._typescript_table()
         self.assertEqual(sorted(table), [8, 12, 14], 'all three architectures parsed out of the TypeScript')
-        # Twenty three since arch 8's row, `tests/harmony_880_885/test_harmony_885_parameters.py`.
+        # Twenty three since arch 8's row was read in the Harmony 885's firmware.
         self.assertEqual(sum(len(v) for v in table.values()), 23,
                          'twenty three demanded lengths, seven for arch 14 and eight each for arch 12 and 8')
 
