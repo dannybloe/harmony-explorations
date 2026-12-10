@@ -7,10 +7,11 @@ catalogue, which knew the infrared codes of each one, and new firmware came from
 service.
 
 That side is the half of a Harmony nobody holds in their hand, and it is the half that can disappear.
-**What is still alive**: the
-configuration service still answers, compiles and serves its catalogue[^s56][^s58]; the update service
-still serves firmware[^s196]; and the older software's service, which the oldest remotes depended on, is
-gone, its remotes keeping whatever configuration they last received[^x-notice].
+**What is still alive**: the configuration service still answers, compiles and serves its catalogue; the
+update service still serves firmware; and the older software's service, which the oldest remotes depended
+on, is gone, its remotes keeping whatever configuration they last received, as Logitech's
+[discontinuation notice](https://members.harmonyremote.com/EasyZapper/Help/FAQShowById.asp?FaqId=1220)
+says.
 
 * [The product line](product-line.md): which models Logitech sold, under which names, and which its
   software stopped serving.
@@ -25,13 +26,6 @@ service](service.md) and [the software update service](update-service.md); [the 
 catalogue](device-catalogue.md); [the data model](data-model/model.md) of what the service stores; and [the
 calls, in order](data-model/calls.md) that put a setup on it and compile it.
 
-**A fact Logitech states is marked as theirs.** Each footnote says where it was stated: in a manual, by
-their service, in their client or in their catalogue. A fact believed on the word of Logitech's client
-alone, with neither the firmware nor a remote to confirm it, carries "Stated by Logitech, in their
-client", and the firmware wins wherever the two disagree[^d9].
-
-[^s56]: Stated by Logitech, by their service. [Section 56](../../docs/findings.md#s56)
-[^s58]: Stated by Logitech, by their service. [Section 58](../../docs/findings.md#s58)
-[^s196]: Stated by Logitech, by their service. [Section 196](../../docs/findings.md#s196)
-[^x-notice]: Stated by Logitech. [The discontinuation notice](https://members.harmonyremote.com/EasyZapper/Help/FAQShowById.asp?FaqId=1220)
-[^d9]: Chosen by this project. [Decision 9](../../docs/decisions.md#d9)
+**These pages say what Logitech's software does and what its service answers.** Where a statement about a
+remote rests on Logitech's word alone, in a manual, a client or the catalogue, with neither the firmware nor
+a remote to confirm it, the sentence says so, and the firmware wins wherever the two disagree.
