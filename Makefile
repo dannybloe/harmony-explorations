@@ -480,9 +480,9 @@ sdk-diagrams:
 sdk-diagrams-write:
 	@node packages/lab/bin/sdk-diagrams.ts --write
 
-# The reference website, plan 009 section 3: MkDocs with the Material theme builds `reference/` into
-# `site/`, which is ignored and never committed; `mkdocs.yml` and `tools/site/hooks.py` say what is built
-# and how the links that leave `reference/` are handled.
+# The reference website: MkDocs with the Material theme builds `reference/` into `site/`, which is ignored
+# and never committed; `mkdocs.yml` and `tools/site/hooks.py` say what is built and how the links that
+# leave `reference/` are handled.
 #
 # **Strict unless told otherwise.** `make site` fails on any broken link, broken anchor, page left out of
 # the navigation or page the navigation names that is missing. For a page still being worked
@@ -548,7 +548,7 @@ watch-columns:
 # The bench instrument. Not part of `all`: it is a long running server, not a check.
 #
 # It binds to 127.0.0.1 only. That is a concession this project makes for a bench tool and refuses
-# for the product; FreeHarmony gets a content security policy instead. See docs/decisions.md.
+# for the product; FreeHarmony gets a content security policy instead. See archive/decisions.md.
 bench:
 	@node packages/bench/bin/bench.ts --port $(BENCH_PORT)
 

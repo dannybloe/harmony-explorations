@@ -1,7 +1,6 @@
-# The reference website, todo/done/todo-reference.md 7.2 and plan 009. On every push to main this builds the site
-# exactly as `make site` does locally (the same pinned requirements, installed with every hash checked and
-# wheels only, then `mkdocs build` in strict mode) and publishes it to GitHub Pages. The built site is
-# never committed.
+# The reference website. On every push to main this builds the site exactly as `make site` does locally
+# (the same pinned requirements, installed with every hash checked and wheels only, then `mkdocs build` in
+# strict mode) and publishes it to GitHub Pages. The built site is never committed.
 #
 # **Every action is pinned to a commit, not a tag**, because a tag can be moved to other code after the
 # fact and a commit cannot. Each was chosen at least two weeks after its release, the same rule as the
