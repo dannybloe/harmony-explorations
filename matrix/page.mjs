@@ -464,8 +464,7 @@ function renderLine(line, remotes) {
     className: 'toggle',
     'aria-expanded': String(expanded),
     'aria-controls': `details-${line.id}`,
-    text: line.line,
-  });
+  }, el('span', { className: 'ref', text: line.ref ?? '' }), line.line);
   const details = renderDetails(line, remotes.length + 2);
   // Opening the details changes only this row, so the rest of the page keeps its place and focus.
   toggle.addEventListener('click', () => {

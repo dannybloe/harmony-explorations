@@ -156,10 +156,12 @@ button.stat:hover { border-color: var(--rule); }
 
 /* The three lists. */
 
+/* A table takes the page's whole width, and the line column takes what the narrow box columns leave. */
 table.matrix {
   border-collapse: separate;
   border-spacing: 0;
   margin-bottom: 1.5rem;
+  width: 100%;
 }
 table.matrix th, table.matrix td {
   border-bottom: 1px solid var(--rule);
@@ -184,11 +186,22 @@ table.matrix .line-cell, table.matrix thead th.line-head {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 15rem;
-  max-width: 30rem;
+  min-width: 18rem;
   text-align: left;
 }
 table.matrix thead th.line-head { z-index: 4; }
+
+/* A line's short reference, to point at it in conversation: S for what a configuration holds, A for what is done
+   around it, E for editing. */
+.line-cell .ref {
+  display: inline-block;
+  min-width: 2.6rem;
+  margin-right: .4rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 .line-cell button.toggle {
   display: block;
@@ -225,12 +238,15 @@ tr.group-release th {
   padding-top: .5rem;
 }
 tr.group-subject th {
-  font-size: .8rem;
+  font-size: .95rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .04em;
-  color: var(--muted);
+  letter-spacing: .06em;
+  color: var(--fg);
   text-align: left;
-  padding-top: .6rem;
+  padding-top: 1.4rem;
+  padding-bottom: .4rem;
+  border-bottom: 2px solid var(--fg);
 }
 tr.group-release th span, tr.group-subject th span { position: sticky; left: .35rem; }
 
