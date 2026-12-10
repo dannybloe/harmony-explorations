@@ -36,7 +36,7 @@ JAVA_21 ?= /opt/homebrew/opt/openjdk@21
 
 export PYTHONPATH := $(SRC):$(TESTS)
 
-.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page
+.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census takeover-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster matrix matrix-page matrix-check
 
 BENCH_PORT ?= 8731
 MATRIX_PORT ?= 8770
@@ -57,6 +57,7 @@ help:
 	@echo "bench        start the bench instrument on 127.0.0.1:$(BENCH_PORT)"
 	@echo "matrix       the release matrix page on 127.0.0.1:$(MATRIX_PORT), where its boxes and releases can be changed"
 	@echo "matrix-page  write matrix/index.html, the release matrix read only, to open from disk with no server"
+	@echo "matrix-check what the SDK does with each setup line of the matrix, per model, against the matrix; slow"
 	@echo "probe        structural report about an attached remote, publishable; PROBE_ARGS=--file X"
 	@echo "watch-keys   poll the keypad scanner's RAM on an attached remote, read only"
 	@echo "watch-columns report the matrix column of every key pressed, read only"
@@ -561,6 +562,12 @@ matrix:
 
 matrix-page:
 	@node matrix/build.mjs
+
+# The work list held to the code: per setup line of matrix/matrix.json and per release model, what the
+# SDK does when an application states that line, and where the matrix says otherwise. Opens no remote.
+# It makes real builds, about fifty per model with a screen, so a run takes minutes.
+matrix-check:
+	@NODE_OPTIONS=--max-old-space-size=4096 node packages/config/bin/matrix-check.ts
 
 # Git does not commit .git/hooks, so the hook lives in .githooks and this points git at it.
 # Per clone, which is why the same checks are also reachable from `make` targets: a fresh
