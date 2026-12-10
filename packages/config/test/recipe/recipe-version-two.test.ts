@@ -1,5 +1,5 @@
 /**
- * The fields of the recipe's version 2, decision 43: one document shape for every model, where a Harmony Touch's own
+ * The fields of the recipe's version 2: one document shape for every model, where a Harmony Touch's own
  * block held what a person chose about a device or an activity. Each field read as strictly as the fields of version
  * 1: one test per field, a value it takes and the values it refuses, with the reason the refusal names.
  *
@@ -487,10 +487,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
   'document.settings': { on: { top: { model: H350, settings: { Brightness: 20 } } }, parts: 1 },
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, parts: 1, inert: true },
-  // The document's own id, decision 52, which no build reads but into our record, so nothing waits on it.
+  // The document's own id, which no build reads but into our record, so nothing waits on it.
   'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, parts: 1, inert: true },
   // A favourite channel's name, on the Harmony One, whose build writes no favourite channel: read by the build of a
-  // model whose family builds them, the Harmony 300, 350 and Touch's, so it waits on R45 here.
+  // model whose family builds them, the Harmony 300, 350 and Touch's, so it waits on favourite channels being built here.
   'document.favourites.name': {
     on: { top: { favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
     parts: 1,
@@ -505,7 +505,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
   // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
   'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, parts: 1 },
-  // A device's states, decision 55, on the Harmony 350 for the same reason: the builds that read a person's inputs read
+  // A device's states, on the Harmony 350 for the same reason: the builds that read a person's inputs read
   // the states they set beside them.
   'device.states': { on: { top: { model: H350 }, device: { states: { Picture: { values: [{ name: 'Aerial' }] } } } }, parts: 1 },
   // On the Harmony 885, whose family builds nothing from a document yet: who reads it is told by the model's family,
@@ -559,7 +559,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     },
     parts: 1, inert: true,
   },
-  // Nor the entry of a person's device library a device was copied from, decision 58.
+  // Nor the entry of a person's device library a device was copied from.
   'device.copiedFrom': { on: { device: { copiedFrom: { entry: 'e1', version: 'v1' } } }, parts: 1, inert: true },
   'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, parts: 1 },
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
@@ -582,7 +582,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose family draws no screen, as the sequences are: who reads an entry's label of its own is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One it is drawn by its compiled build.
   'activity.screen.label': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, parts: 1 },
-  // What an entry shows and the circle behind it, decision 53, on the Harmony 350, whose family draws no screen: who
+  // What an entry shows and the circle behind it, on the Harmony 350, whose family draws no screen: who
   // reads them is told by the model's family, `buildsScreenIcons` and `buildsScreenCircles`.
   'activity.screen.shows': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', icon: 'filmstrip' }] } }, parts: 1 },
   'activity.screen.circle': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', circle: 'red' }] } }, parts: 1 },
@@ -615,7 +615,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     parts: 3,
   },
   'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, parts: 1 },
-  // Read by every build, decision 44: a switched off activity is left out, and a mark changes nothing built.
+  // Read by every build: a switched off activity is left out, and a mark changes nothing built.
   'activity.enabled': { on: { activity: { enabled: false } }, parts: 1, everyBuild: true },
   'activity.attention': { on: { activity: { attention: [{ happened: 'marked', message: 'the receiver is new' }] } }, parts: 1, everyBuild: true },
 };
@@ -699,7 +699,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // The plain document states none. The references of the Harmony 300 and 350 state none; those of the
   // Harmony One and the Harmony 600, 650 and 700 are of version 2 for the remote's settings, which their builds read,
   // and their test setups for Plasma kijken's sequence too, one of its own shown on its screen, which their builds
-  // read as well; the Harmony Touch's states fields its build reads and nothing else, decision 43.
+  // read as well; the Harmony Touch's states fields its build reads and nothing else.
   assert.deepEqual(versionTwoFields(readRecipe(document())), []);
   const folder = new URL('../references/', import.meta.url).pathname;
   const recipes = readdirSync(folder).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json');
@@ -711,7 +711,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     if (file === 'touch-test.json') {
       assert.equal(read.version, 2);
       // Exactly the thirteen parts of what the converter writes for the bench setup, each where it is stated: Watch TV's
-      // hold on the favourites among them, since no rule gives them to an activity, decision 46, and the channel the
+      // hold on the favourites among them, since no rule gives them to an activity, and the channel the
       // Switch Box tunes at its start a part of its own beside its other steps there, since no compiled family builds a
       // step tuning a channel while the Harmony One's and the 600, 650 and 700's build its commands and pauses.
       assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where]), [

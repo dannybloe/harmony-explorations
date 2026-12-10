@@ -1,5 +1,5 @@
 /**
- * **An activity can be switched off, and marked as needing attention**, decision 44, R92 and R93. Both are stored in
+ * **An activity can be switched off, and marked as needing attention**. Both are stored in
  * the document, an activity's `enabled` and its `attention`, and neither is required: an activity is never invalid.
  *
  * **What is claimed, on the reference documents, with nothing attached and no archive**:
@@ -9,10 +9,11 @@
  *   document with that activity removed builds, and `leftOut` names it by id and name. The control for "left out" is the
  *   build of the document as it was, which differs; the control for "named" is that build's `leftOut`, empty. Switched
  *   on again the document is the one it was, so its id is the one it had and every build follows.
- * * **On a Harmony Touch the favourite channels go to no other activity when the one showing them is switched off**,
- *   decision 46: with Watch TV switched off no activity is marked as showing them, Switch Box, the other activity
+ * * **On a Harmony Touch the favourite channels go to no other activity when the one showing them is switched off**:
+ *   with Watch TV switched off no activity is marked as showing them, Switch Box, the other activity
  *   changing channels, included, every other activity keeps the id it was built with, and the set builds, the checks a
- *   sync makes before it is sent finding nothing the whole set does not. The control is the rule decision 46 replaced, which gave them to Switch Box.
+ *   sync makes before it is sent finding nothing the whole set does not. The control is the rule that gives them to the
+ *   next activity changing channels, Switch Box: favourites belong to their device and nothing moves them.
  * * **Switching off the activity that shows the favourite channels says that no activity shows them while it is off**,
  *   on a Harmony Touch and a Harmony One alike, and switching off Switch Box afterwards says nothing, since it shows
  *   none. The controls are an activity that shows none, which says nothing, and the replaced rule's sentence naming
@@ -20,7 +21,7 @@
  * * **The limit on activities counts those switched on**: on a Harmony 350, which takes one, an activity can be added
  *   once the one there is switched off, `check` lists no problem and the build builds, while switching the first on
  *   again is refused as over the limit; the control is the same document with both on, which `check` lists.
- * * **No device, no activity**, decision 44 as taken on 16 November 2026: on the same four models a document whose
+ * * **No device, no activity**: on the same four models a document whose
  *   last activity uses no device builds exactly what the document without that activity builds, and `leftOut` names
  *   it with the reason `no-device`; `activities` says the same without building, `check` lists a note and no error, and
  *   an activity both switched off and with no device is named `switched-off`, the person's choice. The controls are the
@@ -55,7 +56,7 @@
  *
  * **What is not claimed**: that a remote behaves as the build says, and nothing of what a remote would do with an
  * activity of no device, since none is ever given one. The keys of the 880 and 885 and
- * the 300 and 350 are not built yet, R77, so their marks name none.
+ * the 300 and 350 are not built yet, so their marks name none.
  *
  * Scope: the Harmony One, skin 54, the Harmony Touch, the Harmony 650 and the Harmony 350, their reference documents,
  * and the Harmony 600's and 700's for the marks a removal leaves.
@@ -191,7 +192,7 @@ test('on a Harmony Touch the favourite channels go to no other activity when the
   ]);
   const tvOff = recipe.setActivity(document, 'a1', { enabled: false }).document;
   const one = build(tvOff);
-  // The rule decision 46 replaced gave them to Switch Box, the first activity left changing channels: the control.
+  // The rule that would give them to Switch Box, the first activity left changing channels: the control.
   const replaced = ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000204 Switch Box favourites', '900000205 Play a Game'];
   assert.notDeepEqual(shown(one), replaced);
   assert.deepEqual(shown(one), ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000204 Switch Box', '900000205 Play a Game']);

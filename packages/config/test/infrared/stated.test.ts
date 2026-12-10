@@ -4,8 +4,8 @@
  *
  * **The claim is the one `bin/protocols.ts` measures, asserted here so it cannot rot.** Logitech's device
  * database states a code as a family and a number and never a rhythm, so a document starting from nothing
- * has to get the rhythm from somewhere. Section 152 got it from a sibling code of the same appliance,
- * which a fresh document has not got. This gets it from the family.
+ * has to get the rhythm from somewhere. A sibling code of the same appliance would do, and a fresh
+ * document has none. This gets it from the family.
  *
  * The table is generated from the corpus, so a test that only read the table would be circular. What
  * makes these assertions bite is that two of them come from outside it: Sony's frame period against the
@@ -26,7 +26,7 @@ import { join } from 'node:path';
  * The entries somebody here measured, which is what every claim in this file about the corpus is about.
  *
  * **A stated entry must never be counted with them.** Those 424 rows are Logitech's own definitions
- * converted, section 227, with `codes: 0` because nothing here has a record of them, so folding them
+ * converted, with `codes: 0` because nothing here has a record of them, so folding them
  * into a measured total would report evidence that does not exist. The one test that compares the two is
  * `archive.test.ts`, and it excludes stated rows for the opposite reason: a stated row agrees with the
  * catalogue by construction, so counting it as agreement is circular.
@@ -39,27 +39,19 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   // number moves only when somebody regenerates it, and then it moves in the diff.
   assert.equal(PROTOCOLS.length, 681);
   assert.equal(MEASURED.length, 37);
-  // **421 families this project has never seen a record of**, converted out of Logitech's own protocol
-  // definitions on 31 August 2026, section 227. They are what makes a device from their catalogue
-  // writable at all: before them the table answered for 37 families out of the 684 they define.
-  //
-  // 421 for part of one day: section 230 withdrew three families whose rhythm this table's shape states
-  // wrongly, and then gave the shape the missing spelling instead, `carriedFirst`, so all three are back
-  // and reproduce the archive's renderings exactly.
-  //
-  // 424 until section 231, which read the families whose cell is one of four or sixteen whole shapes
-  // rather than one of two lengths. That is 139 more rows and took the table to 599 of their 684.
-  //
-  // 644 since section 233, which read a two cell family that fits none of the specific readings as a
-  // cell table of two. That is every definition that has any segments at all: the three missing state
-  // none.
+  // **644 families this project has never seen a record of**, converted out of Logitech's own protocol
+  // definitions. They are what makes a device from their catalogue writable at all: measured alone, the
+  // table answers for 37 families out of the 684 they define. The stated rows include the families whose
+  // cell is one of four or sixteen whole shapes rather than one of two lengths, and a two cell family that
+  // fits none of the specific readings, read as a cell table of two. That is every definition that has any
+  // segments at all: the three missing state none.
   assert.equal(STATED.length, 644);
   // A stated row has no evidence and says so, in all three numbers rather than in one.
   for (const one of STATED) {
     assert.deepEqual([one.codes, one.exact, one.spread], [0, 0, 0], one.family);
-    // **A stated row may carry a block since section 228, and it is derived rather than measured**, so
-    // what has to be absent is the rebuild count: `tailExact` says how many records rebuilt from this
-    // row, and there are no records. This loop asserted no block at all until 31 August 2026.
+    // **A stated row may carry a block, and it is derived rather than measured**, so what has to be
+    // absent is the rebuild count: `tailExact` says how many records rebuilt from this row, and there
+    // are no records.
     assert.equal(one.tailExact, undefined, `${one.family} has no measured block`);
     assert.equal(one.heldExact, undefined, one.family);
     // A block and a held block go together: a record needs both pointers, so half of one is no use. **A row
@@ -76,21 +68,20 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   }
   // 33 of the 644 carry a whole block, being the ones whose definition also states how many times a
   // repetition is sent, and the other 611 carry no whole block, only the two that hold no count, `held` and
-  // `opening`. 18 until section 232 let
-  // one repetition send several rhythms, and 22 until section 233 read the release block and the two
-  // padding shapes. The repeat count is now the **only** thing standing between a stated row and a
+  // `opening`, which includes the families where one repetition sends several rhythms and those with a
+  // release block or a padding shape. The repeat count is the **only** thing standing between a stated row and a
   // whole block.
   assert.equal(STATED.filter((one) => one.tail !== undefined).length, 33);
   // **Three shapes convert, and every row has exactly one of them.** 97 are biphase, where the bit is
   // which half of the cell carries the carrier; 327 state the five durations; and 220 are a cell table,
-  // where a digit picks one of two, four or sixteen whole cell shapes, sections 231 and 233. The sum is
+  // where a digit picks one of two, four or sixteen whole cell shapes. The sum is
   // the row count, which is what makes this a partition rather than three counts.
   assert.equal(STATED.filter((one) => one.biphase !== undefined).length, 97);
   assert.equal(STATED.filter((one) => one.header !== undefined).length, 327);
   assert.equal(STATED.filter((one) => one.cells !== undefined).length, 220);
   assert.equal(97 + 327 + 220, STATED.length, 'one shape per row and no row without one');
   // **Three bases and no fourth.** Four and sixteen are Logitech's own `EncodingType` 2 and 3 read off
-  // the cell count; **two** is section 233's fallback, a family whose two cells fit none of the specific
+  // the cell count; **two** is the fallback, a family whose two cells fit none of the specific
   // readings, and it is the largest of the three. A cell table states the whole cell, so it can hold a
   // rhythm that will not split into a constant half and a carried one.
   assert.equal(STATED.filter((one) => one.cells?.cells.length === 2).length, 79);
@@ -111,22 +102,15 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   // routes with no shared code landing on the same durations.
   const count = (source: string) => PROTOCOLS.filter((one) => one.source === source).length;
   assert.equal(count('stated') + MEASURED.length, PROTOCOLS.length);
-  // **Three sittings on 24 August 2026 took this from 21 entries to 27**, and the middle one cost a
-  // provenance that the third one bought back: `Microsoft 30 Bit` fell from `both` to `corpus` when the
-  // first sample's catalogue capture was overwritten and had to be rebuilt without the account's own
-  // appliance names, and it is `both` again because the appliance was put back on the record and
-  // compiled a third time. Its rhythm never moved through any of it.
-  //
-  // **It was [3, 29, 6] over 38 entries until 31 August 2026**, and naming every rhythm by Logitech's
-  // own catalogue rather than by their analyser moved three entries into `both` and lost two: the two
-  // rows their analyser called `SharpO1 48 Bit` were `Sharp 48 Bit 2` and `PanasonicV2 48 Bit`, both of
-  // which the compiled route had already measured under those names, and one of the two rows called
-  // `MemorexO1 32 Bit` was Toshiba's rhythm. So the count going **down** while the confirmations go up
-  // is the finding rather than a loss.
+  // Every rhythm is named by Logitech's own catalogue rather than by their analyser: the two rows their
+  // analyser calls `SharpO1 48 Bit` are `Sharp 48 Bit 2` and `PanasonicV2 48 Bit`, both measured by the
+  // compiled route under those names, and one of the two rows it calls `MemorexO1 32 Bit` is Toshiba's
+  // rhythm. `Microsoft 30 Bit` is `both` because the appliance was compiled on a record whose catalogue
+  // capture names it.
   assert.deepEqual([count('corpus'), count('compiled'), count('both')], [2, 26, 9]);
-  // Nothing in the table rests on published documentation alone any more. It did for a few hours, and
-  // the compiled sample refuted that entry's numbers the same day, so the category is deliberately
-  // empty rather than corrected: a rhythm their analyser accepts is not a rhythm their compiler emits.
+  // Nothing in the table rests on published documentation alone. The category is deliberately empty:
+  // a rhythm their analyser accepts is not a rhythm their compiler emits, and a compiled sample has
+  // refuted such an entry's numbers.
   assert.equal(count('documented'), 0);
 
   // The three confirmed twice over, named rather than counted, since agreement between two independent
@@ -141,13 +125,12 @@ test('the table states six hundred and eighty one entries, of which thirty seven
     assert.equal(one.exact, one.codes, one.family);
   }
 
-  // **A family is named once, by Logitech's catalogue, with their analyser's name beside it.** This
-  // block asserted the opposite until 31 August 2026: that one rhythm carried two names and the table
-  // kept both, on the evidence that `Sharp 48 Bit 2` and `SharpO1 48 Bit` at 38 kHz held identical
-  // durations. They were the same family twice, and Logitech's own definition says which one: their
-  // real `SharpO1 48 Bit` is a 38.2 kHz protocol with a 20500 gap, and neither row was that.
+  // **A family is named once, by Logitech's catalogue, with their analyser's name beside it.** Two
+  // names for one rhythm, `Sharp 48 Bit 2` and `SharpO1 48 Bit` at 38 kHz with identical durations, are
+  // one family, and Logitech's own definition says which: their real `SharpO1 48 Bit` is a 38.2 kHz
+  // protocol with a 20500 gap.
   assert.equal(new Set(PROTOCOLS.map((one) => one.family)).size, PROTOCOLS.length);
-  // **And the real `SharpO1 48 Bit` is in the table now**, which says it better than its absence did:
+  // **And the real `SharpO1 48 Bit` is in the table**, which says it better than its absence would:
   // one entry, stated by Logitech rather than measured, at the 38.2 kHz their definition gives it and
   // with the 20500 microsecond closing gap neither of the two rows that wore its name had.
   const real = PROTOCOLS.filter((one) => one.family === 'SharpO1 48 Bit');
@@ -155,8 +138,8 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   assert.equal(real[0]!.source, 'stated');
   assert.equal(real[0]!.periodNs, 26178);
   assert.equal(MEASURED.filter((one) => one.family === 'SharpO1 48 Bit').length, 0);
-  // What their analyser called each renamed rhythm is kept, since that is the evidence for section
-  // 160's claim that it is not to be trusted for a rhythm, and a claim with no case is not checkable.
+  // What their analyser called each renamed rhythm is kept, since that is the evidence for the
+  // claim that it is not to be trusted for a rhythm, and a claim with no case is not checkable.
   assert.deepEqual(PROTOCOLS.filter((one) => one.heardAs !== undefined)
                      .map((one) => [one.family, one.heardAs]),
                    [['Toshiba 32 Bit', 'MemorexO1 32 Bit'],
@@ -175,7 +158,7 @@ test('the table states six hundred and eighty one entries, of which thirty seven
                      [b.header, b.flat, b.zero, b.one, b.periodNs], `${dual} against ${single}`);
   }
 
-  // **JVC is not NEC**, which section 158 recorded that it was on their analyser's word. Their compiler
+  // **JVC is not NEC**, whatever their analyser says. Their compiler
   // emits 8400/4200 with 500/500/1600 against NEC's 8990/4490 with 568/552/1662, so a JVC code built
   // from the NEC entry is wrong in its lead in and in every bit cell.
   const jvc = PROTOCOLS.find((one) => one.family === 'JVC 16 Bit');
@@ -197,8 +180,7 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   assert.deepEqual(MEASURED.filter((one) => one.spread > 0).map((one) => one.family), []);
   // So every measured entry reproduces every code of its own rows to the microsecond, all 37 of them.
   assert.equal(MEASURED.filter((one) => one.exact === one.codes).length, 37);
-  // 3017 until the table was generated again and counted Kreatel IP 22 Bit's device in all three compiled samples and
-  // Microsoft 30 Bit's in both that hold it, where it had counted one each: 112 and 65 more codes.
+  // Kreatel IP 22 Bit's device counted in all three compiled samples and Microsoft 30 Bit's in both that hold it.
   assert.equal(MEASURED.reduce((n, one) => n + one.codes, 0), 3194);
 
   // **A family whose codes share their first frame with a sibling's is still its own entry**, which is
@@ -219,12 +201,12 @@ test('the table states six hundred and eighty one entries, of which thirty seven
     [dual!.header, dual!.flat, dual!.zero, dual!.one]);
   assert.equal(second!.periodNs, dual!.periodNs);
 
-  // **One family is sectioned, and its shape settles what its own name means**, section 166.
-  // `Samsung 38 Bit` states two values per code and one width, which section 159 left as "38 per frame
-  // or 38 across the pair". The wire answers: one header, seventeen plus twenty one bit cells, the two
+  // **One family is sectioned, and its shape settles what its own name means**.
+  // `Samsung 38 Bit` states two values per code and one width, which reads as either "38 per frame" or
+  // "38 across the pair". The wire answers: one header, seventeen plus twenty one bit cells, the two
   // section widths summing to exactly the 38 the name states, so it is across the pair. The last bit of
   // each section is carried structurally, by the 4470 boundary space and by the closing silence, which
-  // is why a five duration reading refused every record of it.
+  // is why a five duration reading refuses every record of it.
   const sectioned = PROTOCOLS.filter((one) => one.sections !== undefined);
   assert.deepEqual(sectioned.map((one) => one.family), ['Samsung 38 Bit']);
   const s38 = sectioned[0]!;
@@ -235,8 +217,8 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   // A sectioned entry has no frame period: its closing is a measured constant, not padding to a total.
   assert.equal(s38.framePeriod, undefined);
 
-  // **One family is the long toggle shape, and it holds three regions under one bit rule**, section
-  // 168: a set bit is the cell whose first half is silence, for the head, the toggle and the data
+  // **One family is the long toggle shape, and it holds three regions under one bit rule**:
+  // a set bit is the cell whose first half is silence, for the head, the toggle and the data
   // alike. The double width toggle cell is the "LongToggle" of the family's own name.
   const longToggles = PROTOCOLS.filter((one) => one.longToggle !== undefined);
   assert.deepEqual(longToggles.map((one) => one.family), ['Philips Hurd 16 Bit LongToggle']);
@@ -250,8 +232,8 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   assert.equal(longToggles[0]!.header, undefined);
   assert.equal(longToggles[0]!.biphase, undefined);
 
-  // **One family is quaternary on the wire, and its name said so twice**, section 169: the catalogue
-  // writes its values in base 4, section 159, and the wire sends one digit per cell as one of four
+  // **One family is quaternary on the wire, and its name said so twice**: the catalogue
+  // writes its values in base 4, and the wire sends one digit per cell as one of four
   // space lengths. The digit counts partition its three values as address, toggle and payload.
   const quads = PROTOCOLS.filter((one) => one.quad !== undefined);
   assert.deepEqual(quads.map((one) => one.family), ['Galaxis 16 Bit Quad Toggle']);
@@ -261,34 +243,29 @@ test('the table states six hundred and eighty one entries, of which thirty seven
   assert.deepEqual([quads[0]!.codes, quads[0]!.exact], [48, 48], 'whole records, gap words included');
   assert.equal(quads[0]!.header, undefined, 'a shape of its own, not a patched frame');
 
-  // **Four measured families carry their bits the other way up, and the table says so by its numbers**,
-  // section 161, which found the first; the three after it are named below in the order they turned up,
-  // and this opening said "two" until plan 009's step 4.3 noticed the list beneath it holds four. Such a
-  // family sends a set bit as the **shorter** space, so its `zero` is longer than its `one`.
+  // **Four measured families carry their bits the other way up, and the table says so by its numbers.**
+  // Such a family sends a set bit as the **shorter** space, so its `zero` is longer than its `one`.
   // Nothing in a pulse train says which way round a protocol counts, so this comes from the catalogue
   // stating the complement of what our decoder read, and it needs no field of its own: an encoder
   // reading these two numbers emits the record again.
   //
-  // **`RCAV1 LF 24 Bit` is the second, found on 24 August 2026** by this assertion failing when the
-  // table grew. `Logitech 24 Bit` was the only one for as long as the table had one sample behind it,
-  // which is exactly the shape of claim this project distrusts: a rule no counterexample could reach.
-  // 52 of 52 of its records reproduce under it. **`Short 11 Bit 2` is the third, found on 25 August
-  // 2026 the same way**, when section 167's per segment gap let its records read at all: its set bit is
-  // the 5480 space and its clear bit the 8310 one, 42 of 42 exact. **`Panasonic 16 Bit` is the fourth**,
-  // section 170: it states the complement of a JVC frame the same appliance also carries, and the two
+  // `Logitech 24 Bit` alone would be the shape of claim this project distrusts: a rule no counterexample
+  // could reach. **`RCAV1 LF 24 Bit`** is another, 52 of 52 of its records reproducing under it.
+  // **`Short 11 Bit 2`**, whose records read with the per segment gap, sends a set bit as the 5480 space
+  // and a clear bit as the 8310 one, 42 of 42 exact. **`Panasonic 16 Bit`** states the complement of a
+  // JVC frame the same appliance also carries, and the two
   // records are told apart by the lead in the catalogue's own Start word states for JVC and not for it.
   const inverted = MEASURED.filter((one) => (one.zero ?? 0) > (one.one ?? 0));
   assert.deepEqual(inverted.map((one) => [one.family, one.zero, one.one]),
                    [['Logitech 24 Bit', 1000, 500], ['RCAV1 LF 24 Bit', 2010, 1010],
                     ['Short 11 Bit 2', 8310, 5480], ['Panasonic 16 Bit', 1575, 527]]);
-  // **And the "rule no counterexample could reach" now has 81 of them**, which is what the stated
+  // **And the "rule no counterexample could reach" has 81 of them**, which is what the stated
   // entries are worth beyond their own rows: Logitech's catalogue defines 81 further families whose set
   // bit is the **shorter** carried half. So an emitter must read the polarity off the table for every
-  // family and can never assume the common direction, and that is no longer an inference from four
-  // cases out of 37.
+  // family and can never assume the common direction, which is no inference from four cases out of 37.
   assert.equal(STATED.filter((one) => (one.zero ?? 0) > (one.one ?? 0)).length, 84);
 
-  // **Three families carry two (mark, space) pairs instead of one flat**, section 170, and the field
+  // **Three families carry two (mark, space) pairs instead of one flat**, and the field
   // that says so is `oneMark`, the set cell's own mark. Named as a set: a fourth appearing means a new
   // family took this shape, and one dropping out means a reader stopped seeing the correlation.
   const twoMark = MEASURED.filter((one) => one.oneMark !== undefined);
@@ -296,15 +273,15 @@ test('the table states six hundred and eighty one entries, of which thirty seven
                    [['MemorexV2 32 Bit Dual', 560, 594], ['Panasonic 16 Bit', 521, 525],
                     ['Sharp 48 Bit', 410, 409]]);
   // 52 stated families take the same shape, so the three above are three cases of something common in
-  // Logitech's catalogue rather than three oddities, which is the reverse of how they were first read:
-  // a reader demanding one flat length refused all three and lost 29 catalogue commands.
+  // Logitech's catalogue rather than three oddities: a reader demanding one flat length refuses all
+  // three and loses 29 catalogue commands.
   //
-  // **Three of the 52 need a second field beside it and section 230 is why.** This shape combined with a
-  // cell that states its constant half **last** cannot be spelled by the shift our table used to use,
-  // since the shift attaches each cell's mark to the previous bit, so those rows carry `carriedFirst`.
+  // **Three of the 52 need a second field beside it.** This shape combined with a cell that states its
+  // constant half **last** cannot be spelled by a shift alone, since the shift attaches each cell's mark
+  // to the previous bit, so those rows carry `carriedFirst`.
   assert.equal(STATED.filter((one) => one.oneMark !== undefined).length, 52);
-  // And each is exact on its own records, which for `Sharp 48 Bit` is what the one length rail refused
-  // for a day: its two marks are one microsecond apart and still perfectly correlated with the bit.
+  // And each is exact on its own records, which for `Sharp 48 Bit` is what a one length rail refuses:
+  // its two marks are one microsecond apart and still perfectly correlated with the bit.
   for (const one of twoMark) assert.equal(one.exact, one.codes, one.family);
 });
 
@@ -370,12 +347,11 @@ test('a stated code becomes a frame, and an unknown family becomes nothing', () 
   const set = pulsesOfStatedCode('Sharp 15 Bit 2', 15, 0x630Cn);
   assert.equal(framesOfPulses(set!, 0)[0]?.value, 0x630Cn);
   assert.notEqual(framesOfPulses(set!, 1)[0]?.value, 0x630Cn);
-  // **`Sharp 15 Bit`, without their `2`, answers now**, and it is the entry this refusal used to name.
-  // It is a different catalogue family and it was measured on 24 August 2026 off a Denon receiver put on
-  // the account for it, 95 of 95 records exact. Its rhythm is close to its sibling's and not equal: 250
+  // **`Sharp 15 Bit`, without their `2`, answers.** It is a different catalogue family, measured off a
+  // Denon receiver put on the account for it, 95 of 95 records exact. Its rhythm is close to its sibling's and not equal: 250
   // against 260 flat, 800 against 790 for a clear bit, 1800 against 1850 for a set one, and 36.0 kHz
-  // against 37.0. So borrowing the sibling would have emitted something an appliance may well accept and
-  // their compiler does not produce, which is why the refusal was right until a measurement replaced it.
+  // against 37.0. So borrowing the sibling would emit something an appliance may well accept and their
+  // compiler does not produce, which is why only a measurement answers.
   const other = pulsesOfStatedCode('Sharp 15 Bit', 15, 0x1BACn);
   assert.equal(other?.length, 2 * 15);
   assert.deepEqual(other?.slice(0, 2).map((one) => one.us), [250, 800],
@@ -387,10 +363,9 @@ test('a stated code becomes a frame, and an unknown family becomes nothing', () 
   assert.ok(own !== undefined && sibling !== undefined);
   assert.notDeepEqual(timingsOf(own), timingsOf(sibling));
   assert.notEqual(own.periodNs, sibling.periodNs, '36.0 kHz against 37.0');
-  // **`Microsoft 30 Bit` answers now**, section 162, and it is the entry this refusal used to name: it
-  // is biphase, so a decoder that knows only mark and space lengths cannot produce its number and no
-  // durations could be derived for it. Reading it as half cells settles all three of its unknowns
-  // against Logitech's own catalogue, and the frame is 13 lead in intervals plus one word per half cell.
+  // **`Microsoft 30 Bit` answers**: it is biphase, so a decoder that knows only mark and space lengths cannot produce its
+  // number and no durations could be derived for it. Reading it as half cells settles all three of its unknowns against
+  // Logitech's own catalogue, and the frame is 13 lead in intervals plus one word per half cell.
   const rc6 = pulsesOfStatedCode('Microsoft 30 Bit', 30, 0x3FF07BA1n);
   assert.equal(rc6?.length, 13 + 2 * 30);
   assert.deepEqual(rc6?.slice(0, 2).map((one) => one.us), [2632, 900], 'the RC-6 lead in');
@@ -422,10 +397,9 @@ test('a stated code becomes a frame, and an unknown family becomes nothing', () 
 });
 
 test('no family is at two carriers, and a lookup with the wrong one refuses', () => {
-  // **This test asserted the opposite until 31 August 2026, and its premise was a mis-attribution.**
-  // It said a family can arrive at two carriers because SharpO1 48 Bit's codes came out at 36.4 and
-  // 38 kHz in two duration sets. Those were two families, `PanasonicV2 48 Bit` and `Sharp 48 Bit 2`,
-  // named by Logitech's analyser and wrong, and their catalogue states one carrier per family. So the
+  // **One carrier per family.** Codes named `SharpO1 48 Bit` by Logitech's analyser at 36.4 and 38 kHz
+  // in two duration sets are two families, `PanasonicV2 48 Bit` and `Sharp 48 Bit 2`, and their
+  // catalogue states one carrier per family. So the
   // claim to hold the table to is the reverse one, and it can fail: a generator that mis-attributed a
   // rhythm again would put one family at two frequencies here.
   const perFamily = new Map<string, number[]>();
@@ -448,7 +422,7 @@ test('a catalogue code is a grammar, and reading one slot of it reads half a com
   // **Their string is `G:<family>:(<A>)(<B>)(<C>):<n>` and slots A and B both hold content.** The first
   // reading here treated A as parameters to skip. Six item sequences occur across the 2921 distinct
   // codes measured, and one literal of each is asserted here so a parser change cannot quietly drop one.
-  // Section 159's table has **seven** rows because it keeps the two slots apart: a value in each slot
+  // The table has **seven** rows because it keeps the two slots apart: a value in each slot
   // (`Pioneer 32 Bit 2`, 7 codes) and two values in slot B (`Sharp 15 Bit`) are two rows there and one
   // sequence here, since `items` reads A then B as one list. Both counts are right of what they count.
   const shape = (keyCode: string): string =>
@@ -485,12 +459,10 @@ test('a catalogue code is a grammar, and reading one slot of it reads half a com
   assert.deepEqual(statedCode('G:Sharp 15 Bit:()(0x1BAC_0x1853)():3')?.frames.map((f) => f.index),
                    [0, 0], 'both zero where the two frames are the same width');
 
-  // **`Galaxis 16 Bit Quad Toggle` writes its digits in base four, two bits each.** This code was
-  // refused for weeks, and rightly: read as hexadecimal its first value needs 26 bits against the 16
-  // its name states, so it would have emitted a command three times too long that looks perfectly
-  // valid. Read in base 4 the eight digits are exactly 16 bits. The reading was written up as `Quad` in
-  // a family name being the base of its digits<!--superseded-->, and section 231 refutes that as a rule
-  // about the word: `Quad 5 Bit` names it and is an ordinary two symbol family. The base comes from the
+  // **`Galaxis 16 Bit Quad Toggle` writes its digits in base four, two bits each.** Read as hexadecimal
+  // its first value needs 26 bits against the 16 its name states, so it would emit a command three times
+  // too long that looks perfectly valid. Read in base 4 the eight digits are exactly 16 bits. `Quad` in a
+  // family name is no rule for the base: `Quad 5 Bit` names it and is an ordinary two symbol family. The base comes from the
   // definition, and this call has none, so the name is what it falls back on. The value is asserted rather than the fact that
   // something came back, since the whole error was a plausible wrong number.
   const quad = statedCode('G:Galaxis 16 Bit Quad Toggle:()(0x02031000_1x0_2x2123201)():3');
@@ -528,9 +500,8 @@ test('a protocol with no lead in emits none, rather than a pair of zero length p
 });
 
 test('the table answers for the recorded census, counted rather than printed', skipWithoutLab(), () => {
-  // **The check the add-a-device plan owed**: the coverage numbers lived in a script beside the lab
-  // notes, where a claim can drift with nobody failing. The census is the wide capture of 24 August
-  // 2026, 106 appliances of Logitech's catalogue, and it lives in the lab because it is Logitech's
+  // **The coverage numbers as a check**, not in a script beside the lab notes, where a claim can drift with nobody failing.
+  // The census is the wide capture, 106 appliances of Logitech's catalogue, and it lives in the lab because it is Logitech's
   // data. A lab that lost the file fails loudly; only a machine with no lab at all skips.
   const path = join(LAB!, 'work', 'myharmony', 'responses', 'ProtocolCensusWide.json');
   const census = JSON.parse(readFileSync(path, 'utf8')) as unknown;
@@ -549,7 +520,7 @@ test('the table answers for the recorded census, counted rather than printed', s
   };
   walk(census);
 
-  // The notation reads whole, section 159 plus the quaternary base: every distinct code, no refusals.
+  // The notation reads whole, the quaternary base included: every distinct code, no refusals.
   assert.equal(distinct.size, 2921, 'the distinct codes in the census');
   assert.equal([...distinct].filter((one) => statedCode(one) !== undefined).length, 2921);
   assert.equal(counts.size, 33, 'the protocol families their catalogue uses');
@@ -557,28 +528,23 @@ test('the table answers for the recorded census, counted rather than printed', s
   // The rhythm coverage: which families have a measured entry, and what that is in commands.
   const known = new Set(PROTOCOLS.map((one) => one.family));
   const covered = [...counts].filter(([family]) => known.has(family));
-  // **33 of 33 since section 233**, which read the last family in this census our table had no rhythm
-  // for: `Saitek 11 Bit` sends one interval per bit, and a cell table of two states that directly where
+  // **33 of 33.** `Saitek 11 Bit` sends one interval per bit, and a cell table of two states that directly where
   // a constant half and a carried half cannot. So every command in the census is emittable.
   assert.equal(covered.length, 33, 'families with a measured rhythm');
   assert.equal(covered.reduce((total, [, n]) => total + n, 0), 5219, 'commands emittable, of 5219');
   assert.equal([...counts.values()].reduce((total, n) => total + n, 0), 5219);
-  // Named rather than counted, because which family is missing is the finding every time. Three of
-  // the four this named on 25 August 2026 turned out to share one mechanism, the mark riding with the
-  // bit, section 170, and joined the table the same day; the fourth, `Saitek 11 Bit`, joined in section
-  // 233. The empty list is asserted rather than dropped, since a family leaving the table would put one
-  // back here and nothing else would notice.
+  // Named rather than counted, because which family is missing is the finding every time. The empty list is asserted rather
+  // than dropped, since a family leaving the table would put one back here and nothing else would notice.
   assert.deepEqual([...counts.keys()].filter((family) => !known.has(family)).sort(), []);
 });
 
 test('twenty nine measured entries state their whole block, and the counts are per family', () => {
-  // **Section 171: what follows the frame is measured per family**, as copies of the code's own
+  // **What follows the frame is measured per family**, as copies of the code's own
   // frames, literal words, and pad spaces solved from a constant total or a constant copy period.
   // Named with both counts, because the families where the whole block does not rebuild are the
   // finding: Logitech 24 Bit's eleven failures are the PS3's long repeat records, Pioneer 32 Bit's
   // ten are corpus records of one command whose copies differ from the compiled shape, and
-  // MemorexO1 32 Bit had a shortfall of 81 of 108 which was three families under one name, and is 3 of
-  // 3 now that Logitech's catalogue has named each rhythm in it.
+  // MemorexO1 32 Bit is 3 of 3, Logitech's catalogue naming each rhythm that one name would hold.
   const tailed = MEASURED.filter((one) => one.tail !== undefined)
     .map((one) => [one.family, one.tailExact, one.codes] as const);
   // The eight without one are named, because a family in the table with no measured block is a family
@@ -587,11 +553,9 @@ test('twenty nine measured entries state their whole block, and the counts are p
                    ['Kreatel IP 22 Bit', 'Galaxis 16 Bit Quad Toggle',
                     'Philips Hurd 16 Bit LongToggle', 'MitsubishiO1 Dual 8 16 Bit', 'Samsung 38 Bit',
                     'Roku 32 Bit 1', 'Panasonic 16 Bit', 'Sharp 48 Bit']);
-  // **33 stated entries carry a derived block since section 228 and the rest carry none**, which is why
-  // this list is scoped to the measured rows: mixing the two would put a block nobody measured into a
-  // table of rebuild counts, and there is no record to have rebuilt. It was 16 until section 231 read
-  // the cell table families, 18 until section 232 let one repetition send several rhythms and 22 until
-  // section 233 read the release block and the two padding shapes.
+  // **33 stated entries carry a derived block and the rest carry none**, which is why this list is
+  // scoped to the measured rows: mixing the two would put a block nobody measured into a table of
+  // rebuild counts, and there is no record to have rebuilt.
   assert.equal(STATED.filter((one) => one.tail !== undefined).length, 33);
   assert.deepEqual([...tailed].sort((a, b) => a[0].localeCompare(b[0]) || (a[2] - b[2])), [
     ['JerroldO1 16 Bit', 47, 47],
@@ -627,7 +591,7 @@ test('twenty nine measured entries state their whole block, and the counts are p
     ['Videocrypt 11 Bit Toggle', 32, 32],
   ]);
 
-  // **The second frame in the tail is the code's own other frame**, section 171 stage two: the dual
+  // **The second frame in the tail is the code's own other frame**: the dual
   // families and the Sharp 15 pair alternate the code's two stated frames, replayable for any code
   // because a tail item names the frame's index rather than a value. Named as a set.
   const alternating = (rows: readonly StatedProtocol[]) => rows.filter((one) =>
@@ -638,10 +602,9 @@ test('twenty nine measured entries state their whole block, and the counts are p
     'Sharp 15 Bit 2']);
   // **And thirteen of the derived blocks are the same shape**, which is worth asserting rather than
   // excluding: the alternation was measured off our own records first and Logitech's definitions state
-  // it independently, in their `KeyCode` field, for thirteen families this corpus holds no record of.
-  // Five until section 231, whose cell table reading added the sixth, four more from section 232, where
-  // a repetition may send several rhythms and those four alternate across three segments rather than
-  // two, and three more from section 233's release block, which is a third group of frames.
+  // it independently, in their `KeyCode` field, for thirteen families this corpus holds no record of,
+  // four of which alternate across three segments rather than two, a repetition sending several
+  // rhythms, and three across the release block, which is a third group of frames.
   assert.deepEqual(alternating(STATED), ['Apex 24 and 16 Bit', 'DreamMultimedia 16 Bit Hex',
     'Dvico 32 Bit', 'Entone 24 Bit', 'Entone 56 Bit', 'EntoneV1 24 Bit', 'Kathrein 16 Bit Quad Toggle',
     'Motorola 16 Bit Quad Toggle', 'MotorolaO1 16 Bit Hex', 'Multichoice 8 Bit Hex',
@@ -657,11 +620,11 @@ test('twenty nine measured entries state their whole block, and the counts are p
   // Scoped to the whole table on purpose, unlike the totals below: no derived block takes this rule, so
   // a stated family appearing here would mean the derivation had started using it and wants looking at.
 
-  // **Padding to a constant total block duration is real and it is per family**, which section 152's
-  // corpus wide attempt could not show. Named with the totals, since a total is a measurement.
+  // **Padding to a constant total block duration is real and it is per family**, which a corpus wide
+  // attempt cannot show. Named with the totals, since a total is a measurement.
   //
-  // `MemorexO1 32 Bit` was in this list at 215736 until 31 August 2026, and that total was Toshiba's:
-  // the entry held Toshiba's records under Logitech's Memorex name. The real MemorexO1 closes with
+  // `MemorexO1 32 Bit` is not in this list: 215736 is Toshiba's total, whose records can pass under
+  // Logitech's Memorex name. The real MemorexO1 closes with
   // literal words, 560 and a 35101 space, so the two families differ in their tail shape as well as in
   // all five of their durations.
   const padded = MEASURED.filter((one) => one.tail?.total !== undefined)
@@ -682,9 +645,8 @@ test('twenty nine measured entries state their whole block, and the counts are p
   // the same number a third way: three copies and the one microsecond every family's last space adds.
   assert.equal(3 * 45000 + 1, 135001);
   // **Eight of the derived blocks pad to a total too**, listed separately because a measured total is a
-  // measurement and a derived one is Logitech's statement plus the one microsecond rule, section 228.
-  // Six until section 231 read the cell table families, one of which states a total, and seven until
-  // section 233's release block brought `Pace 16 Bit Quad` in.
+  // measurement and a derived one is Logitech's statement plus the one microsecond rule. One of them is a
+  // cell table family and one, `Pace 16 Bit Quad`, has a release block.
   const statedTotals = STATED.filter((one) => one.tail?.total !== undefined)
     .map((one) => [one.family, one.tail!.total] as const);
   assert.deepEqual([...statedTotals].sort((a, b) => a[0].localeCompare(b[0])), [
@@ -705,7 +667,7 @@ test('twenty nine measured entries state their whole block, and the counts are p
 });
 
 test('a whole block is emitted from the catalogue string alone, and totals what the family stores', () => {
-  // The frame emitters stop where the evidence used to, section 152; this is the rest of the record.
+  // The frame emitters stop at the frame; this is the rest of the record.
   const sony = blockOfStatedCode('G:Sony 12 Bit:()(0x910)():3');
   assert.ok(sony !== undefined);
   assert.equal(sony.reduce((n, one) => n + one.us, 0), 135001);
@@ -733,7 +695,7 @@ test('a whole block is emitted from the catalogue string alone, and totals what 
   assert.equal(galaxis.length, 38);
 
   // **The negatives, which are the rail.** A tail that names the code's second frame refuses a code
-  // stating only one, rather than inventing the frame, section 171 stage two.
+  // stating only one, rather than inventing the frame.
   assert.equal(blockOfStatedCode('G:Sharp 15 Bit 2:()(0x4321)():3'), undefined);
   // With both frames stated, the same family emits whole: six alternating copies, each padded to
   // the family's copy period.
@@ -747,14 +709,13 @@ test('a whole block is emitted from the catalogue string alone, and totals what 
 });
 
 test('the held block is measured per family, and it is what a held key repeats', () => {
-  // **Section 127 made emittable**: a record's second pointer repeats for as long as the key is
+  // **A record's held block, emittable**: a record's second pointer repeats for as long as the key is
   // down, and its duration is the repeat interval the user feels. Whether a command carries one at
   // all is the command's own property, so the population is stated beside the count.
   const held = MEASURED.filter((one) => one.held !== undefined)
     .map((one) => [one.family, one.heldExact, one.heldOf] as const);
   assert.equal(held.length, 29, 'families with a measured held block');
-  // 2153 of 2200 until the table was generated again with Microsoft 30 Bit's second compiled sample, whose
-  // 54 held blocks all rebuild.
+  // Microsoft 30 Bit's second compiled sample included, whose 54 held blocks all rebuild.
   assert.equal(held.reduce((n, one) => n + one[1]!, 0), 2207, 'held blocks rebuilt word for word');
   assert.equal(held.reduce((n, one) => n + one[2]!, 0), 2254, 'records carrying one');
 

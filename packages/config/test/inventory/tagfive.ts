@@ -1,5 +1,5 @@
 /**
- * Section 313's check of an activity's tag 5 list against its own tag 1, shared by the corpus
+ * The check of an activity's tag 5 list against its own tag 1, shared by the corpus
  * measurement in `inventory.test.ts` and the composer's test in `compose.test.ts`.
  *
  * **It lives in one file because it is one derivation.** The corpus test says what Logitech's compiler
@@ -50,7 +50,7 @@ function readActivity(c: Container, index: number) {
   const working = deferCall === undefined ? undefined : lists[deferCall.operand]?.[1];
   // The start variable `S`: tag 1's first write of 1, which tag 5 must open with and close at 0.
   const variable = start.find((one) => one.opcode >= STATE_WRITE_BASE && one.operand === 1);
-  // The flag `F`, section 290: the write tag 1 makes immediately before deferring its working screen.
+  // The flag `F`: the write tag 1 makes immediately before deferring its working screen.
   const flag = deferCall === undefined ? undefined : start[start.indexOf(deferCall) - 1];
   return { lists, start, again, working, variable, flag };
 }
@@ -58,7 +58,7 @@ function readActivity(c: Container, index: number) {
 /**
  * Why an activity's tag 5 list does not have Logitech's shape, or undefined when it does.
  *
- * The shape, section 313: tag 1's opening start up screen left out; `S := 1` first and `S := 0` last;
+ * The shape: tag 1's opening start up screen left out; `S := 1` first and `S := 0` last;
  * every other step one of tag 1's, or the working screen step tag 1 defers, which must be there; no
  * write of the activity counter; no power write, inline or in a list tag 5 calls; and every input step
  * of tag 1, inline or a call to a list writing an input, present in tag 5.

@@ -4,14 +4,14 @@
  *
  * **The calibration.** The test setup's Panasonic plasma, `Panasonic/TX-P42GT30E`, is composed from the catalogue
  * onto a Logitech compile that does not hold it: `h350_three_devices_config`, the bench Harmony 350 as Logitech's
- * current service compiled it with three devices, section 263, whose bottom left key is free. What comes out is
+ * current service compiled it with three devices, whose bottom left key is free. What comes out is
  * compared, part by part, with the same catalogue device in Logitech's compile of the whole test setup, the lab's
  * `work/setups/h350-test/compile-Result.EzHex`, where it sits on the top right key. **Part by part and not offset by
  * offset**, because that compiler numbers lists, maps, timers and records in an order no compile shows a rule for,
  * and two compiles of one account already differ in it; so a record is compared by its header and its blocks, a
  * list by what it does with every list it calls written out, and the group and the key's place are allowed to
  * differ, since they follow the key. The donor is not the test setup with the plasma taken out: no compile of that
- * exists; taking a device out of Logitech's compile and composing it back is `noscreenremove.test.ts`, 4.1.3.
+ * exists; taking a device out of Logitech's compile and composing it back is `noscreenremove.test.ts`.
  *
  * **What it settled, in counts.** The composer writes the 51 records Logitech stores for the plasma, every one of
  * them Logitech's word for word: its keys' commands, Internet on the fifth favourite key, Teletext on no key and
@@ -29,9 +29,9 @@
  * not or the other way round. On seven devices the only differences are the favourite key and the volume and mute
  * Logitech sends to the Denon instead of the device's own; the KPN's map binds three of the table's keys, because
  * that account's mode map for it is the one the setup builder saved to put the favourites on, which reads its hard
- * buttons as unassigned.7 and `noscreenfromnothing.test.ts`. This gave the reason as the
- * map being the one the activity ends in, until `noscreenactivity.test.ts` found the activity ending in another KPN
- * box's map, of 33 bindings sending one of its own codes, on two other compiles; and then no reason, until the LG TV's stored copies were composed.
+ * buttons as unassigned, `noscreenfromnothing.test.ts`. It is not the map the activity ends in: on two other
+ * compiles the activity ends in another KPN box's map, of 33 bindings sending one of its own codes,
+ * `noscreenactivity.test.ts`.
  *
  * **The power on delay's waits are a closure**: the catalogue's power on delay, read by `catalogueDevicePower`,
  * split by `powerOnWaits`, is the waits Logitech's compile writes on each of the eight devices, the Knoll's 250
@@ -58,7 +58,7 @@
  *
  * **Sources checked first.** Logitech's client compiles nothing for this family, the service does
  * (`reference/logitech/clients.md`). The reference: `reference/architectures/harmony-300-350/memory.md`, the 350's
- * `keys.md`, `reference/config-format/actions.md`; the archive, sections 260 to 265 and 278; the lab's
+ * `keys.md`, `reference/config-format/actions.md`; the archive; the lab's
  * `work/setups/h350-test/chapter4-reading.md`, a reading of the same compile, which agrees on every fact used here.
  * **Which architectures**: the Harmony 350 alone, two compiles of one generation of Logitech's service. The Harmony
  * 300 shares the family and has not been composed for.

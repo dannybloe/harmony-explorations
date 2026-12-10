@@ -1,8 +1,8 @@
 /**
- * The Harmony One's hit pages the fixed screens name, built from a description, findings section 417: the touch map's pages (base slot 17) that the firmware screens, the status screens, the fixed screens,
+ * The Harmony One's hit pages the fixed screens name, built from a description: the touch map's pages (base slot 17) that the firmware screens, the status screens, the fixed screens,
  * the welcome tour and the Remote Assistant are touched through, and the map's table.
  *
- * **The blind control makes "generated" a test**, as sections 409 to 414 did: every byte of the 23 pages and of the
+ * **The blind control makes "generated" a test**: every byte of the 23 pages and of the
  * table is overwritten in the layout's own pieces, and the sixteen still come back byte for byte. The description
  * reads one lead byte per page, outside the touch map, and finds the configuration's pages through the container.
  *
@@ -43,7 +43,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return undefined;
 }
 
-/** The sixteen English compiles of skin 54, section 405, and the structure each one's 23 pages and table come to. */
+/** The sixteen English compiles of skin 54, and the structure each one's 23 pages and table come to. */
 const SKIN_54: readonly (readonly [string, number])[] = [
   ['harvest_one_two_devices', 1986], ['one_spare_after_sync', 1992], ['one_spare_myharmony', 2010],
   ['one_spare_20260830', 2016], ['calibration_one', 1995], ['calibration_favchannels', 2001], ['calibration_favzero', 2016],
@@ -229,7 +229,7 @@ test('the 103 pages of the fixed screens name the 23 hit pages built and no othe
   assert.equal(inAll.length, 25);
   const others = inAll.filter((one) => !built.has(one));
   // A device page's six commands with both page keys, and the generic help screen's, drawn "Attemping to fix the
-  // problem...", the help feature's and section 405's modes 69 and 91.
+  // problem...", the help feature's and the modes 69 and 91.
   assert.deepEqual(others.map((one) => one.split(' ').length).sort((a, b) => a - b), [5, 10]);
   // And each is named by a setup screen on every one of the sixteen, not only somewhere among them.
   assert.equal(namedBySetup.length, 16);
@@ -316,9 +316,9 @@ test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the 
     const forms = new Set(touchPages(load(name))!.records.map((page) => pageForm(page.areas)));
     return ONE_HIT_PAGES.filter((shape) => !forms.has(builtForm(shape)));
   });
-  // Skin 59 has no Time of Day picker, section 405, and the everyday One's compile no Remote Assistant, section 403.
+  // Skin 59 has no Time of Day picker, and the everyday One's compile no Remote Assistant.
   assert.deepEqual(missing, [['question', 'two buttons'], ['two buttons'], []]);
-  // Section 434 reads the second Month picker as the leap year's, and the twenty four hour form needs no Time of Day
+  // The second Month picker reads as the leap year's, and the twenty four hour form needs no Time of Day
   // picker, so the European two are described; their table does not rebuild as built, and why is not read.
   assert.throws(() => checkOneHitPages(load('one_config')), /the built records differ from the configuration's/);
   assert.throws(() => checkOneHitPages(load('one_config_unprogrammed')), /the built records differ from the configuration's/);

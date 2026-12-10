@@ -1,10 +1,10 @@
 /**
- * The Harmony One's activity screens built whole from a description, findings section 423:
+ * The Harmony One's activity screens built whole from a description:
  * every activity's start up screen and working screen, their own key maps, chromes, pages, the lists they run but a
  * pad's command, the copies and the hit pages, every byte from the activities' names, their pads' label lines and
  * what each pad runs, and the configuration's numbering.
  *
- * **The blind control makes "generated" a test**, as sections 409 and 411 to 420 did: every byte of the activity
+ * **The blind control makes "generated" a test**: every byte of the activity
  * screens the description does not read is overwritten, in the file the description reads and the fonts are spelled
  * from and in the layout's own pieces, and the screens still come back byte for byte.
  *
@@ -117,9 +117,9 @@ test('the activity screens of the fourteen English Harmony One compiles that hol
     const off = workings.length === 0 ? 0 : 2 + (workings.some((one) => one.favourites) ? 1 : 0);
     assert.equal(got.lists, 54 * got.activities + 4 * got.activities + 2 * (keys + got.pads) + off, name);
   }
-  // Logitech draws "Starting" and the name with the title's own blank on every start up screen, section 406; selects
+  // Logitech draws "Starting" and the name with the title's own blank on every start up screen; selects
   // the pad font once a page on every working screen; and the rest are the corpus's own: the favourite channels of
-  // section 402, screen instruction 1 on 22 of the 23 activities that carry it (the 23rd is the Dutch compile's), the
+  // Screen instruction 1 on 22 of the 23 activities that carry it (the 23rd is the Dutch compile's), the
   // sequences on a pad (`one_spare_20260830` and the three `compiled_protocols`, "TV kijken"), the 14 pads with a second
   // picture over their own and its two pages short of six before the last, and `one_config`'s one page of no pad. Of the
   // 14, 6 draw no words, the PlayStation 3's of `one_config`, and 8 are the colour pads, 4 in `one_config`'s TV kijken and
@@ -284,7 +284,7 @@ test('an activity composed onto a Logitech compile lettered in ours, with no act
      skipUnless('harvest_one_two_devices', 'one_config'), () => {
   for (const [name, held] of [['harvest_one_two_devices', 0], ['one_config', 8]] as const) {
     const start = parse(letterOneDonor(parse(require_(name)), ONE_CHOICES).bytes);
-    // A fresh activity number, the first no activity and not the idle value holds, as section 402's test picks one: the
+    // A fresh activity number, the first no activity and not the idle value holds, as the test picks one: the
     // case table's order is pinned only for the numbers Logitech's compiles use.
     const values = new Set(activityBindings(start).map((one) => one.activity));
     const { idle } = oneValueMapRoles(start);

@@ -13,7 +13,7 @@
  *
  *   node packages/config/bin/empty-no-screen.ts --out ../lab/work/setups/h350-empty/empty-350.bin
  *
- * and the empty configuration now binds firmware event `0xFF` to the list event `0x30` runs, decision 28, four bytes
+ * and the empty configuration now binds firmware event `0xFF` to the list event `0x30` runs, four bytes
  * more; that file is `--out ../lab/work/setups/h350-empty/empty-350-5.4.bin`, the first file staying as it was
  * written.
  *

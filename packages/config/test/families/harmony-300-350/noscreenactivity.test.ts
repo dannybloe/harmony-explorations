@@ -77,7 +77,7 @@
  *
  * **Sources checked first.** Logitech's client compiles nothing for this family, the service does
  * (`reference/logitech/clients.md`). The reference: the family's `memory.md`, `reference/config-format/state.md`
- * and `actions.md`, the 350's `features.md` and `behaviour.md`; the archive, sections 262 to 265 and 278;
+ * and `actions.md`, the 350's `features.md` and `behaviour.md`; the archive;
  * `packages/bench/test/harmony-300-350/setup350.test.ts`, which walks the same list on a model of the remote, and the bench run it
  * records, which heard Watch TV send the TV's, the Denon's and the KPN's power and the Denon's input. **Which
  * architectures**: the Harmony 350, six compiles of one generation, and the Harmony 300, one; the Harmony 300's

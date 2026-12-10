@@ -1,7 +1,6 @@
 /**
  * The numbering of the Harmony 300 and 350's lists, key maps, timers and state variables in Logitech's compiles:
- * is there a rule a generator could derive it from, a question left open by
- * [plan 011](../../../docs/plans/011-the-350-from-nothing.md). **The answer is no rule found, for all four, and
+ * is there a rule a generator could derive it from. **The answer is no rule found, for all four, and
  * this test pins what was tried and by how much each candidate missed**, so that a rule found later is a
  * measurement against these counts and not a start from nothing. Where a build takes the numbering as an input,
  * it is description, not something a generator derives (`reference/architectures/harmony-300-350/memory.md`,
@@ -69,7 +68,7 @@
  * state variables (`StateVariable`, `StateVariables`, `WriteStateVariableAction`), which read and write a variable's
  * value on the remote; it compiles nothing for this family, the service does, so it states no numbering
  * (`reference/logitech/clients.md`). `reference/architectures/harmony-300-350/memory.md` (the six slots, the
- * activity, the state variables), plan 011's census, `noscreenstatetables.test.ts` (where the transition order of
+ * activity, the state variables), the census, `noscreenstatetables.test.ts` (where the transition order of
  * a record was found to follow no rule either) and `noscreen.test.ts`'s `inCompilerOrder`, which is the one
  * numbering here that does follow a rule: a key map's entries in the order of Java 6's hash map over their tags.
  *

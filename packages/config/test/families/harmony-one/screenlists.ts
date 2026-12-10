@@ -1,7 +1,7 @@
 /**
  * Which base slot 10 lists a set of screens owns, shared by the Harmony One's fixed screens test
- * (`onefixedscreens.test.ts`, findings section 411) and its tour and Remote Assistant test
- * (`onetourscreens.test.ts`, section 412), and the lists anything can run,
+ * (`onefixedscreens.test.ts`) and its tour and Remote Assistant test
+ * (`onetourscreens.test.ts`), and the lists anything can run,
  * `listsReached`, by the composed setup's test (`composesetup.test.ts`).
  *
  * **It lives in one file because it is one derivation**, as `tagfive.ts` is: both tests claim that the lists a
@@ -30,7 +30,7 @@ import {
 const CALL = 0x7f;
 
 /**
- * Every list a holder outside the given modes names with `0x7F`, wherever section 408's walk finds an
+ * Every list a holder outside the given modes names with `0x7F`, wherever the walk finds an
  * instruction: other lists, other modes' key maps, page lists and copies, base slot 9's sets, the timers, base
  * slot 13's transitions, the value maps' payloads, base slot 8's leading list and every screen program the
  * given modes' pages do not reach. `own` are lists whose own calls are not counted, the screens' own.
@@ -79,9 +79,9 @@ export function namedOutside(c: Container, modes: ReadonlySet<number>, own: Read
 
 /**
  * The lists the given modes name themselves: their own key maps', page lists' and copies' calls, and the lists the
- * screen programs their pages reach queue. Section 418 tells a screen set's own lists from the lists below them by
- * it: a list below is one the screens reach only through a list of theirs, or, as the firmware screens' and the
- * tour's few bound directly, one this names too.
+ * screen programs their pages reach queue. A screen set's own lists are told from the lists below them by it: a
+ * list below is one the screens reach only through a list of theirs, or, as the firmware screens' and the tour's
+ * few bound directly, one this names too.
  */
 export function namedByRecords(c: Container, modes: ReadonlySet<number>): Set<number> {
   const named = new Set<number>();
@@ -106,7 +106,7 @@ export function namedByRecords(c: Container, modes: ReadonlySet<number>): Set<nu
 }
 
 /**
- * What a screen set leaves below the lists it builds, set against the wiring's, section 418's claim: through every
+ * What a screen set leaves below the lists it builds, set against the wiring's, the claim: through every
  * call from the lists the set builds, the lists it does not build
  * (`left`, how many), those of them the wiring does not build either (`notWiring`, which a builder that states
  * every list below its screens needs empty), and the lists both the set and the wiring build (`both`, which
@@ -174,11 +174,11 @@ export function listsBelow(
  * The base slot 10 lists something can run: every list `namedOutside` finds named by
  * a holder that is not an action list (with no modes set apart, so every mode, every screen program reachable
  * from base slot 11, the value maps and the modes, and every other holder it walks), and every instruction a
- * base slot 16 number sender queues, its own three and its digit tables', section 154, which `namedOutside`
+ * base slot 16 number sender queues, its own three and its digit tables', which `namedOutside`
  * does not read; then every list those call, through every call down. A list only lists nothing reaches call,
  * a dead chain, is not reached.
  *
- * **Why that is what the remote can run**, section 408 on the Harmony One's 3.4 image: base slot 10 is spooled
+ * **Why that is what the remote can run**, read on the Harmony One's 3.4 image: base slot 10 is spooled
  * at one place, whose list number comes only from an `0x7F` operand, and an instruction is rebuilt at run time
  * only by `0x7B` or by an opcode `0x1F` to `0x3E` over `0xF7`, every one of which on the nineteen compiles is
  * `1F F776`, building an `0x76`. So a list no `0x7F` reached from a root names is one the firmware never runs.

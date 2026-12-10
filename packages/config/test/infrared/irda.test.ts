@@ -63,7 +63,7 @@ test('merging is not cosmetic: it changes most codes in the corpus', skipWithout
       for (const record of group.addresses) {
         // **Class 1 only, and the test found this rather than the author knowing it.** An arch 9
         // (Harmony 525) record is class 5, where the header pointer names a body of dictionary
-        // indices and not a duration block, section 82. `irBlockWords` does not know the class, so
+        // indices and not a duration block. `irBlockWords` does not know the class, so
         // it happily reads those indices as microseconds: 200 and 107 arch 9 records came back as
         // trains, 119 and 36 of them with runs that looked mergeable. A string built from those
         // would describe a code that does not exist, and the service would have answered something
@@ -137,21 +137,20 @@ test('cutting at the first silence makes every duration four digits, on every re
         }
         const head = untilSilence(train);
         if (head.some((one) => one.us > 0xffff)) wideBeforeSilence += 1;
-        // **And cutting must not change what the code is**, which is the claim rather than a length.
-        // A first version asserted the kept part held at least eighteen intervals, which is a made up
-        // floor and it failed on a Harmony 700 record whose whole block is a fifteen interval repeat
-        // frame. What matters is that the frame decoded from the kept part is the frame decoded from
-        // the whole block, on every record where there is one to compare.
+        // **And cutting must not change what the code is**, which is the claim rather than a length. A
+        // floor on the kept part's intervals would be made up, and a Harmony 700 record's whole block
+        // is a fifteen interval repeat frame. What matters is that the frame decoded from the kept part
+        // is the frame decoded from the whole block, on every record where there is one to compare.
         assert.equal(head[0]?.mark, true, `${name} 0x${record.toString(16)}`);
-        // **Merged against merged**, which the first version got wrong and the mistake is the
-        // finding: it compared the raw block's reading with the truncated one's, and a truncated
-        // train is merged. Merging is not cosmetic for a biphase code, where the block spells two
-        // adjacent cells of one length as two words and the emitter sends one interval of twice it.
-        // So the comparison has to be between two merged trains or it is measuring the merge.
+        // **Merged against merged**: the raw block's reading against the truncated one's would compare
+        // an unmerged train with a merged one. Merging is not cosmetic for a biphase code, where the
+        // block spells two adjacent cells of one length as two words and the emitter sends one interval
+        // of twice it. So the comparison has to be between two merged trains or it is measuring the
+        // merge.
         //
-        // The reader merges on its own since section 164, so passing the merged train is no longer what
-        // makes this true. It is left explicit because the sentence above is the reason the comparison
-        // is fair, and a reader of this test should not have to know what `framesOfPulses` does inside.
+        // The reader merges on its own, so passing the merged train is not what makes this true. It is
+        // left explicit because the sentence above is the reason the comparison is fair, and a reader
+        // of this test should not have to know what `framesOfPulses` does inside.
         const whole = framesOfPulses(merged);
         const cut = framesOfPulses(head);
         if (whole.length === 1) {
@@ -160,7 +159,7 @@ test('cutting at the first silence makes every duration four digits, on every re
           compared += 1;
         } else if (cut.length !== whole.length) {
           // **Cutting can create a reading, and that is worth counting rather than hiding.** A record
-          // that reads under both conventions or under none is a two group biphase code, section 134,
+          // that reads under both conventions or under none is a two group biphase code,
           // and truncating one leaves a head that does decode. It does not affect the population this
           // test asserts over, and it does say that a truncated block is not the same object as the
           // block: a learn capture is one press, where a stored block is Logitech's compiled form of
@@ -188,7 +187,7 @@ test('a real record becomes a well formed string, with its own carrier', skipWit
       for (const record of group.addresses) {
         // **Class 1 only, and the test found this rather than the author knowing it.** An arch 9
         // (Harmony 525) record is class 5, where the header pointer names a body of dictionary
-        // indices and not a duration block, section 82. `irBlockWords` does not know the class, so
+        // indices and not a duration block. `irBlockWords` does not know the class, so
         // it happily reads those indices as microseconds: 200 and 107 arch 9 records came back as
         // trains, 119 and 36 of them with runs that looked mergeable. A string built from those
         // would describe a code that does not exist, and the service would have answered something
@@ -205,9 +204,9 @@ test('a real record becomes a well formed string, with its own carrier', skipWit
         const head = untilSilence(train);
         const s = irdaString(head, hertz!);
         // Read it back at a **fixed width of four**, which is the only way the format can be read and
-        // is sound here because the test above establishes that nothing wider survives the cut. The
-        // first version of this test scanned for the next token letter, which is wrong twice over:
-        // `F` is a hexadecimal digit, and an eight digit duration then splits into an orphan.
+        // is sound here because the test above establishes that nothing wider survives the cut.
+        // Scanning for the next token letter would be wrong twice over: `F` is a hexadecimal digit, and
+        // an eight digit duration then splits into an orphan.
         const tokens = [...s.matchAll(/([FPS])([0-9A-F]{4})/g)];
         assert.equal(tokens.length, head.length + 1, s.slice(0, 60));
         assert.equal(tokens[0]![1], 'F');
@@ -223,21 +222,21 @@ test('a real record becomes a well formed string, with its own carrier', skipWit
   // because the set of frequencies the corpus uses is a fact about it.
   //
   // **Two of these eleven are artefacts and it is worth knowing which.** A record stores the period
-  // truncated, `floor(1e9 / f)`, section 92, so dividing back can land one hertz high: 36000 Hz is
+  // truncated, `floor(1e9 / f)`, so dividing back can land one hertz high: 36000 Hz is
   // stored as 27777 nanoseconds and 1e9 over 27777 is 36001.0. So `36001` and `38001` here are
   // Logitech's 36000 and 38000, and `36200` and the rest are genuinely those values. It matters for
   // the analysis service only if that service is fussier than a receiver is, since three thousandths
-  // of a percent is far inside any carrier's tolerance, and it matters for a writer because section
-  // 92's rail is to truncate rather than round.
+  // of a percent is far inside any carrier's tolerance, and it matters for a writer because the
+  // generator's rail is to truncate rather than round.
   assert.deepEqual([...carriers].sort((a, b) => a - b),
     [36001, 36200, 36401, 37000, 37237, 37900, 37954, 38001, 39325, 40000, 56303]);
 });
 
 test('a block may hold a second, different code, which a writer cannot copy', skipWithoutLab(), () => {
-  // **Section 152 said a writer copies the tail from a record of the same appliance, and that is too
-  // simple.** Danny asked whether a command made of several presses plays into this, and the answer is
-  // that 226 records in the corpus hold more than one distinct code in one block. Copying such a tail
-  // from a sibling would emit the sibling's second code, which is a different command.
+  // **A writer copying the tail from a record of the same appliance is too simple.** A command can be
+  // made of several presses: 226 records in the corpus hold more than one distinct code in one block.
+  // Copying such a tail from a sibling would emit the sibling's second code, which is a different
+  // command.
   //
   // A press is a burst, so the block is split on silences longer than ten milliseconds and each burst
   // read on its own, with a closing silence given back because a pulse width frame needs one. What the

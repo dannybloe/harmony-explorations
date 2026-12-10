@@ -1,5 +1,5 @@
 /**
- * **The Harmony 600, 650 and 700's maps answer what their build binds**, decision 43: what `resolveMaps` says each key
+ * **The Harmony 600, 650 and 700's maps answer what their build binds**: what `resolveMaps` says each key
  * of each device's own map and each activity's map does, before anything is built, is what the configuration built
  * from the same document binds there.
  *

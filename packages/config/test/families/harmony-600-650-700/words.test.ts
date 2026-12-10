@@ -1,5 +1,5 @@
 /**
- * **The Harmony 600, 650 and 700's language file holds exactly the words the family's builders ask**, decision 49:
+ * **The Harmony 600, 650 and 700's language file holds exactly the words the family's builders ask**:
  * the remote's own words a build draws come from a file per language, `families/harmony-600-650-700/words.ts` for the
  * shape and `english.ts` for the English, and the builders state none themselves.
  *
@@ -15,7 +15,7 @@
  *    `test/families/language.test.ts`.
  * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
  *    builders ask are English.
- * 4. **Every word is in Latin letters**, the only languages decision 49 takes, with the control that a word in
+ * 4. **Every word is in Latin letters**, the only languages a build takes, with the control that a word in
  *    another script is caught.
  *
  * That moving the words changed no byte is the references' fingerprints, `test/recipe/references.test.ts`, which every

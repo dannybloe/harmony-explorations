@@ -134,7 +134,7 @@ test('a build through the main entry draws a device\'s name: another name builds
   // A name wider than the Harmony 650's corner, 220 pixels where a corner holds 59, than its device page's title and than
   // the three lines of Off's Help's question, which a setup of one device and no activity has as Logitech's compile of
   // one does, is no refusal: the build draws the longest start of it that fits each with `..` after it and reports all
-  // three, decision 54, and the check lists nothing.
+  // three, and the check lists nothing.
   const wide = oneDevice650('A'.repeat(20));
   assert.deepEqual(recipe.check(wide).filter((one) => one.code === 'name-not-drawable'), []);
   const built = buildFromRecipe(wide, { builtAt: BUILT_AT });

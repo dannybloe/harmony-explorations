@@ -15,8 +15,7 @@
  *
  * **Two witnesses.** The run file records no press in any of the seven steps, and the bench monitor's own log,
  * `h350_empty_monitor`, which the same receiver writes every frame to whether a test is running or not, holds no
- * frame between the run's start and end. That log heard the 4.5 run's codes earlier the same day, so the receiver
- * was in place.
+ * frame between the run's start and end. That log heard an earlier run's codes, so the receiver was in place.
  *
  * **What this shows and what it does not.** That one Harmony 350 on application 1.4.0 accepts a configuration with
  * no device and a start up that selects no map, keeps answering keys without a hang, and sends nothing from the keys

@@ -1,6 +1,6 @@
 /**
  * Finding a device: how well a candidate fits what was typed, one search over several sources, the fetch, and the
- * infrared archive on disk as a source, requirements R9, R10 and R82.
+ * infrared archive on disk as a source.
  *
  * **What is claimed.**
  *
@@ -18,7 +18,7 @@
  *   What it fetches is a device a document carries: added to a fresh document through the toolkit, the document
  *   checks clean, with no note about a missing definition.
  *
- * **Over what.** The archive half reads the lab's sample of the archive, decision 42, which holds five
+ * **Over what.** The archive half reads the lab's sample of the archive, which holds five
  * manufacturers' indexes whole; the counts below are that sample's and move only when it is taken again.
  *
  * **What is not claimed.** That the ranking is the best one: it is three rules chosen here, and no person's searches

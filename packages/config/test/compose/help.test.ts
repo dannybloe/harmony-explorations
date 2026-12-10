@@ -1,6 +1,6 @@
 /**
  * Help and the Remote Assistant on the Harmony 600, 650 and 700, and their absence from a composed
- * activity: sections 333 and 345.
+ * activity.
  *
  * Help is scan 3. What it does is decided by which key map holds the key, and the firmware walks a
  * stack: the page, the mode, then base slot 9 entries the configuration pushed, of which exactly one
@@ -35,14 +35,14 @@ import { composeActivityDeviceList } from '../../src/families/harmony-600-650-70
 import { startTargets } from '../inventory/tagfive.ts';
 import '../../src/support/resources.node.ts';
 
-/** The thirteen Logitech compiles section 312 measured, the same population as the inventory test's. */
+/** The thirteen Logitech compiles for the Harmony 600, 650 and 700, the same population as the inventory test's. */
 const COMPILES = ARCH14_FAMILY.full;
 /** The four the composer is checked on, one per setup and model, as in `compose.test.ts`. */
 const HOSTS = ['h650_config_region', 'h600_config', 'calibration_h600', 'h700_config'] as const;
 
-/** The Help key's scan code, section 323. */
+/** The Help key's scan code. */
 const HELP_SCAN = 3;
-/** A key code's event type, the top two bits: release 1, press 2, repeat 3. Section 17. */
+/** A key code's event type, the top two bits: release 1, press 2, repeat 3. */
 const RELEASE = 1;
 const PRESS = 2;
 const REPEAT = 3;
@@ -72,7 +72,7 @@ function everyInstruction(c: Container): { opcode: number; operand: number }[] {
   return out;
 }
 
-test('section 333: among the key maps only the activity and idle ones bind Help, no device mode binds it, and the screens that do are help, delay and status screens, on all thirteen compiles',
+test('among the key maps only the activity and idle ones bind Help, no device mode binds it, and the screens that do are help, delay and status screens, on all thirteen compiles',
      skipUnless(...COMPILES), () => {
   const count = { activityEntries: 0, attempting: 0, delayFixing: 0, idleEntries: 0, idleMapped: 0,
     otherEntriesBinding: 0, deviceModes: 0, deviceModesBinding: 0, prefixPressesShared: 0, rows: 0, rowsSelecting: 0,
@@ -168,7 +168,7 @@ test('section 333: among the key maps only the activity and idle ones bind Help,
     modesBindingHelp: 467, ownScreensBindingHelp: 0 });
 });
 
-test('section 333: the Remote Assistant is a branch on one variable at the end of every activity\'s start, on twelve compiles, and h600_config has none of it',
+test('the Remote Assistant is a branch on one variable at the end of every activity\'s start, on twelve compiles, and h600_config has none of it',
      skipUnless(...COMPILES), () => {
   const count = { activities: 0, direct: 0, branched: 0, assistantScreens: 0, offScreens: 0, variablesFresh: 0 };
   for (const name of COMPILES) {
@@ -219,7 +219,7 @@ test('section 333: the Remote Assistant is a branch on one variable at the end o
   assert.deepEqual(count, { activities: 40, direct: 3, branched: 37, assistantScreens: 37, offScreens: 12, variablesFresh: 12 });
 });
 
-test('section 333: an activity composed on a Harmony 650, 600 and 700 binds no Help and asks no Remote Assistant question, as h600_config\'s three',
+test('an activity composed on a Harmony 650, 600 and 700 binds no Help and asks no Remote Assistant question, as h600_config\'s three',
      skipUnless(...HOSTS), () => {
   const reference = load('h600_config');
   const referenceLists = reference.actionLists()!;
@@ -310,7 +310,7 @@ test('section 333: an activity composed on a Harmony 650, 600 and 700 binds no H
 
 test('with MyHarmony\'s Remote Assistant off, Logitech\'s compile drops its six screens and the seven deferred steps leading there, and its named variables and activities stay the same',
   skipUnless('h650_favourites_base', 'h650_assistant_off_config'), async () => {
-    // Section 345. The same setup on the Harmony 650's test record, read off the
+    // The same setup on the Harmony 650's test record, read off the
     // remote after MyHarmony's sync with the Assistant on, and compiled by Logitech with it off.
     const { activities, characterMap, modeRecords, screenStrings, stateVariables } = await import('../../src/internal.ts');
     const shape = (name: string) => {
@@ -343,7 +343,7 @@ test('with MyHarmony\'s Remote Assistant off, Logitech\'s compile drops its six 
 
 test('with MyHarmony\'s tilt sensor off, timer 0 queues 1F E900 alone and no list sets 3F F101, and the other timers, the parameter block, the screens and the variables do not change',
   skipUnless('h650_assistant_off_config', 'h650_tilt_off_config'), async () => {
-    // Section 346. Two Logitech compiles of the same Harmony 650 setup, the
+    // Two Logitech compiles of the same Harmony 650 setup, the
     // second with the tilt sensor disabled in MyHarmony's "Remote Backlight Settings".
     const { modeRecords, parameterGroups, stateVariables, timers } = await import('../../src/internal.ts');
     const on = parse(require_('h650_assistant_off_config'));
@@ -357,8 +357,8 @@ test('with MyHarmony\'s tilt sensor off, timer 0 queues 1F E900 alone and no lis
     assert.deepEqual([t0off.instruction.opcode, t0off.instruction.operand], [0x1f, 0xe900]);
     // Three lists hold the flag instruction with the sensor on, timer 0's and two that end in it; none with
     // it off, where timer 0's list is gone, one of the other two is gone with base slot 9 entry 2's binding
-    // of event 0x17, and the third is a step shorter: two lists fewer. Section 346 said both were a step
-    // shorter; section 347 corrected it, and `wiring.test.ts` asserts the binding.
+    // of event 0x17, and the third is a step shorter: two lists fewer. `wiring.test.ts` asserts the
+    // binding.
     const flag = (c: typeof on) => c.actionLists()!.filter((l) => l.some((i) => i.opcode === 0x3f && (i.operand >> 8) === 0xf1)).length;
     assert.equal(flag(on), 3);
     assert.equal(flag(off), 0);

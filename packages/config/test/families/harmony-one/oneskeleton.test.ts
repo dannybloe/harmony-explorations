@@ -1,6 +1,5 @@
 /**
  * The Harmony One's skeleton laid out from nothing and the probe the screen builders spell through,
- * findings section 431.
  *
  * **No lab for the first four**: the point is that the skeleton comes out of the codec with no Logitech file as
  * input. It passes every check the parser runs, the emitter's round trip and the inventory, every byte of it is
@@ -51,11 +50,11 @@ const OPTIONS = { skin: 54, builtAt: BUILT_AT, choices: ONE_CHOICES };
 
 /** The bytes of the skeleton: the frame, our 18 sets of 95 glyphs, the state tables and the empty tables. */
 const SKELETON_LENGTH = 183949;
-/** Base slot 7, `buildOneFontTable`'s table, sets and glyphs, section 427. */
+/** Base slot 7, `buildOneFontTable`'s table, sets and glyphs. */
 const FONT_TABLE_LENGTH = 183518;
 /** The key table sits straight after the end marker: the 11 byte header, 22 four byte table items, the four byte marker. */
 const KEY_TABLE_AT = 0x0b + 4 * 22 + 4;
-/** The nineteen distinct Harmony One compiles of section 405, `test/families/harmony-one/oneemptywiring.test.ts`' list. */
+/** The nineteen distinct Harmony One compiles, `test/families/harmony-one/oneemptywiring.test.ts`' list. */
 // The nineteen in the order this file's per compile tables are written in: skin 54's sixteen, then the three of
 // other skins.
 const ONES = [...ONE_SKIN_54_FAMILY.full, ...ONE_FAMILY.full.filter((name) => !ONE_SKIN_54_FAMILY.full.includes(name))];
@@ -220,11 +219,11 @@ function widthsOf(c: Container, stride = 3): Record<number, number> {
   }));
 }
 
-/** Entries in the Harmony One's key table on every compile, section 311. */
+/** Entries in the Harmony One's key table on every compile. */
 const KEY_TABLE_ENTRIES = 55;
 
 test('the empty tables take the count widths, raw slot 18 the two zero bytes, of all nineteen compiles, whose key table is one constant naming lists 0 to 54', skipUnless(...ONES), () => {
-  // The control: the same reading with four bytes an entry, the `u32` table section 20 corrected, disagrees
+  // The control: the same reading with four bytes an entry, as a `u32` table, disagrees
   // with the statement on every compile, so the agreement is the three byte entries' and not the reading's.
   let refuted = 0;
   const keyTables = new Set<string>();
@@ -247,11 +246,11 @@ test('the empty tables take the count widths, raw slot 18 the two zero bytes, of
 });
 
 /**
- * The two compiles whose font table is in our order, section 427, so a font index in their description names the
+ * The two compiles whose font table is in our order, so a font index in their description names the
  * same set in ours; both hold no activity, so their sixteen sets are the sixteen every compile holds and no start up
  * title or activity name is among their texts. Per compile its texts, how many have every character among the
  * first 60 codes, `ONE_FIXED_CODES`, and how many our codes spell otherwise than Logitech's. The test cannot see
- * which set a text is spelled in, since every set of ours holds every code; that the indices agree is section 427's.
+ * which set a text is spelled in, since every set of ours holds every code; that the indices agree is not its claim.
  */
 const SAME_ORDER = { harvest_one_two_devices: { texts: 1059, first: 950, differ: 106 }, harvest_one_families_1: { texts: 1231, first: 1185, differ: 46 } } as const;
 

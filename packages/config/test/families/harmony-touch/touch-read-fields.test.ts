@@ -1,5 +1,5 @@
 /**
- * **Every field of version 2 the table says a Harmony Touch's build reads changes what it builds**, decision 43.
+ * **Every field of version 2 the table says a Harmony Touch's build reads changes what it builds**.
  *
  * **Why.** `VERSION_TWO` in `recipe/recipe.ts` says per field, and per part of a field, which kind of family's build
  * reads it, and the guard lets through what it says the Touch reads. A row marked read that the Touch's composer in fact
@@ -17,7 +17,7 @@
  * * **none**: the table marks the part one no build reads, `highestIds`, the document's id and where a device's definition came
  *   from, and the documents are the reference's.
  *
- * Two rows every build reads, decision 44: an activity switched off is a read part whose documents differ, the activity
+ * Two rows every build reads: an activity switched off is a read part whose documents differ, the activity
  * left out; and an activity's attention mark is a read part whose documents are the reference's, since a mark is a
  * note to a person and changes nothing built, `sameDocuments`. A device's input sent every time is the one other read
  * part whose documents are the reference's: the reference's inputs are sent on every start already.
@@ -78,7 +78,7 @@ interface Case {
   /** Where the part the case states is, as `versionTwoFields` says it. */
   readonly where: string;
   /**
-   * A part read that changes nothing built: by design, an activity's attention mark, decision 44, a note to a person
+   * A part read that changes nothing built: by design, an activity's attention mark, a note to a person
    * that every build passes over; or on this reference, a device's input sent every time. Its documents are the
    * reference's.
    */
@@ -188,7 +188,7 @@ const CASES: Case[] = [
     change: (d) => { device(d, 'Blu-ray').inputs = { list: [] }; },
   },
   {
-    // A person's states, written into the device's record over its definition's, decision 55.
+    // A person's states, written into the device's record over its definition's.
     row: 'device states',
     label: 'a person\'s states',
     expect: 'read',

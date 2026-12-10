@@ -1,6 +1,6 @@
 /**
- * The infrared families the catalogue composer still refused after section 359 for want of a rhythm or
- * because the family's table block does not take the code, section 361.
+ * The infrared families the catalogue composer would refuse, reading at the definition's widths, for want of a rhythm or
+ * because the family's table block does not take the code.
  *
  * **What is claimed, and over what.** Two classes, four family spellings each, over the whole archive.
  *
@@ -12,7 +12,7 @@
  *   definition.
  * * **Block refused**: 67 distinct codes of four families whose names read them and whose whole table
  *   block does not take them. They go to the definition at the device's count, as a code only the
- *   definition reads has since section 359. The calibration is the codes the four rows do take, where the
+ *   definition reads does. The calibration is the codes the four rows do take, where the
  *   definition at the row's count sends the row's own train on 4797 of 4834.
  *
  * **Against Logitech.** Two catalogue devices of the harvest's Harmony One compiles hold such a code, a
@@ -20,11 +20,10 @@
  * Logitech's for the device, the three codes included, except the Philips power step's long press version,
  * which differs the same way without this section. Built at the other count, none of the three is.
  *
- * **What is not claimed.** Anything on a remote; anything about the families no compile here holds,
- * `Entone 56 Bit`, `Galaxis 16 Bit Quad Toggle` and the `Ada 40 Bit`, `AudioAnalogue 14 bit`, `DAM 12 Bit` and
- * `Intellibus 17 Bit ` spellings, which are composed from the definition alone, stated and unverified per decision 15; and the 14 commands of these classes still
- * refused for a conflicting count, a device stating one count and its family another, which no compile here
- * settles.
+ * **What is not claimed.** Anything on a remote; anything about the families no compile here holds, `Entone 56 Bit`, `Galaxis 16 Bit Quad Toggle` and the `Ada 40
+ * Bit`, `AudioAnalogue 14 bit`, `DAM 12 Bit` and `Intellibus 17 Bit ` spellings, which are composed from the definition alone, stated in the archive of
+ * Logitech's device database and unverified; and the 14 commands of these classes still refused for a conflicting count, a device stating one count and its
+ * family another, which no compile here settles.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

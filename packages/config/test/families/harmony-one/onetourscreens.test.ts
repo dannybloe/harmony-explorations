@@ -1,9 +1,9 @@
 /**
- * The Harmony One's welcome tour and Remote Assistant built from a description,
- * findings section 412: the tour's eleven screens always, and the assistant's five where the wiring keeps the
- * start's ladder on its variable, section 410's `startupAssistant`.
+ * The Harmony One's welcome tour and Remote Assistant built from a description:
+ * the tour's eleven screens always, and the assistant's five where the wiring keeps the
+ * start's ladder on its variable, the `startupAssistant`.
  *
- * **The blind control makes "generated" a test**, as sections 409 and 411 did: every byte of the screens the
+ * **The blind control makes "generated" a test**: every byte of the screens the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled from
  * and in the layout's own pieces, and the sixteen still come back byte for byte. The description still finds
  * its way through the container itself, which tag is where and how long a list is, and the modes through the
@@ -50,10 +50,10 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
 }
 
 /**
- * The sixteen English compiles of skin 54, section 405, with what each check reads: the bytes of the sixteen
+ * The sixteen English compiles of skin 54, with what each check reads: the bytes of the sixteen
  * screens and the bytes the description reads, which differ by compile because a text is drawn inline or by
- * reference to a copy outside the screens as the compile's other screens fall, and the lists built. Since
- * section 418 those count the lists below the screens the wiring does not build: 17,
+ * reference to a copy outside the screens as the compile's other screens fall, and the lists built. Those count
+ * the lists below the screens the wiring does not build: 17,
  * 152 bytes of which the description reads 46 and the setting's one byte, on the eleven where "Devices Off
  * Again"'s OK goes on to the tour, and 13, 112 bytes of which it reads 31, on the five where it does not.
  */
@@ -178,7 +178,7 @@ test('starting past the Remote Assistant keeps its ladder, which the leftover en
     const c = parse(require_(name));
     const variable = oneStartupVariables(c).assistant as number;
     const started = withoutStartupAssistant(c);
-    // Section 403's choice changes the variable's starting value alone: the wiring keeps its ladder, which
+    // The choice changes the variable's starting value alone: the wiring keeps its ladder, which
     // enters the welcome at 1 and "Ensure all your devices are off" at 2, and the screens rebuild as before.
     assert.equal((stateRecords(started) ?? [])[variable]?.first, 3, name);
     assert.equal(describeOneWiring(takeApart(started)).settings.startupAssistant, true, name);
@@ -275,7 +275,7 @@ test('a blinded input rebuilds all sixteen: no byte of the screens outside the d
     const out = layOutContainer(withOneTourScreens(layout, buildOneTourScreens(parse(blinded), d.spec), d.place)).bytes;
     assert.equal(firstDifference(out, c.blob), undefined, `${name} differs`);
   }
-  // 63586 bytes of screens over the sixteen, the lists below them among them since section 418, 63586 - 11948 =
+  // 63586 bytes of screens over the sixteen, the lists below them among them, 63586 - 11948 =
   // 51638 of them written by the builder and every one blinded; the description reads 11948 bytes inside them,
   // 672 of those the lists below's numbers and the setting's byte, and 1278 outside, the homes' glyph codes.
   // 61354, 11276 and 50078 before the lists below were built.
@@ -329,7 +329,7 @@ test('of the 99 lists the sixteen screens name, the 98 their own are named by no
     const d = describeOneTourScreens(c, takeApart(c));
     const modeOf = (screen: string): number => (d.spec.screens[names.indexOf(screen)] as { mode: number }).mode;
     // Whether the OK of the second "Ensure all your devices are off" runs, through every call, an enter of the
-    // tour's "Welcome!": section 403's twelve compiles that wire it and six that leave its lists uncalled. Walked
+    // tour's "Welcome!": the twelve compiles that wire it and six that leave its lists uncalled. Walked
     // here over every call, where the description reads one opcode, `onToTour`: two readings of other bytes.
     const lists = c.actionLists() ?? [];
     const ok = taggedList(c, (modeRecords(c) ?? [])[modeOf('Assistant Devices Off Again')]?.pages[0]?.list as number)?.entries[0];
@@ -360,8 +360,8 @@ test('of the 99 lists the sixteen screens name, the 98 their own are named by no
   });
   // Before the lists below the screens were built the 98 were all the builder made, named by nothing outside, and
   // the walk found
-  // 69 lists below them where the OK leads on and 22 where it does not, 56 or 59 and 15 of those shared. Since
-  // section 418 the lists below that the wiring does not build are built too, and of all built `namedFromOutside`
+  // 69 lists below them where the OK leads on and 22 where it does not, 56 or 59 and 15 of those shared. The
+  // lists below that the wiring does not build are built too, and of all built `namedFromOutside`
   // are named directly from outside as well: the off lists of the page keys, of channel 5 and of channel 7 and,
   // where the OK leads on, the list turning the Remote Assistant on, each reached by the fixed screens too, and on
   // twelve compiles, seven where the OK leads on and all five where it does not, the list "Hide Question"'s Yes
@@ -390,7 +390,7 @@ test('of the 99 lists the sixteen screens name, the 98 their own are named by no
   });
 });
 
-test('no text crosses between these sixteen screens and section 411\'s twenty three, so the two are built apart without moving an inline copy, and with them they are section 405\'s 38 fixed screens past the head',
+test('no text crosses between these sixteen screens and the twenty three fixed screens past the firmware\'s ten, so the two are built apart without moving an inline copy, and with them they are the 38 fixed screens past the head',
      skipUnless(...NAMES), () => {
   const population = NAMES.map((name) => {
     const c = parse(require_(name));
@@ -407,8 +407,8 @@ test('no text crosses between these sixteen screens and section 411\'s twenty th
     const [tourPrograms, fixedPrograms] = [programsOf(tour), programsOf(fixed)];
     assert.equal([...tour.spec.homes.values()].filter((home) => fixedPrograms.has(home.to)).length, 0, one.name);
     assert.equal([...fixed.spec.homes.values()].filter((home) => tourPrograms.has(home.to)).length, 0, one.name);
-    // Section 405's census: the fixed modes past the head of forty, 38, are these sixteen and the 22 of section
-    // 411's twenty three that are not code 9's status screen, mode 19.
+    // The census: the fixed modes past the head of forty, 38, are these sixteen and the 22 of the twenty three
+    // fixed screens past the firmware's ten that are not code 9's status screen, mode 19.
     const others = attributeScreens(one.units, population)
       .filter((a) => a.unit.kind === 'mode' && a.category === 'fixed')
       .map((a) => Number(a.unit.label.split(' ')[1]))

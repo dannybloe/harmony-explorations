@@ -1,7 +1,7 @@
 /**
  * The action list language, once both dispatchers had been read to the end.
  *
- * `docs/findings.md` section 73. Every number here was measured before the table in
+ * Every number here was measured before the table in
  * `packages/config/src/container/actions.ts` existed, so these are checks rather than restatements, and the
  * two closures are the ones the section rests on: an index that never leaves its table, and a
  * width the generator never violates.
@@ -114,12 +114,10 @@ test('the state variable band of 0x1F stays inside the table too', skipUnless('h
 });
 
 test('a reading distinguishes meaning from placement', () => {
-  // The distinction is the point of the table: without it the first draft reported 100%.
+  // The distinction is the point of the table: without it every instruction would count as read.
   assert.equal(reading({ opcode: 0x7f, operand: 0 }, 14)?.depth, 'meaning');
-  // `0x77` was the placement example here until section 107 read its helper, and `0x6E` was the
-  // no-reading one until the same section. Both were the obvious choices at the time.
   assert.equal(reading({ opcode: 0x67, operand: 0 }, 14)?.depth, 'placement');
-  // No reading at all is a third state, and since section 108 **nothing** is in it: every opcode
+  // No reading at all is a third state, and **nothing** is in it: every opcode
   // resolves. The state stays in the type because a new architecture or a new sample can reach it,
   // and the test below is what would notice if one did.
   for (let opcode = 0; opcode <= 0xff; opcode += 1) {
@@ -128,7 +126,7 @@ test('a reading distinguishes meaning from placement', () => {
 });
 
 test('the second dispatcher resolves by range, so 0x20 behaves like 0x1F', () => {
-  // Section 108. Reading it as four exact opcodes cost the number nothing, because no config emits
+  // Reading it as four exact opcodes cost the number nothing, because no config emits
   // anything but the canonical four, and it was still a wrong claim about the firmware.
   for (const [canonical, other] of [
     [0x3f, 0x40],
@@ -153,9 +151,8 @@ test('the second dispatcher resolves by range, so 0x20 behaves like 0x1F', () =>
 });
 
 test('a band the dispatcher tests and ignores is a reading, not a gap', () => {
-  // `0x1F` with high byte `0xE0` reaches the dispatcher's floor and does nothing. This test used
-  // `0xFC` as its example until section 104 found that one is intercepted before the dispatcher, so
-  // the example was the one band on the list that is not a no-op.
+  // `0x1F` with high byte `0xE0` reaches the dispatcher's floor and does nothing. Not `0xFC`, which
+  // is intercepted before the dispatcher and so is the one band on the list that is not a no-op.
   const r = reading({ opcode: 0x1f, operand: 0xe000 }, 14);
   assert.equal(r?.noop, true);
   assert.equal(r?.depth, 'meaning');
@@ -170,14 +167,11 @@ test('0x3F band 0xC0 resolves differently on the two architectures', () => {
   const arch12 = reading({ opcode: 0x3f, operand: 0xc001 }, 12);
   const arch14 = reading({ opcode: 0x3f, operand: 0xc001 }, 14);
   assert.ok(arch12 && arch14);
-  // This line used to assert the two descriptions were EQUAL, "since both are the lowest band",
-  // which pinned the defect rather than the property: the band was built by renaming arch 14's
-  // entry, so arch 14's description sat on arch 12's handler. Section 102 read arch 12's own
-  // handler, and the whole point of the divergence is that the two do different things.
+  // Both are the lowest band, and still the descriptions differ: arch 12's handler is its own, and
+  // the whole point of the divergence is that the two do different things.
   assert.notEqual(arch12.what, arch14.what, 'two different handlers must not share a description');
-  // Selector 0 on arch 12, so the section is 106, which named the channels; selector 17's is 103.
-  assert.equal(arch12.section, 106);
-  assert.equal(reading({ opcode: 0x3f, operand: 0xc000 | (17 << 4) }, 12)?.section, 103);
+  // Selector 0 on arch 12 names the channels, and selector 17 reads otherwise.
+  assert.notEqual(reading({ opcode: 0x3f, operand: 0xc000 | (17 << 4) }, 12)?.what, arch12.what);
   // But `0xB0` itself is only a band on arch 14: on arch 12 it falls off the end of the chain.
   assert.equal(reading({ opcode: 0x3f, operand: 0xb001 }, 12)?.noop, true);
   assert.equal(reading({ opcode: 0x3f, operand: 0xb001 }, 14)?.noop, undefined);
@@ -185,11 +179,11 @@ test('0x3F band 0xC0 resolves differently on the two architectures', () => {
 
 test('0x3F band 0xC0 resolves by selector on arch 12, and only selector 17 has a meaning', () => {
   // The band's handler dispatches again on operand bits 4 to 8, so this table does too. One reading
-  // for the band would have to call the whole thing placement, which is what section 102 did and
-  // what understated 68 of the 106 uses in each One config. Sections 103 and 106.
+  // for the band would have to call the whole thing placement, which would understate 68 of the 106
+  // uses in each One config.
   //
   // `mid` is operand bits 1 to 3 and `fade` is bit 0. Selector 17 reads both; selectors 0 to 12 read
-  // `mid` only, as a boolean, which section 106 corrected from bit 0.
+  // `mid` only, as a boolean, not bit 0.
   const at = (selector: number, mid = 0, fade = 0) =>
     reading({ opcode: 0x3f, operand: 0xc000 | (selector << 4) | (mid << 1) | fade }, 12);
 
@@ -219,14 +213,13 @@ test('0x3F band 0xC0 resolves by selector on arch 12, and only selector 17 has a
 });
 
 test('0x1F band 0xFC is intercepted by the fetch, so it is not the no-op it looked like', () => {
-  // Section 104. The dispatcher's arm really does nothing, which is why reading the dispatcher
+  // The dispatcher's arm really does nothing, which is why reading the dispatcher
   // alone gave the wrong answer: the fetch tests for this opcode and band first and never dispatches
   // it. All four architectures do it, and no config in the corpus emits one.
   for (const architecture of [8, 9, 12, 14]) {
     const r = reading({ opcode: 0x1f, operand: 0xfc0e }, architecture);
     assert.equal(r?.depth, 'meaning', `arch ${architecture}`);
     assert.notEqual(r?.noop, true, 'a reading, not an absence of one');
-    assert.equal(r?.section, 104);
   }
 });
 
@@ -254,29 +247,18 @@ test('0x3F band 0xC0 is not an index into base slot 8 on arch 12', skipUnless('o
 
 // name, meaning, placement, unread
 //
-// Section 103 moved 68 instructions from placement to meaning in each One config, the selector 17
-// uses of band 0xC0. Section 107 moved the rest: the two modulos in each arch 14 config out of
-// unread, and every divide and multiply out of placement, which is why the last column is zero
-// everywhere and no sample has an unread instruction left.
+// Every sample's last column is zero: no sample has an unread instruction left.
 //
-// **The Harmony 525's numbers went the other way on 13 August 2026, from 1013 and 30 to 1007 and 36**,
-// and that direction is the honest one: twelve of its `0x0F` instructions were being read through arch
-// 14's ladder, which called them no-ops, where its own firmware calls a routine. A no-op counts as
-// meaning, so borrowing another remote's dispatcher had inflated the column that says we understand
-// the instruction. Section 139.
+// The Harmony 525 reads its `0x0F` instructions through its own ladder: arch 14's would call twelve
+// of them no-ops, where its own firmware calls a routine, and a no-op counts as meaning, so
+// borrowing another remote's dispatcher inflates the column that says we understand the instruction.
+// The slot after a `0x3F` `0xD0` is that instruction's argument, not an instruction of its own.
 //
-// **And every meaning figure dropped by the config's own count of six byte instructions**, 12, 8, 9, 4
-// and 1, also section 139: the slot after a `0x3F` `0xD0` is that instruction's argument and was being
-// resolved as an instruction of its own, at depth `meaning` every time.
-//
-// **Every meaning figure rose again on 26 August 2026, and by exactly the right amount**, section
-// 176: the two key lookup stack instructions moved from placement to meaning, so each config's
-// meaning count grew and its placement count shrank by that config's own push plus remove total.
-// The deltas are +5, +5, +23, +5 and +21, against the per architecture counts measured separately
-// in section 176 of 5 and 0 on arch 14, 5 and 0 on arch 9, 14 and 9 on arch 12, 13 and 8 on arch 8.
-// Five and five, twenty three, five, twenty one. **That agreement is a closure rather than
-// bookkeeping**: the coverage figures come from walking every instruction through the reading table
-// and the section 176 figures come from counting one opcode by its high byte, so a mistake in
+// The two key lookup stack instructions are meaning, so each config's meaning count holds that
+// config's own push plus remove total: 5 and 0 on arch 14, 5 and 0 on arch 9, 14 and 9 on arch 12,
+// 13 and 8 on arch 8, counted separately by one opcode's high byte. **That agreement is a closure
+// rather than bookkeeping**: the coverage figures come from walking every instruction through the
+// reading table and the stack figures from counting one opcode by its high byte, so a mistake in
 // either would have to be mirrored in the other to keep these five rows consistent.
 const COVERAGE: [string, number, number, number][] = [
   ['h700_config', 19365, 274, 0],
@@ -287,7 +269,7 @@ const COVERAGE: [string, number, number, number][] = [
 ];
 
 for (const [name, meaning, placement, unread] of COVERAGE) {
-  test(`${name}: the step 6 progress number`, skipUnless(name), () => {
+  test(`${name}: the reading coverage by depth`, skipUnless(name), () => {
     const { lists: all, architecture } = lists(name);
     const c = readingCoverage(all, architecture);
     assert.equal(c.meaning, meaning);
@@ -298,8 +280,8 @@ for (const [name, meaning, placement, unread] of COVERAGE) {
 
 test('no opcode in the whole corpus is left without a reading', skipUnless('one_config'), () => {
   // Guards against the table quietly growing to cover something nobody read, and against a new
-  // sample introducing an opcode that slips past unnoticed. This asserted `['0x6e']` until section
-  // 107 read it, which is why the assertion is the whole list and not its length.
+  // sample introducing an opcode that slips past unnoticed. The assertion is the whole list and not
+  // its length.
   const names = ['one_config', 'h700_config', 'h600_config', 'h525_config', 'arch8_config_a'];
   const left = new Map<string, number>();
   let instructions = 0;
@@ -312,18 +294,18 @@ test('no opcode in the whole corpus is left without a reading', skipUnless('one_
     }
   }
   // An empty `unread` map is the claim, and an empty map is also what a loop that read nothing
-  // produces. So the instructions examined are counted: `if (!load(name)) continue` used to stand
-  // above, and with a partial lab this reported the whole corpus read.
+  // produces. So the instructions examined are counted: skipping an absent sample would report a
+  // partial lab as the whole corpus read.
   //
-  // The count is exact rather than a floor. `> 10_000` guarded 47839, which is a fifth of the
-  // figure, so the four larger samples could have dropped out together and left it passing. The
-  // five names are a literal above, so nothing moves this but a reader change.
+  // The count is exact rather than a floor: a floor of a fifth of the figure would let the four larger samples
+  // drop out together and leave it passing. The five names are a literal above, so nothing moves this but a
+  // reader change.
   assert.equal(instructions, 47_805, `${instructions} instructions were examined`);
   assert.deepEqual([...left.keys()], []);
 });
 
 /**
- * Section 107: the arithmetic block, and the two idioms a generator builds a remainder out of.
+ * The arithmetic block, and the two idioms a generator builds a remainder out of.
  *
  * The closure these tests carry is an identity rather than a firmware address. `x - (x / n) * n` is
  * `x mod n` and `x - (x mod n)` is `(x / n) * n`, so the arch 8 and arch 12 generators computing
@@ -337,7 +319,7 @@ const STATE_OPERATION = 0x70;
 const SUBTRACT_NIBBLE = 7;
 
 test('every opcode in the main space has a reading, and three of them nothing uses', () => {
-  // Section 108 read the last three, `0x65`, `0x66` and `0x76`. They are placement: two append
+  // The last three, `0x65`, `0x66` and `0x76`, are placement: two append
   // operand bytes to a region of the serial flash and one positions a cursor in it, and what the
   // bytes are for is not named. The corpus uses none of them, which is asserted below rather than
   // assumed, because a placement nobody exercises is exactly where a wrong reading would survive.
@@ -347,12 +329,11 @@ test('every opcode in the main space has a reading, and three of them nothing us
   }
   for (const opcode of [0x65, 0x66, 0x76]) {
     assert.equal(reading({ opcode, operand: 0 }, 14)!.depth, 'placement');
-    assert.equal(reading({ opcode, operand: 0 }, 14)!.section, 108);
   }
   // `0x76` is outside the arch 14 only block, so it reads the same on every architecture; `0x65`
   // and `0x66` are inside it.
   for (const architecture of [8, 9, 12]) {
-    assert.equal(reading({ opcode: 0x76, operand: 0 }, architecture)!.section, 108);
+    assert.equal(reading({ opcode: 0x76, operand: 0 }, architecture)!.what, reading({ opcode: 0x76, operand: 0 }, 14)!.what);
     assert.equal(reading({ opcode: 0x65, operand: 0 }, architecture)!.noop, true);
   }
 });
@@ -425,9 +406,8 @@ test('0x70 and 0x71 resolve eight operations, six comparisons and two updates', 
 
   for (let nibble = 0; nibble <= 5; nibble += 1) {
     assert.match(at(STATE_OPERATION, nibble).what, /^condition:/, `nibble ${nibble}`);
-    assert.equal(at(STATE_OPERATION, nibble).section, 34, 'a comparison is section 34s reading');
   }
-  // The order is the one `reference/config-format/actions.md` already recorded from section 34, which is worth
+  // The order is the one `reference/config-format/actions.md` records, which is worth
   // saying because reading the chain's `BZ` targets in the order they appear gives 3, 4 and 5 the
   // wrong way round: the chain tests nibble 7 first and falls through to nibble 0.
   assert.match(at(STATE_OPERATION, 0).what, /is equal to/);
@@ -440,7 +420,6 @@ test('0x70 and 0x71 resolve eight operations, six comparisons and two updates', 
   // 6 and 7 are updates, and they carry the clamp, which is the rail an editor needs.
   for (const nibble of [6, 7]) {
     assert.match(at(STATE_OPERATION, nibble).what, /clamped to its stated range/);
-    assert.equal(at(STATE_OPERATION, nibble).section, 107);
   }
   assert.match(at(STATE_OPERATION, 6).what, /is added to/);
   assert.match(at(STATE_OPERATION, 7).what, /is subtracted from/);
@@ -459,13 +438,10 @@ test('bit 15 of a comparison operand is the else arm, and only for a comparison'
   const at = (opcode: number, nibble: number, flag: number) =>
     reading({ opcode, operand: (flag << 15) | (nibble << 8) | 0x2d }, 14)!;
 
-  // The pair that carries the claim: the same nibble reads differently with the bit set, and the
-  // section moves with it, because one arm is section 34's reading and two arms are section 140's.
+  // The pair that carries the claim: the same nibble reads differently with the bit set.
   for (let nibble = 0; nibble <= 5; nibble += 1) {
     assert.match(at(STATE_OPERATION, nibble, 0).what, /next instruction runs only if it holds$/);
-    assert.equal(at(STATE_OPERATION, nibble, 0).section, 34);
     assert.match(at(STATE_OPERATION, nibble, 1).what, /next two instructions are its two arms$/);
-    assert.equal(at(STATE_OPERATION, nibble, 1).section, 140);
   }
 
   // The negative, and it is the reason this is not simply appended to the string in every case: the
@@ -473,7 +449,6 @@ test('bit 15 of a comparison operand is the else arm, and only for a comparison'
   // be. The firmware reaches the `BTFSS` from the comparison arms only.
   for (const nibble of [6, 7]) {
     assert.equal(at(STATE_OPERATION, nibble, 1).what, at(STATE_OPERATION, nibble, 0).what);
-    assert.equal(at(STATE_OPERATION, nibble, 1).section, 107);
   }
 
   // Both opcodes reach the one handler, so the bit is `0x70`'s too even though no config in the
@@ -581,11 +556,11 @@ test('the arch 14 modulo idiom rounds a value down to a multiple', skipUnless('h
 });
 
 /**
- * Section 74: the Harmony One's remaining opcodes.
+ * The Harmony One's remaining opcodes.
  *
  * The tone table is the one closure worth pinning as numbers rather than as a count, because it is
  * what turns `0x75` from a placement into a meaning: four operands, four audible frequencies,
- * under a clock section 32 derived from something else entirely.
+ * under a clock derived from something else entirely.
  */
 const TONE_STEP_US = 17 / 4; // seventeen instruction cycles an iteration, at 4 MIPS
 
@@ -644,14 +619,14 @@ const EVERY_CONTAINER = [
 test('the six byte instruction eats the slot after it, so nothing reads it twice',
   skipUnless(...EVERY_CONTAINER), () => {
   // `0x3F` with an operand high byte in `0xD0` to `0xDF` consumes the following three bytes as its
-  // argument, section 73, which recorded that a reader walking three bytes at a time is "right about
+  // argument, which recorded that a reader walking three bytes at a time is "right about
   // the bytes and wrong about the boundaries wherever it appears" and then left it there.
   //
   // Nothing acted on that, and the cost is measurable: the argument slots decode as ordinary
   // instructions, `0x7F` 55 times, `0x7E` 19 and `0x72` once across the corpus, every one at depth
   // `meaning`. So the reading table reported the meaning of bytes that are not an instruction, and no
   // test could fail, because a decoder that misreads one boundary and then realigns produces no error
-  // anywhere downstream. Section 139.
+  // anywhere downstream.
   let sixByte = 0;
   let argumentSlots = 0;
   const decodedAs = new Map<number, number>();
@@ -698,12 +673,11 @@ test('the six byte instruction eats the slot after it, so nothing reads it twice
 
 test('the Harmony 525 reads its own 0x0F ladder, not another remote\'s',
   skipUnless('h525_config', 'h525_config_2'), () => {
-    // **`BANDS_0F` was one table for four architectures and nothing established that.** The shared
-    // entries are section 73's, read from the arch 12 (Harmony One) and arch 14 (Harmony 600 and 700)
-    // dispatchers. Arch 9's own ladder, at `0x02246` in `h525_code`, has a real arm at floor `0x60`
-    // that masks bit 0 of the low byte into `0x0C3` and calls `0x03602`, an arm at `0x90` gated on a
-    // port bit that the others have no equivalent of, an explicit do-nothing at `0xD0`, and nothing
-    // at all below `0x60` where the shared table has a real arm at `0x40`.
+    // **`BANDS_0F` is not one table for four architectures.** The shared entries are read from the arch 12
+    // (Harmony One) and arch 14 (Harmony 600 and 700) dispatchers. Arch 9's own ladder, at `0x02246` in
+    // `h525_code`, has a real arm at floor `0x60` that masks bit 0 of the low byte into `0x0C3` and calls
+    // `0x03602`, an arm at `0x90` gated on a port bit that the others have no equivalent of, an explicit
+    // do-nothing at `0xD0`, and nothing at all below `0x60` where the shared table has a real arm at `0x40`.
     //
     // What made it a defect rather than an omission: the two Harmony 525 configs emit low byte `0x60`
     // or `0x61` twelve times, and the shared table answered "nothing: the dispatcher returns without
@@ -788,7 +762,7 @@ test('arch 9 has its own 0x3F floor, so it borrows neither neighbour', () => {
   // The Harmony 525's ladder tests `0xF0`, `0xE0`, `0xD0` and then `0xC0`, and exits below that.
   // The shared table's lowest floor is `0xB0`, arch 14's, so a `0xC0` instruction read as arch 14's
   // base slot 8 seek and a `0xB0` one got a reading where this firmware simply returns. Read at
-  // 0x01F78, 0x01F8E, 0x01FD4 and 0x02030 in `h525_code`. Section 139.
+  // 0x01F78, 0x01F8E, 0x01FD4 and 0x02030 in `h525_code`.
   const at = (operand: number, architecture: number) =>
     reading({ operand, opcode: 0x3f }, architecture);
 
@@ -797,7 +771,7 @@ test('arch 9 has its own 0x3F floor, so it borrows neither neighbour', () => {
   assert.notEqual(at(0xc000, 9)?.what, at(0xc000, 14)?.what);
   assert.notEqual(at(0xc000, 9)?.what, at(0xc000, 12)?.what);
   // And below its floor the firmware exits, which `reading` states as a no-op rather than as a
-  // gap. Where the shared table used to hand back arch 14's base slot 8 seek instead.
+  // gap, not arch 14's base slot 8 seek.
   assert.equal(at(0xb000, 9)?.noop, true);
   assert.equal(at(0xb000, 14)?.noop, undefined);
   assert.match(at(0xb000, 14)?.what ?? '', /base slot 8/);
@@ -844,9 +818,9 @@ test('arch 9 band 0xC0 is on opcode 0x3F and starts a leading list entry, behind
 });
 
 test('arch 14 lowest band is described as its own handler, not as arch 12 peripheral one', () => {
-  // Section 73: arch 14's `0x0F782` seeks base slot 8 and bounds the operand against that section's
-  // leading byte, where arch 12's `0x24F24` drives a peripheral. The peripheral wording had been
-  // copied onto arch 14's floor, which is the mistake section 102 records happening the other way.
+  // Arch 14's `0x0F782` seeks base slot 8 and bounds the operand against that section's
+  // leading byte, where arch 12's `0x24F24` drives a peripheral, so the peripheral wording does not
+  // belong on arch 14's floor.
   const arch14 = reading({ operand: 0xb000, opcode: 0x3f }, 14);
   assert.match(arch14?.what ?? '', /base slot 8/);
   assert.doesNotMatch(arch14?.what ?? '', /peripheral/);
@@ -857,22 +831,19 @@ test('arch 14 lowest band is described as its own handler, not as arch 12 periph
 });
 
 test('the 0xF0 band says which architecture nibble 3 is the sound enable on', () => {
-  // It read "nibble 3 is the sound enable", which is arch 12's fact stated for everyone: section 73
-  // gives arch 14's chain cases as 0, 1, 2, 6 and 7, so nibbles 3 and 5 fall into its default and
-  // do nothing. One line cannot be both, and the corpus uses those nibbles 84 times.
+  // "Nibble 3 is the sound enable" is arch 12's fact, not everyone's: arch 14's chain cases are 0, 1, 2, 6 and
+  // 7, so nibbles 3 and 5 fall into its default and do nothing. One line cannot be both, and the corpus uses
+  // those nibbles 84 times.
   const what = reading({ operand: 0xf300, opcode: 0x3f }, 14)?.what ?? '';
   assert.match(what, /arch 12/);
   assert.match(what, /arch 14/);
 });
 
 test('the state variable write carries seven bits, not five', skipWithoutLab(), () => {
-  // `actions.ts` and section 73 both said "one instruction with a five bit field"<!--superseded-->,
-  // and the code has
-  // always added rather than ORed, which is the same byte for every index below 128 and is why the
-  // wrong width sat next to right code. The corpus emits up to opcode 0xC5, index 69, and base slot
-  // 13's tables reach index 93, so a future editor narrowing the field to match the comment would
-  // break `calibration_h600`, whose activity variable is index 34 and whose chain section 121
-  // measures working. Section 139.
+  // The code adds rather than ORs, which is the same byte for every index below 128. The corpus
+  // emits up to opcode 0xC5, index 69, and base slot 13's tables reach index 93, so narrowing the
+  // field to five bits would break `calibration_h600`, whose activity variable is index 34 and whose
+  // chain is measured working.
   let top = -1;
   let writes = 0;
   // The same population the closures above use, plus the two remaining architectures, named here
@@ -913,7 +884,7 @@ const VARIABLE_SITE_CONFIGS = [
 ];
 
 /**
- * Section 277. `stateVariableSite` is the one enumeration of where a variable index can appear in an
+ * `stateVariableSite` is the one enumeration of where a variable index can appear in an
  * action list, and `BANDS_1F`'s readings carry the same fact in prose. This compares them by reading
  * the prose, so adding a sub opcode to one and not the other fails here rather than drifting.
  *
@@ -984,7 +955,7 @@ test('every state variable a corpus action list names is one its own table has',
   });
 
 /**
- * Section 278. Every action list that sends an infrared code also carries a `0x7C` naming the same
+ * Every action list that sends an infrared code also carries a `0x7C` naming the same
  * device, on all four architectures, and no send in the corpus is bare. This is the regularity the
  * composer broke: its lists were the send alone, which answered a key press on the spare Harmony One
  * and sent nothing when an activity's transition ran them.

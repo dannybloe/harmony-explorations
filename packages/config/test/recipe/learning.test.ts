@@ -13,7 +13,7 @@
  * command `0x08` out of the code a capture became, measured or exact, to the same number, the frame's 32 bits in the
  * order they were sent. Built here from the four bytes and not taken from the reader.
  *
- * **What a held key repeats**, `codeOfCapture`'s held run, a rule of this project's own, decision 61: where a capture's
+ * **What a held key repeats**, `codeOfCapture`'s held run, a rule of this project's own: where a capture's
  * last two whole frames are alike, the held run is the last frame and the pause in front of it, and the first run closes
  * on that pause. Held here two ways:
  *

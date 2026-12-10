@@ -11,7 +11,7 @@
  * key and nothing is to change. Our own builds point those keys at the long press version already, which the control
  * below holds on the Harmony 650's test setup.
  *
- * **The independent closure is section 309's edit**, made by hand on the bench Harmony 650 and seen to switch the
+ * **The independent closure is the edit**, made by hand on the bench Harmony 650 and seen to switch the
  * television on: the function's edit of the television's Power On key, applied alone to the configuration that edit
  * was made on, is the configuration read off the remote after it, byte for byte. The function was written from the
  * measurement over the compiles, and the hand edit was made before it.
@@ -118,7 +118,7 @@ test('over Logitech\'s compiles the power keys send the ordinary press of a long
 
   });
 
-test('the bench 650\'s television: both power keys pointed at the long press versions, one byte each, and the Power On half is section 309\'s hand edit byte for byte',
+test('the bench 650\'s television: both power keys pointed at the long press versions, one byte each, and the Power On half is the hand edit made on the bench byte for byte',
   skipUnless('h650_panasonic_config', 'h650_seventh_base'), () => {
 
     const c = parse(require_('h650_panasonic_config'));
@@ -155,7 +155,7 @@ test('the bench 650\'s television: both power keys pointed at the long press ver
     const again = pointPowerKeysAtLongPress(after);
     assert.deepEqual([again.edits.length, again.pointed.length], [0, 0]);
 
-    // The Power On edit alone is what the bench 650 held after section 309's write, read off it.
+    // The Power On edit alone is what the bench 650 held after the write, read off it.
     const onAlone = applyEdits(c, result.edits.filter((one) => one.start === 280567)).bytes;
     assert.deepEqual(diffRanges(onAlone, parse(require_('h650_seventh_base')).blob), []);
 

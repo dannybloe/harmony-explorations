@@ -1,5 +1,5 @@
 /**
- * **A command held for a time on a Harmony Touch**, a document's `RecipeSending.holdMs`, R89: written as the `Duration`
+ * **A command held for a time on a Harmony Touch**, a document's `RecipeSending.holdMs`: written as the `Duration`
  * of each step of the device's own lists that sends the command, and refused where anything else also sends it,
  * `families/harmony-touch/hold.ts`.
  *

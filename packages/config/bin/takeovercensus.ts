@@ -1,6 +1,6 @@
 /**
  * **Every configuration Logitech's software built that the lab holds, taken over, built and held beside the original
- * by behaviour**: the measurement decision 51 asks for, whether a remote does the same with our build of the document a
+ * by behaviour**: whether a remote does the same with our build of the document a
  * takeover makes as it did with Logitech's compile.
  *
  *   node packages/config/bin/takeovercensus.ts                           every model, `make takeover-census`
@@ -40,8 +40,8 @@
  * check lists an activity's screen; and our record is left out where the check says the model's family reads none of
  * its firmware builds for one. A document that still does not build is counted by the build's
  * refusal, its class the same way.
- * A name only too wide for its place is no longer among what the check lists: the build cuts it short with `..`,
- * decision 54, and every name a build cut is counted by whose it is and where, from the build's own report.
+ * A name only too wide for its place is not among what the check lists: the build cuts it short with `..`,
+ * and every name a build cut is counted by whose it is and where, from the build's own report.
  *
  * **What is held side by side**, `behaviourOf` and `deviceModeOf` in `takeoverbehaviour.ts`, the reading
  * `takeoverkept.test.ts` holds its four compiles by: per activity what its start switches on, off and to which input,
@@ -454,7 +454,7 @@ interface Totals {
   refused: Tally;
   listed: Tally;
   adjusted: Tally;
-  /** The names the build cut short with `..`, decision 54, by whose name and the place it was cut in. */
+  /** The names the build cut short with `..`, by whose name and the place it was cut in. */
   cut: Tally;
   differences: Tally;
   /** What counted as equal although its record was stored in other words, the same durations sent. */

@@ -1,5 +1,5 @@
 /**
- * Logitech's firmware package read into its regions, so an application can install the image it carries (R70).
+ * Logitech's firmware package read into its regions, so an application can install the image it carries.
  *
  * **The closure is the image's own checksum.** The reader finds the phase typed `Firmware_Main` by its type and
  * decodes its hex; the image's header, at the front of that payload, states a length and a checksum over it, and

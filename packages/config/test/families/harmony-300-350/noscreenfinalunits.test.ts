@@ -1,8 +1,8 @@
 /**
- * One build from nothing, heard on a Harmony 350 and a Harmony 300, decision 28.
+ * One build from nothing, heard on a Harmony 350 and a Harmony 300.
  *
  * **The question.** The family's build of the test setup from nothing carries firmware event 0xFF bound to the
- * acknowledging list, 5.4, `noscreenacknowledging.test.ts`, so that one file serves both models: the Harmony 300's
+ * acknowledging list, `noscreenacknowledging.test.ts`, so that one file serves both models: the Harmony 300's
  * application raises 0xFF for a send from infrared groups 4 to 7, and without the entry the remote waits for ever,
  * `tests/harmony_300_350/test_harmony_300_group_4_send.py`. That entry was heard working in Logitech's compile with the entry added by
  * hand, `packages/bench/test/harmony-300-350/eventff300.test.ts`; whether a build of ours sends from groups 4 to 7 on a Harmony 300 was
@@ -22,7 +22,7 @@
  * It does not show every key of every map, and it rests on the bench server's verdicts rather than a second matching
  * of the frames here; `eventff300.test.ts` is the one that matches pulses again.
  *
- * **Sources checked first.** `reference/architectures/harmony-300-350/README.md`, decision 28,
+ * **Sources checked first.** `reference/architectures/harmony-300-350/README.md`,
  * `packages/bench/test/harmony-300-350/final53.test.ts`, which derives both tests' expectations from the file. Logitech's client was
  * not consulted: it compiles nothing for this family.
  *

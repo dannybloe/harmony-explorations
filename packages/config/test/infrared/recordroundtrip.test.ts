@@ -2,8 +2,8 @@
  * **A stored code read into pulses and written again gives the same stored code**: a record's carrier and pointers
  * read with `irCarrier` and `irHeaderPointers` and written with `irBuildRecord`, and each block it names read as
  * durations with `irBlockWords` and `pulsesOfWords` and written with `irBuildBlock`, in `src/infrared/ir.ts` and
- * `src/infrared/irda.ts`. What a takeover leans on to keep a code no chosen device holds as the remote had it, decision
- * 51, requirement R83: a code kept only where reading it and writing it again gives the bytes back, and said where it
+ * `src/infrared/irda.ts`. What a takeover leans on to keep a code no chosen device holds as the remote had it:
+ * a code kept only where reading it and writing it again gives the bytes back, and said where it
  * does not.
  *
  * **What a class 1 record is.** An infrared command is a lamp blinking in a rhythm; a class 1 record stores the rhythm
@@ -31,7 +31,7 @@
  *
  * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
  * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
- * and holds an infrared table, each container once by the SHA-256 of its payload. On 23 November 2026 that was 166
+ * and holds an infrared table, each container once by the SHA-256 of its payload. At the last count that was 166
  * containers and 68844 records: every one of the 67226 class 1 records comes back word by word, by the takeover's own
  * judgement, `keptCode`; the other 1618 are every record of the Harmony 525, 515 and 555, class 5. Joined and spelt
  * again, 6635 of the 67226 come back in other words, each holding two durations of one kind side by side as above,
@@ -42,7 +42,7 @@
  * below.
  *
  * **Sources**: `reference/config-format/infrared-records.md`, `reference/infrared/sending.md`, "How Logitech's
- * compiler spells a block", and the archive sections 61, 82, 92 and 174. Logitech's client compiles nothing on the
+ * compiler spells a block". Logitech's client compiles nothing on the
  * machine and reads no stored record, so nothing of theirs answers this.
  *
  * **Which models**: the reader and the writer take no model. The configurations below are of the Harmony One, 600,

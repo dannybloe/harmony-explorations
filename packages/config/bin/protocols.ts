@@ -4,7 +4,7 @@
  * **The question, in the terms the application asks it in.** Logitech's device database hands out a
  * protocol name and a number, `G:Sony 12 Bit:()(0x910)():3`, and never the rhythm: the raw field was null
  * on all 419 commands ever fetched from it. A config holds the rhythm. `pulsesOfFrame` already turns a
- * number into one **given five durations**, and section 152 measured that those durations can be read off
+ * number into one **given five durations**, and those durations can be read off
  * any other code of the same appliance, exactly, on 3502 of 3502 records. So a config that already drives
  * the appliance can gain a code, and a document starting from nothing cannot, because there is no sibling
  * to read the durations from. This asks whether the durations belong to the **family** instead.
@@ -71,9 +71,8 @@ interface Measured {
   /**
    * What Logitech's **analyser** called this rhythm, kept when their catalogue named it something else.
    *
-   * Evidence rather than history: section 160 retired the analyser as evidence for a rhythm, and the
-   * three entries it named here were all wrong, so a row that records both names is a row somebody can
-   * check that claim against.
+   * Evidence rather than history: the analyser is no evidence for a rhythm, and the three entries it would
+   * name here are all wrong, so a row that records both names is a row somebody can check that claim against.
    */
   heardAs?: string;
   /**
@@ -82,8 +81,8 @@ interface Measured {
    * `corpus` is a record in a configuration somebody's remote was actually carrying, whose family came
    * from Logitech's **analyser** naming our decoding of it. `compiled` is a record in a configuration
    * their **compiler** produced on request, whose family came from their **catalogue** stating it for
-   * the same command. The second involves no third party decoder at either end, and section 159
-   * measured their analyser accepting two rhythms their compiler does not emit, so where the two
+   * the same command. The second involves no third party decoder at either end, and their analyser accepts
+   * two rhythms their compiler does not emit, so where the two
    * disagree the compiled row is the one to believe.
    */
   source: 'corpus' | 'compiled';
@@ -97,7 +96,7 @@ interface Measured {
    * The carrier as the record states it, a period in nanoseconds.
    *
    * **The stored field and not the frequency**, because the frequency is derived from it by a division
-   * and a writer has to emit the byte back. Section 92 measured that the period is `floor(1e9 / f)`, so
+   * and a writer has to emit the byte back. The period is `floor(1e9 / f)`, so
    * 36.4 kHz is stored as 27472 and going through the frequency and back would not always land on it.
    */
   periodNs: number;
@@ -105,22 +104,22 @@ interface Measured {
   record: number;
   /**
    * Every frame the record's own catalogue code states, in order, where the join could name exactly
-   * one code. What the tail measurement needs, section 171 stage two: a dual family's block carries
+   * one code. What the tail measurement needs: a dual family's block carries
    * the code's **other** frame after the first, so a tail item can say "the code's frame at index k"
    * and be replayable for any code of the family.
    */
   codeFrames?: readonly { bits: number; value: bigint }[];
-  /** The long toggle shape and the record's three wire values, section 168. Set instead of `timings`. */
+  /** The long toggle shape and the record's three wire values. Set instead of `timings`. */
   longToggle?: LongToggleTimings;
   ltValues?: readonly [bigint, bigint, bigint];
-  /** The quaternary shape and the record's stated values, section 169. Set instead of `timings`. */
+  /** The quaternary shape and the record's stated values. Set instead of `timings`. */
   quad?: QuadTimings;
   qValues?: readonly bigint[];
   bits: number;
   value: bigint;
   /** A pulse distance or pulse width family's five durations, absent on a biphase one. */
   timings?: FrameTimings;
-  /** A biphase family's half cell, lead in and polarity, absent on the others. Section 162. */
+  /** A biphase family's half cell, lead in and polarity, absent on the others. */
   biphase?: BiphaseTimings;
 }
 
@@ -172,7 +171,7 @@ function key(m: Measured): string {
 function framePeriod(m: Measured): number | undefined {
   const t = m.timings;
   // A biphase family has no closing space and no frame period: every cell is the same length, so there
-  // is nothing to pad out to. A sectioned family, section 166, has a closing but it is a **measured
+  // is nothing to pad out to. A sectioned family, has a closing but it is a **measured
   // constant** rather than padding to a total, and the arithmetic below does not know the structural
   // boundary space, so a period computed for one would be wrong by exactly that space.
   if (t === undefined || t.closing === undefined || t.sections !== undefined) return undefined;
@@ -205,13 +204,12 @@ function closingFor(t: FrameTimings, bits: number, value: bigint, period: number
 /**
  * The compiled samples, each paired with the catalogue capture filed **beside it**.
  *
- * **The pairing is the point and it was learned the hard way on 24 August 2026.** The catalogue half used
- * to be read from one mutable path in the lab's working directory, `responses-account2/OneResCommands.json`,
- * which is where the capture script writes. Capturing for the second sample overwrote the first sample's
- * half, and nothing would have complained: the generator would have joined the first config's records
- * against the second record's appliances, found the five appliances the two have in common, and reported
- * a smaller table with every remaining row still exact. A measurement's two inputs belong together, so
- * each sample now carries its own `catalogue-commands.json` in its own read directory.
+ * **The pairing is the point.** Read from one mutable path in the lab's working directory,
+ * `responses-account2/OneResCommands.json`, which is where the capture script writes, the catalogue half of
+ * one sample is overwritten by a capture for the next, and nothing complains: the generator joins the first
+ * config's records against the second record's appliances, finds the appliances the two have in common, and
+ * reports a smaller table with every remaining row still exact. A measurement's two inputs belong together,
+ * so each sample carries its own `catalogue-commands.json` in its own read directory.
  *
  * The first one's was rebuilt afterwards and is short: two of its fifteen appliances are not in the wide
  * census either, so 13 of 15 are recoverable and `X4S2000` and `AVR-28` are not. Anything that turns out
@@ -273,7 +271,7 @@ const analysed: string[] = [];
  *
  * **Why a pass and not a branch.** A code whose bits are all the same has **one** carried length, so
  * there is nothing to split and the decoder refuses it, which is the guard that stops a pulse width
- * protocol being read as a pulse distance one. Section 162 measured four such records, all stating
+ * protocol being read as a pulse distance one. Four such records are measured, all stating
  * `Logitech 24 Bit` as 24 zero bits. Reading one needs the family's rhythm from somewhere else, so it
  * runs after the compiled rows are in, and it can only ever confirm an entry rather than create one.
  */
@@ -318,7 +316,7 @@ for (const file of files) {
       measured.add(`${report.config}:${record}`);
       continue;
     }
-    // **The biphase route on real configurations**, section 162, which is where the confirmation is: the
+    // **The biphase route on real configurations**, which is where the confirmation is: the
     // reading was worked out on a configuration their compiler made for appliances we chose, and these
     // are four contributed configs from somebody else's household with their analyser's answer beside
     // each record. A family measured on both routes carries `both`.
@@ -340,7 +338,7 @@ for (const file of files) {
     }
     if (bi === undefined) {
       // Kept rather than dropped here: a family's rhythm measured on the other route can still read
-      // this record, and that pass has to wait until every row is in. Section 162.
+      // this record, and that pass has to wait until every row is in.
       unresolved.push({ family, config: report.config, record, periodNs, wanted, train });
       continue;
     }
@@ -354,23 +352,23 @@ for (const file of files) {
  *
  * **Why this exists, and why it is stronger than the loop above.** Their catalogue states a command as
  * a protocol family and a number and never the rhythm, so a family no configuration here holds a record
- * of cannot be measured off the corpus at all, and section 159 established that their analyser cannot
- * rule on one either: it recognises a rhythm at a bit width from its own list and refuses the rest. So
- * fifteen appliances were put on a test account on 24 August 2026, chosen to cover families the corpus
+ * of cannot be measured off the corpus at all, and their analyser cannot rule on one either: it recognises
+ * a rhythm at a bit width from its own list and refuses the rest. So fifteen appliances were put on a test
+ * account, chosen to cover families the corpus
  * has never seen, and the service was asked to compile a configuration for a Harmony One. That file
  * holds the durations **their generator emits**, and their catalogue states the family for the same
  * commands, so joining the two involves no decoder of anybody's at either end.
  *
  * The join is per group and then per record, and both halves were got wrong first:
  *
- * * **The owning appliance is named by the config itself**, section 161, and the overlap is the fallback
+ * * **The owning appliance is named by the config itself**, and the overlap is the fallback
  *   rather than the rule. A group's device name comes out of base slot 0 through base slot 13, section
  *   126, and the account states the same name for the appliance, so the two join on a string with no
  *   number involved. That agrees with the overlap on 11 of the 11 groups the overlap could decide, and
  *   it decides the 4 it could not, which had been dropped whole: 242 records, including every record of
  *   three protocol families. Pooling every appliance's numbers, which came first, left 88 of them
  *   claimed by two appliances at once and therefore unusable.
- * * **A family may carry its bits the other way up**, section 161. `Logitech 24 Bit` states the number
+ * * **A family may carry its bits the other way up**. `Logitech 24 Bit` states the number
  *   whose complement our decoder reads, on 71 of 71 records, because its set bit is the **shorter**
  *   space where every other family here uses the longer one. Nothing in the durations says which, so the
  *   join tries the complement and, where it hits, records the stated value with `zero` and `one`
@@ -423,10 +421,10 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
   // Per appliance: value to family, and which widths it states. The widths are what lets a record whose
   // value does not join still be attributed, where the appliance states one family at that width.
   const appliances = catalogue.appliances.map((a) => {
-    // **A value maps to every family that states it, not to the last one written.** This was a
-    // `Map<string, string>` until 24 August 2026, so where two families on one appliance state the same
-    // value the code went to whichever happened to be written last. Measured across the three compiled
-    // samples it is one value on one appliance, `32:c53a9966` on a Pioneer CLD50, and it cost a whole
+    // **A value maps to every family that states it, not to the last one written.** With a
+    // `Map<string, string>`, where two families on one appliance state the same value the code would go to
+    // whichever happened to be written last. Measured across the three compiled samples it is one value on
+    // one appliance, `32:c53a9966` on a Pioneer CLD50, and it cost a whole
     // family: `Pioneer 32 Bit 2` shares its **first** frame with `Pioneer 32 Bit Dual` and is told apart
     // only by its second, so all three of its records were attributed to the sibling and the table had
     // no entry to emit its codes from. A single collision is easy to dismiss and it silently loses a
@@ -434,12 +432,12 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
     const byValue = new Map<string, string[]>();
     const byWidth = new Map<number, Set<string>>();
     /** Each code as its whole frame list, which is what decides a shared value, plus its words:
-     * a code stating `Start` is a code whose record opens with a lead in, section 170, and the
+     * a code stating `Start` is a code whose record opens with a lead in, and the
      * join demands that consistency where two stated codes fit one record. */
     const codes: { family: string; keys: string[]; words: readonly string[];
       frames: { bits: number; value: bigint }[] }[] = [];
     /**
-     * Codes whose family names **one** width and states **several** values, section 166: the width is
+     * Codes whose family names **one** width and states **several** values: the width is
      * across the pair, so no single frame read can match them and the sectioned reading below is what
      * does. Kept with their values in order, because the order is the order the sections go out in.
      */
@@ -485,7 +483,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
 
   // **The config names its own groups**, so the attribution is a string join rather than a vote. A
   // device's name is a prefix of a state variable's, reached through the list that sends its codes,
-  // section 126, and the account gives the same name to the appliance. Underscores are the config's
+  // and the account gives the same name to the appliance. Underscores are the config's
   // spelling of the spaces in it.
   // **An appliance with no `name` cannot take this route, and one sample has eight of them.** The first
   // compiled sample's catalogue capture was overwritten and had to be rebuilt out of the wide census,
@@ -503,9 +501,9 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
   const out: Measured[] = [];
   /** How the attribution routes compared, which is the closure rather than a diagnostic. */
   const attribution = { agree: 0, differ: 0, namedOnly: 0, votedOnly: 0, byElimination: 0 };
-  // **`framesOfSegments` and not `framesOfPulses`**, since 24 August 2026: a record commonly holds
-  // several frames and this asks which numbers it carries, which is exactly the question the segmented
-  // reader answers. Ten families in their catalogue were unanswered while their records sat here.
+  // **`framesOfSegments` and not `framesOfPulses`**: a record commonly holds several frames and this asks
+  // which numbers it carries, which is exactly the question the segmented reader answers. With the other
+  // reader ten families in their catalogue go unanswered while their records sit here.
   const readings = (train: readonly Pulse[], pairs: number) =>
     framesOfSegments(train, pairs).map((f) => ({ f, key: `${f.bits}:${f.value.toString(16)}` }));
 
@@ -526,10 +524,8 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
     return decoded;
   });
 
-  // **Three routes in order, which is what section 126 does for a device's name and for the same
-  // reason.** The name the config states, then the number overlap, then elimination once one group and
-  // one appliance are left. Elimination is what reaches a group whose codes nothing here can read at
-  // all, which is exactly the case the overlap cannot speak for.
+  // **Three routes in order, which is what naming a device does and for the same reason.** The name the config states, then the number overlap, then elimination once one group
+  // and one appliance are left. Elimination is what reaches a group whose codes nothing here can read at all, which is exactly the case the overlap cannot speak for.
   const ownerOf = new Map<number, number>();
   // An appliance the config has already named for another group is out of the vote's reach. Without
   // that, a group nothing reads is claimed by whichever appliance shares one number with it, which is a
@@ -574,7 +570,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
       // Every number this record carries, under both header conventions, which is what a shared value
       // is decided against. Computed before the loops because it is a property of the record.
       const readKeys = new Set([1, 0].flatMap((pairs) => readings(d.train, pairs).map((r) => r.key)));
-      // **A pulse distance reading that only matches by width waits for the biphase route**, section 164.
+      // **A pulse distance reading that only matches by width waits for the biphase route**.
       // Merging adjacent durations, which the reader does now, gives a biphase code a plausible pulse
       // distance shape whenever two carrier halves fall next to each other: two RC5 records of this
       // sample come out as a mark carrier with a flat of 900 and bits of 880 and 1760, which is 880 twice.
@@ -595,12 +591,12 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
           const flippedKey = `${r.f.bits}:${flipped.toString(16)}`;
           const measured = timingsOfFrame(d.train, r.f, pairs);
           // **A code that states a `Start` frame is not matched by a reading that measured no lead
-          // in**, section 170, and one record needs the rule: the JVC A-X5 states `JVC 16 Bit`
+          // in**, and one record needs the rule: the JVC A-X5 states `JVC 16 Bit`
           // 0xC508 with a Start word and `Panasonic 16 Bit` 0x3AF7 with none, 0x3AF7 is 0xC508's
           // complement, and the appliance's one Panasonic record reads 0xC508 headerless. Without
           // the check the value join hands that record to JVC, whose 107 real records all open on
           // an 8400/4200 lead in. The word is the catalogue's own statement of the lead in, per
-          // section 159's grammar, so the consistency is theirs and not an inference of ours.
+          // the grammar, so the consistency is theirs and not an inference of ours.
           const headerless = measured !== undefined
             && measured.header[0] === 0 && measured.header[1] === 0;
           const statesStart = (family: string, key: string) => owner.codes.some((code) =>
@@ -617,12 +613,12 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
             ? [...widths][0] : undefined;
           const family = asRead ?? asFlipped ?? byWidth;
           if (family === undefined) continue;
-          // **Remembered rather than dropped here**, section 165: a record whose durations do not split
+          // **Remembered rather than dropped here**: a record whose durations do not split
           // also reaches the fall through below, so dropping in both places counted ten records twenty
           // times and read as though twenty had failed. One record, one reason, the specific one.
           if (measured === undefined) { matched = true; continue; }
           // Exchanging zero and one also exchanges the two marks where the mark rides with the
-          // bit, section 170: the pair is the cell, so the halves travel together.
+          // bit: the pair is the cell, so the halves travel together.
           const timings = asFlipped === undefined ? measured
             : { ...measured, zero: measured.one, one: measured.zero,
                 ...(measured.oneMark === undefined ? {}
@@ -630,8 +626,8 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
           // **The record's own code, where exactly one qualifies**: the family's code containing
           // the joined key all of whose frames the record reads. Two codes sharing a first frame
           // are told apart by the rest, which is `familyOf`'s own rule reused for the identity, and
-          // where several still qualify no code is claimed rather than the wrong one. Section 171
-          // stage two: a tail item can then say "the code's frame at index k".
+          // where several still qualify no code is claimed rather than the wrong one. A tail item can then
+          // say "the code's frame at index k".
           const joinedKey = asFlipped === undefined ? r.key : flippedKey;
           const owning = owner.codes.filter((code) => code.family === family
             && code.keys.includes(joinedKey) && code.keys.every((k) => readKeys.has(k)));
@@ -648,8 +644,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
         if (landed) break;
       }
       // **The biphase route, tried where no pulse distance reading matched.** Three families in this
-      // sample carry the bit in which half of one cell the carrier is on, and section 162 measured that
-      // the alignment, the polarity and the width are decided by which of them lands on a number the
+      // sample carry the bit in which half of one cell the carrier is on, and the alignment, the polarity and the width are decided by which of them lands on a number the
       // appliance states. Every one that lands then rebuilds its record byte for byte.
       if (!landed) {
         for (const f of biphaseFrames(d.train)) {
@@ -677,7 +672,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
           if (landed) break;
         }
       }
-      // **The sectioned reading, section 166: one width across several values.** `Samsung 38 Bit`
+      // **The sectioned reading: one width across several values.** `Samsung 38 Bit`
       // states two values per code and one width, and the record is one frame in two sections: a
       // header, sixteen cells, a structural 4470 space, twenty one more cells whose last is inside the
       // closing silence. Reading the structural space as section one's final set bit and the closing as
@@ -685,7 +680,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
       // pairs. The segments are cut by the same rule as everywhere else; what is particular here is
       // only how the boundary spaces are read back as bits.
       if (!landed && owner.sectioned.length > 0) {
-        // Segmented over the merged train, section 164: the closing silence is longer than one stored
+        // Segmented over the merged train: the closing silence is longer than one stored
         // word can say, so on the raw words it becomes several boundary spaces in a row and the last
         // of them a trailing segment holding no frame at all.
         const segments = frameSegments(fromFirstMark(mergedIntervals(d.train)), false);
@@ -717,7 +712,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
           }
         }
       }
-      // **The long toggle reading, section 168**, tried where the appliance states three values at one
+      // **The long toggle reading**, tried where the appliance states three values at one
       // width and nothing else landed. The reading is structural, so the join is the closure: the three
       // wire values have to equal a stated triple exactly, under the one convention that fits all 46.
       if (!landed && owner.sectioned.some((one) => one.values.length === 3)) {
@@ -736,7 +731,7 @@ function rowsOfCompiled(sample: { name: string; path: string; commands: string }
           landed = true;
         }
       }
-      // **The quaternary reading, section 169**, the same trigger and the same closure discipline: the
+      // **The quaternary reading**, the same trigger and the same closure discipline: the
       // wire digits partitioned by the stated values' own digit counts have to equal a stated triple.
       if (!landed && owner.sectioned.some((one) => one.values.length > 1)) {
         const q = quadReading(d.train);
@@ -810,7 +805,7 @@ for (const m of compiledRows()) byEntry.set(entryOf(m), [...(byEntry.get(entryOf
  * is that emitting their number under those durations reproduces this record byte for byte. A wrong
  * rhythm fails it, and so does the wrong **polarity**, which is the part worth having: all four records
  * this rescues state 24 zero bits, and under the opposite polarity the same number would put a 500 where
- * the record has a 1000. So they are independent evidence for the polarity section 161 derived from the
+ * the record has a 1000. So they are independent evidence for the polarity derived from the
  * complement, on four configs including two of the bench remotes' own.
  */
 for (const row of unresolved) {
@@ -863,7 +858,7 @@ for (const [entry, list] of byEntry) {
  * `timingsOfFrame` rightly refuses these trains: their carried half holds three lengths, because the
  * structural spaces sit among the bit cells. So the boundary spaces are set aside first, by position,
  * which the section widths state; what is left must then satisfy exactly what every frame satisfies,
- * one flat length and at most two carried ones. Section 166.
+ * one flat length and at most two carried ones.
  */
 function sectionedTimings(train: readonly Pulse[], widths: readonly number[])
   : FrameTimings | undefined {
@@ -890,7 +885,7 @@ function sectionedTimings(train: readonly Pulse[], widths: readonly number[])
 }
 
 /**
- * The long toggle reading, section 168, tried where an appliance states three values at one width.
+ * The long toggle reading, tried where an appliance states three values at one width.
  *
  * Returns the shape and the three wire values, or `undefined` where the train is not of this kind.
  * The bit convention is fixed rather than tried, because 46 of 46 records matched under exactly one:
@@ -963,7 +958,7 @@ function longToggleReading(train: readonly Pulse[])
 }
 
 /**
- * The quaternary reading, section 169, tried where an appliance states three values at one width.
+ * The quaternary reading, tried where an appliance states three values at one width.
  *
  * Structural like the long toggle one: the record must be one opening mark, cells of a space and a
  * constant mark whose spaces take exactly four lengths, a constant start digit of 0, and digit counts
@@ -1019,20 +1014,20 @@ function reproduces(m: Measured, shape: Measured, tolerance = 0): boolean {
   let original: readonly Pulse[];
   const train = fromFirstMark(pulsesOfWords(words));
   if (shape.quad !== undefined) {
-    // The whole record word for word, gap included, like the long toggle shape, section 169.
+    // The whole record word for word, gap included, like the long toggle shape.
     if (m.qValues === undefined) return false;
     try { built = pulsesOfQuad(shape.quad, m.qValues); } catch { return false; }
     original = train.slice(0, built.length);
   } else if (shape.longToggle !== undefined) {
     // Every copy and every gap, word for word and unmerged, which is the strongest reproduction in
-    // this file: word boundaries are part of the claim, section 168. What stays outside it is the
+    // this file: word boundaries are part of the claim. What stays outside it is the
     // leading silence, like every entry here, and the record's closing terminator pair of 1 and 0.
     if (m.ltValues === undefined) return false;
     try { built = pulsesOfLongToggle(shape.longToggle, m.ltValues); } catch { return false; }
     original = train.slice(0, built.length);
   } else if (t?.sections !== undefined) {
-    // The whole train including the closing silence, because the final bit lives inside it. Merged,
-    // section 164: the closing is longer than one stored word can say, so the record spells it as
+    // The whole train including the closing silence, because the final bit lives inside it. Merged:
+    // the closing is longer than one stored word can say, so the record spells it as
     // several and an unmerged comparison would fail on the spelling rather than on the sound.
     if (m.timings?.sections === undefined) return false;
     try { built = pulsesOfFrame(t, m.bits, m.value); } catch { return false; }
@@ -1071,11 +1066,11 @@ interface Entry {
   heardAs?: string;
   periodNs: number;
   timings?: FrameTimings;
-  /** Set instead of `timings` where the family is biphase, section 162. */
+  /** Set instead of `timings` where the family is biphase. */
   biphase?: BiphaseTimings;
-  /** Set instead of both where the family is the long toggle shape, section 168. */
+  /** Set instead of both where the family is the long toggle shape. */
   longToggle?: LongToggleTimings;
-  /** Set instead of all where the family is quaternary on the wire, section 169. */
+  /** Set instead of all where the family is quaternary on the wire. */
   quad?: QuadTimings;
   period?: number;
   codes: number;
@@ -1087,7 +1082,7 @@ interface Entry {
   source: 'corpus' | 'compiled' | 'both';
   /** How many of its rows were tied to a family by bit width rather than by value. */
   byWidth: number;
-  /** The whole block's shape past the frame, where the family's records agree on one, section 171. */
+  /** The whole block's shape past the frame, where the family's records agree on one. */
   tail?: BlockTail;
   /** How many records rebuild their whole first block from the entry plus their own value. */
   tailExact?: number;
@@ -1095,7 +1090,7 @@ interface Entry {
   tailRefusal?: string;
   /**
    * The held block, the record's second pointer: what repeats for as long as the key is down, and
-   * whose duration is the repeat rate the user feels, section 127. Same grammar as `tail`, measured
+   * whose duration is the repeat rate the user feels. Same grammar as `tail`, measured
    * off the records that carry one, which is per command rather than per family.
    */
   held?: BlockTail;
@@ -1116,7 +1111,7 @@ interface Entry {
  * So the family comes from whichever catalogue appliance states the number, the durations come from a row
  * measured on the other route, and the test is that emitting their number under those durations rebuilds
  * this record byte for byte. A value collision would have to coincide with that family's exact durations,
- * which is why the pass is safe without a name to match on. Section 163.
+ * which is why the pass is safe without a name to match on.
  */
 function biphaseFromCatalogue(configs: readonly string[]): Measured[] {
   // **Every sample's catalogue, pooled deliberately here and nowhere else.** This pass asks only "does
@@ -1197,7 +1192,7 @@ for (const m of fromCatalogue) {
 
 /**
  * The record's whole first block, or undefined where it cannot be read. Merged for a pulse timing
- * shape and **unmerged for a biphase one**, section 164: two adjacent half cells of one kind are two
+ * shape and **unmerged for a biphase one**: two adjacent half cells of one kind are two
  * cells there, and merging them away makes no biphase frame ever match its own record.
  */
 function wholeBlock(m: Measured, merged: boolean, slot = 0): Pulse[] | undefined {
@@ -1224,7 +1219,7 @@ function copyTokensOf(shape: Measured, m: Measured): CopyToken[] {
   for (const [at, frame] of frames.entries()) {
     if (shape.timings !== undefined) {
       const t = shape.timings;
-      // A sectioned frame is the whole block already, section 166, so there is no tail to speak of.
+      // A sectioned frame is the whole block already, so there is no tail to speak of.
       if (t.sections !== undefined) continue;
       const emit = (timings: FrameTimings): Pulse[] | undefined => {
         try {
@@ -1274,9 +1269,9 @@ function blockTokensOf(train: readonly Pulse[], copies: readonly CopyToken[]): B
 }
 
 /**
- * The block tail a family's records agree on, or the reason they do not, section 171.
+ * The block tail a family's records agree on, or the reason they do not.
  *
- * **The model is what the tail shape census of 25 August 2026 measured.** A block is the frame in
+ * **The model is what the tail shape census measures.** A block is the frame in
  * one or more copies, literal words between and after them, and pad spaces. Within one record every
  * pad takes one value plus a constant per position extra (the block's final space is stored one
  * microsecond long across families), and that value is solved from a constant total block duration.
@@ -1286,7 +1281,7 @@ function blockTokensOf(train: readonly Pulse[], copies: readonly CopyToken[]): B
  *
  * **The refusals are the rail.** A literal is only believed value independent when records of
  * different values state it identically, so a family whose tail holds a second, value dependent
- * frame (the duals, and section 152's systematic variants) refuses here rather than having one
+ * frame (the duals, and the systematic variants) refuses here rather than having one
  * record's second command replayed for every value. And a family of one value cannot show its tail
  * is the family's rather than the value's, so it refuses too.
  */
@@ -1339,7 +1334,7 @@ function blockTailOf(list: readonly Measured[], shape: Measured, slot = 0)
   // grouping is to establish that the tail does not depend on the value. Pioneer 32 Bit is the case:
   // ten corpus records of one command against nine records of six commands with the clean shape.
   // A record's identity is its whole code where the join named one, because a dual family's records
-  // all share their joined frame and differ only in the second, section 171 stage two: counting the
+  // all share their joined frame and differ only in the second: counting the
   // joined value alone would call two different commands one value.
   const valuesOf = (of: typeof rows) => new Set(of.map((r) =>
     r.m.codeFrames?.map((f) => `${f.bits}:${f.value.toString(16)}`).join('_')
@@ -1381,7 +1376,7 @@ function blockTailOf(list: readonly Measured[], shape: Measured, slot = 0)
       if (totals.size !== 1) return { refusal: 'pads without a constant total block duration' };
       total = [...totals][0]!;
     } else {
-      // Second reading, section 171: each pad stretches its own copy to a constant period. Only
+      // Second reading: each pad stretches its own copy to a constant period. Only
       // distinguishable from the first where a block's copies differ in duration, which the Sharp
       // 15 families' alternating pair of frames does: their two gaps differ within one record.
       extras.clear();
@@ -1471,11 +1466,10 @@ function representative(list: Measured[]): { sets: Map<string, Measured[]>; shap
 /**
  * Name every measured rhythm by Logitech's **catalogue** rather than by their analyser.
  *
- * **This is the fix for all three of the analyser named entries, and all three were wrong.** A corpus
- * measured entry took its family from `row.theirs`, the analyser's answer, and section 160 retired that
- * as evidence for a rhythm: it names a family correctly for durations their own compiler never emits.
+ * **This names the three entries the analyser would name, all three wrongly.** A corpus measured entry
+ * would take its family from `row.theirs`, the analyser's answer, and that is no evidence for a rhythm: it names a family correctly for durations their own compiler never emits.
  * Their **catalogue** states the rhythm outright, so the rhythm can be looked up in it, and the three
- * came back `Sharp 48 Bit 2`, `PanasonicV2 48 Bit` and `Toshiba 32 Bit`, with no ambiguity and nothing
+ * come back `Sharp 48 Bit 2`, `PanasonicV2 48 Bit` and `Toshiba 32 Bit`, with no ambiguity and nothing
  * hardcoded. Two of them then merge with the compiled entry of the same family, which is what turns a
  * duplicate row into a second route measuring one family.
  *
@@ -1512,7 +1506,7 @@ function nameByCatalogue(catalogue: Map<string, CatalogueFamily[]>): {
    * 9000/4500 with 560, 560 and 1690, which Logitech states for `MemorexO1 32 Bit` and for `PDP 32 Bit`
    * alike, and their analyser called them MemorexO1. Two sources naming the same family out of two
    * candidates is this project's ordinary standard for believing an attribution, where either alone is
-   * not: section 160 retired the analyser for the **rhythm**, not for the name, and the catalogue is
+   * not: the analyser is no evidence for the **rhythm**, though it is for the name, and the catalogue is
    * being asked here for the rhythm.
    */
   const named = (m: Measured, heard: string): string | undefined => {
@@ -1522,7 +1516,7 @@ function nameByCatalogue(catalogue: Map<string, CatalogueFamily[]>): {
   };
   for (const list of [...byEntry.values()]) {
     const { sets, shape } = representative(list);
-    // A biphase entry is looked up too, since section 227's second pass reads the catalogue's 105
+    // A biphase entry is looked up too, since the second pass reads the catalogue's 105
     // biphase definitions and our four rows agree with theirs pulse for pulse. The quad and long toggle
     // shapes have no reading of their definitions yet, so those keep whatever name they had.
     if (shape.timings === undefined && shape.biphase === undefined) continue;
@@ -1556,9 +1550,9 @@ function nameByCatalogue(catalogue: Map<string, CatalogueFamily[]>): {
  * The catalogue, or a refusal, and the refusal covers three cases with one message.
  *
  * No checkout, a `HARMONY_IR_ARCHIVE` pointing at nothing, and a schema version this reader does not
- * know all mean the same thing here: the names cannot be checked. The first version of this guard tested
- * only for `undefined`, so an environment variable pointing at a missing directory gave a stack trace
- * where it should have given the instruction.
+ * know all mean the same thing here: the names cannot be checked. Testing only for `undefined` would give a
+ * stack trace for an environment variable pointing at a missing directory, where it should give the
+ * instruction.
  */
 function catalogueOrRefuse(): Map<string, CatalogueFamily[]> {
   try {
@@ -1639,7 +1633,7 @@ for (const [why, n] of [...dropped.entries()].sort((a, b) => b[1] - a[1])) {
   console.log(`  ${String(n).padStart(4)}  ${why}`);
 }
 
-// The whole block per family, section 171: what follows the frame, and how many records rebuild
+// The whole block per family: what follows the frame, and how many records rebuild
 // their whole first block from the entry plus their own value.
 console.log('\nthe whole block, per family:');
 const tailSummary = (tail: BlockTail): string => {
@@ -1663,7 +1657,7 @@ for (const e of entries) {
   }
 }
 
-// The held block, section 127: the record's second pointer, per family, over the records that
+// The held block: the record's second pointer, per family, over the records that
 // carry one. Whether a command has one at all is the command's own property.
 console.log('\nthe held block, per family:');
 for (const e of entries) {
@@ -1687,28 +1681,26 @@ const GENERATED = `/**
  *
  * **Why this file has to exist.** Logitech's device database gives a protocol name and a number and never
  * the rhythm: the raw field was null on all 419 commands ever fetched. So a device taken from their
- * catalogue cannot be written to a remote without knowing what "Sony 12 Bit" sounds like. Section 152
- * measured that the durations can be copied off any other code of the same **appliance**, which serves a
- * config that already drives it and cannot serve a document starting from nothing.
+ * catalogue cannot be written to a remote without knowing what "Sony 12 Bit" sounds like. The durations can
+ * be copied off any other code of the same **appliance**, which serves a config that already drives it and
+ * cannot serve a document starting from nothing.
  *
  * **An entry is a family at a carrier frequency**, because a rhythm is only a rhythm at a frequency and
  * that is how a family is looked up in Logitech's catalogue. It is **not** because a family arrives at
- * two of them: that reading came from two entries their analyser both called SharpO1 48 Bit, which are
- * \`Sharp 48 Bit 2\` at 38 kHz and \`PanasonicV2 48 Bit\` at 36.4 kHz, and Logitech states one carrier
- * per family.
+ * two of them: two entries their analyser both calls SharpO1 48 Bit are \`Sharp 48 Bit 2\` at 38 kHz and
+ * \`PanasonicV2 48 Bit\` at 36.4 kHz, and Logitech states one carrier per family.
  *
  * **\`framePeriod\` replaces the closing space rather than tabling it.** On a pulse width protocol the
  * space that closes the last pair pads the frame out to a constant total, so it is shorter by one bit's
- * worth for every one bit the code carries. Tabling it made Sony 12 Bit look like three protocols over
+ * worth for every one bit the code carries. Tabling it would make Sony 12 Bit look like three protocols over
  * three codes; computing it from the period makes it one. Both Sony families come out at exactly 45000
  * microseconds, which is the published frame period of that protocol and was not fitted to.
  *
  * **A family is named by Logitech's catalogue, and their analyser's name is kept beside it as
- * \`heardAs\`.** This said the table held both names for one rhythm because there was no rule for which a
- * caller would ask with. There is a rule: the catalogue **states** the rhythm, so the rhythm identifies
- * the family, and \`nameByCatalogue\` does that lookup. It moved four groups, of which their analyser had
- * named three outright wrongly, and the fourth apart from a family it had merged into. Their two
- * vocabularies still differ, section 159, which is what \`heardAs\` is for.
+ * \`heardAs\`.** The catalogue **states** the rhythm, so the rhythm identifies the family, and
+ * \`nameByCatalogue\` does that lookup; their analyser names three of the four groups it moves outright
+ * wrongly, and the fourth as part of a family it merges it into. Their two vocabularies differ, which is
+ * what \`heardAs\` is for.
  *
  * **\`exact\` and \`spread\` are what the entry is worth, and they are two different claims.** \`exact\` is
  * how many of its codes this rhythm reproduces to the microsecond, which is what Logitech's own compiler
@@ -1746,9 +1738,6 @@ export interface StatedProtocol {
   /**
    * The mark of a **set** cell, on the three families whose mark rides with its own cell's bit. \`flat\` is then the clear cell's mark. Absent everywhere the flat half really is
    * one length.
-   *
-   * @privateRemarks
-   * section 170.
    */
   readonly oneMark?: number;
   /**
@@ -1758,9 +1747,6 @@ export interface StatedProtocol {
    * needed only where storing the pair the other way round would change the wire, which is seven of the
    * 37 families that state it this way, and **no measured row sets it**, our corpus decoder reading a
    * stored train as (mark, space) pairs by construction.
-   *
-   * @privateRemarks
-   * Section 230.
    */
   readonly carriedFirst?: boolean;
   readonly zero?: number;
@@ -1780,9 +1766,6 @@ export interface StatedProtocol {
    * rebuilt. The derivation reproduces all 29 measured blocks to the microsecond, which is the
    * reason to believe it; a stated row only carries one where the definition also states how many
    * times a repetition is sent, since that half is stated on 39 of their 684 definitions.
-   *
-   * @privateRemarks
-   * section 228; section 171; section 152.
    */
   readonly tail?: {
     readonly items: readonly ({
@@ -1800,9 +1783,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -1818,9 +1798,6 @@ export interface StatedProtocol {
    * On a stated row it is derived from Logitech's definition rather than measured, and every stated row
    * carries one, a repetition holding no count.
    * this was measured over, and Toshiba's is its ditto frame alone with no copy in it.
-   *
-   * @privateRemarks
-   * section 127.
    */
   readonly held?: {
     readonly items: readonly ({
@@ -1838,9 +1815,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -1877,9 +1851,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -1892,9 +1863,6 @@ export interface StatedProtocol {
    * fields above apply: what there is instead is one half cell, a fixed prelude the family always sends,
    * and which half of the cell means a set bit. Four families here are of this kind and each reproduces
    * every one of its records byte for byte.
-   *
-   * @privateRemarks
-   * Section 162.
    */
   readonly biphase?: {
     /** One half cell of carrier. */
@@ -1916,9 +1884,6 @@ export interface StatedProtocol {
    * section's final set bit, the second section's cells, and a closing silence carrying the last bit of
    * all. The widths sum to the width the family's name states, which is the closure that settled what
    * "38 Bit" means: across the pair.
-   *
-   * @privateRemarks
-   * section 166.
    */
   readonly sections?: readonly number[];
   /** The space carrying a non final section's last set bit. Present exactly when \`sections\` is. */
@@ -1933,9 +1898,6 @@ export interface StatedProtocol {
    * \`gap\` words after each. A set bit is the cell whose first half is silence, in all three regions.
    * \`pulsesOfLongToggle\` in \`irframe.ts\` is the emitter and reproduces every record of the
    * family word for word, copies and gaps included.
-   *
-   * @privateRemarks
-   * section 168.
    */
   readonly longToggle?: {
     readonly leader: readonly [number, number];
@@ -1954,9 +1916,6 @@ export interface StatedProtocol {
    * \`digits\` says how many quaternary digits each stated value takes, and the stored \`gap\` words
    * close the record. \`pulsesOfQuad\` in \`irframe.ts\` is the emitter and reproduces every record
    * word for word, gap included.
-   *
-   * @privateRemarks
-   * section 169.
    */
   readonly quad?: {
     readonly firstMark: number;
@@ -1975,9 +1934,6 @@ export interface StatedProtocol {
    *
    * A row has this or one of the shapes above and never two, and \`test/infrared/stated.test.ts\` asserts it.
    * The width comes from the code, so \`bits\` here is one **cell's** width and not the frame's.
-   *
-   * @privateRemarks
-   * Section 231.
    */
   readonly cells?: {
     readonly lead: readonly number[];
@@ -2000,9 +1956,6 @@ export interface StatedProtocol {
    * than assumed, because the same omission has already shipped once: \`carriedFirst\` was live in the
    * reader and missing from this generator's template for one run, and seven rows then described a
    * rhythm correctly and emitted the wrong wire.
-   *
-   * @privateRemarks
-   * Section 232.
    */
   readonly also?: readonly FrameShape[];
   /** How many corpus codes the entry was measured over, and how many it reproduces exactly. */
@@ -2096,7 +2049,7 @@ const DOCUMENTED: {
  * 20 and 38, which is what their own catalogue states those codes as. So for a family whose bit count
  * their analyser has no entry for, a refusal says nothing about the rhythm and the judge cannot rule.
  *
- * Measured on 24 August 2026, every combination refused unless noted:
+ * Measured, every combination refused unless noted:
  *
  * | family | rhythm tried | carrier | answer |
  * |---|---|---|---|
@@ -2122,8 +2075,8 @@ if (write) {
   const blockOut = (block: BlockTail): string => `{ items: [${block.items.map((item) => {
     if ('copy' in item) {
       // **Every field of the item, named one by one, and that is a trap this has fallen into twice.**
-      // `shape` was live in the emitter and missing here for one run, section 232, which is exactly what
-      // `carriedFirst` did in section 230: a row then states a block whose copies all read as the
+      // A field live in the emitter and missing here, as `shape` or `carriedFirst` can be, makes a row
+      // state a block whose copies all read as the
       // family's first rhythm and emits one segment's rhythm for three. Adding a field to
       // `BlockTailItem` means adding it here in the same commit.
       return `{ copy: '${item.copy}'${item.at === undefined ? '' : `, at: ${item.at}`}`
@@ -2183,14 +2136,14 @@ if (write) {
    * families we did measure are reproduced from their definitions field for field with none disagreeing.
    * A caller that needs to know the difference reads `source`.
    *
-   * **A stated row carries a `tail` only where the definition states its repeat count**,
-   * section 228. Their `KeyCode` field states a block's whole **shape**, and the derivation is believed
+   * **A stated row carries a `tail` only where the definition states its repeat count**.
+   * Their `KeyCode` field states a block's whole **shape**, and the derivation is believed
    * because it reproduces all 29 blocks measured off their compiler to the microsecond. What it does not
    * state, on 645 definitions of 684, is how many repetitions the compiler emits, and a block is the
    * shape plus that count. Defaulting it to the 3 that 22 of our 24 unstated families happen to use
    * would be fitting to the corpus, which is the mistake that produced three wrong family names in the
    * first place, so a family whose count is unstated keeps no block and stays buildable rather than
-   * writable. Section 348 found the count is the **device's**, `timing.pressMinRepeats`, so the catalogue
+   * writable. The count is the **device's**, `timing.pressMinRepeats`, so the catalogue
    * composer builds such a family's blocks per device, and the table still holds none: a row here would
    * fix one device's count for every device, which is what the measured rows of 26 such families do.
    *
@@ -2245,7 +2198,7 @@ if (write) {
       return `${head}biphase: { mark: ${b.mark}, space: ${b.space}, `
         + `lead: [${lead}], setIsMark: ${b.setIsMark} },${tail}`;
     }
-    // A cell table family, whose bit is which of four or sixteen shapes goes out, section 231. It has
+    // A cell table family, whose bit is which of four or sixteen shapes goes out. It has
     // none of the five durations, so it is written out whole and the fallback below never sees it.
     const c = e.cells;
     if (c !== undefined) {
@@ -2264,7 +2217,7 @@ if (write) {
   const withBlockCount = stated.filter((one) => one.block !== undefined).length;
   const statedBlock = stated.length === 0 ? '' :
     `\n  // **Stated by Logitech and measured by nobody**, converted out of their own protocol`
-    + `\n  // definitions in the infrared archive, sections 227 and 228. \`codes: 0\` is the honest`
+    + `\n  // definitions in the infrared archive. \`codes: 0\` is the honest`
     + `\n  // count: this corpus holds no record of any of these families. ${withBlockCount} of them carry a`
     + `\n  // whole block, being the ones whose definition states how many times a repetition is sent;`
     + `\n  // the rest carry no \`tail\`, so \`blockOfStatedCode\` refuses their press, and carry instead the two`

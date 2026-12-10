@@ -1,8 +1,8 @@
 /**
  * **A Harmony Touch set in which no activity shows the favourite channels makes the remote ask for no favourites
- * document**, `favouritesAskedFor`, and so keep none at its commit, `keptAtTheCommit`: the case decision 46 leaves a
- * person in when the activity that showed them is switched off or removed, since nothing hands the favourites to
- * another activity.
+ * document**, `favouritesAskedFor`, and so keep none at its commit, `keptAtTheCommit`: the case a person is left in,
+ * the favourites belonging to their device, when the activity that showed them is switched off or removed, since
+ * nothing hands the favourites to another activity.
  *
  * **What the code leans on.** The screens ask for a favourites document per favourites activity, the reader's
  * `favourites`, and a commit keeps only what its sync asked for,
@@ -14,7 +14,7 @@
  * after the six documents the remote asked for two pictures and the finish, and for none of the three favourites
  * documents it asked for in the sync before; off the cable it showed no favourites anywhere, and the activity that
  * changes channels with the same device worked. A put back carrying the three documents was asked for each of them
- * and showed the favourites again. `docs/test-notes/harmony-touch.md`, "No activity showing the favourites".
+ * and showed the favourites again.
  *
  * **What this file holds**: the same change made here on the reference document and built; the set with Watch TV
  * asks for the user's and the tuning device's documents, and the set without it for none. **The control** is the

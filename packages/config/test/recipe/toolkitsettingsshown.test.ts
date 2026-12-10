@@ -1,5 +1,5 @@
 /**
- * **How an application shows a remote's own settings**, R47: every answer of the toolkit's `settings` carries a label
+ * **How an application shows a remote's own settings**: every answer of the toolkit's `settings` carries a label
  * in plain English, the unit its value counts in or the names of its values, and, where the reference leaves part of
  * the setting open, a sentence saying what is not known, each as the model's family states it beside the setting.
  *
@@ -9,8 +9,8 @@
  *   entry alone and a document made by the model's name, as an application makes one: the Harmony One six, the Harmony
  *   600, 650, 665 and 700 the same four, their family's, and the Harmony Touch nine. The keys are the ones documents
  *   already carry and are not renamed; the label is what a person reads.
- * * **The Harmony 300 and 350**, whose family states no settings, answer not built with R47 as they did before labels
- *   existed, since an empty list would say what is not known.
+ * * **The Harmony 300 and 350**, whose family states no settings, answer not built, labels or not, since an empty list
+ *   would say what is not known.
  * * **Every answer is the caller's own**: changing the names of one answer's unit changes no later answer.
  *
  * Each label and unit rests on a sentence of the reference, quoted in the family's own module where it is stated:

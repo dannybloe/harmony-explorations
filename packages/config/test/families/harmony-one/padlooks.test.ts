@@ -1,5 +1,5 @@
 /**
- * **What the Harmony One's screen reader recognises in a pad's picture**, decision 53, `padLook`: a colour area behind a
+ * **What the Harmony One's screen reader recognises in a pad's picture**, `padLook`: a colour area behind a
  * word, named as the colour key of its hue, and one of the four symbols of a games console's pad, by its icon. The
  * takeover leans on it: what it recognises is stated in a document's entry where a build would draw it otherwise, and
  * what it does not becomes a text, `takenover.ts`.
@@ -23,7 +23,7 @@ const ONE_COMPILES = ONE_FAMILY.full;
 
 const containerOf = (name: string): Container => parse(load(name) as Uint8Array);
 
-test('decision 53: over the nineteen Harmony One compiles the reader finds a colour area under every colour word of two compiles\' working screens and the six symbols of one, and nothing on any device page', skipUnless(...ONE_COMPILES), () => {
+test('over the nineteen Harmony One compiles the reader finds a colour area under every colour word of two compiles\' working screens and the six symbols of one, and nothing on any device page', skipUnless(...ONE_COMPILES), () => {
 
   const found: Record<string, Record<string, number>> = {};
 
@@ -63,7 +63,7 @@ test('decision 53: over the nineteen Harmony One compiles the reader finds a col
 
 });
 
-test('decision 53: a symbol pad of Logitech\'s with its strokes painted over in the plate\'s colour reads as no symbol, and the colour key\'s disc beside it keeps its colour', skipUnless('one_config'), () => {
+test('a symbol pad of Logitech\'s with its strokes painted over in the plate\'s colour reads as no symbol, and the colour key\'s disc beside it keeps its colour', skipUnless('one_config'), () => {
 
   const c = containerOf('one_config');
   const records = modeRecords(c)!;

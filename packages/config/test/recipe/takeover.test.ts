@@ -1,7 +1,7 @@
 /**
  * **A takeover begun from a configuration, a chosen device held against it, and the document it ends in**,
- * `beginTakeover`, `choiceFit` and `finishTakeover`,
- * requirement R83, decision 50: what a configuration says of its devices and activities, what it leaves for a person
+ * `beginTakeover`, `choiceFit` and `finishTakeover`:
+ * what a configuration says of its devices and activities, what it leaves for a person
  * to say, and how many of a device's codes the code set of a device chosen for it holds.
  *
  * **Over what.** The test setups this repository holds as documents, built here for a Harmony 650 and a Harmony One,
@@ -28,7 +28,7 @@
  *   each said to be assumed, and the roles are still the document's.
  * * A screen a person chose otherwise, built and taken over, comes back whole and in order; a screen the remote's
  *   family did not read is said not to be compared, and one the remote has none of is left as the build gives it.
- * * A device with no device chosen is kept on the codes the remote stored, decision 51: its 120 codes 112 commands of
+ * * A device with no device chosen is kept on the codes the remote stored: its 120 codes 112 commands of
  *   its own, a code stored twice being one, its power and its nineteen inputs named from what the activities' starts
  *   send it, and a key sending one of its codes stating the command by the key's word. Where none of its codes could be
  *   kept it is left out with every use of it, and a code the device chosen lacks that could not be kept is said to be,
@@ -90,7 +90,7 @@
  *   takeover finds the record's entry the drawn name is a cut of and gives the activity the whole name and the type the
  *   record states, since the cut is the build's and never the document's. Before, the record was matched by the drawn
  *   name exactly, so such an activity came back under its cut name and with no type.
- * * **A device's state its chosen entry lacks or moves otherwise**, decision 55, on the Harmony One: our build of the
+ * * **A device's state its chosen entry lacks or moves otherwise**, on the Harmony One: our build of the
  *   test setup with the LG television's picture source moved only on a change, as Logitech's compiles of a Harmony One
  *   move it, taken over with its own entry chosen, states that state whole and nothing else; with an entry keeping no
  *   such state, the state is stated with its values by their numbers and the inputs that set it. Built and taken over
@@ -1617,7 +1617,7 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // activities' keys left doing nothing too, each stated where a build would give another, and the device with no
   // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four;
   // each colour key drawn as a plain word stated with no circle, and each symbol key drawn as a word stated with its
-  // word, where a build would draw the key's circle or symbol by default, decision 53; and each device's delays, 375
+  // word, where a build would draw the key's circle or symbol by default; and each device's delays, 375
   // bytes, stated where the compile waits otherwise than a build would and the check takes them, which leaves out the
   // power on delay and the delay between commands of the device with no power, which it keeps no place for; and the
   // Thomson television's input type and input its power on puts back, 72 bytes.
@@ -2079,7 +2079,7 @@ test('a catalogue command sends a code the remote stored only where it spells it
 
 });
 
-test('decision 53: a Harmony One compile\'s colour discs and symbols are read, stated where a build draws otherwise, and come back the same from a build of the document', needing(skipUnless('one_config'), slow()), () => {
+test('a Harmony One compile\'s colour discs and symbols are read, stated where a build draws otherwise, and come back the same from a build of the document', needing(skipUnless('one_config'), slow()), () => {
 
   const compiled = parse(payloadOf(require_('one_config')));
   const takeover = beginTakeover(compiled);

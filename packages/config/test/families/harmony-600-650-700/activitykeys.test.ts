@@ -1,5 +1,5 @@
 /**
- * The activity keys of a Harmony 600, 650 and 700, read and edited, section 314.
+ * The activity keys of a Harmony 600, 650 and 700, read and edited.
  *
  * The calibration is Logitech's own compiles: every key in them is either a select Logitech wrote for
  * an activity or the call Logitech wrote for an empty key, so an edit that moves an activity can be
@@ -37,7 +37,7 @@ import {
 import { appendActionLists, composeActivity, restamped } from '../../../src/build.ts';
 import '../../../src/support/resources.node.ts';
 
-/** The thirteen Logitech compiles section 314 measured, the same population as the inventory test's. */
+/** The thirteen Logitech compiles for the Harmony 600, 650 and 700, the same population as the inventory test's. */
 const COMPILES = ARCH14_FAMILY.full;
 /**
  * The ones the two edit tests walk: the family's pair on a step, one compile with three activities and one
@@ -71,7 +71,7 @@ function assertWhole(name: string, before: { accounted: number; total: number },
   assert.equal(roundTrip(after).equal, true, `${name}: the emitter reproduces the edited file`);
 }
 
-test('the reader finds what section 314 counted: a select on Watch TV and Watch a Movie, and Listen to Music empty on six',
+test('the reader finds what was counted: a select on Watch TV and Watch a Movie, and Listen to Music empty on six',
      skipUnless(...COMPILES), () => {
   const tally = new Map<string, number>();
   for (const name of COMPILES) {
@@ -192,7 +192,7 @@ test('only an activity\'s entry goes on a key, and only on a Harmony 600, 650 or
   assert.throws(() => setActivityKey(c, 'Watch TV', 5.5), /no entry/);
   assert.throws(() => setActivityKey(c, 'More Activities' as ActivityKey, roles.indexOf('activity')), EditError);
   assert.throws(() => setActivityKey(c, 'toString' as ActivityKey, roles.indexOf('activity')), /not an activity key/);
-  // The Harmony One's activity keys were not compared in section 314, so nothing here guesses at them.
+  // The Harmony One's activity keys are not compared with Logitech's, so nothing here guesses at them.
   const one = parse(require_('one_config'));
   assert.throws(() => activityKeys(one), /Harmony 600, 650 or 700 only/);
   assert.throws(() => setActivityKey(one, 'Watch TV', 1), /Harmony 600, 650 or 700 only/);
@@ -245,7 +245,7 @@ test('an activity saved again as Custom keeps its Listen to Music key in Logitec
 
 test('in every compile measured a key is empty only where the activities number two, fewer than the keys',
      skipUnless(...COMPILES, 'h650_start_config', 'h650_options_config'), () => {
-  // Section 340: the measurement behind the next attempt at an empty key. It states the pattern over
+  // The measurement behind the next attempt at an empty key. It states the pattern over
   // these fifteen compiles and not its cause.
   const seen = [...COMPILES, 'h650_start_config', 'h650_options_config'].map((name) => {
     const c = parseConfig(require_(name));
@@ -260,7 +260,7 @@ test('in every compile measured a key is empty only where the activities number 
 
 test('a key is emptied on a compile with all three taken by appending Logitech\'s list first, and the rest reads as before',
   skipUnless('h650_options_config', 'calibration_h600'), () => {
-    // Section 341: the configuration written to the bench Harmony 650, where the
+    // The configuration written to the bench Harmony 650, where the
     // key opened the "add an Activity" screen and Exit returned. Logitech compiles the list only while a
     // key is empty, so on this compile the same length edit refuses and an append has to come first.
     const base = parse(require_('h650_options_config'));

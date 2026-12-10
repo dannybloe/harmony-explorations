@@ -1,5 +1,5 @@
 /**
- * **An activity's own icon on a Harmony Touch, drawn into the activity's own picture**, decision 49: the build names a
+ * **An activity's own icon on a Harmony Touch, drawn into the activity's own picture**: the build names a
  * picture of ours in the activity list, `ImageKey` and `BaseImageUri`, and delivers the picture and its twin with our
  * background, `ourActivityPicture`.
  *

@@ -9,7 +9,7 @@
  *
  * The number to watch is the last column: a container whose alphabet has no seed reads nothing at
  * all rather than reading as nonsense, so a new typeface shows up as a zero and not as a wrong
- * word. `docs/findings.md` section 112.
+ * word.
  *
  * **No decoded string is printed here.** A config's strings are its owner's own equipment names,
  * and this repository is public. `--names` prints how many names matched, never which.
@@ -26,11 +26,11 @@ const cli = commandLine({
   flags: ['detail', 'names'],
 });
 
-// The byte accounting's stated population, plus the two arch 8 configs of 12 August 2026. They are
-// here and not there on purpose: their text is what section 124 read, and admitting them to the byte
-// accounting moves every corpus wide share in it, which `bin/corpus.ts` says is its own piece of work
-// with its own document sweep. **Stated rather than assembled twice**: the nineteen come from the one
-// list that defines them, so this cannot quietly drift away from `CONTAINERS`.
+// The byte accounting's stated population, plus the two contributed arch 8 configs. They are here and
+// not there on purpose: their text is read, and admitting them to the byte accounting moves every
+// corpus wide share in it, which `bin/corpus.ts` says is its own piece of work. **Stated rather than
+// assembled twice**: the nineteen come from the one list that defines them, so this cannot quietly
+// drift away from `CONTAINERS`.
 const SAMPLES = [...CONTAINERS, 'arch8_config_880', 'arch8_config_885'];
 
 const detail = cli.flag('detail');

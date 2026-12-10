@@ -1,5 +1,5 @@
 /**
- * The infrared carrier, `docs/findings.md` section 92.
+ * The infrared carrier.
  *
  * The claim under test is that the two `u24` fields the record loader reads below the class byte
  * are a carrier period and its on time, in nanoseconds. Everything here is a way for that to be
@@ -122,10 +122,9 @@ test('the corpus spans architectures, so the carrier is not one model', skipWith
  * into the frequencies consumer infrared actually uses.
  *
  * 40 kHz is the exact case, since 1e9 divides by 40000 without remainder. The other two are the
- * truncation, and getting that wrong is a real risk rather than a hypothetical: the first version
- * of this test asserted 27777 was 36 kHz to the hertz and it is 36001, because the generator
- * truncated 27777.78 rather than rounding it. A writer that rounds would emit 27778 and produce a
- * config that differs from Logitech's by one byte per device.
+ * truncation, and getting that wrong is a real risk rather than a hypothetical: 27777 is not 36 kHz to
+ * the hertz but 36001, because the generator truncates 27777.78 rather than rounding it. A writer that
+ * rounds would emit 27778 and produce a config that differs from Logitech's by one byte per device.
  *
  * **The arithmetic is asked of the builder and not worked out here**: `irPeriodFor`, in "a period is
  * built by truncating, which is what the corpus did" below, is handed each frequency of this table
@@ -187,13 +186,13 @@ test('read the other way round the fields are not a carrier', skipWithoutLab(), 
  * infrared code, built from nothing but timings: can this codec make the bytes of a code that has
  * never existed. Learning a code produces a carrier and a list of durations and nothing else, so if
  * those two are enough to reconstruct a record byte for byte, then a learn path does not need
- * Logitech's service to store what it captured. `docs/findings.md` sections 91 and 92.
+ * Logitech's service to store what it captured.
  */
 for (const name of WITH_INFRARED) {
   test(`${name} rebuilds every class 1 record from timings alone`, skipUnless(name), () => {
     const c = container(name);
     // The population, counted before the loop and without any of its three `continue`s, because the
-    // title says **every** class 1 record and the floors below used to be `records > 0`.
+    // title says **every** class 1 record and a floor of `records > 0` would not say it.
     const classOne = (irGroups(c) ?? [])
       .flatMap((group) => group.addresses)
       .filter((address) => irClass(c, address) === IR_CLASS_STREAM);
@@ -218,7 +217,7 @@ for (const name of WITH_INFRARED) {
         assert.deepEqual([...built.bytes], [...original], `header of the record at ${start}`);
         // And the address the group array actually holds, which the builder now states rather than
         // leaving a caller to add seven: filing `start` instead produces a config that passes both
-        // checksums with every code addressing the wrong place, section 117.
+        // checksums with every code addressing the wrong place.
         assert.equal(built.pointer, address, `the group array's own pointer for ${start}`);
         records += 1;
 
@@ -238,7 +237,7 @@ for (const name of WITH_INFRARED) {
         }
       }
     }
-    // Arch 9 is class 5 in every record, section 82, so it has nothing for this builder to make
+    // Arch 9 is class 5 in every record, so it has nothing for this builder to make
     // and saying so is worth more than skipping it: if a class 1 record ever turned up there, the
     // corpus would have changed under a claim this file rests on.
     if (c.architecture === 9) {
@@ -287,7 +286,7 @@ function recordOffset(c: Container, address: number): number | undefined {
 
 test('a pointer group takes one of four shapes, and slot 1 is the one that repeats',
   skipWithoutLab(), () => {
-    // Section 127. The firmware walks a record's three pointers and samples the keypad at the end of
+    // The firmware walks a record's three pointers and samples the keypad at the end of
     // every block: slot 0 is what a tap sends, slot 1 plays only while the key is held and then
     // repeats, slot 2 is a tail. So the shape census is what says how many codes can repeat at all,
     // and it has to be stable: a reader that lost a pointer would move these four numbers.
@@ -341,9 +340,9 @@ test('a held key repeats at the length of its second block, which is tens of mil
           const period = irRepeatPeriod(c, address);
           if (period === undefined) {
             // **Two reasons to answer nothing, and they are not the same.** A class 5 record keeps no
-            // duration stream at the record, section 82, so the reader refuses on the class byte; it
-            // used to walk the body as durations and hand a period to the bench, which showed it to
-            // the operator as a repeat rate. A class 1 record with no held pointer simply does not
+            // duration stream at the record, so the reader refuses on the class byte; walking the body
+            // as durations would hand a period to the bench, which would show it to the operator as a
+            // repeat rate. A class 1 record with no held pointer simply does not
             // repeat, and there the two readers agree.
             if (irClass(c, address) !== IR_CLASS_STREAM) {
               notClassOne += 1;
@@ -428,7 +427,7 @@ const IR_KNOWN: readonly string[] = [
 
 test('the closure locator finds exactly the records base slot 5 names, all 3925 of them',
   skipUnless(...IR_KNOWN), () => {
-    // Section 181, and the calibration for using it on arch 10 where the slot is gated. The strongest
+    // And the calibration for using it on arch 10 where the slot is gated. The strongest
     // closure in this codec, because a record states its own address: finding one is a twenty four bit
     // exact match rather than a plausibility test, so unlike the picture bank and the font search this
     // takes no threshold at all.
@@ -454,12 +453,12 @@ test('the closure locator finds exactly the records base slot 5 names, all 3925 
 
 test('a device holds its commands once each and single shot copies of some, which open with half a second of silence on the One and with none on the 650',
   skipUnless('harvest_one_two_devices', 'harvest_650_two_devices'), () => {
-    // Section 337. The same two devices compiled by Logitech for a Harmony One record and a Harmony 650
+    // The same two devices compiled by Logitech for a Harmony One record and a Harmony 650
     // record. Logitech's catalogue holds 63 commands for the LG and 118 for the Denon, and both
-    // remotes carry exactly that many two block records opening with section 309's 50 ms. The rest are
+    // remotes carry exactly that many two block records opening with the 50 ms. The rest are
     // one block records repeating the code of one of those, the power, digit and OK sends. On the One
     // they open with 500 ms, both devices' stated delay between devices; on the 650 with nothing, where
-    // the wait is section 287's delay step at the front of each send list. The 650's one further Denon
+    // the wait is the delay step at the front of each send list. The 650's one further Denon
     // record is not such a copy, and what it is was not established.
     const shape = (name: string) => {
       const c = parse(payloadOf(require_(name)));

@@ -1,39 +1,38 @@
 /**
  * Which of the infrared archive's commands the catalogue composer writes, and why the rest are refused:
  * the composer's own test over every command. The aim is that this refuses nothing, and while it
- * refuses some, adding any catalogue device is open, R10.
+ * refuses some, adding any catalogue device is open.
  *
- * **A command is judged per device, since section 348.** Until then composing a code was a property of
- * the code alone, `composableKeycode`, because a code composed only where the rhythm table held a whole
- * block for its family. A family whose definition states no repeat count now composes at the count the
+ * **A command is judged per device.** Composing a code is not a property of the code alone,
+ * `composableKeycode`, the rhythm table holding a whole block for its family: a family whose definition
+ * states no repeat count composes at the count the
  * **device** states, so one codeset can compose for one of its devices and not for another: a device
  * stating a count of 0, or one whose codeset holds a family stating a different count, is refused. So a
  * command counts as written when it composes for **every** device serving its codeset, and the ones that
  * compose for some only are counted apart. A codeset no device serves is judged by the table alone.
  *
- * **And since section 350 that holds for the table's own blocks too.** A table block of a family stating
+ * **And that holds for the table's own blocks too.** A table block of a family stating
  * no count carries the count its measured records repeat, `TABLE_PRESS_REPEATS`, so on a device stating
  * another count the command is built from the definition at the device's count, or refused where the
  * definition cannot build it or disagrees with the table about the frames a press sends. Those commands are
- * counted twice below: how many the table composes and are now built at a device's own count instead, and
- * how many it composes and are now refused for some device. The census also rereads every table count, by
+ * counted twice below: how many the table composes and are built at a device's own count instead, and
+ * how many it composes and are refused for some device. The census also rereads every table count, by
  * rebuilding each code's table block from the definition at 0 to 6 repetitions, and says so loudly where a
  * family's majority is not the number `TABLE_PRESS_REPEATS` holds.
  *
- * It prints the composer's verdict before section 348, the table alone, beside the verdict now, so the
- * one number section 348 moved is visible next to the ones it did not.
+ * It prints the verdict of the table alone beside the composer's, so the one number the device's count
+ * moves is visible next to the ones it does not.
  *
- * **Since section 361** it also prints the two classes that section names, as the table alone
- * refused them: a family spelt otherwise than its definition, which found no rhythm, and a code the family's
- * whole table block does not take; and how many of each now write.
+ * It also prints two classes the table alone refuses: a family spelt otherwise than its definition, which
+ * finds no rhythm, and a code the family's whole table block does not take; and how many of each write.
  *
- * **Since section 365** a command composes when its toggle bit flipped composes
+ * A command composes when its toggle bit flipped composes
  * too, since a toggling code's record carries both as two pointer groups, and a code naming a release group
  * is built from the definition with the release behind the record's third pointer. The census prints how
  * many written commands carry each.
  *
  * Usage: `make composecensus`; `--families` lists, family by family, the commands whose code the family's
- * name cannot read, section 359, and how many of them now write. Needs the public infrared archive
+ * name cannot read, and how many of them now write. Needs the public infrared archive
  * checkout, no lab and no network. Not in `make all`: it reads every one of the archive's device and
  * codeset files, about half a minute.
  */
@@ -102,7 +101,7 @@ function rereadChanges(keycode: string, family: string): boolean {
   }
   return changes;
 }
-/** A written command's share of section 365's two figures, counted per command rather than per code. */
+/** A written command's share of the two figures, counted per command rather than per code. */
 function tallyWritten(keycode: string, byTheTable: boolean): void {
   if (releaseCodes.has(keycode)) releaseWritten += 1;
   if (toggleCodes.has(keycode)) toggleWritten += 1;
@@ -142,7 +141,7 @@ function derive(keycode: string, press: PressRepeats): Verdict {
   if (found === undefined) {
     const built = catalogueCommandBlocks(keycode, press, protocols);
     // As the composer judges it, `composeCatalogueDevice`: a toggling code composes when its flipped
-    // reading does too, since the record carries both, section 365.
+    // reading does too, since the record carries both.
     const toggled = catalogueToggledCode(keycode, press, protocols);
     found = built !== undefined && 'refusal' in built ? { refusal: built.refusal }
       : toggled !== undefined && 'refusal' in toggled ? { refusal: toggled.refusal }
@@ -156,7 +155,7 @@ function derive(keycode: string, press: PressRepeats): Verdict {
   return found;
 }
 function refused(one: Verdict): one is { refusal: string } { return typeof one !== 'string'; }
-/** Codes written with a release behind the third pointer, and with a second, toggled, group: section 365. */
+/** Codes written with a release behind the third pointer, and with a second, toggled, group: */
 const releaseCodes = new Set<string>();
 const toggleCodes = new Set<string>();
 let releaseWritten = 0;
@@ -165,7 +164,7 @@ let toggleWritten = 0;
 let releaseNamed = 0;
 let releaseNamedByTable = 0;
 
-/** The table's commands built at a device's own count instead, and refused for some device, section 350. */
+/** The table's commands built at a device's own count instead, and refused for some device. */
 let tableRebuilt = 0;
 let tableRefused = 0;
 /** Per family stating no count, how many distinct codes' table blocks rebuild at each count, or at none. */
@@ -190,17 +189,17 @@ function readTable(keycode: string, family: string): void {
 }
 
 /**
- * The commands whose code the family's name cannot read, section 359: the
+ * The commands whose code the family's name cannot read: the
  * composer reads them at the widths the definition states now, so how many compose and why the rest do not.
  */
 let unnamed = 0;
 let unnamedWritten = 0;
 const unnamedFamilies = new Map<string, { commands: number; written: number }>();
 const unnamedWhy = new Map<string, number>();
-/** Commands the table composes whose block the definition's reading changes, section 359. */
+/** Commands the table composes whose block the definition's reading changes. */
 let tableReread = 0;
 /**
- * Section 361: the commands the table alone refused as having no rhythm, every one
+ * The commands the table alone refused as having no rhythm, every one
  * a family spelt otherwise than its definition, and those it refused because the family's whole block does
  * not take the code; per class, the commands, the spellings, and how many now write.
  */
@@ -240,7 +239,7 @@ for (const bucket of readdirSync(join(root, 'codesets'))) {
         before += 1; tally.before += 1; anyBefore = true;
         if (rereadChanges(keycode, family)) tableReread += 1;
         readTable(keycode, family);
-        // The table's block is one device's count, section 350: judged per device like the rest.
+        // The table's block is one device's count: judged per device like the rest.
         const verdicts = presses.map((press) => derive(keycode, press));
         if (verdicts.includes('derived')) tableRebuilt += 1;
         verdicts.forEach((one, k) => { if (one === 'derived') derivedAt.add(distinct[k] ?? -1); });
@@ -261,7 +260,7 @@ for (const bucket of readdirSync(join(root, 'codesets'))) {
         ? [derive(keycode, { refusal: 'no device serves the codeset' })]
         : presses.map((press) => derive(keycode, press));
       // Why the table alone refused it: no reading of the code, no rhythm, a whole block that does not
-      // take this code, or no whole block at all, which is the class section 348 is about.
+      // take this code, or no whole block at all, which is the class the device's count is about.
       const read = statedCode(keycode);
       const entry = read === undefined ? undefined : statedProtocol(read.family);
       const kind = read === undefined ? 'reader' : entry === undefined ? 'rhythm'
@@ -335,7 +334,7 @@ for (const [family, counts] of [...tableCounts].sort((a, b) => a[0].localeCompar
     : String(held) !== majority ? `  ** TABLE_PRESS_REPEATS holds ${held} **` : '';
   console.log(`  ${family}: ${[...counts].sort().map(([key, n]) => `${n} at ${key}`).join(', ')}${flag}`);
 }
-// Section 359: the codes the family's name cannot read, read at the widths the definition states.
+// The codes the family's name cannot read, read at the widths the definition states.
 const unnamedWhole = [...unnamedFamilies.values()].filter((one) => one.written === one.commands).length;
 const unnamedSome = [...unnamedFamilies.values()].filter((one) => one.written > 0).length;
 console.log(`\ncodes the family's name cannot read, section 359: ${unnamed} commands in ${unnamedFamilies.size} families, `
@@ -349,7 +348,7 @@ if (cli.flag('families')) {
   }
 }
 console.log(`and of the commands the table composes, ${tableReread} get another block read at the definition's widths`);
-// Section 361: the two classes it names, as the table alone refused them.
+// The two classes it names, as the table alone refused them.
 for (const [kind, what] of [['rhythm', 'a family spelt otherwise than its definition, which the table alone found no rhythm for'],
   ['block', "a code the family's whole table block does not take"]] as const) {
   const row = leftover.get(kind) ?? { commands: 0, written: 0, families: new Set<string>() };
@@ -357,7 +356,7 @@ for (const [kind, what] of [['rhythm', 'a family spelt otherwise than its defini
 }
 console.log('\nwhy a command is still refused, by its first refusing device:');
 for (const [why, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(7)}  ${why}`);
-// The families the table refused only for want of a whole block: the share a device's own count could settle, section 348.
+// The families the table refused only for want of a whole block: the share a device's own count could settle.
 const countOnly = refusing('before').filter((one) => [...(refusedBefore.get(one) ?? [])].every((k) => k === 'no whole block'));
 const countOnlyStill = countOnly.filter((one) => perFamily.get(one)!.after < perFamily.get(one)!.commands);
 const countOnlyCommands = (list: string[], key: 'before' | 'after') => list.reduce((n, one) =>
@@ -377,7 +376,7 @@ for (const family of countOnlyStill) {
 for (const [why, { commands: n, families: f }] of [...stillWhy].sort((a, b) => b[1].commands - a[1].commands)) {
   console.log(`  ${String(n).padStart(7)} commands in ${String(f).padStart(3)} families  ${why}`);
 }
-// Section 365: the record's second pointer group and its third pointer, as the composer now writes them.
+// The record's second pointer group and its third pointer, as the composer now writes them.
 console.log(`\nwritten with a second pointer group, the code with its toggle bit flipped, section 365: ${toggleWritten} commands`);
 console.log(`written with a release behind the record's third pointer: ${releaseWritten} commands; `
   + `${releaseNamed} written commands name a release group, ${releaseNamedByTable} of them ones the table alone composed without it`);

@@ -1,14 +1,13 @@
 /**
  * Base slot 16, the number sender, on the two configs that populate it, both of them made for it.
  *
- * **This section was read entirely out of firmware and exercised by nothing for a year.** Section 39
- * decoded the consumer on three images, established the record layout from the bytes it reads in
- * sequence, and had to say plainly that all twenty one containers in the corpus carry a count of zero.
- * So the layout rested on the code alone, and the reader in `tables.ts` had never had a record to read.
+ * **This section's layout was read out of firmware.** The consumer, decoded on three images, gives
+ * the record layout from the bytes it reads in sequence, and the configurations found carry a count
+ * of zero, so these made samples are what give the reader in `tables.ts` a record to read.
  *
  * The sample was **made** rather than found: three favourite channels on a Harmony One, authored in
  * Logitech's own software and compiled by their service, with the numbers chosen in advance and the
- * predictions committed to `docs/predictions/number-sender.md` before the file was fetched. Section 154.
+ * predictions committed to `docs/predictions/number-sender.md` before the file was fetched.
  *
  * `calibration_one` is the control and it is the same account and the same remote **without** the
  * channels, so every claim here has a companion that must come back empty.
@@ -42,13 +41,13 @@ test('the count is 1 and not 3, so a record is a method for sending a number',
     // **The prediction that carried the section.** A record holds digit tables, a base and a minimum
     // digit count, and the value reaches it in the accumulator, so one television is one record
     // however many channels point at it. Three records would have meant a record is a channel and
-    // section 39's central claim was wrong.
+    // the central claim wrong.
     const table = numberSenders(parse(require_(SAMPLE)));
     assert.notEqual(table, undefined, 'the slot is populated');
     assert.equal(table?.records.length, 1);
   });
 
-test('the record is 23 bytes of the layout section 39 derived, field by field',
+test('the record is 23 bytes of the layout the firmware reads, field by field',
   skipUnless(SAMPLE), () => {
     const record = numberSenders(parse(require_(SAMPLE)))?.records[0];
     assert.notEqual(record, undefined);
@@ -105,12 +104,12 @@ test('the digit at index k sends the command Logitech named k, ten of ten',
     for (const one of replies) {
       const hex = one.KeyCode?.match(/\(0x([0-9A-Fa-f]+)\)/)?.[1];
       // On the number and never the spelling: they pad to whole nibbles and we do not, so their
-      // `0x010` is our `10`. Section 133 records the same trap.
+      // `0x010` is our `10`.
       if (hex !== undefined && one.Name !== undefined) catalogue.set(BigInt(`0x${hex}`).toString(16), one.Name);
     }
     assert.equal(replies.length, 194, 'the account command list, exact');
 
-    /** `0x7D`'s operand is `{ u8 group; u8 index }`, section 33. */
+    /** `0x7D`'s operand is `{ u8 group; u8 index }`. */
     const named = (operand: number): string | undefined => {
       const record_ = irGroups(c)?.[operand >> 8]?.addresses[operand & 0xff];
       if (record_ === undefined || irClass(c, record_) !== IR_CLASS_STREAM) return undefined;
@@ -137,7 +136,7 @@ test('the digit at index k sends the command Logitech named k, ten of ten',
       digits.push(code === undefined ? undefined : named(code));
     }
     assert.deepEqual(digits, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
-    // And the terminator, which section 39 predicted would be an Enter or a Select and is one.
+    // And the terminator, which the firmware reading predicts is an Enter or a Select, and is one.
     const epilogueCode = codeOf(record?.epilogue.operand as number);
     assert.equal(epilogueCode === undefined ? undefined : named(epilogueCode), 'Select');
   });
@@ -145,7 +144,7 @@ test('the digit at index k sends the command Logitech named k, ten of ten',
 test('the three channels are three action lists, not three records',
   skipUnless(SAMPLE), () => {
     // The other half of the first claim. Each list loads a constant and hands it to record 0 of base
-    // slot 16, `0x1F` with the operand's high byte `0xF3`, section 39.
+    // slot 16, `0x1F` with the operand's high byte `0xF3`.
     const c = parse(require_(SAMPLE));
     const found: number[] = [];
     for (const list of c.actionLists() ?? []) {
@@ -189,7 +188,7 @@ test('eleven containers declare a method for sending a number, 30 declare none, 
     for (const name of Object.keys(IMAGES)) {
       // Same population as `parseable_containers`, so it honours the same exclusion: a fixture whose
       // container is already counted under another name would move all three columns below by one and
-      // say nothing. Section 215. The golden vector list deliberately answers this differently,
+      // say nothing. The golden vector list deliberately answers this differently,
       // because a comparison is not distorted by a duplicate and a total is.
       if (PARSEABLE_EXCLUDED.includes(name)) continue;
       const data = load(name);
@@ -206,62 +205,34 @@ test('eleven containers declare a method for sending a number, 30 declare none, 
     }
     // The sum first, because it is what makes the three below a partition rather than three
     // independent numbers: a lab missing a sample moves this one and fails here.
-    // 38 since the second compiled sample of 24 August 2026, and it lands in `populated` for the same
-    // reason the first did: both were compiled from the account that carries favourite channels, so the
-    // section comes along whichever appliances are on the record that day. 41 and seven since the
-    // phase 7 pair, section 174, populated for the same reason again: the favourites live on the
-    // account, so every compile of it carries the section, whatever else the compile was for.
-    // 42 since the Harmony 895, section 178. **Three of the arch 10 reads moved from `unread` to
-    // `declaredEmpty` on 26 August 2026**, section 184, which is the switch-on paying out in the
-    // dullest possible way: base slot 16 is aligned now, so those containers answer the question
-    // instead of refusing it, and the answer is that they declare no way of sending a number. A
-    // Harmony 890 has no favourite channels, which is what a config from 2025 for a remote whose
-    // service compiled it would be expected to say.
-    // 43 since the Harmony 350, section 194, and it lands in `unread` for the honest reason: arch 16
-    // has no slot mapping at all, so `numberSenders` refuses rather than answering. That is the same
-    // rail arch 10 sat behind until section 184, and a container that parses is not a container whose
-    // slots are placed.
-    // 44 since `one_spare_20260830`, 30 August 2026, **and it lands in `populated`**, which a first
-    // restamp of this line guessed wrong and the test caught: it was put in `declaredEmpty` on the
-    // strength of the three earlier states of that same unit, all of which declare none. It carries
-    // a number sender. That fits what is known about the account behind it, since favourite channels
-    // live on the account and every compile of one that has them brings the section along, and it
-    // makes this the first container **read off a remote** to populate base slot 16, where the three
-    // that did it before were files the service compiled and handed over.
-    // 45 since the **programmed** Harmony 350, section 262, and the arch 16 pair moved two columns
-    // at once: base slot 16 is on that architecture's map now, so its factory container leaves
-    // `unread` for `declaredEmpty` and the programmed one lands in `populated`. That makes it the
-    // second container read off a remote to populate this section and the first whose channels
-    // somebody chose in advance.
-    // 46 since the one device differential, section 263, and it lands in `populated`: the five
-    // favourites are on the set top box, which stayed.
-    // 47 since the Harmony 300, section 264, and it lands in `declaredEmpty`: its previous owner
-    // set no favourite channels, and the slot is a count of zero rather than absent.
+    // Every configuration compiled from the account that carries favourite channels is populated,
+    // whichever appliances are on the record that day, and so is the read of the spare Harmony One
+    // behind that account. The arch 10 reads with a good trailer checksum declare none: base slot 16
+    // is aligned on arch 10 and a Harmony 890 has no favourite channels. The Harmony 350's factory
+    // container declares none and the programmed one and its one device differential are populated,
+    // with five favourites on the set top box; the Harmony 300 as it came declares none, a count of
+    // zero rather than absent.
     assert.equal(populated + declaredEmpty + unread, 48, 'every container the lab can parse');
-    // 11 since the programmed Harmony 300, section 265, which is the one that carries a record for
-    // favourite channels for its set top box, which Danny entered on that remote. An earlier reading
-    // had them travelling from the Harmony 350, which was invented, section 265.
+    // The programmed Harmony 300 carries a record for the favourite channels entered on it for its set
+    // top box.
     assert.equal(populated, 11);
     assert.equal(declaredEmpty, 30);
     // What is left in `unread` is five arch 10 reads plus the two containers found inside arch 8
     // firmware images, which report architecture 0. **The line between the three that answer and the
     // five that do not is exactly the trailer checksum**, which is worth stating because nothing made
     // it so: the three whose checksum recomputes read this section and the five damaged reads of one
-    // Harmony 890 do not, section 122. Three of those five cannot even state their architecture.
+    // Harmony 890 do not. Three of those five cannot even state their architecture.
     // Counted separately from `declaredEmpty` because "the reader declined" and "the config says
     // none" are different answers, and a total would hide the first inside the second.
-    // Eight since the Harmony 350, section 194: five arch 10 reads, the two containers found inside
-    // arch 8 firmware images, and now an arch 16 container whose slots are not mapped.
-    // **Back to seven since section 262**, the same way arch 10 came off this list in section 184:
-    // base slot 16 is on arch 16's map, so both its containers answer the question instead of
-    // refusing it, and the second one arriving does not offset the first one leaving.
+    // Base slot 16 is on arch 16's map, so the Harmony 300 and 350 containers answer the question
+    // instead of refusing it.
     assert.equal(unread, 7);
   });
 
 test('the accounting claims the record and its tables, and 113 is the closure',
   skipUnless(SAMPLE), () => {
-    // **An independent numeric closure.** The byte accounting knew nothing about base slot 16 until
-    // this commit and reported exactly one gap of 113 bytes on this container. Section 39's layout
+    // **An independent numeric closure.** Without base slot 16's claims the byte accounting reports
+    // exactly one gap of 113 bytes on this container. The layout
     // says 23 for the record and 30 for each of three digit tables, which is 113. Two routines with
     // nothing in common agreeing on a number to the byte is the shape the verification standard asks
     // for, and it is why the claim below is stated as its parts rather than as a total.
@@ -354,7 +325,7 @@ test('the two zero padded channels spell themselves out of one pair of digit cod
     const senders = handoverLists(lists);
 
     // The reference lives in base slot 13, not in a key binding: a favourite is a state variable
-    // value whose transition runs the list. Section 154. Two records hold them, a mode page's set
+    // value whose transition runs the list. Two records hold them, a mode page's set
     // and the copy nothing reads, so the assertion is over the record rather than over the corpus.
     const wrappers = new Set<number>();
     lists.forEach((list, index) => {
@@ -408,7 +379,7 @@ test('the control has no digit spelling at all, because none of its channels car
 
 test('the KPN box\'s favourites appear in TV kijken alone, and the LG\'s only once an activity has the LG change channels',
   skipUnless('h650_favourites_config', 'h650_favourites_base'), async () => {
-    // Section 344. Four favourites on the KPN box and four on the LG, saved per device in MyHarmony on the
+    // Four favourites on the KPN box and four on the LG, saved per device in MyHarmony on the
     // Harmony 650's test record. Logitech's compile put only the KPN box's in, on TV kijken's favourites
     // page, opened by "Favorite Channels" among its commands, since the KPN box changes channels there and
     // no activity has the LG do so.

@@ -1,6 +1,6 @@
 /**
- * The test setup composed onto the empty Harmony One, findings section 435: the seven devices and five activities of `composesetup.test.ts`, onto `buildEmptyOneConfiguration` (section
- * 434) rather than a Logitech compile, so the donor holds no byte of Logitech's and nothing is lettered or redrawn.
+ * The test setup composed onto the empty Harmony One: the seven devices and five activities of `composesetup.test.ts`, onto
+ * `buildEmptyOneConfiguration` rather than a Logitech compile, so the donor holds no byte of Logitech's and nothing is lettered or redrawn.
  *
  * **What is held on the composition**: its steps, with no lettering step and no step turning Logitech's pictures into
  * ours; its length and every check; that it carries nothing of its donor, the census of `carried.ts` pinned at no
@@ -84,7 +84,7 @@ const written = (): Uint8Array => {
   return writtenOnce;
 };
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 /** Every Harmony One compile of Logitech's in the lab: the sixteen and the three of other skins. */
 const NINETEEN = ONE_FAMILY.full;
@@ -99,7 +99,7 @@ const compile = (name: string): Container => {
 /** The sixteen less the one holding no device page, harvest_one_families_1, measured rather than named. */
 const withDevicePages = (among: readonly string[] = SIXTEEN): string[] => among.filter((name) => describeOneDevicePages(compile(name), takeApart(compile(name))).spec.devices.length > 0);
 
-/** A list switching `channels` off and writing `variable` 0, section 400's form of an off list. */
+/** A list switching `channels` off and writing `variable` 0, the form of an off list. */
 const offList = (channels: readonly number[], variable: number) => [
   ...channels.map((channel) => ({ opcode: 0x3f, operand: 0xc000 | (channel << 4) })), { opcode: 0x80 + variable, operand: 0 },
 ];
@@ -143,7 +143,7 @@ test('the One test setup composed onto the empty One is not lettered and draws n
   assertQueueFits(c);
   // Every list call, mode entered and hit page named resolves, and every hit page is named: Logitech's nineteen
   // compiles hold no hit page named by nothing, and neither does this, since the device lists drop the one their
-  // growth from no row left, section 435.
+  // growth from no row left.
   const lists = c.actionLists()!.length;
   const records = modeRecords(c)!;
   const pages = touchPages(c)!.records.length;
@@ -151,16 +151,16 @@ test('the One test setup composed onto the empty One is not lettered and draws n
   assert.equal(listCallSites(c).filter((one) => one.list >= lists).length, 0);
   assert.equal(records.flatMap((one) => one.pages).filter((page) => page.lead! >= pages).length, 0);
   assert.equal(namedHitPages(c).size, pages);
-  // The unread copy of the Devices record, which the empty One holds by role, section 432, took each activity's case as
+  // The unread copy of the Devices record, which the empty One holds by role, took each activity's case as
   // the record that is looked up did: the idle case and five more in both.
   const roles = oneValueMapRoles(c);
   const cases = (role: 'devices' | 'devices unread'): number[] => valueMaps(c)![roles.records.get(role)!]!.entries.map(([key]) => key);
   assert.equal(cases('devices unread').length, 6);
   assert.deepEqual(cases('devices unread'), cases('devices'));
-  // 75300 bytes fewer than the same setup composed onto Logitech's compile of two devices, 1034665, section 435.
-  // 959365 since decision 53, where it was 905173: 54192 bytes more, the same as onto Logitech's compile, since a
-  // colour key keeps its word on its circle, so the look's font table holds five sets more, the pad font in the dark
-  // ink and four copies blended against the four circles, and the sixteen words the circles used to cut are drawn.
+  // 75300 bytes fewer than the same setup composed onto Logitech's compile of two devices, 1034665.
+  // A colour key keeps its word on its circle, so the look's font table holds five sets more, the pad font in the
+  // dark ink and four copies blended against the four circles, and the sixteen words are drawn, the same as onto
+  // Logitech's compile.
   assert.equal(c.blob.length, 959365);
 });
 
@@ -168,7 +168,7 @@ test('a donor is ours where its font table is the stated one, the empty One unbl
      NEEDS_DONOR, () => {
   assert.equal(oneDonorFaces(empty().container, ONE_CHOICES)?.length, 18);
   assert.equal(oneDonorFaces(compile('harvest_one_two_devices'), ONE_CHOICES), undefined);
-  // The control: the empty One as section 434 builds it by default, blended, holds the stated sets and more.
+  // The control: the empty One as built by default, blended, holds the stated sets and more.
   assert.throws(() => oneDonorFaces(buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT }).container, ONE_CHOICES),
     /a donor of ours holds 29 font sets where the stated table holds 18, so it is blended/);
 });
@@ -203,7 +203,7 @@ test('of the bytes nothing on the path wrote, the composed file shares with Logi
   // of record r to device d as Logitech's compiler does, a send and the device it goes to, so a list for a device's
   // first records matches theirs wherever the device's index and the record's number agree. Device 0 is an LG
   // television in both, another model, and device 1 the Plasma here and the Denon there. The census leaves out what
-  // a builder or the catalogue wrote, which shares far more with the compile, the wiring whole, section 418.
+  // a builder or the catalogue wrote, which shares far more with the compile, the wiring whole.
   assert.deepEqual(carried(c, compile('harvest_one_two_devices'), written()), { 'slot-10-list': 910 });
   // Held a second way, on the lists themselves: the composed file's sends to device 0 or 1 that a list of Logitech's
   // compile holds byte for byte, each of Logitech's taken once, are 130, seven bytes each.
@@ -259,7 +259,7 @@ test('the composed setup\'s power off help asks about its seven devices in the o
 });
 
 /**
- * A power off question's lists on `c` as every English compile holding a device numbers them, section 435: the first
+ * A power off question's lists on `c` as every English compile holding a device numbers them: the first
  * two its enter handler runs the wiring's `keyLights.4.1.1` and `keyLights.5.1.1`, the list after `07 FFFB` the
  * wiring's `lights`, and the two its leave handler runs each the only list switching channel 5, or 7, off.
  */
@@ -389,7 +389,7 @@ test('on the sixteen, a device list\'s rows are drawn in the fixed screens\' wid
 // ---------------------------------------------------------------------------------------------------------
 // What the corrections and the differences rest on, held on Logitech's compiles.
 
-test('section 435: on all nineteen compiles a device list lays its chrome first, then per page its program, its switch\'s arms and its page record, then its mode entry, and so does the empty One',
+test('on all nineteen compiles a device list lays its chrome first, then per page its program, its switch\'s arms and its page record, then its mode entry, and so does the empty One',
      skipUnless(...NINETEEN), () => {
   const order = (c: Container): number => {
     const records = modeRecords(c)!;
@@ -415,12 +415,12 @@ test('section 435: on all nineteen compiles a device list lays its chrome first,
   assert.equal(order(empty().container), 2);
 });
 
-test('section 435: no compile of the nineteen holds a hit page no screen page names',
+test('no compile of the nineteen holds a hit page no screen page names',
      skipUnless(...NINETEEN), () => {
   for (const name of NINETEEN) assert.equal(namedHitPages(compile(name)).size, touchPages(compile(name))!.records.length, name);
 });
 
-test('section 435: of the sixteen, only the compile whose power off help asks about no device holds its show timer',
+test('of the sixteen, only the compile whose power off help asks about no device holds its show timer',
      skipUnless(...SIXTEEN), () => {
   const holding = SIXTEEN.filter((name) => describeOneWiring(takeApart(compile(name))).timers.includes('show3'));
   assert.deepEqual(holding, ['harvest_one_families_1']);

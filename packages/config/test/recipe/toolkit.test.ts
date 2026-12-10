@@ -1,6 +1,7 @@
 /**
- * The contracts of decision 38, as far as the codec holds them: the document toolkit, `recipe` on the main entry,
- * and the device search, each function there to be called and refusing by name while nothing is behind it.
+ * The FHSDK's contracts, which come first and which FreeHarmony is built against, as far as the codec holds them: the
+ * document toolkit, `recipe` on the main entry, and the device search, each function there to be called and refusing by
+ * name while nothing is behind it.
  *
  * **What is claimed.** That every function of the toolkit and of the search exists on the entry an application
  * imports, and that calling one that is not built throws `NotBuiltError` naming the function as an application
@@ -120,7 +121,7 @@ const least = (): Record<string, unknown> => ({
 });
 
 test('a recipe carries an id per device and activity and its format\'s version, and reads as before without them', () => {
-  // Version 2 adds the fields of one shape for every model, decision 43, and reads a document of version 1 as before.
+  // Version 2 adds the fields of one shape for every model, and reads a document of version 1 as before.
   assert.equal(RECIPE_VERSION, 2);
   const plain = readRecipe(least());
   assert.deepEqual([plain.version, plain.devices[0]!.id, plain.activities[0]!.id], [undefined, undefined, undefined]);
@@ -219,7 +220,7 @@ function refused(call: () => unknown): [string, unknown] | undefined {
 
 test('a fresh document is empty, states its model and the version, and reads as a recipe; a model nothing builds for is not built, and a name no model has is refused', () => {
   const fresh = recipe.create(ONE);
-  // A document is made with an id of its own, decision 52, another for each document made: the control is a second.
+  // A document is made with an id of its own, another for each document made: the control is a second.
   assert.match(fresh.id ?? '', /^[0-9a-f]{32}$/);
   assert.notEqual(recipe.create(ONE).id, fresh.id);
   assert.deepEqual(fresh, { version: RECIPE_VERSION, id: fresh.id, model: { name: 'Harmony One', skin: 54 }, devices: [], activities: [] });
@@ -277,7 +278,7 @@ test('a device is added last with its definition and its protocols, under the ne
   const first = recipe.addDevice(fresh, { name: 'Television', device: carried('Made/TV') });
   assert.equal(JSON.stringify(fresh), before);
   assert.deepEqual(first.effects, []);
-  // The definition kept with the source it was fetched from, decision 11.
+  // The definition kept with the source it was fetched from.
   assert.deepEqual(first.document.devices, [{
     id: 'd1',
     name: 'Television',
@@ -408,7 +409,7 @@ test('an activity is refused with a device the document does not hold or names t
     ['invalid', { kind: 'device', device: 'd2' }]);
   assert.deepEqual(refused(() => recipe.addActivity(document, { name: 'Watch TV', type: 'WatchTV', devices: [] })), ['invalid', { kind: 'document' }]);
   // A Harmony 350 holds one activity that takes part: the first is taken and a second using a device refused, while a
-  // second with no device is taken, since it takes no part, decision 44.
+  // second with no device is taken, since it takes no part.
   const tv = recipe.addDevice(recipe.create({ name: 'Harmony 350' }), { name: 'Television', device: carried('Made/TV') }).document;
   const first = recipe.addActivity(tv, { name: 'Watch TV', type: 'WatchTV', devices: [{ device: 'd1', roles: [] }] }).document;
   assert.equal(first.activities.length, 1);
@@ -604,7 +605,7 @@ test('every setup file of ours opens and checks: no error but the Harmony 300 an
   const setups = new URL('../../../remote/setups/', import.meta.url);
   const counts: Record<string, [number, number]> = {};
   // The Harmony Touch's test setup there is the earlier form with the Touch's own block, kept as the input of the bench
-  // runs built from it, decision 43; it is refused, naming the converter, and its document of version 2 is the reference.
+  // runs built from it; it is refused, naming the converter, and its document of version 2 is the reference.
   const earlier = 'touch-test.json';
   assert.throws(() => recipe.open(JSON.parse(readFileSync(new URL(earlier, setups), 'utf8'))), /the earlier form .*describeTouchDocument/);
   for (const file of readdirSync(setups).filter((one) => one.endsWith('.json') && one !== earlier).sort()) {
@@ -997,7 +998,7 @@ test('what uses a device is every place that names it, and removing it settles e
     { kind: 'screen-item', owner: { activity: 'a1' }, item: 3 },
     { kind: 'key', owner: { activity: 'a1' }, key: 'VolumeUp' },
     { kind: 'favourite', device: 'd1', favourite: 0 },
-    // Last, the activity that used it, marked as needing attention, decision 44: what its keys do now cannot be known
+    // Last, the activity that used it, marked as needing attention: what its keys do now cannot be known
     // here, since no device carries a definition and no archive is given, so the mark names no key and says why.
     { kind: 'attention', activity: 'a1' },
   ]);
@@ -1136,7 +1137,7 @@ test('uses lists a power order among the places that name a device, as the remov
   // The television's part and the role it alone has there, the picture, come before its place in the power order.
   const part = { kind: 'activity-device', activity: 'a1', device: 'd1' };
   const role = { kind: 'role', activity: 'a1', role: 'Display' };
-  // And last the activity's attention mark, decision 44, naming no key: the made up definitions' codes cannot be read.
+  // And last the activity's attention mark, naming no key: the made up definitions' codes cannot be read.
   const attention = { kind: 'attention', activity: 'a1' };
   assert.deepEqual(recipe.uses(document, { device: 'd1' }), [part, role, order, attention]);
   const change = recipe.remove(document, { device: 'd1' });
@@ -1163,7 +1164,7 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
     if (activity !== undefined) document = recipe.setActivity(document, 'a1', { name: activity }).document;
     return recipe.check(document).filter((one) => one.code === 'name-not-drawable').map((one) => [one.place, one.message]);
   };
-  // A name too wide for its place is cut short with `..` by the build and reported, decision 54, so the check lists
+  // A name too wide for its place is cut short with `..` by the build and reported, so the check lists
   // none: on the Harmony One a device's name wider than its device list row and an activity's "Starting" line wider
   // than the start up screen; on the Harmony 650 a device's name wider than a corner of 59 pixels and an activity's
   // wider than its activity menu row of 122.

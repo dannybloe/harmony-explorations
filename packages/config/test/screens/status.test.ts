@@ -1,6 +1,6 @@
 /**
  * The firmware's own status screens, which is what a Harmony says when it is not showing a
- * configuration. `docs/findings.md` section 244.
+ * configuration.
  *
  * The question came off the bench: after a write the spare Harmony One showed a message about going
  * to the website, which had been written up as the remote calling itself unprogrammed. It says no
@@ -127,8 +127,8 @@ test('the USB screen is one of these too, in capitals the firmware does not use'
 
 test('a status screen is text and nothing else, which is what the icon distinguishes', skipWithoutLab(), () => {
   for (const sample of SAMPLES) require_(sample);
-  // Danny described two screens on the spare that afternoon: the one it shows now with the cable in,
-  // "USB Connected" with an icon, and the one it showed after a write, "USB CONNECTED" with no
+  // Two screens were seen on the spare: the one it shows with the cable in, "USB Connected" with an
+  // icon, and the one it shows after a write, "USB CONNECTED" with no
   // image. Neither description is worth anything unless the two screens differ measurably, and they
   // do: no status screen in any of these containers draws a bitmap or a picture, so an icon on the
   // screen means the application is drawing its own and not one of these.
@@ -144,7 +144,7 @@ test('a status screen is text and nothing else, which is what the icon distingui
 });
 
 /**
- * The status codes the firmware raises, section 249, and the screen each one has to reach.
+ * The status codes the firmware raises, and the screen each one has to reach.
  *
  * These five numbers were read out of four firmware images by finding the routine that displays a
  * status screen and looking at what its callers pass it. They are the same numbers on every

@@ -2,7 +2,7 @@
  * **A Harmony Touch's documents taken over**: the six documents a Touch was given, read as a takeover through the same
  * `beginTakeover` and `finishTakeover` a compiled configuration goes through, become a document of version 2 that the
  * check passes and the Touch's build takes, and the documents built from it do on the remote what the documents taken
- * over did, scored by behaviour as decision 51 asks, `touch-behaviour.ts`.
+ * over did, scored by behaviour, `touch-behaviour.ts`.
  *
  * **The documents here are ours**: the test setup's reference, `references/touch-test.json`, built with a made up
  * account, John Doe's, so nothing here needs the lab or the archive. Logitech's documents and the bench unit's own are
@@ -12,14 +12,14 @@
  *
  * 1. **The begin** lists the seven devices and five activities the documents hold, each device named by the maker and
  *    model the documents state, which is what an application offers a person first when asking for the device,
- *    decision 50, and every device open to be chosen.
+ *    and every device open to be chosen.
  * 2. **With no device chosen**, every device kept on the codes the documents hold: what is left is the favourites and the
  *    pictures alone, the document passes the check, and its build does what the documents did on every one of 788 steps
  *    and 34 gestures. **The control**: the same document with the key one device's map states taken out scores that
  *    key's tap and hold as differences, so the score sees a change of one key.
  * 3. **With every device chosen**, each as the reference carries its definition, the same score, and the LG TV's channel
  *    tuning, which the documents state over the catalogue's, stated on the document's device.
- * 4. **A device's state stated in the document**, decision 55: the LG TV's `Screen` moved only where its value changes,
+ * 4. **A device's state stated in the document**: the LG TV's `Screen` moved only where its value changes,
  *    where the reference's definition moves it on every write. The build writes the state into the LG's record as the
  *    document states it, each value's entry of set type 2; taken over with the reference's definition chosen, the
  *    document states that state whole and nothing is left for it; built and taken over again, the same. **The

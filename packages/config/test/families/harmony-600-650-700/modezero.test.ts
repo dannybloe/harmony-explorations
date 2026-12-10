@@ -1,6 +1,6 @@
 /**
- * Mode 0's key list generated from its rule, against every Harmony 600, 650 and 700 sample section 311
- * named, plus the two Harmony 650 compiles of section 306. Section 311 and section 315.
+ * Mode 0's key list generated from its rule, against every Harmony 600, 650 and 700 sample, plus the two
+ * Harmony 650 power hold compiles.
  *
  * Byte equality with the bytes after the end marker is the whole claim: the population, the one
  * instruction that is not a swallow, the 700's leading entry and the order all have to be right for it
@@ -14,7 +14,7 @@ import { parse } from '../../../src/index.ts';
 import { keyListBucket, keyListCapacity, keyListHash, keyListOrder } from '../../../src/internal.ts';
 import { modeZeroEntries, modeZeroKeyList } from '../../../src/families/harmony-600-650-700/modezero.ts';
 
-/** Section 311's four plus the two Harmony 650 compiles no remote held, section 306. */
+/** The four plus the two Harmony 650 compiles no remote held. */
 const SIX_FIFTY = ['h600_config', 'calibration_h600', 'h650_config_region', 'h650_panasonic_config',
   'h650_power_hold_compile', 'h650_power_hold_compile_2'] as const;
 

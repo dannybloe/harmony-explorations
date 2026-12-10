@@ -33,10 +33,9 @@ function compare(
   if (protocol === undefined) return undefined;
   const read = readPronto(pronto);
   if (read === undefined) return undefined;
-  // **Through the library's own composition and not a copy of it**, section 232. This function used to
-  // do the seven steps itself and fell two readings behind: it built a shape of two fields where there
-  // are three, so every cell table family threw here while `make prontocheck` compared them happily,
-  // and the same copy had drifted silently once before.
+  // **Through the library's own composition and not a copy of it**: a copy of the seven steps here falls
+  // behind the library's readings in silence, and then a family throws here while `make prontocheck`
+  // compares it happily.
   const built = waveformOfArchiveCommand(protocol, keycode, { storedForm: false });
   if ('refusal' in built) return undefined;
   return {
@@ -85,10 +84,7 @@ test('our waveforms reproduce Logitech\'s own renderings over a slice of the cat
       }
     }
     // Exact, per the house rule, and the slice has to be big enough to be a check: a few thousand
-    // commands over dozens of families, both sections, with nothing outstanding in it. The counts rose
-    // from 10532 over 46 families when this stopped building the waveform itself and called the
-    // library's own composition, section 232, since its own copy was two readings behind, and again to
-    // 11472 over 58 when section 233 read the last of the refusals.
+    // commands over dozens of families, both sections, with nothing outstanding in it: 11472 over 58.
     assert.equal(compared, 11472);
     assert.equal(agreed, 11472);
     assert.equal(heldCompared, 6768);

@@ -1,7 +1,7 @@
 /**
  * The Harmony One test setup composed two ways and compared by what a person meets,
- * findings section 436: onto Logitech's compile of two devices, `harvest_one_two_devices` (`composesetup.test.ts`,
- * section 433), and onto our own empty One (`composeempty.test.ts`, section 435). Every text drawn on every screen,
+ * Onto Logitech's compile of two devices, `harvest_one_two_devices` (`composesetup.test.ts`),
+ * and onto our own empty One (`composeempty.test.ts`). Every text drawn on every screen,
  * what every key and every touch does on every screen, in every activity and in device mode down to the infrared
  * code sent, and every action list either file can run, through `oneView`.
  *
@@ -45,13 +45,13 @@ const BUILT_AT = '2026-10-15T12:00:00';
 const NEEDS = { skip: skipUnless('harvest_one_two_devices').skip || skipWithoutIrArchiveSample().skip };
 
 let onLogitechOnce: ComposedSetup | undefined;
-/** The setup composed onto Logitech's compile of two devices, section 433's path. */
+/** The setup composed onto Logitech's compile of two devices, the path. */
 const onLogitech = (): ComposedSetup => {
   onLogitechOnce ??= composeSetup(recipe(), { donor: require_('harvest_one_two_devices'), archive: archiveAt(IR_ARCHIVE_SAMPLE!), builtAt: BUILT_AT });
   return onLogitechOnce;
 };
 let onEmptyOnce: ComposedSetup | undefined;
-/** The setup composed onto our empty One, unblended as a donor of ours is, section 435's path. */
+/** The setup composed onto our empty One, unblended as a donor of ours is, the path. */
 const onEmpty = (): ComposedSetup => {
   onEmptyOnce ??= composeSetup(recipe(), {
     donor: buildEmptyOneConfiguration({ skin: 54, builtAt: BUILT_AT, blend: false }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!), builtAt: BUILT_AT,
@@ -62,7 +62,7 @@ const onEmpty = (): ComposedSetup => {
 /**
  * What the view is told of a composition: each device by the setup's name for it, the two donor devices by
  * `<manufacturer>_<model>` in the donor's name tree as `composeSetupParts` finds them, and each record by the
- * catalogue command whose code it is, through `composeDonorDeviceInfrared`'s mapping by code (section 433), every
+ * catalogue command whose code it is, through `composeDonorDeviceInfrared`'s mapping by code, every
  * record of all seven devices being the catalogue's on both paths.
  */
 function namesOf(c: Container): OneViewOptions {
@@ -237,7 +237,7 @@ test('the donor\'s device pages offer the codes ours offer, on as many pages, bu
     const both = [...x].filter((one) => y.has(one));
     assert.equal(both.length, shared, device);
     // What one offers and the other does not is the power pads alone: Logitech's send the plain code, ours the power
-    // step, section 331's choice.
+    // step, the choice.
     assert.ok([...x].filter((one) => !y.has(one)).every((one) => /^Power(On|Off)/.test(one) && !one.includes('as a power step')), device);
     assert.ok([...y].filter((one) => !x.has(one)).every((one) => one.includes('as a power step')), device);
   }
@@ -254,12 +254,12 @@ test('the donor LG\'s online power, the assistant\'s starting value and the two 
   assert.equal([...a().values()].filter((value) => /71\.[0-9a-f]+ LG_TV_OnlinePower_2/.test(value)).length, 0);
   assert.equal(b().has('variable LG_TV_OnlinePower_2'), false);
   // The start up assistant's variable starts at 0 both ways: on Logitech's compile with the assistant taken out, and on
-  // our empty One, which took 3 until section 436 found the composed path had started it at 0 since section 421.
+  // our empty One.
   const assistant = 'variable variable@(screen "USBConnected" key 7.1.1.0)';
   assert.equal(a().get(assistant), 'starts 0, at most 3');
   assert.equal(b().get(assistant), 'starts 0, at most 3');
   // A timer each holds that nothing starts: Logitech's compile a redraw timer of four seconds, ours the power off help's
-  // three second show timer, section 435.
+  // three second show timer.
   const unstarted = (view: OneView): string[] => [...view].filter(([key]) => key.startsWith('timer unreached')).map(([, value]) => value.slice(0, 15));
   assert.deepEqual(unstarted(a()), ['kind 1, 4 s: {r']);
   assert.deepEqual(unstarted(b()), ['kind 1, 3 s: {7']);

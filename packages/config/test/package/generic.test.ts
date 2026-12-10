@@ -1,5 +1,5 @@
 /**
- * Code outside `src/families/` is generic, plan 007 and the `code-for-a-family` skill: it names no remote. This
+ * Code outside `src/families/` is generic, the `code-for-a-family` skill: it names no remote. This
  * holds that executably for the shapes a pattern can find, and lists every module that still breaks it as the
  * debt, `DEBT` below, which is empty: every such module has moved its remote specific part into a family.
  *
@@ -44,9 +44,8 @@ const FAMILY_FOLDERS: readonly string[] = readdirSync(join(SOURCE, 'families'), 
 const ENTRIES: ReadonlySet<string> = new Set(['index.ts', 'build.ts', 'internal.ts', 'node.ts']);
 
 /**
- * The Harmony One family's own names, read off its modules' exports. Until plan 013 the family was
- * `touch` and a prefix pattern caught its names; `one` as a prefix also catches `oneMark` and `oneBlockCopy`,
- * which are ordinary words, so the names are listed from the family itself, those that carry its name.
+ * The Harmony One family's own names, read off its modules' exports. `one` as a prefix also catches `oneMark` and
+ * `oneBlockCopy`, which are ordinary words, so the names are listed from the family itself, those that carry its name.
  */
 const ONE_FAMILY_NAMES: readonly string[] = readdirSync(join(SOURCE, 'families/harmony-one'))
   .flatMap((file) => [...readFileSync(join(SOURCE, 'families/harmony-one', file), 'utf8')
@@ -165,7 +164,7 @@ function census(): Record<string, Record<string, number>> {
 
 /**
  * A module's text with the bodies of its per architecture tables left out, `PerArchitecture` in `slots.ts`: a key
- * scan inside one is a reader's table holding a remote's fact, plan 007's sanctioned form, where a scan anywhere
+ * scan inside one is a reader's table holding a remote's fact, the sanctioned form, where a scan anywhere
  * else is code knowing one keypad. Only the scans are counted this way; a table indexed with a literal
  * architecture is still the architecture pattern's. The four slot family's corner layout, `CORNER_LAYOUTS`, was the
  * first such table holding scans.

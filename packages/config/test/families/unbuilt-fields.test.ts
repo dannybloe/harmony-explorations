@@ -32,9 +32,9 @@
  * `Family.buildsTiming`.
  * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a command of the definition taken away, a
  * person's inputs and a device key pressed twice, stops both. A person's states are read by the Touch's build, which
- * writes them into the device's record, decision 55.
+ * writes them into the device's record.
  *
- * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
+ * **Two fields every build reads**, an activity switched off and its attention mark: the one build and every
  * route leave a switched off activity out before any family builds, and a mark changes no build, so neither stops a
  * build of either kind, and the check lists neither.
  *
@@ -170,8 +170,8 @@ const ACTIVITY_ICON_PART = 'the activity Watch TV\'s icon';
 const SETTINGS: Parameters<typeof document>[1] = { top: { settings: { Brightness: 20 } } };
 
 /**
- * A device's power type, its inputs and its states, R14 and R15, each part read by the build of a model whose family
- * composes it, the states with the inputs, decision 55.
+ * A device's power type, its inputs and its states, each part read by the build of a model whose family
+ * composes it, the states with the inputs.
  */
 const STATED_DRIVING: Parameters<typeof document>[1] = {
   device: {
@@ -313,7 +313,7 @@ const DEFINITION_WITH_A_SOURCE = {
 } as const;
 
 /**
- * The two fields every build reads, decision 44, each with the words that say where it is: the
+ * The two fields every build reads, each with the words that say where it is: the
  * builds take a switched off activity out before any family sees the document, and a mark changes nothing built.
  */
 const EVERY_BUILD_READS: readonly (readonly [string, Parameters<typeof document>[1], string])[] = [
@@ -499,7 +499,7 @@ test('a device\'s power type, its inputs and its states are read by the build of
     assert.deepEqual(listed, [], model.name);
   }
   // The control: the Harmony 350's family composes none, so its build is stopped on the first, the power type, and its
-  // check lists all three. The Touch's build writes a stated state into the device's record, decision 55, and takes
+  // check lists all three. The Touch's build writes a stated state into the device's record, and takes
   // its power and inputs from the catalogue, so it is stopped on the power type and its check lists the two.
   const readByTouch = new Set<string>([STATED_DRIVING_PARTS[2]]);
   for (const [model, reads] of [[H350, new Set<string>()], [TOUCH, readByTouch]] as const) {
@@ -829,7 +829,7 @@ test('the toolkit\'s check lists each field the build of the document\'s model d
 /**
  * **Every route to a build, each given one stated field**: each refuses first, before it looks at anything else it is
  * given, so the other arguments here are stand ins that would fail every other check. Two fields: a hold delay between
- * devices, R16, which no build reads, so every route refuses it; and a device always on, R14, which the Touch's build
+ * devices, which no build reads, so every route refuses it; and a device always on, which the Touch's build
  * reads, so the compiled routes refuse it and the Touch's go past. The control for each is the same call on the document
  * without the field, which fails on those stand ins, and so not as not built: what refused was the guard.
  */

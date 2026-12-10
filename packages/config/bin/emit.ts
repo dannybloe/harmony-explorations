@@ -6,7 +6,7 @@
  *   node packages/config/bin/emit.ts --detail        plus framed bytes per owner
  *
  * The other half of `coverage.ts`. That one asks what a reader can attribute; this asks whether
- * the reading is enough to reproduce the bytes, which is milestone M2's third part.
+ * the reading is enough to reproduce the bytes.
  *
  * Three numbers rather than one, and the split is the point. **framed** bytes are computed from
  * typed fields. **carried** bytes came out of a reader as an opaque run, which is honest for a

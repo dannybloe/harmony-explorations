@@ -1,5 +1,5 @@
 /**
- * The Harmony 650's font table in our own letters, decisions 19 and 20.
+ * The Harmony 650's font table in our own letters.
  *
  * Three claims. Our letters are whole: nine faces, each holding every printable ASCII character on its
  * cell, coloured by two rules, and read back by an alphabet in which only `I` and `l` ever share a shape.
@@ -102,10 +102,10 @@ test('our alphabet tells every character apart by form but I from l in the weigh
   }
   assert.equal(own.size, 1634);
   assert.deepEqual([...own.values()].filter((one) => one.size > 1).map((one) => [...one].sort().join('')), Array(6).fill('Il'));
-  // The alphabet holds all seven weights of every face, 10.8.5, so a configuration in any is read. Across
+  // The alphabet holds all seven weights of every face, so a configuration in any is read. Across
   // weights more shapes are shared: `D` and `O`, `5` and `S`, and `!` with `I` and `l`, in the lightest and
   // heaviest cuts of the small faces; a code is still settled across the sets that draw it.
-  // The Harmony One's five faces add 4150 forms and no new kind of pair, section 396.
+  // The Harmony One's five faces add 4150 forms and no new kind of pair.
   const forms = Object.values(oxaniumAlphabet().forms ?? {});
   assert.equal(forms.length, 29248);
   // Among printable ASCII, each form narrowed to the characters of it that are ASCII.
@@ -192,12 +192,12 @@ test('a Harmony 700 compile is refused, since its fonts were not measured', skip
 });
 
 /**
- * Logitech's Harmony One compiles, one of each distinct container, section 395's nineteen: the faces were
- * measured on nine of them and hold on all nineteen, section 396 as corrected per review.
+ * Logitech's Harmony One compiles, one of each distinct container, the nineteen: the faces were
+ * measured on nine of them and hold on all nineteen.
  */
 const ONE_COMPILES = ONE_FAMILY.full;
 
-test('section 396: every font set of the nineteen Harmony One compiles is one of the One\'s five faces, on that face\'s rows, and every glyph names its character',
+test('every font set of the nineteen Harmony One compiles is one of the One\'s five faces, on that face\'s rows, and every glyph names its character',
      skipUnless(...ONE_COMPILES), () => {
   const faces: Record<string, number> = {};
   // Per face, the rows Logitech's capitals start and end on, J and Q aside, whose tails go elsewhere.
@@ -230,7 +230,7 @@ test('section 396: every font set of the nineteen Harmony One compiles is one of
   }
 });
 
-test('section 396: the nineteen Harmony One compiles lettered in ours read the same, each set read back as its face, a friend\'s Dutch one with its accented letters among them',
+test('the nineteen Harmony One compiles lettered in ours read the same, each set read back as its face, a friend\'s Dutch one with its accented letters among them',
      slow(skipUnless(...ONE_COMPILES)), () => {
   let same = 0;
   for (const name of ONE_COMPILES) {
@@ -252,7 +252,7 @@ test('section 396: the nineteen Harmony One compiles lettered in ours read the s
   assert.equal(same, 19);
 });
 
-test('section 396: Logitech\'s Harmony One compile of the Denon and the LG lettered in ours, each set in its own colours, reads the same',
+test('Logitech\'s Harmony One compile of the Denon and the LG lettered in ours, each set in its own colours, reads the same',
      skipUnless('harvest_one_two_devices'), () => {
   const logitech = containerOf('harvest_one_two_devices');
   const made = withOxaniumFonts(takeApart(logitech), 'own');

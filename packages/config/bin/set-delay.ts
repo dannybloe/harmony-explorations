@@ -19,8 +19,8 @@
  * result goes near a remote: which device, what the value was, which runs of the file moved.
  *
  * Two runs is the expected answer for a one byte edit and not a surprise: the delay itself, and the
- * trailer checksum a byte and a half of a megabyte away; a delay with a second copy adds that byte's run. `docs/findings.md` section 187 is why that
- * costs two erase blocks.
+ * trailer checksum a byte and a half of a megabyte away; a delay with a second copy adds that byte's run. Two
+ * runs that far apart cost two erase blocks.
  *
  * It deliberately does not stamp the build timestamp. `saveEdits` is what does that, and a
  * timestamp is right for a save and wrong for an exercise whose whole point is that the output

@@ -1,7 +1,7 @@
 /**
  * **The number a record's code states, read back through the rhythm table's own encoders**, `recordNumber`,
  * `recordKey`, `codeReadings`, `biphaseNumber` and `keycodeKeys` in `src/infrared/stated.ts`: what a takeover holds a
- * chosen catalogue device against, requirement R83.
+ * chosen catalogue device against.
  *
  * **Why a reader of lengths is not enough.** `irFrame` reads a code whose bit is the length of a flash or a pause. A
  * biphase family's bit is where the flash sits in its cell, so a reader of lengths reads its codes as no number, and a
@@ -71,7 +71,7 @@
  *
  * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
  * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
- * and holds an infrared table, each container once by the SHA-256 of its payload. On 27 November 2026 that was 169
+ * and holds an infrared table, each container once by the SHA-256 of its payload. At the last count that was 169
  * containers and 70000 records, of which 69939 read: 67005 as one number, 1492 as fields, 1072 as two frames and 370
  * as both readings of the two 13 bit families. The 1072 read as 795 keys, counted once per container, whose first
  * frames are 77 numbers; read by the first frame alone they were 1072 more codes as one number. Every one of the 1618

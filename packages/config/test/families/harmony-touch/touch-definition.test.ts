@@ -2,12 +2,10 @@
  * A family's definition in the Harmony Touch's shape, written from a row of our own rhythm table, and a key
  * code written into it, `src/families/harmony-touch/definition.ts`.
  *
- * **What is being claimed.** A Touch works a command's durations out from the family's definition each time
- * it sends, `reference/architectures/harmony-touch/devices-and-infrared.md`, and the definitions a sync
- * measured are Logitech's catalogue definitions word for word. Decision 15's note of 3 November 2026 has us
- * write the definition ourselves, from our table, rather than pass theirs through. So the claim is that a
- * definition we write sends what Logitech's sends, and the closure is the one the brief asked for, reading
- * both ends:
+ * **What is being claimed.** A Touch works a command's durations out from the family's definition each time it sends,
+ * `reference/architectures/harmony-touch/devices-and-infrared.md`, and the definitions a sync measured are Logitech's catalogue definitions word for word. We write
+ * the definition ourselves, from our table, rather than pass theirs through. So the claim is that a definition we write sends what Logitech's sends, and the closure
+ * is the one the brief asked for, reading both ends:
  *
  * * **against Logitech's own definition**, for every written row the archive names: both definitions
  *   rendered by the same renderer, `waveformOfArchiveCommand`, over every code the archive's codesets state
@@ -359,7 +357,7 @@ test('every frame the table states is spelled as the row\'s own frame, with a tr
   assert.deepStrictEqual([...new Set(differ)], []);
   assert.strictEqual(codes, 5424);
   assert.strictEqual(agree, 5413);
-  // `Ferguson 9 Bit Toggle` and `iMonFixed2` state a cell with no intervals, section 233, and a value naming
+  // `Ferguson 9 Bit Toggle` and `iMonFixed2` state a cell with no intervals, and a value naming
   // it cannot be sent; both renderers decline those eleven codes alike.
   assert.strictEqual(bothDecline, 11);
 });

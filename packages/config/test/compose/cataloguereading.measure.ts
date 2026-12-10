@@ -160,8 +160,8 @@ test('a code only the definition reads is built from the definition, never the t
     assert.deepEqual([...short].sort(), [['Pace 16 Bit Quad', 35], ['Samsung 16 and 20 Bit', 41], ['iMonFixed2', 2]]);
     // So the composer never sends the table's block for such a code: the definition's at the count, or a
     // refusal for a press that sends nothing, `iMonFixed2` at the 0 it states, whose device's count of 0 is
-    // refused before this is asked anyway. 1833 of the definition's were refused for naming a release group
-    // until section 365, which puts the release behind the record's third pointer.
+    // refused before this is asked anyway. 1833 of the definition's name a release group, which goes
+    // behind the record's third pointer.
     assert.deepEqual([...outcomes].sort(), [
       ['the code sends nothing on a press', 4],
       ['the definition\'s', 2972],

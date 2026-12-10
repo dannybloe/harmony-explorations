@@ -1,7 +1,7 @@
 /**
  * The Harmony One's touch panel: which hit map page belongs to a screen, and where its rectangles are.
  *
- * `docs/findings.md` section 125. The tests that carry weight here are the controls: the index into the
+ * The tests that carry weight here are the controls: the index into the
  * hit map is a byte that would look plausible whatever it pointed at, and the transform from panel
  * coordinates to pixels is two numbers that would place a label somewhere whatever they were. So each
  * is asserted together with what happens when it is perturbed.
@@ -37,7 +37,7 @@ const SCAN = 0x3f;
 
 /**
  * How many pages a wrong lead byte breaks, per sample and per offset. Measured, and exact rather
- * than the floor of 20 that used to stand in the loop: the numbers are what says the lead byte fits
+ * than a floor of 20: the numbers are what says the lead byte fits
  * **uniquely** rather than merely fitting, and the two are the same claim at different strengths.
  */
 const SHIFT_FAILURES: Record<string, Record<number, number>> = {
@@ -154,7 +154,7 @@ test('the three rows of blocks are where the screen actually draws them', skipUn
 
 test('a point maps to the first rectangle that contains it, as the firmware does',
   skipUnless('one_config'), () => {
-    // Section 45 read the loop: it returns on the first match rather than the smallest or the last. So
+    // The firmware's loop returns on the first match rather than the smallest or the last. So
     // the order of a page's rectangles is data, and this test is the one that would fail if a reader
     // ever sorted them.
     const c = parse(load('one_config') as Uint8Array);
@@ -177,10 +177,10 @@ test('a point maps to the first rectangle that contains it, as the firmware does
 
 test('the activity names a One resolves do not depend on the x half of the transform',
   skipUnless('one_config'), () => {
-    // The honest half of section 125. The y transform is measured; the x transform rests on one reading,
-    // that the display spans the gap between the two edge strips, and containment barely constrains it.
-    // This is why that does not matter for the names: every activity sits on a full width row, so
-    // ignoring x entirely resolves the same labels.
+    // The honest half of the touch transform. The y transform is measured; the x transform rests on one
+    // reading, that the display spans the gap between the two edge strips, and containment barely
+    // constrains it. This is why that does not matter for the names: every activity sits on a full width
+    // row, so ignoring x entirely resolves the same labels.
     const c = parse(load('one_config') as Uint8Array);
     const drawn = screenStrings(c);
     const pages = modePages(c);
@@ -205,12 +205,12 @@ test('the activity names a One resolves do not depend on the x half of the trans
 
 /**
  * Every binding that sends infrared on a Harmony One, split into screen and key, and what runs before
- * the send. Section 337. The firmware half, that the click is a busy loop the send waits for, is
+ * the send. The firmware half, that the click is a busy loop the send waits for, is
  * `tests/firmware/test_touch_send.py`.
  *
  * The population is every press binding in a device's own map, on a screen page and in a base slot 9
  * set, whose list reaches a `0x7D` through `0x7F` calls. A screen binding is one whose scan is a hit
- * map code, section 45.
+ * map code.
  */
 const TOUCH_SCANS = new Set([43, 44, 46, 47, 48, 49, 50, 51, 52, 53]);
 const CLICK = 0x75;
@@ -269,7 +269,7 @@ test('in Logitech\'s compiles for a Harmony One every screen command clicks befo
       assert.deepEqual([...found.key], [['nothing', key]], `${name} keys`);
     }
     // The control: the spare Harmony One with the LG television this project composed and wrote,
-    // section 242, whose six screen sends were written without the click and still sent. So the walk
+    // whose six screen sends were written without the click and still sent. So the walk
     // can see a screen send without it, and the click is Logitech's convention, not a requirement.
     const ours = beforeTheSend(parse(payloadOf(load('one_spare_plus_lg_region') as Uint8Array)));
     assert.deepEqual([...ours.touch].sort(), [['75:fca', 340], ['nothing', 6]]);
@@ -278,7 +278,7 @@ test('in Logitech\'s compiles for a Harmony One every screen command clicks befo
 
 test('on a Harmony One a screen command far more often sends a one block copy that waits its device\'s delay between devices first',
   skipUnless('one_config', 'one_config_unprogrammed', 'one_spare_after_sync', 'calibration_one', 'harvest_one_two_devices'), () => {
-    // Section 337. Per press binding that sends, the silence before the first pulse of the record its
+    // Per press binding that sends, the silence before the first pulse of the record its
     // first send names, in milliseconds: 50 for an ordinary two block record, 500 or 1000 for a copy.
     const EXPECTED: Record<string, Record<string, number>> = {
       one_config: { 'key 1000': 6, 'key 50': 354, 'key 500': 17, 'screen 1000': 42, 'screen 50': 93, 'screen 500': 106 },

@@ -1,5 +1,5 @@
 /**
- * Several catalogue devices composed into one configuration, section 331.
+ * Several catalogue devices composed into one configuration.
  *
  * **What is claimed**: composing several devices in one run is composing them one at a time, byte for
  * byte, in the order given; and the result is what Logitech's compiler wrote when the same devices were
@@ -8,23 +8,23 @@
  * variables and their ranges, its two delays, what its power variable sends both ways, and the name
  * tree's order. What Logitech writes and the composer does not is counted per device and named.
  *
- * **The known answers** are the power hold compiles of sections 306 and 307: devices put on a test
+ * **The known answers** are the power hold compiles: devices put on a test
  * account's Harmony 650 and 700 records by us and compiled by Logitech's service, beside a compile of
  * the same account before they were added. Six pairs: the Harmony 650's `h650_panasonic_config` and each
  * of `h650_power_hold_compile` and `_2`, two devices added each, and the Harmony 700's
- * `h700_28_config_region` and each of `h700_power_hold_compile` to `_4`, three each. The 650's second
- * compile joined at section 348: one of its two devices, the Panasonic TX-28A1U, composed nothing until
- * its family's codes were built at the device's own repeat count. What these compare is placement,
+ * `h700_28_config_region` and each of `h700_power_hold_compile` to `_4`, three each. In the 650's second
+ * compile one of its two devices, the Panasonic TX-28A1U, composes only because its family's codes are
+ * built at the device's own repeat count. What these compare is placement,
  * variables and the power actions; the Dell 2300MP's ordinary command records are not among them. The
  * rhythm table builds them at one repetition where Logitech wrote three, and the composer builds them at
- * the device's three since section 350, which `pressrepeats.test.ts` compares record for record.
+ * the device's three, which `pressrepeats.test.ts` compares record for record.
  *
  * **The base cannot draw the devices' own names**: a configuration carries only the glyphs its texts
  * use, so neither base spells `Panasonic TX-29AK40F`, and the composer draws a device list label on one
  * line of 59 pixels at most, where Logitech fits these names on two lines in a smaller size. So the
  * devices are composed under short labels the base can spell, and compared by position and by what they
  * send rather than by name; the device modes, which do depend on the names, are compared in
- * `devicemode.test.ts`, composed into the compiles themselves as section 325 does.
+ * `devicemode.test.ts`, composed into the compiles themselves.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,7 +86,7 @@ const CALL = 0x7f;
 const SEND = 0x7d;
 const QUANTITY = 0x7c;
 const MAP_VALUE = 0x72;
-/** The order a corner page fills its four buttons, section 285. */
+/** The order a corner page fills its four buttons. */
 const FILL = [8, 2, 9, 34] as const;
 
 const open = (name: string): Container => {
@@ -265,7 +265,7 @@ function delaysOf(c: Container, identifier: number): Map<string, number> {
 }
 
 /**
- * What one power transition sends, read the way section 320's test reads it: per send its once block's
+ * What one power transition sends, read the way the test reads it: per send its once block's
  * words, the `0x7C` amount after it and the inter device delay its prelude maps; the calls in order, `S`
  * a send, `D` the power on delay, `T` anything else; and the power on delay's value.
  */
@@ -314,7 +314,7 @@ function treeInOrder(c: Container): boolean {
 
 /**
  * The reset calls the devices composed with inputs here carry after their power on delay, each one found
- * in the same place in Logitech's compile of the same devices. Measured, section 332.
+ * in the same place in Logitech's compile of the same devices. Measured.
  */
 const RESETS_COMPARED = 11;
 
@@ -351,13 +351,13 @@ test('devices composed several at a time are where Logitech\'s compile of the sa
       const theirAdded = deviceIds(theirs).filter((one) => !baseIds.has(one)).sort((a, b) => a - b);
       assert.equal(theirAdded.length, pair.devices.length, `${pair.compile}: one identifier per added device`);
       // Logitech's are consecutive within the compile, where across compiles its counter leaves gaps,
-      // section 319: so one past the one before is their rule for the second device on, and only the
+      // so one past the one before is their rule for the second device on, and only the
       // first carries a gap nothing here could know.
       assert.deepEqual(theirAdded, theirAdded.map((_, k) => theirAdded[0]! + k), `${pair.compile}: consecutive`);
       // And directly: each added device's own identifier, read through the delays' defaults page, in
       // the order the devices are composed, which is their rows' order. Pairing `theirAdded` by index
-      // below rests on this. The reader links a page to a device on all 16; on 14 until section 368 named
-      // the `J` the JVC's and the CS-29FJ20S's pages draw, which were checked only by elimination until then.
+      // below rests on this. The reader links a page to a device on all 16, the JVC's and the CS-29FJ20S's
+      // by the `J` their pages draw.
       const theirIdOfGroup = deviceIdOfGroup(theirs);
       const theirIdOf = new Map(devices(theirs).map((one) =>
         [one.name, one.group === undefined ? undefined : theirIdOfGroup.get(one.group)]));
@@ -387,7 +387,7 @@ test('devices composed several at a time are where Logitech\'s compile of the sa
           'InterDeviceDelayFlagCounter', 'PowerOnDelayFixingTriggered', 'PowerOnDelayFlagCounter'], where);
         // What switching it on and off sends, and waits; Logitech's on transition then resets the input
         // states its catalogue names, a `T` each. The composer composes those resets only where it
-        // composes the inputs, section 332, and only for a state it composed a variable for, so ours
+        // composes the inputs, and only for a state it composed a variable for, so ours
         // carries exactly that many `T`s after the delay and theirs is cut back to the same count. A
         // device composed with inputs whose resets all compose, which is every one here, therefore
         // compares whole; one composed without inputs compares on what it sends and waits.
@@ -403,7 +403,7 @@ test('devices composed several at a time are where Logitech\'s compile of the sa
       });
 
       // The state table and the value maps grow by what the composer composes and Logitech's by six
-      // variables and two value maps more per device, the ones named above and section 287's second
+      // variables and two value maps more per device, the ones named above and the second
       // table on each delay variable, plus what the comparison above named.
       const n = pair.devices.length;
       const extra = named.filter((one) => one.startsWith(`${pair.compile} `)).length;
@@ -435,7 +435,7 @@ test('devices composed several at a time are where Logitech\'s compile of the sa
     const theirModes = new Map(deviceModeMaps(theirs).map((one) => [one.mode, theirNames.get(one.group)!]));
     assert.notDeepEqual(deviceLists(wrongC, wrongModes), deviceLists(theirs, theirModes));
     // **One difference**: the TX-P42GT30E's power on resets its `InputType`, so Logitech compiles that
-    // state although no input variable writes it; the composer composes neither the reset, section 332,
+    // state although no input variable writes it; the composer composes neither the reset,
     // nor the state, since it was not asked for inputs and the variable alone would be a state nothing sets.
     assert.deepEqual(named, ['h700_power_hold_compile Panasonic_TX-P42GT30E: ours Power 0..1 from 0, '
       + 'theirs InputType 0..8 from 0; Power 0..1 from 0']);
@@ -483,10 +483,9 @@ test('a whole composed device draws no corner label in a font its pages use for 
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * The seven devices of plan 006, as the archive names them and as the starting setup's compile names
- * them. `h650_start_config` is Logitech's compile of all seven on the bench 650,
- * synced by MyHarmony and read off the remote; `h650_panasonic_config` is a base whose fonts spell
- * every label a whole device needs.
+ * The seven devices of the bench Harmony 650's starting setup, as the archive names them and as the starting setup's
+ * compile names them. `h650_start_config` is Logitech's compile of all seven on the bench 650, synced by MyHarmony
+ * and read off the remote; `h650_panasonic_config` is a base whose fonts spell every label a whole device needs.
  */
 const TEST_SETUP: readonly { manufacturer: string; model: string; theirs: string }[] = [
   { manufacturer: 'LG', model: 'OLED65G26LA', theirs: 'LG_TV' },
@@ -544,7 +543,7 @@ test('the test setup\'s seven devices composed whole are infrared records Logite
         powerCommands += 1;
         if (mine[k]![1] !== '-') powerHeld += 1;
       });
-      // Logitech's records that are not ours are one block records, section 337: a copy of one of our
+      // Logitech's records that are not ours are one block records: a copy of one of our
       // once blocks without the silence it opens with, or a code no catalogue command is.
       const onceWithoutLead = new Set(mine.map((blocks) => {
         const words = blocks[0]!.split(',').map(Number);
@@ -572,7 +571,7 @@ test('the test setup\'s seven devices composed whole are infrared records Logite
     assert.equal(control, 0);
     assert.equal(copies, 83, 'records in Logitech\'s groups for the seven that are not ours');
     assert.equal(copiesOfOurs, 82, 'copies of one of our once blocks, its silence dropped');
-    // The one left is section 162's `Logitech 24 Bit` code 0: a 4000 and 4500 lead in, then marks of
+    // The one left is the `Logitech 24 Bit` code 0: a 4000 and 4500 lead in, then marks of
     // 400 alone, which our emitter reproduces byte for byte there. What sends it is not read here.
     assert.deepEqual(notCopies, ['LG_TV: 36768,4500,33168,1000']);
   });
@@ -589,7 +588,7 @@ const ONE_POWER = [
   ['harvest_one_families_3', 'Gemini_TestQuhd', 'Gemini', 'TestQuhd'],
   ['harvest_one_families_3', 'Sony_RDR-GXD500', 'Sony', 'RDR-GXD500'],
   ['harvest_one_families_3', 'Pioneer_VSX-90TXV', 'Pioneer', 'VSX-90TXV'],
-  // Dropped until the review of section 393, by a lab script that looked its manufacturer up with a space.
+  // Its manufacturer is looked up with an underscore, not a space.
   ['harvest_one_families_3', 'Rosen_Aviation_0602-2XX-8', 'Rosen_Aviation', '0602-2XX-8'],
 ] as const;
 
@@ -624,7 +623,7 @@ test('on the Harmony One, Logitech switches a device on with its power steps and
 
 test('on the Harmony One, every record Logitech\'s power transitions send opens with the catalogue\'s delay between devices, on 8 of 8 catalogue devices',
      needing(skipWithoutIrArchiveSample(), skipUnless(...new Set(ONE_POWER.map(([config]) => config)))), () => {
-  // Section 433, extending section 337, which found the harvest compile's power copies opening with 500 ms: every
+  // The harvest compile's power copies open with 500 ms; checked here on every
   // record either transition of the device's power variable sends, through its calls, read by the silence its once
   // block opens with, against the catalogue's `interDeviceDelay` and, as the control, its `interKeyDelay`. A power
   // step the catalogue composer makes opens with none, which a test in `composesetup.test.ts` asserts for the LG and
@@ -739,8 +738,8 @@ test('a Logitech compile\'s own device gets its inputs composed, each transition
   assert.equal(denon.input!.values.size, inputPlan(catalogueDriving(IR_ARCHIVE_SAMPLE!, 'Denon', 'AVR-X4800H')).input!.values.length);
   // Each transition that sends one command sends the device's own record with the catalogue's code for that
   // command, named here by the other reader of a donor's records, `composeDonorDeviceInfrared`'s mapping by code.
-  // Until section 436 it sent the record at the command's place among the inputs'
-  // commands, the Denon's CBL/SAT its Pure mode; 0 of the Denon's 19 input values sent the command meant.
+  // The record at the command's place among the inputs' commands would be another command: the Denon's
+  // CBL/SAT would send its Pure mode, and none of its 19 input values the command meant.
   const after = parse(denon.bytes);
   const lists = after.actionLists()!;
   const sentBy = (label: string, manufacturer: string, model: string, variable: number, plan: ReturnType<typeof inputPlan>['input']):
@@ -779,7 +778,7 @@ test('a Logitech compile\'s own device gets its inputs composed, each transition
 test('a device of more than six commands composed onto a Harmony One takes a page per six, every page read back with its own rows',
      needing(skipWithoutIrArchiveSample(), skipUnless('one_spare_myharmony')), () => {
   // The mode's entry states a pointer per page, `modeRecords`; with one pointer for several pages the mode
-  // did not read at all, which nothing ran until the test setup's Plasma on the Harmony One.
+  // does not read at all.
   const base = open('one_spare_myharmony');
   const pioneer = catalogueCommands(IR_ARCHIVE_SAMPLE!, catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Pioneer', 'VSX-90TXV').codeset!)
     .map((one) => one.name).filter((name) => /^[A-Za-z]+$/.test(name)).slice(0, 14);
@@ -792,7 +791,7 @@ test('a device of more than six commands composed onto a Harmony One takes a pag
   const records = modeRecords(composed)!;
   const record = records.at(-1)!;
   assert.equal(record.pages.length, 3, 'six, six and two');
-  // The rows, scans 48 to 53; each page also binds the two keys below the screen, section 401, and since section 420
+  // The rows, scans 48 to 53; each page also binds the two keys below the screen, and
   // a short page binds them at the two codes after its pads, 50 and 51 on a page of two, so a row is told from a key
   // by what it runs: a row's list calls its command, the right key's sets a value map and the left key is one. Taken
   // in code order, which is reading order, since the page list stores its entries in Logitech's bucket order.
@@ -800,8 +799,8 @@ test('a device of more than six commands composed onto a Harmony One takes a pag
   const rows = (page: { list: number }) => taggedList(composed, page.list)!.entries.filter((entry) => (entry.tag & 0x3f) >= 48
     && entry.opcode === 0x7f && listsOf[entry.operand]?.[1]?.opcode === 0x7f).sort((a, b) => a.tag - b.tag);
   assert.deepEqual(record.pages.map((page) => rows(page).length), [6, 6, 2]);
-  // Each row runs its own command's list, in order across the pages, through a list of the click and a call of it,
-  // section 404: the fourteen rows are the device's fourteen command lists in the order the commands were given.
+  // Each row runs its own command's list, in order across the pages, through a list of the click and a call of it:
+  // the fourteen rows are the device's fourteen command lists in the order the commands were given.
   const all = composed.actionLists()!;
   const lists = record.pages.flatMap((page) => rows(page).map((entry) => {
     const [click, call] = all[entry.operand]!;
@@ -820,7 +819,7 @@ test('a device of more than six commands composed onto a Harmony One takes a pag
 
 test('a catalogue device composed whole onto a Harmony One binds its keys in device mode as Logitech\'s compile of it does, by the code each key sends',
      needing(skipWithoutIrArchiveSample(), skipUnless(...new Set(ONE_POWER.map(([config]) => config)))), () => {
-  // `ONE_HARD_KEYS`, fitted to 33 device modes of seven compiles, section 397; here every device of the
+  // `ONE_HARD_KEYS`, fitted to 33 device modes of seven compiles; here every device of the
   // harvest is composed whole onto its own compile and each key's record compared with the one Logitech's key
   // sends, three blocks word for word, which names nothing and so cannot be fitted to a naming. The eight are
   // devices of the fit's own population, so this checks the composer against the compiles, not the table
@@ -871,10 +870,9 @@ test('a catalogue device composed whole onto a Harmony One binds its keys in dev
     Gemini_TestQuhd: '35/35', 'Sony_RDR-GXD500': '30/30', 'Pioneer_VSX-90TXV': '31/31', 'Rosen_Aviation_0602-2XX-8': '30/30',
   });
   assert.equal(shape, ONE_POWER.length, 'every composed record in the tag order of Logitech\'s');
-  // The control: the Harmony 650's table, which the One's composer used until section 397, binds the Denon's
-  // commands to the 650's scans, which on the One are other keys: of its 31 bindings none is the One's. This
-  // shows the old composer's output wrong; it is not the 650's table carried over by key name, which section 397
-  // compares in scratch only.
+  // The control: the Harmony 650's table binds the Denon's commands to the 650's scans, which on the One are
+  // other keys: of its 31 bindings none is the One's. So the 650's table is no layout for the One; carried
+  // over by key name it is another comparison, not made here.
   const denon = catalogueCommands(IR_ARCHIVE_SAMPLE!, catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Denon', 'AVR-X4800H').codeset!).map((one) => one.name);
   const asOne = deviceModeLayout(denon, ONE_HARD_KEYS).keys;
   const as650 = deviceModeLayout(denon, HARD_KEYS).keys;

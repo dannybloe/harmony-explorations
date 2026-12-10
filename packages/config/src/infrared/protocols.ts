@@ -6,28 +6,26 @@
  *
  * **Why this file has to exist.** Logitech's device database gives a protocol name and a number and never
  * the rhythm: the raw field was null on all 419 commands ever fetched. So a device taken from their
- * catalogue cannot be written to a remote without knowing what "Sony 12 Bit" sounds like. Section 152
- * measured that the durations can be copied off any other code of the same **appliance**, which serves a
- * config that already drives it and cannot serve a document starting from nothing.
+ * catalogue cannot be written to a remote without knowing what "Sony 12 Bit" sounds like. The durations can
+ * be copied off any other code of the same **appliance**, which serves a config that already drives it and
+ * cannot serve a document starting from nothing.
  *
  * **An entry is a family at a carrier frequency**, because a rhythm is only a rhythm at a frequency and
  * that is how a family is looked up in Logitech's catalogue. It is **not** because a family arrives at
- * two of them: that reading came from two entries their analyser both called SharpO1 48 Bit, which are
- * `Sharp 48 Bit 2` at 38 kHz and `PanasonicV2 48 Bit` at 36.4 kHz, and Logitech states one carrier
- * per family.
+ * two of them: two entries their analyser both calls SharpO1 48 Bit are `Sharp 48 Bit 2` at 38 kHz and
+ * `PanasonicV2 48 Bit` at 36.4 kHz, and Logitech states one carrier per family.
  *
  * **`framePeriod` replaces the closing space rather than tabling it.** On a pulse width protocol the
  * space that closes the last pair pads the frame out to a constant total, so it is shorter by one bit's
- * worth for every one bit the code carries. Tabling it made Sony 12 Bit look like three protocols over
+ * worth for every one bit the code carries. Tabling it would make Sony 12 Bit look like three protocols over
  * three codes; computing it from the period makes it one. Both Sony families come out at exactly 45000
  * microseconds, which is the published frame period of that protocol and was not fitted to.
  *
  * **A family is named by Logitech's catalogue, and their analyser's name is kept beside it as
- * `heardAs`.** This said the table held both names for one rhythm because there was no rule for which a
- * caller would ask with. There is a rule: the catalogue **states** the rhythm, so the rhythm identifies
- * the family, and `nameByCatalogue` does that lookup. It moved four groups, of which their analyser had
- * named three outright wrongly, and the fourth apart from a family it had merged into. Their two
- * vocabularies still differ, section 159, which is what `heardAs` is for.
+ * `heardAs`.** The catalogue **states** the rhythm, so the rhythm identifies the family, and
+ * `nameByCatalogue` does that lookup; their analyser names three of the four groups it moves outright
+ * wrongly, and the fourth as part of a family it merges it into. Their two vocabularies differ, which is
+ * what `heardAs` is for.
  *
  * **`exact` and `spread` are what the entry is worth, and they are two different claims.** `exact` is
  * how many of its codes this rhythm reproduces to the microsecond, which is what Logitech's own compiler
@@ -65,9 +63,6 @@ export interface StatedProtocol {
   /**
    * The mark of a **set** cell, on the three families whose mark rides with its own cell's bit. `flat` is then the clear cell's mark. Absent everywhere the flat half really is
    * one length.
-   *
-   * @privateRemarks
-   * section 170.
    */
   readonly oneMark?: number;
   /**
@@ -77,9 +72,6 @@ export interface StatedProtocol {
    * needed only where storing the pair the other way round would change the wire, which is seven of the
    * 37 families that state it this way, and **no measured row sets it**, our corpus decoder reading a
    * stored train as (mark, space) pairs by construction.
-   *
-   * @privateRemarks
-   * Section 230.
    */
   readonly carriedFirst?: boolean;
   readonly zero?: number;
@@ -99,9 +91,6 @@ export interface StatedProtocol {
    * rebuilt. The derivation reproduces all 29 measured blocks to the microsecond, which is the
    * reason to believe it; a stated row only carries one where the definition also states how many
    * times a repetition is sent, since that half is stated on 39 of their 684 definitions.
-   *
-   * @privateRemarks
-   * section 228; section 171; section 152.
    */
   readonly tail?: {
     readonly items: readonly ({
@@ -119,9 +108,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -137,9 +123,6 @@ export interface StatedProtocol {
    * On a stated row it is derived from Logitech's definition rather than measured, and every stated row
    * carries one, a repetition holding no count.
    * this was measured over, and Toshiba's is its ditto frame alone with no copy in it.
-   *
-   * @privateRemarks
-   * section 127.
    */
   readonly held?: {
     readonly items: readonly ({
@@ -157,9 +140,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -196,9 +176,6 @@ export interface StatedProtocol {
         readonly pad: number;
         /**
          * This pad's own copy period, overriding the block's.
-         *
-         * @privateRemarks
-         * section 233.
          */
         readonly period?: number;
       })[];
@@ -211,9 +188,6 @@ export interface StatedProtocol {
    * fields above apply: what there is instead is one half cell, a fixed prelude the family always sends,
    * and which half of the cell means a set bit. Four families here are of this kind and each reproduces
    * every one of its records byte for byte.
-   *
-   * @privateRemarks
-   * Section 162.
    */
   readonly biphase?: {
     /** One half cell of carrier. */
@@ -235,9 +209,6 @@ export interface StatedProtocol {
    * section's final set bit, the second section's cells, and a closing silence carrying the last bit of
    * all. The widths sum to the width the family's name states, which is the closure that settled what
    * "38 Bit" means: across the pair.
-   *
-   * @privateRemarks
-   * section 166.
    */
   readonly sections?: readonly number[];
   /** The space carrying a non final section's last set bit. Present exactly when `sections` is. */
@@ -252,9 +223,6 @@ export interface StatedProtocol {
    * `gap` words after each. A set bit is the cell whose first half is silence, in all three regions.
    * `pulsesOfLongToggle` in `irframe.ts` is the emitter and reproduces every record of the
    * family word for word, copies and gaps included.
-   *
-   * @privateRemarks
-   * section 168.
    */
   readonly longToggle?: {
     readonly leader: readonly [number, number];
@@ -273,9 +241,6 @@ export interface StatedProtocol {
    * `digits` says how many quaternary digits each stated value takes, and the stored `gap` words
    * close the record. `pulsesOfQuad` in `irframe.ts` is the emitter and reproduces every record
    * word for word, gap included.
-   *
-   * @privateRemarks
-   * section 169.
    */
   readonly quad?: {
     readonly firstMark: number;
@@ -294,9 +259,6 @@ export interface StatedProtocol {
    *
    * A row has this or one of the shapes above and never two, and `test/infrared/stated.test.ts` asserts it.
    * The width comes from the code, so `bits` here is one **cell's** width and not the frame's.
-   *
-   * @privateRemarks
-   * Section 231.
    */
   readonly cells?: {
     readonly lead: readonly number[];
@@ -319,9 +281,6 @@ export interface StatedProtocol {
    * than assumed, because the same omission has already shipped once: `carriedFirst` was live in the
    * reader and missing from this generator's template for one run, and seven rows then described a
    * rhythm correctly and emitted the wrong wire.
-   *
-   * @privateRemarks
-   * Section 232.
    */
   readonly also?: readonly FrameShape[];
   /** How many corpus codes the entry was measured over, and how many it reproduces exactly. */
@@ -409,7 +368,7 @@ export const PROTOCOLS: readonly StatedProtocol[] = [
   { family: 'Panasonic 16 Bit', periodNs: 26315, header: [0, 0], flat: 521, oneMark: 525, zero: 1575, one: 527, carries: 'space', codes: 1, exact: 1, spread: 0, source: 'compiled' },
   { family: 'Sharp 48 Bit', periodNs: 26455, header: [3367, 1720], flat: 410, oneMark: 409, zero: 434, one: 1304, carries: 'space', codes: 1, exact: 1, spread: 0, source: 'compiled' },
   // **Stated by Logitech and measured by nobody**, converted out of their own protocol
-  // definitions in the infrared archive, sections 227 and 228. `codes: 0` is the honest
+  // definitions in the infrared archive. `codes: 0` is the honest
   // count: this corpus holds no record of any of these families. 33 of them carry a
   // whole block, being the ones whose definition states how many times a repetition is sent;
   // the rest carry no `tail`, so `blockOfStatedCode` refuses their press, and carry instead the two

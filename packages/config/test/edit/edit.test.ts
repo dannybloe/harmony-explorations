@@ -1,5 +1,5 @@
 /**
- * The editing layer, milestone M3's groundwork.
+ * The editing layer.
  *
  * **The refusals are the tests that carry weight**, the same way the emitter's negatives are. An
  * edit API that writes what it is told passes every positive test ever written for it; what says it
@@ -83,7 +83,7 @@ test('a timer edit changes two bytes and the checksum', skipUnless(SAMPLE), () =
 });
 
 test('a duration past sixteen bits is refused rather than clamped', skipUnless(SAMPLE), () => {
-  // The firmware clamps here with no error, section 43, so a caller that passes a longer duration
+  // The firmware clamps here with no error, so a caller that passes a longer duration
   // gets a different timer than it asked for. Refusing is the only way that becomes visible.
   const c = parse(load(SAMPLE) as Uint8Array);
   assert.throws(() => setTimerDuration(c, 0, 0x10000), EditError);
@@ -111,7 +111,7 @@ test('a parameter edit stays inside its group', skipUnless(SAMPLE), () => {
 });
 
 test('a page list edit writes the copy nothing reads', skipUnless(SAMPLE), () => {
-  // The rail this layer exists for. Section 69: every page's list has a second copy, no firmware
+  // The rail this layer exists for. Every page's list has a second copy, no firmware
   // path reads it, and an editor that changed one and not the other would produce a file the
   // remote accepts and every check in this repository passes.
   const c = parse(load(SAMPLE) as Uint8Array);
@@ -135,7 +135,7 @@ test('a page list edit writes the copy nothing reads', skipUnless(SAMPLE), () =>
   assert.equal(edits.length, 2, 'the list and its copy');
   const { bytes, changed } = applyEdits(c, edits);
 
-  // **Two runs, and the trailer is not one of them**, which is section 41's weakness happening in
+  // **Two runs, and the trailer is not one of them**, which is the weakness happening in
   // front of us: the checksum is a `u16` XOR of little endian words, the two edits write the same
   // bytes at the same word parity, and their contributions cancel exactly. So the file the remote
   // would accept is unchanged in its only check while two structures moved. That is the argument
@@ -184,10 +184,9 @@ test('an edit no one structure covers is refused', skipUnless(SAMPLE), () => {
   // state, so the layer will not write it even though the bytes are perfectly addressable.
   //
   // **It is demonstrated on a run that spans two claims rather than on an unclaimed one, because
-  // this container no longer has an unclaimed byte to offer.** That is section 84 and it is the
-  // milestone, not a weakening: the rule was always "inside one claim, not merely covered by
-  // several", since a run crossing a boundary means the caller has the wrong extent, and that half
-  // of it is now the only half a full container can exercise.
+  // this container has no unclaimed byte to offer.** That is not a weakening: the rule is "inside one
+  // claim, not merely covered by several", since a run crossing a boundary means the caller has the
+  // wrong extent, and that half of it is the only half a full container can exercise.
   const c = parse(load(SAMPLE) as Uint8Array);
   const owned = [...claims(c)].sort((a, b) => a.start - b.start);
   let boundary: number | undefined;
@@ -205,7 +204,7 @@ test('an edit no one structure covers is refused', skipUnless(SAMPLE), () => {
     EditError,
   );
   // And the whole container being claimed is itself the thing worth asserting, since the refusal
-  // above used to be demonstrated on a gap.
+  // above cannot be demonstrated on a gap.
   const covered = new Uint8Array(c.blob.length);
   for (const claim of claims(c)) covered.fill(1, claim.start, claim.start + claim.length);
   assert.equal(covered.indexOf(0), -1, 'every byte of this config belongs to a structure');
@@ -224,7 +223,7 @@ test('two edits on one byte are refused', skipUnless(SAMPLE), () => {
 
 test('the trailer is recomputed, not carried', skipUnless(SAMPLE), () => {
   // A checksum that cannot fail is not a check, and this one is weak enough already: a u16 XOR of
-  // little endian words, blind to two transposed words, section 41.
+  // little endian words, blind to two transposed words.
   const c = parse(load(SAMPLE) as Uint8Array);
   const { bytes } = applyEdits(c, setTimerDuration(c, 0, 4242));
   const at = bytes.length - TRAILER_CHECKSUM_OFFSET;
@@ -296,11 +295,10 @@ test('a save changes the two clocks and the trailer, and nothing else', skipUnle
         );
         assert.ok(inside, `${name}: a save changed 0x${run.start.toString(16)}, which no rule claims`);
       }
-      // **The positive direction used to be asserted here and could not fail.** It was
-      // `assert.ok(touched || same)` per expected field, where `same` meant the bytes had not moved
-      // and `touched` meant a reported run overlapped them: `changed` is derived by comparing the two
-      // buffers, so exactly one of the two holds for every field and the disjunction is a tautology.
-      // Removed rather than replaced, because the positive direction is genuinely carried by two
+      // **The positive direction is not asserted here, since here it could not fail.** `assert.ok(touched
+      // || same)` per expected field, where `same` means the bytes have not moved and `touched` means a
+      // reported run overlaps them, is a tautology: `changed` is derived by comparing the two buffers, so
+      // exactly one of the two holds for every field. The positive direction is carried by two
       // assertions that can fail: the read back below, and the base slot 13 test next door. Inventing
       // a third would be a third copy of one claim.
       //
@@ -314,7 +312,7 @@ test('a save changes the two clocks and the trailer, and nothing else', skipUnle
 
 test('a save stamps base slot 13 with the same moment as base slot 3', skipUnless(...SAVE_SAMPLES),
   () => {
-    // Section 130's rail. The seven records hold the build time a second time, so a save that moved
+    // The rail. The seven records hold the build time a second time, so a save that moved
     // only base slot 3 would leave a config that disagrees with itself about when it was generated,
     // and an arch 12 remote sets its clock from one of the two.
     for (const name of SAVE_SAMPLES) {
@@ -343,7 +341,7 @@ test('a stale year is repaired rather than left out of range', skipUnless(SAMPLE
   // The case the rail exists for, made concrete. `one_config` was built in 2023, so its year record
   // is 23 with a maximum of 24; saving it in 2026 writes 26, and a maximum of 24 would then be a
   // value outside the variable's own declared range. Nothing has watched a remote mishandle that, so
-  // the claim is only that the file obeys the format's own rule, section 130's table.
+  // the claim is only that the file obeys the format's own rule, the table.
   const c = parse(load(SAMPLE) as Uint8Array);
   const before = stateRecords(c)?.[CLOCK_FIELD_COUNT - 1];
   assert.ok(before !== undefined);
@@ -356,12 +354,10 @@ test('a stale year is repaired rather than left out of range', skipUnless(SAMPLE
 
 test('saving on the 31st stores 30 and leaves the day maximum where it was',
   skipUnless(SAMPLE), () => {
-    // **This test used to be called "saving on the 31st raises the day maximum"<!--superseded-->**,
-    // and it asserted `first=31, second=31` for a save on 31 August. That was this project's own
-    // misreading, section 322: the day is counted from 0, so the 31st is stored as 30, which is the
-    // maximum every container declares and the firmware's own last index for a long month. Logitech's
-    // generator does exactly this, `h700_config` having been built on 31 July 2021 with 30 against 30,
-    // so what was written up as unknown was in the corpus all along.
+    // **Saving on the 31st does not raise the day maximum**: the day is counted from 0, so the 31st is
+    // stored as 30, which is the maximum every container declares and the firmware's own last index for a
+    // long month. Logitech's generator does exactly this, `h700_config` having been built on the 31st of
+    // a month with 30 against 30.
     const c = parse(load(SAMPLE) as Uint8Array);
     const inRange = (when: string): { day: number; most: number; bad: number } => {
       const saved = stateRecords(parse(saveEdits(c, [], when).bytes) as never) ?? [];
@@ -416,8 +412,8 @@ test('a round trip carries the timestamp and a save does not', skipUnless(SAMPLE
 
 test('a save leaves the carried fields byte identical', skipUnless(...SAVE_SAMPLES), () => {
   // The two `carry` rules, asserted rather than described. Base slot 1 states the architecture and
-  // carries a version word that is per config and not computable, section 81; base slot 2's three
-  // numbers are the generator's reservation and no config in the corpus appends to it, section 47.
+  // carries a version word that is per config and not computable; base slot 2's three
+  // numbers are the generator's reservation and no config in the corpus appends to it.
   let compared = 0;
   for (const name of SAVE_SAMPLES) {
     const c = parse(load(name) as Uint8Array);
@@ -447,7 +443,7 @@ test('a save leaves the carried fields byte identical', skipUnless(...SAVE_SAMPL
 });
 
 test('the stamped weekday is derived, so the readers accept it', skipUnless(SAMPLE), () => {
-  // Both parsers refuse a record whose weekday disagrees with its date, section 21, and that check
+  // Both parsers refuse a record whose weekday disagrees with its date, and that check
   // is the reason to trust the reading at all. So a stamp that got it wrong would come back
   // undefined rather than wrong, which is what this asserts across a whole week.
   const c = parse(load(SAMPLE) as Uint8Array);
@@ -456,7 +452,7 @@ test('the stamped weekday is derived, so the readers accept it', skipUnless(SAMP
     assert.equal(parse(saveEdits(c, [], when).bytes).builtAt, when, when);
   }
   // And the first day the record can hold, which is a Saturday and stores day 0 with weekday 6, and
-  // the 1st of a month in general, the stamp the reader used to refuse, section 322.
+  // the 1st of a month in general, a stamp a reader taking the day from 1 would refuse.
   assert.equal(parse(saveEdits(c, [], '2000-01-01T00:00:00').bytes).builtAt, '2000-01-01T00:00:00');
   assert.equal(parse(saveEdits(c, [], '2026-10-01T14:32:27').bytes).builtAt, '2026-10-01T14:32:27');
 });
@@ -502,7 +498,6 @@ test('every field rule is covered by a test in this file', () => {
   ]);
   for (const rule of FIELD_RULES) {
     assert.ok(covered.has(rule.field), `no test covers the rule for ${rule.field}`);
-    assert.ok(rule.section > 0, `${rule.field} names no section`);
     assert.ok(rule.why.length > 40, `${rule.field}'s reason is too short to be a reason`);
   }
   assert.equal(covered.size, FIELD_RULES.length, 'a covered name has no rule');
@@ -534,17 +529,15 @@ test('localTimestamp is the wall clock, and it round trips through the record', 
 /**
  * The encoder and the decoder are inverses, on every container in the corpus.
  *
- * **This is the test the duplication would have hidden.** The emitter and this edit layer each
- * derived the day of week themselves until 10 August 2026, with a different spelling of the same
- * epoch, and both were right; two copies of one derivation is the shape of defect this project bans
- * for the opcode table, and nothing failed while it existed. So the guard is not "the two agree", it
+ * **This is the test a duplication would hide.** The emitter and this edit layer deriving the day of
+ * week each themselves, with a different spelling of the same epoch, both right, is two copies of one
+ * derivation, and nothing fails while it exists. So the guard is not "the two agree", it
  * is that there is one implementation and it inverts the reader on nineteen real records.
  */
 // The nineteen the rest of the workspace counts: `emit.test.ts`'s `REBUILT` and
-// `coverage.test.ts`'s `ACCOUNTED`. This list held eighteen until 13 August 2026, missing
-// `h525_config_2` alone, which is the failure mode a corpus wide claim has: nothing compared two
-// population lists, so a sample can be absent from one of them for months and every total that list
-// computes stays self consistent. `tests/project/test_toolchain.py` compares the three now.
+// `coverage.test.ts`'s `ACCOUNTED`. A corpus wide claim fails when nothing compares two population
+// lists: a sample can be absent from one of them and every total that list computes stays self
+// consistent. `tests/project/test_toolchain.py` compares the three.
 const ALL_CONTAINERS = [
   'one_safemode', 'one34_region2', 'h700_gspm', 'h600_safemode_gspm', 'h650_safemode_gspm',
   'one_config', 'one_config_unprogrammed', 'h600_config', 'h700_config', 'h700_config_2',
@@ -572,10 +565,9 @@ test('the clock encoder reproduces every stored record byte for byte',
   });
 
 test('the clock encoder derives the weekday rather than trusting anyone', () => {
-  // The weekday counts from Sunday and the day from 0, section 322, both checked against the calendar
-  // rather than against a stored byte. This test used to pin 1 January 2000 as weekday 0, a Saturday
-  // epoch<!--superseded-->, which is the same byte as the Sunday count of the day after and so held
-  // while the whole reading was a day early.
+  // The weekday counts from Sunday and the day from 0, both checked against the calendar
+  // rather than against a stored byte. A Saturday epoch, the first day of the century as weekday 0, gives
+  // the same byte as the Sunday count of the day after, so it would hold with the whole reading a day early.
   const fields = clockRecordFields('2000-01-01T00:00:00');
   assert.ok(fields !== undefined);
   assert.equal(fields[3], 0, 'the 1st is stored as 0');
@@ -589,7 +581,7 @@ test('the clock encoder derives the weekday rather than trusting anyone', () => 
     assert.equal(got[3], day - 1, when);
     assert.equal(got[4], (day + 5) % 7, when);
   }
-  // The 650's own stamp from a MyHarmony sync on 1 October 2026, byte for byte: Logitech wrote
+  // The 650's own stamp from a MyHarmony sync, byte for byte: Logitech wrote
   // `1b 20 0e 00 04 09 1a`, and this encoder writes the same seven bytes for that moment.
   assert.deepEqual([...(clockRecordFields('2026-10-01T14:32:27') as Uint8Array)],
     [0x1b, 0x20, 0x0e, 0x00, 0x04, 0x09, 0x1a]);
@@ -653,7 +645,7 @@ test('an edit may not touch the container frame, and one could rewrite the cooki
 
 test('a container whose own checksum disagrees with its bytes is refused, not stamped',
   skipUnless('one_config'), () => {
-  // Section 122: a read can insert bytes without losing any, so a config that parses is not a config
+  // A read can insert bytes without losing any, so a config that parses is not a config
   // that arrived, and `packages/remote/src/read.ts` checks the trailer after every read for exactly
   // that reason. Nothing checked it before an **edit**, which is the end where the damage becomes
   // permanent: `applyEdits` recomputes and stamps the checksum, so a damaged input came out passing
@@ -695,9 +687,9 @@ test('the timestamp is spelled in one place, and both callers reach it', () => {
 
 test('a timer whose stored duration has a high byte is refused rather than carried',
   skipUnless('one_config'), () => {
-    // The write is three bytes and only two of them are the duration, so the third used to be
-    // copied from the record: a stored value above sixteen bits kept its high byte and the seconds
-    // the caller asked for became a u24 the firmware clamps, which is what the refusal beside it
+    // The write is three bytes and only two of them are the duration, so the third is not copied from
+    // the record: a stored value above sixteen bits would keep its high byte and the seconds the caller
+    // asked for would become a u24 the firmware clamps, which is what the refusal beside it
     // exists to prevent. Every corpus timer sits under sixteen bits, so this is latent.
     const c = parse(require_('one_config'));
     const table = timers(c);
@@ -741,13 +733,13 @@ test('a same length edit is not a small write: one page binding costs two erase 
    * has to be read first and written back. `edit.ts` refuses a length change and permits a same
    * length one, which is the right rule for the container and says nothing about the cost.
    *
-   * Section 69 is what makes the number two rather than one: a page's tagged list has a second copy
+   * The page list's copy is what makes the number two rather than one: a page's tagged list has a second copy
    * that nothing reads and an editor must still change, and the copy is nowhere near it. So the
    * cheapest possible logical edit, one entry of one page, lands in two blocks and opens two windows
    * in which a block is erased and not yet written.
    *
    * Asserted per config and exactly, because the interesting failure is a config where the two land
-   * in one block: that would mean the pool's placement is not what section 69 measured.
+   * in one block: that would mean the pool's placement is not what is measured.
    */
   const expected: Record<string, number> = {
     one_config: 25,
@@ -800,7 +792,7 @@ test('a delay edit changes one byte of content and the checksum, and nothing els
     // remote: one byte in place, no length change, no count restamped. The second run is the trailer
     // checksum, which `applyEdits` recomputes, and it is not an artefact of this edit: it is why a
     // same length edit costs **two** erase blocks rather than one, since the checksum lives at the
-    // far end of the container. Section 237.
+    // far end of the container.
     for (const name of DELAY_SAMPLES) {
       const c = parse(require_(name));
       const [group, one] = [...powerOnInstructions(c)][0] as [number, { tenths: number }];
@@ -841,7 +833,7 @@ test('every other device keeps its delay', skipUnless(...DELAY_SAMPLES), () => {
       checked += 1;
     }
   }
-  // 14 until section 240 gave the spare Harmony One's set top box a name, and with it its delay.
+  // The spare Harmony One's set top box among them, named and with it its delay.
   assert.equal(checked, 15, 'devices left alone across the four containers');
 });
 
@@ -849,7 +841,7 @@ test('a delay edit round trips back to the bytes it started from',
   skipUnless('one_spare_20260830'), () => {
     // Sixty tenths to a hundred and back, and the result is the input byte for byte. That is the
     // check that the checksum restamp is a function of the bytes rather than of the edit, and it is
-    // the offline half of what the remote confirmed on 1 September 2026.
+    // the offline half of what the remote confirmed.
     const c = parse(require_('one_spare_20260830'));
     const up = applyEdits(c, setPowerOnDelay(c, 0, 100)).bytes;
     const back = parse(up);
@@ -875,8 +867,8 @@ test('a delay past what one instruction carries is refused rather than truncated
 
 test('a stored delay edit reproduces the Harmony 650\'s own write byte for byte',
   skipUnless('h650_config_region', 'h650_delay90_region'), () => {
-    // **The calibration case.** Section 283 raised the 650's Denon delay from 60 to 90 tenths with a
-    // script that was not kept, wrote it, and read the region back as `h650_delay90_region`. This
+    // **The calibration case.** The 650's Denon delay raised from 60 to 90 tenths with a script that was
+    // not kept, wrote it, and read the region back as `h650_delay90_region`. This
     // edit, applied to the read before, has to give that read exactly: the same two bytes and nothing
     // else, which is the independent answer a delay edit can be held to.
     const before = parse(require_('h650_config_region'));
@@ -920,7 +912,7 @@ test('a device that states no inline delay is refused', skipUnless('h600_config'
 
 test('the introduction tour is one list on the Harmony 600 and 650, and skipping it is one instruction',
      skipUnless('h650_lg_region', 'calibration_h600'), () => {
-  // Section 286. The list marks the tour started and enters its first screen; the skip keeps the
+  // The list marks the tour started and enters its first screen; the skip keeps the
   // mark and calls the list the tour's last screen runs, which is what a finished tour leaves.
   const expected = {
     h650_lg_region: { state: 'shown', list: 660, variable: 44, mode: 216, modes: 10, exit: 137 },
@@ -956,7 +948,7 @@ test('the introduction tour is one list on the Harmony 600 and 650, and skipping
 
 test('Logitech\'s own compiler writes the skipped form on h600_config and both 700s, and the 650 reads so once skipped',
      skipUnless('h600_config', 'h700_config', 'h700_config_2', 'h650_notour_region'), () => {
-  // Section 286: the list marks the tour started and calls the tour's exit, never entering it, which
+  // The list marks the tour started and calls the tour's exit, never entering it, which
   // is exactly what the skip produces. So the edit is the vendor's form and not one of ours.
   const expected = {
     h600_config: { state: 'skipped', list: 364, variable: 41, modes: 10, exit: 135 },

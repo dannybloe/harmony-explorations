@@ -137,7 +137,7 @@ test('against Logitech\'s own definitions, the 29 measured rows send the same on
       const first = render(d, code);
       if ('refusal' in first && first.refusal !== 'a value wider than its cell segment') { note(`our key code refuses: ${first.refusal}`); continue; }
       if (agrees(first)) { note('the same'); continue; }
-      // **The width a family's name states is not every family's width**, section 231, and a caller that
+      // **The width a family's name states is not every family's width**, and a caller that
       // knows the width passes it, as a learned code does. So a code that differs at the name's widths is
       // tried again at the widths Logitech's definition states for it, which separates a wrong width from a
       // wrong anything else; the count says how many codes needed it.

@@ -1,5 +1,5 @@
 /**
- * **Our record in what the one build gives**, decisions 48 and 52: every configuration `buildFromRecipe` builds carries a
+ * **Our record in what the one build gives**: every configuration `buildFromRecipe` builds carries a
  * record of the document it was built from after the name tree in base slot 0, its id, its checksum and its devices' and
  * activities' names with the catalogue devices and types it states, and reading the configuration back gives that record
  * again, which the document it was built from matches. The encoding on its own terms is
@@ -214,7 +214,7 @@ test('every skin a compiled family builds from a recipe has firmware builds read
   assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75))), []);
 
   // The control, since no skin is unread: skin 75 taken out of its family's list for the length of this, the record in
-  // a build is refused as not built, R3, and the check says so, since it judges the record by the same lists. Left out,
+  // a build is refused as not built, and the check says so, since it judges the record by the same lists. Left out,
   // the build takes the document and writes no record.
   const { family } = chooseByModel({ name: 'Harmony 665', skin: 75 });
   if (family.kind !== 'compiled' || family.recordReadOn === undefined) assert.fail('the Harmony 665 builds a record');

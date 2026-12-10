@@ -1,6 +1,6 @@
 /**
  * **A Harmony Touch's favourite channels stated in the document, built into its three favourites documents**, decision
- * 49: the build writes the favourites of the device the favourites activity changes channels with, decision 46, as the
+ * 49: the build writes the favourites of the device the favourites activity changes channels with, as the
  * user's document, the tuning device's document and a line up, `favouritesOfDocument`, at the addresses the remote asks
  * for them at.
  *

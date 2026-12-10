@@ -1,5 +1,5 @@
 /**
- * Base slots 0, 13 and 14 built from a description, section 324, measured
+ * Base slots 0, 13 and 14 built from a description, measured
  * against Logitech's own compiles.
  *
  * **The measurement is a round trip through a description that leaves out what the generator owns.**
@@ -67,7 +67,7 @@ import { familyOf, familyOfArchitecture } from '../../src/families/registry.ts';
 import '../../src/support/resources.node.ts';
 import { sameBytes } from '../../src/support/bytes.ts';
 
-/** The thirteen arch 14 compiles section 312 names, as `frame.test.ts` lists them. */
+/** The thirteen arch 14 compiles, as `frame.test.ts` lists them. */
 const ARCH14_COMPILES = ARCH14_FAMILY.full;
 /** The two Harmony 600 compiles, the only ones whose name tree has 48 nodes or fewer. */
 const SMALL_TREES = ['h600_config', 'calibration_h600'] as const;
@@ -386,7 +386,7 @@ test('the level 1 order holds on every name tree Logitech built on arch 8, 9, 12
   assert.equal(largerFirst, tiesSeen);
 });
 
-test('the name trees composed here before section 331 break the order, since compose.ts appended a node rather than placing it',
+test('the name trees an earlier compose.ts composed break the order, since it appended a node rather than placing it',
      skipUnless(...COMPOSED_TREES), () => {
   let fits = 0;
   for (const name of COMPOSED_TREES) if (bucketsNeverStepDown(levelOne(name))) fits += 1;
@@ -394,16 +394,16 @@ test('the name trees composed here before section 331 break the order, since com
 });
 
 /**
- * Section 331: the order a composer extends a tree in, `composedNameTreeOrder`, is the rule with a tie
+ * The order a composer extends a tree in, `composedNameTreeOrder`, is the rule with a tie
  * stored larger first, which is every tie Logitech's compilers wrote. Sorting each tree that way gives
- * back its stored order on every tree in section 324's two populations, arch 14's thirteen compiles
+ * back its stored order on every tree in the two populations, arch 14's thirteen compiles
  * and the other architectures' 35 files, ties included; the refusing generator's order is the control,
  * since it throws on exactly the trees holding a tie. A wider pass over every registered sample found
  * every tree not composed by us in this order, which this test does not assert. The tie order is fitted
  * to the fifteen ties these trees hold, the only ones in the lab, so the second control below is what
  * makes it a claim: storing a tie smaller first breaks exactly the files holding one.
  */
-test('section 331: every name tree in section 324\'s populations is in the composer\'s order, ties stored larger first',
+test('every name tree in the two populations is in the composer\'s order, ties stored larger first',
      skipUnless(...LOGITECH_TREES, ...ARCH14_COMPILES), () => {
   const trees = new Map<string, number>();
   const refused: string[] = [];
@@ -427,7 +427,7 @@ test('section 331: every name tree in section 324\'s populations is in the compo
     }
   }
   assert.equal(trees.size, 34, 'the 22 of the other architectures and the 12 distinct arch 14 trees');
-  // Fifteen ties in all, section 324's count, and none on arch 14 (Harmony 600, 650 and 700).
+  // Fifteen ties in all, the count, and none on arch 14 (Harmony 600, 650 and 700).
   assert.equal([...trees.values()].reduce((sum, n) => sum + n, 0), 15);
   assert.ok(holdingATie.length > 0);
   assert.ok(ARCH14_COMPILES.every((name) => !holdingATie.includes(name)));
@@ -441,7 +441,7 @@ test('section 331: every name tree in section 324\'s populations is in the compo
 /** A catalogue power code, as `compose.test.ts` composes one onto the Harmony 650. */
 const PANASONIC_POWER = 'G:PanasonicV2 48 Bit:()(0x400401007C7D)():3';
 
-test('section 331: a device composed now leaves its name tree in the compiler\'s order, on the Harmony 650 and the Harmony One',
+test('a device composed now leaves its name tree in the compiler\'s order, on the Harmony 650 and the Harmony One',
      skipUnless('h650_config_region', 'one_config'), () => {
   for (const name of ['h650_config_region', 'one_config']) {
     const c = containerOf(name);
@@ -577,7 +577,7 @@ test('a built table names its records, and the header follows the widths', () =>
 });
 
 // ---------------------------------------------------------------------------------------------------
-// The Harmony One, section 407: the same builder, with the One family's facts,
+// The Harmony One: the same builder, with the One family's facts,
 // `ONE_STATE_TABLES`, which the registry hands out for its compiles.
 // ---------------------------------------------------------------------------------------------------
 

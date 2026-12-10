@@ -1,6 +1,6 @@
 /**
  * **A setup taken over on the codes its remote stored, built, and taken over again**, `beginTakeover`,
- * `finishTakeover` and `buildFromRecipe`, requirement R83, decision 51: a code a device chosen does not send, and every
+ * `finishTakeover` and `buildFromRecipe`: a code a device chosen does not send, and every
  * code of a device with none chosen, is kept in the document as the runs its record holds, `RecipeLearnedCode`, and a
  * build writes it back as those runs.
  *
@@ -500,8 +500,8 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
   // A device's map is its device mode on this remote. A build's keys cannot be asked for on this family, so the document
   // states each key the build would lay otherwise by name: the television's volume and mute on every map, which a build
   // routes by the devices' types and a device kept on its own codes has none of; and the fifth favourite key of the
-  // television, which the family lays a command on for a television alone. Every key sends the same; seven did not
-  // until the document could state them.
+  // television, which the family lays a command on for a television alone. Every key sends the same, the document
+  // stating the seven a type alone would not give.
   assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
 
   // The control: taken over without the command each key takes in device mode, a code is named by its role or its

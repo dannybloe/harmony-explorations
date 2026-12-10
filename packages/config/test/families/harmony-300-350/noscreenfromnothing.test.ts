@@ -1,15 +1,15 @@
 /**
- * The Harmony 350 test setup built from nothing, step 6 of plan 011: the family's
- * composers emitting their pieces onto the empty configuration of 5.1.5, so no Logitech container goes in.
+ * The Harmony 350 test setup built from nothing: the family's
+ * composers emitting their pieces onto the empty configuration, so no Logitech container goes in.
  *
  * **What it is.** `buildNoScreenSetup` builds the empty configuration for the setup's skin and runs
  * `composeNoScreenSetup` over it: every device of `packages/remote/setups/h350-test.json` on the key Logitech's service
  * put it on, its keys and its long press; Watch TV with its devices, its inputs and its flag; and the five favourite
  * channels on the KPN. What goes in is the setup, the keys, a moment and the infrared catalogue.
  *
- * **What it took.** Less than plan 011 expected, because the composers already built every piece and appended it to
- * whatever configuration they were handed; what they read off a donor was where to put things and what was there
- * already. Four things changed:
+ * **What it takes.** Little, because the composers build every piece and appended it to
+ * whatever configuration they are handed; what they read off a donor is where to put things and what is there
+ * already. Four things are the empty configuration's own:
  *
  * * **The timers.** The device composer put a key's two timer records after the last one, and the empty configuration
  *   has none, so it refused. It now puts the first after the last list body, where every Logitech compile of the
@@ -32,7 +32,7 @@
  *   alike is not checked" is checked now, and it does.
  *
  * **What it settled, against Logitech's second compile of the same setup, part by part**, the way
- * `noscreensetup.test.ts` holds 4.5's composition, every number that follows placement named:
+ * `noscreensetup.test.ts` holds the composition onto a donor, every number that follows placement named:
  *
  * * **equal**: the key table, binding for binding and in the same order, Watch TV's binding spelled out to every list
  *   it calls; seven of the eight device maps; every state variable with its transitions, the activity's flag and the
@@ -42,7 +42,7 @@
  * * **different, and why**:
  *   * **the KPN's map**: Logitech's binds 12 keys, ours the family's 43, every one of Logitech's 12 among them with the
  *     same binding, so the KPN stores 30 records and 30 send lists Logitech's does not. **This is the account and not
- *     a rule of the compile**, 5.1.7, the test of the account's maps: the service compiles a device's keys from its
+ *     a rule of the compile**, the test of the account's maps: the service compiles a device's keys from its
  *     mode map, the one
  *     `GetDeviceModeButtonMaps` reads, and on this account the KPN's mode map is the map `build-setup.ts` saved with
  *     `SaveButtonMaps` to put the favourites on before the first compile, the same map by its identifier, with the 35
@@ -51,23 +51,22 @@
  *     Advance on the skip keys, are the one difference left between our table and the service's for this device,
  *     the test after it. **So the build keeps the family's table**: reproducing the 12 would be reproducing an edit
  *     the setup file does not state;
- *   * **the numbering**: lists, maps, timers, records and state variables are numbered by our allocators, plan 011
- *     and 5.1.8, so they are compared by content and never by number;
- *   * **the metadata archive's device numbers**: ours count from 1, Logitech's are the account's, a choice plan 011
- *     step 4 makes, and so the archive's bytes;
+ *   * **the numbering**: lists, maps, timers, records and state variables are numbered by our allocators,
+ *     so they are compared by content and never by number;
+ *   * **the metadata archive's device numbers**: ours count from 1, Logitech's are the account's, a choice of the
+ *     archive's builder, and so the archive's bytes;
  *   * **the length**, 124170 bytes against 118513, all of it the KPN's extra records, lists and bindings, the
- *     archive's numbers, where things sit, and since 5.4 the four bytes of the entry binding event `0xFF`;
- *   * **the key table's entry for event `0xFF`**, now: ours binds it, to the list the
- *     `0x30` entry calls, and Logitech's binds nothing to it, decision 28. Every other entry of the key table is
+ *     archive's numbers, where things sit, and the four bytes of the entry binding event `0xFF`;
+ *   * **the key table's entry for event `0xFF`**: ours binds it, to the list the
+ *     `0x30` entry calls, and Logitech's binds nothing to it. Every other entry of the key table is
  *     Logitech's, in Logitech's order.
  *
- * **A correction**: until its stored copies were composed, the LG TV's records and two lists differed too, Logitech storing its Back and a copy
- * of a code the catalogue names OK without its opening silence, each with a send list nothing calls, "for no rule
- * read". The rules are read now, `noscreenstored.test.ts`: the OK is the catalogue's channel tuning finish, stored as
- * a one block copy beside the digits' wherever a device states one, and the Back a television's, stored where no key
- * binds it and the setup holds another device. The device composer stores both, and the LG TV is Logitech's.
+ * **The LG TV's stored copies**: Logitech stores its Back and a copy of a code the catalogue names OK without its opening silence, each with a
+ * send list nothing calls, and the rules for them are read, `noscreenstored.test.ts`: the OK is the catalogue's channel tuning finish, stored
+ * as a one block copy beside the digits' wherever a device states one, and the Back a television's, stored where no key binds it and the setup
+ * holds another device. The device composer stores both, and the LG TV is Logitech's.
  *
- * **What it settles for 5.1.7**, the stored but uncalled lists and the Denon's inputs: **the Denon's inputs are done
+ * **What it settles for the stored but uncalled lists and the Denon's inputs**: **the Denon's inputs are done
  * by this build**: the activity composer writes the 19 values, the 19 transitions each calling a send list of its
  * own, and the 19 records, each the one block copy of the catalogue's input command, equal to Logitech's by content.
  * Logitech places those records after the number sender and ours go in the Denon's group where it is; that is
@@ -75,14 +74,13 @@
  * two per power variable, and the 34 sends, Teletext, the digit copies, the LG TV's finish copy and its Back, by the
  * device composer, `noscreenstored.test.ts` for the rule.
  *
- * **Event `0xFF`, since 5.4.** Until 5.4 the first test held that the key table had no `0xFF` entry, so that 5.2's
- * attribution was checked on a build with nothing of ours Logitech lacks. 5.4 put the entry into the empty
- * configuration, so this build carries it from the start and no composer adds it; the first test now holds it there
- * once, a call of the `0x30` entry's list, and `noscreenacknowledging.test.ts` holds the argument and its control.
- * Attributing every byte to a generator is 5.2's, `noscreenattribution.test.ts`: every byte of this build is one,
+ * **Event `0xFF`.** The empty configuration holds the entry, so this build carries it from the start and no composer
+ * adds it; the first test holds it there once, a call of the `0x30` entry's list, and
+ * `noscreenacknowledging.test.ts` holds the argument and its control. Attributing every byte to a generator is the
+ * attribution's, `noscreenattribution.test.ts`: every byte of this build is one,
  * none carried and none unclaimed.
  *
- * **Controls**, each run and reverted by string replacement in the source unless it is a test of its own:
+ * **Controls**, each run once by string replacement in the source unless it is a test of its own:
  * taking out the timer placement of an empty configuration refuses the first device ("raw slot 8 holds no timer");
  * composing every short press before every long press again composes the test setup the same, and the reordered setup
  * of the fourth test is refused, the KPN composed before the Denon whose volume it sends; the activity composer
@@ -98,19 +96,16 @@
  * Harmony 300's row of `FAVOURITE_FIVE` the 350's key, scan 2, leaves the two televisions' maps alike and fails the
  * last test at its map differences.
  *
- * **Sources checked first**: plan 011; the family's composers and their
- * tests, `noscreensetup.test.ts`, `noscreenactivity.test.ts`, `noscreenempty.test.ts`, `noscreenstatetables.test.ts`
- * and `noscreennumbering.test.ts`; `reference/architectures/harmony-300-350/memory.md`; the lab's
- * `work/setups/h350-test/chapter4-reading.md`. Logitech's client compiles nothing for this family, the service does.
- * For the KPN's map, 5.1.7: the service's replies the lab holds, the mode maps of the test setup's eight devices,
- * `work/myharmony/responses/20261031-h350-setup_GetDeviceModeButtonMaps-all.json`, and the setup builder's own
- * record of its `GetButtonMaps` and `SaveButtonMaps` calls, `work/setups/h350-test/replies/`; the harvest's compile
- * of eight devices on another account, `work/harvest/check-350-eight/`; `docs/test-notes/harmony-350.md`, which says
- * how the favourites were saved; and MyHarmony's decompiled source, which saves a Harmony 350's favourites with
- * `UpdateDeviceModeButtonMaps`, `reference/logitech/service.md`.
- * **Which architectures**: one setup, built for the Harmony 350's skin; with event `0xFF` bound since 5.4 the same
- * file is the Harmony 300's too, decision 28. Built for the Harmony 300's own skin it holds the same eight groups, long
- * presses included, and differs from the 350's build only where the European keypad does, the last test.
+ * **Sources checked first**: the family's composers and their tests, `noscreensetup.test.ts`, `noscreenactivity.test.ts`,
+ * `noscreenempty.test.ts`, `noscreenstatetables.test.ts` and `noscreennumbering.test.ts`; `reference/architectures/harmony-300-350/memory.md`;
+ * the lab's `work/setups/h350-test/chapter4-reading.md`. Logitech's client compiles nothing for this family, the service does. For the KPN's
+ * map: the service's replies the lab holds, the mode maps of the test setup's eight devices,
+ * `work/myharmony/responses/20261031-h350-setup_GetDeviceModeButtonMaps-all.json`, and the setup builder's own record of its `GetButtonMaps`
+ * and `SaveButtonMaps` calls, `work/setups/h350-test/replies/`; the harvest's compile of eight devices on another account,
+ * `work/harvest/check-350-eight/`; and MyHarmony's decompiled source, which saves a Harmony 350's favourites with `UpdateDeviceModeButtonMaps`,
+ * `reference/logitech/service.md`. **Which architectures**: one setup, built for the Harmony 350's skin; with event `0xFF` bound the same file
+ * is the Harmony 300's too. Built for the Harmony 300's own skin it holds the same eight groups, long presses included, and differs from the
+ * 350's build only where the European keypad does, the last test.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -143,9 +138,9 @@ const needs = needing(skipWithoutLab(), skipWithoutIrArchiveSample());
 const SECOND = 'work/setups/h350-test/compile-Result.EzHex';
 const FIRST = 'work/setups/h350-test/first-compile/compile-Result.EzHex';
 /**
- * The file the bench units are given, written by `bin/compose-no-screen-setup.ts --from-nothing`: since 5.4 the one
- * with event `0xFF` bound, for the Harmony 350 and the Harmony 300 alike. The 5.1.6 and 5.1.7 files stay in the lab as
- * they were written, without the entry, and this build no longer rebuilds them.
+ * The file the bench units are given, written by `bin/compose-no-screen-setup.ts --from-nothing`: the one
+ * with event `0xFF` bound, for the Harmony 350 and the Harmony 300 alike. The lab's earlier files without the entry
+ * are not this build's.
  */
 const FROM_NOTHING = 'work/setups/h350-test/from-nothing-5.4.bin';
 /** A moment for the builds that are not the lab's file, which is rebuilt from its own. */
@@ -161,7 +156,7 @@ const KEYS = {
   KPN: { place: 3, press: 'short' }, 'Sony HT': { place: 3, press: 'long' },
 } as const;
 
-/** Firmware event `0xFF`, which the empty configuration binds since 5.4 and so every build of the setup. */
+/** Firmware event `0xFF`, which the empty configuration binds and so every build of the setup. */
 const EVENT_FF = 0xff;
 /** The send event whose list event `0xFF` is bound to, `ACKNOWLEDGED_AS`, stated here as the test's own literal. */
 const EVENT_30 = 0x30;
@@ -241,14 +236,14 @@ test('the whole test setup builds with no Logitech file: every device, Watch TV 
     // The favourites, four as numbers and 07 digit by digit, on the KPN's map.
     assert.deepEqual(out.favourites[0]!.channels.map((one) => one.sent), ['number', 'number', 'number', 'number', 'digits']);
     assert.equal(ours.pointerArray(7)!.length, 361);
-    // Firmware event 0xFF bound once in the key table every lookup falls through to, since 5.4, to a call of the list
-    // event 0x30's entry calls: what lets a Harmony 300 send from groups 4 to 7. Until 5.4 this held that it was not.
+    // Firmware event 0xFF bound once in the key table every lookup falls through to, to a call of the list
+    // event 0x30's entry calls: what lets a Harmony 300 send from groups 4 to 7.
     const keyTable = taggedList(ours, ours.pointerArray(6)![0]!)!.entries;
     const bound = keyTable.filter((one) => one.tag === EVENT_FF);
     const thirty = keyTable.find((one) => one.tag === EVENT_30)!;
     assert.equal(bound.length, 1);
     assert.deepEqual([bound[0]!.opcode, bound[0]!.operand], [thirty.opcode, thirty.operand]);
-    // The start up events spelled out, none empty, which is what the 4.5 comparison did not hold, `noscreenparts.ts`.
+    // The start up events spelled out, none empty, `noscreenparts.ts`.
     assert.equal(startUp(ours).length, 11);
     assert.equal(startUp(ours).filter((one) => one === '').length, 0);
     // The same inputs build the same bytes.
@@ -279,7 +274,7 @@ test('built from nothing, the setup is Logitech\'s second compile by content but
   const { ours } = built();
   const theirs = labFile(SECOND);
   // The key table, binding for binding, Watch TV's spelled out, and seven of the eight device maps. Ours binds event
-  // 0xFF as well, 5.4, to what Logitech's 0x30 entry calls, and Logitech's binds nothing to it; the rest is theirs.
+  // 0xFF as well, to what Logitech's 0x30 entry calls, and Logitech's binds nothing to it; the rest is theirs.
   const [mine, logitech] = [maps(ours), maps(theirs)];
   assert.deepEqual(Object.keys(mine).sort(), Object.keys(logitech).sort());
   const { ff, ...keysWithoutFf } = mine['keys']!;
@@ -287,8 +282,8 @@ test('built from nothing, the setup is Logitech\'s second compile by content but
   assert.equal(ff, logitech['keys']!['30']);
   assert.deepEqual(keysWithoutFf, logitech['keys']);
   for (const name of Object.keys(logitech)) if (name !== 'KPN' && name !== 'keys') assert.deepEqual(mine[name], logitech[name], name);
-  // The key table in the same order too, 0xFF aside: built from nothing it grows as Logitech's did, where 4.5's,
-  // composed onto a table that had shrunk, put one tag in front of two others. 0xFF sits where the compiler's hash
+  // The key table in the same order too, 0xFF aside: built from nothing it grows as Logitech's did, where a
+  // composition onto a table that has shrunk puts one tag in front of two others. 0xFF sits where the compiler's hash
   // order puts it, between 0x2D and 0x30, as it did in the file the bench Harmony 300 ran, `noscreeneventff.test.ts`.
   const tags = (c: Container) => taggedList(c, c.pointerArray(6)![0]!)!.entries.map((one) => one.tag);
   assert.deepEqual(tags(ours).filter((tag) => tag !== EVENT_FF), tags(theirs));
@@ -322,14 +317,14 @@ test('built from nothing, the setup is Logitech\'s second compile by content but
   assert.deepEqual(listed(ours), listed(theirs));
   assert.deepEqual(metadataArchive(ours)!.devices.map((one) => one.deviceId), ['1', '2', '3', '4', '5', '6', '7', '8']);
   assert.deepEqual(metadataArchive(theirs)!.devices.map((one) => one.deviceId).slice(0, 2), ['83962903', '83962904']);
-  // And the archive inflated whole, 5.2.4: its text is Logitech's character for character once the device ids, the
+  // And the archive inflated whole: its text is Logitech's character for character once the device ids, the
   // account's numbers where ours count from 1, are blanked on both sides. 25032 characters each.
   const blanked = (c: Container) => metadataArchive(c)!.xml.replace(/<DeviceId>\d+<\/DeviceId>/g, '<DeviceId>#</DeviceId>');
   assert.equal(blanked(ours).length, 25032);
   assert.equal(blanked(ours), blanked(theirs));
   // The control: unblanked, the texts differ, and only by the ids.
   assert.notEqual(metadataArchive(ours)!.xml, metadataArchive(theirs)!.xml);
-  // 124170 since 5.4, the four bytes of the entry binding event 0xFF; 124166 before.
+  // 124170 with the four bytes of the entry binding event 0xFF.
   assert.equal(ours.blob.length, 124170);
   assert.equal(theirs.blob.length, 118513);
 });
@@ -395,7 +390,7 @@ test('the file in the lab for the bench unit is this build from its own stamp, b
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// The KPN's map, 5.1.7: the account's, not a rule of the compile.
+// The KPN's map: the account's, not a rule of the compile.
 
 /** The service's mode maps of the test setup's eight devices, read off the live service into the lab. */
 const MODE_MAPS = 'work/myharmony/responses/20261031-h350-setup_GetDeviceModeButtonMaps-all.json';

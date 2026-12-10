@@ -33,7 +33,7 @@ test('our 5.1 file and Logitech\'s compile of the same setup differ in the menu 
     const differences = compareViews(ours, theirs);
     // In key order, which puts an activity's slots before the menu's.
     assert.deepEqual(differences.map((one) => `${one.kind}: ${one.key}`), [
-      // The same two codes heard; Logitech stores a sequence's commands as single copies, section 343.
+      // The same two codes heard; Logitech stores a sequence's commands as single copies.
       'records: activity Plasma kijken | page 1 | scan 34',
       // The account still holds 4.2's sequence on Red, made after the starting compile ours is built on.
       'frames: activity TV kijken | keys | scan 13',
@@ -56,8 +56,8 @@ test('once the account matches the test setup, Logitech\'s compile and our 5.1 f
     const ours = setupView(parse(require_('h650_milestone_5_1_config')));
     const theirs = setupView(parse(require_('h650_test_config_clean')));
     assert.equal(theirs.size, 639);
-    // The sequence of step 4.2 of the setup taken off TV kijken's Red in MyHarmony and compiled again,
-    // so the one difference a person would hear is gone; what stays is 5.2.2's and 5.2.4's.
+    // The setup's sequence taken off TV kijken's Red in MyHarmony and compiled again, so the one
+    // difference a person would hear is gone; what stays is the menu's order and how Radio is stored.
     assert.deepEqual(compareViews(ours, theirs).map((one) => `${one.kind}: ${one.key}`), [
       'records: activity Plasma kijken | page 1 | scan 34',
       'label: activity menu | page 1 | cell 2',
@@ -71,7 +71,7 @@ test('with the menu\'s order not counted, our 5.1 file and Logitech\'s clean com
   skipUnless('h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_start_config'), () => {
     const ours = setupView(parse(require_('h650_milestone_5_1_config')));
     const theirs = setupView(parse(require_('h650_test_config_clean')));
-    // Section 351: nothing a person can set decides the 650's menu order, so it is not a difference.
+    // Nothing a person can set decides the 650's menu order, so it is not a difference.
     assert.deepEqual(compareViews(ours, theirs, { menuOrder: false }).map((one) => `${one.kind}: ${one.key}`), [
       'records: activity Plasma kijken | page 1 | scan 34',
     ]);
@@ -101,7 +101,7 @@ const accountOrder = (...path: string[]): string[] =>
   (captured(...path) as { Activities: { Name: string; ActivityOrder: number }[] }).Activities
     .slice().sort((x, y) => x.ActivityOrder - y.ActivityOrder).map((one) => one.Name);
 
-test('the Harmony One\'s activity menu follows its account\'s stored order and the Harmony 650\'s does not, section 351',
+test('the Harmony One\'s activity menu follows its account\'s stored order and the Harmony 650\'s does not',
   skipUnless('one_spare_myharmony', 'h650_start_config', 'h650_assistant_off_config', 'h650_test_config_clean'), () => {
     // The spare Harmony One: the account's order, which is neither creation nor id order, is the menu.
     const one = accountOrder('myharmony', 'responses-account2', 'ActivityList.json');

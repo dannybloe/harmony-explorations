@@ -92,7 +92,7 @@ for (const [name, count, shared, packed, chain, bank] of SURVEYED) {
     assert.equal(kinds('chain'), chain);
     // Four per container and never more: the header, the section table, the end marker and the
     // trailer. The key table is not among them even though nothing points at it either, because
-    // base slot 6's mode table names it: it **is** that architecture's first mode record, section 52.
+    // base slot 6's mode table names it: it **is** that architecture's first mode record.
     assert.equal(kinds('frame'), 4);
   });
 
@@ -104,7 +104,7 @@ for (const [name, count, shared, packed, chain, bank] of SURVEYED) {
 
 test('the census\'s reading of base slot 5 is the accounting\'s, claim for claim and in its order', skipWithoutLab(), () => {
   // The census names the class 5 bodies and symbol tables from `infraredClaims`, which reads base slot 5 alone,
-  // where it used to take every claim of the configuration and keep these. So the two have to agree on every
+  // not from every claim of the configuration. So the two have to agree on every
   // container, and the counts say the agreement is over something: the class 5 bodies are the Harmony 525's two.
   const owners = new Set([
     'slot-5-group',
@@ -132,7 +132,7 @@ test('the census\'s reading of base slot 5 is the accounting\'s, claim for claim
 });
 
 test('the only addresses naming flash outside the container are the log area\'s two', skipWithoutLab(), () => {
-  // Base slot 2 reserves a region **above** the config, section 47, so its two addresses are the
+  // Base slot 2 reserves a region **above** the config, so its two addresses are the
   // only ones a relocation must leave alone. That they are exactly two, in every container, is what
   // makes "rewrite everything that lands inside" a complete rule rather than a heuristic.
   let outward = 0;
@@ -191,10 +191,9 @@ test('every address that lands inside a structure is one of two known kinds', sk
   // address. One that lands **inside** one needs the containing structure's new address plus an
   // offset, so it is a different job, and there are exactly two families of them in the corpus.
   //
-  // A glyph run is stored once inline and referenced by every other program that draws it, section
-  // 121, so opcode 4's address lands in the middle of some opcode 5 instruction. And an infrared
-  // group's record pointer lands `IR_RECORD_POINTER_BIAS` bytes into its record, section 65, which
-  // is asserted here rather than assumed: the bias is what makes the family mechanical.
+  // A glyph run is stored once inline and referenced by every other program that draws it, so opcode 4's address lands
+  // in the middle of some opcode 5 instruction. And an infrared group's record pointer lands `IR_RECORD_POINTER_BIAS`
+  // bytes into its record, which is asserted here rather than assumed: the bias is what makes the family mechanical.
   let strings = 0;
   let records = 0;
   for (const name of SAMPLES) {
@@ -285,7 +284,7 @@ test('the three fields a growth makes wrong are computable from the container', 
       rules.find((one) => one.field === which) as { at: number; width: number };
     // It names the **end marker**, not one past the container: the flash base plus the length less
     // the marker's four bytes, on all nineteen. Which is exactly why deriving the container's base
-    // back out of it is circular, section 117.
+    // back out of it is circular.
     assert.equal(c.endAddr, c.flashBase + c.blob.length - END_MARKER_LENGTH, `${name}: end_addr`);
     assert.equal(field('end_addr').at, 4);
     assert.equal(trailerChecksum(c.blob), c.trailerChecksum, `${name}: the trailer agrees`);
@@ -311,8 +310,7 @@ test('nothing in the format detects an address that was not rewritten', skipWith
   // The control, and the reason a checker is worth having at all. Move one action list pointer by
   // three bytes, restamp the trailer the way a writer would, and the container parses, passes every
   // check it makes about itself, and reads a different action list. A wrong address does not error;
-  // it reads the neighbouring bytes, which is the same hazard section 117 found in the container
-  // base and section 122 found in a damaged read.
+  // it reads the neighbouring bytes, the same hazard as a wrong container base and a damaged read.
   const bytes = new Uint8Array(require_('h600_config'));
   const original = parse(bytes);
   const slot = archSlot(original.architecture as number, 10);

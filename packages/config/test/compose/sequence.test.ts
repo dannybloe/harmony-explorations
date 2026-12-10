@@ -1,18 +1,18 @@
 /**
  * Sequences: what Logitech's compiler made of the only two in the lab, and the composer scored on them.
  *
- * Section 327. Three kinds of claim:
+ * Three kinds of claim:
  *
  * - **The Harmony One calibration.** Four compiles of the spare Harmony One's account hold the two
- *   sequences Danny authored, and a capture of their steps from a second account record was taken the
- *   same evening, `GetButtonMaps.json`, in the vendor's words: device, command name, wait in seconds.
+ *   sequences authored on it, and a capture of their steps from a second account record was taken with
+ *   them, `GetButtonMaps.json`, in the vendor's words: device, command name, wait in seconds.
  *   Each is composed again from those steps and compared with Logitech's lists instruction for
  *   instruction, against wrong readings that a sample this size could otherwise hide.
  * - **The arch 14 absence.** None of the thirteen Harmony 600, 650 and 700 compiles holds a pause across
  *   several devices, asserted, so the day one does this file fails and says the arch 14 form can now be
  *   calibrated. A sequence with no pause, or on a one device activity, would not be seen by this.
  * - **The composer on the Harmony 650**: the lists it appends, the key binding, and the refusal of a
- *   sequence the action queue cannot hold, section 238, at the exact boundary.
+ *   sequence the action queue cannot hold, at the exact boundary.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -116,7 +116,7 @@ interface Authored {
 
 function authored(): Authored[] {
   // `LAB!` rather than a guard: `skipUnless` cannot pass without a lab. The capture is a **dated** one,
-  // taken on 23 August 2026 after the two sequences were authored, so it states what was compiled.
+  // taken after the two sequences were authored, so it states what was compiled.
   const reply = JSON.parse(readFileSync(
     join(LAB!, 'work', 'myharmony', 'responses-account2', 'GetButtonMaps.json'), 'utf8')) as {
       GetButtonMapsResult: { Sequences?: {
@@ -156,15 +156,15 @@ const same = (a: readonly Instruction[], b: readonly Instruction[]): boolean =>
 test('each compile holding the two sequences has six sequence lists in four bindings, and the account\'s compile before them has none',
      skipUnless('one_spare_myharmony', ...SEQUENCE_COMPILES), () => {
   const before = parse(require_('one_spare_myharmony'));
-  // Before Danny authored them, the same unit's compile held none: the control that the shape is the
+  // Before they were authored, the same unit's compile held none: the control that the shape is the
   // sequences' and not something every Harmony One configuration carries.
   assert.deepEqual(pauseShaped(before), []);
   for (const name of SEQUENCE_COMPILES) {
     const after = parse(require_(name));
     const lists = pauseShaped(after);
     assert.equal(lists.length, 6, name);
-    // Four open with the screen item's beeper: each sequence's screen item and that page's second copy,
-    // section 69. The other two are MySequence's two key copies, with no beeper.
+    // Four open with the screen item's beeper: each sequence's screen item and that page's second copy.
+    // The other two are MySequence's two key copies, with no beeper.
     const beeped = lists.filter((one) => body(after, one)[0]?.opcode === SCREEN_ITEM_BEEP.opcode);
     assert.equal(beeped.length, 4, name);
   }
@@ -172,10 +172,8 @@ test('each compile holding the two sequences has six sequence lists in four bind
 
 test('none of the thirteen earlier Harmony 600, 650 and 700 compiles holds a pause across devices',
      skipUnless(...ARCH14), () => {
-  // This made the arch 14 composer an inference until a compile with a sequence arrived, section 343,
-  // which scored three of the five entries `ARCH14_INFERRED` carried; section 349's compile of the test
-  // setup scored the screen copy, so one remains. The Logitech comparisons near the end of this file
-  // are what scored the four.
+  // So the arch 14 composer rests on the Logitech comparisons near the end of this file, which score
+  // four of the five inferences it was built on; one remains in `ARCH14_INFERRED`.
   for (const name of ARCH14) assert.deepEqual(pauseShaped(open(name)), [], name);
   assert.equal(ARCH14_INFERRED.length, 1);
 });
@@ -183,7 +181,7 @@ test('none of the thirteen earlier Harmony 600, 650 and 700 compiles holds a pau
 test('no screen item on a Harmony 600, 650 or 700 compile walked, the pair on a step and all thirteen in the slow tier, opens with the beeper every spare Harmony One screen item opens with',
      skipUnless('one_spare_20260830', ...sampled(ARCH14_FAMILY)), () => {
   // The ground for the third inference, that a sequence's screen copy on arch 14 is its key copy, which
-  // Logitech's compile of the 650's test setup then showed, section 349.
+  // Logitech's compile of the 650's test setup shows.
   const opened = (c: Container): { all: number; beeped: number } => {
     let all = 0;
     let beeped = 0;
@@ -310,11 +308,11 @@ test('composed again from the account\'s steps, five of each compile\'s six sequ
     for (const [k, one] of netflixScreens.entries()) {
       assert.ok(same(body(outNetflix, netflixComposed.lists[k] as number), body(c, one)), 'Netflix, a screen copy');
     }
-    // 34 deep at most. Section 238's 35, the figure the hang was set against, is the sixth list's below,
+    // 34 deep at most. The 35, the figure the hang was set against, is the sixth list's below,
     // whose one extra call comes first and so sits on top of the whole body.
     assert.equal(composed.peak, 34);
-    // **The control on the quantity**: the set top box's own device mode lists carry 1, and reusing them,
-    // which is what the first version of this composer did, appends lists Logitech did not write.
+    // **The control on the quantity**: the set top box's own device mode lists carry 1, and reusing them
+    // appends lists Logitech did not write.
     const atOne = composeSequence(c, { steps: stepsOf(mine), pauseGroups: groups,
                                        interKeyDelays: { ...interKeyDelays, [boxGroup]: 1 } });
     assert.ok(atOne.created.length > 0);
@@ -369,9 +367,9 @@ test('the wrong readings of a pause each fail to reproduce MySequence', skipUnle
   assert.ok(!same(right(merged, groups), compiled), 'consecutive pauses merged');
 });
 
-test('Logitech wrote the 20 second pause as one 0x7C of 200, past the hundred section 70 read as never exceeded',
+test('Logitech wrote the 20 second pause as one 0x7C of 200, past the hundred no other corpus container exceeds',
      skipUnless('one_spare_20260830'), () => {
-  // A correction to section 70's corpus statement, which held over the twelve containers it counted.
+  // The twelve corpus containers never exceed a hundred; this one does.
   const c = parse(require_('one_spare_20260830'));
   const values = (c.actionLists() ?? []).flat().filter((one) => one.opcode === QUANTITY)
     .map((one) => one.operand & 0xff).filter((value) => value > 100);
@@ -392,7 +390,7 @@ test('a sequence composed onto the Harmony 650: a missing send list is made with
   // a device whose inter key delay is not 1: the set top box here at 2, as the spare Harmony One's was.
   const codes = infraredCodesPerList(c);
   // A set top box code with no list at 2, found rather than named: its digits have lists at its own
-  // inter key delay already, section 320's digit copies.
+  // inter key delay already, the digit copies.
   const atTwo = new Set([...codes.entries()]
     .filter(([list, sent]) => sent.length === 1 && sent[0]?.group === 1 && body(c, list)[2]?.operand === 0x102)
     .map(([, sent]) => sent[0]?.code));
@@ -403,7 +401,7 @@ test('a sequence composed onto the Harmony 650: a missing send list is made with
     pauseGroups: groups,
     interKeyDelays: { 0: 1, 1: 2 },
     // The records as named, so this stays a claim about send lists: under the default the television's
-    // code 3 sends its one block copy, code 23, section 349, which has a list of its own.
+    // code 3 sends its one block copy, code 23, which has a list of its own.
     records: 'named',
   });
   const out = parse(composed.bytes);
@@ -414,7 +412,7 @@ test('a sequence composed onto the Harmony 650: a missing send list is made with
   assert.ok(tvList < (c.actionLists() ?? []).length);
   assert.deepEqual(codes.get(tvList), [{ group: 0, code: 3 }]);
   // The send, then its own load and condition, the condition calling the set top box's one delay list
-  // with the operands its other commands' pairs carry, section 287.
+  // with the operands its other commands' pairs carry.
   const made = composed.created[0] as number;
   const prelude = sendPreludes(c).filter((one) => one.group === 1);
   assert.equal(new Set(prelude.map((one) => one.delay)).size, 1);
@@ -500,7 +498,7 @@ test('the composer refuses a sequence the action queue cannot hold, at the exact
 
 test('the sequence heard on the Harmony 650: three of the KPN box\'s own sends and two pauses naming TV kijken\'s three devices',
   skipUnless('h650_bench_4_2_base'), () => {
-    // Section 342. Composed again onto what the remote held before the write: KPN 1,
+    // Composed again onto what the remote held before the write: KPN 1,
     // 2 s, KPN 2, 20 s, KPN Red, on Red in TV kijken. Each command reuses the send list the activity's own
     // key for it calls, so nothing is created, and each pause is one 0x7C per device of the activity.
     const c = parse(require_('h650_bench_4_2_base'));
@@ -521,8 +519,8 @@ test('the sequence heard on the Harmony 650: three of the KPN box\'s own sends a
     const composed = composeSequence(c, {
       steps: [{ send: code(one) }, { pause: 20 }, { send: code(two) }, { pause: 200 }, { send: code(red) }],
       pauseGroups: groups, interKeyDelays: { [kpn]: 1 },
-      // What was written to the bench then: the keys' own records. The default since section 349 sends
-      // their one block copies, which is the test after this one.
+      // The keys' own records, as written to the bench. The default sends their one block copies,
+      // which is the test after this one.
       records: 'named',
     });
     assert.deepEqual(composed.created, []);
@@ -542,7 +540,7 @@ test('the sequence heard on the Harmony 650: three of the KPN box\'s own sends a
 
 test('Logitech\'s sequence on the Harmony 650 is the composer\'s list, given its send lists, and sends single block copies of the keys\' codes',
   skipUnless('h650_sequence_config'), () => {
-    // Section 343: the sequence of section 342 authored in MyHarmony on the test account, KPN 1, 2 s,
+    // The sequence composed above, authored in MyHarmony on the test account, KPN 1, 2 s,
     // KPN 2, 20 s, KPN Red on Red in TV kijken, and compiled by Logitech.
     const c = parse(require_('h650_sequence_config'));
     assert.deepEqual(pauseShaped(c).length, 1, 'one list in the compile pauses across devices');
@@ -592,7 +590,7 @@ const PLASMA_RADIO = 'activity Plasma kijken | page 1 | scan 34';
 
 test('the Radio sequence composed again as our file of the Harmony 650\'s test setup composed it now stores what Logitech\'s compile of the test setup stores',
   skipUnless('h650_start_config', 'h650_test_config_clean', 'h650_milestone_5_1_config'), () => {
-    // Section 349. The composer calls of the lab's `work/bench-5-1/step1.ts`, which built our file of the
+    // The composer calls of the lab's `work/bench-5-1/step1.ts`, which built our file of the
     // test setup: the KPN box kept on, then KPN 1, 2 s, KPN 2 for Plasma kijken's screen, with the
     // records the KPN box's own 1 and 2 keys send in device mode.
     const start = parse(require_('h650_start_config'));
@@ -626,7 +624,7 @@ test('the Radio sequence composed again as our file of the Harmony 650\'s test s
 
     // **Logitech's screen copy is the key copy**, the first of `ARCH14_INFERRED`'s entries seen: the list
     // Radio's corner calls is the composer's body given their two send lists, with no beeper in front, and
-    // a second list of the same body is the page's copy, section 69.
+    // a second list of the same body is the page's copy.
     const clean = parse(require_('h650_test_config_clean'));
     const plasma = modeRecords(clean)!.find((record) => record.pages.some((page) =>
       taggedList(clean, page.list)?.entries.some((entry) => (entry.tag & 0x3f) === 34
@@ -656,7 +654,7 @@ test('the Radio sequence composed again as our file of the Harmony 650\'s test s
 
 test('a command whose one block copy the group lacks gets one, as Logitech\'s compile of the 4.2 sequence did',
   skipUnless('h650_options_config', 'h650_sequence_config'), () => {
-    // Section 349's second sample, and the one where a copy has to be made: section 343's sequence, KPN 1,
+    // The second sample, and the one where a copy has to be made: the sequence, KPN 1,
     // 2 s, KPN 2, 20 s, KPN Red on Red in TV kijken, composed onto Logitech's compile of the same setup
     // before it was authored, and held against Logitech's compile after.
     const c = parse(require_('h650_options_config'));
@@ -677,7 +675,7 @@ test('a command whose one block copy the group lacks gets one, as Logitech\'s co
     const out = parse(composed.bytes);
 
     // KPN 1 and 2 have copies already; Red does not, so one record is appended to the group, with a send
-    // list of its own and that list's delay step, section 287.
+    // list of its own and that list's delay step.
     assert.deepEqual(composed.recordsCreated, [`${kpn}:${recordsBefore}`]);
     assert.equal(irGroups(out)![kpn]!.addresses.length, recordsBefore + 1);
     assert.equal(composed.sent.get(`${kpn}:${red.code}`), recordsBefore);

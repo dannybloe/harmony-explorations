@@ -1,5 +1,5 @@
 /**
- * **A Harmony One on a twenty four hour clock**, R47: the setting `TwelveHourClock`, Logitech's name for the same
+ * **A Harmony One on a twenty four hour clock**: the setting `TwelveHourClock`, Logitech's name for the same
  * choice on a Harmony Touch, true by default as every English compile of theirs, false as their two European compiles
  * of skin 59.
  *

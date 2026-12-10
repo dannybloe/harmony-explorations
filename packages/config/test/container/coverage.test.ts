@@ -1,5 +1,5 @@
 /**
- * Byte accounting over the corpus, which is the progress measure for milestone M2.
+ * Byte accounting over the corpus, which is the measure of how much of a container is read.
  *
  * The numbers in `ACCOUNTED` are meant to change. They are pinned as exact values rather than as
  * floors so that a reader landing shows up as a diff somebody has to read, and so that a reader
@@ -47,7 +47,6 @@ const ACCOUNTED: readonly [string, number, number][] = [
   ['h700_config', 979184, 979184],
   ['h700_config_2', 979242, 979242],
   ['h600_config', 738149, 738149],
-  // 52667 and 39448 until section 82 read class 5's bodies, symbol tables and pulse blocks.
   ['h525_config', 78486, 78486],
   ['h525_config_2', 51195, 51195],
   ['h525_safemode_ahcm', 15059, 15342],
@@ -59,7 +58,6 @@ const ACCOUNTED: readonly [string, number, number][] = [
   ['arch8_config_d', 492150, 492150],
   ['h600_safemode_gspm', 7115, 7115],
   ['h700_gspm', 7115, 7115],
-  // 3465 until section 78 read the set header's count from the byte it is actually in.
   ['one_safemode', 8902, 8902],
   ['one34_region2', 8902, 8902],
   ['h650_safemode_gspm', 7115, 7115],
@@ -113,16 +111,13 @@ for (const [name, accounted, total] of ACCOUNTED) {
 
 test('the gap families are computed over every gap, not the listed ones', () => {
   // The view that finds structures. `gaps` is capped at REPORT_LIMIT and sorted by size, so a
-  // family of forty equal gaps below the cut is invisible in it; sections 75, 66 and 84 were all
-  // found by looking past that cut. This is that view, and it counts every gap rather than the
+  // family of forty equal gaps below the cut is invisible in it, and structures are found by
+  // looking past that cut. This is that view, and it counts every gap rather than the
   // listed ones.
   //
-  // **It is tested on a list rather than on a container, and that is a consequence of finishing.**
-  // The sample was `h525_config`, whose 203 gaps held a family of 43; section 82 claimed those, so
-  // it moved to `arch8_config_a`, where fifty one byte gaps outweighed the largest single gap of
-  // three; section 84 claimed those too and no container in the corpus has more than a handful of
-  // gaps left. A demonstration that depends on a fixture the work is trying to eliminate stops
-  // checking the moment it succeeds.
+  // **It is tested on a list rather than on a container, and that is a consequence of finishing.** No container in
+  // the corpus has more than a handful of gaps left. A demonstration that depends on a fixture the work is trying to
+  // eliminate stops checking the moment it succeeds.
   const many = [
     ...Array.from({ length: 50 }, () => ({ length: 1 })),
     ...Array.from({ length: 3 }, () => ({ length: 9 })),
@@ -213,7 +208,7 @@ test('two claims of one reader are an overlap, not a byte counted once',
 test('the identical run stays legitimate, since a shared block is claimed by two records',
   skipWithoutLab(), () => {
     // The other half of the rule, and the reason it is stated as "the identical run" rather than "one
-    // claim per byte": an infrared duration block may be named by several records, section 61, and
+    // claim per byte": an infrared duration block may be named by several records, and
     // both claims are correct and describe the same bytes. If the stricter test had refused those, the
     // corpus would have lit up; it does not, in any container.
     for (const [name] of ACCOUNTED) {
@@ -296,14 +291,14 @@ test('a section table that runs into the marker is reported as an overlap', () =
 });
 
 /**
- * Section 83, the three claims that took the residue from tens of bytes a container to single
+ * The three claims that took the residue from tens of bytes a container to single
  * figures. Corpus wide rather than per sample, because each is a rule and not a number: what would
  * falsify one is a single container where it does not hold.
  */
 test('base slot 8 is its leading action list and every mode page list', skipWithoutLab(), () => {
   // The section's whole extent, accounted by two owners and nothing else. That is what says the
-  // leading list is a structure rather than a convenient four bytes: section 27 derived its length
-  // from `1 + 3 * count` and the mode pages, which know nothing about it, land exactly on its end.
+  // leading list is a structure rather than a convenient four bytes: its length is
+  // `1 + 3 * count` and the mode pages, which know nothing about it, land exactly on its end.
   // Three `continue`s stand between the loop and the assertions, so nothing said how many containers
   // reached them and base slot 8's whole claim could have gone unexercised.
   let checked = 0;
@@ -384,10 +379,10 @@ test('an empty counted array is claimed, and only when it is nothing but zeros',
   });
 
 test('every user config is accounted for to the byte', skipWithoutLab(), () => {
-  // Milestone M2's first two parts, finished. **The exception is named rather than excluded**: the
+  // **The exception is named rather than excluded**: the
   // arch 9 safe mode container is the one sample with structures left in it, and a test that
-  // skipped it would let the corpus agree with itself, which is the condition that hid the font
-  // set's first glyph code until section 78.
+  // skipped it would let the corpus agree with itself, which is the condition that can hide a
+  // misread, such as the font set's first glyph code.
   const open = 'h525_safemode_ahcm';
   let checked = 0;
   for (const [name] of ACCOUNTED) {
@@ -402,13 +397,13 @@ test('every user config is accounted for to the byte', skipWithoutLab(), () => {
     checked += 1;
   }
   // Exact, not a floor: 18 is 19 minus the one container that is the work left, so a floor at 18
-  // was the population itself wearing a tolerance it does not have. Section 142.
+  // was the population itself wearing a tolerance it does not have.
   assert.equal(checked, 18, 'every container bar the one that is the work left');
 });
 
 test('a screen program that ends by transferring still carries its terminator',
   skipWithoutLab(), () => {
-    // Section 84. The walk stops at a jump or a switch, so the byte after one is nobody's as far as
+    // The walk stops at a jump or a switch, so the byte after one is nobody's as far as
     // it is concerned. On arch 8 that byte is a zero which nothing else claims, 49 to 64 per config,
     // and it is the program's own `SCREEN_END`.
     //
@@ -510,10 +505,10 @@ test('base slot 3 is fourteen bytes, three of them zero past the record', skipWi
 });
 
 test('base slot 17 is two zero bytes where it names the picture bank', skipWithoutLab(), () => {
-  // Section 62 established that the pointer lands `PICTURE_BANK_BIAS` bytes in front of the bank on
+  // The pointer lands `PICTURE_BANK_BIAS` bytes in front of the bank on
   // arch 8, 9 and 14. Which means the section's own part is those two bytes, not the one byte an
   // empty count accounts for, and both are zero in all thirteen containers that do this: every
-  // container that is not arch 12 (Harmony One), of the nineteen. Section 142.
+  // container that is not arch 12 (Harmony One), of the nineteen.
   let seen = 0;
   for (const [name] of ACCOUNTED) {
     const data = require_(name);
@@ -536,17 +531,13 @@ test('base slot 17 is two zero bytes where it names the picture bank', skipWitho
 
 test('base slot 15s twelve arch 12 bytes are claimed by two readers, not by position',
   skipWithoutLab(), () => {
-  // Section 44 saw these and called them the only untidy number in the section, and section 84
-  // claimed them by position because nothing had read them: a `slot-15-spare` owner that filled every
-  // unclaimed byte between the lowest group and the pointer array. **This test asserted that hole and
-  // now asserts its absence**, because section 103 read both halves out of the firmware and the
-  // catch-all outlived its reason. It was also the thing standing between a broken group and the
-  // headline number: zeroing any group's entry count let the spare swallow what the group stopped
-  // claiming, and `coverage` still reported 100.00%, zero gaps and zero overlaps, on 32 bytes for a
-  // Harmony One and 28 for a Harmony 600 and a Harmony 880.
+  // Both halves are read out of the firmware, so no owner claims them by position. A catch-all filling
+  // every unclaimed byte between the lowest group and the pointer array would stand between a broken
+  // group and the headline number: zeroing any group's entry count would let it swallow what the group
+  // stopped claiming, and `coverage` would still report 100.00%, zero gaps and zero overlaps.
   //
-  // So the assertion is that no claim is made by position any more, anywhere, and that the two stated
-  // claims cover exactly the twelve bytes the catch-all used to.
+  // So the assertion is that no claim is made by position, anywhere, and that the two stated claims
+  // cover exactly these twelve bytes.
   const known = [0xff, 0x00, 0xff, 0x00, 0, 0, 0, 0, 0x55, 0x55, 0x55, 0x55];
   let arch12 = 0;
   for (const [name] of ACCOUNTED) {
@@ -591,11 +582,10 @@ test('base slot 15s twelve arch 12 bytes are claimed by two readers, not by posi
 
 test('the readers land where the firmware arithmetic says, on every Harmony One container',
   skipWithoutLab(), () => {
-  // **This test used to be the arithmetic below and nothing else**, which made it algebra on its own
-  // literals: `bandThree === declared` is `4 * 3 === 6 * 2`, true whatever any container holds and
-  // whatever `tables.ts` does. `CLAUDE.md`'s standard is that a closure whose two ends come from the
-  // same place is not a closure, so one end comes from the containers now: the offsets the firmware
-  // computes have to be the offsets `lightBandExtras` returns, in all six.
+  // **The arithmetic below alone would be algebra on its own literals**: `bandThree === declared` is
+  // `4 * 3 === 6 * 2`, true whatever any container holds and whatever `tables.ts` does. A closure whose
+  // two ends come from the same place is not a closure, so one end comes from the containers: the
+  // offsets the firmware computes have to be the offsets `lightBandExtras` returns, in all six.
   let arch12 = 0;
   for (const [name] of ACCOUNTED) {
     const c = parse(require_(name));
@@ -611,7 +601,7 @@ test('the readers land where the firmware arithmetic says, on every Harmony One 
     assert.equal(extras?.pair.address, group.address + 1 + 4 * 3, `${name}: band 3 at 4 * band`);
     // `0x2492E` reads `0x10 + 4 * flag + (selector >> 2)`, whose lowest byte is `0x10`.
     assert.equal(extras?.fields.address, group.address + 1 + 0x10, `${name}: the table at 0x10`);
-    // Section 103's values, which is the second end: the pair ratchets 16, 64, 128 up to 255.
+    // The values, which is the second end: the pair ratchets 16, 64, 128 up to 255.
     assert.deepEqual(extras?.pair.values, [255, 255], `${name}: band 3 reads 255 and 255`);
     assert.deepEqual(extras?.fields.bytes, [0, 0, 0, 0, 0x55, 0x55, 0x55, 0x55],
       `${name}: every field zero for the flag clear and one for it set`);
@@ -620,14 +610,14 @@ test('the readers land where the firmware arithmetic says, on every Harmony One 
 });
 
 test('the twelve spare bytes are group 9 overrun by two readers, with nothing left', () => {
-  // Sections 103 and 106. Both readers start from group 9's first entry, and neither stops at the six
+  // Both readers start from group 9's first entry, and neither stops at the six
   // entries its header declares.
   //
   //   0x249A0  reads two u16 values at 4 * band, so band 3 takes bytes 12 to 15
   //   0x2492E  reads one byte at 0x10 + 4 * flag + (selector >> 2), so bytes 16 to 23
   //
-  // The flag is operand bits 1 to 3 normalised to a boolean at `0x24F6C`, not bit 0, which is what
-  // section 106 corrected. Either way it is one bit here, so the arithmetic below is unchanged.
+  // The flag is operand bits 1 to 3 normalised to a boolean at `0x24F6C`, not bit 0. Either way it
+  // is one bit here, so the arithmetic below is unchanged.
   //
   // Twelve bytes above twelve declared ones, and the two ranges are adjacent and disjoint. That is
   // the arithmetic; the test exists because it is the whole reason the run is not a mystery, and
@@ -651,7 +641,7 @@ test('the twelve spare bytes are group 9 overrun by two readers, with nothing le
 });
 
 test('the key table claims the mode record it is, in whichever form', skipWithoutLab(), () => {
-  // Section 52 found the key table and base slot 6's first mode record are the same bytes. The
+  // The key table and base slot 6's first mode record are the same bytes. The
   // extent has to be the record's, because a mode record has two forms and an empty one is the
   // **wide** form: a zero lead byte and a zero count, two bytes where `1 + 4 * count` says one.
   // That is the whole of it on the arch 14 safe mode containers, and where their two unclaimed
@@ -678,15 +668,13 @@ test('a group that loses its own entry count shows as a gap, which it did not be
   skipUnless('one_config', 'h600_config', 'h525_config', 'arch8_config_a'), () => {
   // **The control for the whole accounting, and the one thing none of the tests above can be.** Every
   // other test here asks whether the readers agree with this corpus; this one damages a container and
-  // demands the report notice. It is the shape the review of 13 August 2026 found missing: the number
-  // reported 100.00% with zero gaps and zero overlaps on bytes no reader could explain, because
-  // `slot-15-spare` filled whatever was unclaimed between the lowest base slot 15 group and the
-  // pointer array. Zeroing one group's `u8` entry count made the group claim one byte instead of
-  // thirteen and the catch-all absorbed the difference: 32 bytes on a Harmony One, 28 on a Harmony 600
-  // and a Harmony 880, 8 on a Harmony 525, in silence, every time.
+  // demands the report notice. A catch-all owner filling whatever is unclaimed between the lowest
+  // base slot 15 group and the pointer array would report 100.00% with zero gaps and zero overlaps on
+  // bytes no reader can explain: zeroing one group's `u8` entry count makes the group claim one byte
+  // instead of thirteen, and such a catch-all would absorb the difference in silence.
   //
-  // Four architectures, because the catch-all was not arch 12's: it claimed nothing in the unperturbed
-  // containers off arch 12 and absorbed bytes in all four once one was damaged.
+  // Four architectures, because such a catch-all need not be arch 12's: it would claim nothing in the
+  // unperturbed containers and absorb bytes in all four once one is damaged.
   for (const name of ['one_config', 'h600_config', 'h525_config', 'arch8_config_a']) {
     const raw = require_(name);
     const c = parse(raw);
@@ -731,7 +719,7 @@ test('every section table is claimed once, and the two derivations of one agree'
   //
   // No test could see it and none was missing. The overlap detector treats an identical run as
   // legitimate, and it has to, because a shared infrared duration block genuinely is claimed once per
-  // record that names it, section 61. So a duplicate that agrees is indistinguishable from a structure
+  // record that names it. So a duplicate that agrees is indistinguishable from a structure
   // two readers legitimately share, which is why this checks the thing the detector cannot: that a
   // table has exactly one claim, and that where both derivations exist they produce the same extent.
   let compared = 0;
@@ -767,7 +755,7 @@ test('every section table is claimed once, and the two derivations of one agree'
     }
   }
   // Exact, so a container leaving the corpus fails rather than quietly comparing less. 104 slot and
-  // container pairs where both derivations exist, of which 20 are the two that used to duplicate:
+  // container pairs where both derivations exist, of which 20 are the two that could duplicate:
   // `slot-12-table` in nineteen containers and `slot-9-table` in six, less the five and thirteen where
   // the array rule refuses and only the reader answers.
   assert.equal(compared, 104, `${compared} table extents compared`);
@@ -775,8 +763,8 @@ test('every section table is claimed once, and the two derivations of one agree'
 
 test('four claims that used to rest on a coincidence now rest on a comparison',
   skipWithoutLab(), () => {
-  // Each of these was right in all nineteen containers for a reason that was not the reason given.
-  // The claims now state what they mean and this asserts the agreement that used to be assumed.
+  // Each of these is right in all nineteen containers by a coincidence of two derivations. The
+  // claims state what they mean and this asserts the agreement rather than assuming it.
   let logs = 0;
   let banks = 0;
   let shared = 0;
@@ -784,9 +772,9 @@ test('four claims that used to rest on a coincidence now rest on a comparison',
   for (const [name] of ACCOUNTED) {
     const c = parse(require_(name));
 
-    // Base slot 2: the claim is `logArea(c).length`, `width + 6` from the consumer. It used to be the
-    // gap to the next pointer, which section 36 says is an upper bound and not a size, with base slot
-    // 4 the standing counterexample at 125 bytes against a gap of up to 1532.
+    // Base slot 2: the claim is `logArea(c).length`, `width + 6` from the consumer, and not the gap
+    // to the next pointer, which is an upper bound and not a size, with base slot 4 the standing
+    // counterexample at 125 bytes against a gap of up to 1532.
     const area = logArea(c);
     const logClaim = claims(c).find((x) => x.owner === 'slot-2-log');
     if (area !== undefined && logClaim !== undefined) {
@@ -796,11 +784,11 @@ test('four claims that used to rest on a coincidence now rest on a comparison',
       assert.equal(area.length, gap, `${name}: log area ${area.length} against a gap of ${gap}`);
     }
 
-    // Base slot 17 where it names the picture bank: the header is `PICTURE_BANK_BIAS`, and the
-    // subtraction it used to be could only ever produce that, since `pictureBankStart` is the section
-    // start plus the bias. The identity belongs here, where it can be seen for what it is.
+    // Base slot 17 where it names the picture bank: the header is `PICTURE_BANK_BIAS`, and a
+    // subtraction could only ever produce that, since `pictureBankStart` is the section start plus
+    // the bias. The identity belongs here, where it can be seen for what it is.
     //
-    // **Which case this is comes from the architecture now**, not from `touchPages` answering with
+    // **Which case this is comes from the architecture**, not from `touchPages` answering with
     // an empty table: that reader is gated on arch 12 (Harmony One) and returns undefined here, so
     // this condition is the one the accounting itself uses rather than a second derivation of it.
     const touch = touchPages(c);
@@ -840,9 +828,9 @@ test('four claims that used to rest on a coincidence now rest on a comparison',
 
 test('the accounting refuses nothing, and says so rather than refusing in silence',
   skipWithoutLab(), () => {
-    // A refused claim used to be a silent `return`, so a claim the accounting threw away and a
-    // reader with nothing to say were the same thing from the outside: the bytes show up as a gap
-    // either way and only one of the two is a defect in the accounting. Section 139.
+    // A refused claim as a silent `return` would make a claim the accounting threw away and a
+    // reader with nothing to say the same thing from the outside: the bytes show up as a gap
+    // either way and only one of the two is a defect in the accounting.
     for (const [name] of ACCOUNTED) {
       const report = coverage(parse(require_(name)));
       assert.deepEqual(report.refused, [], `${name} offered claims the accounting threw away`);

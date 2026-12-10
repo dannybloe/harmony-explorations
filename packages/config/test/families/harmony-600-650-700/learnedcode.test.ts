@@ -1,5 +1,6 @@
 /**
- * **A code a learn kept, given to a device's command and built for a Harmony 650**, R55 with R11 and R22: the path an
+ * **A code a learn kept, given to a device's command and built for a Harmony 650**, so a taught command works on a
+ * button, a device can be made of taught commands and a usual name lands on its usual button: the path an
  * application takes from a learn of two agreeing presses to the record the remote plays, and what the build makes of
  * it.
  *
@@ -13,7 +14,7 @@
  * **The capture** is the first frame of the code the bench Harmony 650 on 0.2 kept off the KPN box's own remote's
  * Mute, copied here as numbers: a 56291 hertz code of 35 flashes and pauses, of a family no reader of the codec names,
  * filed as the lab's `reads/20261201T101603Z-h650-learn-run.json`, whose capture holds this frame and three more.
- * Two learns of it agreed, `docs/test-notes/harmony-650.md`, "Learning a code from two presses that agree".
+ * Two learns of it agreed.
  *
  * **What is claimed**, on the Harmony 650 test setup of the references, `h650-test`, with the KPN's Mute given the
  * capture, built without our record, which carries the document and so differs between any two documents:
@@ -31,11 +32,11 @@
  *    pointer groups and the words of every block it names, and exactly one differs, at the same group and place in
  *    both, the record of 1, where the definition's Mute was a 38 kHz code with a held block.
  *
- * **A screen entry and an input's step**, R55's other two places, on the same reference with the KPN's Teletext and the
- * Denon's InputCbl/Sat each given the same capture: Teletext is an entry of TV kijken's screen, of Plasma kijken's and
- * of the KPN's own, and InputCbl/Sat is the code that puts the Denon on CBL/SAT, its input 0, which TV kijken's start
- * puts it on. Read back by the takeover, `beginTakeover`, which reads the build's bytes on its own and not the
- * builder's plan:
+ * **A screen entry and an input's step**, the other two places a taught command works, on the same reference with the
+ * KPN's Teletext and the Denon's InputCbl/Sat each given the same capture: Teletext is an entry of TV kijken's screen,
+ * of Plasma kijken's and of the KPN's own, and InputCbl/Sat is the code that puts the Denon on CBL/SAT, its input 0,
+ * which TV kijken's start puts it on. Read back by the takeover, `beginTakeover`, which reads the build's bytes on its
+ * own and not the builder's plan:
  *
  * 4. **Each command builds as a class 1 record playing the capture word for word**, the build's only two records at the
  *    capture's carrier, one in the KPN's group and one in the Denon's; and the takeover reads each back as the code

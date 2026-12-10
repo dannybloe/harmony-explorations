@@ -1,5 +1,5 @@
 /**
- * Drawing a screen the way the remote draws it, `docs/findings.md` section 129.
+ * Drawing a screen the way the remote draws it.
  *
  * The point of a renderer here is that it fails differently from every other test in this package: a
  * reader test says a number came back, and a rendered page says the number puts the label where the
@@ -41,8 +41,8 @@ import {
 } from '../../src/internal.ts';
 import '../../src/support/resources.node.ts';
 /**
- * The whole corpus, safe mode containers included, since those are the counterexamples that have
- * caught two picture readers already, sections 78 and 85.
+ * The whole corpus, safe mode containers included, since those are the counterexamples that catch a
+ * picture reader.
  */
 const SAMPLES = [
   'one_safemode', 'one34_region2', 'h700_gspm', 'h600_safemode_gspm', 'h650_safemode_gspm',
@@ -56,11 +56,9 @@ const SAMPLES = [
 /**
  * The arch 9 (Harmony 525) members.
  *
- * **They used to be here because they "draw no picture from a program at all"**, which was the reader's
- * limitation and not the containers': every picture on a Harmony 525 is named by screen opcode 3, and
- * this file only looked at opcode 2. Section 148. They are no longer an exception to the display size
- * claim, which is why nothing below skips them any more, and the list is kept because it is what names
- * the architecture whose pictures are one bit per pixel.
+ * **They do draw pictures from a program**: every picture on a Harmony 525 is named by screen opcode 3,
+ * not opcode 2. They are no exception to the display size claim, which is why nothing below skips them,
+ * and the list is kept because it is what names the architecture whose pictures are one bit per pixel.
  */
 const ARCH9_SAMPLES = ['h525_config', 'h525_config_2', 'h525_safemode_ahcm'];
 
@@ -104,9 +102,9 @@ test('every instruction that names a picture draws one, on every architecture th
    *
    * "Nothing left unresolved" counts `picturesMissing`, which the renderer increments for a picture it
    * looked for and could not decode. An instruction the renderer never looks at contributes nothing to
-   * that number, so for a month it reported zero while a rendered Harmony 525 (arch 9) page was missing
-   * every picture in it: screen opcode 3 names a picture exactly as opcode 2 does and the draw loop only
-   * knew opcode 2. Section 148. A reader that never looks cannot report an absence.
+   * that number: screen opcode 3 names a picture exactly as opcode 2 does, and a draw loop knowing only
+   * opcode 2 reports zero while a rendered Harmony 525 (arch 9) page is missing every picture in it. A
+   * reader that never looks cannot report an absence.
    *
    * So this counts the naming instructions independently, by walking the programs, and asserts the
    * renderer's own tally equals it. The two numbers come from different code and a skipped opcode makes
@@ -157,25 +155,25 @@ test('every instruction that names a picture draws one, on every architecture th
   }
 
   // And both figures exactly, so a reader that starts skipping an opcode again moves a number somebody
-  // reads rather than passing quietly. Measured 22 August 2026.
+  // reads rather than passing quietly.
   assert.deepEqual([...named].sort((a, b) => a[0] - b[0]),
     [[8, 8244], [9, 2255], [12, 2819], [14, 2287]],
     'pictures named by a program, per architecture');
   assert.deepEqual([...drawn].sort((a, b) => a[0] - b[0]),
     [[8, 8147], [9, 2255], [12, 2430], [14, 2271]],
     'pictures a rendering actually draws, per architecture');
-  // Arch 12 (Harmony One) drew 1673 until 16 October 2026, when the renderer started following a page's
-  // call into its chrome and back, findings section 399: the chrome's pictures were named and not drawn.
+  // Arch 12 (Harmony One) counts a page's chrome: the renderer follows a page's call into its chrome and
+  // back, and without that the chrome's pictures are named and not drawn.
   // **Arch 9 is where the two are equal**, and that is the tightest form the claim takes: a Harmony 525
   // config has no branching screen program, so every picture its programs name is one a rendering
-  // draws, with nothing to explain away. It was 0 against 2255 before opcode 3 was drawn. Elsewhere the
+  // draws, with nothing to explain away. Elsewhere the
   // gap is the arms `renderPages` does not take, which is why the equality is asserted here and a
   // bound everywhere else.
   assert.equal(drawn.get(9), named.get(9), 'on arch 9 every named picture is a drawn picture');
 });
 
 test('a pixel is big endian, and the little endian reading draws a rainbow', skipWithoutLab(), () => {
-  // Section 129's one measured claim, as a number rather than as a look at a picture. An icon is smooth:
+  // The one measured claim, as a number rather than as a look at a picture. An icon is smooth:
   // neighbouring pixels are close in colour. Reading a pixel's two bytes the wrong way round moves the
   // green field across the red and the blue ones, so neighbours a single step apart in green come out
   // differing wildly in hue, which is what a Harmony One's glossy buttons looked like before this.
@@ -259,7 +257,7 @@ test('the display size is the size of the config\'s own full screen pictures', s
     // **Both picture opcodes, and they are two independent statements of one number.** Opcode 2 gives
     // it as an origin plus the picture's own dimensions; opcode 3 states the destination rectangle
     // outright, so its width and height are read from the instruction and not from what it points at.
-    // Section 148. Reading only opcode 2 is why arch 9 (Harmony 525) had nothing to say here.
+    // Reading only opcode 2, arch 9 (Harmony 525) would have nothing to say here.
     let widest = 0;
     let tallest = 0;
     let widest3 = 0;
@@ -300,9 +298,9 @@ test('the display size is the size of the config\'s own full screen pictures', s
   // from a program, so the whole test could have run past every sample.
   // **Which samples reach the assertions, named rather than counted**, because two `continue`s stand
   // above them and nothing said so: the test could have run past every sample and still reported a
-  // pass. Measured on 13 August 2026, 13 of 21 reach it, and the eight that do not split into two
-  // groups with different reasons, which is why the set is asserted and not the number.
-  // **Arch 9 is no longer one of the reasons**, which is section 148's consequence here: its three
+  // pass. The samples that do not reach it split into two groups with different reasons, which is why
+  // the set is asserted and not the number.
+  // **Arch 9 is not one of the reasons**: its three
   // containers state their own 96 by 64 through opcode 3, so the only samples left out are the five
   // that draw no picture from any program at all.
   assert.deepEqual(skipped.sort(), [...NO_FULL_SCREEN_PICTURE].sort(),
@@ -312,7 +310,7 @@ test('the display size is the size of the config\'s own full screen pictures', s
 
 test('the space between letters belongs to the glyph, not to the pen', skipWithoutLab(), () => {
   // `GLYPH_ADVANCE` is the one constant a renderer needs that no reader did, and a page looks plausible
-  // whether it is nought or one, so it is measured twice, section 129.
+  // whether it is nought or one, so it is measured twice.
   //
   // First from the glyphs. A glyph's last column is background in most of them, drawn as paper rather
   // than skipped, which is the gap between letters sitting inside the width.
@@ -341,7 +339,7 @@ test('the space between letters belongs to the glyph, not to the pen', skipWitho
 
   // Then from the display, which is the sharper half: a remote does not draw text off its own edge, so
   // an advance that is too wide shows up as strings running past it. The generator wraps a label that
-  // does not fit, section 124, which is why this is a property and not a coincidence.
+  // does not fit, which is why this is a property and not a coincidence.
   const c = parse(load('one_config') as Uint8Array);
   const map = characterMap(c);
   const sets = fontSets(c) ?? [];
@@ -390,7 +388,7 @@ test('a page that draws a background leaves no pixel undrawn', skipUnless('h600_
 
 test('a page with a branch has one variant per arm, and variant 0 is what renderPage draws',
   skipUnless('one_config'), () => {
-    // Section 129's variant walk. Two claims, and the second is the one that keeps the two entry
+    // The variant walk. Two claims, and the second is the one that keeps the two entry
     // points honest: the number of appearances follows the arms of the switches met, and the first
     // variant is byte for byte the raster `renderPage` produces, since it takes the first arm of each.
     const c = parse(load('one_config') as Uint8Array);
@@ -447,14 +445,13 @@ test('the arms of a switch are the values that select them', skipWithoutLab(), (
 
 test('the length walk and the pixel walk agree about every picture', skipWithoutLab(), () => {
   // `bitmapAt` walks a picture to compute a length and `bitmapPixels` walks it to produce pixels,
-  // three forms each, and nothing tied them: section 85's monochrome row padding had to be applied
-  // in both by hand. Two right copies is the state that precedes two diverging ones, and no test
-  // could see it. Section 139.
+  // three forms each, and the monochrome row padding is applied in both by hand. Two right copies is
+  // the state that precedes two diverging ones, and only a test that ties them can see it.
   //
   // Three ties, because a wrong copy could pass any one of them: the row count, every row's length,
   // and for the encoded form the row breaks the length walk counted on its way past.
   //
-  // **What this cannot see is a byte offset inside a row**, which is what section 85's monochrome
+  // **What this cannot see is a byte offset inside a row**, which is what the monochrome
   // padding is: both walks emit `stride` pixels a row either way, so `Math.floor` for `Math.ceil` in
   // either copy leaves every count here intact. That half is caught by the bank walk in
   // `screen.test.ts`, which stops landing on the trailer. Controls run for both, and stated here
@@ -484,8 +481,8 @@ test('the length walk and the pixel walk agree about every picture', skipWithout
     }
   }
   // The exact population, not a floor: it moves when a reader changes or a sample is added, and
-  // then it moves in the diff. The monochrome count is stated separately because it is the form
-  // section 85 corrected and the one a single container carries an odd width of.
+  // then it moves in the diff. The monochrome count is stated separately because it is the form whose
+  // width is easiest to misread and the one a single container carries an odd width of.
   assert.equal(pictures, 558);
   assert.equal(monochrome, 13);
 });
@@ -495,7 +492,7 @@ test('a contact sheet refuses rasters of mixed sizes rather than drawing them wr
   // size, so a wider raster wrote across the tile beside it and a taller one past the end of the
   // buffer. Only reachable by putting two architectures in one sheet, which no caller does, and the
   // failure is a silently wrong picture rather than an error. Constructed, since the corpus renders
-  // one container at a time. Section 139.
+  // one container at a time.
   const raster = (width: number, height: number) =>
     ({ width, height, pixels: new Int32Array(width * height).fill(0x1234) });
   const same = [raster(20, 10), raster(20, 10), raster(20, 10)];
@@ -513,7 +510,7 @@ const H650_GLYPH_COMPILES = H650_FAMILY.full;
 test('a glyph\'s pixel is high byte first like a picture\'s: every Harmony 650 letter colour is a neutral grey, and three are not when swapped',
      skipUnless(...H650_GLYPH_COMPILES), () => {
   // The firmware sends a glyph's two bytes to the panel in stored order through the routine a picture's go
-  // through, section 367; this is the measurement beside it. A colour is neutral when its three channels
+  // through; this is the measurement beside it. A colour is neutral when its three channels
   // are within eight levels of each other.
   const colours = new Set<number>();
   for (const name of H650_GLYPH_COMPILES) {

@@ -41,7 +41,7 @@
  *       --out ../lab/work/setups/h350-test/from-nothing-5.1.7.bin
  *
  * with the keys Logitech's service chose for the test setup, `h350-test.json`'s own account of its compile.
- * **A build from nothing binds firmware event `0xFF`** to the list event `0x30` runs, decision 28, so the
+ * **A build from nothing binds firmware event `0xFF`** to the list event `0x30` runs, so the
  * file serves the Harmony 300 as well as the Harmony 350; the same command with `--out
  * ../lab/work/setups/h350-test/from-nothing-5.4.bin` wrote that file, the two earlier files staying in the lab as
  * they were, without the entry. `packages/config/test/families/harmony-300-350/noscreenfromnothing.test.ts` rebuilds that file from its own

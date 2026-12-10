@@ -1,5 +1,5 @@
 /**
- * **The Harmony One's maps answer what its build binds**, decision 43: what `resolveMaps` says each key of each device's
+ * **The Harmony One's maps answer what its build binds**: what `resolveMaps` says each key of each device's
  * own map and each activity's map does, before anything is built, is what the configuration built from the same
  * document binds there.
  *
@@ -316,7 +316,7 @@ test('every scan of the One\'s hard keys and of its activity rule has a word, an
   const wordOf = (scan: number): string | undefined => ONE_RECIPE_KEYS.keys.find((key) => ONE_RECIPE_KEYS.scanOf(key) === scan);
   assert.deepEqual(ONE_HARD_KEYS.filter((key) => wordOf(key.scan) === undefined).map((key) => key.scan), []);
   assert.ok(ONE_HARD_KEYS.every((key) => words.has(wordOf(key.scan)!)));
-  // 36 hard keys over the 37 words: the lower arrow takes no command in a device's own map, section 398.
+  // 36 hard keys over the 37 words: the lower arrow takes no command in a device's own map.
   assert.equal(ONE_HARD_KEYS.length, 36);
   assert.deepEqual(ONE_RECIPE_KEYS.keys.filter((key) => !ONE_HARD_KEYS.some((one) => one.scan === ONE_RECIPE_KEYS.scanOf(key))), ['DownArrow']);
   const rules = oneActivityKeyWords();

@@ -1,5 +1,6 @@
 /**
- * **No reader of the Harmony One finds a screen by a word it draws**, R94 and decision 49: every fixed word the remote
+ * **No reader of the Harmony One finds a screen by a word it draws**, so the remote's own words show in the chosen
+ * language: every fixed word the remote
  * draws comes from the language's file, `families/harmony-one/words.ts`, and a reader that picked a screen, a font or
  * a refusal by one of them would read only the English builds and keep that word English in every other.
  *
@@ -46,7 +47,8 @@
  *    test, none of them by an English word.
  *
  * Every figure is exact. Sources checked before the work: the family's readers and their tests, the reference's page
- * on the compiler, `reference/architectures/harmony-one/compiler.md`, and R94's reason; Logitech's client was not
+ * on the compiler, `reference/architectures/harmony-one/compiler.md`, and the reason the words come from a language's
+ * file; Logitech's client was not
  * needed, the screens being read off the compiles.
  */
 import test from 'node:test';

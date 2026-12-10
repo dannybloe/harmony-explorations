@@ -1,5 +1,5 @@
 /**
- * The Harmony One's own wiring built from a description, findings section 410,
+ * The Harmony One's own wiring built from a description,
  * measured against Logitech's 19 distinct One compiles as `test/families/harmony-600-650-700/wiring.test.ts` measures the Harmony 600, 650
  * and 700's against theirs.
  *
@@ -30,7 +30,7 @@ import {
 } from '../../../src/families/harmony-one/wiring.ts';
 import { describeWiring } from '../../../src/families/harmony-600-650-700/wiring.ts';
 
-/** The nineteen Harmony One compiles of section 405, `test/compose/screenrecords-one.test.ts`' list. */
+/** The nineteen Harmony One compiles, `test/compose/screenrecords-one.test.ts`' list. */
 // The nineteen in the order this file's per compile tables are written in: skin 54's sixteen, then the three of
 // other skins.
 const ONES = [...ONE_SKIN_54_FAMILY.full, ...ONE_FAMILY.full.filter((name) => !ONE_SKIN_54_FAMILY.full.includes(name))];
@@ -38,8 +38,8 @@ const ONES = [...ONE_SKIN_54_FAMILY.full, ...ONE_FAMILY.full.filter((name) => !O
 const OUR_WRITES = ['one_spare_light60_written', 'one_spare_noassistant_written', 'one_spare_glow_written',
   'one_spare_look_written', 'one_spare_written_by_us', 'one_spare_arrows_written', 'one_spare_bottom_written'] as const;
 
-// Over the 19 compiles. 62992, 24352 and 62992 until section 418 added the 14 lists the transitions
-// of `readyVar`, `relightVar` and `settleVar` call, 98 bytes a compile, 67 generated and 31 described.
+// Over the 19 compiles, the 14 lists the transitions of `readyVar`, `relightVar` and `settleVar` call included,
+// 98 bytes a compile, 67 generated and 31 described.
 const GENERATED = 64265;
 const DESCRIBED = 24941;
 const CHANGED = 64265;
@@ -78,7 +78,7 @@ function pairsIn(layout: ContainerLayout, built: BuiltWiring): [ContainerPiece, 
 const rebuilt = (layout: ContainerLayout, spec: OneWiringSpec): Uint8Array =>
   layOutContainer(withWiring(layout, buildOneWiring(spec))).bytes;
 
-test('sections 410 and 418: the wiring of each of the 19 Harmony One compiles is rebuilt byte for byte from a description, 6697 lists, 152 entries and 579 timers, the front 168 lists starting three past the start list',
+test('the wiring of each of the 19 Harmony One compiles is rebuilt byte for byte from a description, 6697 lists, 152 entries and 579 timers, the front 168 lists starting three past the start list',
      skipUnless(...ONES), () => {
   let lists = 0;
   let entries = 0;
@@ -93,14 +93,14 @@ test('sections 410 and 418: the wiring of each of the 19 Harmony One compiles is
     entries += built.entries.size;
     timers += built.timerRecords.length;
     assert.equal(built.frontLength, 168, name);
-    // Mode 39's two lists sit between the start list and the front, section 410, on every compile.
+    // Mode 39's two lists sit between the start list and the front, on every compile.
     assert.equal(spec.front, spec.lists.start! + 3, name);
   }
-  // 6431 lists until section 418 added the transitions' 14 on each of the 19, 266.
+  // The transitions' 14 on each of the 19 included, 266.
   assert.deepEqual([lists, entries, timers], [6697, 152, 579]);
 });
 
-test('section 410: the rebuild reads none of the bytes the generator owns: a blinded input rebuilds all 19, and so do seven configurations of ours written to the spare',
+test('the rebuild reads none of the bytes the generator owns: a blinded input rebuilds all 19, and so do seven configurations of ours written to the spare',
      skipUnless(...ONES, ...OUR_WRITES), () => {
   let generated = 0;
   let described = 0;
@@ -124,7 +124,7 @@ test('section 410: the rebuild reads none of the bytes the generator owns: a bli
       described += keep.size;
     }
     // Described off the blinded layout, built and written back into it. Not so on our writes: six of the seven
-    // carry the page lists' copies behind a handler set, section 378, which `withWiring` finds by the set's own
+    // carry the page lists' copies behind a handler set, which `withWiring` finds by the set's own
     // count, a byte the blind overwrites, so theirs is written into a layout taken apart afresh.
     const spec = describeOneWiring(layout);
     assert.equal(firstDifference(rebuilt(logitech ? layout : takeApart(c), spec), c.blob), undefined, `${name} differs`);
@@ -134,7 +134,7 @@ test('section 410: the rebuild reads none of the bytes the generator owns: a bli
   assert.equal(changed, CHANGED);
 });
 
-test('section 410: the settings the 19 carry: the Remote Assistant on all but one_config, the ladder\'s 07 FFFB on two, the screen light at 10 and 20 seconds on all 19; and the timers: 13 the firmware\'s on all 19, a three second one on two, a device\'s on 12, 13 to 20 redraw timers, and the firmware\'s in three orders, five with the three second one\'s place',
+test('the settings the 19 carry: the Remote Assistant on all but one_config, the ladder\'s 07 FFFB on two, the screen light at 10 and 20 seconds on all 19; and the timers: 13 the firmware\'s on all 19, a three second one on two, a device\'s on 12, 13 to 20 redraw timers, and the firmware\'s in three orders, five with the three second one\'s place',
      skipUnless(...ONES), () => {
   const noAssistant: string[] = [];
   const cancels: string[] = [];
@@ -170,7 +170,7 @@ test('section 410: the settings the 19 carry: the Remote Assistant on all but on
   assert.equal(ordersWithShow3.size, ORDERS_WITH_THE_THREE_SECOND_ONE);
 });
 
-test('section 410: the description carries exactly the symbols the catalogue names and does not generate, and of the ten head screens it generates the wiring enters 0, 1 and 9',
+test('the description carries exactly the symbols the catalogue names and does not generate, and of the ten head screens it generates the wiring enters 0, 1 and 9',
      skipUnless(...ONES), () => {
   for (const name of ONES) {
     const spec = describeOneWiring(takeApart(containerOf(name)));
@@ -178,14 +178,14 @@ test('section 410: the description carries exactly the symbols the catalogue nam
     for (const kind of ['lists', 'modes', 'variables', 'maps', 'entries', 'programs'] as const) {
       assert.deepEqual(Object.keys(spec[kind]).sort(), [...needs[kind]].sort(), `${name}: ${kind}`);
     }
-    // The three head screens the wiring enters are generated, section 408's modes 0, 1 and 9.
+    // The three head screens the wiring enters are generated, the modes 0, 1 and 9.
     assert.ok(!('lowBattery' in spec.modes) && !('usbConnected' in spec.modes) && !('chargingProblem' in spec.modes), name);
   }
   assert.equal(ONE_FIRMWARE_SCREENS.length, 10);
   assert.deepEqual(['lowBattery', 'usbConnected', 'chargingProblem'].map((s) => ONE_FIRMWARE_SCREENS.indexOf(s)), [0, 1, 9]);
 });
 
-test('section 410: a shared caller asks the family for its wiring check, and each family\'s passes one compile of its own',
+test('a shared caller asks the family for its wiring check, and each family\'s passes one compile of its own',
      skipUnless('harvest_one_two_devices', 'h650_config_region'), () => {
   for (const name of ['harvest_one_two_devices', 'h650_config_region']) {
     const c = containerOf(name);
@@ -195,7 +195,7 @@ test('section 410: a shared caller asks the family for its wiring check, and eac
   }
 });
 
-test('section 410: the controls fail: two timers swapped, a list missing, a firmware timer missing, a call timer of an unknown length read as a third screen light, an enter of a length none has, the ladder\'s 07 FFFB without the assistant, and the Harmony 600 family\'s description reader on a One',
+test('the controls fail: two timers swapped, a list missing, a firmware timer missing, a call timer of an unknown length read as a third screen light, an enter of a length none has, the ladder\'s 07 FFFB without the assistant, and the Harmony 600 family\'s description reader on a One',
      skipUnless('harvest_one_two_devices', 'one_config'), () => {
   const c = containerOf('harvest_one_two_devices');
   const layout = takeApart(c);

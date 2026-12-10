@@ -1,5 +1,5 @@
 /**
- * The Harmony 650's pictures, section 363, measured against Logitech's own
+ * The Harmony 650's pictures, measured against Logitech's own
  * compiles, and the encoder the rule pictures need, measured against every picture and glyph the corpus
  * holds.
  *
@@ -35,7 +35,7 @@ import {
 import { PictureError, type PictureEntry, layOutContainer, pictureRows, takeApart } from '../../../src/build.ts';
 import { HARMONY_650_PICTURES, buildPictures, checkPictures, describePictures, withPictures } from '../../../src/families/harmony-600-650-700/pictures.ts';
 
-/** Section 356's 22 Logitech compiles of the Harmony 600, 650 and 700. */
+/** The 22 Logitech compiles of the Harmony 600, 650 and 700. */
 const COMPILES = ARCH14_22_FAMILY.full;
 const H650 = COMPILES.filter((name) => name.startsWith('h650_'));
 /** The nineteen containers the codec's corpus wide claims are made over, `edit.test.ts`'s `ALL_CONTAINERS`. */
@@ -139,7 +139,7 @@ test('every glyph of the 37 containers on arch 8, 10, 12 and 14 comes back byte 
 
 test('a stream the format admits for the same pixels, each row\'s trailing skip left out, is not the one Logitech stores',
      skipUnless(...ENCODED), () => {
-  // The firmware's row break starts the next row wherever the last one stopped, section 50, so a row's
+  // The firmware's row break starts the next row wherever the last one stopped, so a row's
   // trailing skip draws nothing and a stream without it draws the same pixels. Which of the two a picture
   // stores is the encoder's choice, and this is the check that the data can tell the two apart: given the
   // byte equality above, a picture with a trailing skip cannot also be stored without one.
@@ -199,7 +199,7 @@ test('every picture of the 13 Harmony 650 compiles is one of the nineteen named,
   }
   assert.equal(H650.length, 13);
   assert.deepEqual(sizes.sort((a, b) => a - b), [...new Array(9).fill(18), ...new Array(4).fill(19)]);
-  // A configuration holds a picture only where a program draws it, sections 146 and 330, so two of the
+  // A configuration holds a picture only where a program draws it, so two of the
   // nineteen are not on every compile. Every other picture is in all thirteen.
   assert.equal(held.get('device page of one item'), 5);
   assert.equal(held.get('activity menu of one'), 12);

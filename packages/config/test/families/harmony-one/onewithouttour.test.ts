@@ -1,6 +1,6 @@
 /**
- * The welcome tour and the start's Remote Assistant left out of a Harmony One configuration, `docs/findings.md`
- * section 421, and the list census that leaving anything out of base slot 10 rests on.
+ * The welcome tour and the start's Remote Assistant left out of a Harmony One configuration, and the list census that
+ * leaving anything out of base slot 10 rests on.
  *
  * **Three things are measured here.** The census, `listCallSites`, over the nineteen Harmony One compiles: since it
  * reads base slots 10 and 8 through `archSlot` it finds the calls inside action lists, which reading raw slots 10
@@ -90,8 +90,8 @@ test('on each Harmony One compile walked, the pair on a step and all nineteen an
     got[name] = [census.length, d.dropped.length, d.length];
   }
   assert.deepEqual(got, Object.fromEntries(walked.map((name) => [name, CENSUS[name]])));
-  // 102324 places in all; reading raw slots 10 and 8, as the census did before section 421, found 1553 of the 3067 on the
-  // donor, none inside an action list, and the drop refused, section 413. A total of all nineteen.
+  // 102324 places in all; reading raw slots 10 and 8 instead finds 1553 of the 3067 on the donor, none inside an
+  // action list, and the drop refuses. A total of all nineteen.
   if (walked.length === ONE_FAMILY.full.length) assert.equal(Object.values(got).reduce((sum, one) => sum + one[0], 0), 102324);
 });
 
@@ -210,8 +210,8 @@ test('on the sixteen English compiles of skin 54 the tour\'s eleven screens and 
 
 test('of the three compiles beyond the sixteen, the European factory compile has its tour and Assistant left out, read on its twenty four hour clock, and the other two are refused by the fixed screens\' description',
      skipUnless(...BEYOND), () => {
-  // The European two are read on their twenty four hour clock, which holds no Time of Day picker, since section 434
-  // reads their second Month picker as the leap year's: the factory one goes through, and the programmed one's Options
+  // The European two are read on their twenty four hour clock, which holds no Time of Day picker, their second Month
+  // picker read as the leap year's: the factory one goes through, and the programmed one's Options
   // binds a page key to no list.
   assert.ok(withoutTourAndAssistant(containerOf('one_config_unprogrammed')).container.blob.length > 0);
   assert.throws(() => withoutTourAndAssistant(containerOf('one_config')), /Options's page 1's list's binding of tag 0xb2 calls no list/);
@@ -280,7 +280,7 @@ test('Options comes out one page, its three rows Date and Time, Sounds and Scree
   assert.deepEqual(after.words, [
     ['Options', 'Options', 'Date and Time', 'Screen Sensitivity', 'Turn Screen Sounds Off', 'Turn Screen Sounds On', 'Activities', 'Current', 'Activity'],
   ]);
-  // The rail of a one page screen, section 275: its own key map takes scans 46 and 47, the page turn keys, and
+  // The rail of a one page screen: its own key map takes scans 46 and 47, the page turn keys, and
   // does nothing with them, where the two page form left them to turn the page.
   assert.deepEqual(before.own, ['6 7f', '7 7f', '38 0', '45 7f']);
   assert.deepEqual(after.own, ['47 0', '46 0', '6 7f', '7 7f', '38 0', '45 7f']);
@@ -325,7 +325,7 @@ test('the composed path leaves the tour and the Remote Assistant out unless the 
      skipUnless('harvest_one_two_devices'), () => {
   assert.equal(ONE_CHOICES.welcomeTour, false);
   const c = containerOf('harvest_one_two_devices');
-  // Logitech's pictures kept, the family's choice of section 422, so what is held here is the tour's choice alone.
+  // Logitech's pictures kept, a choice of the family, so what is held here is the tour's choice alone.
   const kept = withOneComposedBuilders(c, [], { ...ONE_CHOICES, welcomeTour: true, logitechPictures: true }).container;
   assert.equal(Buffer.compare(kept.blob, withOneBuilders(c).container.blob), 0);
   assert.equal(Buffer.compare(kept.blob, c.blob), 0);

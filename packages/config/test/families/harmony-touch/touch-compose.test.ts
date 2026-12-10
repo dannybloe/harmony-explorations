@@ -22,7 +22,7 @@
  *    check, so the positive above is not the check passing everything.
  *
  * **What is not held**: anything on a remote. No composed document has been put on a Touch, since no write
- * path exists, decision 29; that the engine accepts a device with no features, or a field of Logitech's
+ * path exists; that the engine accepts a device with no features, or a field of Logitech's
  * records being absent, is the reference's reading of the engine and not a measurement.
  *
  * The full sync holds the test account's data, so the lab half asserts names and counts and prints nothing.

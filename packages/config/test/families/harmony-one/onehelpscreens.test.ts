@@ -1,9 +1,9 @@
 /**
- * The Harmony One's power off help built from a description, findings section 415: the
+ * The Harmony One's power off help built from a description: the
  * screens Help runs while nothing is on, the attempt screen, the "If not" question and four questions per device,
  * built so that a configuration of ours can carry them as Logitech's does.
  *
- * **The blind control makes "generated" a test**, as sections 409 to 414 did: every byte of the screens the
+ * **The blind control makes "generated" a test**: every byte of the screens the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled from and
  * in the layout's own pieces, and the sixteen still come back byte for byte. The description still finds its way
  * through the container itself, which tag is where and how long a list is, and the modes and the chain's order
@@ -57,7 +57,7 @@ import '../../../src/support/resources.node.ts';
 
 test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, breaks in two by the questions\' wrap at 171 and the "If not" paragraph flows onto three lines of its own, each block centred again, where the engine refused the attempt line, which would start at x -1',
      skipUnless('harvest_one_two_devices'), () => {
-  // As `composeSetup` letters the donor before anything is composed, section 415.
+  // As `composeSetup` letters the donor before anything is composed.
   const lettered = parse(ONE.composedLook!.letterDonor(parse(require_('harvest_one_two_devices')), ONE.choices).bytes);
   const d = describeOneHelpScreens(lettered, takeApart(lettered));
   const spell = speller(lettered);
@@ -94,7 +94,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
 }
 
 /**
- * The sixteen English compiles of skin 54, section 405, with what the check returns on each: the devices the
+ * The sixteen English compiles of skin 54, with what the check returns on each: the devices the
  * chain asks about, the screens (4n + 2, or the two of a household with none) and their lists, the bytes the
  * description reads and the screens' bytes.
  */

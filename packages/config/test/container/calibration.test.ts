@@ -4,13 +4,11 @@
  *
  * Every other reader test in this repository checks a config against itself: that the counts close,
  * that the pointers land, that two readers agree. Those catch a reader that is inconsistent and they
- * cannot catch a reader that is consistently wrong, which is why `CLAUDE.md`'s verification standard
- * asks for a calibration case and why this project went a year without one.
+ * cannot catch a reader that is consistently wrong, which is why a calibration case is needed.
  *
- * On 13 August 2026 a throwaway MyHarmony account was given three devices and two activities, chosen
+ * A throwaway MyHarmony account was given three devices and two activities, chosen
  * from Logitech's own catalogue, and the live service compiled a configuration for a Harmony One and
  * for a Harmony 600. So the answer below is not derived from the files: it is what was asked for.
- * Section 132.
  *
  * **The names are deterministic and that is what makes them usable.** Harmony Desktop will not let a
  * user name an activity: the name comes from the activity type, and a device's name is composed from
@@ -19,7 +17,7 @@
  *
  * What this exercises end to end, on two architectures at once: the container, the state variable name
  * tree, the infrared group to device pairing, the activity chain through four hops, and the reading of
- * a label out of the pixels a screen program draws. Sections 86, 120, 121, 125 and 126. Two of those
+ * a label out of the pixels a screen program draws. Two of those
  * reach the name by completely different routes, a stated rectangle in base slot 17 on the One and
  * string matching against the modes an activity enters on the 600, which is the second reason the pair
  * is worth more than either half.
@@ -64,7 +62,7 @@ test(
       assert.equal(c.architecture, architecture, `${name} is arch ${architecture}`);
       assert.equal(c.versionWord! & 0xff, skin, `${name} states skin ${skin}`);
 
-      // The devices, by the name the ASCII route in section 126 gives them. Sorted, because the
+      // The devices, by the name the ASCII route gives them. Sorted, because the
       // infrared group order is not stable between compiles: the One puts Denon first and the 600
       // puts Sony first, from identical input, which is itself a writer rail.
       const found = devices(c);
@@ -101,9 +99,9 @@ test(
   skipUnless('calibration_one', 'calibration_h600'),
   () => {
     // The point of the pair. On arch 12 a mode page's `lead` byte indexes base slot 17's hit map, so
-    // the label is the text inside a stated rectangle, section 125. On arch 14 there is no hit map and
+    // the label is the text inside a stated rectangle. On arch 14 there is no hit map and
     // the label is found by matching the page's strings against the modes the activity's chain enters,
-    // section 121, under four rules every one of which was discovered by having it fail. Identical
+    // under four rules every one of which was discovered by having it fail. Identical
     // input through both, and the same two names out.
     const one = activities(load('calibration_one'));
     const h600 = activities(load('calibration_h600'));
@@ -128,10 +126,10 @@ test(
       const inv = inventory(load(name));
       assert.equal(inv.devices.length, 3, `${name} holds three devices`);
       assert.equal(inv.activities.length, 2, `${name} holds two activities`);
-      // The build timestamp is present and is **not** asserted against the wall clock. Section 131:
-      // Logitech's compiler stamps it from its own clock, which was almost a day behind UTC on the day
-      // these were made, so an assertion against the real time would fail for a reason that has
-      // nothing to do with this codec.
+      // The build timestamp is present and is **not** asserted against the wall clock: Logitech's
+      // compiler stamps it from its own clock, which was almost a day behind UTC for these, so an
+      // assertion against the real time would fail for a reason that has nothing to do with this
+      // codec.
       assert.match(inv.builtAt!, /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d$/);
     }
   },
@@ -140,10 +138,10 @@ test(
 /**
  * Every known answer sample, whether the readers can account for it and put it back.
  *
- * **These four sit outside the corpus wide populations on purpose, and that had a cost nobody had
- * noticed**: `ACCOUNTED`, `REBUILT` and the coverage loops all walk `CONTAINERS`, so until this test
- * existed the samples that differ most from the corpus were the ones whose byte accounting and round
- * trip nothing asserted. They were measured by hand on the day each arrived, which is not a test.
+ * **These four sit outside the corpus wide populations on purpose, and that has a cost**:
+ * `ACCOUNTED`, `REBUILT` and the coverage loops all walk `CONTAINERS`, so without this test the
+ * samples that differ most from the corpus would be the ones whose byte accounting and round trip
+ * nothing asserts.
  *
  * They differ in ways that matter for a reader: three were compiled by Logitech's current service
  * rather than by the software of ten years ago, one is a real five device setup, one carries the only

@@ -1,14 +1,14 @@
 /**
- * The empty Harmony One assembled, findings section 434: every part by its
- * generator on section 432's numbering, laid out through section 431's skeleton, for the build year it is built in.
+ * The empty Harmony One assembled: every part by its
+ * generator on the numbering, laid out through the skeleton, for the build year it is built in.
  *
  * **What is held, with no lab**: the file parses and passes every container check, takes apart into itself and fits the
- * Harmony One's writable region; its numbering is what section 432 states; every byte is attributed to a generator and
- * none carried, `oneAttributedBytes`, the builders each describing the finished file and rebuilding it byte for byte;
- * the four screens to show before a write render with nothing missing; and a build year whose Year picker offers a leap
- * year builds too, with the two screens that brings. **The failing controls**: a picture of Logitech's planted in place
- * of ours is found carried, by its owner and its length; one byte of one of our glyphs changed is found carried with
- * its set; a description of Day 28 read with the Day 29 template is refused.
+ * Harmony One's writable region; its numbering is the numbering by role every screen set takes; every byte is attributed to a
+ * generator and none carried, `oneAttributedBytes`, the builders each describing the finished file and rebuilding it byte for
+ * byte; the four screens to show before a write render with nothing missing; and a build year whose Year picker offers a leap
+ * year builds too, with the two screens that brings. **The failing controls**: a picture of Logitech's planted in place of
+ * ours is found carried, by its owner and its length; one byte of one of our glyphs changed is found carried with its set; a
+ * description of Day 28 read with the Day 29 template is refused.
  *
  * **What is held against the lab**: the pictures each screen draws are the ones Logitech's sixteen English compiles of
  * skin 54 draw there; mode 0's own key map is every compile's key table; and on Logitech's two European compiles, the
@@ -72,7 +72,7 @@ const build = (builtAt: string): EmptyOneConfiguration => {
   return held;
 };
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 /** The places compared per compile: every place of every set's screens but "Nothing to do"'s, and each device list's first. */
 const PLACES = 257;
@@ -94,7 +94,7 @@ test('the empty One parses, passes every container check, takes apart into itsel
   assert.ok(bytes.length <= 0x3d0000 - 0x040000);
 });
 
-test('the empty One holds section 432\'s numbering: 67 modes, 1314 lists, 14 hit pages, 20 one byte variables after the firmware\'s, the assistant started at 0 as Logitech starts it', () => {
+test('the empty One holds the numbering by role: 67 modes, 1314 lists, 14 hit pages, 20 one byte variables after the firmware\'s, the assistant started at 0 as Logitech starts it', () => {
   const built = build(BUILT_AT);
   const c = built.container;
   assert.equal(modeRecords(c)?.length, 67);
@@ -140,7 +140,7 @@ test('the screens to show before a write, the activity menu the remote starts on
     assert.ok(rendered !== undefined, key);
     return [key, rendered.strings, rendered.pictures, rendered.picturesMissing + rendered.glyphsMissing];
   });
-  // The menus draw over the background's fill, section 425, and Options its three rows' buttons.
+  // The menus draw over the background's fill, and Options its three rows' buttons.
   assert.deepEqual(drawn, [['activity menu', 4, 0, 0], ['idle device list', 3, 0, 0], ['fixed:Options', 6, 3, 0]]);
 });
 
@@ -247,7 +247,7 @@ test('a build year whose Year picker offers a leap year builds, with the leap ye
 // ---------------------------------------------------------------------------------------------------------
 // Against Logitech's compiles.
 
-/** Logitech's picture's entry by its content key, the photographs read as the background they are drawn as, section 422. */
+/** Logitech's picture's entry by its content key, the photographs read as the background they are drawn as. */
 function entryNames(): (bytes: Uint8Array) => string | undefined {
   const names = new Map(ONE_PICTURES.flatMap((entry) => entry.keys.map((key) => [key, entry.name] as const)));
   return (bytes) => {
@@ -328,7 +328,7 @@ const EUROPEAN: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   one_config_unprogrammed: { Year: 78, Month: 70, [LEAP_MONTH]: 51, 'Day 28': 55, 'Day 29': 54, 'Day 30': 76, 'Day 31': 79 },
 };
 
-test('section 434: on the two European compiles the Year, Month and Day pickers, the leap year\'s two among them, rebuild byte for byte through our templates, and every Back and year leads where ours does',
+test('on the two European compiles the Year, Month and Day pickers, the leap year\'s two among them, rebuild byte for byte through our templates, and every Back and year leads where ours does',
   skipUnless(...Object.keys(EUROPEAN)), () => {
     for (const [compile, modes] of Object.entries(EUROPEAN)) {
       const c = parse(require_(compile));
@@ -355,7 +355,7 @@ test('section 434: on the two European compiles the Year, Month and Day pickers,
     }
   });
 
-test('section 434: the Day 29 picker\'s last page, on all three compiles of Logitech\'s holding it, is touched through the page the rules give five buttons and the left key',
+test('the Day 29 picker\'s last page, on all three compiles of Logitech\'s holding it, is touched through the page the rules give five buttons and the left key',
   skipUnless('one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'), () => {
     for (const [compile, mode] of [['one_config', 61], ['one_config_unprogrammed', 54], ['one_friend_asfound_config', 57]] as const) {
       const c = parse(require_(compile));
@@ -367,7 +367,7 @@ test('section 434: the Day 29 picker\'s last page, on all three compiles of Logi
     }
   });
 
-test('section 434: on the three compiles of Logitech\'s holding them, the leap year\'s Month picker and the Day 29 picker start the redraw timer the other Month and Day pickers start, and the Year picker another, so both join the clock pickers\' class',
+test('on the three compiles of Logitech\'s holding them, the leap year\'s Month picker and the Day 29 picker start the redraw timer the other Month and Day pickers start, and the Year picker another, so both join the clock pickers\' class',
   skipUnless('one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'), () => {
     // Per compile the modes of its Month, leap year's Month and four Day pickers, and its Year picker's: the European
     // two's as the test above reads them, the Dutch one's read off its pickers' Back keys by a scratch census.

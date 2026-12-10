@@ -1,8 +1,8 @@
 /**
- * The firmware's own screens built whole from a description, section 357,
+ * The firmware's own screens built whole from a description,
  * measured against Logitech's own compiles.
  *
- * **The measurement is section 356's round trip**: `takeApart` cuts each compile into pieces,
+ * **The measurement is the round trip**: `takeApart` cuts each compile into pieces,
  * `describeFirmwareScreens` reads only what a composer would supply, `buildFirmwareScreens` builds every
  * screen's own key map, entry, page record, page list, copy and program and the lists "USB Connected"
  * runs, `withFirmwareScreens` puts them where Logitech's sat, and `layOutContainer` lays the container
@@ -49,8 +49,8 @@ import { compareViews, setupView } from '../../../src/families/harmony-600-650-7
 import '../../../src/support/resources.node.ts';
 
 /**
- * Section 356's 22: the thirteen arch 14 compiles section 312 names, Logitech's later compiles of the test record's
- * Harmony 650, and another owner's Harmony 650, issue 36, refused for its "I" until section 368.
+ * The 22: the thirteen arch 14 compiles, Logitech's later compiles of the test record's Harmony 650, and
+ * another owner's Harmony 650, issue 36, with its "I" named.
  */
 const BUILT = ARCH14_22_FAMILY.full;
 /** The ones a per compile test walks: the family's pair on a step, all 22 in the slow tier. */
@@ -104,8 +104,8 @@ test('the firmware screens of each arch 14 Logitech compile walked are rebuilt b
 
 test('a French Harmony 650 is refused for its words',
      skipUnless('h650_issue8_config'), () => {
-  // Another owner's Harmony 650, issue 36, was refused here too, for the "I" of "Insert batteries", which the
-  // character map did not resolve until section 368 named it; it is rebuilt with the others now.
+  // Another owner's Harmony 650, issue 36, is rebuilt with the others, the "I" of "Insert batteries" named
+  // in the character map.
   assert.throws(() => rebuilt(containerOf('h650_issue8_config')),
     (error: Error) => error instanceof ScreenRecordError && /addActivityHere: font 0 has no glyph for 'w'/.test(error.message));
 });
@@ -182,7 +182,7 @@ test('a blinded input rebuilds each compile walked, the pair on a step and all 2
   assert.deepEqual(already, { tags: 15 * 7 + 7 * 12, addresses: 39 });
 });
 
-test('the Harmony 700\'s mode 0 sets the low battery flag the wiring clears, which is the variable section 311 found chosen per configuration',
+test('the Harmony 700\'s mode 0 sets the low battery flag the wiring clears, which is a variable chosen per configuration',
      skipUnless(...SEVEN_HUNDREDS), () => {
   const variables = new Set<number>();
   for (const name of SEVEN_HUNDREDS) {
@@ -346,14 +346,14 @@ test('the welcome tour, measured and not built: in Logitech\'s skipped form noth
   assert.deepEqual([...sizes].sort((a, b) => a - b), [1698, 1699, 1701]);
 });
 
-test('the test setup composed for the Harmony 650, its firmware screens rebuilt on top of section 356\'s three records, shows a person nothing Logitech\'s clean compile does not but the menu\'s order',
+test('the test setup composed for the Harmony 650, its firmware screens rebuilt on top of the idle device list\'s, the activity menu\'s and Off\'s records, shows a person nothing Logitech\'s clean compile does not but the menu\'s order',
      skipUnless('h650_7_1_base', 'h650_test_config_clean'), () => {
   const composed = containerOf('h650_7_1_base');
   const clean = containerOf('h650_test_config_clean');
   const setup = JSON.parse(readFileSync(new URL('../../../../remote/setups/h650-test.json', import.meta.url), 'utf8')) as
     { activities: { name: string }[] };
   const names = setup.activities.map((one) => one.name);
-  // Section 356's three records, the menu in the setup file's order.
+  // The three records, the menu in the setup file's order.
   const layout = takeApart(composed);
   const records = describeScreenRecords(composed, layout);
   const spec = inActivityOrder(records.spec, activityEntriesByName(composed, names));
@@ -368,8 +368,8 @@ test('the test setup composed for the Harmony 650, its firmware screens rebuilt 
     'label: activity menu | page 3 | cell 0',
   ]);
   // The firmware screens rebuild the composed file's own byte for byte, since its composer carried them
-  // unchanged from Logitech's starting compile: so the two bytes the result is longer are all section
-  // 356's, and the firmware screens add none.
+  // unchanged from Logitech's starting compile: so the two bytes the result is longer are all the menus'
+  // records', and the firmware screens add none.
   assert.equal(firstDifference(rebuilt(composed), composed.blob), undefined);
   assert.equal(firstDifference(out.blob, step.blob), undefined);
   assert.equal(out.blob.length - composed.blob.length, 2);

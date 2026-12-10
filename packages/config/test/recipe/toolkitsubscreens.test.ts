@@ -19,7 +19,7 @@
  *   and the same move the other way is taken. **It gives a subscreen a colour of its own**, `#rrggbb`, kept through a
  *   rename and taken away by `null`, and refuses one that is no colour.
  * * **A document stating a subscreen is not built where the model's family makes none**, as a field of version 2 the
- *   build does not read, R36: on the Harmony Touch, and a subscreen's own colour on the Harmony One; a model with no
+ *   build does not read: on the Harmony Touch, and a subscreen's own colour on the Harmony One; a model with no
  *   screen, the Harmony 300, has no subscreen to add.
  *
  * **What is not claimed**: what the build makes of a subscreen on the Harmony 600, 650 and 700, which their family's
@@ -247,7 +247,7 @@ test('a subscreen is built on the Harmony One and not on the Harmony Touch, and 
     return unbuiltFields(readRecipe(json)).filter((one) => /subscreen/.test(one.where)).map((one) => one.where);
   };
 
-  // The Harmony Touch has no form for a subscreen, so each place that states one waits on R36.
+  // The Harmony Touch has no form for a subscreen, so each place that states one waits on it.
   assert.deepEqual(waitsOn({ name: 'Harmony Touch' }), [
     'the device Denon\'s screen item 2, opening the subscreen Inputs',
     'the device Denon\'s screen item 3, opening the subscreen Sound',
@@ -256,7 +256,7 @@ test('a subscreen is built on the Harmony One and not on the Harmony Touch, and 
 
   // The Harmony One builds one as its favourites page is compiled, so the same document waits on nothing there.
   assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), []);
-  // But a subscreen's own colour is not built there: its screens all draw one black fill under the pad, R36. The Harmony
+  // But a subscreen's own colour is not built there: its screens all draw one black fill under the pad. The Harmony
   // 650's family draws it, the control.
   organised.devices[2].subscreens[1].colour = '#2e7d32';
   assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), ['the device Denon\'s subscreen Sound\'s colour']);

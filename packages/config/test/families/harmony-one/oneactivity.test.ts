@@ -1,10 +1,10 @@
 /**
  * The Harmony One's activity screens as our builder makes them, checked against every activity of Logitech's One
- * compiles, findings section 402: each activity rebuilt from its name and its
+ * compiles: each activity rebuilt from its name and its
  * pads onto its own compile, lettered in ours, and its working screen and start up screen compared with
  * Logitech's part by part.
  *
- * **What the comparison leaves out, each by a design choice section 399 or the builder's docstring records**:
+ * **What the comparison leaves out, each by a design choice the builder's docstring records**:
  * where a text starts across, since our letters are other widths and a centred text moves with them; a font
  * select before every label, which ours makes for the blending; which list a screen queues or a timer it starts,
  * since ours shares one where Logitech gives each screen its own with the same instructions; a picture drawn
@@ -102,7 +102,7 @@ function shapeOf(c: Container, mode: number, self: { working: number; startup: n
   return { record: record.entries.map(entry), pages, instructionOne };
 }
 
-test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s One compiles part for part, and each of the other 12 is a feature it does not build or a screen in a language other than English',
+test('our builder rebuilds 52 of the 64 activities of Logitech\'s One compiles part for part, and each of the other 12 is a feature it does not build or a screen in a language other than English',
      slow(skipUnless(...WITH_ACTIVITIES)), () => {
   const tally = {
     activities: 0,
@@ -171,7 +171,7 @@ test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s O
       // A page short of six before the last, which a list of rows does not state.
       if (pads.slice(0, -1).some((one) => one.length < PAD_PLACES.length)) { tally.gaps += 1; continue; }
       // The builder finds the fonts it draws in by the screens' structure, so a compile whose screens are in another
-      // language, the Dutch one, is built too; until R94 it was refused for drawing no "Devices". Our words are never
+      // language, the Dutch one, is built too, though it draws no "Devices". Our words are never
       // Logitech's translations, so such a compile's activity can match in everything but the words, and is counted
       // apart from the rest when the words are all that differs.
       const built = buildOneActivityScreens(c, fresh, activity.name as string, pads.flat(), {});
@@ -210,7 +210,7 @@ function textsWithFonts(c: Container, address: number): { font: number | undefin
 /** The compiles of Logitech's for the Harmony One holding no activity, four of the nineteen. */
 const WITHOUT_ACTIVITIES = ['harvest_one_two_devices', 'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3'] as const;
 
-test('section 402: every Logitech One compile with an activity holds two font sets of the start up title\'s face, draws every start up title in the one without a shadow and nothing at the title\'s height in the other, and the four compiles with none hold the shadowed one',
+test('every Logitech One compile with an activity holds two font sets of the start up title\'s face, draws every start up title in the one without a shadow and nothing at the title\'s height in the other, and the four compiles with none hold the shadowed one',
      skipUnless(...WITH_ACTIVITIES, ...WITHOUT_ACTIVITIES), () => {
   let titled = 0;
   for (const name of WITH_ACTIVITIES) {
@@ -249,7 +249,7 @@ test('section 402: every Logitech One compile with an activity holds two font se
   }
 });
 
-test('sections 402 and 424: each activity of Logitech\'s One compiles has a device list of its own holding every device once, as some devices and then the rest in the idle list\'s order; the devices its start switches on first, in that order, fits 61 of the 64 and refuses the other three, and its devices in infrared group order fits 12',
+test('each activity of Logitech\'s One compiles has a device list of its own holding every device once, as some devices and then the rest in the idle list\'s order; the devices its start switches on first, in that order, fits 61 of the 64 and refuses the other three, and its devices in infrared group order fits 12',
      skipUnless(...WITH_ACTIVITIES), () => {
   const tally = { lists: 0, idleComplete: 0, everyDevice: 0, headThenIdle: 0, headWithAnother: 0, switchedOn: 0, refused: 0, groupOrder: 0, idleOrder: 0 };
   for (const name of WITH_ACTIVITIES) {
@@ -286,9 +286,9 @@ test('sections 402 and 424: each activity of Logitech\'s One compiles has a devi
       if (actual.length === idle.length && new Set(actual).size === actual.length && actual.every((one) => idle.includes(one))) tally.everyDevice += 1;
       // The activity's devices, by infrared group.
       const mine = activity.devices.map((group) => modeOfGroup.get(group) as number);
-      // The order section 402 called the 600 family's and which is not: the activity's devices by infrared group.
+      // An order that is not the 600 family's: the activity's devices by infrared group.
       if (same([...mine, ...idle.filter((one) => !mine.includes(one))])) tally.groupOrder += 1;
-      // The 600 family's rule, section 352, shared since section 424: the devices the start switches on, in that
+      // The 600 family's rule, shared: the devices the start switches on, in that
       // order. Refused where the start switches on two devices with no power variable, whose places it cannot tell.
       try {
         const head = startSwitchedOn(c, activity.set, idle, activity.name ?? `activity ${activity.activity}`);
@@ -313,7 +313,7 @@ test('sections 402 and 424: each activity of Logitech\'s One compiles has a devi
   });
 });
 
-test('section 402: screen instruction 1 stands on the working screens of 23 of Logitech\'s 64 One activities, one call deep, naming the whole screen, and on no start up screen',
+test('screen instruction 1 stands on the working screens of 23 of Logitech\'s 64 One activities, one call deep, naming the whole screen, and on no start up screen',
      skipUnless(...WITH_ACTIVITIES), () => {
   const seen = new Map<string, number>();
   let carriers = 0;
@@ -344,12 +344,12 @@ test('section 402: screen instruction 1 stands on the working screens of 23 of L
   assert.deepEqual([...seen.keys()], ['depth 1: 0 0 176 220 0 0']);
 });
 
-/** The four records an activity's case goes in, by the One family's catalogue, section 416. */
+/** The four records an activity's case goes in, by the One family's catalogue. */
 const ACTIVITY_ROLES = ['devices', 'devices unread', 'working', 'select'] as const;
 
 test('an activity our builder composes onto each Logitech One compile walked, the pair on a step and all nineteen and their tally in the slow tier, takes a case in the four records every activity of theirs has one in, the unread copy of the Devices record among them, and base slot 11\'s table then names its cases as their compiler names every case, the case programs\' builder rebuilding the file with the table it generates',
      skipUnless(...WITH_ACTIVITIES, ...WITHOUT_ACTIVITIES), () => {
-  // Section 402's method: each compile lettered in ours, as `composeSetup` letters its donor, and an activity built
+  // The method: each compile lettered in ours, as `composeSetup` letters its donor, and an activity built
   // onto it under a fresh number. Its pads do not matter here, so it has none.
   const tally = { compiles: 0, theirs: 0, notLettered: [] as string[] };
   const walked = sampled(ONE_FAMILY, [...WITH_ACTIVITIES, ...WITHOUT_ACTIVITIES]);
@@ -380,12 +380,12 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     let fresh = 0;
     while (values.includes(fresh) || fresh === idle) fresh += 1;
     // A compile whose screens are in another language is built onto as the English ones are, since the builder finds
-    // its fonts by the screens' structure; until R94 it was refused for drawing no "Devices".
+    // its fonts by the screens' structure, though it draws no "Devices".
     const built = buildOneActivityScreens(c, fresh, 'Test', [], {});
     const b = parse(built.bytes);
     // Ours: the same four records, the two under Devices entering the idle device list, which the One family then
-    // points at a list of the activity's own, `withOneActivityDeviceList`, section 424, working its working screen,
-    // select its keypad map. On the four compiles with no activity the unread copy is the record the composer used to pass by.
+    // points at a list of the activity's own, `withOneActivityDeviceList`, working its working screen,
+    // select its keypad map. On the four compiles with no activity the unread copy is a record a composer could pass by.
     const idleList = caseQueued(c, valueMaps(c)![records.get('devices')!]!.entries.find(([key]) => key === idle)![1])!;
     assert.deepEqual(casesAt(b, fresh).map((one) => [one.role, one.queued.opcode, one.queued.operand]), [
       ['devices', idleList.opcode, idleList.operand], ['devices unread', idleList.opcode, idleList.operand],
@@ -393,14 +393,13 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     ], name);
     // And the table: the case programs' builder generates it whole by the rule every compile of theirs follows and
     // rebuilds the composed file byte for byte, four entries longer than the compile's. Before
-    // the case programs were built, section 416, this refused, the generated table naming cases the composed one did
+    // the case programs were built, this refused, the generated table naming cases the composed one did
     // not.
     assert.equal(checkOneCasePrograms(b).entries, entries + 4, name);
     tally.compiles += 1;
   }
   // One compile of two devices has no single device mode header to letter by, refused by the letterer and not composed
-  // onto; the Dutch compile is lettered, since our letters hold its "ë", and composed onto like the rest. The 64 of
-  // theirs are section 402's.
+  // onto; the Dutch compile is lettered, since our letters hold its "ë", and composed onto like the rest.
   // A tally of all nineteen, so asserted when the slow tier walks all nineteen.
   if (walked.length === ONE_FAMILY.full.length) {
     assert.deepEqual(tally, {

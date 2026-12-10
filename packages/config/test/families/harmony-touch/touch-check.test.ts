@@ -85,7 +85,7 @@
  *
  * ## Every other field the load raises on, and the screens' reads
  *
- * **The question.** 6.7.1 closed the type name. What was left: an entry that is not an object on a list the
+ * **The question.** With the type name closed, what is left: an entry that is not an object on a list the
  * reader does not sort by type, any field the load indexes, computes with or passes to a string function
  * without a test, the start's compatibility pass, and the screens, a program of their own that reads the same
  * documents.
@@ -110,19 +110,19 @@
  * * **The screens catch their own raises**, in an event, a timer, a drawing and each turn of their main loop,
  *   so most cost one screen or one key; **three costs are the whole remote**, their program ending at every
  *   start, the error screen at every start whose one way on is a factory reset, and a sync that never
- *   commits. Every place of those three is `screens raise`, and so are three labels chapter 8 composes
+ *   commits. Every place of those three is `screens raise`, and so are three labels the composers write
  *   whatever they cost, a device's name, a screen entry's text and a sequence's name. The rows are
  *   `SCREEN_ROWS`. The note's other rows, each costing one screen, one key or a timer, are **not refused**,
- *   and the reference names them so. This said the rows costing the screens' hearing of the engine until a
- *   restart were not refused either, until the gate below refused them.
+ *   and the reference names them so. The rows costing the screens' hearing of the engine until a restart are
+ *   refused, by the gate below.
  *
  * **A defect this found in the view**: `read.ts` threw on a device's `Commands` stated as an object and on an IR
  * protocol's segment lists stated as one, where its header promises to read a malformed document without
  * throwing; a list that is not an array now reads as none, and the archive's segment rules are handed only
  * segments that are objects named by text.
  *
- * **The calibration** is Logitech's two recorded sets down and the five sets of ours a remote committed
- * (6.8 and 6.9), which pass every rule, against the synthetic sets with each value broken, which are refused at
+ * **The calibration** is Logitech's two recorded sets down and the five sets of ours a remote committed,
+ * which pass every rule, against the synthetic sets with each value broken, which are refused at
  * their one place by their one rule. There is no independent closure: no second walk counts these places.
  *
  * **Negatives asserted**: each row's values the reader takes pass; a button without a name passes unless the
@@ -139,24 +139,24 @@
  * **Width.** One build, 4.15.330, of the Harmony Touch, whose screens are the `juniper` skin; the other skin in
  * the image and every other build are not checked.
  *
- * **Sources checked first**: 6.7.1's lab note and this file's 6.7.1 section, the reference pages above, and the
- * lab notes `1.3.2-the-configuration-reader.md` (which agrees on the sort keys and the protocol's lists and
- * calls `IsTuningDefault` listing only, which the pass and the favourites contradict) and the two `3.1-*.md`
- * notes, silent on most of these raises. Logitech's client was not consulted, for the reason above.
+ * **Sources checked first**: the type name's lab note, `6.7.1-type-field.md`, and this file's section on it, the reference
+ * pages above, and the lab notes `1.3.2-the-configuration-reader.md` (which agrees on the sort keys and the protocol's lists
+ * and calls `IsTuningDefault` listing only, which the pass and the favourites contradict) and the two `3.1-*.md` notes,
+ * silent on most of these raises. Logitech's client was not consulted, for the reason above.
  *
  * ## The screens deaf to the engine until a restart
  *
  * **The question.** 34 rows of `6.10-screens-reads.md` cost "LH": a raise inside a notification from the
- * engine. Decided at the bench: they are refused too, since chapter 8 composes the names, labels and pictures
+ * engine. They are refused too, since the composers write the names, labels and pictures
  * those screens read and a valid set never meets them. Before building, every one of the 34 was re-read in the
- * screens' Lua, because 6.10.1's author had checked only the costliest rows; the verdict per row is written
+ * screens' Lua, beyond the costliest rows; the verdict per row is written
  * beside it in the lab note, section 6 there has the summary.
  *
  * **The mechanism, re-read first.** `Render:processEvent` (`draws/render.lua` 1314-1330) calls a socket's
  * callback with no guard and re-arms the socket only when the callback returns true; a raise leaves the
  * table entry, so `addFile` returns early ever after (1351-1356), and `ltcpsocket.lua` 107-145 to `hbus.lua`
  * 111-173 reach every subscriber and reply callback with no `pcall`. That the C side clears the descriptor
- * before posting the event is 6.10.1's disassembly, not re-read. **What reaches a document inside a
+ * before posting the event is a reading of the disassembly, not re-read. **What reaches a document inside a
  * notification** on a Touch synced through a computer: the activity finished notification, which returns at
  * once while the remote is on USB (`harmony.lua` 3817) and otherwise runs `launcher.activityFinishedUiCallback`,
  * which builds the activity's command page, number pad, gesture pad when it is the start screen, and the
@@ -180,7 +180,7 @@
  * number or `true` (the favourites manager's guards pass both), and the gesture pad's held forms. **One place
  * outside the 34 was found**: `getRequest` joins the Context's `AccountId-` into every document's address with
  * `table.concat` (`harmony.lua` 1220, 1252), which raises on anything but text at the screens' first reading,
- * so their program ends at every start. And one place the note named and 6.10.1 did not build: device mode's
+ * so their program ends at every start. And one place the note names beyond the first rows: device mode's
  * reorder of the screen entries by `IndexInMenu + 1` (`harmony.lua` 428), the first screen on an account with
  * no activity.
  *
@@ -208,7 +208,7 @@
  * device indexes, the number pad's press and name, a hard key's name, the press with sequences, a sequence
  * entry's index, the root map's key, the gesture pad's walk, its sequences, a sequence's id, an action's type
  * name, play and pause, an unknown kind, the held form, a favourites document, a channel, a station id), the
- * roles narrowed back to 6.10.1's two activities, a press of any table narrowed to an object, the engine first
+ * roles narrowed back to two activities, a press of any table narrowed to an object, the engine first
  * skip on the index dropped, and the one finding per place dropped. Two controls first passed, because other
  * rows refused the same values; a scenario reaching only that condition was added for each.
  *
@@ -216,7 +216,7 @@
  * language's documented behaviour on LuaJIT, not run; a malformed pattern raising is the same.
  *
  * **Sources checked first**: the lab notes `6.10-screens-reads.md`, `6.10-reader-raises.md` and
- * `6.10.2-brief.md`, this file's 6.10 section and the reference's `answering-a-sync.md`. Logitech's client was
+ * `6.10.2-brief.md`, this file's section on the screens and the reference's `answering-a-sync.md`. Logitech's client was
  * not consulted, for the reason above.
  */
 import { test } from 'node:test';
@@ -619,8 +619,8 @@ test('a malformed document reads without throwing: a device without its record, 
   assert.equal(readConfiguration(bare).devices[0]!.id, '');
   assert.equal(check(bare)['required field'], 5, 'the three fields the engine requires and the two infrared needs');
   // A command without a name is kept under none, so nothing reaches it, and the buttons naming it find nothing.
-  // The remote's reader lowers the name and raises on its absence, `not text`, which the check found nothing
-  // of until the screens' reads were measured.
+  // The remote's reader lowers the name and raises on its absence, `not text`, which the check finds with the
+  // screens' reads measured.
   const nameless = broken((x) => { delete firstDevice(x).Commands[1].Name; });
   const c = readConfiguration(nameless);
   assert.equal(c.devices[0]!.commands.length, 14);
@@ -628,8 +628,8 @@ test('a malformed document reads without throwing: a device without its record, 
   assert.equal(c.devices[0]!.commandsByName.has('mute'), false);
   assert.deepEqual(check(nameless), { 'not text': 1, 'action command missing': 4 });
   // A null button is skipped where it stands, and the paths after it still name their own entry. The check
-  // finds it as an entry the remote's reader reads a type name off, which raises, `missing type`; it found
-  // nothing here until the type name's read was measured.
+  // finds it as an entry the remote's reader reads a type name off, which raises, `missing type`, with the type
+  // name's read measured.
   const button = broken((x) => { x.MapList.ButtonMaps[0].Buttons.splice(1, 0, null); });
   const map = readConfiguration(button).maps[0]!;
   assert.deepEqual(map.buttons.map((b) => b.path), ['ButtonMaps[0].Buttons[0]', 'ButtonMaps[0].Buttons[2]', 'ButtonMaps[0].Buttons[3]']);
@@ -1119,7 +1119,7 @@ const LINE_UP = 'content://1.0/service/svc';
 
 /**
  * `everyField` with a background, a picture of the user's and an activity picture fetched from an address; and
- * for 6.10.2 a ranked channel, a Bluetooth device, a root map with a hard key, and the activity's start screen
+ * for the re-read rows a ranked channel, a Bluetooth device, a root map with a hard key, and the activity's start screen
  * the gesture pad, with a gesture of each kind the pad names on the activity's map: a command with a long press,
  * and a play and pause.
  */
@@ -1170,7 +1170,7 @@ const SCREEN_ROWS: readonly Omit<Row, 'rule'>[] = [
   { document: 'DeviceList', path: `${DEVICE}.Device.Name`, bad: [null, true, false, {}, []], good: [ABSENT, 'Other', 5] },
   { document: 'MapList', path: 'ButtonMaps[0].Buttons[1].TextOnRemote', bad: [ABSENT, null, true, {}], good: ['Other', 5] },
   { document: 'MapList', path: 'ButtonMaps[2].Sequences[0].Name', bad: [null, true, {}], good: [ABSENT, false, 'Other', 5] },
-  // 6.10.2, the places whose cost is the screens deaf to the engine until a restart, and the places found while
+  // The re-read rows, the places whose cost is the screens deaf to the engine until a restart, and the places found while
   // re-reading those rows whose cost is the program ending or the error screen at every start.
   { document: 'Context', path: 'AccountId-', bad: [null, true, false, {}], good: [ABSENT, 7, 'a7'] },
   { document: 'Context', path: 'SetupSession', bad: [null, 3, true], good: [ABSENT, false, {}, 'x', []] },
@@ -1258,7 +1258,7 @@ test('the screens: each place is asked only where they read it', () => {
   assert.deepEqual(screens(bare), []);
 });
 
-test('the screens, 6.10.2: the places that leave them deaf, and those found beside them, are asked only where the screens read them', () => {
+test('the screens: the places that leave them deaf, and those found beside them, are asked only where the screens read them', () => {
   const screens = (d: Json) => checkScreens(d).map((f) => f.path);
   const variant = (change: (d: Json) => void): Json => { const d = everyScreen(); change(d); return d; };
   const gestureMap = (d: Json) => d.MapList.ButtonMaps[2];
@@ -1343,7 +1343,7 @@ test('the gate tells the engine\'s raises and the screens\' at once, and the fiv
   assert.deepEqual(findingsByRule(refusalsBeforeASync(both)), { 'not a number': 1, 'screens raise': 1 });
   for (const fixture of [FULL, TRIAL]) assert.deepEqual(checkScreens(documentsOfAnswers(answersOf(fixture))), [], fixture);
   for (const fixture of OUR_SETS) assert.deepEqual(checkScreens(setDocuments(fixture)), [], fixture);
-  // 6.10.2's places meet Logitech's documents, so their passing is not for want of anything to read: the full
+  // The re-read rows' places meet Logitech's documents, so their passing is not for want of anything to read: the full
   // sync's one activity whose start screen is the gesture pad has its map, with a sequence and nine gesture
   // actions, which is also the one activity map with sequences; and a control: that map with its sequences
   // walked as text is refused there.

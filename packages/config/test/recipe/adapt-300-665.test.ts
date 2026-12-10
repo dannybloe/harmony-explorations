@@ -1,6 +1,6 @@
 /**
  * **A setup imported into an empty Harmony 300 or Harmony 665, and devices and activities copied into a document of
- * either**, R60: `copyIntoDocument` with the two release models `adapt.test.ts` names nowhere as a target.
+ * either**: `copyIntoDocument` with the two release models `adapt.test.ts` names nowhere as a target.
  *
  * **What an application does with it.** A person who replaces a remote imports their whole setup into an empty
  * document of the new model, and a person with two remotes copies a device or an activity from one document into the

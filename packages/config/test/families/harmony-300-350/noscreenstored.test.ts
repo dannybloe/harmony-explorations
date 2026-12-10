@@ -3,9 +3,9 @@
  * Every send list nothing calls, on every current compile of the family the lab holds,
  * named by the catalogue command whose record it sends, and the rules that account for them.
  *
- * **Why.** Built from nothing, 5.1.6, the test setup was Logitech's second compile by content but for two records of
+ * **Why.** Built from nothing, the test setup was Logitech's second compile by content but for two records of
  * the LG TV's that nothing sends, its Back and a copy of a code the catalogue names OK without its opening silence,
- * each with a send list nothing calls. The rule 4.1.1 measured for these lists, Teletext and the ten digits' one
+ * each with a send list nothing calls. The rule measured for these lists, Teletext and the ten digits' one
  * block copies by device type, `keys.ts`, did not account for them. So every such list of the family's compiles is
  * read here and put in exactly one class, and a class is a rule only where it is counted both ways.
  *
@@ -64,7 +64,7 @@
  * the composer's test, and moves the seven to `unexplained` in the class counts; and the finish rule's converse is
  * asserted as a count of zero.
  *
- * **Sources checked first**: `noscreenrouting.test.ts` and `keys.ts`, 4.1.1; `noscreenfromnothing.test.ts`, 5.1.6;
+ * **Sources checked first**: `noscreenrouting.test.ts` and `keys.ts`; `noscreenfromnothing.test.ts`;
  * `reference/architectures/harmony-300-350/memory.md`; the archive's own description of `channelTuning` and `states`,
  * its `README.md`; MyHarmony's decompiled source, which holds the feature's data contract,
  * `ChannelTuningFeature`, and no rule for what a compile stores, since the service compiles. **Which architectures**:

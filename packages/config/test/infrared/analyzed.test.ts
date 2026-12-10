@@ -1,8 +1,8 @@
 /**
  * Our frame decoder against Logitech's own, on recorded answers.
  *
- * **This is the only external opinion this project has ever had about a stored code.** Section 133's
- * decoder could be checked against the command catalogue of the one account that generated two
+ * **This is the only external opinion this project has about a stored code.** Otherwise the frame
+ * decoder can be checked against the command catalogue of the one account that generated two
  * configurations, and against nothing else. `AnalyzeInfrared` decodes a rhythm too, it is a different
  * implementation written by the people who wrote the generator, and it answers for any record.
  *
@@ -130,7 +130,8 @@ test('the population of recorded answers, per verdict recorded for our decoder, 
 });
 
 test('where both decoders produce a number they agree, 177 of 180', skipWithoutLab(), () => {
-  // **The check section 133 could never run.** Two implementations, no shared code, on the same bytes.
+  // **The check the catalogue alone cannot give.** Two implementations, no shared code, on the same
+  // bytes.
   let agreed = 0;
   const differed: string[] = [];
   for (const row of answers()) {
@@ -179,18 +180,18 @@ test('the three that differ are ours with four more bits, not ours being wrong',
 
 test('every code we refuse for being biphase, they name, and it is one family',
   skipWithoutLab(), () => {
-  // **A capability gap rather than a defect, and section 134 confirmed from outside.** A biphase code
+  // **A capability gap rather than a defect, and confirmed from outside.** A biphase code
   // encodes a bit in a transition, so both of our conventions fit it and `irFrame` refuses rather than
   // guessing. Logitech names all 48 of them, and names them one thing: `Microsoft 30 Bit`, which is
-  // RC6. Section 134 read those records as RC6 mode 6 out of the bytes alone, so this is that
-  // identification arriving by a route with nothing in common.
+  // RC6. Those records read as RC6 mode 6 out of the bytes alone, so this is that identification
+  // arriving by a route with nothing in common.
   const families = new Set<string>();
   let counted = 0;
   for (const row of answers()) {
     if (row.kind !== 'both conventions') continue;
-    // Refused today as on the day they were asked, by the decoder run on the record: it gives no
-    // frame for one of them. On that day it refused them as fitting both conventions; requiring a
-    // constant non carrying half since made that no reading at all, the last test's first named change.
+    // Refused by the decoder run on the record: it gives no frame for one of them. The fixture records
+    // them as fitting both conventions; requiring a constant non carrying half makes that no reading at
+    // all, the last test's first named change.
     assert.equal(saysToday(row), 'no reading', `${row.config} ${row.record}`);
     assert.notEqual(row.theirs, undefined, `${row.config} ${row.record}`);
     families.add(row.theirs!.split(':')[1] ?? '?');
@@ -201,9 +202,9 @@ test('every code we refuse for being biphase, they name, and it is one family',
 });
 
 test('the readings a merge takes away are refused by their decoder too', skipWithoutLab(), () => {
-  // **The settled case, and the merge has been made since 24 August 2026**, section 164. The fixture's
-  // `ours` column is what our decoder said before it, a frame; it reads nothing there now, which is the
-  // whole point of the change and is allowed by name in the test below. The internal argument that the
+  // **The settled case.** The fixture's `ours` column is what our decoder said without merging, a frame;
+  // merged it reads nothing there, which is the point of the merge and is allowed by name in the test
+  // below. The internal argument that the
   // merged answer is right is that 45 different commands read as one value, and a remote cannot send
   // the same code for 45 buttons.
   //
@@ -241,18 +242,18 @@ test('the decoder still says today what it said when the answers were recorded',
   for (const row of answers()) {
     configs.add(row.config);
     const said = saysToday(row);
-    // **One transition is expected and it is named**, section 163. The fixture's `ours` column is a
-    // snapshot of what this decoder said on the day Logitech was asked, and requiring a constant non
-    // carrying half took the biphase records from reading under **both** conventions to reading under
-    // none. That is a deliberate change with a measured cost, so it is allowed here by name and by
+    // **One transition is expected and it is named**. The fixture's `ours` column is a
+    // snapshot of what this decoder said when Logitech was asked, and requiring a constant non carrying
+    // half takes the biphase records from reading under **both** conventions to reading under none.
+    // That is a deliberate change with a measured cost, so it is allowed here by name and by
     // count rather than by regenerating the column, which would let the next change through unnoticed.
     if (said === 'no reading' && row.ours === 'ambiguous') {
       moved += 1;
     } else if (said === 'no reading' && row.kind === 'one reading, none once merged') {
-      // **The second named transition, and this one the column predicted**, section 164. These rows were
-      // recorded as reading one way unmerged and nothing merged, which is what the merge made true. Keyed
-      // on the recorded kind rather than on the value, so a record that stops reading for some other
-      // reason still fails above.
+      // **The second named transition, and this one the column predicted**. These rows were recorded as
+      // reading one way unmerged and nothing merged, which is what the merge makes true. Keyed on the
+      // recorded kind rather than on the value, so a record that stops reading for some other reason
+      // still fails above.
       merged += 1;
     } else {
       assert.equal(said, row.ours, `${row.config} ${row.record} reads differently now`);
@@ -260,7 +261,7 @@ test('the decoder still says today what it said when the answers were recorded',
     checked += 1;
   }
   assert.equal(checked, 347);
-  // Exactly the population section 153 counted, and every one of them a biphase code that
+  // Exactly the biphase population, and every one of them a code that
   // `biphaseFrames` reads. Any other record moving fails above.
   assert.equal(moved, 48, 'the biphase records that stopped being ambiguous');
   // And exactly the population the test above counts, which is what says the merge took nothing else.

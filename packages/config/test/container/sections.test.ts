@@ -1,5 +1,5 @@
 /**
- * The tabular sections and the infrared database, ported for milestone M2.
+ * The tabular sections and the infrared database.
  *
  * The port is held to the numbers `src/harmony/gspm.py` already produces, sample by sample, which
  * is the same discipline the screen language port used: the figures were published before this
@@ -89,14 +89,11 @@ const SECTIONS: readonly [string, number, number[], number, number, number[]][] 
 /**
  * `[sample, class 1 records, distinct blocks they name, duration words in those blocks]`.
  *
- * **Every number here changed on 13 August 2026 and the old ones were fiction.** This table pinned a
- * single total per sample, produced by `irPulses`, which located durations as the longest alternating
- * run from a fixed offset past the header. Blocks sit **below** their header, so that run was the
- * neighbouring record's: none of 748 records measured had its run inside a block it names. The reader
- * is gone, sections 61, 75 and 127 state the extent, and a record's durations are the words of the
- * blocks it names.
+ * Durations are not the longest alternating run from a fixed offset past the header. Blocks sit
+ * **below** their header, so that run is the neighbouring record's: none of 748 records measured has
+ * its run inside a block it names. A record's durations are the words of the blocks it names.
  *
- * Blocks are deduplicated because they are shared between records, section 61, so a per record sum
+ * Blocks are deduplicated because they are shared between records, so a per record sum
  * would count some twice and is not a property of the config.
  */
 const PULSES: readonly [string, number, number, number][] = [
@@ -105,9 +102,7 @@ const PULSES: readonly [string, number, number, number][] = [
   ['one_config', 328, 446, 62619],
   ['arch8_config_a', 234, 341, 29543],
   // Arch 9 (Harmony 525) is the negative case and it is now a clean zero rather than "very few":
-  // every one of its 200 records is class 5, which stores no duration stream at the record at all,
-  // section 82. The old reader answered 2769 durations for those records, all of them bytes it had no
-  // business reading.
+  // every one of its 200 records is class 5, which stores no duration stream at the record at all.
   ['h525_config', 0, 0, 0],
 ];
 
@@ -180,12 +175,12 @@ test('a mode entry reads as a tagged list, and its extent is not trusted', skipU
 
 /**
  * `[sample, timers, longest duration, group lengths, touch pages, touch areas]`, again the numbers
- * `src/harmony/gspm.py` produces. findings.md sections 43, 44 and 45.
+ * `src/harmony/gspm.py` produces.
  */
 const TABLES: readonly [string, number, number, number[], number | undefined, number][] = [
   // The touch map is `undefined` rather than an empty table where the architecture is not 12: base
   // slot 17 names the picture bank there, so "no touch pages" was a fabrication about a section
-  // that is not one. Section 139.
+  // that is not one.
   ['h700_config', 9, 10, [1, 4, 1, 4, 6, 14, 14, 1, 2], undefined, 0],
   ['h600_config', 5, 10, [1, 4, 1, 4, 6, 14, 14, 1, 2], undefined, 0],
   ['one_config', 30, 20, [1, 6, 1, 1, 6, 16, 16, 1, 2, 6, 8], 42, 247],
@@ -221,7 +216,7 @@ for (const [name, count, longest, groups, pages, areas] of TABLES) {
 }
 
 /**
- * `[sample, the screen light timer's index, its seconds]`, findings.md section 292. The 650 reads are
+ * `[sample, the screen light timer's index, its seconds]`. The 650 reads are
  * the measurement: 8 as Logitech compiled it, then 20 and 10 as written here, and the screen stayed
  * lit for about 20 and then about 10. `calibration_h600` is the known answer, compiled in the session that saved MyHarmony
  * settings stating a `GlowTime` of 20, which is also its default. On `h600_config` and the two
@@ -261,7 +256,7 @@ test('the arch 14 screen light reader names the lower of the pair, and the 650 r
 
 /**
  * `[sample, the lower's seconds, the higher's seconds]` for the same pair where the reader does not
- * look, section 292: every arch 8 and arch 10 user configuration whose timers read. The higher one is
+ * look: every arch 8 and arch 10 user configuration whose timers read. The higher one is
  * 10 on all nine and the lower one moves, which is the shape a user setting leaves, and nothing here
  * is measured on a remote.
  */
@@ -293,7 +288,7 @@ test('arch 8 and arch 10 carry the same pair of light timers, the Harmony 525 on
     assert.equal(lightTimers(parse(require_('one_config'))).length, 0);
   });
 
-/** `[sample, mode records, tagged entries across them]`. findings.md section 52. */
+/** `[sample, mode records, tagged entries across them]`. */
 const MODES: readonly [string, number, number][] = [
   ['h600_config', 237, 2681],
   ['one_config', 268, 2254],
@@ -321,7 +316,7 @@ for (const [name, count, entries] of MODES) {
 }
 
 /**
- * `[sample, pages across every mode]`. findings.md section 66.
+ * `[sample, pages across every mode]`.
  *
  * The entry runs on past the back pointer: a `u16` page count and that many `u24` page addresses,
  * read that way because the consumer at `0x16816` reads it that way. The Python suite holds the
@@ -363,7 +358,7 @@ for (const [name, pages] of PAGES) {
 }
 
 /**
- * `[sample, sets, entries across them]`. findings.md section 67.
+ * `[sample, sets, entries across them]`.
  *
  * Base slot 9's pointer lands on the list, not inside a record the way base slot 6's does. The
  * check is the negative: read as slot 6's shape it would be `u8 kind` and a `u24` back pointer to
@@ -390,7 +385,7 @@ for (const [name, sets, entries] of HANDLER_SETS) {
       assert.notEqual(list, undefined, `no list at ${address}`);
       total += (list as { entries: unknown[] }).entries.length;
       // The calibration: slot 6's records do give a backward address here and slot 9's must not,
-      // or the same misread section 52 corrected would apply and the extent would be wrong.
+      // or slot 6's back pointer would be misread here and the extent would be wrong.
       const off = c.blobOffsetOf(address) as number;
       const back = bytes.u24(c.blob, off + 1) - c.flashBase;
       assert.ok(back < 0 || back >= off, 'a slot 6 style back pointer would point below this');
@@ -412,8 +407,8 @@ test('base slot 6 does give the back pointer base slot 9 does not', skipUnless('
 });
 
 test('on arch 12 the stated program is never the computed root', skipUnless('one_config'), () => {
-  // Section 53 computes a mode's program as the record start plus its list length, and on arch 12
-  // that address is not the program the page names: the stated one starts later and its first
+  // A mode's program computed as the record start plus its list length, on arch 12, is an
+  // address that is not the program the page names: the stated one starts later and its first
   // instruction is a call back to it. So the computed root is a callee rather than a mistake, and
   // this is the statement that keeps both readings honest.
   const c = parse(load('one_config') as Uint8Array);
@@ -446,7 +441,7 @@ test('the key table is base slot 6 first mode record, byte for byte', skipUnless
   });
 
 /**
- * Section 65. Class 5 shares class 1's header and nothing below it, so on arch 9 the header is
+ * Class 5 shares class 1's header and nothing below it, so on arch 9 the header is
  * claimed and the block area is not. The Python suite holds the same statements.
  */
 test('arch 9 class 5 records carry the shared header', skipUnless('h525_config'), () => {
@@ -483,10 +478,7 @@ test('arch 9 class 5 records carry the shared header', skipUnless('h525_config')
   // only pointer names a class 5 **body**, and `irBlockLength` reports 6 bytes for it, because a zero
   // word turns up in arbitrary data. So nothing below the header can be claimed on the strength of
   // finding a terminator, and a caller has to read the class byte.
-  //
-  // This used to name `irPulses`, which was removed on 13 August 2026 for reading a neighbouring
-  // record's durations on every architecture. The trap it demonstrated is real and belongs to the
-  // block walk, so the assertion moved rather than going with it.
+
   const pointer = irRecordBlocks(c, records[0] as number)[0] as number;
   assert.notEqual(irBlockLength(c, pointer), undefined);
   assert.equal(irClass(c, records[0] as number), IR_CLASS_ARCH9, 'and the class says not to');
@@ -494,7 +486,6 @@ test('arch 9 class 5 records carry the shared header', skipUnless('h525_config')
 
 /**
  * `[sample, records, pointers, bodies, index bytes, tables, blocks, body/table/block bytes]`.
- * findings.md section 82.
  *
  * Class 5 is class 1 with a dictionary: a header pointer names a body of indices, the body names a
  * symbol table, the table names pulse blocks. Pinned per sample because the sharing is the point:
@@ -586,7 +577,7 @@ for (const [name, records, pointers, bodyCount, indexBytes, tableCount, blockCou
 test('a class 5 body expands to an ordinary NEC frame', skipUnless('h525_config'), () => {
   // The closure that says the three levels mean what they are claimed to mean. Nothing above
   // checks a duration; this expands one code the way the sender would and asks whether the result
-  // is a real infrared protocol. findings.md section 82.
+  // is a real infrared protocol.
   const c = parse(load('h525_config') as Uint8Array);
   const first = (irGroups(c) ?? [])[0]?.addresses[0] as number;
   const body = irClass5Body(c, irRecordBlocks(c, first)[0] as number);
@@ -635,7 +626,7 @@ test('class 5 is read on the class byte and nothing else', skipUnless('h600_conf
 });
 
 /**
- * `[sample, pool runs, lists, bytes]`. findings.md section 67.
+ * `[sample, pool runs, lists, bytes]`.
  *
  * The runs of tagged lists packed end to end. Both ends are derived: the start is a mode entry's
  * end and the stop is the lowest address above it that another reader already names, so nothing
@@ -663,8 +654,7 @@ for (const [name, runs, lists, bytes] of POOLS) {
     const ends = new Set((modeRecords(c) ?? [])
       .map((r) => (c.blobOffsetOf(r.address) as number) + r.entryLength));
     for (const pool of pools) {
-      // The start is stated by a mode entry, which is what section 67 first missed: it is not
-      // something the walk has to find.
+      // The start is stated by a mode entry: it is not something the walk has to find.
       assert.ok(ends.has(pool.start), 'a pool starts where a mode entry ends');
       // The lists tile the run with nothing left over.
       const last = pool.lists[pool.lists.length - 1] as { start: number; length: number };
@@ -693,7 +683,7 @@ for (const [name, runs, lists, bytes] of POOLS) {
 }
 
 /**
- * `[sample, pages]`. findings.md section 68: a page's list has a twin in the pool, keyed by the
+ * `[sample, pages]`. A page's list has a twin in the pool, keyed by the
  * same tags and carrying different operands.
  *
  * The bijection is what makes it a reading rather than an observation about totals: nothing is
@@ -737,8 +727,8 @@ for (const [name, pages] of TWINS) {
         if (c.blob[list.start] === 0) wide += 1;
       }
     }
-    // An empty list is exactly a wide form one, which is the shape section 53's correction
-    // predicted: with no entry there is nothing to infer the form from, so the header states it.
+    // An empty list is exactly a wide form one, as predicted: with no entry there is nothing to infer the form from, so
+    // the header states it.
     assert.equal(empty, wide, 'every empty pool list is the wide form and every wide one is empty');
 
     const seen = new Set<string>();
@@ -763,7 +753,7 @@ for (const [name, pages] of TWINS) {
 }
 
 /**
- * `[sample, pages, 0x7f pairs]`. findings.md section 69: the pool list is a second copy of the
+ * `[sample, pages, 0x7f pairs]`. The pool list is a second copy of the
  * page's own list, identical in meaning, and the k-th copy belongs to the k-th page.
  *
  * The bijection above pairs by tag sequence, which is weaker than it looks when most sequences
@@ -828,7 +818,7 @@ for (const [name, pages, sevenF] of COPIES) {
   });
 }
 
-/** `[sample, the best score any shifted pairing reaches]`. findings.md section 69. */
+/** `[sample, the best score any shifted pairing reaches]`. */
 const SHIFTED: readonly [string, number][] = [
   ['one_config', 192],
   ['h600_config', 109],
@@ -863,7 +853,7 @@ for (const [name, best] of SHIFTED) {
 }
 
 /**
- * `[sample, copies, pointers naming one, what chance predicts]`. findings.md section 69.
+ * `[sample, copies, pointers naming one, what chance predicts]`.
  *
  * The negative that carries the reading: nothing names a copy. Every byte position in the
  * container is read as a `u24` and matched against every copy's address, which is the most
@@ -898,11 +888,11 @@ for (const [name, count, hits] of UNNAMED) {
 }
 
 /**
- * `[sample, uses, infrared groups]`. findings.md section 70: opcode `0x7C` carries a per group
+ * `[sample, uses, infrared groups]`. Opcode `0x7C` carries a per group
  * quantity, at most 100 in these samples, and its group is always one the infrared table has. Not
- * at most 100 everywhere: a sequence's pause on the spare Harmony One is one `0x7C` of 200, section 327.
+ * at most 100 everywhere: a sequence's pause on the spare Harmony One is one `0x7C` of 200.
  *
- * The same closure section 33 used for `0x7D`, applied to its companion: the operand is checked
+ * The same closure as for `0x7D`, applied to its companion: the operand is checked
  * against a table it was not derived from.
  */
 const QUANTITY: readonly [string, number, number, number][] = [
@@ -941,7 +931,7 @@ for (const [name, uses, groups, largest] of QUANTITY) {
 }
 
 /**
- * `[sample, groups, lists per group]`. findings.md section 70's closure.
+ * `[sample, groups, lists per group]`, and the closure.
  *
  * Arch 14 carries a generated table of quantities spelled out in capped instructions. Every group
  * gets every total from 101 to 450, once, and nothing else, which is what says the run really does
@@ -1001,7 +991,7 @@ test('a quantity run refuses a shape that is not cap then remainder', () => {
 });
 
 /**
- * `[sample, pairs, keys, infrared groups]`. findings.md section 71.
+ * `[sample, pairs, keys, infrared groups]`.
  *
  * `0x6C` never stands alone: it is always the second half of a load-then-assign pair, and the
  * number of distinct keys is the number of infrared groups. Per key the corpus enumerates one
@@ -1064,15 +1054,15 @@ test('a device assignment is refused unless both halves are there', () => {
 });
 
 /**
- * findings.md section 72: below `0x65` the operand carries a second opcode field.
+ * Below `0x65` the operand carries a second opcode field.
  *
  * The corpus check is the closure. Exactly five opcodes appear below the limit, one per range the
  * dispatcher splits into, and not one instruction lands in a band the firmware states it ignores.
  */
 // The names this needs, listed once so the guard and the loop cannot drift apart. Guarded up front
 // rather than by `continue`, because the totals below are corpus wide: skipping a sample inside the
-// loop lets the loop finish and the aggregates then assert against zero. Same shape as the Python
-// failure trelowney reported on 10 August 2026, and `make test-nolab` now runs both sides.
+// loop lets the loop finish and the aggregates then assert against zero. `make test-nolab` runs both
+// sides.
 const SECOND_SPACE_SAMPLES = ['h700_config', 'h700_config_2', 'h600_config', 'one_config',
   'one_config_unprogrammed', 'arch8_config_a', 'h525_config'];
 
@@ -1120,7 +1110,7 @@ test('the second operand space is a sub opcode field, and nothing lands outside 
 });
 
 /**
- * Section 75: an infrared record header is a counted list of pointer groups.
+ * An infrared record header is a counted list of pointer groups.
  *
  * The count is the discriminator, so these tests are about it rather than about the bytes: one
  * number explains a short header, an unclaimed block and the gap between them, and getting it
@@ -1158,8 +1148,8 @@ const WITHOUT_A_SECOND_GROUP = ['one_config', 'h700_config', 'h600_config'];
 
 test('only arch 8 and arch 9 carry a second pointer group',
   skipUnless(...WITHOUT_A_SECOND_GROUP), () => {
-  // The reason section 61 read the header as a flat 21 bytes and it held for three architectures:
-  // a count of one is exactly that header. Assert the negative, or the reading is untested.
+  // Why the header reads as a flat 21 bytes on three architectures: a count of one is exactly that
+  // header. Assert the negative, or the reading is untested.
   let records = 0;
   for (const name of WITHOUT_A_SECOND_GROUP) {
     const c = parse(require_(name));
@@ -1175,23 +1165,18 @@ test('only arch 8 and arch 9 carry a second pointer group',
 });
 
 // The two populations this claim is about, named once so the guard and the loop cannot drift apart.
-// `WITH_THE_DEVICE` is one contributor's four configs and `WITHOUT_IT` the two contributed on
-// 10 August 2026.
+// `WITH_THE_DEVICE` is one contributor's four configs and `WITHOUT_IT` two configs from another.
 const ARCH8_WITH_THE_DEVICE = ['arch8_config_a', 'arch8_config_b', 'arch8_config_c', 'arch8_config_d'];
 const ARCH8_WITHOUT_IT = ['arch8_config_880', 'arch8_config_885'];
 const ARCH8_ALL = [...ARCH8_WITH_THE_DEVICE, ...ARCH8_WITHOUT_IT];
 
 test('a two group record belongs to a device, not to an architecture', skipUnless(...ARCH8_ALL), () => {
-  // **This test used to be called `every arch 8 config has exactly 37 two group records`<!--superseded-->
-  // and its title was false while it passed**, because its body only ever looked at one contributor's four configs.
-  // The two arch 8 configs contributed on 10 August 2026 have none at all, which is exactly the
-  // falsifier section 75 offered for its own claim. Section 134 has the mechanism: the thirty seven are
-  // a single biphase device's records, so the count follows the equipment and not the architecture.
+  // One contributor's four arch 8 configs have exactly 37 two group records and the two other arch 8
+  // configs have none at all: the thirty seven are a single biphase device's records, so the count
+  // follows the equipment and not the architecture.
   //
-  // The rename fixed the title and left the hole one layer down, found by a review sweep on
-  // 13 August 2026: it was guarded on `arch8_config_a` alone and skipped any name the lab did not
-  // hold, so a lab with only that one config asserted 37 and never reached the two that must be zero,
-  // which is the claim it was renamed away from. Both halves are required now.
+  // Both halves are required: guarded on one config alone, a lab with only that config would assert
+  // 37 and never reach the two that must be zero.
   const counts: Record<string, number> = {};
   for (const name of ARCH8_ALL) {
     const c = parse(load(name)!);
@@ -1240,7 +1225,7 @@ test('a second group names blocks the first does not', skipUnless('arch8_config_
 });
 
 /**
- * Base slot 0's named nodes, section 77.
+ * Base slot 0's named nodes.
  *
  * The corpus wide closures are the argument, so they are the test: the nodes tile the frame
  * exactly, level 0's indices are a permutation, and every level 1 index is inside base slot 13's
@@ -1313,9 +1298,9 @@ test('the framed containers span four architectures', skipUnless(...FRAMED.map((
     const arch = parse(data).architecture;
     if (arch !== undefined) architectures.add(arch);
   }
-  // `if (architectures.size === 0) return; // no lab` used to stand here and was already dead once the
-  // loop above began using `require_`: a lab missing a sample throws rather than yielding nothing. It
-  // also meant a lab holding only firmware passed a four architecture span test with nothing parsed.
+  // No early return for an empty lab: the loop above uses `require_`, so a lab missing a sample
+  // throws rather than yielding nothing, and a lab holding only firmware cannot pass a four
+  // architecture span test with nothing parsed.
   assert.equal(architectures.size, 4, 'nothing was parsed, so the span was not judged');
   assert.deepEqual([...architectures].sort((a, b) => a - b), [8, 9, 12, 14]);
 });
@@ -1337,7 +1322,7 @@ test('the first node is not always called Root, which is what opened this sectio
   // `Root` was recorded as a fixed prologue for months and it is simply the name of the first
   // node in every config anyone had. The arch 9 safe mode container's first node is a state
   // variable, so the prologue reading would refuse a container the firmware accepts. The container
-  // itself is not in the corpus yet, section 76, so this pins the shape rather than that sample.
+  // itself is not in the corpus yet, so this pins the shape rather than that sample.
   const blob = new Uint8Array(64);
   blob.set([0xed, 0xfe, 0x00, 0x00, 0x00], 0);
   // One node, level 1, index 14, named "A".
@@ -1360,7 +1345,7 @@ test('the first node is not always called Root, which is what opened this sectio
 });
 
 /**
- * findings.md section 102: the arch 12 `0x3F` band `0xC0` selector respects a firmware bound.
+ * The arch 12 `0x3F` band `0xC0` selector respects a firmware bound.
  *
  * `0x24F24` accepts 0 to 12 plus 16 and 17 and drops the other seventeen values of a five bit
  * field. That the data never uses one of the dropped values is the field split confirming itself,
@@ -1408,13 +1393,13 @@ test('the arch 12 0xC0 band only ever selects what its handler accepts',
   assert.deepEqual(perConfig[0], perConfig[1]);
   // `light` is selector 17, the display light state machine, and it is the majority. `dominant` is
   // its state 6 without a fade, "bring the light up to whatever the band says", which is 64 of the
-  // 68 on its own. Section 103.
+  // 68 on its own.
   assert.deepEqual(perConfig[0],
     { total: 106, distinct: 33, dominant: 64, light: 68, pin: 2 });
 });
 
 /**
- * findings.md section 103: what base slot 15's four display light groups carry, in the config.
+ * What base slot 15's four display light groups carry, in the config.
  *
  * The firmware side is `tests/firmware/test_backlight.py`. This is the other half: the values a real config
  * puts in those groups, checked against the constraints the firmware imposes on them rather than
@@ -1453,8 +1438,8 @@ test('base slot 15s display light groups obey the bounds the firmware imposes',
 
     // Group 9: four pairs of device levels at four bytes each, so the declared six entries hold three
     // and the fourth is past them, which `lightBandExtras` reads. The three declared ones ascend and
-    // the fourth pair continues. Section 103 read these as timeouts and section 106 corrected it: both
-    // halves go straight out to an I2C device's registers and nothing counts them down.
+    // the fourth pair continues. They are not timeouts: both halves go straight out to an I2C
+    // device's registers and nothing counts them down.
     const group9 = values(9);
     assert.equal(group9.length, 6, name);
     assert.deepEqual(group9, [...group9].sort((a, b) => a - b), `${name}: longer with the band`);
@@ -1498,10 +1483,8 @@ const MODE_PROGRAM_CONTAINERS = [
 
 test('every mode record on every architecture carries a screen program that decodes',
   skipWithoutLab(), () => {
-  // What `MODE_PROGRAM_ARCHITECTURES` claims, measured rather than described. Its docstring said "all
-  // three" and "arch 9 still manages only 43 of 114 ... and is not established" while the set held
-  // four, which is section 54's own before column left standing beside the set that section changed:
-  // it moved arch 9 (Harmony 525) from 0 of 114 to 114 of 114 and said so in the same paragraph.
+  // What `MODE_PROGRAM_ARCHITECTURES` claims, measured rather than described: on arch 9 (Harmony 525)
+  // 114 of 114.
   //
   // A docstring calling a reading unestablished, over code that relies on it in every container of
   // that architecture, is a claim a reader cannot check without doing this. So this does it.
@@ -1574,7 +1557,7 @@ test('a flipped touch area back pointer is refused, and a picture bank is not a 
     // Two claims that were documented and unenforced. The back pointer at +0x09 was called the
     // thing that makes the twelve byte reading self checking and was never compared to anything;
     // and `touchPages` read base slot 17 on every architecture, where elsewhere it is the picture
-    // bank, answering "no touch pages" for a section that is not one. Section 139.
+    // bank, answering "no touch pages" for a section that is not one.
     const original = require_('one_config');
     const c = parse(original);
     const first = touchPages(c)?.records[0]?.areas[0];
@@ -1605,7 +1588,7 @@ const ALL_CONTAINERS = [
 ];
 
 /**
- * Section 276. The firmware sizes the state variable storage as `narrow + 2 * wide` and paints
+ * The firmware sizes the state variable storage as `narrow + 2 * wide` and paints
  * `0xFE` over everything above it at each boot, while the boot loop that seeds each variable runs
  * over `count`. So a header where the three do not add up carries variables that are seeded and then
  * erased. This asserts the identity the whole corpus keeps, which is what makes it enforceable.

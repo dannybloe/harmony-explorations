@@ -1,8 +1,8 @@
 /**
- * The Harmony One's ten firmware screens built from a description, findings section 409: what a
+ * The Harmony One's ten firmware screens built from a description: what a
  * description of them carries is the configuration's numbering, and the builder generates the rest.
  *
- * **The blind control makes that a test**, as section 357's did for the Harmony 650: every byte of the
+ * **The blind control makes that a test**, as for the Harmony 650: every byte of the
  * screens the description does not read is overwritten, in the file the description reads and the fonts
  * are spelled from and in the layout's own pieces, and the sixteen still come back byte for byte. So no
  * byte the builder writes was carried from the screens' own; the description still finds its way through
@@ -26,15 +26,15 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return undefined;
 }
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SKIN_54 = ONE_SKIN_54_FAMILY.full;
 
-test('the ten firmware screens of the sixteen English Harmony One compiles of skin 54 are rebuilt byte for byte from a description, 196 lists among them, 18 more than before section 418',
+test('the ten firmware screens of the sixteen English Harmony One compiles of skin 54 are rebuilt byte for byte from a description, 196 lists among them, 18 of them below the screens',
      skipUnless(...SKIN_54), () => {
-  // 178 the screens' own, section 409, and since section 418 the 18 below them that the wiring does
-  // not build: 16 nothing else reachable runs (three of them, USB Connected's setters, are also called
-  // by lists nothing reaches), and the off lists of channel 7 and of the page keys, which the fixed screens and the
-  // tour reach too. Seven of the 18 the screens' records bind directly.
+  // 178 the screens' own, and the 18 below them that the wiring does not build: 16 nothing else reachable runs
+  // (three of them, USB Connected's setters, are also called by lists nothing reaches), and the off lists of
+  // channel 7 and of the page keys, which the fixed screens and the tour reach too. Seven of the 18 the screens'
+  // records bind directly.
   for (const name of SKIN_54) {
     assert.deepEqual(checkOneFirmwareScreens(parse(require_(name))), { lists: 196, described: 439 }, name);
   }
@@ -88,8 +88,8 @@ test('a blinded input rebuilds each of the sixteen walked, the pair on a step an
     assert.equal(firstDifference(out, c.blob), undefined, `${name} differs`);
     assert.ok([...first.described].every((at) => first.structure.has(at)), `${name}: a read outside the screens`);
   }
-  // Per compile the screens are 3099 bytes, section 409, and the 18 lists below them 138 more since
-  // section 418: 439 the description reads, 39 of them the addresses of thirteen
+  // Per compile the screens are 3099 bytes, and the 18 lists below them 138 more since
+  // 439 the description reads, 39 of them the addresses of thirteen
   // pictures and 400 the numbers, the fonts and the hit pages, 38 of those the indices and variables of the lists
   // below; and 2798 the builder writes, every one blinded. No address is read without being described.
   // The same on each of the sixteen, so exact per compile walked.
@@ -110,8 +110,8 @@ test('a description with one number moved, or a picture swapped, is refused by t
   tamper(() => undefined);
   const moved = /the rebuilt file differs/;
   // Low Battery's enter handler's call of the wiring's on list, its fourth number after the list below's index,
-  // its variable and the timer, one list on. Section 409's control moved its first call, which is a list below
-  // since section 418, so it moves this one.
+  // its variable and the timer, one list on. The control moved its first call, which is a list below, so it
+  // moves this one.
   assert.throws(() => tamper((spec) => { (spec.screens[0] as { numbers: number[] }).numbers[3]! += 1; }), moved);
   // That list below one index on: built at an index none of the screens' lists reached in the configuration,
   // so it has no place to go, and the placing refuses it.

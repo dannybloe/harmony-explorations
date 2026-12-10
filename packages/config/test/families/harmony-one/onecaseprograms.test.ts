@@ -1,8 +1,7 @@
 /**
  * The Harmony One's base slot 11 case programs, their lists and the table, built from a description,
- * findings section 416.
  *
- * **The blind control makes "generated" a test**, as sections 409 to 414 did: every byte of the case programs,
+ * **The blind control makes "generated" a test**: every byte of the case programs,
  * their lists and the table that the description does not read is overwritten, in the file the description reads
  * and in the layout's own pieces, and the sixteen still come back byte for byte. The description still finds its way
  * through the container itself: which record holds which cases, which instruction a case queues.
@@ -39,7 +38,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return undefined;
 }
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const NAMES = ONE_SKIN_54_FAMILY.full;
 /** The three Harmony One compiles beyond the sixteen: the everyday One's and the European factory file, skin 59, and the Dutch one. */
 const BEYOND = ['one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'];
@@ -331,6 +330,6 @@ test('a description with the page lists swapped, devices\' record, the sound var
   assert.throws(() => tamper((d) => { d.spec.page.lists[0] = 9999; }),
     (error: Error) => error instanceof ScreenRecordError && /list 9999 is not one the programs or their calls run/.test(error.message));
   // Which value map `help` and the unread copy are is named by no byte built here, only by base slot 14's table,
-  // which is the state tables' (section 407): moving them changes nothing this compares.
+  // which is the state tables': moving them changes nothing this compares.
   tamper((d) => { [d.spec.records.help, d.spec.records['devices unread']] = [d.spec.records['devices unread'] as number, d.spec.records.help as number]; });
 });

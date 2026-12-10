@@ -8,13 +8,13 @@
  * node packages/config/bin/empty-one.ts --out <file.bin> --setup packages/remote/setups/one-test.json --screens <directory>
  * ```
  *
- * The file is a configuration for the Harmony One the spare reports, skin 54, decision 23, built by
+ * The file is a configuration for the Harmony One the spare reports, skin 54, built by
  * `buildEmptyOneConfiguration` with the One family's default choices and nothing read off a compile; it is held to
  * the checks a container takes before it is written: every parse check, the whole file attributed with no byte
  * carried, `oneAttributedBytes`, and the Harmony One's writable region. `--built-at` stamps the clock and picks the
  * Year picker's three years, the moment of running unless given; the writer stamps the file again when it writes it.
  *
- * `--setup` composes a setup onto the empty One, findings section 435: the empty One built
+ * `--setup` composes a setup onto the empty One: the empty One built
  * unblended, since the look blends once over every text the composers add, and the setup's devices and activities
  * composed onto it by `composeSetup` with the infrared archive `HARMONY_IR_ARCHIVE` or the checkout beside this
  * repository names, stamped at `--built-at`. The file written is the composed setup, held to every parse check, the
@@ -103,7 +103,7 @@ const screens = cli.value('screens');
 if (screens !== undefined) {
   mkdirSync(screens, { recursive: true });
   const records = modeRecords(c) ?? [];
-  // The start: the ready map's case for the location the remote starts at, the menu role's, section 430.
+  // The start: the ready map's case for the location the remote starts at, the menu role's.
   const roles = oneValueMapRoles(c);
   const ready = valueMaps(c)?.[roles.records.get('menu') as number];
   const target = ready?.entries.find(([key]) => key === 0)?.[1];

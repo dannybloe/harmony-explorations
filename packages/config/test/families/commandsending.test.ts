@@ -1,5 +1,5 @@
 /**
- * **How one command is sent, built where the model's family builds it**, requirement R89 and decision 49: a document's
+ * **How one command is sent, built where the model's family builds it**: a document's
  * `RecipeSending` on a command, the count of a press, a hold, a lead in, and how long a held key waits before it repeats
  * and how fast it then repeats, handed by the build to the composer of the device's records,
  * `CatalogueDeviceRequest.sending`, which puts each on every record built from the command that it applies to.
@@ -74,7 +74,8 @@
  *    `reference/architectures/harmony-300-350/firmware.md`, "The two models' images compared".
  *
  * **Not checked**: what a remote does with any of it. Nothing tuned has been written to a unit or heard on the infrared
- * monitor, so R89 stays open on every model until a held code is heard on each, and no proof of it is recorded here.
+ * monitor, so a tuned command is not shown working on any model until a held code is heard on each, and no proof
+ * of it is recorded here.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

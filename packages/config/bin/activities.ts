@@ -1,5 +1,5 @@
 /**
- * Which activity each key starts, and which drawn label belongs to it. Sections 120, 121 and 124.
+ * Which activity each key starts, and which drawn label belongs to it.
  *
  * ```
  * node packages/config/bin/activities.ts            one line per container, plus the corpus totals
@@ -30,7 +30,7 @@ const cli = commandLine({
   flags: ['detail'],
 });
 
-// The two arch 8 configs of 12 August 2026 are in, for the reason `bin/text.ts` states: the 880 is
+// The two contributed arch 8 configs are in, for the reason `bin/text.ts` states: the 880 is
 // the corpus's only container with a written description of what is in it, so it is the one place a
 // count of activities can be checked against something outside this codebase.
 const SAMPLES = [...CONTAINERS, 'arch8_config_880', 'arch8_config_885'];

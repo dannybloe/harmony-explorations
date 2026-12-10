@@ -1,5 +1,5 @@
 /**
- * **A recipe's key choices built on the Harmony One**, requirements R31 and R32: a key an activity's map or a device
+ * **A recipe's key choices built on the Harmony One**: a key an activity's map or a device
  * mode's map is given otherwise in the recipe, `RecipeKey`, sends the command it names, or nothing, and every other key
  * of every map is what the build without the choice gives. The recipe names each key by Logitech's word for it,
  * `VolumeUp`, `Info`, `VolumeMute`, and the family turns the word into its scan, `ONE_KEYPAD_KEYS` in
@@ -17,16 +17,17 @@
  *    expectation is read another way: off the stated device's own device mode in the build without the choice, the key
  *    that device's hard key table puts that command on, `ONE_HARD_KEYS` (Info on scan 10, VolumeUp on scan 3). Two
  *    routes, a name and a key table, meet on one code.
- * 3. **R32's example holds**: the receiver's VolumeUp on the television's volume up key in the television's device
- *    mode, a command of another device. The reader finds such a map: `deviceModeMaps` picks a device's mode as the
- *    largest that sends one device alone, under which a television mode sending the receiver's code is no device's
- *    map, and takes the device list's mode where that pick finds none, so all seven devices are found here.
+ * 3. **The classic device mode case holds**: the receiver's VolumeUp on the television's volume up key in the
+ *    television's device mode, a command of another device. The reader finds such a map: `deviceModeMaps` picks a
+ *    device's mode as the largest that sends one device alone, under which a television mode sending the receiver's code
+ *    is no device's map, and takes the device list's mode where that pick finds none, so all seven devices are found
+ *    here.
  * 4. **An activity key may send a device the activity does not use**: Muziek's Info sends the Denon's, a device that
  *    activity does not switch on. Nothing in the file refuses it; what the remote then does with the device's power is
  *    the person's, since the activity neither switches it on nor off.
  * 5. **Nothing is a swallow.** A key chosen to do nothing is an entry running opcode and operand 0, in device mode's
  *    map as in an activity's, which matches the key so no map below sees it, `reference/config-format/modes-and-keys.md`.
- *    Device mode's maps already swallow every key a device has no command for, section 420; an activity's map leaving
+ *    Device mode's maps already swallow every key a device has no command for; an activity's map leaving
  *    a key out instead lets it fall to the maps below, which on the Harmony One are not read.
  * 6. **The choice is the only byte that moves.** Each chosen key replaces a key already bound, so the builds are the
  *    same length and differ in the chosen entries' bytes and the trailer checksum alone: the look, the screens and
@@ -47,7 +48,7 @@
  *    a word to its scan inside the family moved no byte. The bench's own document, synced to the spare Harmony One
  *    by scan, is rebuilt by word in `packages/bench/test/harmony-one/one-key-choices-runs.test.ts` and equals the
  *    remote's bytes, a second sample of the same claim.
- * 10. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
+ * 10. **A sequence on an activity's key is built**: Plasma kijken's Info key given a sequence of the
  *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
  *    changes, and runs what the activity's Radio entry runs, the reference's own sequence of the same steps. Read back
  *    through the takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their
@@ -221,15 +222,11 @@ test('without key choices the test setup builds to the fingerprint its reference
 });
 
 /**
- * The fingerprints of the two builds with choices, at `BUILT_AT`. Until decision 53 they were the fingerprints the code
- * before the recipe named keys by word built from the same choices named by scan (3, 10 and 9), measured once before
- * that change, `f582e992...` and `0918cc90...`. Decision 53 put a colour key's word on its circle by default, where the
- * test setup drew the circle alone, and moved both: measured once when they were repinned, the same two documents with
- * their sixteen colour key entries stated as showing nothing build to those two by scan fingerprints again, 905173
- * bytes each, so the word for a key still builds what its scan built and decision 53's default is the whole difference.
- * The Harmony One's build giving every activity its own help by default moved both again, from 959365 bytes each to
- * 981937: measured once when they were repinned, the same two documents built with `activityHelp` false build to the
- * fingerprints before, `b42a06b9...` and `089f42c8...`, so the help is the whole of that difference.
+ * The fingerprints of the two builds with choices, at `BUILT_AT`, 981937 bytes each. A colour key's word on its circle
+ * and every activity's own help are the build's defaults: measured once, the same two documents with their sixteen
+ * colour key entries stated as showing nothing and `activityHelp` false build to the fingerprints of the same choices
+ * named by scan (3, 10 and 9), `f582e992...` and `0918cc90...`, so the word for a key builds what its scan built and
+ * the two defaults are the whole difference.
  */
 const BY_WORD_SHA256 = {
   chosen: '08e07725f63418a054d634f0850a2dc5218ada457ec52d2cc3c6e9d4ba3190bb',
@@ -320,7 +317,7 @@ const refusedOnTheOne = (chosen: Parameters<typeof withKeys>[0], message: RegExp
 };
 
 test('a held press answers not built, and a scan no map binds, an unknown device and an unknown command are each refused by name', () => {
-  // Not built rather than refused: a held press, R38, is in the contract.
+  // Not built rather than refused: a held press, is in the contract.
   refusedOnTheOne({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } },
     /^composeSetupParts for the activity TV kijken's Info key, held is not built yet$/, NotBuiltError);
   // The Activities key is on the keypad and no map binds it; ScreenNext is the page strip beside the screen; and
@@ -380,13 +377,14 @@ test('every family that builds no key choice of an owner answers not built for a
     const first = (json.activities as Json[])[0] as Json;
     first.keys = key;
     // The Harmony 300 and 350's family builds a device's key and no activity's, whose activity has no map: an
-    // activity's key choice is R31, and the one build names the family and the place.
+    // activity's key choice is a button in an activity sending another command, and the one build names the family
+    // and the place.
     assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT, account: {} as never }),
       (error: unknown) => error instanceof NotBuiltError
         && error.contract === `buildFromRecipe for the activity ${first.name}'s VolumeUp key on ${chooseByModel(json.model).family.name}`,
       name);
   }
-  // The control: the Harmony Touch builds a key choice its places take, decision 43, so the one build goes past the
+  // The control: the Harmony Touch builds a key choice its places take, so the one build goes past the
   // keys and stops only at the account it is not given.
   const touchKeyed = recipeJson('touch-test');
   ((touchKeyed.devices as Json[])[0] as Json).keys = key;
@@ -408,7 +406,7 @@ test('the Harmony 600 family\'s own route takes a recipe stating keys to the sha
   const four = chooseByModel(recipe.model);
   const keyed = (key: { key: string; press?: 'held' }) => ({ ...recipe, devices: [{ ...first, keys: [{ ...key, action: { nothing: true as const } }] }, ...recipe.devices.slice(1)] });
   const route = (one: ReturnType<typeof keyed>) => () => four.family.kind === 'compiled' && four.family.fromRecipe?.(one, four.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(one) as never });
-  // The family states its keys, so a key choice is no longer refused as a whole, R32: a held press is judged as one, R38,
+  // The family states its keys, so a key choice is no longer refused as a whole: a held press is judged as one,
   // and a word of the Harmony One's that is no key of this family is refused by the family's name.
   assert.throws(route(keyed({ key: 'VolumeUp', press: 'held' })),
     (error: unknown) => error instanceof NotBuiltError

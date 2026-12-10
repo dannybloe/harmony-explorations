@@ -1,10 +1,10 @@
 /**
- * The Harmony One's device pages built whole from a description, findings section 420:
- * every device mode's own key map (the device's map of the hard keys, section 271), its chrome, its pages of pads
+ * The Harmony One's device pages built whole from a description:
+ * every device mode's own key map (the device's map of the hard keys), its chrome, its pages of pads
  * and the keys below the screen, their lists and copies, the lists those run but a pad's command, and the hit pages,
  * every byte from the devices' names, their label lines, the keys they bind and the configuration's numbering.
  *
- * **The blind control makes "generated" a test**, as sections 409 and 411 to 419 did: every byte of the device pages
+ * **The blind control makes "generated" a test**: every byte of the device pages
  * the description does not read is overwritten, in the file the description reads and the fonts are spelled from and
  * in the layout's own pieces, and the pages still come back byte for byte.
  *
@@ -116,7 +116,7 @@ test('the device pages of all eighteen English Harmony One compiles are rebuilt 
 
 test('harvest_one_families_1\'s mode 73 is a device page by shape that the device reader names no device for, and the template rebuilds it byte for byte when it is named, one mode of 44 pages and 263 pads',
      skipUnless('harvest_one_families_1'), () => {
-  // Found by the blind re-measure of section 420: the compile's two devices carry no mode in `devices`, so the
+  // Found by the blind re-measure: the compile's two devices carry no mode in `devices`, so the
   // builder, which takes its modes from that reader, builds none there and the mode stays as it was. Named by hand
   // it is the template's shape whole, so what is missing is the reader's, and that stays open.
   const c = parse(require_('harvest_one_families_1'));
@@ -311,6 +311,6 @@ test('devices composed onto a Logitech compile take pages this rebuilds byte for
       assert.deepEqual(codes, [...[48, 49, 50, 51, 52, 53, 43, 44].slice(0, pads + 2), 46, 47], `mode ${mode}`);
     }
   }
-  // Refused: a key no device mode binds, scan 34, the Activities key by section 412's reading.
+  // Refused: a key no device mode binds, scan 34, the Activities key by the reading.
   assert.throws(() => composeOne(start, 'Fan', 1, new Map([[34, 0]])), /a device mode binds no key of scan 34/);
 });

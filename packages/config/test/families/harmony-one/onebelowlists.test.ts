@@ -1,5 +1,5 @@
 /**
- * The Harmony One's lists below its screens, findings section 418: the base slot 10
+ * The Harmony One's lists below its screens: the base slot 10
  * lists the firmware screens, the fixed screens and the tour and Remote Assistant reach only through a list of
  * their own, and the lists the transitions of three of the wiring's own variables call. Each builder's own test
  * holds its rebuild byte for byte and its blind control, `onefirmwarescreens.test.ts`,
@@ -8,7 +8,7 @@
  *
  * **Who builds a list below is the claim worth a test of its own.** Logitech's compiler shares some of these
  * lists between screens that belong to different builders, channel 7's off list among them, and copies others.
- * Section 418's rule is that every screen set reaching a list the wiring does not build states it, so a shared
+ * The rule is that every screen set reaching a list the wiring does not build states it, so a shared
  * list is built by each of its sets, identically, and the composed path's attribution gives its bytes to the first
  * in `ONE_BUILT` order. Two things would break that silently: a set stating a list the wiring also builds, which
  * the attribution would hand to the set, and a set leaving below it a list nobody builds, which would stay the
@@ -37,11 +37,11 @@ import { oneStartupVariables } from '../../../src/families/harmony-one/startupas
 import { leftBelow, namedByRecords } from './screenlists.ts';
 import '../../../src/support/resources.node.ts';
 
-/** The sixteen English compiles of skin 54, section 405, and of them the five where "Devices Off Again" stops. */
+/** The sixteen English compiles of skin 54, and of them the five where "Devices Off Again" stops. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 const STOPS = new Set(['one_spare_20260830', 'calibration_favzero', 'compiled_protocols', 'compiled_protocols_2', 'compiled_protocols_3']);
 
-/** The nineteen Harmony One compiles of section 405, `wiring-one.test.ts`' list. */
+/** The nineteen Harmony One compiles, `wiring-one.test.ts`' list. */
 const ONES = [...SIXTEEN, 'one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'] as const;
 
 const CALL = 0x7f;
@@ -76,7 +76,7 @@ function shape(bytes: Uint8Array): string {
   return out.join(' | ');
 }
 
-test('section 418: on the sixteen, below the lists the firmware screens, the fixed screens and the tour build there are 6, 5 and 7 lists, 6 on the five where "Devices Off Again" stops, every one the wiring\'s, and none of the lists the three build is the wiring\'s',
+test('on the sixteen, below the lists the firmware screens, the fixed screens and the tour build there are 6, 5 and 7 lists, 6 on the five where "Devices Off Again" stops, every one the wiring\'s, and none of the lists the three build is the wiring\'s',
      skipUnless(...SIXTEEN), () => {
   const found = SIXTEEN.map((name) => {
     const c = parse(require_(name));
@@ -101,7 +101,7 @@ test('section 418: on the sixteen, below the lists the firmware screens, the fix
   assert.deepEqual(Object.fromEntries(found), Object.fromEntries(SIXTEEN.map((name) => [name, STOPS.has(name) ? stops : leads])));
 });
 
-test('section 418: the lists two screen sets build are built the same by each: channel 7\'s and the page keys\' off lists by all three, channel 5\'s by the fixed screens and the tour, and the Remote Assistant\'s turning on by those two on the eleven where "Devices Off Again" leads on to the tour',
+test('the lists two screen sets build are built the same by each: channel 7\'s and the page keys\' off lists by all three, channel 5\'s by the fixed screens and the tour, and the Remote Assistant\'s turning on by those two on the eleven where "Devices Off Again" leads on to the tour',
      skipUnless(...SIXTEEN), () => {
   const found = SIXTEEN.map((name) => {
     const c = parse(require_(name));
@@ -121,7 +121,7 @@ test('section 418: the lists two screen sets build are built the same by each: c
     return [name, shared.sort()] as const;
   });
   // The off lists end in a write of 0 to a variable of the key lights', and the Remote Assistant's turning on is
-  // section 403's `07 FFFB`, a call of the wiring's `lights`, entering the tour's "Welcome!" and a write of 1 to the
+  // the `07 FFFB`, a call of the wiring's `lights`, entering the tour's "Welcome!" and a write of 1 to the
   // assistant's variable; the variables, the list and the mode differ by compile and are read.
   const always = [
     'firmware and fixed and tour: 3f c030 | 3f c010 | write 0',
@@ -132,7 +132,7 @@ test('section 418: the lists two screen sets build are built the same by each: c
   assert.deepEqual(Object.fromEntries(found), Object.fromEntries(SIXTEEN.map((name) => [name, (STOPS.has(name) ? always : [...always, on]).sort()])));
 });
 
-test('section 418: the transitions of the wiring\'s readyVar, relightVar and settleVar call 14 lists on all 19 One compiles, the four each transition calls named by that variable\'s record and by no list, the other ten each called by one list of the 14 and by no other',
+test('the transitions of the wiring\'s readyVar, relightVar and settleVar call 14 lists on all 19 One compiles, the four each transition calls named by that variable\'s record and by no list, the other ten each called by one list of the 14 and by no other',
      skipUnless(...ONES), () => {
   const TRANSITIONS = { readyVar: 1, relightVar: 2, settleVar: 1 };
   const found = ONES.map((name) => {
@@ -177,7 +177,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return undefined;
 }
 
-test('section 418: the controls fail: a list below the fixed screens and one below the tour moved to the next index, the tour\'s setting the other way, a variable a list below writes moved, two transitions\' lists swapped, and a record holding a transition more than the wiring\'s',
+test('the controls fail: a list below the fixed screens and one below the tour moved to the next index, the tour\'s setting the other way, a variable a list below writes moved, two transitions\' lists swapped, and a record holding a transition more than the wiring\'s',
      skipUnless('harvest_one_two_devices', 'one_spare_20260830'), () => {
   const c = parse(require_('harvest_one_two_devices'));
   const differs = /the rebuilt file differs/;

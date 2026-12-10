@@ -1,6 +1,5 @@
 /**
  * Where Logitech's compiler parks pieces and puts its pictures, decided from the content,
- * `docs/findings.md` section 328.
  *
  * **The measurement starts from a bag.** `takeApart` gives a compile's layout, `loosen` throws what
  * is parked in front of the tables and the whole picture bank into one bag and shuffles it, and
@@ -30,7 +29,7 @@ import { LayoutError, layOutContainer, loosen, placePieces, takeApart } from '..
 import { roundTrip } from '../../src/internal.ts';
 import '../../src/support/resources.node.ts';
 
-/** The thirteen arch 14 compiles of section 312, the population `frame.test.ts` lays out. */
+/** The thirteen arch 14 compiles, the population `frame.test.ts` lays out. */
 const ARCH14_COMPILES = ARCH14_FAMILY.full;
 
 /** The base slots whose table has its descendants parked in front of it in an order the content states. */
@@ -146,7 +145,7 @@ test('the action lists parked in front of base slot 10 are numbered as the page 
   }
 });
 
-/** The action list numbers a page list calls through `0x7F`, in entry order. Section 34. */
+/** The action list numbers a page list calls through `0x7F`, in entry order. */
 function callsOf(list: ContainerPiece): number[] {
   const wide = list.bytes[0] === 0;
   const count = wide ? list.bytes[1]! : list.bytes[0]!;
@@ -335,7 +334,7 @@ test('the placer refuses a piece it has no rule for, and one its rule does not r
 });
 
 // ---------------------------------------------------------------------------------------------------------
-// The Harmony One, `docs/findings.md` section 426: the same placer, the same rule.
+// The Harmony One: the same placer, the same rule.
 
 /**
  * Every Harmony One configuration Logitech compiled that the lab holds, `frame.test.ts`' population: seventeen
@@ -585,7 +584,7 @@ test('distinct Harmony One compiles holding the same pictures never put more tha
 test('the controls bite on the Harmony One: without raw slot 18 the frame refuses the placement, and a piece parked in front of it is refused',
      skipUnless('calibration_one'), () => {
   const logitech = takeApart(containerOf('calibration_one'));
-  // The placer before section 426 dropped the inserted section, and the frame refuses a layout lacking it.
+  // A placer that drops the inserted section makes a layout the frame refuses.
   const { inserted: _dropped, ...without } = loosen(logitech);
   assert.throws(() => layOutContainer(placePieces(without).layout), /raw slot 18 of arch 12 has no table/);
   // A piece parked in front of raw slot 18 has no rule to put it back, so loosening refuses it rather than dropping it.

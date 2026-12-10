@@ -1,5 +1,5 @@
 /**
- * The codec's main entry loads where there is no Node, plan 013 decision 5: an Electron renderer
+ * The codec's main entry loads where there is no Node: an Electron renderer
  * or a browser imports `@freeharmony-sdk/config` whole. Whatever reads the disk, compresses through Node's zlib, hashes through
  * Node's crypto or names a Node global sits behind the second entry, `@freeharmony-sdk/config/node`, `src/node.ts`.
  *
@@ -130,7 +130,7 @@ const described = (uses: readonly Use[]): string => uses.map((one) => `${one.fil
 
 test('no module the codec\'s main entry reaches imports a Node module or names a Node global', () => {
   // And none the two subpaths reach, `./build` and `./internal`, which load anywhere too: most of what the main entry
-  // once carried is under them now, plan 013 decision 6.
+  // could carry is under them.
   const reached: string[] = [];
   for (const entry of [ENTRY, join(SOURCE, 'build.ts'), join(SOURCE, 'internal.ts')]) {
     const walked = walk(entry);

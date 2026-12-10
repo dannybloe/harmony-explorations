@@ -1,5 +1,5 @@
 /**
- * The metadata archive a configuration carries, section 260.
+ * The metadata archive a configuration carries.
  *
  * **The claim with teeth is the negative one.** Two architectures of the five here carry a ZIP inside
  * the container and three do not, so the reader has to find one where there is one and answer nothing
@@ -54,7 +54,7 @@ test('each architecture gives the archive its own slot, and neither is a base sl
       assert.equal(c.blobOffsetOf(c.sections[raw]!.address), m.offset,
         `${name} does not point at the archive from raw slot ${raw}`);
       // And no base slot claims it, which is why METADATA_SLOT is keyed by architecture: on arch 10
-      // raw slot 3 is one of the eight sections 178 to 184 could place nothing on.
+      // raw slot 3 is one of the eight raw slots no base slot is placed on.
       assert.equal(baseSlot(c.architecture as number, raw), undefined,
         `${name} raw slot ${raw} is claimed by a base slot`);
     }
@@ -109,13 +109,13 @@ test('the names do not line up with the records, and that is the open half',
   });
 
 /**
- * A send instruction's operand covers its group's records exactly, section 261.
+ * A send instruction's operand covers its group's records exactly.
  *
  * **The count is not the claim, the cover is.** A configuration whose send instructions merely numbered
  * the same as its records would prove nothing; what is asserted is that splitting each operand into a
  * group and an index gives, per group, the indices 0 to n-1 with no gap and no repeat, on groups of
- * different sizes. That is the mechanism connecting a pressed key to a stored code, and section 33 read
- * it years of sections ago on other architectures; this is the first check that it **closes**.
+ * different sizes. That is the mechanism connecting a pressed key to a stored code, and this is the
+ * check that it **closes**.
  *
  * The population is every configuration whose architecture has an action list slot mapped, so a new
  * architecture joins by having its map filled in rather than by anyone editing this list.
@@ -172,7 +172,7 @@ test('every send instruction names a record, and together they name all of them'
       // and a completeness assertion would be false rather than informative. On arch 16 every record
       // is referenced exactly once, which is what makes the split a measurement there.
       //
-      // **Both models and a configuration nobody here authored**, section 264: the Harmony 300 read
+      // **Both models and a configuration nobody here authored**: the Harmony 300 read
       // as it arrived, built in 2011 by a previous owner, covers 36 of 36 and 43 of 43. That removes
       // the last reading in which the exactness could have been an artefact of how these particular
       // remotes were set up.
@@ -183,27 +183,24 @@ test('every send instruction names a record, and together they name all of them'
     }
   }
   assert.equal(containers, 10, 'a container went unwalked');
-  // 1843 since the programmed Harmony 350, section 262, whose 142 sends join the 1701 here. Its
-  // cover is exact like its factory twin's, which is the point of that section: it was expected to
-  // stop being exact once the remote held a real configuration and it does not.
-  // 2019 since the Harmony 300, section 264, whose 79 sends join the 1940. Its cover is exact too,
-  // on a configuration nobody here authored, which is the strongest form of section 261's claim.
-  // 2173 since that Harmony 300 was programmed, section 265, whose 154 sends join the 2019. It is
-  // the first arch 16 configuration in which **every** group is occupied, four of four, so the
-  // exactness is now measured on a full table as well as on partly filled ones.
+  // The cover is exact on the programmed Harmony 350 as on its factory twin, though a real
+  // configuration might have broken it; on the Harmony 300, a configuration nobody here authored,
+  // which is the strongest form of the claim; and on that Harmony 300 programmed, the first arch 16
+  // configuration in which **every** group is occupied, four of four, so the exactness is measured
+  // on a full table as well as on partly filled ones.
   assert.equal(sends, 2173);
 });
 
 /**
- * No Harmony 350 record decodes to a number, section 261, which shuts the catalogue naming route
+ * No Harmony 350 record decodes to a number, which shuts the catalogue naming route
  * **on this remote**.
  *
- * **A negative with a consequence.** Section 229 names a command by identifying its device's codeset
+ * **A negative with a consequence.** The catalogue names a command by identifying its device's codeset
  * out of Logitech's catalogue, which needs the record to decode to a number. All three of this
  * container's device groups are biphase and none of the three readers here reads one, so on this remote
  * the metadata archive is the **only** naming route, where everywhere else the catalogue is.
  *
- * **The title says the remote and not the architecture, since section 265 separated them**: three of
+ * **The title says the remote and not the architecture**: three of
  * the four device groups of a programmed Harmony 300 decode and are named out of the catalogue, so what
  * shuts the route is the family a device speaks. This unit is one whose three devices all speak
  * families this decoder refuses, which is why it reads as an architecture wide claim and is not one.
@@ -231,10 +228,9 @@ test('the Harmony 350 carries three biphase groups and no pulse distance reader 
     }
     assert.equal(records, 130);
     assert.equal(decoded, 0, 'a pulse distance reader decoded one');
-    // **And all 130 read as biphase, which is section 266 and is why this test was renamed.** The two
-    // readers above are the pulse distance ones and the title said "none of them decodes", which read
-    // as a claim about the records and was one about those two readers. `biphaseFrames` refused them
-    // too until it stopped requiring its caller to trim the leading gap, and it reads every one now.
+    // **And all 130 read as biphase.** The two readers above are the pulse distance ones, so their
+    // refusal is a claim about those two readers and not about the records. `biphaseFrames` reads
+    // every one, without its caller trimming the leading gap.
     let biphase = 0;
     for (const group of groups) {
       for (const address of group.addresses) {
@@ -273,24 +269,24 @@ test('the Harmony 350 carries three biphase groups and no pulse distance reader 
   });
 
 /**
- * Arch 16's number sender, named by a differential rather than by a shape, section 262.
+ * Arch 16's number sender, named by a differential rather than by a shape.
  *
  * **The pair is the instrument.** The bench Harmony 350 was read twice by this library, once holding
- * the configuration it arrived with, a previous owner's, and once after Danny put four devices, one activity and five favourite
- * channels on it through Logitech's service. Exactly one slot goes from a count of zero to a count of
+ * the configuration it arrived with, a previous owner's, and once after four devices, one activity and five favourite
+ * channels were put on it through Logitech's service. Exactly one slot goes from a count of zero to a count of
  * one across that pair, and base slot 16 is defined as one record per device that takes a number
  * rather than one per channel, so five channels on one device is precisely the count of one it
  * predicts. A shape based search would have had four count prefixed arrays to choose between.
  *
  * The record then reads as base slot 16's layout with nothing adjusted: fourteen bytes of header,
  * every field zero, then three digit table pointers, and each table's ten entries call a list whose
- * send names the group the same device's own digits belong to. So section 154's mechanism is
+ * send names the group the same device's own digits belong to. So the mechanism is
  * unchanged on this architecture, which is worth asserting because this container's fifteen slots are
  * not the base twenty with insertions and nothing else transfers by index.
  *
- * **What is deliberately not asserted** is which channel numbers are stored. They are on Danny's own
- * remote and this repository publishes no configuration contents; what makes them evidence is that he
- * chose them before the read, and that argument lives in `docs/findings.md`.
+ * **What is deliberately not asserted** is which channel numbers are stored. They are on a bench
+ * remote's own configuration and this repository publishes no configuration contents; what makes them
+ * evidence is that they were chosen before the read.
  */
 test('the Harmony 350 states a number sender, and only the programmed one does',
   skipUnless('h350_config', 'h350_programmed_config'), () => {
@@ -361,21 +357,14 @@ test('the Harmony 350 states a number sender, and only the programmed one does',
 });
 
 /**
- * The two arch 16 remotes' favourite channels, and the claim about them that was withdrawn.
+ * The two arch 16 remotes' favourite channels.
  *
- * **This test was written to prove something it cannot.** Its first version was called "the programmed
- * Harmony 300 carries favourites nobody set up for it" and asserted that "**a favourite channel belongs
- * to the account's device and not to the remote**",<!--superseded--> the Harmony 300's four being four
- * of the five set up through the Harmony 350 and truncated by the skin's stated maximum. Danny entered
- * those four on the Harmony 300 himself. The premise, that no favourite was set up for it, was inferred
- * from his not having mentioned any, and no assertion in this file could ever have caught that.
- *
- * **What it asserts now is a known answer check.** Asked rather than assumed, Danny entered 1, 2, 3 and
- * 666 on the Harmony 300, which is exactly what the container states, so four channels chosen in
+ * **A known answer check.** The channels 1, 2, 3 and 666 were entered on the Harmony 300, which is
+ * exactly what the container states, so four channels chosen in
  * advance produce four here on a second model of this architecture. The stated maxima are 4 and 5 and
  * neither is doing any work: the two remotes carry four and five because four and five were entered.
  * All four values have no leading zero and all four take the number sender route, which is what
- * section 156 predicts and is the claim this half is worth keeping for.
+ * a channel with no leading zero predicts and is the claim this half is worth keeping for.
  *
  * **The part that carries its own weight is group 1**, which the catalogue cannot name: none of that
  * group's 44 records decodes into a number, so identifying it against Logitech's codesets is impossible
@@ -453,7 +442,7 @@ test('the two arch 16 remotes state their favourite channels, and group 1 is the
 });
 
 /**
- * What a device costs the Harmony 350's container, section 263.
+ * What a device costs the Harmony 350's container.
  *
  * **A three container differential, and the arithmetic is the claim.** The configuration it arrived with holds
  * three devices, the programmed one four, and the third the same four with the Playstation removed. Two
@@ -480,8 +469,8 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
   () => {
   // devices, the skin's stated maximum devices, raw slot 8's length, and the date the configuration
   // states it was built on. Two of the rows are a different **model**, which is what makes the third
-  // column a claim rather than a coincidence, and one is a different **compiler**, which is what
-  // section 265 needed a second read to see.
+  // column a claim rather than a coincidence, and one is a different **compiler**, which only a
+  // second read of the same remote shows.
   const expected: Readonly<Record<string, readonly [number, number, number, string]>> = {
     h350_config: [3, 8, 6, '2026-07-21'],
     h350_programmed_config: [4, 8, 8, '2026-09-05'],
@@ -497,16 +486,14 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
     assert.equal(metadataArchive(c)?.devices.length, devices, `${name} names a different number`);
     // **Devices plus one, on two models and on a configuration nobody here authored.** That is what
     // makes it structural rather than an artefact of how the bench remote was set up. The spare entry
-    // is still unexplained: the prediction that retired the activity candidate for it was withdrawn
-    // by Danny, and Logitech's own product record declares `PartiallySetupActivities` on both Harmony
-    // 300 skins, so this model has activities of a kind. Section 265.
+    // is unexplained, and an activity is still a candidate for it: Logitech's own product record
+    // declares `PartiallySetupActivities` on both Harmony 300 skins, so this model has activities of
+    // a kind.
     assert.equal((c.pointerArray(6) ?? []).length, devices + 1, `${name} raw slot 6`);
-    // **Raw slot 8 is twice the device count on every configuration a current compiler built**, and
-    // zero on the one built in 2011, section 265. Section 264 read that zero as a property of the
-    // **model**, since the Harmony 300 was the only second model in the population and also the only
-    // old configuration; a second read off the same remote holds eight and separates them. So the
-    // date is asserted beside the length, because it is the discriminator and without it this table
-    // is five measured numbers rather than a rule that can fail.
+    // **Raw slot 8 is twice the device count on every configuration a current compiler built**, and zero on the one built in
+    // 2011. That zero is not a property of the **model**: a second read off the same Harmony 300 holds eight. So the date is
+    // asserted beside the length, because it is the discriminator and without it this table is five measured numbers rather
+    // than a rule that can fail.
     const section = c.sections[CLOCK_RECORD_SLOT];
     const at = section === undefined || section.isNull
       ? undefined : c.blobOffsetOf(section.address);
@@ -529,7 +516,7 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
   }
   assert.equal(walked, 5, 'a container went unwalked');
   // The claims rest on the columns varying, so assert that they do. Without this every equality
-  // above could be one number, which is the shape section 32 failed on.
+  // above could be one number.
   assert.deepEqual([...new Set(Object.values(expected).map((r) => r[0]))].sort(), [2, 3, 4]);
   assert.deepEqual([...new Set(Object.values(expected).map((r) => r[1]))].sort(), [4, 8]);
   assert.deepEqual([...new Set(Object.values(expected).map((r) => r[2]))].sort((a, b) => a - b),
@@ -540,11 +527,11 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
 });
 
 /**
- * A unit's own skin is not the one its USB descriptor states, section 264.
+ * A unit's own skin is not the one its USB descriptor states.
  *
  * **The part that can be tested off a file is the configuration's half**, and it is the half that
- * matters: the bench Harmony 300's container states skin 79 in its version word, where section 195
- * recorded 78 for that unit from `bcdDevice`. Both are a Harmony 300 in Logitech's product table, 78
+ * matters: the bench Harmony 300's container states skin 79 in its version word, where its
+ * `bcdDevice` states 78. Both are a Harmony 300 in Logitech's product table, 78
  * for one region and 79 for the other, so the descriptor names the family's base skin and the remote
  * names its own regional variant. A reader that takes the skin from the descriptor gets the region
  * wrong.
@@ -552,9 +539,9 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
  * **The control is the other model.** The Harmony 350 is the only skin in its family and its
  * descriptor and its container agree, 104 both ways, so the two sources agree where there is no
  * regional pair and disagree where there is one. The descriptor values themselves are hardware
- * readings and live in `docs/findings.md`; what is asserted here is what the files say.
+ * readings; what is asserted here is what the files say.
  *
- * Section 81 is the reason this is worth a test rather than a note: the version word is per config
+ * This is worth a test rather than a note because the version word is per config
  * rather than per model, an editor copies it rather than computing it, and it has already been seen
  * naming a skin the remote does not report. So this pair could have drifted for that reason instead,
  * and the thing that rules it out is the remote's own `/sys/sysinfo` agreeing with the container.
@@ -562,7 +549,7 @@ test('a device costs an arch 16 container one entry, and the infrared table is s
 test('the arch 16 containers state their own skin, and the Harmony 300 states the European one',
   skipUnless('h300_config', 'h350_config', 'h350_programmed_config', 'h350_three_devices_config'),
   () => {
-  // Low byte of the version word is the skin, section 81.
+  // Low byte of the version word is the skin.
   const skinOf = (name: string) => (parse(require_(name)).versionWord as number) & 0xff;
   assert.equal(skinOf('h300_config'), 79, 'the Harmony 300 no longer states the European skin');
   for (const name of ['h350_config', 'h350_programmed_config', 'h350_three_devices_config']) {

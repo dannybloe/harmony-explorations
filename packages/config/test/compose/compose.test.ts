@@ -1,18 +1,16 @@
 /**
- * Phase 6's first insertion: a device group composed into base slot 5, checked by every reader
- * this repository has.
+ * A device group composed into base slot 5, checked by every reader this repository has.
  *
  * The device is real: three commands of the LG television the checklist's goal names, spelled
  * exactly as Logitech's catalogue states them, Toshiba family, whose rhythm is measured off their
- * own compiler and whose held block is the ditto. The check is the one phase 6 demands: one more
+ * own compiler and whose held block is the ditto. The check: one more
  * device, the commands decode back to the exact numbers the catalogue states, the byte accounting
  * is still complete with no overlaps, and the whole file round trips through the emitter.
  *
- * **Since plan 013 decision 2 a configuration no family serves is refused by the composers**, through the registry,
- * `NoFamilyError`. Until then the Harmony 525's configurations here were composed with the Harmony One's sends and
- * start, which no family states for them; the five tests that composed on one, a device on `h525_config` twice and on
- * `h525_config_2` once, an activity on `h525_config` twice, now assert that refusal for it, each where it composed,
- * and keep reading the 525's configuration where they read it before composing.
+ * **A configuration no family serves is refused by the composers**, through the registry, `NoFamilyError`, so a
+ * composer does not build with another family's sends and start. The tests that would compose on a Harmony 525's
+ * configuration, a device on `h525_config` twice and on `h525_config_2` once, an activity on `h525_config` twice,
+ * assert that refusal for it, and still read the 525's configuration where they read it before composing.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,13 +148,13 @@ const TELEVISION = [
 
 /**
  * One config per architecture, so the insertion is exercised against all four table layouts. The Harmony 525's,
- * `h525_config`, is refused since plan 013, no family serving it, so its layout is no longer exercised here.
+ * `h525_config`, is refused, no family serving it, so its layout is not exercised here.
  */
 const HOSTS = ['one_config', 'h600_config', 'h525_config', 'arch8_config_a'] as const;
 
 /**
- * A composer on a configuration no family serves refuses it, plan 013 decision 2, naming its architecture: the
- * Harmony 525's here, where until then it composed with the Harmony One's shapes. True when it was refused.
+ * A composer on a configuration no family serves refuses it, naming its architecture: the Harmony 525's here.
+ * True when it was refused.
  */
 function refusedWithoutAFamily(c: ReturnType<typeof parse>, compose: () => unknown): boolean {
   if (familyOf(c) !== undefined) return false;
@@ -212,7 +210,7 @@ for (const host of HOSTS) {
     assert.equal(grownInventory.devices.length, wasInventory.devices.length + 1);
     assert.equal(grownInventory.activities.length, wasInventory.activities.length);
 
-    // The device is **named**, through the route that names every corpus device, section 126: the
+    // The device is **named**, through the route that names every corpus device: the
     // label is the variable name's prefix, the variable's transitions run the power list, and that
     // list sends to the new group. Nothing here reads the composer's own bookkeeping back to it.
     const device = grownInventory.devices.find((one) => one.group === composed.group);
@@ -224,15 +222,14 @@ for (const host of HOSTS) {
     assert.ok(composed.variable! > firmwareStateVariableMax(after.architecture),
               'the new variable sits above the firmware\'s own block');
 
-    // **The new variable is a one byte one, which means it goes in at `narrow`**, section 277: no
+    // **The new variable is a one byte one, which means it goes in at `narrow`**: no
     // two byte variable anywhere in the corpus carries a transition, 0 of 64, and a device's power
     // variable is nothing but its transitions. So `count` and `narrow` both rise and `wide` does
     // not, and the variable lands inside the storage the firmware allocates rather than above it,
-    // which is section 276's separate defect and is asserted here too because both were live at
-    // once.
+    // which is a separate rail and is asserted here too because both bear on the same insertion.
     //
     // On arch 14 the device also gains its two delays, two byte variables appended at the end, as all
-    // the compiled ones sit above `narrow`, sections 287 and 288, so there `count` rises by three and
+    // the compiled ones sit above `narrow`, so there `count` rises by three and
     // `wide` by two, and those two are the delay variables rather than existing variables widening.
     const grownTable = stateTable(after);
     assert.ok(grownTable !== undefined);
@@ -270,7 +267,7 @@ for (const host of HOSTS) {
       'the old entry pointers survive in order, with the new one spliced in at its index');
     assert.equal(grownTable.entries[composed.variable] !== undefined, true);
 
-    // And the named half: a name node's index is the variable it names, section 77, so a displaced
+    // And the named half: a name node's index is the variable it names, so a displaced
     // variable's name has to have moved with it.
     const wasNamed = new Map(stateVariables(before).map((v) => [v.index, v.label]));
     const nowNamed = new Map(stateVariables(after).map((v) => [v.index, v.label]));
@@ -285,21 +282,17 @@ for (const host of HOSTS) {
       variable?.record?.values.map((one) => [one.from, one.to, one.opcode, one.operand]),
       [[0, 1, 0x7f, composed.powerOnDelay?.on ?? composed.lists[0]], [1, 0, 0x7f, composed.lists[0]]],
       'switching off runs the power command\'s list, and switching on too except on arch 14');
-    // On arch 14 switching on runs the power command and then the power on delay, section 288.
+    // On arch 14 switching on runs the power command and then the power on delay.
     if (composed.powerOnDelay !== undefined) {
       assert.deepEqual(after.actionLists()![composed.powerOnDelay.on]!.map((one) => [one.opcode, one.operand]),
                        [[0x7f, composed.lists[0]], [0x7f, composed.powerOnDelay.list]]);
     }
     // And each command's list is the send **paired** with its per device quantity, readable off the
-    // container itself. This asserted the send alone until 8 September 2026, and the title said "one
-    // send", which was true of what the composer emitted and false of every send list in the corpus:
-    // section 278 measures every one as this pair with the device agreeing in both high bytes, and
-    // the bare form sent nothing when an activity's transition ran it on the spare Harmony One while
-    // answering a button press correctly. So the claim being asserted here changed rather than the
-    // assertion being relaxed. **On the arch 14 host the pair opens with the `0x7F` prelude**, as
-    // every Harmony 600, 650 and 700 send list does, section 287, and `sendPreludes`, the reader,
-    // is what says it has the compiler's shape; this asserted the bare pair there until then, as a
-    // known deviation.
+    // container itself. Every send list in the corpus is this pair with the device agreeing in both
+    // high bytes, and the bare send sends nothing when an activity's transition runs it on the spare
+    // Harmony One while answering a button press correctly. **On the arch 14 host the pair opens with
+    // the `0x7F` prelude**, as every Harmony 600, 650 and 700 send list does, and `sendPreludes`, the
+    // reader, is what says it has the compiler's shape.
     const lists = after.actionLists();
     const preludes = new Map(sendPreludes(after).map((one) => [one.list, one]));
     composed.lists.forEach((index, k) => {
@@ -350,7 +343,7 @@ test('composing refuses what cannot be sent', skipUnless('one_config'), () => {
 });
 
 /**
- * Phase 6's screen half, Harmony One (arch 12) alone by design: the device's own mode with a page
+ * The screen half, Harmony One (arch 12) alone by design: the device's own mode with a page
  * drawing its label and commands, one new row on every device list menu, and the checks the
  * checklist demands, rendering and reachability included.
  */
@@ -386,14 +379,13 @@ test('one_config takes the television onto its screen and every check holds', sk
   assert.ok(trailerAgrees(after));
   assert.equal(roundTrip(after).equal, true, 'the emitter reproduces the composed file');
 
-  // The new page: one page of three pads, binding the three commands on the layout's first three places, and its
-  // screen program drawing the label and the rows with nothing unresolved in any variant. **Its hit page is one
-  // of three pads since section 420**, by section 417's rules, and `one_config` holds one of that shape already, a
-  // device's short last page's, index 39, so it is reused and none appended; until then every composed page named
-  // the six pad page, index 10, whose three lower pads then answered a touch with nothing. **38 since section 435**:
-  // the ten device lists' last page held two rows, hit page 13, and with the LG's row it holds three and takes the
-  // table's page of that shape, so page 13 is named by nothing and the device lists drop it, as none of Logitech's
-  // nineteen compiles holds a hit page named by nothing; every page above it moves down one.
+  // The new page: one page of three pads, binding the three commands on the layout's first three places, and its screen program
+  // drawing the label and the rows with nothing unresolved in any variant. **Its hit page is one of three pads**, by the rules,
+  // and `one_config` holds one of that shape already, a device's short last page's, index 39, so it is reused and none appended;
+  // the six pad page, index 10, would leave three lower pads answering a touch with nothing. **38**: the ten device lists' last
+  // page held two rows, hit page 13, and with the LG's row it holds three and takes the table's page of that shape, so page 13
+  // is named by nothing and the device lists drop it, as none of Logitech's nineteen compiles holds a hit page named by nothing;
+  // every page above it moves down one.
   const record = modeRecords(after)![composed.mode]!;
   assert.equal(record.pageCount, 1);
   const page = record.pages[0]!;
@@ -403,10 +395,9 @@ test('one_config takes the television onto its screen and every check holds', sk
   assert.deepEqual(touchPages(after)!.records[page.lead as number]!.areas.map((area) => area.code), [48, 49, 50, 51, 52, 46, 47],
                    'the three pads, the two keys at the codes after them, and the edges');
   const bindings = taggedList(after, page.list)!;
-  // The rows, each running a list of the click and a call of its command, as Logitech's rows do, section 404; then
+  // The rows, each running a list of the click and a call of its command, as Logitech's rows do; then
   // the two keys below the screen at the next two codes, the left key the value map the configuration's own device
   // pages bind and the right key a list of its own of the click and the value map back to the device list,
-  // section 420.
   const rowLists = after.actionLists()!;
   const at = (code: number) => bindings.entries.find((one) => one.tag === (0x80 | code))!;
   assert.deepEqual(ROWS.map((row) => at(48 + row.k)).map((one) => [one.opcode, ...rowLists[one.operand]!.map((item) => [item.opcode, item.operand])]),
@@ -422,9 +413,8 @@ test('one_config takes the television onto its screen and every check holds', sk
     assert.equal(variant.page.glyphsMissing, 0);
     assert.equal(variant.page.picturesMissing, 0);
   }
-  // Every label sits inside its pad, section 242: the first device page written to a remote had
-  // each label starting at the pad's middle, because the label was measured through a font table
-  // read before the relocations moved the glyphs, so it measured zero wide. The check is the
+  // Every label sits inside its pad: a label measured through a font table read before the
+  // relocations moved the glyphs measures zero wide and starts at the pad's middle. The check is the
   // geometry the remote shows: a pad's picture is drawn at (x, y), its label is the text drawn
   // twenty pixels lower, and the text's width in the row font must fit between the pad's edges.
   const program = screenProgram(after, page.program)!;
@@ -433,7 +423,7 @@ test('one_config takes the television onto its screen and every check holds', sk
     x: one.operands[0]!, y: one.operands[1]!,
     width: bitmapAt(after, one.operands[2]! | (one.operands[3]! << 8) | (one.operands[4]! << 16))!.stride,
   }));
-  // A label is drawn inline or, since section 420 builds every device mode together, by reference to the one
+  // A label is drawn inline or, since every device mode is built together, by reference to the one
   // inline copy of the same word on another device page, so both opcodes count and the codes are read through.
   const labels = program.filter((one) => (one.opcode === 0x05 || one.opcode === 0x04) && one.operands[1]! > 20);
   assert.equal(labels.length, ROWS.length);
@@ -449,8 +439,8 @@ test('one_config takes the television onto its screen and every check holds', sk
               `label ${k} is centred on its pad`);
   });
 
-  // Every menu's grown page: the row on scan 50 runs a list of its own entering the mode (one list every menu's row
-  // shared until the lists were built whole, section 424, as Logitech's rows each run their own), the bottom key
+  // Every menu's grown page: the row on scan 50 runs a list of its own entering the mode, as Logitech's rows each
+  // run their own, the bottom key
   // moved to scan 51 whatever spelling it had, the lead byte declares the three row layout, and the page
   // still renders whole in every variant. Menu 233 is why the bottom key is asserted by scan and not
   // by opcode: nine menus bind bare `0x72` and it wraps its own in a beeping action list.
@@ -476,14 +466,14 @@ test('one_config takes the television onto its screen and every check holds', sk
   const lists = after.actionLists()!;
   ROWS.forEach((row) => {
     const bound = bindings.entries.find((one) => (one.tag & 0x3f) === 48 + row.k)!;
-    // Through its click list, section 404.
+    // Through its click list.
     assert.deepEqual(lists[lists[bound.operand]![1]!.operand]!.map((one) => [one.opcode, one.operand]),
                      [[0x7d, (device.group << 8) | row.k],
                       [0x7c, (device.group << 8) | DEVICE_QUANTITY_DEFAULT]],
                      `row ${row.label} reaches the new command, paired as every corpus send is`);
   });
 
-  // Section 69's rail: one pool copy per page, the new page's included, agreeing entry by entry,
+  // The pool copy rail: one pool copy per page, the new page's included, agreeing entry by entry,
   // and the grown menu pages' copies grown with them.
   const pages = modePages(after);
   const copies = pageListCopies(after);
@@ -501,17 +491,16 @@ test('one_config takes the television onto its screen and every check holds', sk
     mine.entries.forEach((entry, k) => {
       const twin = copy.entries[k]!;
       assert.deepEqual([twin.tag, twin.flags, twin.opcode], [entry.tag, entry.flags, entry.opcode]);
-      // Section 69's one allowed difference: a copy's 0x7f may name a different base slot 10
+      // The one allowed difference: a copy's 0x7f may name a different base slot 10
       // entry holding an identical action list, which is how the corpus generator emits them.
       if (entry.opcode === 0x7f) assert.equal(body(twin.operand), body(entry.operand));
       else assert.equal(twin.operand, entry.operand);
     });
   }
 
-  // The label is drawn everywhere the checklist wants it: once per menu and twice as the title. **Twice since
-  // section 420**: the device mode's chrome is section 411's, which draws the title, queues the header programs and
-  // draws it again over them, as every held device's chrome here does (`one_config`'s TV, for one, is found in its
-  // chrome program twice); the copying composer's chrome drew it once.
+  // The label is drawn everywhere it is wanted: once per menu and twice as the title. **Twice**: the device mode's
+  // chrome draws the title, queues the header programs and draws it again over them, as every held device's chrome
+  // here does (`one_config`'s TV, for one, is found in its chrome program twice).
   const map = characterMap(after)!;
   const drawn = screenStrings(after, map).filter((one) => one.text === 'LG');
   assert.equal(drawn.length, MENUS.length + 2, 'ten menu rows and the title twice');
@@ -522,7 +511,7 @@ const H650_MENUS = [57, 61, 74, 135, 179] as const;
 
 test('the Harmony 650 takes the television onto its screen and every check holds',
      skipUnless('h650_config_region'), () => {
-  // Section 285: arch 14's screen half, on the one arch 14 unit this project may write to. Six items
+  // Arch 14's screen half, on the one arch 14 unit this project may write to. Six items
   // so the mode needs two pages, which is what exercises the page counter and both backgrounds.
   const pristine = parse(require_('h650_config_region'));
   const device = composeDevice(pristine, { label: 'LG', commands: TELEVISION, power: 0 });
@@ -656,7 +645,7 @@ test('the Harmony 650 takes the television onto its screen and every check holds
       .map((one) => [...one.glyphs!].reduce((sum, code) => sum + (glyphOf(after, labelSet, code)?.width ?? 0), 0))[0]!;
   assert.equal(centred.x, Math.floor((128 - centredWidth) / 2));
 
-  // Section 69's rail, over every page: one copy per page, agreeing entry by entry.
+  // The pool copy rail, over every page: one copy per page, agreeing entry by entry.
   const pages = modePages(after);
   const copies = pageListCopies(after);
   assert.equal(pages.length, wasPages + 2);
@@ -697,7 +686,7 @@ const PRELUDE_HOSTS = [
 
 test('every arch 14 command opens with a private load and condition and its device\'s delay list',
      skipUnless(...PRELUDE_HOSTS.map(([name]) => name)), () => {
-  // Section 287. The shape is read whole by `sendPreludes`, which leaves out any list that opens
+  // The shape is read whole by `sendPreludes`, which leaves out any list that opens
   // another way, so its count against the send list count is the claim.
   let tables = 0;
   const held: number[] = [];
@@ -741,7 +730,7 @@ test('every arch 14 command opens with a private load and condition and its devi
       assert.equal(variable?.record?.second, 65277);
       if (name !== 'h700_config_2') held.push(variable?.record?.first ?? -1);
       // And it is that device's: the identifier in its name is the one the remote's own delay page
-      // joins to the device's group, section 234.
+      // joins to the device's group.
       assert.equal(variable?.deviceId, identifiers.get(one.group), `${name}: group ${one.group}'s own delay`);
       const cases = interDeviceDelayCases(c, one.table);
       assert.ok(cases !== undefined, `${name}: table ${one.table} reads as a delay table`);
@@ -769,13 +758,12 @@ test('no command opens with the prelude on the Harmony One, the 525 or the arch 
 });
 
 /**
- * Section 335. The start variable, `S`, is what every arch 14 command's delay step tests, section 287,
+ * The start variable, `S`, is what every arch 14 command's delay step tests,
  * and here it is taken off the preludes' own condition so that nothing below is read off the lists it
  * classifies. Every list writing it, by every route that names a list: a base slot 9 handler set entry,
  * a mode record's entry or one of its pages' entries, a `0x7F` call, a screen instruction queueing a call
- * anywhere a screen program is reachable, and a state transition. Section 287 counted the writers and
- * read three of the 650's 31, having searched for them by calls, queued screen instructions and
- * transitions only; the other 28 are named by tagged lists, which that search did not walk.
+ * anywhere a screen program is reachable, and a state transition. A search by calls, queued screen
+ * instructions and transitions only finds three of the 650's 31; the other 28 are named by tagged lists.
  *
  * Per configuration: activity handler lists by tag (enter, leave, the same activity again), the Off
  * key map's two, and mode enter handlers whose mode draws a Help screen, a question with "Exit Help" or
@@ -893,7 +881,7 @@ test('the start variable is written only by an activity\'s handlers, the Off key
 });
 
 /**
- * Section 335, on the bench Harmony 650. Its activity Kijk TV switches the KPN box on and then the Denon,
+ * On the bench Harmony 650. Its activity Kijk TV switches the KPN box on and then the Denon,
  * and All Off switches the KPN box and then the Denon off; three runs heard by the Flirc, every delay
  * between devices at 5 tenths but the television's 10, then the KPN box's at 20, then instead the
  * Denon's at 20. What is
@@ -981,7 +969,7 @@ test('on the Harmony 650 the silence before the Denon\'s command follows the Den
 
 test('every arch 14 device with a Power variable switches on through its power command and then its power on delay',
      skipUnless(...PRELUDE_HOSTS.map(([name]) => name)), () => {
-  // Section 288. The off transition runs the power command's send list; the on transition runs a
+  // The off transition runs the power command's send list; the on transition runs a
   // list calling that same send list and then a list of one 0x72 on the device's PowerOnDelay, whose
   // table queues each value from 0 to 450 as 0x7C quantities a hundred at a time.
   let devicesSeen = 0;
@@ -1129,12 +1117,12 @@ test('a device composed on the Harmony 650 switches on with a power on delay in 
 });
 
 /**
- * Section 309: a device composed with the catalogue's power steps switches with the records
+ * A device composed with the catalogue's power steps switches with the records
  * Logitech's compiler writes for them. The known answer is the Harmony 650's own television, the
- * Panasonic TX-P42GT30E, compiled onto the 650's record with its catalogue holds in section 307: power
+ * Panasonic TX-P42GT30E, compiled onto the 650's record with its catalogue holds: power
  * on and off are each held for a second, and the compiler wrote a record of seven frames for each. The
  * composed device's two step records are those two records word for word, and its power variable sends
- * them where it used to send the ordinary press, which is three frames and leaves that television off.
+ * them where it would otherwise send the ordinary press, which is three frames and leaves that television off.
  */
 test('a device composed on the Harmony 650 with held power steps switches with the records Logitech compiles for them',
      skipUnless('h650_config_region', 'h650_power_hold_compile_2'), () => {
@@ -1259,9 +1247,8 @@ test('a device composed on the Harmony 650 opens every command in the compiler\'
 
 test('the arch 14 screen half opens a page on a full last page and refuses a letter its fonts do not carry',
      skipUnless('h600_config', 'h700_config'), () => {
-  // Until section 312 a full last page was refused here, the Harmony 700's two row list
-  // holding two devices on each of three pages and every list of the Harmony 600 being full. Now a
-  // full list gets a page, so the 700 composes, and what still refuses the 600 is its label font,
+  // A full last page gets a page: the Harmony 700's two row list holds two devices on each of three
+  // pages and every list of the Harmony 600 is full, so the 700 composes, and what still refuses the 600 is its label font,
   // which carries only the letters its own screens draw: no 'U' for an 'Up'.
   const outcome = (host: string, label: string, row: string): string => {
     const c = parse(require_(host));
@@ -1282,8 +1269,7 @@ test('the arch 14 screen half opens a page on a full last page and refuses a let
 /** The arch 14 configurations Logitech compiled whose device lists the paging rule is read off. */
 /**
  * Every Harmony 600, 650 and 700 configuration Logitech compiled that the lab holds once each: a
- * region read equal to one of these is left out rather than counted twice. Five until a sentence
- * audit of section 312 found the other eight, which obey the same rule.
+ * region read equal to one of these is left out rather than counted twice.
  */
 const ARCH14_LISTS = ARCH14_FAMILY.full;
 
@@ -1398,7 +1384,7 @@ function pageShape(
   const program = screenProgram(c, record.pages[page]!.program)!;
   const map = characterMap(c)!;
   // An activity menu is a two row layout drawing its counter where a corner list does, and its page of
-  // one activity draws the working screens' one command picture, section 316; the caller passes that
+  // one activity draws the working screens' one command picture; the caller passes that
   // picture, found by `workingSingle`, so the name a background gets is still what it is.
   const single = activity === undefined ? oneItemBackground(c) : activity.single;
   const counterX = rows && activity === undefined ? [0x63, 0x6a, 0x6f] : [0x6a, 0x71, 0x76];
@@ -1505,7 +1491,7 @@ test('a page opened on a full arch 14 device list is the page Logitech compiles 
 
 test('the Harmony 650\'s six device configuration takes a seventh device, on a fourth page of its full two row list',
      skipUnless('h650_plasma_base'), () => {
-  // What a new device list page is for, section 312: the 650 as it was before section 309's write, Logitech's own
+  // What a new device list page is for: the 650 as it was before the write, Logitech's own
   // compile of six devices, whose two row list is three full pages of two and whose five corner lists
   // hold two on their second page.
   const base = parse(require_('h650_plasma_base'));
@@ -1568,7 +1554,7 @@ test('the Harmony 650\'s six device configuration takes a seventh device, on a f
       }
     }
   }
-  // Section 69's rail, over every page: one copy per page, agreeing entry by entry, so the new page's
+  // The pool copy rail, over every page: one copy per page, agreeing entry by entry, so the new page's
   // copy sits where the pairing by position expects it.
   const pages = modePages(after);
   const copies = pageListCopies(after);
@@ -1648,9 +1634,8 @@ test('the screen half refuses what it cannot draw or place', skipUnless('one_con
                 (error: unknown) => error instanceof ComposeError && /'z'/.test(String(error)),
                 'the refusal names the missing character');
 
-  // An architecture with no family is refused outright. Arch 14 was refused here too until
-  // section 285 composed its screen, and arch 8 until its family composed one; their own refusals
-  // are asserted beside their compositions.
+  // An architecture with no family is refused outright. Arch 14 and arch 8 compose their screens; their
+  // own refusals are asserted beside their compositions.
   const h525 = parse(load('h525_config') as Uint8Array);
   assert.throws(() => composeDeviceScreen(h525, 'LG', rows),
                 (error: unknown) => error instanceof ComposeError
@@ -1676,9 +1661,9 @@ test('composing a device leaves the timer table in the relocation census', skipU
 });
 
 /**
- * Phase 7: Logitech compiled the same addition, `docs/adding-a-device.md`. The pair differs by
- * exactly the television phase 6 composes, and the comparison is inventories and blocks, never
- * bytes of the whole file, section 154.
+ * Logitech compiled the same addition, `docs/adding-a-device.md`. The pair differs by
+ * exactly the television composed above, and the comparison is inventories and blocks, never
+ * bytes of the whole file.
  */
 test('the composed television is the one Logitech compiles, block for block',
      skipUnless('phase7_before', 'phase7_after'), () => {
@@ -1740,7 +1725,7 @@ test('the composed television is the one Logitech compiles, block for block',
                  `command ${k}'s once block is the block their generator wrote`);
     compared += 1;
     // Ours withholds power's held block by the caller's choice; theirs emits one for every
-    // command, which is the measured answer to phase 4's audit gap 2.
+    // command, which is the measured answer to whether a held block is the compiler's choice.
     assert.notEqual(theirPointers[1], 0, `their command ${k} repeats when held`);
     if (ourPointers[1] !== 0) {
       assert.equal(Buffer.compare(rawBlock(ours, ourPointers[1]!), rawBlock(after, theirPointers[1]!)), 0,
@@ -1752,9 +1737,9 @@ test('the composed television is the one Logitech compiles, block for block',
 });
 
 /**
- * The generator's block spelling, phase 7's measurement: a lead-in on every once block, the half
+ * The generator's block spelling, measured off Logitech's compile of the same addition: a lead-in on every once block, the half
  * word rule for a long silence, and the one microsecond word a trailing gap ends in. Each example
- * is a value read off their compiles, section 174.
+ * is a value read off their compiles.
  */
 /** The containers the block spelling is measured over: the corpus's with infrared, and the six compiles. */
 const SPELLING_POPULATION = [
@@ -1787,14 +1772,14 @@ test('a composed block is spelled the way the generator spells one', () => {
                    [[true, 500], [false, 32767], [false, 32767], [false, 30543], [false, 1]]);
   assert.deepEqual(words([{ mark: true, us: 500 }, { mark: false, us: 552 }]),
                    [[true, 500], [false, 551], [false, 1]]);
-  // **The microsecond comes off before the split**, section 309: the Panasonic family's 74801 is spelled
+  // **The microsecond comes off before the split**: the Panasonic family's 74801 is spelled
   // with its balanced pair smaller half first, which carving the last word afterwards would reverse.
   assert.deepEqual(words([{ mark: true, us: 500 }, { mark: false, us: 74801 }]),
                    [[true, 500], [false, 32767], [false, 21016], [false, 21017], [false, 1]]);
 });
 
 /**
- * Section 309: every compiled block whose trailing silence is one quantity ends it the way
+ * Every compiled block whose trailing silence is one quantity ends it the way
  * `compiledBlockWords` does, the microsecond carved off before the rest is split. Over the corpus
  * containers with infrared and the six power hold compiles, carving first is the only spelling that fits
  * 1757 blocks and carving after the split the only one that fits none; on 7037 the two agree, and 607
@@ -1848,10 +1833,9 @@ test('every compiled block gives its trailing gap\'s last microsecond up before 
 /**
  * The state variable a device list row marks device mode with, per configuration.
  *
- * **A constant until 1 September 2026**, when the composer met its second Harmony One config: it
- * wrote 1 into variable 24 because that is what `one_config` does, and the spare's own
- * configuration uses 25. Nothing names the variable, so the composer reads it off the rows the
- * config already carries. Section 239.
+ * **Not a constant**: `one_config` writes 1 into variable 24 and the spare's own configuration
+ * uses 25. Nothing names the variable, so the composer reads it off the rows the
+ * config already carries.
  */
 const DEVICE_MODE_MARKERS: Readonly<Record<string, number>> = {
   one_config: 24,
@@ -1868,8 +1852,8 @@ const DEVICE_MODE_MARKERS: Readonly<Record<string, number>> = {
   compiled_protocols: 31,
   compiled_protocols_2: 32,
   compiled_protocols_3: 33,
-  // Arch 14 (Harmony 600 and 700), read since section 285, whose rows carry no beep and so were not
-  // rows to the Harmony One's shape. The 650's own configuration is a region fixture and sits
+  // Arch 14 (Harmony 600 and 700), whose rows carry no beep and so are not rows to the Harmony One's
+  // shape. The 650's own configuration is a region fixture and sits
   // outside this population; it writes 31, which the 650's composition test asserts.
   h600_config: 27,
   calibration_h600: 28,
@@ -1879,7 +1863,7 @@ const DEVICE_MODE_MARKERS: Readonly<Record<string, number>> = {
 
 /**
  * The same marker on arch 8 (Harmony 880 and 885): its rows
- * carry no beep either, enter a mode then the mark, and were no rows to the Harmony One's shape until then,
+ * carry no beep either, enter a mode then the mark, and are no rows to the Harmony One's shape,
  * `arch8devicelist.test.ts`. The two bench 885s' configurations sit outside this population and both write 26,
  * which that test asserts.
  *
@@ -1932,8 +1916,7 @@ test('every config with a device list states its own device mode marker, and the
 
 test('the spare Harmony One config gets a third device list page on every menu, and one hit page serves all nine',
      skipUnless('one_spare_20260830'), () => {
-  // **This test used to assert a refusal**, that six devices fill both pages and a seventh needs a
-  // third page nothing composed, section 239. Section 241 composes it, the way Logitech lays a
+  // Six devices fill both pages and a seventh needs a third page, composed the way Logitech lays a
   // seventh device out: pages of three and the last page short. What is asserted is the shape
   // rather than the bytes, because the bytes are read back through the same readers the corpus is
   // read with, and the render is what says the page draws.
@@ -1958,7 +1941,7 @@ test('the spare Harmony One config gets a third device list page on every menu, 
   // One hit page for all nine menus: the first composes it, because the spare carries no one row
   // page with the device list's rectangles, and the other eight find it by geometry. Its rectangles
   // are the full page's own, the top row's for the row and the bottom key's for the bottom key,
-  // which is the rule two configurations state, section 241.
+  // which is the rule two configurations state.
   const hits = touchPages(after)!;
   assert.equal(hits.records.length, hitsBefore + 1, 'one new hit page, not nine');
   const added = hits.records[hitsBefore]!;
@@ -1972,8 +1955,8 @@ test('the spare Harmony One config gets a third device list page on every menu, 
   assert.ok(added.areas.every((area) => area.self === area.address), 'each area ends in its own address');
 
   // Every menu: three pages of three, three and one row, the new page on the new hit page, its row
-  // on the top scan running a list of its own entering the mode (a list every menu shared until
-  // section 424), its bottom key bound the way the page before it binds
+  // on the top scan running a list of its own entering the mode, its bottom key bound the way the page
+  // before it binds
   // its own, and the page drawing whole in every variant of its bottom key.
   const lists = after.actionLists()!;
   for (const menu of composed.menus) {
@@ -1987,7 +1970,7 @@ test('the spare Harmony One config gets a third device list page on every menu, 
     const previous = taggedList(after, record.pages[1]!.list)!.entries.find((one) => one.tag === (0x80 | 51))!;
     const rowAt = list.entries[0]!;
     // The bottom key as the page before binds it: straight to the same value map, or, on the list nothing enters,
-    // to a list of its own of the same instructions, each page its own as on Logitech's, section 424.
+    // to a list of its own of the same instructions, each page its own as on Logitech's.
     const body = (one: { opcode: number; operand: number }): unknown =>
       (one.opcode === 0x7f ? lists[one.operand]!.map((item) => [item.opcode, item.operand]) : one.operand);
     assert.deepEqual(list.entries.map((one) => [one.tag & 0x3f, one.opcode, one === rowAt ? one.operand : body(one)]),
@@ -1996,12 +1979,11 @@ test('the spare Harmony One config gets a third device list page on every menu, 
                      [[0x75, 0x0fca], [0x7e, composed.mode], [0x99, 1]],
                      'the row beeps, enters the mode and marks device mode with this config\'s own variable');
     // Eight menus close on the bottom key switch and render twice, `Activities` and `Current
-    // Activity`; menu 253, the list nothing enters (section 424, which corrects "the list shown while an
-    // activity runs" here), draws its key plain and renders once.
+    // Activity`; menu 253, the list nothing enters, draws its key plain and renders once.
     const rendered = renderVariants(after, added3.program);
     assert.equal(rendered.variants.length, menu === 253 ? 1 : 2, `menu ${menu}'s bottom key states`);
-    // And it pages. Section 293: the header said "2 pages" on all nine until `paginate` restated it,
-    // which is what the configuration written to the spare Harmony One with its seventh device holds.
+    // And it pages: `paginate` restates the header's page count on all nine, which is what the
+    // configuration written to the spare Harmony One with its seventh device holds.
     const paging = pagingOf(after, menu);
     assert.deepEqual([paging.total, paging.numbers, paging.ends, paging.turnKeys],
                      ['3', ['1', '2', '3'], [18, 18, 18], 0], `menu ${menu}'s paging`);
@@ -2011,8 +1993,8 @@ test('the spare Harmony One config gets a third device list page on every menu, 
     }
   }
 
-  // Section 69's rail, for the nine new pages and the device's own: a pool copy each, agreeing. A list page's
-  // copy runs lists of its own with the same instructions, as Logitech's copies do, section 424, so a list is
+  // The pool copy rail, for the nine new pages and the device's own: a pool copy each, agreeing. A list page's
+  // copy runs lists of its own with the same instructions, as Logitech's copies do, so a list is
   // compared by what it runs.
   const pages = modePages(after);
   const runs = (one: { opcode: number; operand: number }): unknown =>
@@ -2029,13 +2011,13 @@ test('the spare Harmony One config gets a third device list page on every menu, 
                      mine.entries.map((one) => [one.tag, one.opcode, runs(one)]));
   }
 
-  // And the inventory reads the seventh device off the list, as section 240 reads the Wii.
+  // And the inventory reads the seventh device off the list, as it reads the Wii.
   const rows = deviceListRows(after);
   assert.equal(rows.length, 7);
   assert.deepEqual(rows.filter((row) => row.page === 2).map((row) => [row.scan, row.label]), [[48, 'LG']]);
   assert.equal(devices(after).length, 7);
   const map = characterMap(after)!;
-  // The title twice since section 420, the chrome being section 411's, as the test above says.
+  // The title twice, as the test above says.
   assert.equal(screenStrings(after, map).filter((one) => one.text === 'LG').length, composed.menus.length + 2,
                'nine menu rows and the title twice');
 });
@@ -2061,8 +2043,7 @@ test('a menu whose last page holds one row grows to two: the second row on the n
                    [[48, 'LG'], [49, 'TV']]);
   assert.equal(devices(after).length, 8);
   // The bottom key, one scan up: on every menu's last page, what the one row page bound on scan 49 is bound
-  // on 50 once the row is added, and 49 runs the new row. Added per review of section 397, since the title
-  // claimed it and nothing asserted it.
+  // on 50 once the row is added, and 49 runs the new row.
   const before = parse(second.bytes);
   const boundOn = (c: Container, menu: number, scan: number): string[] =>
     taggedList(c, modeRecords(c)![menu]!.pages.at(-1)!.list)!.entries
@@ -2085,12 +2066,12 @@ test('a menu whose last page holds one row grows to two: the second row on the n
  * **This replaces a wrong reading of the same bytes**, and the wrong one is instructive. The first
  * pass compared the lead byte across configurations, saw 12 and 13 in one and 4 and 5 in another,
  * and concluded that Logitech switched layout family at seven devices. The lead byte is an index
- * into that configuration's **own** hit map table, section 125, so the numbers were never
+ * into that configuration's **own** hit map table, so the numbers were never
  * comparable. What every one of these pages actually offers is the same six areas, and there is one
  * layout: three rows to a page, the left bottom key on the next scan up, the two rectangles beside
  * the display last. Since
  * the row count is the area count minus three, a partly filled page is a smaller hit page and never
- * a different design. Section 239.
+ * a different design.
  */
 const MENU_PAGE_SHAPES: Readonly<Record<string, readonly number[]>> = {
   one_config: [3, 2],
@@ -2170,7 +2151,7 @@ test('a device list page binds exactly its hit page room, and only the last page
  * A per architecture list rather than the whole corpus, because what is being checked is that the
  * five insertions land in a container of each shape: base slot 9 is at a different raw slot on each,
  * and arch 12 is the one with the extra section that shifts every index above 18. The Harmony 525's, `h525_config`,
- * is refused since plan 013, no family serving it, so three of the four are composed on.
+ * is refused, no family serving it, so three of the four are composed on.
  */
 const ACTIVITY_HOSTS = ['one_config_unprogrammed', 'h600_config', 'h525_config', 'arch8_config_b'];
 
@@ -2185,8 +2166,8 @@ function aDeviceVariable(c: ReturnType<typeof parse>): number {
 
 test('composing an activity adds one to the counter and one entry to the key map table',
      skipUnless(...ACTIVITY_HOSTS), () => {
-  // Section 273 turned into an insertion. Each assertion is one of the rules that section states,
-  // so a change to any of them fails here rather than producing a container that merely parses.
+  // The rules of an activity's insertion, one per assertion, so a change to any of them fails here rather than producing a
+  // container that merely parses.
   let hosts = 0;
   let growth = new Set<number>();
   for (const name of ACTIVITY_HOSTS) {
@@ -2213,8 +2194,7 @@ test('composing an activity adds one to the counter and one entry to the key map
     assert.equal(raised.record.second, out.activity);
     assert.equal(raised.record.first, before.record.first, 'the idle value does not move');
 
-    // The name tree states the count as text and has to keep up. Section 86's rule, section 273's
-    // consequence.
+    // The name tree states the count as text and has to keep up.
     const node = (nameNodes(after) ?? []).find((one) => one.name.startsWith(ACTIVITY_STATE_NAME));
     assert.ok(node !== undefined, `${name}: the counter lost its name`);
     assert.equal(Number(node.name.split('_').pop()), raised.record.second + 1);
@@ -2224,15 +2204,13 @@ test('composing an activity adds one to the counter and one entry to the key map
     assert.ok(grown !== undefined, `${name}: base slot 9 stopped reading`);
     assert.equal(grown.addresses.length, sets.addresses.length + 1);
     assert.equal(out.set, sets.addresses.length);
-    // **Every existing entry keeps its index, and this line used to assert nothing**: it compared
-    // the length of a slice taken to a length against that length, which is true of any container.
-    // The relocations move the addresses, so the real assertion is that they all move by one delta
-    // and none is left behind or reordered.
+    // **Every existing entry keeps its index.** The relocations move the addresses, so the real assertion is that they all move
+    // by one delta and none is left behind or reordered.
     const deltas = new Set(sets.addresses
       .map((was, k) => (grown.addresses[k] as number) - was));
     assert.equal(deltas.size, 1, `${name}: the prefix did not move as one block`);
 
-    // The three handlers, and the one key, in the shape section 273 measured: event type 0 on the
+    // The three handlers, and the one key, in the measured shape: event type 0 on the
     // handlers and a press on the key.
     const entries = taggedList(after, grown.addresses[out.set] as number)?.entries ?? [];
     const handlers = entries.filter((one) => (one.tag & EVENT_MASK) === 0);
@@ -2255,7 +2233,7 @@ test('composing an activity adds one to the counter and one entry to the key map
 
 test('a composed activity is entered by running its select list, and nothing else selects it',
      skipUnless(...ACTIVITY_HOSTS), () => {
-  // The four hop chain, section 120, built from the far end. This function produces hops two and
+  // The four hop chain, built from the far end. This function produces hops two and
   // three; hop four is a menu row and belongs to the screen half, so the reader still reports the
   // new entry as the one nothing binds. Asserting that is what keeps the boundary honest: a later
   // change that quietly bound a key here would fail this test rather than pass the one above.
@@ -2293,12 +2271,11 @@ test('the activity composer refuses what would produce a container that merely p
   assert.throws(() => composeActivity(c, { ...ok, label: '' }), ComposeError);
   assert.throws(() => composeActivity(c, { ...ok, label: 'Caf\u0007' }), ComposeError);
   assert.doesNotThrow(() => composeActivity(c, { ...ok, label: 'Caf\u00e9' }));
-  // The firmware owns a block of variables and an activity may not write one, sections 138 and 284.
+  // The firmware owns a block of variables and an activity may not write one.
   assert.throws(() => composeActivity(c, { ...ok, targets: [{ variable: 3, value: 1 }] }),
     ComposeError);
-  // **A variable past the end, refused by the count and not by the seven bit rail.** The comment
-  // here claimed the opposite until the audit of 6 September 2026, and the message is what settles
-  // it: this container has 74 variables, so 128 never reaches the encoding check. That rail is
+  // **A variable past the end, refused by the count and not by the seven bit rail.** The message is
+  // what settles it: this container has 74 variables, so 128 never reaches the encoding check. That rail is
   // unreachable on every container in this corpus and is kept for the encoding rather than for the
   // sample, which its own comment now says.
   assert.throws(() => composeActivity(c, { ...ok, targets: [{ variable: 128, value: 1 }] }),
@@ -2336,7 +2313,7 @@ test('the activity composer refuses what would produce a container that merely p
  * which is the drift `TheCorpusWidePopulationsAgree` exists to catch.
  */
 /**
- * How a Harmony One screen states its paging, read the way section 293 measured it: the header every
+ * How a Harmony One screen states its paging: the header every
  * page calls draws the total at (0x17, 0x12) and the word after it at x 0x23, and each page draws
  * its own number on row 18 ending where the slash at x 18 begins. `ends` is where each number's last
  * glyph column stops, which is the right alignment the rule is about.
@@ -2402,7 +2379,7 @@ const HARMONY_ONE_CONTAINERS = [
 
 test('a Harmony One screen of several pages states its total in its header and its number against the slash, and one of one page states neither',
      skipUnless(...HARMONY_ONE_CONTAINERS), () => {
-  // Section 293, what `paginate` writes. Three places carry a screen's paging and all three have to
+  // What `paginate` writes. Three places carry a screen's paging and all three have to
   // agree with its page count, since each is a text a screen program draws or a binding it states.
   let single = 0;
   let several = 0;
@@ -2500,7 +2477,7 @@ function activityMenuOf(c: ReturnType<typeof parse>): number {
 
 test('an activity menu page enables both bottom buttons where a device list page enables the left one',
      skipUnless(...ACTIVITY_MENU_HOSTS), () => {
-  // Section 275, and the measurement that refuted reusing the device list's page builder. Every number here is
+  // And the measurement that refuted reusing the device list's page builder. Every number here is
   // exact: a floor would absorb a whole configuration dropping out of the loop.
   let pages = 0;
   let rows = 0;
@@ -2637,9 +2614,8 @@ test('the activity menu composer refuses what would render and start nothing',
   // A model whose activities sit on keys rather than on a menu, where nothing here applies.
   assert.throws(() => composeActivityMenuRow(parse(require_('h525_config')), 'Play Game', 0),
                 /Harmony One, 600, 650 and 700 alone/);
-  // And a page that is already full is not one of these. **This asserted a refusal** until section
-  // 293, on the ground that a second page needs a counter, a pool copy and a page count nobody had
-  // measured on this menu. All three are measured now, so the fourth row opens a second page and
+  // And a page that is already full is not one of these. A second page needs a counter, a pool copy
+  // and a page count, all three measured on this menu, so the fourth row opens a second page and
   // lands on its top row; the test below asserts the page whole.
   let full = parse(require_('one_config_unprogrammed').slice());
   full = parse(composeActivityMenuRow(full, 'Two', 7).bytes);
@@ -2750,7 +2726,7 @@ for (const [host, labels, pages, replaced] of [
 test('an activity that opens a new page can wear an existing row\'s icon', skipUnless('one_spare_poweroff_base'), () => {
   // Found writing the four page menu to the spare Harmony One: the icon was looked up after the new
   // page's record was counted and before its pointer was real, when `activityNames` no longer reads
-  // the menu, so asking for "LG kijken"'s icon refused a row that exists. Section 293.
+  // the menu, so asking for "LG kijken"'s icon refused a row that exists.
   const { container: after, menu } = composeActivities(parse(require_('one_spare_poweroff_base')),
                                                        ['Nine', 'Ten'], 'LG kijken');
   const record = modeRecords(after)![menu]!;
@@ -2781,7 +2757,7 @@ function drawnCodes(c: ReturnType<typeof parse>, one: { opcode: number; operands
 
 test('an arch 14 activity menu puts an activity on both buttons of a row and draws a full page picture of its own',
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 289, what `composeFourSlotActivityRow` rests on, over every activity menu page of the four
+  // What `composeFourSlotActivityRow` rests on, over every activity menu page of the four
   // Harmony 600, 650 and 700 configurations.
   let activities = 0;
   let onOneRow = 0;
@@ -2916,8 +2892,8 @@ test('an arch 14 activity menu puts an activity on both buttons of a row and dra
 
 test('every arch 14 activity opens with its own start up screen and brackets its start with the delay step\'s variable',
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 289, and the reason a composed activity has to write the variable: every command's
-  // inter device delay step runs under a condition on it, section 287.
+  // And the reason a composed activity has to write the variable: every command's
+  // inter device delay step runs under a condition on it.
   const variables: number[] = [];
   let activities = 0;
   let bracketed = 0;
@@ -2960,11 +2936,11 @@ test('an activity row composed on a Harmony 650, 600 and 700 takes the bottom ro
     const built = composeActivity(pristine, { label: 'LG kijken', targets: [{ variable: target.index, value: 1 }] });
     const before = parse(built.bytes);
     if (name === 'calibration_h600') {
-      // Its one page holds two activities, so the row needs a new page, section 316, and a page of one
+      // Its one page holds two activities, so the row needs a new page, and a page of one
       // activity draws the working screens' one command background, which no working screen page there
-      // draws: every one holds three commands or four. Until section 316 this refused any full page.
-      // Since section 334 the picture is looked up by its content in the monochrome look rather than
-      // through a working screen, and that route finds it missing too, so the refusal names the look.
+      // draws: every one holds three commands or four. The picture is looked up by its content in the
+      // monochrome look rather than through a working screen, and that route finds it missing too, so
+      // the refusal names the look.
       assert.throws(() => composeActivityMenuRow(before, built.label, built.set),
                     /last page is full, and the configuration holds no picture a page of one activity draws in the monochrome look/);
       continue;
@@ -3047,12 +3023,12 @@ test('a compile with no device page of one command takes a composed activity, an
   // Logitech's compile of the Harmony 650's starting setup has no device page
   // holding one command, so it carries no picture for one: a compile holds only what its pages draw.
   // The activity's own screens never need it, since a working page of one command draws the activity
-  // menu's page of one activity, section 336, so the device page chrome reports it missing rather than
+  // menu's page of one activity, so the device page chrome reports it missing rather than
   // refusing the whole configuration.
   const c = parse(require_('h650_start_config'));
   assert.equal(deviceModeChrome(c).single, undefined, 'no one item device page background');
 
-  // Plasma kijken, the starting setup's fifth activity in plan 006, built from TV kijken's own start
+  // Plasma kijken, the starting setup's fifth activity, built from TV kijken's own start
   // writes so the re-pick list can be held against Logitech's: the same check as the test above.
   const reference = handlerSetRoles(c).indexOf('activity');
   const targets = startTargets(c, reference);
@@ -3118,9 +3094,9 @@ function workingSingle(c: Container, menu: number): number | undefined {
 
 test('an arch 14 activity menu counts its pages where a corner list does, keeps one record list, and draws the working screens\' one command picture on a page of one activity',
      skipUnless(...ARCH14_LISTS), () => {
-  // Section 316, the rule `composeFourSlotActivityRow` writes when it opens a page, read off all
-  // thirteen Logitech compiles for the Harmony 600, 650 and 700 that section 312 reads its device lists
-  // off. The activity menu is a two row layout, two activities to a page on both buttons of a row, and
+  // The rule `composeFourSlotActivityRow` writes when it opens a page, read off all
+  // thirteen Logitech compiles for the Harmony 600, 650 and 700 that the device lists' paging rule is
+  // read off. The activity menu is a two row layout, two activities to a page on both buttons of a row, and
   // differs from a two row device list in two places: its counter sits at the corner lists' x, 0x6A,
   // 0x71 and 0x76, and a page holding one activity draws neither its list's full page picture nor the
   // device mode pages' one item picture but the one the activities' working screens draw on a page of
@@ -3319,7 +3295,7 @@ test('a page opened on a full arch 14 activity menu is the page Logitech compile
 
 test('two and three activities composed onto the Harmony 650\'s configurations open and fill activity menu pages, and every check holds',
      skipUnless('h650_config_region', 'h650_plasma_base'), () => {
-  // What a new activity menu page is for, section 316. `h650_config_region` holds three activities, its second page
+  // What a new activity menu page is for. `h650_config_region` holds three activities, its second page
   // one, so the first composed fills it and the second opens a third page; `h650_plasma_base` holds
   // four on two full pages, so the first opens a third page, the second fills it and the third opens a
   // fourth. Each activity is composed whole, as `compose-activity.ts` composes it: its start up and
@@ -3391,7 +3367,7 @@ test('two and three activities composed onto the Harmony 650\'s configurations o
       // The new activity is on the menu, on its two buttons, each running a row list of its own.
       const added = activityBindings(c).filter((one) => one.set === built.set);
       assert.equal(added.length, 2);
-      // Section 69's rail, over every page: one copy per page, agreeing entry by entry.
+      // The pool copy rail, over every page: one copy per page, agreeing entry by entry.
       const pages = modePages(c);
       const copies = pageListCopies(c);
       const lists = c.actionLists()!;
@@ -3432,7 +3408,7 @@ function deferredScreens(c: ReturnType<typeof parse>, deferred: readonly { opcod
 
 test('every arch 14 activity defers its own working screen, and four records keyed by the activity say where its keys go',
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 290. What the composer copies, measured on every activity of the four configurations
+  // What the composer copies, measured on every activity of the four configurations
   // rather than on the one it takes a template from.
   const flags: number[] = [];
   let activities = 0;
@@ -3581,7 +3557,7 @@ test('every arch 14 activity defers its own working screen, and four records key
 
 test('every arch 14 start up screen is one page binding nothing, and every working screen page is a device page with "Devices" at the bottom',
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 290, the two screens a composed activity copies, over all 13 activities.
+  // The two screens a composed activity copies, over all 13 activities.
   const count = { startups: 0, bindNothing: 0, shape: 0, oneLine: 0, centred: 0, fixedSame: 0, pages: 0,
     prefix: 0, devices: 0, titleFont: 0, labelled: 0, labelFont: 0, splitBackgrounds: 0 };
   let widest = 0;
@@ -3687,7 +3663,7 @@ test('an activity composed on a Harmony 650, 600 and 700 opens on a start up scr
       },
     });
     // The screen alone points the key under Devices at the idle list, and the device list step then
-    // gives the activity its own, section 294.
+    // gives the activity its own.
     const unlisted = parse(built.bytes);
     const unlistedMaps = valueMaps(unlisted)!;
     for (const map of screen.maps!.slice(1, -1)) {
@@ -3731,7 +3707,7 @@ test('an activity composed on a Harmony 650, 600 and 700 opens on a start up scr
     assert.deepEqual(drawn.map((one) => one.text),
                      ['Starting Play Audio', 'Please keep the', 'remote pointed at', 'your system']);
     // The title is drawn inline, or by reference where the configuration already draws the same line,
-    // as `h700_config`'s "Play Audio Cassette" draws "Starting Play Audio", section 336.
+    // as `h700_config`'s "Play Audio Cassette" draws "Starting Play Audio".
     const title = screenProgram(after, startup.pages[0]!.program)!
       .find((one) => (one.opcode === 0x04 || one.opcode === 0x05) && one.operands[1] === 5)!;
     const width = drawnCodes(after, title).reduce((sum, code) =>
@@ -3820,7 +3796,7 @@ test('an activity composed on a Harmony 650, 600 and 700 opens on a start up scr
 
 test('picking a composed activity again on a Harmony 650, 600 and 700 runs the tag 5 list Logitech compiles: its inputs and its working screen, nothing switched',
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 313. Each host's first Logitech activity is rebuilt by the
+  // Each host's first Logitech activity is rebuilt by the
   // composer from the device writes of its own tag 1, the same devices, the same values and the same
   // order, so the two tag 5 lists can be compared instruction for instruction. What is normalised away
   // is only what has to differ: the list numbers, and the working screen step, which is each activity's
@@ -3891,7 +3867,7 @@ test('picking a composed activity again on a Harmony 650, 600 and 700 runs the t
   }
   assert.equal(composed, 4);
 
-  // Where the shape cannot be built, section 273's default stays: with no screen there is no start
+  // Where the shape cannot be built, the default stays: with no screen there is no start
   // variable, flag or working screen to bracket and enter, and a caller's own list always wins.
   const c = parse(require_('h650_config_region'));
   const target = deviceVariables(c).filter((one) => one.property === 'Power').at(-1)!;
@@ -3903,7 +3879,7 @@ test('picking a composed activity again on a Harmony 650, 600 and 700 runs the t
 
 test("an activity's own device list on a Harmony 600, 650 and 700 is the idle list with its devices first, 13 of 13",
      skipUnless(...FOUR_SLOT_ACTIVITY_HOSTS), () => {
-  // Section 294. Every real activity's key under Devices is pointed back at the idle list and its
+  // Every real activity's key under Devices is pointed back at the idle list and its
   // list composed again from the idle one: the result draws the compiler's list pixel for pixel and
   // enters the same device from every corner. The control is the next activity's real list, which a
   // list composed for this one must not draw, or the comparison could not tell two lists apart.
@@ -3995,10 +3971,9 @@ test('an activity device list is refused where the key under Devices already ope
 
 test('a Harmony One turns a list page with the buttons beside the display, which no page binds',
      skipUnless(...ACTIVITY_MENU_HOSTS), () => {
-  // Danny's correction of 7 September 2026, measured. The composer's own docstrings called the
-  // fourth rectangle of a device list page a page flip; it is the left of the two physical buttons
-  // **below** the display, the paging is on the two beside it, and nothing on any page answers
-  // those. Section 275.
+  // The fourth rectangle of a device list page is not a page flip; it is the left of the two physical
+  // buttons **below** the display, the paging is on the two beside it, and nothing on any page answers
+  // those.
   const LEFT = '1257/1395';
   const RIGHT = '2406/1150';
   let allPages = 0;
@@ -4031,7 +4006,7 @@ test('a Harmony One turns a list page with the buttons beside the display, which
     }
 
     // A device list row enters a mode and writes 1 into the device mode marker; an activity row
-    // selects a keypad map and writes 0. That is what tells the two menus apart, section 239.
+    // selects a keypad map and writes 0. That is what tells the two menus apart.
     for (const record of records) {
       let activities = 0;
       let devices = 0;
@@ -4085,7 +4060,7 @@ test('a screen with one page deadens the two page turn keys, and one with severa
   // The other half of the claim above, and the reason it needed its own measurement: `keyCodes`
   // answers 0 for these scans, because it reports only bindings that end in an infrared code. That
   // is the trap `CLAUDE.md` names about `keyCodes` versus `pageScans`, met a third time, so this
-  // walks every tagged list in the container instead. Section 275.
+  // walks every tagged list in the container instead.
   const PRESS = 2;
   let recordBindings = 0;
   let nothing = 0;
@@ -4114,9 +4089,8 @@ test('a screen with one page deadens the two page turn keys, and one with severa
                    `${name}: entry ${one.set} is selected, so it is not the fixed prefix`);
     }
 
-    // A mode record binds them too, in its **own** tagged list, and the first version of this
-    // asserted it did not: it walked a `record.list` field that does not exist, so it checked
-    // nothing and passed. The rule is asserted per record below instead of as a total.
+    // A mode record binds them too, in its **own** tagged list. The rule is asserted per record below
+    // instead of as a total, so a walk that checked nothing cannot pass.
     let modes = 0;
     for (const record of modeRecords(c) ?? []) {
       modes += 1;
@@ -4139,7 +4113,7 @@ test('a screen with one page deadens the two page turn keys, and one with severa
     }
     assert.ok(modes > 0, `${name}: the mode walk found nothing to walk`);
   }
-  // Section 275's totals, which were prose alone until section 293 found the second one stated as 962.
+  // The totals, asserted rather than stated in prose.
   assert.equal(recordBindings, 1076);
   assert.equal(nothing, 966, 'bindings to the null instruction');
 });
@@ -4150,7 +4124,7 @@ test('adding a page to a one page list menu has to undeaden its two page turn ke
   // refusing to add a page is worth more than it looked. Every one page list menu in the corpus
   // binds both page turn keys to the **null instruction**, opcode 0 with operand 0, which is how a
   // screen with nowhere to page says so. Grow such a menu to two pages and the second is
-  // unreachable, with everything else about the file correct. Section 275.
+  // unreachable, with everything else about the file correct.
   let menus = 0;
   for (const name of ACTIVITY_MENU_HOSTS) {
     const c = parse(require_(name));
@@ -4186,7 +4160,7 @@ test('adding a page to a one page list menu has to undeaden its two page turn ke
 test('a composed menu row can wear an existing row\'s icon, chosen by its drawn label',
      skipUnless('one_config'), () => {
   // The rank an icon is read from comes from **where the label is drawn** and not from the scan
-  // code, section 275, and this is the case that separates the two: on `one_config`'s first
+  // code, and this is the case that separates the two: on `one_config`'s first
   // activity page the three rows are scans 50, 51 and 52, so `scan - 48` gives 2, 3 and 4 where the
   // ranks are 0, 1 and 2. `menuIconLike` beside it does use `scan - 48`, correctly, because a
   // device list page's rows **are** the lowest scans.
@@ -4251,7 +4225,7 @@ const DISPLACED_REFERENCES: Record<string, { moved: number; below: number }> = {
 };
 
 /**
- * Section 277. The renumbering's own claim, stated as a census rather than a spot check: every
+ * The renumbering's own claim, stated as a census rather than a spot check: every
  * reference to a displaced variable moved, and every reference below the insertion point did not.
  *
  * **This is the assertion that could pass while the code was wrong**, which is why it counts sites
@@ -4335,7 +4309,7 @@ test('renumbering refuses a position it cannot express', skipUnless('one_config'
 
 /**
  * Every Harmony One configuration here that has an activity, and the base slot 14 record its
- * Activities key reaches, section 279. One per distinct configuration: the spare's many region reads
+ * Activities key reaches. One per distinct configuration: the spare's many region reads
  * hold the same record and would only repeat `one_spare_20260830`.
  *
  * The record number differs four ways, which is the point of reading it off the walk rather than
@@ -4457,7 +4431,7 @@ test('a composed activity gets its own working screen and enters it after the st
   assert.equal(found.screens.get(activity), screen.mode);
   for (const [value, mode] of before.screens) assert.equal(found.screens.get(value), mode);
 
-  // The enter list opens the way all 60 real ones do, section 279, and ends by deferring the
+  // The enter list opens the way all 60 real ones do, and ends by deferring the
   // working screen behind whatever was queued before it.
   const lists = after.actionLists() ?? [];
   const enter = lists[built.enterList] ?? [];
@@ -4484,7 +4458,7 @@ test('a composed activity gets its own working screen and enters it after the st
   assert.equal(devices[0]?.opcode, 0x75);
   assert.equal(devices[1]?.opcode, 0x7e);
 
-  // The one page screen deadens both page turn keys, the rule of section 272.
+  // The one page screen deadens both page turn keys.
   const record = (modeRecords(after) ?? [])[screen.mode];
   assert.ok(record !== undefined);
   assert.equal(record.pages.length, 1);
@@ -4502,7 +4476,7 @@ test('the activity screen composer refuses what it cannot place', skipUnless('on
   const rows = [{ label: 'Power', list: 0 }];
   // An activity that already has a working screen.
   assert.throws(() => composeActivityScreen(c, 0, 'Test', rows), /already has a working screen/);
-  // Any architecture but the Harmony One's and the Harmony 600, 650 and 700's, section 290.
+  // Any architecture but the Harmony One's and the Harmony 600, 650 and 700's.
   const h525 = parse(require_('h525_config'));
   assert.throws(() => composeActivityScreen(h525, nextActivityValue(h525), 'Test', rows),
                 /Harmony One, 600, 650 and 700 alone/);
@@ -4521,8 +4495,8 @@ test('the activity screen composer refuses what it cannot place', skipUnless('on
 });
 
 /**
- * The fifteen user configurations, and how many devices each switches off when no activity is left,
- * section 280. Zero means the configuration has one device and no all off list, which is the case
+ * The fifteen user configurations, and how many devices each switches off when no activity is left.
+ * Zero means the configuration has one device and no all off list, which is the case
  * the reader returns undefined for.
  */
 const ALL_OFF: Readonly<Record<string, number>> = {
@@ -4598,9 +4572,8 @@ test('the idle key map reaches one list that switches every device off, and ever
 
 test('the configurations our test account had compiled follow the rule three calls down, and a walk of two misses it',
      skipUnless('compiled_protocols', 'compiled_protocols_2', 'compiled_protocols_3', 'one_spare_20260830'), () => {
-  // The blind reviewer's correction, section 280: these were first written up as the exception to
-  // every activity setting every device, from a walk that stopped two calls down. Both halves are
-  // asserted, so the depth that matters is on record.
+  // These are no exception to every activity setting every device: a walk that stops two calls down
+  // makes them look like one. Both halves are asserted, so the depth that matters is on record.
   for (const [name, devices] of [['compiled_protocols', 14], ['compiled_protocols_2', 14],
                                    ['compiled_protocols_3', 8], ['one_spare_20260830', 5]] as const) {
     const c = parse(require_(name));
@@ -4620,7 +4593,7 @@ for (const host of HOSTS) {
     if (refusedWithoutAFamily(before, () => composeDevice(before, { label: 'LG', commands: TELEVISION, power: 0 }))) return;
     const composed = composeDevice(before, { label: 'LG', commands: TELEVISION, power: 0 });
     const withDevice = parse(composed.bytes);
-    // Before joining, the new device is exactly what section 280 found on the remote: in no list.
+    // Before joining, the new device is exactly what a composed device on the remote is: in no list.
     assert.equal(allOffList(withDevice)?.variables.includes(composed.variable!), false);
     const was = allOffList(withDevice);
     assert.ok(was !== undefined);
@@ -4661,12 +4634,12 @@ for (const host of HOSTS) {
   });
 }
 
-// Section 376: the four Logitech built configurations with one device, on the Harmony 525 and the Harmony
+// The four Logitech built configurations with one device, on the Harmony 525 and the Harmony
 // One, switch it off from the idle record's case directly, and a second device makes the list of both.
 const ONE_DEVICE = ['h525_config_2', 'one_config_unprogrammed', 'one_spare_after_sync', 'vendor_region_user_config'] as const;
 
 for (const host of ONE_DEVICE) {
-  test(`section 376: ${host}, with one device, switches it off from the idle record's case, and a second device makes the all off list of both`, skipUnless(host), () => {
+  test(`${host}, with one device, switches it off from the idle record's case, and a second device makes the all off list of both`, skipUnless(host), () => {
     const before = parse(require_(host));
     const power = deviceVariables(before).filter((one) => one.property === 'Power').map((one) => one.index);
     assert.equal(power.length, 1);
@@ -4701,7 +4674,7 @@ test('joining the power off lists refuses what is not a new device\'s power vari
   assert.throws(() => joinPowerOff(c, counter?.index as number), /not a device's Power variable/);
 });
 
-// findings.md section 291: the composed activity, read back off the Harmony 650 after the write that
+// The composed activity, read back off the Harmony 650 after the write that
 // all eight predictions held for. The two reads bracket it, so this states what the remote held on
 // each side rather than what the composer meant to produce, and it fails if a reader stops finding
 // the row a person pressed. Activity 4 is above the idle value 3, which no compiled arch 14
@@ -4721,7 +4694,7 @@ test('the composed activity read back off the Harmony 650 is a fourth row, on Ko
 });
 
 /*
- * ---- What the arch 14 device composer builds instead of copying, section 319 ----
+ * ---- What the arch 14 device composer builds instead of copying ----
  *
  * The command prelude's operands, the power on delay table's case
  * order and a new device's identifier. Each is asserted against every Logitech compile of a Harmony
@@ -4863,7 +4836,7 @@ test('every command prelude Logitech compiled is the built load and a condition 
 
 /**
  * The compiles of the two test accounts, each a family whose members share some devices and differ
- * in others: the Harmony 650's and the Harmony 700's on the test account, sections 306 to 308.
+ * in others: the Harmony 650's and the Harmony 700's on the test account.
  */
 const IDENTIFIER_FAMILIES = [
   ['h650_config_region', 'h650_panasonic_config', 'h650_power_hold_compile', 'h650_power_hold_compile_2'],
@@ -4897,11 +4870,10 @@ test('on the two test accounts, a device one compile holds and another lacks is 
 
 test('on the 650\'s two configurations a composed device holds what copying gave it: the operands, the order, the identifier',
      skipUnless('h650_config_region', 'h650_plasma_base', 'one_config'), () => {
-  // Section 319 changed where the three come from and not what they are, so a device composed now
-  // carries exactly what the copies would have: the host's own prelude operands, its own power on
-  // tables' order, and one past its highest identifier. The whole composed file was compared byte for
-  // byte before and after the change, on these two and three more hosts; that is not pinned here,
-  // since the composer's other parts keep moving and a hash would fail for their sake. The second host
+  // Built rather than copied, a device composed carries exactly what the copies would have: the host's
+  // own prelude operands, its own power on tables' order, and one past its highest identifier. The
+  // whole composed file is not pinned here, since the composer's other parts keep moving and a hash
+  // would fail for their sake. The second host
   // is the region read holding `h650_panasonic_config`'s compile, so these are two compiles of the 650.
   for (const [name, expected] of [['h650_config_region', 83908304], ['h650_plasma_base', 83914103]] as const) {
     const host = parse(require_(name));
@@ -4923,13 +4895,12 @@ test('on the 650\'s two configurations a composed device holds what copying gave
     assert.equal(device.delay!.identifier, expected);
     assert.ok(deviceIds(after).includes(expected), `${name}: the names carry it`);
   }
-  // A configuration naming no identifier was refused until section 376 gave it a first one of ours, which
-  // nothing on the remote reads.
+  // A configuration naming no identifier is given a first one of ours, which nothing on the remote reads.
   assert.equal(nextDeviceIdentifier(parse(require_('one_config'))), FIRST_DEVICE_IDENTIFIER);
 });
 
 /*
- * ---- The start sequence, the activity keyed records and the menu marker, built, section 329 ----
+ * ---- The start sequence, the activity keyed records and the menu marker, built ----
  *
  * What the composers took off an existing activity or an
  * existing row is now computed, from the Off key map, from the counter and from `statetables.ts`'s
@@ -4979,8 +4950,8 @@ test('the start variable and the flag are read off the Off key map, and every ac
       activities += 1;
     }
     // The Off key map's two lists, read here by role: S raised, F lowered straight after, S lowered last.
-    // The whole list is spelled as tokens and counted per shape, so the shapes the findings print are
-    // asserted rather than only the three positions the composer relies on.
+    // The whole list is spelled as tokens and counted per shape, so every shape is asserted rather
+    // than only the three positions the composer relies on.
     const roles = handlerSetRoles(c);
     const location = stateVariables(c).find((one) => one.label === 'CurrentLocation')!.index;
     const token = (one: { opcode: number; operand: number }): string =>
@@ -5005,7 +4976,7 @@ test('the start variable and the flag are read off the Off key map, and every ac
         offLists += 1;
       }
     });
-    // Every prelude tests S, section 319's measurement, now against the Off's S.
+    // Every prelude tests S, here against the Off's S.
     for (const one of sendPreludes(c)) {
       assert.equal(one.conditionOperand, sendPreludeCondition(startVariable), `${name}: list ${one.list}`);
       preludes += 1;
@@ -5023,7 +4994,7 @@ test('the start variable and the flag are read off the Off key map, and every ac
   }
   assert.equal(activities, ACTIVITIES_ON_ARCH14_LISTS);
   assert.equal(offLists, 26, 'the Off key map\'s enter and tag 5 lists, two per compile');
-  // The shapes the findings print, every list accounted for. The one tag 5 list mapping CurrentLocation
+  // The shapes, every list accounted for. The one tag 5 list mapping CurrentLocation
   // twice instead of a call first is h600_config's.
   assert.deepEqual(Object.fromEntries([...offShapes].sort()), {
     '1: 7F 72L S1 F0 7F 72L S0': 13,
@@ -5069,8 +5040,8 @@ test('the start sequence variables do not come from an activity: one disagreeing
   assert.throws(() => compose(withByte(pristine, maxAt, 1, 2)), /the start variable, variable \d+, is not the record built/);
 
   // No activity bound: every list instruction selecting an activity's key map loses its opcode, so no
-  // menu row starts anything and the composer finds no activity at all. Before section 329 this was
-  // refused, there being no activity to read S off; the Off still has it, so the device composes.
+  // menu row starts anything and the composer finds no activity at all. There is no activity to read S
+  // off, but the Off still has it, so the device composes.
   const activitySets = new Set(activityBindings(pristine).map((one) => one.set));
   const unbound = pristine.blob.slice();
   let cut = 0;

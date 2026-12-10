@@ -32,12 +32,12 @@
  * `RecipeSources.activityHelp` is false: per activity of a document the questions `oneActivityHelpQuestions` makes
  * from its start, one per input in the document's words as the Harmony 600, 650 and 700's are, and no "Ensure" screen;
  * read back by the same reader, `oneActivityHelpChains` and `describeOneActivityHelp`, and rebuilt byte for byte by the
- * builders' own check, `oneBuiltBytes`. A document built with it left out builds as it did before the help was built,
- * the fingerprint the test setup's reference held until then. The composer itself, `composeSetup`, builds it only where
+ * builders' own check, `oneBuiltBytes`. A document built with it left out builds without the help, the fingerprint
+ * the test setup's reference holds as run. The composer itself, `composeSetup`, builds it only where
  * asked, since it composes onto Logitech's compiles too; the One's build from a document asks unless told not to.
  *
- * Every figure is exact. Sources checked before the work: the reference's pages for both families, findings sections
- * 405, 415, 429 and 430, and the One family's power off help and its test; Logitech's client was not needed, every
+ * Every figure is exact. Sources checked before the work: the reference's pages for both families and the One family's
+ * power off help and its test; Logitech's client was not needed, every
  * question being read off the compiles.
  */
 import test from 'node:test';

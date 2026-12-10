@@ -1,5 +1,5 @@
 /**
- * Every text of Logitech's Harmony One compiles spelled from its word, findings section 406:
+ * Every text of Logitech's Harmony One compiles spelled from its word:
  * `describeOneScreenTexts` reads each text instruction's word, font and place, `buildOneScreenTexts`
  * spells the word in its font and decides by the first copy rule whether it is drawn inline or by reference,
  * `withScreenTexts` writes it into the compile taken apart, and the compile is laid out again and compared byte for
@@ -41,7 +41,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return a.length === b.length ? undefined : length;
 }
 
-test('section 406: on each English Harmony One compile walked, the pair on a step and all 18 and their total in the slow tier, every text instruction of every screen program is spelled from its word in its font and drawn inline or by reference by the first copy rule, and each compile comes back byte for byte',
+test('on each English Harmony One compile walked, the pair on a step and all 18 and their total in the slow tier, every text instruction of every screen program is spelled from its word in its font and drawn inline or by reference by the first copy rule, and each compile comes back byte for byte',
      skipUnless(...sampled(ONE_FAMILY, ENGLISH)), () => {
   const walked = sampled(ONE_FAMILY, ENGLISH);
   const total = { compiles: 0, inline: 0, references: 0, joined: 0, bytes: 0, unresolved: 0 };
@@ -64,7 +64,7 @@ test('section 406: on each English Harmony One compile walked, the pair on a ste
   assert.deepEqual(total, { compiles: 18, inline: 9674, references: 24233, joined: 63, bytes: 279701, unresolved: 0 });
 });
 
-test('section 406: a Harmony One start up title joins "Starting" and the name with a blank of its own, held by the title\'s set alone and a pixel wider than the space there, which a character map reading it as a space spells wrong in 126 draws and nowhere else',
+test('a Harmony One start up title joins "Starting" and the name with a blank of its own, held by the title\'s set alone and a pixel wider than the space there, which a character map reading it as a space spells wrong in 126 draws and nowhere else',
      slow(skipUnless(...ENGLISH)), () => {
   const tally = { withJoiner: 0, withoutJoiner: 0, titles: 0, titleDraws: 0, plainDiffers: 0, plainDiffersElsewhere: 0 };
   for (const name of ENGLISH) {
@@ -105,7 +105,7 @@ test('section 406: a Harmony One start up title joins "Starting" and the name wi
   assert.deepEqual(tally, { withJoiner: 14, withoutJoiner: 4, titles: 63, titleDraws: 126, plainDiffers: 126, plainDiffersElsewhere: 0 });
 });
 
-test('section 406: blinded to every byte of the texts it does not read, the opcodes, terminators and reference addresses, the description still rebuilds each English compile walked byte for byte: the pair on a step, all 18 and their tally in the slow tier',
+test('blinded to every byte of the texts it does not read, the opcodes, terminators and reference addresses, the description still rebuilds each English compile walked byte for byte: the pair on a step, all 18 and their tally in the slow tier',
      skipUnless(...sampled(ONE_FAMILY, ENGLISH)), () => {
   const walked = sampled(ONE_FAMILY, ENGLISH);
   const tally = { structure: 0, read: 0, blinded: 0, changed: 0, unchangedInAddresses: 0 };
@@ -149,7 +149,7 @@ test('section 406: blinded to every byte of the texts it does not read, the opco
   if (walked.length === ENGLISH.length) assert.deepEqual(tally, { structure: 279701, read: 163421, blinded: 116280, changed: 116228, unchangedInAddresses: 52 });
 });
 
-test('section 406: checkOneScreenTexts refuses a Harmony One compile with a reference pointed one code into its copy',
+test('checkOneScreenTexts refuses a Harmony One compile with a reference pointed one code into its copy',
      skipUnless('calibration_one'), () => {
   const c = containerOf('calibration_one');
   const d = describeOneScreenTexts(c, takeApart(c));
@@ -166,7 +166,7 @@ test('section 406: checkOneScreenTexts refuses a Harmony One compile with a refe
     (error: Error) => error instanceof ScreenTextError && /is drawn by reference where it is built inline/.test(error.message));
 });
 
-test('section 406: the Dutch Harmony One compile comes back byte for byte too, its start up title joined after "Bezig met starten" and its é and ë spelled in Logitech\'s own letters',
+test('the Dutch Harmony One compile comes back byte for byte too, its start up title joined after "Bezig met starten" and its é and ë spelled in Logitech\'s own letters',
      skipUnless(DUTCH), () => {
   const c = containerOf(DUTCH);
   assert.deepEqual(checkOneScreenTexts(c), { inline: 389, references: 679, joined: 1, bytes: 10078, unresolved: 0 });

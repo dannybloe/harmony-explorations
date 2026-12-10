@@ -36,7 +36,7 @@ function skipWithoutDerived(): { skip: string | false } {
 
 test('the one door answers from both sources: the Sony\'s Netflix numbered 1 and online, and recording steps marked',
   needing(skipUnlessIrArchiveRelease(), skipWithoutDerived()), () => {
-    // Section 321: the Sony KDL-32W705B has Netflix at InputOrder 1 and last in the archive's array.
+    // The Sony KDL-32W705B has Netflix at InputOrder 1 and last in the archive's array.
     const sony = catalogueRules(IR_ARCHIVE!, 'Sony', 'KDL-32W705B', { raw: RAW_DIRECTORY! });
     assert.equal(sony.globalDeviceId, 260473);
     const names = sony.archive.inputs!.list!.map((one) => one.name);
@@ -48,14 +48,14 @@ test('the one door answers from both sources: the Sony\'s Netflix numbered 1 and
     const archiveOnly = catalogueRules(IR_ARCHIVE!, 'Sony', 'KDL-32W705B');
     assert.equal(archiveOnly.raw, undefined);
     assert.deepEqual(archiveOnly.archive, sony.archive);
-    // Two of section 321's devices whose compiles each hold one silent input transition the archive could
+    // Two of the devices whose compiles each hold one silent input transition the archive could
     // not explain: the raw capture marks exactly one input state step of each as only recording.
     const recordingInputSteps = (slug: string, file: string): string[] =>
       [...catalogueRules(IR_ARCHIVE!, slug, file, { raw: RAW_DIRECTORY! }).raw!.steps]
         .filter(([path, fields]) => path.startsWith('inputs.list[') && fields['devActionType'] === 1).map(([path]) => path);
     assert.deepEqual(recordingInputSteps('Panasonic', 'TX-29AK40F'), ['inputs.list[0].commands[1]']);
     assert.deepEqual(recordingInputSteps('Thomson', '25DT60H'), ['inputs.list[2].commands[0]']);
-    // And every state step of the LG sends, which its exact compile of section 321 agrees with.
+    // And every state step of the LG sends, which its exact compile agrees with.
     const lg = catalogueRules(IR_ARCHIVE!, 'LG', 'OLED65G26LA', { raw: RAW_DIRECTORY! });
     assert.equal(lg.raw!.steps.size, 13);
     assert.ok([...lg.raw!.steps.values()].every((fields) => fields['devActionType'] === 2));
@@ -70,8 +70,8 @@ test('InputOrder is not a unique numbering: two of the Denon AVR-1912\'s inputs 
   });
 
 /**
- * Item 1.4. The archive's README says every action list was sorted on `Order`, the per input and per
- * state ones included; section 305 had compared the power, input switching and channel entry lists only.
+ * The archive's README says every action list was sorted on `Order`, the per input and per state ones
+ * included, beyond the power, input switching and channel entry lists.
  * Measured both ways over the whole capture: every list equals the raw one sorted on `Order`, and of the
  * ones stored out of order not one equals it as stored. The counts are exact, so a capture that changes
  * fails here by name. The 1 unaligned path is a state Panasonic's TX-W32D3DPL states twice with

@@ -1,8 +1,8 @@
 /**
- * Section 303: an arch 14 configuration saves each delay into the remote's settings store and puts
+ * An arch 14 configuration saves each delay into the remote's settings store and puts
  * the saved value back at every start.
  *
- * The store is two 1 KiB blocks of internal program memory at `0x01EC00`, section 282, and the remote's
+ * The store is two 1 KiB blocks of internal program memory at `0x01EC00`, and the remote's
  * firmware keeps two small tables in it, one for power on delays and one for inter device delays, each
  * a slot of a two byte key and a two byte value. What decides that a value saved there wins over the
  * one the configuration states is not the firmware but the configuration itself, in two shapes this
@@ -115,8 +115,8 @@ test('every arch 14 delay that has a saving table also has a list restoring it f
 
 test('the one device on the Harmony 650 without a saving table is the one this project composed',
      skipUnless('h650_devicelist_region'), () => {
-  // Section 285's device, whose identifier nothing joins to a group, which is why `deviceDelays`
-  // leaves it out. The composer emits the delay tables of sections 287 and 288 and neither of these
+  // The device, whose identifier nothing joins to a group, which is why `deviceDelays`
+  // leaves it out. The composer emits the command delay and power on delay tables and neither of these
   // two programs, so a delay changed for it on the remote is not kept across a start.
   const missing = delayUses('h650_devicelist_region').filter((one) => one.key === undefined);
   assert.deepEqual(missing.map((one) => one.label).sort(),

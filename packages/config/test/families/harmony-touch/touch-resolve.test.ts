@@ -1,5 +1,5 @@
 /**
- * **A Harmony Touch's document in the one shape of decision 43 says what its old block said**, but for nine fields of
+ * **A Harmony Touch's document in the one shape every remote's document has says what its old block said**, but for nine fields of
  * four kinds, each named below with its count: `src/families/harmony-touch/recipemaps.ts`.
  *
  * **The question.** A Touch's document carried a block of its own that stated every key, entry, id and delay. Decision 43
@@ -288,7 +288,7 @@ test('the converted document states the default maps\' differences and the perso
     d1: ['keys', 'channelTuning'], d2: ['keys', 'timing'], d3: [], d4: [], d5: ['timing'], d6: ['keys'], d7: [],
   });
   assert.deepEqual(Object.fromEntries(document.activities.map((a) => [a.id, stated(a, ['id', 'name', 'type', 'devices'])])), {
-    // Watch TV states the favourites its block gives it: no rule of the family gives them to an activity, decision 46.
+    // Watch TV states the favourites its block gives it: no rule of the family gives them to an activity.
     a1: ['screen', 'keys', 'opensOn', 'favourites'], a2: ['screen', 'keys', 'opensOn', 'sequences'], a3: ['screen'], a4: ['screen', 'keys', 'start', 'end'], a5: ['screen', 'keys'],
   });
   // The device keys: the score's device differences, the Denon's Info and Red, the Xbox's Exit and the LG TV's Menu held.
@@ -349,7 +349,7 @@ test('a power order a document states is what is built, over the family\'s own, 
   assert.deepEqual(order(builtWith((j) => { j.activities[1].powerOrder = ['Blu-ray', 'Denon AV Receiver', 'LG TV']; }), 'Watch a Blu-ray'), [
     ['LG TV', 3, 3], ['Blu-ray', 1, 1], ['Denon AV Receiver', 2, 2],
   ]);
-  // The favourites, decision 46: on the activity the document marks, Watch TV, and moved only by moving the mark.
+  // The favourites: on the activity the document marks, Watch TV, and moved only by moving the mark.
   const holders = (setup: TouchSetup) => setup.activities.filter((a) => a.tuningDefault === true).map((a) => a.name);
   assert.deepEqual(holders(builtWith(() => undefined)), ['Watch TV']);
   assert.deepEqual(holders(builtWith((j) => { delete j.activities[0].favourites; delete j.activities[0].opensOn; j.activities[3].favourites = true; })), ['Switch Box']);

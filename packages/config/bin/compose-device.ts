@@ -6,9 +6,9 @@
  *       --commands PowerToggle,VolumeUp,VolumeDown,ChannelUp,ChannelDown,Mute \
  *       --labels Power,Vol+,Vol-,Ch+,Ch-,Mute --icon-like TV
  *
- * This is phase 9 of `docs/adding-a-device.md` in one command: pick a device out of the catalogue,
- * compose it, and print every check somebody should read before the result goes near a remote.
- * Phases 6 and 7 built and proved the composition; what this adds is a way to run it on a real
+ * `docs/adding-a-device.md` in one command: pick a device out of the catalogue, compose it, and print
+ * every check somebody should read before the result goes near a remote. The composers build and their
+ * tests prove the composition; what this adds is a way to run it on a real
  * configuration and see what the write would cost.
  *
  * **A length change, unlike `set-delay.ts`.** The device's infrared records go in near the front of
@@ -16,29 +16,28 @@
  * block count is printed: a one byte edit costs two erase blocks and this costs as many as the
  * insertion point leaves behind it.
  *
- * **The device is put into every list that switches devices off**, section 280: the idle key map's
+ * **The device is put into every list that switches devices off**: the idle key map's
  * all off list, which is what Off runs, and every activity's enter list as a 0, which is what
  * switches it off when another activity starts. Without that the device goes on and never off.
  * `--no-power-off` leaves it out, which is what this produced before.
  *
- * **On a Harmony 600, 650 or 700 the device also gets its two delays**, sections 287 and 288:
+ * **On a Harmony 600, 650 or 700 the device also gets its two delays**:
  * `--power-on-delay` and `--inter-device-delay` in tenths of a second, 0 to 450 and 0 to 20, and
  * without them the catalogue's own, which is what Logitech's compiler gives every test device of the
- * power hold compiles, section 320. With `--no-power-steps` and no flags, what most compiled devices
+ * power hold compiles. With `--no-power-steps` and no flags, what most compiled devices
  * carry, 15 and 5.
  *
- * **The power is composed as the catalogue states it and as Logitech's compiler wires it**, sections
- * 309 and 320: each step a record of its own, the long press version where the catalogue holds the step
- * for a time, an action of several steps a list calling them in order, and the power on delay, the inter
- * device delay and the power steps' inter key delay all the catalogue's own. `catalogueDevicePower` is
- * the reading and refuses what no compile shows composed, a wait inside a power action above all, and
- * then this stops and says why; `--no-power-steps` instead sends the first command both ways, which is
- * what this did before section 309. A television that needs its power button held, the Harmony 650's
- * Panasonic, stays off for an ordinary press. **The device page's power keys send the power actions
- * too**, which Logitech's compile does not do, since a device mode Power On of three frames leaves that
- * television off.
+ * **The power is composed as the catalogue states it and as Logitech's compiler wires it**: each step a
+ * record of its own, the long press version where the catalogue holds the step for a time, an action of
+ * several steps a list calling them in order, and the power on delay, the inter device delay and the
+ * power steps' inter key delay all the catalogue's own. `catalogueDevicePower` is the reading and refuses
+ * what no compile shows composed, a wait inside a power action above all, and then this stops and says
+ * why; `--no-power-steps` instead sends the first command both ways. A television that needs its power
+ * button held, the Harmony 650's Panasonic, stays off for an ordinary press. **The device page's power
+ * keys send the power actions too**, which Logitech's compile does not do, since a device mode Power On
+ * of three frames leaves that television off.
  *
- * **`--full` puts the whole device in**, section 325: every command the catalogue holds whose code
+ * **`--full` puts the whole device in**: every command the catalogue holds whose code
  * composes, on as many device mode pages as it takes, laid out the way Logitech's compiler lays a device
  * out, `devicemode.ts`. The hard keys get the commands the compiler gives them, the screen opens with the
  * power commands and a short fixed list and then runs sorted, each label is sized and split by the
@@ -47,7 +46,7 @@
  * where `--label` would be too long for the device list. A command whose code cannot be composed is
  * left out and listed.
  *
- * **`--inputs` composes the device's inputs too**, section 321, Harmony 600, 650 and 700 only: the
+ * **`--inputs` composes the device's inputs too**, Harmony 600, 650 and 700 only: the
  * `<label>_Input_<n>` variable and the catalogue's state variables with every transition its rules
  * state, `composeDeviceInputs`. The commands those transitions send are composed as records of the
  * device whether or not `--commands` names them, since a transition can only send a record the device
@@ -57,7 +56,7 @@
  * needed a catalogue device with inputs on a configuration that
  * gets a screen page, and the library had both halves with no command line that joined them.
  *
- * **`--catalogue <file>` composes several devices in one run**, section 331: a
+ * **`--catalogue <file>` composes several devices in one run**: a
  * JSON array of devices, each an object with the flags above as fields, `manufacturer`, `model`,
  * `label`, and optionally `title`, `full`, `commands` and `labels` as arrays, `iconLike`, `keysLike`,
  * `powerSteps: false`, `powerOff: false`, `inputs`, `powerOnDelay` and `interDeviceDelay`. They are
@@ -75,14 +74,12 @@
  * **The other bound is the state variables, and it is not a device count.** A write names its variable
  * in seven bits, so a configuration holds at most 128, and a device composed here costs three plus its
  * inputs, 3 to 14 on the devices measured; Logitech's own eight device compiles hold 112 to 124. Within
- * the model's device count it has not been met, section 331: compositions onto the Harmony 650 and 700
+ * the model's device count it has not been met: compositions onto the Harmony 650 and 700
  * bases end at 94 to 110. A device that would cross it is refused and the refusal says how many came
  * before it in the run.
  *
- * **A save is stamped with the moment of saving**, base slot 3 and the clock's state values. This
- * header said it deliberately did not stamp, for `set-delay.ts`'s reason<!--superseded-->, from before
- * section 242 found that a Harmony One resets its clock to the stamp at every boot; the code has stamped
- * since, and the sentence had not followed it.
+ * **A save is stamped with the moment of saving**, base slot 3 and the clock's state values, since a
+ * Harmony One resets its clock to the stamp at every boot.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -202,7 +199,7 @@ const wasDevices = inventory(before).devices;
 process.stdout.write(`${input}: ${before.blob.length} bytes, ${wasDevices.length} devices `
   + `(${wasDevices.map((one) => one.name ?? '?').join(', ')})\n`);
 // The model the configuration's own architecture record names, by its skin, the low byte of the
-// version word, section 81; and how many devices Logitech lets that model's account hold.
+// version word; and how many devices Logitech lets that model's account hold.
 const skin = before.versionWord === undefined ? undefined : before.versionWord & 0xff;
 const model = modelForSkin(skin);
 if (model === undefined) {
@@ -235,7 +232,7 @@ function report(one: ComposedCatalogueDevice): void {
       + `off ${describe(power.powerOff, power.offCommands)}\n`);
     process.stdout.write(`catalogue delays in tenths: power on ${power.powerOnDelay ?? 'not stated'}, inter device `
       + `${power.interDeviceDelay}, inter key ${power.interKeyDelay}\n`);
-    // The resets are composed with the inputs, section 332, so without `--inputs` there is nothing to
+    // The resets are composed with the inputs, so without `--inputs` there is nothing to
     // reset and the remote keeps whatever input the device was last put on.
     if (power.onResetStates > 0 && one.inputs === undefined) {
       process.stdout.write(`the catalogue resets ${power.onResetStates} input state(s) after a power on, `
@@ -292,9 +289,9 @@ for (const one of composed.variables) {
 }
 
 // **A save is stamped with the moment of saving**, base slot 3 and the clock's seven state values,
-// which is the rail that separates a save from a round trip. The first device written to a remote
-// carried its input's stamp, and after a battery pull the remote's clock showed 22 August, section
-// 242: a Harmony One resets its clock to this stamp at every boot, section 111. Once, at the end, for
+// which is the rail that separates a save from a round trip. A device written with its input's stamp
+// sets the remote's clock back to that stamp after a battery pull: a Harmony One resets its clock to
+// this stamp at every boot. Once, at the end, for
 // however many devices.
 const builtAt = localTimestamp(new Date());
 const after = parse(saveEdits(parse(composed.bytes), [], builtAt).bytes);
@@ -353,8 +350,8 @@ for (let at = 0; at < shorter; at += 1) {
   at = block + ERASE_BLOCK - 1;
 }
 // Every block the growth reaches, from the one holding the input's last byte to the one holding the
-// output's. This stepped a whole block from `shorter` until 28 September 2026 and so missed the last
-// block whenever the growth crossed a boundary, reporting 13 where a composition touched 14.
+// output's. Stepping a whole block from `shorter` would miss the last block whenever the growth crossed
+// a boundary, reporting 13 where a composition touched 14.
 for (let block = Math.floor(shorter / ERASE_BLOCK) * ERASE_BLOCK; block < after.blob.length;
   block += ERASE_BLOCK) {
   blocks.add(block);

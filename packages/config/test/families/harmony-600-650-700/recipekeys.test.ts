@@ -1,5 +1,5 @@
 /**
- * **A document's key choices built on the Harmony 600, 650 and 700**, requirements R31 and R32: a key an activity's map
+ * **A document's key choices built on the Harmony 600, 650 and 700**: a key an activity's map
  * or a device mode's map is given otherwise in the document, `RecipeKey`, sends the command it names, or nothing, and
  * every other key of every map is what the build without the choice gives. The document names each key by Logitech's
  * word for it, `Info`, `VolumeMute`, `VolumeUp`, and the family turns the word into its scan,
@@ -10,7 +10,7 @@
  * 1. **The chosen keys, and only they, change.** The Harmony 650 test setup of the references, `h650-test`, is built
  *    from nothing twice: as it is, and with three keys chosen: an activity's key given another device's command, TV
  *    kijken's Info the LG TV's where its rule gives the KPN's; an activity's key given nothing, Film kijken's mute; and
- *    a device's own key given another device's command, the LG TV's volume up the Denon's, R32's own example. Every key
+ *    a device's own key given another device's command, the LG TV's volume up the Denon's, the classic case. Every key
  *    of every map is read back through the codec's readers, `keyCodes` for an activity's map and `deviceModeMaps` for a
  *    device's own, and compared key by key with the build without the choices: exactly three keys differ, the ones
  *    chosen. The count is asserted, not a bound.
@@ -31,12 +31,12 @@
  * 7. **What is not built refuses by name**, before any device is composed: a held press, and a word the family's maps
  *    bind no key of, a screen key, an activity key and Help. A sequence on a key whose pause no instruction can carry,
  *    longer than 25.5 seconds, is refused as the build's own refusal when it is composed.
- * 8. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
+ * 8. **A sequence on an activity's key is built**: Plasma kijken's Info key given a sequence of the
  *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
  *    changes, and runs what the activity's Radio entry runs, the reference's own sequence of the same steps. Read back
  *    through the takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their
  *    length: a key and a screen entry, two places a sequence is run from, meet on one run. On this family a sequence
- *    sends each command's one block copy, section 349, so the codes are not the box's own keys' codes, and the numbers
+ *    sends each command's one block copy, so the codes are not the box's own keys' codes, and the numbers
  *    they spell are what is compared.
  *
  * **Controls.** The comparison finds no difference between a build and itself, and it rejects a wrong expectation: the
@@ -307,7 +307,7 @@ test('a sequence of the activity\'s own on its Info key is the only key that cha
 });
 
 test('on the Harmony 650 a held press answers not built, a sequence on a key whose pause no instruction carries is refused, and a key no map binds is refused by name', slow(), () => {
-  // Not built rather than refused: a held press, R38, is in the contract.
+  // Not built rather than refused: a held press is in the contract.
   assert.throws(familyRoute({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } }),
     (error: unknown) => error instanceof NotBuiltError
       && error.contract === 'composeSetupParts for the activity TV kijken\'s Info key, held');

@@ -1,12 +1,12 @@
 /**
  * **A device's number stays with it**, `deviceNumbers`, and on the Harmony 600, 650, 665 and 700 the device's
  * identifier is built from it, `fourSlotIdentifier`: the number its delay variables are named by, and the remote's key
- * for a delay saved under the device, the identifier's last five decimal digits, section 360.
+ * for a delay saved under the device, the identifier's last five decimal digits.
  *
  * **Why.** A remote of these models keeps a delay a person changed on it in its settings store, under that key, across
  * every write. Until the number was read the identifiers followed the devices' places in the document, first device
  * first, so removing a device handed every later device the identifier of the one before it, and with it whatever the
- * remote had saved for that one. The toolkit's ids are never given twice, decision 43, so a number read off the id
+ * remote had saved for that one. The toolkit's ids are never given twice, so a number read off the id
  * stays with the device.
  *
  * **What holds it**: the numbers against the ids the toolkit's `open` gives, on a document with ids, without and with

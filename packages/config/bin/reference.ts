@@ -1,8 +1,9 @@
 /**
- * The recipe references, plan 014 and decision 32: record their fingerprints, and show where a build differs from the
- * one a reference stood for. The references are `packages/config/test/references/`: each a recipe, and in
- * `references.json` the stamp it is built with and the fingerprint and size of its build, `builtDigest`. No build is
- * committed; the bytes a fingerprint stood for are rebuilt from the recipe at the commit that recorded it.
+ * The recipe references, our own builds held by their recipes and fingerprints: record their fingerprints, and show
+ * where a build differs from the one a reference stood for. The references are `packages/config/test/references/`: each
+ * a recipe, and in `references.json` the stamp it is built with and the fingerprint and size of its build,
+ * `builtDigest`. No build is committed; the bytes a fingerprint stood for are rebuilt from the recipe at the commit
+ * that recorded it.
  *
  *   node packages/config/bin/reference.ts --record [--name <reference>]
  *   node packages/config/bin/reference.ts --diff --name <reference> [--at <commit>]

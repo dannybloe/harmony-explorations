@@ -8,7 +8,7 @@
  * 290. The two readers share nothing: the save records are found by their cases and joined to a variable by the key
  * its identifier gives, `delaySaveKey`, and the restore is walked from the list the start calls. So each delay the
  * restore reads back having a save record under the same key, of the same kind and for the same variable is a closure
- * of two ends, and with it the key rule of section 360, which the join assumes and the restore's own key confirms.
+ * of two ends, and with it the key rule of the wiring's lists, which the join assumes and the restore's own key confirms.
  *
  * **The menu Help held opens is read by a third walk**, `fourSlotDelayMenu`, from Help's repeat in the idle entry
  * through the confirmation, the picker and each device's screens to the save record each delay screen's Done saves

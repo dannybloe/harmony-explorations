@@ -1,6 +1,6 @@
 /**
  * Logitech's routing in a Harmony 300 or 350 device's map, and the two facts about
- * the container the device composer copies besides, 4.1.2 and 4.1.4: each rule `families/harmony-300-350/keys.ts`
+ * the container the device composer copies besides: each rule `families/harmony-300-350/keys.ts`
  * states, held on every Logitech file of the family the lab holds, with the count both ways.
  *
  * **Why these are rules to copy and not choices to ask about.** The track composes what Logitech's service compiles
@@ -39,9 +39,8 @@
  *   saving its activity again, saving a second activity naming the Denon as its volume device and removing that
  *   activity changed none of them, the lab's `work/setups/h300-volume-writes/`; on the Harmony 350 record every
  *   device that is not a television names the Denon though its one activity now names no volume device, the lab's
- *   `work/setups/h350-volume-reads/`. This said the account's first receiver on every model<!--superseded--> until
- *   those reads, a rule the Harmony 300's DVD recorder compile alone breaks, which is why it held on every compile
- *   it was first stated over.
+ *   `work/setups/h350-volume-reads/`. It is not the account's first receiver on every model, a rule the Harmony 300's
+ *   DVD recorder compile alone breaks.
  * * **The fifth favourite key** holds a television's Home, else Internet: 4 of 5 televisions with either, on the
  *   Harmony 350; the Philips of the bench 350's first configuration binds nothing there. No other type binds it.
  * * **Teletext** is stored with a send list nothing calls, for 11 of 11 devices with the command on the Harmony 350
@@ -54,10 +53,10 @@
  *   of the compiler, is left out of the per type counts, as its one block records are of another shape.
  * * **Two silent writes per device**, `07 FFFF` and a write of its power variable, one of 0 and one of 1, which
  *   nothing calls: 27 of 27 devices over the seven files, and no other list opens with the flag, `POWER_RESETS`.
- *   Found by taking a device out of Logitech's compile and composing it back, 4.1.3, `noscreenremove.test.ts`:
+ *   Found by taking a device out of Logitech's compile and composing it back, `noscreenremove.test.ts`:
  *   the two were the only lists of Logitech's the composer did not make.
- * * **The start up select**, entry 1's list ending in a select of the TV mode device's map: 7 of 7, 4.1.2.
- * * **The metadata archive**, 4.1.4: `Index` the position and `DeviceId` strictly ascending, 7 of 7, and the list
+ * * **The start up select**, entry 1's list ending in a select of the TV mode device's map: 7 of 7.
+ * * **The metadata archive**: `Index` the position and `DeviceId` strictly ascending, 7 of 7, and the list
  *   alphabetical on the two Harmony 300 files only, which corrects `reference/architectures/harmony-300-350/memory.md`.
  *   Nothing is known to read either number: the 1.4 firmware's section seeker never asks for raw slot 13 and the
  *   image holds no ZIP signature or field name, and MyHarmony and Harmony Desktop never read a configuration back

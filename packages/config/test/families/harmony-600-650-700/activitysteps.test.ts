@@ -1,5 +1,5 @@
 /**
- * **An activity's extra steps built on the Harmony 600, 650 and 700**, requirement R30: a pause or a command of one of
+ * **An activity's extra steps built on the Harmony 600, 650 and 700**: a pause or a command of one of
  * the activity's devices at its start, and the same at its end, `RecipeActivity.start` and `end`, built where Logitech's
  * compile of a Harmony 650 puts them, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's extra
  * steps", and made of the pieces a sequence is made of, `composeSequenceSends`.

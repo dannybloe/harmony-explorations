@@ -1,5 +1,5 @@
 /**
- * The check that carries phase 5 of `docs/adding-a-device.md`: insert filler into a real config,
+ * The check that carries a device's insertion: insert filler into a real config,
  * relocate, and every reader reports exactly what it reported before.
  *
  * Two halves, and both are needed. The **semantic** half reparses the result and compares what the
@@ -68,7 +68,7 @@ const DELTA = 54;
  *
  * **"Just below the trailer" is only insertable where there is no picture bank**, which the check
  * found rather than a reading and is worth keeping: the bank's extent is implied by its walk
- * landing exactly on the trailer, section 55, so filler between the last picture and the trailer
+ * landing exactly on the trailer, so filler between the last picture and the trailer
  * unmakes that closure and every picture claim relabels. On a bank carrying container the top
  * clean insertion point is the bank's own bottom, and appending a picture means extending the
  * bank, not leaving dead bytes above it.
@@ -192,7 +192,7 @@ test('a relocation refuses what the survey cannot vouch for', skipUnless('one_co
   assert.throws(() => relocate(c, relocationFloor(c), 0), RelocateError);
   assert.throws(() => relocate(c, relocationFloor(c), -8), RelocateError);
   // Between the marker and the key table, which the corpus check found rather than a reading: the
-  // firmware reads the key table at a fixed offset after the marker, section 52, so that gap is
+  // firmware reads the key table at a fixed offset after the marker, so that gap is
   // wrong for every caller and the floor sits past it.
   assert.throws(() => relocate(c, c.markerOffset + END_MARKER_LENGTH, DELTA), RelocateError);
   // The header and section table are the format's own arithmetic, and the trailer is restamped,
@@ -361,8 +361,8 @@ test('a rebase that leaves out any one kind of field is caught by the census on 
     }
   });
 /**
- * The container validator's checks on the Harmony 600, 650 and 700 as their firmware computes them,
- * section 354, written here from the firmware rather than from the codec's parser so the two can
+ * The container validator's checks on the Harmony 600, 650 and 700 as their firmware computes them.
+ * Written here from the firmware rather than from the codec's parser so the two can
  * disagree. The checksum is always computed, where the firmware computes it only while setting `0x80`'s
  * bit 0 is set, which it is not on the bench 650: `GSPM`
  * at offset 0, `LWJL` at `0x5B`, `PTYY` where the three bytes at offset 4 point, and the word XOR seeded
@@ -380,15 +380,15 @@ const validatorVerdict = (region: Uint8Array, base = 0x30000): string => {
   return sum === (region[end - 2]! | region[end - 1]! << 8) ? 'accepted' : 'checksum';
 };
 
-test('the 7.1 probe on the Harmony 650 passes the validator\'s three cookies and its checksum, computed as the firmware computes them, section 354',
+test('the 7.1 probe on the Harmony 650 passes the validator\'s three cookies and its checksum, computed as the firmware computes them',
   skipUnless('h650_7_1_probe', 'h650_7_1_base'), () => {
     const probe = new Uint8Array(load('h650_7_1_probe')!);
     assert.equal(validatorVerdict(probe), 'accepted');
-    // The figures section 354 quotes: PTYY at 0x031BC7, and a checksum of 0xB5DB stated and computed.
+    // The figures: PTYY at 0x031BC7, and a checksum of 0xB5DB stated and computed.
     assert.equal(probe[4]! | probe[5]! << 8 | probe[6]! << 16, 0x031bc7);
     assert.equal(probe[0x1bc5]! | probe[0x1bc6]! << 8, 0xb5db);
     // The control: the 6.2.13 file the remote ran before the probe, read off it, passes too, and one byte of the probe's end marker
-    // changed fails at the third cookie, which is the check section 353 had guessed failed.
+    // changed fails at the third cookie.
     assert.equal(validatorVerdict(load('h650_7_1_base')!), 'accepted');
     const end = (probe[4]! | probe[5]! << 8 | probe[6]! << 16) - 0x30000;
     probe[end + 3] = probe[end + 3]! ^ 0xff;

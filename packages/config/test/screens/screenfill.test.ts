@@ -1,10 +1,10 @@
 /**
- * Screen opcode 1, a filled rectangle, findings section 425: how the renderer draws it, a closure over Logitech's
+ * Screen opcode 1, a filled rectangle: how the renderer draws it, a closure over Logitech's
  * compiles that the operands are read in the right order, and the Harmony One's black background made one fill per
  * draw, `withPictureFilled` through `withOnePictures`.
  *
- * **The closure has two ends that share no field.** Logitech's pickers frame a button with four fills two pixels wide,
- * section 416. Read as `x, y, width, height`, the firmware's order, the four close into a ring whose inside is exactly a
+ * **The closure has two ends that share no field.** Logitech's pickers frame a button with four fills two pixels wide.
+ * Read as `x, y, width, height`, the firmware's order, the four close into a ring whose inside is exactly a
  * picture some program draws: its place from that draw's operands and its size from the picture's own header. Read in
  * another order they close round nothing, which is the control.
  */
@@ -27,7 +27,7 @@ import { ONE_CHOICES } from '../../src/families/harmony-one/choices.ts';
 import { readOnePictures, withOnePictures } from '../../src/families/harmony-one/pictures.ts';
 import '../../src/support/resources.node.ts';
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 const ONE = { width: 176, height: 220 };
 
@@ -45,7 +45,7 @@ test('a fill draws its colour, high byte first, over its rectangle clipped to th
   // The edge: y + height of exactly 256 is a stop row of 0, nothing drawn; 255 is the last that draws.
   assert.equal(fillRows(Uint8Array.of(0, 36, 176, 220, 0, 0), ONE).pixels.length, 0);
   // High byte first is the renderer's convention, the one it draws a picture's pixel in; that the firmware writes the
-  // colour's first byte first is section 425's reading of the row routine and not asserted by this test.
+  // colour's first byte first is a reading of the row routine and not asserted by this test.
 });
 
 type Rect = readonly [number, number, number, number];

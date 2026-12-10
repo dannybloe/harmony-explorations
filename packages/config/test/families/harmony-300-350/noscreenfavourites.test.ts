@@ -29,16 +29,14 @@
  * of the same digit word for word. That is the copy rule `sequence.ts` measured on the Harmony 650 holding on the
  * Harmony 350 too.
  *
- * **What it rests on besides.** Which key holds which channel, `FAVOURITE_SCANS`, is the order of the second compile
- * and of the three other Harmony 350 compiles with five favourites, which come from two remotes, so it is scored
- * against one compile whose order of entry is known. The `1F F300` hand over is in all five compiles of this
- * family with favourites as read while writing this, and asserted here on two, and the favourites were heard
- * sending their channels on the bench Harmony 350, `packages/bench/test/harmony-300-350/setup350.test.ts`.
- * **Sources checked first**: Logitech's client compiles nothing for this family; `reference/config-format/state.md`
- * "Base slot 16: the number sender", the 350's `features.md` and `keys.md`, the archive's sections 154, 156 and
- * 262, and the lab reading above, which agrees on every fact used here. **Which architectures**: the Harmony 350
- * against Logitech's compiles; the Harmony 300's four favourite keys, in printed order, are held against the 350's
- * build of the same setup in `noscreenfromnothing.test.ts`, and its one compile's order is read here.
+ * **What it rests on besides.** Which key holds which channel, `FAVOURITE_SCANS`, is the order of the second compile and of the three other
+ * Harmony 350 compiles with five favourites, which come from two remotes, so it is scored against one compile whose order of entry is known. The
+ * `1F F300` hand over is in all five compiles of this family with favourites as read while writing this, and asserted here on two, and the
+ * favourites were heard sending their channels on the bench Harmony 350, `packages/bench/test/harmony-300-350/setup350.test.ts`. **Sources
+ * checked first**: Logitech's client compiles nothing for this family; `reference/config-format/state.md` "Base slot 16: the number sender", the
+ * 350's `features.md` and `keys.md`, and the lab reading above, which agrees on every fact used here. **Which architectures**: the Harmony 350
+ * against Logitech's compiles; the Harmony 300's four favourite keys, in printed order, are held against the 350's build of the same setup in
+ * `noscreenfromnothing.test.ts`, and its one compile's order is read here.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

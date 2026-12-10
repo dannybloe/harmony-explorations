@@ -1,13 +1,13 @@
 /**
- * A setup description and a donor in, a whole container out, sections 362 and 364.
+ * A setup description and a donor in, a whole container out.
  *
  * **Four things are measured here.** The list census a renumbering of base slot 10 rests on, over 22
  * Logitech compiles of the Harmony 600, 650 and 700: dropping every list they reach by nothing changes
  * nothing a person sees and passes the builders' checks that read the compile, and the drop refuses a census short of any one
  * holder, every holder naming lists a drop moves. The assembly of the Harmony 650's test setup with Logitech's clean compile as the donor:
  * what it drops, what a person sees against the donor and against the 10.2.2 composition, and why the
- * two differ in length. And which bytes of each a generator reproduces, which is the premise table of
- * section 362: what is still the donor's. And, since section 364, the assembly composing the setup's
+ * two differ in length. And which bytes of each a generator reproduces, and what is still the donor's.
+ * And the assembly composing the setup's
  * devices and activities the donor lacks: on the starting compile, the test setup there without its Radio sequence,
  * whose steps send to a device the compile holds, and refused on the smallest one.
  */
@@ -53,8 +53,8 @@ import { compareViews, setupView } from '../../../src/families/harmony-600-650-7
 import '../../../src/support/resources.node.ts';
 
 /**
- * The 22 arch 14 compiles sections 356 to 360 measure, by the skin each states: 13 Harmony 650, 2 Harmony
- * 600, 7 Harmony 700. Section 360's 23 adds `harvest_650_two_devices`, which holds no activity to compare.
+ * The 22 arch 14 compiles the menus and the wiring are measured on, by the skin each states: 13 Harmony 650, 2 Harmony
+ * 600, 7 Harmony 700. The 23 adds `harvest_650_two_devices`, which holds no activity to compare.
  */
 const TWENTY_TWO = ARCH14_22_FAMILY.full;
 
@@ -70,8 +70,8 @@ const setupOf = (file: string): Recipe =>
  *
  * **Why.** An assembly of the Harmony 650's test setup takes several seconds, and seven of this file's calls
  * asked for three assemblies between them: our letters on the starting compile three times, the blended
- * look twice and the clean compile twice, so four were made again. Measured on 23 October 2026, when this file was the
- * slowest of the suite. The calls that assemble something only one test makes, and every refusal, still
+ * look twice and the clean compile twice, so four would be made again, which would make this file the slowest
+ * of the suite. The calls that assemble something only one test makes, and every refusal, still
  * call `assembleSetup` themselves.
  *
  * **Every test only reads its assembly, and that is checked rather than assumed**: the bytes and the
@@ -99,7 +99,7 @@ const front = (c: Container): number => buildWiring(describeWiring(takeApart(c))
 /**
  * Per holder on `h650_test_config_clean`: its places, those naming a list the drop of its 323 unreached
  * lists moves, and the lists no other holder names. A page list and its second copy hold the same lists,
- * section 69, but 426 of the 700 places name a different table entry from the copy's, and 274 the same
+ * but 426 of the 700 places name a different table entry from the copy's, and 274 the same
  * one; the copy's own are lists no firmware path reaches, and the census keeps them, since an emitter
  * reproduces the copies.
  */
@@ -159,8 +159,8 @@ test('dropping every list a Logitech compile reaches by nothing changes nothing 
       passing.set(tally, (passing.get(tally) ?? 0) + 1);
     }
   }
-  // All 22 read before the drop and after. `h650_issue36_config`'s firmware screens did not read until
-  // section 368 named its capital `I`, which their battery screen spells, and this said 21 until then.
+  // All 22 read before the drop and after, `h650_issue36_config`'s firmware screens with the capital `I`
+  // their battery screen spells named.
   assert.deepEqual(Object.fromEntries(passing), { 'firmware screens': 22, texts: 22 });
   assert.equal(sites, 232309);
   assert.equal(dropped, 6528);
@@ -191,7 +191,7 @@ test('every holder of the census names lists a drop moves, and the drop refuses 
     assert.throws(() => dropLists(c, gone, floor, census.filter((one) => one.holder !== holder)), AssemblyError,
       `without the ${holder} places the drop is not refused`);
   }
-  // The tenth holder, the number senders, section 154, has no place on the clean compile: put to the same
+  // The tenth holder, the number senders, has no place on the clean compile: put to the same
   // control on the favourites compile.
   const f = containerOf('h650_favourites_config');
   const fCensus = listCallSites(f);
@@ -254,7 +254,7 @@ function owners(c: Container): Map<string, number> {
   return out;
 }
 
-test('the test setup assembled on Logitech\'s clean compile drops section 360\'s 70 lists and differs from the donor only in the menu\'s order',
+test('the test setup assembled on Logitech\'s clean compile drops the wiring\'s 70 lists and differs from the donor only in the menu\'s order',
      skipUnless('h650_test_config_clean'), () => {
   const donor = containerOf('h650_test_config_clean');
   const out = assembleSetup(setupOf('h650-test.json'), { donor: donor.blob });
@@ -264,7 +264,7 @@ test('the test setup assembled on Logitech\'s clean compile drops section 360\'s
     ['wiring', 1000808], ['state tables', 1000808], ['mode 0', 1000808], ['lists dropped', 999922], ['placed', 999922],
   ]);
   assert.deepEqual(out.keptOn, []);
-  // Section 360's count: the restore of saved delays 57, scan 6's Help list 8, the Assistant's gate 4 and
+  // The count: the restore of saved delays 57, scan 6's Help list 8, the Assistant's gate 4 and
   // the help hold list 1. 676 bytes of lists and 70 table entries of three.
   assert.equal(out.dropped.length, 70);
   assert.equal(unreached(out.container).length, unreached(donor).length);
@@ -317,7 +317,7 @@ test('a second setup assembles and passes every check: the starting setup on its
   assert.equal(start.dropped.length, 70);
   assert.deepEqual(compareViews(setupView(start.container), setupView(containerOf('h650_start_config')), { menuOrder: false }), []);
   // The Denon kept on by the setup file's flag, on Logitech's compile without it: what a person sees is
-  // Logitech's compile with it, section 340.
+  // Logitech's compile with it.
   const options = assembleSetup(setupOf('h650-options.json'), { donor: require_('h650_start_config') });
   assert.deepEqual(options.keptOn, ['Denon']);
   assert.deepEqual(compareViews(setupView(options.container), setupView(containerOf('h650_options_config')), { menuOrder: false }), []);
@@ -353,10 +353,10 @@ test('a generator lays 148256 bytes of the test setup assembled on the clean com
   });
   const carried = (...keys: string[]): number => keys.reduce((n, key) => n + (a.carried.get(key) ?? 0), 0);
   assert.equal(carried('slot-7-glyph', 'slot-7-set'), 92170);
-  // The eleven designed pictures, todo 9.1.2; the six a rule draws are the generators' since section 363.
+  // The eleven designed pictures; the six a rule draws are the generators'.
   assert.equal(carried('picture-bank'), 360664);
   assert.equal(carried('slot-5-block', 'slot-5-header', 'slot-5-group'), 220607);
-  // Less the clock's hour list since section 375.
+  // Less the clock's hour list.
   assert.equal(carried('slot-10-list reached'), 74506);
   assert.equal(carried('slot-10-list reached by nothing'), 2393);
   assert.equal(carried('slot-11-program', 'slot-6-mode', 'slot-6-entry', 'slot-6-page-list', 'slot-6-page-list-copy',
@@ -378,7 +378,7 @@ test('the track settings are the ones the 10.2.2 file was built with, with the s
 });
 
 // ---------------------------------------------------------------------------------------------------
-// The composing route: the setup's devices and activities the donor lacks, from the composers, section 364
+// The composing route: the setup's devices and activities the donor lacks, from the composers
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -505,7 +505,7 @@ test('in our letters the test setup assembles on Logitech\'s starting compile wi
   // The tally knows our letters with no memory of the build: every glyph byte is ours, none carried, and
   // Logitech's letters count none, in the tests above.
   const a = attributeBytes(out.container);
-  // 93675 until section 375 counted the eighteen sets' three byte headers.
+  // The eighteen sets' three byte headers counted.
   assert.equal(a.generated.letters, 93729);
   assert.equal(a.carried.get('slot-7-glyph'), undefined);
 });
@@ -520,7 +520,7 @@ test('the four slot family\'s choices reach the assembly: state colours and blen
   // A label too wide for its corner refused rather than drawn a size down: Teletext, 60 pixels in ours.
   assert.throws(() => assembleSetup({ ...setup, choices: { letters: 'oxanium', labelTooWide: 'refuse' } }, given),
     /'Teletext' is 60 pixels wide and a corner holds 59/);
-  // The look the Harmony 650 was written with, 9.1.2.1 and 8.2.6, from the assembly alone.
+  // The look the Harmony 650 was written with, from the assembly alone.
   const out = assembled({ ...setup, choices: { letters: 'oxanium', backgrounds: 'state colours', blendLetters: true } }, 'h650_start_config', composing());
   assert.deepEqual(out.steps.slice(-2).map((one) => one.step), ['state colours', 'blended letters']);
   assert.ok(out.container.allChecksPass);
@@ -640,11 +640,10 @@ test('the smallest Harmony 650 compile the lab registers, two devices and no act
   const smallest = require_('harvest_650_two_devices');
   // Its two devices are the setup's LG television and Denon receiver under the names Logitech gives them.
   assert.deepEqual(devices(parse(smallest)).map((one) => one.name), ['LG_OLED65G26LA', 'Denon_AVR-X4800H']);
-  // The file does map the key under Devices through the activity counter, in three modes. What refused here
-  // until section 375 was the reader, which picked the activity menu as the mode whose rows select the most
-  // activities; it finds it by its record now. With no activity the key's record is held to its idle case
-  // since section 377, and the device composer goes on to the two row device list, menu 98, which on this
-  // compile draws no title: [bg, top bar, then three label texts], a page no composer has met.
+  // The file does map the key under Devices through the activity counter, in three modes. The reader finds the activity menu by its
+  // record, not as the mode whose rows select the most activities, which a file with no activity defeats. With no activity the key's
+  // record is held to its idle case, and the device composer goes on to the two row device list, menu 98, which on this compile draws no
+  // title: [bg, top bar, then three label texts], a page no composer has met.
   const c = parse(smallest);
   const counter = stateVariables(c).find((one) => one.label.startsWith(ACTIVITY_STATE_NAME));
   const mapped = (modeRecords(c) ?? []).flatMap((record, index) => record.entries.some((one) =>
@@ -671,7 +670,7 @@ test('the smallest Harmony 650 compile the lab registers, two devices and no act
     Switch: 'menu 98\'s page 1 draws no title',
     'Sony HT': 'menu 98\'s page 1 draws no title',
   });
-  // In our letters no refusal names a font, 8.2.3: every set spells every printable character, and what is
+  // In our letters no refusal names a font: every set spells every printable character, and what is
   // left is the same two row list, whose page is not the one built, and for KPN, whose pages hold one command,
   // the one item background this compile does not hold.
   const ours = (name: string): string => {
@@ -698,8 +697,8 @@ test('the smallest Harmony 650 compile the lab registers, two devices and no act
   });
   assert.throws(() => assembleSetup(tv('HDMI 1'), { donor: smallest, ...composing() }),
     /composing TV: LG TV has no input variable here to put on HDMI 1/);
-  // Without, the records keyed by the activity are told apart by what their idle case does since section
-  // 379, and the composer goes on to the start up screen, of which a compile with no activity holds none.
+  // Without, the records keyed by the activity are told apart by what their idle case does, and the
+  // composer goes on to the start up screen, of which a compile with no activity holds none.
   assert.throws(() => assembleSetup(tv(), { donor: smallest, ...composing() }),
     /composing TV: the start up screens select 0 fonts, so none is the start up font/);
 });
@@ -721,7 +720,7 @@ test('a device the donor lacks is composed from the catalogue with an activity o
   // its definition states and the recipe does not.
   const ninth = { ...setup, devices: [...setup.devices, { name: 'Pana 2', device: 'Panasonic/TX-P42GT30E' }] };
   assert.throws(() => assembleSetup(ninth, { donor: require_('h650_start_config'), ...composing() }), /this model holds 8/);
-  // A name the corner cannot hold is cut short on the device's row rather than refused, decision 54: Plasma 2, 61
+  // A name the corner cannot hold is cut short on the device's row rather than refused: Plasma 2, 61
   // pixels, is drawn as the longest start of it a corner of 59 holds with `..` after it, and the name tree keeps it
   // whole. In our letters, which draw every character; Logitech's label font on this compile holds only the glyphs its
   // own texts drew and no full stop, so there the cut cannot be drawn and the composer says why.

@@ -1,7 +1,7 @@
 /**
- * The Harmony One's look in our own pictures, findings section 399: what
+ * The Harmony One's look in our own pictures: what
  * Logitech's nineteen Harmony One compiles draw on their pads, and the family's steps that draw ours instead,
- * the device look, each screen entry's look, decision 53, and the labels centred by their letters.
+ * the device look, each screen entry's look, and the labels centred by their letters.
  *
  * The measurements come first, each over the whole population and asserted as a census rather than a bound,
  * then the steps, each run on one of Logitech's compiles and checked against what it was asked to do.
@@ -42,7 +42,7 @@ const ONE_COMPILES = ONE_FAMILY.full;
 const containerOf = (name: string): Container => parse(load(name) as Uint8Array);
 
 const u24 = (bytes: Uint8Array, at: number): number => (bytes[at] as number) | ((bytes[at + 1] as number) << 8) | ((bytes[at + 2] as number) << 16);
-/** The codes a device page's pads and then its two keys take, section 417: the pads 48 up, then 43 and 44 once they run out. */
+/** The codes a device page's pads and then its two keys take: the pads 48 up, then 43 and 44 once they run out. */
 const HIT_ORDER = [48, 49, 50, 51, 52, 53, 43, 44];
 
 /** A page's instructions, its own and its chrome's, following every transfer. */
@@ -95,7 +95,7 @@ function pixelOf(c: Container, picture: number, x: number, y: number): number | 
 
 const to565 = (colour: string): number => rgbTo565(...([1, 3, 5].map((k) => parseInt(colour.slice(k, k + 2), 16)) as [number, number, number]));
 
-test('section 399: an activity\'s working screen draws its title in the activity menu header\'s font on every page of the fifteen One compiles with activities, and never in a device page\'s',
+test('an activity\'s working screen draws its title in the activity menu header\'s font on every page of the fifteen One compiles with activities, and never in a device page\'s',
      skipUnless(...ONE_COMPILES), () => {
   const pages: Record<string, number> = {};
   for (const name of ONE_COMPILES) {
@@ -132,7 +132,7 @@ test('section 399: an activity\'s working screen draws its title in the activity
   });
 });
 
-test('section 399: Logitech\'s device pad averages #ae6a37 on all eighteen One compiles with a device page, and the plain activity pad #2b98ba on fifteen',
+test('Logitech\'s device pad averages #ae6a37 on all eighteen One compiles with a device page, and the plain activity pad #2b98ba on fifteen',
      skipUnless(...ONE_COMPILES), () => {
   const device = new Map<string, number>();
   let plainActivity = 0;
@@ -154,7 +154,7 @@ test('section 399: Logitech\'s device pad averages #ae6a37 on all eighteen One c
   assert.equal(plainActivity, 15);
 });
 
-test('section 399: only two One compiles draw a picture of its own under a colour button\'s word, one each for Red, Green, Yellow and Blue',
+test('only two One compiles draw a picture of its own under a colour button\'s word, one each for Red, Green, Yellow and Blue',
      skipUnless(...ONE_COMPILES), () => {
   const found: Record<string, string[]> = {};
   for (const name of ONE_COMPILES) {
@@ -182,7 +182,7 @@ test('section 399: only two One compiles draw a picture of its own under a colou
   });
 });
 
-test('section 399: on a One device page a pad\'s label lines sit at 20, at 15 and 26, or at 9, 20 and 31 pixels into the pad',
+test('on a One device page a pad\'s label lines sit at 20, at 15 and 26, or at 9, 20 and 31 pixels into the pad',
      skipUnless(...ONE_COMPILES), () => {
   const heights = new Map<string, number>();
   for (const name of ONE_COMPILES) {
@@ -201,7 +201,7 @@ test('section 399: on a One device page a pad\'s label lines sit at 20, at 15 an
   assert.deepEqual(Object.fromEntries(heights), { 20: 2504, '15,26': 683, '9,20,31': 45 });
 });
 
-test('section 399: centring moves each pad label of Logitech\'s compile of two devices up by one or two pixels, moves nothing on a second pass, and puts back a label moved down',
+test('centring moves each pad label of Logitech\'s compile of two devices up by one or two pixels, moves nothing on a second pass, and puts back a label moved down',
      skipUnless('harvest_one_two_devices'), () => {
   const c = containerOf('harvest_one_two_devices');
   const shifts = padLabelShifts(c);
@@ -221,7 +221,7 @@ test('section 399: centring moves each pad label of Logitech\'s compile of two d
   assert.equal(padLabelShifts(parse(pushed)).get(at!), -3);
 });
 
-test('section 399: the device look points every device page pad at a box in the family\'s device colour, and leaves the rest of the screen',
+test('the device look points every device page pad at a box in the family\'s device colour, and leaves the rest of the screen',
      skipUnless('harvest_one_two_devices'), () => {
   const c = containerOf('harvest_one_two_devices');
   const looked = withOneDeviceLook(c, ONE_CHOICES, () => undefined);
@@ -245,7 +245,7 @@ test('section 399: the device look points every device page pad at a box in the 
   assert.notEqual(pixelOf(c, pad!.picture, 40, 25), fill);
 });
 
-test('decision 53: by default a pad named Red, Green, Yellow or Blue on a device page or a working screen keeps its word and gains a circle in the family\'s colour where the word fits in one, and every other draw stays; on Logitech\'s pages, which select a font once a page, no word changes ink',
+test('by default a pad named Red, Green, Yellow or Blue on a device page or a working screen keeps its word and gains a circle in the family\'s colour where the word fits in one, and every other draw stays; on Logitech\'s pages, which select a font once a page, no word changes ink',
      skipUnless('one_config'), () => {
   // Lettered in ours first, as the composed path letters its donor, so every font has a face.
   const lettered = letterOneDonor(containerOf('one_config'), ONE_CHOICES);
@@ -321,7 +321,7 @@ test('decision 53: by default a pad named Red, Green, Yellow or Blue on a device
 
 });
 
-test('section 400: the step that lights a screen\'s page keys leaves the 28 multi page screens of the everyday One\'s configuration as they are, and puts back a call cut from one',
+test('the step that lights a screen\'s page keys leaves the 28 multi page screens of the everyday One\'s configuration as they are, and puts back a call cut from one',
      skipUnless('one_config'), () => {
   const c = containerOf('one_config');
   const lists = c.actionLists()!;
@@ -355,7 +355,7 @@ test('section 400: the step that lights a screen\'s page keys leaves the 28 mult
   assert.deepEqual(changed, [enter]);
 });
 
-test('section 401: every device page of the One compiles closes on the two arm switch, and every one whose hit page offers both keys below the screen binds both',
+test('every device page of the One compiles closes on the two arm switch, and every one whose hit page offers both keys below the screen binds both',
      skipUnless(...ONE_COMPILES), () => {
   const tally = { containers: 0, pages: 0, switched: 0, offering: 0, bindsBoth: 0, bindsOne: 0, boundNotOffered: 0 };
   for (const name of ONE_COMPILES) {
@@ -388,14 +388,13 @@ test('section 401: every device page of the One compiles closes on the two arm s
     { containers: 18, pages: 571, switched: 571, offering: 508, bindsBoth: 508, bindsOne: 0, boundNotOffered: 14 });
 });
 
-test('section 401, rebuilt by section 420: a composed device page binds the keys below the screen at the codes after its pads as the configuration\'s own device pages do, and closes on their switch, and a configuration whose device pages bind no keys is refused',
+test('rebuilt with the device pages: a composed device page binds the keys below the screen at the codes after its pads as the configuration\'s own device pages do, and closes on their switch, and a configuration whose device pages bind no keys is refused',
      skipUnless('harvest_one_two_devices'), () => {
-  // **This test asserted a copy until section 420**: the composer took the first device page of Logitech's that
-  // binds both keys and copied its two bindings and its switch's arms, and with none to copy it closed plainly.
-  // The device pages are built by the template now, `devicepages.ts`, so a composed page binds the keys at the two
-  // codes after its pads (43 and 44 on a page of six, 49 and 50 on a page of one) and the right key runs a list of
-  // its own, as each of Logitech's pages does; what has to agree with the configuration's own pages is the left
-  // key's value map, the right key's instructions, and what the switch's arms draw.
+  // **Built, not copied** off the first device page of Logitech's that binds both keys, which would leave nothing to copy on a
+  // configuration without one. The device pages are built by the template, `devicepages.ts`, so a composed page binds the keys
+  // at the two codes after its pads (43 and 44 on a page of six, 49 and 50 on a page of one) and the right key runs a list of
+  // its own, as each of Logitech's pages does; what has to agree with the configuration's own pages is the left key's value
+  // map, the right key's instructions, and what the switch's arms draw.
   const TELEVISION = [
     { stated: 'G:Toshiba 32 Bit:(0x20DF10EF)(Repeat)():3', held: false },
     { stated: 'G:Toshiba 32 Bit:(0x20DF40BF)(Repeat)():3', held: true },
@@ -411,7 +410,7 @@ test('section 401, rebuilt by section 420: a composed device page binds the keys
   const records = modeRecords(after)!;
   const lists = after.actionLists()!;
   // A page's pads are the codes 48 up whose list opens with the click and calls a command; the keys take the next two
-  // codes of section 417's order, 48 to 53 and then 43 and 44, so 43 and 44 on a page of six.
+  // codes of the order, 48 to 53 and then 43 and 44, so 43 and 44 on a page of six.
   const padsOf = (list: number) => (taggedList(after, list)?.entries ?? []).filter((one) => (one.tag & 0x3f) >= 48
     && one.opcode === 0x7f && lists[one.operand]?.[1]?.opcode === 0x7f).length;
   const keysOf = (list: number) => {
@@ -468,7 +467,7 @@ function lightPair(list: readonly { opcode: number; operand: number }[] | undefi
   return channels.join('+');
 }
 
-test('section 400: of the 840 One screens whose leaving switches a page key pair off, the entry switches it on exactly where both page keys do something',
+test('of the 840 One screens whose leaving switches a page key pair off, the entry switches it on exactly where both page keys do something',
      skipUnless(...ONE_COMPILES), () => {
   const rows = new Map<string, number>();
   const pairs = new Map<string, number>();
@@ -507,7 +506,7 @@ test('section 400: of the 840 One screens whose leaving switches a page key pair
   assert.deepEqual({ deviceModes, deviceModesOnTheSecond }, { deviceModes: 90, deviceModesOnTheSecond: 90 });
 });
 
-test('section 400: the screen light is the lower of the One pair of timers queueing lists of the same content, 10 seconds against 20, timer 2 on thirteen compiles and 3 on six',
+test('the screen light is the lower of the One pair of timers queueing lists of the same content, 10 seconds against 20, timer 2 on thirteen compiles and 3 on six',
      skipUnless(...ONE_COMPILES), () => {
   const at = new Map<number, number>();
   for (const name of ONE_COMPILES) {
@@ -528,7 +527,7 @@ test('section 400: the screen light is the lower of the One pair of timers queue
   assert.deepEqual(Object.fromEntries([...at].sort()), { 2: 13, 3: 6 });
 });
 
-test('section 400: the screen light choice rewrites that one timer and nothing else, and refuses what a timer cannot hold',
+test('the screen light choice rewrites that one timer and nothing else, and refuses what a timer cannot hold',
      skipUnless('one_config'), () => {
   const c = containerOf('one_config');
   const index = oneScreenLightTimer(c)!;

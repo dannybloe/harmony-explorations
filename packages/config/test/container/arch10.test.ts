@@ -1,8 +1,8 @@
 /**
- * Sections 176, 177 and 178: what the Harmony 895 settled, and the key lookup stack.
+ * What the Harmony 895 settled, and the key lookup stack.
  *
- * Three claims that arrived together on 26 August 2026, two of them from outside this project and
- * tested here rather than adopted. They share a file because they share a sample.
+ * Three claims, two of them from outside this project and tested here rather than adopted. They
+ * share a file because they share a sample.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ import { claims, coverage } from '../../src/container/coverage.ts';
 import { lightBandExtras, parameterGroups } from '../../src/container/tables.ts';
 import '../../src/support/resources.node.ts';
 
-/** Every user config, with the device count `make devices` reports for it. Section 178. */
+/** Every user config, with the device count `make devices` reports for it. */
 const DEVICE_COUNTS: readonly [string, number][] = [
   ['one_config', 5], ['one_config_unprogrammed', 1], ['h600_config', 4],
   ['h700_config', 6], ['h700_config_2', 6], ['h525_config', 4], ['h525_config_2', 1],
@@ -37,8 +37,8 @@ const DEVICE_COUNTS: readonly [string, number][] = [
 
 /**
  * The nine scan codes discussion 6 of harmony-decompiler reports as unpopulated on the Harmony 885,
- * from kkong42 buzzing out two circuit boards by hand. Written out because the whole point of
- * section 177 is comparing our bytes against somebody else's multimeter.
+ * from a contributor buzzing out two circuit boards by hand. Written out because the whole point
+ * is comparing our bytes against somebody else's multimeter.
  */
 const SURVEY_ABSENT = [4, 9, 28, 30, 39, 42, 47, 49, 64];
 const SURVEY_POPULATED = Array.from({ length: 64 }, (_, i) => i + 1)
@@ -48,13 +48,13 @@ const SURVEY_POPULATED = Array.from({ length: 64 }, (_, i) => i + 1)
  * The distinct press scan codes in the **key table**, the firmware's own event table after the
  * marker.
  *
- * **This is the population the comparison needs and the first version of section 177 used the wrong
- * one.** `keyCodes` walks the mode pages, so it answers "what does this configuration bind": 49 on
+ * **This is the population the comparison needs, and the mode pages are the wrong one.** `keyCodes`
+ * walks the mode pages, so it answers "what does this configuration bind": 49 on
  * the 885, 44 on the 880, and zero on the 895 because mode pages need the slot mapping. The key
  * table answers "what scan codes can this remote produce", which is what a survey of a circuit board
- * is a claim about. The wrong population's numbers were *consistent* with the survey, containing none
- * of its absent codes, so nothing failed and an entire union-and-gap-filling argument got built on
- * top of it. Third instance of this trap here, after `keyCodes` versus `pageScans` twice.
+ * is a claim about. The wrong population's numbers are *consistent* with the survey, containing none
+ * of its absent codes, so nothing fails and an argument built on them goes unchecked. The same trap
+ * as `keyCodes` against `pageScans`.
  */
 function boundScans(name: string): number[] {
   const c = parse(require_(name));
@@ -64,7 +64,7 @@ function boundScans(name: string): number[] {
 
 test('base slot 5 counts the devices, on every architecture with a slot mapping',
   skipUnless(...DEVICE_COUNTS.map(([n]) => n)), () => {
-    // **The calibration that has to come first**, section 178: this is the discriminator the arch 10
+    // **The calibration that has to come first**: this is the discriminator the arch 10
     // refutation below rests on, so it is established on configs whose answer is already known
     // before it is pointed at one whose answer is not. Nine names would be enough; all fifteen are
     // here because the claim is about every config with a mapping, not about a sample of them.
@@ -81,7 +81,7 @@ test('base slot 5 counts the devices, on every architecture with a slot mapping'
 
 test('the key table matches the board survey on three models, including its difference',
   skipUnless('arch8_config_885', 'arch8_config_880', 'h895_config'), () => {
-    // Section 177. Two routes with nothing in common: a hand probed circuit board and a key table
+    // Two routes with nothing in common: a hand probed circuit board and a key table
     // read out of a config. Asserted as sets rather than counts, because "55 codes" would pass on
     // any 55 codes at all, and the 880 row is the one that carries the weight: it reproduces the
     // survey's per model **difference**, which no total could.
@@ -98,7 +98,7 @@ test('the key table matches the board survey on three models, including its diff
 
 test('the mode page bindings are a different and smaller population',
   skipUnless('arch8_config_885', 'arch8_config_880', 'h895_config'), () => {
-    // The control for the test above, and the reason section 177 records a near miss. If these two
+    // The control for the test above. If these two
     // readers returned the same thing the distinction would be pedantry; they do not, and the
     // smaller one silently answers a different question. The 895's zero is what forced the issue.
     const bound = (name: string): number => {
@@ -111,14 +111,14 @@ test('the mode page bindings are a different and smaller population',
   });
 
 test('no arch 10 slot mapping can be a relabelling of the twenty', skipUnless('h895_config'), () => {
-  // Section 178, and the strong form: the refutation does not depend on scoring readers, only on
+  // And the strong form: the refutation does not depend on scoring readers, only on
   // three section lengths and one count. Base slot `b` maps to a raw slot in `[b, b + 3]` under any
   // placement of three insertions, so base 5 lands on raw 5 to 8.
   const c = parse(require_('h895_config'));
   assert.equal(c.sections.length, 23, 'arch 10 carries 23 pointer slots');
 
   // The gap to the next section, which is the only length available without a slot mapping and is
-  // an **upper bound** on the section, section 36. An upper bound is the right direction here: if
+  // an **upper bound** on the section. An upper bound is the right direction here: if
   // even the gap is under 19 bytes the section certainly cannot hold a six entry array.
   const addressOf = (slot: number): number => {
     const s = c.sections[slot] as { address?: number } | undefined;
@@ -158,12 +158,10 @@ test('no arch 10 slot mapping can be a relabelling of the twenty', skipUnless('h
 });
 
 test('the five base slots arch 10 does not have refuse, and the fifteen it has answer', () => {
-  // **What the rail became when the mapping was switched on**, section 184. This test used to assert
-  // that `archSlot(10, 5)` throws, on the reasoning of section 178: a guessed mapping turns twenty
-  // refusals into twenty plausible wrong answers. The mapping is no longer guessed, so the refusal
-  // moved rather than went. It is now per base slot, and the five that refuse are the five arch 10
-  // does not have, which is the case `INSERTED_SLOTS` could not express and the reason for the
-  // per architecture table. No lab needed, so a fresh clone is protected by it too.
+  // **The rail is per base slot.** A guessed mapping would turn twenty refusals into twenty
+  // plausible wrong answers; this mapping is placed by content, so the five that refuse are the five
+  // arch 10 does not have, which is the case `INSERTED_SLOTS` could not express and the reason for
+  // the per architecture table. No lab needed, so a fresh clone is protected by it too.
   for (const base of ARCH10_ABSENT) {
     assert.throws(() => archSlot(10, base), /has no base slot/, `base slot ${base} is absent`);
   }
@@ -180,7 +178,7 @@ test('the five base slots arch 10 does not have refuse, and the fifteen it has a
 
 test('the key lookup stack instructions are fixed scaffolding, not content',
   skipUnless(...DEVICE_COUNTS.map(([n]) => n)), () => {
-    // Section 176. The corpus half of a reading whose firmware half is trelowney's: a count cannot
+    // The corpus half of a reading whose firmware half is a contributor's: a count cannot
     // tell a push from an unordered insert, but it can show these two are generator boilerplate,
     // because they do not move when the config's contents do.
     const PUSH = 0xfe;
@@ -232,7 +230,7 @@ test('the select operation does vary with a config, which is what makes the abov
 
 test('arch 9 and arch 14 build a lookup stack and never unwind it',
   skipUnless('h525_config', 'h525_config_2', 'h600_config', 'h700_config', 'h700_config_2'), () => {
-    // A prediction rather than an observation, section 176, and written as a test so that the first
+    // A prediction rather than an observation, and written as a test so that the first
     // arch 9 or arch 14 config emitting a single remove refutes it instead of passing quietly.
     for (const name of ['h525_config', 'h525_config_2', 'h600_config', 'h700_config',
       'h700_config_2']) {
@@ -247,19 +245,13 @@ test('arch 9 and arch 14 build a lookup stack and never unwind it',
 
 test('the 895 is the third arch 10 container, and two of its framing checks pass once it is aligned',
   skipUnless('h895_config', 'h890_config', 'h890_config_2'), () => {
-    // Section 178's last paragraph: what survives a missing slot mapping is what the header or the
-    // marker locates, not what a pointer slot locates. Asserted so that a future reader claiming to
-    // read arch 10 content has to move this test.
+    // What survives a missing slot mapping is what the header or the marker locates, not what a
+    // pointer slot locates. Asserted so that a future reader claiming to read arch 10 content has to
+    // move this test.
     //
-    // **This title has been wrong twice and each time the body was right.** It said "framing is all
-    // that reads" and section 179 falsified it within the day by finding the picture bank from the
-    // trailer alone; it then said "no pointer slot reader answers", which section 184 falsified by
-    // switching the mapping on. That is the failure mode the house rule about titles names: a test
-    // can pass while its name overclaims, so the name is what gets corrected.
-    //
-    // What the body checks now is which framing checks an aligned arch 10 container passes. Two that
-    // every arch 10 read used to fail now pass, and they are worth naming: the architecture record
-    // and the build timestamp, which are exactly the two structures sections 182 and 183 placed.
+    // What the body checks is which framing checks an aligned arch 10 container passes. Two of them
+    // pass only once the container is aligned, and they are worth naming: the architecture record and
+    // the build timestamp, the two structures the mapping placed first.
     const c = parse(require_('h895_config'));
     assert.equal(c.flashBase, 0x030000);
     assert.equal(c.formatRaw, 0x1700);
@@ -268,15 +260,13 @@ test('the 895 is the third arch 10 container, and two of its framing checks pass
       .filter(([, pass]) => pass === false).map(([name]) => name).sort();
     assert.deepEqual(failing, ['slot0_is_a_feed_frame'],
       'the same one as both Harmony 890 containers, and no others');
-    // **One fewer than this asserted before section 194.** The count check used to fail here, and it
-    // was an allow-list stopping at 22 rather than a property of the file: the header states 23 and
-    // the marker implies 23, so an arch 10 container has always been self consistent about its own
-    // length. What stays failing is the name tree frame, because arch 10 has no base slot 0 at all,
-    // which no alignment changes. The layout question the old check was standing in for is answered
+    // The count check passes: the header states 23 and the marker implies 23, so an arch 10
+    // container is self consistent about its own length. What fails is the name tree frame, because
+    // arch 10 has no base slot 0 at all, which no alignment changes. The layout question is answered
     // by SLOT_MAPS and by archSlot throwing for an absent base slot.
     assert.equal(c.statedPointerCount, 23);
     assert.equal(c.checks['format_states_the_pointer_count'], true);
-    // The two that used to be here, asserted as passing rather than dropped, since their moving is
+    // The two that pass only on an aligned container, asserted as passing, since their passing is
     // the whole payoff of the mapping.
     for (const check of ['slot1_states_the_architecture', 'slot3_is_a_timestamp']) {
       assert.equal(c.checks[check], true, `${check} passes now that arch 10 is aligned`);
@@ -288,9 +278,9 @@ test('the 895 is the third arch 10 container, and two of its framing checks pass
       .map(([name]) => name).sort(), failing, 'h890_config fails the same two');
 
     // **And the damaged read fails two more, which is the control rather than an inconsistency.**
-    // They are exactly section 122's two independent detectors of arch 10 read corruption, so the
+    // They are exactly the two independent detectors of arch 10 read corruption, so the
     // 895's consensus of five reads is not merely self consistent: it clears the checks that catch
-    // the failure this architecture is known for. A first draft asserted "both" 890s matched.
+    // the failure this architecture is known for.
     const damaged = parse(require_('h890_config_2'));
     const theirs = Object.entries(damaged.checks).filter(([, p]) => p === false)
       .map(([name]) => name).sort();
@@ -299,11 +289,10 @@ test('the 895 is the third arch 10 container, and two of its framing checks pass
   });
 
 /**
- * Section 179: the picture bank reads on arch 10, and it says what the display is.
+ * The picture bank reads on arch 10, and it says what the display is.
  *
- * Section 178 ended by predicting that the structures surviving a missing slot mapping are the ones
- * located from the header or the trailer rather than through a pointer slot, and that looking for
- * more of those is cheaper than solving the mapping. This is the second, after the key table.
+ * The structures that survive a missing slot mapping are the ones located from the header or the
+ * trailer rather than through a pointer slot. This is the second, after the key table.
  */
 
 /** The seven distinct arch 10 payloads, with the pictures the closure locator finds in each. */
@@ -317,14 +306,14 @@ const ARCH10_BANKS: readonly [string, number][] = [
   ['h890_config_2_redump_3', 4],
 ];
 
-/** The arch 10 reads whose trailer checksum recomputes, which is section 122's damage detector. */
+/** The arch 10 reads whose trailer checksum recomputes, which is the damage detector. */
 const ARCH10_CLEAN = ['h890_config', 'h895_config'];
 
 test('the two arch 10 reads that verify carry a 128 by 160 display, like a Harmony 885',
   skipUnless('h890_config', 'h895_config'), () => {
     // The Harmony 890 and 895 display size, which nothing here had. Derived from the container with
     // no pointer slot read: the largest picture in the bank is the display, calibrated on all four
-    // architectures that state one in `screen.test.ts`. Section 179.
+    // architectures that state one in `screen.test.ts`.
     for (const name of ARCH10_CLEAN) {
       const c = parse(require_(name));
       // **The route is still the closure and not the slot**, which is the point of the test and is
@@ -369,7 +358,7 @@ test('arch 10 uses exactly the ten picture sizes an arch 8 config uses, and no o
 test('the bank is a graded detector of a damaged arch 10 read, where the checksum is a yes or no',
   skipUnless(...ARCH10_BANKS.map(([n]) => n)), () => {
     // A fourth statement about which arch 10 reads are clean, and the useful thing about it is that it
-    // is not binary. Section 122's two detectors say damaged or not; this says how much of the file
+    // is not binary. The two detectors say damaged or not; this says how much of the file
     // survived, which is what tells a redump apart from a hopeless one.
     const shares: { name: string; clean: boolean; share: number }[] = [];
     for (const [name, pictures] of ARCH10_BANKS) {
@@ -400,7 +389,7 @@ test('the bank is a graded detector of a damaged arch 10 read, where the checksu
 
 test('the Harmony 890 rescan is byte identical, so it is one read and not two',
   skipUnless('h890_config', 'h890_config_rescan'), () => {
-    // Stated as a test because it is the trap section 32 records: two numbers agreeing means nothing
+    // Stated as a test because it is a known trap: two numbers agreeing means nothing
     // when they come from the same bytes. The bank locator returns the same answer for these two, and
     // that is not a second read confirming the first. Registered separately, so nothing but a check
     // like this one stops the pair being quoted as two samples.
@@ -414,7 +403,7 @@ const ARCH8_SET_HEIGHTS = [14, 14, 15, 14, 13, 13, 8, 11];
 
 test('a Harmony 890 and 895 carry eight font sets, the same eight a Harmony 880 carries',
   skipUnless('h890_config', 'h895_config', 'arch8_config_880'), () => {
-    // Section 180. Found with no pointer slot: a candidate set is accepted only if every one of its
+    // Found with no pointer slot: a candidate set is accepted only if every one of its
     // pointers decodes into a glyph whose rows tile exactly to its own width, which arbitrary bytes
     // do not do seventy times in a row.
     const h880 = fontSets(parse(require_('arch8_config_880')));
@@ -425,11 +414,10 @@ test('a Harmony 890 and 895 carry eight font sets, the same eight a Harmony 880 
       const c = parse(require_(name));
       const sets = fontSetsByClosure(c, 8);
       assert.equal(sets.length, 8, `${name} font sets`);
-      // **Base slot 7 answers now and this line used to assert it does not**, section 184. The two
-      // routes agree address for address, which is what made switching the mapping on safe here: the
-      // slot's own table and a scan of the payload that never reads a slot name the same eight sets.
-      // Reading the slot took one correction of its own, since arch 10 keeps the glyph bodies inside
-      // base slot 7's section and `pointerArray` demands an array account for its whole section.
+      // **Base slot 7 answers.** The two routes agree address for address, which is what makes the
+      // mapping safe here: the slot's own table and a scan of the payload that never reads a slot name
+      // the same eight sets. Arch 10 keeps the glyph bodies inside base slot 7's section, where
+      // `pointerArray` demands an array account for its whole section.
       const bySlot = fontSets(c);
       assert.ok(bySlot !== undefined, `${name}: base slot 7 reads`);
       assert.deepEqual(bySlot.map((s) => s.address).sort((x, y) => x - y),
@@ -460,7 +448,7 @@ test('arch 10 stores a glyph as two bytes a pixel, and the packed form finds not
 test('a Harmony 890 uses the Harmony 885 typeface, so its letters read',
   skipUnless('h890_config', 'h895_config', 'arch8_config_885', 'arch8_config_880'), () => {
     // The strongest confirmation available, and it needs no slot: a glyph's pixels hash to a shape,
-    // and the hand read alphabets map a shape to a character. Section 180.
+    // and the hand read alphabets map a shape to a character.
     const shapesOf = (name: string): Set<string> => {
       const c = parse(require_(name));
       const readAs = c.architecture ?? 8;
@@ -509,9 +497,9 @@ test('a Harmony 890 uses the Harmony 885 typeface, so its letters read',
     const arch8Worst = Math.min(rate('arch8_config_885'), rate('arch8_config_880'));
     const arch8Best = Math.max(rate('arch8_config_885'), rate('arch8_config_880'));
     // **Inside the spread, not above it**, which is what the numbers actually support: the four rates
-    // run 84% to 93% and both arch 10 containers land between the two arch 8 ones. A first version
-    // asserted arch 10 beat arch 8's *best* and failed, because 89.9% does not beat 90.8%. The claim
-    // that matters is only that arch 10 is not read at a discount, and this is that claim.
+    // run 84% to 93% and both arch 10 containers land between the two arch 8 ones; 89.9% does not
+    // beat 90.8%. The claim that matters is only that arch 10 is not read at a discount, and this is
+    // that claim.
     assert.ok(arch10Worst > arch8Worst,
       `arch 10 is not the worst of the four: ${arch10Worst} vs ${arch8Worst}`);
     assert.ok(arch10Worst < arch8Best, 'and it is inside the arch 8 spread rather than above it');
@@ -528,15 +516,12 @@ test('a Harmony 890 uses the Harmony 885 typeface, so its letters read',
 
 test('the alphabet became the words, and they name the same equipment as the Harmony 880 next to it',
   skipUnless('h890_config', 'arch8_config_880'), () => {
-    // **Section 180 said this could not be done and section 184 did it**, so this test is the same
-    // subject with the opposite verdict. It used to assert `characterMap` returns undefined, on the
-    // sound reasoning that a string is a run of glyph codes whose address comes out of a screen
-    // program and programs are base slot 11: no mapping, no programs, no strings. The mapping is the
-    // thing that changed, and nothing about the reasoning was wrong.
+    // A string is a run of glyph codes whose address comes out of a screen program, and programs are
+    // base slot 11: no mapping, no programs, no strings. With the mapping, the strings read.
     //
     // What holds the reading up is not the count, it is **whose words they are**. This Harmony 890
-    // and `arch8_config_880` are the same household, section 181 having shown they share their
-    // infrared database almost byte for byte, and the labels drawn on the two screens agree: the same
+    // and `arch8_config_880` are the same household, sharing their infrared database almost byte
+    // for byte, and the labels drawn on the two screens agree: the same
     // four activity names and the same four appliances, decoded through a per config glyph numbering
     // that has no reason to line up between two different containers.
     const c = parse(require_('h890_config'));
@@ -547,7 +532,7 @@ test('the alphabet became the words, and they name the same equipment as the Har
 
     const map = characterMap(c);
     assert.ok(map !== undefined, 'the character map reads now');
-    assert.equal(map.alphabet, 'arch8', 'through the Harmony 885 typeface, section 180');
+    assert.equal(map.alphabet, 'arch8', 'through the Harmony 885 typeface');
     assert.deepEqual(map.drawn, { resolved: 70, total: 70 }, 'every drawn glyph resolves');
 
     const wordsOf = (name: string): Set<string> => {
@@ -562,7 +547,7 @@ test('the alphabet became the words, and they name the same equipment as the Har
     const ninety = wordsOf('h890_config');
     const eighty = wordsOf('arch8_config_880');
     // The four activities, which the drawn screen names on both even though arch 10 cannot walk the
-    // activity chain at all: that needs base slot 13, which section 184 found arch 10 does not have.
+    // activity chain at all: that needs base slot 13, which arch 10 does not have.
     for (const activity of ['Google TV', 'YouView', 'Dune', 'TV']) {
       assert.ok(ninety.has(activity), `the Harmony 890 draws ${activity}`);
       assert.ok(eighty.has(activity), `and so does the Harmony 880 beside it`);
@@ -575,14 +560,11 @@ test('the alphabet became the words, and they name the same equipment as the Har
     // share these eight words" would be satisfied by two copies of one config. Exact counts rather
     // than a floor, per the house rule.
     //
-    // **These four numbers were 216, 298, 17, 99 and 199 for a day, and the asymmetry they showed was
-    // our reader**, section 185. Section 184 recorded it as an unexplained difference between two
-    // remotes in one household, the Harmony 880 drawing 99 strings the 890 did not and nearly all of
-    // them device mode button labels. They were the Harmony 890's too: 49 of its mode page programs
-    // begin with screen opcode 22, whose operand width arch 10 had no entry for, so those programs
-    // were abandoned unread and their text with them. The lesson is that an **absence** measured
-    // through a reader is a claim about the reader until something says otherwise, and a difference
-    // between two configs is exactly the shape that invites reading it as a fact about the product.
+    // **An absence measured through a reader is a claim about the reader.** 49 of the Harmony 890's
+    // mode page programs begin with screen opcode 22; without its operand width for arch 10 those
+    // programs are abandoned unread, their text with them, and the Harmony 880 seems to draw 99
+    // device mode button labels the 890 does not. A difference between two configs is exactly the
+    // shape that invites reading it as a fact about the product.
     //
     // What is left really is a difference: the Harmony 880 draws a twelve hour clock, "12:00" through
     // "11:00" plus "AM" and "PM", where the Harmony 890 draws minutes "00" to "59". And six of the
@@ -594,7 +576,7 @@ test('the alphabet became the words, and they name the same equipment as the Har
     assert.equal([...ninety].filter((w) => eighty.has(w)).length, 277, 'and 277 in common');
   });
 
-/** Every arch 10 read, with the records the closure locator finds. Section 181. */
+/** Every arch 10 read, with the records the closure locator finds. */
 const ARCH10_RECORDS: readonly [string, number][] = [
   ['h890_config', 300],
   ['h890_config_rescan', 300],
@@ -608,13 +590,12 @@ const ARCH10_RECORDS: readonly [string, number][] = [
 
 test('a Harmony 890 holds 300 infrared codes, and the two routes to them name the same 300',
   skipUnless('h890_config'), () => {
-    // Section 181 read these with no pointer slot: a record states its own address, so finding one is
+    // These read with no pointer slot: a record states its own address, so finding one is
     // a twenty four bit exact match rather than a plausibility test, which is why this needs no
     // threshold where the picture bank and the font search both do.
     //
-    // **Section 184 turned that into a closure**, which is why the line asserting base slot 5 refuses
-    // is now the line asserting it agrees. The slot's own arrays and a scan that never looks at a slot
-    // name the same 300 records, as sets. Nothing is shared between the two derivations: one walks
+    // **With the mapping that is a closure.** The slot's own arrays and a scan that never looks at a
+    // slot name the same 300 records, as sets. Nothing is shared between the two derivations: one walks
     // four counted pointer arrays from a section address, the other histograms `u24(T) - T` over the
     // whole payload. This is the strongest single check on the mapping in the file.
     const c = parse(require_('h890_config'));
@@ -741,7 +722,7 @@ test('the two Harmony 890 remotes carry the same infrared database, and the 880 
   });
 
 /**
- * Section 182: arch 10 states its architecture, and seventeen of its base slots are identified.
+ * Arch 10 states its architecture, and seventeen of its base slots are identified.
  *
  * The container check `slot1_states_the_architecture` fails on arch 10 and the reason is not that the
  * record is missing. It is at raw slot **0**, because arch 10 has no base slot 0.
@@ -762,7 +743,7 @@ const ARCHITECTURE_RECORDS: readonly [string, number, number, number][] = [
 
 test('every container states its architecture twice and its skin, arch 10 at raw slot 0',
   skipUnless(...ARCHITECTURE_RECORDS.map(([n]) => n)), () => {
-    // Section 182. Six containers whose architecture is already known fix the record's shape, and the
+    // Six containers whose architecture is already known fix the record's shape, and the
     // two arch 10 ones then read as architecture 10 with skins 19 and 23. Those are the Harmony 890's
     // and 895's own skins in `reference/remotes/README.md`, established there by a route with nothing in
     // common with this one, which is what makes this a reading rather than a pattern.
@@ -777,10 +758,9 @@ test('every container states its architecture twice and its skin, arch 10 at raw
       assert.equal(u8(c.blob, off + 1), architecture, `${name} states it twice`);
       assert.equal(u8(c.blob, off + 2), skin, `${name} states its skin`);
       assert.equal(u8(c.blob, off + 3), 0x0d, `${name} constant fourth byte`);
-      // **The container check passes on all eight now**, which it did not when section 182 was
-      // written: it read raw slot 1 unconditionally, so an arch 10 container failed it while holding
-      // a perfectly good record one slot lower. It goes through the slot map since section 184, so
-      // this arm asserts agreement where it used to assert the mismatch.
+      // **The container check passes on all eight.** It goes through the slot map: read at raw
+      // slot 1 unconditionally, an arch 10 container would fail it while holding a perfectly good
+      // record one slot lower.
       assert.equal(c.checks['slot1_states_the_architecture'], true,
         `${name} passes the check, which reads raw slot ${slot}`);
     }
@@ -805,7 +785,7 @@ test('arch 10 has no name tree slot at all, which is why no 0xFEED frame exists 
     }
   });
 
-/** Base slot to raw slot on arch 10, where content identifies it. Section 182. */
+/** Base slot to raw slot on arch 10, where content identifies it. */
 const ARCH10_ANCHORS: readonly [number, number][] = [
   [1, 0], [3, 4], [5, 6], [7, 10], [17, 20], [18, 21], [19, 22],
 ];
@@ -884,8 +864,8 @@ test('one arithmetic fits all seven anchors, and it needs base slot 0 to be abse
     assert.deepEqual([...base2].sort((x, y) => x - y), [1, 2, 3]);
     assert.deepEqual([...base6].sort((x, y) => x - y), [7, 8, 9]);
 
-    // **And no placement of three insertions into twenty base slots can fit**, which is why section
-    // 178's conclusion survives even though its argument does not: 23 slots here are nineteen base
+    // **And no placement of three insertions into twenty base slots can fit**, which is why a missing
+    // slot mapping has to be found by content: 23 slots here are nineteen base
     // slots plus four insertions, not twenty plus three, and a search over insertions alone cannot
     // express a base slot that is not there.
     let threeFits = 0;
@@ -921,9 +901,9 @@ test('base slot 6 is raw slot 9 on size, since raw 7 and 8 are one and three byt
 
 test('the Harmony 890 drives four devices, agreeing with the Harmony 880 of the same room',
   skipUnless('h890_config', 'arch8_config_880'), () => {
-    // Section 178 held that base slot 5's entry count is the device count, on 9 of 9 configs. The
+    // Base slot 5's entry count is the device count, on 9 of 9 configs. The
     // Harmony 890's is 4, and the Harmony 880 from the same contributor's same room drives 4, which
-    // section 181 showed shares its infrared database almost byte for byte. So the rule holds on
+    // shares its infrared database almost byte for byte. So the rule holds on
     // arch 10 where a config has an infrared database at all.
     assert.equal(parse(require_('h890_config')).pointerArray(6)?.length, 4);
     const [, devices] = DEVICE_COUNTS.find(([n]) => n === 'arch8_config_880') as [string, number];
@@ -932,7 +912,7 @@ test('the Harmony 890 drives four devices, agreeing with the Harmony 880 of the 
 
 test('the arch 10 mapping is confirmed above base slot 10 and contradicted below it',
   skipUnless('h890_config', 'h895_config', 'arch8_config_880'), () => {
-    // Section 182's verification, and it is a test because the finding's first claim was too strong.
+    // The verification, and a test because a claim of the whole mapping would be too strong.
     // Comparing each slot's *shape* against arch 8's is sharper than scoring readers: a slot either is
     // a count prefixed array of u24 pointers that all resolve, or it is not.
     const loose = (name: string, slot: number): { count: number; resolve: number } | undefined => {
@@ -983,7 +963,7 @@ test('the arch 10 mapping is confirmed above base slot 10 and contradicted below
 test('the log area closure holds on every known container and on no arch 10 candidate',
   skipUnless('arch8_config_880', 'arch8_config_885', 'h525_config', 'h600_config',
     'h890_config', 'h895_config'), () => {
-    // Base slot 2 is three numbers with a hard closure, section 47: limit - start == capacity * stride,
+    // Base slot 2 is three numbers with a hard closure: limit - start == capacity * stride,
     // and limit a round flash boundary. That is what says base slot 2 is not at raw 1, 2 or 3.
     const ROUND = new Set([0x080000, 0x100000, 0x200000, 0x400000, 0x1fe000]);
     const read = (name: string, slot: number): { capacity: number; start: number; limit: number } => {
@@ -1012,17 +992,15 @@ test('the log area closure holds on every known container and on no arch 10 cand
   });
 
 /**
- * Arch 10's base slot to raw slot mapping, sections 183 and 184, with what evidences each row.
+ * Arch 10's base slot to raw slot mapping, with what evidences each row.
  *
- * **Adopted since section 184**, so this is now the independent statement of what `ARCH10_SLOT_MAP`
+ * **Adopted**, so this is the independent statement of what `ARCH10_SLOT_MAP`
  * holds rather than a proposal beside it. Two copies of one table would be the state this repository's
  * oldest rule forbids, which is why the test at the top of this file asserts them equal in both
  * directions instead of either one being derived from the other.
  *
- * **Every row is placed by content.** Section 183 had four placed by order between placed neighbours,
- * base slots 4, 6, 13 and 14, and named them as the risk. Two of the four were then wrong: 4 and 6
- * confirmed on their contents, 13 and 14 refuted and moved to the absent list. So the rows here carry
- * no "by order" any more, and that is the correction rather than a tidy-up.
+ * **Every row is placed by content.** A row placed by order between placed neighbours is a risk:
+ * base slots 13 and 14, placed that way, are absent, and 4 and 6 are confirmed on their contents.
  */
 const ARCH10_MAPPING: readonly [number, number, string][] = [
   [1, 0, 'the architecture record, 0a 0a skin 0d, calibrated on six containers'],
@@ -1045,8 +1023,7 @@ const ARCH10_MAPPING: readonly [number, number, string][] = [
 /**
  * The base slots arch 10 does not have at all.
  *
- * 13 and 14 joined on 26 August 2026, section 184, having been placed by order in section 183. Base
- * slot 13's own closure is the one that refuses: its first seven records hold the build timestamp's
+ * Base slot 13's own closure is the one that refuses: its first seven records hold the build timestamp's
  * fields, and no run of pointers in either payload has targets carrying those seven values, at any
  * field offset and either width, where an arch 8 container hits exactly once.
  */
@@ -1070,7 +1047,7 @@ test('the arch 10 mapping is monotone, complete, and leaves eight raw slots over
 
 test('base slot 10 is raw slot 12, by the closure that carries the whole action list reading',
   skipUnless('h890_config', 'h895_config', 'arch8_config_880'), () => {
-    // Section 183, and the decisive anchor. The addresses come from a candidate table and the counts
+    // And the decisive anchor. The addresses come from a candidate table and the counts
     // from the lists themselves, so agreement is two unrelated parts of the file telling one story.
     // Corpus wide it holds for all but exactly four pairs per config, which are the run boundaries.
     const packing = (name: string, slot: number): [number, number] => {
@@ -1101,7 +1078,7 @@ test('base slot 10 is raw slot 12, by the closure that carries the whole action 
 
 test('base slot 9 is raw slot 11, so arch 10 has no base slot 8',
   skipUnless('h890_config', 'h895_config', 'arch8_config_880', 'arch8_config_885'), () => {
-    // Base slot 9's entries are tagged lists of button bindings, section 176, and base slot 8 is not a
+    // Base slot 9's entries are tagged lists of button bindings, and base slot 8 is not a
     // pointer array at all. Arch 10's raw 11 is a u8 counted array whose every entry decodes as a
     // tagged list, which is base slot 9's shape and not base slot 8's. With base 7 at raw 10 and base
     // 10 at raw 12 there is one slot between them, so base slot 8 has nowhere to go.
@@ -1123,8 +1100,8 @@ test('base slot 9 is raw slot 11, so arch 10 has no base slot 8',
     };
     assert.deepEqual(lists('arch8_config_880', 10), [12, 322], 'arch 8 base slot 9');
     assert.deepEqual(lists('arch8_config_885', 10), [17, 500]);
-    // The Harmony 890 against the Harmony 880 of the same room, which section 181 showed shares its
-    // infrared database almost byte for byte, so twelve and twelve is agreement and not coincidence.
+    // The Harmony 890 against the Harmony 880 of the same room, which shares its infrared database
+    // almost byte for byte, so twelve and twelve is agreement and not coincidence.
     assert.deepEqual(lists('h890_config', 11), [12, 323]);
     assert.deepEqual(lists('h895_config', 11), [13, 317]);
     assert.ok(ARCH10_ABSENT.includes(8), 'so base slot 8 is absent');
@@ -1132,15 +1109,10 @@ test('base slot 9 is raw slot 11, so arch 10 has no base slot 8',
 
 test('the mapping is adopted, so the arch 10 readers answer, and each answer has a second route',
   skipUnless('h890_config'), () => {
-    // **This is section 183's rail with its sign reversed**, section 184. That section left the
-    // mapping as data in a test and `archSlot` refusing, on two grounds: `archSlot` could only
-    // express insertions, and moving a rail is Danny's call. Both were settled, the first by the per
-    // architecture table this file's `ARCH10_MAPPING` is now the assertion for and the second by his
-    // word on 26 August 2026.
-    //
-    // So the test that used to say "nothing answers" says what answers, and every line pairs the
-    // reader with the pointer free route that had already read the same thing. That pairing is the
-    // reason switching on was safe: three of these four structures were read twice by then.
+    // **The rail with its sign reversed.** The mapping is the per architecture table this file's
+    // `ARCH10_MAPPING` is the assertion for, so this test says what answers, and every line pairs the
+    // reader with the pointer free route that reads the same thing. That pairing is what makes the
+    // mapping safe: three of these four structures are read twice.
     const c = parse(require_('h890_config'));
     assert.equal(c.architecture, 10, 'the container states arch 10, Harmony 890 and 895');
 
@@ -1158,7 +1130,7 @@ test('the mapping is adopted, so the arch 10 readers answer, and each answer has
   });
 
 /**
- * Section 185: the 111 byte gap family is mode page screen programs, and one table entry was in the way.
+ * The 111 byte gap family is mode page screen programs, and one table entry was in the way.
  *
  * Kept together in this file because the subject is arch 10, but the transferable part is the
  * **instrument**: the width was first measured off the byte accounting percentage, which prefers a wrong
@@ -1182,7 +1154,7 @@ test('every arch 10 mode page program decodes and ends exactly where its unclaim
       for (const record of modeRecords(c) ?? []) for (const p of record.pages) programs.push(p.program);
       assert.ok(programs.length > pages, `${name}: mode pages state programs`);
 
-      // Every one decodes, and the 111 byte runs section 184 could not account for are claimed.
+      // Every one decodes, and the 111 byte runs are claimed.
       let decoded = 0;
       for (const address of new Set(programs)) {
         if (screenProgram(c, address) !== undefined) decoded += 1;
@@ -1204,14 +1176,14 @@ test('every arch 10 mode page program decodes and ends exactly where its unclaim
 
 test('the operand width is three, and the gap families are what says so',
   skipUnless('h890_config', 'h895_config'), () => {
-    // **The lesson of section 185, asserted rather than described.** Reading the width off the byte
+    // **A coverage percentage can prefer the wrong answer.** Reading the width off the byte
     // accounting picks 2 for the Harmony 895, because it yields a clean 100.00% with no gaps at all,
     // and 2 is wrong: a program read with a short opcode runs past its own end and claims what follows.
     // Coverage counts claimed bytes, so an overrunning reader closes gaps. Under 2 the Harmony 895
     // reports 308344 bytes of overlap, nine tenths of the file claimed twice.
     //
     // This walks the stream itself rather than calling `screenProgram`, so the control survives the
-    // table being right, and it scores against **section 184's own gap families**, which were measured
+    // table being right, and it scores against **the gap families**, which were measured
     // when none of these programs could be decoded at all. Those counts are the other instrument: 18
     // runs of 111 bytes on the Harmony 890 and 21 on the Harmony 895, with 63, 87 and 135 behind them.
     const walk = (blob: Uint8Array, at: number, w22: number): number | undefined => {
@@ -1237,7 +1209,7 @@ test('the operand width is three, and the gap families are what says so',
       }
     };
 
-    // name, page programs opening with opcode 22, and the lengths section 184's accounting had for
+    // name, page programs opening with opcode 22, and the lengths the accounting had for
     // this family in that container.
     const EXPECTED: readonly [string, number, Record<number, number>][] = [
       ['h890_config', 49, { 111: 18, 63: 5, 87: 3, 135: 3 }],
@@ -1284,14 +1256,15 @@ test('the operand width is three, and the gap families are what says so',
 
 test('an arch 12 firmware reading no longer answers for a Harmony 890',
   skipUnless('h890_config', 'h895_config', 'one_config'), () => {
-    // Section 185. `lightBandExtras` was gated on base slot 15's group 9 existing, on the recorded
-    // reasoning that nine groups is the most any other architecture carries. Arch 10 declares fourteen,
-    // so it fired and attributed twelve bytes of a Harmony 890 to a display light band whose two read
-    // offsets are Harmony One addresses. The overlap detector is what found it.
+    // Gated only on base slot 15's group 9 existing, on the reasoning that nine groups is the most
+    // any other architecture carries, `lightBandExtras` would fire on arch 10, which declares fourteen,
+    // and attribute twelve bytes of a Harmony 890 to a display light band whose two read offsets are
+    // Harmony One addresses. The overlap detector is what catches it.
     for (const name of ['h890_config', 'h895_config']) {
       const c = parse(require_(name));
       assert.equal(lightBandExtras(c), undefined, `${name}: not measured on this architecture`);
-      // And the bodies of base slot 15 are refused too, per section 44's own rule. The array is not:
+      // And the bodies of base slot 15 are refused too, since the firmware checks each group's length
+      // per architecture and arch 10's are unmeasured. The array is not:
       // the section is 14 groups against a Harmony 880's 9, which is what places raw slot 18.
       assert.equal(parameterGroups(c), undefined, `${name}: the group body shape is unmeasured`);
       const slot = archSlot(10, 15);
@@ -1301,5 +1274,5 @@ test('an arch 12 firmware reading no longer answers for a Harmony 890',
     }
     // The control: on the architecture it was measured on, it still answers.
     const one = parse(require_('one_config'));
-    assert.ok(lightBandExtras(one) !== undefined, 'arch 12, Harmony One, is where section 103 read it');
+    assert.ok(lightBandExtras(one) !== undefined, 'arch 12, Harmony One, is where it was measured');
   });

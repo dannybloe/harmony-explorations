@@ -212,7 +212,7 @@ class CodeAndTestsNameNoTodo(unittest.TestCase):
             found[path] = int(count)
         self.assertEqual(found, NAMES_A_TODO_WITH_A_REASON,
                          'a todo named in code or a test: say it in the comment\'s own words, or point at the '
-                         'reference, a decision or a requirement')
+                         'reference')
 
     def test_the_control_a_track_file_and_the_root_file_are_found_and_neighbours_are_not(self):
         # Joined from two halves, so the lines are found when the test runs and this file's own source is not.

@@ -1,6 +1,6 @@
 /**
  * Which generator writes each byte of a Harmony 300 or 350 configuration, and
- * the evidence for 5.2.3, plan 011's "The check that proves 5.2". The attribution is `noScreenAttributedBytes` in
+ * the evidence that nothing but the setup and the catalogue goes into a build. The attribution is `noScreenAttributedBytes` in
  * `families/harmony-300-350/attribution.ts`, over the generic ledger in `attribution.ts`; the list writers it reads every
  * list back through are `families/harmony-300-350/lists.ts`.
  *
@@ -11,15 +11,15 @@
  * found, by its list; a generator's claim dropped returns its bytes as carried; and the file has to lay out again into
  * itself before anything is credited.
  *
- * **Now** our build carries one entry no Logitech compile holds, event `0xFF` bound to
- * event `0x30`'s list, decision 28, which the constants are credited with: four bytes more on every build of ours and
- * on the empty configurations, and nothing moved on Logitech's seven, which bind no `0xFF`. 5.2 was checked before
- * the entry went in, 124166 bytes then; `noscreenacknowledging.test.ts` holds the entry and its control.
+ * Our build carries one entry no Logitech compile holds, event `0xFF` bound to event `0x30`'s list, which
+ * the constants are credited with: four bytes on every build of ours and on the empty configurations, and
+ * nothing on Logitech's seven, which bind no `0xFF`; `noscreenacknowledging.test.ts` holds the entry and its
+ * control.
  *
  * **How a byte is credited.** Each generator reads its part's numbers off the file, writes the part again and is
  * credited only where that is the file byte for byte; the bytes the numbers reach are its description, found by
  * changing each number and writing again, `describedByChange`. Lists are credited by shape and content, never by
- * index, since Logitech numbers them in no order of ours, 5.1.8: each list is read by each kind of
+ * index, since Logitech numbers them in no order of ours: each list is read by each kind of
  * `NO_SCREEN_LIST_KINDS` and credited to the first whose writer gives it back, and only where the numbers name what
  * the file holds and what a writer calls is of the kind it calls (a power action calls sends, a gate a flip or a
  * condition). The module's table says how each other part is held.
@@ -31,7 +31,7 @@
  *
  * * **A key's press list took one timer and counted on.** Logitech's compiles number a key's two timers in no such
  *   order, 14 then 7 in one block of the test setup's compile, 3 then 2 in the factory 350's and 1 then 0 in the
- *   programmed 350's, so eleven press lists of the five Harmony 350 compiles were no generator's until `pressList` took
+ *   programmed 350's, so eleven press lists of the five Harmony 350 compiles are no generator's unless `pressList` takes
  *   both numbers as description, the controls below.
  * * **A power action of several steps, the shared device composer's `callingList`, had no reader**: the list the Knoll's
  *   three step power action is, in Logitech's compile and in ours alike. It is the kind `action step lists` now.
@@ -45,7 +45,7 @@
  * | the factory Harmony 350 | 121251 | all | none | |
  * | the bench 350 with three devices | 68985 | 68983 | 2, a key map | the empty map of a device with no infrared commands, a Chromecast, which no composer of ours writes: the device composer refuses a device with no power steps |
  * | the bench 350 programmed | 83840 | 83838 | 2, a key map | the same device's empty map |
- * | the Harmony 300 compiled in 2011 | 41234 | 40637 | 597, of lists | the plain send pair `{7D, 7C}` with no cancel, 79 lists, which section 278 found to be the older compiles' and our send is not; the 300's device key press that switches the pin and selects, two lists; an activity list with no flag, the older shape; and two power on lists calling those plain sends |
+ * | the Harmony 300 compiled in 2011 | 41234 | 40637 | 597, of lists | the plain send pair `{7D, 7C}` with no cancel, 79 lists, which are the older compiles' and our send is not; the 300's device key press that switches the pin and selects, two lists; an activity list with no flag, the older shape; and two power on lists calling those plain sends |
  * | the bench 300 programmed | 97474 | 97446 | 28, of lists | the 300's press that selects, four lists |
  *
  * **Unclaimed is 0 on all seven** and on our build: every byte a generator does not write sits in a region a reader
@@ -61,23 +61,23 @@
  * activity and 19 power lists the 29 of the power on, gate, flip, activity, condition, input write and action step
  * kinds. The two cut the last 29 differently, by reach and by writer, and only their sum is compared.
  *
- * **What the attribution cannot see, and so what 5.2.3 is for.** About nine bytes in ten of a file are description:
+ * **What the attribution cannot see, and so what the check that nothing is handed in is for.** About nine bytes in ten of a file are description:
  * the infrared blocks' duration words, which are the catalogue's and which `irBuildBlock` only frames with its
  * terminator, 108066 of our build's 124170 bytes. A duration copied out of a Logitech file and one taken from the
  * catalogue are the same bytes, so the attribution cannot say which, and the last test here holds what can: the build
  * takes no container, and no module it runs reads the lab. Within a list the same holds for its numbers: a send of
  * another record of the group is still a send, the fifth test.
  *
- * **Controls**: the planted byte, the dropped claims and the unrestamped file are tests of their own below. Run and
- * reverted by copying the source aside while writing this: `pressList` counting on from a block's first timer again
+ * **Controls**: the planted byte, the dropped claims and the unrestamped file are tests of their own below. Run once
+ * by copying the source aside: `pressList` counting on from a block's first timer again
  * leaves eleven of the five Harmony 350 compiles' press lists carried, six of two devices and five of one, 215 bytes,
  * and changes nothing on our build, whose numbering does count on, which is why our build alone could not have found
  * it; the `calling` check removed, so that a kind's numbers need only exist, lets the start up's two calls read as an
  * action of two steps and the send events' load lists as gates, contested 49 more on every compile, and credits the
- * 2011 Harmony 300's two power on lists, which call its plain sends, 14 bytes. Before `activityList` refused an
- * activity of no steps, the start up's first list read as one too, 10 bytes more contested on every compile.
+ * 2011 Harmony 300's two power on lists, which call its plain sends, 14 bytes. `activityList` refuses an activity of
+ * no steps, or the start up's first list reads as one too, 10 bytes more contested on every compile.
  *
- * **Sources checked first**: plan 011; the two other families' attributions,
+ * **Sources checked first**: the two other families' attributions,
  * `attributeBytes` in `families/harmony-600-650-700/assemble.ts` and `oneBuiltBytes` and `oneAttributedBytes` in
  * `families/harmony-one/`, and their tests, `oneempty.test.ts` for the planted controls; `noscreenempty.test.ts`, whose
  * accounting of the empty configuration this generalises; `noscreencensus.test.ts`; `noscreennumbering.test.ts` for
@@ -162,7 +162,7 @@ function listsBy(c: Container, a: NoScreenAttributed): Record<string, number> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 5.2.1: Logitech's seven
+// Logitech's seven
 
 test('on Logitech\'s seven compiles every byte is a generator\'s but parts no composer of ours writes, and none is unclaimed', needsLab, () => {
   const out: Record<string, unknown> = {};
@@ -280,14 +280,13 @@ test('a key\'s press starts its timers by numbers in no order of ours, so the pr
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// 5.2.2: our build
+// Our build
 
 test('our build of the test setup from nothing is every byte a generator\'s, none carried and none unclaimed', needsArchive, () => {
   const c = ours();
   const a = noScreenAttributedBytes(c);
-  // 124170 since the entry binding event 0xFF was added, which put the entry binding event 0xFF into the empty configuration, and so
-  // into everything built on it: four bytes in the key table, credited to the constants, two of them the list's number
-  // and so description. It was 124166, constants 248 and description 110040, when 5.2 was checked without it.
+  // 124170 with the entry binding event 0xFF, which the empty configuration holds and so everything built on it: four
+  // bytes in the key table, credited to the constants, two of them the list's number and so description.
   assert.equal(a.total, 124170);
   assert.deepEqual(Object.fromEntries(a.carried), {});
   assert.equal(a.unclaimed, 0);
@@ -305,7 +304,7 @@ test('our build of the test setup from nothing is every byte a generator\'s, non
   // The description, what the generators were handed: nine bytes in ten, almost all the infrared blocks' durations.
   assert.equal(sum(a.described), 110042);
   assert.equal(a.described.infrared, 108066);
-  // Every list by its writer: 361, the test setup's 331 and the KPN's 30 more sends of 5.1.6.
+  // Every list by its writer: 361, the test setup's 331 and the KPN's 30 more sends.
   assert.deepEqual(listsBy(c, a), {
     'action step lists': 1, 'activity lists': 1, 'channel lists': 5, 'condition lists': 1, constants: 19, 'flip lists': 8, 'gate lists': 9,
     'input write lists': 1, 'key press lists': 4, 'key select lists': 8, 'power on lists': 8, 'reset lists': 16, 'send lists': 280,
@@ -367,7 +366,7 @@ test('the control: a generator\'s claim dropped returns its bytes as carried, ev
   const named = (who: NoScreenAttribution) => Object.fromEntries(noScreenAttributedBytes(c, { without: new Set<NoScreenAttribution>([who]) }).carried);
   assert.deepEqual(named('frame'), { header: 11, 'section-table': 60, marker: 4, trailer: 6, 'slot-1-arch': 7, 'slot-3-clock': 14 });
   assert.deepEqual(named('key timers'), { 'raw-8-timer': 112 });
-  // The key table's share is 20 bytes, the four send event entries and, since 5.4, the entry binding event 0xFF.
+  // The key table's share is 20 bytes, the four send event entries and the entry binding event 0xFF.
   assert.deepEqual(named('constants'), {
     'slot-2-log': 8, 'slot-10-list': 151, 'raw-5-table': 34, 'raw-10-table': 16, 'raw-12-table': 2, 'raw-6-map': 20, 'raw-10-group': 21,
   });
@@ -375,8 +374,8 @@ test('the control: a generator\'s claim dropped returns its bytes as carried, ev
 
 test('what it cannot see: a number in a list changed for another that exists is still the same writer\'s', needsArchive, () => {
   // The record a send list sends is description: the attribution knows a send by its shape and that the record exists,
-  // not which record a key should send. So a send of the group's next record is still a send, which is why 5.2.3, that
-  // nothing but the setup and the catalogue goes in, is a check of its own.
+  // not which record a key should send. So a send of the group's next record is still a send, which is why the check
+  // that nothing but the setup and the catalogue goes in is a check of its own.
   const c = ours();
   const a = noScreenAttributedBytes(c);
   const tag = NO_SCREEN_ATTRIBUTIONS.indexOf('send lists') + 1;
@@ -390,7 +389,7 @@ test('what it cannot see: a number in a list changed for another that exists is 
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// 5.2.3: nothing handed in
+// Nothing handed in
 
 test('the build takes no container, and no module of the codec or of the USB library it imports reads the lab', needsArchive, () => {
   // What goes in: the catalogue's path and a request of the setup, its keys and a moment. The request has no field a

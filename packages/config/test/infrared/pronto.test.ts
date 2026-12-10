@@ -9,7 +9,7 @@
  *
  * The full run is `make prontocheck` and takes about forty seconds. This file walks a **bounded slice**
  * of it, so the suite stays fast, and pins the classes the full run leaves open: the numbers for those
- * are in `docs/findings.md` section 230 and are not asserted here, because they are a research figure
+ * are `make prontocheck`'s and are not asserted here, because they are a research figure
  * over a checkout at one commit rather than a claim about our code.
  */
 import assert from 'node:assert';
@@ -107,10 +107,9 @@ function compare(
   if (protocol === undefined) return undefined;
   const read = readPronto(pronto);
   if (read === undefined) return undefined;
-  // **Through the library's own composition and not a copy of it**, section 232. This function used to
-  // do the seven steps itself and fell two readings behind: it built a shape of two fields where there
-  // are three, so every cell table family threw here while `make prontocheck` compared them happily,
-  // and the same copy had drifted silently once before.
+  // **Through the library's own composition and not a copy of it**: a copy of the seven steps here falls
+  // behind the library's readings in silence, and then a family throws here while `make prontocheck`
+  // compares it happily.
   const built = waveformOfArchiveCommand(protocol, keycode, { storedForm: false });
   if ('refusal' in built) return undefined;
   return {
@@ -126,8 +125,8 @@ test('clearing the toggle bit is what makes a toggle family agree, and it is che
     // **The slice above does not reach this**, measured: removing the toggle clearing leaves it passing,
     // because none of its 10532 commands is of a toggle family with the bit set. So the condition gets
     // its own control, and the command is **found** in the archive rather than written down here: a
-    // Pronto string is one of the renderings decision 15 keeps out of this repository, so a fixture of
-    // one would be his data committed here.
+    // Pronto string is one of the archive's renderings, which stay out of this repository, so a fixture
+    // of one would be its maintainer's data committed here.
     const root = IR_ARCHIVE_SAMPLE!;
     const byName = new Map(archiveProtocols(root).map((one) => [one.name, one]));
     const family = 'Thomson 12 Bit Toggle';
@@ -176,7 +175,7 @@ test('clearing the toggle bit is what makes a toggle family agree, and it is che
 
 test('the cell\'s own order is what makes seven of seven families agree, and stripping it breaks them',
   { ...skipWithoutIrArchiveSample() }, () => {
-    // **The capability that replaced two refusals**, section 230. Logitech states a cell as (space, mark)
+    // **The capability that replaced two refusals**. Logitech states a cell as (space, mark)
     // on 37 families where our table stores (mark, space), and for 30 of them the wire is the same
     // either way. On seven it is not, and this is both halves of that: they agree now, and they disagree
     // with the flag stripped, which is what the refusals were protecting against.
@@ -194,7 +193,7 @@ test('the cell\'s own order is what makes seven of seven families agree, and str
     ]);
 
     // One command of each family that the catalogue actually holds codes for, found rather than written
-    // down: a Pronto string is one of the renderings decision 15 keeps out of this repository.
+    // down: a Pronto string is one of the archive's renderings, which stay out of this repository.
     const wanted = new Set(carried);
     const found = new Map<string, { keycode: string; pronto: string }>();
     outer: for (const bucket of readdirSync(join(root, 'codesets')).sort()) {
@@ -213,11 +212,10 @@ test('the cell\'s own order is what makes seven of seven families agree, and str
     // All seven have commands in the catalogue. Asserted rather than assumed, since a shrinking set here
     // is the comparison quietly covering less.
     assert.deepEqual([...found.keys()].sort(), [...carried].sort());
-    // **All seven compare now**, and this said six until section 233. Every `Bell 16 Bit 2` code is
-    // written `(Start_0xBBFF)(RepeatStart_0xBBFF)`, and `RepeatStart` was not one of the three segment
-    // words our keycode reader accepted. The closed set is still deliberate and is fourteen words now,
-    // every one of them measured to name a segment its own family holds, so the reading that was still
-    // to do has been done. The empty list is asserted rather than dropped, since a word leaving the set
+    // **All seven compare.** Every `Bell 16 Bit 2` code is written `(Start_0xBBFF)(RepeatStart_0xBBFF)`,
+    // and `RepeatStart` is one of the segment words our keycode reader accepts. The closed set is
+    // deliberate and is fourteen words, every one of them measured to name a segment its own family
+    // holds. The empty list is asserted rather than dropped, since a word leaving the set
     // would put a family back here without anything else noticing.
     const declined = [...found.keys()].filter((family) => statedCode(found.get(family)!.keycode)
       === undefined);
@@ -251,7 +249,7 @@ test('the cell\'s own order is what makes seven of seven families agree, and str
 
 test('a repetition can send several rhythms, and one of them alone emits a fraction of the command',
   { ...skipWithoutIrArchiveSample() }, () => {
-    // **The capability that replaced the largest refusal there was**, section 232: 84694 commands over 29
+    // **The capability that replaced the largest refusal there was**: 84694 commands over 29
     // families whose press cycle names two infrared segments stating different rhythms. `Classe 16 Bit
     // Toggle` is RC6's shape and the clearest case: four mode bits at a 442 microsecond half cell, then
     // **one** bit at 880, then sixteen data bits back at 442. Our table held one rhythm per family, so a
@@ -265,15 +263,15 @@ test('a repetition can send several rhythms, and one of them alone emits a fract
       const built = blockOfDefinition(one, one.pressMinimumRepeats ?? 3);
       return 'refusal' in built ? null : [one.name, built.also.length + 1] as const;
     }).filter((one): one is readonly [string, number] => one !== null && one[1] > 1);
-    // 54 now, from 23 in section 232: reading a two cell family as a cell table of two, and reading the
-    // release block, both put segments into cycles that could not be read at all before. Section 233.
+    // 54, among them the two cell families read as a cell table of two and the families with a release
+    // block, whose segments go into cycles that way.
     assert.equal(several.length, 54);
     assert.equal(several.filter(([, n]) => n === 2).length, 34);
     assert.equal(several.filter(([, n]) => n === 3).length, 18);
     assert.equal(several.filter(([, n]) => n === 4).length, 2);
 
     // One command of each, found in the archive rather than written down here: a Pronto string is one of
-    // the renderings decision 15 keeps out of this repository.
+    // the archive's renderings, which stay out of this repository.
     const wanted = new Set(several.map(([name]) => name));
     const found = new Map<string, { keycode: string; pronto: string }>();
     outer: for (const bucket of readdirSync(join(root, 'codesets')).sort()) {
@@ -331,8 +329,7 @@ test('a repetition can send several rhythms, and one of them alone emits a fract
                     /states no rhythm/, `${family} needs its other rhythms`);
     }
     // Exact, so a family falling out of the comparison shows up here rather than passing quietly. All
-    // 54 are checked now: the one that used to be declined, `Imon Multi2 Bit Hex`, was declined for a
-    // segment word outside the closed set, and that set has been read. Section 233.
+    // 54 are checked, `Imon Multi2 Bit Hex` included, whose segment word is in the closed set.
     assert.equal(checked, 54);
   });
 
@@ -403,7 +400,7 @@ test('the stored form and the signal differ by one microsecond, and it is the co
 
 test('a value\'s base is per field, and one base for the family sends another number',
   { ...skipWithoutIrArchiveSample() }, () => {
-    // **Section 233.** `Grundig 7 Bit Quad` writes one plain bit and then seven quaternary digits, so
+    // `Grundig 7 Bit Quad` writes one plain bit and then seven quaternary digits, so
     // the base a keycode's digits are read in belongs to the field and not to the family. Read whole in
     // hexadecimal, `0000010` is 16 where the appliance is told 4.
     const grundig = archiveProtocols(IR_ARCHIVE_SAMPLE!).find((one) => one.name === 'Grundig 7 Bit Quad')!;
@@ -416,13 +413,13 @@ test('a value\'s base is per field, and one base for the family sends another nu
     })!;
     assert.deepEqual(right.frames.map((one) => one.value), [0n, 4n]);
     // **The control**, and it has to bite: one base for the whole family reads the second field in
-    // hexadecimal and puts 16 on the wire. This is the reading that was live until section 233.
+    // hexadecimal and puts 16 on the wire.
     const wrong = statedCode(keycode, { widths: frameWidths(grundig, slots)!, bitsPerDigit: 1 })!;
     assert.deepEqual(wrong.frames.map((one) => one.value), [0n, 16n]);
   });
 
 test('a stated zero length interval keeps its side of the carrier', { ...skipWithoutIrArchiveSample() }, () => {
-  // **Section 233.** Nine of Logitech's families state an interval of length zero, and six of the
+  // Nine of Logitech's families state an interval of length zero, and six of the
   // fifteen occurrences are spaces, so a zero cannot be read as one polarity. A signed duration has no
   // sign at zero, so a zero **mark** is carried as one microsecond and a zero **space** stays zero:
   // both then behave alike, contributing nothing to a merge and flooring to one unit where they stand
@@ -450,7 +447,7 @@ test('a stated zero length interval keeps its side of the carrier', { ...skipWit
 
 test('a press cycle has three blocks and a Pronto string has two sections',
   { ...skipWithoutIrArchiveSample() }, () => {
-    // **Section 233.** A keycode may name a third group, sent when the key comes up, and 60 families do.
+    // A keycode may name a third group, sent when the key comes up, and 60 families do.
     // A configuration's record has a pointer for it; the archive's renderer has only two sections and puts
     // it at the end of the first, which is how it was read.
     const root = IR_ARCHIVE_SAMPLE!;
@@ -481,7 +478,7 @@ test('a press cycle has three blocks and a Pronto string has two sections',
   });
 
 test('a Pronto word wider than the format is read and reported', () => {
-  // **Section 233.** A Pronto word is a 16 bit field and the archive's renderer writes a five digit one
+  // A Pronto word is a 16 bit field and the archive's renderer writes a five digit one
   // on 119 commands, a gap too long to state. The value is unambiguous, so it is read rather than
   // refused, and the flag is what stops that quietly widening the format.
   const wide = readPronto('0000 0068 0002 0000 0060 0018 0030 382BB')!;
@@ -494,7 +491,7 @@ test('a Pronto word wider than the format is read and reported', () => {
 });
 
 test('a value\'s width comes from the segment its own index names', { ...skipWithoutIrArchiveSample() }, () => {
-  // **Section 233.** A keycode writes each value as `<index>x<digits>` and that index is a segment id.
+  // A keycode writes each value as `<index>x<digits>` and that index is a segment id.
   // `Imon Multi Bit Hex` holds ten segments of seven, eight, nine and ten digits and its codes pick one
   // per group, so the width belongs to the segment the code names rather than to the field's position.
   const imon = archiveProtocols(IR_ARCHIVE_SAMPLE!).find((one) => one.name === 'Imon Multi Bit Hex')!;
@@ -523,7 +520,7 @@ test('a value\'s width comes from the segment its own index names', { ...skipWit
 
 test('a value too wide for its stated field is cut to it, not refused',
   { ...skipWithoutIrArchiveSample() }, () => {
-    // **Section 233.** `Microsoft 30 Bit` writes values needing 31 bits on 70 of its commands and
+    // `Microsoft 30 Bit` writes values needing 31 bits on 70 of its commands and
     // `Philips RC6` needs 7 where its field states 6. The archive's renderer masks both to the stated
     // width, so a value that overflows a **definition's** width is their statement rather than our
     // misreading, and only a width taken from the family's **name** is checked against the value.

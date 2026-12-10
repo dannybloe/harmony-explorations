@@ -52,7 +52,7 @@ const byName = new Map<string, ArchiveProtocol>(archiveProtocols(root).map((p) =
  * composition of the seven readings a command needs, and this file held a copy of it that fell two
  * readings behind twice: once building a shape of two fields where there are three, and once taking a
  * value's width from its field where the code's own segment states it. Both were invisible, because a
- * wrong width still produces a well formed waveform. Section 233.
+ * wrong width still produces a well formed waveform.
  */
 let commands = 0;
 let onceCompared = 0; let onceAgreed = 0;

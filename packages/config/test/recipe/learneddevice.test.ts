@@ -1,5 +1,5 @@
 /**
- * **A device the catalogue does not know, made of commands learned off its original remote**, R11: what
+ * **A device the catalogue does not know, made of commands learned off its original remote**: what
  * `recipe.learnedDevice` makes of a person's description and its learned codes, what `recipe.addDevice` puts in the
  * document, what the toolkit's answers say of it, what our record carries of it and what a person's device library
  * does with it. The builds per model and the takeover are `test/families/learned-device.test.ts`.

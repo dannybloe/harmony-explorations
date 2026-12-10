@@ -8,9 +8,9 @@
  * the same places as on the LG TV's own page; across the 21 compiles of the three models, 151 working screen items run
  * a list a device page also shows, and 150 carry the lines that page draws, the one other a label of another case,
  * `SubTitle` against `Subtitle`, on a Harmony 600. No compile of a Harmony 600 draws `SmartMenu` on a working screen,
- * so on the 600 the rule rests on the 650's and 700's compiles. The census of corner labels behind the wrap's
- * threshold, section 323, read each label back with its two lines joined by a space, so it counted `Smart Menu` as a
- * label broken at a space and cannot tell the two kinds apart. The SmartMenu name is the catalogue's, as the test
+ * so on the 600 the rule rests on the 650's and 700's compiles. A census of corner labels that reads each label
+ * back with its two lines joined by a space counts `Smart Menu` as a label broken at a space and cannot tell the
+ * two kinds apart. The SmartMenu name is the catalogue's, as the test
  * setup's reference document carries it for its LG TV, the device Logitech's compiles of that setup hold. The counts
  * are the census test's below.
  *

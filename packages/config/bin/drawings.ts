@@ -1,7 +1,7 @@
 /**
  * The scan codes the drawings in `packages/silhouettes` name, for the codec's own checks of them.
  *
- * **Why this exists.** Until plan 009's step 3.3 the scan code of each key the calibration configurations
+ * **Why this exists.** Until the step 3.3 the scan code of each key the calibration configurations
  * reach was a Markdown table, `reference/button-maps.md`, and five readers in two languages parsed it back
  * out: `bin/catalogue.ts`, `test/catalogue/catalogue.test.ts` and `test/infrared/irframe.test.ts` here, the silhouettes'
  * own model test and a Python test. The drawings already held the same codes, so the table was a second
@@ -35,9 +35,9 @@ const silhouettes = (await import(pathToFileURL(INDEX).href)) as {
 };
 
 /**
- * The sections whose scan codes are named through Logitech's own maps: section 133's button maps for the
- * calibration configurations, and the device maps that decided the arrow pairs, section 323 on the Harmony
- * 600 and section 398 on the Harmony One. The other sources a drawing names, the One's touch hit map and
+ * The sections whose scan codes are named through Logitech's own maps: the button maps for the
+ * calibration configurations, and the device maps that decided the arrow pairs, on the Harmony 600 and on
+ * the Harmony One. The other sources a drawing names, the One's touch hit map and
  * the 600's Help, come from the configuration alone and no map of Logitech's names them.
  */
 export const NAMED_BY_LOGITECH: ReadonlySet<number | string> = new Set([133, 323, 398]);

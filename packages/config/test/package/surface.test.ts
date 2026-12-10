@@ -1,5 +1,5 @@
 /**
- * `@freeharmony-sdk/config`'s main entry, held to a list, plan 013 decision 6: a new public name is a
+ * `@freeharmony-sdk/config`'s main entry, held to a list: a new public name is a
  * line in this file's diff, and so is one taken away. The lists are read off the entries' source,
  * `@freeharmony-sdk/testkit/surface`, which shows the types a loaded module does not, and each loaded module is held to the
  * same values, so a reading of the source that missed a name fails here.
@@ -151,7 +151,7 @@ test('the Harmony Touch on the main entry is its view, by explicit names, and no
 });
 
 test('a Harmony Touch\'s setup file of the earlier form is on no entry an application imports, only in its own namespace on ./internal', async () => {
-  // Decision 43: the converter and the tests that rebuild what was sent to a remote read it; no build an application
+  // The converter and the tests that rebuild what was sent to a remote read it; no build an application
   // reaches does. So neither `harmonyTouch` namespace carries its reader or its builder, and the main entry has no name of it.
   const build = await import('../../src/build.ts') as unknown as { harmonyTouch: Record<string, unknown> };
   const main = await import(ENTRY.href) as { harmonyTouch: Record<string, unknown> } & Record<string, unknown>;

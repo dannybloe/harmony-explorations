@@ -1,11 +1,10 @@
 /**
  * The compare base of our Harmony 885 configurations: the configuration every composer for the 885 adds to.
  *
- * **Why a base of our own choosing.** Logitech's service compiles nothing for the 880 or 885, so the
- * 650's route, a Logitech compile of our test setup to check every step against, is not open here. The
- * base is what bench unit A already holds, read off it twice and identical on 5 November 2026
- * (`docs/test-notes/harmony-885.md`), and every composer of the track is checked by adding to it and by
- * what the remote then does. This test pins what our reader finds in it, so a reader change that loses a
+ * **Why a base of our own choosing.** Logitech's service compiles nothing for the 880 or 885, so the 650's route,
+ * a Logitech compile of our test setup to check every step against, is not open here. The base is what bench unit
+ * A already holds, read off it twice and identical, and every composer of the track is checked by adding to it
+ * and by what the remote then does. This test pins what our reader finds in it, so a reader change that loses a
  * device or an activity of the base shows here rather than in a bench run.
  *
  * **What it settles and what it does not.** That the codec reads the base's inventory whole: eight
@@ -19,8 +18,8 @@
  * and it passed while the fifth device, infrared group 4, was named `Pwr`: a command label off the top
  * of its own mode's third page, taken as a title, on an architecture whose device modes draw no title.
  * The device has no state variable, so base slot 0 names nothing for it, and its name is the label on
- * its device list row, `Cd-speler`, which the reader did not read on arch 8 until this test's names were asserted
- * one by one. The argument and the bytes are `arch8devicelist.test.ts`.
+ * its device list row, `Cd-speler`, which the reader reads on arch 8, as asserting this test's names one by one
+ * shows. The argument and the bytes are `arch8devicelist.test.ts`.
  *
  * **Unit B as the control, for the activities only now.** The same reader on unit B's configuration
  * leaves one of its seven activities unnamed, so "every activity named" is a property of A's file and

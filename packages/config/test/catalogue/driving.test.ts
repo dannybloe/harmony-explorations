@@ -1,8 +1,8 @@
 /**
- * Section 305: how to drive a catalogue device, read out of the archive's schema version 2.
+ * How to drive a catalogue device, read out of the archive's schema version 2.
  *
  * Three kinds of claim. The reader's shape, on records made up here, which need no checkout and are not
- * the archive's JSON, per decision 15. One device read two ways, the archive against what Logitech's own
+ * the archive's JSON. One device read two ways, the archive against what Logitech's own
  * service answered for the same catalogue entry, which is the closure: two routes with nothing in common
  * past Logitech's database. And the whole archive read through, so a record the survey missed fails by
  * name rather than being skipped.
@@ -69,7 +69,7 @@ test('inputs, channel entry and states keep their action lists and their order',
 });
 
 /**
- * The Panasonic television of section 305, read out of the archive and compared with what Logitech's
+ * The Harmony 650's Panasonic television, read out of the archive and compared with what Logitech's
  * service answered for the same catalogue entry: its features copied off the entry, and the entry's own
  * timing record. Every value the two routes both state is compared, so a mapping of ours that renamed a
  * field onto the wrong one fails here.

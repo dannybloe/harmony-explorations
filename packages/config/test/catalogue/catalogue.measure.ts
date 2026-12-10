@@ -7,7 +7,7 @@
  * one release of a third party's repository and not about this project's code: that the manufacturers' indexes
  * cover every device the manifest counts, and that three devices in all of them have no model name. The first is
  * held to what the archive states about itself and holds at any release; the second is a count of its contents, at
- * the releases of 2 September and 10 November 2026 alike.
+ * the releases `raw-2026-09-02` and `20261110` alike.
  */
 import assert from 'node:assert';
 import test from 'node:test';

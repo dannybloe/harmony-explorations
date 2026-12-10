@@ -1,5 +1,5 @@
 /**
- * **The remote's own settings through the toolkit**, R47: the question `settings`, the change `setSetting` and the
+ * **The remote's own settings through the toolkit**: the question `settings`, the change `setSetting` and the
  * check, each judged by the model's family, `FamilySettings` in `src/families/settings.ts`, and the build that writes
  * them, `buildFromRecipe`.
  *
@@ -35,7 +35,7 @@
  *   them, judged by the one reader the build reads the choices by, `Family.choicesRefusal`. A control removes that
  *   reader from the check and has to see the check pass what the build refuses.
  * * **On a model whose build reads no setting from a document**, the Harmony 350's, `settings` answers not built,
- *   R47, and `setSetting` writes the document unjudged while `check` lists the field as one the build does not read.
+ *   and `setSetting` writes the document unjudged while `check` lists the field as one the build does not read.
  *
  * **The control**: one planted disagreement, a value the family's judgement is told to pass, has to be seen by the
  * agreement's comparison, so a comparison that cannot fail does not pass here.

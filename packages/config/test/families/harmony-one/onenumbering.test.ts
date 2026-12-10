@@ -1,5 +1,5 @@
 /**
- * The Harmony One's screen sets numbered by role, and an empty One numbered from nothing: findings section 432.
+ * The Harmony One's screen sets numbered by role, and an empty One numbered from nothing:
  *
  * **The closure first.** On each of the sixteen English compiles of skin 54, every number every screen set an empty
  * One holds takes is read off the compile as a value of a name, `readKeys`, across all the sets at once, so one name
@@ -53,7 +53,7 @@ import {
 } from '../../../src/families/harmony-one/emptynumbering.ts';
 import '../../../src/support/resources.node.ts';
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 
 /**
@@ -193,7 +193,6 @@ test('control: the names read off one compile do not number another', skipUnless
 test('the Day pickers each hold their own lists, though the three hold the same, on all sixteen', skipUnless(...SIXTEEN), () => {
   // What a rule sharing every called list by content alone would merge: three lists of one content per compile, at
   // the two places a Day picker holds whole, the field's entering list and the clock handler's middle list. Measured,
-  // section 432.
   const days = ['Day 28', 'Day 30', 'Day 31'].map((name) => ONE_FIXED_SCREENS.indexOf(name));
   const slots = templateNumberSlots(oneFixedScreenTemplates(2026, true)[days[0] as number] as never);
   const places = [2, 15];
@@ -309,7 +308,7 @@ test('the fonts an empty One states are the ones harvest_one_two_devices\' descr
 });
 
 test('control: a compile holding the table in another order reads other fonts', skipUnless('compiled_protocols'), () => {
-  // The sixteen hold the stated sets in eight orders, section 427, so the indices are one compile's and not a rule.
+  // The sixteen hold the stated sets in eight orders, so the indices are one compile's and not a rule.
   const c = containerOf('compiled_protocols');
   const fonts = describeOneFixedScreens(c, takeApart(c)).spec.fonts;
   const differ = Object.entries(EMPTY_ONE_FONTS.fixed).filter(([role, index]) => fonts[role as keyof typeof fonts] !== index).map(([role]) => role);
@@ -382,7 +381,7 @@ test('an empty One\'s screens own 790 lists, numbered end to end after the wirin
   const n = emptyOneNumbering({ year: 2026 });
   assert.equal(n.wiring.nextList, 524);
   assert.equal(n.nextList - n.wiring.nextList, 790);
-  // A stand in for every picture: the builders take where it is, and the look is the rule's alone, section 428.
+  // A stand in for every picture: the builders take where it is, and the look is the rule's alone.
   const stand = (): PieceTarget => ({ to: { bytes: new Uint8Array([0]), refs: [], owner: 'picture-bank' }, offset: 0 });
   const specs = emptyOneSpecs(n, {
     picture: stand,
@@ -454,7 +453,7 @@ test('control: a walk collected twice is refused, and so is one numbered without
   assert.throws(() => numbering.numbers(walks.status[1] as ScreenWalk), ScreenRecordError);
 });
 
-test('a build year offering a leap year, refused until section 434, numbers the leap year\'s Month picker and the Day 29 picker after the other fixed screens, 69 modes', () => {
+test('a build year offering a leap year numbers the leap year\'s Month picker and the Day 29 picker after the other fixed screens, 69 modes', () => {
   const n = emptyOneNumbering({ year: 2027 });
   assert.equal(n.modes.size, 69);
   assert.equal(n.screens.fixed.length, 25);

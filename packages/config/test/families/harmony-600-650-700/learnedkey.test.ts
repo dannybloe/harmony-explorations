@@ -1,5 +1,5 @@
 /**
- * **A learned command with a standard name lands on its usual key by its device's role**, R22 for the Harmony 650: a
+ * **A learned command with a standard name lands on its usual key by its device's role**, on the Harmony 650: a
  * code a learn kept, given to a device's command through the toolkit, is sent from the key that command's name belongs
  * to, in device mode and in every activity whose roles give that device the key, with nobody mapping it by hand.
  *
@@ -19,8 +19,8 @@
  * code. So a learned code reaches every key its command's name reaches, and these tests hold that it does.
  *
  * **The captures**, copied here as numbers, each the first frame of a code the bench Harmony 650 on 0.2 kept off the
- * KPN box's own remote, a 56291 hertz code no reader of the codec names, two learns of each agreeing,
- * `docs/test-notes/harmony-650.md`: the box's Channel Up, kept by the lab's `reads/20261201T122219Z-h650-learn-run.json`,
+ * KPN box's own remote, a 56291 hertz code no reader of the codec names, two learns of each agreeing: the box's
+ * Channel Up, kept by the lab's `reads/20261201T122219Z-h650-learn-run.json`,
  * and the box's Mute, kept by `reads/20261201T101603Z-h650-learn-run.json`. Two captures so that each key's read back
  * names its own record: SkipForward is given the Mute's capture here, a test's choice; the bench document gives it the
  * Channel Up's, so that the box shows it.
@@ -55,7 +55,7 @@
  * way to the learned code.
  *
  * **What is not claimed**: that the remote sends the codes from these keys or that the box obeys them, which is a bench
- * run, `docs/test-notes/harmony-650.md`; how the record plays, `learnedcode.test.ts`; a learned code on the volume keys,
+ * run; how the record plays, `learnedcode.test.ts`; a learned code on the volume keys,
  * which take the volume device's own keys by the same rule and were not built here.
  *
  * **Sources checked first**: `reference/how-a-harmony-works.md`, the architecture's `compiler.md` for the role rule,

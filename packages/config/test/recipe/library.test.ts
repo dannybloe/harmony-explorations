@@ -1,5 +1,5 @@
 /**
- * **A person's device library, a shelf of copies**, decision 58 and R96: the namespace `library` on the main entry.
+ * **A person's device library, a shelf of copies**: the namespace `library` on the main entry.
  *
  * **What is claimed, on the Harmony One's reference document, with nothing attached and no archive**:
  *

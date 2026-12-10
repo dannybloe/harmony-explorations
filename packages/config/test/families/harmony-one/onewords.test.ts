@@ -1,5 +1,5 @@
 /**
- * **The Harmony One's language file holds exactly the words the family's builders ask**, decision 49: the remote's own
+ * **The Harmony One's language file holds exactly the words the family's builders ask**: the remote's own
  * words a build draws come from a file per language, `families/harmony-one/words.ts` for the shape and `english.ts`
  * for the English, and the builders state none themselves: no reader finds a screen by one of them,
  * `onereadersbystructure.test.ts`, so every word the remote draws is translated.
@@ -17,7 +17,7 @@
  *    `test/families/language.test.ts`.
  * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
  *    builders ask are English.
- * 4. **Every word is in Latin letters**, the only languages decision 49 takes.
+ * 4. **Every word is in Latin letters**, the only languages a build takes.
  *
  * That moving the words changed no byte is the references' fingerprints, `test/recipe/references.test.ts`, which the
  * empty Harmony One and the test setup hold to their builds.

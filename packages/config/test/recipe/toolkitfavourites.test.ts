@@ -165,7 +165,7 @@ test('more channels than the printing has favourite keys for are the check\'s to
   assert.deepEqual(errors(recipe.setFavourites(as300, kpn300, ['1', '2', '3', '4'].map((channel) => ({ channel }))).document), []);
 });
 
-test('on a model whose build writes no favourite channel the change is not built, naming the model and the requirement', () => {
+test('on a model whose build writes no favourite channel the change is not built, naming the model', () => {
   for (const model of [{ name: 'Harmony One' }, { name: 'Harmony 650' }, { name: 'Harmony 700' }]) {
     const document = opened('h350-test', model);
     const error = refusal(() => recipe.setFavourites(document, idOf(document, 'KPN'), [{ channel: '1' }]));

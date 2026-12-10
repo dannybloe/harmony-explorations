@@ -1,5 +1,5 @@
 /**
- * **A Harmony One that starts with its screen's sounds off**, R47: the setting `screenSounds`, on unless stated.
+ * **A Harmony One that starts with its screen's sounds off**: the setting `screenSounds`, on unless stated.
  *
  * **What the remote does, and why the start decides it.** Every tone the One plays is gated by a byte of the firmware's
  * own data memory, which nothing keeps across a start; Logitech's start list ends by opening that gate, `3F F301`, and

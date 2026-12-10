@@ -62,10 +62,9 @@ const EXPECTED: Readonly<Record<string, Expectation>> = {
   one_safemode: { magic: 'GSPM', base: 0x002000, version: '1.6', slots: 22, marker: 'LWJL', keys: 2, architecture: 12 },
   one34_region2: { magic: 'GSPM', base: 0x002000, version: '1.6', slots: 22, marker: 'LWJL', keys: 2, architecture: 12 },
   h700_gspm: { magic: 'GSPM', base: 0x020000, version: '1.4', slots: 20, marker: 'LWJL', keys: 0, architecture: 14 },
-  // The other two arch 14 safe mode containers, added on 14 August 2026 by decision. They
-  // were parsed by every other test in this package and absent from this table, which is the framing
-  // claims' population, so those claims covered 13 containers where `tests/config_format/test_gspm.py` covered 17.
-  // Section 143.
+  // The other two arch 14 safe mode containers. Every other test in this package parses them, and
+  // this table is the framing claims' population, so it holds the seventeen
+  // `tests/config_format/test_gspm.py` covers.
   h600_safemode_gspm: { magic: 'GSPM', base: 0x020000, version: '1.4', slots: 20, marker: 'LWJL', keys: 0, architecture: 14 },
   h650_safemode_gspm: { magic: 'GSPM', base: 0x020000, version: '1.4', slots: 20, marker: 'LWJL', keys: 0, architecture: 14 },
   one_config: { magic: 'GSPM', base: 0x040000, version: '1.6', slots: 22, marker: 'LWJL', keys: 55, architecture: 12 },
@@ -75,7 +74,7 @@ const EXPECTED: Readonly<Record<string, Expectation>> = {
   h700_config_2: { magic: 'GSPM', base: 0x030000, version: '1.4', slots: 20, marker: 'LWJL', keys: 163, architecture: 14 },
   h525_config: { magic: 'AHCM', base: 0x020000, version: '1.4', slots: 20, marker: 'CMAH', keys: 0, architecture: 9 },
   // The bench Harmony 525's own config, read over USB, identical in every container field to the
-  // published sample from another owner. Section 76.
+  // published sample from another owner.
   h525_config_2: { magic: 'AHCM', base: 0x020000, version: '1.4', slots: 20, marker: 'CMAH', keys: 0, architecture: 9 },
   // And its safe mode container, cut out of the firmware region at flash `0x818000`. Its base is
   // `0x018000`, which is `0x800000` below the address READ_FLASH names, exactly as the user config's
@@ -98,12 +97,10 @@ const NAMES = Object.keys(EXPECTED);
  * at all and only some of the pointer array sections, so a claim about "every config" has to mean the
  * twelve. `tests/config_format/test_gspm.py` draws the same line.
  *
- * **The list grew on 14 August 2026 and three tests are why it had to.** When `EXPECTED` was widened to
- * the seventeen the Python table already held, the three added safe mode containers arrived on this side
- * of the line and broke `the same six base slots are pointer arrays in every config`, the packing
- * agreement and the action list parse. All three were correct and none of them had ever been asked about
- * a safe mode container: the population was what made them pass. Section 143, and the same shape as the
- * arch 9 safe mode container contradicting six claims when it entered the corpus, sections 77 to 79.
+ * **Three tests are why the list is needed.** A safe mode container on the user side of the line
+ * breaks `the same six base slots are pointer arrays in every config`, the packing agreement and the
+ * action list parse. All three are correct about user configurations, and none of them holds for a
+ * safe mode container.
  */
 const NOT_A_USER_CONFIG = [
   'h700_gspm',
@@ -122,12 +119,10 @@ function userConfigs(): Array<{ name: string; container: Container; expected: Ex
 /**
  * Every sample, parsed, or a throw naming the one that is missing.
  *
- * **It used to skip whatever was absent and was called `available`**, which is the shape no static
- * rule can see: the loading happens in a helper, so a test looked guarded while quietly asserting
- * over a subset. Every caller is a `skipWithoutLab()` test, and that guard means the claim is about
- * the corpus, so an incomplete lab has to fail rather than shrink the claim. `require_` is what makes
- * that real. Measured on 13 August 2026: with one sample removed from the lab, the codec's tests went
- * from 17 failures to 53.
+ * **It never skips what is absent.** A helper that did is the shape no static rule can see: the
+ * loading happens in a helper, so a test looks guarded while quietly asserting over a subset. Every
+ * caller is a `skipWithoutLab()` test, and that guard means the claim is about the corpus, so an
+ * incomplete lab has to fail rather than shrink the claim. `require_` is what makes that real.
  */
 function everySample(): Array<{ name: string; container: Container; expected: Expectation }> {
   const out: Array<{ name: string; container: Container; expected: Expectation }> = [];
@@ -161,8 +156,7 @@ for (const name of NAMES) {
     // The count is not in the header. It follows from where the marker sits, and this is the
     // arithmetic that says so, restated in the opposite direction from the parser's.
     //
-    // The table ends exactly at the marker with no remainder. This assertion used to carry a
-    // `+ 3`, which is what an off by one looks like before it is understood: those three bytes
+    // The table ends exactly at the marker with no remainder: the last three bytes before it
     // are the final item's pointer, not padding. `tests/config_format/test_gspm.py` says the same.
     const c = parse(load(name) as Uint8Array);
     assert.equal(c.markerOffset, SECTION_TABLE_OFFSET + SECTION_ITEM_SIZE * expected.slots);
@@ -200,7 +194,7 @@ test('end_addr locates the end marker', skipWithoutLab(), () => {
 });
 
 test('the corpus spans more than one of everything', skipWithoutLab(), () => {
-  // The count check that used to be here is `everySample`'s job now: it throws with the missing
+  // The count check is `everySample`'s job: it throws with the missing
   // sample's name, which is a better message than a count and covers all seven of its callers
   // rather than this one.
   const samples = everySample();
@@ -297,9 +291,7 @@ test('the action list table and the lists agree on the packing, bar the run boun
   // The addresses come from the pointer table and the counts come from the lists themselves, so
   // agreement between them is two unrelated parts of the file telling the same story. The exceptions
   // are the boundaries between the runs the lists are packed into, so there are one fewer of them than
-  // there are runs: four in eleven of the twelve configs and three in the one with four runs. The title
-  // said "bar four" until 14 August 2026, when a twelfth config made that false while the test passed
-  // on the number being asserted per config.
+  // there are runs: four in eleven of the twelve configs and three in the one with four runs.
   const configs = userConfigs();
   assert.ok(configs.length > 0, 'no config present');
   for (const { name, container: c } of configs) {
@@ -307,9 +299,8 @@ test('the action list table and the lists agree on the packing, bar the run boun
     if (c.pointerArray(slot) === undefined) continue;
     const [fit, of] = c.actionListPacking();
     // Four boundaries means five runs, and one config has four runs and therefore three: the bench
-    // Harmony 525's own config, which `tests/config_format/test_gspm.py` gives its own test for. It arrived on this
-    // side with the population widening of 14 August 2026 and this claim had never met it, so the
-    // exception is named here rather than the title being quietly weakened. Section 143.
+    // Harmony 525's own config, which `tests/config_format/test_gspm.py` gives its own test for. The
+    // exception is named here rather than the title being quietly weakened.
     assert.equal(of - fit, name === 'h525_config_2' ? 3 : 4, `${name}: ${fit} of ${of} packed`);
   }
 });
@@ -403,12 +394,12 @@ function clockBytes(stored: number, weekday: number, month: number, year: number
 }
 
 test('the stored day counts from 0 and the weekday from Sunday, which is how the firmware counts', () => {
-  // Section 322. The firmware's month end routine stops a long month at index 30 and a short one at
+  // The firmware's month end routine stops a long month at index 30 and a short one at
   // 29, on every image read, and `tests/firmware/test_clock_counting.py` reads that out of the images; this is
   // the TypeScript reader's half, mirroring the Python one, so the two cannot drift.
   //
-  // 1 October 2026 is stored as day 0 with weekday 4, a Thursday: what a MyHarmony sync wrote on the
-  // Harmony 650, which the reader refused while it took the stored day for the date.
+  // The first of a month is stored as day 0, here with weekday 4, a Thursday: what a MyHarmony sync
+  // wrote on the Harmony 650, which a reader taking the stored day for the date refuses.
   assert.equal(clockRecord(clockBytes(0, 4, 9, 26), 0), '2026-10-01T12:00:00');
   for (let month = 0; month < 12; month += 1) {
     for (const year of [24, 25]) {
@@ -478,20 +469,15 @@ const TRAILER_SAMPLES = [
   'one_safemode',
 ];
 
-// A test called `without the seed nothing matches, which is what pins 0x4321` sat below this and was
-// **algebra rather than a measurement**: `trailerChecksum(blob) ^ SEED` is the unseeded body XOR, so
-// requiring it to differ from the stored value reduces to `SEED != 0` and held for any nonzero seed
-// whatever the bytes were.
-//
-// **It was deleted for that on 13 August 2026 and deleting it was wrong**, per the rule that a
-// test only goes when the code it exercises does. The seed is still here, so the right answer was a body
-// that can fail, and the test below is it: the checksum is XOR linear in the seed, so one container
-// **determines** the seed rather than merely being consistent with it, and every container has to name
-// the same one.
+// Requiring `trailerChecksum(blob) ^ SEED` to differ from the stored value would be **algebra rather
+// than a measurement**: it is the unseeded body XOR, so the requirement reduces to `SEED != 0` and
+// holds for any nonzero seed whatever the bytes are. The test below is a body that can fail: the
+// checksum is XOR linear in the seed, so one container **determines** the seed rather than merely
+// being consistent with it, and every container has to name the same one.
 //
 // Where the value comes from is a firmware question and cannot be asked from here, since this package
 // has no disassembler and must not grow a second one. `tests/config_format/test_gspm.py` decodes the boot validator's
-// two literals on three images. Section 41.
+// two literals on three images.
 test('the trailer checksum recomputes on every container in the corpus', skipWithoutLab(), () => {
   for (const name of TRAILER_SAMPLES) {
     const data = require_(name);
@@ -536,7 +522,7 @@ test('a flipped byte is caught', skipUnless('h600_safemode_gspm'), () => {
 
 test('a three byte architecture record carries no version word',
   skipUnless('h525_safemode_ahcm'), () => {
-    // Section 79. The record is seven bytes in every generated config and three here, so its
+    // The record is seven bytes in every generated config and three here, so its
     // extent is the gap to the next pointer like every other section's. A fixed seven byte read
     // takes the word out of base slot 2 and reports 0x0012, which is plausible and wrong.
     const c = parse(load('h525_safemode_ahcm') as Uint8Array);
@@ -548,8 +534,8 @@ test('a three byte architecture record carries no version word',
     assert.notEqual(parse(full).versionWord, undefined);
   });
 
-// Section 117. The base used to come out of the end marker's position, and the check meant to
-// validate it asked whether `endAddr` lands on the marker, which it then always did. These are the
+// A base taken from the end marker's position would make the check meant to validate it, whether
+// `endAddr` lands on the marker, always pass. So the base comes from the clock record. These are the
 // two halves: the anchor recovers every base already established, and the check it frees up fails
 // on a real sample. The Python side asserts the same things in `tests/config_format/test_gspm.py`.
 
@@ -612,11 +598,9 @@ test('a container with no clock record falls back rather than guessing',
   });
 
 test('arch 10 is aligned now, and the refusal moved from the architecture to the absent slot', () => {
-  // **This test's claim was reversed by section 184 and it is kept because the subject did not go
-  // away**, per the house rule: the gate exists, and what changed is where it stands. It used to
-  // refuse every base slot on arch 10, on section 178's reasoning that a guessed mapping turns twenty
-  // refusals into twenty plausible wrong answers. The mapping is derived from content now, so the
-  // architecture answers and the refusal is per base slot: five of the twenty are simply not there.
+  // A guessed mapping would turn twenty refusals into twenty plausible wrong answers. The mapping is
+  // derived from content, so the architecture answers and the refusal is per base slot: five of the
+  // twenty are simply not there.
   //
   // No lab, so a fresh clone is protected by this. `arch10.test.ts` carries the whole table.
   for (const base of [3, 5, 10, 17]) {
@@ -638,10 +622,9 @@ test('arch 10 is aligned now, and the refusal moved from the architecture to the
 
 test('the arch 10 clock record sits one slot later, and reading it is what dated a Harmony 890',
   skipUnless('h890_config', 'h890_config_2', 'arch8_config_880'), () => {
-    // This was the first arch 10 anchor: the single validating record is raw slot 4's target, where
-    // every other architecture has it at raw slot 3. Its second half used to assert that `builtAt` is
-    // undefined, because the reader went through an alignment arch 10 did not have. Section 184 gave
-    // it one, so the same two containers now state their dates and the assertion is the date.
+    // The single validating record is raw slot 4's target, where every other architecture has it at
+    // raw slot 3. The reader goes through arch 10's alignment, so the two containers state their
+    // dates and the assertion is the date.
     for (const name of ['h890_config', 'h890_config_2']) {
       const c = parse(load(name) as Uint8Array);
       const off = findClockRecords(c.blob)[0] as number;
@@ -652,13 +635,12 @@ test('the arch 10 clock record sits one slot later, and reading it is what dated
       assert.deepEqual(landing, [4], name);
       assert.equal(c.checks['slot3_is_a_timestamp'], true, `${name} passes the check now`);
     }
-    // **And this is the unprompted confirmation that the mapping is right**, which nothing was
-    // looking for. Three of this contributor's configurations, two remotes and two architectures,
-    // land inside fifteen minutes of one afternoon: one person at one sitting, compiling what they
-    // had. The arch 8 date was already read and believed; the two arch 10 ones come out of a slot the
-    // arch 8 map does not use, so nothing could have been adjusted to make them agree.
+    // **And this is a confirmation that the mapping is right** which nothing was looking for. Three
+    // of this contributor's configurations, two remotes and two architectures, land inside fifteen
+    // minutes: one person at one sitting, compiling what they had. The arch 10 dates come out of a
+    // slot the arch 8 map does not use, so nothing could have been adjusted to make them agree.
     assert.equal(parse(load('arch8_config_880') as Uint8Array).builtAt, '2025-05-15T21:25:34');
-    // The second Harmony 890 is a damaged read, section 122, and its record survives anyway.
+    // The second Harmony 890 is a damaged read, and its record survives anyway.
     assert.equal(parse(load('h890_config_2') as Uint8Array).builtAt, '2025-05-15T21:37:44');
     assert.equal(parse(load('h890_config') as Uint8Array).builtAt, '2025-05-15T21:40:26');
   });
@@ -668,50 +650,15 @@ test('the arch 10 clock record sits one slot later, and reading it is what dated
  *
  * `EXPECTED` is the thirteen samples whose header fields are pinned one by one; the checks below
  * are properties of the parser rather than of a sample, so they are stated over everything that
- * parses. That difference is the point of the count being asserted: three source comments quoted
- * "all thirteen samples" and "all 24 containers" while the lab held 33.
+ * parses. That difference is the point of the count being asserted.
  *
- * **37 since 24 August 2026**, when the configuration Logitech's compiler produced for fifteen chosen
- * appliances was given a name in the lab index, section 165. It joins this population and not
- * `CONTAINERS`, which is where every corpus wide total is computed from: the checks below are properties
- * of the parser, so a further real container can only strengthen them, and a calibration sample inside a
- * corpus total would be counting our own request as evidence.
- *
- * **41 since 25 August 2026**, the phase 7 pair, section 174: the same account compiled without and
- * with the television the composer adds, both bare containers like every compiled to order sample.
- *
- * **42 since 26 August 2026**, the Harmony 895, section 177. It joins this population for exactly the
- * reason the paragraph above gives: the checks below are properties of the parser, and an arch 10
- * container whose framing verifies while every one of its content readers is gated is a real
- * strengthening of them. It stays outside every corpus wide total, as the 890s do.
- *
- * **43 since 27 August 2026**, the Harmony 350, section 194, and it is the strongest member this
- * population has gained: architecture 16, a generation nothing here was written for, read off the
- * remote with concordance because this project's own transport does not reach it at all. Every one
- * of the framing checks passes on it, which is what these tests are about, and it is the container
- * that showed the format word to be the pointer count. It stays outside every corpus wide total.
- *
- * **44 since 30 August 2026**, a fourth state of the spare Harmony One, read because the write
- * rehearsal refused: the unit holds a configuration none of its three earlier dumps matches. It
- * joins this population automatically, being a name in `IMAGES` that parses, and it is right that it
- * does, since the checks below are properties of the parser and this is a container nothing here has
- * ever parsed. It is **not** in `CONTAINERS`, so no corpus wide total moves: that list is stated
- * rather than discovered, exactly so a new dump cannot quietly change every accounting figure.
- *
- * **45 since the programmed Harmony 350**, section 262, and it is the first configuration this
- * project has read off a remote of the file based family. It joins for the same reason as the fourth
- * spare state above, being a name in `IMAGES` that parses, and it stays outside every corpus wide
- * total like its factory twin.
- *
- * **46 since the same remote with one device removed**, section 263, the third arch 16 container
- * and the one that settled which infrared group each device owns.
- *
- * **47 since a Harmony 300**, section 264, the second **model** on arch 16 and a configuration
- * nobody here authored, which is what turned two of that architecture's readings from one model's
- * behaviour into a rule and refuted a third.
- *
- * **48 since that Harmony 300 was programmed**, section 265, which refuted the third of those and
- * showed the refutation had blamed the model for the age of the compiler that built the odd one out.
+ * This population is every name in `IMAGES` that parses, and it is wider than `CONTAINERS`, which is
+ * where every corpus wide total is computed from: the checks below are properties of the parser, so a
+ * further real container can only strengthen them, while a calibration sample inside a corpus total
+ * would be counting our own request as evidence. So the compiled to order samples, the Harmony 895,
+ * the Harmony 300 and 350 containers, read off the remote with concordance, and the later states of
+ * the spare Harmony One are in this population and outside every corpus wide total. `CONTAINERS` is
+ * stated rather than discovered, exactly so a new dump cannot quietly change every accounting figure.
  */
 const PARSEABLE = 48;
 
@@ -719,7 +666,7 @@ function parseable(): { name: string; container: Container }[] {
   const out: { name: string; container: Container }[] = [];
   for (const name of Object.keys(IMAGES)) {
     // A fixture whose container is already in this population under another name is skipped, or
-    // every total over it counts one config twice. Section 215.
+    // every total over it counts one config twice.
     if (PARSEABLE_EXCLUDED.includes(name)) continue;
     const data = load(name);
     if (data === undefined) continue;
@@ -735,9 +682,8 @@ function parseable(): { name: string; container: Container }[] {
 test('the flash base is block aligned, and the three that are not took the fallback',
   skipWithoutLab(), () => {
     // The one thing about a fallback base that can fail. `end_addr_points_at_end_marker` cannot,
-    // because a fallback base is computed from the marker's own position, which is section 117's
-    // circularity surviving inside the second arm of the `??`. The docstring said nothing in the
-    // corpus reaches that arm; three reads of one Harmony 890 do.
+    // because a fallback base is computed from the marker's own position, a circularity surviving
+    // inside the second arm of the `??`. Three reads of one Harmony 890 reach that arm.
     const all = parseable();
     assert.equal(all.length, PARSEABLE);
     const unaligned = all
@@ -780,33 +726,21 @@ test('the format word has nothing in its high half, and a byte there would be re
 
 test('25 of the parseable containers have an odd body and 20 of those verify',
   skipWithoutLab(), () => {
-    // The comment above `trailerChecksum` said no container in the corpus has an odd body,<!--superseded--> and
-    // invited a reader to fold the trailing byte in on the grounds that nothing would catch it.
+    // Containers with an odd body exist, so folding the trailing byte into the checksum is caught.
     const all = parseable();
     assert.equal(all.length, PARSEABLE);
     const odd = all.filter(({ container }) => (container.blob.length - TRAILER_CHECKSUM_OFFSET) % 2 === 1);
-    // 21 and 16 since the compiled sample was named, section 165, and the second compiled sample of 24
-    // August 2026 did **not** move them: its body is even. 22 and 17 since the phase 7 pair, whose
-    // before container is the odd one. **23 and 18 since the Harmony 895**: it is odd bodied and its
-    // checksum recomputes, so it moves **both** counts, which a first guess here got wrong by
-    // assuming an arch 10 container would fail the second. It is **not** a further independent
-    // statement that the consensus read is clean, which a draft of this comment claimed: "its
-    // checksum recomputes" is the checksum check, counted once. What it adds is that the check runs
-    // over an odd body, so the loop's own arithmetic is exercised on this container. The title
-    // carries the counts, so a move shows.
-    // 24 and 19 since the Harmony 350, section 194: odd bodied and its checksum recomputes, so it
-    // moves both, the same way the Harmony 895 did. Predicted from `tools/facts.py` recomputing the
-    // marked numbers in the documents before this test was touched, which is the two halves of
-    // `make facts` agreeing with each other for once rather than one correcting the other.
-    // 25 and 20 since the one device differential, section 263: its body is 68985 bytes, which is
-    // odd, and its checksum recomputes, so it moves both figures the way the Harmony 895 did.
+    // A container with an odd body moves the first count, and moves the second too when its checksum
+    // recomputes, as on the Harmony 895, 350 and the one device differential. "Its checksum
+    // recomputes" is the checksum check, counted once; what an odd body adds is that the loop's own
+    // arithmetic is exercised on it. The title carries the counts, so a move shows.
     assert.equal(odd.length, 25);
     const verifying = odd.filter(({ container }) => container.checks['trailer_checksum_recomputes']);
     assert.equal(verifying.length, 20);
     // Every one of the eighteen recomputes under the loop as written, which is what makes the
     // behaviour tested rather than assumed. Folding the trailing byte in would break the three whose
-    // trailing byte is not zero, and be invisible on the other fifteen: so the comment was inviting
-    // a change that five sixths of the corpus could not detect, which is the worse half of it.
+    // trailing byte is not zero, and be invisible on the others: a change most of the corpus could
+    // not detect.
     let breaks = 0;
     for (const { name, container } of verifying) {
       const blob = container.blob;
@@ -831,8 +765,8 @@ test('25 of the parseable containers have an odd body and 20 of those verify',
 test('the last section ends at the end marker, not at the declared end',
   skipWithoutLab(), () => {
     // `endAddr` is a declared field and where a container ends is data, which is the same
-    // correction the base got in section 117. They agree on 37 of 39; the two that disagree are
-    // the damaged Harmony 890 reads, where the old reading reported the last section short.
+    // correction the base got. They agree on all but two: the damaged Harmony 890 reads, where a
+    // reading by the declared end reports the last section short.
     const all = parseable();
     assert.equal(all.length, PARSEABLE);
     let agree = 0;
@@ -845,25 +779,15 @@ test('the last section ends at the end marker, not at the declared end',
       if (last === undefined) continue;
       assert.equal(c.sectionLength(last.slot), marker - last.address, name);
     }
-    // 37 since the third compiled sample, 24 August 2026; 39 since the phase 7 pair; **40 since the
-    // Harmony 895**, whose declared end and whose end marker agree exactly. That is one of the three
+    // On the Harmony 895 the declared end and the end marker agree exactly, one of the three
     // independent statements that its consensus of five reads is clean, with the trailer checksum and
-    // the EZHex split, and it is the one this
-    // architecture makes least often: every previous arch 10 container here failed it, section 122.
-    // 41 since the Harmony 350, section 194.
-    // 42 since `one_spare_20260830`, read on 30 August 2026 because the write rehearsal refused
-    // against all three earlier dumps of that unit: its declared end and its end marker agree, as
-    // every arch 12 container here does.
-    // 43 since the programmed Harmony 350, section 262, **and this one is worth the line**: the four
+    // the EZHex split. On the Harmony 300 and 350 containers, **and this is worth the line**, the four
     // byte end marker is not in what the remote hands over, since it reports the file's length as the
-    // container's own declared end and pads with zeros past it. The marker was appended from the
+    // container's own declared end and pads with zeros past it. The marker is appended from the
     // family table, so this assertion is what says the append landed where `endAddr` says it should
     // rather than merely making the parser happy.
-    // 44 since the one device differential, section 263, whose marker was appended the same way.
-    // 45 since the Harmony 300, section 264, whose marker was appended the same way.
-    // 46 since it was programmed, section 265, whose marker was appended the same way again.
     assert.equal(agree, 46);
-    // The two that disagree are the claim and they are unchanged, both being damaged reads of one
+    // The two that disagree are the claim, both being damaged reads of one
     // Harmony 890. Asserted by name rather than by count, because a count would let a **different**
     // container fail while one of these silently started passing.
     assert.deepEqual(differ.sort(), ['h890_config_2', 'h890_config_2_redump_1']);
@@ -909,25 +833,17 @@ test('the frame tiles to the next section on every container that has one', skip
     assert.equal(start + (c.frameExtent as number), target, name);
     if (start + c.frameLength + 2 === target) naive += 1;
   }
-  // 32 since the third compiled sample and 34 since the phase 7 pair; the two the sentinel misses
-  // are still exactly the two empty frames, which is the claim rather than the total.
-  // 35 since the Harmony 350, section 194: its slot 0 frame tiles to the next section too.
-  // 36 and 34 since `one_spare_20260830`, 30 August 2026: it moves both by one and so leaves the
-  // gap alone, which is the claim.
-  // 38 since the one device differential, section 263.
-  // 39 since the Harmony 300, section 264, and 40 since it was programmed, section 265.
+  // The two the sentinel misses are exactly the two empty frames, which is the claim rather than
+  // the total.
   assert.equal(framed, 40);
-  // 33 since the Harmony 350: its frame is non empty, so the naive arithmetic gets it right too and
-  // the gap between the two counts stays at exactly two, which is the claim rather than either total.
-  // 35 since the programmed Harmony 350, section 262, which has a frame like every other container
-  // and so moves this figure and the one above it together.
-  // 38 since the programmed Harmony 300, section 265, likewise.
+  // A non empty frame, which every other container has, is one the naive arithmetic gets right too,
+  // so the gap between the two counts stays at exactly two, which is the claim rather than either total.
   assert.equal(naive, 38, 'the two the sentinel gets wrong are the two empty frames');
   assert.equal(framed - naive, 2, 'and the gap is the two empty frames, whatever the totals are');
 });
 
 /**
- * Arch 16's map is partial and refuses the rest, sections 259 and 260, and base slot 13 since the power
+ * Arch 16's map is partial and refuses the rest, and base slot 13 since the power
  * on delay, `tests/harmony_300_350/test_harmony_350_delay.py`.
  *
  * **The refusals are the assertion, not the six.** A map with a hopeful entry in it would pass a test
@@ -953,22 +869,21 @@ test('arch 16 places nine slots and refuses the other eleven', () => {
   assert.deepEqual([...Object.keys(named).map(Number), ...unread].sort((a, b) => a - b),
     Array.from({ length: 20 }, (_unused, i) => i));
   // Raw slots the container holds that the map gives no base slot: six of the fifteen, which is the
-  // other direction. Raw 13 stays here: it holds the metadata archive, which no base slot names,
-  // section 260.
+  // other direction. Raw 13 stays here: it holds the metadata archive, which no base slot names.
   const unnamedRaw = [5, 6, 8, 12, 13, 14];
   for (const raw of unnamedRaw) {
     assert.equal(baseSlot(16, raw), undefined, `raw slot ${raw} is claimed by a base slot`);
   }
   assert.equal(baseSlot(16, 4), 5, 'raw slot 4 is the infrared database');
   assert.equal(baseSlot(16, 7), 10, 'raw slot 7 is the action list table');
-  assert.equal(baseSlot(16, 11), 16, 'raw slot 11 is the number sender, section 262');
+  assert.equal(baseSlot(16, 11), 16, 'raw slot 11 is the number sender');
   assert.equal(baseSlot(16, 10), 15, 'raw slot 10 is the parameter block');
   assert.equal(baseSlot(16, 9), 13, 'raw slot 9 is the state variable table');
 });
 
 test('every key list after the end marker is stored in the bucket order of a hash on its tags',
   skipWithoutLab(), () => {
-    // Section 315. A list's entries sit in ascending `hash(tag) & (capacity - 1)`, the hash and the
+    // A list's entries sit in ascending `hash(tag) & (capacity - 1)`, the hash and the
     // growth rule of java.util.HashMap in Java 6 and 7, which is what lets `modeZeroKeyList` generate
     // mode 0's list in Logitech's order rather than copy it. Two tags in one bucket keep an order the
     // rule does not give, so a tie passes and only a step down fails.
@@ -982,7 +897,7 @@ test('every key list after the end marker is stored in the bucket order of a has
     assert.equal(lists.length, 39);
     // Twelve distinct lists, since a list repeats across reads and compiles of one model, and they nest:
     // the 700's is the 600's plus tag 6, and the arch 8 and 10 lists sit inside one another. So the
-    // independent evidence is fewer than twelve; section 315 counts six lists contained in no other.
+    // independent evidence is fewer than twelve: six lists are contained in no other.
     assert.equal(new Set(lists.map((one) => one.tags.join(','))).size, 12);
     assert.deepEqual([...new Set(lists.map((one) => one.arch).filter((one) => one !== undefined))].sort((a, b) => a! - b!),
                      [8, 10, 12, 14, 16]);

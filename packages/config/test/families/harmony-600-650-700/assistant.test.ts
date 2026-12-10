@@ -15,7 +15,7 @@
  * wiring's leaving of USB tests, on 7 of 7. On the English compiles both screens draw the words a configuration of ours
  * draws, `FOUR_SLOT_ENGLISH`, which ties our words to theirs; the Harmony 665's compile is in Dutch.
  *
- * **What the setting costs**, section 345's pair, `h650_favourites_base` on and `h650_assistant_off_config` off, one
+ * **What the setting costs**, the pair, `h650_favourites_base` on and `h650_assistant_off_config` off, one
  * account's setup compiled twice: 26 lists, 6 modes and 1 variable. That section counted the named variables, 79 and
  * 79, and wrote that the count does not move; the Assistant's variable is unnamed, and the totals are 113 and 112. Of
  * the 26 lists, 6 are copies of a screen's turning off list that nothing names, which a configuration of ours leaves
@@ -29,7 +29,7 @@
  *
  * Sources checked first: MyHarmony's source in the lab, which offers these models three remote settings, the screen
  * light, the tilt sensor and the Remote Assistant, and none for the "Starting Activity" screen; `reference/`'s compiler
- * page; `docs/findings.md` sections 333, 345 and 357.
+ * page.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

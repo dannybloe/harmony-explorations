@@ -1,10 +1,10 @@
 /**
- * The Harmony One's device lists built whole from a description, findings section 424:
+ * The Harmony One's device lists built whole from a description:
  * every list the Devices item opens, the one with no activity running and each activity's own, and the one list
  * nothing enters, each from its kind, its rows' names as the lines they are drawn in and the configuration's
  * numbering.
  *
- * **The blind control makes "generated" a test**, as sections 409 and 411 to 420 did: every byte of the lists the
+ * **The blind control makes "generated" a test**: every byte of the lists the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled from and in
  * the layout's own pieces, and the lists still come back byte for byte.
  *
@@ -168,7 +168,7 @@ test('every Harmony One compile holds one device list nothing enters, no three b
   assert.deepEqual(tally, { compiles: 19, unreached: 19, idleOrder: 19, scan55: 19, unreachedNamed: 0, reachedNamed: 83, reached: 83 });
 });
 
-test('sections 402 and 424: the devices an activity\'s start switches on, in that order, then the rest in the idle order, is each Logitech One activity\'s own list on 61 of 64; the three refused are one compile\'s, two devices with no power variable',
+test('the devices an activity\'s start switches on, in that order, then the rest in the idle order, is each Logitech One activity\'s own list on 61 of 64; the three refused are one compile\'s, two devices with no power variable',
      skipUnless(...ALL), () => {
   const tally = { lists: 0, rule: 0, refused: [] as string[] };
   // The refused three: a placeholder in the start, and two listed devices without a power variable.
@@ -344,7 +344,7 @@ test('devices composed onto a Logitech compile take a row at the end of every de
 });
 
 // ---------------------------------------------------------------------------------------------------------
-// The lists of no rows, findings section 429.
+// The lists of no rows.
 
 /** The four English compiles with no activity, one test account's: one device, two, two and four. */
 const NO_ACTIVITY = ['harvest_one_families_1', 'harvest_one_two_devices', 'harvest_one_families_2', 'harvest_one_families_3'];

@@ -1,5 +1,5 @@
 /**
- * **Every set of a Harmony Touch's documents the lab keeps, taken over and scored by behaviour**, decision 51: the set
+ * **Every set of a Harmony Touch's documents the lab keeps, taken over and scored by behaviour**: the set
  * the bench unit holds, built by this project, and every set a sync delivered to it, the remote's own documents as
  * Logitech's service built them among them. Each is taken over through `beginTakeover` and `finishTakeover`, the
  * document passes the check, the Touch's build makes six documents of it with the account the set's own Context and
@@ -7,7 +7,7 @@
  * `touch-behaviour.ts`. Every difference is listed here, and so is everything the takeover says it left.
  *
  * **Twice**: every device kept on the codes the documents hold, and every device the archive's sample holds chosen by
- * the maker and model the documents name, decision 50, the others kept.
+ * the maker and model the documents name, the others kept.
  *
  * **What the counts say.**
  *

@@ -32,7 +32,7 @@
  * can become an address the remote calls.
  *
  * **How wide.** The same dispatch at the send, the stop and the loader is in the Harmony 600's 0.2 and the Harmony
- * One's 3.4 images, `docs/findings.md` section 42, and the class 4 call through `PCLATU` in the 600's 0.2 at
+ * One's 3.4 images, and the class 4 call through `PCLATU` in the 600's 0.2 at
  * `0x18FFE`, the 650's 0.4 at `0x01A414` and the 665's 0.5 at `0x1A5C4`. On the Harmony One 3.4 class 4's `0x84`
  * calls `0x2D380`, which is a bare `RETURN`, so there it moves nothing but the address. Class 5 is the Harmony 525's
  * platform's dictionary, whose player is that platform's and whose bodies are not duration words either,

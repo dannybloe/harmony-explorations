@@ -1,5 +1,5 @@
 /**
- * **The document toolkit's questions about keys and screens**, R77 and decision 43: `keys`, `key` and `screen` answer,
+ * **The document toolkit's questions about keys and screens**, the same for every model: `keys`, `key` and `screen` answer,
  * before anything is built, what every place of an owner's map does, whether that is the default or a person's choice,
  * which device's command it sends and the settings it is sent with, each marked default or the person's, from the same
  * derivation the build uses, `resolveMaps` over the model's family's maps.
@@ -26,7 +26,7 @@
  *   a label or a fallback written inline in the toolkit would pass the guard; it is the comparison that would see it,
  *   on the two references. That the One's resolved maps are what its build binds is
  *   `test/families/harmony-one/onerecipemaps.test.ts`'s, and is not repeated here.
- * * **Not built**, by name with R77, for every model whose family has no maps and reads no keys off a build, the
+ * * **Not built**, by name, for every model whose family has no maps and reads no keys off a build, the
  *   Harmony 880, 885 and 785; the Harmony 300 and 350 answer theirs off a build, stopped with the build's words where
  *   the build stops, and their screen not on this model. A document still carrying the Touch's own block is refused,
  *   naming the converter; and stopped with `commands`'s error for a device carrying no definition
@@ -49,8 +49,8 @@
  * **The controls**: each group's comparison is run once on an answer or a document broken on purpose and has to see
  * the break, so a comparison that cannot fail does not pass here.
  *
- * **No proof of R77 is recorded here**: R77 is a requirement of the FHSDK as a whole, one status for every model, which
- * a proof can only make met for every model at once, and on the models whose families have no maps the questions
+ * **Nothing is recorded here as proving it**: it holds of the FHSDK as a whole, one status for every model, which a
+ * proof can only show for every model at once, and on the models whose families have no maps the questions
  * answer not built. Its written status says so.
  *
  * Scope: the Harmony One, skin 54, and the Harmony Touch, the two models whose families state their maps. No remote.
@@ -492,7 +492,7 @@ const leastOf = (model: string): Recipe => {
   return recipe.open({ model: { name: model }, devices: [one.devices[0]], activities: [{ name: 'Watch', type: 'WatchTV', devices: [{ device: 'LG TV', roles: ['Display'] }] }], protocols: one.protocols });
 };
 
-test('every model whose family has no maps and builds no keys answers each question not built, naming the model and R77, and the Harmony 300 and 350 answer theirs off a build but the screen they have none of', () => {
+test('every model whose family has no maps and builds no keys answers each question not built, naming the model, and the Harmony 300 and 350 answer theirs off a build but the screen they have none of', () => {
   const calls = (document: Recipe) => [
     ['keys', () => recipe.keys(document, { device: 'd1' })], ['key', () => recipe.key(document, { owner: { device: 'd1' }, key: 'VolumeUp' })],
     ['screen', () => recipe.screen(document, { activity: 'a1' })], ['keyNames', () => recipe.keyNames(document)],
@@ -531,7 +531,7 @@ test('every model whose family has no maps and builds no keys answers each quest
 });
 
 test('a document still carrying the Touch\'s own block is refused on opening and names the converter; the converted one answers', () => {
-  // The reader refuses the earlier form, decision 43, so no question is ever asked of one.
+  // The reader refuses the earlier form, so no question is ever asked of one.
   const old = JSON.parse(readFileSync(new URL('../families/harmony-touch/touch-test-earlier-form.json', import.meta.url), 'utf8')) as Json;
   assert.throws(() => recipe.open(old), (error: unknown) => error instanceof RecipeError
     && /a Harmony Touch's own block, touch, the earlier form/.test(error.message) && /describeTouchDocument/.test(error.message));
@@ -834,7 +834,7 @@ test('the check codes a key choice first as setKey refuses it, over every kind o
 
 test('the control: a choice on a place the owner binds, with a press it has, is not listed as a key the model lacks', () => {
   // A gesture's double press in an activity of the Touch is a place and a press the model has, and the Touch's build
-  // reads both a key choice and a double press, decision 43, so nothing at all is said of it.
+  // reads both a key choice and a double press, so nothing at all is said of it.
   const problems = added(touchTest(), (json) => { json.activities[2].keys = [{ key: 'SwipeUp', press: 'double', action: { nothing: true } }]; });
   assert.deepEqual(problems, []);
   // And on the Harmony One a short press on a key its maps bind lists nothing at all.

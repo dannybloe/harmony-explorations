@@ -1,9 +1,9 @@
 /**
- * The Harmony One's twenty nine status screens past code 9's built from a description,
- * findings section 413: the screens the event map names for every status code but 9, which section 408 found the
- * firmware never draws, built so that a configuration of ours can carry them as Logitech's does.
+ * The Harmony One's twenty nine status screens past code 9's built from a description: the screens the event map
+ * names for every status code but 9, which the firmware never draws, built so that a configuration of ours can
+ * carry them as Logitech's does.
  *
- * **The blind control makes "generated" a test**, as sections 409, 411 and 412 did: every byte of the screens the
+ * **The blind control makes "generated" a test**: every byte of the screens the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled from and
  * in the layout's own pieces, and the sixteen still come back byte for byte. The description still finds its way
  * through the container itself, which tag is where and how long a list is, and the modes through the event map.
@@ -50,7 +50,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
 }
 
 /**
- * The sixteen English compiles of skin 54, section 405. Unlike the fixed screens and the tour, every one of them
+ * The sixteen English compiles of skin 54. Unlike the fixed screens and the tour, every one of them
  * reads the same: the screens are 3872 bytes and the description 712 on each, since no text of these screens is
  * inline on one compile and by reference on another.
  */
@@ -202,7 +202,7 @@ test('a description with a timer moved, a list moved, the two fonts swapped, the
   assert.throws(() => tamper((spec) => { numbers(spec, 0)[0]! += 1; }), moved);
   assert.throws(() => tamper((spec) => { numbers(spec, 0)[2]! += 1; }), /list 179 is built two ways/);
   // The fonts the other way round: the title font holds only the glyphs the titles draw, so the speller refuses
-  // the first line's capital before anything is laid out, as section 411 found for a year's digits.
+  // the first line's capital before anything is laid out, as it does for a year's digits.
   assert.throws(() => tamper((spec) => { [spec.fonts.title, spec.fonts.body] = [spec.fonts.body, spec.fonts.title]; }),
     /font 2 has no glyph for 'G'/);
   // Without its home, "USB Connected" is drawn inline on code 28's screen, and the file is eleven bytes longer.

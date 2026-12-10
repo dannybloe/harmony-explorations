@@ -1,5 +1,6 @@
 /**
- * **The document toolkit's changes are the same calls for every model**, decision 43 and R76: a device, an activity
+ * **The document toolkit's changes are the same calls for every model**, a document having one shape for every
+ * remote: a device, an activity
  * and a sequence renamed, removed and added, a key's every press, a screen whole, a device's timing, power and channel
  * tuning member by member, one command's code and tuning, an activity's opening screen, favourites, power order and
  * extra steps, the remote's settings, and a definition fetched again, each on a document that states the fields of
@@ -32,9 +33,9 @@
  * * **Plain data**: no returned document shares an object with the one given or with what a caller passed in.
  *
  * **What is not claimed**: that a model's build reads what a change writes. That is what `check` lists, and what each
- * family's build tests hold. No proof of R76 is recorded: it is a requirement of the FHSDK as a whole, and `setKey` and
+ * family's build tests hold. Nothing is recorded as proving it: it holds of the FHSDK as a whole, and `setKey` and
  * the questions answer not built on the models whose families have no maps yet, and favourite channels are not built on
- * any. R12 and R25, a device and an activity renamed, are proven for every model: a rename is a change of the document
+ * any. A device and an activity renamed are shown for every model: a rename is a change of the document
  * alone, the same call whatever the model, and no family takes part in it.
  *
  * Scope: the Harmony One, skin 54, and the Harmony Touch, the two models whose families state their maps; the Harmony
@@ -98,7 +99,7 @@ const notBuilt = (contract: string) => (error: unknown): boolean =>
  * How often a name stands as a value in a document's own words: its JSON without the carried definitions and the
  * protocols, which are the catalogue's text and may hold a manufacturer's name a rename does not touch, and without the
  * inputs an activity chooses, which are the catalogue's names too: the Denon's input for the player is named Blu-ray.
- * Nor an activity's attention mark, which records a device removed by the name it had, on purpose, decision 44: the
+ * Nor an activity's attention mark, which records a device removed by the name it had, on purpose: the
  * tests of the mark hold what it names, `toolkitattention.test.ts`.
  */
 const mentions = (document: Recipe, name: string): number => {
@@ -187,7 +188,7 @@ test('on both references an activity renamed changes its name alone, a name anot
  * devices, the role of changing channels, which the KPN alone has there, power order, its screen entry, its sequence
  * Zappen with the screen entry and the key running it, and two of its extra steps; and Plasma's activity's devices, the
  * same role, two screen entries, and its sequence Radio, which sends to the KPN alone, with the screen entry running it.
- * Last, the two activities that used the KPN, each marked as needing attention, decision 44, since a removal marks every
+ * Last, the two activities that used the KPN, each marked as needing attention, since a removal marks every
  * activity that used the device: which keys do otherwise is read off the maps, not the walk, and held by
  * `toolkitattention.test.ts`.
  */
@@ -322,7 +323,7 @@ test('on both references setActivity dropping a device reports each role no devi
     const now = document.activities[activity]!;
     const left = devicesOf(document, activity).filter((one) => one.device !== document.devices.find((d) => d.name === receiver)!.id);
     const dropped = kept(document, () => recipe.setActivity(document, now.id!, { devices: left }));
-    // The role, and then each press of the activity that does otherwise now, decision 44, and no mark, since a change
+    // The role, and then each press of the activity that does otherwise now, and no mark, since a change
     // a person makes is one they see: here the volume keys that sent the receiver's commands send nothing now.
     assert.deepEqual(dropped.effects[0]!.place, { kind: 'role', activity: now.id, role: 'Volume' }, model);
     assert.deepEqual(dropped.document.activities[activity]!.attention, undefined, model);
@@ -1188,7 +1189,7 @@ test('the screen an activity opens on is held to the words the Touch\'s family n
   assert.deepEqual(listed.map((one) => [one.code, one.place]), [['not-on-this-model', { kind: 'activity', activity: 'a1' }]]);
   json.activities[0].opensOn = words[0];
   assert.deepEqual(recipe.check(recipe.open(json)), []);
-  // The One's family names no screens yet, so no word is judged there: not built, R91, rather than refused.
+  // The One's family names no screens yet, so no word is judged there: not built, rather than refused.
   assert.throws(() => recipe.setActivity(oneTest(), 'a1', { opensOn: 'Gesturepad' }),
     notBuilt('recipe.setActivity for the screen a Harmony One\'s activity opens on'));
   // A model without a screen opens an activity on none: not on this model, whatever the word.
@@ -1247,7 +1248,7 @@ test('removing the activity that shows the favourite channels reports that none 
     const change = kept(document, () => recipe.remove(document, { activity: 'a1' }));
     assert.deepEqual(change.effects.map((one) => [one.place, one.effect]), [[{ kind: 'document' }, 'changed']], model);
     assert.match(change.effects[0]!.message, /showed the favourite channels, and no activity shows them now/);
-    // No activity left shows them, decision 46, though one left changes channels: the replaced rule gave them to the
+    // No activity left shows them, though one left changes channels: the replaced rule gave them to the
     // first such activity, Plasma kijken on the One and Switch Box on the Touch, which is the control.
     const left = change.document.activities;
     assert.equal(favouritesShownBy(left), -1, model);

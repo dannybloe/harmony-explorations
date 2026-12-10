@@ -1,7 +1,7 @@
 /**
  * The action queue model, against the corpus and against the firmware's own numbers.
  *
- * `docs/findings.md` section 238. The claim being pinned is a bound rather than a reading: a
+ * The claim being pinned is a bound rather than a reading: a
  * Harmony spools action lists into a ring of forty instructions, every push into a full ring is
  * discarded in silence, and the ring is shared with everything else the remote has to do. So how
  * deep a config's own lists go is the difference between a configuration that runs and one that
@@ -67,26 +67,22 @@ const PEAKS: Readonly<Record<string, number>> = {
   arch8_config_885: 13,
   arch8_config_880: 13,
   calibration_h600: 12,
-  // The Harmony 350 joined this table when section 259 identified its action list slot, and it
-  // demands exactly what a Harmony 525 does. A row rather than a moved total: arch 16 is outside
-  // every corpus wide population, section 194.
+  // The Harmony 350 demands exactly what a Harmony 525 does. A row rather than a moved total: arch 16 is outside
+  // every corpus wide population.
   h350_config: 9,
-  // The same remote programmed, section 262. Its peak is one lower than the factory file's, which
+  // The same remote programmed. Its peak is one lower than the factory file's, which
   // is the same direction as everything else about the pair: a real configuration of four devices
   // asks less of the queue than a factory one carrying codes for equipment nobody owns.
   h350_programmed_config: 8,
-  // And with one device removed, section 263. Unchanged at 8, so the peak is not simply a
+  // And with one device removed. Unchanged at 8, so the peak is not simply a
   // function of how many devices the configuration drives.
   h350_three_devices_config: 8,
-  // A Harmony 300, section 264, and its 6 is the lowest of any user configuration here. That was read
-  // as "consistent with the model rather than surprising: four devices at most, no long press",<!--superseded-->
-  // and section 265 refutes it in the same way it refuted that section's raw slot 8 claim: the **same
-  // remote** with four devices on it peaks at 9, the joint highest here. So what is low is the 2011
-  // configuration a previous owner kept simple, and the model had been given the credit for it. Twice
-  // in one session the same confound, which is why the date is now asserted beside the measurement in
-  // `metadata.test.ts`.
+  // A Harmony 300, and its 6 is the lowest of any user configuration here. That is not the model's:
+  // the **same remote** with four devices on it peaks at 9, the joint highest here. What is low is
+  // the old configuration a previous owner kept simple, the same confound as raw slot 8's, which is
+  // why the date is asserted beside the measurement in `metadata.test.ts`.
   h300_config: 6,
-  // That Harmony 300 programmed, section 265: four devices, all four groups occupied, and a peak of 9.
+  // That Harmony 300 programmed: four devices, all four groups occupied, and a peak of 9.
   h300_programmed_config: 9,
   h525_external_firmware: 9,
   h525_config: 9,

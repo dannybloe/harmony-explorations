@@ -1,9 +1,9 @@
 /**
- * The Harmony One's clock header built from a description, findings section 414: the
+ * The Harmony One's clock header built from a description: the
  * four screen programs along the top of the screen, base slot 11 entries 0 to 3, and the six lists the clock's
  * minute and hour call.
  *
- * **The blind control makes "generated" a test**, as sections 409, 411 and 412 did: every byte of the programs
+ * **The blind control makes "generated" a test**: every byte of the programs
  * and lists the description does not read is overwritten, in the file the description reads and the fonts are
  * spelled from and in the layout's own pieces, and the sixteen still come back byte for byte. The description
  * still finds its way through the container itself: which instruction is where, how long a list is.
@@ -39,7 +39,7 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
   return undefined;
 }
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const NAMES = ONE_SKIN_54_FAMILY.full;
 /** The three Harmony One compiles beyond the sixteen: the everyday One's and the European factory file, skin 59, and the Dutch one. */
 const BEYOND = ['one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'];
@@ -110,7 +110,7 @@ test('who runs the four agrees with what they are found to be by look: every lis
     const roleOf = (entry: number): string => CLOCK_HEADER_PROGRAMS[entries.indexOf(entry)] as string;
     for (const body of c.actionLists() ?? []) {
       const runs = body.filter((one) => one.opcode === 0x73 && entries.includes(one.operand)).map((one) => roleOf(one.operand));
-      // A list that also starts a timer, `1F EB`, is a redraw timer's own list, section 410.
+      // A list that also starts a timer, `1F EB`, is a redraw timer's own list.
       const timer = body.some((one) => one.opcode === 0x1f && one.operand >> 8 === 0xeb) ? ' and a timer' : '';
       if (runs.length > 0) shapes.set(runs.join(' ') + timer, (shapes.get(runs.join(' ') + timer) ?? 0) + 1);
     }
@@ -123,14 +123,14 @@ test('who runs the four agrees with what they are found to be by look: every lis
       }
     }
   }
-  // In those orders, over the nineteen: three in a list, as the header handler's `0x2D` lists of section 411
-  // run three programs, and two, as the redraw timers' lists of section 410 run two. The screen programs that
+  // In those orders, over the nineteen: three in a list, as the header handler's `0x2D` lists run three programs,
+  // and two, as the redraw timers' lists run two. The screen programs that
   // queue one queue the sending mark, as many times as there are lists of three.
   assert.deepEqual(Object.fromEntries(shapes), { 'gauge clock sending': 3195, 'clock charging': 3195, 'clock charging and a timer': 318 });
   assert.deepEqual(Object.fromEntries(queued), { sending: 3195 });
 });
 
-test('the sixteen shared pictures sit at sixteen addresses, exactly the pictures section 405 found only the clock\'s programs draw, and hold thirteen images, the full gauge stored three times and level 4 twice, on each of the sixteen walked, the pair on a step and all sixteen in the slow tier',
+test('the sixteen shared pictures sit at sixteen addresses, exactly the pictures only the clock\'s programs draw, and hold thirteen images, the full gauge stored three times and level 4 twice, on each of the sixteen walked, the pair on a step and all sixteen in the slow tier',
      skipUnless(...sampled(ONE_SKIN_54_FAMILY)), () => {
   assert.equal(CLOCK_HEADER_PICTURES, 16);
   for (const name of sampled(ONE_SKIN_54_FAMILY)) {
@@ -153,7 +153,7 @@ test('the sixteen shared pictures sit at sixteen addresses, exactly the pictures
   }
 });
 
-test('the clock draws 19 words inline, the seven days and twelve hours, and the sixty minutes by reference to copies outside it, 950 of the 960 held by section 411\'s clock pickers and 10 by none of them, on the sixteen',
+test('the clock draws 19 words inline, the seven days and twelve hours, and the sixty minutes by reference to copies outside it, 950 of the 960 held by the clock pickers and 10 by none of them, on the sixteen',
      skipUnless(...NAMES), () => {
   const holders = new Map<string, number>();
   for (const name of NAMES) {
@@ -162,7 +162,7 @@ test('the clock draws 19 words inline, the seven days and twelve hours, and the 
     const d = describeOneClockHeader(c, layout);
     assert.equal(buildOneClockHeader(c, d.spec).inline.size, 19, name);
     assert.equal(d.spec.homes.size, 60, name);
-    // Which of section 411's screens draws each home inline, through every program its pages reach.
+    // Which of the screens draws each home inline, through every program its pages reach.
     const laid = layOutContainer(layout);
     const homes = [...d.spec.homes.values()].map((home) => (laid.offsetOf(home.to) as number) + home.offset);
     const modes = oneFixedScreenModes(c);

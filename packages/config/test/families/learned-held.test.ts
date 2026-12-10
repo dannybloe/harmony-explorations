@@ -1,7 +1,7 @@
 /**
  * **A learned code's held run, built for a Harmony 650, a Harmony One and a Harmony 350**: what `codeOfCapture` takes
  * from a capture for a key held down reaches the record the remote plays, on each family that builds a code held as
- * pulses, R55.
+ * pulses.
  *
  * **The capture** is the whole capture the bench Harmony 650 on 0.2 kept off the KPN box's own remote's Mute, copied
  * here as numbers so the test needs no lab: a 56291 hertz code, the opening frame of 35 flashes and pauses and three

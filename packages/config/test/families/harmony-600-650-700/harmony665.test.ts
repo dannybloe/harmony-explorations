@@ -1,5 +1,5 @@
 /**
- * **The Harmony 665 as a model of its own in the family of the Harmony 600, 650 and 700**, decision 56: skin 75, with
+ * **The Harmony 665 as a model of its own in the family of the Harmony 600, 650 and 700**: skin 75, with
  * the Harmony 700's face and, in every table that connects a configuration to the firmware, the Harmony 650's values.
  *
  * **What was read, and against what.** Logitech's compile of the bench unit's configuration, `h665_asfound_config`,

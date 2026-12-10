@@ -20,14 +20,14 @@ test('every setup file reads as a recipe but the Touch\'s test setup of the earl
   assert.deepEqual(files, ['h300-test.json', 'h350-test.json', 'h650-options.json', 'h650-start.json', 'h650-test.json', 'one-test.json', 'touch-full.json', 'touch-test.json']);
   // Only the Touch's test setup file carries a Touch's part, `touch`: the earlier form, which the sets the bench Touch
   // ran were built from and which is kept as that evidence, `earlierform.ts` in the codec's harmony-touch folder reading
-  // it. The reader of a recipe refuses it, naming the converter, decision 43.
+  // it. The reader of a recipe refuses it, naming the converter.
   assert.deepEqual(files.filter((file) => raw(file)['touch'] !== undefined), ['touch-test.json']);
   assert.throws(() => readRecipe(raw('touch-test.json')), (error: unknown) => error instanceof RecipeError
     && /a Harmony Touch's own block, touch, the earlier form/.test(error.message) && /harmonyTouch\.describeTouchDocument/.test(error.message));
   for (const file of files.filter((one) => one !== 'touch-test.json')) {
     const recipe = readRecipe(raw(file));
-    // The Harmony 300's and 350's: the no screen family serves them, chosen by model since plan 013
-    // (the table holds no record of skins 79 and 104), and builds from a setup with its own builder, so their
+    // The Harmony 300's and 350's: the no screen family serves them, chosen by model (the table holds no record
+    // of skins 79 and 104), and builds from a setup with its own builder, so their
     // recipe target is refused naming it. Before that the refusal was "no model has skin".
     if (file.startsWith('h350-') || file.startsWith('h300-')) {
       assert.throws(() => recipeTarget(recipe), /built from a setup by its family's own builder, buildNoScreenSetup/);

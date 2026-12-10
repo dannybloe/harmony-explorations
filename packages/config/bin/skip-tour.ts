@@ -6,7 +6,7 @@
  * **Why it exists**: a Harmony 650 opens Logitech's ten screen introduction tour every time its
  * configuration is reloaded, which is after every write, and it has to be pressed through before the
  * remote can be used. `skipIntroductionTour` in `src/edit/edit.ts` finds the list that starts it and
- * turns its second instruction into a call to the list the tour's last screen runs, section 286.
+ * turns its second instruction into a call to the list the tour's last screen runs.
  *
  * Same shape as `set-delay.ts` and for the same reason: one instruction of content, no length change,
  * the trailer checksum recomputed by `applyEdits`, and no timestamp stamped, so the output differs

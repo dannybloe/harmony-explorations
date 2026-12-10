@@ -1,5 +1,5 @@
 /**
- * Section 321: a device's inputs on the Harmony 600, 650 and 700, read off Logitech's compiles and
+ * A device's inputs on the Harmony 600, 650 and 700, read off Logitech's compiles and
  * composed from Logitech's catalogue.
  *
  * Four kinds of claim, in the order they were established:
@@ -7,8 +7,8 @@
  * - **What the compiler writes**, measured over every arch 14 configuration Logitech compiled that the
  *   lab holds: the input variable and the device's state variables, how each value is reached, and
  *   how an activity's start sets them. Written before anything was composed.
- * - **The plan's rules**, on made up catalogue records, which need no checkout and are not the
- *   archive's JSON, per decision 15: what each catalogue shape becomes and what is refused.
+ * - **The rules**, on made up catalogue records, which need no checkout and are not the archive's
+ *   JSON: what each catalogue shape becomes and what is refused.
  * - **The calibration**: ten devices Logitech compiled, composed again from the catalogue alone and
  *   compared with Logitech's transition for transition, with every divergence counted by name, and an
  *   eleventh compared at the plan.
@@ -69,7 +69,7 @@ function open(name: string): Container {
 const IS_STATE = (property: string): boolean =>
   property !== 'Power' && property !== 'Input' && property !== 'OnlinePower' && !/Delay/.test(property);
 
-test('section 332: the leading byte is 0 on all 895 transitions of the thirteen arch 14 compiles, so none takes the walker\'s stop or repeat arm',
+test('the leading byte is 0 on all 895 transitions of the thirteen arch 14 compiles, so none takes the walker\'s stop or repeat arm',
      skipUnless(...ARCH14), () => {
   // The walker reads a transition's first byte as its lead: bit 7 set on a match stops the walk after
   // that transition, and any other nonzero value takes an arm that pushes the instruction a computed
@@ -654,8 +654,8 @@ test('a composed activity puts a composed device on its input, between the power
   const others = deviceVariables(after).filter((one) => one.property === 'Power' && one.device !== 'LG');
   const writes = (after.actionLists()?.[activity.enterList] ?? [])
     .filter((one) => one.opcode >= 0x80).map((one) => [one.opcode - 0x80, one.operand]);
-  // Power on, the input, every other device off in the all off list's order, the counter: section
-  // 321's order.
+  // Power on, the input, every other device off in the all off list's order, the counter: the
+  // order the inputs' calibration reads.
   assert.deepEqual(writes.slice(0, 2), [[composed.variable, 1], [hdmi1.variable, 3]]);
   assert.deepEqual(writes.slice(2, -1).map(([variable]) => variable).sort(), others.map((one) => one.index).sort());
   assert.ok(writes.slice(2, -1).every(([, value]) => value === 0));

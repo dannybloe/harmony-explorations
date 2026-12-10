@@ -1,5 +1,5 @@
 /**
- * The log area and the parameter block built for an architecture, section 407, measured
+ * The log area and the parameter block built for an architecture, measured
  * against Logitech's own compiles of the Harmony One and of the Harmony 600, 650 and 700.
  *
  * **Nothing here is read off the compile being rebuilt**: the log area is the architecture's and the
@@ -32,7 +32,7 @@ import { sameBytes } from '../../src/support/bytes.ts';
 /** The 19 distinct Harmony One compiles, as `startupassistant.test.ts` lists them. */
 const ONE_COMPILES = ONE_FAMILY.full;
 
-/** The thirteen arch 14 compiles section 312 names, as `frame.test.ts` lists them. */
+/** The thirteen arch 14 compiles, as `frame.test.ts` lists them. */
 const ARCH14_COMPILES = ARCH14_FAMILY.full;
 
 const containerOf = (name: string): Container => parse(load(name) as Uint8Array);

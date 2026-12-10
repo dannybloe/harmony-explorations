@@ -1,9 +1,8 @@
 /**
  * The Harmony 300 and 350's constant sections and lists, built from nothing and held against every compile of the
- * family the lab holds, step 3 of
- * [plan 011](../../../docs/plans/011-the-350-from-nothing.md). The builders are `families/harmony-300-350/constants.ts`.
+ * family the lab holds. The builders are `families/harmony-300-350/constants.ts`.
  *
- * **The question.** Plan 011 counted 232 bytes per configuration that no generator wrote and that looked the same
+ * **The question.** The census counts 232 bytes per configuration that no generator wrote and that looked the same
  * in every compile: the log area (8), the parameter block (16 and 21), the digit entry table (2), the start up event
  * table (34) and the six lists it reaches (42), and the thirteen lists the key table's four send event tags reach
  * (109), with those four entries of the key table besides. The census test,
@@ -44,19 +43,18 @@
  *    list is never the start up's (13 of 13), so a configuration holds two empty lists.
  *
  * **What the description is.** A list index, since lists are called by index and numbered in an order nothing
- * reproduces yet (plan 011), and the selected map's index. The test reads them off each compile by structure, the
+ * reproduces yet, and the selected map's index. The test reads them off each compile by structure, the
  * start up table's entries and the key table's tags, then calls the builders and compares the bytes they return with
  * the bytes the compile holds at those lists: a builder that read a byte it writes from the file would have no
  * file to read here.
  *
- * **No constant differs by model**, decision 28: the three Harmony 300 compiles hold the same bytes as the ten
+ * **No constant differs by model**: the three Harmony 300 compiles hold the same bytes as the ten
  * Harmony 350 compiles in every section built here, so nothing is a table by skin.
  *
  * **Sources checked first.** `reference/architectures/harmony-300-350/memory.md` and `firmware.md` ("The six
  * slots", "A held key", the send events); `tests/harmony_300_350/test_harmony_350_slots.py`,
- * `tests/harmony_300_350/test_harmony_300_350_send_events.py`, `tests/harmony_300_350/test_harmony_350_long_press.py`; the census test; plan 011.
+ * `tests/harmony_300_350/test_harmony_300_350_send_events.py`, `tests/harmony_300_350/test_harmony_350_long_press.py`; the census test;
  * Logitech's client compiles nothing for this family (`reference/logitech/clients.md`), so it states none of this.
- * `docs/findings.md` sections 259 to 265 name the slots and hold no bytes of these lists.
  *
  * **Width.** Arch 16 alone, both models, two generations of the compiler. **Not checked**: what reads the parameter
  * block (no firmware read of raw slot 10 is known), what the `0xFE` push and the `07 FFFA` do, which comparison

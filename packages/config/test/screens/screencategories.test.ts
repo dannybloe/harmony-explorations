@@ -1,5 +1,5 @@
 /**
- * Which screen bytes of a Harmony 650 configuration are fixed, dynamic or the setup's. Section 317.
+ * Which screen bytes of a Harmony 650 configuration are fixed, dynamic or the setup's.
  *
  * The population is the four Harmony 650 configurations Logitech compiled that the lab holds: the 650's
  * own read off the remote, the one after a Panasonic television was added through MyHarmony, and two
@@ -244,22 +244,22 @@ test('the mode roles hold on all thirteen arch 14 compiles: one Off, a start up 
 });
 
 test('screen categories answer on arch 14 and the Harmony One and refuse the Harmony 525', skipUnless('one_config', 'h525_config'), () => {
-  // This refused the Harmony One until section 405 cut its screens too: the head of the mode table from the event
-  // map, the screen call followed as a transfer, and its touch map as units; `screencategories-one.test.ts`.
+  // The Harmony One's screens are cut too: the head of the mode table from the event map, the screen call
+  // followed as a transfer, and its touch map as units; `screencategories-one.test.ts`.
   assert.notEqual(screenUnits(parse(require_('one_config'))), undefined);
   assert.equal(screenUnits(parse(require_('h525_config'))), undefined);
 });
 
 test('the four Harmony 650 compiles share a household, five devices and three activities, so structure decides their other screens',
      skipUnless(...H650), () => {
-  // Section 405's rule lets a population sharing no device and no activity decide `other` screens by census; these
-  // four do share, so section 317's answer above stands as it was.
+  // The rule lets a population sharing no device and no activity decide `other` screens by census; these
+  // four do share, so the answer above stands as it was.
   const four = population(H650).map((one) => ({ ...one, household: householdNames(one.c) }));
   assert.equal(sharesNoHousehold(four), false);
   const common = (pick: (names: ReturnType<typeof householdNames>) => string[]): number =>
     pick(four[0]!.household).filter((name) => four.every((one) => pick(one.household).includes(name))).length;
   assert.deepEqual([common((one) => one.devices), common((one) => one.activities)], [5, 3]);
-  // With the names given the totals are section 317's.
+  // With the names given the totals are the ones measured.
   const totals = screenCategoryTotals(attributeScreens(four[0]!.units, four));
   assert.deepEqual([totals.fixed, totals.dynamic, totals.setup], [471329, 13391, 143727]);
 });

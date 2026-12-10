@@ -1,5 +1,5 @@
 /**
- * **An activity's own icon on the Harmony One**, `RecipeActivity.icon`, decision 49: drawn on the activity's menu row and
+ * **An activity's own icon on the Harmony One**, `RecipeActivity.icon`: drawn on the activity's menu row and
  * its start up screen where the icon of its type is drawn, at that icon's place and size, through the pictures the
  * family draws the type's icon with, `activityIconOf`.
  *

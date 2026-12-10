@@ -1,5 +1,5 @@
 /**
- * **The Harmony Touch's screen language, from the document into the Context**, R94 and decision 49: a document states
+ * **The Harmony Touch's screen language, from the document into the Context**: a document states
  * a language, the Touch's family offers the languages its firmware words its screens in that are written in Latin
  * letters, and the build writes the one stated into the Context's `Language` in the form Logitech's client writes it.
  *

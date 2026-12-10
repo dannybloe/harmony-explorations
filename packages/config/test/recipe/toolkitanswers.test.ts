@@ -27,8 +27,8 @@
  *   that answer and what a change and the check do are one statement: asked of all three models and all five values.
  * * **A problem about one command is at the command**, and its sentence holds no catalogue notation and none of the
  *   file format's words.
- * * **A type the Harmony Touch's build does not make yet is listed**, not built, where until then the check passed it
- *   and the build refused it.
+ * * **A type the Harmony Touch's build does not make yet is listed**, not built, so the check does not pass what the
+ *   build refuses.
  *
  * **The controls**, each run once by reversing a string in the source and seeing the named test fail, are listed in
  * the test's own comment where it has one. Nothing here builds a configuration or reaches a remote, an archive or the

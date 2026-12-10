@@ -134,10 +134,9 @@ test('on that compile lettered in ours the builders but the help screens move th
   // in the clock itself, the days ending at x 138 and the hours at 156, which our letters' widths end elsewhere;
   // its minutes start at 158 whatever their width and do not move. The case programs and the hit pages draw no
   // text, so they move nothing here. The activity menu's two are "Options" and "Devices", centred on the
-  // halves below the screen, section 419; the donor's menu holds no row, so no name of one moves. The device pages'
-  // 260, section 420, are 172 lines of their 123 pads' labels, each centred on its pad, and the 88 words below the
-  // screen, the four of each of the 22 pages, centred on their halves; the device pages built before section 420
-  // were carried, so none of these moved and they counted nowhere. The device lists' four, section 424, are the words
+  // halves below the screen; the donor's menu holds no row, so no name of one moves. The device pages'
+  // 260, are 172 lines of their 123 pads' labels, each centred on its pad, and the 88 words below the
+  // screen, the four of each of the 22 pages, centred on their halves. The device lists' four are the words
   // on the key left of the screen, centred on its half: "Activities", "Current" and "Activity" on the idle list and
   // "Activities" on the list nothing enters; a row's name starts at x 63 whatever its width and does not move.
   assert.deepEqual(count, { firmware: 10, fixed: 93, tour: 32, status: 37, clock: 25, menu: 2, deviceLabels: 172, deviceKeys: 88, deviceLists: 4, other: 0 });
@@ -188,7 +187,7 @@ test('a composed device with a power variable gets its four questions after the 
   // Its 32 lists appended to base slot 10, eight a question, and every screen read back and rebuilt byte for byte.
   assert.equal(out.actionLists()!.length - donor.actionLists()!.length, 32);
   // The donor's 2198 bytes and 660 read grow by the four screens and their lists, 816 bytes, 270 of them read; and the
-  // two hit pages the chain is touched through, 167 bytes, the help screens' since section 429, which the new questions name too and so do not grow.
+  // two hit pages the chain is touched through, 167 bytes, the help screens', which the new questions name too and so do not grow.
   assert.deepEqual(checkOneHelpScreens(out), { devices: 3, screens: 14, lists: 108, described: 930, structure: 3181 });
   // The new first question asks by the name it was given, one line; and the LG, the last of the chain's own, goes
   // on to it where it left help before, from its first question's Yes and its "Did that fix the problem?"'s No.
@@ -210,13 +209,13 @@ test('a composed device with a power variable gets its four questions after the 
 test('a builder\'s refusal is the composed path\'s, never the donor\'s part kept: a stamp offering a leap year the file holds no screens for, the Dutch compile, the everyday One\'s, an event map naming one status screen for two codes, a clock header with two gauges, an idle write of another value and two hit pages at one index',
      skipUnless(DONOR, 'one_friend_asfound_config', 'one_config'), () => {
   // Logitech's compile stamped a year later: its Year picker would offer 2028, and the stamp then says the file holds
-  // the leap year's Month picker and the Day 29 picker, which a compile of 2026 does not. Refused for building them
-  // until section 434, and since then for the screens the stamp promises and the file lacks.
+  // the leap year's Month picker and the Day 29 picker, which a compile of 2026 does not. Refused for the screens the
+  // stamp promises and the file lacks.
   const leap = parse(saveEdits(parse(require_(DONOR)), [], '2027-03-01T12:00:00').bytes);
   assert.throws(() => withOneBuilders(leap),
     (error: unknown) => error instanceof OneBuildError && /^building the Harmony One's fixed screens: the configuration holds 0 screens of the look of Month in a leap year, not one/.test(error.message));
   // The Dutch compile, whose words the English screens would replace, and the everyday One's, whose USB Connected
-  // screen leaves through a list of its own, section 409: both refused at the firmware screens.
+  // screen leaves through a list of its own: both refused at the firmware screens.
   assert.throws(() => withOneBuilders(parse(require_('one_friend_asfound_config'))),
     (error: unknown) => error instanceof OneBuildError && /^building the Harmony One's firmware screens: a reference names the inside of a replaced structure/.test(error.message));
   assert.throws(() => withOneBuilders(parse(require_('one_config'))),
@@ -257,7 +256,7 @@ test('a builder\'s refusal is the composed path\'s, never the donor\'s part kept
     (error: unknown) => error instanceof OneBuildError && /^building the Harmony One's hit pages: message and OK and message are both hit page 0$/.test(error.message));
   // And the family's member on the composed path is this function behind the tour's choice, which `composeSetup`
   // calls on every composition: the tour and the Remote Assistant left out first unless the choice keeps them,
-  // section 421, `test/families/harmony-one/onewithouttour.test.ts`.
+  // `test/families/harmony-one/onewithouttour.test.ts`.
   assert.equal(ONE.composedBuilders, withOneComposedBuilders);
 });
 
@@ -272,46 +271,46 @@ const donorBuilt = (): Container => {
   return donorBuiltOnce;
 };
 
-test('the attribution counts each builder\'s bytes on Logitech\'s compile of two devices, the help screens\' 2365 and the case programs\' 497 being what their own checks span on that compile, and the hit pages\' 1910 their check\'s 1986 less the 76 of the page the device lists build first, sections 415, 416, 417 and 424',
+test('the attribution counts each builder\'s bytes on Logitech\'s compile of two devices, the help screens\' 2365 and the case programs\' 497 being what their own checks span on that compile, and the hit pages\' 1910 their check\'s 1986 less the 76 of the page the device lists build first',
      skipUnless(DONOR), () => {
   const a = oneBuiltBytes(donorBuilt(), []);
   // Each part's bytes, its description's included. The help screens' 2365 are their ten screens and 76 lists, 2198,
-  // and since section 429 the two hit pages those are touched through, 4 and 24, 167: the
-  // structure `checkOneHelpScreens` reports on this compile, section 415. The case programs' 497 are their 25 programs, seven lists and
+  // and the two hit pages those are touched through, 4 and 24, 167: the
+  // structure `checkOneHelpScreens` reports on this compile. The case programs' 497 are their 25 programs, seven lists and
   // the table of 29 entries, the structure `checkOneCasePrograms` reports on this compile; the hit pages' 1986 the
   // 23 pages and the touch map's table of 29, `checkOneHitPages`'. Two independent counts of one span: the module
   // checks claim it from their descriptions, the attribution from what the rebuild put where.
-  // The firmware screens', the fixed screens', the tour's and the wiring's 3099, 13139, 3900 and 4527 until
-  // the lists below the screens and the wiring's variables' transitions were built, section 418.
-  // The activity menu's 260 are its 284, `checkOneActivityMenu`'s on this compile, section 419, less the three off
+  // The firmware screens', the fixed screens', the tour's and the wiring's count the lists below the screens and
+  // the wiring's variables' transitions.
+  // The activity menu's 260 are its 284, `checkOneActivityMenu`'s on this compile, less the three off
   // lists its leaving calls, the page keys' and lights 5 and 7's, 24 bytes, which the firmware screens build first.
-  // The device pages' 8684 are `checkOneDevicePages`' structure on this compile, section 420: two devices, 22 pages,
+  // The device pages' 8684 are `checkOneDevicePages`' structure on this compile: two devices, 22 pages,
   // their lists and their three hit pages' areas, the hit pages' table staying the hit pages builder's.
-  // The device lists' 632 are the 649 of `checkOneDeviceLists`' structure on this compile, section 424, less 17
+  // The device lists' 632 are the 649 of `checkOneDeviceLists`' structure on this compile, less 17
   // bytes of two lists below the screens the device pages build first; and the 76 bytes of the one hit page its
-  // lists lead to, which the hit pages' 1986 held until then, so theirs is 1910.
-  // The activity screens' 0, section 423: the compile holds no activity.
-  // The pictures' 234897, since section 422, are, on this compile, Logitech's five all black
+  // lists lead to, which the hit pages' check's 1986 holds, so theirs is 1910.
+  // The activity screens' 0: the compile holds no activity.
+  // The pictures' 234897 are, on this compile, Logitech's five all black
   // pictures, which our rule draws byte for byte: the whole screen background's three copies, 77445 each, the sending mark off, 797,
   // and the clock face, 1765. The pictures are ours by choice on the composed path and not rebuilt on Logitech's
   // compile, so these five are the only ones of its pictures any of ours reproduces. This compile stores the background
   // three times, as three others of the sixteen do; on the other twelve, which store it four times, the rule
-  // reproduces six, section 422.
+  // reproduces six.
   assert.deepEqual(a.generated, {
     'firmware screens': 3237, 'fixed screens': 14332, 'tour and Remote Assistant': 4015, 'status screens': 3872,
     'clock header': 3558, 'help screens': 2365, 'activity menu': 260, 'device pages': 8684, 'device lists': 632, 'activity screens': 0,
     'case programs': 497, 'hit pages': 1910, wiring: 4625, 'state tables': 962,
     'raw slot 18': 2, 'number senders': 1, pictures: 234897,
   });
-  // Of those, the bytes read as values: the help screens' 660 and the case programs' 28 are sections 415's and 416's
+  // Of those, the bytes read as values: the help screens' 660 and the case programs' 28 are the and 416's
   // figures for this compile; the hit
   // pages read only the leads of the pages naming them, which lie outside what they build; raw slot 18 is a
   // constant and base slot 16's table a count and addresses. The activity menu's 57 are its 60 on this compile,
-  // section 419, less the three off lists' variables, read by the firmware screens, which build those lists first.
-  // 401, 3967, 680 and 1243 for the four before section 418. The device pages' 3482 are the 3555 their check reads
-  // on this compile, section 420, less the 73 it reads outside what it builds, the glyph codes of texts other screens
+  // less the three off lists' variables, read by the firmware screens, which build those lists first.
+  // The device pages' 3482 are the 3555 their check reads
+  // on this compile, less the 73 it reads outside what it builds, the glyph codes of texts other screens
   // hold that a device page draws by reference. The device lists' 193 are the 202 their check reads on this compile,
-  // section 424, less the seven glyph codes of the "Devices" another screen holds and the lists draw by reference,
+  // less the seven glyph codes of the "Devices" another screen holds and the lists draw by reference,
   // and two bytes of the lists below the screens the device pages build first.
   assert.deepEqual(a.described, {
     'firmware screens': 439, 'fixed screens': 4038, 'tour and Remote Assistant': 719, 'status screens': 699,

@@ -40,7 +40,7 @@ import '../../src/support/resources.node.ts';
 
 /**
  * Every Harmony 600, 650 and 700 configuration Logitech compiled that the lab holds once each, the
- * thirteen section 312 names. Region reads of the same content are left out rather than counted
+ * thirteen. Region reads of the same content are left out rather than counted
  * twice, which is the same choice `compose.test.ts` makes for `ARCH14_LISTS`.
  */
 const ARCH14_COMPILES = ARCH14_FAMILY.full;
@@ -55,7 +55,7 @@ const SKINS: Readonly<Record<(typeof ARCH14_COMPILES)[number], number>> = {
 
 /**
  * What Logitech parks in front of each base slot's table, by owner, on every one of the thirteen.
- * Section 36 found the first row; the others are the same shape, a slot's bodies in front of the
+ * The first row is base slot 5's; the others are the same shape, a slot's bodies in front of the
  * slot's own index, except the mode pages' tagged lists, which sit in front of base slot 9's table
  * rather than base slot 6's. Every slot not named here has nothing in front of its table.
  *
@@ -72,7 +72,7 @@ const PARKED: Readonly<Record<number, readonly string[]>> = {
 
 /**
  * Two configurations this project composed and wrote to the Harmony 650, read back off it: the LG
- * television, section 285, and the LG kijken activity, section 291, both of which then worked on the
+ * television, and the LG kijken activity, both of which then worked on the
  * remote. Where they put a composed device's infrared blocks and its activity's lists is not where
  * Logitech parks anything, which is the measurement that the parking is a habit and not a demand.
  */
@@ -111,9 +111,9 @@ test('every arch 14 compile is laid out again byte for byte from its pieces',
     const out = layOutContainer(layout);
     assert.equal(firstDifference(out.bytes, c.blob), undefined, `${name} differs`);
   }
-  // None of the thirteen needs its stamp carried as raw field bytes. One did, `h650_panasonic_config`,
-  // whose stored day of 0 the reader refused until section 322 found the day counted from 0: it is
-  // Thursday 1 October 2026, and laying it out from that time gives Logitech's own bytes back above.
+  // None of the thirteen needs its stamp carried as raw field bytes, `h650_panasonic_config` included, whose
+  // stored day of 0 is the first of its month, the day counted from 0: laying it out from that time gives
+  // Logitech's own bytes back above.
   assert.equal(raw, 0);
   assert.equal(takeApart(containerOf('h650_panasonic_config')).builtAt, '2026-10-01T14:32:27');
 });
@@ -297,8 +297,8 @@ test('the frame refuses a layout it would get wrong, and an architecture it was 
 /**
  * Every Harmony One configuration Logitech compiled that the lab holds:
  * seventeen names and the three harvest compiles below, nineteen distinct containers, read off the
- * Harmony Ones here and a friend's or handed back by Logitech's service. `phase7_before` and
- * `phase7_after`, section 174, were missing until the review of section 395. `one_config_unprogrammed` and
+ * Harmony Ones here and a friend's or handed back by Logitech's service, `phase7_before` and
+ * `phase7_after` among them. `one_config_unprogrammed` and
  * `one_spare_before_sync` are one container read twice and both are named, since both are registered;
  * the configurations this project wrote to the spare are measured below as ours.
  */
@@ -321,8 +321,8 @@ const ONE_SKIN_59 = new Set(['one_config', 'one_config_unprogrammed', 'one_spare
 
 /**
  * The configurations this project wrote to the spare Harmony One, read back off it, fifteen distinct
- * containers: three same length edits, then a composed device, sections 241 and 242, then composed
- * activities and screens, sections 276 to 280 and 293. Where they park differs from Logitech's in the
+ * containers: three same length edits, then a composed device, then composed
+ * activities and screens. Where they park differs from Logitech's in the
  * two ways the Harmony 650's do in `OURS_PARKED`, by the stage that added it.
  */
 const ONE_OURS: Readonly<Record<string, Readonly<Record<number, readonly string[]>>>> = (() => {
@@ -403,7 +403,7 @@ test('the configurations this project wrote to the spare Harmony One park differ
 test('the two Harmony One containers that are not laid out, and why',
      skipUnless('one_safemode', 'one_spare_mixed_region'), () => {
   // The safe mode configuration, stamped 2007 and carried in the firmware, states `0x0C` where every
-  // configuration built from 2009 onward states `0x0D`, section 182. The frame writes the constant, so
+  // configuration built from 2009 onward states `0x0D`. The frame writes the constant, so
   // the rebuild differs in that byte and in the trailer checksum's byte of the same parity, and in
   // nothing else. It has no pictures and sits at external `0x2000`, which the layout carries.
   const safe = containerOf('one_safemode');
@@ -417,7 +417,7 @@ test('the two Harmony One containers that are not laid out, and why',
   assert.deepEqual(differ, [record + 3, safe.blob.length - 5]);
   assert.deepEqual([safe.blob[record + 3], out[record + 3]], [0x0c, 0x0d]);
 
-  // A region read while a write was half done, section 242: one 64 KiB block erased, so the
+  // A region read while a write was half done: one 64 KiB block erased, so the
   // container fails its own trailer checksum and is not a configuration. The frame checks no checksum:
   // what refuses it is that the erased block leaves the key table in more than one piece.
   const mixed = containerOf('one_spare_mixed_region');
@@ -443,13 +443,13 @@ test('a Harmony One section that grows moves every address above it, end_addr an
 });
 
 /**
- * The Harmony 300 and 350's frame, step 1 of plan 011: every Logitech compile of the
+ * The Harmony 300 and 350's frame: every Logitech compile of the
  * family the lab holds, taken apart and laid out again byte for byte.
  *
  * **The seven.** The five registered compiles, three of a Harmony 350 and two of a Harmony 300, and the two
  * compiles of the test setup, `work/setups/h350-test/`, the one with its favourite channels and the first one
  * without. Two of them are one generation older than the rest: `h300_config` was compiled in 2011 and has no
- * timers. They are the same seven the census of plan 011 counts its constants over, `noscreencensus.test.ts`.
+ * timers. They are the same seven the census counts its constants over, `noscreencensus.test.ts`.
  *
  * **What the frame had to learn, each a row of `FRAME_ARCHITECTURES[16]` rather than a test in its code**:
  *
@@ -466,10 +466,10 @@ test('a Harmony One section that grows moves every address above it, end_addr an
  *
  * **One fact about Logitech's layout the frame did not know**: the infrared groups sit directly after the clock
  * record, in front of the infrared table, because base slot 4 is not on this architecture to sit between base slot
- * 3 and base slot 5's table. The frame used to take everything from a generated section to the next table as that
- * section's own, which on arch 12 and 14 is the same range since nothing follows base slots 1 and 3 there; on this
- * family that swallowed the groups, and the first run refused all seven with an address naming the frame's own
- * bytes. A generated section is its own length now, and what follows it is parked in front of the next table, which
+ * 3 and base slot 5's table. Taking everything from a generated section to the next table as that section's own,
+ * which on arch 12 and 14 is the same range since nothing follows base slots 1 and 3 there, would swallow the groups
+ * on this family and refuse all seven with an address naming the frame's own bytes. A generated section is its own
+ * length, and what follows it is parked in front of the next table, which
  * is where the groups are parked on arch 12 and 14 too. So the one parking row that holds on this family's compiles
  * is base slot 5's, the same as the other two families', and nothing the codec claims is parked anywhere else.
  * **Narrower than the arch 14 claim**, since several structures here are claimed by no reader (the key maps, the
@@ -485,7 +485,7 @@ test('a Harmony One section that grows moves every address above it, end_addr an
  * header says for every architecture.
  *
  * **Which architectures**: arch 16 alone, both of its models. Sources checked first: `reference/config-format/
- * container.md` and `layout.md`, `reference/architectures/harmony-300-350/memory.md`, plan 011's census; Logitech's
+ * container.md` and `layout.md`, `reference/architectures/harmony-300-350/memory.md`, the census; Logitech's
  * client compiles nothing for this family, so it has no layout of its own to read.
  */
 const FAMILY_16 = FILE_BASED_FAMILY.full;

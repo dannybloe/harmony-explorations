@@ -1,11 +1,11 @@
 /**
- * An activity's own device list on a Harmony 600, 650 or 700, built rather than copied, section 352. Until then the composer moved the idle list's label instructions to their
+ * An activity's own device list on a Harmony 600, 650 or 700, built rather than copied. Until then the composer moved the idle list's label instructions to their
  * new corners, ran the idle list's row lists and took the word "Activity" off another activity's list.
  *
  * The population is every configuration with an activity Logitech compiled for an arch 14 remote that the
- * lab holds as a container: the thirteen of section 312, the Harmony 700 pair counted twice, the eight
+ * lab holds as a container: the thirteen Logitech compiles, the Harmony 700 pair counted twice, the eight
  * later compiles of the test record's Harmony 650, and the two Harmony 650 configurations other owners
- * posted. The shape is section 330's: the builder builds every activity's list from the activity and the
+ * posted. The shape is the builders' usual one: the builder builds every activity's list from the activity and the
  * idle list's rows and labels, which are still read, the configuration's own lists are checked against
  * it, edits show the check refuses, and every real list composed again is the compiler's on the screen.
  */
@@ -27,7 +27,7 @@ import '../../../src/support/resources.node.ts';
 
 /** The thirteen arch 14 compiles. */
 const THIRTEEN = ARCH14_FAMILY.full;
-/** Logitech's later compiles of the test record's Harmony 650, sections 337 to 351. */
+/** Logitech's later compiles of the test record's Harmony 650. */
 const LATER_650 = LATER_650_FAMILY.full;
 /** Two Harmony 650 configurations posted by other owners, harmony-decompiler issues 36 and 8. */
 const OTHER_OWNERS = ['h650_issue36_config', 'h650_issue8_config'] as const;
@@ -35,7 +35,7 @@ const ALL = [...THIRTEEN, ...LATER_650, ...OTHER_OWNERS];
 /** Each Harmony 650's skin, 72, against the 600's 71 and 73 and the 700's 66. */
 const isHarmony650 = (c: Container): boolean => ((c.versionWord ?? -1) & 0xff) === 72;
 
-test('section 352: every activity device list of Logitech\'s arch 14 compiles is the one built for its activity off the idle list\'s rows and labels, 78 of 82, 53 of 57 on the Harmony 650',
+test('every activity device list of Logitech\'s arch 14 compiles is the one built for its activity off the idle list\'s rows and labels, 78 of 82, 53 of 57 on the Harmony 650',
      slow(skipUnless(...ALL)), () => {
   // Per configuration, the lists it holds and what the check compared. One configuration is refused,
   // and why: its screens are in French, its device pages' bottom line saying "Sélection pr.." where every
@@ -69,14 +69,14 @@ test('section 352: every activity device list of Logitech\'s arch 14 compiles is
   assert.deepEqual(refused, ["h650_issue8_config: no font of the title's size spells 'Back'"]);
 });
 
-test('section 352: each real activity list composed again is the compiler\'s on the screen, 149 pages of 149, and differs only where the compiler\'s own list holds a text the new one points at',
+test('each real activity list composed again is the compiler\'s on the screen, 149 pages of 149, and differs only where the compiler\'s own list holds a text the new one points at',
      slow(skipUnless(...ALL.filter((name) => name !== 'h650_issue8_config'))), () => {
   // The calibration. Every real activity's two cases under Devices are pointed back at the idle list and
   // its list composed again. The composed pages draw what the compiler's draw, and their programs are the
   // compiler's byte for byte except where the compiler's list is the one inline copy of a text: the
   // composed list then points at that copy, which is the compiler's own rule for a text drawn before. The
   // order rule is not idle: on 77 of the 78 lists putting the activity's devices first gives another order
-  // than the idle list's. Each composed configuration then passes both checks, section 334's with its
+  // than the idle list's. Each composed configuration then passes both checks, the with its
   // half about where a text points, the new list included.
   const count = { lists: 0, pages: 0, raster: 0, programBytes: 0, textsPointingAtTheRealInlineCopy: 0, otherDifferences: 0,
     orderIsNotIdle: 0, composedChecks: 0, homesHold: 0 };
@@ -134,7 +134,7 @@ test('section 352: each real activity list composed again is the compiler\'s on 
       if (checkActivityDeviceLists(after).lists === held) count.composedChecks += 1;
       last = after;
     }
-    // Section 334's whole check, where every text points, once per configuration on its last composition,
+    // The whole check, where every text points, once per configuration on its last composition,
     // since it walks every menu page and the compositions differ only in which list is new.
     if (last !== undefined) {
       checkFourSlotMenuPages(last);
@@ -155,7 +155,7 @@ function idleOrderOf(c: Container, idle: number): number[] {
   });
 }
 
-test('section 352: the activity device list check refuses two rows swapped and a centre key through another record, and a list is composed where no activity has one',
+test('the activity device list check refuses two rows swapped and a centre key through another record, and a list is composed where no activity has one',
      skipUnless('h650_config_region', 'h650_issue8_config'), () => {
   // Edits of `h650_config_region`, each where the compiler's list is the built one, each refused. The
   // first activity list's first page binds its first two entries as stored, 9 then 8, bottom left and top

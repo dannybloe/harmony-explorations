@@ -1,6 +1,6 @@
 /**
  * How many times a press sends the repeating part of a code whose family's definition states no count:
- * the device's own `timing.pressMinRepeats`, section 348.
+ * the device's own `timing.pressMinRepeats`.
  *
  * **What is claimed, and over what.** On the device groups pinned below, a family stating no count
  * repeats exactly the device's number, 1 or 3, on 45 of the 47 catalogue devices holding one, with two
@@ -15,13 +15,13 @@
  * Every count is read off the record by **rebuilding** it: a record's first block is taken to repeat `n`
  * times when Logitech's definition of the command, built at `n`, is that block, interval for interval.
  *
- * **And since section 350, the rhythm table's own blocks.** Each of the table's 26 families stating no
+ * **And the rhythm table's own blocks.** Each of the table's 26 families stating no
  * count carries the one count it was measured at, read here off a named code each; where a device states
  * another, the composer builds the command at the device's count, scored on the same pins before and after,
  * and the Dell 2300MP composes whole as Logitech compiled it.
  *
  * **What is not claimed.** Other people's configurations and the everyday Harmony One's disagree with the device's number in both directions, and their accounts' settings, which
- * MyHarmony lets an owner change per device, are not known; section 348 names them. Nothing here was
+ * MyHarmony lets an owner change per device, are not known. Nothing here was
  * checked on a remote.
  */
 import test from 'node:test';
@@ -84,7 +84,7 @@ const PINS: readonly Pin[] = [
   { fixture: 'one_spare_myharmony', group: 2, manufacturer: 'Motorola', file: 'vip_1853' },
   { fixture: 'one_spare_myharmony', group: 3, manufacturer: 'LG', file: 'OLED65G26LA' },
   { fixture: 'one_spare_myharmony', group: 4, manufacturer: 'Plex', file: 'Plex_Player' },
-  // The calibration account, on a Harmony One and a Harmony 600, and its LG added for phase 7.
+  // The calibration account, on a Harmony One and a Harmony 600, and with its LG added.
   { fixture: 'calibration_one', group: 0, manufacturer: 'Denon', file: 'AVR-1912' },
   { fixture: 'calibration_one', group: 1, manufacturer: 'Sony', file: 'KDL-32W705B' },
   { fixture: 'calibration_one', group: 2, manufacturer: 'Panasonic', file: 'DMP-BDT110' },
@@ -92,7 +92,7 @@ const PINS: readonly Pin[] = [
   { fixture: 'calibration_h600', group: 1, manufacturer: 'Panasonic', file: 'DMP-BDT110' },
   { fixture: 'calibration_h600', group: 2, manufacturer: 'Denon', file: 'AVR-1912' },
   { fixture: 'phase7_after', group: 0, manufacturer: 'LG', file: '42LM3400' },
-  // The three compiles of section 160, whose appliances the catalogue capture beside each names.
+  // The three compiles of chosen appliances, whose appliances the catalogue capture beside each names.
   { fixture: 'compiled_protocols', group: 0, manufacturer: 'Pioneer', file: 'CLD-V880' },
   { fixture: 'compiled_protocols', group: 1, manufacturer: 'Sony', file: 'CMT-ED2' },
   { fixture: 'compiled_protocols', group: 2, manufacturer: 'Toshiba', file: '20VL44G2' },
@@ -121,9 +121,9 @@ const PINS: readonly Pin[] = [
   { fixture: 'h650_config_region', group: 1, manufacturer: 'Motorola', file: 'vip_1853' },
   { fixture: 'h650_config_region', group: 3, manufacturer: 'Denon', file: 'AVR-X4800H' },
   // Not the Harmony 600's own configuration: its devices are known from their bytes only. Its television
-  // was matched to one codeset, section 305, and eleven catalogue entries rebuild all of its set top
-  // box's records, some stating 1 and some 3, only one code leaning to the KPN VIP1853. Section 348.
-  // The power hold compiles of sections 306 to 308, whose labels are the catalogue's own names.
+  // was matched to one codeset, and eleven catalogue entries rebuild all of its set top
+  // box's records, some stating 1 and some 3, only one code leaning to the KPN VIP1853.
+  // The power hold compiles, whose labels are the catalogue's own names.
   { fixture: 'h700_power_hold_compile', group: 0, manufacturer: 'Barco', file: '6300' },
   { fixture: 'h700_power_hold_compile', group: 2, manufacturer: 'Motorola', file: 'vip_1853' },
   { fixture: 'h700_power_hold_compile', group: 3, manufacturer: 'JVC', file: 'DLA-HD10KU' },
@@ -141,7 +141,7 @@ const PINS: readonly Pin[] = [
   { fixture: 'h700_power_hold_compile_4', group: 1, manufacturer: 'Panasonic', file: 'TX-D37LT84F' },
   { fixture: 'h700_power_hold_compile_4', group: 5, manufacturer: 'Sony', file: 'KE-50MR1E' },
   { fixture: 'h700_power_hold_compile_4', group: 7, manufacturer: 'Thomson', file: '25DT60H' },
-  // The bench Harmony 650's test setup, plan 006, whose three devices not above are these.
+  // The bench Harmony 650's test setup, whose three devices not above are these.
   { fixture: 'h650_start_config', group: 1, manufacturer: 'KPN', file: 'TV6000COK' },
   { fixture: 'h650_start_config', group: 4, manufacturer: 'Sony', file: 'DAV-C540' },
   { fixture: 'h650_start_config', group: 6, manufacturer: 'Ligawo', file: '3090063' },
@@ -257,7 +257,7 @@ const pulsesOfWords = (words: readonly number[]): Pulse[] =>
 /**
  * How many times each record of a group repeats, read by rebuilding it: every command of the device's
  * codeset built from its definition at 0 to 6 repetitions, and the device's held power steps cut the way
- * section 309 cuts them. Keyed `family n`, or `family held power` for a power step held for a time, or
+ * the held power cutter cuts them. Keyed `family n`, or `family held power` for a power step held for a time, or
  * `none` for a record nothing rebuilds.
  */
 function repeatsOfGroup(c: Container, pin: Pin): Map<string, number> {
@@ -425,8 +425,8 @@ test('two devices whose families state no repeat count, composed whole at their 
       results.push(`${one.model} at ${count}: once ${found(once)}, whole ${found(whole)} of ${mine.length}`);
     }
     // On the Harmony 650's own compiles every record composed, once, held and tail block, is one of
-    // Logitech's for the same device; the rest of Logitech's groups are the one block copies of section
-    // 337. The KPN entry at its 3 agrees with the Harmony 600's set top box, a device not known but
+    // Logitech's for the same device; the rest of Logitech's groups are the one block copies of the
+    // power steps. The KPN entry at its 3 agrees with the Harmony 600's set top box, a device not known but
     // written at 3, on the block a press sends for all but `DVR`, which no record there matches and which
     // is not read further; that compile gives five commands, Home, PowerToggle, Radio, TV and Teletext, no
     // block while held, which is not the count and is not read here.
@@ -473,9 +473,8 @@ test('what is still unknown is refused: a count of 0 and a device whose codeset 
       { refusal: 'the device states a repeat count of 0, which no Logitech compile here shows' });
     // A refused count refuses every command it would build, and a code the table composes is not built.
     assert.deepEqual(catalogueCommandBlocks(box[0]!, { refusal: 'why' }, protocols), { refusal: 'why' });
-    // A code naming a release group was refused here until section 365, which found Logitech's compiles
-    // storing the release behind the record's third pointer. It builds now, once,
-    // held and release, and the release is the definition's finish group alone.
+    // A code naming a release group builds, as Logitech's compiles store it with the release behind the
+    // record's third pointer: once, held and release, and the release is the definition's finish group alone.
     const finlux = catalogueCommandBlocks('G:Finlux 16 Bit:(Start)(0x7FFB)(Finish):3', { repeats: 3 }, protocols);
     assert.ok(finlux !== undefined && !('refusal' in finlux));
     assert.deepEqual([finlux.once.length > 0, (finlux.held?.length ?? 0) > 0, (finlux.release?.length ?? 0) > 0],
@@ -483,7 +482,7 @@ test('what is still unknown is refused: a count of 0 and a device whose codeset 
   });
 
 // ---------------------------------------------------------------------------------------------------
-// The rhythm table's own blocks, each measured on one device, at the device's count: section 350
+// The rhythm table's own blocks, each measured on one device, at the device's count
 
 /**
  * One code per family `TABLE_PRESS_REPEATS` names, from the archive's codesets, whose table block
@@ -599,8 +598,8 @@ test('a code the table composes is built at the device\'s count where that is no
 /**
  * Over the pins of the first test, every record that rebuilds as a command of a family stating no count
  * which the table composes, scored exactly: right, wrong only by the one microsecond a stored block ends
- * in, or wrong. Before is the table's block, which is what the composer sent until section 350; after is
- * the composer's block now. A device compiled in several groups is counted once per group.
+ * in, or wrong. Before is the table's block, which is what a composer ignoring the device's count sends;
+ * after is the composer's block. A device compiled in several groups is counted once per group.
  */
 test('the table\'s families stating no count, built at the device\'s count, are right on 2632 of 2636 pinned records where the table was on 2551',
   needing(skipWithoutIrArchiveSample(), skipUnless(...FIXTURES)), () => {
@@ -660,9 +659,8 @@ test('the table\'s families stating no count, built at the device\'s count, are 
     // table's 3 where it was written at 1. After: only the Yamaha, whose count `cataloguePressRepeats`
     // refuses, since the device states one count and another family of its code set another, so the table's
     // block stays. The 46 are the Yamaha DVD-S501's long toggle records at the table's own 3, one microsecond
-    // short at the end, a fault of the table's emitter and not of the count, which section 350 left; since
-    // section 365 a code of a whole record row is built from the definition where it sends the row's train, and
-    // all 46 are right.
+    // short at the end, a fault of the table's emitter and not of the count; a code of a whole record row is
+    // built from the definition where it sends the row's train, so all 46 are right.
     const counted = new Map<string, number>();
     for (const one of off) counted.set(one, (counted.get(one) ?? 0) + 1);
     assert.deepEqual([...counted].map(([one, n]) => `${one} x${n}`).sort(), [
@@ -703,8 +701,7 @@ test('the Dell 2300MP, whose family\'s table block holds a count it does not sta
     // compile opens its blocks with none: 46 of its 47 records are Logitech's in all three blocks, the long
     // toggle one now among them with the held block the definition states. The other is a power step,
     // not read here. Two more long toggle codes state their frame three times, which the table's block does
-    // not take: they were left out, 44 of 45, until section 361 built them from the definition at the
-    // device's 1, and both are Logitech's records, which `catalogueleftovers.test.ts` holds by name.
+    // not take: they are built from the definition at the device's 1, and both are Logitech's records, which `catalogueleftovers.test.ts` holds by name.
     const philips = composeCatalogueDevices(open('h650_panasonic_config'), archiveAt(IR_ARCHIVE_SAMPLE!), [{ manufacturer: 'Philips',
       model: '70FA930_00S', label: 'Test', full: true }], { maxDevices: 99 });
     assert.deepEqual(philips.devices[0]!.leftOut, []);

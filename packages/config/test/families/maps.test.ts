@@ -1,5 +1,5 @@
 /**
- * The maps a family carries, decision 43, `families/maps.ts`: four members a family states and one resolve for every
+ * The maps a family carries, `families/maps.ts`: four members a family states and one resolve for every
  * family. The resolve is held here against a family made up for the test, small enough
  * to read whole: three places, a device rule that binds a key to the command of its own name, and an activity rule
  * that takes the volume key from the device holding `Volume`, and everything else, its screen included, from the one

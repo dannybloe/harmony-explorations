@@ -2,7 +2,7 @@
  * **Two sets of a Harmony Touch's documents held to each other by what the remote does with them**, for the tests of
  * the takeover of a Touch's documents: the engine's model of the remote, `TouchEngine`, run over the same steps on both,
  * and every step's sends compared. Two sets that differ in ids, order or wording and send the same are the same here,
- * which is the point: a taken over document is built again under ids of ours and in our order, decision 51 scores it by
+ * which is the point: a taken over document is built again under ids of ours and in our order, and is scored by
  * behaviour.
  *
  * **The steps**, for every activity either set names: its start from nothing, its end after a start, every key of its

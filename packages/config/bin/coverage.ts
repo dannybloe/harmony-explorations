@@ -5,7 +5,7 @@
  *   node packages/config/bin/coverage.ts --file <config> one file, no lab needed
  *   node packages/config/bin/coverage.ts --detail        plus owners, gaps and overlaps
  *
- * The progress measure for milestone M2: an emitter can only rebuild what the reader can
+ * How much of a container the reader can attribute: an emitter can only rebuild what the reader can
  * attribute, so this fraction has to reach 100 before a byte exact round trip is possible. See
  * `packages/config/src/container/coverage.ts` for why a claim is made by the reader that knows the size.
  *
@@ -34,8 +34,8 @@ const detail = cli.flag('detail');
 /**
  * Whether any sample reported an overlap, so the process can exit nonzero.
  *
- * It used to print `OVERLAPS n` as a suffix and exit 0, which is how a defect in a claim reads as a
- * successful run: the number this script exists to report is a union, so an over-claiming reader
+ * Printing `OVERLAPS n` as a suffix and exiting 0 would make a defect in a claim read as a successful
+ * run: the number this script exists to report is a union, so an over-claiming reader
  * cannot lower it and the overlap count is the only thing that can say anything is wrong.
  */
 let overlapped = 0;
@@ -61,7 +61,7 @@ function show(label: string, report: CoverageReport, architecture: number | unde
   }
   // The five largest gaps say where the biggest hole is; the families say whether it is one hole
   // or forty of the same size, and that is the question that has twice named a structure. So the
-  // total is printed too: five lines of gaps out of two hundred used to read like the whole list.
+  // total is printed too, or five lines of gaps out of two hundred read like the whole list.
   if (report.gapCount > 0) {
     process.stdout.write(
       `    ${String(report.gapCount).padStart(4)} gaps, ${report.gapBytes} bytes, by family:\n`,

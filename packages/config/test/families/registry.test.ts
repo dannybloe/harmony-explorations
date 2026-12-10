@@ -1,16 +1,15 @@
 /**
- * The registry by model, plan 013 decisions 1 and 2: every model is chosen a family of the kind its remote needs or
+ * The registry by model: every model is chosen a family of the kind its remote needs or
  * refused, a configuration no family serves is refused by each of the four questions a shared composer asks, and the
  * Harmony Touch's family, the one document family, answers each of its members over the fixtures the Touch's own
  * tests use.
  *
- * **What changed, and what it costs.** Until plan 013 the four questions, `traitsOf`, `sendsOf`, `activityStartOf` and
- * `choicesOf`, gave a configuration no family serves the Harmony One's shapes. The measurement before the change ran
- * the whole TypeScript suite with the four instrumented: eight calls reached a fallback, in five tests of
- * `compose.test.ts`, every one a composer on a configuration of the Harmony 525, `sendsOf` and `choicesOf` from
- * `composeDevice` in three and `activityStartOf` from `composeActivity` in two; `traitsOf` was reached by none, and
- * no reader, script or FreeHarmony module reached any. Those five assert the refusal now; this file asserts it once
- * per question.
+ * **What it costs.** The four questions, `traitsOf`, `sendsOf`, `activityStartOf` and `choicesOf`, give a
+ * configuration no family serves no shapes of another family. Measured with the four instrumented over the whole
+ * TypeScript suite, a fallback would be reached by eight calls, in five tests of `compose.test.ts`, every one a
+ * composer on a configuration of the Harmony 525, `sendsOf` and `choicesOf` from `composeDevice` in three and
+ * `activityStartOf` from `composeActivity` in two; `traitsOf` by none, and no reader, script or FreeHarmony module by
+ * any. Those five assert the refusal; this file asserts it once per question.
  *
  * The Harmony Touch is chosen outside the model table, which holds no record of it, by its name and skin 99; the
  * table's 35 models split into 14 a compiled family serves, chosen by their architecture, and 21 refused.
@@ -71,7 +70,7 @@ test('every model of the model table is chosen a compiled family by its architec
   assert.equal(familyOfModel({ name: 'Harmony Touch' }), HARMONY_TOUCH_FAMILY);
   assert.equal(familyKind(HARMONY_TOUCH_FAMILY), 'document');
   assert.throws(() => familyOfModel({ name: 'Harmony One', skin: 99 }), /skin 99 is the Harmony Touch, not the Harmony One/);
-  // The Harmony 300 and 350, outside the table too since plan 013 step 7.3.3, and the no screen family's, a compiled one.
+  // The Harmony 300 and 350, outside the table too, and the no screen family's, a compiled one.
   for (const [name, skin] of [['Harmony 300', 79], ['Harmony 350', 104]] as const) {
     const choice = chooseByModel({ name, skin });
     assert.deepEqual([choice.skin, choice.model, choice.family], [skin, undefined, NO_SCREEN_FAMILY]);

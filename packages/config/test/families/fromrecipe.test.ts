@@ -1,10 +1,10 @@
 /**
- * One build from a recipe, `buildFromRecipe` on the main entry, plan 014.
+ * One build from a recipe, `buildFromRecipe` on the main entry.
  *
  * **What is held here, with no lab and no archive**: a recipe with no device and no activity gives, for every model a
  * compiled family builds, exactly the empty configuration that family's own builder gives, so the function adds a
  * choice of route and no byte of its own; and the refusals an application meets, each naming what is wrong. The
- * setups themselves are held by the references of 7.3.11.6, one test per recipe.
+ * setups themselves are held by the references, one test per recipe.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -139,7 +139,7 @@ test('a regional printing\'s setup builds its twin\'s configuration with its own
 });
 
 test('a build states the skin the remote reports, either printing of the document\'s model, and refuses another model\'s', () => {
-  // Decision 23: a configuration states the number the remote reports, which a sync gives as `BuildSources.skin`. A
+  // A configuration states the number the remote reports, which a sync gives as `BuildSources.skin`. A
   // Harmony One document built for a remote of the European printing is that printing's build, our record apart, and
   // a European 600's document built for a 600 that reports 71 is the 600's.
   const stated = (json: unknown, skin: number): Uint8Array => {
@@ -284,7 +284,7 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
   assert.match(caught(() => buildFromRecipe(one, { builtAt: BUILT_AT })), /^AssemblyError: .*Activities is no key the Harmony One's maps bind/);
   // A name the build cannot draw: a device's holding a letter our faces lack, W with a circumflex, which the build
   // judges before anything is composed and refuses in the words `check` lists it with, on the Harmony One and the
-  // Harmony 650. A name only too wide is no refusal: the build cuts it short, decision 54, the test below.
+  // Harmony 650. A name only too wide is no refusal: the build cuts it short, the test below.
   for (const name of ['one-test', 'h650-test']) {
     const lacking = recipe.open(reference(name));
     const renamed = recipe.setDevice(lacking, lacking.devices[0]!.id!, { name: '\u0174ow' }).document;
@@ -399,9 +399,9 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
 });
 
 test('what is missing answers in one of two classes on every model: a build not built yet, or a source the caller did not give', () => {
-  // Not built: the Harmony 885's family builds nothing from a recipe yet, R4; a key a recipe chooses for an activity is
-  // not built on the Harmony 300 and 350, whose activity has no map, R31, where a device's key is; and a held press is
-  // built on no compiled family, R38, the Harmony 650 standing for the families that do build a chosen key.
+  // Not built: the Harmony 885's family builds nothing from a recipe yet; a key a recipe chooses for an activity is
+  // not built on the Harmony 300 and 350, whose activity has no map, where a device's key is; and a held press is
+  // built on no compiled family, the Harmony 650 standing for the families that do build a chosen key.
   assert.throws(() => buildFromRecipe(empty('Harmony 885', 17), { builtAt: BUILT_AT }),
     (error: unknown) => error instanceof NotBuiltError && error.contract === 'buildFromRecipe for the Harmony 880 and 885');
   for (const [name, owner, press] of [['h650-test', 'devices', 'held'], ['h350-test', 'activities', 'short']] as const) {

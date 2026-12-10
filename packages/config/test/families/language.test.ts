@@ -1,6 +1,6 @@
 /**
  * **The document's language handed down to the builders, and a word a language's file lacks drawn in English and
- * reported**, R94 and decision 49, `src/shared/language.ts`.
+ * reported**, so the remote's own words show in the chosen language, `src/shared/language.ts`.
  *
  * **The claims, and why each is believed.**
  *
@@ -16,7 +16,7 @@
  *    built; the configuration draws those two words where the English build draws the English ones, and draws the
  *    English ones no more; every other word is drawn in English, and the build names each such word it asked, the two
  *    given among none of them. The same document in a language no file holds is refused by the check and not built,
- *    R94, the control that the test language's file is what lets it through.
+ *    the control that the test language's file is what lets it through.
  * 4. **A document in English builds byte for byte as before**: the references' fingerprints,
  *    `test/recipe/references.test.ts`, and here the same document stating English and stating none.
  * 5. **A language's letters beyond ASCII are spelled**: its words are counted with the document's texts for the

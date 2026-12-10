@@ -9,16 +9,15 @@
  * give, and what is each one it does not. **The rule does not have to equal Logitech's defaults**, since a person
  * reviews the map in the application; the score says how far it is from them on this sample.
  *
- * **The calibration case.** `packages/remote/setups/touch-test.json`, whose maps were described from the set
- * Logitech's service built for this account. The test notes, `docs/test-notes/harmony-touch.md`, record that the
- * account was filled partly from `packages/remote/setups/touch-full.json` and partly by hand in Logitech's client,
- * with sequences, delays, long presses and screen labels among what it holds; `touch-full.json` names the game
- * activity and the sequences among the hand part. **Nothing records which maps the hand part changed**, so a
- * difference below is a rule still missing, an edit, or neither, and its kind says only what is seen. **The
- * instrument** is the rule run on each device's command names, read from the device's entry in the lab's sample of
- * the infrared archive through `deviceRecordOfArchive`, which is where a set built from nothing takes a device's
- * commands from; and for an activity, on the recipe's roles and the devices' own maps as the setup states them, so a
- * device's difference does not count twice; the rule run end to end on its own device maps is scored too.
+ * **The calibration case.** `packages/remote/setups/touch-test.json`, whose maps were described from the set Logitech's
+ * service built for this account. The account was filled partly from `packages/remote/setups/touch-full.json` and partly
+ * by hand in Logitech's client, with sequences, delays, long presses and screen labels among what it holds;
+ * `touch-full.json` names the game activity and the sequences among the hand part. **Nothing records which maps the hand
+ * part changed**, so a difference below is a rule still missing, an edit, or neither, and its kind says only what is
+ * seen. **The instrument** is the rule run on each device's command names, read from the device's entry in the lab's
+ * sample of the infrared archive through `deviceRecordOfArchive`, which is where a set built from nothing takes a
+ * device's commands from; and for an activity, on the recipe's roles and the devices' own maps as the setup states them,
+ * so a device's difference does not count twice; the rule run end to end on its own device maps is scored too.
  *
  * **The populations, each a count of something different.**
  *

@@ -428,7 +428,7 @@ test('every row written renders alike through the Touch\'s reading and the rhyth
   assert.deepStrictEqual(spelled.filter((f) => !f.startsWith('QE ')), ['AMC 17 Bit Quad', 'Ferguson 9 Bit Toggle', 'ILUV 27 Bit Hex']);
   // **Declined, one code each at the name's widths**: the all ones value, whose frame overruns the family's padded
   // length, which both of the codec's renderers decline and the Touch sends whole with no pad. At a stated width, the
-  // same for two families at a width that is not theirs, and two that state a cell with no intervals, section 233,
+  // same for two families at a width that is not theirs, and two that state a cell with no intervals,
   // which the renderer declines and the Touch sends as nothing.
   assert.deepStrictEqual(families('the row\'s renderer declines', 'name'), ['Hunter Douglas 3 Bit', 'JVCV1 48 Bit', 'NEC 32 Bit']);
   assert.deepStrictEqual(families('the row\'s renderer declines', 'stated'), ['DVI Link 5 Bit Quad', 'Ferguson 9 Bit Toggle', 'iMonFixed2', 'Play 25 Bit']);

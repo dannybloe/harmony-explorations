@@ -1,5 +1,5 @@
 /**
- * Section 229: Logitech's device catalogue as a local source, tested against what we already hold.
+ * Logitech's device catalogue as a local source, tested against what we already hold.
  *
  * **Every claim here is pinned to a named path rather than searched for**, which is deliberate and is
  * what keeps this file fast. The discovery ran a full pass over 54118 codesets, about ten seconds, and
@@ -76,8 +76,8 @@ test('the catalogue states its manufacturers and its device count agrees with th
   needing(skipWithoutIrArchiveSample()), () => {
   const all = catalogueManufacturers(IR_ARCHIVE_SAMPLE!);
   // Held to what the archive states about itself, its manifest, and never to a number of ours: the archive is a
-  // living repository and a newer release has more manufacturers and devices in it. This asserted 7889 and 276236,
-  // the release of 2 September 2026's, until a pull to the next release failed it.
+  // living repository and a newer release has more manufacturers and devices in it, so a number of one release fails
+  // on the next.
   const counts = archiveManifest(IR_ARCHIVE_SAMPLE!).counts;
   assert.equal(all.length, counts['manufacturers']);
   // The per manufacturer counts sum to the manifest's own device total, which is the check that the
@@ -191,12 +191,12 @@ test('the archive names commands where our button map names keys, and the differ
   needing(skipWithoutIrArchiveSample(), skipUnless('calibration_one', 'calibration_h600')), () => {
   // **Two tables built by routes with nothing in common, and they are answering different questions.**
   // The drawings in `packages/silhouettes` say which **physical key** a scan code is, read out of
-  // Logitech's button map service through the account that generated these configurations, section 133,
-  // with the arrow pairs decided by the devices' own maps, sections 323 and 398. The archive says which
+  // Logitech's button map service through the account that generated these configurations,
+  // with the arrow pairs decided by the devices' own maps. The archive says which
   // **command** a code is. A key called `Number4` sending a command called `4` is two right answers, so an
   // agreement rate would be the wrong measurement; what is worth pinning is the exact set of pairs where
-  // they differ, since a genuine error would appear as a new pair in it. Until plan 009's step 3.3 the
-  // keys came from `reference/button-maps.md`, which left the four arrow keys out.
+  // they differ, since a genuine error would appear as a new pair in it. The keys include the four arrow
+  // keys.
   const pairs = new Set<string>();
   const identical: number[] = [];
   for (const [name, groups] of Object.entries(PINNED)) {
@@ -222,9 +222,8 @@ test('the archive names commands where our button map names keys, and the differ
     }
     identical.push(same);
   }
-  // 35 and 43 sends named identically, which was 31 and 39 until the four arrow keys joined, plan 009's step
-  // 3.3: the two direction keys of each pair send commands the archive calls `DirectionUp` and
-  // `DirectionDown`, two scans and two devices each.
+  // 35 and 43 sends named identically, the four arrow keys included: the two direction keys of each pair send commands
+  // the archive calls `DirectionUp` and `DirectionDown`, two scans and two devices each.
   assert.deepEqual(identical, [35, 43]);
   // Twenty two distinct pairs, and every one of them is one of three kinds. A digit key against its digit
   // command, ten of them. A synonym for the same function, six: `VolumeMute`/`Mute`, `Menu`/`Home`,
@@ -232,8 +231,8 @@ test('the archive names commands where our button map names keys, and the differ
   // configuration binds a key to a command of a genuinely different function, which is what an activity
   // map is for: `Guide` sends the Blu-ray player's `OK`, `ChannelUp` and `ChannelDown` send its
   // `SkipForward` and `SkipBack`, `PrevChannel` sends its `*`, and the two arrow keys above the direction
-  // pad send the device's `DirectionUp` and `DirectionDown`, which is the fallback of section 323's
-  // activity key rule and the reason the two keys of a pair could not be told apart from the activities.
+  // pad send the device's `DirectionUp` and `DirectionDown`, which is the fallback of the activity key rule
+  // and the reason the two keys of a pair cannot be told apart from the activities.
   assert.deepEqual([...pairs].sort(), [
     'ChannelDown/SkipBack', 'ChannelUp/SkipForward', 'DownArrow/DirectionDown', 'Guide/OK', 'Info/Display',
     'Menu/Home', 'Number0/0', 'Number1/1', 'Number2/2', 'Number3/3', 'Number4/4', 'Number5/5', 'Number6/6',
@@ -293,18 +292,18 @@ test('a numeric device type is named from Logitech\'s own reply, and it is not o
 });
 
 /**
- * Which device owns which infrared group on a Harmony 300, identified out of the catalogue, section 265.
+ * Which device owns which infrared group on a Harmony 300, identified out of the catalogue.
  *
- * **This is what settled a question two sections could not.** Sections 261 and 263 both proposed that a
- * group's index is a position in the archive's device list, one forwards and one backwards, and each was
- * fitted to a container where it could not fail. The catalogue answers it directly: take the numbers a
+ * **This settles a question a position cannot.** A group's index as a position in the archive's device
+ * list, forwards or backwards, can be fitted to a container where it cannot fail. The catalogue answers
+ * it directly: take the numbers a
  * group's records send, find the codeset that holds them, and read off the appliance. Three of the four
- * groups come back as exactly the device Danny assigned to the button of that index.
+ * groups come back as exactly the device assigned to the button of that index.
  *
- * **The margin is part of the answer and is deliberately not asserted as a single codeset**, per
- * section 229: Logitech's catalogue holds ranges of near identical codesets, so a group matching 40 of
+ * **The margin is part of the answer and is deliberately not asserted as a single codeset**: Logitech's
+ * catalogue holds ranges of near identical codesets, so a group matching 40 of
  * 40 has runners up at 40 as well and the honest claim is the model range. What is asserted is that the
- * device Danny assigned is among the best, which is falsifiable and is the claim being made.
+ * device assigned is among the best, which is falsifiable and is the claim being made.
  *
  * **Group 1 is absent from this test on purpose.** None of its 44 records decodes into a number, so
  * there is nothing to look up; `metadata.test.ts` names it from the favourite channels instead.
@@ -312,7 +311,7 @@ test('a numeric device type is named from Logitech\'s own reply, and it is not o
 test('a Harmony 300 device group is indexed by its device type button',
   needing(skipWithoutIrArchiveSample(), skipUnless('h300_programmed_config')), () => {
   const c = parse(payloadOf(load('h300_programmed_config')!));
-  /** The button each index is, in the order they sit on the remote, and what Danny put on it. */
+  /** The button each index is, in the order they sit on the remote, and what was put on it. */
   const assigned: readonly (readonly [number, string, string, string])[] = [
     [0, 'TV', 'Panasonic', 'TX-P42GT30E'],
     [2, 'DVD', 'Panasonic', 'DVD-S35'],
@@ -351,10 +350,8 @@ test('a Harmony 300 device group is indexed by its device type button',
   // **The control that makes it a placement claim rather than three lookups.** The archive names the
   // four devices in a different order, alphabetically, so a group index is provably not a position in
   // that list: the set top box is named first and owns group 1.
-  // `devices()` gives one entry per occupied group, and it names each one from the file itself. This said
-  // it named none of them, so that the name lived only in the metadata archive and nothing joined the
-  // two, until the power on delay work placed base slot 13 in `ARCH16_SLOT_MAP`,
-  // after which the reader found each group's name; this assertion caught the change. The names agree
+  // `devices()` gives one entry per occupied group, and it names each one from the file itself, base slot
+  // 13 being placed in `ARCH16_SLOT_MAP`, so the name does not live only in the metadata archive. The names agree
   // with the placement above, group by group, so the file and the outside lookup now close on each other.
   assert.deepEqual(devices(c).map((one) => [one.group, one.name]),
     [[0, 'Panasonic_TV'], [1, 'KPN'], [2, 'Panasonic_DVD'], [3, 'Sony_VCR']]);
@@ -366,23 +363,18 @@ test('a Harmony 300 device group is indexed by its device type button',
 });
 
 /**
- * The two fields Logitech's archive spells as null, which our reader typed as absent.
+ * The two fields Logitech's archive spells as null, which the reader returns as absent.
  *
- * **Both were latent and one was reachable.** `codeset` was declared `string | undefined` with a
- * comment naming the 18516 devices that have no codes; all 18516 state the key with a **null** value
- * and not one of the 276236 device files omits it, so the `=== undefined` guard inside
- * `catalogueDevice` was never true once and every codeless device came back carrying a null typed as a
- * string. A caller then got a path error out of `catalogueCommands` instead of an honest "no codes".
- * `model` was declared `string` and is null on three rows, one of them under Sony, so reaching for a
- * string method on a model name threw on a manufacturer these tests already walk.
+ * **Both matter.** All 18516 devices that have no codes state `codeset` with a **null** value and not one
+ * of the 276236 device files omits it, so a reader taking the key as absent when missing would hand every
+ * codeless device back carrying a null typed as a string, and a caller would get a path error out of
+ * `catalogueCommands` instead of an honest "no codes". `model` is null on three rows, one of them under
+ * Sony, so reaching for a string method on a model name would throw on a manufacturer these tests walk.
+ * The Chromecast has no infrared codes at all, and asking the catalogue about it must not crash.
  *
- * **Found by using the reader rather than by reading it**, while identifying arch 16 device groups in
- * section 265: the Chromecast has no infrared codes at all, and asking the catalogue about it crashed.
- *
- * **The fix is that the declared type is now true**: `codeset` is omitted rather than null, which is
- * what makes the `states no codeset` refusal in `src/compose/composecatalogue.ts`, which was `codeset ?? fail(...)`
- * in `bin/compose-device.ts` until section 331 lifted the composition into the library, and `codeset!`
- * elsewhere behave the way their callers already assume, and `model` says it can be null.
+ * **The declared type is true**: `codeset` is omitted rather than null, which is what makes the `states
+ * no codeset` refusal in `src/compose/composecatalogue.ts` and `codeset!` elsewhere behave the way their
+ * callers assume, and `model` says it can be null.
  */
 test('the archive states two fields as null and the reader does not pass either through',
   needing(skipWithoutIrArchiveSample()), () => {
@@ -434,7 +426,7 @@ test('the archive states two fields as null and the reader does not pass either 
 });
 
 /**
- * The newly readable biphase records name real commands in Logitech's catalogue, section 266.
+ * The newly readable biphase records name real commands in Logitech's catalogue.
  *
  * **This is the external answer, and without it the fix in `halfCells` is only self consistent.** A
  * decoder that starts returning frames is easy to believe and hard to check: the frames could be
@@ -447,8 +439,8 @@ test('the archive states two fields as null and the reader does not pass either 
  * cannot be read off the train, so the reader hands back the longest self consistent alignment and a
  * caller trims to the width it wants. Their definition states `NumberOfBits` 22 inside the segment's
  * `Payload`, which `keycodeFields` exposes, so this test asks them rather than parsing "22" out of the
- * string "Kreatel IP 22 Bit". Section 231 is why that distinction is not pedantry: a width read off a
- * family name was wrong on the one family whose name was checked against its definition.
+ * string "Kreatel IP 22 Bit". That distinction is not pedantry: a width read off a family name is wrong
+ * on families whose name does not spell their definition's width.
  *
  * **Not every record matches and the shortfall is asserted.** Three of the Harmony One's 58 do not,
  * which is honest and unexplained; asserting 55 rather than a floor is what would notice if it became
@@ -517,10 +509,8 @@ test('the biphase records of a set top box name commands in Logitech\'s own cata
   // no arithmetic inside this repository can manufacture.
   //
   // **There is no volume command in it, and that is right rather than a gap.** A set top box does not
-  // carry volume; the television does, and section 265 identified that group separately. The first
-  // version of this assertion demanded `VolumeUp` on the strength of what a remote usually has, which
-  // is the same habit that cost this project a finding earlier in the session: it was guessed rather
-  // than measured, and the measurement disagreed.
+  // carry volume; the television does, and its group is identified separately. `VolumeUp` would be
+  // guessed from what a remote usually has rather than measured, and the measurement disagrees.
   assert.deepEqual([...named].sort(), [
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
     'Blue', 'ChannelDown', 'ChannelPrev', 'ChannelUp', 'DVR',
@@ -531,7 +521,7 @@ test('the biphase records of a set top box name commands in Logitech\'s own cata
 });
 
 /**
- * `make catalogue`'s own denominator omits every group its reader cannot read, section 266.
+ * `make catalogue`'s own denominator omits every group its reader cannot read.
  *
  * **The number it prints is 36 of 38 and the population is 51.** `bin/catalogue.ts` builds a group's
  * numbers with `irFrame`, the pulse distance reader, and then `continue`s past the group **before**

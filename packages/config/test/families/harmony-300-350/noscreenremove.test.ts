@@ -23,9 +23,8 @@
  * of it, 331 and 326, as a multiset with every call written out, every map, the key table, every timer record,
  * every group's records and every state variable's transitions. The two files differ in length by the metadata
  * archive's alone, 0 to 9 bytes, which is its text: the composed device listed last with a `DeviceId` of its own.
- * This said the 1 to 9 bytes were the deflate, ours rather than Logitech's, until the archive was deflated with our
- * own, which writes Logitech's streams, `metadatabuild.test.ts`: where the text is Logitech's, the Knoll's, the
- * archive is now theirs byte for byte.
+ * The deflate is not the difference: our own writes Logitech's streams, `metadatabuild.test.ts`, so where the text
+ * is Logitech's, the Knoll's, the archive is theirs byte for byte.
  *
  * **What it found on the way**: the composer did not make the two lists Logitech stores for every device's power
  * variable, a silent write of 0 and one of 1 that nothing calls, which the removal had to take out too; with those

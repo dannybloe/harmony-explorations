@@ -1,13 +1,11 @@
 /**
  * The Harmony 300 and 350's state tables, built from a description and from our own numbering, held against every
- * compile of the family the lab holds, step 2 of
- * [plan 011](../../../docs/plans/011-the-350-from-nothing.md). The facts and the allocator are
+ * compile of the family the lab holds. The facts and the allocator are
  * `families/harmony-300-350/statetables.ts`; the builder is the generic `buildStateTables`.
  *
- * **The question.** Plan 011 counted base slot 13 as `other` on this family: the four slot and One families build
- * it, and `NO_SCREEN_FAMILY.stateTables` refused. It said the facts were measured on seven compiles (records 7 to
- * 17 identical, no clock transitions, one wide variable, no value maps) and not filled in, and that Logitech numbers
- * the setup's own variables, 18 upward, in an order no rule is known for. So two things are asked here: does the
+ * **The question.** Base slot 13 on this family: the four slot and One families build it. The facts are measured
+ * on seven compiles (records 7 to 17 identical, no clock transitions, one wide variable, no value maps), and
+ * Logitech numbers the setup's own variables, 18 upward, in an order no rule is known for. So two things are asked here: does the
  * generic builder, given this family's facts, rebuild the section; and does a setup's state table numbered by our
  * own rule hold the same variables as Logitech's, role for role.
  *
@@ -53,7 +51,7 @@
  *    matched once, a name tree of the same names, and as many bytes of base slot 13 as Logitech's, 588 on the test
  *    setup's compile and 312 on `h300_programmed_config`, the census's two. 13 of 13. The list numbers in the transitions are
  *    the description's, read off the compile, because which list does what is the composers' and their numbering
- *    is the list allocator's, plan 011.
+ *    is the list allocator's.
  *
  * **The samples are not 13 independent ones.** The test setup's two compiles are one setup compiled twice and agree
  * record for record; four compiles are of one day's harvest and share their devices. So a count over the 13, such as
@@ -76,10 +74,9 @@
  * 13; the flag dropped, on the 8 that have one; an input with a value more, on the 6 that have one.
  *
  * **Sources checked first.** `reference/architectures/harmony-300-350/memory.md` (the state variables, the activity),
- * `reference/config-format/state.md`, plan 011's census and step 2, `noscreencensus.test.ts`, `statetables.test.ts`
+ * `reference/config-format/state.md`, the census, `noscreencensus.test.ts`, `statetables.test.ts`
  * and the four slot and One families' facts, `tests/harmony_300_350/test_harmony_350_clock.py` for the clock. Logitech's client
- * compiles nothing for this family (`reference/logitech/clients.md`), so it states none of this; `docs/findings.md`
- * sections 259 to 265 name the slots and hold no state record of this family.
+ * compiles nothing for this family (`reference/logitech/clients.md`), so it states none of this.
  *
  * **Width.** Arch 16 alone, both models, two generations of the compiler. **Not checked**: whether the remote cares
  * about the order of the variables (nothing reads an index but the instructions that name it, which is why our order
@@ -457,7 +454,7 @@ test('our numbering is ours: power variables in the setup\'s order, then inputs,
     [23, 'Switch_Power_2'], [24, 'Sony_HT_Power_2'], [25, 'Knoll_Power_2'], [26, 'LG_TV_Input_1'], [27, 'Denon_Input_19'],
     [28, 'ActivityPowerState_2'],
   ]);
-  // Logitech's, plan 011: Sony HT, Knoll, Switch, LG TV, the Denon's input, Plasma, Denon, Kodi, the flag, KPN and the
+  // Logitech's: Sony HT, Knoll, Switch, LG TV, the Denon's input, Plasma, Denon, Kodi, the flag, KPN and the
   // LG TV's input.
   const theirs = stateVariables(c).filter((v) => v.index >= 18).sort((a, b) => a.index - b.index).map((v) => [v.index, v.name]);
   assert.deepEqual(theirs.map(([, name]) => name), [

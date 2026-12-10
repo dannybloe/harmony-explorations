@@ -6,11 +6,8 @@
  * in its variable's value count, not what the name says. `CurrentActivityState`, `Root` and `State`
  * are the generator's own words and are quoted freely.
  *
- * `docs/findings.md` section 86.
- *
- * **The population figures here are exact, not floors.** Fourteen of them read `>= n` until 13 August
- * 2026, and the review that changed them found the two shapes that makes: a floor well under the
- * figure, `delegating >= 100` against 3021, which absorbs a whole sample dropping out; and a floor
+ * **The population figures here are exact, not floors.** A floor takes one of two shapes: well under
+ * the figure, `delegating >= 100` against 3021, which absorbs a whole sample dropping out; and a floor
  * that equals it, `agree >= 62` against 62, which reads as slack and has none, so it fails on the
  * first sample that adds a key and passes on any that removes one. Every list these loops walk is a
  * literal in this file, so an exact count moves only when a reader changes or a sample is added on
@@ -90,7 +87,7 @@ import '../../src/support/resources.node.ts';
 
 /** `[sample, named variables, activities, devices, device ids in the names]`. */
 const INVENTORY: readonly [string, number, number, number, number][] = [
-  // The two configs of the deliberate pair, section 58. The second was compiled by Logitech's own
+  // The two configs of the deliberate pair. The second was compiled by Logitech's own
   // service for **one device and one activity**, chosen that day and written down before the read,
   // which is the calibration case for both numbers.
   ['one_spare_before_sync', 7, 1, 1, 0],
@@ -106,7 +103,7 @@ const INVENTORY: readonly [string, number, number, number, number][] = [
   ['arch8_config_d', 13, 3, 7, 0],
   ['h525_config', 8, 3, 4, 0],
   ['h525_config_2', 4, 1, 1, 0],
-  // The two of 12 August 2026, and the 880 is the corpus's **only sample with a written description
+  // The two contributed arch 8 configs, and the 880 is the corpus's **only sample with a written description
   // of what is in it**: its contributor sent a sheet naming four devices and four activities, plus a
   // fifth menu entry for the remote's own settings which is deliberately not one. Both numbers agree
   // with it, which is the first time either has been checked against anything but another reader.
@@ -130,10 +127,9 @@ for (const [name, variables, activities, devices, ids] of INVENTORY) {
 
 test('the reader agrees with a config whose owner wrote out its own screens by hand',
   skipUnless('arch8_config_885'), () => {
-    // The second calibration for section 86, and the only one from a config nobody here compiled.
-    // One of the eleven configs contributed on 10 August 2026 came with a hand written sheet of that
-    // remote's devices screen and activity screen. Seven devices and nine activities on the sheet,
-    // and this reader had never seen it.
+    // The second calibration for the device and activity counts, and the only one from a config
+    // nobody here compiled. One of the contributed configs came with a hand written sheet of that
+    // remote's devices screen and activity screen. Seven devices and nine activities on the sheet.
     //
     // **The sheet's prose describes only eight activities**, while its own activity screen lists
     // nine and the ninth is simply the one the author did not write up. So the reader is right and
@@ -170,7 +166,7 @@ test('a safe mode container has no activities and no devices', skipUnless('h525_
   });
 
 test('a level 1 name ends in the number of values its variable takes', skipWithoutLab(), () => {
-  // Section 86, and the reason the `u16` at +0x02 of a base slot 13 record is the **highest**
+  // And the reason the `u16` at +0x02 of a base slot 13 record is the **highest**
   // value: the name says how many there are, and the two differ by one every time.
   let total = 0;
   for (const [name] of INVENTORY) {
@@ -195,9 +191,9 @@ test('a record that enumerates anything enumerates every value the same number o
     // than being a list that happens to sit after the header, and the count is the number of
     // transitions rather than the number of values.
     //
-    // **The tally moved on 12 August 2026 and the rule did not**, which is what it is for: the two
-    // arch 8 configs of that day added 17 records, every one of them even. The 3 and the second 4 are
-    // theirs, so they widened the distribution rather than only lengthening it.
+    // **The tally can move and the rule not**, which is what it is for: the two contributed arch 8
+    // configs hold 17 records, every one of them even, and the 3 and the second 4 are theirs, so they
+    // widen the distribution rather than only lengthening it.
     const perValue = new Map<number, number>();
     let empty = 0;
     for (const [name] of INVENTORY) {
@@ -226,7 +222,7 @@ test('a record that enumerates anything enumerates every value the same number o
   });
 
 test('a state value is a transition carrying one action list instruction', skipWithoutLab(), () => {
-  // The eight bytes section 60 left undecoded. Four checks, all of them corpus wide: the lead byte
+  // The eight bytes of a state value. Four checks, all of them corpus wide: the lead byte
   // is the format's usual spare zero, the last three are a readable instruction, an instruction
   // that names a base slot 10 entry names one that exists, and no `from` or `to` names a value the
   // variable cannot take.
@@ -294,22 +290,19 @@ test('the activity variable is written as many times as it has values', skipWith
   // near the name tree. Every value written is inside the range, and the number of distinct ones is
   // the highest value.
   //
-  // **The value that means "no activity" is asserted now, and this comment used to say no sample
-  // separated the two candidates.** It said either zero is idle or the top is. Both were wrong about
-  // the mechanism: the idle value is base slot 13's own `first`, the field section 60 read as an
-  // initial value and could not confirm, and `one_config` is the sample that separates it from
-  // everything else because its `first` is 7 where its highest is 8. Section 121.
+  // **The value that means "no activity" is asserted.** It is neither zero nor the top: the idle value
+  // is base slot 13's own `first`, the field that reads as an initial value, and `one_config` is the
+  // sample that separates it from everything else because its `first` is 7 where its highest is 8.
   for (const [name, , activities] of INVENTORY) {
     const data = require_(name);
     const c = parse(data);
     const variable = stateVariables(c)
       .find((v) => v.name.split('_')[0] === ACTIVITY_STATE_NAME) as { index: number };
-    // **The opcode carries the variable in seven bits and this line masked it to five**, until
-    // 6 September 2026. It passed because every activity variable in `INVENTORY` is below 32, so the
-    // mask was a no-op; on a container whose counter sits higher it would have selected **another
-    // variable's** opcode and counted that one's writes as the activity's, with no error anywhere.
-    // `activityBindings`'s own docstring predicted exactly this, naming `calibration_h600`, whose
-    // counter is variable 34 and which is outside this list. Section 139 is the width.
+    // **The opcode carries the variable in seven bits.** Every activity variable in `INVENTORY` is
+    // below 32, so a five bit mask would pass here; on a container whose counter sits higher it would
+    // select **another variable's** opcode and count that one's writes as the activity's, with no
+    // error anywhere, as on `calibration_h600`, whose counter is variable 34 and which is outside this
+    // list.
     const opcode = STATE_WRITE_BASE + variable.index;
     const written = new Set<number>();
     for (const list of c.actionLists() ?? []) {
@@ -331,11 +324,10 @@ test('the activity variable is written as many times as it has values', skipWith
 
 test('the idle value is the one the corpus does not write, and it is not always the top',
   skipUnless('one_config'), () => {
-    // The closure that makes the idle reading a finding rather than a guess. On 12 of the 15 user
-    // configs `first` equals the highest value, so any rule of the form "the top value is idle" fits
-    // most of them. `one_config` is one of the three counterexamples, and section 273 measures the
-    // other two: eight activities, values 0 to 8, `first` of
-    // 7, and the value **8** is bound to a key while 7 is bound to nothing. So the field states it.
+    // The closure that makes the idle reading a finding rather than a guess. On 12 of the 15 user configs `first` equals the
+    // highest value, so any rule of the form "the top value is idle" fits most of them. `one_config` is one of the three
+    // counterexamples, and the other two show the same: eight activities, values 0 to 8, `first` of 7, and the value **8** is bound
+    // to a key while 7 is bound to nothing. So the field states it.
     const c = parse(load('one_config') as Uint8Array);
     assert.equal(activityCount(c), 8);
     assert.equal(idleActivityValue(c), 7);
@@ -358,7 +350,7 @@ test('the safe mode container is the only one whose lists write the idle value',
   });
 
 test('every activity is started by a key, and all its keys are on one page', skipWithoutLab(), () => {
-  // The chain of section 121: a page's tagged list binds a key to `0x7F`, that action list selects a
+  // The chain: a page's tagged list binds a key to `0x7F`, that action list selects a
   // base slot 9 set with `0x1F` and operand `0xFF | set`, the set's own list writes the variable. Two
   // properties of the result are asserted here because both would break an interface: every activity
   // is reachable, and an activity belongs to one screen rather than being scattered over several.
@@ -377,7 +369,7 @@ test('every activity is started by a key, and all its keys are on one page', ski
       assert.equal(on.size, 1, `${name}: activity ${activity} is bound on one page`);
     }
     // Every binding is a press rather than a release or a repeat, which is what makes the key the
-    // thing a user pushes rather than an artefact of the event split. Section 17.
+    // thing a user pushes rather than an artefact of the event split.
     for (const one of bindings) {
       assert.equal(one.tag & 0xc0, 0x80, `${name}: activity ${one.activity} is bound to a press`);
     }
@@ -423,7 +415,7 @@ test('an activity page hands its keys a fresh run of action lists', skipWithoutL
 });
 
 test('arch 14 names every activity and the corpus names most of them', skipWithoutLab(), () => {
-  // The number section 121 reports, so that it cannot quietly fall. Arch 14 resolves completely; the
+  // The number of activities named, so that it cannot quietly fall. Arch 14 resolves completely; the
   // rest is stated rather than rounded up, and the arch 12 zero has its own test below because it is
   // a proof and not a shortfall.
   let named = 0;
@@ -451,8 +443,8 @@ test('arch 14 names every activity and the corpus names most of them', skipWitho
   assert.equal(arch14.named, arch14.total, 'arch 14 names every activity it binds');
   assert.equal(arch14.total, 13, `arch 14 activities, got ${arch14.total}`);
   assert.ok(named / total > 0.6, `the corpus names most activities: ${named} of ${total}`);
-  // **Every architecture resolves completely since 12 August 2026**, arch 12 last, through the touch
-  // hit map rather than through string matching. Asserted per architecture rather than as a share,
+  // **Every architecture resolves completely**, arch 12 through the touch hit map rather than through
+  // string matching. Asserted per architecture rather than as a share,
   // because a share hides which of them stopped working.
   for (const architecture of [8, 9, 12, 14]) {
     const here = perArchitecture.get(architecture) as { named: number; total: number };
@@ -487,9 +479,9 @@ test('an activity page names as many activities as it binds, and each label once
 
 test('a label the menu wraps onto a second row is read as one label', skipUnless('h525_config'), () => {
   // The Harmony 525 lays its activity menu out as two columns of two lines, so an activity's label is
-  // drawn as two strings on consecutive rows and matching one row at a time returns a fragment. Three
-  // of these read as `Watch`, `DVD -` and `Play on` until 12 August 2026, which is worse than reading
-  // nothing: each is the first line of a different activity's label.
+  // drawn as two strings on consecutive rows and matching one row at a time returns a fragment, such
+  // as `Watch`, `DVD -` and `Play on`, which is worse than reading nothing: each is the first line of a
+  // different activity's label.
   //
   // What settles a continuation is not the column, since the second line is not aligned with the
   // first, but that the joined text is the **start** of something the activity's own modes say.
@@ -498,8 +490,8 @@ test('a label the menu wraps onto a second row is read as one label', skipUnless
   assert.equal(rows.length, 3);
   for (const one of rows) {
     assert.ok(one.name !== undefined, 'every activity resolves');
-    // A joined label, which is what makes this test different from the one above: two words, so the
-    // fragment that used to be returned would fail it.
+    // A joined label, which is what makes this test different from the one above: two words, so a
+    // fragment would fail it.
     assert.ok((one.name as string).includes(' '), `${one.name} spans the wrap`);
   }
   assert.equal(new Set(rows.map((one) => one.name)).size, 3);
@@ -508,8 +500,8 @@ test('a label the menu wraps onto a second row is read as one label', skipUnless
 test('no fixed key to row map can exist on a touch panel', skipUnless('one_config'), () => {
   // Why no **string** rule can resolve arch 12, proved from the container rather than asserted as a
   // limitation. It is also why the hit map is the answer rather than one more filter: a scan code on a
-  // touch panel names a rectangle the config chose, and the rectangle is what holds the label. Section
-  // 125 reads that rectangle; this test is why it had to.
+  // touch panel names a rectangle the config chose, and the rectangle is what holds the label. The
+  // reader reads that rectangle; this test is why it has to.
   //
   // The Harmony One is the only touch model here, and base slot 17 gives it nine page shapes, so the
   // rectangle a scan code stands for is per screen. `one_config` shows the consequence: its three
@@ -527,8 +519,8 @@ test('no fixed key to row map can exist on a touch panel', skipUnless('one_confi
   assert.equal(perPage.size, 3, 'three activity pages');
   const sets = [...perPage.values()].map((one) => [...one].sort((a, b) => a - b).join(','));
   assert.deepEqual(sets.sort(), ['48,49', '48,49,50', '50,51,52']);
-  // The contradiction itself, which used to be a `rows.size > 0` over every page's rows collapsed into
-  // one set: that says the pages draw text and nothing about the map the test is named for.
+  // The contradiction itself, not a `rows.size > 0` over every page's rows collapsed into one set,
+  // which would say the pages draw text and nothing about the map the test is named for.
   //
   // Two of the three pages draw text on **exactly the same rows** and bind **different** scan sets, so
   // the rows cannot say which codes are bound. And scan 50 is bound on both of those, first in
@@ -553,7 +545,7 @@ function plain(text: string): string {
 
 test('every device in the corpus has a name, and most of them are stated rather than read off a screen',
   skipWithoutLab(), () => {
-    // Section 126. The count is not the interesting column: the **source** is, because the three
+    // The count is not the interesting column: the **source** is, because the three
     // routes are not equally strong and a regression can hold the total while moving work from base
     // slot 0's ASCII to a title decoded out of glyph pixels.
     let named = 0;
@@ -595,7 +587,7 @@ test('every device in the corpus has a name, and most of them are stated rather 
 
 test('a device label is drawn on the screen as well, which is two encodings of one string',
   skipWithoutLab(), () => {
-    // The independent closure for section 126's first route. A device's label comes out of base slot
+    // The independent closure for the first route. A device's label comes out of base slot
     // 0 as ASCII and the config also **draws** it, out of base slot 7's glyph pixels through a
     // per config code table, and the two paths share no code at all. Every label the reader ties to
     // an infrared group turns up in the screen text, 53 of 55 exactly and 2 as a prefix, because a
@@ -658,7 +650,7 @@ test('on arch 9 and arch 14 the device names its own mode, and the pairing is wh
   });
 
 test('a device variable ends in a word and a config variable ends in a number', skipWithoutLab(), () => {
-  // The discriminator section 126 rests on, asserted both ways. `TV_Power_2` belongs to a device and
+  // The discriminator device naming rests on, asserted both ways. `TV_Power_2` belongs to a device and
   // `CurrentActivityState_0_4` belongs to the config, and what separates them is that no property is
   // spelled as a number. The negative matters more than the positive here: reading a global as a
   // device would invent a device with no infrared group and then let elimination pair it with a real
@@ -709,7 +701,7 @@ test('an action list that sends a code is walked into, not only looked at', skip
 });
 
 test('an activity drives one to three of the config\'s own devices', skipWithoutLab(), () => {
-  // Section 126's last hop, and what an interface shows next to an activity's name. The devices are
+  // The last hop, and what an interface shows next to an activity's name. The devices are
   // the ones the base slot 9 set it installs sends to, so the closure is that they are devices: an
   // infrared group outside the table would mean the set was read wrong, and a set that sends to none
   // would mean the activity does nothing.
@@ -807,7 +799,7 @@ test('the codes of a list are kept in the order it sends them', skipWithoutLab()
 });
 
 test('the composed inventory says the same as the readers it composes', skipWithoutLab(), () => {
-  // `inventory` exists so that an application does not assemble this itself, section 126, so the one
+  // `inventory` exists so that an application does not assemble this itself, so the one
   // thing it must not do is answer differently.
   let checked = 0;
   for (const [name] of INVENTORY) {
@@ -826,7 +818,7 @@ test('the composed inventory says the same as the readers it composes', skipWith
 });
 
 test('a screen key and a keypad key never share a scan code', skipWithoutLab(), () => {
-  // Section 128's founding measurement, and the reason `softKeyScans` is derived rather than tabulated:
+  // The founding measurement, and the reason `softKeyScans` is derived rather than tabulated:
   // a mode page's tagged list belongs to a screen and a base slot 9 set belongs to a running activity,
   // so the two populations should not overlap, and they do not. One scan on arch 8 is the only
   // exception in the corpus. The census itself is asserted because a wrong entry would silently stop a
@@ -846,10 +838,9 @@ test('a screen key and a keypad key never share a scan code', skipWithoutLab(), 
   // here rather than in the loop so the four numbers sit together where a fifth architecture would
   // have to be added deliberately.
   //
-  // The first version of this table had the four values in the wrong order, because they were read off
-  // a map whose insertion order is which container came first rather than the architecture. It failed
-  // immediately, which is the argument for an exact count in one line: a floor of 20 could not have
-  // told a right table from a shuffled one.
+  // The four values are keyed by architecture, not read off a map whose insertion order is which
+  // container came first. An exact count in one line tells a right table from a shuffled one, which a
+  // floor of 20 cannot.
   const KEYPAD_SCANS: Record<number, number> = { 8: 42, 9: 39, 12: 37, 14: 41 };
   let shared = 0;
   for (const [architecture, seen] of census) {
@@ -865,7 +856,7 @@ test('a screen key and a keypad key never share a scan code', skipWithoutLab(), 
     .sort((a, b) => a - b);
   assert.deepEqual(soft(8), [5, 6, 7, 8, 44, 45, 46, 48]);
   assert.deepEqual(soft(9), [22, 30, 31, 38, 39], 'the four the 525 silhouette narrows to, plus one');
-  assert.deepEqual(soft(12), [43, 44, 48, 49, 50, 51, 52, 53], 'the touch codes of section 125');
+  assert.deepEqual(soft(12), [43, 44, 48, 49, 50, 51, 52, 53], 'the touch codes');
   assert.deepEqual(soft(14), [2, 8, 9, 34]);
   // The set is per architecture and not per config, which is what makes it a property of the hardware
   // rather than of a generator's mood: six arch 8 configs agree exactly, four arch 12 ones do, three
@@ -917,7 +908,7 @@ test('a Harmony One labels its soft keys from the hit map, and by the nearest re
   });
 
 test('the labels agree with the activity names derived a different way', skipWithoutLab(), () => {
-  // The calibration for both routes, and the only one there is: section 121's chain names an activity
+  // The calibration for both routes, and the only one there is: the chain names an activity
   // from the modes it enters, which uses no geometry at all, so wherever it and a drawn label both have
   // an opinion about the same key they must agree. 62 of 63 do, on all four architectures.
   //
@@ -994,8 +985,8 @@ test('a row with two items has two keys that do different things', skipWithoutLa
       }
     });
   }
-  // 1989 until the top row of a Harmony 600, 650 or 700 had its band start at y 23 rather than 29, which
-  // brought two rows' first lines in.
+  // The top row of a Harmony 600, 650 or 700 has its band start at y 23 rather than 29, which brings two
+  // rows' first lines in.
   assert.equal(twoItems, 1991, `${twoItems} rows draw two items`);
   assert.equal(twoItemsSame, 0, 'two items always mean two different actions');
   assert.equal(oneItemSame, 82, 'rows where one item means one action');
@@ -1011,11 +1002,11 @@ test('on a Harmony 600, 650 or 700 the top left screen key is scan 8 and takes t
   // switch bound another way ("Commands", "Favorite Channels"). Then, on every top row drawing two labels,
   // the one `keyLabels` gives scan 8 must be the one drawn at the left edge.
   //
-  // The table read the row the other way round, `left: 2, right: 8`<!--superseded-->, until a Harmony 650 page put a power on
-  // command under "Power Off". Nothing caught it: the structural closure above compares a row's two keys
-  // without asking which is which, and the activity calibration reads centred labels that belong to both.
-  // With the old table this test fails on the first compile it reads. The band is held as well: a
-  // two line label in the top row starts at y 25, and the old band, from 29, lost its first line.
+  // The row the other way round, `left: 2, right: 8`, would put a power on command under "Power Off" on a
+  // Harmony 650 page, and nothing else would catch it: the structural closure above compares a row's two
+  // keys without asking which is which, and the activity calibration reads centred labels that belong to
+  // both. With that table this test fails on the first compile it reads. The band is held as well: a two
+  // line label in the top row starts at y 25, and a band from 29 loses its first line.
   const TOP = SCREEN_ROWS[14]![0]!;
   let eightAlone = 0;
   let eightAloneLeft = 0;
@@ -1063,8 +1054,8 @@ test('on a Harmony 600, 650 or 700 the top left screen key is scan 8 and takes t
 // Named keys against bound keys, per architecture. Stated here so the numbers are visible without
 // reading the loop, and exact because the unlabelled remainder is the interesting half: 74 of the
 // 6988 bindings this population walks, 71 of them on a Harmony One, whose pages can bind a code its
-// hit page has a rectangle for and no text in. Section 128 quotes 6989 over its own population,
-// which is not this one: the loop below skips a container that states no architecture.
+// hit page has a rectangle for and no text in. The loop below skips a container that states no
+// architecture.
 const EXPECTED_LABELLED_KEYS: Record<number, string> = {
   8: '3152/3154',
   9: '231/232',
@@ -1074,7 +1065,7 @@ const EXPECTED_LABELLED_KEYS: Record<number, string> = {
 
 test('nearly every key a screen labels gets a label, and the misses are a Harmony One\'s',
   skipWithoutLab(), () => {
-  // The coverage claim of section 128, as a floor per architecture rather than a corpus total, since a
+  // The coverage claim, as a floor per architecture rather than a corpus total, since a
   // total hides an architecture that stopped working. The unlabelled remainder is 74 keys of 6989, and
   // all but three of them are on a Harmony One, whose pages can bind a code their hit page has a
   // rectangle for and no text in.
@@ -1116,7 +1107,7 @@ test('a label wrapped onto a second line is one label', skipUnless('one_config')
 
 test('base slot 13 starts with the firmware\'s own clock, seeded from the build timestamp',
   skipWithoutLab(), () => {
-    // Section 130, and it is the strongest kind of closure this project gets: a field nobody had read
+    // The strongest kind of closure this project gets: a field read on its own
     // turns out to equal a value that is already known from somewhere else, in every sample, with no
     // freedom left over. `first` is the value the variable holds when the config is generated and
     // `second` is its maximum, so the first seven records are second, minute, hour, day, weekday,
@@ -1124,9 +1115,7 @@ test('base slot 13 starts with the firmware\'s own clock, seeded from the build 
     //
     // The expected values are computed from the date here, not read back from base slot 3's bytes, so
     // the comparison is against the calendar: the day counted from 0 and the weekday from Sunday,
-    // section 322, which is how the firmware's calendar counts both. This computed days since 1 January
-    // 2000 against the day itself<!--superseded-->, which is the same two numbers on every date in
-    // the corpus because the reader was a day early too.
+    // which is how the firmware's calendar counts both.
     let agreeing = 0;
     for (const [name] of INVENTORY) {
       const data = require_(name);
@@ -1159,17 +1148,15 @@ test('base slot 13 starts with the firmware\'s own clock, seeded from the build 
       for (const [index] of expected) assert.ok(!named.has(index), `${name} names record ${index}`);
       agreeing += 1;
     }
-    // Exactly the population, not a floor under it. This read `>= 15` while INVENTORY held 15 rows,
-    // so it was equal to "all of them" by coincidence and would have stopped being so the moment a
-    // row was added, letting one container skip in silence. Section 137 needed the claim to cover
-    // every sample, because what rests on it is that the corpus contains no container where base slot
+    // Exactly the population, not a floor under it: a floor equal to the row count by coincidence
+    // stops being so the moment a row is added, letting one container skip in silence. The claim has
+    // to cover every sample, because what rests on it is that the corpus contains no container where base slot
     // 3 and base slot 13 disagree, and one absent sample is exactly where such a container would hide.
     assert.equal(agreeing, INVENTORY.length,
       `${agreeing} of ${INVENTORY.length} containers were checked, so one skipped silently`);
-    // The table is what a caller reads, so it must cover exactly what is proven and no more.
     // The table is what a caller reads, so it must cover exactly what is proven and no more. Thirteen
-    // entries since section 138, where the six above the clock are proven by a different argument: they
-    // are fixed per architecture and named by nothing. The boundary is asserted in its own test below.
+    // entries, where the six above the clock are proven by a different argument: they are fixed per
+    // architecture and named by nothing. The boundary is asserted in its own test below.
     assert.deepEqual(Object.keys(FIRMWARE_STATE_VARIABLES),
       ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
     assert.equal(FIRMWARE_STATE_VARIABLE_MAX, 12);
@@ -1177,7 +1164,7 @@ test('base slot 13 starts with the firmware\'s own clock, seeded from the build 
 
 test('the firmware owns 0 to 12 on every architecture, and the six above the clock are per architecture',
   skipUnless(...INVENTORY.map(([name]) => name)), () => {
-    // Section 138. The clock's own seven are proven by equalling base slot 3's timestamp, which says
+    // The clock's own seven are proven by equalling base slot 3's timestamp, which says
     // nothing about 7 to 12. Those rest on two things instead: within one architecture every container
     // states the identical `first` and `second`, and no container names any of them through base slot 0.
     // A config author has no freedom there, which is what "the firmware owns it" means operationally.
@@ -1217,7 +1204,7 @@ test('the firmware owns 0 to 12 on every architecture, and the six above the clo
         'is not a firmware constant');
     }
     // And the boundary is measured rather than chosen: index 13 is where a config starts naming one, on
-    // arch 9 only, section 284; elsewhere nothing below 18 is named and the next test says why.
+    // arch 9 only; elsewhere nothing below 18 is named and the next test says why.
     const namesThirteen = [...INVENTORY].filter(([name]) => {
       const c = parse(load(name) as Uint8Array);
       return c.architecture === 9
@@ -1227,25 +1214,24 @@ test('the firmware owns 0 to 12 on every architecture, and the six above the clo
       'no arch 9 container names variable 13, so its block may reach further than 12 and this test ' +
       'would not notice: arch 9\'s half of the boundary rests on that name being visible');
 
-    // The closure, and the reason to believe the meanings rather than only the fixedness: section 111
-    // measured these four bytes on a connected Harmony One and section 103 read their level counts out
-    // of the firmware, neither of them looking at base slot 13. Four levels wants a maximum of 3 and
-    // eight levels wants 7.
+    // The closure, and the reason to believe the meanings rather than only the fixedness: these four bytes were measured on a
+    // connected Harmony One and their level counts read out of the firmware, neither of them looking at base slot 13. Four levels
+    // wants a maximum of 3 and eight levels wants 7.
     const one = parse(load('one_config') as Uint8Array);
     const records = stateRecords(one) as Array<{ first: number; second: number }>;
-    assert.equal(records[8]?.second, 3, 'the display light band has four levels, section 103');
-    assert.equal(records[9]?.second, 7, 'the battery gauge has eight levels, section 111');
-    // The values section 111 read off the remote have to fit inside the maxima the config states, and
+    assert.equal(records[8]?.second, 3, 'the display light band has four levels');
+    assert.equal(records[9]?.second, 7, 'the battery gauge has eight levels');
+    // The values read off the remote have to fit inside the maxima the config states, and
     // the battery sat exactly at its own, which is what a charging remote reads.
     for (const [index, measured] of [[8, 1], [9, 7], [10, 3], [11, 20]] as const) {
       const record = records[index] as { second: number };
       assert.ok(measured <= record.second,
-        `section 111 measured ${measured} at 0x${(0x108 + index).toString(16)} where the config's ` +
+        `the remote measured ${measured} at 0x${(0x108 + index).toString(16)} where the config's ` +
         `maximum is ${record.second}`);
     }
   });
 
-/** The 22 containers of section 284's table; the lab's other readable ones agree and are not listed. */
+/** The 22 containers of the table; the lab's other readable ones agree and are not listed. */
 const FIRMWARE_BLOCK_POPULATION: Readonly<Record<number, readonly string[]>> = {
   8: ['arch8_config_880', 'arch8_config_885', 'arch8_config_a', 'arch8_config_b', 'arch8_config_c',
     'arch8_config_d'],
@@ -1258,8 +1244,8 @@ const FIRMWARE_BLOCK_POPULATION: Readonly<Record<number, readonly string[]>> = {
 
 test('the firmware owns 0 to 17 on arch 8, 12 and 14, and 0 to 12 on arch 9',
   skipUnless(...Object.values(FIRMWARE_BLOCK_POPULATION).flat()), () => {
-    // Section 284. Section 138 cut the block at 12 because index 13 varies and is named on arch 9, and
-    // read that as every architecture's boundary. Measured per architecture instead: on 8, 12 and 14
+    // Index 13 varies and is named on arch 9, which cuts arch 9's block at 12 but is not every
+    // architecture's boundary. Measured per architecture: on 8, 12 and 14
     // indices 13 to 17 state one `first` and `second` in every container, safe mode ones included, and
     // no container names one, while 18 varies on all three. The one exception is 14 on arch 12, where
     // the two safe mode containers state their own pair, which is still no freedom for a config.
@@ -1354,7 +1340,7 @@ test('a key label names a scan its own page binds, on every architecture', skipW
   // binds**, where the row route has always required it. 292 of `one_config`'s 1103 entries named a
   // scan its page does not bind, 98 in each unprogrammed Harmony One and 97 in the synced one. Inert
   // for the bench, which looks up by bound scan; live for anything that **iterates** the map, which
-  // is what a `Map` invites. Section 139.
+  // is what a `Map` invites.
   //
   // The claim is over every container that states an architecture, not just the Harmony Ones, since
   // the row route satisfying it already is half of what makes this a rule rather than a patch.
@@ -1390,7 +1376,7 @@ test('two device labels reaching one infrared group name nobody', skipWithoutLab
   // with an unrelated leftover group and hand the result back as `source: 'elimination'`, which
   // reads as a weaker but real answer where the evidence in fact contradicts itself. This is where a
   // wrong device name would reach FreeHarmony. No container in the corpus contests a group, so the
-  // case is constructed by aliasing one label onto another's group. Section 139.
+  // case is constructed by aliasing one label onto another's group.
   // The uncontested case first, so the refusal is not simply "names nobody, ever".
   assert.deepEqual(
     [...pairLabelsToGroups([{ label: 'a', group: 0 }, { label: 'b', group: 1 }]).named],
@@ -1423,10 +1409,10 @@ test('two device labels reaching one infrared group name nobody', skipWithoutLab
 test('an activity whose keys are on two pages is refused, not labelled from one of them',
   skipWithoutLab(), () => {
   // `activityNames` takes the page from the first binding and the scans from all of them, which is
-  // sound only because all of an activity's keys are on one page, section 120. That closure was
+  // sound only because all of an activity's keys are on one page. That closure was
   // measured and then depended on with nothing stating it: were it to fail, the label would be
   // looked up on one page using scans from another and come back plausible. 0 counterexamples in
-  // the corpus, so this states a rule rather than guarding a case that exists. Section 139.
+  // the corpus, so this states a rule rather than guarding a case that exists.
   let activities = 0;
   for (const [name] of INVENTORY) {
     const c = parse(require_(name));
@@ -1445,7 +1431,7 @@ test('an activity whose keys are on two pages is refused, not labelled from one 
 });
 
 /**
- * The population for section 151: every user config, derived from the table at the top of this file.
+ * The population for the button map tests: every user config, derived from the table at the top of this file.
  *
  * Derived rather than written out, because a second list of fifteen names in one file is a second list
  * to keep in step, and `tests/project/test_toolchain.py` compares this one against `lab.USER_CONFIGS`.
@@ -1454,11 +1440,9 @@ const USER_CONFIGS = INVENTORY.map(([name]) => name);
 
 test('a button map belongs to a device, and an activity map is that plus its overrides',
      skipUnless(...USER_CONFIGS), () => {
-  // **Section 151, and it exists because a design was got wrong.** FreeHarmony's device page was built
-  // to show a keypad per activity, on the strength of every keypad binding here sitting in an activity's
-  // map. The measurement was right and the question was wrong: a Harmony has a **device mode**, where
-  // the Devices key points the whole keypad at one chosen device, and that is what a page about a device
-  // is for. `reference/how-a-harmony-works.md` is the context that was missing.
+  // **A keypad per activity is the wrong page about a device**, though every keypad binding here sits
+  // in an activity's map: a Harmony has a **device mode**, where the Devices key points the whole keypad
+  // at one chosen device, and that is what a page about a device is for, `reference/how-a-harmony-works.md`.
   //
   // What the corpus does say, once asked properly: for each pair of a device and a scan code, the
   // command that pair sends is the **same in every activity that binds it**, 1096 of 1105 times. So the
@@ -1527,10 +1511,9 @@ test('a button map belongs to a device, and an activity map is that plus its ove
 
 test('a device\'s button is often another device\'s in one of the activities that drive it',
      skipUnless(...USER_CONFIGS), () => {
-  // **The half of section 151 that a count of pairs hides**, and it decided the shape of FreeHarmony's
-  // writer. The test above asks whether the activities that **bind** a pair agree about its command,
-  // which they do 1096 times of 1105. This asks a different question, the one an editor has to answer
-  // before it writes: across the activities that **drive the device**, is that button available at all?
+  // **The half that a count of pairs hides**, and it decides the shape of FreeHarmony's writer. The test above asks whether the
+  // activities that **bind** a pair agree about its command, which they do 1096 times of 1105. This asks a different question, the
+  // one an editor has to answer before it writes: across the activities that **drive the device**, is that button available at all?
   //
   // Often it is not, because a button that works the television while you are watching television and
   // the amplifier while you are listening to music is how a Harmony is set up. So a change to a device's
@@ -1608,9 +1591,8 @@ test('a device\'s button is often another device\'s in one of the activities tha
 
 test('every base slot 9 keypad map that sends a code is an activity\'s',
      skipUnless(...USER_CONFIGS), () => {
-  // The other half of section 151, **with its conclusion removed rather than its measurement**. This
-  // was titled "so no config here holds a device mode map" until section 271, and every number below
-  // is unchanged: what was wrong is that base slot 9 was taken for the whole of the keypad. A device's
+  // The other half, **a measurement and not a conclusion**: base slot 9 is not the whole of the
+  // keypad, so these numbers do not say no config holds a device mode map. A device's
   // own map is a base slot 6 mode record's own tagged list, and the test for it is
   // `a device mode map addresses exactly one device` below.
   //
@@ -1628,11 +1610,11 @@ test('every base slot 9 keypad map that sends a code is an activity\'s',
     assert.ok(sets !== undefined, `${name}: no keypad maps at all`);
     // `infraredCodesPerList` rather than a walk of our own, and that matters: a first attempt threaded
     // one visited set through the whole recursion, so a list seen on one branch was skipped on every
-    // other. That is section 126's defect, which this repository warns about and which only produced
+    // other. That is the defect, which this repository warns about and which only produced
     // the right number here by luck.
     const codes = infraredCodesPerList(c);
     const byAnActivity = new Set(activities(c).map((one) => one.set).filter((one) => one >= 0));
-    // Which maps the config installs: `0x1F` with a high byte of `0xFF` selects one, section 120.
+    // Which maps the config installs: `0x1F` with a high byte of `0xFF` selects one.
     const chosen = new Set<number>();
     for (const list of c.actionLists() ?? []) {
       for (const one of list ?? []) {
@@ -1669,7 +1651,7 @@ test('every base slot 9 keypad map that sends a code is an activity\'s',
 
 test('a device mode map addresses exactly one device, and every device with codes has one',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 271. Device mode points the whole keypad at one device, and the map that does it is the
+  // Device mode points the whole keypad at one device, and the map that does it is the
   // device's own base slot 6 mode record: its **own** tagged list is the keypad and its pages are the
   // screen. `deviceModeMaps` picks the mode whose two maps are largest for a device, and the three
   // things asserted here are what make that pick a reading rather than a heuristic: it exists, it is
@@ -1726,7 +1708,7 @@ test('a device mode map addresses exactly one device, and every device with code
 
 test('an arch 14 device list is read, and its labels pair with their corners',
      skipUnless('h650_config_region', 'h600_config', 'h700_config', 'h700_config_2'), () => {
-  // Section 285. Every arch 14 row is two instructions, enter a mode and write the marker, with no
+  // Every arch 14 row is two instructions, enter a mode and write the marker, with no
   // beep, so the Harmony One's shape found none of them and every arch 14 device had no mode. The
   // labels pair by corner: two sit side by side on one line, which the Harmony One's rank pairing
   // would have read as one label.
@@ -1751,7 +1733,7 @@ test('an arch 14 device list is read, and its labels pair with their corners',
 
 test('the drawn device list enters the same mode the infrared groups pick', skipUnless(
   'one_config', 'one_config_unprogrammed', 'one_spare_before_sync', 'one_spare_after_sync'), () => {
-  // **The independent closure of section 271.** `deviceListRows` reads a row's `0x7E` off the screen
+  // **The independent closure of the device mode maps.** `deviceListRows` reads a row's `0x7E` off the screen
   // and never looks at an infrared group; `deviceModeMaps` starts from the infrared groups and never
   // looks at the device list. Arch 12 (Harmony One) alone, since the row shape is that model's.
   let rows = 0;
@@ -1772,7 +1754,7 @@ test('the drawn device list enters the same mode the infrared groups pick', skip
 
 test('on arch 14 the drawn device list enters the mode the infrared groups pick, for every device',
      skipUnless('h650_config_region', 'h600_config', 'h700_config', 'h700_config_2', 'calibration_h600'), () => {
-  // Section 285, section 271's closure run where it could not be before. It stood at 21 of 23 while the
+  // The closure run where it could not be before. It stood at 21 of 23 while the
   // reader counted a mode's enter handler, tag 6, as a key: the Harmony 700 pair's A/V switch has a device
   // mode whose own map binds every key to nothing, so the only mode with a "keypad" sending the switch was a
   // Help screen whose enter handler sends its Input 2, and the reader took that. With the handlers left out
@@ -1820,12 +1802,12 @@ test('a device mode whose own map binds every key to nothing is read as its scre
 
 test('the one television config\'s one activity agrees with its one device\'s stated map',
      skipUnless('one_config_unprogrammed'), () => {
-  // The calibration case of section 271: one device and one activity, so the two maps can be compared
+  // The calibration case of the device mode maps: one device and one activity, so the two maps can be compared
   // with nothing else in the way. A reader picking the wrong mode would have to agree on all 24 by
   // luck.
   //
-  // It was called the factory configuration of a Harmony One until its one device was read: a television
-  // named TV, started by an activity named Watch TV. No remote leaves the factory set up for somebody's
+  // It is no factory configuration of a Harmony One: its one device is a television named TV, started by
+  // an activity named Watch TV. No remote leaves the factory set up for somebody's
   // television, so it is a compile of Logitech's service, the smallest in the corpus, and the two names
   // are asserted because they are what settles that.
   const c = parse(require_('one_config_unprogrammed'));
@@ -1865,7 +1847,7 @@ test('the one television config\'s one activity agrees with its one device\'s st
 
 test('a device mode keypad and a device mode screen never share a scan code',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 271, and section 128's disjointness seen from a third side: the mode record's own list
+  // And the disjointness seen from a third side: the mode record's own list
   // binds physical keys and its pages bind screen keys, so the split between the two halves is
   // structural. Asserted per container rather than in total, because a corpus wide zero would be
   // satisfied by a container that binds nothing.
@@ -1885,7 +1867,7 @@ test('a device mode keypad and a device mode screen never share a scan code',
 
 test('reconstructing a device map from the activity maps is wrong and blind',
      skipUnless(...USER_CONFIGS), () => {
-  // **The consequence of section 271.** Section 151 said a device map is reconstructable as what the
+  // **The consequence of the device mode maps.** A device map could be reconstructed as what the
   // activity maps agree on. The file states one, so the reconstruction can be scored, and the score is
   // the reason FreeHarmony reads the stated map instead.
   const spell = (codes: readonly { group: number; code: number }[]): string =>
@@ -1934,12 +1916,12 @@ test('reconstructing a device map from the activity maps is wrong and blind',
   assert.equal(same, 896);
   // **The assertion that carries the claim.** The reconstruction is wrong on 136 of the 1032 pairs
   // where every activity agrees, so "where the activities agree, that is the device's answer" is not a
-  // rule; and it never sees the 566. That was 568 while a mode's enter handler counted as a key, the two
-  // being the Harmony 700 pair's Help screen read as its A/V switch's map.
+  // rule; and it never sees the 566. A mode's enter handler is not a key: counted as one, the Harmony 700
+  // pair's Help screen would read as its A/V switch's map and add two.
   assert.equal(differing, 136);
   assert.equal(statedOnly, 566);
   assert.equal(unbound, 82);
-  // Section 151's own nine, over a population counted differently, which is what says the two
+  // The same nine as the activity count above, over a population counted differently, which is what says the two
   // measurements are of the same thing.
   assert.equal(activitiesDisagree, 9);
 });
@@ -1973,7 +1955,7 @@ test('an activity states the room it wants and the codes come out of the transit
       const enter = entries.find(
         (one) => one.tag === ACTIVITY_START_TAG && one.opcode === ACTION_LIST_INDEX_OPCODE);
       if (enter === undefined) continue;
-      // A fresh visited set, never shared with anything: section 126's defect is a walk that
+      // A fresh visited set, never shared with anything: the defect is a walk that
       // memoises across branches, and `infraredCodesPerList` carries the same comment.
       const seen = new Set<number>();
       const walk = (index: number, depth: number): void => {
@@ -2033,10 +2015,9 @@ test('every activity binding reaches all three lifecycle handlers, and a release
 
 test('an activity menu is several pages, which one specimen could not have shown',
      skipUnless(...USER_CONFIGS), () => {
-  // P7 of `reference/config-format/activities-and-devices.md` was **wrong** and this is what it should have said. The
-  // one television configuration has one activity and therefore one menu page, and the prediction took that
-  // for the structure. Adding an activity may mean adding a page, which is the problem section 239
-  // hit from the other side with a seventh device needing a third row of the device list.
+  // The one television configuration has one activity and therefore one menu page, which is not the
+  // structure. Adding an activity may mean adding a page, the same problem as a seventh device needing a
+  // third row of the device list.
   let containersWithOnePage = 0;
   let containersWithSeveral = 0;
   let mostPages = 0;
@@ -2056,7 +2037,7 @@ test('an activity menu is several pages, which one specimen could not have shown
 
 test('the activity variable has one value per activity plus one, and one of them is idle',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 273, and it replaces a description with a rule. This project had recorded that the idle
+  // And it replaces a description with a rule. This project had recorded that the idle
   // value happened to equal the highest on most containers, and called the rest an oddity.
   // There is one rule: the variable takes 0 to `second`, those values are exactly the activities plus
   // the idle one, and where the idle one sits is what varies.
@@ -2092,13 +2073,11 @@ test('the activity variable has one value per activity plus one, and one of them
   // than as a share, so it is visible which side moves.
   assert.equal(idleIsTheMaximum, 12);
   assert.equal(idleInsideTheRun, 3);
-  // **And all three sit in the same place**, which "inside the run" was too vague to
-  // say<!--superseded-->: exactly one below the maximum, out of 8, 4 and 9 non-top positions they
-  // could each have taken. Danny's question of 6 September 2026 is what prompted measuring it, and
-  // it is the evidence section 273 had recorded as absent: it is what "one activity was added after
-  // the file was built, and the idle value did not move" predicts, and nothing else predicts it.
+  // **And all three sit in the same place**: exactly one below the maximum, out of 8, 4 and 9 non-top
+  // positions they could each have taken. It is what "one activity was added after the file was built,
+  // and the idle value did not move" predicts, and nothing else predicts it.
   assert.equal(idleOneBelowTheTop, 3);
-  // **The two the blind re-measure added.** The first is what makes the row above a partition rather
+  // **Two more.** The first is what makes the row above a partition rather
   // than a coincidence; the second is what a composer needs, that an activity value is not shared.
   assert.equal(idleIsNotAnActivity, 15);
   assert.equal(oneEntryEach, 15);
@@ -2106,8 +2085,7 @@ test('the activity variable has one value per activity plus one, and one of them
 
 test('the four hop reader agrees with a direct walk of the first two hops',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 273's closure, and it was prose with no body until the sentence audit said so. Every count
-  // in that section rests on `activityBindings`, which reaches an activity's number in four hops, so a
+  // The closure. Every count about activities rests on `activityBindings`, which reaches an activity's number in four hops, so a
   // defect in the last two would move all of them together and nothing would notice.
   //
   // This walk stops after hop two: which base slot 10 lists write the activity variable and to what
@@ -2156,7 +2134,7 @@ test('the four hop reader agrees with a direct walk of the first two hops',
 
 test("tag 5's state writes are a subset of the enter list's, and are often none",
      skipUnless(...USER_CONFIGS), () => {
-  // Section 273, and it exists to bound what a composer may put on tag 5. What the handler **does**
+  // And it exists to bound what a composer may put on tag 5. What the handler **does**
   // is already read, in `ACTIVITY_START_TAG`'s docstring: it re-sends the inputs with no power
   // change, measured off the sends it reaches. What fires it is still not established.
   //
@@ -2224,7 +2202,7 @@ test("tag 5's state writes are a subset of the enter list's, and are often none"
 });
 
 /**
- * Section 313's population: the thirteen Harmony 600, 650 and 700 compiles section 312 names, plus the
+ * The population: the thirteen Harmony 600, 650 and 700 compiles Logitech made, plus the
  * one container carrying an activity of ours, which is the test's own counterexample.
  */
 const RESELECT_CONTAINERS = ['h600_config', 'calibration_h600', 'h650_config_region',
@@ -2235,7 +2213,7 @@ const RESELECT_CONTAINERS = ['h600_config', 'calibration_h600', 'h650_config_reg
 
 test("picking the running activity again runs tag 5: the start without its screen, power or activity write",
      skipUnless(...RESELECT_CONTAINERS), () => {
-  // Section 313. The firmware runs tag 5 when the activity asked for is the one already running,
+  // The firmware runs tag 5 when the activity asked for is the one already running,
   // which `tests/firmware/test_interpreter.py` reads on three images. This is what Logitech's compiler puts
   // there on arch 14, measured against the same activity's tag 1, so a composer can build it. The
   // predicate is `tagFiveMisfit` in `tagfive.ts`, shared with the composer's test in
@@ -2257,21 +2235,20 @@ test("picking the running activity again runs tag 5: the start without its scree
   assert.equal(activities, 44);
   assert.equal(shaped, 43);
   // The one that does not fit is the activity our composer added to the Harmony 650, whose tag 5
-  // points at its enter list, section 273's default, which the composer used until it learned
-  // Logitech's shape. The container is what was written then, so it keeps the old shape; what the
-  // composer builds now is checked in `compose.test.ts`.
+  // points at its enter list rather than at Logitech's shape. What the composer builds is checked in
+  // `compose.test.ts`.
   assert.deepEqual(misfits, ['h650_post144_region:9']);
 });
 
 /**
- * Section 314's population: every Harmony 600, 650 and 700 configuration Logitech compiled that the lab
- * holds once each, the same thirteen as section 312's.
+ * The population: every Harmony 600, 650 and 700 configuration Logitech compiled that the lab
+ * holds once each, the same thirteen as above.
  */
 const ACTIVITY_KEY_CONTAINERS = ARCH14_FAMILY.full;
 
 test('an activity key is one select in base slot 9 entry 1, or the placeholder when it has none',
      skipUnless(...ACTIVITY_KEY_CONTAINERS), () => {
-  // Section 314. Entry 1 is one of section 272's prefix entries, which nothing in a configuration
+  // Entry 1 is one of the prefix entries, which nothing in a configuration
   // selects, and its press entries for Watch TV, Watch a Movie and Listen to Music, scans 5, 1 and 7,
   // either select an activity's own entry with `1F FF00 + n` or call `[07 FFFD, 7E p]`, push the mode
   // and enter the "add an Activity" placeholder. More Activities, scan 4, calls a list that sets one
@@ -2322,11 +2299,10 @@ test('an activity key is one select in base slot 9 entry 1, or the placeholder w
 
 test('adding an activity is a name tree length edit on one of the fifteen',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 273, and it is deliberately **not** a second copy of the closure above it. That the name
-  // node's trailing number is `second + 1` is section 86's, tested over 276 named variables by
+  // And it is deliberately **not** a second copy of the closure above it. That the name
+  // node's trailing number is `second + 1` is tested over 276 named variables by
   // 'a level 1 name ends in the number of values its variable takes'. Re-asserting it here for one
-  // variable would be two copies of one derivation, which is the state this project's oldest rule
-  // forbids, and it was written that way first.
+  // variable would be two copies of one derivation.
   //
   // What is new is the consequence for a composer: because the count is stated in the name as text,
   // raising it can make the string **longer**, and then inserting an activity is a length edit to
@@ -2341,7 +2317,7 @@ test('adding an activity is a name tree length edit on one of the fifteen',
     if (String(variable.stated + 1).length > String(variable.stated).length) lengthens += 1;
   }
   assert.equal(seen, 15, 'every user config names its activity variable with a count');
-  // **One**, and the first version of this test guessed four and was refuted on its first run.
+  // **One**.
   // `one_config` sits at nine values and would go to ten; `arch8_config_885` is already at ten. So
   // the case is rare, which is the argument for handling it rather than for ignoring it.
   assert.equal(lengthens, 1);
@@ -2349,7 +2325,7 @@ test('adding an activity is a name tree length edit on one of the fifteen',
 
 test('the entry that is neither prefix nor activity is the one without a leave handler',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 273. Section 272 identified the extra base slot 9 entry by **exclusion**, as the selected
+  // The extra base slot 9 entry is identified by **exclusion**, as the selected
   // one no activity binding names, which is a definition rather than a description. This is the
   // independent property: it carries tags 1 and 5 and no tag 2, where every activity carries all
   // three. So the extra entry can be recognised from its own bytes.
@@ -2384,7 +2360,7 @@ test('the entry that is neither prefix nor activity is the one without a leave h
   }
   assert.equal(activities, 50);
   assert.equal(activitiesWithAllThree, 50, 'exactly tags 1, 2 and 5, no more and no fewer');
-  assert.equal(extras, 15, 'one extra entry per container, which is section 272');
+  assert.equal(extras, 15, 'one extra entry per container');
   assert.equal(extrasWithoutALeaveHandler, 15);
   // **And a leave handler may be a null instruction**, which a composer needs: 21 of the 50 carry
   // opcode 0 with operand 0, all of them on arch 8 and arch 9. So emitting the tag is required and
@@ -2432,7 +2408,7 @@ test('an activity is bound by two keys on arch 14 and by one everywhere else',
 
 test('a base slot 9 entry\'s position does not say which activity it starts',
      skipUnless(...USER_CONFIGS), () => {
-  // The other half of section 273, and it is a licence rather than a constraint: a composer may
+  // The other half, and it is a licence rather than a constraint: a composer may
   // append its entry, because the activity's number is carried by the write in the enter list and by
   // nothing structural. Asserted as a count because the claim is that the order is NOT meaningful,
   // and a test that simply required disorder would fail on a container with one activity.
@@ -2468,12 +2444,12 @@ test('a base slot 9 entry\'s position does not say which activity it starts',
   assert.equal(ascendingWithSeveral, 0);
 });
 
-/** The base slot 9 prefix no configuration selects, per architecture. Section 272. */
+/** The base slot 9 prefix no configuration selects, per architecture. */
 const UNSELECTED_PREFIX: Readonly<Record<number, number>> = { 8: 7, 9: 4, 12: 7, 14: 5 };
 
 test('base slot 9 is a per model prefix, one entry per activity, and exactly one more',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 272, and it replaces "devices and activities together", which `reference/config-format/modes-and-keys.md`
+  // And it replaces "devices and activities together", which `reference/config-format/modes-and-keys.md`
   // recorded as the reading the counts support. A device never has an entry.
   let contiguous = 0;
   let matchingActivities = 0;
@@ -2508,7 +2484,7 @@ test('base slot 9 is a per model prefix, one entry per activity, and exactly one
 
 test('the one entry that is neither the prefix nor an activity carries an enter handler',
      skipUnless(...USER_CONFIGS), () => {
-  // Section 272's weakest claim stated as its strongest available check. What that entry **is** is not
+  // The weakest claim stated as its strongest available check. What that entry **is** is not
   // established; what is measured is that there is one, that something selects it, and that it has the
   // tag 1 handler an activity's entry has.
   for (const name of USER_CONFIGS) {
@@ -2529,13 +2505,13 @@ test('the one entry that is neither the prefix nor an activity carries an enter 
  *
  * `[sample, [group, tenths of a second before the device answers, tenths between two devices]]`.
  * The labels are the owners' own and stay out of this file; the group is the infrared group, which
- * is how a device is identified everywhere else here. Section 234.
+ * is how a device is identified everywhere else here.
  */
 const DELAYS: readonly [string, readonly (readonly [number, number, number])[]][] = [
   ['h600_config', [[0, 80, 5], [1, 15, 5], [2, 0, 5], [3, 15, 5]]],
   ['h700_config', [[0, 0, 5], [1, 50, 5], [2, 15, 5], [3, 15, 3], [4, 15, 5], [5, 75, 5]]],
   ['h700_config_2', [[0, 0, 5], [1, 50, 5], [2, 15, 5], [3, 15, 3], [4, 15, 5], [5, 75, 5]]],
-  // Logitech compiled this one for three devices we chose the same day, section 121, so its rows
+  // Logitech compiled this one for three devices we chose the same day, so its rows
   // are the calibration: a reader that paired the delays with the wrong device would have to get
   // three known devices right by luck.
   ['calibration_h600', [[0, 35, 5], [1, 15, 5], [2, 15, 5]]],
@@ -2543,10 +2519,10 @@ const DELAYS: readonly [string, readonly (readonly [number, number, number])[]][
 
 /**
  * Every container the lab holds that drives devices: `INVENTORY` plus the five Logitech's own
- * service compiled for us, which are outside the corpus lists deliberately, section 121.
+ * service compiled for us, which are outside the corpus lists deliberately.
  *
- * Named once because five tests below walk it and a population that drifts between them is the
- * defect `docs/findings.md` section 143 is about.
+ * Named once because five tests below walk it and a population that drifts between them lets a
+ * claim pass on a subset.
  */
 const DELAY_POPULATION: readonly string[] = [
   ...INVENTORY.map(([name]) => name),
@@ -2575,11 +2551,10 @@ for (const [name, rows] of DELAYS) {
 
 test('every architecture states a power on delay, and only arch 14 keeps it in a variable',
   skipWithoutLab(), () => {
-    // **This test's title used to be "nothing but an arch 14 config carries a device delay at all",
-    // and section 235 refuted it.** What is arch 14's alone is the **storage**: it holds the number
-    // in a state variable, and arch 8, 9 and 12 hold it as a `0x7C` inline in the list that switches
-    // the device on. The counterweight the old test provided is kept in a form that survives: the two
-    // sources are disjoint, so no device is read twice and no architecture uses both.
+    // **Every architecture carries a device delay.** What is arch 14's alone is the **storage**: it
+    // holds the number in a state variable, and arch 8, 9 and 12 hold it as a `0x7C` inline in the
+    // list that switches the device on. The two sources are disjoint, so no device is read twice and
+    // no architecture uses both.
     let variable = 0;
     let instruction = 0;
     let devicesSeen = 0;
@@ -2643,11 +2618,11 @@ test('the power on delay is one instruction at the top of the list that switches
 
 test('the same three devices give the same delays on a Harmony One and on a Harmony 600',
   skipUnless('calibration_one', 'calibration_h600', 'calibration_favchannels'), () => {
-    // **The closure that settles the unit of `0x7C`**, section 235, and it is the strongest thing in
+    // **The closure that settles the unit of `0x7C`**, and it is the strongest thing in
     // this file: Logitech compiled a configuration for the same three devices twice, once for each
     // architecture, and the two keep the delay in unrelated places. The Harmony 600 states it in a
     // state variable whose unit the screen spells out in tenths of a second; the Harmony One states
-    // it as a `0x7C` operand whose unit section 70 could not name. They agree device for device, so
+    // it as a `0x7C` operand whose unit nothing else names. They agree device for device, so
     // the operand is tenths of a second.
     const byName = (sample: string): Map<string, number> =>
       new Map(deviceDelays(parse(load(sample) as Uint8Array)).map((one) => [one.name, one.powerOn]));
@@ -2749,7 +2724,7 @@ test('a device delay is a tenth of a second, which the config draws 451 of', ski
       const match = written.exec(one.text.trim());
       if (match !== null) tenths.add(Math.round(Number(match[1]) * 10));
     }
-    // **Keyed on the storage and not on having delays**, which is section 235's correction to this
+    // **Keyed on the storage and not on having delays**, which is the correction to this
     // test: every architecture states a power on delay, and only the one that keeps it in a variable
     // offers the slider that draws these labels.
     if (!deviceDelays(c).some((one) => one.source === 'variable')) {
@@ -2767,7 +2742,7 @@ test('a device delay is a tenth of a second, which the config draws 451 of', ski
     for (const row of deviceDelays(c)) assert.ok(tenths.has(row.powerOn), `${name} ${row.group}`);
     // The same ladder a third time, from a third place: base slot 14's record for a delay variable
     // has one entry per position, which is what turns the stored number into something the firmware
-    // can act on. Section 235.
+    // can act on.
     const perValue = new Set(valueMaps(c)?.map((one) => one.entries.length));
     assert.ok(perValue.has(sorted.length), `${name}: no value map with ${sorted.length} entries`);
     drawn += 1;
@@ -2777,11 +2752,9 @@ test('a device delay is a tenth of a second, which the config draws 451 of', ski
 });
 
 test('base slot 15 is per model and states nothing about a device', skipWithoutLab(), () => {
-  // **The refutation.** `docs/plans/002-the-roadmap.md` carried "which base slot 15 group holds a device's delays"<!--superseded-->
-  // as the last reading before the first write that changes something, and the answer is that no
-  // group does. Two controls make that a measurement rather than an absence: the group lengths are
-  // identical within an architecture across containers holding 0 to 7 devices, and the values are
-  // identical across containers of one **model** that hold different numbers of devices.
+  // **No base slot 15 group holds a device's delays.** Two controls make that a measurement rather than an absence: the group
+  // lengths are identical within an architecture across containers holding 0 to 7 devices, and the values are identical across
+  // containers of one **model** that hold different numbers of devices.
   const shapes = new Map<number, Set<string>>();
   const values = new Map<string, Set<number>>();
   let checked = 0;
@@ -2874,7 +2847,7 @@ test("Logitech's own button map agrees about which device an identifier is",
 
 test("Logitech's own account states the same delays, in milliseconds", skipUnless('one_spare_myharmony'),
   () => {
-    // **The external check on the whole reading**, section 235. Everything else that confirms a power
+    // **The external check on the whole reading**. Everything else that confirms a power
     // on delay is read out of a configuration; this is Logitech's own database, asked what the same
     // devices are set to. It answers in **milliseconds** and the configuration carries tenths of a
     // second, so the two should differ by exactly 100.
@@ -2917,7 +2890,7 @@ test('the config carries the delay the account is set to and not the one it came
     // The same capture, scored against the wrong answer, and the wrong answer is really present in
     // the data rather than invented: `PowerFeature` states both the current delay and the default
     // Logitech's database gave the device, and on two of these four they differ, because their owner
-    // has tuned them. The configuration takes the **current** one both times. Section 235.
+    // has tuned them. The configuration takes the **current** one both times.
     //
     // **The configuration's side is read by the inventory reader**, `deviceDelays`, and held against both
     // figures of the account record per device, joined by the name the configuration carries as in the
@@ -2975,7 +2948,7 @@ test('the config carries the delay the account is set to and not the one it came
 
 /**
  * Every container that inlines a power on delay, with how many activity-and-device pairs it has and
- * how many of those the activity could ever feel. Section 236.
+ * how many of those the activity could ever feel.
  *
  * Arch 14 (Harmony 600 and 700) is absent by construction: it keeps the delay in a state variable,
  * so `powerOnInstructions` finds none and `powerOnDelayReach` returns nothing. That is asserted
@@ -2999,10 +2972,9 @@ const DELAY_REACH: readonly [string, number, number][] = [
   ['calibration_favchannels', 5, 4],
   ['one_spare_myharmony', 14, 7],
   ['calibration_favzero', 14, 7],
-  // The unit the hardware measurement of 1 September 2026 was made on, in the state it was in before
-  // the write. Its "TV kijken" is the case in the flesh: the receiver's six seconds has a command
-  // behind it and the television's five has nothing, and raising the television's to ten changed
-  // nothing anybody could see.
+  // The unit the hardware measurement of a delay was made on, in the state it was in before the write. Its "TV kijken" is the case
+  // in the flesh: the receiver's six seconds has a command behind it and the television's five has nothing, and raising the
+  // television's to ten changed nothing anybody could see.
   ['one_spare_20260830', 14, 7],
 ];
 
@@ -3024,12 +2996,12 @@ for (const [name, pairs, felt] of DELAY_REACH) {
 
 test('a power on delay is felt only where the activity sends that device a second command',
   skipWithoutLab(), () => {
-    // **The corpus half of section 236, and it is what explains a negative hardware result.** The
+    // **The corpus half, and it is what explains a negative hardware result.** The
     // send queue tags every entry with a device and emits a command only when no earlier entry names
     // the same device, so a quantity delays exactly one thing: the next command to its own device.
     // An activity that sends a device its power code and nothing else cannot show that device's
-    // delay at all, which is what happened on the bench on 1 September 2026 when the television's
-    // was raised to ten seconds and nothing changed.
+    // delay at all, which is what happened on the bench when the television's was raised to ten
+    // seconds and nothing changed.
     let pairs = 0;
     let felt = 0;
     for (const [name] of DELAY_REACH) {

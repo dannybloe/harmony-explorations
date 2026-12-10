@@ -150,8 +150,6 @@ export type Depth = 'meaning' | 'placement';
 export interface Reading {
   /** What the instruction does, in one line. */
   readonly what: string;
-  /** Which `docs/findings.md` section argues it. */
-  readonly section: number;
   readonly depth: Depth;
   /**
    * True when the firmware reaches this band and returns without acting. A no-op is always
@@ -160,11 +158,10 @@ export interface Reading {
   readonly noop?: boolean;
 }
 
-const means = (what: string, section: number): Reading => ({ what, section, depth: 'meaning' });
-const placed = (what: string, section: number): Reading => ({ what, section, depth: 'placement' });
-const noop = (section: number): Reading => ({
+const means = (what: string): Reading => ({ what, depth: 'meaning' });
+const placed = (what: string): Reading => ({ what, depth: 'placement' });
+const noop = (): Reading => ({
   what: 'nothing: the dispatcher returns without acting',
-  section,
   depth: 'meaning',
   noop: true,
 });
@@ -230,13 +227,12 @@ function stateOperation(opcode: number, operand: number): Reading {
   const entry = STATE_OPERATIONS[nibble];
   // Nibbles 8 to 15 reach no arm of the chain. The variable has already been read by then, so the
   // instruction costs a read and changes nothing, which is a reading and not a gap.
-  if (entry === undefined) return noop(107);
+  if (entry === undefined) return noop();
   const left = opcode === 0x70 ? 'the accumulator' : 'the byte register';
   const [what, compares] = entry;
   if (!compares) {
     return means(
       `${left} ${what} the state variable the low byte names, clamped to its stated range`,
-      107,
     );
   }
   // Bit 15 is the **else** arm. The dispatcher masks it off with `& 0x0F`, which is true of the nibble decode above and
@@ -254,7 +250,6 @@ function stateOperation(opcode: number, operand: number): Reading {
       (operand & 0x8000
         ? 'and the next two instructions are its two arms'
         : 'and the next instruction runs only if it holds'),
-    operand & 0x8000 ? 140 : 34,
   );
 }
 
@@ -262,35 +257,34 @@ const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
   // `0x65` and `0x66` are two more producers into the diagnostic channel `0x0F`'s `0xE0` band
   // feeds, read to the end: it is a byte at a time page program into a region of
   // the external serial flash. Placement, because nothing names what the bytes are for.
-  [0x65, placed("appends the operand's low byte and then its high byte to the flash journal", 108)],
-  [0x66, placed("appends the operand's high byte to the flash journal", 108)],
-  [0x67, placed('third producer into the infrared queue, tag 5', 42)],
-  [0x68, means('accumulator shifted right by the low byte', 34)],
-  [0x69, means('accumulator XOR operand', 34)],
-  [0x6a, means('accumulator OR operand', 34)],
-  [0x6b, means('accumulator AND operand', 34)],
-  [0x6c, means('write a device record', 71)],
-  [0x6d, means('accumulator shifted left by the low byte', 34)],
+  [0x65, placed("appends the operand's low byte and then its high byte to the flash journal")],
+  [0x66, placed("appends the operand's high byte to the flash journal")],
+  [0x67, placed('third producer into the infrared queue, tag 5')],
+  [0x68, means('accumulator shifted right by the low byte')],
+  [0x69, means('accumulator XOR operand')],
+  [0x6a, means('accumulator OR operand')],
+  [0x6b, means('accumulator AND operand')],
+  [0x6c, means('write a device record')],
+  [0x6d, means('accumulator shifted left by the low byte')],
   // The remainder of the same division the divide opcode below takes the quotient of: one helper,
   // two result slots. Arch 14 only, like the rest of this block.
-  [0x6e, means('accumulator modulo the operand, unsigned', 107)],
+  [0x6e, means('accumulator modulo the operand, unsigned')],
   // Not absent and not a gap: the handler reads the accumulator, tests it for zero and returns by
   // the same path either way, on all three architectures whose firmware we hold.
   [
     0x6f,
     {
       what: 'nothing: the handler tests the accumulator for zero and both arms return',
-      section: 107,
       depth: 'meaning',
       noop: true,
     },
   ],
   [0x70, (operand: number): Reading => stateOperation(0x70, operand)],
   [0x71, (operand: number): Reading => stateOperation(0x71, operand)],
-  [0x72, means("map a state variable's value through base slot 14", 39)],
-  [0x73, means('run the base slot 11 screen program the operand indexes', 73)],
-  [0x74, means('accumulate a digit into a twenty four bit value', 74)],
-  [0x75, means('sound a tone: low byte the half period, high byte the cycles', 74)],
+  [0x72, means("map a state variable's value through base slot 14")],
+  [0x73, means('run the base slot 11 screen program the operand indexes')],
+  [0x74, means('accumulate a digit into a twenty four bit value')],
+  [0x75, means('sound a tone: low byte the half period, high byte the cycles')],
   // The helpers are a restoring division and a 16 by 16 multiply, and both are compiled into
   // all four images.
   // Positions a serial flash cursor at the record its operand indexes, in a three byte pointer
@@ -300,18 +294,17 @@ const MAIN: ReadonlyMap<number, MainEntry> = new Map<number, MainEntry>([
     placed(
       'positions a serial flash cursor at the record its operand indexes, remembering the index ' +
         'so a later instruction walks forward instead of restarting',
-      108,
     ),
   ],
-  [0x77, means('accumulator divided by the operand, unsigned; the quotient', 107)],
-  [0x78, means('accumulator times the operand, the low sixteen bits', 107)],
-  [0x79, means('add the operand to the accumulator', 34)],
-  [0x7a, means('load the accumulator with the operand', 34)],
-  [0x7b, means('build an instruction at runtime and queue it', 34)],
-  [0x7c, means('a per device delay in tenths, folded no further than 100', 70)],
-  [0x7d, means('send an infrared code', 33)],
-  [0x7e, means('enter the base slot 6 mode the operand indexes', 37)],
-  [0x7f, means('run the base slot 10 action list the operand indexes', 34)],
+  [0x77, means('accumulator divided by the operand, unsigned; the quotient')],
+  [0x78, means('accumulator times the operand, the low sixteen bits')],
+  [0x79, means('add the operand to the accumulator')],
+  [0x7a, means('load the accumulator with the operand')],
+  [0x7b, means('build an instruction at runtime and queue it')],
+  [0x7c, means('a per device delay in tenths, folded no further than 100')],
+  [0x7d, means('send an infrared code')],
+  [0x7e, means('enter the base slot 6 mode the operand indexes')],
+  [0x7f, means('run the base slot 10 action list the operand indexes')],
 ]);
 
 /**
@@ -336,15 +329,15 @@ const BANDS_3F: readonly Band[] = [
   // chain's cases are 0, 1, 2, 6 and 7, so nibbles 3 and 5 fall into the default and do nothing.
   // One line cannot be both, and the corpus uses those nibbles 84 times.
   [0xf0, placed('six stores selected by the nibble through a per architecture chain; nibble 3 is '
-    + 'the sound enable on arch 12 and falls into the default on arch 14', 74)],
-  [0xe0, placed('four operations on a pair of RAM words', 73)],
-  [0xd0, placed('consume the following three bytes as an argument, a six byte instruction', 73)],
+    + 'the sound enable on arch 12 and falls into the default on arch 14')],
+  [0xe0, placed('four operations on a pair of RAM words')],
+  [0xd0, placed('consume the following three bytes as an argument, a six byte instruction')],
   // Arch 14's lowest band, and the wording is deliberately its own: "a peripheral operation
   // selected by the operand's low bits" is arch 12's `0x24F24`, and `0x0F782` **seeks base slot
   // 8** and bounds the operand against that section's leading byte. `BANDS_3F_ARCH12` has the
   // peripheral one, at its own floor.
   [0xb0, placed("arch 14's handler seeks base slot 8 and bounds the operand against its leading "
-    + 'byte', 73)],
+    + 'byte')],
 ];
 
 /**
@@ -377,11 +370,11 @@ const BANDS_3F_ARCH9: readonly Band[] = [
   // instruction from the USB side.
   [0xc0, means('start the leading list entry the low byte numbers, base slot 8; a nibble of 2 or 3 '
     + 're-validates the stored configurations first, in one order or the other, and starts none '
-    + 'when neither passes', 257)],
+    + 'when neither passes')],
 ];
 
 const BANDS_1F: readonly Band[] = [
-  [0xff, means('select the current binding table entry, base slot 9', 39)],
+  [0xff, means('select the current binding table entry, base slot 9')],
   // **A stack and not a set**: key lookup walks a stack of base slot 9's binding lists top down and the first match
   // wins, so the low byte is an index into that array and the ordering is the whole mechanism: it
   // is what lets one list override another rather than merely coexist with it. It also explains
@@ -392,50 +385,50 @@ const BANDS_1F: readonly Band[] = [
   // that the counts are fixed scaffolding: 5 and 0 on arch 9 and arch 14, 13 and 8 on arch 8,
   // 14 and 9 on arch 12, identical within an architecture whether a config drives one device or
   // seven, where `0xFF` above swings from 3 to 180 across the same configs.
-  [0xfe, means('push a base slot 9 binding list onto the key lookup stack', 176)],
-  [0xfd, means('remove that base slot 9 binding list from the key lookup stack', 176)],
+  [0xfe, means('push a base slot 9 binding list onto the key lookup stack')],
+  [0xfd, means('remove that base slot 9 binding list from the key lookup stack')],
   // Not a no-op, and the dispatcher is not where to look for it: the instruction **fetch** tests
   // for this exact opcode and band before dispatching, and routes the low byte to the stack of
   // active handlers instead. So the dispatcher's arm genuinely does nothing and the instruction
   // never reaches it. No config in the corpus emits one.
   [
     0xfc,
-    means('deliver the low byte as a firmware event to the innermost handler that accepts it', 104),
+    means('deliver the low byte as a firmware event to the innermost handler that accepts it'),
   ],
-  [0xfb, means('load the byte register with the low byte', 73)],
-  [0xfa, means('add the low byte to the byte register', 73)],
-  [0xf9, means('multiply the byte register by the low byte', 73)],
-  [0xf8, means('divide the byte register by the low byte', 73)],
-  [0xf7, means('execute the accumulator as an instruction, low byte its opcode', 73)],
-  [0xf6, means('send the byte register to base slot 16', 39)],
-  [0xf5, means('send the byte register to base slot 14', 39)],
-  [0xf4, means('send the accumulator to base slot 16', 39)],
-  [0xf3, means('send the accumulator to base slot 14', 39)],
-  [0xf2, means('increment the state variable the low byte names', 73)],
-  [0xf1, means('decrement the state variable the low byte names', 73)],
-  [BYTE_REGISTER_FROM_STATE, means('byte register = the state variable the low byte names', 73)],
-  [0xef, means('accumulator = the state variable the low byte names', 73)],
-  [STATE_FROM_BYTE_REGISTER, means('the state variable the low byte names = byte register', 73)],
-  [0xed, means('the state variable the low byte names = accumulator', 73)],
-  [0xec, placed('store the low byte and call a helper', 73)],
-  [0xeb, means('start the base slot 12 timer the low byte indexes', 43)],
-  [0xea, means('cancel the base slot 12 timer the low byte indexes', 43)],
-  [0xe9, placed('split the low byte into three fields and act on them', 73)],
-  [0xe8, placed('store the low byte in a RAM variable', 73)],
-  [0xe7, placed('load the accumulator from one of three system registers', 73)],
-  [0xe6, placed('store the low byte and call a helper', 73)],
-  [0xe0, noop(73)],
+  [0xfb, means('load the byte register with the low byte')],
+  [0xfa, means('add the low byte to the byte register')],
+  [0xf9, means('multiply the byte register by the low byte')],
+  [0xf8, means('divide the byte register by the low byte')],
+  [0xf7, means('execute the accumulator as an instruction, low byte its opcode')],
+  [0xf6, means('send the byte register to base slot 16')],
+  [0xf5, means('send the byte register to base slot 14')],
+  [0xf4, means('send the accumulator to base slot 16')],
+  [0xf3, means('send the accumulator to base slot 14')],
+  [0xf2, means('increment the state variable the low byte names')],
+  [0xf1, means('decrement the state variable the low byte names')],
+  [BYTE_REGISTER_FROM_STATE, means('byte register = the state variable the low byte names')],
+  [0xef, means('accumulator = the state variable the low byte names')],
+  [STATE_FROM_BYTE_REGISTER, means('the state variable the low byte names = byte register')],
+  [0xed, means('the state variable the low byte names = accumulator')],
+  [0xec, placed('store the low byte and call a helper')],
+  [0xeb, means('start the base slot 12 timer the low byte indexes')],
+  [0xea, means('cancel the base slot 12 timer the low byte indexes')],
+  [0xe9, placed('split the low byte into three fields and act on them')],
+  [0xe8, placed('store the low byte in a RAM variable')],
+  [0xe7, placed('load the accumulator from one of three system registers')],
+  [0xe6, placed('store the low byte and call a helper')],
+  [0xe0, noop()],
 ];
 
 const BANDS_0F: readonly Band[] = [
-  [0xf0, noop(73)],
-  [0xe0, placed('append one to three bytes to the flash journal, `0x159F4`', 108)],
-  [0xc0, placed('a two field peripheral operation', 73)],
-  [0xb0, placed('a one field peripheral operation', 73)],
-  [0xa0, placed('a boolean peripheral operation', 73)],
-  [0x80, means('move between the byte register and the accumulator', 73)],
-  [0x50, noop(73)],
-  [0x40, placed('a lookup whose sixteen bit result goes to scratch', 73)],
+  [0xf0, noop()],
+  [0xe0, placed('append one to three bytes to the flash journal, `0x159F4`')],
+  [0xc0, placed('a two field peripheral operation')],
+  [0xb0, placed('a one field peripheral operation')],
+  [0xa0, placed('a boolean peripheral operation')],
+  [0x80, means('move between the byte register and the accumulator')],
+  [0x50, noop()],
+  [0x40, placed('a lookup whose sixteen bit result goes to scratch')],
 ];
 
 /**
@@ -455,41 +448,41 @@ const BANDS_0F: readonly Band[] = [
  * have claimed and could not support.
  */
 const BANDS_0F_ARCH9: readonly Band[] = [
-  [0xf0, noop(139)],
+  [0xf0, noop()],
   // A three case switch on the low nibble that feeds one or two bytes to `0x0108C`, or calls
   // `0x010A4` for case 0. Not arch 14's flash journal append, which is what the shared table said.
-  [0xe0, placed('one to three bytes handed to `0x0108C`, selected by the low nibble', 139)],
+  [0xe0, placed('one to three bytes handed to `0x0108C`, selected by the low nibble')],
   // Tested and skipped: the arm branches to the dispatcher's exit before doing anything.
-  [0xd0, noop(139)],
-  [0xc0, placed('two fields, bits 0 to 1 and bits 2 to 3, into `0x1EA` and `0x1E9`, `0x04212`', 139)],
-  [0xb0, placed('the low nibble into `0x1E0`, then `0x03DE8`', 139)],
-  [0xa0, placed('the low nibble as a boolean into `0x3EA`, then `0x05C88`', 139)],
+  [0xd0, noop()],
+  [0xc0, placed('two fields, bits 0 to 1 and bits 2 to 3, into `0x1EA` and `0x1E9`, `0x04212`')],
+  [0xb0, placed('the low nibble into `0x1E0`, then `0x03DE8`')],
+  [0xa0, placed('the low nibble as a boolean into `0x3EA`, then `0x05C88`')],
   // Gated on PORTB bit 5, which the other architectures' ladders have no equivalent of at all.
-  [0x90, placed('gated on a port bit: the low nibble into `0x102`, then `0x07944`', 139)],
-  [0x80, means('move between the byte register and the accumulator', 139)],
-  [0x70, noop(139)],
+  [0x90, placed('gated on a port bit: the low nibble into `0x102`, then `0x07944`')],
+  [0x80, means('move between the byte register and the accumulator')],
+  [0x70, noop()],
   // The arm the shared table called a no-op.
-  [0x60, placed('bit 0 of the low byte into `0x0C3`, then `0x03602`', 139)],
+  [0x60, placed('bit 0 of the low byte into `0x0C3`, then `0x03602`')],
   // Below `0x60` the chain falls off its end, so nothing. Stated rather than left implicit, because
   // the shared table has a **real** arm at `0x40` and this architecture does not.
-  [0x00, noop(139)],
+  [0x00, noop()],
 ];
 
 const BANDS_07: readonly Band[] = [
-  [0xff, means('make the next state variable write silent', 74)],
-  [0xfe, means("run the current binding set's list with tag 5", 39)],
-  [0xfd, placed('push a register pair on the interpreter stack', 73)],
-  [0xfc, placed('pop it, and act unless the slot holds the empty marker', 73)],
-  [0xfb, means('cancel all four running timers', 73)],
-  [0xfa, placed('a helper with no argument', 73)],
-  [0xf9, means('read the clock, base slot 3', 73)],
-  [0xf8, means('step the date held in state variables 3, 5 and 6', 74)],
-  [0xf7, means("re-run the current mode page's tagged list", 69)],
-  [0xf6, placed('a helper with no argument', 73)],
-  [0xf5, placed('pop the interpreter stack and mark the slot empty', 73)],
-  [0xf4, placed('a helper with no argument', 73)],
-  [0xf3, placed('a helper with no argument', 73)],
-  [0xf2, placed('a helper with no argument', 73)],
+  [0xff, means('make the next state variable write silent')],
+  [0xfe, means("run the current binding set's list with tag 5")],
+  [0xfd, placed('push a register pair on the interpreter stack')],
+  [0xfc, placed('pop it, and act unless the slot holds the empty marker')],
+  [0xfb, means('cancel all four running timers')],
+  [0xfa, placed('a helper with no argument')],
+  [0xf9, means('read the clock, base slot 3')],
+  [0xf8, means('step the date held in state variables 3, 5 and 6')],
+  [0xf7, means("re-run the current mode page's tagged list")],
+  [0xf6, placed('a helper with no argument')],
+  [0xf5, placed('pop the interpreter stack and mark the slot empty')],
+  [0xf4, placed('a helper with no argument')],
+  [0xf3, placed('a helper with no argument')],
+  [0xf2, placed('a helper with no argument')],
 ];
 
 /**
@@ -539,7 +532,6 @@ function band3fC0Arch12(operand: number): Reading {
         'rather than snaps. States 2 to 5 take a level from base slot 15 group 1 and a pair of ' +
         "device levels from group 9, state 6 picks the state from the measured band, states 0 " +
         'and 1 turn it off',
-      103,
     );
   }
   if (selector === BAND_3F_C0_PIN) {
@@ -548,7 +540,6 @@ function band3fC0Arch12(operand: number): Reading {
     // device does, so there is nothing here to put in front of a user.
     return placed(
       'enables the I2C device at address 0x60, LATC bit 5, set when bits 1 to 3 are nonzero',
-      106,
     );
   }
   if (selector <= BAND_3F_C0_PROPERTY_LIMIT) {
@@ -559,11 +550,10 @@ function band3fC0Arch12(operand: number): Reading {
         String(selector) +
         ' of the I2C device at 0x60 to the two bit value base slot 15 states for bits 1 to 3 ' +
         'being nonzero, in the twelve bytes above group 9',
-      106,
     );
   }
   // 13 to 15 and 18 to 31 fall to the handler's exit, and the corpus never emits one.
-  return noop(103);
+  return noop();
 }
 
 /**
@@ -614,19 +604,19 @@ export function reading(instruction: Instruction, architecture: number): Reading
   const { opcode, operand } = instruction;
 
   if (opcode >= STATE_WRITE_BASE) {
-    return means(`state variable ${opcode - STATE_WRITE_BASE} = the operand`, 73);
+    return means(`state variable ${opcode - STATE_WRITE_BASE} = the operand`);
   }
   if (opcode >= SECOND_SPACE_LIMIT) {
     // The arithmetic block exists only on arch 14. Everywhere else the ladder tests the opcode and
     // branches to the exit, so the reading is "nothing" rather than the arch 14 one.
-    if (!ARITHMETIC_BLOCK_ARCHITECTURES.has(architecture) && ARITHMETIC_BLOCK.has(opcode)) return noop(107);
+    if (!ARITHMETIC_BLOCK_ARCHITECTURES.has(architecture) && ARITHMETIC_BLOCK.has(opcode)) return noop();
     const entry = MAIN.get(opcode);
     return typeof entry === 'function' ? entry(operand) : entry;
   }
 
   // Below `ACTION_NOOP_LIMIT` the dispatcher returns before looking at the operand at all, so
   // there is no sub opcode to resolve and every operand value means the same nothing.
-  if (opcode < ACTION_NOOP_LIMIT) return noop(72);
+  if (opcode < ACTION_NOOP_LIMIT) return noop();
 
   const bands = bandsFor(opcode, architecture);
   if (bands === undefined) return undefined;
@@ -644,7 +634,7 @@ export function reading(instruction: Instruction, architecture: number): Reading
 
   // Past the end of the chain: the firmware falls through to its common exit. A reading rather
   // than a gap, since the instruction is well formed and does nothing.
-  return noop(73);
+  return noop();
 }
 
 export interface ReadingCoverage {

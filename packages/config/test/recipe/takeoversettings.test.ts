@@ -1,5 +1,5 @@
 /**
- * **The remote's own settings read back by a takeover**, R47 and R83: a Harmony One's configuration holds how long the
+ * **The remote's own settings read back by a takeover**: a Harmony One's configuration holds how long the
  * screen stays lit, whether the Remote Assistant greets the remote at start and whether the tour is kept, and a takeover
  * reads them, `Takeover.settings` through `Family.readSettings`, and states each in the document where it differs from
  * what a build makes with nothing stated, `finishTakeover`.
@@ -11,13 +11,13 @@
  * * **A screen light of 30 seconds stated in the document is read back as 30 and stated again**, and the document taken
  *   over builds to a configuration that reads back the same: the setting round trips through a build. Not the same
  *   bytes, since the document a takeover makes holds no look the person chose, which our record carries.
- * * **The reader over Logitech's nineteen compiles for the One**, section 405's population: every screen light is 10,
+ * * **The reader over Logitech's nineteen compiles for the One**, the population: every screen light is 10,
  *   the Assistant at start is on but on `one_config`, whose start holds no ladder, and the tour is kept on all but
  *   `one_friend_asfound_config`, whose tour screens do not read and are left out rather than guessed, and the screen's
  *   sounds start on with no sensitivity sent, on all nineteen.
  * * **On one of those compiles the takeover states no setting and reports the two it cannot state**: the screen light
  *   is the default, and the Assistant switched on and the tour kept are values a build from a document does not write
- *   yet, R50 and R47, so each is `setting-not-stated` and the document still builds.
+ *   yet, so each is `setting-not-stated` and the document still builds.
  *
  * **The control**: a document stating the screen light at its default is not stated again, which the first claim could
  * not see, since a reader that answered nothing would pass it.
@@ -119,8 +119,8 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
     || settings['screenSensitivity'] !== 0
     || settings['TwelveHourClock'] !== true);
 
-  // The Dutch compile reads whole: its Hour picker is found by the screens' structure, R94, where until then it had no
-  // English title to be found by and its clock was not read.
+  // The Dutch compile reads whole: its Hour picker is found by the screens' structure, since it has no English title
+  // to be found by.
   assert.deepEqual(unlike, [
     ['one_config', { GlowTime: 10, startupAssistant: false, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],
     ['one_config_unprogrammed', { GlowTime: 10, startupAssistant: true, welcomeTour: true, screenSounds: true, screenSensitivity: 0, TwelveHourClock: false }],

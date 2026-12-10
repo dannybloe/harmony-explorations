@@ -1,9 +1,9 @@
 /**
  * An activity's keypad map and screen built from its roles, scored against Logitech's own compiles of
- * the same activities, section 323. Harmony 600, 650 and 700.
+ * the same activities. Harmony 600, 650 and 700.
  *
- * The population is the 13 compiles section 312 measured, which hold 40 activities. Each activity's
- * roles are read off its own sends, `activityRolesFromSends`, since no configuration states them; the
+ * The population is the 13 Logitech compiles for the Harmony 600, 650 and 700, which hold 40 activities. Each
+ * activity's roles are read off its own sends, `activityRolesFromSends`, since no configuration states them; the
  * first test is what that inference is checked against.
  */
 import test from 'node:test';
@@ -46,7 +46,7 @@ import '../../src/support/resources.node.ts';
 const COMPILES = ARCH14_FAMILY.full;
 
 /**
- * The two configurations that are not Logitech's choices: `h600_config` is Danny's own Harmony 600,
+ * The two configurations that are not Logitech's choices: `h600_config` is a Harmony 600 of ours,
  * customised by hand over years, and the `h700_config` pair is a contributor's Harmony 700, customised
  * the same way. Their keypads and screens are scored like the rest and their differences are counted,
  * but a rule about what the compiler chooses is judged on the other ten.
@@ -85,7 +85,7 @@ const keysOf = (c: Container, roles: ActivityRoles) =>
 
 test('the roles read off the calibration Harmony 600\'s sends name the devices Logitech\'s stated button maps give', skipWithoutLab(), () => {
   // Pinned from `GET_MapList_skin71.json`, captured from that remote's account record and filed in
-  // the lab on 13 August 2026: per activity, the device every hard button's command names. In both
+  // the lab: per activity, the device every hard button's command names. In both
   // activities VolumeUp, VolumeDown and VolumeMute name the receiver and the other 36 buttons all
   // name one device, the television in Watch TV and the disc player in Watch a Movie. Those three
   // devices are told apart there by the function groups the service gives each, `Channel` on the
@@ -245,7 +245,7 @@ test('the three refinements change exactly the keys they are for, and the plain 
   // Only the arrows, the channel keys and Exit ever move.
   assert.deepEqual([...byScan.keys()].sort((a, b) => a - b), [12, 26, 27, 31, 32]);
   // What they get wrong is only ever the arrow fallback, on the ten "TV kijken", the nine on the test
-  // account's records and Danny's own, and on two activities of the customised configurations.
+  // account's records and our own, and on two activities of the customised configurations.
   assert.deepEqual(changed, { right: 39, wrong: 26 });
   assert.deepEqual(Object.fromEntries([...wrongBy].sort()), {
     'Chromecast 26': 1, 'Chromecast 27': 1, 'TV kijken 26': 10, 'TV kijken 27': 10, 'Watch TV 26': 2, 'Watch TV 27': 2,
@@ -272,7 +272,7 @@ function workingModes(c: Container): Map<number, number> {
  * A page as tokens a reader can compare across two configurations: pictures by their bytes, since a
  * composed one is the same picture at another address; fonts by the order they are first chosen;
  * texts with their place and decoded, since the compiler often draws a string by reference to an
- * equal one elsewhere where the composer writes it inline, section 312.
+ * equal one elsewhere where the composer writes it inline.
  */
 function shape(c: Container, program: number): string[] {
   const map = characterMap(c);
@@ -480,7 +480,7 @@ const ONE_STATED = [
 
 test('on the Harmony One an activity\'s keypad from its roles is Logitech\'s on 38 of 50 activities with the One\'s keys, against 174 keys with the roles swapped',
      slow(skipUnless(...ONE_STATED)), () => {
-  // Section 398. Scan 55, which every One activity binds to entering a mode and setting a variable and no
+  // Scan 55, which every One activity binds to entering a mode and setting a variable and no
   // device's map holds, is not the rule's and is left out of both sides.
   const total = { match: 0, differ: 0, missing: 0, extra: 0 };
   let whole = 0;

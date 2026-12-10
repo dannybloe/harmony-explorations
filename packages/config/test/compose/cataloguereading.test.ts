@@ -1,11 +1,11 @@
 /**
- * The catalogue composer reads a code at the widths its family's definition states, section 359.
+ * The catalogue composer reads a code at the widths its family's definition states.
  *
  * **What is claimed, and over what.** An infrared command in Logitech's catalogue is a family name and a
  * value written in a notation, `G:Motorola 16 Bit Hex:()(0x...)():3`, and how wide each value is and what
- * base its digits are in is stated by the family's definition. The composer read the width off the
- * family's name until this section, and so refused every command whose name does not spell its width in
- * bits: over the whole archive, 53304 commands of 156 families. Read at the definition's widths, the
+ * base its digits are in is stated by the family's definition. Read off the family's name, the width
+ * would refuse every command whose name does not spell its width in bits: over the whole archive, 53304
+ * commands of 156 families. Read at the definition's widths, the
  * reading the renderer `make prontocheck` scores against every rendering in the archive already made, all
  * but 172 of them read, and those 172 are not infrared codes a remote can send: three families with no
  * rhythm at all and 31 codes misspelt in the catalogue itself, none of them rendered there. On the codes
@@ -27,7 +27,7 @@
  * **What is not claimed.** Anything on a remote; and anything about the release groups, the counts of 0
  * and the conflicting stated counts that still refuse most of what this section reads: the composer
  * refuses a device mixing two families' counts and a count of 0 for want of a compile that shows
- * either, part of R10.
+ * either, part of making every configured device's buttons work.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -162,7 +162,7 @@ test('the controls: read at the name\'s widths the TestQuhd composes nothing, sp
       words.slice(words.findIndex((word) => (word & 0x8000) !== 0)).join(',');
     const spelt = (pulses: readonly Pulse[]) =>
       fromFirstMark(compiledBlockWords(pulses).map((one) => (one.mark ? 0x8000 : 0) | one.microseconds));
-    // **The control's speller is the one before section 359**: each pulse its own word, which is what
+    // **The control's speller is the naive one**: each pulse its own word, which is what
     // `compiledBlockWords` did with pulses no wider than a word, the trailing gap giving up its microsecond.
     const chunkByChunk = (pulses: readonly Pulse[]) => {
       const words = pulses.map((one) => (one.mark ? 0x8000 : 0) | one.us);

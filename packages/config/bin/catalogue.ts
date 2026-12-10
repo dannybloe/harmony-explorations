@@ -1,7 +1,7 @@
 /**
  * What Logitech's device catalogue says about the devices our own configurations drive.
  *
- * **The measurement behind section 229, and the reason to believe the catalogue reader at all.** The
+ * **The measurement behind naming a command by its codeset, and the reason to believe the catalogue reader at all.** The
  * archive is somebody else's checkout of Logitech's data, so it was tested before it was believed, the
  * same way their protocol definitions were: take the devices our corpus already holds, identify each one
  * in the catalogue from the numbers it sends, and check that the codes agree and that the names it hands

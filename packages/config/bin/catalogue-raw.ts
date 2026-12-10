@@ -13,7 +13,7 @@
  * 3. **One streaming pass** over the capture writes three files into `derived/`: a copy re-compressed as
  *    independent gzip members of `RAW_BLOCK_LINES` lines, an index of every device's member, and the side
  *    file of `RAW_FIELDS`. The pass also projects every raw action list the way the archive does and
- *    compares it with the archive's, which is section 305's measurement, that every per input and per state list is in
+ *    compares it with the archive's, which is the measurement, that every per input and per state list is in
  *    Order sequence, and the alignment the side file
  *    depends on, `packages/config/src/catalogue/catalogueraw.ts`.
  * 4. **A lookup is timed**, the cold one that loads the index and the warm ones after it.
@@ -305,7 +305,7 @@ if (needed) {
   }
 }
 
-// Step 4: the lookup, timed. Two devices section 321 calibrated against, and the television of 305.
+// Step 4: the lookup, timed. Two devices the inputs are calibrated against, and the Harmony 650's Panasonic television.
 const probes: [string, string, number][] = [];
 for (const slug of readdirSync(join(IR_ARCHIVE, 'devices'))) {
   if (!['Sony', 'Panasonic', 'LG'].includes(slug)) continue;

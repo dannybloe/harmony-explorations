@@ -94,7 +94,7 @@ test('INTENDEDVERSION pins the target remote', skipUnless('h525_config'), () => 
     FLASH: '0xFF:0x12',
     BOARD: '2.5.0',
     // The fifth field, missed by the four field reading. It says which of the remote's images
-    // the file is aimed at: 0 is the application, 4 safe mode, 3 boot and 1 test. Section 87.
+    // the file is aimed at: 0 is the application, 4 safe mode, 3 boot and 1 test.
     SOFTWARETYPE: '0',
   });
 });
@@ -146,8 +146,8 @@ test('a declared length that lies is caught rather than obeyed', skipUnless('h52
 });
 
 test('an absent declaration is not a failure', skipUnless('h525_config'), () => {
-  // Ours used to report the absence as a failed check, which conflates "this file does not say"
-  // with "this file is wrong". A firmware wrapper declares neither field and is perfectly valid.
+  // Reporting the absence as a failed check would conflate "this file does not say" with "this file
+  // is wrong". A firmware wrapper declares neither field and is perfectly valid.
   const text = latin1Text(load('h525_config') as Uint8Array);
   const stripped = text
     .replace(/<BINARYDATASIZE>\d+<\/BINARYDATASIZE>/, '')
@@ -187,10 +187,10 @@ test('payloadOf unwraps XML and passes a raw dump through', skipUnless('h525_con
 test('a header past the window is an error, not a file without one',
   skipUnless('h525_config'), () => {
     // The window is a literal 16 KiB and the largest header in the lab is 6851 bytes, a margin of
-    // 2.4. Prepending a comment past it used to make the structural split, the declared size and
+    // 2.4. Prepending a comment past it must not make the structural split, the declared size and
     // the declared checksum all undefined at once, report `bare-container` for a file that plainly
     // has a header, and then pass every check on a payload with a flipped byte, where the same
-    // file unpadded correctly fails. Section 139.
+    // file unpadded correctly fails.
     const original = require_('h525_config');
     assert.equal(original[0], 0x3c, 'the sample is XML headed');
     const padded = new Uint8Array(HEADER_WINDOW + original.length);

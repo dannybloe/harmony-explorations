@@ -1,5 +1,5 @@
 /**
- * What the Harmony One shows when it starts, findings section 403: the Remote Assistant and the "Welcome!" screen,
+ * What the Harmony One shows when it starts: the Remote Assistant and the "Welcome!" screen,
  * each kept by a state variable found by the shape of the lists the start runs, `startupassistant.ts`.
  */
 import test from 'node:test';
@@ -16,7 +16,7 @@ import '../../../src/support/resources.node.ts';
 
 const ONE_COMPILES = ONE_FAMILY.full;
 
-test('section 403: 18 of the 19 Harmony One compiles hold the Remote Assistant\'s ladder on one variable running 0 to 3 and all 19 the welcome screen\'s variable running 0 to 1, both starting at 0, the everyday One\'s drawing no assistant screen',
+test('18 of the 19 Harmony One compiles hold the Remote Assistant\'s ladder on one variable running 0 to 3 and all 19 the welcome screen\'s variable running 0 to 1, both starting at 0, the everyday One\'s drawing no assistant screen',
      skipUnless(...ONE_COMPILES), () => {
   const tally = { assistant: 0, welcome: 0 };
   for (const name of ONE_COMPILES) {
@@ -47,7 +47,7 @@ test('section 403: 18 of the 19 Harmony One compiles hold the Remote Assistant\'
   assert.deepEqual(tally, { assistant: 18, welcome: 19 });
 });
 
-test('section 403: the welcome screen\'s variable is written 0 silently by a list of each of the 19 compiles',
+test('the welcome screen\'s variable is written 0 silently by a list of each of the 19 compiles',
      skipUnless(...ONE_COMPILES), () => {
   let reset = 0;
   for (const name of ONE_COMPILES) {
@@ -61,7 +61,7 @@ test('section 403: the welcome screen\'s variable is written 0 silently by a lis
   assert.equal(reset, 19);
 });
 
-test('section 403: started past the assistant, a compile starts its assistant at 3 and nothing else moves, and one with no assistant is left as it is',
+test('started past the assistant, a compile starts its assistant at 3 and nothing else moves, and one with no assistant is left as it is',
      skipUnless('harvest_one_two_devices', 'one_config'), () => {
   const c = parse(load('harvest_one_two_devices') as Uint8Array);
   const assistant = oneStartupVariables(c).assistant!;

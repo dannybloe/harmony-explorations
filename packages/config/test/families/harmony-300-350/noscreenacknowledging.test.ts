@@ -1,6 +1,6 @@
 /**
  * Every configuration the Harmony 300 and 350 family builds from nothing binds firmware event `0xFF` to the list event
- * `0x30` runs, decision 28, so one build serves the Harmony 300 and the Harmony 350 alike.
+ * `0x30` runs, so one build serves the Harmony 300 and the Harmony 350 alike.
  * The entry is `noScreenAcknowledgingEntry` in `families/harmony-300-350/constants.ts`; the builders that carry it are
  * `buildEmptyNoScreenConfiguration` and `buildNoScreenSetup`, the latter putting it in last, `withAcknowledgingEntry`.
  *
@@ -27,19 +27,19 @@
  * 3. The attribution credits its four bytes to the constants, as it does the four send event entries; with the entry
  *    planted to call `0x2D`'s list instead, another list that ends in `07 FFFA` but switches another pin, those four
  *    bytes are no generator's and are reported carried, in the key map's region, and the check of claim 2 fails.
- *    Logitech's seven compiles are attributed as before, `noscreenattribution.test.ts`'s 5.2.1 counts unchanged, since
+ *    Logitech's seven compiles are attributed as without it, `noscreenattribution.test.ts`'s counts unchanged, since
  *    none holds a `0xFF` for the attribution to find.
- * 4. **A composition onto a Logitech compile does not add it**, the choice of this item: no composer rebuilds the key
+ * 4. **A composition onto a Logitech compile does not add it**, by choice: no composer rebuilds the key
  *    table from the family's constants, each adds its entries to what the file holds, so the entry is the builders'
  *    from nothing and not the composers'. `withAcknowledgingEntry` refuses a file whose `0x30` entry calls another list
  *    than the empty configuration's numbers name, Logitech's among them, and a file that binds `0xFF` already.
  *
- * **What it does not show**: that a Harmony 300 sends from groups 4 to 7 on this build. That is the bench's, 5.3, with
- * `packages/bench/irtests/350-5-3-final.json` and `300-5-3-final.json` on the lab's `from-nothing-5.4.bin`; until it
- * is run the hearing rests on Logitech's compile with the same entry.
+ * **What it does not show**: that a Harmony 300 sends from groups 4 to 7 on this build. That is the bench's, with
+ * `packages/bench/irtests/350-5-3-final.json` and `300-5-3-final.json` on the lab's `from-nothing-5.4.bin`; without
+ * that run the hearing rests on Logitech's compile with the same entry.
  *
- * **Sources checked first**: decision 28; `reference/architectures/harmony-300-350/README.md`, "Making a Harmony 300
- * behave as a Harmony 350", and `firmware.md`, "What a send does with its event"; the three tests above. Logitech's
+ * **Sources checked first**: that one build serves both models; `reference/architectures/harmony-300-350/README.md`, "Making a
+ * Harmony 300 behave as a Harmony 350", and `firmware.md`, "What a send does with its event"; the three tests above. Logitech's
  * client compiles nothing for this family and its compiles bind no `0xFF`, so there is nothing of theirs to read.
  *
  * **Width**: architecture 16, the Harmony 300 and the Harmony 350, skins 104 and 79 built; skin 78 is refused by the

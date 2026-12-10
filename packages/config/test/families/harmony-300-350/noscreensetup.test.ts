@@ -25,9 +25,9 @@
  * 165 lists out, 15, 51, 11, 30 and 58, and composing the five back adds 165, found by construction rather than by
  * reachability, an independent closure; the favourites add the five that make 331.
  *
- * **A correction**: the start up events were once compared as eleven empty strings on both sides, since the helper read each instruction of raw slot 5 as an address, `startUp` in `noscreenparts.ts`.
- * Spelled out from the slot's bytes they agree, entry 1 selecting the LG TV's map in both, so the claim stands and
- * was not held until they were.
+ * **The start up events are spelled out from the slot's bytes**, `startUp` in `noscreenparts.ts`, not compared as
+ * empty strings, which reading each instruction of raw slot 5 as an address gives on both sides. They agree, entry 1
+ * selecting the LG TV's map in both.
  *
  * **What differs, and why each is placement or numbering**, asserted in the second test:
  *
@@ -182,8 +182,7 @@ test('what differs from Logitech\'s second compile is placement and numbering: t
     // The metadata archive is the last section, so its length is the file's from its start, and the whole length
     // difference is there.
     const archive = (c: Container) => c.blob.length - c.blobOffsetOf(c.sections[13]!.address)!;
-    // -6 while the archive went through Node's zlib; -4 since our own deflate writes Logitech's streams, 5.1.4,
-    // so what is left is the archive's order.
+    // -4, our own deflate writing Logitech's streams, so what is left is the archive's order.
     assert.equal(ours.blob.length - theirs.blob.length, -4);
     assert.equal(archive(ours) - archive(theirs), -4);
     // The archive's order: the composed devices at its end, in the order composed, each with a DeviceId above the last.

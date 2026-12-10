@@ -1,8 +1,8 @@
 /**
  * Every text of an arch 14 configuration generated from its word and its font,
- * section 358, measured against Logitech's own compiles.
+ * measured against Logitech's own compiles.
  *
- * **The measurement is section 356's round trip over the whole configuration**: `takeApart` cuts each
+ * **The measurement is the round trip over the whole configuration**: `takeApart` cuts each
  * compile into pieces, `describeScreenTexts` reads each text's word and font and finds what it is on its
  * screen, `buildScreenTexts` spells it, places it by its screen kind's rule and decides whether it is drawn
  * inline or by reference, `withScreenTexts` rewrites every text instruction in its program piece, and
@@ -46,7 +46,7 @@ import { compareViews, setupView } from '../../../src/families/harmony-600-650-7
 import '../../../src/support/resources.node.ts';
 
 /**
- * Sections 356's and 357's 22: the thirteen arch 14 compiles section 312 names, Logitech's later compiles of the test
+ * The 22: the thirteen arch 14 compiles, Logitech's later compiles of the test
  * record's Harmony 650, and another owner's Harmony 650, issue 36.
  */
 const ALL = ARCH14_22_FAMILY.full;
@@ -149,16 +149,14 @@ test('on each Harmony 600, 650 and 700 compile walked, the pair on a step and al
   assert.deepEqual(Object.fromEntries(forms), {
     'built inline': 5183, 'built by reference': 10887, 'left out inline': 17122, 'left out by reference': 27178,
   });
-  // On built screens, texts with a code the character map does not resolve keep their codes. 74 until section
-  // 368 named the Harmony 650's colon and `J` and another owner's `I`, and 3 until the screen reader named the
-  // last glyphs it could not read, among them the asterisk after "Options" on two Harmony 700 compiles: none now.
+  // On built screens, texts with a code the character map does not resolve keep their codes: none, the Harmony
+  // 650's colon and `J`, another owner's `I` and the asterisk after "Options" on two Harmony 700 compiles named.
   assert.equal(unresolved, 0);
 });
 
 /**
  * Every Logitech compile of a Harmony 600, 650 or 700 in the lab: the 22, the French one, and a compile with
- * two devices and no activities, which the pass refuses at its menus as section 356 refuses it, and until
- * section 360 refused for its wiring.
+ * two devices and no activities, which the pass refuses at its two row list's title.
  */
 const FORM_RULE = [...ALL, 'h650_issue8_config', 'harvest_650_two_devices'] as const;
 
@@ -313,10 +311,10 @@ test('checkScreenTexts passes Logitech\'s clean compile and refuses a corner lab
   assert.throws(() => checkScreenTexts(nudge(pointer + 3, 1)), refused(/'s title '.*' is drawn by reference where it is built inline/));
 });
 
-test('a configuration whose firmware wiring is not read is refused as one, not with a reader\'s own error, the bench file of the Harmony 650\'s first writes; and the compile with no activities, whose menus are read since section 375, at its two row list\'s title',
+test('a configuration whose firmware wiring is not read is refused as one, not with a reader\'s own error, the bench file of the Harmony 650\'s first writes; and the compile with no activities, whose menus are read, at its two row list\'s title',
      skipUnless('harvest_650_two_devices', 'h650_bench_4_2_base'), () => {
-  // The compile with no activities was refused at its wiring here until section 360 read it, then at its
-  // menus, whose activity menu has no row, until section 375 found it by its record. What refuses now is a
+  // The compile with no activities has its wiring read and its activity menu, which has no row, found by
+  // its record. What refuses is a
   // difference of Logitech's: its two row device list draws its title 3 pixels right of where the rule,
   // from every compile with activities, puts it.
   assert.throws(() => checkScreenTexts(containerOf('harvest_650_two_devices')),
@@ -341,7 +339,7 @@ const CHANGED_LENGTHS = [
   'corner page corner \'Aspect\': 10 to 6',
 ];
 
-/** The 7.5 file, as `make.ts` in the lab's `work/bench-7-5/` composes it: section 356's records, then 357's screens. */
+/** The 7.5 file, as `make.ts` in the lab's `work/bench-7-5/` composes it: the records, then 357's screens. */
 function composedSevenFive(): { composed: Container; seven: Container } {
   const composed = containerOf('h650_7_1_base');
   const setup = JSON.parse(readFileSync(new URL('../../../../remote/setups/h650-test.json', import.meta.url), 'utf8')) as
@@ -431,8 +429,8 @@ test('the premise on the 7.5 file: 718 of the 811 texts drawn on screens built h
     'composed: DVR inline',
     'composed: Aspect inline',
   ]);
-  // No text's codes are left unresolved: the 2 there were until section 368, on the Denon's pages, were the
-  // first letter of "JazzClub" and the colon of "DTSNEO:X".
+  // No text's codes are left unresolved, the first letter of "JazzClub" and the colon of "DTSNEO:X" on the
+  // Denon's pages included.
   assert.equal(d.unresolved.size, 0);
 });
 

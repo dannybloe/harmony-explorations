@@ -24,8 +24,8 @@
  *    ten maps the number pad and the list each count from 0.
  * 5. **A repeated index.** Two device maps each hold one entry that a later entry of the same index
  *    overwrote, and each then misses one index; no activity map does. One look at one unit after this sync,
- *    by the person holding it, found neither of the two overwritten entries on its device's screen; that
- *    look is recorded in `docs/test-notes/harmony-touch.md`, and what this file holds is the structure the
+ *    by the person holding it, found neither of the two overwritten entries on its device's screen; what this
+ *    file holds is the structure the
  *    look was predicted from.
  * 6. **Long and double presses**: 42 long presses, 32 on ten key names and 10 on three gestures, none on a
  *    screen entry, and 4 double presses, each on the tap.

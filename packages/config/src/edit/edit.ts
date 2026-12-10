@@ -90,8 +90,6 @@ export interface FieldRule {
   /** What the field is, in the same words the documents use. */
   field: string;
   policy: FieldPolicy;
-  /** The `docs/findings.md` section that establishes it. */
-  section: number;
   /** Why it is that policy and not the obvious other one. */
   why: string;
 }
@@ -117,13 +115,11 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: 'trailer checksum',
     policy: 'recompute-always',
-    section: 41,
     why: 'the one field the remote checks, and it is a u16 XOR of the payload, so any edit voids it',
   },
   {
     field: 'base slot 3 build timestamp',
     policy: 'recompute-on-save',
-    section: 111,
     why: 'an arch 12 remote sets its clock from it at boot, so a carried timestamp is a wrong clock '
       + 'by exactly its staleness. Stamping is also the right provenance value on an architecture '
       + 'that ignores it, so the rail does not wait on arch 14 and arch 9 being measured',
@@ -131,14 +127,12 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: 'base slot 3 day of week byte',
     policy: 'recompute-always',
-    section: 21,
     why: 'derived from the date, counted from Sunday as 0 as the firmware counts it, and '
       + 'both parsers refuse a record where it disagrees, so a stamped date has to bring its own weekday',
   },
   {
     field: 'base slot 13 records 0 to 6, the firmware clock',
     policy: 'recompute-on-save',
-    section: 130,
     why: 'the same moment as base slot 3, stored a second time as seven state variables, so a '
       + 'carried over config carries a stale clock in two places and stamping one of them is a '
       + 'config that disagrees with itself about when it was built',
@@ -146,7 +140,6 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: "base slot 13 record 6's maximum",
     policy: 'recompute-on-save',
-    section: 130,
     why: 'the year\'s maximum is that year plus one where the other six maxima are fixed, so it is '
       + 'the one `second` a save writes: stamping the year alone would put the variable past its own '
       + 'declared range on any config saved more than a year after it was built',
@@ -154,7 +147,6 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: 'base slot 1 version word',
     policy: 'carry',
-    section: 81,
     why: 'it is per config rather than per model and an editor copies it rather than computing it: '
       + 'one Harmony One carries two different words either side of one sync, and its low byte '
       + 'names a skin the remote does not have to report',
@@ -162,7 +154,6 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: 'base slot 2 log area',
     policy: 'carry',
-    section: 47,
     why: 'three numbers reserving flash, and the limit is the generator\'s idea of the chip size '
       + 'rather than the remote\'s. No config in the corpus appends, so copying them unchanged is '
       + 'doing everything the corpus does',
@@ -170,7 +161,6 @@ export const FIELD_RULES: readonly FieldRule[] = [
   {
     field: 'a mode page tagged list copy',
     policy: 'mirror',
-    section: 69,
     why: 'nothing reads the copy and an emitter still has to reproduce it, so an edit to a page\'s '
       + 'list that leaves the copy behind passes every check the remote makes and is still wrong. '
       + '`setPageListEntry` writes both, and opcode 0x7F is refused because the two differ there',

@@ -1,6 +1,6 @@
 /**
- * A Harmony One device page's row clicks before it runs its command, findings section 404: Logitech's rows do, and
- * ours sent the code without the click until the One family's device page wrapped each row the same way.
+ * A Harmony One device page's row clicks before it runs its command: Logitech's rows do, and the One
+ * family's device page wraps each row of ours the same way.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import '../../src/support/resources.node.ts';
 
 const ONE_COMPILES = ONE_FAMILY.full;
 
-test('section 404: every row of the device pages of Logitech\'s One compiles opens with the click, 3545 rows over 19 compiles, 3495 of them the click and a call and 50 the click and a 0x72',
+test('every row of the device pages of Logitech\'s One compiles opens with the click, 3545 rows over 19 compiles, 3495 of them the click and a call and 50 the click and a 0x72',
      skipUnless(...ONE_COMPILES), () => {
   const tally = { compiles: 0, rows: 0, clicked: 0, clickAndCall: 0, clickAndMap: 0 };
   for (const name of ONE_COMPILES) {
@@ -27,7 +27,7 @@ test('section 404: every row of the device pages of Logitech\'s One compiles ope
     for (const mode of modes) {
       for (const page of records[mode]!.pages) {
         for (const entry of taggedList(c, page.list)?.entries ?? []) {
-          // A row here is a call; the two keys below the screen are not rows, section 401.
+          // A row here is a call; the two keys below the screen are not rows.
           const scan = entry.tag & 0x3f;
           if (entry.opcode !== 0x7f || scan === 43 || scan === 44) continue;
           const list = lists[entry.operand] ?? [];

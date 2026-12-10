@@ -1,7 +1,7 @@
 /**
- * How a command's name is laid out on a Harmony One pad, findings section 394 and
- * `src/families/harmony-one/labels.ts`: the cases that pin each part of the rule, on Logitech's own compiles of
- * catalogue devices, and a census of every label the device pages of Logitech's One compiles draw.
+ * How a command's name is laid out on a Harmony One pad, `src/families/harmony-one/labels.ts`: the cases that
+ * pin each part of the rule, on Logitech's own compiles of catalogue devices, and a census of every label the
+ * device pages of Logitech's One compiles draw.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,7 +75,7 @@ test('the Denon\'s labels on Logitech\'s Harmony One compile: three lines, a cut
      skipUnless('harvest_one_two_devices'), () => {
   const c = parse(require_('harvest_one_two_devices'));
   assert.equal(padFontOf(c), 7);
-  // Positions are the measured ones, section 394, each a line centred on its own width, odd pixel left.
+  // Positions are the measured ones, each a line centred on its own width, odd pixel left.
   assert.deepEqual(laidOut(c, 'ModeDTSNeo6Cinema', 3), ['Mode@114,101', 'DTSNeo@108,112', '6Cinema@105,123']);
   assert.deepEqual(laidOut(c, 'DTSNEO:XToggle', 1), ['DTSNEO:XT..@96,58']);
   assert.deepEqual(laidOut(c, 'ModeDirect/Stereo', 4), ['Mode@31,161', 'Direct/Ster..@12,172']);
@@ -103,9 +103,8 @@ test('a join of 73 breaks, a cut word takes its own line and the next word anoth
 
 /**
  * Logitech's Harmony One compiles whose device pages the census reads, one of each distinct container: the
- * 19 the lab holds, section 395, less `harvest_one_families_1`, whose one device, a Samsung test device, sends
- * nothing `deviceModeMaps` counts, so no page of it is known as a device page. Eight until the review of
- * section 394, which ran the other ten.
+ * 19 the lab holds, less `harvest_one_families_1`, whose one device, a Samsung test device, sends
+ * nothing `deviceModeMaps` counts, so no page of it is known as a device page.
  */
 const COMPILES = ONE_FAMILY.full.filter((name) => name !== 'harvest_one_families_1');
 
@@ -136,8 +135,8 @@ test('every label the device pages of each Logitech Harmony One compile walked d
     counts[name] = `${reproduced}/${considered}+${skipped}`;
   }
   // `reproduced/considered+skipped` per compile, every considered pad reproduced. The skips are pads with a
-  // cut line, whose names cannot be rejoined, or a glyph the map cannot name; they fell as the Harmony One's
-  // alphabet learnt the shapes of section 396.
+  // cut line, whose names cannot be rejoined, or a glyph the map cannot name, which the Harmony One's alphabet
+  // holding more shapes reduces.
   const expected: Record<string, string> = {
     one_config: '81/81+0', one_config_unprogrammed: '50/50+0', one_spare_after_sync: '79/79+2', one_spare_myharmony: '188/188+3',
     one_spare_20260830: '195/195+3', calibration_one: '109/109+1', calibration_favchannels: '109/109+1',

@@ -1,5 +1,5 @@
 /**
- * Which devices a config drives, and what each one is called. Section 126.
+ * Which devices a config drives, and what each one is called.
  *
  * ```
  * node packages/config/bin/devices.ts            one line per container, plus the corpus totals
@@ -97,10 +97,10 @@ for (const source of ['names', 'elimination', 'screen', 'list']) {
 console.log(`devices_named ${named}`);
 console.log(`devices_total ${total}`);
 
-// Section 236's table: over every container that inlines a power on delay, the pairs of an activity
-// and a device it switches on, and how many of those the activity can ever feel. A delay is found
-// through the device's **name**, so a device the inventory leaves unnamed has no delay here at all,
-// which is how the fix of section 240 moved these by two without touching a delay.
+// The table: over every container that inlines a power on delay, the pairs of an activity and a device
+// it switches on, and how many of those the activity can ever feel. A delay is found through the
+// device's **name**, so a device the inventory leaves unnamed has no delay here at all, and naming a
+// device moves these without touching a delay.
 let pairs = 0;
 let felt = 0;
 for (const name of INLINE_DELAY_CONTAINERS) {

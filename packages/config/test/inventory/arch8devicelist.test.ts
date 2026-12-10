@@ -1,20 +1,19 @@
 /**
  * The Harmony 880 and 885's device list, read, and the name of a device base slot 0 does not name.
  *
- * **What was seen.** `devices` named bench unit A's eight devices with one wrong name: its fifth, infrared group
- * 4, came back `Pwr`, and two of unit B's devices came back unnamed. `h885base.test.ts` asserted "every one
- * named" on A, so it passed on a command label taken for a device.
+ * **What goes wrong without it.** `devices` would name bench unit A's fifth device, infrared group 4, `Pwr`, a
+ * command label taken for a device, and leave two of unit B's devices unnamed; a test asserting "every one named"
+ * would pass on that.
  *
  * **Why.** A device's name has four routes in `devices`, `reference/config-format/activities-and-devices.md`.
  * Group 4 on A has no state variable at all, so base slot 0's ASCII names nothing for it and routes one and two
- * cannot reach it. Route three, the top row its own mode draws, found exactly one candidate, `Pwr`: the first line
+ * cannot reach it. Route three, the top row its own mode draws, finds exactly one candidate, `Pwr`: the first line
  * of the wrapped command label `Pwr` over `Toggle2` at y 29 on the third page of mode 148, the highest line any of
- * that mode's three pages draws. The inventory tests had already measured that on arch 8 the top row of a device
- * mode is the device's label 1 time in 31, `on arch 9 and arch 14 the device names its own mode` in
- * `inventory.test.ts`, and the reason is below: a title is drawn on a device mode of one page and on no longer one.
- * Route four, the label on the device's row of the device list, would have
- * answered, but read no row on arch 8: `isDeviceListRowShape` tested every architecture but arch 14 against the
- * Harmony One's row, beep, enter a mode, mark device mode, and an arch 8 row has no beep.
+ * that mode's three pages draws. On arch 8 the top row of a device mode is the device's label 1 time in 31,
+ * `on arch 9 and arch 14 the device names its own mode` in `inventory.test.ts`, and the reason is below: a title is
+ * drawn on a device mode of one page and on no longer one. Route four, the label on the device's row of the device
+ * list, answers, provided a row is read on arch 8: tested against the Harmony One's row, beep, enter a mode, mark
+ * device mode, an arch 8 row reads as none, having no beep.
  *
  * **What the configuration states.** A's device list, mode 42, the menu titled `Apparaten`, binds the key beside
  * the screen whose scan is 48, the right column's third, to action list 1724, which is `0x7E` operand 148, enter
@@ -27,11 +26,11 @@
  * either. That a device with no state variable is spelled only in glyphs rests on these four devices of the two
  * bench configurations; the six contributed configurations name every device through a state variable.
  *
- * **The fix, as a property of the architecture and in reader tables, plan 007's form for a reader.** Three entries:
+ * **The fix, as a property of the architecture and in reader tables.** Three entries:
  * `DEVICE_LIST_ROW_BEEPS` takes arch 8 as having no beep, as arch 14; `SIDE_KEY_GRIDS` in `cornerlayout.ts` holds
  * the eight keys beside the screen in their cells, so the labels pair by cell as arch 14's corners do; and
  * `DEVICE_MODE_TITLE_ROUTE` keeps route three off arch 8, on check 4. Arch 12 (Harmony One) measured 0 of 7 for
- * titles in the inventory tests and is left as it was, since no device of the corpus reaches route three there.
+ * titles in the inventory tests and has no such entry, since no device of the corpus reaches route three there.
  *
  * **Why believe it.** Four checks below, over every arch 8 configuration the lab holds, six contributed and the
  * two bench units'. **Two of the six carry one remote's device list**, `arch8_config_c` and `arch8_config_d`, the
@@ -44,7 +43,7 @@
  *    `isDeviceListRowShape`, which this check uses rather than restates;
  * 2. the cells are a measurement on a unit, not on these pages: the scans per cell are the reference's,
  *    `reference/remotes/harmony-885/keys.md` "The keys beside the screen", pressed on an 885 and read off one
- *    activity menu, section 128. What the pages add is where their lines sit: 574 lines on every page of every
+ *    activity menu. What the pages add is where their lines sit: 574 lines on every page of every
  *    menu that binds a row, the unread copies included, each a title at y 10 above the first band, a page counter
  *    at y 152 below the last, a left label starting at x 3 or a right one starting at x 66 or beyond. The bands
  *    are contiguous, so no line can fall between two rows; what the check holds is that nothing is drawn where the
@@ -68,8 +67,8 @@
  * hold, and the firmware was not read either, since nothing here depends on how it runs a list.
  *
  * **Width.** Arch 8, the Harmony 880 and 885, which run one application; five configurations are 880s' and three
- * 885s', by the skin byte each states (15 and 17); this said one 880's and seven 885s' until the glyph borrow's
- * check of the same files. The key cells were pressed on an 885 only. Arch 9 and arch 10 are not read by any of it.
+ * 885s', by the skin byte each states (15 and 17). The key cells were pressed on an 885 only. Arch 9 and arch 10 are
+ * not read by any of it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

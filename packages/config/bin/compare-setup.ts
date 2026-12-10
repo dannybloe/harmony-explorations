@@ -10,7 +10,7 @@
  *
  * The activity menu is compared by which activities it holds and not by their order, unless
  * `--menu-order` is given: MyHarmony gives a Harmony 650 owner no control over that order, so ours
- * follows the setup description and Logitech's compiler picks its own, section 351.
+ * follows the setup description and Logitech's compiler picks its own.
  */
 import { existsSync, readFileSync } from 'node:fs';
 

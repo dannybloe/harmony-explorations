@@ -2,15 +2,15 @@
  * Our letters' alphabet as generated data, `src/screens/oxaniumalphabet.ts`, held to the font it was computed from, so
  * that reading a configuration needs no font supplied, `mainentryreads.test.ts`.
  *
- * **Why the copy exists.** 7.3.5 put Oxanium's files behind a resource only the Node entry supplies, and
- * `characterMap` tries our alphabet on every configuration, Logitech's included, so through the main entry
- * `devices`, `activities` and `inventory` refused on every configuration: FreeHarmony's import test failed 9 of 9
- * with `ResourceError: the codec was supplied no oxanium`. The reader now takes the alphabet from the generated
- * module, `oxaniumAlphabet`, which needs nothing supplied; that it does is `mainentryreads.test.ts`.
+ * **Why the copy exists.** Oxanium's files sit behind a resource only the Node entry supplies, and `characterMap`
+ * tries our alphabet on every configuration, Logitech's included, so taking the alphabet from the font would make
+ * `devices`, `activities` and `inventory` refuse on every configuration through the main entry, with `ResourceError:
+ * the codec was supplied no oxanium`. The reader takes the alphabet from the generated module, `oxaniumAlphabet`,
+ * which needs nothing supplied; that it does is `mainentryreads.test.ts`.
  *
  * **Why this test.** A generated copy of a derivation is a second copy, and two copies drift the moment the
  * derivation moves: a face, a weight, a character or the way a form is read. So the alphabet is computed from the
- * font again here, as the reader computed it until the fix, `oxaniumAlphabetFromFont`, and the module has to equal
+ * font again here, `oxaniumAlphabetFromFont`, and the module has to equal
  * it table for table. The comparison is over the decoded tables and not over the base64, because the base64 is
  * zlib's output and another zlib may write the same tables in other bytes.
  *

@@ -1,10 +1,10 @@
 /**
- * Section 325: a whole catalogue device laid out in device mode the way Logitech's compiler lays it out,
+ * A whole catalogue device laid out in device mode the way Logitech's compiler lays it out,
  * on the Harmony 600, 650 and 700, and composed that way.
  *
  * The known answers are twenty devices Logitech compiled from its catalogue: the seventeen test devices of
- * the six power hold compiles, sections 306 to 308, and the three devices of `calibration_h600`, section
- * 121; nineteen catalogue entries, since the TX-P42GT30E is on both the 650's and the 700's records.
+ * the six power hold compiles, and the three devices of `calibration_h600`;
+ * nineteen catalogue entries, since the TX-P42GT30E is on both the 650's and the 700's records.
  * Each device's commands are named from its own codeset in the archive, by building every command's
  * once block and comparing it word for word with the compiled records, so a name is read and not
  * guessed. Where a family's built block differs from the compile's, the Dell 2300MP's, the Panasonic
@@ -92,7 +92,7 @@ const INKS = FOUR_SLOT_CHOICES.letterInks;
 // ---------------------------------------------------------------------------------------------------
 // 0. The rules on their own, with nothing from the lab: the cases each rule was read off
 
-test('section 325: labelBreak, the first place a label can split, is its first space, else its first word boundary, never a slash', () => {
+test('labelBreak, the first place a label can split, is its first space, else its first word boundary, never a slash', () => {
   assert.deepEqual(labelBreak('Pip Channel Up'), ['Pip', 'Channel Up']);
   assert.deepEqual(labelBreak('WakeUp'), ['Wake', 'Up']);
   // A lower case letter before a digit is a boundary too: `Greater100` is drawn `Greater`, `100`.
@@ -103,10 +103,10 @@ test('section 325: labelBreak, the first place a label can split, is its first s
   assert.equal(labelBreak('Teletext'), undefined);
 });
 
-test('section 325: a label goes in the first size it fits, and a split label is held one pixel tighter', () => {
+test('a label goes in the first size it fits, and a split label is held one pixel tighter', () => {
   // 58 pixels in the largest size: one line.
   assert.deepEqual(labelLayout('Teletext'), { size: 0, lines: ['Teletext'] });
-  // 59 and nowhere to split stays whole; 59 with a boundary is split, the tie that section 325 measured.
+  // 59 and nowhere to split stays whole; 59 with a boundary is split, the tie as measured.
   assert.deepEqual(labelLayout('Program'), { size: 0, lines: ['Program'] });
   assert.deepEqual(labelLayout('WakeUp'), { size: 0, lines: ['Wake', 'Up'] });
   // 66 with nowhere to split goes down a size, where it is 59.
@@ -119,19 +119,19 @@ test('section 325: a label goes in the first size it fits, and a split label is 
   assert.deepEqual(labelLayout('#'), { size: 0, lines: ['#'] });
 });
 
-test('section 325: a label with spaces wraps as many words to a line as fit, section 323\'s rule', () => {
-  // The one three word label measured, on an activity's page in section 323: `Rcvr V-` over `Aux`.
+test('a label with spaces wraps as many words to a line as fit', () => {
+  // The one three word label measured, on an activity's page: `Rcvr V-` over `Aux`.
   // The first space would give `Rcvr` over `V- Aux`, which is the control: the wrap is what decides.
   assert.deepEqual(labelLayout('Rcvr V- Aux')?.lines, ['Rcvr V-', 'Aux']);
   assert.deepEqual(labelBreak('Rcvr V- Aux'), ['Rcvr', 'V- Aux']);
-  // Two words is the first space either way, and section 323's band edges hold: 55 whole, 59 broken.
+  // Two words is the first space either way, and the band edges hold: 55 whole, 59 broken.
   assert.deepEqual(labelLayout('TV Vol+'), { size: 0, lines: ['TV Vol+'] });
   assert.deepEqual(labelLayout('Sony TV'), { size: 0, lines: ['Sony', 'TV'] });
   // Three words that wrap to three lines in a size go down until two lines hold them.
   assert.deepEqual(labelLayout('Pip Channel Up'), { size: 4, lines: ['Pip', 'Channel Up'] });
 });
 
-test('section 325: the counter ends at 125 and the title stops 3 short of its widest page number', () => {
+test('the counter ends at 125 and the title stops 3 short of its widest page number', () => {
   assert.deepEqual(pageCounter(1, 7).map((one) => [one.text, one.x]), [['1', 106], ['/', 113], ['7', 118]]);
   assert.deepEqual(pageCounter(1, 24).map((one) => [one.text, one.x]), [['1', 99], ['/', 106], ['24', 111]]);
   assert.deepEqual(pageCounter(17, 23).map((one) => [one.text, one.x]), [['17', 92], ['/', 106], ['23', 111]]);
@@ -142,7 +142,7 @@ test('section 325: the counter ends at 125 and the title stops 3 short of its wi
   assert.equal(deviceModeTitle('Panasonic TX-29AK40F', 6), 'Panasonic TX-29..');
 });
 
-test('section 325: the screen after the leading commands is case folded, hyphens passed over, then by character code', () => {
+test('the screen after the leading commands is case folded, hyphens passed over, then by character code', () => {
   const sorted = ['InputHDMI3', 'InputHdmi4', 'InputVideo1', 'i-Manual', 'InputVideo 1/MD', 'Football',
     'InputHdmi2', 'InputVideo', 'In-Start', 'InputTv'].sort(screenCompare);
   assert.deepEqual(sorted, ['Football', 'i-Manual', 'InputHdmi2', 'InputHDMI3', 'InputHdmi4', 'InputTv',
@@ -156,7 +156,7 @@ test('section 325: the screen after the leading commands is case folded, hyphens
 });
 
 const CALL = 0x7f;
-/** A font select, a text by reference and a text inline, the screen language's opcodes, section 55. */
+/** A font select, a text by reference and a text inline, the screen language's opcodes. */
 const OP_FONT = 0x10;
 const OP_TEXT_AT = 0x04;
 const OP_TEXT_INLINE = 0x05;
@@ -170,7 +170,7 @@ type Cal = { fixture: string; label: string; slug: string; file: string; codeset
 const cal = (fixture: string, label: string, slug: string, file: string, codeset?: string): Cal =>
   ({ fixture, label, slug, file, ...(codeset === undefined ? {} : { codeset }) });
 /**
- * The twenty. `Panasonic_TV` is the TX-P42GT30E, section 306, a label that appears once, in the first
+ * The twenty. `Panasonic_TV` is the TX-P42GT30E, a label that appears once, in the first
  * compile, and the same catalogue entry as `Panasonic_TX-P42GT30E` on the Harmony 700's record;
  * `calibration_h600`'s three are pinned in `inputs.test.ts` and `catalogue.test.ts`, the Blu-ray player
  * by its codeset since its catalogue model is not pinned. The account's own devices on the power hold
@@ -335,7 +335,7 @@ function readMode(c: Container, mode: number, nameOf: (record: number) => Set<st
       labels,
       background: first === undefined ? undefined : bitmapReference(first),
       // The program instruction by instruction, with a text drawn inline and one drawn by reference as
-      // one kind, which is the difference section 294 kept, and a font select as the size it selects.
+      // one kind, a difference a compile does not keep, and a font select as the size it selects.
       shape: program.map((one) => (one.opcode === OP_FONT ? `font${sizeOfSet(c, sets[one.operands[0] as number]!, map) ?? '?'}`
         : one.opcode === OP_TEXT_AT || one.opcode === OP_TEXT_INLINE ? 'text' : one.opcode.toString(16))).join(' '),
     };
@@ -518,11 +518,9 @@ const places = (s: Score): Record<string, string[]> =>
  * * **the archive's name is not the compile's** on the Panasonic TH-42PA30: one command is `Pip` in the
  *   archive and drawn `Multi`, `Window` by the compile, so the compile sorts it as `MultiWindow`, before
  *   `Normalize`, where the rules sort `Pip` after it. Two items;
- * * **a character with no width or no code** is none since the screen reader names the Blu-ray player's
- *   `#`, whose glyph the character map named no code for, so the table held no width for it and the rules
- *   declined to measure it. The table holds its width since, and the Blu-ray player's label and page read
- *   as Logitech's. `J`, in `AspectJust` and in the JVC's title on all three of its pages, was the other
- *   until section 368 named the Harmony 650's `J`;
+ * * **a character with no width or no code** is none: the screen reader names the Blu-ray player's `#`
+ *   and the Harmony 650's `J`, in `AspectJust` and in the JVC's title on all three of its pages, so the table
+ *   holds their widths and those labels and pages read as Logitech's;
  * * **`-/--` is drawn `-/`** on the TH-42PA30, one line, with the rest dropped: one label, unexplained;
  * * **`Pip Channel Down` is drawn `Pip`, `Channel`** in the second size on the Sony KE-50MR1E, its third
  *   word dropped, where the rules, finding no size for `Channel Down`, cut it in the smallest. One label of
@@ -533,7 +531,7 @@ const NAMED = {
   'label differs': ['Panasonic_TH-42PA30 item 6', 'Sony_KE-50MR1E item 66'],
 };
 
-/** The thirteen arch 14 configurations Logitech compiled, section 312, which the width table is the union of. */
+/** The thirteen arch 14 configurations Logitech compiled, which the width table is the union of. */
 test('the six sizes in our letters are Logitech\'s heights with every character our faces draw, 285, and the rules measure in them',
   () => {
     assert.deepEqual(oxaniumLabelSizes().map((one) => [one.name, one.height]), LABEL_SIZES.map((one) => [one.name, one.height]));
@@ -585,7 +583,7 @@ test('re-lettered, every set of each Harmony 650 compile walked is the size it w
 
 const ARCH14 = ARCH14_FAMILY.full;
 
-test('section 325: the size table is every glyph width the thirteen arch 14 configurations draw in those sizes',
+test('the size table is every glyph width the thirteen arch 14 configurations draw in those sizes',
   needing(skipUnless(...ARCH14)), () => {
     // Per size, every character any set of that size draws, and its width: the union must be the table,
     // character for character, and no set may disagree with another of its size.
@@ -618,7 +616,7 @@ test('section 325: the size table is every glyph width the thirteen arch 14 conf
 // ---------------------------------------------------------------------------------------------------
 // 1. The rules
 
-test('section 325: the compiler\'s device mode rules against twenty catalogue devices it compiled',
+test('the compiler\'s device mode rules against twenty catalogue devices it compiled',
   needing(skipWithoutIrArchiveSample(), skipUnless(...FIXTURES)), () => {
     const s = score();
     let lines = 0;
@@ -659,7 +657,7 @@ const HELD_OUT: readonly Cal[] = [
   cal('h650_config_region', 'TV', 'LG', 'OLED65G26LA'),
 ];
 
-test('section 325: the rules against a device they were not fitted to, in two compiles',
+test('the rules against a device they were not fitted to, in two compiles',
   needing(skipWithoutIrArchiveSample(), skipUnless('h650_power_hold_compile', 'h650_config_region')), () => {
     const s = score();
     for (const f of HELD_OUT.map(find)) {
@@ -704,7 +702,7 @@ function composeWhole(f: Found, order: 'compiler' | 'catalogue'):
 /** The devices the control composes in catalogue order: one on each of the Harmony 600, 650 and 700. */
 const CONTROL: readonly string[] = ['Sony_TV', 'Panasonic_TV', 'Sony_KE-50MR1E'];
 
-test('section 325: a catalogue device composed whole reads back as the compiler\'s device mode',
+test('a catalogue device composed whole reads back as the compiler\'s device mode',
   slow(needing(skipWithoutIrArchiveSample(), skipUnless(...FIXTURES))), () => {
     const s = score();
     const control = score();
@@ -733,16 +731,15 @@ test('section 325: a catalogue device composed whole reads back as the compiler\
     }
     // The Panasonic TX-28A1U's codes are a family with no whole block in the rhythm table, and this composes
     // with the table alone, so it has no page to compare. The catalogue composer builds them at the
-    // device's repeat count since section 348, which `composecatalogue.test.ts` compares.
+    // device's repeat count, which `composecatalogue.test.ts` compares.
     assert.deepEqual(notWhole, ['Panasonic_TX-28A1U: every command']);
     // The texts reported as substituted are exactly the ones the rules could not measure: none, since the table
     // holds the width of the Blu-ray player's `#`.
     assert.deepEqual(substituted, []);
     // Page for page, the composed device reads as Logitech's, but for the differences named. The named
     // differences sit on four pages, the three programs that differ and the TH-42PA30's page 2, whose label
-    // differs in text only. The JVC's three titles and the
-    // CS-29FJ20S's `AspectJust` page, which differed until section 368 named the `J`, read as Logitech's
-    // now; three of them had differed in text only, which `shape` does not see: it compares instruction
+    // differs in text only. The JVC's three titles and the CS-29FJ20S's `AspectJust` page read as
+    // Logitech's, the `J` named; a difference in text only `shape` does not see: it compares instruction
     // kinds and font sizes.
     assert.deepEqual(tallies(s), {
       pages: '19/19', keys: '527/527', items: '466/468', labels: '464/466', titles: '126/126',
@@ -806,11 +803,11 @@ test('a label the size table measures that the configuration\'s letters cannot s
   });
 
 // ---------------------------------------------------------------------------------------------------
-// 3. Several devices in one run, section 331
+// 3. Several devices in one run
 
 /**
  * The labels the devices of one compile are composed under. Each is short enough for the device list's
- * one line and spelled only in characters the list's font holds, section 331, and none is a label any of
+ * one line and spelled only in characters the list's font holds, and none is a label any of
  * these compiles already carries, which `composeCatalogueDevices` would refuse.
  */
 const SEVERAL_LABELS = ['Whole', 'Whale', 'While'] as const;
@@ -842,8 +839,8 @@ function byPicture(c: Container, mode: ReadMode): ReadMode {
  * configuration it was compiled from does not, and drawing a glyph a configuration lacks is chapter 8's
  * and not this one's. Each with the devices composed: those whose catalogue entry is pinned by model and
  * whose codes compose by the rhythm table alone, so not the Blu-ray player, which has no model, nor the
- * TX-28A1U, whose family the table holds no block for (the catalogue composer builds it since section
- * 348), and so not the 650's second compile, which keeps one.
+ * TX-28A1U, whose family the table holds no block for (the catalogue composer builds it at the device's
+ * count), and so not the 650's second compile, which keeps one.
  *
  * **Two of them are refused part way**, past the model's device count, which is deliberately not passed
  * here since each compile already holds eight, and that is the control on the state variable ceiling: a write
@@ -862,7 +859,7 @@ const SEVERAL: readonly { compile: string; refused?: { message: string; keep: nu
   { compile: 'calibration_h600' },
 ];
 
-test('section 331: several catalogue devices composed in one run each read back as the same device composed alone, and Logitech\'s differ only where named',
+test('several catalogue devices composed in one run each read back as the same device composed alone, and Logitech\'s differ only where named',
   slow(needing(skipWithoutIrArchiveSample(), skipUnless(...SEVERAL.map((one) => one.compile)))), () => {
     // Against the same device composed alone into the same compile, against Logitech's, and the control.
     const alike = score();

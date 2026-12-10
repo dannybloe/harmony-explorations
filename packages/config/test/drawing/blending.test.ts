@@ -130,7 +130,7 @@ test('our alphabet names a blended letter by its structure, which tells every ch
   const one = ownOf(HARMONY_ONE_FACES);
   assert.equal(one.size, 933);
   assert.deepEqual(sharedOf(one), ['!I', '!Il', '09', ']}']);
-  // Every weight, 10.8.5: more shared across the lightest and heaviest cuts, all of them pairs a larger face
+  // Every weight: more shared across the lightest and heaviest cuts, all of them pairs a larger face
   // of the same configuration tells apart. The Harmony One's faces brought 5458 structures and two new pairs,
   // `-` with `~` and `8` with `B`, both in cuts no family draws by default.
   const structures = Object.values(oxaniumAlphabet().structures ?? {});
@@ -217,7 +217,7 @@ test('the check refuses Logitech\'s letters, a text in a copy for another colour
   assert.throws(() => checkBlendedLetters(parse(layOutContainer(made.layout).bytes), faces, made.blended), /is not .* blended for/);
 });
 
-test('a Harmony 700 compile of Logitech\'s is refused, since it is not in our letters and the font table that would letter it is the Harmony 650\'s alone, section 382', skipUnless('h700_28_config_region'), () => {
+test('a Harmony 700 compile of Logitech\'s is refused, since it is not in our letters and the font table that would letter it is the Harmony 650\'s alone', skipUnless('h700_28_config_region'), () => {
   const layout = takeApart(containerOf('h700_28_config_region'));
   assert.throws(() => withBlendedLetters(layout, []), /not lettered in our letters/);
   assert.throws(() => withOxaniumFonts(layout, FOUR_SLOT_CHOICES.letterInks), /faces were measured on the Harmony 650's compiles alone/);

@@ -1,11 +1,11 @@
 /**
- * Which screen bytes of a Harmony One configuration are fixed, dynamic or the setup's. Section 405, as
- * section 317 did for the Harmony 650.
+ * Which screen bytes of a Harmony One configuration are fixed, dynamic or the setup's, as
+ * `screencategories.test.ts` does for the Harmony 650.
  *
- * The population is the sixteen English Harmony One compiles of skin 54, the skin the spare reports and the one
- * decision 23 builds for. Two more English compiles carry skin 59, the European Harmony One, and differ in ten
- * and four of the fixed screens, and one is Dutch; both are measured below rather than mixed in, because each is a reason a screen can
- * differ that is neither the setup nor the run time.
+ * The population is the sixteen English Harmony One compiles of skin 54, the skin the spare reports and the one a configuration of
+ * ours states, since it states the model the remote reports. Two more English compiles carry skin 59, the European Harmony One, and
+ * differ in ten and four of the fixed screens, and one is Dutch; both are measured below rather than mixed in, because each is a
+ * reason a screen can differ that is neither the setup nor the run time.
  *
  * **Unlike the Harmony 650's four, no device or activity name is in all of these**, which is what lets the census
  * decide the screens structure cannot name, `sharesNoHousehold`. That rules out a screen naming a device, not one
@@ -56,7 +56,7 @@ function loaded(name: string): Loaded {
 }
 const population = (names: readonly string[]): Loaded[] => names.map(loaded);
 
-test('section 405: every screen byte of a Harmony One configuration is in exactly one unit, and fixed is 795792 to 795925 bytes on each of the sixteen of skin 54',
+test('every screen byte of a Harmony One configuration is in exactly one unit, and fixed is 795792 to 795925 bytes on each of the sixteen of skin 54',
      slow(skipUnless(...SKIN_54, ...SKIN_59, DUTCH)), () => {
   const sixteen = population(SKIN_54);
   // screen bytes, fixed, dynamic, setup
@@ -102,7 +102,7 @@ test('section 405: every screen byte of a Harmony One configuration is in exactl
   }
 });
 
-test('section 405: no device name and no activity name is in all sixteen, nor in all eighteen English compiles, and the European pair shares one',
+test('no device name and no activity name is in all sixteen, nor in all eighteen English compiles, and the European pair shares one',
      skipUnless(...SKIN_54, ...SKIN_59), () => {
   assert.equal(sharesNoHousehold(population(SKIN_54)), true);
   assert.equal(sharesNoHousehold(population([...SKIN_54, ...SKIN_59])), true);
@@ -113,7 +113,7 @@ test('section 405: no device name and no activity name is in all sixteen, nor in
     everyday!.household!.activities.filter((n) => factory!.household!.activities.includes(n))], [['TV'], []]);
 });
 
-test('section 405: the head of a Harmony One mode table is the event map\'s 10 firmware screens and 30 status screens, 3 binding a keypad and 37 not, on all nineteen',
+test('the head of a Harmony One mode table is the event map\'s 10 firmware screens and 30 status screens, 3 binding a keypad and 37 not, on all nineteen',
      skipUnless(...SKIN_54, ...SKIN_59, DUTCH), () => {
   for (const name of [...SKIN_54, ...SKIN_59, DUTCH]) {
     assert.equal(eventMap(loaded(name).c)?.fallback, 10, name);
@@ -124,7 +124,7 @@ test('section 405: the head of a Harmony One mode table is the event map\'s 10 f
   }
 });
 
-test('section 405: the 78 fixed modes of skin 54 are the 40 of the head and 38 others, every one re-encoded per compile, and each renders to its twin\'s pixels, 1170 pairs',
+test('the 78 fixed modes of skin 54 are the 40 of the head and 38 others, every one re-encoded per compile, and each renders to its twin\'s pixels, 1170 pairs',
      slow(skipUnless(...SKIN_54)), () => {
   const sixteen = population(SKIN_54);
   for (const one of sixteen) {
@@ -154,7 +154,7 @@ test('section 405: the 78 fixed modes of skin 54 are the 40 of the head and 38 o
   assert.equal(pairs, 1170);
 });
 
-test('section 405: what each category holds on Logitech\'s compile of two devices',
+test('what each category holds on Logitech\'s compile of two devices',
      skipUnless(...SKIN_54), () => {
   const sixteen = population(SKIN_54);
   const tab: Record<string, [number, number]> = {};
@@ -173,7 +173,7 @@ test('section 405: what each category holds on Logitech\'s compile of two device
   });
 });
 
-test('section 405: the two European compiles differ from skin 54 in 10 and 4 of the 78 fixed modes, and the Dutch compile in 69, every one that draws text',
+test('the two European compiles differ from skin 54 in 10 and 4 of the 78 fixed modes, and the Dutch compile in 69, every one that draws text',
      skipUnless(...SKIN_54, ...SKIN_59, DUTCH), () => {
   const sixteen = population(SKIN_54);
   const first = loaded('harvest_one_two_devices');
@@ -184,7 +184,7 @@ test('section 405: the two European compiles differ from skin 54 in 10 and 4 of 
     return fixed.filter((a) => (there.get(a.unit.look) ?? 0) !== own.get(a.unit.look)).length;
   };
   // The clock's pickers, the Options menu and the Remote Assistant's screens: the everyday One's compile holds no
-  // assistant, section 403, and its factory file does.
+  // assistant, and its factory file does.
   assert.deepEqual(SKIN_59.map(differing), [10, 4]);
   // Every fixed screen that draws text, in Dutch; the two head screens and seven blank ones that draw none are the same.
   const dutch = screenCensus(loaded(DUTCH).units);

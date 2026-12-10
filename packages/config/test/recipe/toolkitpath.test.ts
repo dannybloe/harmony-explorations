@@ -1,13 +1,13 @@
 /**
  * **The whole path through the contracts, on the Harmony One**: a device found and fetched, put in a document with
  * a second one, an activity made of both, a key chosen otherwise in the activity and one in a device's own map,
- * the document checked and built, and the built configuration read back, requirements R9, R10, R31, R32 and R78.
+ * the document checked and built, and the built configuration read back.
  *
  * **What is claimed.** That the functions an application is given fit each other with nothing in between: what a
  * search fetches is what `addDevice` takes, what the toolkit writes is what the build reads, and a document the
  * check lists no error for builds with no catalogue given, since it carries its devices' definitions. And that the
  * two key choices arrive: the television's volume up key in the television's own map sends the receiver's volume
- * up, R32's example, and the activity's Info key sends the receiver's mute.
+ * up, the classic device mode case, and the activity's Info key sends the receiver's mute.
  *
  * **Why the read back is believed.** What a chosen key sends is compared with a key nobody chose, read off the same
  * configuration: the receiver's own map binds its VolumeUp to its volume up key and its Mute to its mute key by the
@@ -15,7 +15,7 @@
  * through the builder meet on one code. **The control**: the television's volume down key, which nobody chose,
  * still sends the television's own code, so the choice moved one key and not the map.
  *
- * **Over what.** The lab's sample of the infrared archive, decision 42, for the two devices; one build, which is why
+ * **Over what.** The lab's sample of the infrared archive, for the two devices; one build, which is why
  * this is in the slow tier. **Scope**: the Harmony One, the one family that builds a key's choice. Read in the
  * built configuration; no remote has been given it.
  */
@@ -88,14 +88,14 @@ test('a device found, fetched and added, an activity made, two keys chosen, the 
     assert.equal(mute.length, 1);
     assert.ok(volumeUp[0]!.startsWith(`${receiver}.`) && mute[0]!.startsWith(`${receiver}.`) && volumeUp[0] !== mute[0]);
 
-    // R32: the television's volume up key, in the television's own map, sends the receiver's volume up.
+    // The television's volume up key, in the television's own map, sends the receiver's volume up.
     assert.deepEqual(inMode(television, VOLUME_UP), volumeUp);
     // The control: the key beside it, which nobody chose, still sends a code of the television's own.
     const volumeDown = inMode(television, VOLUME_DOWN);
     assert.equal(volumeDown.length, 1);
     assert.ok(volumeDown[0]!.startsWith(`${television}.`));
 
-    // R31: the activity's Info key sends the receiver's mute.
+    // The activity's Info key sends the receiver's mute.
     const activity = activities(c).find((one) => one.name === 'Watch TV');
     assert.ok(activity !== undefined);
     const inActivity = (scan: number): string[] => keyCodes(c)

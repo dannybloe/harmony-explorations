@@ -278,8 +278,8 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
       'reference/architectures/harmony-touch/firmware.md#recovery',
     ],
   },
-  // The set of decision 40: no model record and no family for either, so only what Logitech's product records say of
-  // a long press is answered, yes for the Elite's skin and no for the hub's.
+  // The Harmony Hub and the Harmony Elite: no model record and no family for either, so only what Logitech's product
+  // records say of a long press is answered, yes for the Elite's skin and no for the hub's.
   'harmony-elite': { longPress: true, references: [] },
   'harmony-hub': { longPress: false, references: [] },
 };
@@ -390,7 +390,7 @@ function freshDocumentBuilds(model: BenchModel): boolean {
     throw error;
   }
 
-  // Our record left out: whether a build carries one is a question of its own, R3, refused as not built on a model none
+  // Our record left out: whether a build carries one is a question of its own, refused as not built on a model none
   // of whose firmware builds is read for one, and the gate asked here is the family's build.
   return getsPastTheGate(document, { ...EMPTY_SOURCES, record: false });
 
@@ -433,7 +433,7 @@ test('the control: the answer follows what a family states, and the gate is told
   // A document of a model that builds, asking for a held press, which the build does not choose yet, is refused as not
   // built for the press after the gate; the classifier throws it on rather than reading it as "does not build".
   // The build judges every name it draws before it reaches the press, for a letter our faces lack; a name too wide for
-  // a corner, `Television` at 71 pixels in the label font against a corner's 59, would be cut short, decision 54.
+  // a corner, `Television` at 71 pixels in the label font against a corner's 59, would be cut short.
   const keyed = recipe.open({
     model: { name: 'Harmony 650', skin: 72 },
     devices: [{

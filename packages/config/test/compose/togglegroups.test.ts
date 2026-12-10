@@ -1,6 +1,6 @@
 /**
  * A toggling code's record carries two pointer groups, and a code naming a release group carries the
- * release behind the record's third pointer: findings section 365.
+ * release behind the record's third pointer:
  *
  * **What is claimed, and over what.** Eighteen catalogue devices are composed whole onto the Harmony 650's
  * configuration and compared record for record with the seventeen device groups Logitech compiled for them,
@@ -18,7 +18,7 @@
  * block of a configuration ends.
  *
  * **What is not claimed.** Nothing was sent to a remote. The Harmony 525 (arch 9) holds 168 two group
- * records of another class, which section 134 reads as RC6 and which are not matched here, and the arch 8
+ * records of another class, read as RC6 and not matched here, and the arch 8
  * configurations (Harmony 880 or 885) are other people's, read but not composed against.
  */
 import test from 'node:test';
@@ -130,7 +130,7 @@ test('a toggling code\'s record is two groups, the code as stated and then flipp
       firstOnly += matched(mine.map((blocks) => join3(blocks.slice(0, 3))), theirs);
       swap += matched(mine.map((blocks) => join3(swapped(blocks))), theirs);
       // Where the misses come from: a record theirs holds fewer times than ours, and one that is theirs but
-      // for the silence Logitech opens it with, a Harmony One power step's device delay, section 337.
+      // for the silence Logitech opens it with, a Harmony One power step's device delay.
       const theirsUnled = new Set(theirs.map((one) => one.split('|').map((block, k) => {
         if (k % 3 !== 0 || block === '-') return block;
         const words = block.split(',').map(Number);
@@ -171,7 +171,7 @@ test('a toggling code\'s record is two groups, the code as stated and then flipp
     ]);
     assert.deepEqual([whole, all, two], [774, 797, 639]);
     // The 23 left: on the Harmony One's devices 16 power step records that are theirs but for the delay
-    // Logitech opens them with, section 337; three on each PlayStation 3, records ours holds more times
+    // Logitech opens them with; three on each PlayStation 3, records ours holds more times
     // than the compile does, where the codeset states four codes under five more names each written as a record of its own, not asserted here; and the Philips
     // 70FA930's held power step, which did not match before this either. None is a toggling record's second group
     // or a release.

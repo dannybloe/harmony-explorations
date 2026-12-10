@@ -1,6 +1,6 @@
 /**
- * Our inflate, `inflateRaw` and `inflateZlib` in `deflate.ts`, gives `node:zlib`'s answer, plan 013 decision 5. It replaced
- * Node's in the two readers that inflated, a PNG's image data, `readPng`, and the metadata archive a Harmony 300, 350,
+ * Our inflate, `inflateRaw` and `inflateZlib` in `deflate.ts`, gives `node:zlib`'s answer. It stands in for Node's in
+ * the two readers that inflate, a PNG's image data, `readPng`, and the metadata archive a Harmony 300, 350,
  * 890 or 895 configuration carries, `metadata.ts`, so that the codec's main entry loads where there is no Node.
  *
  * **Why an inflater can be held to Node's exactly, where `deflate.ts` could not be held to Node's deflate.** A stream
@@ -15,9 +15,9 @@
  *   damaged at random: a bit flipped, cut short, bytes appended, bytes overwritten; and random bytes as streams;
  * * every PNG file in the lab, its `IDAT` chunks joined as `readPng` joins them;
  * * every ZIP entry named `MetaData.xml` in every file the lab's table names, found the way `metadata.ts` finds one,
- *   and its text decoded as the reader decodes it, with `Buffer` before and with `TextDecoder` now.
+ *   and its text decoded as the reader decodes it, with `TextDecoder`, and with `Buffer` beside it.
  *
- * Measured once beyond these, on 8 November 2026, by a script that is not kept: every regular file in the lab under
+ * Measured once beyond these, by a script that is not kept: every regular file in the lab under
  * 64 MiB outside git's own, 30177 files, the EzHex ones decoded as well, scanned for every PNG signature and every ZIP
  * local header. 9276 PNGs, inside other files as well as on their own, every one inflated to the same bytes; 185176
  * ZIP entries found the way `metadata.ts` finds one, 61612 inflated to the same bytes by both and 123564 refused by
@@ -160,7 +160,7 @@ test('every PNG file in the lab inflates to node:zlib\'s bytes', slow(skipWithou
     assert.ok(sameOutcome(outcome(() => new Uint8Array(inflateSync(data))), outcome(() => inflateZlib(data))), path);
   }
   // Two of the files are not one whole PNG, so there is no image data to compare.
-  // Two more on 9 November 2026: the Harmony Touch's background and its twin, rebuilt into `work/recipe-references/`.
+  // Two more: the Harmony Touch's background and its twin, rebuilt into `work/recipe-references/`.
   // 21 more with the Harmony 785's drawing checks in `work/silhouettes/h785/`, each a whole PNG.
   // One more with the Harmony 555's drawing check in `work/silhouettes/h555/`, a whole PNG.
   // Seven more with the Harmony 650's Remote Assistant pages drawn in `work/remote-assistant/render/`, each a whole PNG.

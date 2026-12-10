@@ -80,7 +80,7 @@ interface Seen {
 
 /**
  * Read one activity. The start's own instructions and the lists it calls, one level, which is where
- * every power and input write of an arch 14 start sits, inline or grouped, section 294; tag 5 the same.
+ * every power and input write of an arch 14 start sits, inline or grouped; tag 5 the same.
  */
 function seen(c: Container, activity: number): Seen {
   const lists = c.actionLists()!;
@@ -109,7 +109,7 @@ function seen(c: Container, activity: number): Seen {
   const sentTo = (list: number) => (codes.get(list) ?? []).map((one) => named.get(one.group)!);
   const keyed = new Set(entries.filter((one) => one.tag >= 0x10 && one.opcode === ACTION_LIST_INDEX_OPCODE)
     .flatMap((one) => sentTo(one.operand)));
-  // The working screen and the device list, through the records keyed by the activity, section 336.
+  // The working screen and the device list, through the records keyed by the activity.
   const keyedRecords = activityKeyedRecords(c);
   const maps = valueMaps(c)!;
   const entered = (map: number) => caseQueued(c, maps[map]!.entries.find(([key]) => key === activity)![1])!.operand;
@@ -131,9 +131,9 @@ function inputOf(c: Container, device: string): number {
 /**
  * The codes the transitions into `value` of `device`'s `variable` send, each as the once block's raw
  * words without the silence a composed record opens with: Logitech's input transitions send a one
- * block copy of the command without it, section 337's copies, where ours send the command's own record,
+ * block copy of the command without it, the copies, where ours send the command's own record,
  * so the code is compared and the record is not. Read through `deviceStateMachines`, the reader the
- * input calibration of section 321 compares the two with.
+ * input calibration in `inputs.test.ts` compares the two with.
  */
 function codeFor(c: Container, device: string, variable: number, value: number): string[] {
   const held = deviceStateMachines(c, device).find((one) => one.variable === variable)!;
@@ -199,7 +199,7 @@ test('a pass through device composed from its roles and its input\'s name is sta
   const passThrough: ActivityDevice = { group: group.get('Switch')!, roles: [], input: input2 };
 
   // The working screen's commands are the ones Logitech drew, by their labels, from the player's own
-  // screen, section 323: the selection is an input and not what is compared here.
+  // screen: the selection is an input and not what is compared here.
   const kodiWorking = caseQueued(theirs, valueMaps(theirs)![activityKeyedRecords(theirs).working]!.entries
     .find(([key]) => key === activities(theirs).find((one) => one.name === 'Kodi kijken')!.activity)![1])!.operand;
   const rows = activityScreenRows(c, modeScreenItems(theirs, kodiWorking)

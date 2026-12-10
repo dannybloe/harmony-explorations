@@ -1,7 +1,7 @@
 /**
- * The emitter, milestone M2's third part.
+ * The emitter.
  *
- * These tests are the milestone's measure as much as its check. `roundTrip` must stay true for
+ * These tests are a measure as much as a check. `roundTrip` must stay true for
  * every container while `framed` climbs, so a reader that lands and a structure that moves from
  * copied to rebuilt are the same event seen from two sides.
  *
@@ -35,7 +35,7 @@ import {
  * `[sample, framed, carried]` for every container in the corpus.
  *
  * Pinned as exact values for the reason `coverage.test.ts` pins its own: a reader that lands
- * should show up as a diff somebody reads, and one that quietly rebuilds less than it used to
+ * should show up as a diff somebody reads, and one that quietly rebuilds less than before
  * should be a failure rather than a silent regression. `framed` rising and `carried` falling by
  * the same amount is a reader getting deeper; both rising is a new structure.
  */
@@ -84,9 +84,9 @@ for (const [name, framed, carried] of REBUILT) {
   });
 
   test(`${name} rebuilds every byte the accounting claims`, skipUnless(name), () => {
-    // The difference between what `coverage` claims and what `emit` can put back, which used to be
-    // base slot 0 and is now nothing. Section 77 read that frame, so what is left copied is only
-    // what no reader claims at all, and this test is what stops that gap reopening quietly.
+    // The difference between what `coverage` claims and what `emit` can put back, which is nothing:
+    // base slot 0's frame is read too, so what is left copied is only what no reader claims at all,
+    // and this test is what stops that gap reopening quietly.
     const c = parse(load(name) as Uint8Array);
     const done = new Uint8Array(c.blob.length);
     for (const rebuild of rebuilds(c)) {
@@ -115,9 +115,8 @@ test('a Writer reports a short write and an overrun, and the rebuild guard refus
   const over = new Writer(2).u8(1).u8(2).u8(3);
   assert.equal(over.remaining, -1, 'writing past the end has to be visible, not silently dropped');
 
-  // **The second half, which the title used to claim and the body did not carry.** It was called
-  // `a rebuilder that writes half its structure is an error` and asserted only what `remaining`
-  // returns, so deleting `rebuilds`'s throw would have left it green.
+  // **The second half, which the title claims.** Asserting only what `remaining` returns would leave
+  // the test green with `rebuilds`'s throw deleted.
   //
   // Read out of the source, and that is a deliberate second best: every writer in `rebuilds` is
   // sized from the same value it then fills, so a short write cannot be provoked through the public
@@ -167,10 +166,10 @@ test('a key record changed in the parse reaches the output', skipUnless('h600_co
 test('a flipped payload byte breaks the trailer checksum', skipUnless('h600_config'), () => {
   // The house habit: a checksum that cannot fail is not a check. The flipped byte is a base slot 0
   // node's level field, which the rebuilder reads and writes back faithfully, so the payload comes
-  // out matching its input and the only thing that can catch the flip is the emitter recomputing
-  // the trailer word rather than copying it. That held when slot 0 was copied through unread and it
-  // still holds now that section 77 rebuilds it, for the same reason: the emitter reproduces what
-  // it was given, so the checksum is the only place a changed payload can show up.
+  // out matching its input and the only thing that can catch the flip is the emitter recomputing the
+  // trailer word rather than copying it. That holds whether slot 0 is copied through unread or
+  // rebuilt, for the same reason: the emitter reproduces what it was given, so the checksum is the
+  // only place a changed payload can show up.
   const original = parse(load('h600_config') as Uint8Array);
   const blob = Uint8Array.from(original.blob);
   const tree = original.sections[0];
@@ -194,7 +193,7 @@ test('a flipped payload byte breaks the trailer checksum', skipUnless('h600_conf
 
 test('the emitter reproduces the timestamp, which is why it is not a save path',
   skipUnless('h600_config'), () => {
-    // Section 111 gave base slot 3's timestamp a second meaning: an arch 12 remote sets its clock
+    // Base slot 3's timestamp has a second meaning: an arch 12 remote sets its clock
     // from it. So reproducing it faithfully, which is what this emitter does and must do, is
     // reproducing a stale clock. That is correct for a round trip and wrong for a save, and the two
     // operations live in different files on purpose. Asserted from this side as well as from
@@ -209,11 +208,10 @@ test('the emitter reproduces the timestamp, which is why it is not a save path',
 
 test('two rebuilders at one offset must agree, and the shared tail arm has never fired',
   skipUnless('one_config', 'h600_config', 'h525_config', 'arch8_config_a', 'h525_safemode_ahcm'), () => {
-  // The dedup used to be a set of offsets, so a second rebuilder reaching one structure was dropped
-  // without its bytes being looked at. Two rebuilders writing **different** bytes at one offset would
-  // have had the first silently win and the round trip would fail somewhere else entirely, with
-  // nothing to say which of the two was wrong. It compares now, which is the same correction the byte
-  // accounting's overlap detector needed in the mirror of this file.
+  // The dedup compares bytes, not only offsets: with a set of offsets, two rebuilders writing
+  // **different** bytes at one offset would have the first silently win and the round trip fail
+  // somewhere else entirely, with nothing to say which of the two was wrong. The byte accounting's
+  // overlap detector does the same in the mirror of this file.
   //
   // The corpus does exercise the agreeing case: on the safe mode containers base slots 9 and 12 have
   // no records after their pointer arrays, so the general loop and the section's own reader both

@@ -11,10 +11,10 @@
  * **What it is for is the screen light.** MyHarmony offers a Harmony 600 a setting called
  * `GlowTime`, and a timer's duration is where that setting lands: `calibration_h600`, compiled in the
  * session that saved a `GlowTime` of 20, which is also its default, carries that timer at 20 seconds.
- * Writing 20 and then 10 to the Harmony 650 and timing its screen is what showed it, section 292, and
+ * Writing 20 and then 10 to the Harmony 650 and timing its screen is what showed it, and
  * running this again with a timed screen is the check that can fail.
  *
- * The rail lives in `setTimerDuration` and not here: section 43 found the firmware clamps a
+ * The rail lives in `setTimerDuration` and not here: the firmware clamps a
  * scheduled duration to sixteen bits with no error, so a longer one is refused rather than written.
  * Like `set-delay.ts` it does not stamp the build timestamp, because the point of an exercise is that
  * the output differs from the input in the places this prints and nowhere else.

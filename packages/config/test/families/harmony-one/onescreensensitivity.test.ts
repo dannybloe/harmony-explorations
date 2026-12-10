@@ -1,5 +1,5 @@
 /**
- * **A Harmony One that starts with its touch panel at a sensitivity the document states**, R47: the setting
+ * **A Harmony One that starts with its touch panel at a sensitivity the document states**: the setting
  * `screenSensitivity`, 0 for none sent, the default, and 1 to 5 for Options' Very Low to Very High.
  *
  * **What the remote does.** Options' picker sends the panel's device a level with one instruction, `3F F5vv`, five

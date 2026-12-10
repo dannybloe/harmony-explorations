@@ -4,16 +4,14 @@
  *   node packages/config/bin/reading.ts                  every sample in the lab
  *   node packages/config/bin/reading.ts --detail         plus a line per sample
  *
- * The step 6 progress number, with its depth. `meaning` is an instruction whose effect is tied to
+ * The share of instructions with a reading, with its depth. `meaning` is an instruction whose effect is tied to
  * something a config describes; `placement` is one whose handler is found and whose effect is not.
  * See `packages/config/src/container/actions.ts` for why the distinction exists.
  *
- * **This exists because the number it prints was quoted in prose with nothing recomputing it.**
- * `CLAUDE.md`, `docs/plans/002-the-roadmap.md` and `docs/findings.md` all said "97537 instructions" and "97.9%",
- * and on 10 August 2026, changing the figure for the first time since, none of it reproduced: the
- * population was never written down and no sample list gives 97537. That is precisely the failure
- * `tools/facts.py` was built to stop, in the one number the project quotes most often. So the
- * population is defined here, once, and every copy in a document carries a `fact:` marker.
+ * **This exists because a number quoted in prose with nothing recomputing it does not reproduce** when its
+ * population is never written down. That is precisely the failure `tools/facts.py` is built to stop, in the one
+ * number the project quotes most often. So the population is defined here, once, and every copy in a document
+ * carries a `fact:` marker.
  *
  * The population is every action list base slot 10 addresses, over the fifteen corpus containers.
  * That is a choice and not the only one: mode page lists, base slot 9 sets and base slot 13
@@ -116,7 +114,7 @@ process.stdout.write(`reading_meaning ${share(corpus.meaning, corpus.total)}\n`)
 process.stdout.write(`reading_placement ${share(corpus.placement, corpus.total)}\n`);
 process.stdout.write(`reading_unread ${unread}\n`);
 // The argument slots of the six byte instruction, printed so the drop in `action_instructions` has a
-// number beside it rather than looking like a lost sample. Section 139.
+// number beside it rather than looking like a lost sample.
 process.stdout.write(`reading_arguments ${corpus.arguments}\n`);
 for (const [architecture, a] of [...perArchitecture].sort((x, y) => x[0] - y[0])) {
   process.stdout.write(`reading_arch${architecture} ${share(a.meaning, a.total)}\n`);

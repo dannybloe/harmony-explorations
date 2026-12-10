@@ -5,7 +5,7 @@
  *       --targets 51=1 --keys 3:4809,4:4810,9:4813,19:4811,20:4812 --icon-like 'LG WebOS' \
  *       --pads Power:4808,Mute:4813 --startup-like 'LG WebOS'
  *
- * Or from roles, section 323, the way Logitech's compiler builds one: `--roles volume=3,control=1`
+ * Or from roles, the way Logitech's compiler builds one: `--roles volume=3,control=1`
  * names the devices by group, and the keypad is the volume device's three volume keys and the
  * control device's own map for the rest; `--commands 1:Teletext,0:Netflix` names the screen's
  * commands by device group and the label the device's own screen draws them under. Either replaces
@@ -24,7 +24,7 @@
  *
  * **It reuses what the configuration already has rather than composing anything new to send.** An
  * activity's job is to set devices' state variables and point the keypad at existing action lists,
- * section 273: 424 sends in the corpus are reached through a state transition against 12 written
+ * 424 sends in the corpus are reached through a state transition against 12 written
  * inline. So `--targets` names a device's own power variable and the value to drive it to, and
  * `--keys` names lists the configuration already carries. Nothing here invents an infrared code, and
  * a configuration with no record of a device cannot be given an activity that drives it.
@@ -32,25 +32,25 @@
  * **A length change, like `compose-device.ts` and unlike `set-delay.ts`**, so the block count is
  * printed: everything after the first insertion moves and the trailer checksum moves with it.
  *
- * **The activity gets its own two screens**, section 279: the start up screen of `--startup-like`,
+ * **The activity gets its own two screens**: the start up screen of `--startup-like`,
  * an existing activity's, and a working screen of its own with `--pads` on it, `label:list` pairs,
  * which may be none. `--no-screen` leaves both out, which is what this produced before and what left
  * the remote on the page that started the activity. **On a Harmony 600, 650 or 700 the start up
- * screen is the activity's own**, section 290, "Starting" and its label, with `--startup-like`
+ * screen is the activity's own**, "Starting" and its label, with `--startup-like`
  * choosing whose picture it copies, and the working screen is a device page with "Devices" at the
  * bottom and `--pads` in its corners, four to a page.
  *
- * **Every other device is switched off**, section 280: a real enter list writes every device's
+ * **Every other device is switched off**: a real enter list writes every device's
  * power variable, 1 for the devices it uses and 0 for the rest, so the targets are completed with a 0
  * for each device the configuration's all off list names and `--targets` does not.
  * `--leave-others-on` leaves them out, which is what this produced before. `--keep-on 63,57` names the
  * power variables of devices MyHarmony's "keep this device on when switching Activities" is set on,
- * which get no write of 0, section 340; `keepDeviceOn` applies the same to the activities already there.
+ * which get no write of 0; `keepDeviceOn` applies the same to the activities already there.
  *
  * **The build timestamp is stamped**, unlike `compose-device.ts`, which deliberately does not. That
  * script's reason was that an exercise should differ from its input only where it says; this one is
  * meant to be written, and an arch 12 (Harmony One) remote reseeds its clock from that stamp at
- * every boot, section 111, so an unstamped save is a wrong clock by exactly its staleness. The rail
+ * every boot, so an unstamped save is a wrong clock by exactly its staleness. The rail
  * is in the `writing-a-config` skill.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -137,7 +137,7 @@ const pads = padsArg === '' ? [] : padsArg.split(',').map((one) => {
 
 const before = parse(new Uint8Array(readFileSync(input)));
 
-// Section 323: the keypad from roles and the screen from commands, in place of the two lists above.
+// The keypad from roles and the screen from commands, in place of the two lists above.
 const rolesArg = cli.value('roles');
 const commandsArg = cli.value('commands');
 if (rolesArg !== undefined && keys.length > 0) fail('--roles builds the keypad, so --keys is not also taken');
@@ -208,7 +208,7 @@ const shown = composeActivityMenuRow(parse(built.bytes), built.label, built.set,
 // A save is stamped with the moment of saving, base slot 3 and the clock's own state values.
 const builtAt = localTimestamp(new Date());
 // On a Harmony 600, 650 or 700 the key under Devices gets the activity's own device list, its devices
-// first, section 294; composeActivityScreen pointed it at the idle one, which says "Activities". After
+// first; composeActivityScreen pointed it at the idle one, which says "Activities". After
 // the menu row, since an activity is found through the row that starts it.
 const listed = screen !== undefined && before.architecture === 14
   ? composeActivityDeviceList(parse(shown.bytes), built.activity)
@@ -218,7 +218,7 @@ const after = parse(saveEdits(parse(listed?.bytes ?? shown.bytes), [], builtAt).
 // Read the result back with the same readers rather than trusting the composition.
 const nowBindings = activityBindings(after);
 // One binding per scan the row answers to: one on a Harmony One, both buttons of a row on a Harmony
-// 600, 650 or 700, section 273, each running one of the row lists that were written.
+// 600, 650 or 700, each running one of the row lists that were written.
 const added = nowBindings.filter((one) => one.set === built.set);
 if (added.length === 0) fail('the new keypad map is bound to nothing');
 if (nowBindings.length !== wasBindings.length + shown.scans.length) {

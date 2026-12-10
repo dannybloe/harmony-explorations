@@ -100,8 +100,8 @@ export function spelledMap(c: Container, entry: number, width = 40): Map<number,
 }
 
 // What follows reads a whole configuration part by part with every number that follows placement named, for the
-// tests that hold a file composed here against Logitech's whole compile: `noscreenremove.test.ts`, 4.1.3,
-// `noscreensetup.test.ts`, 4.5, and `noscreenfromnothing.test.ts`, 5.1.6.
+// tests that hold a file composed here against Logitech's whole compile: `noscreenremove.test.ts`,
+// `noscreensetup.test.ts`, and `noscreenfromnothing.test.ts`.
 
 /**
  * A spelling with every number that follows placement named instead: a select by the device whose map it is, a

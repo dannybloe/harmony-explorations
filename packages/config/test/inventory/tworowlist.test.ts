@@ -1,8 +1,8 @@
 /**
- * The two row device list on a Harmony 600, 650 or 700 is compiled and never entered. Section 326.
+ * The two row device list on a Harmony 600, 650 or 700 is compiled and never entered.
  *
  * Logitech's compiler writes one device list per configuration in two rows instead of four corners,
- * section 285, and section 312 grew it like the corner lists. The question here is whether anything
+ * and the composer grows it like the corner lists. The question here is whether anything
  * on the remote ever shows it, and the configuration half of the answer is these tests: the only way
  * into a mode is the firmware's mode switch, which takes its number from an `0x7E` instruction, from
  * the event map or from the mode stack (the firmware half, `tests/config_format/test_gspm.py`), and no `0x7E` in any
@@ -44,9 +44,9 @@ import '../../src/support/resources.node.ts';
 
 /**
  * Every Harmony 600, 650 and 700 configuration Logitech compiled that the lab holds once each, the
- * thirteen of section 312, with the mode number of each one's two row device list. Plus
- * `h650_seventh_base`, which is `h650_panasonic_config` with section 309's one byte edit and so not an
- * independent sample: it is what the bench Harmony 650 held when section 312's seventh device was
+ * thirteen, with the mode number of each one's two row device list. Plus
+ * `h650_seventh_base`, which is `h650_panasonic_config` with the one byte edit and so not an
+ * independent sample: it is what the bench Harmony 650 held when the seventh device was
  * written, and it is here so the claim is pinned on that exact content too.
  */
 const TWO_ROW_MODE = {
@@ -142,7 +142,7 @@ test('each arch 14 compile has exactly one two row device list, at these mode nu
     const found = lists(c);
     assert.deepEqual(found.twoRow, [TWO_ROW_MODE[name]], name);
     // Its bottom word is the activity lists' "Activity", on every page: a list that leaves for the
-    // running activity, which is what an activity's own corner list says too, section 294.
+    // running activity, which is what an activity's own corner list says too.
     // Its own record list is the centre key's press, tag 0x99, running the same `0x72` as every corner
     // list's centre key: wired as a device list in every respect a key can see, so the reason nothing
     // shows it is not in the list itself.
@@ -173,7 +173,7 @@ test('nothing in an arch 14 compile enters its two row device list, and the same
     const enters = enterCounts(c);
     assert.equal(enters(mode), 0, `${name}: an 0x7E naming mode ${mode}`);
     // The event map is the firmware's other source of a mode number: thirty contiguous values and a
-    // fallback equal to the first, 14 to 43 on the 600 and 650 and 19 to 48 on the 700, section 36.
+    // fallback equal to the first, 14 to 43 on the 600 and 650 and 19 to 48 on the 700.
     const events = eventMap(c)!;
     const values = new Set([events.fallback, ...events.entries.values()]);
     const first = name.startsWith('h700') ? 19 : 14;
@@ -214,7 +214,7 @@ test('the two row device list shares no page with another mode, and no instructi
   // Two routes the raw search cannot see. A page list or program shared with an entered mode would
   // put its rows on a screen through that mode; there is none. And `0x7B`, or any opcode from `0x1F`
   // to `0x3E` with an operand whose high byte is `0xF7`, assembles an instruction out of a variable
-  // and queues it, sections 34 and 72: below `0x65` the operand is a second opcode field, and the band
+  // and queues it: below `0x65` the operand is a second opcode field, and the band
   // `0x1F` to `0x3E` dispatches on its high byte, of which `0xF7` is the builder. Either could enter a
   // mode no byte names, and neither occurs anywhere a reader here can walk.
   for (const name of NAMES) {

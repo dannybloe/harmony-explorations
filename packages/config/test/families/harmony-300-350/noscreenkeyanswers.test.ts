@@ -1,5 +1,5 @@
 /**
- * **What every key of a Harmony 300's or 350's document does, as the toolkit answers it**, R77: `recipe.keyNames`,
+ * **What every key of a Harmony 300's or 350's document does, as the toolkit answers it**: `recipe.keyNames`,
  * `recipe.keys` and `recipe.key` on the two models whose family states no maps, answered off a build of the document,
  * `families/harmony-300-350/keyanswers.ts`, and the device keys a device is put on, `recipe.addDevice` and
  * `recipe.setDevice`, as the model's capabilities state them.

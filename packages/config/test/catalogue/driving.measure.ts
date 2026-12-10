@@ -78,7 +78,7 @@ test('every device record in the archive reads, and the power and input counts a
     assert.equal(records, 278220);
     assert.deepEqual(Object.fromEntries([...powerTypes].sort()),
       { absent: 35788, discrete: 64441, none: 3, toggle: 177684, unknown: 304 });
-    // Section 305's television is one of these: a power press held for a stated time.
+    // The television is one of these: a power press held for a stated time.
     assert.equal(timedPower, 3270);
     assert.equal(holds, 54);
     assert.equal(digitHolds, 14);

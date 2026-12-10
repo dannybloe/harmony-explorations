@@ -1,5 +1,5 @@
 /**
- * **Our record, encoded and read back**, decision 52: the bytes `encodeOurRecord` gives for what a record says, and
+ * **Our record, encoded and read back**: the bytes `encodeOurRecord` gives for what a record says, and
  * what `ourRecord` reads out of a configuration that carries them. The record in a built configuration, on every family
  * that builds one, is `test/families/ourrecord.test.ts`; what a document's record says and a document held against it
  * are `test/recipe/record.test.ts`; this file holds the encoding on its own terms, with no build of a document.

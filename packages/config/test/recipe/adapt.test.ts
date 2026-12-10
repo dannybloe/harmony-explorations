@@ -1,5 +1,5 @@
 /**
- * **Devices and activities imported from one document into another**, R60: `copyIntoDocument`, the closed list of what
+ * **Devices and activities imported from one document into another**: `copyIntoDocument`, the closed list of what
  * it leaves out, `AdaptedLeft`, and the closed list of what it asks the person, `AdaptedQuestion`. A whole setup moves to
  * another model as everything imported into an empty document of that model.
  *
@@ -105,7 +105,7 @@ const written = (name: string): Record<string, unknown> => JSON.parse(readFileSy
 const reference = (name: string): Recipe => recipe.open(written(name));
 
 /**
- * A document without what a fresh document makes of its own, its counting and its id, decision 52, and without the
+ * A document without what a fresh document makes of its own, its counting and its id, and without the
  * members named.
  */
 function without(document: Recipe, ...members: string[]): Record<string, unknown> {
@@ -333,7 +333,7 @@ test('the Touch\'s setup into an empty 350 asks for four activities fewer, and w
     activities: ['a1'],
   });
   // A device's own short press is built on the 350, so the Touch's Info, Red and Exit keys come across; a held press is
-  // built on no compiled family, R38, and an activity's key is not built on the 350, whose activity has no map, R31.
+  // built on no compiled family, and an activity's key is not built on the 350, whose activity has no map.
   const notBuilt = (
     owner: { readonly device: string } | { readonly activity: string },
     key: string,

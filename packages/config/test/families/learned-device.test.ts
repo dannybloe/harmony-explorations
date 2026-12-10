@@ -1,5 +1,5 @@
 /**
- * **A device made of learned commands, built for every release model and taken over again**, R11: a television the
+ * **A device made of learned commands, built for every release model and taken over again**: a television the
  * catalogue does not know, `recipe.learnedDevice`, added to each model's test setup of the references and built for
  * it, its keys and screen as each family gives a device of its kind, and a takeover of the build reading it back as a
  * learned device. The toolkit's own half, the definition, the refusals, our record's content and the library, is
@@ -39,7 +39,7 @@
  * its maker, model and kind, its power with the client's power toggle, spelt `PowerToggle` as the catalogue spells it, its inputs with `InputHDMI1` and `InputHDMI2`,
  * and every command as a raw code with no key code, the form a Touch plays a learned code in. A takeover keeps all
  * eight as codes held as pulses and states the maker, model and kind, and **cannot say the device was learned**: the
- * documents carry nothing that says so, and a source is never guessed, decision 58. **The control**: one raw code broken
+ * documents carry nothing that says so, and a source is never guessed. **The control**: one raw code broken
  * so the remote's engine would not read it is the one code the takeover does not keep, and the button the family gives
  * that command the one field of the device it does not state.
  *

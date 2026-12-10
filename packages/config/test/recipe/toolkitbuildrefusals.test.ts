@@ -17,12 +17,12 @@
  * rule, `deviceNameRefusal`, is the one the check asks itself rather than a family, since every compiled build keeps it. Taking one rule's
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
- * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
+ * **Why each is listed rather than settled by a change**: which device goes on a key's short press, which
  * device's channels Watch TV changes, a name holding a letter our faces do not draw, favourite channels on a model
  * whose build writes none and a favourite channel stated twice on the Harmony Touch are each the person's to choose, so the check lists them and the build refuses them until
- * they do. A name only too wide for its place is not among them: the build cuts it short, decision 54. **The one a change
+ * they do. A name only too wide for its place is not among them: the build cuts it short. **The one a change
  * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
- * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
+ * opening screen, as it gives a key that sent the device's commands its default, so every removal on the
  * Harmony Touch's document builds; the check lists only such a screen stated otherwise, and notes a document in which
  * no activity is marked to show the favourites though one changes channels. **What an activity's screen shows is not
  * among them**: a command its device's own screen does not show, or one whose label that screen draws for another
@@ -280,8 +280,8 @@ test('a Harmony 650 activity whose start up title wraps onto an activity menu ro
   // Whole: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW, as wide as a
   // row draws. The menu row points at the start up screen's copy of the letters, so the activities composed after it
   // pass the check of every start up screen. Cut: a name wider than a row of the activity menu, one W more, which the
-  // build draws as the longest start of it that fits, on the row and on both of its screens, and reports at all three,
-  // decision 54; the check lists nothing for it.
+  // build draws as the longest start of it that fits, on the row and on both of its screens, and reports at all three;
+  // the check lists nothing for it.
   const everywhere = ['start-up-screen', 'working-screen-title', 'activity-menu-row'];
   for (const [name, places] of [['WWWWWWWW', []], ['WWWWWWWWW', everywhere]] as const) {
     const document = recipe.open(secondNamed(name));
@@ -708,8 +708,8 @@ test('a label of a Harmony One device\'s own page its pads cannot draw, of more 
 test('a device\'s name and an activity\'s name the build cannot draw, for a letter our faces do not draw, are listed and refused alike in the same words on the Harmony One and the Harmony 650, and one only too wide is passed and built alike', () => {
   // Before the build judged every name first, it met a device's name, and on the Harmony One an activity's, in
   // whichever builder drew it first, in that builder's words: on the One a device's name lacking a letter in another
-  // font than the one the check named. A name only too wide for a place was refused the same way until decision 54,
-  // and is cut short by the build now, so the check lists nothing for it and the build takes it.
+  // font than the one the check named. A name only too wide for a place is cut short by the build, so the check lists
+  // nothing for it and the build takes it.
   const long = 'Supercalifragilisticexpialidocious';
   const named = (name: string, owner: 'device' | 'activity', text: string): Recipe => {
     const document = recipe.open(written(name));

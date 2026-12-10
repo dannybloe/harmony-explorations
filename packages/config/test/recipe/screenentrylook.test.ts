@@ -1,5 +1,5 @@
 /**
- * **A screen entry's look, decision 53**: what an entry shows, a text, an icon or nothing, and what stands behind it, a
+ * **A screen entry's look**: what an entry shows, a text, an icon or nothing, and what stands behind it, a
  * colour circle or nothing, two members a document states apart. The code that leans on it: `screenEntryLook`, which
  * every build and the takeover read an entry's defaults through; `setScreen` and `check`, which refuse or list what a
  * build cannot draw; the table of fields a build reads, which lists an icon or a circle as not read on a model whose
@@ -35,7 +35,7 @@ function withLgScreen(document: Recipe, screen: readonly Record<string, unknown>
 
 }
 
-test('decision 53: an entry\'s look by default is a colour key\'s circle with its word, a symbol key\'s symbol with neither, and every other entry\'s text, each member stated standing apart', () => {
+test('an entry\'s look by default is a colour key\'s circle with its word, a symbol key\'s symbol with neither, and every other entry\'s text, each member stated standing apart', () => {
 
   const look = (entry: Record<string, unknown>, label = String(entry.command)) => screenEntryLook({ device: 'TV', command: '', ...entry } as never, label);
 
@@ -71,7 +71,7 @@ test('decision 53: an entry\'s look by default is a colour key\'s circle with it
 
 });
 
-test('decision 53: the symbol keys an application offers are the main entry\'s table, and each entry of one shows the icon the table names for it', () => {
+test('the symbol keys an application offers are the main entry\'s table, and each entry of one shows the icon the table names for it', () => {
 
   // The table an application reads to offer the four symbols, or to draw an entry the way a build will.
   assert.deepEqual(SCREEN_SYMBOL_KEYS, {
@@ -90,7 +90,7 @@ test('decision 53: the symbol keys an application offers are the main entry\'s t
 
 });
 
-test('decision 53: a screen entry stating a text and an icon, a circle of no colour or nothing as anything but true is refused by setScreen, and the check lists such an entry and an icon outside the set where it stands', () => {
+test('a screen entry stating a text and an icon, a circle of no colour or nothing as anything but true is refused by setScreen, and the check lists such an entry and an icon outside the set where it stands', () => {
 
   const document = reference('one-test');
   const lg = idOf(document, 'LG TV');
@@ -143,7 +143,7 @@ test('decision 53: a screen entry stating a text and an icon, a circle of no col
 
 });
 
-test('decision 53: the Harmony 650 draws text alone, so its check lists an entry\'s icon and circle as not read and its build refuses them as not built, while a circle stated false is read everywhere', () => {
+test('the Harmony 650 draws text alone, so its check lists an entry\'s icon and circle as not read and its build refuses them as not built, while a circle stated false is read everywhere', () => {
 
   const document = reference('h650-test');
   const looks = withLgScreen(document, [
@@ -179,7 +179,7 @@ test('decision 53: the Harmony 650 draws text alone, so its check lists an entry
 
 });
 
-test('decision 53: a word on a circle takes whichever of the light ink and the dark one contrasts more with the circle, so on the Harmony One\'s shades red and blue carry white and green and yellow black', () => {
+test('a word on a circle takes whichever of the light ink and the dark one contrasts more with the circle, so on the Harmony One\'s shades red and blue carry white and green and yellow black', () => {
 
   const shades = Object.fromEntries(Object.entries(ONE_CHOICES.colourButtons).map(([name, one]) => [name, one.colour]));
   const inks = ['#ffffff', ONE_CHOICES.darkInk.ink];

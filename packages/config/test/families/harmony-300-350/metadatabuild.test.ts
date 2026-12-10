@@ -1,7 +1,6 @@
 /**
- * The Harmony 300 and 350's metadata archive built from nothing.4 and plan 011 step 4: our
- * own deflate writes Logitech's streams, and the builder writes each compile's whole section given that compile's
- * devices and its two choices.
+ * The Harmony 300 and 350's metadata archive built from nothing: our own deflate writes Logitech's streams, and the builder writes each compile's whole section given that
+ * compile's devices and its two choices.
  *
  * **What it settled.**
  *
@@ -38,9 +37,9 @@
  *
  * **What it does not settle.** That another zlib version agrees; a text longer than 30775 bytes, and one past
  * `DEFLATE_MAX_INPUT`, which the deflate refuses; a name holding a character XML escapes, which no compile holds; a
- * ZIP time near midnight; and whether anything reads the archive at all, plan 011's open list.
+ * ZIP time near midnight; and whether anything reads the archive at all, which stays open.
  *
- * **Sources checked first.** Plan 011 step 4; `src/container/metadata.ts` and its reader; `reference/config-format/
+ * **Sources checked first.** `src/container/metadata.ts` and its reader; `reference/config-format/
  * container.md` on the archive; `tests/harmony_300_350/test_harmony_350_metadata_deflate.py` for which zlib; the census's two tests of
  * the frame and the time, `noscreencensus.test.ts`. Logitech's client compiles nothing for this family. **Which
  * architectures**: the frame and the device element on arch 16 alone, the ZIP's shape on arch 16 and arch 10.

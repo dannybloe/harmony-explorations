@@ -1,5 +1,5 @@
 /**
- * **An activity's extra steps built on the Harmony One**, requirement R30: a pause, a command of one of the activity's
+ * **An activity's extra steps built on the Harmony One**: a pause, a command of one of the activity's
  * devices or one of the activity's own sequences, at its start and at its end, `RecipeActivity.start` and `end`, built
  * where Logitech's compile of a Harmony One puts the first two, `reference/architectures/harmony-one/compiler.md`, "An
  * activity's extra steps", and made of the pieces a sequence is made of.

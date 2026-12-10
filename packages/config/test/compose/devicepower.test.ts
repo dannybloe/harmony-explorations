@@ -1,8 +1,8 @@
 /**
- * Section 320: a device composed from Logitech's catalogue switches on and off the way their compiler
+ * A device composed from Logitech's catalogue switches on and off the way their compiler
  * makes it switch, records and wiring both.
  *
- * The known answers are the six power hold compiles of sections 306 to 308, whose test devices were put
+ * The known answers are the six power hold compiles, whose test devices were put
  * on the first test account's Harmony 650 and Harmony 700 records by us and compiled by Logitech's
  * service. Each test device is composed from nothing but its catalogue entry onto the Harmony 650's own
  * configuration, and what its power variable runs is compared with what the compile's runs: the
@@ -10,7 +10,7 @@
  * several; the `0x7C` amount after each send; the power on delay the on transition ends with and the
  * inter device delay every send's prelude maps. What the compile has and the composer deliberately does
  * not, the input states a power on resets, is counted rather than ignored, and composed with the inputs
- * by the test after it, section 332.
+ * by the test after it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,7 +52,7 @@ type Row = { fixture: string; name: string; slug: string; file: string };
 const row = (fixture: string, name: string, slug: string, file: string): Row => ({ fixture, name, slug, file });
 /**
  * Every test device of the six compiles, 18 instances of 16 catalogue devices. The 650's own television
- * is `Panasonic_TV` there and is the TX-P42GT30E, section 306; the account's other devices, the LG, the
+ * is `Panasonic_TV` there and is the TX-P42GT30E; the account's other devices, the LG, the
  * KPN box, the Denon, the PS3 and Kodi, were not put there by us and their catalogue entries are not
  * pinned, so they are not rows.
  */
@@ -167,8 +167,8 @@ test('a device composed from the catalogue switches with the records and the wir
     let ours = 0;
     let theirs = 0;
     let statesNotComposed = 0;
-    // The control: what the composer before section 320 would have got wrong on the same transitions,
-    // counted off Logitech's side alone, since it gave every send a 0x7C amount of 1, every device an
+    // The control: what a naive composer would get wrong on the same transitions, counted off
+    // Logitech's side alone, one that gives every send a 0x7C amount of 1, every device an
     // inter device delay of 5 and a power on delay of 15, and every action one step.
     const before = { amount: 0, interDevice: 0, powerOnDelay: 0, several: 0 };
     for (const one of ROWS) {
@@ -231,8 +231,8 @@ test('a device composed from the catalogue switches with the records and the wir
       'Panasonic_TH-42PA30 discrete on 1 off 1', 'Quasar_SP2717T toggle on 1 off 1', 'Panasonic_CS-29FJ20S toggle on 1 off 1',
       'Panasonic_TX-D37LT84F discrete on 1 off 1', 'Sony_KE-50MR1E discrete on 1 off 1', 'Thomson_25DT60H discrete on 1 off 1',
     ]);
-    // The Technics family states no press block, section 309, so the rhythm table alone cannot build its
-    // toggle. The catalogue composer can since section 348, at the device's repeat count, which this test
+    // The Technics family states no press block, so the rhythm table alone cannot build its
+    // toggle. The catalogue composer can, at the device's repeat count, which this test
     // does not use: it composes through `composeDevice` with the table's blocks only.
     assert.deepEqual(refused, ['Panasonic_TX-28A1U: Technics 22 Bit has no measured whole block, so nothing can be sent']);
     assert.deepEqual({ ours, theirs, oursInTheirs, theirsInOurs }, { ours: 36, theirs: 36, oursInTheirs: 36, theirsInOurs: 36 });
@@ -245,12 +245,12 @@ test('a device composed from the catalogue switches with the records and the wir
   });
 
 /**
- * Section 332: the states a power on puts back, `power.onReset`, composed the way Logitech's compiler
+ * The states a power on puts back, `power.onReset`, composed the way Logitech's compiler
  * writes them. A device is composed whole from its catalogue entry, power steps and inputs, by
  * `composeCatalogueDevice` as `compose-device.ts --inputs` does, and the calls its power on list makes
  * after the power on delay are compared with Logitech's, as the variable's property word, the value and
  * whether the write is silent, so that no variable number has to agree. The TX-28A1U, whose power the
- * test above cannot build from the rhythm table alone, composes here since section 348: its family states
+ * test above cannot build from the rhythm table alone, composes here: its family states
  * no repeat count, so the catalogue composer builds its codes at the device's own, and its one reset is
  * compared with the rest.
  */
@@ -311,7 +311,7 @@ test('the states a power on resets are composed as Logitech compiles them, silen
       'h650_power_hold_compile_2 Dell_2300MP': '-',
       'h650_power_hold_compile_2 Panasonic_TV': 'silent InputType=7',
       // The Technics family has no press block in the table and states no repeat count, so its codes are
-      // built at the device's count, section 348; until then this read `refused, theirs 1`.
+      // built at the device's count.
       'h650_power_hold_compile_2 Panasonic_TX-28A1U': 'silent Input=0',
       'h700_power_hold_compile Barco_6300': '-',
       'h700_power_hold_compile JVC_DLA-HD10KU': '-',
@@ -336,8 +336,8 @@ test('the states a power on resets are composed as Logitech compiles them, silen
  * only its power lists: 1, the catalogue's inter key delay or its input delay, in tenths. What this
  * asserts is the counts per value and that no list carries a fourth value, and nothing about which
  * command a list sends. That was read off the catalogue while measuring, by the number each record
- * decodes to, and is written beside the counts as a reading rather than a claim: section 320 says
- * which part of it is unexplained. All 18 instances, the
+ * decodes to, and is written beside the counts as a reading rather than a claim, part of it
+ * unexplained. All 18 instances, the
  * Technics television's included, since nothing about this needs the composer. `composeDevice` gives its
  * ordinary commands 1 and its power steps the inter key delay, and does not compose digits or inputs yet.
  */
@@ -442,7 +442,7 @@ test('the catalogue\'s power and delays read as the composer\'s options, and wha
  * list of its own calling the steps is what a device page's key gets; on the Harmony One, which has no
  * power on delay list, that list is what the on transition runs. The off action of three is one list
  * calling one step's send list three times, which is the shape of the Knoll's off in Logitech's compile.
- * The on half has no compile behind it: the shape is inferred, section 320.
+ * The on half has no compile behind it: the shape is inferred.
  */
 test('a power action of several steps is a list calling each step in order, on the Harmony 650 and the Harmony One',
   skipUnless('h650_config_region', 'one_config'), () => {

@@ -1,9 +1,9 @@
 /**
- * The Harmony One's fixed screens past the firmware's ten built from a description, findings section 411: code
+ * The Harmony One's fixed screens past the firmware's ten built from a description: code
  * 9's status screen, Options, screen sensitivity's picker and five confirmations, the clock's eight pickers and the
  * seven blank screens the timers enter.
  *
- * **The blind control makes "generated" a test**, as section 409's did: every byte of the screens the
+ * **The blind control makes "generated" a test**: every byte of the screens the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled
  * from and in the layout's own pieces, and the sixteen still come back byte for byte. The description still
  * finds its way through the container itself, which tag is where and how long a list is.
@@ -33,11 +33,11 @@ function firstDifference(a: Uint8Array, b: Uint8Array): number | undefined {
 }
 
 /**
- * The sixteen English compiles of skin 54, section 405, with what each check reads: the bytes of the 23
+ * The sixteen English compiles of skin 54, with what each check reads: the bytes of the 23
  * screens and the bytes the description reads, which differ by compile because a text is drawn inline or by
- * reference to a copy outside the screens as the compile's other screens fall. Since section 418
- * the screens' bytes count the 154 lists below them, 1210 bytes on every compile, and the description reads
- * 73 bytes of those, their indices and the variables their writes name, section 418.
+ * reference to a copy outside the screens as the compile's other screens fall. The screens' bytes count the
+ * 154 lists below them, 1210 bytes on every compile, and the description reads
+ * 73 bytes of those, their indices and the variables their writes name.
  */
 const SKIN_54: Readonly<Record<string, { described: number; structure: number }>> = {
   harvest_one_two_devices: { described: 4074, structure: 14349 },
@@ -65,18 +65,18 @@ const BEYOND = ['one_config', 'one_config_unprogrammed', 'one_friend_asfound_con
 test('the 23 fixed screens past the firmware\'s ten of the sixteen English compiles of skin 54 are rebuilt byte for byte from a description, 685 lists among them, their own 531 and 154 below them',
      skipUnless(...NAMES), () => {
   assert.equal(ONE_FIXED_SCREENS.length, 23);
-  // The 531 their own key maps, page lists, copies and chromes name, section 411, and since section 418
-  // the 154 below those that the wiring does not build.
+  // The 531 their own key maps, page lists, copies and chromes name, and the 154 below those that the wiring
+  // does not build.
   for (const name of NAMES) {
     assert.deepEqual(checkOneFixedScreens(parse(require_(name))), { screens: 23, lists: 685, ...SKIN_54[name] }, name);
   }
 });
 
-test('beyond the sixteen, as section 434 has it, the European factory compile rebuilds on its twenty four hour clock, the programmed one is refused for its Options and the Dutch one, found by its structure, at its words, none any longer for a Year picker offering a leap year; a build year of 2027 asks for the two screens a leap year brings, and 2030 is refused for a digit the compile\'s font set does not hold',
+test('beyond the sixteen, the European factory compile rebuilds on its twenty four hour clock, the programmed one is refused for its Options and the Dutch one, found by its structure, at its words, none any longer for a Year picker offering a leap year; a build year of 2027 asks for the two screens a leap year brings, and 2030 is refused for a digit the compile\'s font set does not hold',
      skipUnless('one_config', 'one_config_unprogrammed', 'one_friend_asfound_config', 'harvest_one_two_devices'), () => {
   // Built in 2023 and in 2013, their Year pickers offer 2024 and 2012, with a Day 29 picker and a second Month
-  // picker leading February to it. Section 434 builds those two, so the leap year no longer refuses them. The
-  // European two hold no Time of Day picker, section 405, which is the twenty four hour form, `TwelveHourClock`: the
+  // picker leading February to it. Those two are built, so the leap year does not refuse them. The
+  // European two hold no Time of Day picker, which is the twenty four hour form, `TwelveHourClock`: the
   // factory compile rebuilds through it, `onetwentyfourhours.test.ts`, and the programmed one's Options binds a page key
   // to no list. The Dutch one's 25 are found by their structure, as the leap year's 25 are, and its Options draws
   // its Dutch words in a program the template's English does not lay out.
@@ -184,7 +184,7 @@ test('a blinded input rebuilds all sixteen: no byte of the screens outside the d
     const out = layOutContainer(withOneFixedScreens(layout, buildOneFixedScreens(parse(blinded), d.spec), d.place)).bytes;
     assert.equal(firstDifference(out, c.blob), undefined, `${name} differs`);
   }
-  // 229640 bytes of screens over the sixteen, the lists below them among them since section 418, 229640 - 66584 =
+  // 229640 bytes of screens over the sixteen, the lists below them among them, 229640 - 66584 =
   // 163056 of them written by the builder and every one blinded; the description reads 66584 bytes inside them,
   // 1168 of those the lists below's indices and variables, and 596 outside, the homes' glyph codes. 210280,
   // 65416 and 144864 before the lists below were built.
@@ -236,13 +236,11 @@ test('of the 685 lists built, the 531 the screens name are named by nothing outs
       ownNamedFromOutside: below.namedFromOutside.filter((index) => own.has(index)).length,
     };
   });
-  // Before the lists below the screens were built the 531 were all the builder made and the walk found 207
-  // lists below them, 147 run by these screens alone and 60 shared, 17 of them named directly from outside. Since
-  // section 418 the
-  // 154 below that the wiring does not build are built too: the 147 and 7 shared ones, the off lists of the page
-  // keys, of channel 5 and of channel 7, the list turning the Remote Assistant on, which the tour reaches, and
-  // the clock handlers' last two lists and the one they share, which lists nothing reaches name too (section
-  // 411's blind count). Of those, 6 are named directly from outside. What is left below, 53 lists, is the
-  // wiring's and named from outside, 11 directly, `onebelowlists.test.ts`. The walk is `screenlists.ts`'.
+  // Before the lists below the screens were built the 531 were all the builder made and the walk found 207 lists below them,
+  // 147 run by these screens alone and 60 shared, 17 of them named directly from outside. The 154 below that the wiring does
+  // not build are built too: the 147 and 7 shared ones, the off lists of the page keys, of channel 5 and of channel 7, the
+  // list turning the Remote Assistant on, which the tour reaches, and the clock handlers' last two lists and the one they
+  // share, which lists nothing reaches name too. Of those, 6 are named directly from outside. What is left below, 53 lists, is
+  // the wiring's and named from outside, 11 directly, `onebelowlists.test.ts`. The walk is `screenlists.ts`'.
   assert.deepEqual(found, NAMES.map(() => ({ own: 531, namedFromOutside: 6, ownNamedFromOutside: 0, below: 53, shared: 11, sharedBelow: 53 })));
 });

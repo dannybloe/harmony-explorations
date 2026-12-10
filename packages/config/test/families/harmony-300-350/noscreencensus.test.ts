@@ -1,12 +1,11 @@
 /**
  * The census of what a Harmony 350 and a Harmony 300 configuration holds and which of it a generator of ours
- * builds, written for [plan 011](../../../docs/plans/011-the-350-from-nothing.md).
+ * builds.
  *
- * **What it is for.** Chapter 5 asks for a configuration built entirely by our own generators with nothing copied
- * out of a Logitech file. Before any generator is written for it, this cuts Logitech's compiles of this family
+ * **What it is for.** A configuration built entirely by our own generators with nothing copied out of a Logitech
+ * file. This cuts Logitech's compiles of this family
  * into categories, every byte in exactly one, and says per category whether a generator exists in
- * `packages/config` that builds it **for this family**, **for another family only**, or **nowhere**. The plan's
- * order of work is read off these counts. It reads and writes nothing: no build code is here.
+ * `packages/config` that builds it **for this family**, **for another family only**, or **nowhere**. It reads and writes nothing: no build code is here.
  *
  * **The two files.** The 350's is Logitech's compile of the test setup, the lab's
  * `work/setups/h350-test/compile-Result.EzHex`: eight devices, one activity, five favourite channels and four long
@@ -26,11 +25,10 @@
  * **The four verdicts.** `builds`: a generator of ours reproduces this family's bytes with no Logitech file in
  * hand, probed below. `edits`: this family's composer produces the bytes, but only by editing a donor container, so
  * a configuration built from nothing has no donor to edit. `other`: a generator exists for another family and
- * refuses this one, probed. `nowhere`: none exists. The split between `builds` and `edits` is the finding that
- * orders the plan: every composer of this family edits a donor, as every composer of the four slot family did
- * before plan 008. **That was true until the composers were run onto the empty configuration**, which runs every composer onto the empty
- * configuration of 5.1.5, so that no category is left at `edits`; the verdict stays defined for a generator that
- * needs a donor, and the probe that moved them is the test of the test setup built from nothing below.
+ * refuses this one, probed. `nowhere`: none exists. The split between `builds` and `edits` says whether a composer
+ * needs a donor: the composers run onto the empty configuration, so that no category is left at `edits`; the verdict
+ * stays defined for a generator that needs a donor, and the probe is the test of the test setup built from nothing
+ * below.
  *
  * **What each verdict rests on** is a probe in the tests below and not a sentence here: the frame lays out
  * architecture 16, whose round trip over all seven files is `frame.test.ts`'s, the name tree builder, the
@@ -48,7 +46,7 @@
  * those six, and `deflate.ts` is that deflate: `noScreenMetadataSection` builds the archive with it and the
  * census counts the archive as `builds`, given the two choices below, `metadatabuild.test.ts`. The text around the devices is the same 149 and 610 characters in 7 of 7 compiles, a device's number
  * is the account's, and the ZIP's time is the stamp's less whole hours and 413 to 419 seconds, the three probes
- * below; what the check of 5.2 does about the last two is plan 011's.
+ * below; a build takes the last two as description.
  *
  * **Sources checked first.** Logitech's client compiles nothing for this family, the service does
  * (`reference/logitech/clients.md`); the reference `reference/architectures/harmony-300-350/memory.md`; the lab's
@@ -107,7 +105,7 @@ const PIN_TAGS = new Set([0x2d, 0x2e, 0x2f, 0x30]);
 /**
  * The tags the firmware's send path raises, whose entries the census cuts out of the key table and whose lists it
  * names the pin lists: the four above and, since the entry for event `0xFF` was added, `0xFF`, which a Harmony 300 raises for a
- * send from a group above 3 and which our builds bind to the `0x30` entry's list, decision 28. No Logitech compile binds
+ * send from a group above 3 and which our builds bind to the `0x30` entry's list. No Logitech compile binds
  * it, so on theirs this is the four alone and their counts below did not move; on ours, without it, the `0x30` entry's
  * lists would be reached from an entry the census counts as a key's and read as power lists, 3 of them, which is what
  * the probe of the build from nothing showed before `0xFF` was added here.
@@ -226,7 +224,7 @@ export function census(c: Container): Map<string, number> {
 
   // What no reader claims, from the tables that point at it. The four entries of map 0 whose tags switch a pin are
   // cut out of the key table first, so that they are a category of their own: the first claim wins, and the rest of
-  // the table keeps the name 'key table (map 0)'. The split is the census's own, made because 5.1.3's builders write
+  // the table keeps the name 'key table (map 0)'. The split is the census's own, made because the constants' builders write
   // exactly those entries (`noScreenSendEventEntries`) and none of the others, so one verdict cannot cover both.
   {
     const at = c.blobOffsetOf(c.pointerArray(6)![0]!)!;
@@ -422,7 +420,7 @@ test('the frame lays out arch 12, 14 and 16, so the header, the section table, t
  * whether those generators write Logitech's tables too, given the pieces each names: every compile taken apart, each
  * table replaced by one built from the pieces and offsets its entries name, at `NO_SCREEN_COUNT_WIDTHS`, and the
  * whole laid out again and compared byte for byte. **Which pieces and in which order** is the table's numbering,
- * description by plan 011; **the count, its width and the addresses** are what the generator writes, and an
+ * description; **the count, its width and the addresses** are what the generator writes, and an
  * address is the frame's. The infrared table's count is the model's allocation besides, `INFRARED_GROUPS_BY_SKIN`,
  * held here against all seven.
  *
@@ -617,9 +615,8 @@ test('built from nothing, the test setup holds every category of Logitech\'s com
     assert.deepEqual([...ours.keys()].sort(), [...theirs.keys()].sort());
     assert.equal(ours.has('unnamed'), false);
     // Where the bytes per category differ, and by what: the KPN's fuller map and its records and sends, and the table
-    // counts and archive numbers that follow. Until 5.1.7 the uncalled sends differed too, by the LG TV's two lists,
-    // 20 bytes; the device composer stores them since, `noscreenstored.test.ts`, so that category is equal. Since 5.4
-    // the key table's send event entries differ by one entry, ours binding event 0xFF and Logitech's not.
+    // counts and archive numbers that follow. The uncalled sends are equal, the device composer storing the LG TV's
+    // two lists, `noscreenstored.test.ts`. The key table's send event entries differ by one entry, ours binding event 0xFF and Logitech's not.
     const moved = Object.fromEntries([...theirs].filter(([name, n]) => ours.get(name) !== n).map(([name]) => [name, ours.get(name)! - theirs.get(name)!]));
     assert.deepEqual(Object.keys(moved).sort(), [
       'action list table', 'device key map', 'infrared blocks', 'infrared group arrays', 'infrared record headers', 'key table, pin entries',
@@ -691,41 +688,21 @@ const CENSUS_300 = {
   'state record, firmware': 77, 'state record, unnamed': 7, 'state variable table': 80, 'timer record': 56, 'timer table': 25,
   'trailer': 6,
 };
-// Plan 011 measured 958 and 565 bytes nowhere; the uncalled sends and silent writes moved to `edits` when the device
-// composer took them on, 452 and 266 bytes. Plan 011 measured 280 and 174
-// bytes `builds` and 330 and 300 `other`; the frame's 81 on each file, the header's 11, the section table's 60, the
-// end marker's 4 and the trailer's 6, moved from `other` to `builds` when the frame took the family on,
-// the frame test.
-// Since 5.1.3, the family's constants: the log area, the parameter table and groups, the digit entry table, the start
-// up table and lists, the pin lists and the key table's pin entries, 232 bytes a compile, moved from `nowhere` to
-// `builds`. Since 5.1.4, the whole metadata archive, 3033 and 1610 bytes, moved from `edits` to `builds`. Since 4.2, the
-// activity's ten lists (94 and 53 bytes) and the Denon's and the LG's input variables (166 bytes, the 350's alone) moved
-// from `nowhere` to `edits`: the composer replaces a donor's activity and appends the variables onto a donor.
+// Every byte of both files `builds`: the frame, the family's constants, the state tables, the metadata archive, the
+// five tables of a count and three byte addresses, which `countedTable` and `numberSenderTable` rebuild on all seven
+// compiles from the pieces they name (which pieces, in which order, is the numbering, the description), and every
+// category a composer writes, since `buildNoScreenSetup` composes all of them onto a configuration built from
+// nothing, the probe below.
 // **The split of map 0**: the census cuts the four pin entries (16 bytes, the entries whose tags are `PIN_TAGS`, and on
-// our builds since 5.4 the entry binding event 0xFF, `SEND_EVENT_TAGS`) out of
-// the key table into a category of their own, 'key table, pin entries', which `builds`, and the rest of the table
-// keeps 'key table (map 0)' and `edits`. A category is a verdict's unit here, so a table that two generators share
-// is split by entry and not given the weaker of the two verdicts.
-// Plan 011 itself (kept as written in `docs/plans/011-the-350-from-nothing.md`) measured, per file, 280 and 174 bytes
-// `builds`, 330 and 300 `other`, 958 and 565 `nowhere`. Since then, in order: the uncalled sends and silent writes
-// moved to `edits` when the device composer took them on, 452 and 266 bytes;
-// the frame's 81 on each file, the header's 11, the section table's 60, the end marker's 4 and the trailer's 6, moved
-// from `other` to `builds` when the frame took the family on, 5.1.1; and the items above. Then the state tables, 5.1.2,
-// 588 and 312 bytes from `other`, `edits` and `nowhere` to `builds`. Then the empty configuration, 5.1.5: the five
-// tables of a count and three byte addresses, the infrared group table (25 and 13 bytes, from `other`), the key map
-// table (28 and 16), the action list table (995 and 596), the timer table (49 and 25) and the number sender table (4
-// and 4), 1101 and 654 bytes, moved to `builds`, since `countedTable` and `numberSenderTable` rebuild all five on all
-// seven compiles from the pieces they name; which pieces, in which order, is the numbering, plan 011's description.
-// Then the composers on the empty configuration, 5.1.6: every category left at `edits`, 113182 and 94395 bytes, the
-// devices' records, lists, maps and timers, the key table's own entries, the activity's lists and the number sender,
-// moved to `builds`, since `buildNoScreenSetup` composes all of them onto a configuration built from nothing, the
-// probe below. **What `builds` does not say here**: that every byte equals Logitech's. On the 350's file it does by
-// content but for the KPN's map and its 30 more records and lists, which the rows name, and which are the account's;
-// whether every byte is a generator's with none carried is 5.2's attribution, `noScreenAttributedBytes`, which finds
-// every byte of this file a generator's and names what it leaves on the Harmony 300's, `noscreenattribution.test.ts`.
-// And the Harmony 300's file is credited
-// on the 350's build: its categories are the same generators', decision 28 makes one build serve both, which 5.4's
-// binding of event `0xFF` in every build of ours now does, and the check of our build against Logitech's 300 compile is the part of the Harmony 300's own compile work that
-// stays, not run here.
+// our builds the entry binding event 0xFF, `SEND_EVENT_TAGS`) out of
+// the key table into a category of their own, 'key table, pin entries', and the rest of the table keeps 'key table
+// (map 0)'. A category is a verdict's unit here, so a table that two generators share is split by entry and not given
+// the weaker of the two verdicts.
+// **What `builds` does not say here**: that every byte equals Logitech's. On the 350's file it does by content but for
+// the KPN's map and its 30 more records and lists, which the rows name, and which are the account's; whether every byte
+// is a generator's with none carried is the attribution, `noScreenAttributedBytes`, which finds every byte of this file
+// a generator's and names what it leaves on the Harmony 300's, `noscreenattribution.test.ts`. The Harmony 300's file is
+// credited on the 350's build: its categories are the same generators', one build serving both models with event
+// `0xFF` bound in every build of ours; the check of our build against Logitech's 300 compile is not run here.
 const VERDICT_BYTES_350 = { builds: 118513, edits: 0, other: 0, nowhere: 0 };
 const VERDICT_BYTES_300 = { builds: 97474, edits: 0, other: 0, nowhere: 0 };

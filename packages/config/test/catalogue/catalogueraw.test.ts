@@ -1,23 +1,22 @@
 /**
- * The raw capture behind the infrared archive, section 305.
+ * The raw capture behind the infrared archive.
  *
- * Three kinds of claim. The projection, the alignment and the side file's sparseness, on records made up
- * here, which need no lab and are not Logitech's data. The archive's statement that every action list is
- * in `Order` sequence, measured over the whole capture for the per input and per state lists, which the
- * section's first measurement left out. And the derived files `make catalogue-raw` writes: fresh against
- * the lab's `SHA256SUMS` or failing loudly, a device fetched without a scan, and the fields the archive
- * drops arriving through the one door on the calibration devices of section 321.
+ * Three kinds of claim. The projection, the alignment and the side file's sparseness, on records made up here, which
+ * need no lab and are not Logitech's data. The archive's statement that every action list is in `Order` sequence,
+ * measured over the whole capture for the per input and per state lists too. And the derived files `make catalogue-raw`
+ * writes: fresh against the lab's `SHA256SUMS` or failing loudly, a device fetched without a scan, and the fields the
+ * archive drops arriving through the one door on the inputs' calibration devices.
  *
  * **And what Logitech's service answers for a device, as the archive's record states it**, `serviceDriving`: the
  * features and the catalogue row turned into the record's driving blocks by the one projection, on a device made up
- * here, and over every device of the archive's sample, decision 42, each held to the sample's record field by field
+ * here, and over every device of the archive's sample, each held to the sample's record field by field
  * from the capture's own answers for it. The archive's author built the record from those answers, so this is the
  * closure: the archive's projection on one side, ours on the other, the same service answers under both.
  *
  * **The repeat count of a press** is the one value the read answers do not state as the record does: the catalogue
  * row's `PressMinRepeats` is 0 on every row of the capture, and the record's `pressMinRepeats` is the service's
  * resolved count, which it states only in the device profile of a device put on an account. Over the whole capture of
- * the release of 10 November 2026 the resolved count is the row's `MinRepeats` up to 3, and 3 where the row states
+ * the release `20261110` the resolved count is the row's `MinRepeats` up to 3, and 3 where the row states
  * more or none, on 278199 of 278220 devices, and the record's count is the resolved one on all of them, measured
  * outside the suite. Measured the same way, the projection states all five blocks of 278166 of the 278220 records
  * alike; of the other 54, 53 hold a timing the device profile states otherwise than the catalogue row, the 21 press
@@ -198,7 +197,7 @@ test('the derived raw files are fresh against the lab\'s SHA256SUMS', needing(sk
 });
 
 test('one device is fetched out of the capture without a scan', needing(skipWithoutDerived()), () => {
-  // The Panasonic television of section 305, cold and then warm. Only fields are compared, never printed.
+  // The Harmony 650's Panasonic television, cold and then warm. Only fields are compared, never printed.
   let started = performance.now();
   const device = rawCaptureDevice(RAW_DIRECTORY!, 219481);
   const cold = performance.now() - started;

@@ -28,11 +28,10 @@ const REPO_ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..',
  * configuration. An implementation can agree on the ordinary cases and diverge on the degenerate
  * ones: the empty 0xFEED frame only occurs in a safe mode config.
  *
- * The list is written out rather than derived, because a test should say what it covers. **But the
- * comment that used to stand here, saying duplication is what stops a sample being lost, was
- * exactly wrong**: `h525_config_2` had been on the Python side and not on this one, so its
- * comparison had never run and nothing said so. The last test in this file compares the two lists
- * now, so the duplication is checked instead of trusted.
+ * The list is written out rather than derived, because a test should say what it covers. Written
+ * out on both sides, a sample can sit in one list and not the other, so that its comparison never
+ * runs and nothing says so. The last test in this file compares the two lists, so the duplication
+ * is checked instead of trusted.
  */
 const CONTAINERS = [
   'one_safemode',
@@ -54,26 +53,25 @@ const CONTAINERS = [
   'h525_safemode_ahcm',
   // The same container in situ, at blob offset 0x8000 of the 64 KiB external firmware region it was
   // cut out of. A deliberate duplicate: it is what checks the cut was made in the right place, since
-  // both parses have to agree about the base, the end address and every check. Section 118.
+  // both parses have to agree about the base, the end address and every check.
   'h525_external_firmware',
   'one_spare_before_sync',
   'one_spare_after_sync',
-  // The third state of that unit, section 155, and the richest known answer sample: a real five
+  // The third state of that unit, and the richest known answer sample: a real five
   // device setup built by MyHarmony from an account whose contents we can ask for.
   'one_spare_myharmony',
-  // The fourth state of that unit, read on 30 August 2026 because the write rehearsal refused
+  // The fourth state of that unit, read because the write rehearsal refused
   // against all three above. It populates base slot 16, which makes it the first sample read **off a
   // remote** where the two implementations of that reader are compared; the others that populate it
   // are files the live service compiled.
   'one_spare_20260830',
-  // The same unit after the first write, section 222. Its vector duplicates the one above on
+  // The same unit after the first write. Its vector duplicates the one above on
   // purpose: the write reproduced the bytes that were there, so a difference would be a finding.
   'one_spare_after_first_write',
-  // And the same unit after the first write that **changed** something, section 236. Its vector is
+  // And the same unit after the first write that **changed** something. Its vector is
   // byte identical to the two above, and that is the claim: the write changed two operands inside
   // an action list, which no field a golden vector carries reaches, so a difference here would mean
-  // the write moved something structural. The first version of this comment predicted a difference
-  // and generating the vector refuted it.
+  // the write moved something structural.
   'one_spare_20260901_delay',
   // And after the second one, which is the state the revert started from. Identical again, and for
   // the same reason: what changed is an operand inside an action list.
@@ -81,7 +79,7 @@ const CONTAINERS = [
   // And the same unit read as a flash region, which parses to the same container again. Identical
   // for the third time, and that is what it is here to say.
   'one_spare_20260901_region',
-  // The Harmony 525's erase block, section 268. Here and not in the corpus population, the same
+  // The Harmony 525's erase block. Here and not in the corpus population, the same
   // split every region above takes.
   'h525_region_820000',
   // And the first container the codec itself produced, which a remote accepted and handed back
@@ -89,26 +87,26 @@ const CONTAINERS = [
   'one_spare_written_by_us',
   // And that same state read as a region, which parses to the same container again.
   'one_spare_written_region',
-  // The two states the device writes of 3 September 2026 left the spare in, section 242. The mid
+  // The two states the two device writes left the spare in. The mid
   // write one is the first sample here whose container this project's own composer assembled rather
   // than Logitech's compiler, so the two implementations agreeing about it says something about our
   // own output.
   'one_spare_plus_lg_region',
   'one_spare_mixed_region',
   // And that mid write state finished, which is the fourth region of this unit and parses to the
-  // container our own composer produced, section 246.
+  // container our own composer produced.
   'one_spare_plus_lg2_region',
-  // And that unit after the first write to use the whole eight step sequence, section 247.
+  // And that unit after the first write to use the whole eight step sequence.
   'one_spare_denon65_region',
-  // And after the revert, section 248, whose vector duplicates `one_spare_plus_lg2_region`
+  // And after the revert, whose vector duplicates `one_spare_plus_lg2_region`
   // exactly, because the write put those bytes back.
   'one_spare_reverted_region',
-  // And after the first activity write, section 276. It is the only entry here holding a container
+  // And after the first activity write. It is the only entry here holding a container
   // this project built and the remote would not run: its base slot 13 declares 52 state variables
   // and sizes storage for 51, so both readers agreeing about it is a check over a header neither
   // side would ever emit.
   'one_spare_lg_activity_region',
-  // And after the second activity write, section 277, whose configuration puts the power variable
+  // And after the second activity write, whose configuration puts the power variable
   // above `narrow`: the same standing as the entry above, a container we built kept as a baseline.
   'one_spare_narrow_base',
   'one_spare_probe_base',
@@ -137,12 +135,12 @@ const CONTAINERS = [
   'h600_kpn45_region',
   'h600_kpn15_restored_region',
   'h650_panasonic_config',
-  // The 650's region before section 309's test device, whose container is `h650_panasonic_config`.
+  // The 650's region before the test device, whose container is `h650_panasonic_config`.
   'h650_plasma_base',
-  // The 650's region after section 309's one byte write, the compare base for the seventh device.
+  // The 650's region after the one byte write, the compare base for the seventh device.
   'h650_seventh_base',
   // The 650's compare bases after the seventh device, its bench files, and the file
-  // written for section 335's third bench run.
+  // written for the third bench run.
   'h650_combined_base',
   'h650_combined2_base',
   'h650_two_devices_base',
@@ -158,7 +156,7 @@ const CONTAINERS = [
   'h650_power_hold_compile_2',
   'h700_power_hold_compile_3',
   'h700_power_hold_compile_4',
-  // The two configs Logitech compiled to a specification we wrote, section 132: the only samples
+  // The two configs Logitech compiled to a specification we wrote: the only samples
   // whose devices and activities were chosen before the bytes existed, so a disagreement between the
   // two implementations about them would be a disagreement about a known answer.
   'calibration_one',
@@ -167,53 +165,52 @@ const CONTAINERS = [
   // implementations of that reader are compared on a record rather than on an empty list.
   'calibration_favchannels',
   // The second to populate it, and the one that shows the section does not carry every favourite:
-  // two of its five spell the number out one digit code at a time. Section 156.
+  // two of its five spell the number out one digit code at a time.
   'calibration_favzero',
-  // The largest sample anywhere here, section 165: fifteen appliances chosen so that every protocol
+  // The largest sample anywhere here: fifteen appliances chosen so that every protocol
   // family in Logitech's catalogue the corpus could not settle appears in it. This is the first and
   // largest of the three compiled samples the rhythm table's thirty two non corpus entries are measured
-  // off, so a disagreement about it is a disagreement about the table. The count used to be given as
-  // eighteen off this file alone, which was true when it was the only one.
+  // off, so a disagreement about it is a disagreement about the table.
   'compiled_protocols',
   // The second of the pair, ten more appliances chosen for the families the first did not reach.
   'compiled_protocols_2',
-  // The third, an hour later: the four the second had no room for, plus the appliance whose account
+  // The third: the four the second had no room for, plus the appliance whose account
   // name the rebuilt capture of the first could not recover, which is what put one entry back to
   // being confirmed by two routes.
   'compiled_protocols_3',
-  // The phase 7 pair, section 174: the calibration account compiled without and with the
-  // television the composer adds. The after container is the one the composer is compared to.
+  // The calibration account compiled without and with the television the composer adds. The after
+  // container is the one the composer is compared to.
   'phase7_before', 'phase7_after',
   // The Harmony 350, arch 16. Here so both codecs are compared on an architecture neither was
-  // written for, and deliberately not in any corpus wide population, section 194.
+  // written for, and deliberately not in any corpus wide population.
   'h350_config',
-  // And the same remote programmed, section 262, whose pair with the one above named base slot 16
+  // And the same remote programmed, whose pair with the one above named base slot 16
   // on this architecture. It is the only container here whose contents somebody chose in advance.
   'h350_programmed_config',
-  // And the same remote with one device removed, section 263.
+  // And the same remote with one device removed.
   'h350_three_devices_config',
-  // And a Harmony 300, section 264, the second model on this architecture.
+  // And a Harmony 300, the second model on this architecture.
   'h300_config',
-  // And that Harmony 300 programmed, section 265, which is the second before and after pair on one
+  // And that Harmony 300 programmed, which is the second before and after pair on one
   // remote and the first arch 16 container whose infrared table is completely full.
   'h300_programmed_config',
   // The arch 8 safe mode container, found inside the firmware image itself at blob offset 0xE000
-  // rather than in a file of its own. Section 114.
+  // rather than in a file of its own.
   'arch8_code_880',
   'arch8_code_885',
   // An 885 user config, and the first arch 10 container, whose four failing checks the vector
-  // records rather than hides. Sections 113 and 115.
+  // records rather than hides.
   'arch8_config_880',
   'arch8_config_885',
   // The Harmony 895, the third arch 10 container and the only one with a known answer. In the
   // vectors rather than in any corpus wide population, exactly like the 890s and for the same
   // reason: every arch 10 reader is gated. What the comparison is for here is the framing, which
   // does read, so a divergence between the two codecs about a container nothing else can read
-  // would otherwise be invisible. Section 178.
+  // would otherwise be invisible.
   'h895_config',
   'h890_config',
   'h890_config_2',
-  // Two second reads of the 890s, section 122. The good one is a control and the bad one is the
+  // Two second reads of the 890s. The good one is a control and the bad one is the
   // reason to cross check: it defeats the anchor, so both codecs have to agree about what the
   // fallback then returns, and a divergence there would be invisible in every other test.
   'h890_config_rescan',
@@ -221,7 +218,7 @@ const CONTAINERS = [
   'h890_config_2_redump_1',
   'h890_config_2_redump_2',
   'h890_config_2_redump_3',
-  // The two regions Logitech's own client read off the spare Harmony One, section 215. Both are
+  // The two regions Logitech's own client read off the spare Harmony One. Both are
   // duplicates of containers already in this list, deliberately: the user config's vector must equal
   // `one_spare_before_sync`'s and the embedded one's must equal `one_safemode`'s apart from where the
   // container sits in its file. That is the whole value, since the two copies of each arrived by
@@ -231,12 +228,12 @@ const CONTAINERS = [
   'vendor_region_user_config',
   'vendor_region_embedded_config',
   // The Harmony 700's external flash, kept for its staged application; the container at 0x020000 is
-  // `h700_gspm`'s byte for byte, and on the same terms. Section 295.
+  // `h700_gspm`'s byte for byte, and on the same terms.
   'h700_staging_region',
-  // The same range either side of a Harmony Desktop sync, byte for byte. Section 296.
+  // The same range either side of a Harmony Desktop sync, byte for byte.
   'h700_prehd_staging_region',
   'h700_posthd_staging_region',
-  // The blank staging region and the 2.8 staged one, section 297, the same container again.
+  // The blank staging region and the 2.8 staged one, the same container again.
   'h700_after_failed_stage_region',
   'h700_28_staging_region',
   // 68 samples registered without a vector, which the Python side's coverage test reported and nothing
@@ -258,14 +255,14 @@ const CONTAINERS = [
   'h700_bright_on',
   'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on',
   'h600_setup5_on', 'h600_setup6_on',
-  // The two contributed Harmony 650 configurations of section 323, EZHex wrapped.
+  // The two contributed Harmony 650 configurations, EZHex wrapped.
   'h650_issue36_config', 'h650_issue8_config',
-  // Logitech's harvest compiles, bare containers under an `.EzHex` name, section 337 and after.
+  // Logitech's harvest compiles, bare containers under an `.EzHex` name.
   'harvest_one_two_devices', 'harvest_650_two_devices',
   'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3',
   // The friend's Harmony One as it came and after a sync, and the friend's Harmony 525 as it came.
   'one_friend_asfound_config', 'one_friend_legacy_sync_config', 'h525_friend_asfound_config',
-  // The Harmony 515 from onyiaic as it came.
+  // A contributed Harmony 515 as it came.
   'h515_onyiaic_asfound_config',
   // Both copies of its application image, each carrying the safe mode container at 0x8000.
   'h515_application_firmware', 'h515_contributed_application',
@@ -315,7 +312,7 @@ for (const name of CONTAINERS) {
 /**
  * The checks every golden vector carries, by name. Listed rather than counted, because a count
  * cannot tell a vector that lost `trailer_checksum_recomputes` from one that gained a check nobody
- * asked for, and the count is what stood here as a floor of seven against a real fifteen.
+ * asked for.
  */
 const UNIVERSAL_CHECKS = [
   'end_addr_points_at_end_marker',
@@ -354,292 +351,69 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
     assert.ok(Array.isArray(sections), 'a vector has no section table');
     assert.equal(sections.length, vector['pointer_count'], 'one section per pointer slot');
     // And the checks by name, not by count. Fourteen are on every vector; `key_table_is_complete`
-    // needs a key table, so it is on 37 of the 41 and the four without one are asserted below.
+    // needs a key table, so it is not on every vector, and how many carry it is asserted below.
     const checks = Object.keys(vector['checks'] as object);
     for (const name of UNIVERSAL_CHECKS) assert.ok(checks.includes(name), `no ${name} check`);
     assert.ok(checks.every((n) => n === 'key_table_is_complete' || UNIVERSAL_CHECKS.includes(n)),
       `an unexpected check: ${checks.filter((n) => n !== 'key_table_is_complete' && !UNIVERSAL_CHECKS.includes(n)).join(', ')}`);
     if (checks.includes('key_table_is_complete')) complete += 1;
   }
-  // 42 since 26 August 2026: the Harmony 895, the first arch 10 container with a known answer,
-  // section 178. 41 before it, when the phase 7 pair landed, section 174. 45 since the two regions
-  // Logitech's own client read off the spare Harmony One, section 215, which are deliberately
-  // duplicates of vectors already here.
-  // 46 since `one_spare_20260830`, 30 August 2026, and unlike the pair before it this one is not a
-  // duplicate of anything: it is a configuration nothing here had seen.
-  // 47 since the read taken after the first write, section 222, which **is** a duplicate of that one
-  // and is kept for exactly that: a vector that stopped matching would say the write changed
-  // something.
-  // 48 since the read taken after the first write that **changed** something, section 236, which is
-  // a duplicate of both for the same reason and for a sharper one: two operands on the remote are
-  // deliberately not what a vector carries, so this one matching says the edit stayed where it was
-  // aimed.
-  // 55 since the region read taken once the second device write was finished, section 246, which
-  // is a duplicate of the mid write one above except in the block that write completed.
-  // 56 since the write of section 247, whose vector differs from the one above in the one delay
-  // the write raised, which is the only field a vector carries that the edit touched.
-  // 57 since the revert of section 248.
-  // 58 since the programmed Harmony 350, section 262, the first configuration this project has read
-  // off a remote of the file based family.
-  // 59 since the one device differential, section 263.
-  // 61 since that Harmony 300 was programmed, section 265.
-  // 62 since the Harmony 525's erase block, section 268, the first region read of a remote other
-  // than the spare Harmony One.
-  // 63 since the spare Harmony One's region was read again after the first activity write, section
-  // 276, because that write invalidated the dump every later write compares against.
-  // 64 since the compare base for the third activity write, section 277.
-  // 68 since the compare base for the working screen write, section 279.
-  // 69 since the compare base for the power off write, section 280.
-  // 70 since the Harmony 650's configuration region, section 282, the first arch 14 compare base.
-  // 71 since that region after its delay write, 72 since the region after its composed device,
-  // 73 since the region after section 286's tour skip, 74 and 75 since the reads either side of
-  // 1.4.4's composed activity, section 291, and 76 and 77 since the screen light timer at 20 and at
-  // 10, section 292, and 78 since the spare Harmony One's region before its four page menu, 293,
-  // and 79 since the 650's region after LG kijken's own device list, 294, and 80 since the Harmony
-  // 700's external flash, whose container duplicates `h700_gspm`'s, 295, and 81 since the same range
-  // after section 296's sync, and 83 since section 297's blank and 2.8 staged regions, and 84 since the staging read
-  // before that sync, and 85 since the 700's configuration region on 2.8, and 86 since
-  // that region after section 300's write, and 88 since the reads after section 301's delay write
-  // and its revert, and 89 since the Harmony 600's region before its first write, and 90
-  // since that region after section 302's write, and 92 since its two external flash reads from
-  // 0x000000, which parse to the safe mode container, and 93 since the region after its KPN delay write,
-  // and 94 since that region put back, section 303, and 95 since the Harmony 650's configuration after
-  // the Panasonic television was added to it, section 305.
-  // 97 since section 306's two compiles with the power hold test devices, 100 since 307's three, 101 since
-  // 308's one, 102 since the 650's region before section 309's test device, 103 since the one after it.
-  // 112 with the 650's eight bench compare bases after the seventh device and section 335's third
-  // bench configuration, which had been registered without a vector.
-  // 180 with the 68 other samples registered without one, listed at the end of `CONTAINERS`.
-  // 188 with the spare Harmony One's eight region reads of its last writes.
-  // 189 with the Harmony 515 from onyiaic as it came, 191 with both copies of its application image.
-  // 199 with the two bench Harmony 885s' configurations and regions. 215 with their 16 later registrations:
-  // the whole flash reads, the reads after each write, the files written and our compositions.
-  // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
-  // One's region before a document was synced to it and after.
-  // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
-  // 237 with the Harmony 665's five reads, 239 with its region read twice under our combined bench document.
+  // Every entry of `CONTAINERS`. Some are deliberate duplicates of others: the two regions
+  // Logitech's own client read off the spare Harmony One, a region read and the container it holds,
+  // and reads taken after a write that touched nothing a vector carries. A duplicate that stopped
+  // matching would say a write changed something.
   assert.equal(present.length, 239, 'every vector, which is what `make golden` compares');
-  // 38 since the Harmony 895 landed: its key table reads with the existing reader even though
-  // every other arch 10 reader is gated, which is what made section 177's keypad closure possible
-  // without any arch 10 progress at all.
-  // 39 since the Harmony 350, section 194: an arch 16 container's key table reads with the existing
-  // reader, the same way the Harmony 895's did, which is a property of the reader and not of a mapping.
-  // 41 since section 215's pair, both of which have one: the user config duplicates
-  // `one_spare_before_sync` and the embedded one duplicates `one_safemode`.
-  // 42 since `one_spare_20260830`, an ordinary arch 12 container read off a Harmony One, and 43 since
-  // the read taken after the first write, which duplicates it. 44 since the read taken after the
-  // first write that changed something, which duplicates it too. 50 since the two states the device
-  // writes of 3 September 2026 left that unit in, section 242, whose containers this project's own
-  // composer assembled: they carry a key table like any other and are the first vectors here that
-  // check our own output rather than Logitech's.
-  // 51 since that mid write state finished, section 246, which carries the same key table.
-  // 52 since section 247, which changed a delay and no key binding.
-  // 54 since the programmed Harmony 350, section 262. Its key table reads with the existing reader,
-  // which is worth a line because that architecture's fifteen slots are not the base twenty with
-  // insertions and almost nothing else about it transfers by index.
-  // 55 since the one device differential, section 263.
-  // 56 since the Harmony 300, section 264, whose key table reads with the existing reader.
-  // 58 since the spare Harmony One's region read after the first activity write, section 276: its
-  // key table reads normally, which is worth a line because the header defect that write corrected
-  // is in base slot 13 and touches nothing a key table reader looks at.
-  // 59 since the compare base for the third activity write, section 277.
-  // 63 since the compare base for the working screen write, section 279.
-  // 64 since the compare base for the power off write, section 280.
-  // 65 since the Harmony 650's configuration region, section 282.
-  // 66 since that region after its delay write.
-  // 67 since that region after its composed device, section 285, which carries its key table
-  // unchanged: the composer adds a device mode and menu entries and no key table entry.
-  // 68 since the region after section 286's tour skip, which changes one action list instruction.
-  // 70 since the reads either side of 1.4.4's composed activity, section 291, and 71 since the screen
-  // light timer at 20 seconds, section 292, 72 since it at 10, and 73 since the spare's region
-  // before its four page menu, section 293, and 74 since the 650's after section 294: each keeps a
-  // key table. 75 since the Harmony 700's external flash, section 295, whose container is
-  // `h700_gspm`'s and has its key table, and 76 since that range after section 296's sync, and 78
-  // since section 297's two, and 79 since the read before that sync, and 80 since the 700's
-  // configuration region on 2.8, and 81 since that region after section 300's write, and 83 since the
-  // two after section 301's delay write and its revert, and 84 since the Harmony 600's region, and 85
-  // since that region after section 302's write, and 87 since its two reads from 0x000000, and 88
-  // since the region after its KPN delay write, and 89 since that region put back, and 90 since the
-  // Harmony 650's configuration with the Panasonic television, section 305.
-  // 92 since section 306's two compiles, 95 since 307's three, 96 since 308's one, 97 since
-  // the 650's region before section 309's test device, 98 since the one after it.
-  // 107 with the 650's eight bench compare bases and section 335's third bench configuration.
-  // 174 with the 68 registered without a vector: 67 have one, and the friend's Harmony 525 is the one
-  // that does not, an arch 9 container like the other Harmony 525 samples here.
-  // 182 with the spare Harmony One's eight region reads of its last writes, every one with a key table.
-  // 190 with the two bench Harmony 885s' configurations and regions, every one with a key table.
-  // 206 with their 16 later registrations, every one with a key table.
-  // 212 with the two Harmony 785s' six reads, every one with a key table; the Harmony 515's two region reads
-  // have none, arch 9 containers like the Harmony 525's. 214 with the spare Harmony One's region before a
-  // document was synced to it and after, both with a key table.
-  // 216 with the two compiles of an activity's start and end steps, both with one; the Harmony 555's five have
-  // none, arch 9 containers like the Harmony 525's.
-  // 221 with the Harmony 665's five reads, every one with a key table, 223 with its two region reads under our
-  // combined bench document, both with one.
+  // The key table reads with the existing reader on the Harmony 895, though every other arch 10
+  // reader is gated, and on the Harmony 300 and 350, whose fifteen slots are not the base twenty with
+  // insertions: a property of the reader and not of a mapping. It reads on the containers this
+  // project's own composer assembled, so these vectors check our own output as well as Logitech's.
+  // The containers with none include the arch 9 ones of the Harmony 525, 515 and 555.
   assert.equal(complete, 223, 'the vectors whose container has a key table at all');
 
-  // **The number sender field, and why it needs its own guard.** It is an empty array on 30 vectors
-  // and null on 8, with eight carrying a record since 30 August 2026, and this comment said 25 and 9
-  // while the assertions below said 28 and 8, which is
-  // prose drifting away from the numbers beside it. A summary that stopped emitting the field would
-  // break nothing anybody would notice:
-  // every comparison would still pass, and the two vectors where the two implementations are actually
-  // compared on a record would go quiet. Same shape as section 148's hollow claim, where a count of
-  // what a reader looked for could not see what it never looked at.
+  // **The number sender field, and why it needs its own guard.** A summary that stopped emitting the
+  // field would break nothing anybody would notice: every comparison would still pass, and the vectors
+  // where the two implementations are actually compared on a record would go quiet. Same shape as the
+  // hollow claim, where a count of what a reader looked for could not see what it never looked at.
   const senders = present.map((v) => v['number_senders'] as unknown[] | null);
   assert.equal(senders.every((one) => one !== undefined), true, 'a vector is missing number_senders');
-  // **7 since arch 10 was switched on**, section 184, down from 10. The three that moved are exactly
-  // the three arch 10 reads whose trailer checksum recomputes: base slot 16 is aligned now, so those
-  // containers answer the question and the answer is an empty array. The five still null are damaged
-  // reads of one Harmony 890, section 122, plus the two containers found inside arch 8 firmware
-  // images, which report architecture 0 and have no alignment at all.
-  // 8 since the Harmony 350, section 194: arch 16 has no slot mapping, so base slot 16 is not
-  // readable on it, which is the same gate arch 10 sat behind before section 184.
-  // **Back to 7 since section 262**, and the gate opened the same way arch 10's did: base slot 16 is
-  // on arch 16's map, so both its containers answer instead of refusing, and neither of the two
-  // arriving cancels the one leaving. What is left is the five damaged arch 10 reads and the two
-  // containers found inside arch 8 firmware images.
-  // 11 with the bench Harmony 885s' four whole flash reads: each holds, at 0x01E000, a container that reports
-  // architecture 0, the same kind as the two found inside the arch 8 firmware images.
+  // The containers with no readable slot: the five damaged reads of one Harmony 890, the two
+  // containers found inside arch 8 firmware images, which report architecture 0 and have no alignment
+  // at all, and the container at 0x01E000 in each of the bench Harmony 885s' four whole flash reads,
+  // which reports architecture 0 as well. Base slot 16 is on the maps of arch 10 and arch 16, so their
+  // other containers answer instead of refusing.
   assert.equal(senders.filter((one) => one === null).length, 11, 'the containers with no readable slot');
-  // 30 since section 215's pair, both of which declare none, like the two vectors they duplicate.
-  // 31 since the factory Harmony 350, section 262: it left the unreadable column above rather than
-  // arriving, since arch 16's base slot 16 is mapped now, and the answer it gives is a count of zero.
-  // 32 since the Harmony 300, section 264: its previous owner set no favourite channels.
-  // 33 since the Harmony 525's erase block, section 268, and this one says nothing new about any
-  // remote: the block's first 51195 bytes are `h525_config_2` exactly, so it necessarily declares
-  // whatever that container declares. It is in the golden population because the two codecs should
-  // be compared wherever they can be, not because it is a second sample.
-  // 34 since the Harmony 650's configuration region, section 282: its MyHarmony configuration
-  // declares no number sender.
-  // 35 since that region after its delay write, the same configuration with one delay changed.
-  // 36 since that region after its composed device, section 285, which adds none either, and 37
-  // since the region after section 286's tour skip, 39 since the reads either side of 1.4.4's
-  // composed activity, section 291, and 40 and 41 since the screen light timer at 20 and at 10. The
-  // spare's region before its four page menu, section 293, carries a number sender, so not 42; 42
-  // since the 650's region after section 294, which carries none, and 43 since the Harmony 700's
-  // external flash, section 295, whose container is `h700_gspm`'s and carries none, and 44 since that
-  // range after section 296's sync, and 46 since section 297's two, and 47 since the read before that
-  // sync, and 48 since the 700's configuration region on 2.8, and 49 since that region after section 300's write,
-  // and 51 since the two after section 301's delay write and its revert, and 52 since the Harmony
-  // 600's region, whose container is `h600_config` and declares none, and 53 since that region after
-  // section 302's write, and 55 since its two reads from 0x000000, whose safe mode container
-  // declares none, and 56 since the region after its KPN delay write, and 57 since it was put back, and
-  // 58 since the Harmony 650's configuration with the Panasonic television, which declares none either.
-  // 60 since section 306's two compiles, neither of which declares one, and 63 since 307's three, and
-  // 64 since 308's one, and 65 since the 650's region before section 309's test device, 66 since the one after it.
-  // 75 with the 650's eight bench compare bases and section 335's third bench configuration, none of
-  // which declares one.
-  // 136 with the 68 registered without a vector: 61 of them declare none, and none of the 68 is null.
-  // 144 with the spare Harmony One's eight region reads of its last writes, none declaring one.
-  // 145 with the Harmony 515 from onyiaic, which declares none either, and 147 with the safe mode container
-  // in both copies of its application image, which declare none.
-  // 151 with the first bench Harmony 885's configuration and region, each read twice, which declare none.
-  // 159 with eight of the bench 885s' later registrations: unit A's configuration after its block write, and
-  // every file built on A's configuration, the composed device and its recomposition, composed, written and read back.
-  // 166 with seven of the two Harmony 785s' and the Harmony 515's eight reads: unit B's configuration, the four
-  // whole flash reads, which parse as the built in configuration below the user's, and the 515's two regions.
-  // 168 with the spare Harmony One's region before a document was synced to it and after, which declare none.
-  // 174 with the Harmony 555's five and the Harmony 650's compile of an activity's start and end steps, which
-  // declare none.
-  // 179 with the Harmony 665's five reads, which declare none, 181 with its two region reads under our combined
-  // bench document, which declare none either.
+  // The containers that declare no number sender. The Harmony 525's erase block is one of them and
+  // says nothing new about any remote: its first 51195 bytes are `h525_config_2` exactly, so it
+  // declares whatever that container declares. It is in the golden population because the two codecs
+  // should be compared wherever they can be, not because it is a second sample.
   assert.equal(senders.filter((one) => Array.isArray(one) && one.length === 0).length, 181);
-  // **Four since the second compiled sample**, and the reason is the account rather than the request:
-  // every configuration compiled from the account that carries favourite channels carries the sender
-  // record too, whichever appliances are on it that day. Three of them were made deliberately for base
-  // slot 16 and this one came with it, section 165.
-  // Seven since the phase 7 pair: both compiles come from the account that carries favourite
-  // channels, so both carry the sender record, section 174.
-  // **Eight since `one_spare_20260830`, and it is not a made config**, which is why the message
-  // below no longer says so: it is a read off the spare Harmony One of whatever Logitech's software
-  // last synced onto it, and it carries the record for the same reason the compiles do, the account
-  // behind it having favourite channels.
-  // Nine since the read taken after the first write, which duplicates the one before it: the record
-  // survived the erase and the write, which is the same statement as the whole file comparison and
-  // is worth having on this field in particular, base slot 16 being the one the two implementations
-  // are compared on at all.
-  // Ten since the read taken after the first write that changed something, which duplicates it
-  // again: the record survived a second erase and write, this one with two bytes deliberately
-  // different, so it also says the edit did not disturb a section it was nowhere near.
-  // Eleven since the read after the second such write. It survived three erase and write cycles of
-  // the same block in the end, since the third put the bytes back, and the whole configuration then
-  // read off the remote is byte identical to the dump from before any of them.
-  // Sixteen since the two device writes of 3 September 2026, section 242: the spare's favourite
-  // channel records come through the composition unchanged, which is worth a line of its own because
-  // the composer inserts bytes below them and base slot 16's records state addresses.
-  // Seventeen since that state finished, section 246: a third erase and write of the composed
-  // configuration's blocks and those records still read the same.
-  // Eighteen since section 247, a fourth erase and write of those blocks with the records intact.
-  // 20 since the programmed Harmony 350, section 262, and it is the first to populate this section
-  // on any architecture but arch 12, so what had looked like a Harmony One mechanism is not one.
-  // 21 since the one device differential, section 263: the favourites are on a device that did
-  // not move, so the record survives, which is itself the answer to one of that section's questions.
-  // 22 since the programmed Harmony 300, section 265, which carries a record for the four favourite
-  // channels Danny entered on it.
-  // 23 since the spare Harmony One's region read after the first activity write, section 276: its
-  // favourite channel records are the same ones, carried through a fifth erase and write of those
-  // blocks, which is what makes this count the cheapest evidence that a write preserves them.
-  // 24 since the compare base for the third activity write, section 277: the favourite channel
-  // records have now survived a sixth erase and write of the blocks holding them.
-  // 28 since the compare base for the working screen write, section 279, one erase and write further.
-  // 29 since the compare base for the power off write, section 280, and 30 since the one for the
-  // four page activity menu write, section 293.
-  // 37 with the 68 registered without a vector, seven of which populate it: the Harmony 650's
-  // favourites configuration and region, its region before our file of the test setup was written, its assistant
-  // off and tilt off configurations, and the spare Harmony One's track start and look base regions.
-  // 41 with the second bench Harmony 885's configuration and region, each read twice, which hold two records:
-  // the first Harmony 880 or 885 configuration with favourite channels, `tests/harmony_880_885/test_harmony_885_bench_reads.py`.
-  // 45 with B's configuration after its block write and the three files of B's first whole write, all B's own
-  // configuration, so the records survived that write. The compositions after it are built on A's, which carries
-  // none.
-  // 46 with the first bench Harmony 785's configuration, a previous owner's, which holds one.
-  // 47 with the Harmony One's compile of an activity's start and end steps, which holds one.
+  // The configurations that carry a number sender record. Every configuration compiled from the
+  // account that carries favourite channels carries the record too, whichever appliances are on it
+  // that day, and so does every read off the spare Harmony One of what Logitech's software synced onto
+  // it, the account behind it having favourite channels. The record survives every erase and write of
+  // the blocks holding it, the composer's included, which is worth a line of its own because the
+  // composer inserts bytes below the records and base slot 16's records state addresses. The programmed
+  // Harmony 300 and 350 carry it, so it is not a Harmony One mechanism, and so do the second bench
+  // Harmony 885's configuration and region, the first Harmony 880 or 885 configuration with favourite
+  // channels, `tests/harmony_880_885/test_harmony_885_bench_reads.py`, with the files of its first
+  // whole write, which carry its own configuration. The first bench Harmony 785's configuration, a
+  // previous owner's, holds one, and so does the Harmony One's compile of an activity's start and end
+  // steps.
   assert.equal(senders.filter((one) => Array.isArray(one) && one.length > 0).length, 47,
     'the configs that populate base slot 16');
 });
 
 test('the list above covers exactly what the Python side writes a vector for', () => {
-  // The check that should always have been here. `h525_config_2` sat in `tools/golden.py` and not
-  // in this file, so a vector was written and never read, which looks identical to a passing
-  // comparison. Parsed out of the tuple rather than imported, since one side is Python.
+  // A sample in `tools/golden.py` and not in this file has a vector written and never read, which
+  // looks identical to a passing comparison. Parsed out of the tuple rather than imported, since one
+  // side is Python.
   const source = readFileSync(join(REPO_ROOT, 'tools', 'golden.py'), 'utf8');
   const block = /^CONTAINERS = \($(.*?)^\)$/ms.exec(source);
   assert.ok(block, 'tools/golden.py has no CONTAINERS tuple in the expected shape');
   const python = [...block[1]!.matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1] as string);
-  // 62 since the Harmony 525's erase block, section 268. A region read belongs in the golden
-  // population and not in the corpus one, which is the split every region here takes: the vectors
-  // exist to make the two codecs disagree if they can, and the corpus totals count each
-  // configuration once.
-  // 63 since the spare Harmony One's region was read again after the first activity write, section
-  // 276, because that write invalidated the dump every later write compares against.
-  // 64 since the compare base for the third activity write, section 277.
-  // 68 since the compare base for the working screen write, section 279.
-  // 69 since the compare base for the power off write, section 280.
-  // 70 since the Harmony 650's configuration region, section 282.
-  // 71 since that region after its delay write, the compare base for the revert, and 72 since the
-  // region after its composed device, and 73 since the region after section 286's tour skip,
-  // 75 since the reads either side of 1.4.4, section 291, 77 since the 20 and 10 second timers, and
-  // 78 since the spare's region before its four page menu, section 293, and 79 since the 650's
-  // after section 294, and 80 since the Harmony 700's external flash, section 295, and 81 since that
-  // range after section 296's sync, and 83 since section 297's two, and 84 since the read before that
-  // sync, and 85 since the 700's configuration region on 2.8, and 86 since that
-  // region after section 300's write, and 88 since the two after section 301's write and revert, and
-  // 89 since the Harmony 600's region before its first write, and 90 since that region after 302's,
-  // and 92 since its two external flash reads from 0x000000, and 93 since its KPN delay write, and 94
-  // since it was put back, and 95 since the 650's configuration with the Panasonic television.
-  // 97 since section 306's two compiles, 100 since 307's three, 101 since 308's one, and 102 since
-  // the 650's region before section 309's test device, 103 since its region after it.
-  // 112 with the 650's eight bench compare bases and section 335's third bench configuration.
-  // 180 with the 68 other samples registered without a vector.
-  // 188 with the spare Harmony One's eight region reads of its last writes.
-  // 189 with the Harmony 515 from onyiaic as it came, 191 with both copies of its application image.
-  // 199 with the two bench Harmony 885s' configurations and regions. 215 with their 16 later registrations:
-  // the whole flash reads, the reads after each write, the files written and our compositions.
-  // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
-  // One's region before a document was synced to it and after.
-  // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
-  // 237 with the Harmony 665's five reads, 239 with its region read twice under our combined bench document.
+  // A region read belongs in the golden population and not in the corpus one, which is the split
+  // every region here takes: the vectors exist to make the two codecs disagree if they can, and the
+  // corpus totals count each configuration once.
   assert.equal(python.length, 239, 'the golden vectors, which is what `make golden` prints');
   assert.deepEqual([...CONTAINERS].sort(), python.sort());
 });

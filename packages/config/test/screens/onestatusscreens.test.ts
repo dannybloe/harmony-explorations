@@ -1,5 +1,6 @@
 /**
- * Which of a Harmony One configuration's screens anything enters: the configuration's half of section 408.
+ * Which of a Harmony One configuration's screens anything enters: the configuration's half; the firmware's
+ * half is read out of the firmware.
  *
  * The firmware's half is `tests/firmware/test_status_screens.py`'s `OnTheHarmonyOneOnlyCodeNineIsDrawnFromTheConfiguration`:
  * the 3.4 firmware makes a mode current from an `0x7E` instruction's operand, the mode stack, or the event map,
@@ -10,7 +11,7 @@
  * **An instruction is found wherever the readers know one sits**: every action list, every mode's own list and
  * page lists, base slot 9's handler sets, the timers, base slot 13's transitions, the value maps' one
  * instruction payloads, every screen program's queued instruction, and base slot 8's leading list. The same
- * walk as section 357's tour measurement, with the screen programs added.
+ * walk as the tour measurement, with the screen programs added.
  *
  * Every figure is exact, and the lists are literals in this file.
  */
@@ -38,9 +39,9 @@ import {
 } from '../../src/internal.ts';
 import '../../src/support/resources.node.ts';
 
-/** The sixteen English compiles of skin 54, section 405's population. */
+/** The sixteen English compiles of skin 54, the population. */
 const SKIN_54 = ONE_SKIN_54_FAMILY.full;
-/** The European skin's two compiles and the Dutch one, which section 405 measured beside them. */
+/** The European skin's two compiles and the Dutch one, measured beside them. */
 const OTHERS = ['one_config', 'one_config_unprogrammed', 'one_friend_asfound_config'] as const;
 const ALL = [...SKIN_54, ...OTHERS];
 
@@ -136,7 +137,7 @@ function head(c: Container): { entered: number[]; map: [number, number][]; fallb
   return { entered, map: [...map.entries.entries()].sort((a, b) => a[0] - b[0]), fallback: map.fallback };
 }
 
-test('section 408: of the head of a Harmony One mode table, the configuration enters modes 0, 1 and 9 alone, and its event map names 10 to 39, code 9 naming mode 19, on all nineteen',
+test('of the head of a Harmony One mode table, the configuration enters modes 0, 1 and 9 alone, and its event map names 10 to 39, code 9 naming mode 19, on all nineteen',
      skipUnless(...ALL), () => {
   for (const name of ALL) {
     const c = parse(require_(name));
@@ -151,7 +152,7 @@ test('section 408: of the head of a Harmony One mode table, the configuration en
   }
 });
 
-test('section 408: above the head, one mode of each of the nineteen is named by no enter at all, a device list, and every instruction a configuration builds at run time is an 0x76, never an enter',
+test('above the head, one mode of each of the nineteen is named by no enter at all, a device list, and every instruction a configuration builds at run time is an 0x76, never an enter',
      skipUnless(...ALL), () => {
   for (const name of ALL) {
     const c = parse(require_(name));
@@ -163,7 +164,7 @@ test('section 408: above the head, one mode of each of the nineteen is named by 
     const unnamed = roles.map((_, m) => m).filter((m) => m >= FIRMWARE_SCREENS + STATUS_CODES && !named.has(m));
     assert.equal(unnamed.length, 1, name);
     assert.equal(roles[unnamed[0] as number], 'device-list', name);
-    // The two forms that build an instruction at run time, sections 34 and 72: 0x7B takes the opcode from its
+    // The two forms that build an instruction at run time: 0x7B takes the opcode from its
     // operand's high byte (0x25032 in the 3.4 image), an opcode 0x1F to 0x3E over 0xF7 from its low byte (0x254F0),
     // the operand coming from a register. Each compile holds seven or nine, every one `1F F776`, building an 0x76
     // and never an enter.
@@ -174,7 +175,7 @@ test('section 408: above the head, one mode of each of the nineteen is named by 
   }
 });
 
-test('section 408: the screen code 9 walks to is "LCD Module Failed" on the eighteen English compiles',
+test('the screen code 9 walks to is "LCD Module Failed" on the eighteen English compiles',
      skipUnless(...ALL), () => {
   for (const name of ALL.filter((one) => one !== 'one_friend_asfound_config')) {
     const c = parse(require_(name));
@@ -184,7 +185,7 @@ test('section 408: the screen code 9 walks to is "LCD Module Failed" on the eigh
   }
 });
 
-test('section 408: every one of the 38 other fixed screens of skin 54 is entered by the configuration, 30 from a key or a touch, the Remote Assistant\'s first two from the start and six blank screens by timers alone',
+test('every one of the 38 other fixed screens of skin 54 is entered by the configuration, 30 from a key or a touch, the Remote Assistant\'s first two from the start and six blank screens by timers alone',
      slow(skipUnless(...SKIN_54)), () => {
   const population = SKIN_54.map((name) => {
     const c = parse(require_(name));

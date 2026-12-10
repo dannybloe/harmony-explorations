@@ -1,5 +1,5 @@
 /**
- * Reading a configuration through the codec's main entry needs no resource, plan 013 decision 5.
+ * Reading a configuration through the codec's main entry needs no resource.
  *
  * **What the walk of the import graph checks and what it does not.** `mainentry.test.ts` walks the import graph from `src/index.ts` and
  * holds that nothing it reaches imports Node. It never ran a reader. And the readers did not run: `characterMap`

@@ -1,8 +1,7 @@
 /**
- * The Harmony 650 built from nothing.1 and plan 008. No lab: the point of
- * these is that a configuration comes out of the codec with no Logitech file as input. The tests that read
- * the lab are calibrations against every compile, our corner program and the structural readings of
- * section 375, and they skip without it.
+ * The Harmony 650 built from nothing. No lab: the point of these is that a configuration comes out of the
+ * codec with no Logitech file as input. The tests that read the lab are calibrations against every compile,
+ * our corner program and the structural readings, and they skip without it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -184,7 +183,7 @@ function menusLead(skin: number): void {
   }
   assert.deepEqual(cornerPrograms(c), [0]);
   // More Activities on the empty activity menu calls the list that shows "add Activities", as Logitech's
-  // compile with no activity does, section 383; with a mapping back it did nothing on the 650 and the 700.
+  // compile with no activity does; with a mapping back it did nothing on the 650 and the 700.
   const more = own(EMPTY_MODES.activityMenu, SCAN_FOUR_TAG);
   assert.equal(more.opcode, 0x7f);
   const list = c.actionLists()![more.operand]!;
@@ -231,7 +230,7 @@ const COMPILES = ['h650_config_region', 'h650_panasonic_config', 'h600_config', 
   'h650_assistant_off_config', 'h650_tilt_off_config', 'h650_test_config', 'h650_test_config_clean',
   'h650_issue36_config', 'h650_issue8_config', 'harvest_650_two_devices'] as const;
 
-test('section 374: our corner program is every compile\'s, byte for byte but its four addresses and its place, 70 of 70 on 24 drawing at Logitech\'s and ours three rows lower',
+test('our corner program is every compile\'s, byte for byte but its four addresses and its place, 70 of 70 on 24 drawing at Logitech\'s and ours three rows lower',
   skipUnless(...COMPILES), () => {
     // Read by `cornerProgramAt`, the one reading the attribution uses too: the three pieces in the
     // compiler's order, back to back, each compared with its address fields blanked, then the four
@@ -281,7 +280,7 @@ test('the Harmony 700 built from nothing: its wiring and state tables read back,
     { lists: wiring.lists, maps: wiring.maps, variables: wiring.variables, modes: wiring.modes, entries: wiring.entries, settings: wiring.settings },
     { lists: built.wiring.spec.lists, maps: built.wiring.spec.maps, variables: built.wiring.spec.variables, modes: built.wiring.spec.modes, entries: built.wiring.spec.entries, settings: built.wiring.spec.settings },
   );
-  // The 650's variables, then the Assistant's mark the USB leave handler compares, section 382.
+  // The 650's variables, then the Assistant's mark the USB leave handler compares.
   assert.deepEqual(describeStateTables(layout, FOUR_SLOT_STATE_TABLES).variables, emptyVariables('harmony-700').map(([, one]) => ({ transitions: [], ...one })));
   assert.equal(emptyVariables('harmony-700').length, EMPTY_VARIABLES.length + 1);
   assert.deepEqual(checkFirmwareScreens(c), { structure: 8864, screens: 19, lists: 10 });
@@ -306,7 +305,7 @@ test('the Harmony 700 built from nothing: its wiring and state tables read back,
   assert.equal(characterMap(blended)?.drawn.resolved, characterMap(blended)?.drawn.total);
 });
 
-test('section 375: the activity menu and the menu marker found by structure are the ones the rows find on 23 compiles, and found with no row on the other and on ours',
+test('the activity menu and the menu marker found by structure are the ones the rows find on 23 compiles, and found with no row on the other and on ours',
   skipUnless(...COMPILES), () => {
     let agree = 0;
     for (const name of COMPILES) {
@@ -331,7 +330,7 @@ test('section 375: the activity menu and the menu marker found by structure are 
     assert.equal(fourSlotMenuMarkerWriter(ours), emptyVariable('menuMarker'));
   });
 
-test('section 376: the first device onto the empty configuration is switched off by the idle record\'s case, and the second makes the all off list of both', () => {
+test('the first device onto the empty configuration is switched off by the idle record\'s case, and the second makes the all off list of both', () => {
   const empty = buildEmpty().container;
   // Our base slot 5 is a table with no entry, which only a caller naming a table takes as one.
   assert.equal(empty.pointerArrayAt(archSlot(14, 5)), undefined);
@@ -360,7 +359,7 @@ test('section 376: the first device onto the empty configuration is switched off
   }
 });
 
-test('section 377: the first catalogue device onto the empty configuration draws its pages in the device colour and our fonts, and the idle device list gains its row', skipWithoutIrArchiveSample(), () => {
+test('the first catalogue device onto the empty configuration draws its pages in the device colour and our fonts, and the idle device list gains its row', skipWithoutIrArchiveSample(), () => {
   const empty = buildEmpty().container;
   const device = FOUR_SLOT_CHOICES.stateColours.device;
   // An empty configuration holds the idle look alone: its menus are its only screens.
@@ -388,7 +387,7 @@ test('section 377: the first catalogue device onto the empty configuration draws
   assert.equal(bitmapReference(page[0]!), stateLookOf(c, FOUR_SLOT_CHOICES.stateColours.idle)?.background);
 });
 
-test('section 378: the assembly takes the empty configuration as its donor, runs none of the steps that turn Logitech\'s look into ours, and carries only the composed device', skipWithoutIrArchiveSample(), () => {
+test('the assembly takes the empty configuration as its donor, runs none of the steps that turn Logitech\'s look into ours, and carries only the composed device', skipWithoutIrArchiveSample(), () => {
   const recipe = { model: { name: 'Harmony 650', skin: 72 }, devices: [{ name: 'TV', device: 'LG/OLED65G26LA' }], activities: [],
     choices: { letters: 'oxanium', backgrounds: 'state colours', pictures: 'ours', blendLetters: false } } as Recipe;
   const out = assembleSetup(recipe, { donor: buildEmpty().bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) });
@@ -428,7 +427,7 @@ test('a build on the empty configuration takes our look as its defaults, smoothe
   assert.ok(!plain.steps.some((one) => one.step === 'blended letters'));
 });
 
-test('section 379: the first activity goes onto the empty configuration through the assembly, on the Watch TV key or on none, and its wiring, its name and its looks read back', skipWithoutIrArchiveSample(), () => {
+test('the first activity goes onto the empty configuration through the assembly, on the Watch TV key or on none, and its wiring, its name and its looks read back', skipWithoutIrArchiveSample(), () => {
   const recipe = (type: string): Recipe => ({
     model: { name: 'Harmony 650', skin: 72 },
     devices: [{ name: 'LG TV', device: 'LG/OLED65G26LA' }, { name: 'Denon', device: 'Denon/AVR-X4800H' }],
@@ -475,7 +474,7 @@ test('one activity named as a device or as a word of the menus composes and read
   }
 });
 
-test('section 380: the whole test setup assembles on the empty configuration, with no Logitech file as input, every device list page by page in the order taken from Logitech\'s compile of the same setup, and nothing carried but what the composers make', skipWithoutIrArchiveSample(), () => {
+test('the whole test setup assembles on the empty configuration, with no Logitech file as input, every device list page by page in the order taken from Logitech\'s compile of the same setup, and nothing carried but what the composers make', skipWithoutIrArchiveSample(), () => {
   const setup = readRecipe(JSON.parse(readFileSync(new URL('../../../../remote/setups/h650-test.json', import.meta.url), 'utf8')));
   const recipe = { ...setup, choices: { letters: 'oxanium', backgrounds: 'state colours', pictures: 'ours', blendLetters: false } } as Recipe;
   // The two inputs: a configuration our generators built from nothing, and the catalogue.
@@ -565,7 +564,7 @@ test('Logitech\'s seven Harmony 700 compiles do not read as our look, and the as
     /on a donor of ours alone, an empty configuration, and this donor is Logitech's/);
 });
 
-test('decision 20 on a build from nothing: the state colours are a choice, written over the defaults the composers draw in, read back off the file\'s own pages, and nothing a person does changes', slow(skipWithoutIrArchiveSample()), () => {
+test('on a build from nothing the state colours are a choice, written over the defaults the composers draw in, read back off the file\'s own pages, and nothing a person does changes', slow(skipWithoutIrArchiveSample()), () => {
   const setup = readRecipe(JSON.parse(readFileSync(new URL('../../../../remote/setups/h650-test.json', import.meta.url), 'utf8')));
   // The 650's bench test colours, for a colourblind tester on a dim panel.
   const bright = { device: rgbTo565(255, 0, 0), activity: rgbTo565(0, 96, 255), idle: rgbTo565(255, 140, 0) };
@@ -587,8 +586,8 @@ test('decision 20 on a build from nothing: the state colours are a choice, writt
 
 test('a file of ours starts the mark the Off screen waits for at 1, and draws its start up and Off titles two rows below Logitech\'s', () => {
   // Logitech's compiles start it at 0 and set it from the tour, which a file of ours does not hold; at 0 the
-  // bench Harmony 700 did not show "Turning system off" on the test setup, section 386, though its empty
-  // configuration did, section 383, and on the Harmony 600 it did not show with the mark read 1, section 387.
+  // bench Harmony 700 did not show "Turning system off" on the test setup, though its empty
+  // configuration did, and on the Harmony 600 it did not show with the mark read 1.
   assert.deepEqual(emptyVariables('harmony-700').find(([name]) => name === 'tourMark')?.[1], { first: 1, max: 1 });
   // And in the file as built, where the remote's restart seeds it from, on each model of ours.
   for (const skin of [66, 72, 71, 73]) {
@@ -696,7 +695,7 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
     look: { ...LOOK, idleColour: colour },
   }).bytes, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }).container;
   const one = FOUR_SLOT_CHOICES.oneLookColour;
-  // Decision 23: a file of ours states the model number the remote reports, 71 on the bench 600.
+  // A file of ours states the model number the remote reports, 71 on the bench 600.
   const h600 = on(71, 'Harmony 600', one);
   const h650 = on(72, 'Harmony 650', FOUR_SLOT_CHOICES.stateColours.idle);
   assert.ok(h600.allChecksPass);
@@ -771,7 +770,7 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   // A donor in another colour comes out byte for byte the build on the grey one; any state colour chosen is refused.
   assert.deepEqual(on(71, 'Harmony 600', FOUR_SLOT_CHOICES.stateColours.idle).blob, h600.blob);
   // Built for 73, the European 600 Logitech's compile of the bench unit states, it differs in the model
-  // number's byte in base slot 1 and the checksum alone, section 392.
+  // number's byte in base slot 1 and the checksum alone.
   const emea = on(73, 'Harmony 600 EMEA', one).blob;
   const differing = [...emea.keys()].filter((k) => emea[k] !== h600.blob[k]);
   assert.equal(emea.length, h600.blob.length);

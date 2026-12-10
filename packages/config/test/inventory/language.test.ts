@@ -1,5 +1,5 @@
 /**
- * Which language a config's interface is in, `docs/findings.md` section 149.
+ * Which language a config's interface is in.
  *
  * The claim is a **derivation with a calibration case**, not a lookup: the config states no language,
  * so the answer is inferred from Logitech's own menu wording, and the three containers that carry no
@@ -7,7 +7,7 @@
  * description, since a detector that always guesses would pass a table of user configs perfectly.
  *
  * **No device label is quoted here.** The markers are the generator's own menu words, which are
- * structure; what a container calls somebody's amplifier is not, and section 126's rule about that
+ * structure; what a container calls somebody's amplifier is not, and the rule about that
  * applies to a test as much as to a document.
  */
 import test from 'node:test';
@@ -22,8 +22,8 @@ import '../../src/support/resources.node.ts';
 /**
  * Every user config, with the language it turns out to be in.
  *
- * Twelve English and one Dutch, which nobody expected: the Dutch one is the second Harmony 525 read,
- * and it went unnoticed until a search for the Help walkthrough's English wording found nothing in it.
+ * Twelve English and one Dutch: the Dutch one is the second Harmony 525 read, where a search for the
+ * Help walkthrough's English wording finds nothing.
  */
 const CONFIGS = [
   { name: 'h525_config', tag: 'en' },

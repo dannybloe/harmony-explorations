@@ -1,11 +1,11 @@
 /**
  * Generate `src/infrared/segmentlengths.ts`: every protocol family's segment lengths as Logitech's definitions
- * state them, which is what a held power press is counted against, section 308.
+ * state them, which is what a held power press is counted against.
  *
  * `make segmentlengths` compares the file with the archive and `--write` rewrites it. **It reads the
  * archive and nothing else**, deliberately apart from `bin/protocols.ts`, whose measured rows move with
  * the lab: these lengths are a property of the definitions, so the same archive commit always gives the
- * same file. Durations and names cross into the repository through this converter, decision 15.
+ * same file. Durations and names cross into the repository through this converter.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

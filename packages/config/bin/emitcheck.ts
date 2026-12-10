@@ -158,12 +158,12 @@ let namedRight = 0;
 
 outer: for (const code of codes) {
   // **The first frame only, and the row says so.** A code stating several frames needs the gap between
-  // them as well, and that is exactly what section 152 measured as not following from the bits. So this
+  // them as well, and that does not follow from the bits. So this
   // asks whether the first frame is right and leaves the rest for the compile route.
   //
-  // **The first frame is now the first frame.** It used to be whatever slot B held, so on the families
-  // that put a frame in each slot this sent the second one, and on the ones that put the number in slot
-  // A and the word `Repeat` in slot B the code was refused outright.
+  // **The first frame is the first frame**, not whatever slot B holds, which on the families that put a
+  // frame in each slot is the second one, and on the ones that put the number in slot A and the word
+  // `Repeat` in slot B is no frame at all.
   const first = code.frames[0]!;
   const value = first.value;
   const bits = first.bits;

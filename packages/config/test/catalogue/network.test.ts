@@ -1,10 +1,10 @@
 /**
- * **The device archive over the network, a device at a time**, `networkArchiveSource`, requirement R81: it finds and
+ * **The device archive over the network, a device at a time**, `networkArchiveSource`: it finds and
  * fetches what the archive on disk finds and fetches, asks for the archive's small files only, each by a URL that
  * names one release, and keeps each in the cache it is given so a file is fetched once.
  *
  * **No network is reached by this file.** The source is handed its way to fetch, and here that is a function that
- * serves the lab's sample of the archive by the URL's path, decision 42, and counts what it was asked for. The sample
+ * serves the lab's sample of the archive by the URL's path, and counts what it was asked for. The sample
  * holds no index of the protocol definitions, so the function makes one from the definitions' own files, in the two
  * fields the source reads of the archive's, a definition's name and its file; and it holds a few manufacturers'
  * folders, so one it does not hold is served as a manufacturer with no model.
@@ -17,7 +17,7 @@
  * * What a search asks for: the manifest, the top index, the model indexes of the manufacturers that fit and the
  *   records of the results, and no codeset; a fetch asks for the device's record, its codeset, the index of
  *   definitions and the definitions its codes name, two of 684.
- * * Every URL names the release, the newest the publisher lists unless one is given, decision 50, and the cache's keys
+ * * Every URL names the release, the newest the publisher lists unless one is given, and the cache's keys
  *   carry it; a second source over the same cache fetches nothing, with no network at all. The list of releases is
  *   given newest first, kept for when the network is away, and names no tag that is not a release.
  * * A search by the model alone, no manufacturer named, needs every manufacturer's model index of the release. Until
@@ -32,7 +32,7 @@
  *
  * **What is not claimed.** That the publisher's server answers: one search and one fetch were run against it by hand
  * when this was written, and nothing in the suite reaches it. Nor how fast the whole download is: a sample of it was
- * run against the publisher's server once on 28 November 2026, the release of 10 November 2026 newest, stopped at
+ * run against the publisher's server once, release `20261110` newest, stopped at
  * twenty model indexes, the first twenty of the top index, four at a time: 6692 bytes in 1.39 s, about 14 model indexes
  * a second, beside the list of releases, the manifest and the top index, 23 requests in all; the whole is 7908 model
  * indexes, 14290401 bytes counted over the release on disk, and the source's estimate before any was held 14467440.
@@ -295,7 +295,7 @@ test('what it fetches is what the archive on disk fetches: the record, the codes
     const { found } = await findDevices(network, { ...TELEVISION, limit: 1 });
     asked.length = 0;
     const fetched = await fetchDevice(network, found[0]!);
-    // The same device, and the network's names the release it read, which a folder does not state, decision 58.
+    // The same device, and the network's names the release it read, which a folder does not state.
     const { release, ...device } = fetched;
     assert.equal(release, ARCHIVE_RELEASE);
     assert.deepEqual(device, await fetchDevice(disk, found[0]!));

@@ -1,22 +1,22 @@
 /**
- * **Every recipe against its reference**, plan 014: each recipe in `references/` is built from
+ * **Every recipe against its reference**: each recipe in `references/` is built from
  * nothing through `buildFromRecipe` and its fingerprint, `builtDigest`, compared with the one `references.json`
  * recorded, with no lab and no archive. These are the integration tests of the one build: several recipes per remote,
  * a remote with nothing and a full setup, on every remote served but the Harmony 885.
  *
- * **What a reference is, decision 32.** A recipe of ours and the fingerprint of its build; no build is committed, since
+ * **What a reference is.** A recipe of ours and the fingerprint of its build; no build is committed, since
  * the bytes a fingerprint stood for are rebuilt from the recipe at the commit that recorded it, and a committed build
  * would grow the repository each time the build moves. `bin/reference.ts --diff --name <reference>` does that rebuild
  * and shows where the two differ.
  *
  * **Which of them a remote ran.** `onRemote` says, per reference, and where a bench file is named the last test holds
  * it, when the lab is there: the build stamped as its write stamped it is that file byte for byte. All but two ran
- * before a build carried our record, decision 48, so that test builds them with the record left out, and the
+ * before a build carried our record, so that test builds them with the record left out, and the
  * fingerprints of the compiled families' references are of the build with it, which none of those remotes ran. The
  * Harmony Touch's documents carry none, so its fingerprint did not move. **The Harmony 665's test setup and its empty
  * configuration ran with our record**, each written through the sync, which builds the document as the toolkit opens it, so the record's checksum is
  * of that document and not of the file as read: built from the file itself, the record and the trailer differ from
- * the bench file, in 63 bytes. `synced` marks such a reference, and the test builds it as the sync did. The Harmony One's test setup ran before decision 53 too, when a colour key's
+ * the bench file, in 63 bytes. `synced` marks such a reference, and the test builds it as the sync did. The Harmony One's test setup ran when a colour key's
  * entry was drawn as its circle alone, where the build now puts the key's word on it by default; so that test states
  * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
  * build is the bench file again. **The Harmony 600, 650, 665 and 700 ran before a build gave every activity its Help**,
@@ -24,16 +24,16 @@
  * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name; those with devices ran
  * before a device's identifier was the first of ours plus its number, so each delay variable's name is taken one lower,
  * `IDENTIFIERS_FROM_ZERO`. The Harmony One's two ran before its build gave every activity its own help by default, so
- * the test builds those with it left out too, `BEFORE_ONE_HELP`; a One document states no kind of help. Measured on
- * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
- * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and on
- * 26 November 2026 the Harmony 665's test setup and its empty configuration, both synced. The Harmony
+ * the test builds those with it left out too, `BEFORE_ONE_HELP`; a One document states no kind of help. Measured: the
+ * Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's test setup in the
+ * bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and the Harmony 665's test
+ * setup and its empty configuration, both synced. The Harmony
  * 650's two, the Harmony 700's empty and the Harmony 350's empty differ from what their remotes ran only by fixes made
  * after the bench run, each pinned to its commit in `onRemote`; the Harmony Touch's differs by its account, John Doe's
  * here, `john-doe-account.json`, invented.
  *
  * **A reference may be built with our record left out**, `record` false in `references.json`, for a model none of whose
- * firmware builds is read for a record, where a build with one is refused as not built, R3. None is today: every model
+ * firmware builds is read for a record, where a build with one is refused as not built. None is today: every model
  * referenced has a firmware build read for one.
  *
  * **What each recipe must state**: every device carried, so no archive is read, and every choice its family makes,
@@ -138,7 +138,7 @@ test('the control: a reference built with another stamp has another fingerprint,
 });
 
 /**
- * The references a remote ran before decision 53 whose screens hold a colour key, each drawn then as its circle alone:
+ * The references a remote ran with a colour key drawn as its circle alone:
  * the recipe with every screen that holds one stated whole, as the toolkit answers it, those entries showing nothing,
  * `blank`, their circle left to its default, and every other entry as the toolkit gives it. Sixteen on the test setup.
  */
@@ -233,7 +233,7 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
   assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright', 'h350-test']);
   assert.deepEqual(ran.filter((r) => r.synced === true).map((r) => r.name), ['h665-empty', 'h665-test']);
   for (const r of ran) {
-    // Our record left out, decision 48, for every one that ran before a build carried one. That the build with the
+    // Our record left out, for every one that ran before a build carried one. That the build with the
     // record is this build and the record and nothing else is `withOurRecord`'s claim, held in `ourrecord.test.ts`
     // beside the build's own tests, and the fingerprint above is of the build with it.
     let document: unknown = recipeOf(r.name);

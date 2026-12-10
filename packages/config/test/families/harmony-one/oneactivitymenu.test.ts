@@ -1,9 +1,9 @@
 /**
- * The Harmony One's activity menu built whole from a description, findings section 419:
+ * The Harmony One's activity menu built whole from a description:
  * the screen "My Activities" with a row per activity, three to a page, its page lists and their copies, the lists
  * they run, and its hit pages, every byte from the activities' names in menu order and the configuration's numbering.
  *
- * **The blind control makes "generated" a test**, as sections 409 and 411 to 415 did: every byte of the menu the
+ * **The blind control makes "generated" a test**: every byte of the menu the
  * description does not read is overwritten, in the file the description reads and the fonts are spelled from and
  * in the layout's own pieces, and the menu still comes back byte for byte.
  *
@@ -175,7 +175,7 @@ test('on all eighteen English compiles each page\'s hit page is named by no othe
     const table = touchPages(c)!;
     records[menu]!.pages.forEach((page, p) => {
       const areas = table.records[page.lead as number]!.areas;
-      // Every hit page ends in the two edge strips, the page arrows, codes 46 and 47, section 45.
+      // Every hit page ends in the two edge strips, the page arrows, codes 46 and 47.
       assert.deepEqual(areas.slice(-2).map((area) => area.code), [46, 47], `${name} page ${p}`);
       const content = areas.slice(0, -2);
       // A code is a place on the page, so the keys are told from the rows by their rectangles: a row is the whole

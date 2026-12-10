@@ -2,8 +2,8 @@
  * Ask Logitech's own analyser what a code in the corpus is, and compare it with what we read.
  *
  * **Why this is the most valuable check available to this project.** `irframe.ts` turns a stored rhythm
- * into a number, and until now the only thing that number could be compared against was the command
- * catalogue of the one account that generated two configurations, section 133. Logitech's
+ * into a number, and otherwise the only thing that number can be compared against is the command
+ * catalogue of the one account that generated two configurations. Logitech's
  * `AnalyzeInfrared` decodes a rhythm too, it is a different implementation by the people who wrote the
  * generator, and it will answer for **any** record. Two independent decoders over thousands of codes is
  * the shape this repository keeps saying it wants and has almost never been able to arrange.
@@ -20,7 +20,7 @@
  * ```
  *
  * **The credentials come out of the lab and are not arguments**, which is that file's own instruction:
- * `work/myharmony/credentials.env` holds a development account created on 12 August 2026 with no remote
+ * `work/myharmony/credentials.env` holds a development account with no remote
  * ever registered on it, and it says in its own header that it is never committed, never quoted and
  * never pasted, so a probe reads it from there. `MYHARMONY_EMAIL` and `MYHARMONY_PASSWORD` in the
  * environment override it, for a machine with no lab.
@@ -190,7 +190,7 @@ outer: for (const group of irGroups(c) ?? []) {
     // this produces are about the ones that do not: whether they name a code we refuse, whether they
     // refuse one we name, and whether they refuse what only one reader here can read.
     //
-    // **`one reading, none once merged` is gone as a category**, section 164: the reader merges adjacent
+    // **`one reading, none once merged` is gone as a category**: the reader merges adjacent
     // durations of one kind itself now, so no record can be in it. The 36 rows recorded under that name
     // are still in the fixture and `test/infrared/analyzed.test.ts` asserts against them, which is why the string
     // is not renamed there. What is worth sampling in its place is a record only the biphase reader
@@ -213,12 +213,12 @@ outer: for (const group of irGroups(c) ?? []) {
     const theirs = typeof code === 'string' ? code : undefined;
     const ours = readings.length === 1 ? frameKey(readings[0]!)
       : readings.length === 2 ? 'ambiguous' : 'no reading';
-    // Their notation is `G:<family>:()(0x<value>)():3`, section 132, and the value is in transmission
+    // Their notation is `G:<family>:()(0x<value>)():3`, and the value is in transmission
     // order like ours. So the comparison is on the number, and the family name is what we gain.
     //
-    // **On the number and not on the spelling**, which a first version got wrong: they pad to a whole
-    // number of nibbles and we do not, so a Sony frame came back as `070` against our `70` and was
-    // counted as a disagreement. Compared as integers, both sides parsed the same way.
+    // **On the number and not on the spelling**: they pad to a whole number of nibbles and we do not, so a Sony
+    // frame comes back as `070` against our `70`, which compared as text is a disagreement. Compared as integers,
+    // both sides parsed the same way.
     const stated = theirs?.match(/\(0x([0-9A-Fa-f]+)\)/)?.[1];
     const mine = readings.length === 1 ? ours.split(':')[1] : undefined;
     const same = stated !== undefined && mine !== undefined

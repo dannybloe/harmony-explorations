@@ -9,7 +9,7 @@
  * Sony's SIRC in three lengths, 12 bit for Function, 15 bit for power, volume and mute, 20 bit for play, pause and
  * stop, none of which toggles, so its group, the ninth, flips a toggle bit whose partner, group 0, holds no code of
  * two forms on unit A. Eight commands fill one page exactly, every cell and every row, and stay clear of a device
- * mode of several pages, which is not composed for these remotes, requirement R35.
+ * mode of several pages, which is not composed for these remotes.
  *
  * **There is no Logitech compile to check against**: their service compiles nothing for the 880 or 885. So the
  * compare base is what every arch 8 configuration the lab holds does, six contributed and the two bench units', and
@@ -29,7 +29,7 @@
  * read enters, each listing every device; the census of them is below, and the device goes onto every copy.
  *
  * **Power.** The first composition spelled the power step the way Logitech's compiles for the
- * Harmony 650 and 700 spell it, sections 309 and 320: the press with no silence in front, sent at the catalogue's
+ * Harmony 650 and 700 spell it: the press with no silence in front, sent at the catalogue's
  * inter key delay, 5 tenths for the Sony. These remotes' compiles spell it otherwise, and the census below is the
  * evidence. **Copies count twice**: `arch8_config_a` to `_d` are one account at four moments, so the 44 power
  * variables of the eight configurations are 28 distinct devices, counted by their set of power records; figures
@@ -693,7 +693,7 @@ test('the Sony DAV-C540 composed onto unit A reads back as a ninth device with i
 
     // Its mode: one page, every item's key bound to its command's list in the compiler's order, the copy the same.
     // The Power pad performs the power step rather than the plain press, the shared composer's choice for a power
-    // command, `composecatalogue.ts`; Logitech's device mode sends the plain press, section 331.
+    // command, `composecatalogue.ts`; Logitech's device mode sends the plain press.
     const record = modeRecords(c)![154]!;
     assert.equal(record.pageCount, 1);
     const page = record.pages[0]!;

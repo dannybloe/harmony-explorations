@@ -22,7 +22,7 @@
  * of 170 is an inference from the fold, which refuses to merge into a queued 100, and from the same
  * configuration's activity, which carries that television's copy as one `0x7C` of 170; why the compiler
  * split one and not the other is not established. Values over these five: 15 nine times, 50 twice and 80
- * twice, so the reader is not passing on one repeated number. The bench 350's own configuration for 1.8,
+ * twice, so the reader is not passing on one repeated number. The bench 350's own delay configuration,
  * not a fixture, reads 100 for its television and 20 for its receiver.
  *
  * **The independent closure is another remote.** The programmed Harmony 350 was set up through Logitech's
@@ -30,21 +30,20 @@
  * unit its own screen draws, `( 0 sec )` to `( 45 sec )` in tenths; this remote keeps it as an operand.
  * The two agree device for device, 80, 15 and 15, by name. Two of the three are 15, which is likely a
  * common default and so weak; the television's 80 is the value that carries the closure, the compiler
- * writing the same tenths of a second into two formats. It is the shape of section 235, on a third
- * architecture, with one discriminating value where section 235 had three. What it does not
- * show is that this remote's firmware waits a tenth of a second per unit: the tick's rate is not read,
- * and the bench receiver measures it in 1.8.
+ * writing the same tenths of a second into two formats. It is the shape of the Harmony One and 600 closure,
+ * on a third architecture, with one discriminating value where that has three. What it does not show is
+ * that this remote's firmware waits a tenth of a second per unit: the tick's rate is not read, and the bench
+ * receiver measures it.
  *
  * **A rail for a writer that this file found.** The one activity of this family carries its **own** copy
  * of the delay for each device its start switches on directly: `{0x7F power list, 0x7C group value}` in
  * the list the key table's tag `0x86` binding calls, eight copies over the five. Seven are of devices
  * `powerOnInstructions` reads and equal their device's value; the eighth is the factory television's, one
- * `0x7C` of 170 where its own transition carries 100 and 70. Until `setPowerOnDelay` was made to keep a transition's own parts, `setPowerOnDelay`
- * changed the device's transition and not that copy, so on a configuration with an activity the activity kept the
- * old delay; on the bench Harmony 300 the activity's was the only copy any key reached, and the transition's none,
- * `docs/test-notes/harmony-300.md`.
+ * `0x7C` of 170 where its own transition carries 100 and 70. An edit changing the device's transition and not
+ * that copy would leave the activity the old delay; on the bench Harmony 300 the activity's is the only copy any
+ * key reaches, and the transition's none.
  *
- * **What the edit changes now, 4.6**, the family's rule in `src/families/harmony-300-350/delay.ts`: the device's own
+ * **What the edit changes**, the family's rule in `src/families/harmony-300-350/delay.ts`: the device's own
  * `0x7C` and, in Watch TV's list and every list it calls, each call of the list the device's switch on list calls
  * followed by a `0x7C` naming the device. Four measurements hold it, each with a control:
  *
@@ -80,12 +79,11 @@
  *
  * The factory television's 170 is not reached, since its own transition holds two waits and the edit refuses the
  * device. An older generation's activity, the bench Harmony 300's, calls its toggle devices' codes the same way,
- * so it needs no rule of its own. The bench 350's configuration for 1.8 has no activity, so the one edit is the
+ * so it needs no rule of its own. The bench 350's delay configuration has no activity, so the one edit is the
  * whole change there.
  *
- * **Sources checked first.** Logitech's client builds no part of this container. The archive: sections
- * 70, 86, 234, 235 and 263. The reference: `reference/config-format/actions.md` and `state.md`, and the
- * family's `memory.md`. Which architectures: arch 16 alone, both models, two generations of compiler.
+ * **Sources checked first.** Logitech's client builds no part of this container. The reference: `reference/config-format/actions.md` and
+ * `state.md`, and the family's `memory.md`. Which architectures: arch 16 alone, both models, two generations of compiler.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -263,10 +261,9 @@ test('each activity copy of a read delay equals the device\'s, is the one the fa
   });
 
 /**
- * The bench Harmony 300's television, set from 50 to 100 tenths in both its copies by hand and heard at the bench:
- * the first Volume Up 11.545 s after the power code against 6.543 s before, `docs/test-notes/harmony-300.md`
- * "The first change". `before.bin` is the unit's own configuration, `h300_programmed_config`; the heard file is
- * the known answer, so the edit has to reproduce it whole.
+ * The bench Harmony 300's television, set from 50 to 100 tenths in both its copies by hand and heard at the bench: the first Volume Up 11.545 s
+ * after the power code against 6.543 s before. `before.bin` is the unit's own configuration, `h300_programmed_config`; the heard file is the
+ * known answer, so the edit has to reproduce it whole.
  */
 const DELAY_BEFORE = 'work/300-delay/before.bin';
 const DELAY_AFTER = 'work/300-delay/after.bin';

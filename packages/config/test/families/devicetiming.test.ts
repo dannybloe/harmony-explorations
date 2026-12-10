@@ -1,6 +1,6 @@
 /**
- * **A device's delays and its repeat count, stated in a document, built and read back**, `devices[].timing`,
- * requirements R16 and R17: a compiled family's build reads each member it keeps a place for, `Family.buildsTiming`,
+ * **A device's delays and its repeat count, stated in a document, built and read back**, `devices[].timing`.
+ * A compiled family's build reads each member it keeps a place for, `Family.buildsTiming`,
  * over the catalogue's, and a takeover states the members the compile holds other values of.
  *
  * **What is claimed.**

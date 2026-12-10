@@ -1,5 +1,5 @@
 /**
- * What the screen says, and how much of it. `docs/findings.md` section 112.
+ * What the screen says, and how much of it.
  *
  * The tests that carry weight here are the negatives. A decoder that guesses produces readable
  * nonsense, which is indistinguishable from success unless something checks that a container whose
@@ -263,7 +263,7 @@ test('a shape that draws two characters keeps both, so the ambiguity is reported
         both += 1;
       }
     }
-    // 23 since section 368's `I`, which another owner's Harmony 650 draws in a font where `l` looks the same.
+    // 23 since the `I`, which another owner's Harmony 650 draws in a font where `l` looks the same.
     assert.equal(both, 23, 'shapes that draw two characters');
     // Wherever a container is left holding one, the pair is that same one and nothing else, and the
     // container still decodes: the fallbacks name a character rather than dropping the code.
@@ -284,7 +284,7 @@ test('a container gives one code to one character, which is what settles I again
     // The generator's own rule: a code is a position in the string list it walks, so no character is
     // on two codes. Asserted over the corpus because it is used as a resolver, and using a rule to
     // decide something without checking it holds is how three hand read seed labels survived. Each of
-    // those three showed up here as a character on two codes at once, section 112.
+    // those three showed up here as a character on two codes at once.
     for (const name of SAMPLES) {
       const map = characterMap(parse(load(name) as Uint8Array)) as CharacterMap;
       const per = new Map<string, number[]>();
@@ -389,7 +389,7 @@ test('the same typeface serves the 600 and the 700, so it belongs to the archite
   });
 
 test('the commoner text opcode names a string another program carries', skipUnless(...SAMPLES), () => {
-  // Section 121, and the closure is that there is **no exception**: every `SCREEN_TEXT_AT` target in
+  // And the closure is that there is **no exception**: every `SCREEN_TEXT_AT` target in
   // the corpus is the glyph payload of a `SCREEN_TEXT_INLINE` instruction somewhere in a reachable
   // program. So a string is stored once by whichever program draws it inline and referenced by every
   // other program that wants it, which is why the byte accounting closed while nobody had read this
@@ -438,10 +438,9 @@ test('the commoner text opcode names a string another program carries', skipUnle
 
 test('a referenced draw is counted and marked, and there are more of them than inline ones',
   skipUnless(...SAMPLES), () => {
-    // The correction section 121 makes to the coverage number. `screenStrings` and `textCoverage`
-    // read only `SCREEN_TEXT_INLINE` until then, which was an undercount rather than a definition:
-    // two thirds of the corpus's draws are references, so the old figure described a third of the
-    // screen. A reader that regressed to inline only would pass every other test in this file.
+    // References count in the coverage number. Reading only `SCREEN_TEXT_INLINE` would be an
+    // undercount rather than a definition: two thirds of the corpus's draws are references, so it would
+    // describe a third of the screen. A reader that regressed to inline only would pass every other test in this file.
     let inline = 0;
     let referenced = 0;
     for (const name of SAMPLES) {
@@ -505,7 +504,6 @@ test('a set states its glyph height and every route that has the set enforces it
   // `FontSet.height` said it was "checked against every decoded glyph" and nothing checked it: the
   // only comparison in the repository was an assertion in `screen.test.ts`, so the promise held for
   // the corpus and not for a caller. `decodedSet` and `glyphOf` refuse a glyph that disagrees now.
-  // Section 139.
   let glyphs = 0;
   for (const name of SAMPLES) {
     const c = parse(require_(name));
@@ -524,8 +522,8 @@ test('a set states its glyph height and every route that has the set enforces it
 
 test('a glyph whose height contradicts its set is refused rather than resolved', skipUnless('one_config'), () => {
   // The control, since the corpus cannot supply the case: flip a set's declared height and the
-  // routes that hold the set stop answering, where they used to hand the resolver a glyph keyed by
-  // a height its pixels do not have. `glyphAt` still answers, because it is given an address and no
+  // routes that hold the set stop answering, rather than hand the resolver a glyph keyed by a height
+  // its pixels do not have. `glyphAt` still answers, because it is given an address and no
   // set and therefore cannot know.
   const c = parse(require_('one_config'));
   const set = (fontSets(c) ?? [])[0] as { address: number; height: number; first: number };
@@ -540,7 +538,7 @@ test('a glyph whose height contradicts its set is refused rather than resolved',
 test('a glyph run with no terminator is refused, not truncated', skipUnless('one_config'), () => {
   // The guard was `end > c.blob.length`, so a run that walked to the last byte without meeting a
   // zero came back as a string. Unreachable in the corpus, since every container ends in a six byte
-  // trailer, so the case is constructed. Section 139.
+  // trailer, so the case is constructed.
   const c = parse(require_('one_config'));
   const last = c.flashBase + c.blob.length - 1;
   const nonZero = c.blob[c.blob.length - 1] !== 0;
@@ -587,22 +585,20 @@ function fastestMs(run: () => void, times = 15): number {
 }
 
 test('resolving a container costs the pixel hash once, not once per alphabet', skipUnless('one_config'), () => {
-  // **This measured against a fixed number of milliseconds until 29 August 2026, and it flaked.**
-  // The bound was 12 ms, set from a control: with `shapeKey` put back inside the alphabet loop it
-  // measured 15.3 ms against 4.7 ms as it stands. The control was right and the shape was wrong.
-  // The healthy case, the broken case and ordinary machine noise all sit in the same narrow band,
-  // so on a loaded machine this measured 12 to 27 ms and failed while nothing was wrong. Raising
-  // the ceiling is not available: 15.3 is the bug, so any bound above it stops catching the bug.
+  // **Not a fixed number of milliseconds, which flakes.** With `shapeKey` put back inside the alphabet
+  // loop it measures 15.3 ms against 4.7 ms as it stands, and the healthy case, the broken case and
+  // ordinary machine noise all sit in the same narrow band: on a loaded machine this measures 12 to
+  // 27 ms while nothing is wrong, and any bound above 15.3 stops catching the bug.
   //
-  // What the mistake really costs is not milliseconds, it is **a factor**, because the hash was
-  // being redone once per alphabet and there are seven of them. So the test measures that factor
+  // What the mistake really costs is not milliseconds, it is **a factor**, because the hash would be
+  // redone once per alphabet and there are seven of them. So the test measures that factor
   // instead. One pass of hashing every glyph is the unit `resolveContext` spends; correct code
   // spends about one of them and the regression spends several. Both numbers are taken on the same
   // machine moments apart, so its speed and its load cancel out, and the fastest of fifteen runs is
   // used on each side because load can only ever make a run slower.
   //
   // **The review that prompted the original hoist named the wrong two inputs**: hoisting
-  // `drawnCodes` and `usesAscii` moved `characterMap` from 31.2 ms to 33.4 ms. Section 139.
+  // `drawnCodes` and `usesAscii` moved `characterMap` from 31.2 ms to 33.4 ms.
   const c = parse(require_('one_config'));
   // Warm both paths first, so neither measurement pays for the other's compilation.
   hashEveryGlyphOnce(c);
@@ -611,13 +607,10 @@ test('resolving a container costs the pixel hash once, not once per alphabet', s
   const unit = fastestMs(() => hashEveryGlyphOnce(c));
   const whole = fastestMs(() => characterMap(c));
 
-  // **Four, and the number is measured rather than argued.** The first version of this line said
-  // "three of the seven" and reasoned it: one unit for the context, and the per alphabet work is
-  // cheap. Then the healthy case was actually run and reached 2.80, which is the same mistake the
-  // old millisecond ceiling made, one line lower down. Measured on 29 August 2026, fifteen runs a
-  // side: **healthy 1.06 to 2.00, and with `resolveContext` back inside the alphabet loop 6.43 to
-  // 13.37.** So the two populations are a factor of three apart and 4 sits between them, at twice
-  // the worst healthy reading and well under the best broken one.
+  // **Four, and the number is measured rather than argued**: a reasoned three is reached by the healthy case, at 2.80.
+  // Measured fifteen runs a side: **healthy 1.06 to 2.00, and with `resolveContext` back inside the alphabet loop 6.43
+  // to 13.37.** So the two populations are a factor of three apart and 4 sits between them, at twice the worst healthy
+  // reading and well under the best broken one.
   //
   // The healthy figure is not 1 because the seven alphabet comparisons are not free; they are
   // simply not where the cost was.
@@ -630,7 +623,7 @@ test('resolving a container costs the pixel hash once, not once per alphabet', s
   );
 });
 
-test('section 396: the X the Harmony One seed gained spells model names base slot 0 carries in ASCII, and the Z the receiver\'s and a player\'s commands',
+test('the X the Harmony One seed gained spells model names base slot 0 carries in ASCII, and the Z the receiver\'s and a player\'s commands',
      skipUnless('harvest_one_two_devices', 'harvest_one_families_2', 'harvest_one_families_3'), () => {
   // Only the `X` has a closure: the model names are in the file's ASCII. A command name is in no ASCII of
   // the file, so the `Z` is checked by reading as the commands it should and nothing else; the `#` and the

@@ -1,5 +1,5 @@
 /**
- * The codec's source does not depend on `packages/usb`, plan 013 decision 4.
+ * The codec's source does not depend on `packages/usb`.
  *
  * Before that decision the codec imported the model table and the trailer checksum from `@freeharmony-sdk/usb`, so a
  * program that only wanted to parse a configuration pulled in the HID transport and its native module.

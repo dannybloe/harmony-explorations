@@ -1,7 +1,7 @@
 /**
- * The idle device list's, the activity menu's and Off's whole mode records built from a description, section 356, measured against Logitech's own compiles.
+ * The idle device list's, the activity menu's and Off's whole mode records built from a description, measured against Logitech's own compiles.
  *
- * **The measurement is section 347's round trip.** `takeApart` cuts each compile into pieces,
+ * **The measurement is the round trip.** `takeApart` cuts each compile into pieces,
  * `describeScreenRecords` reads only what a composer would supply, `buildScreenRecords` builds each record's
  * own key map, entry, page records, page lists, programs, copies and row lists, `withScreenRecords` puts
  * them where Logitech's sat, and `layOutContainer` lays the container out again. Byte equality says the
@@ -28,7 +28,7 @@ import { compareViews, setupView } from '../../../src/families/harmony-600-650-7
 import '../../../src/support/resources.node.ts';
 
 /**
- * The thirteen arch 14 compiles section 312 names, Logitech's later compiles of the test record's Harmony 650 and
+ * The thirteen arch 14 compiles, Logitech's later compiles of the test record's Harmony 650 and
  * another owner's Harmony 650, harmony-decompiler issue 36; issue 8's is in French and refused below.
  */
 const ALL = ARCH14_22_FAMILY.full;
@@ -52,7 +52,7 @@ function rebuilt(c: Container): Uint8Array {
   return layOutContainer(withScreenRecords(layout, buildScreenRecords(d.spec, c), d.place)).bytes;
 }
 
-test('section 383: Logitech\'s compile with no activity rebuilds byte for byte, More Activities on its activity menu calling the list that shows "add Activities", and the back key read off the device list',
+test('Logitech\'s compile with no activity rebuilds byte for byte, More Activities on its activity menu calling the list that shows "add Activities", and the back key read off the device list',
      skipUnless('harvest_650_two_devices'), () => {
   const c = parse(require_('harvest_650_two_devices'));
   assert.deepEqual(firstDifference(rebuilt(c), c.blob), undefined);
@@ -90,7 +90,7 @@ test('the three screen records of each arch 14 Logitech compile walked are rebui
 
 test('a French Harmony 650 configuration is refused, since the menus are built in English',
      skipUnless('h650_issue8_config'), () => {
-  // Its device pages end in "Sélection pr.." where every other compile says "Back", sections 336 and 352.
+  // Its device pages end in "Sélection pr.." where every other compile says "Back".
   assert.throws(() => rebuilt(containerOf('h650_issue8_config')), /spells 'Back'/);
 });
 
@@ -147,8 +147,8 @@ test('the rebuild takes no value from the bytes the builder owns: a blinded inpu
   assert.equal(generated, 16504);
   assert.equal(values + readAddresses + generated, 22464);
   assert.equal(readOutside, 1893);
-  // The blind overwrote the builder's bytes, exactly those, since section 375 reads the pictures off the
-  // pages' own address fields where it read them by content and blinded them too. All but 4 were
+  // The blind overwrote the builder's bytes, exactly those, since the pictures are read off the pages' own
+  // address fields and not by content, which would blind them too. All but 4 were
   // something else first, and those 4 are bytes of address fields, which the frame writes whatever a
   // piece holds there.
   assert.equal(blindedCount, 16504);
@@ -219,7 +219,7 @@ test('checkScreenRecords passes Logitech\'s clean compile and refuses an edited 
     bytes.set(third, copy + 13);
   })), (error: Error) => error instanceof ScreenRecordError && /in the activity menu's page 1's copy/.test(error.message));
   // The activity menu's entry stating two pages where it has three. Its third page's copy is still in the
-  // pool, and the copies pair with the pages by position, section 69, so it falls to Off's page, which
+  // pool, and the copies pair with the pages by position, so it falls to Off's page, which
   // binds nothing and is refused for binding something.
   const entry = region("the activity menu's entry");
   assert.throws(() => checkScreenRecords(edited((bytes) => { bytes[entry + 4] = 2; })),
@@ -231,7 +231,7 @@ test('checkScreenRecords passes Logitech\'s clean compile and refuses an edited 
   // An activity row's list writing 1, the device rows' value, into the marker.
   const rowAt = d.regions.find((one) => one.what.startsWith(`list ${d.spec.menu.slots[0]?.page[0]},`))?.from;
   assert.ok(rowAt !== undefined);
-  // Refused before the records are read, by section 329's marker check, which every row is held to.
+  // Refused before the records are read, by the marker check, which every row is held to.
   assert.throws(() => checkScreenRecords(edited((bytes) => { bytes[rowAt + 4] = 1; })),
     /a menu row writes the marker another value: list \d+ writes 1 where 0 is built/);
 });

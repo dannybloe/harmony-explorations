@@ -3,7 +3,7 @@
  * every One compile read by `recordReading`, put back by `recordOf` and `withModeRecords` from what was read,
  * nothing generated, and the whole file compared byte for byte.
  *
- * What the One adds to the Harmony 650's records, section 405: a page record of seven bytes whose first is the
+ * What the One adds to the Harmony 650's records: a page record of seven bytes whose first is the
  * page's hit page, and a page program that calls its chrome, the mode's own program drawn first, with opcode
  * `0x16`. The reader follows the call and spans the chrome as a piece of its own; the builder writes the lead
  * byte and the call's address.
@@ -28,12 +28,12 @@ import {
 } from '../../src/build.ts';
 import { blobReader } from '../../src/shared/spelling.ts';
 
-/** The nineteen Harmony One compiles: sixteen English of skin 54, two of skin 59 and one Dutch, section 405. */
+/** The nineteen Harmony One compiles: sixteen English of skin 54, two of skin 59 and one Dutch. */
 // The nineteen in the order this file's per compile tables are written in: skin 54's sixteen, then the three of
 // other skins.
 const ONES = [...ONE_SKIN_54_FAMILY.full, ...ONE_FAMILY.full.filter((name) => !ONE_SKIN_54_FAMILY.full.includes(name))];
 
-/** The head of a One mode table, the 10 firmware screens and the 30 status screens, section 405. */
+/** The head of a One mode table, the 10 firmware screens and the 30 status screens. */
 const HEAD = 40;
 
 type Tamper = (built: BuiltScreen[]) => void;

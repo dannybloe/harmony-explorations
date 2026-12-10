@@ -1,6 +1,6 @@
 /**
  * The wiring, timers, fixed cases and hour list of a Harmony One with no device and no activity, numbered from
- * nothing, findings section 430, and the measurements they rest on.
+ * nothing, and the measurements they rest on.
  *
  * **The census first.** Every redraw timer of the nineteen One compiles is started by the enter handler of at least
  * one mode and no mode starts two, so the timers partition the screens that start one; the classes are measured by
@@ -42,15 +42,15 @@ import {
 } from '../../../src/families/harmony-one/emptywiring.ts';
 import '../../../src/support/resources.node.ts';
 
-/** The nineteen distinct Harmony One compiles of section 405, `test/families/harmony-one/wiring-one.test.ts`' list. */
+/** The nineteen distinct Harmony One compiles, `test/families/harmony-one/wiring-one.test.ts`' list. */
 // The nineteen in the order this file's per compile tables are written in: skin 54's sixteen, then the three of
 // other skins.
 const ONES = [...ONE_SKIN_54_FAMILY.full, ...ONE_FAMILY.full.filter((name) => !ONE_SKIN_54_FAMILY.full.includes(name))];
-/** The sixteen English compiles of skin 54, section 405: the first sixteen of `ONES`. */
+/** The sixteen English compiles of skin 54: the first sixteen of `ONES`. */
 const SIXTEEN = ONES.slice(0, 16);
 /** The four with no activity. */
 const NO_ACTIVITY = ['harvest_one_two_devices', 'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3'] as const;
-/** Redraw timers per compile in `ONES` order, section 410's census, and how many modes start one over the nineteen. */
+/** Redraw timers per compile in `ONES` order, the census, and how many modes start one over the nineteen. */
 const REDRAWS = [13, 15, 19, 20, 16, 17, 20, 20, 20, 20, 13, 13, 13, 18, 17, 17, 17, 15, 15];
 const STARTERS = 3195;
 
@@ -114,7 +114,7 @@ function classDisagreement(c: Container, classes: readonly { name: string; scree
   return undefined;
 }
 
-test('findings 430: every redraw timer of the nineteen One compiles is started by the enter handler of a mode and no mode starts two, so the timers are classes of screens, and each mode cancels its timer on leaving',
+test('every redraw timer of the nineteen One compiles is started by the enter handler of a mode and no mode starts two, so the timers are classes of screens, and each mode cancels its timer on leaving',
      skipUnless(...ONES), () => {
   let starters = 0;
   ONES.forEach((name, k) => {
@@ -131,7 +131,7 @@ test('findings 430: every redraw timer of the nineteen One compiles is started b
   assert.equal(starters, STARTERS);
 });
 
-test('findings 430: the four compiles with no activity hold thirteen redraw timers each, and every compile with an activity holds more than thirteen',
+test('the four compiles with no activity hold thirteen redraw timers each, and every compile with an activity holds more than thirteen',
      skipUnless(...ONES), () => {
   for (const name of NO_ACTIVITY) {
     const c = containerOf(name);
@@ -140,14 +140,14 @@ test('findings 430: the four compiles with no activity hold thirteen redraw time
   }
   const withActivities = ONES.filter((name) => !(NO_ACTIVITY as readonly string[]).includes(name));
   assert.equal(withActivities.length, 15);
-  // Each compile's own count, section 410's census, and the fewest any compile with an activity holds is fifteen,
+  // Each compile's own count, the census, and the fewest any compile with an activity holds is fifteen,
   // so every one of them holds more than the thirteen of a compile with none.
   const counts = withActivities.map((name) => oneRedrawStarters(containerOf(name)).size);
   assert.deepEqual(counts, withActivities.map((name) => REDRAWS[ONES.indexOf(name)]));
   assert.equal(Math.min(...counts), 15);
 });
 
-test('findings 430: the eleven classes of the empty One are the same screens on the sixteen English compiles of skin 54, and the two it lacks are classes of their own',
+test('the eleven classes of the empty One are the same screens on the sixteen English compiles of skin 54, and the two it lacks are classes of their own',
      skipUnless(...SIXTEEN), () => {
   let deviceClasses = 0;
   const hideOthers: number[] = [];
@@ -180,7 +180,7 @@ test('findings 430: the eleven classes of the empty One are the same screens on 
   assert.deepEqual(deviceOthers, Array.from({ length: 15 }, () => 0));
 });
 
-test('findings 430: on the four with no activity there are thirteen classes and every screen starting one is named, but harvest_one_families_1\'s one device mode',
+test('on the four with no activity there are thirteen classes and every screen starting one is named, but harvest_one_families_1\'s one device mode',
      skipUnless(...NO_ACTIVITY), () => {
   for (const name of NO_ACTIVITY) {
     const held = classesOf(containerOf(name));
@@ -189,7 +189,7 @@ test('findings 430: on the four with no activity there are thirteen classes and 
   }
 });
 
-test('findings 430: a class list with one screen moved is refused on all sixteen, the control of the class census', skipUnless(...SIXTEEN), () => {
+test('a class list with one screen moved is refused on all sixteen, the control of the class census', skipUnless(...SIXTEEN), () => {
   const moved = EMPTY_ONE_REDRAW_CLASSES.map((one) => ({
     name: one.name,
     screens: one.name === 'Year and Options' ? ['fixed:Year']
@@ -198,7 +198,7 @@ test('findings 430: a class list with one screen moved is refused on all sixteen
   for (const name of SIXTEEN) assert.match(classDisagreement(containerOf(name), moved) ?? '', /Year and Options's timer is started by fixed:Options/, name);
 });
 
-test('findings 430: every redraw timer queues the clock and then the charging gauge of the clock header, on all nineteen', skipUnless(...ONES), () => {
+test('every redraw timer queues the clock and then the charging gauge of the clock header, on all nineteen', skipUnless(...ONES), () => {
   for (const name of ONES) {
     const c = containerOf(name);
     const spec = describeOneWiring(takeApart(c));
@@ -208,7 +208,7 @@ test('findings 430: every redraw timer queues the clock and then the charging ga
   }
 });
 
-test('findings 430: the wiring\'s five value maps are five of the fixed cases\' roles, and the location and button sound one variable each, by two readers on all nineteen',
+test('the wiring\'s five value maps are five of the fixed cases\' roles, and the location and button sound one variable each, by two readers on all nineteen',
      skipUnless(...ONES), () => {
   for (const name of ONES) {
     const c = containerOf(name);
@@ -223,7 +223,7 @@ test('findings 430: the wiring\'s five value maps are five of the fixed cases\' 
   }
 });
 
-test('findings 430: the blank screens each timer enters are the same seven on the sixteen, and the Devices key\'s screen is the idle device list',
+test('the blank screens each timer enters are the same seven on the sixteen, and the Devices key\'s screen is the idle device list',
      skipUnless(...SIXTEEN), () => {
   for (const name of SIXTEEN) {
     const c = containerOf(name);
@@ -236,7 +236,7 @@ test('findings 430: the blank screens each timer enters are the same seven on th
   }
 });
 
-test('findings 430: the three second timer, on the two compiles holding one, is started with a redraw timer by the help screen the help case enters, and on harvest_one_families_1 enters "Nothing to do"',
+test('the three second timer, on the two compiles holding one, is started with a redraw timer by the help screen the help case enters, and on harvest_one_families_1 enters "Nothing to do"',
      skipUnless('harvest_one_families_1', 'one_friend_asfound_config'), () => {
   for (const name of ['harvest_one_families_1', 'one_friend_asfound_config']) {
     const c = containerOf(name);
@@ -266,7 +266,7 @@ const UNNAMED_IN: Readonly<Record<string, readonly number[]>> = {
 /** Per compile, the classes no named screen starts: the activities' start up, working and other screens', and `harvest_one_families_1`'s device page. */
 const UNNAMED_CLASSES = [0, 2, 6, 7, 3, 4, 7, 7, 7, 7, 1, 0, 0, 5, 4, 4];
 
-test('findings 430: on the sixteen the activities\' screens join three of the eleven classes and bring the rest of the count as classes of their own, thirteen and those',
+test('on the sixteen the activities\' screens join three of the eleven classes and bring the rest of the count as classes of their own, thirteen and those',
      skipUnless(...SIXTEEN), () => {
   const into = new Map<string, number[]>();
   const unnamed: number[] = [];
@@ -402,7 +402,7 @@ test('against harvest_one_two_devices with its Remote Assistant off, every list,
     .map(([timer, modes]) => ({ timer, cls: EMPTY_ONE_REDRAW_CLASSES.findIndex((one) => modes.some((mode) => one.screens.includes(names.get(mode) ?? ''))) }))
     .filter((one) => one.cls >= 0).sort((a, b) => a.timer - b.timer).map((one) => one.cls);
   assert.deepEqual(theirOrder, EMPTY_ONE_REDRAW_CLASSES.map((_, k) => k));
-  // The settings: theirs keeps the Remote Assistant at start, the empty One does not, section 421; both start with the
+  // The settings: theirs keeps the Remote Assistant at start, the empty One does not; both start with the
   // screen's sounds on.
   assert.deepEqual(theirs.settings, { startupAssistant: true, ladderCancelsTimers: false, screenLight: 10, screenLightAgain: 20, screenSounds: true });
 });

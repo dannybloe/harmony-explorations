@@ -1,6 +1,5 @@
 /**
- * The Harmony 300 and 350 configuration with no device and no activity, built from nothing,
- * 5.1.5, step 5 of [plan 011](../../../docs/plans/011-the-350-from-nothing.md). The builder is
+ * The Harmony 300 and 350 configuration with no device and no activity, built from nothing. The builder is
  * `buildEmptyNoScreenConfiguration` in `families/harmony-300-350/empty.ts`; this is the argument for it.
  *
  * **The question was what "empty" means, and the answer is measured as far as it can be.** The first act was to look
@@ -8,7 +7,7 @@
  * and its key map table counted, and **none has fewer than two maps**, the key table and one device's. The smallest
  * are the harvest's two compiles for a Harmony 350 with one device each (11689 and 24935 bytes, one on the top left
  * key and one on the bottom left), then its compile for a Harmony 300 with two devices and an activity (35182 bytes).
- * So what Logitech writes for a configuration of none is not read, plan 011's open, and "empty" is the least each
+ * So what Logitech writes for a configuration of none is not read, the open, and "empty" is the least each
  * generator writes with nothing to put in. **What can be measured is how the empty one sits beside those three**:
  * built at each one's own stamp, every part of ours is a part of theirs, and every part of theirs that ours lacks
  * names a device or the activity. The per section result, on all three:
@@ -29,8 +28,8 @@
  * header, the section table, the two markers and the trailer are the frame's; every other byte lies in a section, a
  * list, a state record, an infrared group or a parameter group found by following the file's own tables, and is
  * equal to what that part's generator writes, built afresh here at the same moment. Nothing is counted twice and
- * nothing is left over. That was written before plan 011's attribution, 5.2.1, which rebuilds each part from a
- * description read off any container, `noScreenAttributedBytes`; this is the same accounting on the one configuration
+ * nothing is left over. The attribution rebuilds each part from a description read off any container,
+ * `noScreenAttributedBytes`; this is the same accounting on the one configuration
  * whose description is known without reading it, and the attribution agrees with it on both models,
  * `noscreenattribution.test.ts`.
  *
@@ -43,10 +42,10 @@
  * seven fields of the stamp, the seven clock records' first values and the year's maximum, the archive's two time
  * and date words in each of its two headers, and the checksum.
  *
- * **What the bench write is for**, plan 011's check: the remote starts on it, no key sends and nothing hangs. What a
+ * **What the bench write is for**, the check: the remote starts on it, no key sends and nothing hangs. What a
  * start that selects no map does is not read, and that is what the write settles.
  *
- * **Sources checked first.** Plan 011 step 5; `reference/architectures/harmony-300-350/memory.md` ("The sections
+ * **Sources checked first.** `reference/architectures/harmony-300-350/memory.md` ("The sections
  * every configuration holds alike", "The six slots the firmware was read for"); `noscreenconstants.test.ts`,
  * `noscreenstatetables.test.ts`, `metadatabuild.test.ts`, `frame.test.ts`; the One family's `oneempty.test.ts`
  * for the shape. Logitech's client compiles nothing for this family, `reference/logitech/clients.md`, so it has no
@@ -55,13 +54,12 @@
  * **Width.** Architecture 16, skins 104 and 79, the Harmony 350 and the European Harmony 300; skin 78 is refused,
  * no configuration stating it having been read. Compared against three compiles of Logitech's current service.
  *
- * **The infrared allocation, and a correction it made.** Logitech's compiles hold eight groups on a Harmony 350 and
+ * **The infrared allocation.** Logitech's compiles hold eight groups on a Harmony 350 and
  * four on a Harmony 300, `INFRARED_GROUPS_BY_SKIN`, 12 of the 13 whatever their devices; the empty configuration of
  * ours takes eight on both, `infraredGroupsOf`, since the 300's four follow the four devices Logitech's service lets
  * it hold and a 300 sends from all eight. The thirteenth, the contributed Harmony 350 configuration compiled in 2017, holds seven, groups 4 and 6
- * empty and no group 7: so the allocation follows the compiler, as raw slot 8's timers were found to, and the
- * Harmony 350's reference page saying "eight in every configuration"<!--superseded--> was wider than its evidence, which predated
- * that file being read. Eight is what the current service writes, so it is what this builds.
+ * empty and no group 7: so the allocation follows the compiler, as raw slot 8's timers do, and is not eight in every
+ * configuration. Eight is what the current service writes, so it is what this builds.
  *
  * **What would falsify it.** A compile of this family with no device that holds something this does not, or a part
  * of the three smallest compiles that is neither ours nor a device's.
@@ -336,7 +334,7 @@ test('the empty configuration is every part of the three smallest Logitech compi
     const theirs = atPath(path);
     const ours = buildEmptyNoScreenConfiguration({ skin, builtAt: theirs.builtAt! }).container;
     assert.equal(theirs.blob[theirs.blobOffsetOf(theirs.sections[RAW.arch]!.address)! + 2], skin, `${path}: skin`);
-    // The key table: the four send event entries alike, and the entry binding event 0xFF, which is ours alone, 5.4:
+    // The key table: the four send event entries alike, and the entry binding event 0xFF, which is ours alone:
     // theirs binds no 0xFF, and ours, spelled out, is what their 0x30 entry calls.
     const [keysOurs, keysTheirs] = [maps(ours).keys!, maps(theirs).keys!];
     assert.deepEqual(Object.keys(keysOurs).sort(), [...PIN_TAGS, 'ff']);
@@ -430,7 +428,7 @@ test('none of the 13 compiles of the family has no device, and all but the 2017 
   // Harmony 350 compile of Logitech's current service and four on every Harmony 300 compile, the 2011 one included,
   // whatever the devices. **The 2017 compile, issue 37's, holds seven**: its groups 4 and 6 empty and no group 7, so
   // the allocation is the compiler's and not the model's, as raw slot 8's timers are, and eight is what the current
-  // service writes. This is what killed "eight in every configuration"<!--superseded--> in the Harmony 350's reference page.
+  // service writes, not eight in every configuration.
   const groups = all.map((c) => irGroups(c)!.length);
   assert.deepEqual(groups, [8, 8, 8, 8, 8, 4, 4, 8, 8, 8, 8, 4, 7]);
   const issue37 = all[THIRTEEN.length - 1]!;

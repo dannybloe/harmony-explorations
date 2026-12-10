@@ -1,14 +1,14 @@
 /**
- * The Harmony One's fixed pictures drawn by us, findings section 422,
+ * The Harmony One's fixed pictures drawn by us,
  * `families/harmony-one/pictures.ts`: every picture of ours Logitech's size with Logitech's transparency mask, each icon
  * where Logitech's ink sits, and the whole screen background one black picture that the six blank screens drawing
  * photographs draw too. Logitech's pictures are read off the lab's compiles here and never written into the repository.
  *
- * Every figure is exact. **What the closures here do and do not show**, findings section 422: the mask of every
+ * Every figure is exact. **What the closures here do and do not show**: the mask of every
  * picture of ours is Logitech's by construction, so a mask comparison cannot fail and only shows the comparison works;
  * the size of ours encoded against Logitech's is the closure with two ends, our encoder and Logitech's own bytes.
  *
- * **Since section 428 the masked form is a choice**, `OneChoices.logitechMasks`, off by
+ * **The masked form is a choice**, `OneChoices.logitechMasks`, off by
  * default: each picture is transparent where our own drawing leaves a pixel empty, built with no configuration at all,
  * and the tests of the masked form above name it. The last tests here are the rule's own.
  */
@@ -30,17 +30,17 @@ import { withOneBuilders, withOneComposedBuilders } from '../../../src/families/
 import { withoutTourAndAssistant } from '../../../src/families/harmony-one/withouttour.ts';
 import '../../../src/support/resources.node.ts';
 
-/** The sixteen English compiles of skin 54, section 405. */
+/** The sixteen English compiles of skin 54. */
 const SIXTEEN = ONE_SKIN_54_FAMILY.full;
 const DONOR = 'harvest_one_two_devices';
 /** The compiles of the sixteen that store the whole screen background three times; the other twelve store it four times. */
 const THREE_BACKGROUNDS = new Set(['harvest_one_two_devices', 'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3']);
 const backgrounds = (name: string): number => (THREE_BACKGROUNDS.has(name) ? 3 : 4);
-/** The family's choices with the background left a picture, as section 422 placed it; section 425 makes it a fill. */
+/** The family's choices with the background left a picture; by default it is a fill. */
 const AS_PICTURE = { ...ONE_CHOICES, backgroundFill: false };
 /**
- * The same with each picture inside the mask of Logitech's it replaces, `OneChoices.logitechMasks`, which is how
- * section 422 drew them; section 428 draws them by their rule alone, and these tests of the masked form keep it on.
+ * The same with each picture inside the mask of Logitech's it replaces, `OneChoices.logitechMasks`; by default they
+ * are drawn by their rule alone, and these tests of the masked form keep it on.
  */
 const MASKED = { ...AS_PICTURE, logitechMasks: true };
 
@@ -76,8 +76,8 @@ test('on each of the sixteen walked, the pair on a step and all sixteen in the s
   for (const name of sampled(ONE_SKIN_54_FAMILY)) {
     const c = parse(require_(name));
     const { pictures } = readOnePictures(c);
-    // The background kept a picture: this is the replacement and the merge, and the fill section 425 makes of the
-    // background afterwards is `screenfill.test.ts`'s, section 425. The form of section 422, the masked one.
+    // The background kept a picture: this is the replacement and the merge, and the fill made of the background
+    // afterwards is `screenfill.test.ts`'s. The masked form.
     const placed = withOnePictures(c, MASKED);
     const after = picturesByContent(placed.container);
     // The bank's pictures in order, as the placed file holds them: the replaced ones keep their order, and the
@@ -154,7 +154,7 @@ test('the mask comparison used here tells a mask one pixel off apart, and an ent
 });
 
 /**
- * Section 373's rule, measured again off Logitech's picture: the box around every pixel drawn and not the paper, the
+ * The rule, measured again off Logitech's picture: the box around every pixel drawn and not the paper, the
  * colour of the corner, or around every drawn pixel where the corner is undrawn; the icon's square centred on it,
  * the longer side but no larger than the picture, or the shorter where the corner is undrawn, scaled by `scale`.
  */
@@ -171,7 +171,7 @@ function placeOf(pixels: Rows, scale: number): { at: [number, number]; size: num
   return { at: [Math.round(x0 + w / 2 - size / 2), Math.round(y0 + h / 2 - size / 2)], size };
 }
 
-test('each of the seven icons sits where section 373\'s rule puts it when measured off Logitech\'s picture, the rule being fitted to these same seven and no outside sample',
+test('each of the seven icons sits where the icon placement rule puts it when measured off Logitech\'s picture, the rule being fitted to these same seven and no outside sample',
      skipUnless(DONOR), () => {
   const { pictures } = readOnePictures(parse(require_(DONOR)));
   const icons = ONE_PICTURES.filter((entry) => entry.drawing.kind === 'icon');
@@ -205,8 +205,8 @@ test('on Logitech\'s compile of two devices the whole screen background is one b
   // The references to the background's three copies, 75 on this compile (66 to 314 over the sixteen), and to each
   // photograph two: six blank screens a timer enters draw them, which is all this says of what they are for.
   assert.deepEqual(background.map((key) => before.get(key)), [75, 2, 2, 2]);
-  // The background kept a picture, as section 422 left it; section 425 makes it one fill, `screenfill.test.ts`. In the
-  // masked form, where every other picture of ours is as long as Logitech's; by the rule alone, section 428, 783 bytes
+  // The background kept a picture; by default it is one fill, `screenfill.test.ts`. In the
+  // masked form, where every other picture of ours is as long as Logitech's; by the rule alone, 783 bytes
   // fewer: the cross 876 fewer, its paper only its circle, and the thirteen gauge copies a net 93 more.
   const placed = withOnePictures(c, MASKED).container;
   assert.equal(c.blob.length - placed.blob.length, 5 * 77445);
@@ -238,12 +238,12 @@ test('on the composed path ours go in unless the choice keeps Logitech\'s, and t
   assert.equal(Buffer.compare(ours.container.blob, withOnePictures(kept.container, ONE_CHOICES).container.blob), 0);
   // Ours found by reproducing each with the drawing rule, which is what the attribution does and so cannot miss one of
   // ours: 31 pictures, the 37 less the five taken out for the one background and less that background, which is a
-  // fill since section 425. With the background left a picture it is 32.
+  // fill. With the background left a picture it is 32.
   assert.equal(oneOurPictures(ours.container, ONE_CHOICES).length, 31);
   const pictured = withOneComposedBuilders(c, [], AS_PICTURE);
   assert.equal(oneOurPictures(pictured.container, AS_PICTURE).length, 32);
   // On Logitech's compile, with the background stored three times here: five all black pictures. On the twelve of
-  // the sixteen that store it four times the rule reproduces six, measured in section 422.
+  // the sixteen that store it four times the rule reproduces six, as measured.
   assert.deepEqual(oneOurPictures(c, ONE_CHOICES).map((one) => one.name).sort(), [
     'clock face', 'sending mark off', 'whole screen background', 'whole screen background', 'whole screen background',
   ]);
@@ -252,7 +252,7 @@ test('on the composed path ours go in unless the choice keeps Logitech\'s, and t
 });
 
 // ---------------------------------------------------------------------------------------------------------
-// Section 428: the fixed pictures by their rule alone.
+// The fixed pictures by their rule alone.
 
 /** The pixels a picture leaves empty, as `x,y`, row by row. */
 const emptyAt = (rows: Rows): string[] => rows.flatMap((row, y) => row.flatMap((v, x) => (v === undefined ? [`${x},${y}`] : [])));
@@ -275,7 +275,7 @@ test('every one of the 23 fixed pictures is built by its rule with no configurat
       // Encoded, since a pixel is empty: 417 bytes each, every one the same runs.
       assert.equal(bytes.length, 417, entry.name);
     } else if (entry.name === 'charging problem') {
-      // The cross's paper is its circle, section 428: every pixel outside it that the icon does not ink is empty, so it
+      // The cross's paper is its circle: every pixel outside it that the icon does not ink is empty, so it
       // is encoded, 2069 bytes, where black paper the picture wide was raw at 10793. The circle is centred on the grid
       // square at 26, 22 of 40 pixels, radius 10 of the icon font's 24 units.
       const empty = emptyAt(rows);

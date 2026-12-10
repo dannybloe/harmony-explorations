@@ -1,10 +1,10 @@
 /**
  * An arch 14 menu page on a Harmony 600, 650 or 700, built rather than copied off the menu's own last
- * page, section 334: the device lists, idle, an activity's own and the two
+ * page: the device lists, idle, an activity's own and the two
  * row one, and the activity menu.
  *
- * The population is the thirteen Logitech compiles section 312 lists, the Harmony 700 pair counted
- * twice. The shape is section 330's: the builder builds every page from what it holds, the
+ * The population is the thirteen Logitech compiles, the Harmony 700 pair counted
+ * twice. The shape is the builders' usual one: the builder builds every page from what it holds, the
  * configuration's own pages are checked against what is built, and a one byte edit shows the check
  * refuses. Then the composers' grown and opened pages are checked against the same builder.
  */
@@ -35,18 +35,16 @@ import '../../../src/support/resources.node.ts';
  * The scan codes a device list hit page offers, in order, per row count it supports. It lives here,
  * beside the one measurement that sorts the corpus's device list pages by it, since no builder asks.
  *
- * **The lead byte is an index into the config's own hit map table and never a layout**, section
- * 125, so a number here would be per config: the three row page is index 12 in `one_config` and in
- * the spare's own configuration, 4 in the protocol campaign compiles, and the two row page is 13 in
- * the first and 15, 16, 17 and more in the second. The composer used 12 and 13 and got the spare's
- * three row page right by luck. So a page is matched on **what its hit page offers** instead.
+ * **The lead byte is an index into the config's own hit map table and never a layout**, so a number here would be per
+ * config: the three row page is index 12 in `one_config` and in the spare's own configuration, 4 in the protocol campaign
+ * compiles, and the two row page is 13 in the first and 15, 16, 17 and more in the second. The composer used 12 and 13
+ * and got the spare's three row page right by luck. So a page is matched on **what its hit page offers** instead.
  *
  * A page's rows sit on the lowest scans, the **left bottom key** on the next one up, and the last two
  * are the two rectangles either side of the display. So the row count is the area count minus three,
  * and this table is that spelled out rather than computed, since the order is what a match needs.
  *
- * **Neither of those is a page flip and the Harmony One family's menus said the fourth one was**, until 7 September 2026,
- * when it was corrected from a remote in the hand and section 275 measured it. A Harmony One
+ * **Neither of those is a page flip**, as a remote in the hand shows and the configurations measure. A Harmony One
  * turns a list's pages with the two buttons **beside** the display, which are scans 46 and 47, and
  * **no mode page in either configuration binds either of them**, 0 bindings over 778 pages, so the
  * paging is answered above the page and never on it. The rectangle above the edges is the left of the
@@ -75,7 +73,7 @@ const ARCH14 = ARCH14_FAMILY.full;
 
 const TELEVISION = [{ stated: 'G:Toshiba 32 Bit:(0x20DF10EF)(Repeat)():3', held: false }] as const;
 
-test('section 334: every page of every menu of each arch 14 compile walked is the page built for it: the pair on a step, all thirteen and their tallies in the slow tier',
+test('every page of every menu of each arch 14 compile walked is the page built for it: the pair on a step, all thirteen and their tallies in the slow tier',
      skipUnless(...sampled(ARCH14_FAMILY)), () => {
   const walked = sampled(ARCH14_FAMILY);
   // The calibration. Every menu page is built from its kind, its number, its menu's page count, its
@@ -104,11 +102,11 @@ test('section 334: every page of every menu of each arch 14 compile walked is th
   });
 });
 
-test('section 334: the program each kind of menu queues, the two row picture on every page, and the one activity picture by two routes',
+test('the program each kind of menu queues, the two row picture on every page, and the one activity picture by two routes',
      slow(skipUnless(...ARCH14)), () => {
   // What `fourSlotMenuChrome` locates per compile: the queued program per kind, as an index into base
   // slot 11 and against the device mode pages' own; and whether the configuration holds the picture of
-  // a page of one activity. Where the working screens' route of section 316 answers, it names the same
+  // a page of one activity. Where the working screens' route answers, it names the same
   // picture as the look's content, which is two routes with nothing in common but the bytes. The corner
   // lists' program and the two row list's picture are set from the device chrome and from one look
   // entry by construction, so they are compared here with what every page of those menus actually
@@ -163,7 +161,7 @@ function at(c: Container, menu: number, index: number, x: number | undefined, y:
     && (x === undefined || one.operands[0] === x))!;
 }
 
-test('section 334: the menu page check refuses a word, a place, a picture or a program other than the built one',
+test('the menu page check refuses a word, a place, a picture or a program other than the built one',
      skipUnless('h650_config_region'), () => {
   // One byte edits of `h650_config_region`, each made where the compiler's page is the built one, and
   // each refused. Menus 57 and 61 are an activity's own device list and the idle one, 179 the two row
@@ -215,14 +213,14 @@ function oneMoreActivity(c: Container, label: string): Container {
   return parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set).bytes);
 }
 
-test('section 334: grown and opened menu pages are the built pages, every menu of the result',
+test('grown and opened menu pages are the built pages, every menu of the result',
      skipUnless('h600_config', 'h650_config_region', 'h650_plasma_base'), () => {
   // A fifth device on `h600_config` opens a page on all five device lists, four corner lists and the
   // two row one; a sixth fills the corner pages it opened, the second place being the one whose
   // background changes. On `h650_config_region` an activity fills the menu's second page, and on
   // `h650_plasma_base` one opens a third. After each, every page of every menu is the built page; the
   // reference check is off, since a composed counter and label are drawn inline where the compiler
-  // would point, the kept difference of sections 294 and 312.
+  // would point, a difference kept on purpose.
   const pages = (c: Container): number => checkFourSlotMenuPages(c, { homes: false });
   const six = parse(require_('h600_config'));
   assert.equal(pages(six), 8);

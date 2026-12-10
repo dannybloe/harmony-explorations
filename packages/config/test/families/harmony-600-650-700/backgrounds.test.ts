@@ -1,5 +1,5 @@
 /**
- * The Harmony 650's backgrounds as one colour per state, section 366.
+ * The Harmony 650's backgrounds as one colour per state.
  *
  * Three claims. The colours are the ones decided, in the panel's own form. Which state a screen is in is
  * read by structure, and on Logitech's 13 compiles the device and activity states agree with the grey and
@@ -140,7 +140,7 @@ test('withStateBackgrounds gives every state its colour on each Harmony 650 comp
     totals.idle += checked.modes.idle;
     totals.pictures += checked.pictures;
     totals.dropped += made.dropped.length;
-    // A free entry below 256 taken over, section 369, the table keeping its length.
+    // A free entry below 256 taken over, the table keeping its length.
     assert.ok(made.idleCorner < 256, `${name}: the idle corner program is entry ${made.idleCorner}`);
     assert.equal((out.pointerArray(11) ?? []).length, (original.pointerArray(11) ?? []).length, `${name}: base slot 11 changed length`);
     entries.push(made.idleCorner);
@@ -195,8 +195,8 @@ test('the check refuses Logitech\'s own backgrounds, a state in another colour, 
   repointed[field + 1] = (plain.address >> 8) & 0xff;
   repointed[field + 2] = plain.address >> 16;
   assert.throws(() => checkStateBackgrounds(parse(repointed), takeApart(parse(made.blob)), FOUR_SLOT_CHOICES.stateColours), /draws (plain background|2 backgrounds)/);
-  // The idle corner program named as entry 5 + 0x1900, which the firmware runs as entry 5 and section 369's
-  // stalled file named as 6653: every key map entry and page program naming 5 given the high byte 0x19.
+  // The idle corner program named as entry 5 + 0x1900, which the firmware runs as entry 5 and a file that
+  // stalls the remote names as 6653: every key map entry and page program naming 5 given the high byte 0x19.
   const high = Uint8Array.from(made.blob);
   let named = 0;
   for (let k = 1; k + 2 < high.length; k++) {
