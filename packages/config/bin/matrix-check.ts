@@ -21,6 +21,9 @@
  * file, a copy to try the write on. `--model` and `--line` narrow the run to one model's key, `harmony-650`, or one
  * line's id, and a write then touches only the cells judged.
  *
+ * **`--settle`**, with `--write`, also gives the boxes nobody had settled the code's answer: built, not built, or a
+ * dash with the code's sentence where the model has no such thing.
+ *
  * Nothing here opens a remote. Every build is made in memory, without our record and, but for the lines about Help,
  * without Help. **A model with a screen still takes about fifty real builds**, one per probe its toolkit takes, at
  * seconds each, so the models run side by side, each in a process of its own: `--jobs`, four by default, says how
@@ -56,10 +59,10 @@ import { NO_PROBE, PROBES } from './matrixprobes.ts';
 
 const cli = commandLine({
   usage: [
-    'usage: node packages/config/bin/matrix-check.ts [--list setup|editing] [--model <key>] [--line <id>] [--matrix <file>] [--jobs <n>] [--write]',
+    'usage: node packages/config/bin/matrix-check.ts [--list setup|editing] [--model <key>] [--line <id>] [--matrix <file>] [--jobs <n>] [--write] [--settle]',
     '       --results    judge one model and print its outcomes as JSON, which is how the script runs each model',
   ].join('\n'),
-  flags: ['write', 'results'],
+  flags: ['write', 'results', 'settle'],
   values: ['model', 'line', 'matrix', 'jobs', 'list'],
 });
 
@@ -281,7 +284,7 @@ console.log(`\nLines with no probe (${without.length}):`);
 for (const line of without) console.log(`  ${line.line}: ${NO_PROBE[line.id] ?? 'no reason given'}`);
 
 // Set on the matrix the editing list's check left, so one write carries both lists' changes.
-const written = rewrite(edited.matrix, results);
+const written = rewrite(edited.matrix, results, cli.flag('settle'));
 console.log(`\n${cli.flag('write') ? 'Written' : 'What --write would change'} (${written.changes.length}):`);
 for (const change of written.changes) console.log(`  ${change.line} | ${change.remote}: ${change.from ?? 'no state'} to ${change.to}`);
 

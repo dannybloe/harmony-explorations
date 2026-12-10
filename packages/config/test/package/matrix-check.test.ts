@@ -558,3 +558,38 @@ test('every line of the real editing list has the SDK\'s box and no remote\'s, a
   }
 
 });
+
+
+test('with settle, a box nobody settled takes the code\'s answer: built, not built, or a dash with the code\'s sentence; without it, and for a box somebody judged, nothing', () => {
+
+  const matrix = planted({
+    'builds': { can: true, shown: false, state: 'not settled' },
+    'not-built': { can: true, shown: false, state: 'not settled' },
+    'not-on-model': { can: true, shown: false, state: 'not settled' },
+    'no-answer': { can: true, shown: false, state: 'not settled' },
+    'judged': { can: true, shown: false, state: 'decision' },
+  });
+  const answers = results({
+    'builds': BUILT,
+    'not-built': NOT_BUILT,
+    'not-on-model': NOT_ON_MODEL,
+    'no-answer': IGNORED,
+    'judged': NOT_ON_MODEL,
+  });
+
+  // The planted matrix is one line with a remote per cell, so a cell is found by its remote.
+  const cellOf = (written: ReturnType<typeof rewrite>, id: string) => written.matrix.lines[0]!.remotes![id];
+
+  const settled = rewrite(matrix, answers, true);
+
+  assert.deepEqual(cellOf(settled, 'builds'), { can: true, shown: false, state: 'built' });
+  assert.deepEqual(cellOf(settled, 'not-built'), { can: true, shown: false, state: 'not built' });
+  assert.deepEqual(cellOf(settled, 'not-on-model'), { can: false, why: (NOT_ON_MODEL as { message: string }).message });
+  assert.deepEqual(cellOf(settled, 'no-answer'), { can: true, shown: false, state: 'not settled' });
+  assert.deepEqual(cellOf(settled, 'judged'), { can: true, shown: false, state: 'decision' });
+  assert.deepEqual(settled.changes.map((change) => change.to).sort(), ['built', 'cannot', 'not built']);
+
+  // The control: without settle the same answers leave every one of these boxes as it was.
+  assert.equal(serialise(rewrite(matrix, answers).matrix), serialise(matrix));
+
+});

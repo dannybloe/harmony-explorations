@@ -526,12 +526,34 @@ function withState(cell: MatrixCell, state: string): MatrixCell {
 }
 
 /**
+ * What a box nobody had settled becomes once the code answers for it, or undefined where the code gives no answer:
+ * an open box marked `built` where the code builds, `not built` where it refuses as not built, and a dash, with the
+ * code's own sentence as the reason, where it refuses because the model has no such thing. Only a box whose state is
+ * `not settled` is touched, so a box somebody judged stays theirs.
+ */
+export function settledFrom(cell: MatrixCell, outcome: Outcome): { readonly cell: MatrixCell; readonly to: string } | undefined {
+
+  if (cell.can !== true || cell.shown === true || cell.state !== 'not settled') return undefined;
+  if (outcome.kind === 'built') return { cell: withState(cell, 'built'), to: 'built' };
+  if (outcome.kind !== 'refused') return undefined;
+  if (outcome.code === 'not-built') return { cell: withState(cell, 'not built'), to: 'not built' };
+
+  // The code is the one statement of what a model has: where it says the model lacks the thing, the box is a dash.
+  if (outcome.code === 'not-on-this-model') return { cell: { can: false, why: outcome.message }, to: 'cannot' };
+
+  return undefined;
+
+}
+
+/**
  * The matrix with every open box's state the code settles set, and the list of what changed; the matrix given is left
- * as it was. Only cells the results judge are touched.
+ * as it was. Only cells the results judge are touched. With `settle`, a box nobody had settled takes the code's answer
+ * too, `settledFrom`.
  */
 export function rewrite(
   matrix: Matrix,
   results: Results,
+  settle = false,
 ): { readonly matrix: Matrix; readonly changes: readonly StateChange[] } {
 
   const changes: StateChange[] = [];
@@ -547,6 +569,20 @@ export function rewrite(
     for (const [key, outcome] of outcomes) {
       const cell = remotes[key];
       if (cell === undefined) continue;
+      const settled = settle ? settledFrom(cell, outcome) : undefined;
+
+      if (settled !== undefined) {
+        changes.push({
+          id: line.id,
+          line: line.line,
+          remote: names.get(key) ?? key,
+          from: cell.state,
+          to: settled.to,
+        });
+        remotes = { ...remotes, [key]: settled.cell };
+        continue;
+      }
+
       const state = stateFrom(cell, outcome);
       if (state === undefined || state === cell.state) continue;
       changes.push({
