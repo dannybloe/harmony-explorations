@@ -2,8 +2,8 @@
 The button silhouettes in `reference/silhouettes/`, checked against what the firmware says.
 
 These are drawings, so the temptation is to treat them as decoration and not test them. They are not
-decoration: a silhouette is the physical button map in executable form, and the map is an open item in
-`docs/findings.md`. So the count has to agree with the count derived from the firmware, and a shape
+decoration: a silhouette is the physical button map in executable form, and the map is still open.
+So the count has to agree with the count derived from the firmware, and a shape
 must not claim a scan code that nothing has established.
 
 **No lab needed.** The files are our own work and live in the repository, so these run in a fresh
@@ -140,23 +140,20 @@ class _SilhouetteConventions:
 
     def test_a_scan_code_appears_only_where_the_reference_states_it(self):
         """
-        This said **nothing** may claim a scan code, and that was true when it was written and is not
-        now. Section 133 named 32 of a Harmony One's 44 keys and 36 of a Harmony 600's 54, by decoding
-        what each scan sends and looking the frame up in the command catalogue of the account that
-        generated the config; the devices' own maps decided the four arrow keys of each, sections 323 and
-        398; and the Harmony One's touch hit map and the Harmony 600's Help give three more, sections 125
-        and 333.
+        32 of a Harmony One's 44 keys and 36 of a Harmony 600's 54 are named by decoding what each
+        scan sends and looking the frame up in the command catalogue of the account that generated
+        the config; the devices' own maps decide the four arrow keys of each; and the Harmony One's
+        touch hit map and the Harmony 600's Help give three more.
 
-        So the claim becomes the one that still bites: a code is here **only** if the model's keys page
-        states it, with the archive section behind it as a footnote, and every code the page states is
-        here. Both come from the drawing's data, the page through `make remote-reference` and this file
-        through `make silhouettes`, so the test catches either one left behind. It read
-        `reference/button-maps.md` until plan 009's step 3.3 moved those codes into the drawings. A drawing
-        that names none still passes, which is right for the Harmony 525, where the route needs a config
-        Logitech compiled for us and no such config exists for that model.
+        So the claim is: a code is here **only** if the model's keys page states it, with how it is
+        known beside it, and every code the page states is here. Both come from the drawing's data,
+        the page through `make remote-reference` and this file through `make silhouettes`, so the test
+        catches either one left behind. A drawing that names none still passes, which is right for
+        the Harmony 525, where the route needs a config Logitech compiled for us and no such config
+        exists for that model.
 
-        Section 48 is still why this cannot be finished from hardware: a remote on USB never runs its
-        keypad handler, and arch 12 (Harmony One) would not give up a column even if it did.
+        This cannot be finished from hardware: a remote on USB never runs its keypad handler, and
+        arch 12 (Harmony One) would not give up a column even if it did.
         """
         buttons = _buttons(_tree(self.NAME).getroot())
         claimed = {e.get('data-name'): int(e.get('data-scan'))
@@ -262,15 +259,15 @@ class _SilhouetteConventions:
 
 
 class TestTheHarmony525Silhouette(_SilhouetteConventions, unittest.TestCase):
-    """Section 89 counted fifty matrix buttons before anything was drawn. The drawing has to agree."""
+    """Fifty matrix buttons, bound by the 525's configs and counted before anything was drawn."""
 
     NAME = 'h525.svg'
-    # Section 89: fifty scan codes, bound by both of the 525's configs, none a multiple of eight and
+    # Fifty scan codes, bound by both of the 525's configs, none a multiple of eight and
     # contiguous in the resulting lattice to 57. The one architecture where every matrix button is
     # bound and every bound code has a button.
     EXPECTED_BUTTONS = 50
-    # The four soft keys' codes, as a set. Section 119's capability table records why they matter: the
-    # 5xx has no page button, so these carry the mode switches.
+    # The four soft keys' codes, as a set. They matter because the 5xx has no page button, so these
+    # carry the mode switches.
     SOFT_KEY_CODES = {'30', '31', '38', '39'}
     # The one name of its regional pair this file carries, and the pair written as both.
     MODEL_NAME = 'Harmony 525'
@@ -421,11 +418,11 @@ class TestTheHarmony600Silhouette(_SilhouetteConventions, unittest.TestCase):
     """Fifty four, derived twice from the firmware and a census before this was drawn."""
 
     NAME = 'h600.svg'
-    # Section 17: an event code is an event type plus a scan code, mask 0xC0 and 0x3F, so arch 14's
-    # key table is 54 scan codes times three event types rather than the 108 matrix codes against 54
-    # non matrix ones that the wrong field split produced. Section 48: a hardware census on the bench
-    # 600, pressing every button, gave a per column distribution of 14, 14, 13 and 13, which is 54.
-    # Counting this photograph came to 54 as well, which makes the drawing a third independent count.
+    # An event code is an event type plus a scan code, mask 0xC0 and 0x3F, so arch 14's key table is 54
+    # scan codes times three event types rather than 108 matrix codes against 54 non matrix ones, which a
+    # wrong field split produces. A hardware census on the bench 600, pressing every button, gave a per
+    # column distribution of 14, 14, 13 and 13, which is 54. Counting this photograph came to 54 as well,
+    # which makes the drawing a third independent count.
     EXPECTED_BUTTONS = 54
     # The same census, kept as the shape of the number rather than just its total, since a count that
     # agrees by accident is the failure a total alone cannot see.
@@ -433,9 +430,9 @@ class TestTheHarmony600Silhouette(_SilhouetteConventions, unittest.TestCase):
 
     def test_the_count_is_the_one_the_column_census_adds_up_to(self):
         """
-        Two derivations of the same number, so this asserts they are the same number. Section 48's
-        census is per column and section 17's reading is per event code, and neither knows about the
-        other.
+        Two derivations of the same number, so this asserts they are the same number. The hardware
+        census is per column and the key table's reading is per event code, and neither knows about
+        the other.
         """
         self.assertEqual(sum(self.COLUMN_CENSUS), self.EXPECTED_BUTTONS)
 
@@ -445,8 +442,8 @@ class TestTheHarmony600Silhouette(_SilhouetteConventions, unittest.TestCase):
         arrangement the architecture's rather than the model's. Logitech's own manual says as much:
         "the side buttons beside the screen let you choose those options."
 
-        What is different is that nothing narrows their codes. Section 89 narrowed the 525's to a
-        block of four and there is no arch 14 equivalent, so these carry a zone and deliberately no
+        What is different is that nothing narrows their codes. The 525's are narrowed to a block of
+        four codes and there is no arch 14 equivalent, so these carry a zone and deliberately no
         candidate list. A candidate list here would be a guess wearing the 525's clothes.
 
         The ids moved from `k-soft-*` to `k-screen-*` when the drawing became generated, because an id
@@ -479,9 +476,9 @@ class TestTheHarmony600Silhouette(_SilhouetteConventions, unittest.TestCase):
     def test_the_panel_is_not_a_touch_surface(self):
         """
         The negative half of the one capability this project confirmed on its own: base slot 17 is a
-        touch hit map on arch 12 and names the picture bank everywhere else, sections 45 and 62, and
-        the 600 is arch 14. So this drawing must not describe a touch surface, and the four keys
-        flanking the screen are how its labels are reached instead.
+        touch hit map on arch 12 and names the picture bank everywhere else, and the 600 is arch 14. So
+        this drawing must not describe a touch surface, and the four keys flanking the screen are how its
+        labels are reached instead.
 
         Checked on the shape rather than on the prose, since the prose has to be free to say the words
         in order to deny them. The One names its panel `touch-surface`; nothing here may.
@@ -512,21 +509,20 @@ class TestTheHarmonyOneSilhouette(_SilhouetteConventions, unittest.TestCase):
     """Forty four, counted off the photograph, and this one has no firmware derived cross check."""
 
     NAME = 'one.svg'
-    # **Not confirmed and not confirmable from here.** Section 48: on arch 14 a press yields its
+    # **Not confirmed and not confirmable from here.** On arch 14 a press yields its
     # matrix column, `(code - 1) mod 4`, and on arch 12 it yields nothing at all, because sixteen
     # buttons from every region of the One share one sense line. So there is no arch 12 equivalent of
-    # section 89's fifty or of the 600's column census, and this number is a count of the photograph
+    # the 525's fifty or of the 600's column census, and this number is a count of the photograph
     # and nothing else. If a census ever contradicts it, the drawing is what is wrong.
     EXPECTED_BUTTONS = 44
 
     def test_the_touch_panel_is_the_screen_and_the_regions_off_it_are_buttons(self):
         """
         The positive half of the capability that base slot 17 confirms: a hit on the One's panel goes
-        through a hit map rather than through the keypad matrix, sections 45 and 62, and the One is
-        the only arch 12 model.
+        through a hit map rather than through the keypad matrix, and the One is the only arch 12
+        model.
 
-        This looked for an element called `touch-surface` and there is not one any more, which is a
-        change in the claim rather than a regression. The panel is now the **screen rectangle**, which
+        There is no element called `touch-surface`. The panel is the **screen rectangle**, which
         says `data-touch="true"` and carries no `k-` id, so it stays out of the button count; and the
         four regions **off** the display, two beside it and two under it, are buttons of the forty
         four, because they are permanent and an interface has to be able to point at them. The buttons
@@ -719,8 +715,8 @@ class TestTheHarmony300EuropeanSilhouette(TestTheHarmony350Silhouette):
 class TestTheHarmony650Silhouette(TestTheHarmony600Silhouette):
     """
     The Harmony 600's face with `Harmony 650` printed at the bottom: every shape and code is taken from
-    the 600's model, on Danny's statement that the three models share one face, so every claim the 600's
-    drawing carries holds here and the one thing to check is the number.
+    the 600's model, on the statement from the bench that the three models share one face, so every claim
+    the 600's drawing carries holds here and the one thing to check is the number.
     """
 
     NAME = 'h650.svg'
@@ -764,7 +760,7 @@ class TestTheHarmonyTouchSilhouette(_SilhouetteConventions, unittest.TestCase):
         """
         This library has never read a key off a Harmony Touch: its file based protocol is used only to
         read identity files, its configuration is reachable neither as a file nor as a compile, and
-        no calibration configuration exists for it, section 133. So no key carries a code or a candidate
+        no calibration configuration exists for it. So no key carries a code or a candidate
         list.
         """
         buttons = _buttons(_tree(self.NAME).getroot())
@@ -856,7 +852,7 @@ class TestTheHarmony885Silhouette(_SilhouetteConventions, unittest.TestCase):
 
     def test_the_eight_keys_beside_the_screen_are_the_screen_s_and_read_in_rows(self):
         """
-        Section 128's screen population on arch 8 is exactly 5, 6, 7, 8, 44, 45, 46 and 48, the eight keys
+        The screen keys on arch 8 are exactly 5, 6, 7, 8, 44, 45, 46 and 48, the eight keys
         beside the glass; the arrows under it are keypad keys. Zones run left then right on each row, top to
         bottom, as the survey's legend numbers them and as the Harmony 525's drawing does.
         """
@@ -1425,11 +1421,7 @@ class TestTheSilhouetteDirectory(unittest.TestCase):
 
     def test_every_drawing_present_is_checked_by_a_class_of_its_own(self):
         """
-        What the old form of this test was really protecting, now that the list it named is complete.
-
-        It used to assert that `one.svg` and `h600.svg` were the two undrawn files, which was a
-        statement with a shelf life: drawing them was what made it fail, and the temptation then is to
-        delete it. The durable version is the pairing. A new drawing that nobody wrote a class for
+        Every drawing is paired with a class. A new drawing that nobody wrote a class for
         would sit in the directory with its button count unasserted, which is exactly the state the
         directory exists to prevent, and this is what says so.
         """

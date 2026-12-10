@@ -39,38 +39,38 @@ CONTAINERS = (
     'h700_config', 'h700_config_2', 'h525_config', 'h525_config_2',
     'arch8_config_a', 'arch8_config_b', 'arch8_config_c', 'arch8_config_d',
     # The arch 9 safe mode container. It is in the corpus as a sample and out of the corpus wide
-    # claim lists, section 78, and a golden vector is exactly the thing it should have: the two
+    # claim lists, and a golden vector is exactly the thing it should have: the two
     # implementations have to agree about the container that disagrees with everything else.
     'h525_safemode_ahcm',
     # The same arch 9 safe mode container, still **inside** the 64 KiB external firmware region it
     # was cut out of, at blob offset 0x8000. Its vector is a duplicate of the one above, deliberately
     # and for a third reason beyond the two given below: it is what checks that the cut was made in
     # the right place, since the in situ parse and the cut out parse have to agree about the base,
-    # the end address and every check. They do. Section 118.
+    # the end address and every check. They do.
     'h525_external_firmware',
-    # The section 58 pair. The first is byte identical to `one_config_unprogrammed`, so its vector
-    # is a duplicate on purpose: the alternative is a special case in the test that asserts every
-    # container sample has one, and a special case there is worth less than a duplicate file.
+    # The pair read either side of a sync Logitech's service compiled. The first is byte identical to
+    # `one_config_unprogrammed`, so its vector is a duplicate on purpose: the alternative is a special
+    # case in the test that asserts every container sample has one, and a special case there is worth
+    # less than a duplicate file.
     'one_spare_before_sync', 'one_spare_after_sync',
-    # And the third state of that unit, section 155: a real five device setup built by MyHarmony from
+    # And the third state of that unit: a real five device setup built by MyHarmony from
     # an account we can query. A golden vector is worth most exactly where the answer is known.
     'one_spare_myharmony',
-    # And the fourth state of that unit, read on 30 August 2026 because the write rehearsal refused
+    # And the fourth state of that unit, read because the write rehearsal refused
     # against all three above: the remote holds a configuration none of them matches. Its own value
     # to this comparison is base slot 16, which it populates, making it the first sample **read off a
     # remote** where the two implementations of that reader are compared at all; the three that
     # populated it before were files the live service compiled and handed over.
     'one_spare_20260830',
-    # And the same unit read again after the first write, section 222. Its vector is expected to
+    # And the same unit read again after the first write. Its vector is expected to
     # duplicate the one above exactly, which is the claim rather than an accident: the write put the
     # unit's own bytes back, so a differing vector would mean the configuration changed.
     'one_spare_after_first_write',
-    # And the same unit again, after the first write that **changed** something, section 236. Its
+    # And the same unit again, after the first write that **changed** something. Its
     # vector is byte identical to the two above and that is the claim, not a disappointment: the
     # write changed two operands inside an action list, which no field a golden vector carries
     # reaches, so a **difference** here would mean the write moved something structural. The two
-    # changed numbers are checked where they live, against the read back, and not here. Written
-    # after generating it, because the first version of this comment predicted a difference.
+    # changed numbers are checked where they live, against the read back, and not here.
     'one_spare_20260901_delay',
     # And after the second one, which is the state the revert started from. Its vector differs from
     # the row above in nothing a vector carries, for the same reason: what changed is an operand
@@ -79,7 +79,7 @@ CONTAINERS = (
     # And the same unit as a flash region, which parses to the same container as one_spare_20260830.
     # Here for the same reason as the two rows above: a vector identical to theirs is the claim.
     'one_spare_20260901_region',
-    # The Harmony 525's erase block, section 268, flash 0x820000 to 0x830000. It is here and **not**
+    # The Harmony 525's erase block, flash 0x820000 to 0x830000. It is here and **not**
     # in `lab.CONTAINERS`, the same split every region above takes: this list is every sample that
     # parses, so the two codecs are compared on it, while the corpus population counts each
     # configuration once and its first 51195 bytes are `h525_config_2` exactly.
@@ -89,7 +89,7 @@ CONTAINERS = (
     'one_spare_written_by_us',
     # And that same state as a region, which parses to the same container. Identical again.
     'one_spare_written_region',
-    # The two states the device writes of 3 September 2026 left that unit in, section 242: after the
+    # The two states two device writes left that unit in: after the
     # first, which put an LG television on it, and mid way through the second, where 24 of the 25
     # blocks hold the new configuration and one is erased flash. The second one is the interesting
     # vector rather than another duplicate: it is the first sample here whose container was assembled
@@ -97,18 +97,18 @@ CONTAINERS = (
     # agreeing about it is a claim about our own output and not only about theirs.
     'one_spare_plus_lg_region',
     'one_spare_mixed_region',
-    # And that mid write state finished, section 246: the fourth region read of this unit.
+    # And that mid write state finished: the fourth region read of this unit.
     'one_spare_plus_lg2_region',
-    # And after the write of section 247, the first to use the whole eight step sequence.
+    # And after the next write, the first to use the whole eight step sequence.
     'one_spare_denon65_region',
-    # And after the revert, section 248, which put the previous bytes back.
+    # And after the revert, which put the previous bytes back.
     'one_spare_reverted_region',
-    # And after the first activity write, section 276, read because that write invalidated the dump
+    # And after the first activity write, read because that write invalidated the dump
     # every later one compares against. It is the only container in this list the remote will not
     # run: its base slot 13 declares 52 state variables and sizes storage for 51, so a golden vector
     # over it is a check that both readers agree about a header neither would emit.
     'one_spare_lg_activity_region',
-    # And after the second activity write, section 277, whose configuration puts the power variable
+    # And after the second activity write, whose configuration puts the power variable
     # above `narrow`. Same standing as the entry above: a container we built, kept as a baseline.
     'one_spare_narrow_base',
     'one_spare_probe_base',
@@ -129,7 +129,7 @@ CONTAINERS = (
     'h650_plasma_base',
     'h650_seventh_base',
     # The 650's compare bases after the seventh device, the Harmony 650's bench files, and the file
-    # written for section 335's third bench run.
+    # written for the third bench run on the delay between devices.
     'h650_combined_base',
     'h650_combined2_base',
     'h650_two_devices_base',
@@ -156,7 +156,7 @@ CONTAINERS = (
     'h650_power_hold_compile_2',
     'h700_power_hold_compile_3',
     'h700_power_hold_compile_4',
-    # The two configs Logitech compiled to a specification we wrote, section 132. They are out of the
+    # The two configs Logitech compiled to a specification we wrote. They are out of the
     # corpus wide claim lists, deliberately, and they belong here for the same reason the arch 9 safe
     # mode container does: a golden vector is a cheap check between two implementations and costs the
     # published totals nothing. These two also happen to be the only samples whose devices and
@@ -165,55 +165,55 @@ CONTAINERS = (
     'calibration_one', 'calibration_h600',
     # The third, and the first config anywhere to populate base slot 16. Its vector is the only one
     # whose `number_senders` is not an empty list, so it is the only place the two implementations of
-    # that reader are compared at all. Section 154.
+    # that reader are compared at all.
     'calibration_favchannels',
     # The fourth, and the second to populate base slot 16, from the other test account. Its value
     # is the structure beside the record rather than the record: two of its five favourites do not
     # use base slot 16 at all, so the vector compares the two implementations on the action lists
-    # and state transitions that spell a channel out instead. Section 156.
+    # and state transitions that spell a channel out instead.
     'calibration_favzero',
-    # The fifth, 24 August 2026, and the largest sample anywhere here: fifteen appliances chosen so
+    # The fifth, and the largest sample anywhere here: fifteen devices chosen so
     # that every protocol family in Logitech's catalogue the corpus could not settle appears in it.
     # Eighteen of the rhythm table's entries are measured off this one file, so a disagreement between
-    # the two implementations about it is a disagreement about the table. Section 165.
+    # the two implementations about it is a disagreement about the table.
     'compiled_protocols',
     'compiled_protocols_2',
     'compiled_protocols_3',
-    # The phase 7 pair, section 174: the calibration account compiled without and with the
+    # The phase 7 pair: the calibration account compiled without and with the
     # television the composer adds. The after container is the one the composer is compared to.
     'phase7_before', 'phase7_after',
-    # The Harmony 350, arch 16, read with concordance on 27 August 2026 since this project's own
-    # transport does not reach the file based family, section 193. It belongs here and **not** in
-    # `lab.CONTAINERS`: this list is every sample that parses, which is what makes the two codecs
-    # comparable on a new architecture, where that one is what every corpus wide total is computed
-    # from. Section 194 came out of comparing it, so excluding it would have left the corpus
-    # agreeing with itself about a field only a sixth architecture could contradict.
+    # The Harmony 350, arch 16, read with concordance since this project's own transport does not
+    # reach the file based family. It belongs here and **not** in `lab.CONTAINERS`: this list is
+    # every sample that parses, which is what makes the two codecs comparable on a new
+    # architecture, where that one is what every corpus wide total is computed from. Excluding it
+    # would leave the corpus agreeing with itself about a field only a sixth architecture could
+    # contradict, the header word that is the pointer count.
     'h350_config',
-    # And the same remote programmed, section 262: four devices, one activity and five favourite
+    # And the same remote programmed: four devices, one activity and five favourite
     # channels, read off it by this library rather than by concordance. It is here for the same
     # reason as its factory twin, and the pair is what put base slot 16 on this architecture's map,
     # so the two codecs have to agree about a slot only these two containers populate.
     'h350_programmed_config',
-    # And the same remote with one device removed, section 263, the third arch 16 container.
+    # And the same remote with one device removed, the third arch 16 container.
     'h350_three_devices_config',
-    # And a Harmony 300, section 264, the second model on this architecture.
+    # And a Harmony 300, the second model on this architecture.
     'h300_config',
     'h300_programmed_config',
     # The arch 8 safe mode container, which is **inside** the firmware image rather than in a file
     # of its own: `gspm.parse` finds it at blob offset 0xE000, flash 0x01E000, and every check
     # passes. The two images carry it identically, since they differ only in the skin byte, so the
-    # second vector is a duplicate for the same reason the sync pair's first one is. Section 114.
+    # second vector is a duplicate for the same reason the sync pair's first one is.
     'arch8_code_880', 'arch8_code_885',
     # An 885 user config, the sample that settles which way arch 8 encodes a skin, and the first
     # arch 10 container: 23 pointer slots and format 1.7, so four of its checks fail and the vector
-    # records that rather than hiding it. Sections 113 and 115.
+    # records that rather than hiding it.
     'arch8_config_880', 'arch8_config_885', 'h895_config', 'h890_config',
-    # The second 890, whose vector records a container that disagrees with itself: five of its
-    # eleven checks fail, including `end_addr_points_at_end_marker`, which no input could fail
-    # before section 117. Both implementations have to agree about that too, and they have to agree
+    # The second 890, whose vector records a container that disagrees with itself: five of its eleven
+    # checks fail, including `end_addr_points_at_end_marker`, which no input can fail while the base
+    # comes from the marker. Both implementations have to agree about that too, and they have to agree
     # about the base the clock anchor recovers where the marker subtraction got it wrong.
     'h890_config_2',
-    # Two second reads of the 890s, section 122. The good one is a control and the bad one is the
+    # Two second reads of the 890s. The good one is a control and the bad one is the
     # reason to cross check: it defeats the anchor, so both codecs have to agree about what the
     # fallback then returns, and a divergence there would be invisible in every other test.
     'h890_config_rescan',
@@ -221,38 +221,35 @@ CONTAINERS = (
     'h890_config_2_redump_1',
     'h890_config_2_redump_2',
     'h890_config_2_redump_3',
-    # The two regions Logitech's own client read off the spare Harmony One, section 215. **Both are
+    # The two regions Logitech's own client read off the spare Harmony One. **Both are
     # here, including the duplicate**, and that is deliberately the opposite of what
     # `PARSEABLE_EXCLUDED` does with the same pair, because the two populations are asked different
     # questions. A corpus wide total is distorted by counting one config twice; a golden vector is a
     # comparison between two implementations, where a duplicate costs one file and a special case in
-    # `test_the_vector_list_covers_every_container_in_the_corpus` costs more. That trade was already
-    # made here for `one_spare_before_sync`, whose vector duplicates `one_config_unprogrammed`'s, and
-    # this follows it rather than reopening it.
+    # `test_the_vector_list_covers_every_container_in_the_corpus` costs more. That is the same
+    # trade as for `one_spare_before_sync`, whose vector duplicates `one_config_unprogrammed`'s.
     #
     # The user config's vector is therefore expected to match `one_spare_before_sync`'s exactly, which
     # is itself worth having: it is the two implementations agreeing that a container read out of a
     # 3932160 byte region is the same container as one read as a trimmed file.
     'vendor_region_user_config',
-    # And the embedded config, which turned out to be a duplicate too, of `one_safemode`: same 8902
+    # And the embedded config, which is a duplicate too, of `one_safemode`: same 8902
     # byte body, same 22 sections, differing only in where the container sits in its file. Its vector
     # is worth keeping for exactly that reason, since the two arrived by routes with nothing in
     # common, one cut out of a firmware image and one read off a different unit by Logitech's own
-    # client. Section 215, where the claim that it had no counterpart is corrected.
+    # client.
     'vendor_region_embedded_config',
-    # External flash of the bench Harmony 700 from 0x000000, section 295. Kept for the staged
+    # External flash of the bench Harmony 700 from 0x000000. Kept for the staged
     # application at its start, and the container at 0x020000 is byte for byte `h700_gspm`: a
     # duplicate on the same terms as the two above, read off a unit rather than cut out of a package.
     'h700_staging_region',
-    # The same range either side of a Harmony Desktop sync, byte for byte the one above. Section 296.
+    # The same range either side of a Harmony Desktop sync, byte for byte the one above.
     'h700_prehd_staging_region', 'h700_posthd_staging_region',
-    # The blank staging region and the 2.8 staged one, section 297, the same container again.
+    # The blank staging region and the 2.8 staged one, the same container again.
     'h700_after_failed_stage_region', 'h700_28_staging_region',
-    # **68 samples registered in `tests/lab.py` without a vector**, found on 17 October 2026 when
-    # `test_the_vector_list_covers_every_container_in_the_corpus` was read as failing rather than as
-    # noise. Every one parses and none had a vector, so both codecs had skipped them without saying
-    # so, which is the gap that test exists to report. Their vectors were written by generating only
-    # the missing files, and the 112 already stored were compared first and all still matched.
+    # **68 samples registered in `tests/lab.py`**, every one of which parses, listed so that both
+    # codecs are compared on them: a registered sample without a vector is the gap
+    # `test_the_vector_list_covers_every_container_in_the_corpus` exists to report.
     #
     # The bench Harmony 650's regions and configurations, in registration order.
     'h650_clock_base', 'h650_start_base', 'h650_start_config', 'h650_bench_2_3_base',
@@ -270,15 +267,15 @@ CONTAINERS = (
     'h700_bright_on',
     'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on',
     'h600_setup5_on', 'h600_setup6_on',
-    # The two contributed Harmony 650 configurations of section 323, EZHex wrapped, so their vectors
+    # The two contributed Harmony 650 configurations, EZHex wrapped, so their vectors
     # carry a nonzero blob offset like the other EZHex samples here.
     'h650_issue36_config', 'h650_issue8_config',
-    # Logitech's harvest compiles, bare containers saved under an `.EzHex` name, section 337 and after.
+    # Logitech's harvest compiles, bare containers saved under an `.EzHex` name.
     'harvest_one_two_devices', 'harvest_650_two_devices',
     'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3',
     # The friend's Harmony One as it came and after a sync, and the friend's Harmony 525 as it came.
     'one_friend_asfound_config', 'one_friend_legacy_sync_config', 'h525_friend_asfound_config',
-    # The Harmony 515 from onyiaic as it came.
+    # The contributed Harmony 515 as it came.
     'h515_onyiaic_asfound_config',
     # Both copies of its application image, each carrying the safe mode container at 0x8000.
     'h515_application_firmware', 'h515_contributed_application',

@@ -1,16 +1,16 @@
 """
 The cache drop in the Harmony 700's 2.8 application, and in the Harmony 665's 0.5, is the 0.2 builds' drop
-at other addresses, plus the one flag section 283 read. Section 299 for 2.8.
+at other addresses, plus one flag that the next boot turns into a reload.
 
 `write-config.ts` refuses a commit on a build whose drop and restart nobody has read, because both
-commands are the firmware's. On the Harmony 650's 0.2 build section 282 read `WRITE_MISC` selector 2:
+commands are the firmware's. On the Harmony 650's 0.2 build `WRITE_MISC` selector 2 is
 a walk over four cache records, the verdict bit cleared, and a flag that the next `ERASE_FLASH` reads
 and, for an erase at `0x030000`, uses to clear bit 0 of setting `0x80` in the settings store. The drop
-was then sent to that unit. On 2.8 the selector sets that flag and a second, `0x1E9`, whose reader
-section 283 found on the boot path. This asserts the rest is the same code: the arm, the erase
+has been sent to that unit. On 2.8 the selector sets that flag and a second, `0x1E9`, whose reader
+is on the boot path. This asserts the rest is the same code: the arm, the erase
 handler's use of the flag, the store's lookup and write, and the cache walk with its per record leaf,
 instruction for instruction with only data addresses and call targets moved. The restart on 2.8 is
-section 97's and is asserted in `test_harmony_700_status_byte.py`.
+asserted in `test_harmony_700_status_byte.py`.
 
 **The Harmony 665's 0.5**, cut out of the unit's own internal flash, `reference/remotes/harmony-665/firmware.md`, holds the same
 seven routines over the same windows, compared with 0.2 the same way and mapped one to one; the arm sits at

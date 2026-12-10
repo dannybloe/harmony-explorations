@@ -39,10 +39,10 @@ HARMONY_600_LIVE_ENDPOINTS = [
 ]
 
 
-# A Harmony 885 on the bench, enumerated on 27 October 2026: the first remote of arch 8 on a cable
-# here. Its HID report descriptor out of `ioreg -rc IOHIDInterface`, and its endpoints with pyusb,
-# both enumeration only. It reported product 0xC110, bcdDevice 0x0811 and the product string
-# "Harmony Remote 0-4.4.2", and draws 100 mA. The argument is in the class that uses these.
+# A Harmony 885 on the bench, enumerated: a remote of arch 8 on a cable here. Its HID report
+# descriptor out of `ioreg -rc IOHIDInterface`, and its endpoints with pyusb, both enumeration only.
+# It reported product 0xC110, bcdDevice 0x0811 and the product string "Harmony Remote 0-4.4.2", and
+# draws 100 mA. The argument is in the class that uses these.
 HARMONY_885_LIVE_REPORT_DESCRIPTOR = bytes.fromhex(
     '0600ff0901a101150026ff007508a102090295408102c0a102090595409102c0c0')
 HARMONY_885_LIVE_ENDPOINTS = HARMONY_600_LIVE_ENDPOINTS
@@ -193,14 +193,13 @@ class TestBcdDeviceCarriesTheSkin(unittest.TestCase):
     later generation the **whole word** is BCD of 1000 plus the skin. **The 885 is what separates
     those two rules**, because 0x0F reads as 15 under either and 0x11 does not.
 
-    This class said "the low byte is the skin" and "BCD under a high byte of 0x10" until section
-    195, which is one generation's rule written as the whole rule. What corrected it is a Harmony
-    350: it enumerates 0x1104 and its own `/sys/sysinfo` says skin 104, so the byte that looked
-    like a constant on nine words is the carry. It is the only word of the ten that separates the
-    two readings, which is why the reading was left alone until that remote was plugged in.
+    "The low byte is the skin" and "BCD under a high byte of 0x10" are one generation's rule
+    written as the whole rule. A Harmony 350 separates them: it enumerates 0x1104 and its own
+    `/sys/sysinfo` says skin 104, so the byte that looks like a constant on nine words is the
+    carry. It is the only word of the ten that separates the two readings.
 
     This is the only thing that separates a 600 from a 700 before any config is read, since
-    both are product id 0xC122. findings.md sections 113 and 195.
+    both are product id 0xC122.
     """
 
     def test_the_bcd_generation(self):
@@ -256,7 +255,7 @@ class TestBcdDeviceCarriesTheSkin(unittest.TestCase):
 
     def test_the_two_words_measured_off_the_bus(self):
         """
-        A Harmony 300 and a Harmony Touch, enumerated on 27 August 2026, section 195.
+        A Harmony 300 and a Harmony Touch, enumerated.
 
         Neither has firmware or a config in the lab, so the closure is a different one from the
         pairs above: Logitech's own product table names skin 78 a Harmony 300 and skin 99 a
@@ -278,16 +277,12 @@ class TestBcdDeviceCarriesTheSkin(unittest.TestCase):
 
     def test_a_skin_of_a_hundred_or_more_carries_into_the_high_byte(self):
         """
-        The word that settled what the high byte is, section 195.
+        The word that settles what the high byte is: a Harmony 350 enumerates 0x1104 and its
+        own `/sys/sysinfo` says skin 104, and no other word separates the two readings.
 
-        This test required 0x1104 to be **refused** for one commit, because the whole word
-        reading had been proposed with that value computed from it rather than read off a
-        remote, and no other word could separate the two readings. Then the remote was
-        plugged in: a Harmony 350 enumerates 0x1104 and its own `/sys/sysinfo` says skin 104.
-
-        So the assertion is the measurement now, and the order matters more than the result:
-        the refusal came first because a prediction in the code is indistinguishable from a
-        measurement once it is committed, which is section 113's own rule about 0x0A on the 890.
+        So the assertion is a measurement, read off a remote, and not a value computed from the
+        reading it would confirm: a prediction in the code is indistinguishable from a
+        measurement once it is committed, which is also why 0x0A on the 890 is not implemented.
         """
         self.assertEqual(usbdesc.skin_id(0x1104), 104, 'Harmony 350, measured')
         self.assertEqual(usbdesc.skin_id(0x1102), 102, 'a Harmony Ultimate One, implied')

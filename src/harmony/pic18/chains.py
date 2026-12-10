@@ -24,16 +24,11 @@ follows the last case is not included: ask for it separately.
 
 Two traps, both hit here already.
 
-**The default `limit` used to truncate a long switch, silently.** The state dispatch in the 700
-image is one chain of **70** cases running from `0x0C720` to `0x0C8FE`. Asked for it with the
-default it returned 32, which looked like the tool over-running into unrelated code and was
-written up that way. It was the limit. The advice here was to pass a generous `limit` and check
-whether the walk stopped because the pattern ended or because it ran out, and **nothing checked**:
-`chain_table` did not even take a `limit` to pass, so the one convenience wrapper in the module
-was the one route that could not follow its own instruction. Truncation now raises
-`ChainTruncated` instead, which is the same move as everywhere else here, turning a plausible
-short answer into a failure. Measured before it changed: no chain in the whole test suite reaches
-its limit, so this refuses nothing that was being read.
+**A `limit` that cuts a long switch short is an error, not a short answer.** The state dispatch
+in the 700 image is one chain of **70** cases running from `0x0C720` to `0x0C8FE`; cut at 32 it
+looks like the tool over-running into unrelated code. Truncation raises `ChainTruncated`, which is
+the same move as everywhere else here, turning a plausible short answer into a failure. No chain
+in the whole test suite reaches its limit, so this refuses nothing that is being read.
 
 **Nothing here tells you where a chain really ends**, since code after one may have the same
 shape. A repeated case value ends the walk, because a switch cannot test the same value twice,

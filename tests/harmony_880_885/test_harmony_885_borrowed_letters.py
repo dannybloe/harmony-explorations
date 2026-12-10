@@ -3,7 +3,7 @@ Unit A's configuration with the letters it lacked borrowed in still passes the H
 
 Bench unit A's fonts lack some of the letters the test setup's names need, since a configuration holds only the
 glyphs its own texts use (`reference/config-format/screens.md`), and the codec draws no letters of its own for this
-model yet (R42). So the missing glyphs are copied in from other Harmony 880 and 885 configurations, and
+model yet. So the missing glyphs are copied in from other Harmony 880 and 885 configurations, and
 `packages/config/src/drawing/glyphborrow.ts` does it; `packages/config/test/drawing/glyphborrow.test.ts` holds the
 same face proof, the donor table, and that every glyph and text A had reads back unchanged. What that test cannot
 hold is the remote's own verdict at start, since the check is read out of the firmware here, in Python:

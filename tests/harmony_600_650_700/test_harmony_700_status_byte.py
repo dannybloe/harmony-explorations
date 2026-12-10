@@ -1,16 +1,14 @@
 """
-The update status byte's handler and the restart in the Harmony 700's 2.5 and 2.8 applications,
-sections 297 and 298.
+The update status byte's handler and the restart in the Harmony 700's 2.5 and 2.8 applications.
 
-Logitech's template for skin 66 sets data memory `0x100` with `A3 06 00 02` whether the remote is in
-safe mode or running normally, then restarts it with the escape's `0x02`, and at the restart the safe
-mode image installs whatever is staged when the byte is 2. Section 295 read only the safe mode image.
-These are the two applications, 2.5 as read off the unit's own internal flash while it ran it and 2.8
-as Logitech's image: the `WRITE_MISC` selector chain sends 6 to an arm that moves the packet's two
-bytes into `0x103` and `0x102` and calls a routine storing `0x103` into `0x100` when `0x102` is 0, and
-the escape chain sends 2 to an arm that sets a flag whose reader puts the top level mode to 3, which
-waits and executes `RESET`. That reading is what lets the staging and reinstall rails admit either
-build while it runs, `STATUS_BYTE_READ_ON_APPLICATION`.
+Logitech's template for skin 66 sets data memory `0x100` with `A3 06 00 02` whether the remote is in safe mode or
+running normally, then restarts it with the escape's `0x02`, and at the restart the safe mode image installs whatever
+is staged when the byte is 2. These are the two applications, 2.5 as read off the unit's own internal flash while it
+ran it and 2.8 as Logitech's image: the `WRITE_MISC` selector chain sends 6 to an arm that moves the packet's two
+bytes into `0x103` and `0x102` and calls a routine storing `0x103` into `0x100` when `0x102` is 0, and the escape
+chain sends 2 to an arm that sets a flag whose reader puts the top level mode to 3, which waits and executes `RESET`.
+That reading is what lets the staging and reinstall rails admit either build while it runs,
+`STATUS_BYTE_READ_ON_APPLICATION`.
 
 The two builds carry the same code at shifted addresses, so one table of addresses per build drives
 every assertion, and a claim that holds on one and not the other fails by name.
@@ -199,13 +197,13 @@ class TheApplicationStoresTheStatusByteAndRestarts(unittest.TestCase):
                 self.assertEqual(banked(code, reader + 6, reader + 10), w['mode'])
                 self.assertEqual(chains.chain_table(code, BASE, w['mode_chain']).get(3), w['reset_block'])
                 self.assertEqual(at(code, w['reset']).mnemonic, 'RESET')
-                # The block opens with the 0x01F4 wait section 97 reads on 2.8. The poll and the
-                # finishing call between it and the RESET are section 298's listing, not asserted here.
+                # The block opens with the 0x01F4 wait the restart takes on 2.8. The poll and the
+                # finishing call between it and the RESET are not asserted here.
                 self.assertEqual(at(code, w['reset_block'] + 2).fields['k'], 0xF4)
 
     def test_the_application_clears_the_byte_only_after_a_reset_that_was_not_its_own(self):
-        # In a routine with one caller, which section 298's blind reviewer followed up from the entry
-        # point and this does not, the application clears the restart flag, asks whether RCON's RI bit says a
+        # In a routine with one caller, which a review followed up from the entry point and this does
+        # not, the application clears the restart flag, asks whether RCON's RI bit says a
         # RESET instruction ran, and only if not sets the status byte to 0, by handing the store an
         # index and a value of 0. So a byte set before the escape is not cleared by the application
         # the RESET restarts, and any other kind of start, a power on among them, clears it.
@@ -259,7 +257,7 @@ class TheSafeModeImagesStoreTheStatusByteInstallAndRestart(unittest.TestCase):
     """
     What the reinstall and staging rails lean on when they admit a remote in safe mode, `assertReinstallAllowed` and
     `assertStagingAllowed` in `packages/usb/src/rails.ts`, which pass software type 4 on any unit of the architecture.
-    The Harmony 700's 2.3 safe mode image was read for it before, section 295; this holds the same reading on the
+    The Harmony 700's 2.3 safe mode image was read for it first; this holds the same reading on the
     Harmony 600's and 650's 0.2 safe mode images and the Harmony 665's 0.5, and on 2.3 again.
 
     Every image's start does the same five things in the same order, each a routine of its own: (1) the status byte

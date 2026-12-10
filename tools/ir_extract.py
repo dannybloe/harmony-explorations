@@ -3,17 +3,17 @@
 Extract the infrared database out of a config: base slot 5, grouped, as pulse trains.
 
 These are the codes for whatever equipment the config was built for, in microseconds, and they
-are what nobody can regenerate now the servers are gone. `docs/findings.md` section 32.
+are what nobody can regenerate now the servers are gone.
 
 The firmware routes four infrared encoding classes and durations are stored directly by one of
 them, class 1, so a class 5 record on arch 9 (Harmony 525) yields nothing here and its dictionary
 form is read by `packages/config` instead. Records with no durations are reported rather than
 dropped, because a silent count is how a partial extraction gets mistaken for a complete one.
 
-**This used to print a bit count per record and no longer does**, section 139: turning durations
-into a frame is `packages/config/src/infrared/irframe.ts` and having a second decoder here made the two
-disagree about 37 records of one arch 8 (Harmony 880) config. What it prints is the durations,
-which is what the firmware sends.
+**It prints no bit count per record**: turning durations into a frame is
+`packages/config/src/infrared/irframe.ts`, and a second decoder here disagreed with it about 37
+records of one arch 8 (Harmony 880) config. What it prints is the durations, which is what the
+firmware sends.
 
 Usage:  ir_extract.py <file> [--json] [--pulses]
 """

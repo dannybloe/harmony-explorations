@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-The two guards of `reference/` that keep people and the device database copy out of it, plan 009 section 5, and the
-script that pins their current findings.
+The two guards of `reference/` that keep people and the device database copy out of it, and the script that
+pins their current findings.
 
     python3 tools/reference_guards.py           every violation, then the counts per guard per folder
     python3 tools/reference_guards.py --counts  the counts only
@@ -21,9 +21,10 @@ and read its diff, because a pin that grows is a violation being waved through.
 * `names`: the reference names no person. The names are read at run time from this repository's commit
   authors and the contributor headings of `docs/checksums.md`, so neither this file nor the test names
   anybody.
-* `copy`: the reference never names the copy of Logitech's device database, decision 15's checkout: its
-  repository, the variable that locates it, decision 15 itself, and its author, whose names are read
-  from the checkout's own commits when `packages/lab` finds it. The patterns apply without the checkout.
+* `copy`: the reference never names the copy of Logitech's device database checked out beside this
+  repository: its repository, the variable that locates it, the decision record that adopted it, and its author,
+  whose names are read from the checkout's own commits when `packages/lab` finds it. The patterns apply without the
+  checkout.
 
 **A key never carries a person's name.** A word could, some day, so `redact` replaces any kind or path
 containing one with a digest before it is printed or pinned. That is what lets the test file be checked
@@ -53,8 +54,8 @@ COPY_PATTERNS = (
     ('its checkout', r'\b(?:ir|infrared) archive\b'),
     ('its variable', r'\bHARMONY_IR_ARCHIVE\b'),
     ('decision 15', r'\bdecision 15\b|decisions\.md#d15\b|\[\^d15\]'),
-    # How the documents plan 009 moved in speak of the copy: "the archive" (plan 009's table of passages
-    # naming it, "the archive's name", "in the archive", "archive commands"), "catalogue, archived", and
+    # How the documents moved into the reference speak of the copy: "the archive" ("the archive's
+    # name", "in the archive", "archive commands"), "catalogue, archived", and
     # the converter's module. Not the container's metadata archive, not an archived firmware package
     # (`archived` is not `archive`), and not the findings archive, which the reference names as an
     # "archive section" or "the findings archive" when it names it in words at all. The hyphenated
@@ -70,8 +71,8 @@ COPY_PATTERNS = (
 # hands a build or a search, `BuildSources.archive`, `QuestionSources.archive`, and whose prose says "the device
 # archive" for what those take. So the bare word `archive` is the API's own word there and is not counted in that
 # folder; the rest of the kind still is, "catalogue, archived" and a path to the converter's modules, and so is every
-# other kind of the copy guard, "the infrared archive", its repository, the variable that locates it, decision 15 and
-# its author.
+# other kind of the copy guard, "the infrared archive", its repository, the variable that locates it, the decision
+# record that adopted it and its author.
 ARCHIVE_WORD_KIND = 'the archive, meaning the copy'
 SDK_ARCHIVE_PATTERN = r'\bcatalogue, archived\b|config/src/catalogue/archive\w*\.ts'
 

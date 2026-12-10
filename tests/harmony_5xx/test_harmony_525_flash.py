@@ -28,7 +28,7 @@ ERASE_AND_WRITE_OPCODES = {
 
 
 class TheHarmony525DrivesItsFlashOverSPI(unittest.TestCase):
-    """The driver is the Harmony 700's, section 13, with the chip select on a different pin."""
+    """The driver is the Harmony 700's, with the chip select on a different pin."""
 
     def setUp(self):
         lab.require('h525_code')
@@ -41,18 +41,18 @@ class TheHarmony525DrivesItsFlashOverSPI(unittest.TestCase):
 
 
 class TheBlockBelowTheConfigurationIsTheFirmware(unittest.TestCase):
-    """What the arch 9 rehearsal's neighbour check is actually protecting, section 269.
+    """What the arch 9 rehearsal's neighbour check is actually protecting.
 
-    The first write to a Harmony 525 was performed on 6 September 2026, one block at 0x820000 holding
-    the remote's own bytes, and it read the blocks either side before the erase and again after it.
-    Both were byte identical, so the 64 KiB granularity the firmware states is measured on the part.
+    A write to a Harmony 525 of one block at 0x820000 holding the remote's own bytes reads the blocks
+    either side before the erase and again after it. Both were byte identical, so the 64 KiB
+    granularity the firmware states is measured on the part.
 
     **This test is the reason that check is not ceremony**, and it is the half a hardware measurement
     cannot leave behind: the block one erase step below the configuration holds the running
     application firmware. The classifier accepts every tag of the part and the external arm consults
-    nothing else, section 267, so an erase one block low on this architecture is a firmware erase, and
-    nothing in the remote refuses it. On arch 12 (Harmony One) the same mistake meets section 192's
-    ceiling and section 175's bit.
+    nothing else, so an erase one block low on this architecture is a firmware erase, and nothing in
+    the remote refuses it. On arch 12 (Harmony One) the same mistake meets the address classifier's
+    ceiling and the write interlock's bit.
 
     Asserted against `packages/usb/src/rails.ts` and `packages/usb/src/rehearsal.ts` rather than
     against a comment, so a change to either constant fails here.
@@ -67,7 +67,7 @@ class TheBlockBelowTheConfigurationIsTheFirmware(unittest.TestCase):
         self.rails = (ROOT / 'packages' / 'usb' / 'src' / 'rails.ts').read_text()
 
     def test_the_rails_carry_the_addresses_this_reasoning_uses(self):
-        # The three constants section 267 read out of the image. If any of them moves, the arithmetic
+        # The three constants read out of the image. If any of them moves, the arithmetic
         # below stops describing the remote and this test has to be re-derived rather than adjusted.
         self.assertIn('9: 0x820000', self.rails)
         self.assertIn('9: 0x870000', self.rails)
@@ -76,14 +76,13 @@ class TheBlockBelowTheConfigurationIsTheFirmware(unittest.TestCase):
     def test_one_erase_block_below_the_configuration_is_the_application_firmware(self):
         self.assertEqual(self.CONFIG_BASE - self.BLOCK, self.APPLICATION)
         # And two below is the safe mode image, which is the one that cannot be re-entered as an
-        # experiment because entering safe mode on arch 9 destroys the application, section 118.
+        # experiment because entering safe mode on arch 9 destroys the application.
         self.assertEqual(self.CONFIG_BASE - 2 * self.BLOCK, self.SAFE_MODE)
 
     def test_the_reference_agrees_about_what_that_block_holds(self):
         # A second source for the row above, from a measurement older than any of this: the block was
-        # placed by loadaddr.find_base and confirmed against the internal copy byte for byte, section
-        # 76. It lived in the Harmony 525's memory map until plan 009 moved that map into the
-        # architecture's memory page, so that page is where the row is read now.
+        # placed by loadaddr.find_base and confirmed against the internal copy byte for byte. The row
+        # is read from the architecture's memory page.
         text = (ROOT / 'reference' / 'architectures' / 'harmony-5xx' / 'memory.md').read_text()
         self.assertIn('| `0x810000` | 65536 | the **application firmware**', text)
         self.assertIn('| `0x800000` | 65536 | the **safe mode image**', text)

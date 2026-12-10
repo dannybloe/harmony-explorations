@@ -90,10 +90,10 @@ class TheArch14EraseIsASixtyFourKiBBlock(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------------------------------
-# Section 282: the cache drop and the restart on the two 0.2 builds, read before either was sent.
+# The cache drop and the restart on the two 0.2 builds, read before either was sent.
 # Every address below is the Harmony 650's own build and the Harmony 600's alike, which the first test
 # of the first class asserts by comparing the bytes of every routine named, so a claim here is about
-# both units. The two builds differ elsewhere, in 1395 bytes, section 281.
+# both units. The two builds differ elsewhere, in 1395 bytes.
 
 BUILDS_02 = ('h600_code_complete', 'h650_bench_code')
 
@@ -206,7 +206,7 @@ class TheCacheDropOnTheTwoZeroPointTwoBuilds(unittest.TestCase):
                 table = chains.chain_table(lab.load(name), BASE, WRITE_MISC_CHAIN)
                 self.assertEqual(set(table), {1, 2, 5, 6, 7, 8, 9, 10, 11})
                 self.assertEqual(table[2], CACHE_DROP)
-                # The calibration case, as section 97 has it: 0x07 is the RAM write.
+                # The calibration case: 0x07 is the RAM write.
                 self.assertEqual(_at(lab.load(name), table[7]).fields['dst'], 0xFE9)
 
     def test_it_clears_four_records_then_the_verdict_and_the_select_bit_and_sets_a_flag(self):
@@ -214,7 +214,7 @@ class TheCacheDropOnTheTwoZeroPointTwoBuilds(unittest.TestCase):
         code = lab.load('h650_bench_code')
         call = _at(code, CACHE_DROP)
         self.assertEqual((call.mnemonic, call.fields['target']), ('CALL', DESCRIPTOR_LOOP))
-        # Bank 6 then BCF 0x8B,2: the verdict bit of flags byte 0x68B, section 252.
+        # Bank 6 then BCF 0x8B,2: the verdict bit of flags byte 0x68B.
         self.assertEqual((_at(code, 0xC348).mnemonic, _at(code, 0xC348).fields['k']), ('MOVLB', 6))
         verdict = _at(code, 0xC34A)
         self.assertEqual((verdict.mnemonic, verdict.fields['f'], verdict.fields['b']), ('BCF', 0x8B, 2))
@@ -224,7 +224,7 @@ class TheCacheDropOnTheTwoZeroPointTwoBuilds(unittest.TestCase):
         self.assertEqual((_at(code, 0xC350).mnemonic, _at(code, 0xC350).fields['f']), ('MOVWF', 0x25))
         select = _at(code, 0xC35A)
         self.assertEqual((select.mnemonic, select.fields['f'], select.fields['b']), ('BCF', 0x8B, 4))
-        # The loop: four records of five bytes at 0xEE6. Arch 12 has three at 0xEE8, section 246.
+        # The loop: four records of five bytes at 0xEE6. Arch 12 (Harmony One) has three at 0xEE8.
         self.assertEqual(_at(code, 0x15E22).fields['k'], 4)
         self.assertEqual(_at(code, 0x15E2A).mnemonic, 'MULLW')
         self.assertEqual(_at(code, 0x15E2A).fields['k'], 5)
@@ -263,7 +263,7 @@ class TheRestartOnTheZeroPointTwoBuilds(unittest.TestCase):
 
 
 class TheLaterBuildsForceAReloadAfterACacheDrop(unittest.TestCase):
-    """Section 283: on the 700 2.8 and the 650's 0.4 package the drop sets a flag that the next boot
+    """On the 700 2.8 and the 650's 0.4 package the drop sets a flag that the next boot
     turns into a spoiled sum, and the 0.2 builds this unit runs have no such flag. The Harmony 665's 0.5
     does it at the 0.4 package's addresses."""
 
@@ -284,7 +284,7 @@ class TheLaterBuildsForceAReloadAfterACacheDrop(unittest.TestCase):
                                   _at(code, bump).fields['f']), (bank, 'INCF', total))
 
     def test_the_0_2_build_writes_nothing_at_the_later_builds_flag_from_the_drop(self):
-        # The drop's executor on 0.2 is 0xC344; its flag is 0x725, consumed by the erase, section 282.
+        # The drop's executor on 0.2 is 0xC344; its flag is 0x725, consumed by the erase.
         lab.require('h650_bench_code')
         code = lab.load('h650_bench_code')
         # Banked stores only: the walk also writes FSR0L, 0xFE9 in the access bank, whose low byte
@@ -296,7 +296,7 @@ class TheLaterBuildsForceAReloadAfterACacheDrop(unittest.TestCase):
 
 
 #: Per build, where each piece of the settings write's path starts. 0.2 is the Harmony 650's bench build, which
-#: section 305 compared byte for byte with the Harmony 600's; 0.4 is the Harmony 650's package, 0.5 the Harmony
+#: is byte for byte the Harmony 600's here; 0.4 is the Harmony 650's package, 0.5 the Harmony
 #: 665's application read off the unit, 2.8 the Harmony 700's. Every later address was followed in its own image:
 #: the gate from its one caller, the version handler at `handler`; the parsers from the switch after that call;
 #: the executor as the one place the image compares the command state with `0xB3`; the exit and the reply builder
@@ -357,7 +357,7 @@ def _rail_builds(table):
 class TheSettingsWriteIsTheZeroPointTwoPathOnTheLaterBuilds(unittest.TestCase):
     """The settings write `0x14 0xB3` on the Harmony 650's 0.4, the Harmony 665's 0.5 and the Harmony 700's 2.8.
 
-    Sections 304 and 305 read the write on the 0.2 builds and sent it to the Harmony 600: the version request with
+    On the 0.2 builds, read and sent to the Harmony 600, the write goes like this: the version request with
     a nonzero length nibble hands its first payload byte to a gate that makes it the command state; a switch
     parses `0xB3`'s setting, high byte first, and value into three variables; the execution sets the flag behind
     the reply's fourth byte, the dispatch reaches the one executor that compares the state with `0xB3`, which calls
@@ -392,8 +392,8 @@ class TheSettingsWriteIsTheZeroPointTwoPathOnTheLaterBuilds(unittest.TestCase):
 
     Not read: the Harmony 700's 2.5 path, whose store routines the cache drop test locates but whose command layer
     nobody followed; and none of this was sent to a unit on 0.4, 0.5 or 2.8. Sources checked before the reading:
-    sections 282, 304, 305 and 326, `reference/architectures/harmony-600-650-700/` and the cache drop test; the
-    decompiled MyHarmony source and every Logitech template in the lab, none of which carries `0xB3` as a request.
+    `reference/architectures/harmony-600-650-700/` and the cache drop test; the decompiled MyHarmony source and
+    every Logitech template in the lab, none of which carries `0xB3` as a request.
     """
 
     def setUp(self):

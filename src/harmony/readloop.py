@@ -1,6 +1,6 @@
 """The arch 12 internal read loop, modelled so its outcome can be predicted.
 
-`docs/findings.md` sections 94 and 96. A `READ_FLASH` of internal program memory is served by a
+A `READ_FLASH` of internal program memory is served by a
 loop at `0x26BC8` that fetches a word at a time, emits both bytes, subtracts two from its count and
 exits only when the count is exactly zero. An odd count therefore never terminates.
 

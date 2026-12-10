@@ -23,7 +23,7 @@ reproducible rather than something you retype into a shell each time.
     both. The header also carries `<INTENDEDVERSION>`, which pins the six fields a remote
     must report before the file is offered to it.
 
-    **Where the split actually is**, section 87: the header ends at the line carrying
+    **Where the split actually is**: the header ends at the line carrying
     `</INFORMATION>` and the payload is everything after that line's terminator. The
     declared length is a *check* on that, not the definition, and both of them are
     optional: a file with neither is still a legal EZHex, and one of the two in the corpus
@@ -58,12 +58,11 @@ CHECKSUM_SEED = 0x69
 # the reader that consumes these files counts the difference rather than demanding one.
 HEADER_TERMINATOR = b'</INFORMATION>'
 
-# The six fields a compatibility check compares, section 87. Not the four this used to list:
-# `SOFTWARETYPE` and `ARCHITECTURE` are compared too, and a field that is absent or empty
-# matches anything, which is how one entry can be written to match every remote. `SOFTWARE` is
-# **not** one of the six, so a version that looks like a gate is not one. Three arch 8 wrappers
-# state it inside `INTENDEDVERSION`, and this said one until they were counted
-# over the corpus; this reader keeps the six names only and drops it, as `packages/config/src/container/ezhex.ts` does,
+# The six fields a compatibility check compares, `SOFTWARETYPE` and `ARCHITECTURE` among them. A
+# field that is absent or empty matches anything, which is how one entry can be written to match
+# every remote. `SOFTWARE` is **not** one of the six, so a version that looks like a gate is not
+# one. Three arch 8 wrappers state it inside `INTENDEDVERSION`; this reader keeps the six names
+# only and drops it, as `packages/config/src/container/ezhex.ts` does,
 # `packages/remote/test/read/compatibility.test.ts`.
 INTENDED_VERSION_FIELDS = ('PROTOCOL', 'SKIN', 'FLASH', 'BOARD', 'SOFTWARETYPE',
                            'ARCHITECTURE')
@@ -231,7 +230,7 @@ def decode_payload(blob: bytes, name: str = '<blob>') -> Region:
     Concatenates every phase, which is what a caller wanting "the bytes in this file" means.
     Use `read_phases` when the boundaries matter: an arch 12 package carries two, bound for
     two different flash addresses, and the boundary between them is stated rather than
-    inferred. See section 87.
+    inferred.
     """
     phases = read_phases(blob)
     if phases:
@@ -348,7 +347,7 @@ def split_arch12_region2(payload: bytes) -> tuple[bytes, bytes]:
     boundary is recomputed here from the GSPM header's `end_addr`, which marks where the
     config ends.
 
-    **The file also states it**, section 87: those are two `<PHASE>` elements, typed
+    **The file also states it**: those are two `<PHASE>` elements, typed
     `Configuration_Static` and `Firmware_Main`, and `read_phases` hands them back separately.
     This function is kept because it works on a decoded payload, where the phases are gone,
     and because the two routes agreeing to the byte is worth a test rather than a rewrite.

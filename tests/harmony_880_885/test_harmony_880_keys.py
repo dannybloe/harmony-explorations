@@ -10,7 +10,7 @@ was pressed, and scored on the 885's units; since, every key of an 880 was press
 ## The idea
 
 A configuration binds a command to a scan code and names neither the key nor the command. But a command is
-the device's own infrared code, and Logitech's device database, the infrared archive (decision 15), names
+the device's own infrared code, and Logitech's device database, the infrared archive, names
 it: decoded and looked up in the device's codeset, a bound code is `Pause`, or `5`, or `Mute`. Logitech's
 compiler put a device's `Pause` on the key it calls Pause, so a compile for skin 15 says which code its
 Pause key is, without anybody pressing it. That is the claim this file tests, and the 885 is where it can be
@@ -18,15 +18,14 @@ scored, because every one of its keys was pressed on a unit, `MEASURED` below.
 
 ## Sources checked before the work
 
-* **Logitech's clients, decision 2.** MyHarmony, `../lab/work/myharmony/src/`, holds no key map per skin: a
+* **Logitech's clients.** MyHarmony, `../lab/work/myharmony/src/`, holds no key map per skin: a
   button map (`ButtonMap`, `RemoteSkin`, `Surface` there) is a data contract filled by Logitech's service,
   and MyHarmony does not serve this platform. The classic client, `../lab/software/classic/`, which did
   serve it, lists skin 15 as the 880 in `res/client/skins/logitech/intl/remote/remote.properties` and holds
   no key map either; its button pages are served. So neither client answers the question.
 * **The reference**: `reference/remotes/harmony-885/keys.md` held no code for an 880 key and the two
-  chevron candidates; sections 177 (the key table states the hardware: an 880's 53 codes are an 885's less
-  19 and 60) and 128; section 133, the same naming route for the Harmony One and 600, there through
-  Logitech's button maps.
+  chevron candidates; the key table states the hardware: an 880's 53 codes are an 885's less 19 and 60; and
+  the same naming route names the Harmony One's and 600's keys, there through Logitech's button maps.
 * **The firmware**: the 880's keypad routines are the 885's byte for byte, `reference/remotes/harmony-880/`,
   so the arithmetic from line and input to code is shared; which key the
   board wires to which line and input is not in the firmware.

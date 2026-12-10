@@ -36,13 +36,12 @@ EXPECTED = {
     'h700_config': (b'GSPM', 0x030000, '1.4', 20, b'LWJL', 163),
     'h700_config_2': (b'GSPM', 0x030000, '1.4', 20, b'LWJL', 163),
     'h525_config': (b'AHCM', 0x020000, '1.4', 20, b'CMAH', 0),
-    # The bench 525's own config, read over USB on 8 August 2026. Identical in every container
-    # field to the published sample from another owner, which is the second arch 9 sample this
-    # table has wanted since the architecture was added. findings.md section 76.
+    # The bench 525's own config, read over USB. Identical in every container field to the
+    # published sample from another owner, which makes it the second arch 9 sample.
     'h525_config_2': (b'AHCM', 0x020000, '1.4', 20, b'CMAH', 0),
     # The 525's safe mode config, cut out of its firmware region at flash 0x818000. Its base is
     # 0x018000, which is 0x800000 below the address READ_FLASH names, exactly as the user config's
-    # 0x020000 is below 0x820000: two containers, one offset. findings.md sections 76 to 79.
+    # 0x020000 is below 0x820000: two containers, one offset.
     'h525_safemode_ahcm': (b'AHCM', 0x018000, '1.4', 20, b'CMAH', 0),
     'arch8_config_a': (b'TPTP', 0x020000, '1.5', 21, b'WLWL', 56),
     'arch8_config_b': (b'TPTP', 0x020000, '1.5', 21, b'WLWL', 56),
@@ -100,7 +99,7 @@ class TestContainerAcrossSamples(unittest.TestCase):
                 # The names, not only their values. A loop over an empty `checks` dict passes every
                 # assertion inside it, so a parser that stopped reporting checks would have satisfied
                 # this test rather than failed it.
-                # The count exactly, and then the names, per section 143: fifteen checks on every
+                # The count exactly, and then the names: fifteen checks on every
                 # container bar the arch 9 (Harmony 525) ones, which carry no key table and so have no
                 # `key_table_is_complete`. A floor of 4 could not tell a parser that lost eleven checks
                 # from one that gained one nobody asked for.
@@ -125,9 +124,9 @@ class TestContainerAcrossSamples(unittest.TestCase):
         """The table runs from 0x0B to the marker with nothing left over.
 
         Stated as the closure it is: the section table starts at 0x0B, an item is four bytes,
-        and the marker begins exactly where the last item ends. The arithmetic that used to be
-        here had a `+ 3` in it, which is what an off by one looks like before it is understood:
-        those three bytes are the final item's pointer, not padding.
+        and the marker begins exactly where the last item ends. A `+ 3` in this arithmetic would be
+        an off by one not yet understood: those three bytes are the final item's pointer, not
+        padding.
         """
         lab.require(*EXPECTED)
         for name, (_, _, _, slots, _, _) in EXPECTED.items():
@@ -141,14 +140,13 @@ class TestContainerAcrossSamples(unittest.TestCase):
     def test_the_corpus_spans_more_than_one_of_everything(self):
         """A derivation confirmed on one value of a variable is not confirmed."""
         seen = [gspm.parse(lab.load(n)) for n in EXPECTED]
-        # Exact, per section 143. All five floors here were equal to or one under the span they
-        # measured, which reads as tolerance and has none, and stating the span documents it: a sample
-        # that widens any of these moves the number in the diff rather than passing in silence. The
-        # base address count is 5 and its floor said 4, so this one was quietly under by one.
+        # Exact. A floor equal to or one under the span it measures reads as tolerance and has none,
+        # and stating the span documents it: a sample that widens any of these moves the number in
+        # the diff rather than passing in silence.
         self.assertEqual(len({c.family.magic for c in seen}), 3, 'container cookies')
         self.assertEqual(len({c.flash_base for c in seen}), 5, 'base addresses')
-        # One property, asserted once and then asserted to BE one property, section 194. Counting
-        # these as two spans is what inflated the coverage claim in four documents.
+        # One property, asserted once and then asserted to BE one property: the header word is the
+        # pointer count. Counting these as two spans inflates the coverage claim.
         self.assertEqual(len({c.pointer_count for c in seen}), 3, 'table lengths')
         self.assertEqual({c.stated_pointer_count for c in seen},
                          {c.pointer_count for c in seen},
@@ -158,9 +156,8 @@ class TestContainerAcrossSamples(unittest.TestCase):
     def test_the_document_quotes_the_spread_this_table_actually_has(self):
         """The header of reference/config-format/container.md states the corpus in numbers, and it drifted.
 
-        It said thirteen samples after two more had been added, five base addresses beside a list
-        of four, and four pointer table lengths where there are three. Counting the table here and
-        asserting the words is the only version of that claim that cannot go stale quietly.
+        Counting the table here and asserting the words is the only version of that claim that
+        cannot go stale quietly.
         """
         seen = [gspm.parse(lab.load(n)) for n in EXPECTED]
         counts = {
@@ -169,8 +166,8 @@ class TestContainerAcrossSamples(unittest.TestCase):
             'bases': len({c.flash_base for c in seen}),
             'lengths': len({c.pointer_count for c in seen}),
         }
-        # 'versions' is gone from this dict rather than kept at 3, section 194: it counted the same
-        # property as 'lengths', and a span made of a redundant pair is not the span it claims.
+        # No 'versions' in this dict: it would count the same property as 'lengths', and a span
+        # made of a redundant pair is not the span it claims.
         self.assertEqual(counts, {'samples': 17, 'architectures': 4, 'bases': 5, 'lengths': 3})
 
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -178,15 +175,11 @@ class TestContainerAcrossSamples(unittest.TestCase):
         with open(path, encoding='utf-8') as fh:
             text = fh.read()
         self.assertIn('**seventeen samples across four architectures**, five base addresses', text)
-        # **Rewritten for section 194**, which is the point of asserting the words: the paragraph
-        # used to claim "three format versions and three pointer table lengths" <!--superseded--> as
-        # two dimensions of the span, and the format word **is** the pointer count, so it was one
-        # counted twice. The
-        # test failed on the corrected wording, which is exactly what a document quote guard is for.
+        # The format word **is** the pointer count, so the paragraph names one dimension, not two:
+        # asserting the words is what keeps a wording that counts it twice out.
         self.assertIn('three pointer table lengths\n(20, 21, 22)', text)
         self.assertIn('the same property the word at `0x08` states', text)
-        # No assertion that the old wording is gone here: `make facts` owns that, since the phrase is
-        # in docs/superseded.md, and the correction notes quote it on purpose.
+        # No assertion here that any other wording is absent.
 
         # Every base address the document names is one the corpus actually has, and vice versa.
         # Scoped to the sentence that names them, not the whole file, which quotes addresses for
@@ -199,17 +192,14 @@ class TestContainerAcrossSamples(unittest.TestCase):
 
 class TestPointerTableLength(unittest.TestCase):
     """
-    This class used to be called TestPointerTablePaddingAmbiguity, and it recorded a question the
-    parser could not answer: a trailing NULL pointer is indistinguishable from a shorter table
-    with more zero padding, so 18 pointers plus seven zero bytes reads identically to 19 plus
-    three. It took the longer reading and pinned the consequence rather than claiming to know.
+    A trailing NULL pointer looks indistinguishable from a shorter table with more zero padding, so
+    18 pointers plus seven zero bytes would read identically to 19 plus three.
 
-    The question is now closed, and the answer was a third reading neither option covered. The
-    table starts at 0x0B, not 0x0C, because an item is a spare byte followed by a three byte
-    pointer. Once the start is fixed the length follows from the marker position with nothing
-    left over, so there is no padding to be ambiguous about: what looked like three bytes of it
-    is the final item's pointer. Every architecture ends in NULL sections, two of them on the
-    base layout, and they are sections rather than slack.
+    The answer is a third reading neither option covers. The table starts at 0x0B, not 0x0C, because an
+    item is a spare byte followed by a three byte pointer. Once the start is fixed the length follows
+    from the marker position with nothing left over, so there is no padding to be ambiguous about: what
+    looked like three bytes of it is the final item's pointer. Every architecture ends in NULL
+    sections, two of them on the base layout, and they are sections rather than slack.
     """
 
     def test_the_table_ends_exactly_at_the_marker(self):
@@ -261,7 +251,7 @@ class TestPointerTableLength(unittest.TestCase):
                                     'base slot %d (slot %d) is not NULL' % (base, slot))
 
     def test_reading_an_item_as_a_four_byte_pointer_is_indistinguishable_here(self):
-        """Why the old reading produced correct addresses anyway, stated as a test.
+        """Why reading an item as a four byte pointer gives correct addresses anyway, stated as a test.
 
         Every spare byte in the corpus is zero, so a four byte read at the pointer offset
         returns the same value as a three byte one. That is a property of these samples and not
@@ -292,7 +282,7 @@ class TestSlot3Timestamp(unittest.TestCase):
     test that matters here is the search itself rather than a table of expected dates. A table would
     only restate the parser.
 
-    **How the day is counted is a different question and the search cannot answer it**, section 322:
+    **How the day is counted is a different question and the search cannot answer it**:
     widened to a day counted from 0 or from 1, it finds two solutions, and the firmware is what picks
     the one counted from 0 with a Sunday based weekday. `tests/firmware/test_clock_counting.py` holds that.
     """
@@ -330,28 +320,27 @@ class TestSlot3Timestamp(unittest.TestCase):
     def test_the_day_of_week_byte_is_the_sunday_based_weekday_of_the_stored_day_plus_one(self):
         """The weekday against the calendar, computed without going through the parser.
 
-        Section 322's reading: the stored day counts from 0 and the weekday from Sunday. This test
-        asserted days since 1 January 2000 modulo 7 against the stored day itself<!--superseded-->,
-        a Saturday epoch, and it passed on every record for the reason the correction explains: both
-        readings give the same byte on every date these records hold. So the closure it described was
-        real and did not choose between them; the firmware's month end routine does.
+        The stored day counts from 0 and the weekday from Sunday. Days since the first day of 2000
+        modulo 7 against the stored day itself, a Saturday epoch, gives the same byte on every date
+        these records hold, so this closure is real and does not choose between the two; the
+        firmware's month end routine does.
         """
         for name, c, _, raw in self.records():
             with self.subTest(image=name):
                 second, minute, hour, stored, dow, month, year = raw
                 d = datetime.date(2000 + year, month + 1, stored + 1)
                 self.assertEqual((d.weekday() + 1) % 7, dow)
-                # And the old reading's arithmetic on the day before gives the same byte, which is the
-                # whole reason a corpus could not separate the two.
+                # And the Saturday epoch's arithmetic on the day before gives the same byte, which is
+                # the whole reason a corpus could not separate the two.
                 before = d - datetime.timedelta(days=1)
                 self.assertEqual((before - datetime.date(2000, 1, 1)).days % 7, dow)
 
     def test_counting_the_day_from_zero_or_one_is_not_something_the_corpus_decides(self):
         """The search below, widened by one question it never asked: is the day counted from 0?
 
-        Two solutions survive, the old reading and the new one, on all seventeen records. That is the
-        measurement behind section 322's correction of section 21: a fit to the corpus cannot choose,
-        so the choice has to come from somewhere else, and it comes from the firmware.
+        Two solutions survive, the day counted from 1 and the day counted from 0, on all seventeen
+        records. A fit to the corpus cannot choose, so the choice has to come from somewhere else, and
+        it comes from the firmware.
         """
         raws = [raw for _, _, _, raw in self.records()]
         self.assertEqual(len(raws), 17)
@@ -383,7 +372,7 @@ class TestSlot3Timestamp(unittest.TestCase):
 
         The search takes the day as counted from 1, which is the one thing it was never free to
         vary, and its weekday offset of 2 is the Saturday epoch that follows from that. The test
-        above widens it and finds the second solution, section 322.
+        above widens it and finds the second solution.
         """
         raws = [raw for _, _, _, raw in self.records()]
         self.assertEqual(len(raws), 17, 'the clock records the search runs against')
@@ -420,7 +409,7 @@ class TestSlot3Timestamp(unittest.TestCase):
         if a is None or b is None:
             self.skipTest('need both One factory configs')
         self.assertEqual(gspm.parse(a).built_at, gspm.parse(b).built_at)
-        # The 25th since section 322; this read the 24th, a day early like every date then.
+        # The 25th: the stored day counts from 0.
         self.assertEqual(gspm.parse(a).built_at, datetime.datetime(2007, 10, 25, 2, 22, 8))
 
     def test_the_arch8_cluster_shares_a_date(self):
@@ -469,10 +458,9 @@ class TestKeyTableAcrossArchitectures(unittest.TestCase):
         them in the same order apart from one adjacent transposition: the One has 0x06 0x8E
         0x07 where arch 8 has 0x06 0x07 0x8E. Drop 0x8E and the sequences are identical.
 
-        Section 315 explains it and corrects what this test used to be called: both lists are a
-        hash table's bucket order over 128 buckets, and 0x07 and 0x8E share bucket 7, so the
-        transposition is a tie. The order is the hash's and carries nothing about which button a
-        code is, which is the reading this docstring used to offer for the button mapping problem.
+        Both lists are a hash table's bucket order over 128 buckets, and 0x07 and 0x8E share bucket
+        7, so the transposition is a tie. The order is the hash's and carries nothing about which
+        button a code is.
         """
         one = [k.event_code for k in gspm.parse(lab.load('one_config')).keys]
         arch8 = [k.event_code for k in gspm.parse(lab.load('arch8_config_a')).keys]
@@ -544,11 +532,9 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
 
     def test_the_version_word_is_per_config_and_usually_agrees_within_a_model(self):
         """
-        The u16 beside the architecture, as far as the corpus pins it. **This test used to claim
-        the word is per model rather than per config**<!--superseded-->, which section 81 falsified with a pair
-        nobody had compared: one physical Harmony One carries a different word before and after
-        the sync of section 58. The observations below all survived that, so they stay; the claim
-        the name made did not.
+        The u16 beside the architecture, as far as the corpus pins it. **The word is per config,
+        not per model**: one physical Harmony One carries a different word before and after a sync
+        through Logitech's service. The observations below hold all the same.
         """
         word = lambda n: gspm.parse(lab.load(n)).version_word
 
@@ -567,9 +553,9 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
         self.assertNotEqual(word('one_config'), word('one_safemode'))
 
     def test_one_remote_carries_two_different_words(self):
-        """Section 81, and it is why the claim above is about configs and not about models.
+        """Why the claim above is about configs and not about models.
 
-        The spare Harmony One either side of the sync section 58 performed and watched. Same
+        The spare Harmony One either side of a sync through Logitech's service. Same
         unit, same model, same skin, two configs from Logitech's own service, two words. The low
         byte moves from 59 to 54, and 54 is the skin that remote reports over USB.
         """
@@ -582,18 +568,17 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
         self.assertEqual(before >> 8, after >> 8)
 
     def test_the_low_byte_is_the_remotes_skin_in_seven_containers_of_nine(self):
-        """Section 81. Stated as the count it is, with the two exceptions named rather than hidden.
+        """Stated as the count it is, with the two exceptions named rather than hidden.
 
         A skin is known independently: from the EZHex header for a config that has one, and from
         `bcdDevice` for a remote on the bench. Seven containers carry it exactly in the low byte and
         two carry a number unallocated in Logitech's own table, one per family.
 
-        **The 885 is the entry that carries the weight**, and it arrived on 10 August 2026. It is
-        the only one of the nine that distinguishes a plain reading of this byte from a BCD one,
-        since `0x11` is 17 in binary and 11 in BCD where `0x0F` is 15 either way. Section 113 is
-        what needed that: the skin rule in `packages/usb` and `harmony.usbdesc` had read the USB
-        descriptor's `bcdDevice` as BCD on every architecture, and this byte is what says the skin
-        itself is not a BCD quantity anywhere.
+        **The 885 is the entry that carries the weight.** It is the only one of the nine that
+        distinguishes a plain reading of this byte from a BCD one, since `0x11` is 17 in binary and 11
+        in BCD where `0x0F` is 15 either way. The skin rule in `packages/usb` and `harmony.usbdesc`
+        needs that: read as BCD on every architecture, the USB descriptor's `bcdDevice` gives a wrong
+        skin, and this byte says the skin itself is not a BCD quantity anywhere.
         """
         known = {
             'one_safemode': 54, 'one_spare_after_sync': 54,
@@ -613,21 +598,18 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
                 self.assertNotEqual(word, skin)
 
     def test_the_two_skins_no_config_explained_are_the_european_models(self):
-        """Section 131, and it replaces a test that asserted the opposite for four days.
+        """Skins 59 and 73 are the European models, not numbers derived from gaps.
 
         The classic client table, `reference/remotes/README.md`, holds 46 skins and lacks 59 and 73, the
-        two numbers containers here carry where the remote reports 54 and 71. Two rules were
-        derived from that absence and both are dead, `docs/superseded.md`; the second one
-        said each was the first free number above the run containing the remote's own skin, and
-        it was asserted here, exactly, computed from the table.
+        two numbers containers here carry where the remote reports 54 and 71. A rule derived from
+        that absence, such as each being the first free number above the run containing the remote's
+        own skin, is arithmetic where a fact is missing. **59 is the Harmony One EMEA and 73 is the
+        Harmony 600 EMEA**, from Logitech's live catalogue, which lists 80 skins below 100. Such a
+        rule fits because each European variant was allocated immediately above the run its American
+        sibling sat in, so it reads the allocation order out of the gaps it left. It fits both cases
+        and predicts nothing, which is the shape of a wrong rule that never fails.
 
-        It was arithmetic where a fact was missing. **59 is the Harmony One EMEA and 73 is the
-        Harmony 600 EMEA**, from Logitech's live catalogue, which lists 80 skins below 100. The
-        old rule worked because each European variant was allocated immediately above the run its
-        American sibling sat in, so it read the allocation order out of the gaps it left. It fitted
-        both cases and predicted nothing, which is the shape of a wrong rule that never fails.
-
-        What this asserts instead is the pairing, from the corpus rather than from either table:
+        What this asserts is the pairing, from the corpus rather than from either table:
         each of the two contested numbers belongs to a container whose remote reports the other
         member of a regional pair, and the corpus holds both members of both pairs. The classic
         table is still checked for what it is good for, that every independently measured skin is
@@ -660,13 +642,13 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
             for name in home_samples:
                 word = gspm.parse(lab.load(name)).version_word & 0xFF
                 self.assertEqual(word, home, '%s should carry the non European skin' % name)
-            # The two members are adjacent in the vendor's numbering, which is what the old rule
-            # was really seeing. Asserted so that the coincidence is on the record rather than
-            # being rediscovered as a rule a third time.
+            # The two members are adjacent in the vendor's numbering, which is what a gap rule
+            # sees. Asserted so that the coincidence is on the record rather than being taken for
+            # a rule.
             self.assertGreater(emea, home)
 
     def test_a_three_byte_record_states_an_architecture_and_no_version_word(self):
-        """Section 79. The record's extent is the gap to the next pointer, like every section's.
+        """The record's extent is the gap to the next pointer, like every section's.
 
         Sixteen containers carry seven bytes and the arch 9 safe mode container carries three, so
         a fixed seven byte read takes its version word out of base slot 2 and reports it as this
@@ -686,8 +668,7 @@ class TestTheConfigStatesItsOwnArchitecture(unittest.TestCase):
 
 class TestSlotZeroIsTheOnlyFeedFrame(unittest.TestCase):
     """
-    Corrects a claim this project published: that every section the pointer table points at
-    is a `0xFEED`/`0xBEEF` frame. Only slot 0 is. The reasoning is in `docs/findings.md`.
+    Not every section the pointer table points at is a `0xFEED`/`0xBEEF` frame. Only slot 0 is.
     """
 
     def test_slot0_is_a_frame_in_every_sample(self):
@@ -712,8 +693,7 @@ class TestSlotZeroIsTheOnlyFeedFrame(unittest.TestCase):
         # Guarded up front, because the corpus wide assertion below is not skippable. A skip
         # raised inside `subTest` skips that sample and lets the loop finish, so without this the
         # aggregate runs with `largest == 0` and fails against 2326 while saying nothing at all
-        # about the format. Reported by trelowney on 10 August 2026 against a nonexistent
-        # `HARMONY_LAB`: 567 passed, 921 skipped, and this one failure.
+        # about the format, as it would against a nonexistent `HARMONY_LAB`.
         lab.require(*EXPECTED)
         largest = 0
         for name in EXPECTED:
@@ -775,10 +755,10 @@ class TestSlotZeroIsTheOnlyFeedFrame(unittest.TestCase):
     def test_every_non_empty_frame_holds_a_root_node(self):
         """`Root` is a name at level 0, not a header.
 
-        This test used to assert that every frame *starts* with those nine bytes, which is true
-        of every config anyone has and is not what the bytes mean: they are one node of a list,
-        and the arch 9 safe mode container in the 525's firmware region puts `Root` third. So the
-        assertion is containment, and the position is deliberately not asserted. Section 77.
+        Every frame anyone has *starts* with those nine bytes, and that is not what the bytes mean:
+        they are one node of a list, and the arch 9 safe mode container in the 525's firmware region
+        puts `Root` third. So the assertion is containment, and the position is deliberately not
+        asserted.
         """
         lab.require(*EXPECTED)
         for name in EXPECTED:
@@ -846,7 +826,7 @@ class TestSlotZeroIsTheOnlyFeedFrame(unittest.TestCase):
         data[tail + 2:tail + 5] = length.to_bytes(3, 'little')
         data[tail + length:tail + length + 2] = gspm.FRAME_END
 
-        # The pointer table starts at 0x0B and an item is `{u8 spare; u24 address}`, section 20.
+        # The pointer table starts at 0x0B and an item is `{u8 spare; u24 address}`.
         item = c.blob_offset + gspm.SECTION_TABLE_OFFSET
         moved = c.flash_base - below
         data[item + 1:item + 1 + gspm.POINTER_SIZE] = moved.to_bytes(gspm.POINTER_SIZE, 'little')
@@ -876,16 +856,16 @@ class TestSlotZeroIsTheOnlyFeedFrame(unittest.TestCase):
 
 class TestKeyCodesAreEventTypePlusScanCode(unittest.TestCase):
     """
-    Corrects a reading this project published: that a key code is `0x80 | (row << 3) | col`
-    with bit 7 marking a matrix key. It is an event type in the top two bits and the scanner's
-    own scan code in the rest. Three agreements, in `docs/findings.md` section 17.
+    A key code is not `0x80 | (row << 3) | col` with bit 7 marking a matrix key. It is an event
+    type in the top two bits and the scanner's own scan code in the rest, and the tests below are
+    the agreements that hold that up.
     """
 
     def test_arch14_is_54_scan_codes_times_three_event_types(self):
         """
         The closure. 54 times 3 is 162, which is exactly the 600's record count, and the 700
-        has one more record, a code with no event bits at all. Under the old reading the same
-        table looked like 108 matrix codes against 54 non matrix ones, which described no
+        has one more record, a code with no event bits at all. Read as a matrix address, the same
+        table looks like 108 matrix codes against 54 non matrix ones, which described no
         possible keypad.
         """
         lab.require('h600_config', 'h700_config')
@@ -906,7 +886,7 @@ class TestKeyCodesAreEventTypePlusScanCode(unittest.TestCase):
         """
         Second agreement, and it comes from the firmware rather than the config: the arch 14
         keypad scanner at 0x190A6 returns a linear index 1 to 56, and the table uses 1 to 54.
-        The old reading produced rows 0 to 6 and 8 to 14, which is not a range at all.
+        Read as a matrix address the codes give rows 0 to 6 and 8 to 14, which is not a range at all.
         """
         c = gspm.parse(lab.load('h700_config'))
         scans = {k.scan_code for k in c.keys if k.is_keypad}
@@ -947,8 +927,8 @@ class TestKeyCodesAreEventTypePlusScanCode(unittest.TestCase):
                          [('press', 47), ('press', 46)])
 
 
-#: Key binding entries per config, measured. A per config property stated per config, which is what
-#: replaced a floor of 100 standing under values from 103 to 883. Section 143.
+#: Key binding entries per config, measured. A per config property stated per config, rather than a
+#: floor of 100 under values from 103 to 883.
 BINDING_ENTRY_COUNTS = {
     'arch8_config_880': 507, 'arch8_config_885': 881, 'arch8_config_a': 466,
     'arch8_config_b': 610, 'arch8_config_c': 700, 'arch8_config_d': 700,
@@ -962,7 +942,7 @@ BINDING_ENTRY_COUNTS = {
 class TestActionLists(unittest.TestCase):
     """
     Base slot 10 is a table of addresses of action lists, and a list is a count followed by
-    that many three byte instructions. See `docs/findings.md` section 17.
+    that many three byte instructions.
     """
 
     CONFIGS = lab.USER_CONFIGS
@@ -973,11 +953,10 @@ class TestActionLists(unittest.TestCase):
         come from the lists, and every consecutive pair sits exactly `1 + 3 * count` apart bar the
         run boundaries. Two unrelated parts of the file telling the same story.
 
-        **The exception count was hard coded at four and that is a sample property.** It held on ten
-        configs and fails on fifteen: `h525_config_2` packs its lists into **four** contiguous runs
-        where every other config here uses five, so it has three exceptions. The rule is that an
-        exception is a run boundary, so there is exactly one fewer exception than there are runs, and
-        that is what is asserted. Section 139.
+        **An exception count of four is a sample property, not a rule**: `h525_config_2` packs its
+        lists into **four** contiguous runs where every other config here uses five, so it has three
+        exceptions. The rule is that an exception is a run boundary, so there is exactly one fewer
+        exception than there are runs, and that is what is asserted.
         """
         lab.require(*self.CONFIGS)
         for name in self.CONFIGS:
@@ -989,9 +968,9 @@ class TestActionLists(unittest.TestCase):
                                  '%s: %d of %d packed into %d run(s)' % (name, fit, of, runs))
                 # And a run boundary is a real jump rather than an off by one, on every config: the
                 # smallest across the corpus is 140 bytes, where the packed distance would be at
-                # most `1 + 3 * 255`. Exact per config rather than the floor of 4 that stood here,
-                # which was the value of the single config the next test names: fourteen of the
-                # fifteen pack into five runs and that one into four, so the floor was the exception.
+                # most `1 + 3 * 255`. Exact per config rather than a floor of 4, which is the value
+                # of the single config the next test names: fourteen of the fifteen pack into five
+                # runs and that one into four.
                 self.assertEqual(runs, 4 if name == 'h525_config_2' else 5,
                                  '%s packs into %d run(s)' % (name, runs))
 
@@ -999,7 +978,7 @@ class TestActionLists(unittest.TestCase):
         """Which is what makes the rule above a rule and not a second hard coded number.
 
         Five runs on fourteen of fifteen, four on `h525_config_2`, and nothing in the format says
-        five: the generator lays the lists out in as many runs as it needs. Section 139.
+        five: the generator lays the lists out in as many runs as it needs.
         """
         lab.require(*self.CONFIGS)
         counts = {}
@@ -1040,7 +1019,7 @@ class TestActionLists(unittest.TestCase):
 
     def test_opcode_7f_takes_an_action_list_index_and_stops_at_a_run_boundary(self):
         """
-        docs/findings.md section 26. Every `0x7F` operand indexes the action list table, and the
+        Every `0x7F` operand indexes the action list table, and the
         largest is exactly the last index before the final run.
 
         The two halves come from unrelated parts of the file: the run boundaries from the pointer
@@ -1062,7 +1041,7 @@ class TestActionLists(unittest.TestCase):
                 self.assertEqual(max(operands), expected_max)
 
                 ends = self._runs(c)
-                self.assertEqual(len(ends), 5, 'five runs, per section 17')
+                self.assertEqual(len(ends), 5, 'five runs')
                 self.assertEqual(max(operands), ends[-2],
                                  'the maximum is the last index before the final run')
                 # And nothing reaches into that final run: those lists are entry points that
@@ -1071,7 +1050,7 @@ class TestActionLists(unittest.TestCase):
 
     def test_base_slot_8_references_every_list_in_the_final_run_and_no_other(self):
         """
-        docs/findings.md section 26. The lists no `0x7F` names are owned by base slot 8.
+        The lists no `0x7F` names are owned by base slot 8.
 
         The closure is a set cover against a noise floor. The final run is 381 values of 65536 on
         the 700, so a section of that size holds about twenty by accident; it holds 384, they are
@@ -1104,7 +1083,7 @@ class TestActionLists(unittest.TestCase):
 
     def test_slot_8_parses_as_bindings_and_consumes_the_section(self):
         """
-        docs/findings.md section 27. A leading plain action list, then records of instructions
+        A leading plain action list, then records of instructions
         with a tag byte in front.
 
         Consuming the section exactly is the validation, because a walk that starts one byte out
@@ -1132,13 +1111,11 @@ class TestActionLists(unittest.TestCase):
         """
         lab.require(*self.CONFIGS)
         scans = {}
-        # Every user config, section 141: five names stood here, one per architecture, and the claim
-        # in the title is about every binding.
+        # Every user config, since the claim in the title is about every binding.
         #
-        # The entry count used to be a floor of 100, on the reasoning that the number of bindings is a
-        # property of each config rather than of the format. That reasoning was half right and drew the
-        # wrong conclusion, section 143: a per config property is stated per config, which is what the
-        # table below does, and the floor was standing under values from 103 to 883.
+        # The number of bindings is a property of each config rather than of the format, so it is
+        # stated per config, which is what the table below does, rather than as a floor under values
+        # from 103 to 883.
         for name in self.CONFIGS:
             with self.subTest(image=name):
                 c = gspm.parse(lab.load(name))
@@ -1171,7 +1148,7 @@ class TestActionLists(unittest.TestCase):
         self.assertEqual(after[4] - before[4], +1, 'and arrived in the four entry group')
 
     def test_slot_8_calls_every_list_in_the_final_run_exactly_once(self):
-        """The same cover as section 26, now from the record parse rather than a byte sweep."""
+        """The same cover as the byte sweep above, from the record parse."""
         lab.require('h700_config', 'h600_config')
         for name in ('h700_config', 'h600_config'):
             with self.subTest(image=name):
@@ -1188,7 +1165,7 @@ class TestActionLists(unittest.TestCase):
 
     def test_arch_14_is_mostly_one_cross_product_against_a_fixed_vocabulary(self):
         """
-        docs/findings.md section 28. Most of an arch 14 config is two instruction lists of shape
+        Most of an arch 14 config is two instruction lists of shape
         `{0x7A a; 0x6C b}`, partitioned by the first operand into groups that all carry the same
         472 values of the second.
 
@@ -1228,10 +1205,10 @@ class TestActionLists(unittest.TestCase):
 
     def test_opcode_7c_spells_out_values_above_its_field_maximum(self):
         """
-        docs/findings.md section 29. The operand is a group in the high byte and 1 to 100 in the
+        The operand is a group in the high byte and 1 to 100 in the
         low one, and a pure list of length k reads as (k - 1) * 100 + n.
 
-        The closure is the ceiling. These lists express 101 to 450, and section 28's fixed 0x6C
+        The closure is the ceiling. These lists express 101 to 450, and the fixed 0x6C
         vocabulary is 0 to 450, which is a count of list lengths times a field maximum agreeing
         with a set of operand values. Nothing connects the two but the format.
         """
@@ -1269,7 +1246,7 @@ class TestActionLists(unittest.TestCase):
 
     def test_two_opcodes_carry_signed_operands(self):
         """
-        Also section 26. `0x07` and `0x1F` never carry a value below 0xE800, which read as
+        `0x07` and `0x1F` never carry a value below 0xE800, which read as
         unsigned are numbers with no referent anywhere in the file and read as signed are small
         negative ones. Not a meaning, a constraint on what the meaning can be.
         """
@@ -1323,10 +1300,10 @@ class TestActionLists(unittest.TestCase):
 
 
 class TestTheArch9InfraredHeader(unittest.TestCase):
-    """findings.md section 65: class 5 shares class 1's header and nothing below it.
+    """Class 5 shares class 1's header and nothing below it.
 
     What class 5 *is* stays unknown and needs a firmware nobody here has. What is claimable is the
-    header, because every structural property section 61 read off class 1 holds on all 200 arch 9
+    header, because every structural property read off class 1 holds on all 200 arch 9
     records too, and because the area they occupy has both its ends fixed independently.
     """
 
@@ -1355,20 +1332,18 @@ class TestTheArch9InfraredHeader(unittest.TestCase):
                 # Both data pointers point backwards and stay inside the area.
                 for block in c.ir_record_blocks(address):
                     self.assertTrue(low <= block < start, hex(block))
-                # Group 1's third `u24` is NULL in every record, which is the tail block section
-                # 127 names and the field class 1 does not have a use for either. Scoped to group 1
-                # since section 139: 61 of these records declare a second group, whose pointers
-                # start at +21 and are not NULL.
+                # Group 1's third `u24` is NULL in every record, which is the tail block and the
+                # field class 1 does not have a use for either. Scoped to group 1, since 61 of these
+                # records declare a second group, whose pointers start at +21 and are not NULL.
                 off = c.blob_offset_of(start)
                 self.assertEqual(int.from_bytes(c.blob[off + 18:off + 21], 'little'), 0)
 
     def test_the_headers_never_overlap(self):
         """Each header's own stated length, which is only claimable if they fit side by side.
 
-        **This asserted a flat twenty one bytes until section 139**, which is `12 + 9 * 1` and is
-        therefore the weakest bound this sample allows: 61 of its 200 records declare two groups and
-        so occupy 30 bytes. A gap of 21 satisfied the old assertion while two headers overlapped by
-        nine, and the test would have said so had it read the count the record states.
+        **A flat twenty one bytes**, `12 + 9 * 1`, is the weakest bound this sample allows: 61 of its
+        200 records declare two groups and so occupy 30 bytes. A gap of 21 would pass while two
+        headers overlapped by nine, so this reads the count the record states.
         """
         c, records = self._records()
         pairs = sorted((c.ir_record_start(a), a) for a in records)
@@ -1391,23 +1366,22 @@ class TestTheArch9InfraredHeader(unittest.TestCase):
         """The negative case, and it is deliberate rather than an omission.
 
         Class 5's bytes below the header are not duration streams, so a reader that walked them to
-        a zero word would claim the wrong extent with no way to notice. Section 61 already records
-        that all of them find a zero word and none of them is the right one.
+        a zero word would claim the wrong extent with no way to notice: all of them find a zero word
+        and none of them is the right one.
         """
         from harmony import gspm
         c, records = self._records()
         self.assertNotIn(gspm.IR_CLASS_ARCH9, gspm.IR_CLASSES)
         self.assertIn(gspm.IR_CLASS_ARCH9, gspm.IR_HEADER_CLASSES)
-        # `ir_frame` used to be asserted None here. It is gone, section 139, so what stands in its
-        # place is the gate that made it None: the durations reader refuses a class it does not read.
+        # The gate: the durations reader refuses a class it does not read.
         self.assertEqual(c.ir_pulses(records[0]), [])
 
     def test_the_other_architectures_are_unaffected(self):
         """The calibration: opening the header claim to class 5 must not touch class 1.
 
         Every user config that is not arch 9 (Harmony 525), which is stated as a predicate rather
-        than by naming three of them, section 141. Arch 9 is the architecture whose records are class
-        5, so excluding it by architecture is the claim and excluding it by omission was not.
+        than by naming three of them. Arch 9 is the architecture whose records are class 5, so
+        excluding it by architecture is the claim and excluding it by omission would not be.
         """
         from harmony import gspm
         lab.require(*lab.USER_CONFIGS)
@@ -1424,33 +1398,31 @@ class TestTheArch9InfraredHeader(unittest.TestCase):
 
 
 class TestTheInfraredRecordExtent(unittest.TestCase):
-    """findings.md section 61: where an infrared record's bytes actually are.
+    """Where an infrared record's bytes actually are.
 
     The header states its own length, `12 + 9 * count` at `+0x0B`, and each nine byte group is three
     pointers naming data blocks that sit **below** it, so a record is not one contiguous run and the
     durations are not after the header. A block ends at a zero word.
 
-    This docstring said a flat twenty one bytes with two pointers until section 139, which is the
-    `count == 1` case with its third pointer dropped. Section 75 corrected it in `packages/config` and
-    this side kept the old reading for a week.
+    A flat twenty one bytes with two pointers is the `count == 1` case with its third pointer
+    dropped.
 
-    The reason this matters beyond tidiness is that it replaced a heuristic. The duration run used
-    to be located as the longest alternating one, which found a single frame of a record that holds
-    three, and claiming that extent put runs on top of base slot 10 lists. Both closures below are
-    the ones the heuristic could not pass.
+    The reason this matters beyond tidiness is that it stands in for a heuristic. Locating the
+    duration run as the longest alternating one finds a single frame of a record that holds three,
+    and claiming that extent puts runs on top of base slot 10 lists. Both closures below are the
+    ones the heuristic cannot pass.
     """
 
     # Every user config whose records are class 1, which is every architecture but arch 9 (Harmony
-    # 525). Derived rather than listed, section 141: eleven names stood here and the two arch 8
-    # (Harmony 880 and 885) configs were the ones missing, which is exactly where section 134's second
-    # pointer group came from, so the tiling closure had never been asserted on them.
+    # 525). Derived rather than listed, so that the two arch 8 (Harmony 880 and 885) configs, where
+    # the second pointer group lives, cannot be left out of the tiling closure.
     STREAM = tuple(n for n in lab.USER_CONFIGS if not n.startswith('h525_'))
 
     def blocks_and_headers(self, c):
         """Every distinct block address, every record header start, and the top of the area.
 
-        The top used to be `max(start) + 21`, a flat header. It is the highest header's **own**
-        length now, since a two group header is 30 bytes, section 139.
+        The top is the highest header's **own** length, not `max(start) + 21`, a flat header, since
+        a two group header is 30 bytes.
         """
         starts = {}
         blocks = set()
@@ -1493,27 +1465,22 @@ class TestTheInfraredRecordExtent(unittest.TestCase):
                 else:
                     over += 1
         self.assertEqual(over, 0)
-        # **3357 exact and 133 short until section 139**, and the 133 were reported as padding on
-        # arch 8 (Harmony 880). They were not padding: they stopped short of a boundary this reader
-        # could not see, because the header's second pointer group was missing from the boundary list.
         # With all three pointers of every declared group the tiling is exact on every block, which
-        # makes it a real closure rather than one with an unexplained remainder.
-        # 3715 over the eleven names this class used to list. The two arch 8 (Harmony 880 and 885)
-        # configs it was missing are where section 134's second pointer group lives, so the tiling had
-        # never been asserted on the configs the correction came from. Section 141.
+        # makes it a real closure rather than one with an unexplained remainder. Without the second
+        # pointer group, blocks on arch 8 (Harmony 880) stop short of a boundary the reader cannot
+        # see and look like padding.
         self.assertEqual(short, 0)
         self.assertEqual(exact, 4692)
 
     def test_arch_9_finds_a_terminator_and_it_is_the_wrong_one(self):
         """
-        The negative case, and it is sharper than expected. The first guess was that arch 9's
-        records simply would not close, so the terminator alone would keep them out. They do close:
-        all 277 blocks find a zero word, and **none of them** lands where the layout says the block
-        ends. A zero word is common enough in arbitrary data to be found by accident.
+        The negative case, and it is sharper than it looks. Arch 9's records do close: all 380
+        blocks find a zero word, and **none of them** lands where the layout says the block ends. A
+        zero word is common enough in arbitrary data to be found by accident.
 
         So the terminator is not a validity check, and what actually keeps arch 9 out of the byte
         accounting is the **class byte**: every one of its records reads 5 and only class 1 is
-        claimed. This test exists because the first version of it asserted the opposite and failed.
+        claimed.
         """
         from harmony import gspm
         lab.require('h525_config')
@@ -1528,8 +1495,8 @@ class TestTheInfraredRecordExtent(unittest.TestCase):
             measured = c.ir_block_length(boundary)
             closing += measured is not None
             agreeing += measured == expected
-        # 277 until section 139: 61 of these 200 records declare a second pointer group, so this
-        # config names 380 distinct blocks and the reader had been seeing two thirds of them.
+        # 61 of these 200 records declare a second pointer group, so this config names 380 distinct
+        # blocks, of which the first group alone names two thirds.
         self.assertEqual(closing, 380)
         self.assertEqual(agreeing, 0)
         self.assertEqual({c.ir_class(a) for g in c.ir_groups() for a in g}, {5})
@@ -1563,7 +1530,7 @@ class TestTheInfraredRecordExtent(unittest.TestCase):
 
 
 class TestTheInfraredDatabase(unittest.TestCase):
-    """findings.md section 32: base slot 5 is the infrared database.
+    """Base slot 5 is the infrared database.
 
     The claim rests on two closures that do not depend on each other. One is arithmetic on the
     container: the group count matches the `0x7C` group count in every config. The other is
@@ -1585,9 +1552,9 @@ class TestTheInfraredDatabase(unittest.TestCase):
         """Fifteen configs, four architectures, counts from 1 to 7, and it matches every time.
 
         Includes the arch 9 samples, whose records use a different encoding: the two level pointer
-        structure is shared even where the leaf format is not. They are in `lab.USER_CONFIGS` and
-        used to be appended here by name, which is harmless in a loop and was not in the packing
-        test next door, where it counted one config twice.
+        structure is shared even where the leaf format is not. They are in `lab.USER_CONFIGS`, so
+        nothing appends them by name, which would count one config twice in the packing test next
+        door.
         """
         lab.require(*self.CONFIGS)
         for name in self.CONFIGS:
@@ -1610,9 +1577,8 @@ class TestTheInfraredDatabase(unittest.TestCase):
         lab.require(*self.CONFIGS)
         groups = records = 0
         # Arch 9 is in the population, and its leaf records use a different encoding: the two level
-        # pointer structure holds there anyway, which is the point of the wide totals. It used to be
-        # appended here by name, because the class's own list predated `lab.USER_CONFIGS` and left it
-        # out; widening the list then counted that config twice and moved the totals to 67 and 4347.
+        # pointer structure holds there anyway, which is the point of the wide totals. Appended here
+        # by name as well, it would be counted twice and move the totals to 67 and 4347.
         for name in self.CONFIGS:
             with self.subTest(image=name):
                 c = gspm.parse(lab.load(name))
@@ -1656,11 +1622,10 @@ class TestTheInfraredDatabase(unittest.TestCase):
     def test_a_once_block_holds_more_than_one_code(self):
         """The block a record sends once carries the code and then keeps going.
 
-        **This asserted `2 * bits + 4` until section 139**, meaning the block holds exactly the frame
-        and a terminating pair. It does not: a once block commonly carries the code, a gap, the
-        protocol's **repeat header** and a long silence. The old identity held because the run being
-        measured came from a neighbouring record, where the arithmetic happened to land, and it is
-        that identity which made the wrong locator look confirmed.
+        **Not `2 * bits + 4`**, the frame and a terminating pair: a once block commonly carries the
+        code, a gap, the protocol's **repeat header** and a long silence. That identity only holds
+        on a run taken from a neighbouring record, where the arithmetic happens to land, which makes
+        a wrong locator look confirmed.
 
         Stated without decoding anything, since the frame decoder is `packages/config`'s: a once block
         contains a duration long enough to be a gap, somewhere other than at its end, which is what
@@ -1678,15 +1643,13 @@ class TestTheInfraredDatabase(unittest.TestCase):
                     interior = [us for _, us in pulses[:-1] if us > 4000]
                     if interior:
                         with_interior_gap += 1
-        # Every class 1 record in the corpus, which is why the old identity could not hold on any of
-        # them once the right bytes were being read.
+        # Every class 1 record in the corpus, which is why `2 * bits + 4` holds on none of them once
+        # the right bytes are read.
         self.assertEqual(with_interior_gap, 3840)
 
-    # `test_the_header_timings_and_the_length_agree_on_the_bit_count` lived here and is now
-    # `the header timings and the bit count name the same protocol` in
-    # `packages/config/test/infrared/irframe.test.ts`. It moved with the frame decoder, section 139: two
-    # decoders disagreed about 37 records of one arch 8 (Harmony 880) config, and the one that had
-    # been checked against a catalogue of named commands is the one that was kept.
+    # The bit count check is `the header timings and the bit count name the same protocol` in
+    # `packages/config/test/infrared/irframe.test.ts`, beside the frame decoder, which has been
+    # checked against a catalogue of named commands.
 
     def test_arch_9_does_not_use_this_encoding(self):
         """Stated as a fact rather than left as a silent gap in the coverage.
@@ -1697,10 +1660,9 @@ class TestTheInfraredDatabase(unittest.TestCase):
         c = gspm.parse(lab.load('h525_config'))
         records = [a for g in c.ir_groups() for a in g]
         self.assertEqual(len(records), 200)
-        # **Not one of them yields a duration**, where this said "fewer than a quarter frame" until
-        # section 139. The reader gates on the class byte now instead of reading whatever bytes it
-        # finds, so the statement is the one the firmware makes rather than an observation about how
-        # few succeed. What class 5 does store is a dictionary body, section 82, read by
+        # **Not one of them yields a duration.** The reader gates on the class byte instead of
+        # reading whatever bytes it finds, so the statement is the one the firmware makes rather than
+        # an observation about how few succeed. What class 5 does store is a dictionary body, read by
         # `packages/config`.
         self.assertEqual([a for a in records if c.ir_pulses(a)], [])
         # And the gate is the class, not the shape: every record here reads 5.
@@ -1708,7 +1670,7 @@ class TestTheInfraredDatabase(unittest.TestCase):
 
 
 class TestOpcode7DSendsInfrared(unittest.TestCase):
-    """findings.md section 33: 0x7D's operand is a `{group, index}` into the infrared database.
+    """0x7D's operand is a `{group, index}` into the infrared database.
 
     The claim is stronger than "in range": it is a bijection, so the test asserts the mapping is
     both onto and one to one. An operand that merely landed inside a valid group would pass a
@@ -1781,14 +1743,13 @@ class TestOpcode7DSendsInfrared(unittest.TestCase):
     def test_the_accompanying_count_is_small(self):
         """Recorded because it is what rules out the 0x7C being a second identifier.
 
-        The set was `{0, 1, 2, 4, 5, 10}` while the population was ten configs, and widening it to
-        all fifteen user configs added a 3, from `arch8_config_885`. So the set was a property of
-        the samples and not of the format, and the claim that carries the weight is the bound: an
-        identifier would have to distinguish the records of a group, and the 700's largest group
-        holds 111. What the firmware states is a cap of 100, section 127, and every value in the
-        corpus sits an order of magnitude under it. The set is asserted too, because it is a fact
-        about the corpus worth noticing when it moves, but it is asserted as an observation rather
-        than as the reason.
+        Over ten configs the set is `{0, 1, 2, 4, 5, 10}`, and all fifteen user configs add a 3, from
+        `arch8_config_885`. So the set is a property of the samples and not of the format, and the
+        claim that carries the weight is the bound: an identifier would have to distinguish the records
+        of a group, and the 700's largest group holds 111. What the firmware states is a cap of 100,
+        and every value in the corpus sits an order of magnitude under it. The set is asserted too,
+        because it is a fact about the corpus worth noticing when it moves, but it is asserted as an
+        observation rather than as the reason.
         """
         lab.require(*self.CONFIGS)
         seen = set()
@@ -1803,11 +1764,10 @@ class TestOpcode7DSendsInfrared(unittest.TestCase):
 
 
 class TestTheHighOperandBand(unittest.TestCase):
-    """findings.md section 31: four opcodes keep their operand at or above one band, and never leave it.
+    """Four opcodes keep their operand at or above one band, and never leave it.
 
-    Section 31 called the band "a second operand space"<!--superseded--> and section 72 read the
-    dispatcher: it is the opcode continuing into the operand, and `0xC000` is the lowest band tested.
-    The partition below is unaffected, which is why the class is still here under a better name.
+    The band is not a second operand space: the dispatcher shows the opcode continuing into the
+    operand, and `0xC000` is the lowest band tested. The partition below holds either way.
 
     Every config in the corpus that has action lists, so ten of them across four architectures.
     The claim is a partition, which means the interesting assertion is the absence of a
@@ -1998,10 +1958,9 @@ class TestPointerArraySections(unittest.TestCase):
     def test_three_arrays_index_the_section_just_before_them(self):
         """Base slots 5, 7 and 15 point into base slots 4, 6 and 14, every entry, every config.
 
-        `reference/config-format/container.md` stated this under "Six sections are arrays of three
-        byte pointers" with no section or test behind it; no section of `docs/findings.md` records
-        the measurement, so the argument is this test, plan 009's `t` label. It is why a section's
-        size is not the gap to the next pointer (section 36): base slot 5's group arrays fill the
+        `reference/config-format/container.md` states this under "Six sections are arrays of three
+        byte pointers", and the argument is this test. It is why a section's size is not the gap to
+        the next pointer: base slot 5's group arrays fill the
         room after base slot 4's own 125 bytes, and the same shape repeats for the font sets inside
         the mode table's gap and the parameter groups inside the value map's. The other three arrays,
         base slots 10, 11 and 12, address the large region of lists and programs instead, so the
@@ -2184,9 +2143,8 @@ class TestSlotAlignmentAcrossArchitectures(unittest.TestCase):
         section, both land on the same base slots for all four architectures. Two anchors that
         agree is what makes this an alignment rather than an arithmetic coincidence.
 
-        **The population is stated by a predicate rather than by names**, section 141. Six names stood
-        here, one per architecture plus the unprogrammed Harmony One, and widening it to every
-        container fails on all six safe mode ones. Not because the alignment is wrong there: the
+        **The population is stated by a predicate rather than by names.** Over every container it
+        fails on all six safe mode ones. Not because the alignment is wrong there: the
         fingerprint is a **content** heuristic, a section reads as an array when a count and that many
         in range pointers are actually present, and in a safe mode container base slots 5, 11 and 12
         are one or two bytes, which is an array with a count of zero. A heuristic cannot see a
@@ -2239,9 +2197,8 @@ class TestSlotAlignmentAcrossArchitectures(unittest.TestCase):
     def test_the_base_layouts_trailing_slot_is_null_on_every_architecture(self):
         """A third anchor, and it is free: base slot 18 is NULL in every container.
 
-        Four names stood here, one per architecture, which is what "on every architecture" asks for
-        and is not what `reference/config-format/README.md` says: that document claims base slots 18 and 19 are
-        NULL in every container. Section 141.
+        Every container, not one per architecture, since `reference/config-format/README.md` says
+        base slots 18 and 19 are NULL in every container.
         """
         lab.require(*lab.ALL_CONTAINERS)
         for name in lab.ALL_CONTAINERS:
@@ -2269,12 +2226,9 @@ class TestSlotAlignmentAcrossArchitectures(unittest.TestCase):
 
     def test_arch_10_is_aligned_and_the_refusal_moved_to_the_absent_slot(self):
         """
-        **This test's verdict was reversed by section 184 and the subject is the same gate.**
-
-        It used to demand that `arch_slot(10, ...)` refuses every base slot, on section 117's and
-        section 178's reasoning: a guessed mapping turns twenty refusals into twenty plausible wrong
-        answers. Section 183 derived the mapping from content instead of guessing it, so the
-        architecture answers now and the refusal is per base slot.
+        A guessed mapping would turn twenty refusals into twenty plausible wrong answers. The arch 10
+        mapping is derived from content instead of guessed, so the architecture answers and the
+        refusal is per base slot.
 
         Arch 10 stays out of `INSERTED_SLOTS` for good, and that is not a leftover: insertions cannot
         say a base slot is **absent**, and five of arch 10's twenty are. That is the whole reason
@@ -2284,8 +2238,8 @@ class TestSlotAlignmentAcrossArchitectures(unittest.TestCase):
         for base in (3, 5, 10, 17):
             with self.subTest(base=base):
                 self.assertIsInstance(gspm.arch_slot(10, base), int)
-        # The five arch 10 does not have. 13 and 14 joined the list in section 184, having been
-        # placed by order in section 183 and then refuted on content.
+        # The five arch 10 does not have. 13 and 14 among them, which placing by order between
+        # neighbours would put in and their content refutes.
         for base in (0, 2, 8, 13, 14):
             with self.subTest(absent=base):
                 with self.assertRaises(gspm.GspmError):
@@ -2297,11 +2251,12 @@ class TestSlotAlignmentAcrossArchitectures(unittest.TestCase):
 
 class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
     """
-    Section 117. The base used to come out of the end marker's position, and the check that was
-    meant to validate it asked whether `end_addr` lands on the marker, which it then always did.
+    A base taken from the end marker's position makes the check that validates it, whether
+    `end_addr` lands on the marker, always pass.
 
-    These tests are about the two halves of that: the anchor recovers every base that was already
-    established, and the check it frees up can now fail on a real sample.
+    These tests are about the two halves of that: the anchor recovers every base the marker
+    reading also gives where that reading is sound, and the check it frees up can fail on a real
+    sample.
     """
 
     def test_every_container_holds_exactly_one_validating_clock_record(self):
@@ -2357,8 +2312,8 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
 
     def test_the_end_marker_check_can_now_fail_and_does(self):
         """
-        The negative. Under the old reading no input could fail this check, because the base was
-        derived from the thing it tested. A check that cannot fail is not a check.
+        The negative. With the base taken from the end marker no input could fail this check, because
+        the base would be derived from the thing it tests. A check that cannot fail is not a check.
         """
         lab.require('h890_config', 'h890_config_2')
         self.assertTrue(gspm.parse(lab.load('h890_config'))
@@ -2369,9 +2324,9 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
     def test_a_container_with_no_clock_record_falls_back_rather_than_guessing(self):
         """
         The anchor refuses when it has nothing to anchor on, which is why `parse` keeps the marker
-        subtraction as a fallback. A damaged copy is still the clearest way to exercise it, and this
-        used to add that nothing in the corpus reaches the path. `h890_config_2_rescan` does, for a
-        different reason, and the test below covers that.
+        subtraction as a fallback. A damaged copy is the clearest way to exercise it.
+        `h890_config_2_rescan` reaches the path too, for a different reason, and the test below covers
+        that.
         """
         lab.require('h600_config')
         c = gspm.parse(lab.load('h600_config'))
@@ -2386,16 +2341,13 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
 
     def test_a_second_read_of_the_same_arch_10_remote_disagrees_with_the_first(self):
         """
-        Section 122, and it is what took section 117's writer rail off the board.
+        `H890-Bedroom-2` declares an end 864 bytes before its own end marker, which looks like a
+        generator that failed to restamp `end_addr` when a section grew. A second read of the same
+        remote puts the marker **108** bytes past the declared end and recomputes a different
+        checksum, while declaring the same end address and the same checksum as the first.
 
-        `H890-Bedroom-2` was read as declaring an end 864 bytes before its own end marker, and that
-        was written up as a generator that failed to restamp `end_addr` when a section grew. The
-        remote was read again ten hours later at the contributor's own initiative. The second file
-        puts the marker **108** bytes past the declared end and recomputes a different checksum,
-        while declaring the same end address and the same checksum as the first.
-
-        Two reads cannot both be the config. So the 864 was a property of that read, not of the
-        file, and no rail can rest on it.
+        Two reads cannot both be the config. So the 864 is a property of that read, not of the
+        file, and no rail on a writer can rest on it.
         """
         lab.require('h890_config_2', 'h890_config_2_rescan')
         first = gspm.parse(lab.load('h890_config_2'))
@@ -2447,7 +2399,7 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
         pointer naming it, so every candidate base fails the alignment filter and none survives.
         The fallback then returns an **unaligned** base, and under it the circular check reports
         that the declared end lands on the end marker, for a file whose checksum does not recompute.
-        That is the failure mode section 117 removed, caught in the act on a new input.
+        That is the failure mode the clock anchor exists for, caught in the act on a new input.
         """
         lab.require('h890_config_2_rescan')
         c = gspm.parse(lab.load('h890_config_2_rescan'))
@@ -2460,9 +2412,8 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
         self.assertFalse(c.checks['trailer_checksum_recomputes'])
         # The clock record moved relative to the sibling reads, all three of which agree.
         moved = gspm.find_clock_records(blob)[0]
-        # `lab.IMAGES and name` used to stand where `name` does, which evaluates to `name` and did
-        # nothing, and the `continue` under it skipped a sibling with no counter, in a test whose
-        # docstring says all three agree. All three are in the lab, so all three are required.
+        # The docstring says all three agree, and all three are in the lab, so all three are
+        # required rather than skipped one by one.
         siblings = ('h890_config', 'h890_config_rescan', 'h890_config_2')
         lab.require(*siblings)
         for name in siblings:
@@ -2488,8 +2439,8 @@ class TestTheFlashBaseIsAnchoredOnContent(unittest.TestCase):
 
 class TestTheTwoHarmony890Configs(unittest.TestCase):
     """
-    Section 117. Arch 10 is in the corpus and nothing reads it; these tests pin what is measured
-    about it so that a later reader cannot be built on a guess.
+    Arch 10 is in the corpus; these tests pin what is measured about it so that a reader cannot be
+    built on a guess.
     """
 
     def test_both_are_format_1_7_with_23_pointer_slots(self):
@@ -2501,10 +2452,9 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
                 self.assertEqual(c.pointer_count, 23)
                 self.assertEqual(c.family.magic, b'TPTP')
                 self.assertEqual(c.marker, b'WLWL')
-                # **This assertion is refuted and rewritten, section 194.** It used to demand that
-                # the check fail, on the reasoning that 23 is a count with no layout behind it. The
-                # check was conflating two questions: whether the file is self consistent, and
-                # whether this project can map its slots. Only the first is a property of the file,
+                # The check passes. Two questions are kept apart: whether the file is self
+                # consistent, and whether this project can map its slots. Only the first is a
+                # property of the file,
                 # and arch 10 satisfies it, because the header states 23 and the marker implies 23.
                 # The layout question is answered by SLOT_MAPS and by archSlot refusing an absent
                 # base slot, which is where it belongs.
@@ -2514,12 +2464,9 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
     def test_the_reporter_names_no_base_slot_where_there_is_no_architecture(self):
         """It printed `base slot False`, from a boolean `and` then tested with `is None`.
 
-        The bug was that an architecture of None made the `and` answer with its operand rather than
-        with a slot. **The sample that exposed it is no longer a sample of it**, section 184: a
-        Harmony 890 states arch 10 now, so it takes the arm that works. The bug is unchanged and so
-        is this test's subject, so the sample moved to the damaged read that still states nothing,
-        which is a better one anyway: an unparsed architecture is a thing that will keep happening,
-        where a whole architecture nobody had aligned was a passing phase.
+        An architecture of None makes the `and` answer with its operand rather than with a slot.
+        The sample is the damaged read that states no architecture: an unparsed architecture is a
+        thing that will keep happening.
         """
         lab.require('h890_config_2_rescan', 'one_config', 'h890_config')
         unstated = gspm.parse(lab.load('h890_config_2_rescan'))
@@ -2531,7 +2478,7 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
             self.assertNotIn('base slot', line)
         self.assertNotIn('False', text)
         # The control, twice over: a container that does state its architecture names its base
-        # slots, and the arch 10 container that used to be the sample above is now one of those.
+        # slots, and an arch 10 container is one of those.
         for name in ('one_config', 'h890_config'):
             with self.subTest(sample=name):
                 text = '\n'.join(gspm.report(gspm.parse(lab.load(name))))
@@ -2543,14 +2490,13 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
     def test_the_clock_record_sits_one_slot_later_than_everywhere_else(self):
         """
         On arch 8, 9, 12 and 14 the clock is base slot 3 at raw slot 3; on arch 10 the single
-        validating record is the target of raw slot 4. This was the first arch 10 anchor.
+        validating record is the target of raw slot 4.
 
-        **Its second half used to assert that `built_at` is None**, because the reader went through
-        an alignment arch 10 did not have. Section 184 gave it one, so these two containers state
-        their dates and the assertion is the date. What comes with that is a confirmation nothing was
-        looking for: three of one contributor's configurations, two remotes and two architectures,
-        were built inside fifteen minutes of one afternoon. The arch 8 date was already believed and
-        the two arch 10 ones come out of a slot the arch 8 map does not use.
+        Through the arch 10 slot map these two containers state their dates, and the assertion is the
+        date. What comes with that is a confirmation nothing was looking for: three of one
+        contributor's configurations, two remotes and two architectures, were built inside fifteen
+        minutes of one afternoon. The arch 8 date was already believed and the two arch 10 ones come
+        out of a slot the arch 8 map does not use.
         """
         lab.require('h890_config', 'h890_config_2', 'arch8_config_880')
         for name in ('h890_config', 'h890_config_2'):
@@ -2572,7 +2518,7 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
     def test_neither_config_carries_a_name_tree(self):
         """
         No validating 0xFEED frame anywhere in either payload, so an arch 10 config does not state
-        the names of its devices and activities the way section 86 reads them everywhere else.
+        the names of its devices and activities the way base slot 0 does everywhere else.
 
         Stated as the measurement and not as an interpretation: what is established is that this
         parser's frame validator finds nothing, not that the format has no equivalent structure.
@@ -2609,19 +2555,17 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
         """
         Every section is the same length in both, and the last one is longer by the damage.
 
-        **This used to assert that the second file was 864 bytes longer and that the growth was all
-        in the final section**, which was section 117's evidence that a generator had failed to
-        restamp `end_addr`. The 864 bytes are not in the config at all, section 122: they are
-        duplicated transfer chunks, and the file the remote holds is the same 396225 bytes as its
-        sibling's. So the pair is a pair of equals and the interesting difference was never there.
+        The second file is 864 bytes longer, which looks like a generator that failed to restamp
+        `end_addr`. The 864 bytes are not in the config at all: they are duplicated transfer chunks,
+        and the file the remote holds is the same 396225 bytes as its sibling's. So the pair is a
+        pair of equals.
 
-        **It then asserted the last section too, and that was only true because `section_length`
-        measured it against `end_addr`.** The two files declare the same `end_addr` and one of them
-        has 864 surplus bytes after it, so a length taken from that field reported them equal for a
-        file with more bytes in it. Measured against the end marker's own position, which is what
-        section 139 entry 21 changed, the last section of the damaged read is longer by exactly the
-        surplus, and that is the honest reading: the bytes are there, they just are not the
-        remote's. Section 122.
+        **The last section is measured against the end marker's own position**, not against
+        `end_addr`. The two files declare the same `end_addr` and one of them has 864 surplus bytes
+        after it, so a length taken from that field would report them equal for a file with more
+        bytes in it. Against the end marker the last section of the damaged read is longer by
+        exactly the surplus, and that is the honest reading: the bytes are there, they just are not
+        the remote's.
         """
         lab.require('h890_config', 'h890_config_2', 'h890_config_2_rescan')
         a = gspm.parse(lab.load('h890_config'))
@@ -2644,7 +2588,7 @@ class TestTheTwoHarmony890Configs(unittest.TestCase):
                 self.assertEqual(b.section_length(slot), expected)
 
 
-#: What an arch 10 read chunk is, section 122. Measured, not derived from a protocol document.
+#: What an arch 10 read chunk is. Measured, not derived from a protocol document.
 ARCH10_CHUNK = 54
 #: The length both 890 containers verify at, which is what the repair has to land on.
 ARCH10_CONFIG_LENGTH = 396225
@@ -2694,7 +2638,7 @@ def repair_duplicated_chunks(container, positions=RESCAN_DUPLICATES, unit=ARCH10
 
 class TestTheArch10ReadDuplicatesChunks(unittest.TestCase):
     """
-    Section 122. Two reads of one Harmony 890 disagree, and what separates them is whole 54 byte
+    Two reads of one Harmony 890 disagree, and what separates them is whole 54 byte
     chunks appearing twice. Nothing is ever missing, which is why the damage is invisible: the file
     parses, every pointer resolves and only the checksum says otherwise.
     """
@@ -2827,7 +2771,8 @@ class TestTheArch10ReadDuplicatesChunks(unittest.TestCase):
                 stream = data[c.blob_offset:]
                 self.assertEqual(len(stream), ARCH10_CONFIG_LENGTH + chunks * ARCH10_CHUNK)
                 # The EZHex header counts what was written, so it cannot report the duplication: it
-                # is the same process reporting on itself, which is the trap section 117 fell into.
+                # is the same process reporting on itself, the trap of a base checked against the
+                # marker it was derived from.
                 self.assertIn(b'<BINARYDATASIZE>%d<' % len(stream), data[:c.blob_offset])
                 self.assertEqual(set(stream[len(c.blob):]), {0} if chunks else set())
 
@@ -2835,9 +2780,9 @@ class TestTheArch10ReadDuplicatesChunks(unittest.TestCase):
         """
         The out of sample test, and the reason those three files are in the corpus.
 
-        Section 122 was written from four files and says an arch 10 read is the config plus a whole
-        number of 54 byte chunks. Three more reads of the same remote arrived the next day, before
-        anybody here had asked for them, and they carry 11, 13 and 17. Nothing about a whole number
+        The reading, made from four files, is that an arch 10 read is the config plus a whole number
+        of 54 byte chunks. Three more reads of the same remote, which nobody here had asked for, carry
+        11, 13 and 17. Nothing about a whole number
         is implied by a file being damaged: 594, 702 and 918 bytes over could as easily have been
         anything else.
         """
@@ -2861,8 +2806,8 @@ class TestTheArch10ReadDuplicatesChunks(unittest.TestCase):
         has ever verified.
 
         The anchor is worth watching here too: it recovers `0x030000` on the reads where no duplicate
-        landed below the clock record and refuses on the rest, which is the behaviour section 122
-        wanted from it rather than a coincidence.
+        landed below the clock record and refuses on the rest, which is the behaviour it is meant
+        to have rather than a coincidence.
         """
         names = ('h890_config_2', 'h890_config_2_rescan', 'h890_config_2_redump_1',
                  'h890_config_2_redump_2', 'h890_config_2_redump_3')
@@ -2929,7 +2874,7 @@ class TestArch12SafeModeConfig(unittest.TestCase):
 
 
 class TestTheInfraredClassByte(unittest.TestCase):
-    """findings.md section 42: the byte the pointer array lands on selects the send routine."""
+    """The byte the pointer array lands on selects the send routine."""
 
     CONFIGS = lab.USER_CONFIGS
 
@@ -2965,9 +2910,9 @@ class TestTheInfraredClassByte(unittest.TestCase):
     def test_the_records_that_store_no_durations_are_the_same_class(self):
         """So they need a better class 1 reader, not one of the other three classes.
 
-        Phrased on the durations rather than on a frame since section 139, when the frame decoder
-        moved to `packages/config`. The claim is the same one and it is now closer to the bytes: a
-        record with no duration words is not a record of a class this reader does not cover.
+        Phrased on the durations rather than on a frame, since the frame decoder is in
+        `packages/config`. That is closer to the bytes: a record with no duration words is not a
+        record of a class this reader does not cover.
         """
         for name in self.CONFIGS:
             c, records = self._records(name)
@@ -2980,11 +2925,10 @@ class TestTheInfraredClassByte(unittest.TestCase):
 
 
 class TestTheTrailerChecksum(unittest.TestCase):
-    """findings.md section 41: a seeded sixteen bit word XOR, derived from the boot validator."""
+    """A seeded sixteen bit word XOR, derived from the boot validator."""
 
-    # **Every container, and it used to be fourteen names**, section 141: this list was missing
-    # `h525_config_2` and `h525_safemode_ahcm`, which the corpus has held for a week, while the test
-    # below is called "on every container in the corpus". A title is a claim.
+    # **Every container**, since the test below is called "on every container in the corpus". A
+    # title is a claim.
     SAMPLES = lab.ALL_CONTAINERS
 
     def test_it_recomputes_on_every_container_in_the_corpus(self):
@@ -3009,12 +2953,12 @@ class TestTheTrailerChecksum(unittest.TestCase):
         There is no data side test to write in its place, and that is worth saying rather than
         working around. The checksum is XOR linear in the seed, so one container determines it
         exactly and any other value fails every container; `test_it_recomputes_on_every_container`
-        already carries that, over fourteen containers of four architectures. A second test asserting
+        already carries that, over every container of the corpus. A second test asserting
         the same algebra from another angle would be a second copy of one derivation.
 
         What the data genuinely cannot say is where the number came from, so the closure is the other
         side: the boot validator loads it as two literals into an adjacent register pair, low byte
-        first, on three images spanning both bench architectures. Section 41.
+        first, on three images spanning both bench architectures.
         """
         from harmony.pic18 import isa
         # image -> (base, the address of the MOVLW that loads the low byte). Each sits inside that
@@ -3052,15 +2996,13 @@ class TestTheTrailerChecksum(unittest.TestCase):
 
 
 class TestHowManyChecksAContainerReports(unittest.TestCase):
-    """The count five documents quote in prose, which drifted from ten to fifteen unnoticed.
+    """The count of checks a container reports, which documents quote in prose.
 
     A count of checks is a number about the code, so it moves whenever somebody adds one and no
-    test about the format can see it. `make facts` recomputes both numbers now. It is **two**
-    numbers and not one, which computing it found: `key_table_is_complete` is gated on the family
-    carrying a key table after the marker and `AHCM` does not, so the arch 9 (Harmony 525)
-    containers report one fewer. That is correct, since a check that does not apply is honestly
-    absent, and it is why a single figure quoted in five documents was wrong twice over.
-    `docs/findings.md` section 139.
+    test about the format can see it. It is **two** numbers and not one: `key_table_is_complete`
+    is gated on the family carrying a key table after the marker and `AHCM` does not, so the arch 9
+    (Harmony 525) containers report one fewer. That is correct, since a check that does not apply
+    is honestly absent, and it is why a single figure is wrong.
     """
 
     def setUp(self):
@@ -3087,17 +3029,16 @@ class TestHowManyChecksAContainerReports(unittest.TestCase):
 
 
 class TheNumberSenderReadsTheChannelSample(unittest.TestCase):
-    """Base slot 16 on `calibration_favchannels`, the first config anywhere to populate it, section 154.
+    """Base slot 16 on `calibration_favchannels`, the first config anywhere to populate it.
 
-    The Python reader had never had a record to read: section 39 derived the layout from three
-    firmware images and every container in the corpus carries a count of zero. This is the reader
+    The layout is derived from three firmware images, and every container in the corpus carries a
+    count of zero. This is the reader
     against a config that was **made** to exercise it, three favourite channels on a Harmony One
     compiled by Logitech's own service, with the numbers chosen before the file existed.
 
-    **Named for its sample rather than for the population**, since the class was called
-    `TheNumberSenderReadsItsOnlySample` until a second one existed. `calibration_favzero` is that
-    second, and what it settles is not this layout but the route a channel takes: a leading zero
-    bypasses base slot 16 entirely and spells the number out one digit code at a time, section 156.
+    **Named for its sample rather than for the population.** `calibration_favzero` is a second
+    sample, and what it settles is not this layout but the route a channel takes: a leading zero
+    bypasses base slot 16 entirely and spells the number out one digit code at a time.
     It is asserted in `packages/config/test/container/numbersender.test.ts`, where the action list and state
     variable readers it needs already live.
 
@@ -3149,19 +3090,18 @@ class TheNumberSenderReadsTheChannelSample(unittest.TestCase):
 
 
 class TheHeaderWordStatesThePointerCount(unittest.TestCase):
-    """Section 194. What this project called the format version is the number of pointer slots.
+    """What this project called the format version is the number of pointer slots.
 
     The word's high byte **is** the count: 0x14 is 20, 0x15 is 21, 0x16 is 22, 0x17 is 23, 0x0F is
-    15. It read as a version for a year because 0x14 to 0x17 split into nibbles as 1.4 to 1.7, which
-    look like plausible version numbers and increment in the right direction. An arch 16 (Harmony
-    350) container broke that: its byte splits as "0.15", a **lower** version than a remote five
+    15. It reads as a version because 0x14 to 0x17 split into nibbles as 1.4 to 1.7, which look
+    like plausible version numbers and increment in the right direction. An arch 16 (Harmony 350)
+    container breaks that: its byte splits as "0.15", a **lower** version than a remote five
     years older, and it has exactly 15 slots.
 
     **The closure is that the two numbers come from different fields.** The count is derived from
     where the `LWJL` marker sits, `0x0B + 4 * N`, and the stated count from the header word. Nothing
-    computes one from the other, so their agreeing is a measurement rather than arithmetic. That is
-    the shape this repository's verification standard asks for, and the carrier closure is recorded
-    as having failed it once by reading both ends from the same bytes.
+    computes one from the other, so their agreeing is a measurement rather than arithmetic, where
+    reading both ends from the same bytes would not be.
     """
 
     #: Every container the lab holds, per architecture, including the ones outside the corpus
@@ -3239,7 +3179,7 @@ class TheHeaderWordStatesThePointerCount(unittest.TestCase):
     def test_a_wrong_header_word_is_caught(self):
         """The negative, because a check that cannot fail is not a check.
 
-        The old allow-list could only notice a count it had never seen. This notices a header that
+        An allow-list of counts could only notice a count it had never seen. This notices a header that
         disagrees with its own file, which is the failure a corrupted or hand edited container has.
         """
         lab.require('h600_config')
@@ -3247,7 +3187,7 @@ class TheHeaderWordStatesThePointerCount(unittest.TestCase):
         good = gspm.parse(bytes(raw))
         self.assertTrue(good.checks['format_states_the_pointer_count'])
         # Indexed off the blob the parser found rather than off the file, because this sample carries
-        # a wrapper: assuming offset zero is how the first version of this test broke. The header word
+        # a wrapper, so assuming offset zero breaks the test. The header word
         # is a u32 at blob offset 8 and the count is its second byte, which is what makes
         # `format_high_half_is_zero` a separate check: the upper half is padding and stays zero.
         at = good.blob_offset + 9
@@ -3261,18 +3201,20 @@ class TheHeaderWordStatesThePointerCount(unittest.TestCase):
 
 
 class TestTheHarmony350SlotMapIsPartialAndRefusesTheRest(unittest.TestCase):
-    """Nine of arch 16's fifteen slots, sections 259, 260 and 262 and `test_harmony_350_slots.py`.
+    """Nine of arch 16's fifteen slots, `test_harmony_350_slots.py` among the sources.
 
-    The map is deliberately incomplete, so the assertion has two halves and the second is the one
-    that matters: what is named, and that everything unnamed **refuses**. A guessed alignment on this
-    architecture would turn a refusal into a plausible wrong answer, which is the rail section 194
-    asked for, and a map with a hopeful entry in it would pass a test that only checked the six.
+    The map is deliberately incomplete, so the assertion has two halves and the second is the one that
+    matters: what is named, and that everything unnamed **refuses**. A guessed alignment on this
+    architecture would turn a refusal into a plausible wrong answer, since its slots are not the base
+    twenty with insertions, and a map with a hopeful entry in it would pass a test that only checked
+    the six.
     """
 
-    #: Base slot to raw slot, named out of the firmware and the container. The log area came
-    #: from section 260, the number sender from section 262, the state variable table from the
-    #: firmware's seeder in `test_harmony_350_slots.py`, placed for the power on delay
-    #: (`test_harmony_350_delay.py`), and the other six from section 259.
+    #: Base slot to raw slot, named out of the firmware and the container. The log area comes from
+    #: the record layout the container's own archive states, the number sender from a programmed
+    #: unit's differential, the state variable table from the firmware's seeder in
+    #: `test_harmony_350_slots.py`, placed for the power on delay (`test_harmony_350_delay.py`), and
+    #: the other six from the firmware's own section seeker.
     NAMED = {0: 0, 1: 1, 2: 2, 3: 3, 5: 4, 10: 7, 13: 9, 15: 10, 16: 11}
     #: Every base slot the map declines to place. Stated rather than derived from NAMED, so that
     #: adding an entry to the map without naming it here fails. Base slots 9 and 12 are read in the
@@ -3319,7 +3261,7 @@ class TestTheHarmony350SlotMapIsPartialAndRefusesTheRest(unittest.TestCase):
 
 def _key_table(name):
     """The table after the end marker as `(tag, operand, opcode)` triples, read straight off the
-    bytes: a count, then four bytes per entry, the operand little endian. Section 311."""
+    bytes: a count, then four bytes per entry, the operand little endian."""
     data = lab.load(name)
     at = data.find(b'LWJL')
     count = data[at + 4]
@@ -3328,11 +3270,11 @@ def _key_table(name):
 
 
 class TestTheKeyTableIsModeZerosInstructions(unittest.TestCase):
-    """findings.md section 311: the table after the end marker is mode 0's own list of key events,
+    """The table after the end marker is mode 0's own list of key events,
     each carrying one action list instruction, and on a model it is one constant.
 
-    Named samples rather than the whole corpus, since the claim is per model; section 311 gives the
-    corpus wide grouping, 19 containers on the 600 and 650 and 34 on the Harmony One."""
+    Named samples rather than the whole corpus, since the claim is per model; over the corpus it
+    groups as 19 containers on the 600 and 650 and 34 on the Harmony One."""
 
     SIX_FIFTY = ('h600_config', 'calibration_h600', 'h650_config_region', 'h650_panasonic_config')
     SEVEN_HUNDRED = ('h700_config', 'h700_config_2', 'h700_28_config_region', 'h700_power_hold_compile')
@@ -3353,7 +3295,7 @@ class TestTheKeyTableIsModeZerosInstructions(unittest.TestCase):
                                  [(0x80 | 25, 0xFFFC, 0x07)])
 
     # The state variable each sample's enter handler sets, which is the one byte the three variants
-    # differ in. Section 311.
+    # differ in.
     SEVEN_HUNDRED_VARIABLE = {'h700_config': 40, 'h700_config_2': 40, 'h700_28_config_region': 44,
                               'h700_power_hold_compile': 43}
 
@@ -3411,7 +3353,7 @@ class TestTheKeyTableIsModeZerosInstructions(unittest.TestCase):
 
 
 class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
-    """findings.md section 326, the firmware half: on every arch 14 build in the lab, the routine that
+    """The two row device list, the firmware half: on every arch 14 build in the lab, the routine that
     makes a mode current has exactly four direct callers, and the number each one hands it comes from
     an `0x7E` instruction's operand, the mode stack, or the event map's value or fallback. Nothing else
     writes the argument directly and nothing else writes the current mode directly.
@@ -3420,21 +3362,21 @@ class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
     `packages/config/test/inventory/tworowlist.test.ts`. Together they are why nothing a person does on a Harmony
     600, 650 or 700 shows that list. The routes left are the host's: a queued action instruction over
     USB, command state `0x34`, asserted below so that the claim is scoped to the keypad and not to the
-    remote, and command state `0xB1`, which writes any data byte, section 304, and so could write the
+    remote, and command state `0xB1`, which writes any data byte, and so could write the
     argument or the current mode itself.
 
-    What this does not see, and the section says so: a computed jump into the switch would not show as
+    What this does not see: a computed jump into the switch would not show as
     a caller, since `xrefs` finds `CALL`, `RCALL`, `GOTO` and branches by their stated target; and the
     tracer sees `MOVFF` and banked access and not access through `FSR`, so "nothing else writes" is
     about direct writes. The mode stack is the one indirect source, and its entries are pushed from the
-    current mode itself, section 311."""
+    current mode itself."""
 
     BASE = 0x9000
     # The routine's first three instructions, the same six bytes on every build: MOVLB 0x0D, CLRF
     # 0xD3E, and MOVLW 0xFE, the "none" value the current mode is compared with next.
     PROLOGUE = bytes([0x0D, 0x01, 0x3E, 0x6B, 0xFE, 0x0E])
     # The Harmony 700's 2.5 build is no file of its own: it is the first 71552 bytes from 0x9000 of the
-    # bench unit's internal flash as read before section 297 staged 2.8 over it, the same image
+    # bench unit's internal flash as read before 2.8 was staged over it, the same image
     # tests/harmony_600_650_700/test_harmony_700_status_byte.py reads. `IMAGE_SAMPLES` is what it is made of.
     H700_25 = 'h700_2.5'
     IMAGE_SAMPLES = {
@@ -3445,8 +3387,7 @@ class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
     # argument register, each the low byte of a two byte pair whose high byte sits one above, the
     # writers of the current mode's low byte, and what each write of the argument's low byte copies
     # from. Each high byte is written by the same instruction's neighbour, four bytes later, from the
-    # source's own neighbour, asserted below. Section 36 named the 700's pair, section 311 the 600's
-    # switch and stack.
+    # source's own neighbour, asserted below.
     BUILDS = {
         'h600_code_complete': dict(
             switch=0x147BA, callers=[0x0E8FA, 0x0F26E, 0x14C10, 0x14C42],
@@ -3536,9 +3477,9 @@ class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
                 copy = [a for a in accesses if a.addr == build['current_writers'][-1]][0]
                 self.assertEqual((copy.kind, copy.detail), ('MOVFF WRITE', '<- 0x%03X' % build['argument']))
 
-    # Command state 0x34, which a version request with a payload selects, section 304: its parser reads
+    # Command state 0x34, which a version request with a payload selects: its parser reads
     # three payload bytes and hands them to the routine that pushes an action instruction onto the
-    # forty slot queue, the same routine the action list runner's own enqueue jumps to, section 34. Per
+    # forty slot queue, the same routine the action list runner's own enqueue jumps to. Per
     # build: the sub-command switch, the parser, the payload byte getter it calls three times, and the
     # enqueue it calls next, plus the two GOTOs into the enqueue.
     QUEUE_FROM_HOST = {
@@ -3557,7 +3498,7 @@ class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
                 code = self.image(name)
                 table = chains.chain_table(code, self.BASE, switch)
                 self.assertEqual(table[0x34], parser)
-                self.assertEqual(len(table), 20, 'the twenty parsed states of section 304')
+                self.assertEqual(len(table), 20, 'the twenty parsed states')
                 # The parser: three calls to the routine that hands over the next payload byte, three
                 # copies into the instruction the enqueue takes, then the call, all within its first
                 # 0x38 bytes.
@@ -3567,7 +3508,7 @@ class TheModeSwitchTakesItsNumberFromThreePlaces(unittest.TestCase):
                         calls.append(ins.fields['target'])
                 self.assertEqual(calls[:4], [getter, getter, getter, enqueue])
                 # And the enqueue is the one configuration instructions take: on the 700 the first of
-                # its two GOTOs ends 0x0EA5A, which section 34 read as the routine that reads one
+                # its two GOTOs ends 0x0EA5A, the routine that reads one
                 # instruction of an action list and hands it on, at the same place on the other builds;
                 # what jumps in from the second is not read. The enqueue has other callers in the
                 # firmware, which push instructions of the firmware's own and are not traced here.

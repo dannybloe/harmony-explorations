@@ -19,8 +19,8 @@ Reads:
 A dump directory normally has all three. Publicly shared sample configs arrive without a
 concordance run attached, so a directory holding a config counts too, and the device details
 then come out of the config's own XML header instead. **A config with no `META.md` beside it
-counts as well**, and it used to be skipped: that is precisely the dump this tool exists to
-report, and skipping it made the summary at the bottom say nothing was missing.
+counts as well**: that is precisely the dump this tool exists to report, and skipping it would
+make the summary at the bottom say nothing was missing.
 
 Usage:
     corpus.py [lab_directory] [--json]
@@ -144,17 +144,15 @@ def scan(lab):
     for root, dirs, files in os.walk(root_to_walk):
         dirs[:] = [d for d in dirs if not d.startswith('.')]
         info = [f for f in files if f.endswith('-info.txt')]
-        # `.ezhez` is a contributor's typo on three arch 10 files of 12 August 2026 and the files
-        # are kept under the name they were published as, so the inventory has to know it. The
-        # alternative, taking anything that parses as a container, is a mistake this project has
-        # already made and recorded: a firmware image parses too, section 114.
+        # `.ezhez` is a contributor's typo on three arch 10 files and the files are kept under the
+        # name they were published as, so the inventory has to know it. The alternative, taking
+        # anything that parses as a container, is wrong: a firmware image parses too, since it
+        # carries a safe mode container.
         cfg = sorted(f for f in files if f.lower().endswith(('.ezhex', '.ezhez')))
-        # A directory of configs is a dump whether or not anybody has written it up. The filter
-        # here used to require a META.md alongside them, which **skipped exactly the case this
-        # tool exists to report**: the kkong42 drop of 10 August 2026, eleven configs and no
-        # write up, was invisible to `make corpus` while the summary line at the bottom said
-        # nothing was missing. `meta_state` already has a value for the absence; it just was
-        # never reached.
+        # A directory of configs is a dump whether or not anybody has written it up. Requiring a
+        # META.md alongside them **skips exactly the case this tool exists to report**: a drop of
+        # eleven configs and no write up is then invisible to `make corpus` while the summary line
+        # at the bottom says nothing is missing. `meta_state` has a value for the absence.
         if not info and not cfg:
             continue
         entry = {

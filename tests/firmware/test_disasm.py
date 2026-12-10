@@ -43,7 +43,7 @@ RETURN = bytes.fromhex('1200')
 
 
 #: image -> (load base, the SFR names a banked operand reaches and how often). Every one is in
-#: `0xF40` to `0xF5F`, the USB block section 18 found, which sits below the access bank on this
+#: `0xF40` to `0xF5F`, the USB block, which sits below the access bank on this
 #: family. Arch 9 (Harmony 525) is deliberately absent: its PIC18F4550 page starts at `0xF60`, so
 #: the whole map is inside the access bank there and this shape of access does not occur.
 USB_BANKED_ACCESSES = {
@@ -110,8 +110,8 @@ class TestBankTracking(unittest.TestCase):
         """A listing reached the USB block only through a bank and then would not name it.
 
         `MOVLB 0xF; MOVWF 0x5F` is `UCFG` on this family, in the block at `0xF40` to `0xF5F`
-        that section 18 found and that sits below the access bank, so this is the only shape of
-        instruction that can reach it. It printed `MOVWF 0xf5f`.
+        that sits below the access bank, so this is the only shape of instruction that can reach
+        it, and it must not print `MOVWF 0xf5f`.
         """
         self.assertEqual(texts(MOVLB_F + MOVWF_5F_BANKED)[-1], 'MOVWF UCFG')
         self.assertEqual(texts(MOVLB_F + MOVWF_5E_BANKED)[-1], 'MOVWF UADDR')

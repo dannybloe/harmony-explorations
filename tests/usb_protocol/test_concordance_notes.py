@@ -43,16 +43,15 @@ def _read(*parts):
 
 @skipWithoutSource
 class TheArch9EraseNumbersAgreeWithConcordance(unittest.TestCase):
-    """Section 267's numbers, checked against the one other implementation that writes a Harmony 525.
+    """The Harmony 525's erase numbers, checked against the one other implementation that writes one.
 
-    Section 267 derived the erase block size from the 525's own firmware: the driver sends the SPI
+    The erase block size comes from the 525's own firmware: the driver sends the SPI
     opcode `0xD8` and the address classifier accepts eight window tags, so eight 64 KiB blocks. That
     is one source. concordance is the second and it arrives from an entirely different direction, a
     table keyed by the JEDEC identity the remote reports, and the two agree.
 
-    **This is the check decision 2 asks for and section 267 was written without it.** Section 245
-    records the same failure one architecture earlier, so the test is here to make the agreement
-    executable rather than to make the point again.
+    **concordance is the cross check on a number derived from the firmware**, so the test makes
+    the agreement executable rather than a sentence.
     """
 
     def _flash_row(self, name):
@@ -68,7 +67,7 @@ class TheArch9EraseNumbersAgreeWithConcordance(unittest.TestCase):
         return row, values
 
     def test_the_arch_9_addresses_agree_with_the_rail_and_the_memory_map(self):
-        # `CONFIG_REGION_BASE[9]` is `0x820000` and section 267 landed it. concordance states the
+        # `CONFIG_REGION_BASE[9]` is `0x820000`, read off the firmware. concordance states the
         # same number as `config_base`, with the application firmware one block below it, which is
         # the neighbour that makes the arch 9 rail the tighter one.
         header = _read('libconcord', 'remote_info.h')

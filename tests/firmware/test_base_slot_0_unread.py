@@ -1,9 +1,9 @@
 """
 Base slot 0 is never read on the firmware builds the codec writes our record on.
 
-Decision 48 puts a record of ours in base slot 0, beside Logitech's name tree, and allows it only on a firmware build
-"whose section seeker was read and found never to reach base slot 0". The codec's lists of those builds are
-`*_RECORD_READ_ON` in the three compiled families that build from a document,
+The codec puts a record of ours in base slot 0, beside Logitech's name tree, so that the remote never reads it, and
+does so only on a firmware build whose section seeker was read and found never to reach base slot 0. The codec's lists
+of those builds are `*_RECORD_READ_ON` in the three compiled families that build from a document,
 `packages/config/src/families/*/index.ts`, and this file is what holds each list to the images: every build listed has
 an image here and every image passes, and a build that is not here cannot be listed.
 
@@ -14,7 +14,7 @@ container select bit and its low byte from the variable, and starts a serial fla
 writes the external memory window, 1 or `0xFD` by the same kind of bit, and the variable into the address. Three
 things are asserted of it, and together they are the answer:
 
-1. **The section seeker's census**, section 81's: the seeker computes `0x0B + 4 * slot` into the header seek's
+1. **The section seeker's census**: the seeker computes `0x0B + 4 * slot` into the header seek's
    variable, found by that shape (a `MOVLW 4`, a `MULWF`, a `MOVLW 0x0B` and an `ADDWF`, nothing else in these images
    has it), and every call site stores a literal slot into its variable just before the call: `MOVLB`, `MOVLW`,
    `MOVWF`. Raw slots 0 and 1 are on no image's list.
@@ -35,7 +35,7 @@ inside that sum like every other byte, which the codec computes over the whole c
 **The one constant that does reach a top byte's source, traced.** An address assembled in data memory from constants,
 rather than loaded as one, would escape check 3, so every variable later moved into the table pointer's top byte was
 scanned for a stored literal 2 or 3 on the six arch 14 images. On each the scan finds exactly one: a 3 into `0xD2E`,
-followed by 5, 10 and 32 into `0xD2F` to `0xD31`, the light levels' fallback, section 392, which that routine then
+followed by 5, 10 and 32 into `0xD2F` to `0xD31`, the light levels' fallback, which that routine then
 reads back as a level and never as an address. `0xD2E` is a scratch byte many routines share, and it reaches the top
 byte at three places per image, all in the instruction handlers that read an address operand: each first fills
 `0xD2C` to `0xD2E`, either with three bytes read off the configuration through the reader whose pointer is set to
@@ -49,13 +49,13 @@ scanned this way.
 **What this does not show.** A version string is not a build: a remote reporting a listed version with another binary
 would not be covered, which is the same limit the write paths' own lists have.
 
-**Scope, decision 16.** Read on arch 12 (Harmony One 3.4), arch 14 (Harmony 600 0.2, Harmony 650 0.2 and 0.4,
-Harmony 700 2.5 and 2.8, Harmony 665 0.5) and arch 16 (the Harmony 350's 1.4 as packaged and as read off a unit, and the Harmony 300's
-own 1.4). The Harmony 525's seeker census is section 274's and its header seek is not read here: no family builds a
-configuration for it, so no record is written there. The Harmony 880, 885, 890 and 895 are not read for this.
+**Scope**, asked of every architecture. Read on arch 12 (Harmony One 3.4), arch 14 (Harmony 600 0.2, Harmony 650 0.2
+and 0.4, Harmony 700 2.5 and 2.8, Harmony 665 0.5) and arch 16 (the Harmony 350's 1.4 as packaged and as read off a
+unit, and the Harmony 300's own 1.4). The Harmony 525's seeker census is taken elsewhere and its header seek is not
+read here: no family builds a configuration for it, so no record is written there. The Harmony 880, 885, 890 and 895
+are not read for this.
 
-**Sources checked before the work**: sections 47, 81, 274, 298, 354 and 392 of `docs/findings.md`, the routine table
-of `reference/architectures/harmony-600-650-700/firmware.md`, whose census
+**Sources**: the routine table of `reference/architectures/harmony-600-650-700/firmware.md`, whose census
 this repeats on six more images. The Harmony 665's 0.5 was cut out of the unit's own internal flash,
 `reference/remotes/harmony-665/firmware.md`; the light level's fallback and its moves sit at the Harmony 650's
 0.4 addresses, and its seeker and header seek at `0x18D1C` and `0x18D04`, where 0.4's are at `0x10B72` and `0x10B5A`. Logitech's client was not read: the question is what the remote reads, which only
@@ -81,7 +81,7 @@ IMAGES = {
     '650 0.2': ('h650_bench_code', 0x9000, None, 14, 0x5B),
     '650 0.4': ('h650_code', 0x9000, None, 14, 0x5B),
     # The 2.5 application exists only inside the Harmony 700's first staging read, its first 71552 bytes, which
-    # verify and equal what was installed, section 298.
+    # verify and equal what was installed.
     '700 2.5': ('h700_staging_region', 0x9000, 71552, 14, 0x5B),
     '700 2.8': ('h700_code', 0x9000, None, 14, 0x5B),
     '665 0.5': ('h665_code', 0x9000, None, 14, 0x5B),
@@ -105,8 +105,8 @@ BUILDS = {
     (78, '1.4'): ['300 1.4 unit', '350 1.4 package'], (79, '1.4'): ['300 1.4 unit', '350 1.4 package'],
 }
 
-# What every image's seeker is called for, as exact sets, and how many call sites: section 81's and 274's counts on
-# the images they read, and the same on the six read here first.
+# What every image's seeker is called for, as exact sets, and how many call sites, the same on every image of an
+# architecture.
 SEEKED = {
     12: (24, {2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}),
     14: (19, set(range(3, 18))),

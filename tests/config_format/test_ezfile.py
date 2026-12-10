@@ -58,15 +58,14 @@ class TestScrubDataXml(unittest.TestCase):
     def test_real_package_metadata_is_clean(self):
         """No value the scrubber removes survives anywhere in its output.
 
-        **This test used to inspect only lines that already named a sensitive field**, as
-        `if field in line: assertIn('REMOVED', line)`. Measured on 13 August 2026, that ran one
-        assertion out of four: `UserId` is a `<KEY>`/`<VALUE>` pair so its name survives, and
-        `CookieKeyValue`, `ServerID` and `ASPSESSIONID` all sit inside one cookie value, so their
-        names leave with it and the loop found no line to judge. Three fields asserting nothing
-        was therefore a **consequence of the scrubber working**, which is exactly what the old
-        shape could not tell apart from the scrubber having been deleted.
+        **Inspecting only lines that name a sensitive field is not enough**, as
+        `if field in line: assertIn('REMOVED', line)` runs one assertion out of four: `UserId` is a
+        `<KEY>`/`<VALUE>` pair so its name survives, and `CookieKeyValue`, `ServerID` and
+        `ASPSESSIONID` all sit inside one cookie value, so their names leave with it and the loop
+        finds no line to judge. Three fields asserting nothing is then a **consequence of the
+        scrubber working**, which that shape cannot tell apart from the scrubber having been deleted.
 
-        So the claim is about values now, not names, and it is a differential: the same extraction
+        So the claim is about values, not names, and it is a differential: the same extraction
         is run over the input and the output, and it has to find something in the first.
         """
         lab.require('one_hfw')
@@ -166,7 +165,7 @@ class TestArch12RegionSplit(unittest.TestCase):
         self.assertTrue(firmware.verify_checksum(code))
 
 
-# Eleven files named `.EzHex` that are not EzHex at all: section 306 saved the bare `GSPM` container
+# Eleven files named `.EzHex` that are not EzHex at all: the bare `GSPM` container was saved
 # out of each compile's ZIP under the name the download carries, so they have no XML header and
 # no declared checksum, and every check in this class would fail on them for a reason that says
 # nothing about the EzHex format. Named rather than detected, since detecting would need the lab
@@ -179,9 +178,8 @@ BARE_CONTAINERS_NAMED_EZHEX = (
     # Logitech's compiles gathered by `packages/remote/bin/harvest.ts`, which writes each ZIP member
     # byte for byte under the service's own member name, `Result.EzHex`.
     'harvest_650_two_devices', 'harvest_one_two_devices',
-    # The three Harmony One compiles of `work/harvest/families-one`, the same kind of file, which were
-    # registered without joining this list. Thirteen failures in this file were the result, each a
-    # check of a header these files do not have.
+    # The three Harmony One compiles of `work/harvest/families-one`, the same kind of file. Left off
+    # this list, each fails every check here of a header these files do not have.
     'harvest_one_families_1', 'harvest_one_families_2', 'harvest_one_families_3')
 _BARE = BARE_CONTAINERS_NAMED_EZHEX
 
@@ -202,21 +200,17 @@ class TestEzHexHeader(unittest.TestCase):
     """
 
     # Every EZHex file in the lab that is not arch 10 (Harmony 890), derived from the file names so
-    # that a new one joins by arriving. Section 141: two Harmony 700 configs were missing here until
-    # the TypeScript port wrote the same list out a second time, and then the two arch 8 (Harmony 880
-    # and 885) configs were missing for the four days they had been in the lab. Both times the files
-    # verified like the rest, so both times it was a coverage gap rather than a property of the files,
-    # and a list written by hand is what produced the gap twice.
+    # that a new one joins by arriving. A list written by hand leaves files out that verify like the
+    # rest, which is a coverage gap rather than a property of the files.
     #
     # The four Harmony 890 reads are excluded because every read of those remotes came back with
-    # duplicated chunks, section 122, so their split measures a damaged read rather than the format.
+    # duplicated chunks, so their split measures a damaged read rather than the format.
     #
-    # **`h895_config` is arch 10 and is deliberately in**, section 177, which is the distinction the
-    # old `not n.startswith('h890_')` could not express: it is the consensus of five reads, three of
-    # which are byte identical, and it passes both of section 122's own damage detectors, the end
-    # marker position and the trailer checksum. So it is the first arch 10 file whose split is a
-    # measurement of the format. Excluding it by architecture would have thrown away the only clean
-    # sample on the strength of its neighbours.
+    # **`h895_config` is arch 10 and is deliberately in**, which a test like `not n.startswith('h890_')`
+    # cannot express: it is the consensus of five reads, three of which are byte identical, and it
+    # passes both damage detectors, the end marker position and the trailer checksum. So it is the
+    # arch 10 file whose split is a measurement of the format. Excluding it by architecture would
+    # throw away the only clean sample on the strength of its neighbours.
     # Inlined rather than referenced: a comprehension in a class body cannot see class level names.
     BARE_CONTAINERS_NAMED_EZHEX = _BARE
     ZIPS_NAMED_EZHEX = _ZIPS
@@ -229,18 +223,13 @@ class TestEzHexHeader(unittest.TestCase):
     def test_the_population_is_every_ezhex_in_the_lab_bar_arch_10(self):
         """The derivation, asserted, because a derived list can narrow as quietly as a written one.
 
-        Section 141: the check that says so was missing when this list stopped being written by hand,
-        and a control found it. Narrowing the comprehension to drop the two arch 8 (Harmony 880 and
-        885) configs left every test in this file green, since each one verifies the files it is given
+        Narrowing the comprehension to drop the two arch 8 (Harmony 880 and 885) configs leaves every
+        other test in this file green, since each one verifies the files it is given
         and none of them counted. So the count is the claim and the four exclusions are named.
         """
         ez = {n for n, f in lab.IMAGES.items() if f.lower().endswith('.ezhex')}
-        # 27 since two contributed Harmony 650 configs, section 323's issue 8 and issue 36, and two harvest
-        # compiles, bare containers, were registered.
-        # 30 since the three harvest compiles of `work/harvest/families-one`, bare containers too, so
-        # the population below stays at 15 and the exclusions grow by three.
-        # 31 since a Harmony 350 configuration that is a ZIP under that name, harmony-decompiler issue
-        # 37, which is excluded by name with its own predicate below.
+        # 31: the 15 below, the four Harmony 890 reads, the eleven bare containers and the one
+        # Harmony 350 configuration that is a ZIP under that name, harmony-decompiler issue 37.
         self.assertEqual(len(ez), 31)
         self.assertEqual(sorted(ez - set(self.CONFIGS)),
                          sorted(['h890_config', 'h890_config_2', 'h890_config_2_rescan',
@@ -312,7 +301,7 @@ class TestEzHexHeader(unittest.TestCase):
         self.assertEqual(ez.intended_version['SKIN'], '15')
 
     def test_every_config_states_a_software_type_and_none_states_an_architecture(self):
-        """The two fields the four field reading missed, section 87.
+        """The two fields a four field reading misses.
 
         `SOFTWARETYPE` is compared and is present everywhere; `ARCHITECTURE` is compared and
         appears in no user config, so it matches by being absent. A reader that knows only
@@ -337,7 +326,7 @@ class TestEzHexHeader(unittest.TestCase):
 
 class TestTheSplitIsStructural(unittest.TestCase):
     """
-    Section 87. The header ends at the line carrying `</INFORMATION>`; `BINARYDATASIZE` is a
+    The header ends at the line carrying `</INFORMATION>`; `BINARYDATASIZE` is a
     check on that and not the definition of it. Both derivations are computed and compared,
     which is the point: an arithmetic split from the end of the file and a structural one
     from the header's own terminator have no reason to agree unless both are right.
@@ -392,8 +381,8 @@ class TestTheSplitIsStructural(unittest.TestCase):
 
     def test_an_absent_declaration_is_not_a_failure(self):
         """The reader that consumes these files treats a missing size or checksum as pass.
-        Ours used to report the absence as a failed check, which conflates "this file does
-        not say" with "this file is wrong"."""
+        Reporting the absence as a failed check would conflate "this file does not say" with
+        "this file is wrong"."""
         text = lab.load('h525_config')
         stripped = re.sub(rb'<BINARYDATASIZE>\d+</BINARYDATASIZE>', b'', text)
         stripped = re.sub(rb'<CHECKSUM>-?\d+</CHECKSUM>', b'', stripped)
@@ -419,9 +408,9 @@ class TestTheSplitIsStructural(unittest.TestCase):
 
 class TestPhases(unittest.TestCase):
     """
-    Section 87. An EZUp states its own contents: a `<PHASE>` per destination, each with a
-    `<TYPE>`. The arch 12 package's two phases are the split section 3 recomputed from the
-    container header, and the two routes agree to the byte.
+    An EZUp states its own contents: a `<PHASE>` per destination, each with a `<TYPE>`. The
+    arch 12 package's two phases are the split `split_arch12_region2` recomputes from the container
+    header, and the two routes agree to the byte.
     """
 
     def test_the_arch12_package_states_its_own_split(self):

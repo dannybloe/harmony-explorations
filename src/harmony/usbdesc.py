@@ -237,8 +237,8 @@ def skin_id(bcd_device: int) -> Optional[int]:
     * `0x08` and `0x09`: the high byte is the protocol number, and the skin is the low byte in
       plain binary. 0x080F is a Harmony 880 and 0x0811 an 885, both protocol 8; 0x0916 is a
       525, protocol 9.
-    * `0x10` and above: **the whole word is BCD of `1000 + skin`**, section 195, so that byte is a
-      carry rather than the constant section 113 called it. 0x1054 is a Harmony One, 0x1078 a 300,
+    * `0x10` and above: **the whole word is BCD of `1000 + skin`**, so that byte is a carry
+      rather than a constant. 0x1054 is a Harmony One, 0x1078 a 300,
       0x1099 a Touch and **0x1104 a Harmony 350**, skins 54, 78, 99 and 104. The 350's word is the
       one that separates this from reading the low byte alone, which refuses it outright, and its
       skin is stated by the remote itself rather than derived from this field.
@@ -249,11 +249,10 @@ def skin_id(bcd_device: int) -> Optional[int]:
     project keeps meeting: a wrong rule that yields a plausible answer.
 
     `0x0A` for the 890 is the obvious prediction and it is deliberately **not** implemented,
-    because no arch 10 firmware exists here to check it against. `docs/findings.md` section
-    113.
+    because no arch 10 firmware exists here to check it against.
     """
     high, low = bcd_device >> 8, bcd_device & 0xFF
-    # The whole word as BCD, section 195: `1000 + skin`, so the high byte is a carry. The bound is
+    # The whole word as BCD: `1000 + skin`, so the high byte is a carry. The bound is
     # 1000 rather than a high byte of 0x10, because 0x0916 is valid BCD for 916 and is a Harmony 525
     # whose skin is 22, so only values at or above 1000 are in this form.
     digits = [(bcd_device >> shift) & 0x0F for shift in (12, 8, 4, 0)]

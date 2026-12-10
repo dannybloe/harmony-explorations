@@ -1,13 +1,14 @@
 """
-The reference names no person and no copy of Logitech's device database: plan 009 section 5, decision 25.
+The reference names no person and no copy of Logitech's device database.
 
 Two guards, each defined once in `tools/reference_guards.py` and each run here in full:
 
 1. **No person.** The names come from this repository's commit authors and the contributor headings of
    `docs/checksums.md`, read at run time, so this file names nobody, which the last test here checks.
 2. **No copy of Logitech's device database.** Its repository, its checkout, the variable that locates
-   it, decision 15, "the archive" in the sense of the copy, and its author, read from the checkout's
-   own commits when `packages/lab` finds it. Everything but the author applies without the checkout.
+   it, the decision record that adopted it, "the archive" in the sense of the copy, and its author, read
+   from the checkout's own commits when `packages/lab` finds it. Everything but the author applies
+   without the checkout.
 
 **One narrowing, by kind, with the reason beside it in the guards.** The API's parameters name the device archive,
 so in `reference/sdk/` the bare word `archive` is not counted while "catalogue, archived", a path to the converter's
@@ -191,7 +192,7 @@ class PlantedViolations(unittest.TestCase):
         self.assertEqual(len(self.kinds(without)), len(guards.COPY_PATTERNS))
 
 class ThisGuardNamesNobody(unittest.TestCase):
-    """Plan 009 section 5: the names are read at run time, so the guard's own files carry none."""
+    """The names are read at run time, so the guard's own files carry none."""
 
     def test_neither_the_test_nor_the_script_names_a_person(self):
         people = guards.person_names()

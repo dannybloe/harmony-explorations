@@ -8,8 +8,7 @@ module is written against the shape and not against a model table:
   * The flash base address the blob was linked for is recovered from a **content anchor**, the
     single slot 3 clock record, and not from the header's `end_addr` field. See
     `recover_flash_base` for why: the obvious `base = end_addr - offset_of_end_marker` reading
-    is right on 23 of the 24 containers that existed when it was measured and silently wrong
-    on the 24th.
+    is right on 23 of 24 containers and silently wrong on the 24th.
   * The pointer table length differs per architecture and is not stated in the header, but
     it follows from where the marker after the table sits:
     `count = (marker_offset - 3 - 0x0C) / 4`.
@@ -57,33 +56,31 @@ END_MARKER = b'PTYY'
 
 # The section table's own layout. An item is four bytes: one spare byte, then a three byte
 # little endian flash pointer. So the table begins at 0x0B and the pointers land on 0x0C, 0x10,
-# 0x14 and so on, which is what this file read directly while treating 0x0B as header.
+# 0x14 and so on.
 #
-# That cost one section. The last item's pointer occupies the three bytes immediately before the
-# trailer marker, and the old derivation subtracted exactly those three bytes as unexplained
-# padding, so every container was parsed one slot short. It went unnoticed because the final
-# section is NULL in all 33 containers the lab can parse, which the `last_section_is_null` check
-# is what asserts.
+# Treating 0x0B as header costs one section. The last item's pointer occupies the three bytes
+# immediately before the trailer marker, and taking those three bytes for padding parses every
+# container one slot short. That goes unnoticed because the final section is NULL in all 33
+# containers the lab can parse, which the `last_section_is_null` check is what asserts.
 #
 # The reading is closed by arithmetic rather than by inspection: 0x0B + 4 * count lands exactly on
 # the measured marker offset in every sample of all four architectures, which the old reading
-# could only match by subtracting three bytes it could not account for. See docs/findings.md
-# section 20.
+# could only match by subtracting three bytes it could not account for.
 SECTION_TABLE_OFFSET = 0x0B
 SECTION_ITEM_SIZE = 4
 POINTER_SIZE = 3
 HEADER_PTR_OFFSET = SECTION_TABLE_OFFSET + 1   # where item 0's pointer lands
 MARKER_SEARCH_LIMIT = 0x200
-# The header's second word is **the pointer count**, not a version, section 194. Its high byte is
+# The header's second word is **the pointer count**, not a version. Its high byte is
 # the number of slots: 0x14 is 20 on arch 9 and 14, 0x15 is 21 on arch 8, 0x16 is 22 on arch 12,
 # 0x17 is 23 on arch 10 and 0x0F is 15 on arch 16 (Harmony 350). So there is no list of counts to
 # maintain: the file states its own, and `format_states_the_pointer_count` checks it against the
-# count the marker's position implies. The allow-list this replaced stopped at 22, so it reported
-# every arch 10 container as unrecognised while the file had been stating 23 all along.
+# count the marker's position implies. An allow-list of counts would have to be kept in step with
+# every architecture, and one that stops at 22 reports every arch 10 container as unrecognised.
 
 # The trailer checksum's seed, written as two literals by the boot validator on all three images.
 # The checksum is a sixteen bit XOR of the container's little endian words from its first byte up
-# to the stored value, which sits six bytes from the end. `docs/findings.md` section 41.
+# to the stored value, which sits six bytes from the end.
 TRAILER_CHECKSUM_SEED = 0x4321
 TRAILER_CHECKSUM_OFFSET = 6      # from the end of the container, ahead of the four byte marker
 
@@ -96,12 +93,11 @@ FLASH_BASE_ALIGNMENT = 0x1000
 def xor_words(body: bytes, seed: int) -> int:
     """XOR of `body` read as little endian 16 bit words, over `seed`.
 
-    Section 41's arithmetic, extracted because it has a **second consumer** since section 196:
-    the Harmony 300 and Harmony 350 firmware package states this seed, this algorithm and an
+    The trailer checksum's arithmetic, extracted because it has a **second consumer**: the
+    Harmony 300 and Harmony 350 firmware package states this seed, this algorithm and an
     expected value in its own `Description.xml`, over a range of its choosing rather than the
-    container's trailing six bytes. Two callers of one function, so the two cannot drift; a
-    private copy in the test that checks the package would have been the state this project's
-    oldest rule forbids.
+    container's trailing six bytes. Two callers of one function, so the two cannot drift, where a
+    private copy in the test that checks the package could.
 
     An odd trailing byte is not folded in, because the firmware divides the byte count by two
     and counts words.
@@ -117,13 +113,9 @@ def trailer_checksum(blob: bytes) -> int:
     """Recompute a container's trailer checksum from its bytes.
 
     An odd trailing byte is not folded in, because the firmware divides the byte count by two and
-    counts words.
-
-    This said "no container in the corpus has an odd body, so that is the firmware's behaviour<!--superseded-->
-    rather than a tested one", and both halves were wrong. **19 of the 33 parseable containers here
-    have an odd extent**, spanning arch 8, 9, 10, 12 and 14, and 14 of them verify their stored
-    checksum under exactly this loop. So the behaviour is tested, by more than half the corpus, and
-    it is the comment that was untested. Section 139 entry 21.
+    counts words. **19 of the 33 parseable containers here have an odd extent**, spanning arch 8,
+    9, 10, 12 and 14, and 14 of them verify their stored checksum under exactly this loop, so the
+    behaviour is tested by more than half the corpus.
     """
     return xor_words(memoryview(blob)[:len(blob) - TRAILER_CHECKSUM_OFFSET],
                      TRAILER_CHECKSUM_SEED)
@@ -138,18 +130,17 @@ END_MARKER_LENGTH = 4
 # below does not apply to it. Seen only in the One's safe mode config so far.
 EMPTY_FRAME_LENGTH = 5
 # The level 0 node named `Root`, which every non-empty frame in the corpus holds and which every
-# config in it happens to hold first. **This used to be called FRAME_PROLOGUE and was read as a<!--superseded-->
-# fixed nine byte header**, which is what kept the section unread: `0xA7` is a node tag and the
-# `\x08` after it is that node's own length field, `4 + len('Root')`. An arch 9 safe mode container
-# found in the 525's firmware region puts `Root` third. See `docs/findings.md` section 77; the
-# node walk itself lives in `packages/config/src/container/sections.ts`, per decision 3.
+# config in it happens to hold first. **It is not a fixed nine byte header**: `0xA7` is a node tag
+# and the `\x08` after it is that node's own length field, `4 + len('Root')`. An arch 9 safe mode
+# container found in the 525's firmware region puts `Root` third. The node walk itself lives in
+# `packages/config/src/container/sections.ts`, since the readers are the TypeScript side's.
 ROOT_NODE = b'\xa7\x08\x00\x00\x00\x00\x00Root'
 
 # Section slot 1 is a seven byte record that states the architecture twice over. Confirmed
 # against the EZHex header's <PROTOCOL> on nine samples and against the firmware package a
 # container was extracted from on three more.
 ARCH_RECORD_SLOT = 1
-# And raw slot 0 on arch 10 (Harmony 890 and 895), which has no base slot 0 at all, section 182. The
+# And raw slot 0 on arch 10 (Harmony 890 and 895), which has no base slot 0 at all. The
 # fallback demands a fully formed record, because raw slot 0 is the name tree on every architecture
 # that has one and a loose test there would read a tree length as an architecture.
 ARCH_RECORD_FALLBACK_SLOT = 0
@@ -171,14 +162,13 @@ ARCH_VERSION_WORD_END = 4
 #     +0x08  u8   year, offset from 2000
 #     +0x09  u16  0xEFBF
 #
-# The field assignment was a search result, section 21: of the 48 permutations of the four date
-# bytes times two month bases times seven weekday offsets, exactly one is consistent with every
-# sample. **The search could not see how the day is counted**, section 322: a day counted from 0 with
-# a Sunday based weekday and a day counted from 1 with a Saturday based one accept the same bytes, a
-# day apart, on every stamp except one made on the 1st of a month, which stores a day of 0 and which
-# no container held until 1 October 2026. The firmware's month end routine settles it, on all
-# nine images in the lab, and so do Logitech's classic client and concordance, which both write the
-# day minus one.
+# The field assignment is a search result: of the 48 permutations of the four date bytes times two
+# month bases times seven weekday offsets, exactly one is consistent with every sample. **The search
+# cannot see how the day is counted**: a day counted from 0 with a Sunday based weekday and a day
+# counted from 1 with a Saturday based one accept the same bytes, a day apart, on every stamp except
+# one made on the 1st of a month, which stores a day of 0. The firmware's month end routine settles
+# it, on all nine images in the lab, and so do Logitech's classic client and concordance, which both
+# write the day minus one.
 CLOCK_RECORD_SLOT = 3
 CLOCK_COOKIE = b'\xdf\xad'
 CLOCK_END = b'\xbf\xef'
@@ -186,7 +176,7 @@ CLOCK_RECORD_LENGTH = 11
 # The year is a u8 offset from this one, so it is the first year the record can hold.
 CLOCK_FIRST_YEAR = 2000
 # The months the firmware's month end routine gives 30 days, zero based: April, June, September and
-# November. Its `XORLW` chain picks exactly these, and February, section 322.
+# November. Its `XORLW` chain picks exactly these, and February.
 CLOCK_THIRTY_DAY_MONTHS = frozenset((3, 5, 8, 10))
 CLOCK_FEBRUARY = 1
 
@@ -196,7 +186,7 @@ def clock_last_day_index(month: int, year_offset: int) -> int:
 
     30 for a 31 day month, 29 for a 30 day one, and for February 28 when `year_offset & 3` is zero
     and 27 otherwise. Read out of the month end routine, the same code on all nine firmware images
-    in the lab over five architectures, `tests/firmware/test_clock_counting.py`. Section 322, and
+    in the lab over five architectures, `tests/firmware/test_clock_counting.py`.
     `clockLastDayIndex` in `packages/config` is the TypeScript twin, which the golden vectors hold to
     this one through every container's `built_at`.
 
@@ -213,8 +203,8 @@ def clock_last_day_index(month: int, year_offset: int) -> int:
 # everything from there on shifts up by one and it carries 21. Arch 12 adds that same NULL plus a
 # real section at slot 18, so it carries 22 and the two trailing NULLs land at 20 and 21.
 #
-# The evidence is in `docs/findings.md`: the six pointer array slots and the distinctive one
-# byte section both land where this mapping predicts, in all fifteen config samples.
+# The evidence: the six pointer array slots and the distinctive one byte section both land where
+# this mapping predicts, in all fifteen config samples.
 #
 # Worth having because the project decodes arch 14, where every config read passes through one
 # SPI primitive, while the popular remote is the arch 12 Harmony One. A section labelled on one
@@ -230,30 +220,24 @@ INSERTED_SLOTS: Dict[int, Tuple[int, ...]] = {
 BASE_SLOT_COUNT = 20
 
 # Arch 10 (Harmony 890 and 895) cannot be described as insertions, so the mapping is stated as a
-# table. `docs/findings.md` sections 183 and 184.
-#
-# **The section 183 reading sat here above this one until 29 August 2026**, saying three slots are
-# absent, that thirteen of seventeen are placed by content and four by order, and that 4, 6, 13 and
-# 14 "are the risk". Section 184 replaced all of it and the older block was never removed, so this
-# file stated two readings of one mapping back to back with the dead one first. The decisive
-# measurement it carried is kept: consecutive entries of base slot 10's table sit 1 + 3 * count
+# table. One decisive measurement: consecutive entries of base slot 10's table sit 1 + 3 * count
 # apart, and exactly one arch 10 slot reproduces arch 8's signature of four breaks where every other
 # array scores near zero.
 #
 # Where each base slot sits on arch 10 (Harmony 890 and 895), or None where the architecture does not
-# have that slot at all. Index is the base slot. Sections 183 and 184.
+# have that slot at all. Index is the base slot.
 #
 # Five base slots are absent, 0, 2, 8, 13 and 14, which is what INSERTED_SLOTS has no way to say and
 # why this table is stated rather than derived. Every present slot is placed by its own contents.
 #
-# Section 183 placed four rows by order between placed neighbours and two of the four were wrong,
-# section 184: base slots 4 and 6 confirmed on content, 13 and 14 refuted and therefore absent. A slot
-# with only one home under a monotone mapping is not thereby a slot that is there.
+# Placing a row by order between placed neighbours is not enough: of four rows placed that way, base
+# slots 4 and 6 are confirmed on content and 13 and 14 refuted and therefore absent. A slot with only
+# one home under a monotone mapping is not thereby a slot that is there.
 ARCH10_SLOT_MAP: Tuple[Optional[int], ...] = (
     None,  # 0, absent: no 0xFEED word occurs anywhere in either payload
     0,     # 1, the architecture record, which is why arch 10 looked like it stated none
     None,  # 2, absent: the log area closure holds on no candidate
-    4,     # 3, the 0xADDF clock frame. Raw slot 3 itself is the metadata archive, section 260,
+    4,     # 3, the 0xADDF clock frame. Raw slot 3 itself is the metadata archive,
     #      which is one of the eight raw slots this map places nothing on
     5,     # 4, the event map: 125 bytes holding 30 entries, as on arch 8, on both arch 10 configs
     6,     # 5, four infrared groups holding all 300 records
@@ -264,7 +248,7 @@ ARCH10_SLOT_MAP: Tuple[Optional[int], ...] = (
     12,    # 10, the packing closure, four breaks, arch 8's exact signature
     14,    # 11, a u16 array all resolving, 39 against the Harmony 880's 38
     15,    # 12, a u8 count of 17 in 52 bytes, identical to the Harmony 880's
-    # 13, absent: section 130's closure is that the first seven records carry the build timestamp's
+    # 13, absent: base slot 13's closure is that the first seven records carry the build timestamp's
     # own fields, and no run of pointers in either payload has targets holding those seven values, at
     # any field offset 0 to 8 and either width, where the arch 8 control hits exactly once. Raw 16 is
     # a fixed table of about 1024 bytes in which no three byte value resolves to an address.
@@ -281,7 +265,7 @@ ARCH10_SLOT_MAP: Tuple[Optional[int], ...] = (
 )
 
 
-# Base slot to raw slot on arch 16 (Harmony 300 and 350), section 259. Partial by design: an entry is
+# Base slot to raw slot on arch 16 (Harmony 300 and 350). Partial by design: an entry is
 # None where the slot has not been identified rather than where the container lacks it, which is the
 # opposite of ARCH10_SLOT_MAP above. _arch_slot raises for a None, so an unread slot refuses instead of
 # answering wrongly, and that is the rail this architecture needs most: its fifteen slots are not the
@@ -289,11 +273,11 @@ ARCH10_SLOT_MAP: Tuple[Optional[int], ...] = (
 #
 # The instrument is the firmware's own section seeker at 0x10BCE in the skin 104 image, computing
 # 0x0B + 4 * slot from a slot number its callers load as a literal. Fourteen callers name raw slots 3
-# to 12, which is the shape section 35 used on arch 14.
+# to 12, which is the shape the section table was confirmed by on arch 14.
 ARCH16_SLOT_MAP: Tuple[Optional[int], ...] = (
     0,     # 0, the 0xFEED name tree, 131 bytes under Root, State and Radio
     1,     # 1, seven bytes: architecture 16 twice, the skin (104 on a 350, 79 on a European 300), then 0x0d
-    # 2, the log area, section 260. Eight bytes, byte for byte what the Harmony 525's base slot 2
+    # 2, the log area. Eight bytes, byte for byte what the Harmony 525's base slot 2
     # holds on a different architecture, and the archive in raw slot 13 of the same container states
     # the log's own record layout, which is a second source with nothing in common with the match.
     2,
@@ -308,7 +292,7 @@ ARCH16_SLOT_MAP: Tuple[Optional[int], ...] = (
     None,  # 8, unread
     None,  # 9, unread
     # 10, the action list table. 171 lists, each u8 length then three byte instructions, and the idiom
-    # xx 00 7f is section 26's call to another list, which is what the key table holds too.
+    # xx 00 7f is a call to another list, which is what the key table holds too.
     7,
     None,  # 11, unread
     None,  # 12, unread
@@ -319,7 +303,7 @@ ARCH16_SLOT_MAP: Tuple[Optional[int], ...] = (
     9,
     None,  # 14, unread
     10,    # 15, the parameter block: five groups, each u8 length then that many bytes
-    # 16, the number sender, section 262. Named by a differential rather than by a shape: raw slot 11
+    # 16, the number sender. Named by a differential rather than by a shape: raw slot 11
     # holds a count of zero in the factory configuration and a count of one in the programmed one,
     # whose owner put five favourite channels on exactly one device, and its record is base slot 16's
     # layout byte for byte.
@@ -378,10 +362,8 @@ def arch_slot(architecture: int, base: int) -> int:
 
 
 # An event code is an event type in the top two bits plus a scan code in the rest. NOT a
-# matrix address with 0x80 as an "is a key" flag, which is what this file said until the
-# reading below was checked; see `docs/findings.md` section 17 for the correction and its
-# evidence. The old reading split the arch 14 table into 108 "matrix" and 54 "non matrix"
-# codes, which is really 54 press plus 54 repeat against 54 release.
+# matrix address with 0x80 as an "is a key" flag: that reading splits the arch 14 table into 108
+# "matrix" and 54 "non matrix" codes, which is really 54 press plus 54 repeat against 54 release.
 EVENT_MASK = 0xC0
 SCAN_MASK = 0x3F
 EVENT_NONE, EVENT_RELEASE, EVENT_PRESS, EVENT_REPEAT = 0x00, 0x40, 0x80, 0xC0
@@ -422,19 +404,19 @@ class KeyRecord:
 
 
 # Base slot 10 is a table of addresses of action lists, and a list is a count followed by
-# that many three byte instructions. Established in `docs/findings.md` section 17.
+# that many three byte instructions.
 ACTION_LIST_TABLE_SLOT = 10
 INSTRUCTION_LENGTH = 3
 
 # Base slot 8 holds bindings: one plain action list, then records of instructions that each
-# carry an extra leading byte. `docs/findings.md` section 27.
+# carry an extra leading byte.
 BINDING_TABLE_SLOT = 8
 BINDING_LENGTH = 4
 
 # Four opcodes carry the rest of the opcode in the operand, and its high byte is always at or above
-# `OPERAND_HIGH_BAND`, with no other opcode's operand set overlapping theirs. `docs/findings.md`
-# section 31 read it as "a second operand space"; section 72 read the dispatcher and found it is the
-# opcode continuing into the operand, with `0xC000` the lowest band tested. The practical consequence
+# `OPERAND_HIGH_BAND`, with no other opcode's operand set overlapping theirs. It is not a second
+# operand space: the dispatcher shows the opcode continuing into the operand, with `0xC000` the
+# lowest band tested. The practical consequence
 # is the reason this is in the library rather than only in a test: a value up here survives byte
 # identical between two remotes that share no equipment, so it names something the firmware supplies
 # and a codec must carry it through unrenumbered.
@@ -442,12 +424,12 @@ OPERAND_HIGH_BAND = 0xC000
 HIGH_BAND_OPCODES = frozenset({0x07, 0x0F, 0x1F, 0x3F})
 
 # Base slot 5 is the infrared database, two levels of pointer array over records of mark and
-# space durations. `docs/findings.md` section 32.
+# space durations.
 IR_TABLE_SLOT = 5
 IR_POINTER_LENGTH = 3
 # The pointer array does not point at a record's first byte. It points seven bytes in, at the
 # record's **encoding class**, and the three bytes after that point back to the start. Every
-# record in the corpus has that same distance of seven. `docs/findings.md` section 42.
+# record in the corpus has that same distance of seven.
 IR_RECORD_POINTER_BIAS = 7
 # The firmware dispatches the class over exactly these four values, at three sites on each of the
 # three images: two in the send dispatcher and one in the record loader. Arch 8, 12 and 14 configs
@@ -457,24 +439,23 @@ IR_CLASSES = (1, 2, 3, 4)
 IR_CLASS_STREAM = 1
 # The class the arch 9 sample reads in all 200 of its records, and the only class in the corpus
 # that is not 1. What it means is **not** established and needs a firmware nobody here has. What is
-# established, section 65, is that its records carry the same 21 byte header: the class byte at +7,
+# established is that its records carry the same 21 byte header: the class byte at +7,
 # the record's own start at +8, two backward pointers at +12 and +15 and a NULL at +18, all 200 of
 # 200. So the header is claimable and the blocks are not.
 IR_CLASS_ARCH9 = 5
 IR_HEADER_CLASSES = frozenset({IR_CLASS_STREAM, IR_CLASS_ARCH9})
 # **The header states its own length**: byte `+0x0B` counts nine byte pointer groups and the header
-# is `12 + 9 * count`, section 75. Each group is three `u24` pointers naming **data blocks that sit
-# below the header**, section 61, and section 127 names them: once, held and tail. Any of the three
+# is `12 + 9 * count`. Each group is three `u24` pointers naming **data blocks that sit below the
+# header**: once, held and tail. Any of the three
 # may be NULL, and two records can name the same block, which is how a config stores one duration
 # stream for several codes.
 #
-# **This file read a flat 21 bytes with two pointers until 13 August 2026**, which is the `count == 1`
-# case with its third pointer dropped, so it missed 328 of the 3390 distinct block pointers in eight
-# configs: every second group on arch 8 (Harmony 880 and 885), all 61 two group records of the arch 9
-# (Harmony 525) config, and the tail pointer of every record everywhere. `packages/config` had been
-# corrected in section 75 and this side had not, which is the two-copies rule this repository is named
-# after failing across a language boundary. `summary` carries the pointers now, so `make golden`
-# compares the two implementations rather than two suites of tests agreeing.
+# A flat 21 bytes with two pointers is the `count == 1` case with its third pointer dropped, and
+# reading every record that way misses 328 of the 3390 distinct block pointers in eight configs:
+# every second group on arch 8 (Harmony 880 and 885), all 61 two group records of the arch 9
+# (Harmony 525) config, and the tail pointer of every record everywhere. `summary` carries the
+# pointers, so `make golden` compares this reader with `packages/config` rather than two suites of
+# tests agreeing.
 IR_HEADER_BASE = 12
 IR_HEADER_GROUP = 9
 IR_POINTERS_PER_GROUP = 3
@@ -490,37 +471,34 @@ IR_BLOCK_LIMIT = 8192
 # Below this a record is not carrying a duration stream. The shortest real code in the corpus is
 # a 15 bit one, which frames to 34 pulses.
 IR_MIN_PULSES = 8
-# **There is no frame decoder here, deliberately, since section 139.** Turning a duration stream into
-# a bit frame is `packages/config/src/infrared/irframe.ts`, and it is one derivation rather than two on the
-# rule this repository is named after. There were two for a day, and the golden vector caught them
-# disagreeing about 37 records of one arch 8 (Harmony 880) config: this side assumed pulse distance
-# and counted pairs, where `irframe.ts` tries both conventions and refuses a record that reads as
-# neither, which is the decoder section 133 matched against a catalogue of named commands. Two
-# plausible answers, and only one of them had ever been checked against anything outside the code.
+# **There is no frame decoder here, deliberately.** Turning a duration stream into a bit frame is
+# `packages/config/src/infrared/irframe.ts`, and it is one derivation rather than two. A second one
+# here disagreed with it about 37 records of one arch 8 (Harmony 880) config: it assumed pulse
+# distance and counted pairs, where `irframe.ts` tries both conventions and refuses a record that
+# reads as neither, and `irframe.ts` is the decoder that has been matched against a catalogue of
+# named commands.
 # `ir_pulses` stays because it is a read rather than a decode: the once block's words, bit 15 split
 # out.
 # Opcode 0x7D references an infrared record: high byte the group, low byte the index within it.
 # The reference is onto, and one to one: every record in every config is named exactly once.
-# `docs/findings.md` section 33.
 OPCODE_SEND_IR = 0x7D
 
 # Base slot 13 is the state variable table, named from the firmware routine that reads it.
-# `docs/findings.md` section 35.
 STATE_TABLE_SLOT = 13
 
 # A base slot 13 record is a seven byte header then `count` values of eight bytes. Nothing in the
-# container declares the length, so this rule is the reader: `docs/findings.md` section 60.
+# container declares the length, so this rule is the reader.
 STATE_RECORD_HEADER = 7
 STATE_VALUE_LENGTH = 8
 
 # Base slot 4 maps a firmware raised event number to an entry in the same numbering space
 # opcode 0x7E's operand indexes. Thirty events, and the table is a fixed 125 bytes in every
-# config in the corpus. `docs/findings.md` section 36.
+# config in the corpus.
 EVENT_MAP_SLOT = 4
 EVENT_MAP_BYTES = 125
 
 # Base slot 6 is the mode table: the things the remote switches between. Opcode 0x7E's operand
-# indexes it, and so do the event map's values. `docs/findings.md` section 37.
+# indexes it, and so do the event map's values.
 MODE_TABLE_SLOT = 6
 OPCODE_ENTER_MODE = 0x7E
 # The firmware runs an entry's tagged action lists by these two tags and no others, on both
@@ -530,16 +508,16 @@ MODE_TAG_LEAVE = 7
 TAGGED_ENTRY_LENGTH = 4
 # Architectures where a mode record carries a screen program immediately after its tagged list.
 # Every record does on all five: 374 of 374 on the Harmony 700, 237 of 237 on the 600, 103 of 103
-# on arch 8, 268 of 268 on the Harmony One and 114 of 114 on the 525. Twice this set looked short
-# and twice the cause was one missing operand count rather than a real difference: arch 12 in
-# section 54 and arch 9 in section 64. Arch 10 (Harmony 890 and 895) joined on the same measurement
-# and not by analogy, section 184: 137 of 137 records and 169 of 169 carry a program that decodes.
+# on arch 8, 268 of 268 on the Harmony One and 114 of 114 on the 525. Where this set looks short,
+# look for one missing operand count before a real difference: that was the cause for arch 12 and
+# for arch 9. Arch 10 (Harmony 890 and 895) is in on the same measurement and not by analogy: 137
+# of 137 records and 169 of 169 carry a program that decodes.
 MODE_PROGRAM_ARCHITECTURES = frozenset({8, 9, 10, 12, 14})
 MODE_TAG_ENTER = 6
 # A page record is `{ u24 list; u24 program }` everywhere except arch 12, which puts one byte in
 # front of it. Read from the consumer, because the layout cannot tell the two apart: the arch 14
 # reader at `0x16918` follows the `u24` at page offset 0 and the arch 12 one at `0x28422` follows
-# the one at offset 1, having read a single byte at offset 0 first. `docs/findings.md` section 66.
+# the one at offset 1, having read a single byte at offset 0 first.
 MODE_PAGE_LEAD_ARCHITECTURES = frozenset({12})
 # The two `u24`s a page always carries; the arch 12 lead byte is on top of this.
 MODE_PAGE_POINTERS = 6
@@ -551,7 +529,7 @@ STATE_INDEX_OPCODES = frozenset({0x70, 0x71, 0x72})
 
 # Base slot 14 is the state value map. Opcode 0x72 names both of its operand bytes at once: the
 # low byte is a state variable index and the high byte selects the record to look its value up
-# in. `docs/findings.md` section 39.
+# in.
 VALUE_MAP_SLOT = 14
 OPCODE_MAP_STATE_VALUE = 0x72
 # A record's entry count is a u16 on arch 14 and a u8 on the older architectures; the key is two
@@ -564,7 +542,7 @@ VALUE_MAP_KEY_WIDTH = 2
 VALUE_MAP_RANGE_BYTES = 7
 
 # Base slot 16 is the number sender: it converts a value to decimal digits and enqueues one
-# instruction per digit. `docs/findings.md` section 39.
+# instruction per digit.
 NUMBER_SENDER_SLOT = 16
 # The consumer reads a flag byte, a u24 base value, a digit count and three u24 instructions
 # before it indexes anything, which is fourteen bytes, and then it takes three pointers at fixed
@@ -575,14 +553,14 @@ NUMBER_SENDER_DIGIT_TABLES = (14, 17, 20)     # first digit, middle digits, last
 NUMBER_SENDER_DIGITS = 10
 
 # The screen language, a second interpreter with its own one byte opcodes, reached from base slot
-# 11, from a base slot 14 lookup and from a mode entry. `docs/findings.md` section 40.
+# 11, from a base slot 14 lookup and from a mode entry.
 SCREEN_TABLE_SLOT = 11
 # Operand bytes per opcode, for the fixed length ones. 21 is arch 8 only: it inverts a rectangle,
 # `x`, `y`, width and height, read in the Harmony 885's firmware, `tests/harmony_880_885/test_harmony_885_screens.py`,
 # after its length had been inferred from the corpus.
 # 23 is arch 12 only and takes **no** operand: its handler at `0x29640` on the Harmony One 3.4
 # image makes no read call at all, where every other handler calls its own reader. That one entry
-# is what unblocked arch 12's mode programs. `docs/findings.md` section 54.
+# is what lets arch 12's mode programs decode.
 SCREEN_FIXED_OPERANDS = {1: 6, 2: 5, 3: 9, 4: 5, 16: 1, 17: 3, 20: 3, 21: 4, 23: 0}
 SCREEN_END = 0
 SCREEN_TEXT_INLINE = 5          # two position bytes then a NUL terminated string
@@ -592,25 +570,25 @@ SCREEN_SWITCH_NARROW = 18
 SCREEN_SWITCH_WIDE = 19
 SCREEN_JUMP = 20
 # Opcode 22 is the one opcode whose width is **not** the same on every architecture, so it cannot
-# live in `SCREEN_FIXED_OPERANDS`. `docs/findings.md` section 64.
+# live in `SCREEN_FIXED_OPERANDS`.
 #
 # On arch 12 it is a call, from its handler at `0x2966E` on the Harmony One 3.4 image: it saves the
 # stream position plus three and then reads a `u24` and seeks there, which is three operand bytes
 # and a return address. Opcode 23 is its return, and reading the pair together is what named both.
 # No config in the corpus uses it, so the width is firmware and the semantics are untested.
 #
-# On arch 9 it takes **one**, and that operand is a row index. This document said eleven until
-# section 85, on the strength of the trailing `u24` naming a picture; it does, but the picture
-# belongs to the opcode 3 that follows, which is nine operands ending in a flash address. Both
-# readings consume the same twelve bytes and agree on the address whenever opcode 22 is followed by
-# opcode 3, which is 1856 times out of 1856 in the two arch 9 user configs. The safe mode container
-# has four where it is not, and there the eleven byte reading walks off the end of a program.
+# On arch 9 it takes **one**, and that operand is a row index. Eleven looks right, on the strength of
+# the trailing `u24` naming a picture; it does, but the picture belongs to the opcode 3 that follows,
+# which is nine operands ending in a flash address. Both readings consume the same twelve bytes and
+# agree on the address whenever opcode 22 is followed by opcode 3, which is 1856 times out of 1856 in
+# the two arch 9 user configs. The safe mode container has four where it is not, and there the eleven
+# byte reading walks off the end of a program.
 #
 # The closure is that the operand is 0 to 7 uniformly, eight per mode page and 8 * pages per
 # config, and that the opcode 3 after it draws at `y = 8 * operand` with a width of 96 and a height
-# of 8. That is the 525's screen, eight rows of eight pixels. `docs/findings.md` section 85.
+# of 8. That is the 525's screen, eight rows of eight pixels.
 SCREEN_CALL = 22
-# Arch 10 (Harmony 890 and 895) takes three, like arch 12, section 185. Measured per program and not
+# Arch 10 (Harmony 890 and 895) takes three, like arch 12. Measured per program and not
 # off the coverage percentage, which prefers the wrong answer: every unclaimed run a mode page's own
 # program field points at decodes and lands exactly on the run's end under three, 49 of 49 and 34 of 34.
 SCREEN_OPERANDS_BY_ARCHITECTURE = {
@@ -620,19 +598,19 @@ SCREEN_OPERANDS_BY_ARCHITECTURE = {
 # picture, which is a different kind of thing and must not be handed to the program decoder.
 SCREEN_CALL_TARGET_ARCHITECTURES = frozenset({12})
 # Architectures whose base slot 15 group bodies are `u8 entries; u16 value[entries]`. Arch 10 is
-# deliberately absent, section 185: its fourteen bodies all read as two entries where arch 8's nine
+# deliberately absent: its fourteen bodies all read as two entries where arch 8's nine
 # vary, and two of them collide, so the shape is unmeasured there rather than shared.
 PARAMETER_BODY_ARCHITECTURES = frozenset({8, 9, 12, 14})
 
 # Opcode 2 draws a bitmap that lives at an address rather than inline, which makes it the only
-# screen instruction that names a place outside the program. `docs/findings.md` section 50.
+# screen instruction that names a place outside the program.
 SCREEN_DRAW_IMAGE = 2
 # `u8 kind` then two `u16`, so the pixels start five bytes in.
 BITMAP_HEADER = 5
 # The kinds the renderer implements. 2 is a bare RETURN in the firmware, so it draws nothing but
 # is still a valid byte; anything above it returns without reading the header at all.
 BITMAP_RAW = 0        # `rows` rows of `stride` bytes, straight through
-BITMAP_ENCODED = 1    # the skip and literal encoding a base slot 7 glyph uses, section 46
+BITMAP_ENCODED = 1    # the skip and literal encoding a base slot 7 glyph uses
 BITMAP_NOTHING = 2
 # The two control bytes of the encoded kind, both special cased in the firmware before the generic
 # bit 7 path, so neither is inferred from the data.
@@ -642,7 +620,7 @@ BITMAP_ROW_BREAK = 0x80
 PIXEL_BYTES = 2
 # `kind` selects the pixel depth, and the depths are per architecture. Arch 8, 12 and 14 all draw
 # two bytes a pixel; the arch 9 remote has a monochrome LCD and its kind 2 is one bit a pixel, where
-# the same kind on the other three is a handler that draws nothing. `docs/findings.md` section 62.
+# the same kind on the other three is a handler that draws nothing.
 BITMAP_MONOCHROME_ARCHITECTURES = frozenset({9})
 PIXEL_BITS = 8
 # The trailer: a sixteen bit checksum and the four byte end marker.
@@ -661,16 +639,14 @@ OPCODE_SELECT_HANDLER = 0x1F
 SELECT_HANDLER_OPERAND_HIGH = 0xFF
 
 # Base slot 7 is the font table: each entry is one typeface, and each of its slots one glyph,
-# run length encoded. The section was placed in section 40, as the table the screen language's
-# opcode 16 indexes; the entries are read in section 46.
+# run length encoded. It is the table the screen language's opcode 16 indexes.
 #
 #     +0x00  u8   glyph height in pixels, the same for every glyph in the set
 #     +0x01  u8   the first glyph code, or the count when +0x02 is zero
 #     +0x02  u8   the glyph count, or zero
 #     +0x03  u24  glyph[count]     NULL for a code the config never uses
 #
-# The two count bytes were read as an architecture rule and are not one, section 78: `font_set_header`
-# has the reading and this comment kept the old one until section 139.
+# The two count bytes are not an architecture rule: `font_set_header` has the reading.
 #
 # and each glyph
 #
@@ -688,17 +664,17 @@ IMAGE_SET_HEADER = 3
 IMAGE_END = 0x00
 IMAGE_SKIP = 0x80
 IMAGE_PIXEL_BYTES = 2
-# Arch 10 (Harmony 890 and 895) is here on measurement rather than by analogy, section 180: handed the
+# Arch 10 (Harmony 890 and 895) is here on measurement rather than by analogy: handed the
 # arch 9 packed form its containers yield zero font sets and handed the unpacked form all eight, and
 # the arch 8 alphabet then names 213 of a Harmony 890's 237 glyph shapes where the One's names none.
 IMAGE_ARCHITECTURES = frozenset({8, 9, 10, 12, 14})
 # The first code a set covers when its header does not state one. Zero terminates an inline string,
-# so nothing can name a glyph by the code zero. `docs/findings.md` sections 40, 46 and 78.
+# so nothing can name a glyph by the code zero.
 GLYPH_FIRST_CODE_DEFAULT = 1
 
-# Arch 9 shares the set header and the terminator and packs the glyph itself a second way, section
-# 63. The 5xx remotes have a monochrome panel, so a pixel is two bits rather than two bytes, and
-# that is the same lesson section 62 learned one slot over about the picture bank.
+# Arch 9 shares the set header and the terminator and packs the glyph itself a second way. The 5xx
+# remotes have a monochrome panel, so a pixel is two bits rather than two bytes, as the picture bank
+# one slot over is one bit a pixel there.
 #
 #     +0x00  u8   width in pixels
 #     then one row per pixel row, ending at a 0x00 in the leader position:
@@ -756,18 +732,18 @@ PARAMETER_SLOT = 15
 # 525) has no row because its guard has not been read, and arch 10 (Harmony 890) because no image exists.
 PARAMETER_GROUP_COUNTS: Dict[int, Dict[int, int]] = {
     14: {0: 1, 1: 4, 2: 1, 3: 4, 5: 14, 6: 14, 7: 1},
-    # Group 6 was missing here until section 105. The site that reads groups 5 and 6 is one routine
-    # with two arms, and the scan that built this table had taken the arm that falls through and not
-    # the one behind a `BRA`, so only group 5 was recorded. Both demand sixteen.
+    # The site that reads groups 5 and 6 is one routine with two arms, the one that falls through and
+    # the one behind a `BRA`, so a scan that takes only the first records group 5 alone. Both demand
+    # sixteen.
     12: {0: 1, 1: 6, 4: 6, 5: 16, 6: 16, 7: 1, 9: 6, 10: 8},
     # Arch 8 (Harmony 880 and 885): groups 5 and 6 are again one site with two arms, and group 3 has no
     # call site, though every configuration carries it.
     8: {0: 1, 1: 6, 2: 1, 4: 6, 5: 14, 6: 14, 7: 1, 8: 2},
 }
 
-# Base slot 15's group indices, as `docs/findings.md` sections 103 and 105 name them. The firmware's
-# own argument is a byte offset into the group pointer array, so the index is that offset divided by
-# three; reading it as an index directly is what made group 9 look like group 27 for a while.
+# Base slot 15's group indices. The firmware's own argument is a byte offset into the group pointer
+# array, so the index is that offset divided by three; reading it as an index directly makes group 9
+# look like group 27.
 PARAMETER_GROUP_STRIDE = 3
 PARAMETER_FADE_DELAY_GROUP = 0      # one value: the display light fade's per step delay
 PARAMETER_LIGHT_LEVEL_GROUP = 1     # entries 2 to 5 are the four light levels, 0 to 27
@@ -775,15 +751,14 @@ PARAMETER_BAND_GROUP = 4            # three threshold pairs on analogue channel 
 PARAMETER_BATTERY_GROUPS = (5, 6)   # the two millivolt curves, chosen by the charger input
 # Four pairs at 4 * band, the fourth past the six entries the group's own header declares, which
 # `lightBandExtras` in packages/config reads. Both halves of a pair are sent to the I2C device at
-# address 0x60, as its registers 2/3 and 4/5. Section 103 read them as timeouts, which they are not:
-# nothing counts them down, section 106.
+# address 0x60, as its registers 2/3 and 4/5. They are not timeouts: nothing counts them down.
 PARAMETER_DEVICE_LEVEL_GROUP = 9
 
 # The ceiling the display light setter enforces, and therefore the highest value a level may carry.
 # It is also the number of distinct `CVREF` voltages the part can produce, which is the closure.
 LIGHT_LEVEL_CEILING = 27
 # The twelve bytes above group 9 on arch 12, which no group's header declares and two sites read:
-# four as band 3's device level pair, then eight as a table of two bit fields. Sections 103 and 106.
+# four as band 3's device level pair, then eight as a table of two bit fields.
 PARAMETER_SPARE_BYTES = {12: 12}
 PARAMETER_SPARE_LEVEL_BYTES = 4
 PARAMETER_SPARE_PROPERTY_BYTES = 8
@@ -795,7 +770,7 @@ TIMER_SLOT = 12
 TIMER_RECORD_LENGTH = 7
 TIMER_START_OPERAND_HIGH = 0xEB
 TIMER_CANCEL_OPERAND_HIGH = 0xEA
-# The firmware has room for exactly this many timers running at once, on the four images section 43 read,
+# The firmware has room for exactly this many timers running at once, on the four images read for it,
 # the Harmony 700, 600, 650 and One. The Harmony 880 and 885 have room for two,
 # `tests/harmony_880_885/test_harmony_885_timers.py`, and nothing here holds that per architecture yet.
 TIMER_SLOTS_IN_RAM = 4
@@ -806,7 +781,7 @@ TIMER_KIND_SCHEDULED = 0x01
 
 # Base slot 2 is the log area: three fields declaring a region of flash above the config that the
 # firmware appends to and never erases. Nine bytes on arch 12, where the first field is a u24, and
-# eight everywhere else, where it is a u16. `docs/findings.md` section 47.
+# eight everywhere else, where it is a u16.
 LOG_SLOT = 2
 # An erased flash byte. The boot scan walks the whole region and remembers the last byte that is
 # not this, which is how the append position survives a power cycle without being stored anywhere.
@@ -907,9 +882,9 @@ class StateRecord:
     ```
 
     The record is `7 + 8 * count` bytes, and that length is what makes it readable at all, since
-    nothing declares it: `docs/findings.md` section 60.
+    nothing declares it.
 
-    **Section 86 read the rest.** Base slot 0 names each variable and the name ends in the number
+    Base slot 0 names each variable and the name ends in the number
     of values it takes, which is `second + 1` in all 250 named variables of the corpus, and every
     non negative `from` and `to` is inside `0` to `second`. A record either carries no transitions
     or covers every value the same number of times, so `count` is a multiple of `second + 1`.
@@ -922,8 +897,8 @@ class StateRecord:
     address: int
     count: int
     length: int
-    second: int          # the variable's highest value, which its name states plus one, section 86
-    values: List[bytes]  # the eight byte transitions; `state_transitions` decodes them, section 86
+    second: int          # the variable's highest value, which its name states plus one
+    values: List[bytes]  # the eight byte transitions; `state_transitions` decodes them
 
 
 @dataclass
@@ -1021,7 +996,7 @@ class FontSet:
     `height` is the set's, not each glyph's, and every glyph in it decodes to exactly that many
     rows. A None in `glyphs` is a code this config never draws, which is most of them.
 
-    `first` is the code `glyphs[0]` belongs to, so a code's index is `code - first`. Section 78.
+    `first` is the code `glyphs[0]` belongs to, so a code's index is `code - first`.
     """
     address: int
     height: int
@@ -1040,7 +1015,7 @@ class Image:
     a sixteen bit value where it supplied one. None is kept distinct from a black pixel because
     the format distinguishes them and a renderer will need to.
 
-    Arch 9 is the exception on both counts, section 63: it never skips, so no entry is None, and a
+    Arch 9 is the exception on both counts: it never skips, so no entry is None, and a
     value is a two bit grey level rather than a sixteen bit one. `IMAGE_PACKED_PAPER` and
     `IMAGE_PACKED_INK` name the two that occur.
     """
@@ -1063,7 +1038,6 @@ class ModePage:
 
     `lead` is the byte arch 12 puts in front of the two pointers and no other architecture has.
     Nothing in either image reads it back, so what it selects is not established.
-    `docs/findings.md` section 66.
     """
     address: int
     lead: Optional[int]
@@ -1081,7 +1055,7 @@ class ModeRecord:
     second decodes the tail as if it were the head.
 
     `length` is the tagged list at `start`. `entry_length` is the entry at `address`, which is
-    `6 + 3 * page_count` and not the four bytes this used to read.
+    `6 + 3 * page_count` and not four bytes.
     """
     address: int
     start: int
@@ -1098,9 +1072,9 @@ class Bitmap:
     """What a screen opcode 2 addresses: a picture stored away from the program that draws it.
 
     `stride` is in **pixels**, and a pixel is two bytes as it is in a glyph, so a raw row occupies
-    `2 * stride` bytes. Section 50 first read it as a byte count, which halved every raw extent;
-    the corpus settles it, because consecutive pictures then sit exactly `5 + 2 * stride * rows`
-    apart and under the old reading they appeared not to tile at all.
+    `2 * stride` bytes. Read as a byte count it halves every raw extent; the corpus settles it,
+    because consecutive pictures then sit exactly `5 + 2 * stride * rows` apart, and read as a
+    byte count they appear not to tile at all.
 
     `length` is the whole object including its header. `BITMAP_RAW` states it, and `BITMAP_ENCODED`
     is walked to its terminator; None means the walk ran off the end of the container, which is a
@@ -1186,7 +1160,7 @@ class Binding:
     The tag is a key event code by the same split as the key table, `EVENT_MASK` and
     `SCAN_MASK`: every tag observed on every architecture is a press with a scan code, and the
     scan codes differ per model, which is what physical buttons would do. What the buttons are
-    is not established. `docs/findings.md` section 27.
+    is not established.
     """
     tag: int
     operand: int
@@ -1245,7 +1219,7 @@ class Container:
     def stated_pointer_count(self) -> int:
         """The pointer count the header states, which is what this word actually is.
 
-        Section 194. The high byte's value is the number of pointer slots, exact on all 25
+        The high byte's value is the number of pointer slots, exact on all 25
         containers here across six architectures: 0x14 is 20, 0x15 is 21, 0x16 is 22, 0x17 is 23
         and 0x0F is 15. Independent of `pointer_count`, which comes from where the marker sits.
         """
@@ -1257,19 +1231,18 @@ class Container:
 
         It splits one byte into nibbles and prints them as major.minor, which reads as a plausible
         version for 0x14 to 0x17 and as nonsense for anything else: an arch 16 (Harmony 350)
-        container comes out "0.15", a lower version than a remote five years older. Section 194
-        read the byte instead and it is the pointer count. Prefer `stated_pointer_count`.
+        container comes out "0.15", a lower version than a remote five years older. The byte is
+        the pointer count. Prefer `stated_pointer_count`.
         """
         return '%d.%d' % (self.format_raw >> 12, (self.format_raw >> 8) & 0xF)
 
     def blob_offset_of(self, address: int) -> Optional[int]:
         """Convert an absolute flash address to an offset within the container blob.
 
-        None for a NULL pointer and for an address outside the blob. It used to test only
-        `address == 0`, so it was a NULL test wearing a range test's signature, and a negative
-        result is worse in Python than in TypeScript: a negative index does not fail, it reads
-        from the end. Nothing in the corpus carries such a pointer; a container whose base came
-        from the marker fallback can.
+        None for a NULL pointer and for an address outside the blob. A NULL test alone is not enough,
+        and a negative result is worse in Python than in TypeScript: a negative index does not fail,
+        it reads from the end. Nothing in the corpus carries such a pointer; a container whose base
+        came from the marker fallback can.
         """
         if address == 0:
             return None
@@ -1302,11 +1275,10 @@ class Container:
         now verifies rather than this docstring asserting it. NULL slots have no length.
 
         The **last** section's end is the end marker's own position and not the header's
-        `end_addr`, which is the same correction the base got in section 117 and for the same
-        reason: `end_addr` is a declared field and where a container actually ends is data. They
-        agree on 31 of the 33 parseable containers; on the two that disagree, both damaged reads
-        of one Harmony 890, this used to report the last section 864 and 324 bytes short with
-        nothing saying so.
+        `end_addr`, as for the base and for the same reason: `end_addr` is a declared field and
+        where a container actually ends is data. They agree on 31 of the 33 parseable containers;
+        on the two that disagree, both damaged reads of one Harmony 890, `end_addr` puts the last
+        section's end 864 and 324 bytes short with nothing saying so.
         """
         if slot >= len(self.sections) or self.sections[slot].is_null:
             return None
@@ -1385,7 +1357,7 @@ class Container:
         exactly on the first record in every sample. Returns None when the walk cannot consume
         the section, which is the only validation available and is also the point: a wrong
         reading of the header desynchronises immediately rather than producing plausible
-        records. `docs/findings.md` section 27.
+        records.
         """
         if self.architecture is None:
             return None
@@ -1447,7 +1419,7 @@ class Container:
         The number of groups equals the number of distinct high bytes a `0x7C` operand takes, in
         every config in the corpus, and the group indices are contiguous from zero. What a group
         is remains unnamed; the count runs from 1 to 7 across the corpus, which is the right size
-        for the equipment somebody owns. `docs/findings.md` section 32.
+        for the equipment somebody owns.
         """
         try:
             slot = arch_slot(self.architecture, IR_TABLE_SLOT)
@@ -1474,23 +1446,19 @@ class Container:
     def ir_pulses(self, address: int) -> List[Tuple[bool, int]]:
         """The mark and space run of one infrared record, as `(is_mark, microseconds)`.
 
-        The record's own first block, which is the one the firmware sends once, section 127. A block
-        is `u16` durations in microseconds with **bit 15 set on a mark**, closed by a zero word.
+        The record's own first block, which is the one the firmware sends once. A block is `u16`
+        durations in microseconds with **bit 15 set on a mark**, closed by a zero word.
 
-        **This used to search for the run rather than read it, and it was wrong on every record.**
-        It took the longest strictly alternating run from `pointer + 14`, on the reasoning that a
-        record's extent was not established. It was established twice over, by section 75 for the
-        header and section 127 for the three pointers, and blocks sit **below** the header, so the
-        located run was the *next* record's durations. Measured on 13 August 2026 across arch 8
-        (Harmony 880), arch 12 (Harmony One) and arch 14 (Harmony 600): not one of 748 records found
-        its run inside a block it names, and 713 landed inside a neighbour's. It stayed invisible
-        because records in one device group usually share a protocol, so a bit count taken from the
-        neighbour is usually the right bit count. The same defect was in `packages/config` and both
-        are corrected in section 139.
+        **The run is read from the block the header names, never searched for.** Blocks sit
+        **below** the header, so a search from `pointer + 14` for the longest alternating run finds
+        the *next* record's durations: across arch 8 (Harmony 880), arch 12 (Harmony One) and
+        arch 14 (Harmony 600) not one of 748 records finds its run inside a block it names that
+        way, and 713 land inside a neighbour's. That goes unseen because records in one device
+        group usually share a protocol, so a bit count taken from the neighbour is usually the
+        right bit count.
 
         Empty for a record whose class is not 1, since the other classes do not store durations
-        directly: on arch 9 (Harmony 525) class 5's pointers name a body of dictionary indices,
-        section 82.
+        directly: on arch 9 (Harmony 525) class 5's pointers name a body of dictionary indices.
         """
         if self.ir_class(address) != IR_CLASS_STREAM:
             return []
@@ -1523,7 +1491,7 @@ class Container:
 
         The byte the pointer array actually lands on. The firmware reads exactly this one byte and
         branches on it before reading anything else, so it is the first thing a decoder has to
-        look at and the last thing section 32 did. `docs/findings.md` section 42.
+        look at.
         """
         offset = self.blob_offset_of(address)
         if offset is None or offset >= len(self.blob):
@@ -1536,7 +1504,7 @@ class Container:
         1 in every record of arch 12 (Harmony One) and arch 14 (Harmony 600 and 700), 2 in 37
         records of four arch 8 (Harmony 880) configs and none of two others, and 2 in 61 of the 200
         records of the arch 9 (Harmony 525) config. The count follows the **equipment** rather than
-        the architecture, section 134.
+        the architecture.
 
         Clamped rather than trusted, so that a record of a shape nobody has read falls back to one
         group instead of walking a nonsense count through the container.
@@ -1549,17 +1517,16 @@ class Container:
         return stated if 1 <= stated <= IR_MAX_GROUPS else 1
 
     def ir_header_length(self, address: int) -> int:
-        """The header's own length, `12 + 9 * count`. Section 75."""
+        """The header's own length, `12 + 9 * count`."""
         return IR_HEADER_BASE + IR_HEADER_GROUP * self.ir_group_count(address)
 
     def ir_record_blocks(self, address: int) -> List[int]:
         """The data blocks one infrared record names, as addresses, NULLs dropped.
 
         Three `u24` pointers per declared group, and they point **backwards**: a record's durations
-        sit below its header rather than after it. Section 127 names the three, once, held and tail.
-        Two records naming the same block is normal and is how one duration stream serves several
-        codes, so a caller accumulating bytes must deduplicate. `docs/findings.md` sections 61, 75
-        and 127.
+        sit below its header rather than after it. The three are once, held and tail. Two records
+        naming the same block is normal and is how one duration stream serves several codes, so a
+        caller accumulating bytes must deduplicate.
         """
         start = self.ir_record_start(address)
         off = None if start is None else self.blob_offset_of(start)
@@ -1584,7 +1551,7 @@ class Container:
         **This is not a validity check**, and the arch 9 sample is why that has to be said: all 277
         of its blocks find a zero word and not one of them lands where the block actually ends. A
         zero word turns up in arbitrary data. So callers gate on the class byte, which is 1 for
-        every record this reading covers and 5 on arch 9. `docs/findings.md` section 61.
+        every record this reading covers and 5 on arch 9.
         """
         off = self.blob_offset_of(address)
         if off is None:
@@ -1617,7 +1584,7 @@ class Container:
 
         On the arch 9 sample the two ends land exactly on the boundaries of the one big region the
         byte accounting could not attribute, which is what says the area is this and not something
-        overlapping it. `docs/findings.md` section 65.
+        overlapping it.
         """
         groups = self.ir_groups()
         if not groups:
@@ -1647,7 +1614,6 @@ class Container:
         immediately after the table, so its size is `3 + 3 * count` and not the gap to slot 7.
 
         Opcode `OPCODE_ENTER_MODE` indexes this, and so do the event map's values.
-        `docs/findings.md` section 37.
         """
         try:
             slot = arch_slot(self.architecture, MODE_TABLE_SLOT)
@@ -1670,22 +1636,21 @@ class Container:
 
         **The pointer does not land on the entry.** It lands inside the record, on a discriminator
         byte with a `u24` back pointer to the record's start immediately after, which is exactly
-        the shape base slot 5's infrared records have (`docs/findings.md` section 42). The tagged
-        list section 37 describes is at the **start**, not at the pointer.
+        the shape base slot 5's infrared records have. The tagged list is at the **start**, not at
+        the pointer.
 
         ```
         at the record start   u8 count; { u8 tag; u16 operand; u8 opcode }[count]
         at the table pointer  u8 kind; u24 the record's own start
         ```
 
-        Reading the list at the pointer instead is what made every mode look like the wide form
-        with counts running to 255: the byte there is usually zero, which the wide form's marker
-        also is. `docs/findings.md` section 52.
+        Reading the list at the pointer instead makes every mode look like the wide form with
+        counts running to 255: the byte there is usually zero, which the wide form's marker also
+        is.
 
         The entry does not stop at that back pointer. Four bytes further sit a `u16` page count
         and an array of that many page addresses, which is how the consumer at `0x16816` reads
         it: a literal 6 into the stride helper's offset register, then indexing with stride 3.
-        `docs/findings.md` section 66.
 
         ```
         at the table pointer  u8 kind; u24 start; u16 pages; u24 page[pages]
@@ -1748,8 +1713,7 @@ class Container:
         ```
 
         The firmware raises an event by loading a literal key and looking it up here, and the
-        value it gets goes to the same place opcode `0x7E`'s operand goes. `docs/findings.md`
-        section 36.
+        value it gets goes to the same place opcode `0x7E`'s operand goes.
 
         Note the size. This table is 125 bytes and the distance from slot 4's pointer to slot 5's
         is between 419 and 1532, because the infrared group arrays are laid out in between. A
@@ -1788,7 +1752,7 @@ class Container:
 
         The split is what the firmware's lookup uses: an index below `narrow` reads one byte and
         an index at or above it reads two, so the widths are a property of the index rather than
-        of the value. `docs/findings.md` section 35.
+        of the value.
         """
         try:
             slot = arch_slot(self.architecture, STATE_TABLE_SLOT)
@@ -1878,7 +1842,6 @@ class Container:
         Each address is a tagged list in the same encoding base slot 6's mode entries use, so
         `tagged_lists` reads it. The firmware keeps one entry current and runs `HANDLER_TAG_LEAVE`
         on the outgoing one and `HANDLER_TAG_ENTER` on the incoming one when that changes.
-        `docs/findings.md` section 39.
         """
         try:
             return self._counted_pointers(arch_slot(self.architecture, HANDLER_TABLE_SLOT), 1)
@@ -2038,7 +2001,6 @@ class Container:
         A switch reads a state variable index, then a table of exact values and a table of
         inclusive ranges, and jumps to the first target that matches. The counts, the values and
         the bounds are one byte in opcode 18 and two in opcode 19; the target is always three.
-        `docs/findings.md` section 40.
         """
         off = self.blob_offset_of(address)
         if off is None:
@@ -2118,7 +2080,7 @@ class Container:
 
         A mode's pages name a fourth, and outright rather than by computation: on arch 12 the
         stated address and the computed root never coincide, because the stated program begins
-        with a call to the fragment that sits after the tagged list. `docs/findings.md` section 66.
+        with a call to the fragment that sits after the tagged list.
         """
         try:
             slot = arch_slot(self.architecture, SCREEN_TABLE_SLOT)
@@ -2135,10 +2097,9 @@ class Container:
     def mode_program_roots(self) -> List[int]:
         """The screen program each base slot 6 record carries after its tagged list.
 
-        Empty off `MODE_PROGRAM_ARCHITECTURES`. This is the third source of screen programs section
-        40 suspected and could not place: the address is the record's own start plus the length of
-        its list, which needs section 52's correction to the record start before it can be
-        computed at all. `docs/findings.md` section 53.
+        Empty off `MODE_PROGRAM_ARCHITECTURES`. This is the third source of screen programs: the
+        address is the record's own start plus the length of its list, which needs the record's
+        real start, the one its back pointer names, before it can be computed at all.
         """
         if self.architecture not in MODE_PROGRAM_ARCHITECTURES:
             return []
@@ -2217,7 +2178,7 @@ class Container:
             # `stride * rows // 8`. The two agree for every picture in both arch 9 user configs,
             # because all of them are 96 pixels wide, and the arch 9 safe mode container has a 19
             # pixel one that tells them apart: at 3 bytes a row its bank walks to the trailer
-            # exactly, and at 2.375 it falls off the second picture. `docs/findings.md` section 85.
+            # exactly, and at 2.375 it falls off the second picture.
             length = BITMAP_HEADER + -(-stride // PIXEL_BITS) * rows
             if off + length > self.length:
                 return None
@@ -2250,8 +2211,6 @@ class Container:
         **Self verifying, which is the whole point.** Pictures are variable length and state their
         own size, so a walk that starts one byte out reads a header out of pixel data and either
         stops or overshoots. Landing exactly on the trailer after dozens of records is the check.
-
-        `docs/findings.md` section 55.
         """
         end = self.length - TRAILER_LENGTH
         out: List['Bitmap'] = []
@@ -2272,7 +2231,7 @@ class Container:
         The two bytes are zero everywhere and are not explained.
 
         Arch 12 uses base slot 17 for the touch screen hit map instead and names the bank nowhere,
-        which is why the search below still exists. `docs/findings.md` section 62.
+        which is why the search below still exists.
         """
         if self.architecture in PICTURE_BANK_UNADDRESSED:
             return None
@@ -2386,11 +2345,10 @@ class Container:
         +0x14  u24  last digit table
         ```
 
-        Each digit table is ten three byte instructions, indexed by the digit. `docs/findings.md`
-        section 39. Most configurations carry a count of zero; the Harmony 720's in the corpus holds
-        one record, compiled by Logitech, which this reader reads,
-        `tests/harmony_880_885/test_harmony_885_number_sender.py`, as do Logitech's compiles made to carry favourite
-        channels, sections 154 and 262.
+        Each digit table is ten three byte instructions, indexed by the digit. Most configurations
+        carry a count of zero; the Harmony 720's in the corpus holds one record, compiled by
+        Logitech, which this reader reads, `tests/harmony_880_885/test_harmony_885_number_sender.py`,
+        as do Logitech's compiles made to carry favourite channels.
         """
         try:
             addresses = self._counted_pointers(arch_slot(self.architecture, NUMBER_SENDER_SLOT), 1)
@@ -2441,11 +2399,11 @@ class Container:
         +0x04  u24  the instruction queued when it expires
         ```
 
-        The firmware runs at most `TIMER_SLOTS_IN_RAM` of these at once on the images section 43 read,
+        The firmware runs at most `TIMER_SLOTS_IN_RAM` of these at once on the images read for it,
         and two on the Harmony 880 and 885, so a config with thirty records is describing thirty possible
-        timers rather than thirty concurrent ones. `docs/findings.md` section 43 and
-        `tests/harmony_880_885/test_harmony_885_timers.py`, which also found the duration's third byte dropped rather
-        than clamped.
+        timers rather than thirty concurrent ones. `tests/harmony_880_885/test_harmony_885_timers.py`
+        holds the 880 and 885 count, and that the duration's third byte is dropped rather than
+        clamped.
         """
         try:
             addresses = self._counted_pointers(arch_slot(self.architecture, TIMER_SLOT), 1)
@@ -2475,8 +2433,7 @@ class Container:
 
         Not a pointer array and not indexed by anything: three numbers describing a region. The
         arch 12 firmware scans `[start, limit)` at boot for the last byte that is not `LOG_ERASED`
-        and appends after it, refusing once `capacity` units are used up. `docs/findings.md`
-        section 47.
+        and appends after it, refusing once `capacity` units are used up.
         """
         slot = arch_slot(self.architecture, LOG_SLOT)
         if slot >= len(self.sections) or self.sections[slot].is_null:
@@ -2522,11 +2479,11 @@ class Container:
         +0x03  u24  glyph[count]     NULL for a code this config never draws
         ```
 
-        `font_set_header` carries the argument for reading the two bytes that way, which section
-        78 corrected: it is not the architecture that decides where the count sits.
+        `font_set_header` carries the argument for reading the two bytes that way: it is not the
+        architecture that decides where the count sits.
 
         The section itself is a plain pointer array, `pointer_array`, and opcode 16 of the screen
-        language indexes it. `docs/findings.md` sections 40, 46 and 78.
+        language indexes it.
         """
         slot = arch_slot(self.architecture, IMAGE_TABLE_SLOT)
         entries = self.pointer_array(slot)
@@ -2579,8 +2536,8 @@ class Container:
                 if at + IMAGE_PIXEL_BYTES * op > end:
                     return None
                 for _ in range(op):
-                    # High byte first, as a picture's pixel and as the firmware sends both to the panel,
-                    # docs/findings.md section 367; this read 'little' until then.
+                    # High byte first, as a picture's pixel and as the firmware sends both to the
+                    # panel.
                     row.append(int.from_bytes(self.blob[at:at + IMAGE_PIXEL_BYTES], 'big'))
                     at += IMAGE_PIXEL_BYTES
             if len(row) == width:
@@ -2597,7 +2554,6 @@ class Container:
         Unlike the other three architectures this never yields None for a pixel. A background run
         states the background rather than skipping it, so every pixel has a value, and the values
         are two bit grey levels rather than the sixteen bit ones the other architectures store.
-        `docs/findings.md` section 63.
         """
         at = off + 1
         rows: List[List[Optional[int]]] = []
@@ -2665,8 +2621,8 @@ class Container:
         """The glyph an inline string's code names, or None if it names nothing.
 
         The index is `code - font.first`, which is the code minus one in every user config and
-        the code minus 32 in the arch 9 safe mode container. Section 78; the subtraction lives
-        here rather than in every caller.
+        the code minus 32 in the arch 9 safe mode container. The subtraction lives here rather than
+        in every caller.
         """
         index = code - font.first
         if index < 0 or index >= len(font.glyphs):
@@ -2705,8 +2661,8 @@ class Container:
         ```
 
         **Arch 12 only, and that is enforced here rather than described.** Elsewhere base slot 17
-        names the picture bank, and this read it anyway, answering with an empty list: "no touch
-        pages" where the truth is "not a touch map". `docs/findings.md` sections 45 and 139.
+        names the picture bank, and reading it anyway would answer with an empty list: "no touch
+        pages" where the truth is "not a touch map".
 
         The back pointer at `+0x09` is what makes the twelve byte reading self checking, and it is
         compared now rather than only read. It holds on all 977 areas in the corpus.
@@ -2780,14 +2736,13 @@ class Container:
         ```
 
         The section's own count is demanded by the firmware, 9 on arch 14 and 11 on arch 12, and so
-        is each group's length: see `PARAMETER_GROUP_COUNTS`. `docs/findings.md` section 44.
+        is each group's length: see `PARAMETER_GROUP_COUNTS`.
 
-        **The body shape is per architecture and arch 10 is off the list**, section 185. Section 44
-        says so and this reader ignored it, because the four architectures it was written against
-        share the shape. On arch 10 (Harmony 890 and 895) all fourteen bodies read as exactly two
-        entries and five bytes on both containers, where arch 8's nine vary between one and fourteen,
-        and two of the fourteen then claim the same bytes. A count identical on every group of every
-        container is a constant being read as a count, and the overlap is the proof.
+        **The body shape is per architecture and arch 10 is off the list**, though the other four
+        architectures share it. On arch 10 (Harmony 890 and 895) all fourteen bodies read as exactly
+        two entries and five bytes on both containers, where arch 8's nine vary between one and
+        fourteen, and two of the fourteen then claim the same bytes. A count identical on every group
+        of every container is a constant being read as a count, and the overlap is the proof.
         """
         if self.architecture not in PARAMETER_BODY_ARCHITECTURES:
             return None
@@ -2889,12 +2844,11 @@ def font_set_header(blob: bytes, off: int) -> Tuple[int, int, int, int, int]:
 
     **unless `+0x02` is zero**, and then the count is at `+0x01` and the first code is 1.
 
-    Section 46 read this as an architecture rule and it is not one: the One's own safe mode
-    container carries the shape section 46 assigned to arch 8, 9 and 14, which is why 47 of its
-    inline strings resolved through a set this reader had cut to one glyph. What settled the
-    meaning of `+0x01` is the arch 9 safe mode container, whose sets start at code 32: its strings
-    render as English only when the index is `code - 32`, and the glyphs it ships are exactly the
-    ASCII characters its own text uses. `docs/findings.md` section 78.
+    This is not an architecture rule: the One's own safe mode container carries the shape the
+    arch 8, 9 and 14 user configs carry, and reading it by architecture cuts a set 47 of its inline
+    strings resolve through to one glyph. What settles the meaning of `+0x01` is the arch 9 safe
+    mode container, whose sets start at code 32: its strings render as English only when the index
+    is `code - 32`, and the glyphs it ships are exactly the ASCII characters its own text uses.
 
     Returns `(height, first, count, count_at, spare)`, where `spare` is whichever byte the count
     did not come from, carried rather than assumed.
@@ -2922,10 +2876,9 @@ def find_marker(blob: bytes) -> int:
     Derived rather than looked up: it is the first run of four uppercase letters that is
     preceded by three zero bytes.
 
-    Those three bytes are not padding, which is what this docstring used to imply. They are the
-    final section's pointer, and it is NULL in every sample, so the heuristic works for a reason
-    rather than by luck. It would stop working on a container whose last section is populated,
-    and nothing in the format says one cannot be.
+    Those three bytes are not padding. They are the final section's pointer, and it is NULL in every
+    sample, so the heuristic works for a reason rather than by luck. It would stop working on a
+    container whose last section is populated, and nothing in the format says one cannot be.
     """
     for off in range(HEADER_PTR_OFFSET + 4, min(len(blob) - 4, MARKER_SEARCH_LIMIT)):
         if blob[off - 3:off] != b'\0\0\0':
@@ -2951,13 +2904,12 @@ def frame_length(blob: bytes, off: int) -> Optional[int]:
     chance roughly once per 64 KiB: the One's 1.6 MB config holds 31 of those pairs and only
     one of them is a frame.
 
-    **The length is 24 bits and not 16.** This read a `u16` with the byte at +0x04 described
-    as "zero in every sample", which it is, because no name tree in the corpus reaches 64 KiB.
-    Logitech's own client reads three bytes here, `reference/config-format/header-records.md`, and that is client
-    sourced and unconfirmed. Adopted anyway because the two readings cannot disagree on any
-    sample this project has and the wider one survives a config the corpus does not contain.
-    Same family as the font header's spare byte<!--superseded-->, which was the first glyph code,
-    section 78.
+    **The length is 24 bits and not 16.** The byte at +0x04 is zero in every sample, because no
+    name tree in the corpus reaches 64 KiB. Logitech's own client reads three bytes here,
+    `reference/config-format/header-records.md`, and that is client sourced and unconfirmed.
+    Adopted anyway because the two readings cannot disagree on any sample this project has and the
+    wider one survives a config the corpus does not contain. Same family as the font header's
+    spare byte, which is the first glyph code.
     """
     if blob[off:off + 2] != FRAME_COOKIE:
         return None
@@ -3002,19 +2954,19 @@ def _sections_ascend(sections: List['Section']) -> bool:
 def recover_flash_base(blob: bytes, addresses: List[int]) -> Optional[int]:
     """The flash address the container was linked for, anchored on the clock record.
 
-    **This used to be `end_addr - (offset_of_end_marker - offset_of_magic)`, and that reading is
-    circular.** The base came out of the marker's position, and the check that was supposed to
-    validate it asked whether `end_addr` lands on the marker, which it then always did. A check
-    that cannot fail is not a check, and this one hid a real error for as long as it existed.
+    **Not `end_addr - (offset_of_end_marker - offset_of_magic)`, because that reading is
+    circular.** The base would come out of the marker's position, and the check that validates it
+    asks whether `end_addr` lands on the marker, which it then always does. A check that cannot
+    fail is not a check.
 
-    The error it hid: `H890-Bedroom-2` carries 864 bytes between the end its header declares and
-    its end marker, so the subtraction returned a base 864 too low. Nothing said so. Every
-    pointer in the container then resolved 864 bytes late, which is the quiet kind of wrong,
+    The error that reading hides: `H890-Bedroom-2` carries 864 bytes between the end its header
+    declares and its end marker, so the subtraction gives a base 864 too low. Nothing says so.
+    Every pointer in the container then resolves 864 bytes late, which is the quiet kind of wrong,
     because a wrong base does not fail, it just reads the neighbouring bytes.
 
-    Why that file carries those bytes is section 122 and it is not a generator error: the read
-    duplicated 16 whole 54 byte chunks. So the anchor's answer for it, `0x030000`, is the base the
-    repaired container verifies under, which is a stronger calibration than the one below.
+    Those bytes are not a generator error: the read duplicated 16 whole 54 byte chunks. So the
+    anchor's answer for it, `0x030000`, is the base the repaired container verifies under, which
+    is a stronger calibration than the one below.
 
     So the base comes from the data instead. Each non-NULL pointer is an absolute address, and
     exactly one of them targets the clock record, so `address - offset_of_clock_record` is a
@@ -3025,27 +2977,23 @@ def recover_flash_base(blob: bytes, addresses: List[int]) -> Optional[int]:
       * every non-NULL pointer resolves inside the blob under it.
 
     One candidate survives in 24 of the 27 containers it was measured over, the three misses
-    being the damaged Harmony 890 reads named below. Calibration, which is the point: 23 of them had
-    a base already established by the old reading and the anchor recovers every one, spanning
+    being the damaged Harmony 890 reads named below. Calibration, which is the point: 23 of them
+    have a base the subtraction above also gives and the anchor recovers every one, spanning
     five architectures and six distinct bases from `0x002000` to `0x040000`. The 24th is
     `H890-Bedroom-2`, where the two disagree, and the anchor is the one that agrees with an
-    independent fact: its trailer checksum fails, which is how the file was known to be
-    inconsistent before this function existed. `docs/findings.md` section 117.
+    independent fact: its trailer checksum fails, which says the file is inconsistent without
+    this function.
 
-    Returns None when the anchor is unavailable or ambiguous, which leaves the caller to fall
-    back rather than having this guess. **One container reaches that path**, and this used to say
-    nothing did: `H890-Bedroom-2-New`, a second read of the remote behind `h890_config_2`, has its
-    clock record 54 bytes further into the blob than the pointer that names it, so every candidate
-    fails the alignment filter and there is nothing to choose. Refusing is right there, and the
-    fallback's answer shows why: it returns an unaligned `0x02FF94` and the circular check then
-    reports that the declared end lands on the end marker, for a file whose checksum does not
-    recompute under any extent. Section 122.
+    Returns None when the anchor is unavailable or ambiguous, which leaves the caller to fall back
+    rather than having this guess. **One container reaches that path**: `H890-Bedroom-2-New`, a second
+    read of the remote behind `h890_config_2`, has its clock record 54 bytes further into the blob
+    than the pointer that names it, so every candidate fails the alignment filter and there is nothing
+    to choose. Refusing is right there, and the fallback's answer shows why: it returns an unaligned
+    `0x02FF94` and the circular check then reports that the declared end lands on the end marker, for
+    a file whose checksum does not recompute under any extent.
 
-    **It took `end_addr` and never read it**, for as long as the anchor has existed, which is a
-    vestige of the reading above rather than a defect: the signature said the declared end is an
-    input to the base, which is exactly the circularity the docstring spends four paragraphs
-    refuting. The TypeScript twin takes two arguments and always did, so this was also the two
-    copies of one derivation that had drifted in their interface if not in their answer.
+    **It does not take `end_addr`**: the declared end is not an input to the base, which is the
+    circularity refuted above. The TypeScript twin takes the same two arguments.
     """
     clocks = find_clock_records(blob)
     if len(clocks) != 1:
@@ -3066,10 +3014,10 @@ def recover_flash_base(blob: bytes, addresses: List[int]) -> Optional[int]:
 def clock_record(blob: bytes, off: int) -> Optional[datetime.datetime]:
     """The timestamp in the slot 3 record at `off`, or None if there is not one there.
 
-    **The stored day is counted from 0 and the weekday from Sunday**, section 322, so the date is
-    the stored day plus one. This read the stored day as the date and the weekday as days since 1
-    January 2000, which is the same bytes on every date the corpus held, so every date it returned
-    was a day early and a stamp made on the 1st of a month, a stored 0, came back as None.
+    **The stored day is counted from 0 and the weekday from Sunday**, so the date is the stored day
+    plus one. Reading the stored day as the date and the weekday as days since the first day of
+    2000 accepts the same bytes on every date but the 1st of a month, gives every date a day early,
+    and turns a stamp made on the 1st, a stored 0, into None.
 
     Returns None rather than raising for anything that does not fit: a stored day past the
     firmware's last index for its month, a date the calendar does not have, or a stored day of
@@ -3155,10 +3103,9 @@ def parse(data: bytes) -> Container:
         # The offset is bounds checked because a negative one does not fail in Python, it slices
         # from the end: a container whose base came from the fallback can put slot 0 below it, and
         # then this would report the frame length of whatever the blob's tail happens to look
-        # like. The TypeScript twin has guarded here since it was written, and so do the
-        # architecture and clock reads directly below, which is what makes this one an omission
-        # rather than a convention. No sample in the corpus reaches it, so this refuses nothing
-        # that was being read.
+        # like. The TypeScript twin guards here too, and so do the architecture and clock reads
+        # directly below. No sample in the corpus reaches it, so this refuses nothing that is
+        # being read.
         off = slot0 - flash_base
         if 0 <= off < len(blob):
             container.frame_length = frame_length(blob, off)
@@ -3173,8 +3120,8 @@ def parse(data: bytes) -> Container:
         o = arch_addr - flash_base if arch_addr else -1
         # The record is seven bytes in every generated config and **three** in the arch 9 safe
         # mode container, so its extent is the distance to the next pointer like every other
-        # section's, section 36. Reading a fixed seven takes the version word out of slot 2 there
-        # and reports it as this section's, which is the quiet kind of wrong. Section 79.
+        # section's. Reading a fixed seven takes the version word out of slot 2 there and reports
+        # it as this section's, which is the quiet kind of wrong.
         room = container.section_length(slot) or 0
         if not (0 <= o and o + min(ARCH_RECORD_LENGTH, room) <= len(blob)):
             continue
@@ -3198,9 +3145,9 @@ def parse(data: bytes) -> Container:
             container.version_word = struct.unpack_from('<H', blob, o + 2)[0]
 
     # **Through the slot map, not by raw index.** Base slots 1 and 3 both sit below arch 8's and
-    # arch 12's first insertion, so indexing them directly was right for every architecture
-    # established when this was written, and arch 10 breaks it: its clock record is raw slot 4.
-    # The architecture is read just above, so it is available here. Section 184.
+    # arch 12's first insertion, so indexing them directly is right for every architecture but
+    # arch 10, where the clock record is raw slot 4. The architecture is read just above, so it is
+    # available here.
     clock_slot = CLOCK_RECORD_SLOT
     if container.architecture is not None:
         try:
@@ -3224,7 +3171,7 @@ def parse(data: bytes) -> Container:
         # rather than an assumption: when the clock anchor refuses, the base comes from the
         # marker's own position and the check above then passes by construction. Three Harmony 890
         # reads take that path and every one of them lands off a block boundary. A container is
-        # written at the start of a flash block, so an unaligned base is not a base. Section 122.
+        # written at the start of a flash block, so an unaligned base is not a base.
         'flash_base_is_block_aligned': flash_base % FLASH_BASE_ALIGNMENT == 0,
         # Both halves of the format word are read, because the version only uses the top two
         # nibbles and nothing said the rest is zero. It is, in all 33 parseable containers, and
@@ -3245,8 +3192,7 @@ def parse(data: bytes) -> Container:
             s.is_null or 0 <= s.address - flash_base < len(blob)
             for s in container.sections),
         # `section_length` is the distance to the next non NULL pointer, so it silently returns a
-        # negative if they ever stop ascending. The ascent was stated as a precondition in a
-        # comment and checked by nothing; it holds on all 33 parseable containers.
+        # negative if they ever stop ascending. It holds on all 33 parseable containers.
         'sections_ascend': _sections_ascend(container.sections),
         'slot0_is_a_feed_frame': container.frame_length is not None,
         'slot1_states_the_architecture': container.architecture is not None,
@@ -3269,10 +3215,10 @@ def parse(data: bytes) -> Container:
             code = blob[o]
             idx = struct.unpack_from('<H', blob, o + 1)[0]
             container.keys.append(KeyRecord(k, code, idx, blob[o + 3]))
-        # The loop stops at the end of the blob and used to say nothing about having stopped, so a
-        # damaged read with a short tail yielded fewer records than the table declares while
-        # section 17's whole argument about the key table is a count. Declared and parsed agree on
-        # every container here, so this is a guard rather than a live defect.
+        # The loop stops at the end of the blob, so a damaged read with a short tail yields fewer
+        # records than the table declares, and the reading of the key table rests on its count.
+        # Declared and parsed agree on every container here, so this is a guard rather than a live
+        # defect.
         container.checks['key_table_is_complete'] = len(container.keys) == count
 
     return container
@@ -3281,8 +3227,8 @@ def parse(data: bytes) -> Container:
 def summary(c: Container) -> Dict[str, object]:
     """The container as a plain dictionary, JSON ready.
 
-    This is the golden vector format, and the reason it lives here rather than in the command
-    line tool that used to hold it: `packages/config` has a `summary` that must produce the same
+    This is the golden vector format, and the reason it lives here rather than in a command line
+    tool: `packages/config` has a `summary` that must produce the same
     object, and `tools/golden.py` compares them. A shape defined inside a tool cannot be a
     contract between two implementations.
 
@@ -3321,18 +3267,13 @@ def summary(c: Container) -> Dict[str, object]:
         # The infrared header, summarised rather than listed: 462 records times up to six pointers
         # would bury the rest, and what has to match is the reading and not the addresses.
         #
-        # **Added in section 139, and the reason is that its absence hid a divergence for weeks.**
-        # This file read a flat 21 byte header with two pointers where `packages/config` read
-        # `12 + 9 * count` with three per group, so the two implementations disagreed about 328 of
-        # 3390 block pointers and every test on both sides passed. A golden vector is the only check
-        # here that can see a difference nobody wrote a test about, and it was not looking at the
-        # infrared database at all.
+        # A golden vector is the only check here that can see a difference nobody wrote a test
+        # about: a flat 21 byte header with two pointers against `12 + 9 * count` with three per
+        # group disagrees about 328 of 3390 block pointers while every test on both sides passes.
         'ir': _ir_summary(c),
-        # Base slot 16, added on 23 August 2026 for the same reason the infrared header was: two
-        # implementations of one reader with nothing comparing them. It was worse here than there,
-        # because until this section had a sample neither side could be wrong in a way any test could
-        # see. Every field is listed rather than summarised, since one config in the world has one
-        # record. Section 154.
+        # Base slot 16, for the same reason as the infrared header: two implementations of one
+        # reader that nothing else compares. Every field is listed rather than summarised, since
+        # few configs carry a record at all.
         'number_senders': _number_sender_summary(c),
     }
 
@@ -3400,10 +3341,9 @@ def _ir_summary(c: Container) -> Optional[Dict[str, object]]:
         'distinct_blocks': len(blocks),
         'block_bytes': sum(blocks.values()),
         'header_bytes': header_bytes,
-        # Both ends of the record area, which the two implementations derived differently for a
-        # while and nothing compared: this reader has used `ir_header_length` since the flat 21
-        # was corrected and the TypeScript one still added the constant, so its top was nine
-        # bytes short wherever the highest header declared two groups. Section 139 entry 15.
+        # Both ends of the record area, which the two implementations derive separately: a top
+        # computed from a constant header length rather than `ir_header_length` is nine bytes short
+        # wherever the highest header declares two groups.
         'region': None if region is None else list(region),
     }
 

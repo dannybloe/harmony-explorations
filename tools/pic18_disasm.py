@@ -12,7 +12,7 @@ Example, the infrared carrier modulator in the Harmony 700 2.8 image:
 
 `--part` selects the register map, `67j50` by default and `4550` for a Harmony 525. It is not
 cosmetic: 65 of the 4550's 139 register addresses disagree with the 67J50 family's, so the wrong
-map produces a listing that reads perfectly and says the wrong thing. `docs/findings.md` section 80.
+map produces a listing that reads perfectly and says the wrong thing.
 """
 import sys
 

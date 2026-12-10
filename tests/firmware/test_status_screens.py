@@ -28,7 +28,7 @@ def _instructions(name, base):
     return out
 
 
-#: The action ring on arch 9, section 254, and the three routines that between them bound it.
+#: The action ring on arch 9 (Harmony 525), and the three routines that between them bound it.
 H525_RING_BASE, H525_RING_END, H525_RING_BYTES = 0x0346, 0x03BE, 0x78
 H525_INSTRUCTION_LENGTH = 3
 #: The underflow bound compares the pointer against the base; the overflow one against the end.
@@ -37,7 +37,7 @@ H525_WRAPS_UP, H525_WRAPS_DOWN = 0x0201C, 0x01F18
 
 
 class TheHarmony525ActionRingClosesOnItself(unittest.TestCase):
-    """Section 254. Three constants off three routines, and each is a bound only if the others are.
+    """Three constants off three routines, and each is a bound only if the others are.
 
     The point of asserting the closure rather than the values is that a single wrong constant would
     still look like a plausible ring. Here the base plus the wrap has to equal the end, and the two
@@ -54,7 +54,7 @@ class TheHarmony525ActionRingClosesOnItself(unittest.TestCase):
     def test_the_span_equals_the_codecs_own_queue_constant(self):
         """Arch 9's ring and arch 12's are the same size, reached with nothing in common.
 
-        Section 34 derived `0x78` on the Harmony One from the queue's own writer. This one falls out
+        `0x78` on the Harmony One comes from the queue's own writer. This one falls out
         of a base address, an end address and two wrap sites on a Harmony 525. The equality is worth
         an assertion rather than a sentence, because the queue rail that refuses an oversized
         sequence rests on the number, and either side moving should be a failure rather than a

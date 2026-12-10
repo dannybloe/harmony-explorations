@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Disassemble the screen language programs in a config: the second interpreter, section 40.
+Disassemble the screen language programs in a config: the second interpreter, reached from base slot 11.
 
 Programs are reached from base slot 11 and from every base slot 14 lookup, and this follows every
 jump and every switch arm until nothing new turns up. Instructions are variable length with no
@@ -36,7 +36,7 @@ def paper_value(container):
     """The pixel value that renders as blank, or None where a zero is the blank one.
 
     Arch 9 packs two bits to a pixel and its background is 2, not 0, so a renderer that treats
-    every nonzero value as ink fills the whole cell. Section 63.
+    every nonzero value as ink fills the whole cell.
     """
     if container.architecture in gspm.IMAGE_PACKED_ARCHITECTURES:
         return gspm.IMAGE_PACKED_PAPER

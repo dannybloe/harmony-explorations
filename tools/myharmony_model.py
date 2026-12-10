@@ -39,9 +39,9 @@ CORE = ('Household', 'Account', 'Remote', 'Device', 'Activity', 'Surface', 'Room
 #:
 #: The schema types `Account.Remotes` as a list, so drawn from the schema alone the diagram says an
 #: account may hold any number of remotes. It holds exactly one, on all 21 account records in the two
-#: households captured on 30 August 2026, and `AnAccountRecordIsOneRemotesWorld` in
-#: `tests/logitech/test_myharmony_model.py` is what keeps that honest. Drawing the list cardinality here was
-#: what let a wrong reading of the model's shape stand for a day, so the measurement is drawn.
+#: households captured, and `AnAccountRecordIsOneRemotesWorld` in
+#: `tests/logitech/test_myharmony_model.py` is what keeps that honest. Drawing the list cardinality
+#: invites a wrong reading of the model's shape, so the measurement is drawn.
 MEASURED = {('Account', 'Remotes'): ('||--||', 'Remotes, exactly one, measured')}
 
 IDENTIFIER = re.compile(r'^(?:[A-Za-z]+)?Id$')
@@ -60,12 +60,11 @@ def all_fields(entities, name):
     it. Nothing here deduplicates: no entity in this model redeclares an inherited name, and if one
     ever does, that is a fact worth seeing rather than hiding.
 
-    **Reading `entity['fields']` alone is the bug this exists to stop**, found on 30 August 2026.
-    `Device` extends `AbstractDevice` and declares 32 fields of its own, and the 17 it inherits
-    include `Name`, `Model` and `Manufacturer`. So every drawing and every table built from the raw
-    list showed a device with no name, and a note in `model.md` said the inter key delay fields were
-    absent from the schema when they were sitting on the base class. Nobody spotted it for five
-    days, because a table of 32 fields looks complete.
+    **Reading `entity['fields']` alone is the bug this exists to stop.** `Device` extends
+    `AbstractDevice` and declares 32 fields of its own, and the 17 it inherits include `Name`,
+    `Model` and `Manufacturer`. So a drawing or a table built from the raw list shows a device with
+    no name, and the inter key delay fields, which sit on the base class, look absent from the
+    schema. It is easy to miss, because a table of 32 fields looks complete.
     """
     out = []
     for base in entities[name].get('extends', []):
@@ -102,11 +101,10 @@ def diagram(entities):
 def listing(entities):
     """Every service contract, by area, with **every field** rather than a count of them.
 
-    This carried a field count per contract until 30 August 2026, which made it an index and not a
-    reference: `AbstractActivityRole | 6 | 0` says a type exists and nothing about what it holds, so
-    a reader who wanted to know what an activity role is had to open the JSON. Danny found the same
-    gap from the other end, asking what `AbstractActivityAction` was, and the honest answer was that
-    nothing here said. The counts are still in the per area summary, which is what an index is for.
+    A field count per contract would make it an index and not a reference:
+    `AbstractActivityRole | 6 | 0` says a type exists and nothing about what it holds, so a reader
+    who wants to know what an activity role or an `AbstractActivityAction` is would have to open the
+    JSON. The counts are in the per area summary, which is what an index is for.
     """
     areas = collections.defaultdict(list)
     without = []

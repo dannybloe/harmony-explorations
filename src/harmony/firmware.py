@@ -6,7 +6,7 @@ Every image examined so far, across both architectures, starts with the same 16 
     0x00  u16   checksum
     0x02  ff ff
     0x04  u24   image_size - 8, the byte count from offset 8 to the end
-    0x06        its top byte, read as a family byte until section 295: 0 or 1 by size alone
+    0x06        its top byte, which is not a family byte: 0 or 1 by size alone
     0x07  u8    firmware version, nibble BCD: 0x34 is 3.4, 0x28 is 2.8, 0x02 is 0.2
     0x08  48 47  magic, which concordance's _fix_magic_bytes() writes
     0x0A  GOTO <entry point>, which sits near the end of the image
@@ -34,8 +34,8 @@ CHECKSUM_START = 4
 CHECKSUM_SEED_EVEN = 0x21
 CHECKSUM_SEED_ODD = 0x43
 
-# **Byte 6 is not a family byte**, section 295. It was read as one, 0 on arch 12 and 1 on arch 14, and it
-# is the top byte of the image's 24 bit length less 8: the Harmony 700's safe mode image reads bytes 4
+# **Byte 6 is not a family byte**, though it is 0 on arch 12 and 1 on arch 14: it is the top byte of
+# the image's 24 bit length less 8: the Harmony 700's safe mode image reads bytes 4
 # to 6 as one number when it installs an application, and on all seven images here the three byte
 # reading is the length whose checksum verifies. The Harmony 350's is 1 as well, being over 64 KiB.
 # The field keeps its name so that callers do not break, and `family` says what it actually is.
@@ -57,7 +57,7 @@ class Header:
 
     @property
     def stated_size(self) -> int:
-        """The length the header states: bytes 4 to 6 as one 24 bit number, plus 8. Section 295."""
+        """The length the header states: bytes 4 to 6 as one 24 bit number, plus 8."""
         return (self.size_field | (self.family_byte << 16)) + 8
 
     @property
@@ -106,7 +106,7 @@ def recover_size(code: bytes) -> Optional[int]:
     """The image's true length, from the size field, even if `code` is truncated.
 
     This reads the field as `(size - 8) & 0xFFFF`, ambiguous modulo 64 KiB. **The header states
-    the whole length**, bytes 4 to 6, section 295, which is `ImageHeader.stated_size`; this
+    the whole length**, bytes 4 to 6, which is `ImageHeader.stated_size`; this
     function is kept for a truncated image whose byte 6 is not trusted, and on every real image in
     the lab exactly one candidate verifies, the stated one.
 
@@ -116,10 +116,10 @@ def recover_size(code: bytes) -> Optional[int]:
     an answer with evidence behind it.
 
     Only when no candidate can be checked, which is the truncated case the function was written
-    for, does it fall back to the rule it used to apply always: the smallest candidate at least
-    as long as what we have. That rule is wrong for a buffer holding more than the image, which
-    is what a live read of the surrounding memory produces. It reported 135872 for the Harmony
-    600 read off the device, where the checked answer is 70336.
+    for, does it fall back to the smallest candidate at least as long as what we have. That rule
+    is wrong for a buffer holding more than the image, which is what a live read of the
+    surrounding memory produces: it gives 135872 for the Harmony 600 read off the device, where
+    the checked answer is 70336.
 
     Returns None if nothing plausible fits.
     """

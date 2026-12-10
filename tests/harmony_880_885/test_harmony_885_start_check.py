@@ -41,7 +41,7 @@ are one identical container ending at `0x01FB85`, the 720's a different one endi
 end marker byte fails its marker; the end address moved by two fails the end marker; the stored checksum
 changed fails the checksum. And four that **pass**, which is the point: the pointer count byte, the end
 address's top byte and the architecture record's first byte each changed with the checksum restated, and
-two different words transposed (the XOR's known blind spot, section 41). A rule fitted only to passing
+two different words transposed (the XOR's known blind spot). A rule fitted only to passing
 files would pass a broken one; these show the check fails where it reads and passes where it does not.
 
 **What the calibration does not settle**: the odd extent rule (the last byte before the checksum

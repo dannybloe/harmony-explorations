@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """What does the lab register already say about this path?
 
-Section 209 is the sixth time a session derived something the lab had written down, and the fifth
-time the fix proposed was a paragraph telling the next session to remember. Section 206 said the
-structural fix is to make the check cheap and then did not make it cheaper, which is why this exists:
-one command, answered from `docs/lab-register.md`, so the check costs a line rather than a
-grep-and-read of a 58 row table.
+A session that derives something the lab has already written down wastes the work, and a paragraph
+telling the next session to remember does not stop it. Making the check cheap does: one command,
+answered from `docs/lab-register.md`, so the check costs a line rather than a grep-and-read of a 58
+row table.
 
-**Run it on the directory you are about to open, not on the topic you are working on.** Both the
-fifth and the sixth occurrences opened a directory the register covers while thinking about a subject
-the register does not index, and the sixth had correctly checked the directory its dig *started* in.
-A dig wanders; the trigger is the path.
+**Run it on the directory you are about to open, not on the topic you are working on.** A dig opens
+directories the register covers while thinking about a subject the register does not index, and it
+wanders away from the directory it *started* in. The trigger is the path.
 
     python3 tools/lab_register.py software/classic/src/hidcommands
     python3 tools/lab_register.py ../lab/firmware/packages      # absolute or lab relative
@@ -74,8 +72,8 @@ def covering(query, entries):
     """The rows that bear on `query`: an ancestor of it, it, or anything under it.
 
     Both directions matter. An ancestor row is what says the square has been surveyed; a descendant
-    row is what says one file inside it has already been mined, which is the case that caught
-    section 209.
+    row is what says one file inside it has already been mined, which is the case most easily
+    missed.
     """
     hits = []
     for path, cells in entries:

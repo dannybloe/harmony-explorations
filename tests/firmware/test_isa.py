@@ -173,9 +173,8 @@ class TestSfrMapIsTheJ50FamilyNotTheGenericOne(unittest.TestCase):
 class TestTheFourFiveFiveZeroMapIsADifferentPart(unittest.TestCase):
     """
     The Harmony 525 is a PIC18F4550 and 65 of its 139 register addresses disagree with the map
-    above. That is the hazard the class above was written to describe, arriving for real: an
-    arch 9 firmware exists now, and the default map names its infrared carrier setup wrongly in
-    a way that reads perfectly. `docs/findings.md` section 80.
+    above. That is the hazard the class above describes, for real: the default map names an
+    arch 9 firmware's infrared carrier setup wrongly in a way that reads perfectly.
     """
 
     def test_the_ccp_block_is_where_the_classic_parts_put_it(self):
@@ -243,9 +242,7 @@ class TestAdshrSelectsAShadowRegister(unittest.TestCase):
 
 
 class TestBankFifteenIsHalfRamOnThisFamily(unittest.TestCase):
-    """`docs/findings.md` section 73.
-
-    The 67J50 and 87J50 carry 4 KiB of general purpose registers, so the SFR page starts at
+    """The 67J50 and 87J50 carry 4 KiB of general purpose registers, so the SFR page starts at
     `0xF40` rather than `0xF00`. A twelve bit `MOVFF` address below that names a variable, and
     calling it an SFR made the action list interpreter's own stack read as hardware.
     """
@@ -342,14 +339,13 @@ class TestTheCitedWordsAreTheWordsInTheImages(unittest.TestCase):
 
 
 class TestABankedAccessToTheSfrPageIsNamed(unittest.TestCase):
-    """The one part of the register map a listing cannot reach any other way went unnamed.
+    """The one part of the register map a listing cannot reach any other way is named too.
 
     On the 67J50 family the USB block at `0xF40` to `0xF5F` sits **below** the access bank, so a
-    banked access or a `MOVFF` is the only route to it. That is section 18's headline correction,
-    and `resolve_file` returned a bare `0x%03x` for exactly those accesses because its `a=1` arm
-    never called `sfr_name`. Nothing noticed because on the PIC18F4550 the page starts at `0xF60`
-    and is therefore wholly inside the access bank, so the arch 9 (Harmony 525) listings this
-    would have shown it on have no such access at all.
+    banked access or a `MOVFF` is the only route to it, and `resolve_file`'s `a=1` arm has to call
+    `sfr_name` rather than return a bare `0x%03x`. On the PIC18F4550 the page starts at `0xF60`
+    and is therefore wholly inside the access bank, so the arch 9 (Harmony 525) listings have no
+    such access at all.
     """
 
     def test_a_banked_usb_register_is_named(self):

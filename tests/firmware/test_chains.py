@@ -19,7 +19,7 @@ import unittest
 import lab
 from harmony.pic18 import chains
 
-#: The state dispatch in the Harmony 700 image, `docs/findings.md` section 99. Seventy cases, which
+#: The state dispatch in the Harmony 700 image. Seventy cases, which
 #: is what makes it the case that fails under the default limit of 32.
 STATE_CHAIN = (0x9000, 0x0C720)
 STATE_CASES = 70
@@ -72,7 +72,7 @@ class TestATruncatedWalkRefuses(unittest.TestCase):
     def test_the_seventy_case_chain_is_the_calibration(self):
         """The real instance the module's warning was written about.
 
-        Under the default it used to answer with 32 of the 70 cases and no indication, which is
+        Cut at the default it would answer with 32 of the 70 cases and no indication, which is
         the whole reason this exception exists. Asked generously it is still the seventy the
         firmware carries.
         """

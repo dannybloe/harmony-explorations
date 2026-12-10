@@ -5,14 +5,10 @@
 neither touches the network; `dot` is a system tool and Chrome is the one already on the machine,
 used exactly as `make page` uses it.
 
-**The layout was hand written here until 30 August 2026 and that was the mistake worth recording.**
-The tool drew its own boxes in columns and routed its own lines, because no Mermaid renderer was
-installed and adding one meant pulling a headless browser through npm. What went unsaid was that a
-graph layout engine is a solved problem with a packaged implementation, and writing a worse one is
-not a way of avoiding a dependency. The hand written version put a relation line straight through
-any box that stood between its two ends, was fixed once by reserving lanes between the columns, and
-still read badly, because column assignment and edge routing are the easy half of a layout and
-ranking and spacing are not. All of it is gone. `dot` does the ranking, the spacing and the routing.
+**No layout is written here.** A graph layout engine is a solved problem with a packaged
+implementation, and writing a worse one is not a way of avoiding a dependency: column assignment and
+edge routing are the easy half of a layout, and ranking and spacing are not. `dot` does the ranking,
+the spacing and the routing.
 
 What we still own is what the picture **says**: which entities are drawn, which fields carry a
 relation, and what the cardinality on each one is. That is `diagram_dot`, and it is generated from
@@ -101,9 +97,9 @@ def activity_cluster(entities):
     """`Activity` with the two type families it holds, which the core diagram cannot show.
 
     The core diagram draws `Activity` with `EnterActions`, `LeaveActions` and `Roles` in it and
-    stops, because their types are not core entities. That is exactly the hole Danny found: the
-    picture named `AbstractActivityAction` and `AbstractActivityRole` and drew neither. This is the
-    second drawing, and its subject is what an activity **does**.
+    stops, because their types are not core entities, so that picture names `AbstractActivityAction`
+    and `AbstractActivityRole` and draws neither. This is the second drawing, and its subject is
+    what an activity **does**.
 
     Rank left to right here rather than top to bottom, the opposite of the core diagram, because the
     shape is the opposite: one tall box fanning out to twenty five short ones.

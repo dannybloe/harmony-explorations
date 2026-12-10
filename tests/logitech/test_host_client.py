@@ -38,21 +38,20 @@ def button_names(reply):
 class ButtonMapCompleteness(unittest.TestCase):
     """Whether the drawings used every name the vendor offered, and invented none.
 
-    Section 133 named a scan code by decoding its infrared record into the bit frame a device sees and
-    looking the frame up in the catalogue and button maps of the account that generated the config.
-    What it never checked is the **other** direction, section 145: that the vendor's own maps hold no
-    button left unplaced, and that nothing placed is a button the maps do not name.
+    A scan code is named by decoding its infrared record into the bit frame a device sees and looking
+    the frame up in the catalogue and button maps of the account that generated the config. This
+    checks the **other** direction: that the vendor's own maps hold no button left unplaced, and that
+    nothing placed is a button the maps do not name.
 
     Both sides come out exact on both remotes, which is a completeness closure rather than a new name.
-    The vendor names 36 buttons for the Harmony One and 40 for the Harmony 600. Section 145 found 32 and
-    36 of them placed and the four arrow keys of each left in two symmetric pairs; the devices' own maps
-    decided those pairs since, sections 398 and 323, so every name is placed now and nothing is left over
-    either way, on either remote.
+    The vendor names 36 buttons for the Harmony One and 40 for the Harmony 600. Decoding alone places
+    32 and 36 of them and leaves the four arrow keys of each in two symmetric pairs; the devices' own
+    maps decide those pairs, so every name is placed and nothing is left over either way, on either
+    remote.
 
-    **Where the placed names come from.** Until plan 009's step 3.3 this read `reference/button-maps.md`,
-    a hand kept table. The scan codes are the drawings' data now, and this reads them from the keys page
-    each drawing generates, `reference_keys.py`: a key whose name is Logitech's, `catalogue`, is a key
-    placed against a code.
+    **Where the placed names come from.** The scan codes are the drawings' data, and this reads them
+    from the keys page each drawing generates, `reference_keys.py`: a key whose name is Logitech's,
+    `catalogue`, is a key placed against a code.
     """
 
     def setUp(self):
@@ -67,8 +66,8 @@ class ButtonMapCompleteness(unittest.TestCase):
                 kinds = button_names(lab.response(reply))
                 # A `RootButtonMap` is neither a device layout nor an activity's, and on the Harmony 600
                 # it holds exactly the two activity keys, which send no infrared code at all and are
-                # named by section 120's chain instead. So the population to compare against is the
-                # activity and device maps, and the root map is asserted separately below.
+                # named by the chain from activity to starting key instead. So the population to compare
+                # against is the activity and device maps, and the root map is asserted separately below.
                 offered = kinds.get('ActivityButtonMap', set()) | kinds.get('DeviceButtonMap', set())
                 keys = generated_keys(folder)
                 placed = {name for name, (_, source, scan, _) in keys.items() if source == 'catalogue'}
@@ -99,8 +98,8 @@ def classic_sources():
 
 
 #: The JEDEC pair the two bench Harmony Ones report in their version block, manufacturer then
-#: device. Recorded in `reference/architectures/harmony-one/memory.md` and re-read off the spare on
-#: 30 August 2026 by `packages/usb/bin/rehearse-block.ts`, which now prints it for this reason.
+#: device. Recorded in `reference/architectures/harmony-one/memory.md` and re-read off the spare by
+#: `packages/usb/bin/rehearse-block.ts`, which prints it for this reason.
 BENCH_ONE_FLASH = (0x1f, 0xc8)
 
 #: Where the write rehearsal erases, and the base of the arch 12 config region.
@@ -150,18 +149,18 @@ def block_at(geometry, address):
 
 
 class TheEraseBlockAtTheRehearsalAddressIsSixtyFourKiB(unittest.TestCase):
-    """Section 221: which row of the client's flash table applies to the remote on the bench.
+    """Which row of the client's flash table applies to the remote on the bench.
 
-    `ERASE_BLOCK_SIZE` in `packages/usb/src/rails.ts` has been client sourced and unconfirmed since
-    9 August 2026, and that docstring names the confirmation that costs no write: the client picks
+    `ERASE_BLOCK_SIZE` in `packages/usb/src/rails.ts` is client sourced for arch 12, and that
+    docstring names the confirmation that costs no write: the client picks
     its block table from the chip's JEDEC manufacturer and device id, which it reads over USB, so
     reading that id off the unit and matching it to a row settles which row applies. The id is
     `1F:C8`. This is that match, recomputed from the client's own factory.
 
     It does not confirm that the chip erases 64 KiB. It confirms that **Logitech believed this
     part does**, for the part the remote names, which is a strictly narrower and more useful claim
-    than the one the rail carried, and the remaining doubt is now about one row of one table rather
-    than about a whole architecture.
+    than the rail's alone, and leaves the doubt about one row of one table rather than about a whole
+    architecture.
     """
 
     def setUp(self):
@@ -186,26 +185,24 @@ class TheEraseBlockAtTheRehearsalAddressIsSixtyFourKiB(unittest.TestCase):
         table = re.search(r'ERASE_BLOCK_SIZE[^=]*= \{(.*?)\};', text, re.S)
         self.assertIsNotNone(table, 'no erase block table in rails.ts')
         rows = dict(re.findall(r'(\d+):\s*(0x[0-9a-f]+)', table.group(1)))
-        # **This asserted the whole table was one row until 5 September 2026.** Arch 9 (Harmony 525)
-        # gained one in section 267, so the equality failed for a reason that is not this claim: the
-        # ledger's rule is that a **client sourced** number is checked against the code that uses it,
-        # and arch 9's number is not client sourced at all. It was read out of the 525's own firmware,
-        # which the client's block table says nothing about, so this test deliberately does not judge
-        # it. `tests/harmony_5xx/test_harmony_525_flash.py` is what holds arch 9's row up, against the image.
+        # The ledger's rule is that a **client sourced** number is checked against the code that uses
+        # it, and arch 9's (Harmony 525) number is not client sourced at all. It was read out of the
+        # 525's own firmware, which the client's block table says nothing about, so this test
+        # deliberately does not judge it. `tests/harmony_5xx/test_harmony_525_flash.py` is what holds
+        # arch 9's row up, against the image.
         #
         # The row list is still pinned rather than only the arch 12 entry, because a row appearing
-        # from nowhere should make somebody look. It is the population that moved, not the claim.
-        # **Arch 14 (Harmony 600, 650 and 700) gained its row on 27 September 2026**, section 281, off
-        # the same kind of evidence as arch 9's, the eraser's opcode in its own firmware images, so
+        # from nowhere should make somebody look. **Arch 14's row (Harmony 600, 650 and 700)** rests
+        # on the same kind of evidence as arch 9's, the eraser's opcode in its own firmware images, so
         # this does not judge it either; `tests/harmony_600_650_700/test_arch14_write_target.py` does.
         #
-        # **Arch 8 (Harmony 880 and 885) gained its row for its first block rehearsal, and that one is
-        # client sourced**, so this does judge it: the client's walk for the Atmel part the 885's
-        # firmware knows, `1F:C0`, puts every block of the configuration region, `0x020000` to the
-        # ceiling at `0x1D0000`, on a 64 KiB boundary in a 64 KiB block. The other part, `01:49`, is device
-        # 73 under manufacturer 1, whose case falls through to device 76's body, which `flash_geometry`
-        # does not follow, so the fall through is asserted as text and the walk is run on 76's arm. The
-        # first rehearsal on a unit measures whichever part is fitted.
+        # **Arch 8's row (Harmony 880 and 885) is client sourced**, so this does judge it: the client's
+        # walk for the Atmel part the 885's firmware knows, `1F:C0`, puts every block of the
+        # configuration region, `0x020000` to the ceiling at `0x1D0000`, on a 64 KiB boundary in a
+        # 64 KiB block. The other part, `01:49`, is device 73 under manufacturer 1, whose case falls
+        # through to device 76's body, which `flash_geometry` does not follow, so the fall through is
+        # asserted as text and the walk is run on 76's arm. The first rehearsal on a unit measures
+        # whichever part is fitted.
         self.assertEqual(sorted(rows), ['12', '14', '8', '9'])
         self.assertEqual(rows['12'], '0x10000')
         geometry = flash_geometry(self.source, *BENCH_ONE_FLASH)

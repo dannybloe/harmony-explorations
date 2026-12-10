@@ -6,11 +6,10 @@ that no source directory has fallen outside the project that is supposed to type
 pyright is pointed at the Python and away from the TypeScript, and that the library's modules all
 import.
 
-They exist because of a bug found on 12 August 2026 while wiring up the two language servers.
-`packages/config/tsconfig.json` listed `src` and `test` and not `bin`, alone among the packages that
-have a `bin`, so the nine scripts behind `make coverage`, `make reading` and the rest were
-typechecked by nothing at all and an editor gave them default compiler options. Nothing failed. A
-file no project claims does not announce itself, which is exactly the shape a test is for.
+A `tsconfig.json` that lists `src` and `test` and not `bin` leaves the scripts behind `make coverage`,
+`make reading` and the rest typechecked by nothing at all, and an editor gives them default compiler
+options. Nothing fails. A file no project claims does not announce itself, which is exactly the shape
+a test is for.
 """
 import ast
 import glob
@@ -28,12 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # test here gets it from `import lab`, and this one has no reason to touch the lab.
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 
-#: Directories of TypeScript in a package, all of which a `tsconfig.json` must include when present.
-#: `bin` is here because of the bug in the module docstring, and `web` is not: it is a browser page,
-#: served as it is, and `packages/bench` deliberately has no DOM types so that a server file cannot
-#: reference `window` and typecheck. `experiments` because plan 013 decision 7 puts a package's
-#: experiments there, beside its scripts, and every package that has one includes it, which nothing
-#: held before this list named it. `examples` because the API guide on the website shows the examples of
+#: Directories of TypeScript in a package, all of which a `tsconfig.json` must include when present. `bin` is here
+#: for the reason in the module docstring, and `web` is not: it is a browser page, served as it is, and
+#: `packages/bench` deliberately has no DOM types so that a server file cannot reference `window` and typecheck.
+#: `experiments` because a package's experiments live there, beside its scripts, never in a library's `src`, and
+#: every package that has one includes it. `examples` because the API guide on the website shows the examples of
 #: `packages/remote/examples`, which a test runs, so they have to typecheck like any other code.
 SOURCE_DIRECTORIES = ('src', 'test', 'bin', 'experiments', 'examples')
 
@@ -80,12 +78,9 @@ class TypeScriptProjects(unittest.TestCase):
                                   f'packages/{name}/{directory} is outside its own tsconfig, so it '
                                   f'is typechecked by nothing and an editor gives it defaults')
         # A guard on the guard: if the packages ever move, this test must fail rather than pass by
-        # having found nothing to check. Exact, not a floor of 12, per section 143: the number is
-        # decided by the workspace layout and moves only when a package or a directory is added,
-        # and then it moves in the diff rather than being absorbed. 25 with `packages/base`, its `src`
-        # and `test`; 26 with `packages/testkit`, its `src`; 28 with the `experiments` of
-        # `packages/bench` and `packages/remote`; 29 with the `bin` of `packages/lab`; 30 with the `examples` of
-        # `packages/remote`, the API guide's; 31 with the `experiments` of `packages/usb`.
+        # having found nothing to check. Exact, not a floor: the number is decided by the workspace
+        # layout and moves only when a package or a directory is added, and then it moves in the diff
+        # rather than being absorbed.
         self.assertEqual(found, 31, 'source directories claimed by a tsconfig')
 
     def test_the_root_project_references_every_package(self):
@@ -129,8 +124,7 @@ class TheEverydayRunHasACeiling(unittest.TestCase):
 
 
 #: TypeScript files whose name carries a todo step, each with why it stays. A name by step tells a reader
-#: nothing without the todo file, plan 013 decision 3, and the Harmony Touch's tests were renamed by
-#: subject for that reason; this one is older than the rule and was found by the check below.
+#: nothing without the todo file, so files are named by subject; this one is listed with its reason.
 NAMED_BY_STEP = {
     'packages/bench/test/harmony-300-350/final53.test.ts': 'the two final bench tests of the Harmony 300 and 350, named like the recorded plans they hold, `irtests/done/350-5-3-final.json` and `irtests/done/300-5-3-final.json`',
 }
@@ -154,7 +148,7 @@ def step_numbers(name):
 
 
 class FilesAreNamedBySubject(unittest.TestCase):
-    """Names by subject, never by todo step: plan 013 decision 3 and the `architecture` skill."""
+    """Names by subject, never by todo step: the `architecture` skill."""
 
     def test_no_typescript_file_is_named_by_a_todo_step_but_those_listed(self):
         found = {}
@@ -201,14 +195,11 @@ def lines_naming_a_todo(text):
 
 
 class CodeAndTestsNameNoTodo(unittest.TestCase):
-    """Decision 33: code and tests never name a todo, since a todo is renumbered, archived and removed and a comment
-    that cites one breaks then. A comment says what the code does and why in its own words, and points, where the
-    evidence is outside the code, at `reference/` or a decision.
+    """Code and tests never name a todo, since a todo is renumbered, archived and removed and a comment that cites
+    one breaks then. A comment says what the code does and why in its own words, and points, where the evidence is
+    outside the code, at `reference/`.
 
-    Written once the sweep had taken out what was there: 2067 lines in 697 files named a todo when it was counted,
-    and three remained, each in `NAMES_A_TODO_WITH_A_REASON` with its reason, until the document checks that held them
-    went and the list emptied. The census reads what git tracks, so a
-    scratch file or a dependency's folder is not counted."""
+    The census reads what git tracks, so a scratch file or a dependency's folder is not counted."""
 
     def test_no_code_or_test_names_a_todo_but_the_files_listed(self):
         listed = subprocess.run(['git', 'grep', '-c', '-E', TODO_NAME.pattern, '--', *CODE_THAT_NAMES_NO_TODO],
@@ -221,7 +212,7 @@ class CodeAndTestsNameNoTodo(unittest.TestCase):
             found[path] = int(count)
         self.assertEqual(found, NAMES_A_TODO_WITH_A_REASON,
                          'a todo named in code or a test: say it in the comment\'s own words, or point at the '
-                         'reference, a decision or a requirement, decision 33')
+                         'reference, a decision or a requirement')
 
     def test_the_control_a_track_file_and_the_root_file_are_found_and_neighbours_are_not(self):
         # Joined from two halves, so the lines are found when the test runs and this file's own source is not.
@@ -327,11 +318,10 @@ class LanguageServers(unittest.TestCase):
 
 class TheLibraryImports(unittest.TestCase):
     def test_every_module_under_harmony_imports(self):
-        """What the removed `__all__` was pretending to state, made true and checked.
+        """Every submodule imports, which is what an `__all__` would only appear to state.
 
-        `src/harmony/__init__.py` used to carry `__all__` naming four of its submodules, which only
-        ever affected `from harmony import *`, which nothing does, and which was three modules out of
-        date. Importing each one is the check it looked like it was making.
+        `src/harmony/__init__.py` carries no `__all__`: one would only affect `from harmony import *`,
+        which nothing does. Importing each module is the check.
         """
         import importlib
         base = os.path.join(ROOT, 'src', 'harmony')
@@ -350,16 +340,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
 
     `unittest.main()` collects from the module's globals at the moment it runs, so a class defined
     after the call does not exist yet and is never collected. `make test` uses discovery and is
-    unaffected, which is why this went unnoticed: the trap is for a person verifying a change the
-    way each file's own `__main__` block invites.
-
-    Found on 13 August 2026 in four files. `test_usb_firmware.py` ran 80 of its 125 tests and
-    printed OK, with nine classes below the block including every one section 94 onward added;
-    `test_concordance_notes.py` ran 12 of 27, hiding the class its own docstring says must run in a
-    fresh clone; `test_documents.py` ran 4 of 9, hiding the phrase check over the real tree; and
-    `test_findings.py` ran 70 of 80. **Three of those four came out of a review sweep and the
-    fourth came out of writing this test**, which is the argument for having it rather than for
-    having fixed the three.
+    unaffected, which is why it goes unnoticed: the trap is for a person verifying a change the
+    way each file's own `__main__` block invites, and such a file runs part of its tests and prints
+    OK.
     """
 
     def _test_files(self):
@@ -369,66 +352,6 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         files = self._test_files()
         # The population, so a glob that stops matching fails here rather than passing quietly.
         # Exact, since a test file is added deliberately and rarely, unlike a test function.
-        # 34 since `tests/usb_protocol/test_write_sequence.py`, section 247.
-        # 35 since `tests/firmware/test_status_screens.py`, section 249.
-        # 37 since `tests/harmony_5xx/test_harmony_525_region.py`, section 270.
-        # 42 since `tests/harmony_600_650_700/test_harmony_700_settings_store.py`, section 296.
-        # 43 since `tests/harmony_600_650_700/test_harmony_700_status_byte.py`, section 298.
-        # 44 since `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, section 299.
-        # 45 since `tests/firmware/test_clock_counting.py`, section 322.
-        # 47 since `tests/firmware/test_touch_send.py`, section 337.
-        # 48 since `tests/firmware/test_toggle_groups.py`, section 365. 49 with `tests/firmware/test_screen_fill.py`, section 425.
-        # 50 with `tests/project/test_archive.py`, and 51 with `tests/project/test_reference.py`.
-        # 52 with `tests/project/test_site.py`.
-        # 53 with `tests/logitech/test_product_capabilities.py`.
-        # 54 with `tests/harmony_880_885/test_arch8_usb.py`, 55 with `tests/logitech/test_file_family_write_route.py`, 56 with `tests/harmony_300_350/test_harmony_350_file_write.py`.
-        # 57 with `tests/harmony_300_350/test_harmony_350_recovery.py`.
-        # 58 with `tests/harmony_300_350/test_harmony_350_slots.py`.
-        # 59 with `tests/harmony_300_350/test_harmony_350_boot.py`, the Harmony 350's bootloader and safe mode images.
-        # 60 with `tests/harmony_300_350/test_harmony_350_delay.py`, after `tests/harmony_300_350/test_harmony_350_boot.py`.
-        # 61 with `tests/harmony_300_350/test_harmony_350_device_groups.py`.
-        # 62 with `tests/harmony_300_350/test_harmony_350_clock.py`.
-        # 63 with `tests/harmony_300_350/test_harmony_350_long_press.py`.
-        # 64 with `tests/harmony_300_350/test_harmony_350_keys.py`, and 65 with
-        # `tests/harmony_300_350/test_harmony_350_metadata_deflate.py`, plan 011.
-        # 66 with `tests/harmony_300_350/test_harmony_300_keys.py`.
-        # 67 with `tests/harmony_300_350/test_harmony_350_skin.py`, the skin read in the firmware.
-        # 68 with `tests/harmony_300_350/test_harmony_300_350_images.py`, the Harmony 300's three images against the 350's, and
-        # 69 with `tests/harmony_300_350/test_harmony_300_350_send_events.py`, what the four send kinds do, and
-        # 70 with `tests/harmony_300_350/test_harmony_300_group_4_send.py`, why a send from a group above 3 sends nothing.
-        # 71 with `tests/harmony_touch/test_harmony_touch_image.py`, the Harmony Touch's package.
-        # 75 with `tests/harmony_touch/test_harmony_touch_architecture.py`, and the three of what its firmware does with each document,
-        # `tests/harmony_touch/test_harmony_touch_activities.py`, `_devices.py` and `_favourites.py`.
-        # 76 with `tests/harmony_touch/test_harmony_touch_keys.py`, and 77 with
-        # `tests/harmony_touch/test_harmony_touch_host.py`.
-        # 78 to 81 with the four of the Harmony Touch's interface as an API:
-        # `tests/harmony_touch/test_harmony_touch_api_names.py`, `_setup.py`, `_engine.py` and `_closure.py`.
-        # 82 with `tests/harmony_5xx/test_harmony_515.py`, the first Harmony 515 on the bench, and 83 with
-        # `tests/harmony_880_885/test_harmony_885_bootloader.py`.
-        # 84 to 87 with the Harmony 885's write path: `tests/harmony_880_885/test_harmony_885_start_check.py`,
-        # `_erase_and_write.py`, `_write_end.py` and `_reads.py`. 88 with
-        # `tests/harmony_880_885/test_harmony_885_log_area.py`. 89 with `tests/harmony_touch/test_harmony_touch_beyond_the_clients.py`,
-        # which landed on main beside them. 90 to 92 with
-        # `tests/harmony_880_885/test_harmony_885_actions.py`, `_queue.py` and `_state.py`. 93 to 96 with
-        # `tests/harmony_880_885/test_harmony_885_slots.py`, `_parameters.py`, `_timers.py` and `_stamp.py`. 97 to 100 with
-        # `tests/harmony_880_885/test_harmony_885_number_sender.py`, `_infrared.py`, `_screens.py` and
-        # `_delay.py`. 101 with `tests/harmony_880_885/test_harmony_885_bench_reads.py`. 102 with
-        # `tests/harmony_880_885/test_harmony_885_keys.py`. 103 to 105 with `tests/harmony_touch/test_harmony_touch_recovery.py`,
-        # `_serial.py` and `_favourites_untagged.py`. 106 with `tests/harmony_880_885/test_harmony_880_keys.py`.
-        # 107 with `tests/harmony_880_885/test_harmony_885_flash_backup.py`. 108 with
-        # `tests/harmony_880_885/test_harmony_885_first_config_write.py`. 109 with `tests/harmony_880_885/test_harmony_885_borrowed_letters.py`. 110 with
-        # `tests/harmony_touch/test_harmony_touch_empty_screens.py`, merged from main. 111 with `tests/project/test_proves.py`, 112 with the first Harmony 785's read, 113 with
-        # `tests/harmony_880_885/test_harmony_880pro_keys.py`. 114 with `tests/harmony_touch/test_harmony_hub_firmware.py`, the hubs' image read,
-        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
-        # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
-        # written for to the images in which base slot 0 was found never read.
-        # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
-        # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
-        # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, the first Harmony
-        # 880's reads and its keys. 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py`
-        # went with the document checks they held. 117 once `tests/project/test_proves.py` went with the helper it tested.
-        # 37 once the tests that only restated what a lab file holds went: 80 files deleted whole, and the files that
-        # tie a number in the SDK's code to its source kept with those tests alone.
         self.assertEqual(len(files), 37, 'the Python test files')
         with_block = 0
         for path in files:
@@ -446,66 +369,6 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
                              % (os.path.basename(path), at[0] + 1, len(hidden), ', '.join(hidden)))
         # And the check has teeth only if most files actually carry a block. Exact: all but one do,
         # and the one that does not is named in the comment above rather than left to a tolerance.
-        # 35 since `tests/harmony_5xx/test_harmony_525_region.py`, section 270, which carries one.
-        # 39 since `tests/firmware/test_firmware_state_block.py`, section 284.
-        # 40 since `tests/harmony_600_650_700/test_harmony_700_settings_store.py`, section 296, which carries one.
-        # 41 since `tests/harmony_600_650_700/test_harmony_700_status_byte.py`, section 298, which carries one.
-        # 42 since `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, section 299, which carries one.
-        # 43 since `tests/firmware/test_clock_counting.py`, section 322, which carries one.
-        # 45 since `tests/firmware/test_touch_send.py`, section 337, which carries one.
-        # 46 since `tests/firmware/test_toggle_groups.py`, section 365, which carries one.
-        # 47 since `tests/firmware/test_screen_fill.py`, section 425, which carries one.
-        # 49 with `tests/project/test_archive.py` and `tests/project/test_reference.py`,
-        # which carry one each. 50 with `tests/project/test_site.py`, which carries one.
-        # 51 with `tests/logitech/test_product_capabilities.py`, which carries one.
-        # 52, 53 and 54 with `tests/harmony_880_885/test_arch8_usb.py`, `tests/logitech/test_file_family_write_route.py` and `tests/harmony_300_350/test_harmony_350_file_write.py`, one each.
-        # 55 with `tests/harmony_300_350/test_harmony_350_recovery.py`, which carries one.
-        # 56 with `tests/harmony_300_350/test_harmony_350_slots.py`, which carries one.
-        # 57 with `tests/harmony_300_350/test_harmony_350_boot.py`, its bootloader and safe mode images, which carries one.
-        # 57 with `tests/harmony_300_350/test_harmony_350_delay.py`, which carries one.
-        # 59 with `tests/harmony_300_350/test_harmony_350_device_groups.py`, which carries one.
-        # 60 with `tests/harmony_300_350/test_harmony_350_clock.py`, which carries one.
-        # 61 with `tests/harmony_300_350/test_harmony_350_long_press.py`, which carries one.
-        # 62 with `tests/harmony_300_350/test_harmony_350_keys.py`, which carries one.
-        # 63 with `tests/harmony_300_350/test_harmony_350_metadata_deflate.py`, plan 011, which carries one.
-        # 64 with `tests/harmony_300_350/test_harmony_300_keys.py`, which carries one.
-        # 65 with `tests/harmony_300_350/test_harmony_350_skin.py`, the skin read in the firmware, which carries one.
-        # 66 with `tests/harmony_300_350/test_harmony_300_350_images.py`, which carries one.
-        # 67 with `tests/harmony_300_350/test_harmony_300_350_send_events.py`, which carries one.
-        # 68 with `tests/harmony_300_350/test_harmony_300_group_4_send.py`, which carries one.
-        # 69 with `tests/harmony_touch/test_harmony_touch_image.py`, which carries one.
-        # 73 with the four Harmony Touch files of its architecture and of what its firmware does with each document, each of which carries one.
-        # 74 with `tests/harmony_touch/test_harmony_touch_keys.py`, and 75 with
-        # `tests/harmony_touch/test_harmony_touch_host.py`, which carry one each.
-        # 76 to 79 with the four of the Harmony Touch's interface as an API, `tests/harmony_touch/test_harmony_touch_api_names.py`, `_setup.py`,
-        # `_engine.py` and `_closure.py`, which carry one each. 80 with `tests/harmony_5xx/test_harmony_515.py`.
-        # 81 with `tests/harmony_880_885/test_harmony_885_bootloader.py`, which carries one, and 82 to 85 with the four
-        # files of the Harmony 885's write path, which carry one each. 86 with
-        # `tests/harmony_880_885/test_harmony_885_log_area.py`, which carries one. 87 with
-        # `tests/harmony_touch/test_harmony_touch_beyond_the_clients.py`, which carries one. 88 to 90 with
-        # the three files of the Harmony 885's actions, queue and state, which carry one each. 91 to 94 with the four
-        # of its slots, parameters, timers and stamp, which carry one each. 95 to 98 with the four of its number
-        # sender, infrared, screens and delay, which
-        # carry one each. 99 with `tests/harmony_880_885/test_harmony_885_bench_reads.py`, which carries one. 100
-        # with `tests/harmony_880_885/test_harmony_885_keys.py`, which carries one. 101 to 103 with the Harmony Touch's
-        # three files, `tests/harmony_touch/test_harmony_touch_recovery.py`, `_serial.py` and `_favourites_untagged.py`, which
-        # carry one each. 104 with `tests/harmony_880_885/test_harmony_880_keys.py`, which carries one.
-        # 105 with `tests/harmony_880_885/test_harmony_885_flash_backup.py`, which carries one. 106
-        # with `tests/harmony_880_885/test_harmony_885_first_config_write.py`, which carries one. 107 with
-        # `tests/harmony_880_885/test_harmony_885_borrowed_letters.py`, which carries one. 108 with
-        # `tests/harmony_touch/test_harmony_touch_empty_screens.py`, merged from main, which carries one. 109 with
-        # `tests/project/test_proves.py`, which carries one. 110 with
-        # `tests/harmony_880_885/test_harmony_785_first_read.py`, which carries one. 111 with
-        # `tests/harmony_880_885/test_harmony_880pro_keys.py`, which carries one. 112 with
-        # `tests/harmony_touch/test_harmony_hub_firmware.py`, which carries one. 113 with
-        # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one. 114 with
-        # `tests/firmware/test_base_slot_0_unread.py`, which carries one.
-        # `tests/harmony_5xx/test_harmony_555.py`, which carries one.
-        # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one. 118 with
-        # `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, which carry one each.
-        # 116 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went, which carried one each.
-        # 115 once `tests/project/test_proves.py` went, which carried one. 36 once the 80 files of lab facts went,
-        # 79 of which carried one.
         self.assertEqual(with_block, 36,
                          'files carrying a __main__ block, of %d' % len(files))
 
@@ -543,21 +406,15 @@ class ASampleLoopStatesItsPopulation(unittest.TestCase):
     happened to be present. `make test-nolab` cannot see this by construction: it looks for
     failures, and a test that skips every iteration and asserts nothing passes.
 
-    Found on 13 August 2026 in `test_flash_journal.py`, and measured rather than argued: with a lab
-    holding only the Harmony 700 image, `test_three_images_carry_an_identification_table` reported
-    OK having read one image of three, and `test_the_architectures_without_serial_flash_have_no_table`
-    reported OK having asserted nothing at all about the Harmony One (arch 12) or the Harmony 525
-    (arch 9), which is the negative the whole arch 14 scoping rests on.
+    With a lab holding one image of three, such a test reports OK having read that one, and a
+    negative over the other architectures reports OK having asserted nothing at all.
 
-    The cure is `lab.require(*NAMES)` at the top of the function, which skips the whole test. All 55
-    that had the shape carry it now, in eight files, and the conversion is why the frozen dict above
-    is empty: each one wanted the names its own loop already iterates over, so what looked like a
-    suite wide judgement call was 55 copies of one edit.
+    The cure is `lab.require(*NAMES)` at the top of the function, which skips the whole test, naming
+    what its own loop iterates over. Every test of that shape carries it, which is why the frozen
+    dict above is empty.
 
-    Removing 34 dead `if <sample> is None` arms came with it. `lab.load` raises `SkipTest` and never
-    returns `None`, so those were unreachable, and an unreachable guard is worse than none: it reads
-    as protection. Four of them were not dead, because the `lab.load` call inside the condition was
-    itself what raised, and those became `lab.require` rather than being deleted.
+    An `if <sample> is None` arm after `lab.load` is dead: `lab.load` raises `SkipTest` and never
+    returns `None`, and an unreachable guard is worse than none, because it reads as protection.
 
     **This is the cheap half and not the whole check.** A static rule cannot see a loop whose loading
     happens inside a helper, which is how `TestTheLogArea.test_every_container_declares_one` passed
@@ -600,10 +457,9 @@ class ASampleLoopStatesItsPopulation(unittest.TestCase):
         # A guard on the guard: if the glob or the AST walk stops matching, fail here rather than
         # reporting a clean tree, which is the failure mode this whole class is about.
         #
-        # **Deliberately a bound and not the count**, which is the one exception section 143 argues
-        # for: the population is every test function in the repository, 586 of them once the tests of
-        # lab facts went (832 when this was written, so the floor came down from 600 to 500), and it grows
-        # with any unrelated commit that adds a test. An exact number here would be updated
+        # **Deliberately a bound and not the count**, the one exception to exact counts: the
+        # population is every test function in the repository, 586 of them, and it grows with any
+        # unrelated commit that adds a test. An exact number here would be updated
         # mechanically every few days, and a number nobody reads while changing it has stopped
         # being a measurement. The two neighbouring populations, test files and TypeScript test
         # files, are exact because adding one of those is a deliberate act.
@@ -635,7 +491,7 @@ TYPESCRIPT_LOOPS_ALLOWED_TO_SKIP_A_SAMPLE = {
     # The same shape and the same reason: the loop asks how many containers declare a method for
     # sending a number, over whatever the lab holds, and the three answers it splits them into are
     # each asserted exactly and their sum is asserted too. So a missing sample moves one of four
-    # numbers and fails, rather than shrinking the claim. Section 154.
+    # numbers and fails, rather than shrinking the claim.
     'packages/config/test/container/numbersender.test.ts': 1,
 }
 
@@ -652,10 +508,9 @@ TYPESCRIPT_TEST_PATH = re.compile(r'^packages/[^/]+/test/(?:[^/]+/)*[^/]+\.ts$')
 def git_listed_typescript_tests(testcase):
     """The set of TypeScript test paths git knows of, relative to the repository root, or a skip.
 
-    This replaces a literal count of the files the scanners read. The literal was there to catch a
-    pattern that silently matched nothing, or too little, and so passed vacuously, but it made every
-    new test file cost a manual bump and a paragraph of history. A comparison against git's listing
-    catches the same defect and moves by itself: a file the scanner misses is named in the failure.
+    It catches a pattern that silently matches nothing, or too little, and so passes vacuously,
+    without a literal count every new test file has to bump by hand: a comparison against git's
+    listing moves by itself, and a file the scanner misses is named in the failure.
 
     The listing is tracked files plus untracked files that are not ignored, which is what a developer
     has on disk before the first commit of a new test, so adding a file does not fail this until it
@@ -679,18 +534,16 @@ def git_listed_typescript_tests(testcase):
 
 
 class ATypeScriptSampleLoopStatesItsPopulation(unittest.TestCase):
-    """The TypeScript half of `ASampleLoopStatesItsPopulation`, and it had the sharper version of it.
+    """The TypeScript half of `ASampleLoopStatesItsPopulation`, where the defect is sharper.
 
     `const data = load(name); if (data === undefined) continue;` inside a loop is the same defect:
-    a lab missing one sample checks the rest and reports a pass. What made it worse here is that 52
-    of the 57 sites sat in tests already guarded with `skipWithoutLab()`, which exists precisely so
-    that a **present but incomplete** lab fails loudly rather than skipping, per its own docstring in
-    `packages/lab`. So the guard said "fail if a sample is missing" and the body said "carry on", and
-    the body won every time.
+    a lab missing one sample checks the rest and reports a pass. Worse, in a test guarded with
+    `skipWithoutLab()`, which exists precisely so that a **present but incomplete** lab fails
+    loudly rather than skipping, per its own docstring in `packages/lab`, the guard says "fail if a
+    sample is missing" and the body says "carry on", and the body wins.
 
-    `require_` is the fix and it already existed, unused, documented for exactly this. Measured on
-    13 August 2026 with one config removed from the lab: `packages/config`'s tests went from 17
-    failures to 53, so 36 tests had been passing on evidence they did not have.
+    `require_` is the fix, documented for exactly this. With one config removed from the lab,
+    tests of that shape pass on evidence they do not have.
 
     A test with no guard at all is an ordinary claim about named samples and gets `skipUnless`
     instead, which skips. Both are correct; which one applies is decided by whether the claim is
@@ -698,8 +551,8 @@ class ATypeScriptSampleLoopStatesItsPopulation(unittest.TestCase):
 
     This is a text rule rather than an AST one because the two lines are adjacent by construction,
     and because a Python test can read TypeScript without adding a parser dependency to this side.
-    It cannot see a loop that loads through a helper, which is how `gspm.test.ts`'s `available()` hid
-    seven callers behind one function; that one was found by removing a sample and looking.
+    It cannot see a loop that loads through a helper, such as one function serving seven callers;
+    removing a sample and looking finds that.
     """
 
     PATTERN = re.compile(r'^\s*const (\w+) = load\(')
@@ -723,11 +576,9 @@ class ATypeScriptSampleLoopStatesItsPopulation(unittest.TestCase):
     def test_no_test_skips_a_missing_sample_inside_a_loop(self):
         counted, scanned = self._offenders()
         # What this asserts is that the scan read exactly the TypeScript test files git lists, as sets
-        # so that a difference names the files. It used to assert a literal count, bumped by hand for
-        # every new file (48 at section 210, 153 later), and the history of those
-        # bumps is in git. The literal guarded against a glob that matches nothing or too little and
-        # so reports every file clean; the comparison guards the same thing without a floor, and
-        # without a number that moves with unrelated work.
+        # so that a difference names the files. That guards against a glob that matches nothing or
+        # too little and so reports every file clean, without a floor, and without a number that
+        # moves with unrelated work.
         expected = git_listed_typescript_tests(self)
         self.assertEqual(
             sorted(scanned), sorted(expected),
@@ -800,8 +651,8 @@ TYPESCRIPT_BOUNDS_WITH_A_REASON = {
     ('packages/config/test/inventory/inventory.test.ts', 'one.devices.length', '>=', 1): 'per config',
     ('packages/config/test/inventory/inventory.test.ts', 'key.codes.length', '>=', 1): 'per binding',
     # Per record, and a physical band rather than a total: an infrared carrier is tens of kilohertz,
-    # so the pair of bounds is the claim. Section 181, where the count of records is asserted exactly
-    # beside it and the one out of band case in the corpus is asserted as a negative.
+    # so the pair of bounds is the claim. The count of records is asserted exactly beside it, and the
+    # one out of band case in the corpus is asserted as a negative.
     ('packages/config/test/container/arch10.test.ts', 'hertz !== undefined && hertz', '>', 25000):
         'per record: an infrared carrier band, with the record count exact beside it',
     ('packages/config/test/screens/render.test.ts', 'variants.length', '>=', 1): 'per page',
@@ -836,14 +687,8 @@ TYPESCRIPT_BOUNDS_WITH_A_REASON = {
 class ABoundOnACorpusTotalIsExact(unittest.TestCase):
     """A floor under a corpus wide total is a fossil of the measurement that was true when it was written.
 
-    Found on 14 August 2026 by measuring all of them. 38 numeric floors stood in 13 TypeScript test
-    files, from 20 commits between 5 and 13 August, and the median one sat 53% below the value it was
-    guarding. Two are worth naming. `glyphs > 65000` was written when `make text` read 65456, so it
-    was tight on the day and is 62% low now that the figure is 170922, which is the fossil.
-    `seen > 100_000` was written on 13 August against a population of 170922 that the same commit
-    knew, which is the other failure mode: loose from birth. And three of the 38 were introduced by
-    the two commits that were sweeping the neighbouring defect, so this is a habit rather than a
-    lapse.
+    A floor written tight against a total goes loose as the total grows, and one written below a
+    total already known is loose from birth; either way it stops guarding the value.
 
     What a floor cannot do is notice a total moving **up**, which is how a double counted sample or a
     reader that stopped deduplicating gets in, and it cannot tell 54 from 227 in a control whose
@@ -882,10 +727,9 @@ class ABoundOnACorpusTotalIsExact(unittest.TestCase):
     def test_the_pattern_still_matches_a_known_bound(self):
         found, scanned = self._bounds()
         # The scan has to have read exactly the TypeScript test files git lists, compared as sets so
-        # that a difference names the files. This was a literal count (48 at section 210, 153 later)
-        # bumped by hand for every new file, which guarded against a glob that
-        # matches too little and so finds no bounds at all; the comparison does the same without a
-        # floor and without the bump. Its sibling above makes the same comparison.
+        # that a difference names the files, which guards against a glob that matches too little and
+        # so finds no bounds at all, without a floor and without a count to bump by hand. Its sibling
+        # above makes the same comparison.
         expected = git_listed_typescript_tests(self)
         self.assertEqual(
             sorted(scanned), sorted(expected),
@@ -940,14 +784,11 @@ PYTHON_BOUNDS_WITH_A_REASON = {
 
 
 class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
-    """`ABoundOnACorpusTotalIsExact` for the other language, and the halves were measured together.
+    """`ABoundOnACorpusTotalIsExact` for the other language.
 
-    52 floors on the TypeScript side and 41 on this one, section 143, and they were loose in different
-    ways. Here: a floor of 100 under key binding counts running from 103 to 883, a floor of 20 under
-    screen program counts running from 111 to 6620, a floor of 1000 under a bootloader difference of
-    15694. And **fifteen** sat exactly on the value they guarded, four of those on the smallest member of
-    a per sample loop, which is the shape that reads as tolerance and has none: tight on one sample and
-    up to 39% loose on its neighbour.
+    A floor here is loose in its own ways: a floor of 100 under key binding counts running from 103 to
+    883, or a floor that sits exactly on the smallest member of a per sample loop, which is the shape
+    that reads as tolerance and has none: tight on one sample and loose on its neighbour.
 
     The one ground this side needs and the other does not is a **churning population**. Two of the
     floors here count files or functions that exist rather than samples in a list, and an exact number
@@ -988,59 +829,6 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
 
     def test_the_pattern_still_matches_a_known_bound(self):
         found, scanned = self._bounds()
-        # 37 since `tests/harmony_5xx/test_harmony_525_region.py`, section 270.
-        # 42 since `tests/harmony_600_650_700/test_harmony_700_settings_store.py`, section 296.
-        # 44 since `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, section 299.
-        # 45 since `tests/firmware/test_clock_counting.py`, section 322.
-        # 47 since `tests/firmware/test_touch_send.py`, section 337.
-        # 48 since `tests/firmware/test_toggle_groups.py`, section 365. 49 with `tests/firmware/test_screen_fill.py`, section 425.
-        # 50 with `tests/project/test_archive.py`, and 51 with `tests/project/test_reference.py`.
-        # 52 with `tests/project/test_site.py`.
-        # 53 with `tests/logitech/test_product_capabilities.py`.
-        # 54 with `tests/harmony_880_885/test_arch8_usb.py`, 55 with `tests/logitech/test_file_family_write_route.py`, 56 with `tests/harmony_300_350/test_harmony_350_file_write.py`.
-        # 57 with `tests/harmony_300_350/test_harmony_350_recovery.py`.
-        # 58 with `tests/harmony_300_350/test_harmony_350_slots.py`.
-        # 59 with `tests/harmony_300_350/test_harmony_350_boot.py`, its bootloader and safe mode images.
-        # 60 with `tests/harmony_300_350/test_harmony_350_delay.py`, after `tests/harmony_300_350/test_harmony_350_boot.py`.
-        # 61 with `tests/harmony_300_350/test_harmony_350_device_groups.py`.
-        # 62 with `tests/harmony_300_350/test_harmony_350_clock.py`.
-        # 63 with `tests/harmony_300_350/test_harmony_350_long_press.py`.
-        # 64 with `tests/harmony_300_350/test_harmony_350_keys.py`, and 65 with
-        # `tests/harmony_300_350/test_harmony_350_metadata_deflate.py`, plan 011.
-        # 66 with `tests/harmony_300_350/test_harmony_300_keys.py`.
-        # 67 with `tests/harmony_300_350/test_harmony_350_skin.py`, the skin read in the firmware.
-        # 68 with `tests/harmony_300_350/test_harmony_300_350_images.py`, 69 with `tests/harmony_300_350/test_harmony_300_350_send_events.py`,
-        # 70 with `tests/harmony_300_350/test_harmony_300_group_4_send.py`, 71 with `tests/harmony_touch/test_harmony_touch_image.py`,
-        # 75 with the four Harmony Touch files of its architecture and of what its firmware does with each document,
-        # 76 with `tests/harmony_touch/test_harmony_touch_keys.py`, and 77 with
-        # `tests/harmony_touch/test_harmony_touch_host.py`.
-        # 78 to 81 with the four of the Harmony Touch's interface as an API:
-        # `tests/harmony_touch/test_harmony_touch_api_names.py`, `_setup.py`, `_engine.py` and `_closure.py`.
-        # 82 with `tests/harmony_5xx/test_harmony_515.py`, the first Harmony 515 on the bench, and 83 with
-        # `tests/harmony_880_885/test_harmony_885_bootloader.py`.
-        # 84 to 87 with the Harmony 885's write path: `tests/harmony_880_885/test_harmony_885_start_check.py`,
-        # `_erase_and_write.py`, `_write_end.py` and `_reads.py`. 88 with
-        # `tests/harmony_880_885/test_harmony_885_log_area.py`. 89 with `tests/harmony_touch/test_harmony_touch_beyond_the_clients.py`,
-        # which landed on main beside them. 90 to 92 with
-        # `tests/harmony_880_885/test_harmony_885_actions.py`, `_queue.py` and `_state.py`. 93 to 96 with
-        # `tests/harmony_880_885/test_harmony_885_slots.py`, `_parameters.py`, `_timers.py` and `_stamp.py`. 97 to 100 with
-        # `tests/harmony_880_885/test_harmony_885_number_sender.py`, `_infrared.py`, `_screens.py` and
-        # `_delay.py`. 101 with `tests/harmony_880_885/test_harmony_885_bench_reads.py`. 102 with
-        # `tests/harmony_880_885/test_harmony_885_keys.py`. 103 to 105 with `tests/harmony_touch/test_harmony_touch_recovery.py`,
-        # `_serial.py` and `_favourites_untagged.py`. 106 with `tests/harmony_880_885/test_harmony_880_keys.py`.
-        # 107 with `tests/harmony_880_885/test_harmony_885_flash_backup.py`. 108 with
-        # `tests/harmony_880_885/test_harmony_885_first_config_write.py`. 109 with `tests/harmony_880_885/test_harmony_885_borrowed_letters.py`. 110 with
-        # `tests/harmony_touch/test_harmony_touch_empty_screens.py`, merged from main. 111 with `tests/project/test_proves.py`, 112 with the first Harmony 785's read, 113 with
-        # `tests/harmony_880_885/test_harmony_880pro_keys.py`. 114 with `tests/harmony_touch/test_harmony_hub_firmware.py`, the hubs' image read,
-        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
-        # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
-        # written for to the images in which base slot 0 was found never read.
-        # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
-        # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
-        # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`.
-        # 118 once `tests/project/test_documents.py`, `test_archive.py` and `test_todos.py` went. 117 once
-        # `tests/project/test_proves.py` went. 37 once the 80 files of lab facts went, and the control moved from
-        # `tests/firmware/test_clock.py`, one of them, to a bound in `tests/config_format/test_gspm.py`.
         self.assertEqual(len(scanned), 37, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
@@ -1098,21 +886,9 @@ class TheTwoExpectationTablesNameTheSameContainers(unittest.TestCase):
 
     Both tables list containers with their cookie, base address, format version, pointer count and
     marker, and both are the population every container framing claim in their file is asserted over.
-    On 14 August 2026 the Python one held 17 names and the TypeScript one 13.
-
-    It surfaced only because section 143's sweep made the corpus span exact on both sides, which put two
-    numbers that a pair of floors had been hiding beside each other: 5 distinct base addresses here
-    against 4 there, from the same reader on the same corpus. So the lesson is not only that unwatched
-    lists drift. **When two lists disagree, the assertion that was letting them is the thing to look
-    for.**
-
-    The owner decided the same day that the four belong in both, so this test now asserts equality. What
-    widening cost is the interesting part and it was not the data entry: three tests in that file broke
-    at once, `the same six base slots are pointer arrays in every config`, the packing agreement and the
-    action list parse, because the three added safe mode containers arrived on the user config side of a
-    hand written line. All three were right and none had ever been asked about a safe mode container. A
-    fourth had to be renamed, since "bar four" became false for a config that packs into four runs rather
-    than five. That is four claims whose population was doing the work, found by adding four names.
+    Unwatched, they drift, and a pair of floors hides it: 5 distinct base addresses on one side
+    against 4 on the other, from the same reader on the same corpus. **When two lists disagree, the
+    assertion that was letting them is the thing to look for.** So this asserts equality.
 
     Static, like its neighbours, so it runs in a fresh clone with nothing installed.
     """
@@ -1130,7 +906,7 @@ class TheTwoExpectationTablesNameTheSameContainers(unittest.TestCase):
         python = self._table('tests/config_format/test_gspm.py', 'EXPECTED = {', '\n}')
         typescript = self._table('packages/config/test/container/gspm.test.ts', 'const EXPECTED', '\n};')
         self.assertEqual(len(python), 17, 'the Python framing table')
-        self.assertEqual(len(typescript), 17, 'and the TypeScript one, widened on 14 August 2026')
+        self.assertEqual(len(typescript), 17, 'and the TypeScript one')
         self.assertEqual(sorted(python), sorted(typescript),
                          'the two framing populations have drifted apart again')
 
@@ -1184,16 +960,12 @@ class TheTwoFlashBaseAnchorsTakeTheSameInputs(unittest.TestCase):
 class TheTwoParameterGroupTablesAgree(unittest.TestCase):
     """Base slot 15's demanded group lengths now exist in both languages, so they are compared.
 
-    This table lived only in `src/harmony/gspm.py` until 29 August 2026, while TypeScript owns the
-    codec and the whole write path. That put the one rail whose failure is **silent**, a group whose
-    length differs being replaced by compiled in defaults with no error anywhere, under a check that
-    ran only in the language that never writes. An audit found it while `CLAUDE.md` was claiming the
-    port was complete.
+    TypeScript owns the codec and the whole write path, so the rail whose failure is **silent**, a
+    group whose length differs being replaced by compiled in defaults with no error anywhere, has to
+    be checked there and not only in the language that never writes.
 
-    Porting it creates the state this repository's oldest rule is about: one derivation, two copies.
-    The rule does not forbid that outright, it forbids the copies drifting, and the opcode tables are
-    the reason anybody knows the difference. So the copies are compared entry for entry, statically,
-    which runs in a fresh clone with nothing installed.
+    That makes one derivation, two copies, and two copies must not drift. So the copies are compared
+    entry for entry, statically, which runs in a fresh clone with nothing installed.
     """
 
     def _source(self, relative):
@@ -1219,7 +991,7 @@ class TheTwoParameterGroupTablesAgree(unittest.TestCase):
         """The control: a parse that returns nothing would make the test above vacuous."""
         table = self._typescript_table()
         self.assertEqual(sorted(table), [8, 12, 14], 'all three architectures parsed out of the TypeScript')
-        # Twenty three since arch 8's row was read in the Harmony 885's firmware.
+        # Twenty three, arch 8's row read in the Harmony 885's firmware.
         self.assertEqual(sum(len(v) for v in table.values()), 23,
                          'twenty three demanded lengths, seven for arch 14 and eight each for arch 12 and 8')
 
@@ -1232,10 +1004,9 @@ class TheTwoParameterGroupTablesAgree(unittest.TestCase):
 class TheCorpusWidePopulationsAgree(unittest.TestCase):
     """Four lists in `packages/config/test` name the containers a corpus wide claim is made over.
 
-    Nothing compared them, and on 13 August 2026 they disagreed: `edit.test.ts` held eighteen names
-    where the other two held nineteen, missing `h525_config_2` alone, so "every container in the
-    corpus" meant two different things in two files for as long as that sample had existed. Each
-    file's own totals stayed self consistent, which is why no test could see it.
+    Uncompared, they disagree without any test seeing it: one list short of one sample makes "every
+    container in the corpus" mean two different things in two files, and each file's own totals stay
+    self consistent.
 
     Static on purpose. It runs in a fresh clone with nothing installed, and the same shape of check
     is why `ASampleLoopStatesItsPopulation` exists in this file rather than in the suite it guards.
@@ -1260,7 +1031,7 @@ class TheCorpusWidePopulationsAgree(unittest.TestCase):
     #: The known answer samples, which must appear in none of those lists. Three were compiled by
     #: Logitech to a specification we wrote and one is a real setup imported through an account we
     #: hold credentials for, so all four were **authored** rather than found, and a corpus wide total
-    #: measures what a reader can read across configs that were found, section 142. Their own byte
+    #: measures what a reader can read across configs that were found. Their own byte
     #: accounting and round trip are asserted in `calibration.test.ts` instead, which is where the
     #: gap this list creates gets closed.
     KNOWN_ANSWER = ('calibration_one', 'calibration_h600', 'calibration_favchannels',
@@ -1295,18 +1066,17 @@ class TheCorpusWidePopulationsAgree(unittest.TestCase):
                                 sorted(set(names) - set(first))))
 
     def test_the_python_populations_nest_and_each_exclusion_is_named(self):
-        """Section 141: three lists, and which is a subset of which.
+        """Three lists, and which is a subset of which.
 
         `ALL_CONTAINERS` is every container a per container claim is made over. `CONTAINERS` is the
         narrower population a corpus wide **total** is computed from, and `USER_CONFIGS` is every user
         config. Both are subsets, and this asserts exactly what each leaves out, so that widening one
         without deciding about the other has to fail here rather than pass quietly.
 
-        **The TypeScript lists are checked for equality now**, section 142: they held nineteen where
-        `CONTAINERS` held fifteen, and nineteen was decided. That was the one thing section
-        141 deliberately left open, because whether two dumps of one remote count twice in a total is
-        a decision about the corpus rather than a defect, and a containment check was what permitted
-        the two answers to coexist. Equality is what makes them one definition.
+        **The TypeScript lists are checked for equality** with `CONTAINERS`, nineteen containers.
+        Whether two dumps of one remote count twice in a total is a decision about the corpus rather
+        than a defect, and a containment check would let two answers coexist. Equality is what makes
+        them one definition.
         """
         import lab
         allc = set(lab.ALL_CONTAINERS)
@@ -1327,14 +1097,14 @@ class TheCorpusWidePopulationsAgree(unittest.TestCase):
                                 sorted(set(names) - set(lab.CONTAINERS))))
 
     def test_the_button_map_population_is_every_user_config(self):
-        """Section 151: `inventory.test.ts`'s `INVENTORY` table is the user configs, and no other list.
+        """`inventory.test.ts`'s `INVENTORY` table is the user configs, and no other list.
 
-        A fourth population list appeared on 22 August 2026 when section 151's two tests needed every
-        user config. Rather than write a fourth literal, they derive it from the `INVENTORY` table that
-        file already carries, which is the right move and is exactly the move that needs checking: the
-        table is a per sample claim about variables, activities and devices, and nothing said it also
-        happened to be the whole user config population. If somebody adds a sample to one and not the
-        other, section 151's totals are computed over a different corpus than they claim.
+        The button map tests in that file need every user config. Rather than write a fourth literal,
+        they derive it from the `INVENTORY` table the file already carries, which is exactly the move
+        that needs checking: the table is a per sample claim about variables, activities and devices,
+        and nothing else says it is also the whole user config population. If somebody adds a sample
+        to one and not the other, those tests' totals are computed over a different corpus than they
+        claim.
         """
         import lab
         names = self._names('packages/config/test/inventory/inventory.test.ts',
@@ -1346,13 +1116,12 @@ class TheCorpusWidePopulationsAgree(unittest.TestCase):
         # And the derivation is still a derivation rather than a literal that drifted back in.
         source = read_repo_file('packages/config/test/inventory/inventory.test.ts')
         self.assertIn('const USER_CONFIGS = INVENTORY.map(([name]) => name);', source,
-                      'section 151 stopped deriving its population from the table')
+                      'the button map tests stopped deriving their population from the table')
 
     #: The families of compiles in `packages/lab/src/tiers.ts`, each with its count. A test walks a family's
     #: pair on a step and its whole list in the slow tier, so these are the populations every per family
-    #: claim is made over. They replace the hand written copies in the test files, which nothing compared:
-    #: 127 lists of five or more names in 86 files when the test review counted them, one commented "as
-    #: `fonttable.test.ts`'s". The counts are the lists the copies held on 9 November 2026.
+    #: claim is made over. They stand in for hand written copies in the test files, which nothing
+    #: compares.
     FAMILIES = {
         'ONE_FAMILY': 19,
         'ONE_SKIN_54_FAMILY': 16,
@@ -1456,10 +1225,10 @@ class TheCorpusWidePopulationsAgree(unittest.TestCase):
         self.assertIn(frozenset(full), names)
 
     def test_the_user_config_population_is_the_same_in_both_languages(self):
-        """Section 140: `lab.USER_CONFIGS` and the fifteen `irframe.test.ts` asserts over.
+        """`lab.USER_CONFIGS` and the fifteen `irframe.test.ts` asserts over.
 
         The four lists above are containers, which includes the safe mode ones. The user configs are
-        a second population, and there are two copies of it for the same reason there were four of
+        a second population, and there are two copies of it for the same reason there are several of
         the first: the frame closure lives in TypeScript because the frame decoder does, and every
         other claim about a user config is asserted from Python. So they have to be compared, and
         this is the check that says so rather than a paragraph claiming they mirror each other.
@@ -1510,13 +1279,11 @@ class CodexAndClaudeCodeShareOneWorkingBrief(unittest.TestCase):
 class TheTestOutputHookKeepsTheBandFed(unittest.TestCase):
     """A test run's output reaches the file the band above the prompt reads, or the command is refused.
 
-    Added 8 November 2026. The harmony-remote mod follows a test run by reading the output file of the
-    shell that started it. A rule in memory against piping test output existed since 30 October, and three
-    full runs in a row were redirected to a file of the session's own instead, which the rule did not
-    name and which blinded the bar the same way. So `bin/test-output-hook.py` refuses the command, every
-    time, and these tests hold what it refuses and what it lets through. The refused cases include the
-    three exact shapes that were sent; the allowed ones include the shapes this session uses daily that
-    only look alike, a grep over a saved file and a pgrep naming the runners in a quoted pattern.
+    The harmony-remote mod follows a test run by reading the output file of the shell that started it,
+    and a pipe or a redirect to a file blinds the bar. So `bin/test-output-hook.py` refuses the command,
+    every time, and these tests hold what it refuses and what it lets through. The allowed cases
+    include shapes that only look alike, a grep over a saved file and a pgrep naming the runners in a
+    quoted pattern.
     """
 
     HOOK = os.path.join(ROOT, 'bin', 'test-output-hook.py')

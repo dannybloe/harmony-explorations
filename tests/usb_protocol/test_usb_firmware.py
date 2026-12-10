@@ -14,7 +14,7 @@ from harmony.pic18 import isa
 
 class TestTheFlashWriteDataPath(unittest.TestCase):
     """
-    Section 175: how the bytes of a write reach storage on the Harmony One, and the one shape of it a
+    How the bytes of a write reach storage on the Harmony One, and the one shape of it a
     host could turn into a runaway, which the library's chunker is held to avoid.
     """
 
@@ -37,8 +37,8 @@ class TestTheFlashWriteDataPath(unittest.TestCase):
 
     def test_a_zero_length_data_packet_would_scribble_over_the_command_state(self):
         """
-        A hazard of section 94's exact family, found by the blind reading of 27 August 2026 and
-        verified here. Section 186.
+        A hazard of the same family as an odd internal read count that never terminates, found by a
+        blind second reading of the write path and verified here.
 
         The staging copy loop is entered **without testing its count**. It copies a byte, advances
         the pointer, clears the watchdog, and only then decrements and tests. So a declared length of

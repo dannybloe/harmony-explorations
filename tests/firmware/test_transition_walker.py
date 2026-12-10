@@ -1,4 +1,4 @@
-"""Section 332: how the Harmony 600 and 650 choose which transitions a state write fires.
+"""How the Harmony 600 and 650 choose which transitions a state write fires.
 
 Read on the 0.2 builds, the 650's own image and the 600's, which hold the walker and both setters byte
 for byte alike. Four claims, each pinned to the instructions that carry it:
@@ -45,15 +45,15 @@ alignment: the four sentinel bytes, the match starting at 1, the queue limit `0x
 the queue's; the queue's ring moved from `0x21E` to `0x127` in 0.4, 0.5 and 2.8, and the state variables from
 `0xE10` to `0x900`, `reference/architectures/harmony-600-650-700/memory.md`.
 
-**The Harmony One's 3.4**, `TheOneWalksAsTheZeroTwoBuildsDo`. Section 277 read its sentinels and the silent skip;
-the rest is read here the same way, against 0.2's, over the walker at `0x2A37A`, the setter at `0x2A598`, the
-dispatcher's arm at `0x24F86`, the queue at `0x24AEA`, the byte move at `0x24B6E`, the append at `0x24CD6` and the
-fire at `0x24D22`, the pop at `0x24DCC` and the rotation at `0x24E08`, and the list call handler at `0x2E9FE`. Its
-differences are none of the walk's: it carries neither of 0.2's two unreachable branches, nor the toggles of port
-F's bit 7 that the arch 14 setter and list handler put around their work, nor the rotation's watchdog clear, and
-its setter goes to the walker where 0.2's calls it and returns. It has no count guard. The silent flag is `0xE24`,
-copied to `0x18E` for the setter and cleared when it returns; the ring is `0xE29` to `0xEA0`, the limit `0x78` at
-`0xE28`.
+**The Harmony One's 3.4**, `TheOneWalksAsTheZeroTwoBuildsDo`. Its sentinels and the silent skip are read as on arch
+14, and the rest is read here the same way, against 0.2's, over the walker at `0x2A37A`, the setter at `0x2A598`,
+the dispatcher's arm at `0x24F86`, the queue at `0x24AEA`, the byte move at `0x24B6E`, the append at `0x24CD6` and
+the fire at `0x24D22`, the pop at `0x24DCC` and the rotation at `0x24E08`, and the list call handler at `0x2E9FE`.
+Its differences are none of the walk's: it carries neither of 0.2's two unreachable branches, nor the toggles of
+port F's bit 7 that the arch 14 setter and list handler put around their work, nor the rotation's watchdog clear,
+and its setter goes to the walker where 0.2's calls it and returns. It has no count guard. The silent flag is
+`0xE24`, copied to `0x18E` for the setter and cleared when it returns; the ring is `0xE29` to `0xEA0`, the limit
+`0x78` at `0xE28`.
 
 **Not checked**: the Harmony 525, whose walker is not located, and the Harmony 300 and 350's 1.4, whose transitions
 the always send build does not rewrite.
@@ -208,7 +208,7 @@ class TheWalkerMatchesOnTwoSentinelsAndOnValues(unittest.TestCase):
     def test_a_list_call_appends_its_instructions_through_the_same_routine(self):
         # 0x7F's handler loops over the list's count and calls the append the walker calls, which reads
         # three bytes at the flash cursor and goes on to the queue append at 0x0E628.
-        # The dispatcher's call for 0x7F, section 74, names this handler on the 650's build.
+        # The dispatcher's call for 0x7F names this handler on the 650's build.
         self.assertEqual(self._is(0x0E8E4, 'CALL').fields['target'], 0x1A15A)
         self.assertEqual(self._is(0x1A18A, 'CALL').fields['target'], 0x0E674)
         self.assertEqual(self._is(0x0E67E, 'CALL').fields['target'], 0x17F1C)    # read three bytes

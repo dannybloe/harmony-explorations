@@ -476,8 +476,8 @@ ACCESS_BANK_SFR_START = 0x60
 # This constant exists because a `MOVFF` carries a twelve bit absolute address, and calling
 # everything at `0xF00` and above an SFR turned ordinary bank 15 variables into `sfrF28` in
 # the listings. The interpreter's own stack and its instruction registers live there, so the
-# mislabel made interpreter state read as hardware. Same family of error as the generic SFR
-# map recorded in `docs/findings.md` section 18, caught the same way: against the header.
+# mislabel made interpreter state read as hardware. Same family of error as a generic SFR
+# map, which puts registers where this part has none, caught the same way: against the header.
 SFR_PAGE_START = 0xF40
 
 
@@ -536,7 +536,7 @@ SFR_4550: Dict[int, str] = {
 }
 
 # Named so a caller states which part it is reading, because the default silently produced a
-# readable and wrong listing on the 525. `docs/findings.md` section 80.
+# readable and wrong listing on the 525.
 PARTS: Dict[str, Tuple[Dict[int, str], int]] = {
     '67j50': (SFR, SFR_PAGE_START),
     '87j50': (SFR, SFR_PAGE_START),
@@ -576,14 +576,12 @@ def resolve_file(f: int, a: int, bsr: Optional[int] = None,
     `adshr` names the shadow register at the ten shared addresses. The address returned is
     the same either way, since the two views share it.
 
-    **A banked access to the SFR page is named too**, and it was not. With a known BSR this
-    returned a bare `0x%03x`, so the one part of the register map a listing cannot reach any other
-    way was the one part it never named: on the 67J50 family the USB block at `0xF40` to `0xF5F`
-    sits **below** the access bank, so banked or `MOVFF` is the only route to it, and section 18's
-    headline correction is exactly that those registers are there. 27 accesses in the Harmony 700
-    image and 25 in the Harmony One 3.4 image printed as `0xf5e` where `sfr_name` already knew
-    `UADDR`. Zero in the Harmony 525 image, whose PIC18F4550 page starts at `0xF60` and is
-    therefore wholly inside the access bank, which is also why nothing noticed.
+    **A banked access to the SFR page is named too**, with a known BSR, rather than returned as
+    a bare `0x%03x`: on the 67J50 family the USB block at `0xF40` to `0xF5F` sits **below** the
+    access bank, so banked or `MOVFF` is the only route to those registers. There are 27 such
+    accesses in the Harmony 700 image and 25 in the Harmony One 3.4 image, `UADDR` at `0xf5e`
+    among them. Zero in the Harmony 525 image, whose PIC18F4550 page starts at `0xF60` and is
+    therefore wholly inside the access bank.
     """
     if a == 0:
         if f >= ACCESS_BANK_SFR_START:

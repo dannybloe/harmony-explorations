@@ -7,11 +7,10 @@ file Claude Code collects the command's output in. A pipe (`| tail`, `| grep`) h
 until the run ends, and a redirect (`> file`, `>> file`, `&> file`) sends it somewhere the mod never
 looks; either way the bar says the tests run and shows no progress for the whole run.
 
-**Why a hook and not the memory that already said so.** The rule against the pipe was written on 30
-October 2026, and on 8 November 2026 three full runs in a row were redirected to a file of the
-session's own instead, which the rule's wording did not name and which blinded the bar the same way.
-Asked for again by the person watching it, after asking several times: a rule a session has to
-remember is a rule momentum breaks, so it is enforced at the moment the command is sent.
+**Why a hook and not a written rule.** A rule against the pipe does not stop a redirect to a file
+of the session's own, which its wording does not name and which blinds the bar the same way. A rule
+a session has to remember is a rule momentum breaks, so it is enforced at the moment the command is
+sent.
 
     bin/test-output-hook.py --hook        driven by a PreToolUse hook on Bash, payload on stdin
     bin/test-output-hook.py '<command>'   the same check, by hand, against a command line

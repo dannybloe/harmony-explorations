@@ -22,15 +22,15 @@ from harmony.pic18 import chains, isa
 
 
 class TestArch9AddressesFourWindowsBelowItsFlash(unittest.TestCase):
-    """Section 119. What the protocol calls flash 0x200000 is the on chip EEPROM.
+    """What the protocol calls flash 0x200000 is the on chip EEPROM.
 
     The validator is an XORLW chain, so it is decoded with `chains` and never read literally. Both
     the application and the safe mode image carry it, which is the two sample requirement met inside
     one architecture by two independently built programs.
 
-    Section 88 read this validator from its default arm and reported only the flash range, which is
-    why `packages/usb` refused three regions the device serves. Asserted here as the chain, so the
-    same mistake cannot be made by reading from the middle again.
+    Read from its default arm, this validator reports only the flash range, and a library built on
+    that refuses three regions the device serves. Asserted here as the chain, so it cannot be read
+    from the middle.
     """
 
     # Where the chain starts in each image, and the base each image loads at.
@@ -49,9 +49,9 @@ class TestArch9AddressesFourWindowsBelowItsFlash(unittest.TestCase):
         """Decode each arm's own bound, so `WINDOWS` is a reading rather than four restated numbers.
 
         An arm is a sixteen bit compare, `MOVLW lo; SUBWF; MOVLW hi; SUBWFB; BC out`, so the bound is
-        `lo | hi << 8`. Until 13 August 2026 both tests here compared `sorted(table)` against this
-        dict, which takes its **keys**: the four top bytes were checked twice and the four bounds by
-        nothing at all, in the one table whose values are what a read is refused against.
+        `lo | hi << 8`. Comparing `sorted(table)` against this dict would take its **keys**: the
+        four top bytes would be checked and the four bounds by nothing at all, in the one table whose
+        values are what a read is refused against.
         """
         data = lab.load(name)
         found = {}
@@ -69,12 +69,9 @@ class TestArch9AddressesFourWindowsBelowItsFlash(unittest.TestCase):
         assertion is in `packages/usb/test/transport/protocol.test.ts`; this one exists so the bound table and
         the chain cannot drift apart without a Python test failing too.
 
-        It used to repeat the line above it verbatim, which compares the chain's case values against
-        this dict's keys and reaches `packages/usb` not at all, so nothing here had ever checked the
-        claim in its own title. Section 88 is why that matters: reading this validator from its
-        default arm made the library refuse three regions the device serves. The library's copy is
-        read out of the TypeScript source rather than restated, because two copies of a derivation is
-        this repository's oldest rule and a third would be worse than the second.
+        That matters because reading this validator from its default arm makes the library refuse
+        three regions the device serves. The library's copy is read out of the TypeScript source
+        rather than restated, because a third copy of a derivation is worse than a second.
         """
         name, base, start = self.APPLICATION
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -90,7 +87,7 @@ class TestArch9AddressesFourWindowsBelowItsFlash(unittest.TestCase):
 
 
 class TestTheFlashAddressIsClassifiedBeforeItIsUsed(unittest.TestCase):
-    """Section 192. A host does not hand the remote a flash address, it hands it a request that one
+    """A host does not hand the remote a flash address, it hands it a request that one
     routine classifies into a target, a page and a refusal.
 
     One routine per image reads the top byte of the requested address and either selects internal
@@ -113,7 +110,7 @@ class TestTheFlashAddressIsClassifiedBeforeItIsUsed(unittest.TestCase):
         'one34_code': 0x40,
         'h600_code_complete': 0x20,
         'h700_code': 0x20,
-        # The Harmony 650's two, since section 281 made that unit arch 14's write target: the package
+        # The Harmony 650's two, since that unit is arch 14's write target: the package
         # and the one read off the bench unit, which is a different build.
         'h650_code': 0x20,
         'h650_bench_code': 0x20,
@@ -136,10 +133,11 @@ class TestTheFlashAddressIsClassifiedBeforeItIsUsed(unittest.TestCase):
     STATE, ADDRESS, SELECTOR = 0x1E7, 0x1E8, 0x1EE
     #: Written to the register at external 0x020025, and the fixed window the access then uses.
     BANK_REGISTER, BANK_BIAS, WINDOW_TOP = 0x020025, 0x03, 0x13
-    #: Section 47's log area writer refuses outside this range, from the action list language and with
+    #: The log area writer refuses outside this range, from the action list language and with
     #: nothing in common with the USB path. Its ceiling is this classifier's, which is the closure.
     LOG_AREA_CEILING = 0x400000
-    #: Section 175's interlock blocks a write below this, read from the write executor.
+    #: The Harmony One's write interlock blocks a write below this unless a low erase has just
+    #: cleared it, read from the write executor.
     SECTION_175_THRESHOLD = 0x020000
 
     def classifier(self, code, base):
