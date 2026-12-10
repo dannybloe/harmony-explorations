@@ -256,6 +256,7 @@ tr.details td { background: var(--soft); font-size: .9rem; }
 .details-body .technical { font-size: .8rem; color: var(--muted); }
 .details-body .label { font-weight: 600; }
 .details-body .explain { font-size: .95rem; margin-bottom: .5rem; }
+.details-body .evidence { font-size: .85rem; }
 .details-body .unsure { font-size: .85rem; font-weight: 600; color: var(--orange); }
 
 /* The marks inside a cell. */

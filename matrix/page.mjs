@@ -446,6 +446,28 @@ function renderDetails(line, columns) {
   if (notesByRemote.length) {
     body.append(el('p', {}, el('span', { className: 'label', text: 'Shown by: ' }), notesByRemote.join('; ')));
   }
+
+  // What a search of the run records found for a box that is still open, so "did we not do this already" is answered
+  // on the line: something close that was seen and what differs, or that nothing was found and where it was looked.
+  for (const remote of state.matrix.remotes) {
+    const cell = line.remotes ? line.remotes[remote.key] : undefined;
+    const found = cell && cell.shown !== true ? cell.evidence : undefined;
+    if (!found) continue;
+
+    const name = shortName(remote.name);
+
+    if (found.answer === 'another form') {
+      body.append(el('p', { className: 'evidence' },
+        el('span', { className: 'label', text: `${name}, something close was seen: ` }),
+        [found.what, found.differs ? `What differs: ${found.differs}` : '', found.record ? `(${found.record})` : '']
+          .filter(Boolean)
+          .join(' ')));
+    } else {
+      body.append(el('p', { className: 'evidence' },
+        el('span', { className: 'label', text: `${name}, no record of it found. ` }),
+        found.searched ? `Looked for: ${found.searched}` : ''));
+    }
+  }
   if (line.notes) body.append(el('p', { className: 'technical', text: line.notes }));
   if (Array.isArray(line.old) && line.old.length) {
     body.append(el('p', { className: 'technical', text: `Earlier requirements: ${line.old.join(', ')}` }));
