@@ -2,23 +2,22 @@
 
 **The Harmony 700 has the Harmony 600's face**, key for key: the 600, 650 and 700 share one layout and
 one form factor, and the only difference on the face is the model number at the bottom. The 700's manual
-draws the same keys under "The buttons on your Harmony 700", page 5[^x-manual]. So its drawing,
+draws the same keys under "The buttons on your Harmony 700", page 5. So its drawing,
 [`reference/silhouettes/h700.svg`](../../silhouettes/h700.svg), is generated from
 `packages/silhouettes/src/models/h700.ts`, which takes every shape and scan code from the 600's model by
 reference and changes only the nameplate.
 
 ## Where the scan codes come from
 
-Every scan code on the drawing was **measured on the Harmony 600**[^s133], and is carried over on the
-strength of the shared face; the 700's own button map has **not** been measured[^unchecked]. What holds
-on the 700 itself: its mode 0 lists the 600's 162 key events in the 600's order, so it has the same 54
-scans[^s311]; and the keypad scanner, a 14 by 4 matrix, was first read in the 700's 2.8 image[^s13],
-where it returns `(row - 1) * 4 + column` with the row counted from one[^s17].
+Every scan code on the drawing is **the Harmony 600's**, decoded from Logitech's compiles for it, and is carried
+over on the strength of the shared face; the 700's own button map is **not** known. What holds on the 700 itself:
+its mode 0 lists the 600's 162 key events in the 600's order, so it has the same 54 scans; and the keypad scanner in
+the 2.8 image is a 14 by 4 matrix and returns `(row - 1) * 4 + column` with the row counted from one.
 
-The screen keys, 8, 2, 9 and 34 for the corners and 25 for the centre key, are read from configurations
-including the 700's[^s285][^s311]; the Harmony 650's [keys.md](../harmony-650/keys.md) has the table. The
-activity keys, scans 5, 1 and 7, are one entry each in a key map that is always installed, read from
-Logitech's compiles including four of the 700's[^s314].
+The screen keys, 8, 2, 9 and 34 for the corners and 25 for the centre key, are read from Logitech's compiles, the
+700's among them; the Harmony 650's [keys.md](../harmony-650/keys.md) has the table. The activity keys, scans 5, 1
+and 7, are one entry each in a key map that is always installed, read from Logitech's compiles including four of the
+700's.
 
 ## Every key on the drawing
 
@@ -88,33 +87,22 @@ Generated from `packages/silhouettes/src/models/h700.ts` by `make remote-referen
 ## What the drawing does not yet carry
 
 The same as the 600's, [keys.md](../harmony-600/keys.md): the four screen corners, the centre key below
-the screen and the activity keys are measured and not yet on the drawing[^s285][^s314], and More
-Activities' scan 4 is not measured[^unchecked]. The four up and down keys, decided by the devices' own
-maps[^s323], and Help, scan 3 in every activity Logitech compiles[^s333], are on it. One difference: on
-the 700 the activity key with no activity enters **mode 4**, the
-"add an Activity" placeholder, where the 600 and 650 enter mode 0[^s314].
+the screen and the activity keys are known and not yet on the drawing, and More Activities' scan 4 is not
+confirmed. The four up and down keys, decided by the devices' own maps, and Help, scan 3 in every activity
+Logitech compiles, are on it. One difference: on the 700 the activity key with no activity enters **mode 4**,
+the "add an Activity" placeholder, where the 600 and 650 enter mode 0.
 
-**More Activities on the 700**: on a configuration whose activity menu bound the press of scan 4 back to
-the running activity, with none running, the key did nothing, and once scan 4 called that screen's list
-instead it showed "add Activities"[^s383]. That is consistent with More Activities being scan 4 and is
-**not** a measurement of the key. The activity keys, scans 5, 1 and 7, read alike on seven of the 700's
-compiles[^s385].
+**More Activities on the 700**: on a configuration whose activity menu binds the press of scan 4 back to
+the running activity, with none running, the key does nothing, and once scan 4 calls that screen's list
+instead it shows "add Activities". So More Activities is **probably** scan 4; the key's own code is not decoded.
+The activity keys, scans 5, 1 and 7, read alike in seven of Logitech's 700 compiles.
 
-## Not checked
+## Not known
 
-* The 700's own button map: every scan code above is the 600's[^unchecked].
-* The scan codes of the two arrows below the display, All Off, Enter and More Activities[^unchecked].
-* The key handler on the 2.8 build beyond the scanner[^unchecked].
+* The 700's own button map: every scan code above is the 600's.
+* The scan codes of the two arrows below the display, All Off, Enter and More Activities.
+* The key handler on the 2.8 build beyond the scanner.
 
-[^x-manual]: Stated by Logitech, in the manual. [The Harmony 700 user manual, the 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html)
 [^s133]: Measured in configurations. [Section 133](../../../docs/findings.md#s133)
-[^unchecked]: Not checked.
-[^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)
-[^s13]: Read in the firmware. [Section 13](../../../docs/findings.md#s13)
-[^s17]: Read in the firmware. [Section 17](../../../docs/findings.md#s17)
-[^s285]: Measured in configurations. [Section 285](../../../docs/findings.md#s285)
-[^s314]: Measured in configurations. [Section 314](../../../docs/findings.md#s314)
 [^s323]: Measured in configurations. [Section 323](../../../docs/findings.md#s323)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
-[^s383]: Measured on a unit. [Section 383](../../../docs/findings.md#s383)
-[^s385]: Measured in configurations. [Section 385](../../../docs/findings.md#s385)

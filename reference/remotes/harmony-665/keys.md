@@ -1,20 +1,20 @@
 # Harmony 665: keys
 
-**The Harmony 665 has the [Harmony 700's](../harmony-700/keys.md) face** apart from the logo, by a person's
-comparison of the two,[^t-models] and the 700's face is the Harmony 600's key for key. The logo's artwork is in no
-drawing here, so the drawing, [`reference/silhouettes/h665.svg`](../../silhouettes/h665.svg), is generated from
+**The Harmony 665 has the [Harmony 700's](../harmony-700/keys.md) face** apart from the logo, and the 700's face is
+the Harmony 600's key for key. The logo's artwork is in no drawing, so the drawing,
+[`reference/silhouettes/h665.svg`](../../silhouettes/h665.svg), is generated from
 `packages/silhouettes/src/models/h665.ts`, which takes every shape and scan code of the 700's model by reference and
 changes only the printed model number.
 
 ## Where the scan codes come from
 
-Every scan code on the drawing was **measured on the Harmony 600**[^s133] and is carried over on the strength of
-the shared face. What holds on the 665 itself: its mode 0 lists the 600's 162
-key events in the 600's order, the Harmony 650's list byte for byte, so it has the same 54
-scans.[^t-harmony-665-compile] **Its keys were pressed one by one for their column**, the quarter of a scan code a
-remote on its cable gives up: every one of the 54 sits in the column it sits in on the 600, 14, 14, 13 and 13 across
-the four, which is the census of the 54 codes its own compile binds, and each of the 41 codes on the drawing sits in
-the column its key reported.[^t-keypad] A column is not a code, so the codes themselves are still the 600's.
+Every scan code on the drawing is **the Harmony 600's**, decoded from Logitech's compiles for it, and is carried over
+on the strength of the shared face. What holds on the 665 itself: its mode 0 lists the 600's 162 key events in the
+600's order, the Harmony 650's list byte for byte, so it has the same 54 scans. **Each key reports its column on the
+cable**, the quarter of a scan code a remote on its cable gives up: every one of the 54 sits in the column it sits in
+on the 600, 14, 14, 13 and 13 across the four, which is the census of the 54 codes its own compile binds, and each of
+the 41 codes on the drawing sits in the column its key reports. A column is not a code, so the codes themselves are
+still the 600's.
 
 ## Every key on the drawing
 
@@ -81,15 +81,11 @@ the column its key reported.[^t-keypad] A column is not a code, so the codes the
 Generated from `packages/silhouettes/src/models/h665.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-## Not checked
+## Not known
 
-* The 665's own button map beyond the column: every scan code above is the 600's.[^unchecked]
-* The keys the 600's drawing does not yet carry, [the 700's keys](../harmony-700/keys.md), on this model.[^unchecked]
+* The 665's own button map beyond the column: every scan code above is the 600's.
+* The keys the 600's drawing does not yet carry, [the 700's keys](../harmony-700/keys.md), on this model.
 
-[^t-models]: Measured on a unit. [The test](../../../packages/silhouettes/test/models.test.ts)
 [^s133]: Measured in configurations. [Section 133](../../../docs/findings.md#s133)
 [^s323]: Measured in configurations. [Section 323](../../../docs/findings.md#s323)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
-[^t-keypad]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_keypad.py)
-[^t-harmony-665-compile]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/harmony665.test.ts)
-[^unchecked]: Not checked.
