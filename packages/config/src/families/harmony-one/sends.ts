@@ -126,7 +126,7 @@ export const ONE_SENDS: SendShape = {
   // rather than with nothing, which the sequence composer does not compose.
   sequenceRecords: 'named',
   oneBlockCopyRefusal: 'a one block copy is composed on the Harmony 600, 650 and 700 only: the Harmony One\'s '
-    + 'open with the device\'s delay between devices, section 337, which this does not compose',
+    + 'open with the device\'s delay between devices, which this does not compose',
   // The one list that sends `operand` and nothing else but its quantity, which is how a compile names a
   // command, `composeDonorDeviceInputs`.
   donorSendList: (lists, operand) => lists.flatMap((list, at) => (list.length === 2 && list[0]!.opcode === SEND_INFRARED

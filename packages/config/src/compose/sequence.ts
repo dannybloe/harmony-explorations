@@ -113,7 +113,7 @@ export const PAUSE_TENTHS_MAX = 0xff;
  */
 export const ARCH14_INFERRED: readonly string[] = [
   "a command's send carries the device's inter key delay, as on the Harmony One; on arch 14 Logitech gives that "
-    + 'amount to power steps and to some digit copies, section 320, and most commands a list at 1',
+    + 'amount to power steps and to some digit copies, and most commands a list at 1',
 ];
 
 /** One step of a sequence, in the order a person authored it. */

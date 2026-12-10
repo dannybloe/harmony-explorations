@@ -168,22 +168,22 @@ export const IMPLIED_BY: Readonly<Record<string, { kind: ImpliedKind; because: s
   // Packed after something else, with nothing naming them.
   'slot-6-page-list-copy': {
     kind: 'packed',
-    because: 'the page list before it, and nothing reads the copy at all, section 69',
+    because: 'the page list before it, and nothing reads the copy at all',
   },
   'slot-15-band-pair': {
     kind: 'packed',
-    because: 'group 9 continuing past the six entries its own header declares, section 103',
+    because: 'group 9 continuing past the six entries its own header declares',
   },
   'slot-15-band-fields': {
     kind: 'packed',
-    because: 'group 9 continuing, immediately after the pair, section 103',
+    because: 'group 9 continuing, immediately after the pair',
   },
 
   // Runs, where one element growing moves every later one.
   'picture-bank': {
     kind: 'chain',
     because: 'the picture before it, and the first one by base slot 17 plus a two byte bias on '
-      + 'arch 8, 9 and 14 and by a search over up to 1024 offsets on arch 12, sections 55 and 62',
+      + 'arch 8, 9 and 14 and by a search over up to 1024 offsets on arch 12',
   },
   'slot-11-program': {
     kind: 'chain',
@@ -543,7 +543,7 @@ export function restamps(c: Container): Restamp[] {
       field: 'end_addr',
       how: "the end marker's own address, which is the flash base plus the length less four, "
         + 'exactly, on all nineteen containers. The one header field that moves with a growth, and '
-        + "the container's base is anchored on the clock record rather than on this, section 117: "
+        + "the container's base is anchored on the clock record rather than on this: "
         + 'computing the base from `end_addr` and the marker offset tests the assumption it was '
         + 'just computed from, so no input can fail it',
     },
@@ -551,7 +551,7 @@ export function restamps(c: Container): Restamp[] {
       at: c.blob.length - TRAILER_CHECKSUM_OFFSET,
       width: 2,
       field: 'the trailer checksum',
-      how: 'a u16 XOR of little endian words seeded 0x4321 over everything below it, section 41. '
+      how: 'a u16 XOR of little endian words seeded 0x4321 over everything below it. '
         + 'The only check the remote makes, and blind to two transposed words, so it says the file '
         + 'will be accepted and not that it is right',
     },

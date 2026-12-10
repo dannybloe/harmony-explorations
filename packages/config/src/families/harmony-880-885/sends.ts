@@ -164,9 +164,9 @@ function sideKeysPowerStep(device: ComposeDevice): PowerStepSpelling {
   };
 }
 
-/** A refusal for a shared composer's question nobody has run on this family yet, with the requirement that covers it. */
-const notYet = (what: string, requirement: string) => (): never => {
-  throw new ComposeError(`${what} is not composed for ${SIDE_KEYS_NAME} yet, requirement ${requirement}`);
+/** A refusal for a shared composer's question nobody has run on this family yet. */
+const notYet = (what: string) => (): never => {
+  throw new ComposeError(`${what} is not composed for ${SIDE_KEYS_NAME} yet`);
 };
 
 /** The side keys family's send, `Family.sends`. */
@@ -174,10 +174,10 @@ export const SIDE_KEYS_SENDS: SendShape = {
   listsPerSend: 1,
   device: sideKeysDevice,
   powerStep: sideKeysPowerStep,
-  switchOnList: notYet('a device\'s inputs', 'R15'),
-  sendWriter: notYet('a device\'s inputs', 'R15'),
-  sendLists: notYet('a sequence', 'R37'),
-  newSendLists: notYet('a sequence', 'R37'),
+  switchOnList: notYet('a device\'s inputs'),
+  sendWriter: notYet('a device\'s inputs'),
+  sendLists: notYet('a sequence'),
+  newSendLists: notYet('a sequence'),
   // Not measured on these remotes; see the header.
   sequenceRecords: 'named',
   oneBlockCopyRefusal: `a one block copy is not composed for ${SIDE_KEYS_NAME}: no sequence has been`,

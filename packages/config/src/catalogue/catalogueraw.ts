@@ -107,16 +107,16 @@ export const RAW_FIELDS: readonly RawField[] = [
   {
     name: 'devActionType', raw: 'DevActionType', anchor: 'step', kinds: ['state'], usual: () => 2,
     meaning: '2: the state step sends its code; 1: it only records the state, compiled behind the silent '
-      + 'flag of section 74. Section 321.',
+      + 'flag.',
   },
   {
     name: 'inputOrder', raw: 'InputOrder', anchor: 'input', usual: (at) => at + 1,
     meaning: 'Logitech\'s number for the input, which is how the compiler numbers the input variable\'s '
-      + 'values; the archive keeps the array order instead. Section 321.',
+      + 'values; the archive keeps the array order instead.',
   },
   {
     name: 'online', raw: 'IsOnline', anchor: 'input', usual: () => false,
-    meaning: 'the input waits for the device\'s connected app before its commands. Section 321.',
+    meaning: 'the input waits for the device\'s connected app before its commands.',
   },
 ];
 

@@ -611,7 +611,7 @@ export function layOutContainer(layout: ContainerLayout): LaidOut {
       if (length !== PICTURE_BANK_BIAS) {
         throw new LayoutError(
           `base slot ${TOUCH_MAP_SLOT} is the ${PICTURE_BANK_BIAS} bytes in front of the picture bank, `
-          + `not ${length}: the codec finds the bank by its address, section 62`);
+          + `not ${length}: the codec finds the bank by its address`);
       }
     }
     order.push(...placed.before, ...placed.head);
@@ -705,7 +705,7 @@ function checkLaidOut(c: Container, base: number, fields: Uint8Array, readable: 
     if (stated !== fields[index]) {
       throw new LayoutError(
         `base slot 13's clock record ${index} states ${stated} where the build timestamp states `
-        + `${fields[index]}: stamp both from the same moment, section 310`);
+        + `${fields[index]}: stamp both from the same moment`);
     }
   }
 }

@@ -132,7 +132,7 @@ export const FIELD_RULES: readonly FieldRule[] = [
     field: 'base slot 3 day of week byte',
     policy: 'recompute-always',
     section: 21,
-    why: 'derived from the date, counted from Sunday as 0 as the firmware counts it, section 322, and '
+    why: 'derived from the date, counted from Sunday as 0 as the firmware counts it, and '
       + 'both parsers refuse a record where it disagrees, so a stamped date has to bring its own weekday',
   },
   {

@@ -278,7 +278,7 @@ export function clearActivityKey(c: Container, key: ActivityKey): Edit[] {
     throw new EditError(
       `${key} cannot be emptied: this configuration holds no [07 FFFD, 7E placeholder] list, which `
         + 'Logitech compiles only while some activity key is already empty, and adding one is a length '
-        + 'change this same length edit does not make; append it first with appendActionLists, section 341');
+        + 'change this same length edit does not make; append it first with appendActionLists');
   }
   if (list > 0xffff) throw new EditError(`list ${list} does not fit an operand`);
   return [{

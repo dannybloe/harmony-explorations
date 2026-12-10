@@ -598,7 +598,7 @@ export function encodeBitmap(rows: readonly (readonly (number | undefined)[])[])
   const stride = rows[0]?.length ?? 0;
   if (height === 0 || stride === 0) throw new GspmError('a picture needs at least one pixel');
   if (stride > BITMAP_DIMENSION_LIMIT || height > BITMAP_DIMENSION_LIMIT) {
-    throw new GspmError(`a ${stride} by ${height} picture: the firmware reads only the low byte of each, section 50`);
+    throw new GspmError(`a ${stride} by ${height} picture: the firmware reads only the low byte of each`);
   }
   if (rows.some((line) => line.length !== stride)) throw new GspmError('every row of a picture is its stride wide');
   const encoded = rows.some((line) => line.some((pixel) => pixel === undefined));
