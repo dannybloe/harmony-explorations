@@ -404,7 +404,7 @@ export async function installFirmware(request: FirmwareInstall): Promise<Firmwar
     if (architecture === undefined || !INSTALL_ARCHITECTURES.includes(architecture)) {
       throw new FirmwareInstallRefusal(
         `the remote reports architecture ${version.architecture}; firmware is installed on the Harmony 600, 650, 665, `
-          + '700 and One only, decisions 18 and 62',
+          + '700 and One only',
       );
     }
 

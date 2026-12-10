@@ -94,7 +94,7 @@ if (FROM_CHARGER) {
     );
   }
   process.stdout.write(
-    'charger mode, section 100.\n' +
+    'charger mode.\n' +
       '\n' +
       '  1. put the remote on its charger and leave it there until it has settled\n' +
       '  2. then take it off and plug it into USB\n' +
@@ -164,7 +164,7 @@ process.stdout.write('\n');
 if (back === undefined) {
   process.stdout.write(
     `it did NOT enumerate within ${REPLUG_WAIT_MS / 1000} s.\n` +
-      '  EITHER the remote is stuck in USB mode, section 95, OR the cable was not back in yet.\n' +
+      '  EITHER the remote is stuck in USB mode OR the cable was not back in yet.\n' +
       '  This script cannot tell those apart, so it does not claim to: say which it was, and what\n' +
       '  the screen showed when the cable came out. If it is stuck, the batteries clear it.\n',
   );

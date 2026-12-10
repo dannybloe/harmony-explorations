@@ -132,7 +132,7 @@ async function readMany(remote: HarmonyRemote, addresses: readonly number[]): Pr
 if (!ODD_READ_EXPERIMENT) {
   fail(
     'this experiment hangs the remote on purpose, so it needs HARMONY_ODD_READ_EXPERIMENT=1.\n' +
-      'Read docs/findings.md section 96 first: the hang writes flash content over data memory.',
+      'Read reference/usb-protocol/commands.md on the odd count read first: the hang writes flash content over data memory.',
   );
 }
 
@@ -195,7 +195,7 @@ process.stdout.write(
   try {
     await wake(remote);
     await remote.readInternalMemoryExpectingAHang(HANG_PAGE, HANG_OFFSET, HANG_COUNT);
-    process.stdout.write('  it RETURNED, which this offset has never done. Stop and read section 96.\n');
+    process.stdout.write('  it RETURNED, which this offset has never done. Stop and read reference/usb-protocol/commands.md on the odd count read.\n');
     process.exit(1);
   } catch {
     process.stdout.write('  it stopped answering, as expected\n');
@@ -216,7 +216,7 @@ for (let waited = 0; waited < 60 && !back; waited += 1) {
   back = (await firstOne()) !== undefined;
 }
 if (!back) {
-  fail('it did not come back within 60 s: this is the state the batteries clear, section 95');
+  fail('it did not come back within 60 s: this is the state the batteries clear');
 }
 process.stdout.write('  back on the bus\n\n');
 
@@ -259,7 +259,7 @@ process.stdout.write('  back on the bus\n\n');
       process.stdout.write(
         same === WINDOW_LENGTH
           ? '  byte for byte: the runaway deposited exactly what it was reading.\n'
-          : '  not byte for byte. Section 96 predicted it would be; the difference is the finding.\n',
+          : '  not byte for byte. The firmware reading predicted it would be; the difference is the finding.\n',
       );
     }
   } finally {

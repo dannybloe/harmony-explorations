@@ -149,7 +149,7 @@ try {
       `# ${record}: product 0x${found.productId.toString(16)}, firmware ${reading.firmware}, `
       + `skin ${reading.skin}, architecture ${reading.architecture}\n`
       + `# read ${now} by packages/usb/bin/read-identity.ts --record ${record}\n`
-      + `# the two GUIDs of the identity block at internal page 0xff offset 0xf400, section 226\n`
+      + `# the two GUIDs of the identity block at internal page 0xff offset 0xf400\n`
       + `${text}\n`);
     process.stdout.write(`\nunit identity ${text.slice(0, 8)}..., ${existing === text
       ? 'unchanged' : 'recorded'} in ${path}\n`);

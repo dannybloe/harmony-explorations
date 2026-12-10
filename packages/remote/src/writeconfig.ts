@@ -2094,14 +2094,13 @@ async function dropTheCache(
     if (architecture === 14) {
       say(blocks[0] === base
         ? 'arch 14: the first erase is the configuration\'s first block, so the remote will also '
-          + 'look at setting 0x80 in its settings store and write it if its bit 0 is set, section 282'
+          + 'look at setting 0x80 in its settings store and write it if its bit 0 is set'
         : `arch 14: the first erase is 0x${blocks[0]!.toString(16)}, not the configuration's first `
-          + 'block, so the drop\'s flag is spent there and the settings store is left alone, '
-          + 'section 282');
+          + 'block, so the drop\'s flag is spent there and the settings store is left alone');
     }
     await remote.invalidateCachedRegions(permission);
   } else {
-    say("--no-invalidate: the drop is deliberately not sent, which is section 250's control. "
+    say('--no-invalidate: the drop is deliberately not sent, as a control. '
       + 'The remote is expected to keep its old verdict, check nothing, and show no screen');
   }
 
@@ -2219,7 +2218,7 @@ async function restartTheRemote(run: WriteRun, permission: WritePermission): Pro
         + 'its start, the only moment it does');
     }
   } else {
-    say('--no-restart: the restart is deliberately not sent, which is section 247\'s control. '
+    say('--no-restart: the restart is deliberately not sent, as a control. '
       + 'The remote stays on the bus; a battery pull is the only other way to restart it');
   }
 

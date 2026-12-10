@@ -121,7 +121,7 @@ if (fileFamily && firmwarePath !== undefined) {
 }
 
 if (fileFamily && repair) {
-  fail(`${unit} takes no --repair: a repair of a Harmony 300 or 350 is an install from a firmware file, decision 62, `
+  fail(`${unit} takes no --repair: a repair of a Harmony 300 or 350 is an install from a firmware file, `
     + 'and that install is not built');
 }
 

@@ -1035,7 +1035,7 @@ export async function writeFileFamilyConfiguration(
     const known = Object.hasOwn(FILE_FAMILY_UNITS, label) ? FILE_FAMILY_UNITS[label] : undefined;
     if (known === undefined) {
       throw new RailError(`${label} is not a unit of this family this may write: the units are the library's, `
-        + `${Object.keys(FILE_FAMILY_UNITS).join(', ')}, decision 26. Refusing before anything is opened.`);
+        + `${Object.keys(FILE_FAMILY_UNITS).join(', ')}. Refusing before anything is opened.`);
     }
     unit = { label, record: request.unit.record, ...known };
     permittedUnit = request.permittedUnit;

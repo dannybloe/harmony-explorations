@@ -366,7 +366,7 @@ export class HarmonyRemote {
     if (this.architecture === ARCH_WITHOUT_A_RAM_READ) {
       throw new RemoteError(
         `a Harmony 525 has no READ_MISC body for selector 0x${MISC_RAM.toString(16)}, so this would ` +
-          `return a cleared zero for every address; docs/findings.md sections 90 and 137`,
+          `return a cleared zero for every address`,
       );
     }
     const reply = await this.exchange(readRamRequest(dataAddress));
@@ -397,7 +397,7 @@ export class HarmonyRemote {
       throw new RemoteError('the architecture is unknown; call getVersion() first');
     }
     if (this.architecture === ARCH_WITHOUT_A_RAM_READ) {
-      throw new RemoteError('a Harmony 525 has no READ_MISC body for selector 0x0c; docs/findings.md section 90');
+      throw new RemoteError('a Harmony 525 has no READ_MISC body for selector 0x0c');
     }
     const reply = await this.exchange(hardwareFeatureRequest(detail));
     if (reply.kind !== 'misc') throw new RemoteError(`a hardware feature read answered with a ${reply.kind} reply`);

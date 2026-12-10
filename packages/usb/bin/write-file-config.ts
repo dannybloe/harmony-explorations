@@ -83,7 +83,7 @@ function fail(message: string): never {
 async function main(): Promise<void> {
   const unitLabel = cli.value('unit') ?? fail(`--unit names the lab record: ${Object.keys(UNITS).join(' or ')}`);
   const unit = UNITS[unitLabel] ?? fail(`--unit ${unitLabel} is not a permitted unit of this family `
-    + `(${Object.keys(UNITS).join(', ')}), decision 26`);
+    + `(${Object.keys(UNITS).join(', ')})`);
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   const backupPath = cli.value('backup') ?? fail("--backup is the lab's copy of what the unit holds now");
   const commit = cli.flag('commit');

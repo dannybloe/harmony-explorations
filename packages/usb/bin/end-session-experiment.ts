@@ -49,7 +49,7 @@ function hex(data: Uint8Array): string {
 if (!WRITES_ENABLED) {
   fail(
     'this experiment sends one command that is not a read, so it needs HARMONY_ENABLE_WRITES=1.\n' +
-      'Read docs/findings.md section 99 first: it says what the command does and what it does not.',
+      'Read reference/usb-protocol/commands.md on the session end first: it says what the command does and what it does not.',
   );
 }
 
@@ -120,11 +120,11 @@ try {
   process.stdout.write(
     'Now pull the USB cable, without doing anything else, and watch the screen.\n' +
       '\n' +
-      '  section 99 predicts: the remote LEAVES USB mode and returns to its normal display,\n' +
+      '  the firmware reading predicts: the remote LEAVES USB mode and returns to its normal display,\n' +
       '  because the command cleared the gate its cable-out path tests.\n' +
       '\n' +
-      '  if it stays in USB mode, the prediction is wrong and section 99 needs the correction,\n' +
-      '  not a patch. Take the batteries out to clear it, as section 95 records.\n' +
+      '  if it stays in USB mode, the prediction is wrong and the reference needs the correction,\n' +
+      '  not a patch. Take the batteries out to clear it.\n' +
       '\n' +
       'Either answer is worth having, and the failure is the more interesting one.\n',
   );
