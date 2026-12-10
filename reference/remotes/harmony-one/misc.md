@@ -7,7 +7,7 @@ model folder instead, and `reference/README.md` and the generator's test get upd
 ## The software the manual names
 
 The One's manual describes Logitech's older desktop software, the **Harmony Remote Software**, for every
-setting a person changes away from the remote[^x-one-manual]. Logitech's later software and which of it
-still programs this model is [the clients page](../../logitech/clients.md).
-
-[^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
+setting a person changes away from the remote,
+[the Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf).
+Logitech's later software and which of it still programs this model is
+[the clients page](../../logitech/clients.md).
