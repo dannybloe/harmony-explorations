@@ -137,7 +137,8 @@ describe('a firmware file installed', () => {
 
   });
 
-  it('refuses bytes that are no firmware file before the remote is opened', async () => {
+  // The pretend remote is made from the lab's flash reads whatever the case, so these two need the lab as well.
+  it('refuses bytes that are no firmware file before the remote is opened', LAB, async () => {
 
     const run = await runInstall({ notAFirmwareFile: true });
 
@@ -521,7 +522,7 @@ describe('with the flags shut, as the library ships', () => {
 
   });
 
-  it('a label off the list opens nothing', async () => {
+  it('a label off the list opens nothing', LAB, async () => {
 
     const run = await runInstall({ unit: 'oneprod' });
 

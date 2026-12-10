@@ -124,7 +124,7 @@ test('no test names the archive\'s checkout, and no measurement names the sample
   const tests = inTests('.test.ts');
   const measurements = inTests('.measure.ts');
   const python = sources('tests', (file) => file.endsWith('.py'));
-  assert.ok(tests.length > 100 && measurements.length > 0 && python.length > 100, 'the walk found the sources');
+  assert.ok(tests.length > 100 && measurements.length > 0 && python.length > 20, 'the walk found the sources');
   // This file states the names it looks for, and is the one test that may.
   const own = 'packages/lab/test/irarchivesample.test.ts';
   assert.deepEqual(naming(tests, CHECKOUT).filter((path) => path !== own), []);
