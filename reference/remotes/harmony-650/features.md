@@ -44,7 +44,7 @@ a later software generation, or the two describe different things. **Today's sof
 five**: a 650 took a MyHarmony sync of six devices, and Logitech's service compiles eight devices for a
 650. **Whether the remote enforces any limit at all is not known**; the firmware has not been read for
 one. The Harmony 600 and 700 run past their manuals' figures too,
-[the architecture's README](../../architectures/harmony-600-650-700/README.md#not-checked).
+[the architecture's README](../../architectures/harmony-600-650-700/README.md#not-known).
 
 The configuration's own ceiling is separate: at most 128 state variables, and a device costs three plus
 its inputs, so the device count binds first on every Logitech compile for this skin.
