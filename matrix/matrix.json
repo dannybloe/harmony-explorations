@@ -140,7 +140,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261107T092336Z-ir-test-harmony-touch-7-1-device-mode-1-of-2-lg-tv-denon-av-receiver-blu-ray.json and 20261107T092705Z-...-device-mode-2-of-2-plex-kpn-xbox.json",
+      "what": "On a setup composed by us all six devices were chosen in device mode and most of their keys pressed, taps and holds, 74 of 74 and 82 of 82 heard as their own device's commands.",
+      "differs": "Not every key and not every screen page of a device was pressed, and the device maps were described from Logitech's set rather than laid out by our build."
+     }
     }
    },
    "old": [
@@ -224,7 +230,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json",
+      "what": "One command taught off the KPN box's own remote was put on the KPN's Channel Up and synced; the box changed channel from device mode, and on the infrared monitor a brief press sent the taught frames, 3 of 3 named.",
+      "differs": "Only one taught command was put into a device from the catalogue; no device made wholly from taught commands was synced, and no screen entry with a taught command was pressed."
+     }
     }
    },
    "old": [
@@ -337,7 +349,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The Touch's test notes, read whole, show a taught code only on a keypad key (the KPN's Channel Up in device mode); no screen entry carrying a taught command was pressed on this remote."
     }
    },
    "old": [
@@ -390,7 +403,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The Touch's test notes, read whole, show a taught code only as Channel Up on a keypad key; no taught command was used as an input switch on this remote."
     }
    },
    "old": [
@@ -438,8 +452,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "docs/test-notes/harmony-touch.md, sections on the first learn and on a learned Channel Up held down; ../lab/reads/20261204T103222Z-ir-test-harmony-665-and-touch-a-learned-channel-up-held-down.json; packages/bench/test/learning/learned-held-touch-runs.test.ts: The KPN's Channel Up was given a taught code in place of Logitech's code and synced: the box changed channel, and on the infrared monitor a brief press gave the taught code's 3 frames, all named, and a press held about two seconds gave the taught frames over and over, 22 of 24 frames named and 2 heard broken at their start."
     }
    },
    "old": [
@@ -548,7 +562,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261116T065316Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json",
+      "what": "Devices with one power button (the KPN box, Plex) and with separate on and off codes (the TV, the receiver, the Blu-ray) all switched correctly at every start and Off, 38 of 38, on a set built by us.",
+      "differs": "The power type came from the catalogue; it was not a choice made in the document."
+     }
     }
    },
    "old": [
@@ -677,7 +697,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for a device set as always on in every set and document written to the Touch, and for an Off step leaving a device alone; the words always on, never switched off, kept on, power always on. Every Off heard switches every device of the activity off, and no set synced to the unit states a device as always on. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -725,8 +749,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261107T091226Z-ir-test-harmony-touch-7-1-switching-between-activities.json; docs/test-notes/harmony-touch.md, section on the whole test setup composed by us; packages/bench/test/harmony-touch/touch-setup-runs.test.ts: On a setup composed by us that states the Denon receiver as kept on between activities, switching from Watch TV to Switch Box, which does not use the receiver, sent no power off to it, and the next switch to Watch a Blu-ray only changed its input: the switching test held 30 of 30. The same was heard earlier on Logitech's own documents, 28 of 30, and Off then switched the receiver off."
     }
    },
    "old": [
@@ -1296,7 +1320,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on the first full bench test, the activity of ours and the whole test setup; ../lab/reads/20261106T124813Z-ir-test-harmony-touch-8-2-test-cinema-an-activity-of-ours.json",
+      "what": "The switch on delays the documents state were heard inside their bands on every start, for example the TV's input about 10.4 seconds after its power on.",
+      "differs": "No switch on delay was ever changed and heard at a new value; every set synced to the unit keeps the delays Logitech's set had."
+     }
     }
    },
    "old": [
@@ -1380,7 +1410,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on the first full bench test and the whole test setup; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
+      "what": "The input delays the documents state, such as the receiver's, were heard as pauses inside their bands after each input code in the start tests.",
+      "differs": "No input delay was ever changed and heard at a new value."
+     }
     }
    },
    "old": [
@@ -1463,7 +1499,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on a first change (the sequence's delay); ../lab/reads/20261105T150025Z-ir-test-harmony-touch-the-test-sequence-s-delay.json",
+      "what": "The pause step inside a sequence on the Yellow key was changed from 1 to 3 seconds and back: the silence between the Blu-ray's Stop and TopMenu grew by 1984 ms on average and came back. A favourite's digits were heard about half a second apart.",
+      "differs": "That was a pause step of a sequence, not a device's own delay between commands; no device's delay between commands was changed."
+     }
     }
    },
    "old": [
@@ -1527,7 +1569,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on the first full bench test; packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts",
+      "what": "The delays between devices the documents state, 500 and 700 ms, were heard inside their bands when activities switched.",
+      "differs": "No delay between devices was ever changed and heard at a new value."
+     }
     }
    },
    "old": [
@@ -1604,7 +1652,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on a device of ours added (Test Projector); ../lab/reads/20261106T115546Z-ir-test-harmony-touch-8-1-test-projector-in-device-mode.json",
+      "what": "Test Projector, a device of ours, was synced with a repeat count of 3: its taps gave 3 frames for some keys, 4 for others and 5 for the volume keys, while the Blu-ray's taps gave 3 each.",
+      "differs": "The count heard did not follow the configured count for six of the eleven taps, and the reason is not recorded; no count was changed to see the frames follow it."
+     }
     }
    },
    "old": [
@@ -2207,8 +2261,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261122T152038Z-ir-test-harmony-touch-an-activity-switched-off-and-on-again-through-the-document.json; docs/test-notes/harmony-touch.md, section on an activity switched off and on again: In a document of ours where Listen to Music states the Denon as its volume device and names no keys, Volume Up in that activity sent the Denon's Volume Up, 1 of 1; in the removal run, with the receiver's volume role taken out, the volume keys sent nothing. On this remote the volume role is what picks the volume keys' device; the channel keys were not pressed for this, and the channel role was only heard through the favourites, whose digits went to the TV."
     }
    },
    "old": [
@@ -2523,8 +2577,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261116T065316Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json; docs/test-notes/harmony-touch.md, section on a set built from the one document shape: The test setup's document has Switch Box tune the KPN box to channel 7 at its start; started from Off the remote sent the KPN's Info and then its 7, part of 7 of 7 for that start, and the same was heard on the set built from nothing, on the composed setup and on Logitech's own documents."
     }
    },
    "old": [
@@ -2758,7 +2812,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on an activity of ours added, a first change, and an activity and a device taken out",
+      "what": "Test Cinema, an activity of ours given the last place, was seen last in the activity list; a renamed activity was seen at its third place; after a removal four activities were listed.",
+      "differs": "The order of the activities was never changed and looked at; the order after the removal was not reported."
+     }
     }
    },
    "old": [
@@ -2841,7 +2901,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on a device of ours added (Test Projector)",
+      "what": "Test Projector, a device of ours, was seen last in the remote's list of devices.",
+      "differs": "That is the remote's whole device list, not an activity's, and no order was changed and looked at."
+     }
     }
    },
    "old": [
@@ -3157,7 +3223,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for a key in device mode sending another device's command: the two device mode tests and the Test Projector test send each key to the device whose page is open, and the Home button check only shows the key leaving device mode. Words: device mode, another device, other device, Devices. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -3234,7 +3304,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T181531Z-ir-test-harmony-touch-the-blu-ray-s-power-off-held-two-seconds.json; docs/test-notes/harmony-touch.md, same section",
+      "what": "The Blu-ray's own screen was synced without its Power Off entry, and its page was seen with no Power Off on it.",
+      "differs": "That is an entry left off a device's screen, not a key in device mode set to do nothing and pressed; no such key was pressed."
+     }
     }
    },
    "old": [
@@ -3364,7 +3440,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Gestures were in the composed setup and the set built from nothing but never performed: no step of any Touch bench test or run file makes a gesture. Words: gesture, swipe, gesture screen. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -4712,7 +4792,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "The setting was never switched and watched. The one related look found: the remote's settings menu showed no Tilt Sensor or Vibration entry, which the firmware shows only when the part is fitted. Words: motion, tilt, sensor, accelerometer. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -4844,7 +4928,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on the set built from nothing and on the Blu-ray's Power Off held two seconds",
+      "what": "The remote's progress screens were photographed while activities started and stopped, in English and in Dutch.",
+      "differs": "The message was only seen in its default state; no document switched it off."
+     }
     }
    },
    "old": [
@@ -5051,7 +5141,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "The test notes say nobody has recorded looking at its clock; no run changed the 12 or 24 hour setting. Words: clock, 12 hour, 24 hour, time. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -5099,7 +5193,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on a Settings of ours and a Context composed by us",
+      "what": "A settings document of ours lowered the screen brightness from 100 to 20 and the screen was seen dimmed, then restored.",
+      "differs": "That was the screen's brightness; the keys' backlight was never changed by a document, and its slider was only seen at its maximum on the remote itself."
+     }
     }
    },
    "old": [
@@ -5146,7 +5246,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, bench checks of the early firmware reading and the first syncs answered by this project",
+      "what": "Screen lock was switched off by hand on the remote, and after the syncs of ours it was seen still off.",
+      "differs": "It was changed on the remote itself, not by a document of ours, and the lock screen itself was not watched coming up."
+     }
     }
    },
    "old": [
@@ -5193,7 +5299,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Only the Remote Lock entry was seen in the settings menu; the edit lock was never switched by a document or on the remote. Words: edit lock, remote lock, lock. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -5312,7 +5422,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "No slideshow was set or watched; only single backgrounds were seen (a picture of ours and a plain blue colour). Words: slideshow, pictures, photo, idle. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -5649,7 +5763,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on the six stored documents read back",
+      "what": "After a sync of ours each of the six documents was read back off the remote and was, in content, the one delivered, and the remote then ran the set.",
+      "differs": "The read back was a separate run, not part of the write itself."
+     }
     }
    },
    "old": [
@@ -5947,7 +6067,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "No record says what the screen showed while a sync of ours ran; it is recorded as not looked at, and during a learn the screen kept the standard USB page. Words: sync complete, syncing, sync screen, being written, progress. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -6007,7 +6131,11 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "No run read key presses off the remote over the cable. Words: button pressed, live, key press, keypad. Places: docs/test-notes/harmony-touch.md whole, todo/done/todo-touch.md, every Touch bench test in packages/bench/irtests/done, every Touch run file in ../lab/reads, the Touch work folders in ../lab/work, the run tests under packages/bench/test/harmony-touch and packages/remote/test/touch, docs/findings.md and runs-still-needed-2.md."
+     }
     }
    },
    "old": [
@@ -6062,8 +6190,8 @@
     },
     "harmony-touch": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261204T084655Z-touch-learn-run.json; docs/test-notes/harmony-touch.md, section on the learn as MyHarmony drives it: The bench Touch learned the KPN's Channel Up off the box's own remote: two presses captured at the first try, 56478 Hz, agreeing with each other and with the Harmony 650's capture of the same key."
     }
    },
    "old": [
@@ -6123,7 +6251,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, sections on Logitech's service and this unit and on the first sync answered by this project",
+      "what": "Settings changed on the remote were handed up to the computer in a sync, once through Logitech's client and once to our own sync, which kept the document in the lab.",
+      "differs": "Nothing showed the change to a person or offered to keep or drop it."
+     }
     }
    },
    "old": [
@@ -6628,7 +6762,13 @@
     "harmony-touch": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-touch.md, section on a set of Logitech's taken over from the record and synced; ../lab/reads/20261127T132819Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json",
+      "what": "Logitech's own six documents were put back, read off the remote, taken over into a document of ours and synced; every activity started from Off and ended with Off sent what Logitech's set sent, 38 of 38, and the favourites stayed.",
+      "differs": "Only the starts and Off were heard; no key or screen entry of the taken over set was pressed, and the favourites, pictures, the TV's inputs and some control details were not taken over."
+     }
     }
    },
    "old": [
