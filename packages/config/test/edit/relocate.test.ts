@@ -34,11 +34,13 @@ import {
   claims,
   screenStrings,
   excise,
+  movedBy,
   PICTURE_BANK_BIAS,
   pictureBankStart,
   pointers,
   rebase,
   relocate,
+  relocateEach,
   relocationFloor,
   trailerAgrees,
 } from '../../src/internal.ts';
@@ -215,6 +217,28 @@ for (const name of [...SAMPLES, ...MADE]) {
       assert.equal(back.bytes.length, before.blob.length, where);
       assert.ok(Buffer.from(back.bytes).equals(Buffer.from(before.blob)), `${where}: the bytes differ`);
     }
+  });
+}
+
+// `relocateEach` stands for `relocate` called once per insertion, with one census carried through them by arithmetic
+// instead of taken again from each result. So on every sample, at both offsets in turn, its bytes are the bytes of the
+// two `relocate` calls, and the census it hands back is the census a reader takes of the result, field for field.
+for (const name of [...SAMPLES, ...MADE]) {
+  test(`${name} relocated at both offsets in one call is relocated at each in turn, with the census of the result`,
+       skipUnless(name), () => {
+    const before = parse(load(name) as Uint8Array);
+    const [low, high] = offsetsOf(before).map((one) => one.at).sort((a, b) => a - b) as [number, number];
+    // The higher offset first, then the lower, so the second insertion moves what the first put in.
+    const insertions = [{ at: high, delta: DELTA }, { at: low, delta: DELTA + 3 }];
+    const together = relocateEach(before, insertions);
+    let apart = before;
+    for (const one of insertions) apart = parse(relocate(apart, one.at, one.delta).bytes);
+    assert.ok(Buffer.from(together.bytes).equals(Buffer.from(apart.blob)), 'the bytes differ');
+    const listed = (census: readonly { at: number; target: number; holder: string }[]): string[] => census
+      .map((one) => `${one.holder}@${one.at}>${one.target}`)
+      .sort();
+    assert.deepEqual(listed(together.census), listed(pointers(apart)));
+    assert.equal(movedBy(insertions, low), low + DELTA + 3);
   });
 }
 

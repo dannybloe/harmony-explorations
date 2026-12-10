@@ -9,7 +9,7 @@
  */
 import { Writer } from '../container/emit.ts';
 import { type Container, parse } from '../container/gspm.ts';
-import { relocate } from '../edit/relocate.ts';
+import { type Insertion, movedBy, relocate, relocateEach } from '../edit/relocate.ts';
 import { applyEdits, EditError, setModeListEntry } from '../edit/edit.ts';
 import { devices } from '../inventory/inventory.ts';
 import { KEY_EVENT_PRESS, KEY_EVENT_SHIFT } from '../inventory/instructions.ts';
@@ -62,6 +62,13 @@ export interface AppendModeOptions {
  *    census cannot see bytes not yet written. `programsFor` is called after step 2, with the container
  *    as it then is and the address the head program will have, so a template read inside it is not stale;
  * 4. the swap: the table's last pointer from the placeholder to the entry.
+ *
+ * **Two relocations and two parses for the four steps**, since a whole configuration's census and parse cost more
+ * than anything else here and a build adds a couple of hundred screens this way. Steps 1 to 3 are one `relocateEach`
+ * over `start`: where each insertion goes is read off `start` and carried by the arithmetic a relocation moves things
+ * by, `movedBy`, and the container `programsFor` is handed is parsed once from the result, byte for byte the one the
+ * three insertions make one at a time. The block is the second, handed the census the first carried rather than
+ * taking it again, and the swap is written before the one parse of the result.
  */
 export function appendMode(
   start: Container, mode: number, own: readonly { tag: number; operand: number; opcode: number }[],
@@ -69,8 +76,7 @@ export function appendMode(
   options: AppendModeOptions = {},
 ): Container {
   const copies = options.copies ?? lists;
-  let current = start;
-  const stale = modeTable(current);
+  const stale = modeTable(start);
   if (stale === undefined) throw new ComposeError('base slot 6 stopped reading');
   if (stale.addresses.length !== mode) {
     throw new ComposeError(`the new mode would be ${stale.addresses.length}, not the ${mode} expected`);
@@ -83,11 +89,6 @@ export function appendMode(
   }
   const placeholderEntry = stale.addresses[0];
   if (placeholderEntry === undefined) throw new ComposeError('a config with no modes has no menus');
-  const tableAt = stale.start + stale.length;
-  const tableHole = relocate(current, tableAt, 3);
-  tableHole.bytes.set(new Writer(3).u24(placeholderEntry).bytes, tableAt);
-  tableHole.bytes.set(new Writer(3).u24(mode + 1).bytes, stale.start);
-  current = parse(tableHole.bytes);
 
   const joined = (parts: readonly Uint8Array[]): Uint8Array => {
     const out = new Uint8Array(parts.reduce((sum, bytes) => sum + bytes.length, 0));
@@ -96,19 +97,56 @@ export function appendMode(
   };
   const allLists = joined(lists);
   const allCopies = joined(copies);
-  const lastPool = taggedListPools(current).at(-1);
-  if (lastPool === undefined) throw new ComposeError('no copy pool to extend');
-  const copyHole = relocate(current, lastPool.end, allCopies.length);
-  copyHole.bytes.set(allCopies, lastPool.end);
-  current = parse(copyHole.bytes);
-  const listAt = Math.max(...modePages(current).map((page) => {
-    const off = current.blobOffsetOf(page.list);
-    const list = taggedList(current, page.list);
-    return off === undefined || list === undefined ? 0 : off + list.length;
+
+  // 1. The table's new entry, at the table's end.
+  const tableAt = stale.start + stale.length;
+  const tableHole: Insertion = { at: tableAt, delta: 3 };
+
+  // 2. The copies, at the end of the last pool as the container reads once the table names the placeholder: the
+  // placeholder is mode 0's entry, so the pool after that entry, where there is one, is read a second time and last.
+  // That holds because mode 0's entry lies below the table, as on every configuration read: the placeholder is
+  // written as the address was before the table grew, so above the table it would name the three bytes before the
+  // entry, which nothing here reads, and that is refused.
+  const pools = taggedListPools(start);
+  const zeroEntry = (modeRecords(start) ?? [])[0];
+  const zeroAt = zeroEntry === undefined ? undefined : start.blobOffsetOf(zeroEntry.address);
+  if (zeroAt !== undefined && zeroAt >= tableAt) {
+    throw new ComposeError(`mode 0's entry at ${zeroAt} lies above the mode table, which ends at ${tableAt}`);
+  }
+  const zeroPool = zeroAt === undefined || zeroEntry === undefined
+    ? undefined
+    : pools.find((pool) => pool.start === zeroAt + zeroEntry.entryLength);
+  const lastPool = zeroPool ?? pools.at(-1);
+  if (lastPool === undefined) {
+    // The table entry's own refusals come first, as they did when it was inserted on its own.
+    relocateEach(start, [tableHole]);
+    throw new ComposeError('no copy pool to extend');
+  }
+  const copyHole: Insertion = { at: movedBy([tableHole], lastPool.end), delta: allCopies.length };
+
+  // 3. The page lists, after the last byte of any page's list, each list where the two insertions above put it.
+  const listAt = Math.max(...modePages(start).map((page) => {
+    const off = start.blobOffsetOf(page.list);
+    const list = taggedList(start, page.list);
+    return off === undefined || list === undefined ? 0 : movedBy([tableHole, copyHole], off) + list.length;
   }));
-  const listHole = relocate(current, listAt, allLists.length);
-  listHole.bytes.set(allLists, listAt);
-  current = parse(listHole.bytes);
+  const listHole: Insertion = { at: listAt, delta: allLists.length };
+  const opened = relocateEach(start, [tableHole, copyHole, listHole]);
+
+  // What step 1 wrote before the copies went in, and the copies before the lists did, carried past the insertions
+  // that came after it: the count, the placeholder and the copies are in the checksum the lists' insertion took, and
+  // the lists are not. The placeholder names what it named before those insertions, moved as they moved it.
+  const later = [copyHole, listHole];
+  const zeroOff = start.blobOffsetOf(placeholderEntry);
+  const placeholder = zeroOff === undefined ? placeholderEntry : placeholderEntry - zeroOff + movedBy(later, zeroOff);
+  const placeholderAt = movedBy(later, tableAt);
+  const countAt = movedBy(later, stale.start);
+  opened.bytes.set(new Writer(3).u24(placeholder).bytes, placeholderAt);
+  opened.bytes.set(new Writer(3).u24(mode + 1).bytes, countAt);
+  opened.bytes.set(allCopies, movedBy([listHole], copyHole.at));
+  restamped(opened.bytes);
+  opened.bytes.set(allLists, listAt);
+  const current = parse(opened.bytes);
   const pageListAddresses: number[] = [];
   lists.reduce((offset, bytes) => {
     pageListAddresses.push(current.flashBase + offset);
@@ -165,14 +203,29 @@ export function appendMode(
   if (out.bytes.length !== blockLength) {
     throw new ComposeError(`the block came to ${out.bytes.length} bytes against the ${blockLength} its hole has`);
   }
-  const blockHole = relocate(current, blockAt, blockLength);
-  blockHole.bytes.set(out.bytes, blockAt);
+  // The census the first relocation carried is this container's, but for the placeholder, which a census taken now
+  // would read as the table's last entry.
+  const census = [...opened.census, {
+    at: placeholderAt,
+    target: placeholder,
+    lands: current.blobOffsetOf(placeholder),
+    holder: 'slot-6-table',
+    names: `mode ${mode}`,
+  }];
+  const blockHole: Insertion = { at: blockAt, delta: blockLength };
+  const placed = relocateEach(current, [blockHole], { census });
+  placed.bytes.set(out.bytes, blockAt);
 
-  const swapped = parse(blockHole.bytes);
+  // 4. The swap, where the table now starts, and checked against the table as the result reads.
+  const tableStart = movedBy([blockHole], countAt);
+  placed.bytes.set(new Writer(3).u24(entryAddress).bytes, tableStart + 3 + 3 * mode);
+  const swapped = parse(placed.bytes);
   const grownTable = modeTable(swapped);
   if (grownTable === undefined) throw new ComposeError('base slot 6 stopped reading');
-  swapped.blob.set(new Writer(3).u24(entryAddress).bytes, grownTable.start + 3 + 3 * mode);
-  return parse(swapped.blob);
+  if (grownTable.start !== tableStart) {
+    throw new ComposeError(`base slot 6 reads at ${grownTable.start}, where the insertions put it at ${tableStart}`);
+  }
+  return swapped;
 }
 
 /**

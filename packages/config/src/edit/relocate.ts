@@ -55,7 +55,7 @@ import {
   TRAILER_CHECKSUM_OFFSET,
   trailerChecksum,
 } from '../container/gspm.ts';
-import { POINTER_WIDTH, pointers } from './growth.ts';
+import { type Pointer, POINTER_WIDTH, pointers } from './growth.ts';
 import { modeRecords } from '../container/sections.ts';
 import { Writer } from '../container/emit.ts';
 
@@ -122,58 +122,214 @@ export function relocate(
   delta: number,
   options: { fill?: number; omitForTest?: string } = {},
 ): Relocated {
-  if (!Number.isInteger(at) || !Number.isInteger(delta) || delta <= 0) {
-    throw new RelocateError(`a relocation inserts a positive whole number of bytes, not ${delta}`);
-  }
+
+  const done = insertAll(
+    c,
+    [{ at, delta }],
+    options,
+  );
+
+  return { bytes: done.bytes, rewritten: done.rewritten };
+
+}
+
+/** One insertion of `delta` bytes at blob offset `at`, counted in the blob as the insertions before it left it. */
+export interface Insertion {
+  at: number;
+  delta: number;
+}
+
+/** What `relocateEach` produced: the bytes, and the census of the result. */
+export interface RelocatedEach {
+  bytes: Uint8Array;
+  /**
+   * `c`'s census carried through the insertions, every field at its place in the result and naming what it named
+   * moved with it: the census of the result, which a further `relocateEach` on it may be handed instead of taking one.
+   */
+  census: Pointer[];
+}
+
+/**
+ * **`relocate`, once per insertion and in order, with one census.** Each insertion's `at` is an offset in the blob as
+ * the insertions before it left it, so a list of `relocate` calls becomes one call with the same numbers.
+ *
+ * Why it exists: a composer that inserts several pieces in a row, a mode with its table entry, its pool copies, its
+ * page lists and its block, paid a census of the whole configuration and a copy of every byte for each piece, and the
+ * census is the dearest step of a relocation. Here it is taken once and carried through the insertions by the rule
+ * `relocate` itself applies: a field at or above an insertion moves up by its length, and so does the address it states
+ * when what it names is at or above it. That is the census `relocate` would take of each result, because a relocation
+ * returns a container that means the same, which `test/edit/relocate.test.ts` holds over the corpus.
+ *
+ * Each insertion is refused as `relocate` would refuse it, in the same order: a length that is not a positive whole
+ * number, an offset outside the content, a census that disagrees with its readers (checked once, on `c`), a field the
+ * insertion would split, and an address pushed past a `u24`. The result carries `end_addr` grown by every insertion
+ * and the trailer checksum over the finished bytes with every hole zero, as the last of the `relocate` calls leaves it.
+ *
+ * `census`, when given, is `c`'s census already taken, usually the one an earlier call returned; what a caller wrote
+ * into a hole since, a pointer of its own, it adds to the list itself.
+ */
+export function relocateEach(
+  c: Container,
+  insertions: readonly Insertion[],
+  options: { census?: readonly Pointer[] } = {},
+): RelocatedEach {
+
+  const done = insertAll(
+    c,
+    insertions,
+    options,
+  );
+
+  return { bytes: done.bytes, census: done.census };
+
+}
+
+/**
+ * Where blob offset `offset` is after `insertions`, by the rule `relocate` moves a field and the address it states by:
+ * an offset at or above an insertion moves up by its length.
+ */
+export function movedBy(insertions: readonly Insertion[], offset: number): number {
+  return insertions.reduce((now, one) => (now >= one.at ? now + one.delta : now), offset);
+}
+
+/**
+ * The one body of `relocate` and `relocateEach`: every insertion checked against the census as the ones before it left
+ * it, the bytes laid out once, the fields whose target moved written with where it now is, and the two restamps.
+ */
+function insertAll(
+  c: Container,
+  insertions: readonly Insertion[],
+  options: { fill?: number; omitForTest?: string; census?: readonly Pointer[] },
+): { bytes: Uint8Array; rewritten: RewrittenField[]; census: Pointer[] } {
+
   // The floor is the first insertable byte of content, past the marker **and** past the key
-  // table, per `relocationFloor`. The ceiling allows an insertion immediately below the trailer
-  // and nowhere inside it.
+  // table, per `relocationFloor`. Nothing below it moves, so it is the same before every insertion.
+  // The ceiling allows an insertion immediately below the trailer and nowhere inside it.
   const floor = relocationFloor(c);
-  const ceiling = c.blob.length - TRAILER_CHECKSUM_OFFSET;
-  if (at < floor || at > ceiling) {
-    throw new RelocateError(
-      `insertion at ${at} is outside the content, which runs from ${floor} to ${ceiling}`);
+  let length = c.blob.length;
+  let census: (Pointer & { moved: boolean })[] | undefined;
+  for (const { at, delta } of insertions) {
+    if (!Number.isInteger(at) || !Number.isInteger(delta) || delta <= 0) {
+      throw new RelocateError(`a relocation inserts a positive whole number of bytes, not ${delta}`);
+    }
+    const ceiling = length - TRAILER_CHECKSUM_OFFSET;
+    if (at < floor || at > ceiling) {
+      throw new RelocateError(
+        `insertion at ${at} is outside the content, which runs from ${floor} to ${ceiling}`);
+    }
+
+    // Taken after the first offset is checked, as `relocate` always took it, so a refusal names the same thing first.
+    if (census === undefined) census = takenCensus(c, options.census);
+    for (const p of census) {
+      if (p.at < at && at < p.at + POINTER_WIDTH) {
+        throw new RelocateError(
+          `insertion at ${at} splits the ${p.holder} field at ${p.at}`);
+      }
+      if (p.lands !== undefined && p.lands >= at && p.target + delta > POINTER_CEILING) {
+        throw new RelocateError(
+          `${p.holder} would state 0x${(p.target + delta).toString(16)}, past a u24`);
+      }
+    }
+
+    // A field's own position moves with the shift; whether its value moves is where it points. A field the control
+    // test leaves alone keeps the address it held, and so names what it named before.
+    for (const p of census) {
+      if (p.at >= at) p.at += delta;
+      if (p.lands === undefined || p.lands < at) continue;
+      if (options.omitForTest !== undefined && p.holder === options.omitForTest) continue;
+      p.target += delta;
+      p.lands += delta;
+      p.moved = true;
+    }
+    length += delta;
   }
+
+  const bytes = laidOut(c.blob, insertions, options.fill ?? 0);
+  const rewritten: RewrittenField[] = [];
+  for (const p of census ?? []) {
+    if (!p.moved) continue;
+    bytes.set(new Writer(POINTER_WIDTH).u24(p.target).bytes, p.at);
+    rewritten.push({ at: p.at, to: p.target, holder: p.holder });
+  }
+
+  // The two restamps a growth invalidates, `restamps` in growth.ts: `end_addr` first, because the
+  // checksum runs over it. The end marker's own position after the section table is untouched,
+  // since it moves only when the slot count changes, which is per architecture and never a growth.
+  const grown = insertions.reduce((sum, one) => sum + one.delta, 0);
+  bytes.set(new Writer(4).u32(u32(c.blob, 4) + grown).bytes, 4);
+  bytes.set(new Writer(2).u16(trailerChecksum(bytes)).bytes,
+            bytes.length - TRAILER_CHECKSUM_OFFSET);
+
+  const carried = (census ?? []).map((p) => ({
+    at: p.at,
+    target: p.target,
+    lands: p.lands,
+    holder: p.holder,
+    names: p.names,
+  }));
+
+  return { bytes, rewritten, census: carried };
+
+}
+
+/** `c`'s census to carry through insertions, a copy of `given` or one taken now and refused where it disagrees. */
+function takenCensus(c: Container, given: readonly Pointer[] | undefined): (Pointer & { moved: boolean })[] {
+
+  if (given !== undefined) return given.map((p) => ({ ...p, moved: false }));
 
   const refusals: string[] = [];
   const census = pointers(c, refusals);
   if (refusals.length > 0) {
     throw new RelocateError(`the census disagrees with its readers: ${refusals[0]}`);
   }
-  for (const p of census) {
-    if (p.at < at && at < p.at + POINTER_WIDTH) {
-      throw new RelocateError(
-        `insertion at ${at} splits the ${p.holder} field at ${p.at}`);
+
+  return census.map((p) => ({ ...p, moved: false }));
+
+}
+
+/**
+ * `blob` with `fill` inserted for each insertion in turn, copied once: the pieces of the result in order, each a run
+ * of the blob's bytes or a hole, an insertion going in front of whatever stood at its offset, as `relocate` puts it.
+ */
+function laidOut(blob: Uint8Array, insertions: readonly Insertion[], fill: number): Uint8Array {
+
+  type Piece = { from: number; to: number } | { hole: number };
+  const span = (piece: Piece): number => ('hole' in piece ? piece.hole : piece.to - piece.from);
+  const pieces: Piece[] = [{ from: 0, to: blob.length }];
+  for (const { at, delta } of insertions) {
+    let start = 0;
+    let k = 0;
+    while (k < pieces.length && start + span(pieces[k] as Piece) <= at) {
+      start += span(pieces[k] as Piece);
+      k += 1;
     }
-    if (p.lands !== undefined && p.lands >= at && p.target + delta > POINTER_CEILING) {
-      throw new RelocateError(
-        `${p.holder} would state 0x${(p.target + delta).toString(16)}, past a u24`);
+    const piece = pieces[k];
+    if (piece !== undefined && at > start && !('hole' in piece)) {
+      // The offset falls inside a run of the blob: the run splits around the hole.
+      const cut = piece.from + (at - start);
+      pieces.splice(
+        k,
+        1,
+        { from: piece.from, to: cut },
+        { hole: delta },
+        { from: cut, to: piece.to },
+      );
+    } else {
+      pieces.splice(k, 0, { hole: delta });
     }
   }
 
-  const bytes = new Uint8Array(c.blob.length + delta);
-  bytes.set(c.blob.subarray(0, at), 0);
-  bytes.fill(options.fill ?? 0, at, at + delta);
-  bytes.set(c.blob.subarray(at), at + delta);
-
-  const rewritten: RewrittenField[] = [];
-  for (const p of census) {
-    // A field's own position moves with the shift; whether its value moves is where it points.
-    if (p.lands === undefined || p.lands < at) continue;
-    if (options.omitForTest !== undefined && p.holder === options.omitForTest) continue;
-    const fieldAt = p.at >= at ? p.at + delta : p.at;
-    bytes.set(new Writer(POINTER_WIDTH).u24(p.target + delta).bytes, fieldAt);
-    rewritten.push({ at: fieldAt, to: p.target + delta, holder: p.holder });
+  const total = pieces.reduce((sum, piece) => sum + span(piece), 0);
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const piece of pieces) {
+    if ('hole' in piece) bytes.fill(fill, offset, offset + piece.hole);
+    else bytes.set(blob.subarray(piece.from, piece.to), offset);
+    offset += span(piece);
   }
 
-  // The two restamps a growth invalidates, `restamps` in growth.ts: `end_addr` first, because the
-  // checksum runs over it. The end marker's own position after the section table is untouched,
-  // since it moves only when the slot count changes, which is per architecture and never a growth.
-  bytes.set(new Writer(4).u32(u32(c.blob, 4) + delta).bytes, 4);
-  bytes.set(new Writer(2).u16(trailerChecksum(bytes)).bytes,
-            bytes.length - TRAILER_CHECKSUM_OFFSET);
+  return bytes;
 
-  return { bytes, rewritten };
 }
 
 /**
