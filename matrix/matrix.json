@@ -3273,15 +3273,13 @@
      "shown": true
     },
     "harmony-touch": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false
     }
    },
    "old": [
     "R42"
    ],
-   "notes": "Touch: typeface not offered (R42)."
+   "notes": "Touch: The Touch draws its screens itself, with letters and colours that are part of its firmware; a configuration for it holds none."
   },
   {
    "id": "the-chosen-colours-show-on-the-screen",
@@ -3321,15 +3319,13 @@
      "shown": true
     },
     "harmony-touch": {
-     "can": true,
-     "shown": false,
-     "state": "not built"
+     "can": false
     }
    },
    "old": [
     "R42"
    ],
-   "notes": "600: grey panel (Logitech's manual, reference/architectures/harmony-600-650-700/README.md table). Touch: inks not offered."
+   "notes": "600: grey panel (Logitech's manual, reference/architectures/harmony-600-650-700/README.md table). Touch: The Touch draws its screens itself, with letters and colours that are part of its firmware; a configuration for it holds none."
   },
   {
    "id": "a-background-of-the-person-s-choice-shows",
