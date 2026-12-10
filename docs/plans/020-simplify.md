@@ -43,18 +43,34 @@ the reference.
   guards on the reference, and the test that counted documents naming the write path. The two hook scripts in `bin/`
   stay until no running session calls them, then go.
 - [x] 4. The decisions, the findings, the list of retired claims, the per remote run notes, the lab's register and
-  the status page marked as archive where they stand, with one line at the top. They are not moved: thousands of
-  links point at them and they go altogether in the clean up.
+  the status page marked as archive, with one line at the top.
 - [x] 5. The skills that prescribe the old way shortened or removed, and the saved notes pruned to what is still a
   preference.
 
 ## After that: the clean up
 
 - [ ] 6. Tests that only restate what a file in the lab holds, and tests that reread a run's journal to prove a box,
-  removed. A box is ticked by the person who saw it work, with the run's recording named.
-- [ ] 7. The reference pages rewritten to plain current statements, the eight release remotes first.
-- [ ] 8. Comments in code and tests that cite a decision or a requirement number reworded to stand on their own.
-- [ ] 9. The archive deleted.
+  removed. A box is ticked by the person who saw it work, with the run's recording named. The Python tests of the
+  first kind are gone; the tests that reread a run's journal are still there.
+- [x] 7. The reference pages rewritten to plain current statements: the eight release remotes, the pages their
+  groups share, the configuration format, the cable protocol, infrared, Logitech's software, the glossary and the
+  page on how a Harmony works. The generated key tables carry no footnotes and say per key how its code is known.
+- [x] 8. Comments in code and tests that cite a decision, a findings section, a requirement, a plan or a todo step
+  reworded to stand on their own, in every package and in the Python code, the write checks included; messages a
+  script prints no longer point at them either.
+- [x] 9. The archive moved into one folder, `archive/`, with a page saying what it is, and taken off the website.
+  It is kept for looking things up and not deleted.
+
+## Still open after the clean up
+
+- The reference pages of the remotes outside the release, the Harmony 525, 515, 555, 720, 785, 880, 885 and 890 and
+  the pages their groups share, are in the old form: footnotes, and 182 links to Python tests that are gone, which
+  a strict build of the website reports.
+- Three documents in `docs/` are written the old way and still pointed at: `recipe.md` by the SDK's guide as the
+  one description of the document format, `adding-a-device.md` by two write scripts for its recovery steps, and
+  `README.md`, the long page on where things are, by three skills.
+- A model's capabilities by readable name, step 2.
+- The two retired hook scripts in `bin/`, step 3.
 
 ## What is kept on purpose
 
