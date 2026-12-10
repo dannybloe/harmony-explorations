@@ -1,13 +1,11 @@
 # Harmony 650: keys
 
-**The Harmony 650 has the Harmony 600's face**, key for key: the 600, 650 and 700 share one layout and
-one form factor, and the only difference on the face is the model number at the bottom[^unchecked]. The
-650's manual draws the same keys with the same printed words on its page 2, which agrees and is not a
-measurement of the case[^x-manual]. So its drawing,
-[`reference/silhouettes/h650.svg`](../../silhouettes/h650.svg), is generated from
-`packages/silhouettes/src/models/h650.ts`, which takes every shape and scan code from the 600's model by
-reference and changes only the nameplate. Whether the 650's case differs in colour or finish does not
-matter to the drawing and is not checked[^unchecked].
+**The Harmony 650 has the Harmony 600's face**, key for key, as far as Logitech's manual shows: the 600,
+650 and 700 share one layout and one form factor, and the only difference on the face is the model number
+at the bottom. That rests on the 650's manual, which draws the same keys with the same printed words on its
+page 2; no case has been compared. Its drawing,
+[`reference/silhouettes/h650.svg`](../../silhouettes/h650.svg), is the Harmony 600's with the 650's
+nameplate. Whether the 650's case differs in colour or finish is not known.
 
 ## The two populations
 
@@ -15,28 +13,28 @@ A key is either on the **keypad** or one **the screen speaks for**, and on this 
 share no scan code, [the architecture's README](../../architectures/harmony-600-650-700/README.md#keys).
 The screen keys are the four flanking the display and the three below it:
 
-| screen key | scan | what it does | evidence |
-|---|---|---|---|
-| upper left of the display | 8 | the item drawn beside it | [^s285] |
-| upper right | 2 | the same | [^s285] |
-| lower left | 9 | the same | [^s285] |
-| lower right | 34 | the same | [^s285] |
-| centre key below the display | 25 | "Devices" on an activity's screens, "Activity" or "Activities" on a device list, "Exit" in mode 0; the words also seen on a 650's screen | [^s290], [^s294], [^s311]; seen [^s285b], [^s294b] |
-| left and right arrows below the display | **not measured** | turn the page of a list | [^x-manual]; the scan codes [^unchecked] |
+| screen key | scan | what it does |
+|---|---|---|
+| upper left of the display | 8 | the item drawn beside it |
+| upper right | 2 | the same |
+| lower left | 9 | the same |
+| lower right | 34 | the same |
+| centre key below the display | 25 | "Devices" on an activity's screens, "Activity" or "Activities" on a device list, "Exit" in mode 0 |
+| left and right arrows below the display | **not known** | turn the page of a list |
 
 The 650's manual: "The arrow buttons help you move through each page of options, while the side buttons
 allow you to choose an option. The center button lets you switch between Activities and devices, or
-return to the devices list."[^x-manual]
+return to the devices list."
 
 ## Every key on the drawing
 
-The drawing's own list, generated. A scan code appears only where the drawing names it, footnoted with
-where it came from: most from the **Harmony 600's** calibration configuration, where each was decoded from
-the code it sends[^s133], the four up and down keys from the devices' own maps of that configuration[^s323],
-and Help from every activity Logitech compiles for this architecture, the 650's among them[^s333]. On the
-650 the 600's codes are carried over on the strength of the shared face; the 650's own button map has
-**not** been measured[^unchecked]. What does hold on the 650 is that its mode 0 lists
-every scan from 1 to 54, so it has the same 54 codes[^s311].
+The drawing's own list, generated. A scan code appears only where the drawing names it, with a note on
+where it came from: most from a Logitech compile for the **Harmony 600** of a known setup, where each was
+decoded from the code it sends, the four up and down keys from the devices' own maps of that
+configuration, and Help from every activity Logitech compiles for this architecture, the 650's among
+them. On the 650 the 600's codes are carried over on the strength of the shared face; the 650's own
+button map is **not** known. What does hold on the 650 is that its mode 0 lists every scan from 1 to 54,
+so it has the same 54 codes.
 
 <!-- generated:keys -->
 54 keys on the drawing `h650`, 42 on the keypad and 12 that the screen speaks for. 41 carry a scan code: 36 named through Logitech's button maps for a configuration compiled to a known setup[^s133]; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command[^s323]; 1 bound by every activity Logitech compiles to that activity's own help[^s333].
@@ -103,70 +101,52 @@ Generated from `packages/silhouettes/src/models/h650.ts` by `make remote-referen
 
 ## What the drawing does not yet carry
 
-These are measured elsewhere and the drawing has not caught up. The drawing is the source of the table
-above, so the fix belongs there and not in this file.
+These scan codes are known and not yet on the drawing.
 
-| key | the measurement | evidence |
-|---|---|---|
-| the four screen corners and the centre key | 8, 2, 9, 34 and 25, above | [^s285], [^s311] |
-| Watch TV, Watch a Movie, Listen to Music | 5, 1 and 7, read from thirteen Logitech compiles including two of the 650's; Listen to Music by elimination | [^s314] |
-| More Activities | 4, **not measured on the 650**. On the Harmony 700, which has this face, pressing More Activities ran what the activity menu binds to scan 4; on a 650 the press did nothing on a file binding scan 4 back to the menu, as that file predicts | [^s314]; the 700 [^s383]; the 650 [^s374] |
+| key | the scan code |
+|---|---|
+| the four screen corners and the centre key | 8, 2, 9, 34 and 25, above |
+| Watch TV, Watch a Movie, Listen to Music | 5, 1 and 7, read from thirteen Logitech compiles including two of the 650's; Listen to Music by elimination |
+| More Activities | 4, **not confirmed on the 650**. On the Harmony 700, which has this face, pressing More Activities ran what the activity menu binds to scan 4; on a 650 the press did nothing on a file binding scan 4 back to the menu, as that file predicts |
 
 The drawing calls the activity keys and Help `screen` keys, which is a statement about the drawing's
 layers. In the configuration they are hard keys bound by the always installed key map, not keys the
-screen speaks for[^s314].
+screen speaks for.
 
 **Which activity each activity key starts** is chosen in MyHarmony's "Customize Activity Buttons" screen,
 a list of the activities per key with no empty choice, and saved as a button map of its own rather than
-as part of an activity: an activity's type does not move it[^s340b]. So with three activities or more
+as part of an activity: an activity's type does not move it. So with three activities or more
 all three keys hold one, and Listen to Music is empty only where there are two, over fifteen compiles of
-this architecture[^s340c].
+this architecture.
 
 ## What pressing a key raises
 
 A press, a repeat and a release, and no long press; Help waits five times longer than any other key
-before its repeat[^s340]. Both were read in the 650's own 0.2 build and are stated for the architecture, with
+before its repeat. Both were read in the 650's own 0.2 build and are stated for the architecture, with
 the scope of that reading, in [the architecture's README](../../architectures/harmony-600-650-700/README.md#keys).
-MyHarmony's client offers a long press activity per activity key, which belongs to later models[^s340b].
+MyHarmony's client offers a long press activity per activity key, which belongs to later models.
 
 ## Keys on the firmware's own screens
 
 The placeholders and "USB Connected" bind the keypad in a way of their own, the same on all three
 models: [the architecture's misc.md](../../architectures/harmony-600-650-700/misc.md). On the 650's
-drawing the keys "USB Connected" waits for, scans 11, 12 and 51, are an unnamed key, Exit and OK[^s357].
+drawing the keys "USB Connected" waits for, scans 11, 12 and 51, are an unnamed key, Exit and OK.
 
 ## Keys with no code at all
 
-* **All Off** carries no measured scan code here[^unchecked]. It sends the activity's off sequence, per
-  the manual[^x-manual]. In the device mode of a Panasonic television whose power commands Logitech's
-  compile bound to screen keys only, the keypad's power key did nothing on a 650[^s306]; **All Off is
-  the only key on the drawing that can be meant**, which is this reference's reading and is not
-  checked[^unchecked].
+* **All Off** has no known scan code. It sends the activity's off sequence, per the manual. In the
+  device mode of a Panasonic television whose power commands Logitech's compile bound to screen keys
+  only, the keypad's power key did nothing on a 650; that key is **probably All Off**, the only key on
+  the drawing it can mean, which is inferred and not seen.
 * **No Devices key.** Device mode is the centre key below the display, under the word "Devices"; see
   [behaviour.md](behaviour.md).
 
-## Not checked
+## Not known
 
-* The 650's own button map: every scan code on the drawing is the 600's, carried over[^unchecked].
-* The scan codes of the two arrows below the display, All Off, Enter and More Activities[^unchecked].
-* The repeat timer's unit, and whether repeat fires once or keeps firing[^unchecked].
+* The 650's own button map: every scan code on the drawing is the 600's, carried over.
+* The scan codes of the two arrows below the display, All Off, Enter and More Activities.
+* The repeat timer's unit, and whether repeat fires once or keeps firing.
 
-[^unchecked]: Not checked.
-[^x-manual]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)
-[^s285]: Measured in configurations. [Section 285](../../../docs/findings.md#s285)
-[^s290]: Measured in configurations. [Section 290](../../../docs/findings.md#s290)
-[^s294]: Measured in configurations. [Section 294](../../../docs/findings.md#s294)
-[^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)
-[^s285b]: Measured on a unit. [Section 285](../../../docs/findings.md#s285)
-[^s294b]: Measured on a unit. [Section 294](../../../docs/findings.md#s294)
 [^s133]: Measured in configurations. [Section 133](../../../docs/findings.md#s133)
 [^s323]: Measured in configurations. [Section 323](../../../docs/findings.md#s323)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
-[^s314]: Measured in configurations. [Section 314](../../../docs/findings.md#s314)
-[^s383]: Measured on a unit. [Section 383](../../../docs/findings.md#s383)
-[^s374]: Measured on a unit. [Section 374](../../../docs/findings.md#s374)
-[^s340]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)
-[^s340b]: Stated by Logitech, in their client. [Section 340](../../../docs/findings.md#s340)
-[^s340c]: Measured in configurations. [Section 340](../../../docs/findings.md#s340)
-[^s357]: Measured in configurations. [Section 357](../../../docs/findings.md#s357)
-[^s306]: Measured on a unit. [Section 306](../../../docs/findings.md#s306)
