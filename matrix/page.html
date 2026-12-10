@@ -37,18 +37,17 @@
       <p id="count" class="count" aria-live="polite"></p>
       <p id="message" class="message" role="status" hidden></p>
     </div>
+    <section class="legend" aria-label="What the marks mean">
+      <span><span class="box ticked" aria-hidden="true">&#10003;</span> shown on a remote</span>
+      <span><span class="box open" aria-hidden="true"></span> open</span>
+      <span><span class="mark state-built">B</span> built, needs a run</span>
+      <span><span class="mark state-not-built">N</span> not built</span>
+      <span><span class="mark state-decision">D</span> waiting on a decision</span>
+      <span><span class="mark state-not-settled">S</span> not settled</span>
+      <span><span class="dash">-</span> the remote cannot do it</span>
+      <span><span class="own-release">0.2</span> this box counts in another release</span>
+    </section>
   </div>
-
-  <section class="legend" aria-label="What the marks mean">
-    <span><span class="box ticked" aria-hidden="true">&#10003;</span> shown on a remote</span>
-    <span><span class="box open" aria-hidden="true"></span> open</span>
-    <span><span class="mark state-built">B</span> built, needs a run</span>
-    <span><span class="mark state-not-built">N</span> not built</span>
-    <span><span class="mark state-decision">D</span> waiting on a decision</span>
-    <span><span class="mark state-not-settled">S</span> not settled</span>
-    <span><span class="dash">-</span> the remote cannot do it</span>
-    <span><span class="own-release">0.2</span> this box counts in another release</span>
-  </section>
 
   <div id="lists"></div>
   <noscript>This page needs JavaScript to show the matrix.</noscript>
