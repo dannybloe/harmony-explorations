@@ -12,52 +12,52 @@ words read off a photograph.
 <!-- generated:keys -->
 44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 38 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Number4` | keypad | catalogue | 1 (0x01) |  | 4, ghi |
-| `Exit` | keypad | catalogue | 2 (0x02) |  | Exit |
-| `VolumeUp` | keypad | catalogue | 3 (0x03) |  |  |
-| `VolumeDown` | keypad | catalogue | 4 (0x04) |  |  |
-| `Rewind` | keypad | catalogue | 5 (0x05) |  |  |
-| `SkipBack` | keypad | catalogue | 6 (0x06) |  | Replay |
-| `Record` | keypad | catalogue | 7 (0x07) |  |  |
-| `Number1` | keypad | catalogue | 8 (0x08) |  | 1 |
-| `VolumeMute` | keypad | catalogue | 9 (0x09) |  |  |
-| `Info` | keypad | catalogue | 10 (0x0A) |  | Info |
-| `DirectionLeft` | keypad | catalogue | 11 (0x0B) |  |  |
-| `NumberPlus` | keypad | catalogue | 12 (0x0C) |  | clear |
-| `Number0` | keypad | catalogue | 14 (0x0E) |  | 0 |
-| `Number9` | keypad | catalogue | 15 (0x0F) |  | 9, wxyz |
-| `Number8` | keypad | catalogue | 16 (0x10) |  | 8, tuv |
-| `Number6` | keypad | catalogue | 17 (0x11) |  | 6, mno |
-| `Guide` | keypad | catalogue | 18 (0x12) |  | Guide |
-| `ChannelUp` | keypad | catalogue | 19 (0x13) |  |  |
-| `ChannelDown` | keypad | catalogue | 20 (0x14) |  |  |
-| `FastForward` | keypad | catalogue | 21 (0x15) |  |  |
-| `SkipForward` | keypad | catalogue | 22 (0x16) |  | Skip |
-| `Stop` | keypad | catalogue | 23 (0x17) |  |  |
-| `Number3` | keypad | catalogue | 24 (0x18) |  | 3, def |
-| `Number5` | keypad | catalogue | 25 (0x19) |  | 5, jkl |
-| `DownArrow` | keypad | catalogue | 26 (0x1A) |  |  |
-| `DirectionUp` | keypad | catalogue | 27 (0x1B) |  |  |
-| `Select` | keypad | catalogue | 28 (0x1C) |  | OK |
-| `DirectionDown` | keypad | catalogue | 29 (0x1D) |  |  |
-| `Play` | keypad | catalogue | 30 (0x1E) |  |  |
-| `Pause` | keypad | catalogue | 31 (0x1F) |  |  |
-| `Number2` | keypad | catalogue | 32 (0x20) |  | 2, abc |
-| `DirectionRight` | keypad | catalogue | 33 (0x21) |  |  |
-| `PrevChannel` | keypad | catalogue | 35 (0x23) |  |  |
-| `UpArrow` | keypad | catalogue | 36 (0x24) |  |  |
-| `Number7` | keypad | catalogue | 39 (0x27) |  | 7, pqrs |
-| `Menu` | keypad | catalogue | 40 (0x28) |  | Menu |
-| `Activities` | keypad | printed | not measured |  | Activities |
-| `Enter` | keypad | printed | not measured |  | E, enter |
-| `Help` | keypad | printed | not measured |  | Help |
-| `Off` | keypad | printed | not measured |  | Off |
-| `ScreenPrev` | touch | printed | 46 (0x2E) |  |  |
-| `ScreenNext` | touch | printed | 47 (0x2F) |  |  |
-| `SoftLeft` | touch | printed | not measured | 1 |  |
-| `SoftRight` | touch | printed | not measured | 2 |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Number4` | keypad | catalogue | 1 (0x01) | Logitech's button maps |  | 4, ghi |
+| `Exit` | keypad | catalogue | 2 (0x02) | Logitech's button maps |  | Exit |
+| `VolumeUp` | keypad | catalogue | 3 (0x03) | Logitech's button maps |  |  |
+| `VolumeDown` | keypad | catalogue | 4 (0x04) | Logitech's button maps |  |  |
+| `Rewind` | keypad | catalogue | 5 (0x05) | Logitech's button maps |  |  |
+| `SkipBack` | keypad | catalogue | 6 (0x06) | Logitech's button maps |  | Replay |
+| `Record` | keypad | catalogue | 7 (0x07) | Logitech's button maps |  |  |
+| `Number1` | keypad | catalogue | 8 (0x08) | Logitech's button maps |  | 1 |
+| `VolumeMute` | keypad | catalogue | 9 (0x09) | Logitech's button maps |  |  |
+| `Info` | keypad | catalogue | 10 (0x0A) | Logitech's button maps |  | Info |
+| `DirectionLeft` | keypad | catalogue | 11 (0x0B) | Logitech's button maps |  |  |
+| `NumberPlus` | keypad | catalogue | 12 (0x0C) | Logitech's button maps |  | clear |
+| `Number0` | keypad | catalogue | 14 (0x0E) | Logitech's button maps |  | 0 |
+| `Number9` | keypad | catalogue | 15 (0x0F) | Logitech's button maps |  | 9, wxyz |
+| `Number8` | keypad | catalogue | 16 (0x10) | Logitech's button maps |  | 8, tuv |
+| `Number6` | keypad | catalogue | 17 (0x11) | Logitech's button maps |  | 6, mno |
+| `Guide` | keypad | catalogue | 18 (0x12) | Logitech's button maps |  | Guide |
+| `ChannelUp` | keypad | catalogue | 19 (0x13) | Logitech's button maps |  |  |
+| `ChannelDown` | keypad | catalogue | 20 (0x14) | Logitech's button maps |  |  |
+| `FastForward` | keypad | catalogue | 21 (0x15) | Logitech's button maps |  |  |
+| `SkipForward` | keypad | catalogue | 22 (0x16) | Logitech's button maps |  | Skip |
+| `Stop` | keypad | catalogue | 23 (0x17) | Logitech's button maps |  |  |
+| `Number3` | keypad | catalogue | 24 (0x18) | Logitech's button maps |  | 3, def |
+| `Number5` | keypad | catalogue | 25 (0x19) | Logitech's button maps |  | 5, jkl |
+| `DownArrow` | keypad | catalogue | 26 (0x1A) | the devices' own maps |  |  |
+| `DirectionUp` | keypad | catalogue | 27 (0x1B) | the devices' own maps |  |  |
+| `Select` | keypad | catalogue | 28 (0x1C) | Logitech's button maps |  | OK |
+| `DirectionDown` | keypad | catalogue | 29 (0x1D) | the devices' own maps |  |  |
+| `Play` | keypad | catalogue | 30 (0x1E) | Logitech's button maps |  |  |
+| `Pause` | keypad | catalogue | 31 (0x1F) | Logitech's button maps |  |  |
+| `Number2` | keypad | catalogue | 32 (0x20) | Logitech's button maps |  | 2, abc |
+| `DirectionRight` | keypad | catalogue | 33 (0x21) | Logitech's button maps |  |  |
+| `PrevChannel` | keypad | catalogue | 35 (0x23) | Logitech's button maps |  |  |
+| `UpArrow` | keypad | catalogue | 36 (0x24) | the devices' own maps |  |  |
+| `Number7` | keypad | catalogue | 39 (0x27) | Logitech's button maps |  | 7, pqrs |
+| `Menu` | keypad | catalogue | 40 (0x28) | Logitech's button maps |  | Menu |
+| `Activities` | keypad | printed | not measured |  |  | Activities |
+| `Enter` | keypad | printed | not measured |  |  | E, enter |
+| `Help` | keypad | printed | not measured |  |  | Help |
+| `Off` | keypad | printed | not measured |  |  | Off |
+| `ScreenPrev` | touch | printed | 46 (0x2E) | the touch hit map |  |  |
+| `ScreenNext` | touch | printed | 47 (0x2F) | the touch hit map |  |  |
+| `SoftLeft` | touch | printed | not measured |  | 1 |  |
+| `SoftRight` | touch | printed | not measured |  | 2 |  |
 
 Generated from `packages/silhouettes/src/models/one.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

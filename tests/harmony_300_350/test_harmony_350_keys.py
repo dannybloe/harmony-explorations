@@ -46,12 +46,12 @@ class TheHarmony350DrawingCarriesTheCodesHeard(unittest.TestCase):
 
     def test_the_drawing_carries_exactly_the_codes_heard(self):
         keys = generated_keys('harmony-350')
-        drawn = {name: scan for name, (_, _, scan, label) in keys.items() if label == 't-harmony-350-keys-u'}
-        setup = {name: scan for name, (_, _, scan, label) in keys.items() if label == 't-harmony-350-setup-u'}
+        drawn = {name: scan for name, (_, _, scan, label) in keys.items() if label == 'heard key by key'}
+        setup = {name: scan for name, (_, _, scan, label) in keys.items() if label == 'heard on a test setup'}
         labels = {label for _, (_, _, scan, label) in keys.items() if scan is not None}
         self.assertEqual(drawn, {**HEARD, 'Power': POWER, 'TvMedia': 5, 'AvrGame': 7})
         self.assertEqual(setup, self.SETUP)
-        self.assertEqual(labels, {'t-harmony-350-keys-u', 't-harmony-350-setup-u'})
+        self.assertEqual(labels, {'heard key by key', 'heard on a test setup'})
         # The favourites are the five codes that send a favourite channel, now each on its own key.
         self.assertEqual({setup['Favorite%d' % n] for n in range(1, 5)} | {HEARD['Favorite5']}, FAVOURITES)
 

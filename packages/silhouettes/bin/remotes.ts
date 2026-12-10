@@ -69,7 +69,7 @@ import {
 } from '@freeharmony-sdk/base/models';
 
 import { MODELS } from '../src/index.ts';
-import { SCAN_SOURCES } from '../src/types.ts';
+import { SCAN_SOURCES, SCAN_SOURCE_NAMES } from '../src/types.ts';
 import type { Key, Model as Drawing, ScanSource } from '../src/types.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
@@ -406,8 +406,9 @@ function featureTable(skins: readonly number[]): string {
 /**
  * A scan code's cell: the code, in decimal and hex.
  *
- * How a code came to be known is said once per source in the sentence under the table, `scanSources`, in
- * plain words, since a page of the reference states what is true and carries no footnotes.
+ * How a code came to be known stands beside it in the "code known from" column, a few words per key, and at
+ * length once per source in the sentence under the table, `scanSources`: a page of the reference states what
+ * is true in plain words and carries no footnotes.
  */
 function scanCell(k: Key): string {
   if (k.scan !== undefined) {
@@ -446,7 +447,9 @@ function keyTable(drawing: Drawing): string {
       || a.name.localeCompare(b.name));
   const rows = keys.map((k) => {
     const printed = (k.labels ?? []).map((l) => l.text).join(', ');
-    return `| \`${k.name}\` | ${k.kind} | ${k.src} | ${scanCell(k)} | ${k.zone ?? ''} | ${printed} |`;
+    // How the code is known, in a few words per key; a key with no code has nothing to say there.
+    const knownFrom = k.scanFrom === undefined ? '' : SCAN_SOURCE_NAMES[k.scanFrom];
+    return `| \`${k.name}\` | ${k.kind} | ${k.src} | ${scanCell(k)} | ${knownFrom} | ${k.zone ?? ''} | ${printed} |`;
   });
   const scanned = drawing.keys.filter((k) => k.scan !== undefined).length;
   const narrowed = drawing.keys.filter((k) => k.scanCandidates !== undefined).length;
@@ -464,8 +467,8 @@ function keyTable(drawing: Drawing): string {
       + `${kinds('touch') > 0 ? `, ${kinds('touch')} on the touch panel` : ''} and `
       + `${kinds('screen')} that the screen speaks for.${codes}${candidates}`,
     '',
-    '| key | kind | name from | scan code | screen zone | printed on or beside it |',
-    '|---|---|---|---|---|---|',
+    '| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |',
+    '|---|---|---|---|---|---|---|',
     ...rows,
     '',
     provenance(`\`packages/silhouettes/src/models/${drawing.id}.ts\``),

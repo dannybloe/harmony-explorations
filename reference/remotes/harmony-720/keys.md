@@ -20,57 +20,57 @@ no Glow key**, where the 885 has both.[^t-printing-720]
 <!-- generated:keys -->
 49 keys on the drawing `h720`, 43 on the keypad and 6 that the screen speaks for. None carries a scan code.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Activities` | keypad | printed | not measured |  | Activities |
-| `AllOff` | keypad | printed | not measured |  |  |
-| `ChannelDown` | keypad | printed | not measured |  |  |
-| `ChannelUp` | keypad | printed | not measured |  |  |
-| `Clear` | keypad | printed | not measured |  | *, clear |
-| `Device` | keypad | printed | not measured |  | Devices |
-| `DirectionDown` | keypad | printed | not measured |  |  |
-| `DirectionLeft` | keypad | printed | not measured |  |  |
-| `DirectionRight` | keypad | printed | not measured |  |  |
-| `DirectionUp` | keypad | printed | not measured |  |  |
-| `DownArrow` | keypad | printed | not measured |  |  |
-| `Enter` | keypad | printed | not measured |  | #, enter |
-| `Exit` | keypad | printed | not measured |  | Exit |
-| `FastForward` | keypad | printed | not measured |  | Fwd |
-| `Guide` | keypad | printed | not measured |  | Guide |
-| `Help` | keypad | printed | not measured |  | Help |
-| `Info` | keypad | printed | not measured |  | Info |
-| `Menu` | keypad | printed | not measured |  | Menu |
-| `Number0` | keypad | printed | not measured |  | 0 |
-| `Number1` | keypad | printed | not measured |  | 1 |
-| `Number2` | keypad | printed | not measured |  | 2, abc |
-| `Number3` | keypad | printed | not measured |  | 3, def |
-| `Number4` | keypad | printed | not measured |  | 4, ghi |
-| `Number5` | keypad | printed | not measured |  | 5, jkl |
-| `Number6` | keypad | printed | not measured |  | 6, mno |
-| `Number7` | keypad | printed | not measured |  | 7, pqrs |
-| `Number8` | keypad | printed | not measured |  | 8, tuv |
-| `Number9` | keypad | printed | not measured |  | 9, wxyz |
-| `Pause` | keypad | printed | not measured |  | Pause |
-| `Play` | keypad | printed | not measured |  | Play |
-| `PrevChannel` | keypad | printed | not measured |  | Prev |
-| `Record` | keypad | printed | not measured |  | Rec |
-| `Rewind` | keypad | printed | not measured |  | Rew |
-| `ScreenNext` | keypad | printed | not measured |  |  |
-| `ScreenPrev` | keypad | printed | not measured |  |  |
-| `Select` | keypad | printed | not measured |  | OK |
-| `SkipBack` | keypad | printed | not measured |  | Replay |
-| `SkipForward` | keypad | printed | not measured |  | Skip |
-| `Stop` | keypad | printed | not measured |  | Stop |
-| `UpArrow` | keypad | printed | not measured |  |  |
-| `VolumeDown` | keypad | printed | not measured |  |  |
-| `VolumeMute` | keypad | printed | not measured |  | Mute |
-| `VolumeUp` | keypad | printed | not measured |  |  |
-| `ScreenLeft1` | screen | printed | not measured | 1 |  |
-| `ScreenLeft2` | screen | printed | not measured | 3 |  |
-| `ScreenLeft3` | screen | printed | not measured | 5 |  |
-| `ScreenRight1` | screen | printed | not measured | 2 |  |
-| `ScreenRight2` | screen | printed | not measured | 4 |  |
-| `ScreenRight3` | screen | printed | not measured | 6 |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Activities` | keypad | printed | not measured |  |  | Activities |
+| `AllOff` | keypad | printed | not measured |  |  |  |
+| `ChannelDown` | keypad | printed | not measured |  |  |  |
+| `ChannelUp` | keypad | printed | not measured |  |  |  |
+| `Clear` | keypad | printed | not measured |  |  | *, clear |
+| `Device` | keypad | printed | not measured |  |  | Devices |
+| `DirectionDown` | keypad | printed | not measured |  |  |  |
+| `DirectionLeft` | keypad | printed | not measured |  |  |  |
+| `DirectionRight` | keypad | printed | not measured |  |  |  |
+| `DirectionUp` | keypad | printed | not measured |  |  |  |
+| `DownArrow` | keypad | printed | not measured |  |  |  |
+| `Enter` | keypad | printed | not measured |  |  | #, enter |
+| `Exit` | keypad | printed | not measured |  |  | Exit |
+| `FastForward` | keypad | printed | not measured |  |  | Fwd |
+| `Guide` | keypad | printed | not measured |  |  | Guide |
+| `Help` | keypad | printed | not measured |  |  | Help |
+| `Info` | keypad | printed | not measured |  |  | Info |
+| `Menu` | keypad | printed | not measured |  |  | Menu |
+| `Number0` | keypad | printed | not measured |  |  | 0 |
+| `Number1` | keypad | printed | not measured |  |  | 1 |
+| `Number2` | keypad | printed | not measured |  |  | 2, abc |
+| `Number3` | keypad | printed | not measured |  |  | 3, def |
+| `Number4` | keypad | printed | not measured |  |  | 4, ghi |
+| `Number5` | keypad | printed | not measured |  |  | 5, jkl |
+| `Number6` | keypad | printed | not measured |  |  | 6, mno |
+| `Number7` | keypad | printed | not measured |  |  | 7, pqrs |
+| `Number8` | keypad | printed | not measured |  |  | 8, tuv |
+| `Number9` | keypad | printed | not measured |  |  | 9, wxyz |
+| `Pause` | keypad | printed | not measured |  |  | Pause |
+| `Play` | keypad | printed | not measured |  |  | Play |
+| `PrevChannel` | keypad | printed | not measured |  |  | Prev |
+| `Record` | keypad | printed | not measured |  |  | Rec |
+| `Rewind` | keypad | printed | not measured |  |  | Rew |
+| `ScreenNext` | keypad | printed | not measured |  |  |  |
+| `ScreenPrev` | keypad | printed | not measured |  |  |  |
+| `Select` | keypad | printed | not measured |  |  | OK |
+| `SkipBack` | keypad | printed | not measured |  |  | Replay |
+| `SkipForward` | keypad | printed | not measured |  |  | Skip |
+| `Stop` | keypad | printed | not measured |  |  | Stop |
+| `UpArrow` | keypad | printed | not measured |  |  |  |
+| `VolumeDown` | keypad | printed | not measured |  |  |  |
+| `VolumeMute` | keypad | printed | not measured |  |  | Mute |
+| `VolumeUp` | keypad | printed | not measured |  |  |  |
+| `ScreenLeft1` | screen | printed | not measured |  | 1 |  |
+| `ScreenLeft2` | screen | printed | not measured |  | 3 |  |
+| `ScreenLeft3` | screen | printed | not measured |  | 5 |  |
+| `ScreenRight1` | screen | printed | not measured |  | 2 |  |
+| `ScreenRight2` | screen | printed | not measured |  | 4 |  |
+| `ScreenRight3` | screen | printed | not measured |  | 6 |  |
 
 Generated from `packages/silhouettes/src/models/h720.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

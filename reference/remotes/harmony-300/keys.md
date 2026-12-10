@@ -42,63 +42,63 @@ The skin 78 column is read off Logitech's setup guide. The skin 79 column is rea
 <!-- generated:keys -->
 55 keys on the drawing `h300`, 55 on the keypad and 0 that the screen speaks for. None carries a scan code.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Blue` | keypad | printed | not measured |  | B |
-| `CableSat` | keypad | printed | not measured |  | Cable/Sat |
-| `ChannelDown` | keypad | printed | not measured |  |  |
-| `ChannelUp` | keypad | printed | not measured |  |  |
-| `Clear` | keypad | printed | not measured |  | Clear |
-| `DirectionDown` | keypad | printed | not measured |  |  |
-| `DirectionLeft` | keypad | printed | not measured |  |  |
-| `DirectionRight` | keypad | printed | not measured |  |  |
-| `DirectionUp` | keypad | printed | not measured |  |  |
-| `DownArrow` | keypad | printed | not measured |  |  |
-| `Dvd` | keypad | printed | not measured |  | DVD |
-| `Enter` | keypad | printed | not measured |  | E, Enter |
-| `Exit` | keypad | printed | not measured |  | Exit |
-| `FastForward` | keypad | printed | not measured |  |  |
-| `Favorite1` | keypad | printed | not measured |  | 1 |
-| `Favorite2` | keypad | printed | not measured |  | 2 |
-| `Favorite3` | keypad | printed | not measured |  | 3 |
-| `Favorite4` | keypad | printed | not measured |  | 4 |
-| `Favorite5` | keypad | printed | not measured |  | 5 |
-| `Green` | keypad | printed | not measured |  | D |
-| `Guide` | keypad | printed | not measured |  | Guide |
-| `Info` | keypad | printed | not measured |  | Info |
-| `Input` | keypad | printed | not measured |  | TV, Input |
-| `List` | keypad | printed | not measured |  | List |
-| `Live` | keypad | printed | not measured |  | Live |
-| `Menu` | keypad | printed | not measured |  | Menu |
-| `Number0` | keypad | printed | not measured |  | 0 |
-| `Number1` | keypad | printed | not measured |  | 1 |
-| `Number2` | keypad | printed | not measured |  | 2, abc |
-| `Number3` | keypad | printed | not measured |  | 3, def |
-| `Number4` | keypad | printed | not measured |  | 4, ghi |
-| `Number5` | keypad | printed | not measured |  | 5, jkl |
-| `Number6` | keypad | printed | not measured |  | 6, mno |
-| `Number7` | keypad | printed | not measured |  | 7, pqrs |
-| `Number8` | keypad | printed | not measured |  | 8, tuv |
-| `Number9` | keypad | printed | not measured |  | 9, wxyz |
-| `Pause` | keypad | printed | not measured |  |  |
-| `Play` | keypad | printed | not measured |  |  |
-| `Power` | keypad | printed | not measured |  | Power |
-| `PrevChannel` | keypad | printed | not measured |  |  |
-| `Record` | keypad | printed | not measured |  | Record |
-| `Red` | keypad | printed | not measured |  | C |
-| `Rewind` | keypad | printed | not measured |  |  |
-| `Select` | keypad | printed | not measured |  | OK |
-| `SkipBack` | keypad | printed | not measured |  | Replay |
-| `SkipForward` | keypad | printed | not measured |  | Skip |
-| `Stop` | keypad | printed | not measured |  | Stop |
-| `Tv` | keypad | printed | not measured |  | TV |
-| `UpArrow` | keypad | printed | not measured |  |  |
-| `VcrAux` | keypad | printed | not measured |  | VCR/Aux |
-| `VolumeDown` | keypad | printed | not measured |  |  |
-| `VolumeMute` | keypad | printed | not measured |  |  |
-| `VolumeUp` | keypad | printed | not measured |  |  |
-| `WatchTV` | keypad | printed | not measured |  | Watch TV |
-| `Yellow` | keypad | printed | not measured |  | A |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Blue` | keypad | printed | not measured |  |  | B |
+| `CableSat` | keypad | printed | not measured |  |  | Cable/Sat |
+| `ChannelDown` | keypad | printed | not measured |  |  |  |
+| `ChannelUp` | keypad | printed | not measured |  |  |  |
+| `Clear` | keypad | printed | not measured |  |  | Clear |
+| `DirectionDown` | keypad | printed | not measured |  |  |  |
+| `DirectionLeft` | keypad | printed | not measured |  |  |  |
+| `DirectionRight` | keypad | printed | not measured |  |  |  |
+| `DirectionUp` | keypad | printed | not measured |  |  |  |
+| `DownArrow` | keypad | printed | not measured |  |  |  |
+| `Dvd` | keypad | printed | not measured |  |  | DVD |
+| `Enter` | keypad | printed | not measured |  |  | E, Enter |
+| `Exit` | keypad | printed | not measured |  |  | Exit |
+| `FastForward` | keypad | printed | not measured |  |  |  |
+| `Favorite1` | keypad | printed | not measured |  |  | 1 |
+| `Favorite2` | keypad | printed | not measured |  |  | 2 |
+| `Favorite3` | keypad | printed | not measured |  |  | 3 |
+| `Favorite4` | keypad | printed | not measured |  |  | 4 |
+| `Favorite5` | keypad | printed | not measured |  |  | 5 |
+| `Green` | keypad | printed | not measured |  |  | D |
+| `Guide` | keypad | printed | not measured |  |  | Guide |
+| `Info` | keypad | printed | not measured |  |  | Info |
+| `Input` | keypad | printed | not measured |  |  | TV, Input |
+| `List` | keypad | printed | not measured |  |  | List |
+| `Live` | keypad | printed | not measured |  |  | Live |
+| `Menu` | keypad | printed | not measured |  |  | Menu |
+| `Number0` | keypad | printed | not measured |  |  | 0 |
+| `Number1` | keypad | printed | not measured |  |  | 1 |
+| `Number2` | keypad | printed | not measured |  |  | 2, abc |
+| `Number3` | keypad | printed | not measured |  |  | 3, def |
+| `Number4` | keypad | printed | not measured |  |  | 4, ghi |
+| `Number5` | keypad | printed | not measured |  |  | 5, jkl |
+| `Number6` | keypad | printed | not measured |  |  | 6, mno |
+| `Number7` | keypad | printed | not measured |  |  | 7, pqrs |
+| `Number8` | keypad | printed | not measured |  |  | 8, tuv |
+| `Number9` | keypad | printed | not measured |  |  | 9, wxyz |
+| `Pause` | keypad | printed | not measured |  |  |  |
+| `Play` | keypad | printed | not measured |  |  |  |
+| `Power` | keypad | printed | not measured |  |  | Power |
+| `PrevChannel` | keypad | printed | not measured |  |  |  |
+| `Record` | keypad | printed | not measured |  |  | Record |
+| `Red` | keypad | printed | not measured |  |  | C |
+| `Rewind` | keypad | printed | not measured |  |  |  |
+| `Select` | keypad | printed | not measured |  |  | OK |
+| `SkipBack` | keypad | printed | not measured |  |  | Replay |
+| `SkipForward` | keypad | printed | not measured |  |  | Skip |
+| `Stop` | keypad | printed | not measured |  |  | Stop |
+| `Tv` | keypad | printed | not measured |  |  | TV |
+| `UpArrow` | keypad | printed | not measured |  |  |  |
+| `VcrAux` | keypad | printed | not measured |  |  | VCR/Aux |
+| `VolumeDown` | keypad | printed | not measured |  |  |  |
+| `VolumeMute` | keypad | printed | not measured |  |  |  |
+| `VolumeUp` | keypad | printed | not measured |  |  |  |
+| `WatchTV` | keypad | printed | not measured |  |  | Watch TV |
+| `Yellow` | keypad | printed | not measured |  |  | A |
 
 Generated from `packages/silhouettes/src/models/h300.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
@@ -108,63 +108,63 @@ Generated from `packages/silhouettes/src/models/h300.ts` by `make remote-referen
 <!-- generated:keys-h300eu -->
 55 keys on the drawing `h300eu`, 55 on the keypad and 0 that the screen speaks for. 49 carry a scan code: 49 heard by pressing each key with a receiver listening, in two device modes, its code the one of the 56 that, raised at that point of the presses, gives what was heard.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `CableSat` | keypad | printed | 1 (0x01) |  | Cable/Sat |
-| `Favorite3` | keypad | printed | 2 (0x02) |  | 3 |
-| `Power` | keypad | printed | 3 (0x03) |  | Power |
-| `VcrAux` | keypad | printed | 4 (0x04) |  | VCR/Aux |
-| `Tv` | keypad | printed | 5 (0x05) |  | TV |
-| `WatchTV` | keypad | printed | 6 (0x06) |  | Watch TV |
-| `Dvd` | keypad | printed | 7 (0x07) |  | DVD |
-| `Favorite1` | keypad | printed | 8 (0x08) |  | 1 |
-| `Favorite2` | keypad | printed | 9 (0x09) |  | 2 |
-| `Menu` | keypad | printed | 10 (0x0A) |  | Menu |
-| `Teletext` | keypad | printed | 11 (0x0B) |  | Teletext |
-| `Exit` | keypad | printed | 12 (0x0C) |  | Exit |
-| `Red` | keypad | printed | 13 (0x0D) |  |  |
-| `DirectionLeft` | keypad | printed | 14 (0x0E) |  |  |
-| `VolumeMute` | keypad | printed | 15 (0x0F) |  |  |
-| `List` | keypad | printed | 16 (0x10) |  | List |
-| `Number4` | keypad | printed | 17 (0x11) |  | 4, ghi |
-| `Number7` | keypad | printed | 18 (0x12) |  | 7, pqrs |
-| `Number0` | keypad | printed | 20 (0x14) |  | 0 |
-| `SkipBack` | keypad | printed | 21 (0x15) |  | Replay |
-| `Rewind` | keypad | printed | 22 (0x16) |  |  |
-| `Record` | keypad | printed | 23 (0x17) |  | Record |
-| `Number1` | keypad | printed | 24 (0x18) |  | 1 |
-| `Green` | keypad | printed | 27 (0x1B) |  |  |
-| `Yellow` | keypad | printed | 28 (0x1C) |  |  |
-| `Blue` | keypad | printed | 29 (0x1D) |  |  |
-| `FastForward` | keypad | printed | 30 (0x1E) |  |  |
-| `DirectionRight` | keypad | printed | 31 (0x1F) |  |  |
-| `PrevChannel` | keypad | printed | 32 (0x20) |  |  |
-| `Guide` | keypad | printed | 33 (0x21) |  | Guide |
-| `Favorite4` | keypad | printed | 34 (0x22) |  | 4 |
-| `Info` | keypad | printed | 36 (0x24) |  | Info |
-| `Number6` | keypad | printed | 37 (0x25) |  | 6, mno |
-| `SkipForward` | keypad | printed | 38 (0x26) |  | Skip |
-| `Number3` | keypad | printed | 39 (0x27) |  | 3, def |
-| `Stop` | keypad | printed | 40 (0x28) |  | Stop |
-| `ChannelDown` | keypad | printed | 41 (0x29) |  |  |
-| `DirectionDown` | keypad | printed | 42 (0x2A) |  |  |
-| `Play` | keypad | printed | 44 (0x2C) |  |  |
-| `Number9` | keypad | printed | 45 (0x2D) |  | 9, wxyz |
-| `Pause` | keypad | printed | 46 (0x2E) |  |  |
-| `Number2` | keypad | printed | 47 (0x2F) |  | 2, abc |
-| `Number5` | keypad | printed | 48 (0x30) |  | 5, jkl |
-| `VolumeUp` | keypad | printed | 49 (0x31) |  |  |
-| `Select` | keypad | printed | 50 (0x32) |  | OK |
-| `DirectionUp` | keypad | printed | 51 (0x33) |  |  |
-| `VolumeDown` | keypad | printed | 52 (0x34) |  |  |
-| `Number8` | keypad | printed | 53 (0x35) |  | 8, tuv |
-| `ChannelUp` | keypad | printed | 55 (0x37) |  |  |
-| `Clear` | keypad | printed | not measured |  | Clear |
-| `DownArrow` | keypad | printed | not measured |  |  |
-| `Enter` | keypad | printed | not measured |  | E, Enter |
-| `Input` | keypad | printed | not measured |  | TV, Input |
-| `Live` | keypad | printed | not measured |  | Live |
-| `UpArrow` | keypad | printed | not measured |  |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `CableSat` | keypad | printed | 1 (0x01) | heard key by key, in two device modes |  | Cable/Sat |
+| `Favorite3` | keypad | printed | 2 (0x02) | heard key by key, in two device modes |  | 3 |
+| `Power` | keypad | printed | 3 (0x03) | heard key by key, in two device modes |  | Power |
+| `VcrAux` | keypad | printed | 4 (0x04) | heard key by key, in two device modes |  | VCR/Aux |
+| `Tv` | keypad | printed | 5 (0x05) | heard key by key, in two device modes |  | TV |
+| `WatchTV` | keypad | printed | 6 (0x06) | heard key by key, in two device modes |  | Watch TV |
+| `Dvd` | keypad | printed | 7 (0x07) | heard key by key, in two device modes |  | DVD |
+| `Favorite1` | keypad | printed | 8 (0x08) | heard key by key, in two device modes |  | 1 |
+| `Favorite2` | keypad | printed | 9 (0x09) | heard key by key, in two device modes |  | 2 |
+| `Menu` | keypad | printed | 10 (0x0A) | heard key by key, in two device modes |  | Menu |
+| `Teletext` | keypad | printed | 11 (0x0B) | heard key by key, in two device modes |  | Teletext |
+| `Exit` | keypad | printed | 12 (0x0C) | heard key by key, in two device modes |  | Exit |
+| `Red` | keypad | printed | 13 (0x0D) | heard key by key, in two device modes |  |  |
+| `DirectionLeft` | keypad | printed | 14 (0x0E) | heard key by key, in two device modes |  |  |
+| `VolumeMute` | keypad | printed | 15 (0x0F) | heard key by key, in two device modes |  |  |
+| `List` | keypad | printed | 16 (0x10) | heard key by key, in two device modes |  | List |
+| `Number4` | keypad | printed | 17 (0x11) | heard key by key, in two device modes |  | 4, ghi |
+| `Number7` | keypad | printed | 18 (0x12) | heard key by key, in two device modes |  | 7, pqrs |
+| `Number0` | keypad | printed | 20 (0x14) | heard key by key, in two device modes |  | 0 |
+| `SkipBack` | keypad | printed | 21 (0x15) | heard key by key, in two device modes |  | Replay |
+| `Rewind` | keypad | printed | 22 (0x16) | heard key by key, in two device modes |  |  |
+| `Record` | keypad | printed | 23 (0x17) | heard key by key, in two device modes |  | Record |
+| `Number1` | keypad | printed | 24 (0x18) | heard key by key, in two device modes |  | 1 |
+| `Green` | keypad | printed | 27 (0x1B) | heard key by key, in two device modes |  |  |
+| `Yellow` | keypad | printed | 28 (0x1C) | heard key by key, in two device modes |  |  |
+| `Blue` | keypad | printed | 29 (0x1D) | heard key by key, in two device modes |  |  |
+| `FastForward` | keypad | printed | 30 (0x1E) | heard key by key, in two device modes |  |  |
+| `DirectionRight` | keypad | printed | 31 (0x1F) | heard key by key, in two device modes |  |  |
+| `PrevChannel` | keypad | printed | 32 (0x20) | heard key by key, in two device modes |  |  |
+| `Guide` | keypad | printed | 33 (0x21) | heard key by key, in two device modes |  | Guide |
+| `Favorite4` | keypad | printed | 34 (0x22) | heard key by key, in two device modes |  | 4 |
+| `Info` | keypad | printed | 36 (0x24) | heard key by key, in two device modes |  | Info |
+| `Number6` | keypad | printed | 37 (0x25) | heard key by key, in two device modes |  | 6, mno |
+| `SkipForward` | keypad | printed | 38 (0x26) | heard key by key, in two device modes |  | Skip |
+| `Number3` | keypad | printed | 39 (0x27) | heard key by key, in two device modes |  | 3, def |
+| `Stop` | keypad | printed | 40 (0x28) | heard key by key, in two device modes |  | Stop |
+| `ChannelDown` | keypad | printed | 41 (0x29) | heard key by key, in two device modes |  |  |
+| `DirectionDown` | keypad | printed | 42 (0x2A) | heard key by key, in two device modes |  |  |
+| `Play` | keypad | printed | 44 (0x2C) | heard key by key, in two device modes |  |  |
+| `Number9` | keypad | printed | 45 (0x2D) | heard key by key, in two device modes |  | 9, wxyz |
+| `Pause` | keypad | printed | 46 (0x2E) | heard key by key, in two device modes |  |  |
+| `Number2` | keypad | printed | 47 (0x2F) | heard key by key, in two device modes |  | 2, abc |
+| `Number5` | keypad | printed | 48 (0x30) | heard key by key, in two device modes |  | 5, jkl |
+| `VolumeUp` | keypad | printed | 49 (0x31) | heard key by key, in two device modes |  |  |
+| `Select` | keypad | printed | 50 (0x32) | heard key by key, in two device modes |  | OK |
+| `DirectionUp` | keypad | printed | 51 (0x33) | heard key by key, in two device modes |  |  |
+| `VolumeDown` | keypad | printed | 52 (0x34) | heard key by key, in two device modes |  |  |
+| `Number8` | keypad | printed | 53 (0x35) | heard key by key, in two device modes |  | 8, tuv |
+| `ChannelUp` | keypad | printed | 55 (0x37) | heard key by key, in two device modes |  |  |
+| `Clear` | keypad | printed | not measured |  |  | Clear |
+| `DownArrow` | keypad | printed | not measured |  |  |  |
+| `Enter` | keypad | printed | not measured |  |  | E, Enter |
+| `Input` | keypad | printed | not measured |  |  | TV, Input |
+| `Live` | keypad | printed | not measured |  |  | Live |
+| `UpArrow` | keypad | printed | not measured |  |  |  |
 
 Generated from `packages/silhouettes/src/models/h300eu.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

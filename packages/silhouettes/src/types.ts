@@ -98,6 +98,26 @@ export const SCAN_SOURCES = {
 export type ScanSource = keyof typeof SCAN_SOURCES;
 
 /**
+ * A few words for each source, for the "known from" column of a generated key table, where the sentence under
+ * the table says the same at length. Two sources that are one way of knowing share their words, the arrow pairs
+ * of the Harmony One and of the Harmony 600; two that a reader has to tell apart do not.
+ */
+export const SCAN_SOURCE_NAMES: Readonly<Record<ScanSource, string>> = {
+  133: "Logitech's button maps",
+  323: "the devices' own maps",
+  398: "the devices' own maps",
+  125: 'the touch hit map',
+  333: "every activity's Help",
+  't-harmony-350-keys-u': 'heard key by key',
+  't-harmony-350-setup-u': 'heard on a test setup',
+  't-harmony-300-keys-u': 'heard key by key, in two device modes',
+  't-885-keys-u': "read off the remote's memory",
+  't-880-keys-c': "Logitech's compiles for the model",
+  't-880-keys-u': 'read by the key page on a remote',
+  't-880pro-keys-u': 'read by the key page on an 880 Pro',
+};
+
+/**
  * Which population a key belongs to, which is a real division and not a label.
  *
  * A scan bound by a mode page is a key the screen speaks for, a scan bound by a base slot 9 set is a key on the

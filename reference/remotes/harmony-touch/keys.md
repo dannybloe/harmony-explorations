@@ -10,37 +10,37 @@ are read off a photograph of the whole face, and drawing and photograph agree ma
 <!-- generated:keys -->
 29 keys on the drawing `touch`, 27 on the keypad, 2 on the touch panel and 0 that the screen speaks for. None carries a scan code.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Blue` | keypad | printed | not measured |  |  |
-| `ChannelDown` | keypad | printed | not measured |  |  |
-| `ChannelUp` | keypad | printed | not measured |  |  |
-| `DirectionDown` | keypad | printed | not measured |  |  |
-| `DirectionLeft` | keypad | printed | not measured |  |  |
-| `DirectionRight` | keypad | printed | not measured |  |  |
-| `DirectionUp` | keypad | printed | not measured |  |  |
-| `Dvr` | keypad | printed | not measured |  | DVR |
-| `Exit` | keypad | printed | not measured |  | Exit |
-| `FastForward` | keypad | printed | not measured |  |  |
-| `Green` | keypad | printed | not measured |  |  |
-| `Guide` | keypad | printed | not measured |  | Guide |
-| `Info` | keypad | printed | not measured |  | Info |
-| `Menu` | keypad | printed | not measured |  | Menu |
-| `Off` | keypad | printed | not measured |  | Off |
-| `Pause` | keypad | printed | not measured |  |  |
-| `Play` | keypad | printed | not measured |  |  |
-| `PrevChannel` | keypad | printed | not measured |  |  |
-| `Record` | keypad | printed | not measured |  |  |
-| `Red` | keypad | printed | not measured |  |  |
-| `Rewind` | keypad | printed | not measured |  |  |
-| `Select` | keypad | printed | not measured |  | OK |
-| `Stop` | keypad | printed | not measured |  |  |
-| `VolumeDown` | keypad | printed | not measured |  |  |
-| `VolumeMute` | keypad | printed | not measured |  |  |
-| `VolumeUp` | keypad | printed | not measured |  |  |
-| `Yellow` | keypad | printed | not measured |  |  |
-| `Favorites` | touch | printed | not measured |  |  |
-| `Home` | touch | printed | not measured |  |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Blue` | keypad | printed | not measured |  |  |  |
+| `ChannelDown` | keypad | printed | not measured |  |  |  |
+| `ChannelUp` | keypad | printed | not measured |  |  |  |
+| `DirectionDown` | keypad | printed | not measured |  |  |  |
+| `DirectionLeft` | keypad | printed | not measured |  |  |  |
+| `DirectionRight` | keypad | printed | not measured |  |  |  |
+| `DirectionUp` | keypad | printed | not measured |  |  |  |
+| `Dvr` | keypad | printed | not measured |  |  | DVR |
+| `Exit` | keypad | printed | not measured |  |  | Exit |
+| `FastForward` | keypad | printed | not measured |  |  |  |
+| `Green` | keypad | printed | not measured |  |  |  |
+| `Guide` | keypad | printed | not measured |  |  | Guide |
+| `Info` | keypad | printed | not measured |  |  | Info |
+| `Menu` | keypad | printed | not measured |  |  | Menu |
+| `Off` | keypad | printed | not measured |  |  | Off |
+| `Pause` | keypad | printed | not measured |  |  |  |
+| `Play` | keypad | printed | not measured |  |  |  |
+| `PrevChannel` | keypad | printed | not measured |  |  |  |
+| `Record` | keypad | printed | not measured |  |  |  |
+| `Red` | keypad | printed | not measured |  |  |  |
+| `Rewind` | keypad | printed | not measured |  |  |  |
+| `Select` | keypad | printed | not measured |  |  | OK |
+| `Stop` | keypad | printed | not measured |  |  |  |
+| `VolumeDown` | keypad | printed | not measured |  |  |  |
+| `VolumeMute` | keypad | printed | not measured |  |  |  |
+| `VolumeUp` | keypad | printed | not measured |  |  |  |
+| `Yellow` | keypad | printed | not measured |  |  |  |
+| `Favorites` | touch | printed | not measured |  |  |  |
+| `Home` | touch | printed | not measured |  |  |  |
 
 Generated from `packages/silhouettes/src/models/touch.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

@@ -35,63 +35,63 @@ transport keys, digits, clear and enter.
 <!-- generated:keys -->
 55 keys on the drawing `h350`, 55 on the keypad and 0 that the screen speaks for. 53 carry a scan code: 44 heard by pressing each key with a receiver listening, its code the one binding of the configuration on the remote that sends what was heard; 9 heard by pressing each key with a receiver listening, on a configuration that binds it, its code the one of the 56 that, raised at that point of the presses, gives what was heard. 1 are narrowed to a set of candidate codes and not decided.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `CablePc` | keypad | printed | 1 (0x01) |  | Cable/PC |
-| `Favorite5` | keypad | printed | 2 (0x02) |  | 5 |
-| `Power` | keypad | printed | 3 (0x03) |  |  |
-| `DvdMusic` | keypad | printed | 4 (0x04) |  | DVD/Music |
-| `TvMedia` | keypad | printed | 5 (0x05) |  | TV/Media |
-| `WatchTV` | keypad | printed | 6 (0x06) |  | Watch TV |
-| `AvrGame` | keypad | printed | 7 (0x07) |  | AVR/Game |
-| `Favorite1` | keypad | printed | 8 (0x08) |  | 1 |
-| `Favorite2` | keypad | printed | 9 (0x09) |  | 2 |
-| `Menu` | keypad | printed | 10 (0x0A) |  | Menu |
-| `Favorite3` | keypad | printed | 11 (0x0B) |  | 3 |
-| `Exit` | keypad | printed | 12 (0x0C) |  | Exit |
-| `Red` | keypad | printed | 13 (0x0D) |  |  |
-| `DirectionLeft` | keypad | printed | 14 (0x0E) |  |  |
-| `VolumeMute` | keypad | printed | 15 (0x0F) |  |  |
-| `Number4` | keypad | printed | 17 (0x11) |  | 4, ghi |
-| `Number7` | keypad | printed | 18 (0x12) |  | 7, pqrs |
-| `Clear` | keypad | printed | 19 (0x13) |  | Clear |
-| `Number0` | keypad | printed | 20 (0x14) |  | 0 |
-| `SkipBack` | keypad | printed | 21 (0x15) |  |  |
-| `Rewind` | keypad | printed | 22 (0x16) |  |  |
-| `Record` | keypad | printed | 23 (0x17) |  |  |
-| `Number1` | keypad | printed | 24 (0x18) |  | 1 |
-| `UpArrow` | keypad | printed | 25 (0x19) |  |  |
-| `DownArrow` | keypad | printed | 26 (0x1A) |  |  |
-| `Green` | keypad | printed | 27 (0x1B) |  |  |
-| `Yellow` | keypad | printed | 28 (0x1C) |  |  |
-| `Blue` | keypad | printed | 29 (0x1D) |  |  |
-| `FastForward` | keypad | printed | 30 (0x1E) |  |  |
-| `DirectionRight` | keypad | printed | 31 (0x1F) |  |  |
-| `PrevChannel` | keypad | printed | 32 (0x20) |  |  |
-| `Guide` | keypad | printed | 33 (0x21) |  | Guide |
-| `Favorite4` | keypad | printed | 34 (0x22) |  | 4 |
-| `Input` | keypad | printed | 35 (0x23) |  | Input |
-| `Info` | keypad | printed | 36 (0x24) |  | Info |
-| `Number6` | keypad | printed | 37 (0x25) |  | 6, mno |
-| `SkipForward` | keypad | printed | 38 (0x26) |  |  |
-| `Number3` | keypad | printed | 39 (0x27) |  | 3, def |
-| `Stop` | keypad | printed | 40 (0x28) |  |  |
-| `ChannelDown` | keypad | printed | 41 (0x29) |  |  |
-| `DirectionDown` | keypad | printed | 42 (0x2A) |  |  |
-| `Play` | keypad | printed | 44 (0x2C) |  |  |
-| `Number9` | keypad | printed | 45 (0x2D) |  | 9, wxyz |
-| `Pause` | keypad | printed | 46 (0x2E) |  |  |
-| `Number2` | keypad | printed | 47 (0x2F) |  | 2, abc |
-| `Number5` | keypad | printed | 48 (0x30) |  | 5, jkl |
-| `VolumeUp` | keypad | printed | 49 (0x31) |  |  |
-| `Select` | keypad | printed | 50 (0x32) |  | OK |
-| `DirectionUp` | keypad | printed | 51 (0x33) |  |  |
-| `VolumeDown` | keypad | printed | 52 (0x34) |  |  |
-| `Number8` | keypad | printed | 53 (0x35) |  | 8, tuv |
-| `Enter` | keypad | printed | 54 (0x36) |  | E, Enter |
-| `ChannelUp` | keypad | printed | 55 (0x37) |  |  |
-| `Dvr` | keypad | printed | not measured |  | DVR |
-| `Live` | keypad | printed | one of 43 or 56 |  | Live |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `CablePc` | keypad | printed | 1 (0x01) | heard on a test setup |  | Cable/PC |
+| `Favorite5` | keypad | printed | 2 (0x02) | heard key by key |  | 5 |
+| `Power` | keypad | printed | 3 (0x03) | heard key by key |  |  |
+| `DvdMusic` | keypad | printed | 4 (0x04) | heard on a test setup |  | DVD/Music |
+| `TvMedia` | keypad | printed | 5 (0x05) | heard key by key |  | TV/Media |
+| `WatchTV` | keypad | printed | 6 (0x06) | heard on a test setup |  | Watch TV |
+| `AvrGame` | keypad | printed | 7 (0x07) | heard key by key |  | AVR/Game |
+| `Favorite1` | keypad | printed | 8 (0x08) | heard on a test setup |  | 1 |
+| `Favorite2` | keypad | printed | 9 (0x09) | heard on a test setup |  | 2 |
+| `Menu` | keypad | printed | 10 (0x0A) | heard on a test setup |  | Menu |
+| `Favorite3` | keypad | printed | 11 (0x0B) | heard on a test setup |  | 3 |
+| `Exit` | keypad | printed | 12 (0x0C) | heard key by key |  | Exit |
+| `Red` | keypad | printed | 13 (0x0D) | heard key by key |  |  |
+| `DirectionLeft` | keypad | printed | 14 (0x0E) | heard key by key |  |  |
+| `VolumeMute` | keypad | printed | 15 (0x0F) | heard key by key |  |  |
+| `Number4` | keypad | printed | 17 (0x11) | heard key by key |  | 4, ghi |
+| `Number7` | keypad | printed | 18 (0x12) | heard key by key |  | 7, pqrs |
+| `Clear` | keypad | printed | 19 (0x13) | heard key by key |  | Clear |
+| `Number0` | keypad | printed | 20 (0x14) | heard key by key |  | 0 |
+| `SkipBack` | keypad | printed | 21 (0x15) | heard key by key |  |  |
+| `Rewind` | keypad | printed | 22 (0x16) | heard key by key |  |  |
+| `Record` | keypad | printed | 23 (0x17) | heard key by key |  |  |
+| `Number1` | keypad | printed | 24 (0x18) | heard key by key |  | 1 |
+| `UpArrow` | keypad | printed | 25 (0x19) | heard key by key |  |  |
+| `DownArrow` | keypad | printed | 26 (0x1A) | heard key by key |  |  |
+| `Green` | keypad | printed | 27 (0x1B) | heard key by key |  |  |
+| `Yellow` | keypad | printed | 28 (0x1C) | heard key by key |  |  |
+| `Blue` | keypad | printed | 29 (0x1D) | heard key by key |  |  |
+| `FastForward` | keypad | printed | 30 (0x1E) | heard key by key |  |  |
+| `DirectionRight` | keypad | printed | 31 (0x1F) | heard key by key |  |  |
+| `PrevChannel` | keypad | printed | 32 (0x20) | heard key by key |  |  |
+| `Guide` | keypad | printed | 33 (0x21) | heard key by key |  | Guide |
+| `Favorite4` | keypad | printed | 34 (0x22) | heard on a test setup |  | 4 |
+| `Input` | keypad | printed | 35 (0x23) | heard key by key |  | Input |
+| `Info` | keypad | printed | 36 (0x24) | heard key by key |  | Info |
+| `Number6` | keypad | printed | 37 (0x25) | heard key by key |  | 6, mno |
+| `SkipForward` | keypad | printed | 38 (0x26) | heard key by key |  |  |
+| `Number3` | keypad | printed | 39 (0x27) | heard key by key |  | 3, def |
+| `Stop` | keypad | printed | 40 (0x28) | heard key by key |  |  |
+| `ChannelDown` | keypad | printed | 41 (0x29) | heard key by key |  |  |
+| `DirectionDown` | keypad | printed | 42 (0x2A) | heard key by key |  |  |
+| `Play` | keypad | printed | 44 (0x2C) | heard key by key |  |  |
+| `Number9` | keypad | printed | 45 (0x2D) | heard key by key |  | 9, wxyz |
+| `Pause` | keypad | printed | 46 (0x2E) | heard key by key |  |  |
+| `Number2` | keypad | printed | 47 (0x2F) | heard key by key |  | 2, abc |
+| `Number5` | keypad | printed | 48 (0x30) | heard key by key |  | 5, jkl |
+| `VolumeUp` | keypad | printed | 49 (0x31) | heard key by key |  |  |
+| `Select` | keypad | printed | 50 (0x32) | heard key by key |  | OK |
+| `DirectionUp` | keypad | printed | 51 (0x33) | heard key by key |  |  |
+| `VolumeDown` | keypad | printed | 52 (0x34) | heard key by key |  |  |
+| `Number8` | keypad | printed | 53 (0x35) | heard key by key |  | 8, tuv |
+| `Enter` | keypad | printed | 54 (0x36) | heard on a test setup |  | E, Enter |
+| `ChannelUp` | keypad | printed | 55 (0x37) | heard key by key |  |  |
+| `Dvr` | keypad | printed | not measured |  |  | DVR |
+| `Live` | keypad | printed | one of 43 or 56 |  |  | Live |
 
 Generated from `packages/silhouettes/src/models/h350.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

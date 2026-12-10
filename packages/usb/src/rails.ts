@@ -5,10 +5,9 @@
  * writes a script; a rail enforced here is enforced for every caller. `CLAUDE.md` states these as
  * absolute, and the reason they are absolute rather than cautious is that the devices are
  * irreplaceable and the service that made them can be withdrawn without notice: there is no
- * dependable way back from a bad write, only a dump taken beforehand. (This said "Logitech's
- * recovery servers are gone", which is wrong and `CLAUDE.md` corrects it: the MyHarmony service
- * answered on 7 August 2026 and compiled a config. The classic service is the one that is gone.
- * The rail does not change, because the half that carries it is that a remote is irreplaceable.)
+ * dependable way back from a bad write, only a dump taken beforehand. Logitech's MyHarmony service
+ * still answers and compiles a configuration, and the classic service is gone; neither changes a
+ * rail, because what carries it is that a remote is irreplaceable.
  *
  * Nothing in this module talks to a device. It answers one question, "is this write allowed", and
  * the answer is no unless every condition is met.
@@ -53,18 +52,17 @@ export class RailError extends Error {}
  * firmware itself reads the container from there.
  *
  * **This floor is what keeps a mistyped address away from the safe mode image, and on arch 14 it is
- * the only thing that does.** The Harmony One's firmware has an interlock of its own, section 175: a
+ * the only thing that does.** The Harmony One's firmware has an interlock of its own: a
  * write below `0x020000`, where safe mode lives at `0x002000`, needs a bit that is set at boot and on
  * every main loop pass, and only an ERASE_FLASH below `0x020000` clears it. So a stray low write there
  * does nothing. **Do not read that as cover.** Arch 14 has no such bit in either write executor, the
- * ordering that would let a low write slip through the Harmony One's interlock is unread, and section
- * 175 records two confident readings of this same bit that were both wrong. Losing safe mode is what
- * section 118 measured turning a recoverable remote into a stranded one, so the floor refuses rather
- * than reasons.
+ * ordering that would let a low write slip through the Harmony One's interlock is unread, and this
+ * same bit was read wrongly twice before it was read right. Losing safe mode turns a recoverable
+ * remote into a stranded one, so the floor refuses rather than reasons.
  */
 export const CONFIG_REGION_BASE: Readonly<Record<number, number>> = {
-  // **Arch 8 (Harmony 880 and 885): the user configuration at `0x020000`**, added when arch 8 became a
-  // flash block target under decision 30. The application's own start check reads its
+  // **Arch 8 (Harmony 880 and 885): the user configuration at `0x020000`**. The application's own
+  // start check reads its
   // configuration from here, `reference/architectures/harmony-880-885/memory.md`, and both bench 885s
   // were read from here, the `TPTP` cookie at this address. **This floor matters more here than on any
   // other architecture**, because the firmware's own floor is `0x010000` and nothing above it: the
@@ -75,73 +73,56 @@ export const CONFIG_REGION_BASE: Readonly<Record<number, number>> = {
   9: 0x820000, // Harmony 525
   12: 0x040000, // Harmony One
   14: 0x030000, // Harmony 600 and 700
-  // **The arch 9 row landed on 5 September 2026, section 267.** This carried no entry and said the
-  // erase block size "is the other half and is unmeasured. Both land together or neither does."<!--superseded-->
-  // The block size is read now, out of the 525's own application image: its external flash driver
-  // sends the SPI opcode `0xD8`, a 64 KiB block erase, and nothing masks the address, so the
-  // granularity is the part's. All three tables gained a row in the same commit, which is what that
-  // sentence asked for.
+  // **The arch 9 row (Harmony 525).** The block size is read out of the 525's own application
+  // image: its external flash driver sends the SPI opcode `0xD8`, a 64 KiB block erase, and nothing
+  // masks the address, so the granularity is the part's. This table, the ceiling and the erase block
+  // table each hold a row for it, since a floor without the other two bounds nothing.
   //
   // **A Harmony 525 keeps its configuration at `0x820000`** with the application firmware at
   // `0x810000` and the safe mode image at `0x800000` directly below it, `reference/architectures/harmony-5xx/memory.md`.
   // Those neighbours are the reason the arch 9 rail matters more than arch 12's rather than the
-  // same: section 267 read the erase and write handlers and **the firmware bounds them to the flash
+  // same: in the 525's erase and write handlers **the firmware bounds them to the flash
   // part and nowhere finer**, so every one of the eight blocks is reachable, including both firmware
-  // images. Arch 12 (Harmony One) has section 192's classifier ceiling and section 175's bit doing
+  // images. Arch 12 (Harmony One) has its address classifier's ceiling and the interlock bit doing
   // some of this work in the remote; arch 9 (Harmony 525) has nothing there, and this table is the
   // only thing in the way.
   //
-  // **Three constants were still not a write target**, and that held for exactly one day. This said
-  // `ARCHITECTURES_WITH_A_WRITE_TARGET` "is `[12]` and this commit does not change
-  // it"<!--superseded-->, on the ground that what these rows buy is a refusal naming the missing
-  // demonstration rather than a missing number. Section 269 performed the demonstration on 6
-  // September 2026 and the list was `[9, 12]`, and `[9, 12, 14]` since section 281. The distinction the wording was drawing is still the
-  // right one and is easier to see now that both halves have happened: the rows say where a write
-  // would be bounded, the list says whether anything may write, and the rows did not move when the
-  // permission did.
+  // **A row here is not a write target.** The rows say where a write would be bounded,
+  // `ARCHITECTURES_WITH_A_WRITE_TARGET` says whether anything may write, and a row does not move
+  // when a permission does.
   //
-  // **The erase granularity is measured on the part since that run**, which is what the rows above
-  // could only predict: the blocks either side of `0x820000` were read before the erase and again
-  // after it and are byte identical, so a 64 KiB request is a 64 KiB erase on this chip.
+  // **The erase granularity is measured on the 525's part**: the blocks either side of `0x820000`
+  // were read before an erase and again after it and are byte identical, so a 64 KiB request is a
+  // 64 KiB erase on this chip.
 };
 
 /**
  * Architectures that have a write target at all.
  *
- * Nine remotes are on the bench: a programmed Harmony One, a Harmony 600, a spare Harmony One, a
- * Harmony 525, since 27 August 2026 a Harmony Touch, a Harmony 350 and a Harmony 300, none of which
- * this library can even open, since 27 September 2026 a Harmony 650, and since 29 September 2026 a
- * Harmony 700. **Three units may be
- * written to**: the spare Harmony One, which is arch 12, and the Harmony 525, which is arch 9, by
- * the decision of 5 September 2026, and the Harmony 650, which is arch 14, by the decision of 27
- * September. **Five since 29 September 2026**: the Harmony 600 and the Harmony 700, both arch 14, by
- * the decision of that day. The everyday Harmony One is excluded by name. This said "the 600
- * because it is the only arch 14 remote in existence here"<!--superseded--> and that "arch 14 has no
- * write target"<!--superseded--> until the 650 arrived, which was exactly the condition it named for
- * reopening: a second arch 14 remote.
+ * An architecture is here when a write to a remote of it has been decided and its write path read:
+ * arch 12, the Harmony One, arch 9, the Harmony 525, and arch 14, the Harmony 600, 650, 665 and 700.
+ * Which unit may be written is not this list's to say.
  *
  * **This list says nothing about which arch 14 unit is on the cable**, and that is the part to read
  * twice. The 600 and the 650 report the same product id and architecture, so this list cannot tell
  * them apart; `assertUnitIsPermitted` can, from the identity block read off the unit, and a
  * permission naming one unit's record refuses every other. So the unit check is the rail that
  * carries each exclusion, on arch 12 separating the spare from the everyday One and on arch 14 a
- * write meant for one unit from the other two. Section 281.
+ * write meant for one unit from the other two.
  *
- * **Arch 9 was added on 6 September 2026, on a decision of that day, for the block rehearsal.** It had been
- * permitted since 5 September and refused by this list, which is the distinction the module rests
- * on: permission is not capability, and section 267 supplying every constant a write needs did not
- * change the answer either. What changed is that the demonstration was authorised, and it is the
- * same shape as arch 12's first write, section 222: one erase block of the remote's own bytes,
+ * **Arch 9 (Harmony 525) is here for the block rehearsal.** Permission is not capability, which is
+ * the distinction the module rests on: having every constant a write needs does not put an
+ * architecture on this list, a decision does. The rehearsal is the shape of the Harmony One's first
+ * write: one erase block of the remote's own bytes,
  * written back unchanged, against a region dump read off that unit and compared byte for byte first.
  *
- * **Two things this list used to gate that it deliberately no longer does, because adding arch 9
- * would have opened them unasked.** Both are now refused by a check of their own rather than by this
- * list being short, so the widening does not travel:
+ * **Two things this list deliberately does not gate, because an architecture joining it would open
+ * them unasked.** Both are refused by a check of their own rather than by this list being short, so a
+ * widening here does not travel:
  *
  * * the **reset escape**, `0x02`, which reboots the remote. `assertResetAllowed` checks
  *   `ESCAPE_SUB_COMMANDS` at runtime, and arch 9 has no row there because nothing has read its
- *   escape dispatcher. That check had been removed as unreachable, which it was while this list was
- *   `[12]`; it is reachable now, which is exactly why it is back.
+ *   escape dispatcher.
  * * the **RAM write**, `WRITE_MISC` selector `0x07`, which goes through
  *   `ARCHITECTURES_WITH_A_RAM_WRITE_TARGET` instead. Arch 9's selector 7 executor is unread.
  *
@@ -150,53 +131,46 @@ export const CONFIG_REGION_BASE: Readonly<Record<number, number>> = {
  */
 export const ARCHITECTURES_WITH_A_WRITE_TARGET: readonly number[] = [8, 9, 12, 14];
 //
-// **Arch 8 (Harmony 880 and 885) joined under decision 30**, which permits the two bench 885s, unit A
-// first. The same shape as arch 9's arrival: it buys the flash block path and nothing else. The reboot,
-// the invalidate and the RAM write keep their lists, which did not hold 8 until the whole configuration
-// write was read for it, so `rehearse-block.ts` was the one way in until then. **Which unit is on the cable is still the unit
+// **Arch 8 (Harmony 880 and 885)** is here for two permitted Harmony 885s. Being here buys the flash
+// block path and nothing else: the reboot, the invalidate and the RAM write keep their lists.
+// **Which unit is on the cable is the unit
 // check's**, since every arch 8 model reports one product id: the 880, 885, 880 Pro, 720 and 785 alike.
 // Two hazards this platform adds and the tables above hold: the firmware bounds an erase and a write from
 // `0x010000` up by nothing, and it runs from the same flash part as its configuration.
 //
-// **The write end joined later, under the same decision, through the lists of its own paths**: arch 8 is on
+// **The write end has lists of its own**: arch 8 is on
 // the reset list and the invalidate list below, each for the one command its own comment names, so
 // `write-config.ts` can end a write the 885's way. Selector `0x0A` has no sender in this package at all,
 // the update status byte is written only behind the reinstall and staging rails, which hold no arch 8
 // row, and the RAM write list does not move, so the three steps that hang or overwrite an 885 stay
 // unreachable whatever this list says. `rails.test.ts` asserts each refusal with every door open.
 //
-// **Arch 14 joined on 27 September 2026, for the Harmony 650**, section 281. The decision: a
-// second hand Harmony 650 arrived, arch 14 like the 600, and may be reprogrammed freely. The 600 was
-// excluded by name until the decision of 29 September 2026 admitted it and the Harmony 700, and it is
-// **the identity check** that holds each unit's line, not this list, since both remotes are arch 14
-// and both enumerate as `0xC122`: a permission names one unit's record, and the 600's identity block
-// differs from the 650's, compared off both units' own internal page reads. What this admits is the flash block path and nothing else,
-// the same shape as arch 9's arrival: the reboot and the invalidate have lists of their own below,
-// and arch 14 was on neither, because arch 14 dispatching an escape is not the same as anybody having
-// sent one to it. It joined both in section 282, each on its own reading of the 650's build.
+// **Arch 14 (Harmony 600, 650, 665 and 700)**: it is **the identity check** that holds each unit's
+// line, not this list, since all of them enumerate as `0xC122`: a permission names one unit's record,
+// and one unit's identity block differs from another's, compared off the units' own internal page
+// reads. What this list admits is the flash block path and nothing else: the reboot and the
+// invalidate have lists of their own below, each joined on its own reading of the 650's build,
+// because an architecture dispatching an escape is not the same as anybody having read what it does.
 
 /**
  * Architectures a config writer may **restart**, the escape's `0x02`, which is not the write list.
  *
- * Split out on 27 September 2026, section 281, and the reason is the one section 269 recorded for the
- * RAM write: arch 14 (Harmony 600, 650 and 700) dispatches the reset escape, `ESCAPE_SUB_COMMANDS`
- * has its row, so the only thing between a Harmony 650 joining the write list and a reboot command
- * nobody has sent to that architecture was the list it joined. Arch 12 (Harmony One) has had it sent,
- * section 247. Arch 9 (Harmony 525) has no escape row and `assertResetAllowed` refuses it on that
+ * A list of its own so that an architecture joining the write list is not handed a reboot command
+ * nobody has read on it: an architecture dispatching the reset escape, with its row in
+ * `ESCAPE_SUB_COMMANDS`, is not the same as the path having been read. Arch 12 (Harmony One) has had
+ * it sent. Arch 9 (Harmony 525) has no escape row and `assertResetAllowed` refuses it on that
  * ground as well.
  *
- * **Arch 14 joined on 27 September 2026, section 282**, by decision, once the path had been read
- * on the Harmony 650's own build rather than only on the Harmony 700's, section 97: the escape's
+ * **Arch 14 (Harmony 600, 650, 665 and 700)** is here on the path read on the Harmony 650's own
+ * build as well as the Harmony 700's: the escape's
  * `0x02` sets one flag, the main loop turns it into mode 3, and mode 3 waits and executes `RESET`,
- * with nothing on the way that writes program memory. The 600's bytes are identical. The unit check
- * kept a restart off the 600 until 29 September 2026, when the 600 and the Harmony 700 were admitted;
- * both have been restarted after a configuration write since, sections 301 and 303. This said the unit
- * check "is what keeps a restart off it" until 9 October 2026.
+ * with nothing on the way that writes program memory. The 600's bytes are identical. A 600, a 650
+ * and a 700 have each been restarted after a configuration write.
  */
 //
-// **Arch 8 (Harmony 880 and 885) joined under decision 30**, for the last step of
-// a configuration write on the two bench 885s and nothing else. The source is the 885's application 4.4,
-// read before anything was sent, `tests/harmony_880_885/test_harmony_885_write_end.py`: the parser takes the escape before
+// **Arch 8 (Harmony 880 and 885)** is here for the last step of
+// a configuration write on the permitted 885s and nothing else. The source is the 885's application 4.4,
+// read before anything was sent: the parser takes the escape before
 // the command switch, `0x02` sets the flag the main loop turns into mode 3, and mode 3 waits 500 ticks and
 // executes `RESET`, with no reply and nothing on the way that writes flash. The processor comes back
 // through the bootloader, which keeps the update status byte across a `RESET` instruction, so **a restart
@@ -209,14 +183,11 @@ export const ARCHITECTURES_WITH_A_RESET_TARGET: readonly number[] = [8, 12, 14];
  * Architectures a config writer may send the **invalidate** to, `WRITE_MISC` selector `0x02`, which
  * is not the write list either.
  *
- * Split out on 27 September 2026, section 281, for arch 14's sake: the invalidate took write
- * permission and nothing else, so a Harmony 650 on the write list would have been handed a command
- * whose arch 14 executor nobody has read. **The list keeps exactly what was permitted before**, arch
- * 12 (Harmony One), where it has been sent and its effect measured, sections 247 to 251, and arch 9
- * (Harmony 525), which was reachable through the write list since section 269 and has not been sent
- * one. Narrowing arch 9 is a separate decision and this commit does not take it.
+ * A list of its own so that an architecture joining the write list is not handed an invalidate
+ * whose executor nobody has read on it. Arch 12 (Harmony One) has had it sent and its effect
+ * measured. Arch 9 (Harmony 525) is on the list and has not been sent one.
  *
- * **Arch 14 joined on 27 September 2026, section 282**, by decision, after its executor was read
+ * **Arch 14 (Harmony 600, 650, 665 and 700)** is here on its executor read
  * on the Harmony 650's own build: four five byte records in data memory cleared, the verdict and the
  * container select bits cleared, and a flag set that the **next** `ERASE_FLASH` consumes. That last
  * part is the difference from arch 12 and it is not this command's effect but the erase's: the first
@@ -225,9 +196,9 @@ export const ARCHITECTURES_WITH_A_RESET_TARGET: readonly number[] = [8, 12, 14];
  * both units read here would write nothing. The drop itself writes nothing persistent.
  */
 //
-// **Arch 8 (Harmony 880 and 885) joined under decision 30**, as the first step of a
-// configuration write on the two bench 885s. Read in the 885's application 4.4 before it was sent,
-// `tests/harmony_880_885/test_harmony_885_write_end.py`: selector `0x02` walks two cached region records at `0x163BE` and
+// **Arch 8 (Harmony 880 and 885)** is here for the first step of a
+// configuration write on the permitted 885s. Read in the 885's application 4.4 before it was sent:
+// selector `0x02` walks two cached region records at `0x163BE` and
 // clears bits 2 and 3 of data `0x086`, which moves every lookup to the built in configuration until the
 // next start, so the remote stops reading the region being rewritten; it answers `F0 A0`. Logitech's
 // classic client sends it for a configuration on this architecture as well, stated by Logitech, in their
@@ -243,9 +214,8 @@ export const ARCHITECTURES_WITH_AN_INVALIDATE_TARGET: readonly number[] = [8, 9,
  *
  * `WRITE_MISC` selector `0x07` writes a byte into the data memory of a running remote. Its executor
  * has been read on arch 12 (Harmony One) and on **no other architecture**, so a RAM write elsewhere
- * is a command whose effect nobody here can state. That was covered by
- * `ARCHITECTURES_WITH_A_WRITE_TARGET` being `[12]` until 6 September 2026, when arch 9 (Harmony 525)
- * joined it for the flash rehearsal and would have taken the RAM path with it.
+ * is a command whose effect nobody here can state. The list is its own so that an architecture
+ * joining `ARCHITECTURES_WITH_A_WRITE_TARGET` for a flash write does not take the RAM path with it.
  *
  * **The bound above it is the other reason.** `SFR_PAGE_START` is `0xF40`, which is the PIC18F67J50
  * and 87J50 figure that arch 12 and arch 14 are; the PIC18F4550 that arch 9 is puts its registers at
@@ -259,23 +229,16 @@ export const ARCHITECTURES_WITH_A_RAM_WRITE_TARGET: readonly number[] = [12];
  * The highest address a write or an erase may reach, per architecture.
  *
  * **Not the same as the top of the config region, and that is the point.** Arch 12's config region
- * is nominally `0x040000` to `0x400000`, which is the range the log area's own writer enforces,
- * section 47. But Logitech's client declares the remote's stored application firmware at
+ * is nominally `0x040000` to `0x400000`, which is the range the log area's own writer enforces.
+ * But Logitech's client declares the remote's stored application firmware at
  * `0x3D0000`, inside that range, so the last 192 KiB of the nominal region is not spare at all.
  * A writer that trusted the nominal top would erase the firmware.
  *
- * **Measured on 9 August 2026, on a Harmony One, and it was right.** This was adopted from the
- * vendor client as an unconfirmed number, on the argument that it only makes the rail refuse more,
- * with a note to confirm it before anything relied on it. Reading the remote's own flash at
+ * **Measured on a Harmony One.** Reading the remote's own flash at
  * `0x3D0000` returns an image header with the `48 47` magic and version `0x34`, byte identical to
  * the 3.4 package's application phase and to the running copy at `0x020000`. So the top 192 KiB of
- * the nominal config region holds the firmware, on the actual device, and **on both Harmony Ones**:
- * the programmed one has had nothing but reads from this project, so this is a property of the
- * model rather than something a vendor sync left behind. `docs/findings.md` section 88.
- *
- * That read had never happened before because this library refused the address: arch 14's bound had
- * been applied to arch 12 as well. Worth remembering as a shape: a wrong refusal hides whatever it
- * refuses, and the thing it was hiding here is the reason this constant exists.
+ * the nominal config region holds the firmware, on two Harmony Ones, one of which had only ever
+ * been read: a property of the model rather than something a vendor sync left behind.
  */
 export const WRITABLE_CEILING: Readonly<Record<number, number>> = {
   // **The staging region is the ceiling on arch 8 (Harmony 880 and 885)**, not the top of the part.
@@ -292,9 +255,8 @@ export const WRITABLE_CEILING: Readonly<Record<number, number>> = {
   // the log inside the writable range for no gain, since no configuration here comes near it.
   9: 0x870000,
   12: 0x3d0000,
-  // **The top of the part on arch 14 (Harmony 600, 650 and 700)**, added on 27 September 2026 for
-  // the Harmony 650, section 281. The external flash is 2 MiB and the firmware's own address
-  // classifier refuses a top byte of `0x20` or more, section 192, asserted on four arch 14 images:
+  // **The top of the part on arch 14 (Harmony 600, 650, 665 and 700).** The external flash is 2 MiB and the firmware's own address
+  // classifier refuses a top byte of `0x20` or more, asserted on four arch 14 images:
   // the Harmony 600's, the Harmony 700's and both of the Harmony 650's. Nothing is known to live above the
   // configuration on this architecture, where the log area's writer does not exist, so the ceiling
   // is the part's end rather than something below it. Below the region sit the safe mode
@@ -310,39 +272,24 @@ export const WRITABLE_CEILING: Readonly<Record<number, number>> = {
  * hardware decides how much goes. Logitech's client picks a block table from the flash chip's
  * JEDEC manufacturer and device id, and for every chip it lists against arch 12 the region above
  * `0x010000` is uniform 64 KiB blocks, so an erase anywhere in the config region takes 64 KiB
- * with it. The boot block area below `0x010000` is finer and **its shape is per chip**, section
- * 221: eight 8 KiB blocks on the part both bench Harmony Ones report, `16K, 8K, 8K, 32K` on one of
+ * with it. The boot block area below `0x010000` is finer and **its shape is per chip**:
+ * eight 8 KiB blocks on the part the Harmony Ones read report, `16K, 8K, 8K, 32K` on one of
  * the others. Either way it is outside the config region and therefore outside anything this
  * module permits.
  *
- * **The row for the bench part is identified since 30 August 2026**, section 221, which is the
- * confirmation the paragraph below asks for rather than only proposes: the remotes report `1F:C8`,
+ * **The row for the Harmony One's part is identified**: the remotes report `1F:C8`,
  * that is Atmel `AT49BV322A` in the client's own constants, and walking its table from zero puts
- * `0x040000` on a boundary in a 64 KiB block. `tests/logitech/test_host_client.py` asserts this constant
- * against that walk.
+ * `0x040000` on a boundary in a 64 KiB block.
  *
- * **Provenance is not the same as `WRITABLE_CEILING`'s, and this said it was.** That one was adopted
- * from the client and then **measured on two Harmony Ones**, section 88. This one is still the
- * client's word alone: `reference/remotes/harmony-one/hardware.md` carries the table, and the firmware argument sometimes offered
- * for it establishes a 64 KiB **addressing window** rather than the chip's erase sector, which are
- * different quantities. The direction is still safe, since a rail built on a block size only ever
- * refuses more addresses than a smaller true block would require. What it did **not** protect was
- * `rehearse-block.ts`, which reads back and restores exactly one block: if the true block were
- * larger the erase would reach past what it rewrites, and a run that only ever looked at the block
- * it wrote would report success. **That script measures it now**, since 30 August 2026: it reads
- * the block either side before the erase and again after it and refuses if either moved, so the
- * first run ever performed turns this constant from the client's word into a measurement on the
- * unit in front of it. **It was measured on 30 August 2026 and it is 64 KiB**, section 222: the
- * rehearsal erased `0x040000` on the spare Harmony One with the blocks either side read before and
- * after, and both are byte identical. So this constant is no longer client sourced for arch 12. The
- * client's table and section 221's row for the part agree with the measurement, which is a closure
- * between a vendor table and a remote rather than a second opinion about one of them. Every other
- * architecture in this table, if one is ever added, is back to the client's word.
+ * **On arch 12 (Harmony One) it is measured and it is 64 KiB**: a rehearsal erased `0x040000` on a
+ * Harmony One with the blocks either side read before and after, and both are byte identical. The
+ * client's table agrees with the measurement. `rehearse-block.ts` measures it on every run, reading
+ * the block either side before the erase and again after it and refusing if either moved, since a
+ * true block larger than this constant would reach past what the script rewrites.
  *
- * **That last sentence held for one architecture's worth of time**, section 267: arch 9 (Harmony
- * 525) was added on 5 September 2026 off its own **firmware** and off concordance's chip table,
- * which are two sources and neither is the client's. The rule to carry is that a row states its
- * source, which the comments inside the table now do.
+ * **A row states its source**, in the comments inside the table: a rail built on a block size only
+ * ever refuses more addresses than a smaller true block would require, so a row from the client's
+ * word alone is safe in direction, and a row is said to be measured only where it was.
  */
 export const ERASE_BLOCK_SIZE: Readonly<Record<number, number>> = {
   // **Arch 8 (Harmony 880 and 885): 64 KiB, from two outside sources and not yet from the part.** The
@@ -353,14 +300,14 @@ export const ERASE_BLOCK_SIZE: Readonly<Record<number, number>> = {
   // concordance gives 64 KiB above its finer boot sectors, `memory.md` "The flash part"; the client's
   // walk over every block of the region, for both parts, is `tests/logitech/test_host_client.py`. A third, weaker
   // closure: the bootloader's own install erases once at `0x010000` and then writes 64 KiB, which works
-  // only if that sector is at least that large. **The first rehearsal measured it from one side**,
-  // on unit A, `tests/harmony_880_885/test_harmony_885_flash_backup.py`: an erase at `0x0C0000`
+  // only if that sector is at least that large. **A rehearsal on a Harmony 885 measured it from one
+  // side**: an erase at `0x0C0000`
   // cleared the block's bytes from that address on and left `0x0BFFFF` and `0x0D0000` intact, so the
   // sector there is aligned and no larger than 64 KiB. Not smaller than 64 KiB is still the two sources'
   // word: the block held nothing in its upper half, so 32 KiB is not excluded. A smaller sector could not
   // pass silently, since `writeBlock` reads every write back.
   8: 0x10000,
-  // **Arch 9 (Harmony 525) has two independent sources**, section 267. The firmware is the first:
+  // **Arch 9 (Harmony 525) has two independent sources**. The firmware is the first:
   // the external flash driver at `0x07576` sends `0xD8`, which is a 64 KiB block
   // erase. **Nothing rounds the address down to a boundary**: the classifier has already taken the
   // window tag off it and `0x03500` copies the three bytes that remain straight into the address
@@ -376,18 +323,18 @@ export const ERASE_BLOCK_SIZE: Readonly<Record<number, number>> = {
   // below, which was measured by erasing a block on a remote and reading its neighbours.
   //
   // **An erase block belongs to a part and not to an architecture**, which concordance's shape makes
-  // plain and this table's shape hides. Each architecture here happens to have one part; section 221
-  // is the case where that stopped being true, three parts against arch 12 (Harmony One).
+  // plain and this table's shape hides. Each architecture here is taken to have one part; Logitech's
+  // client lists three parts against arch 12 (Harmony One), alike above `0x010000`.
   9: 0x10000,
   12: 0x10000,
-  // **Arch 14 (Harmony 600, 650 and 700) reads off its own firmware, four images**, section 281.
+  // **Arch 14 (Harmony 600, 650, 665 and 700) reads off its own firmware, four images**.
   // The eraser sends `0xD8`, the 64 KiB block erase of the EON F16 part these remotes report as
   // `15:1C`. The routine starts at `0x1745C` in both the Harmony 600's and the Harmony 650's 0.2,
   // which are two builds of one program and carry it at the same address, and loads the opcode at
   // `0x17462`; in the Harmony 650's 0.4 package the load is at `0x18B9E` and in the Harmony 700's 2.8
   // at `0x18DC6`, whose routine starts at `0x18DC0`. The part also has a 4 KiB sector erase, `0x20`,
-  // which none of the four sends. **Measured on the part since the first write on the Harmony 650**,
-  // section 281: the blocks either side of `0x030000` were identical before and after the erase.
+  // which none of the four sends. **Measured on the part, on a Harmony 650**: the blocks either
+  // side of `0x030000` were identical before and after an erase.
   14: 0x10000,
 };
 
@@ -407,12 +354,10 @@ export const WRITES_ENABLED: boolean = process.env['HARMONY_ENABLE_WRITES'] === 
  * backup of this exact unit's flash cannot construct one of these by accident, and the booleans that remain
  * are facts about the world that no code here can check for itself.
  *
- * **One of them stopped being a boolean on 30 August 2026**, section 225. `intendedVersionMatches`
- * asked the caller whether the config's `INTENDEDVERSION` matches the connected remote, over six
- * fields, and the answer every caller gave was `true`. So the rail whose whole job is refusing a
- * config built for a different remote was a comment. It takes the two **inputs** now, what the
- * config states and what the remote reported, and performs the comparison itself, which is the only
- * shape a caller cannot get wrong by being optimistic.
+ * **Whether the config was built for the connected remote is not one of those booleans.** A caller
+ * asked whether the two match answers `true`, so the permission takes the two **inputs**, what the
+ * config states and what the remote reported, and the rail performs the comparison itself, which is
+ * the only shape a caller cannot get wrong by being optimistic.
  */
 export interface WritePermission {
   /** The architecture of the connected remote, as the remote itself reports it. */
@@ -424,16 +369,11 @@ export interface WritePermission {
   /**
    * What the config's wrapper states about the remote it was built for, exactly as it states it.
    *
-   * The six fields are protocol, skin, flash, board, `SOFTWARETYPE` and `ARCHITECTURE`, section 87,
+   * The six fields are protocol, skin, flash, board, `SOFTWARETYPE` and `ARCHITECTURE`,
    * and `compareIntendedVersion` is what compares them. An absent or empty field matches anything,
    * per the format's own rule, so `{}` is legal and means the config claimed nothing: a container
    * read off a remote has no wrapper and therefore no claim. A field this library cannot compare is
    * a refusal rather than something skipped.
-   *
-   * **This was a boolean until 30 August 2026** and the note attached to it was about the six
-   * fields being four in an earlier reading. That was the right worry about the wrong thing: the
-   * risk was never that a caller would compare the wrong number of fields, it was that no caller
-   * compared any of them. Section 225.
    */
   readonly intendedVersion: StatedVersion;
   /**
@@ -448,12 +388,10 @@ export interface WritePermission {
   /**
    * The identity block read off the connected remote, as `readUnitIdentity` returned it.
    *
-   * **This was `targetIsTheSpareRemote`, a boolean, until 30 August 2026**, section 226. Two Harmony
-   * Ones enumerate identically, so section 188 recorded the question as one the library could not
-   * answer, and every caller answered it `true`. It can be answered: the unit's own program memory
+   * **The block and never a boolean.** Two Harmony Ones enumerate identically, and a caller asked
+   * whether the remote on the cable is the one meant answers `true`. The unit's own program memory
    * holds a 64 byte identity block whose two GUIDs are what Logitech's own service takes as a
-   * serial. The decision was to identify a unit the way the vendor does rather than to invent a
-   * fingerprint, which was this project's own earlier proposal.
+   * serial, so a unit is identified the way the vendor does it and not by an invented fingerprint.
    */
   readonly identityBlock: Uint8Array;
   /**
@@ -461,7 +399,7 @@ export interface WritePermission {
    *
    * Not a table in this library, deliberately: a unit identifier is that unit's hardware identity, so this
    * project's scripts keep it with their records of its own remotes and an application with its user's data, in
-   * the adoption record it took of a user's own remote, decision 47. Either the whole block or the 32 byte
+   * the adoption record it took of a user's own remote. Either the whole block or the 32 byte
    * discriminator, since a stored copy is the shorter one.
    */
   readonly permittedUnit: Uint8Array;
@@ -491,7 +429,7 @@ function assertPermissionIsUsable(p: WritePermission): void {
  * Split out from `assertPermissionIsUsable` because it is the one condition in there with a
  * derivation behind it rather than a boolean to read, and because a caller wanting to show the
  * comparison before deciding anything needs it on its own. `compareIntendedVersion` is where the
- * per field mapping lives and section 225 is the evidence for it.
+ * per field mapping lives.
  *
  * Two refusals, and the second is the cheap one worth having: a version block that is not an
  * identity at all, and an architecture that disagrees with the number the caller passed.
@@ -537,10 +475,10 @@ export function assertConfigIsForThisRemote(
 
 /**
  * Throws unless the remote on the cable is the one that may be written to: a unit of a write path's own list, by
- * the record its caller keeps, or a user's own remote, by the identity its adoption record holds, decision 47. The
+ * the record its caller keeps, or a user's own remote, by the identity its adoption record holds. The
  * comparison is the same for both, and nothing here tells them apart.
  *
- * A byte comparison of what the unit reports against what the caller has recorded, section 226,
+ * A byte comparison of what the unit reports against what the caller has recorded,
  * which replaces the boolean `targetIsTheSpareRemote`. Three refusals and the third is the one worth
  * having:
  *
@@ -586,10 +524,9 @@ export function writableRange(p: WritePermission): { start: number; end: number 
 /**
  * The rule inside `writableRange`, apart from the two table lookups.
  *
- * **Exported so the ceiling hole can be tested at all**, the same reason `eraseBoundsFor` is. Until
- * section 281 arch 14 (Harmony 600, 650 and 700) was the architecture with a region and no ceiling,
- * which is the case the refusal below exists for; it has both now, and so does every other
- * architecture with a region, so no call through the tables reaches the branch. Taking the two
+ * **Exported so the ceiling hole can be tested at all**, the same reason `eraseBoundsFor` is. Every
+ * architecture with a region has a ceiling, so no call through the tables reaches the refusal below
+ * for a region with none. Taking the two
  * values as arguments keeps the rule testable without a table holding a hole on purpose.
  */
 export function writableRangeFrom(
@@ -606,14 +543,10 @@ export function writableRangeFrom(
     throw new RailError(`implausible config length ${p.configLength}`);
   }
   const end = start + p.configLength;
-  // **A hole in the table is a refusal, not "no ceiling".** This read `ceiling !== undefined &&`,
-  // so an architecture with a config region and no recorded ceiling got an unbounded write, while
-  // `assertEraseAllowed` reads the identical hole as a refusal. Two rails, one table, opposite
-  // readings, and section 88's stated rule is that a table with a hole refuses. It was unreachable
-  // then because `ARCHITECTURES_WITH_A_WRITE_TARGET` was `[12]` and arch 12 (Harmony One) had both
-  // entries; adding arch 14 when a second unit arrived would have silently given its writes no upper
-  // bound while its erases still refused. Section 139. That is what happened in section 281, and arch
-  // 14 gained its ceiling in the same commit, so the branch is reached through `writableRangeFrom`.
+  // **A hole in the table is a refusal, not "no ceiling".** A test of `ceiling !== undefined &&`
+  // would give an architecture with a config region and no recorded ceiling an unbounded write, while
+  // `assertEraseAllowed` reads the identical hole as a refusal. One table, one reading: a table with
+  // a hole refuses, so an architecture added with a region and no ceiling cannot be written at all.
   if (ceiling === undefined) {
     throw new RailError(
       `no writable ceiling recorded for architecture ${p.architecture}: refusing to write`,
@@ -657,7 +590,7 @@ export function assertFlashWriteAllowed(
  * branch was unreachable through any caller, and the rail nobody can trigger is the rail nobody has
  * tested: `rails.test.ts` checked the table's shape instead, which is the same defect one level up.
  * The lookup is the thing with a rule in it, so it is a function with a test rather than four lines
- * behind a gate. Section 139.
+ * behind a gate.
  */
 export function eraseBoundsFor(architecture: number): { block: number; ceiling: number } {
   const block = ERASE_BLOCK_SIZE[architecture];
@@ -734,20 +667,18 @@ export function assertRamWriteAllowed(
   if (!WRITES_ENABLED) {
     throw new RailError('writing is disabled: this build is read only');
   }
-  // The unit check, RAM included, and it is a comparison rather than a boolean since section 226.
+  // The unit check, RAM included, and it is a comparison rather than a boolean.
   // Nothing survives a power cycle here, so this is not about bricking a remote; it is that a read
   // only build must not disturb a variable on somebody's working unit either.
   assertUnitIsPermitted(p);
   // An architecture check, like every other write rail here. It had none, so a caller passing
-  // `targetIsTheSpareRemote` reached `WRITE_MISC` on a Harmony 600 or a Harmony 525, whose selector 7
-  // executors nobody has read. Section 139.
+  // A caller's own word that this is the right remote would reach `WRITE_MISC` on a Harmony 600 or a
+  // Harmony 525, whose selector 7 executors nobody has read.
   //
-  // **The list was `ARCHITECTURES_WITH_A_WRITE_TARGET` until 6 September 2026**, on the stated
-  // ground that it "is the same list flash uses and the reason is the same"<!--superseded-->. The
-  // reason is the same and the list is not: arch 9 joined the flash list that day for the block
-  // rehearsal, and its selector 7 executor is still unread, so sharing one list would have opened a
-  // RAM write on the strength of a flash demonstration. One list per path, and each path's list
-  // moves when that path's own evidence does.
+  // **A list of its own, not `ARCHITECTURES_WITH_A_WRITE_TARGET`.** Arch 9 (Harmony 525) is on the
+  // flash list for the block rehearsal and its selector 7 executor is unread, so sharing one list
+  // would open a RAM write on the strength of a flash demonstration. One list per path, and each
+  // path's list moves when that path's own evidence does.
   if (p.architecture === undefined
       || !ARCHITECTURES_WITH_A_RAM_WRITE_TARGET.includes(p.architecture)) {
     throw new RailError(
@@ -757,7 +688,7 @@ export function assertRamWriteAllowed(
     );
   }
   // The status byte safe mode installs from is not a variable to set: at 6 the Harmony One's safe mode erases its
-  // application and copies nothing back, and only the status write, with its 0 and 2, may change it. Decision 62.
+  // application and copies nothing back, and only the status write, with its 0 and 2, may change it.
   if (dataAddress === UPDATE_STATUS_DATA_ADDRESS && ARCHITECTURES_WITH_A_REINSTALL_TARGET.includes(p.architecture)) {
     throw new RailError(
       `data address 0x${dataAddress.toString(16)} is the update status byte safe mode installs from, `
@@ -774,7 +705,7 @@ export function assertRamWriteAllowed(
     //
     // Whether the firmware's own handler bounds the address is **unread**, and that is exactly why the
     // rail does not depend on the answer. Below the SFR page a write can only disturb a variable, and
-    // a hang resets the device, section 100. Above it, nobody here can say what it can do.
+    // a hang resets the device. Above it, nobody here can say what it can do.
     throw new RailError(
       `data address 0x${Number(dataAddress).toString(16)} is not below the SFR page at ` +
         `0x${SFR_PAGE_START.toString(16)}: bank 15 holds EECON1, EECON2, TABLAT and TBLPTR, which ` +
@@ -789,41 +720,35 @@ export function assertRamWriteAllowed(
  *
  * The same constant as `SFR_PAGE_START` in `src/harmony/pic18/isa.py`, and the same provenance,
  * Microchip's own `p18f87j50.inc`. It is 0xF60 on the PIC18F4550 that arch 9 is, which does not matter
- * here because arch 9 has no **RAM** write target. That used to read "because arch 9 has no write
- * target"<!--superseded-->, which stopped being true on 6 September 2026 when the flash rehearsal was
- * authorised, and is why the RAM path has a list of its own: the lower of the two pages is the safe
- * one to bound against either way, and a test says so rather than leaving it to be re-derived.
+ * here because arch 9 has no **RAM** write target: the RAM path has a list of its own. The lower of
+ * the two pages is the safe one to bound against either way, and a test says so.
  */
 export const SFR_PAGE_START = 0xf40;
 
 /**
- * Architectures the session end escape, `0xE0 0x01`, may be sent to: the two it was sent to before arch 8's
- * escape was read.
+ * Architectures the session end escape, `0xE0 0x01`, may be sent to: arch 12 (Harmony One) and arch 14
+ * (Harmony 600, 650, 665 and 700), both sent it.
  *
- * **Split out when arch 8 got its write end, decision 30**, on the rule section 281 set for the reboot and the
- * invalidate: one list per path. Until then the session end rail admitted any architecture with an
- * `ESCAPE_SUB_COMMANDS` row, which was arch 12 (Harmony One) and arch 14 (Harmony 600, 650 and 700), both
- * sent it. The write end gave arch 8 (Harmony 880 and 885) a row so that the restart could pass its dispatch check,
+ * **A list of its own, on the rule the reboot and the invalidate follow: one list per path.** Arch 8
+ * (Harmony 880 and 885) has an `ESCAPE_SUB_COMMANDS` row so that the restart can pass its dispatch check,
  * and the row is a true statement of what the firmware dispatches, `0x01` included; without this list the
- * same row would have opened the session end on an 885 as a side effect, which is exactly the widening
- * section 269 caught twice. So the list keeps what was reachable before, and arch 8 joining it is a
+ * same row would open the session end on an 885 as a side effect. Arch 8 joining it is a
  * decision of its own. Nothing about the command itself argues against it: on arch 8 it clears the
- * command state and replies nothing, `tests/harmony_880_885/test_harmony_885_write_end.py`.
+ * command state and replies nothing.
  */
 export const ARCHITECTURES_WITH_A_SESSION_END_TARGET: readonly number[] = [12, 14];
 
 /**
  * Throws unless the session-end escape may be sent to this remote.
  *
- * `0xE0 0x01` clears the command state variable and nothing else, `docs/findings.md` sections 97 and
- * 99. It touches no storage, volatile or otherwise, so it cannot corrupt anything: the worst it can
+ * `0xE0 0x01` clears the command state variable and nothing else. It touches no storage, volatile or otherwise, so it cannot corrupt anything: the worst it can
  * do is abandon a command that was in progress, and abandoning commands is what closing a handle
  * already does. It is here rather than on the read path anyway, because it changes a device's state
  * and the point of a read only build is that it does not.
  *
  * **Why it exists at all.** A remote whose command state is left nonzero cannot take the
  * unconditional path out of USB mode when its cable goes, so it sits there until its batteries come
- * out. That was seen twice on the bench on 9 August 2026. This command clears exactly that gate.
+ * out. That was seen twice on a Harmony One. This command clears exactly that gate.
  *
  * **What this rail deliberately does not decide.** Whether FreeHarmony may send it at the end of
  * every read only session is a judgment call and is not settled by this function existing: the
@@ -861,14 +786,14 @@ export function assertSessionEndAllowed(
     );
   }
   // After the dispatch checks, so that arch 9 (Harmony 525) is still refused for its unread escape and
-  // the list refuses only what is read and not chosen, arch 8 (Harmony 880 and 885) since its write end, decision 30.
+  // the list refuses only what is read and not chosen, arch 8 (Harmony 880 and 885) since its write end.
   if (!ARCHITECTURES_WITH_A_SESSION_END_TARGET.includes(p.architecture)) {
     throw new RailError(
       `architecture ${p.architecture} dispatches the session end but is not on its list: its escape was `
         + 'read for the restart a configuration write ends with, and that buys no other escape',
     );
   }
-  // Same comparison as every other rail, section 226: the unit on the cable against the one the
+  // Same comparison as every other rail: the unit on the cable against the one the
   // caller recorded, rather than a boolean the caller sets.
   assertUnitIsPermitted(p);
 }
@@ -876,9 +801,9 @@ export function assertSessionEndAllowed(
 /**
  * Throws unless the cached region descriptors may be dropped: `WRITE_MISC` selector `0x02`.
  *
- * **Step 2 of a working config write**, section 245, and the reason it is gated at all is that it
- * changes a running device's state rather than that it endangers storage. Section 246 read the
- * executor before this was ever sent: on arch 12 it clears three five byte records in **data
+ * **Step 2 of a working config write**, and the reason it is gated at all is that it
+ * changes a running device's state rather than that it endangers storage. The executor was read
+ * before this was ever sent: on arch 12 it clears three five byte records in **data
  * memory** and a two byte entry each in a second table, reaches no flash gate at all, and so leaves
  * nothing behind that a power cycle would not.
  *
@@ -890,15 +815,14 @@ export function assertSessionEndAllowed(
  */
 export function assertInvalidateAllowed(p: WritePermission): void {
   assertPermissionIsUsable(p);
-  // **Dormant since section 282**, when arch 14 joined and this list became equal to the write list,
-  // so every architecture that gets past the line above is on it. It is kept because it wakes the
+  // **Dormant while this list equals the write list**, as it does:
+  // every architecture that gets past the line above is on it. It is kept because it wakes the
   // moment the write list grows without it, which is exactly the arrival it exists for; the test
   // pinning both lists is what says they are equal today.
   if (!ARCHITECTURES_WITH_AN_INVALIDATE_TARGET.includes(p.architecture)) {
     throw new RailError(
       `architecture ${p.architecture} may be written a block and not sent the invalidate: its `
-        + '`WRITE_MISC` selector 2 executor is unread, and a flash demonstration buys no other path. '
-        + 'Section 281.',
+        + '`WRITE_MISC` selector 2 executor is unread, and a flash demonstration buys no other path.',
     );
   }
 }
@@ -906,9 +830,9 @@ export function assertInvalidateAllowed(p: WritePermission): void {
 /**
  * Throws unless the remote may be restarted: the escape with sub-command `0x02`.
  *
- * **Step 7 of a working config write**, section 245. concordance sends exactly this and then waits
+ * **Step 7 of a working config write**. concordance sends exactly this and then waits
  * for the remote to come back on the bus, which is the battery pull that has been performed by hand
- * after every write on this bench. The firmware side was read long before, section 97: `0x02` sets a
+ * after every write on this bench. The firmware side was read long before: `0x02` sets a
  * flag whose single reader drives the top level mode to 3, and mode 3 waits and then executes the
  * PIC18 `RESET` instruction. So it is a deliberate reboot rather than a watchdog or a jump.
  *
@@ -920,57 +844,46 @@ export function assertInvalidateAllowed(p: WritePermission): void {
  * to is exactly what the unit check exists to prevent, and `assertSessionEndAllowed` keeps the
  * lighter gate because `0x01` writes nothing and changes one variable.
  *
- * **It re-checks that the architecture dispatches the escape, and that check was absent for a
- * fortnight because it was genuinely unreachable.** This said it "deliberately does not re-check
- * that the architecture dispatches the escape"<!--superseded--> until 6 September 2026, on a sound
- * argument: the shared gate refuses every architecture outside
- * `ARCHITECTURES_WITH_A_WRITE_TARGET`, that list was `[12]`, arch 12 dispatches `0x02`, and an
- * unreachable guard is worse than none because it reads as protection. The claim lived in a test
- * instead, comparing the two tables.
+ * **It re-checks that the architecture dispatches the escape**, and does not lean on the write list
+ * for it: arch 9 (Harmony 525) is on the write list and has no `ESCAPE_SUB_COMMANDS` row at all,
+ * because nothing has read its escape dispatcher, so without this check a config writer would be
+ * handed a reboot nobody has traced. A guard justified by another table's contents needs re-deriving
+ * whenever that table moves, so this one stands on its own.
  *
- * **Adding arch 9 to that list made it reachable in the same commit**, and the test caught it, which
- * is what the test was for. Arch 9 has no `ESCAPE_SUB_COMMANDS` row at all, because nothing has read
- * its escape dispatcher, so without this the rehearsal's widening would have handed the config
- * writer a reboot nobody has traced, on a remote nobody has written to. The reasoning that removed
- * the check was right about the code and its premise expired, which is the shape worth remembering:
- * a guard justified by another table's contents needs re-deriving whenever that table moves.
- *
- * The test stays as well, since the two claims differ: this refuses at runtime, and the test says
- * the tables have not drifted. **Since section 281 a second check follows it**, the reset list, which
- * refuses an architecture whose escape is traced and which nobody has decided to reboot. It refused
- * arch 14 (Harmony 600, 650 and 700) until section 282 added it, and is dormant since. The dispatch
+ * A test compares the two tables as well, since the two claims differ: this refuses at runtime, and
+ * the test says the tables have not drifted. **A second check follows it**, the reset list, which
+ * refuses an architecture whose escape is traced and which nobody has decided to reboot; it is
+ * dormant while every write target that dispatches the escape is on it. The dispatch
  * check runs first so that it stays reachable, arch 9 being the case it refuses and the list never
  * getting a say. The session end rail keeps its own copy because it takes the lighter
  * permission and always could be reached with any architecture.
  */
 export function assertResetAllowed(p: WritePermission): void {
   assertPermissionIsUsable(p);
-  // The dispatch check first and the list second, so that each had an architecture it was the one to
-  // refuse: arch 9 (Harmony 525) fails the first, and arch 14 (Harmony 600, 650 and 700) passed it and
-  // failed the second until section 282. The other order made the first unreachable, since the list
-  // was `[12]` then and arch 12 dispatches, which is the state the docstring above warns about.
-  // **The second is dormant since section 282**, when arch 14 joined the reset list: every write
+  // The dispatch check first and the list second, so that each has an architecture it is the one to
+  // refuse: arch 9 (Harmony 525) fails the first. The other order would make the first unreachable.
+  // **The second is dormant**: every write
   // target that dispatches the escape is on it. It wakes when one arrives that is not.
   const dispatched = ESCAPE_SUB_COMMANDS[p.architecture];
   if (dispatched === undefined || !dispatched.includes(ESCAPE_RESET)) {
     throw new RailError(
       `architecture ${p.architecture} has no reset escape read from its firmware, so restarting it `
-        + 'is refused: the reboot would be a command nobody here has traced. Section 97 is what was '
-        + 'read for arch 12, and the equivalent for this architecture is unread.',
+        + 'is refused: the reboot would be a command nobody here has traced. It is read for the '
+        + 'Harmony One, and the equivalent for this architecture is unread.',
     );
   }
   if (!ARCHITECTURES_WITH_A_RESET_TARGET.includes(p.architecture)) {
     throw new RailError(
       `architecture ${p.architecture} may be written a block and not restarted over USB: its escape `
         + 'is traced but nothing here has sent it the reboot, and a flash demonstration buys no other '
-        + 'path. Section 281.',
+        + 'path.',
     );
   }
 }
 
 /**
  * Architectures on which the remote may be asked to **reinstall its own staged firmware**: the
- * firmware update status byte set to 2 and a restart. Section 295.
+ * firmware update status byte set to 2 and a restart.
  *
  * **A list of its own, like every other path here.** Nothing is written to flash by this: the remote's
  * safe mode image does the erase and the copy itself, from the image already sitting in its external
@@ -980,12 +893,12 @@ export function assertResetAllowed(p: WritePermission): void {
  * the ordinary rails.
  *
  * `14` because the install routine was read on the Harmony 700's 2.3 safe mode image and the
- * trigger in Logitech's template for skin 66. **`12` by decision 62**: the Harmony One's safe mode
+ * trigger in Logitech's template for skin 66. **`12`**: the Harmony One's safe mode
  * installs from the stored copy at external `0x3D0000`, its whole 128 KiB copied over the application
  * at `0x020000` when it starts with the status byte at 2, read in its 3.4 safe mode, with the status
  * byte's handler and the restart read in its 3.4 application, `reference/architectures/harmony-one/firmware.md`,
  * "Installing an application". Arch 9 (Harmony 525) is a different mechanism entirely, an EEPROM byte
- * its bootloader reads, section 119, and entering its safe mode destroys the application.
+ * its bootloader reads, and entering its safe mode destroys the application.
  */
 export const ARCHITECTURES_WITH_A_REINSTALL_TARGET: readonly number[] = [14, 12];
 
@@ -1027,17 +940,17 @@ export const FIRMWARE_REINSTALL: boolean = process.env['HARMONY_FIRMWARE_REINSTA
 
 /**
  * Throws unless the remote on the cable may be told to reinstall the image staged in its external
- * flash. Section 295.
+ * flash.
  *
- * Every condition is judged here, on facts read off the remote rather than asserted by a caller, which
- * is the lesson of sections 224 and 225: `requestFirmwareReinstall` reads the identity block, the
+ * Every condition is judged here, on facts read off the remote rather than asserted by a caller,
+ * since a caller asked for a fact answers what suits it: `requestFirmwareReinstall` reads the identity block, the
  * version block and the staged image itself and hands them in, and this computes the staged image's
  * checksum itself. What a caller still chooses is `permittedUnit`, the record the unit is compared
  * with, which is why `reinstall-firmware.ts` names the units it will take.
  *
  * * **Safe mode, or an application build whose status byte handler is read.** The install routine
- *   was read in the safe mode image, section 295, and the byte's handler on the Harmony 700's 2.5
- *   and 2.8 applications, sections 297 and 298; `assertStatusByteReadOn` is the check, keyed by the
+ *   was read in the safe mode image, and the byte's handler on the Harmony 700's 2.5
+ *   and 2.8 applications; `assertStatusByteReadOn` is the check, keyed by the
  *   build's version string per architecture and not by unit, so a 600 or 650 reporting either number
  *   would pass on a reading made on the 700's builds.
  * * **The staged image must verify, and fit.** The remote erases its application before it copies,
@@ -1046,12 +959,12 @@ export const FIRMWARE_REINSTALL: boolean = process.env['HARMONY_FIRMWARE_REINSTA
  *   which is the state the remote is presumably already in, minus the application.
  * * **The restart must be traced.** The reinstall happens at start up, so the same escape the config
  *   writer ends with has to be one this architecture dispatches. That was read on the 0.2 application
- *   builds, section 282, and this sends it to whatever is running. The 700's 2.5 and 2.8
- *   applications' escape handlers are read too, sections 298 and 97, and no safe mode image's is; it
+ *   builds, and this sends it to whatever is running. The 700's 2.5 and 2.8
+ *   applications' escape handlers are read too, and no safe mode image's is; it
  *   restarted the one Harmony 700 it was sent to, each time.
  * * **The architecture list is wider than the reading.** The routine was read on the Harmony 700's 2.3
  *   safe mode image; the 600's and 650's 0.2 images carry its status normalisation and are otherwise
- *   unread there, and `[14]` admits them. Section 295 says so.
+ *   unread there, and `[14]` admits them.
  */
 export function assertReinstallAllowed(
   p: Pick<WritePermission, 'architecture' | 'identityBlock' | 'permittedUnit'>,
@@ -1099,22 +1012,22 @@ export function assertReinstallAllowed(
 /**
  * The application builds whose own `WRITE_MISC` selector 6 handler has been read, per architecture,
  * so that the update status byte may be set while the remote runs normally rather than in safe mode.
- * Section 297: on the Harmony 700's 2.5 the arm at `0x0C364` hands the packet's sixteen bit address
+ * On the Harmony 700's 2.5 the arm at `0x0C364` hands the packet's sixteen bit address
  * to `0x19868`, which stores its low byte into data memory `0x100` when its high byte is 0, so
  * `A3 06 00 02` sets the same byte the safe mode image reads. Logitech's template for skin 66 sends
  * that sequence to a remote in either mode.
  *
- * **2.8 since section 298**: the same chain at `0x0C3AA`, the same arm at `0x0C400` and the same five
+ * **2.8**: the same chain at `0x0C3AA`, the same arm at `0x0C400` and the same five
  * instructions at `0x1AB96`, and in both builds that store is the only direct write to `0x100`. Both
- * builds' restart is read as well, 2.8's in section 97 and 2.5's in section 298, which is what a
+ * builds' restart is read as well, which is what a
  * reinstall sends after the status byte.
  *
- * **0.5**, the Harmony 665's application cut out of the bench unit's own flash: the chain and the arm at 2.8's
+ * **0.5**, the Harmony 665's application cut out of a 665's own flash: the chain and the arm at 2.8's
  * addresses, the five instructions at `0x1AA14`, called from the arm and from the start up clearing alone, and the
  * restart read beside them, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`. Its safe mode image is a
  * 0.5 build of its own and is not read, which the safe mode branch below already admits for every unit.
  *
- * **The Harmony One's 3.4**, decision 62: `WRITE_MISC` selector 6 stores the packet's fourth byte into data memory
+ * **The Harmony One's 3.4**: `WRITE_MISC` selector 6 stores the packet's fourth byte into data memory
  * `0x100` when its third is 0, the one direct write of that byte in the image, and the escape's restart writes
  * nothing of it on its way to `RESET`; its safe mode stores the byte the same way,
  * `reference/architectures/harmony-one/firmware.md`, "Installing an application".
@@ -1128,9 +1041,9 @@ export const STATUS_BYTE_READ_ON_APPLICATION: Readonly<Record<number, readonly s
  * Throws unless the status byte's handler has been read in the mode and build the remote is in:
  * safe mode, or an application build on the list above.
  *
- * **Safe mode passes for any unit of the architecture**, and section 295 read the handler on the
+ * **Safe mode passes for any unit of the architecture**, and the handler is read on the
  * Harmony 700's 2.3 safe mode image only, so the 600 and the 650 are admitted on an unread one. That
- * is the width section 295 already recorded for the reinstall, carried here and not narrowed.
+ * is the width the reinstall rail has, carried here and not narrowed.
  */
 function assertStatusByteReadOn(
   architecture: number,
@@ -1151,7 +1064,7 @@ function assertStatusByteReadOn(
  * `0x000000`, Logitech's region 2 for skin 66, up to the embedded configuration at `0x020000`, their
  * region 3. Two 64 KiB erase blocks, and the copy limit fits inside them.
  *
- * **Arch 12 (Harmony One), decision 62**: the stored copy's own 128 KiB, `0x3D0000` to `0x3F0000`, the
+ * **Arch 12 (Harmony One)**: the stored copy's own 128 KiB, `0x3D0000` to `0x3F0000`, the
  * two 64 KiB sectors its safe mode copies from, and nowhere else: below it is the configuration region,
  * whose ceiling is this region's start, and above it the part's top sector, which an erase is accepted
  * at too and which nothing here reaches.
@@ -1165,7 +1078,7 @@ export const STAGING_REGION: Readonly<Record<number, { readonly start: number; r
  * **Data memory `0x100`, the update status byte**, on the architectures whose safe mode installs when it
  * reads 2 there. On the Harmony One it also takes 6, which erases the application and copies nothing
  * over it, so no write path may put anything there but the status write's own 0 and 2: the RAM write
- * refuses the address, `assertRamWriteAllowed`. Decision 62.
+ * refuses the address, `assertRamWriteAllowed`.
  */
 export const UPDATE_STATUS_DATA_ADDRESS = 0x100;
 
@@ -1176,9 +1089,8 @@ export const UPDATE_STATUS_DATA_ADDRESS = 0x100;
 export const FIRMWARE_STAGE: boolean = process.env['HARMONY_FIRMWARE_STAGE'] === '1';
 
 /**
- * Throws unless `image` may be written into the staging region of the remote on the cable. Section
- * 297, and **the one place this project writes flash outside a configuration region**, by the
- * decision of 29 September 2026, decision 18.
+ * Throws unless `image` may be written into the staging region of the remote on the cable: **the one
+ * place the SDK writes flash outside a configuration region**.
  *
  * * **The staging region and nothing else**, erased whole and in 64 KiB blocks, so neither the embedded
  *   configuration at `0x020000` nor anything in the processor is reachable from here. The processor's
@@ -1194,7 +1106,7 @@ export const FIRMWARE_STAGE: boolean = process.env['HARMONY_FIRMWARE_STAGE'] ===
  * **What this does not check**, since the documents say more than the code does: that the image is
  * Logitech's and unmodified, which a verifying checksum does not show, the seed and the algorithm
  * being public; and that the region matches a lab backup, which is `reinstall-firmware.ts`'s check and
- * not this function's. Both are the operator's, recorded in section 297. So this rail cannot tell
+ * not this function's. Both are the operator's. So this rail cannot tell
  * Logitech's image from a changed one: the fingerprint check is the install's, `installFirmware`.
  */
 export function assertStagingAllowed(
@@ -1238,7 +1150,7 @@ export function assertStagingAllowed(
  * The one door through the odd count refusal, for an experiment that needs the hang itself.
  *
  * `readInternalMemory` refuses an odd count because such a read never terminates and the response
- * sender has no bound, sections 94 and 96. That refusal stays. But twice now an experiment has
+ * sender has no bound. That refusal stays. But twice now an experiment has
  * needed the hang as its subject rather than as an accident, and both times the refusal was
  * bypassed by editing `remote.ts` and editing it back afterwards. **That is worse than a named
  * door**: a safety rail modified under time pressure, twice, with nothing in the tests to say it
@@ -1259,7 +1171,7 @@ export function assertDeliberateHangAllowed(count: number): void {
   if (!ODD_READ_EXPERIMENT) {
     throw new RailError(
       'a deliberate hang needs HARMONY_ODD_READ_EXPERIMENT=1: this read never terminates and ' +
-        'writes flash content over the remote\'s data memory, sections 94 and 96',
+        'writes flash content over the remote\'s data memory',
     );
   }
   if (count % 2 === 0) {
@@ -1274,7 +1186,7 @@ export function assertDeliberateHangAllowed(count: number): void {
  * The firmware is never written, by any path but one.
  *
  * The exception is `assertStagingAllowed`: an image Logitech built, verified, written into the
- * staging region of an arch 14 remote for its own safe mode image to install, decision 18. Nothing
+ * staging region of an arch 14 remote for its own safe mode image to install. Nothing
  * here writes the processor's flash, and nothing modifies an image.
  *
  * There is no permission object that makes this return, which is why it takes none. It exists so
@@ -1323,7 +1235,7 @@ export function assertFirstWriteAllowed(): void {
 }
 
 /**
- * The architectures whose settings store may be written over USB, section 304. Its own list, like the
+ * The architectures whose settings store may be written over USB. Its own list, like the
  * reset escape's and the RAM write's, because a flash demonstration buys nothing here: the store is
  * internal program memory, two 1 KiB blocks from `0x01EC00`, which no other rail covers and no
  * `WRITE_FLASH` reaches.
@@ -1332,7 +1244,7 @@ export const ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET: readonly number[] = [14
 
 /**
  * The firmware builds whose settings write is read, per architecture. The 0.2 builds of the Harmony 600 and 650
- * are byte identical over the whole path, sections 304 and 305, and the write was sent to a Harmony 600. On the
+ * are byte identical over the whole path, and the write was sent to a Harmony 600. On the
  * Harmony 650's 0.4, the Harmony 665's 0.5 and the Harmony 700's 2.8 the version handler, the parser, the
  * executor, the reply and the store's whole manager are the 0.2 instructions with only data addresses and call
  * targets moved, but for the gate's third range and the table picker's bounds; one instruction compares the
@@ -1347,7 +1259,7 @@ export const SETTINGS_WRITE_READ_ON: Readonly<Record<number, readonly string[]>>
 /**
  * How many slots of each of its two delay tables a settings write may name on a build, counted from each table's
  * first; the tables themselves are the build's, `delayTablesOf`. The 0.2 builds keep the first five of their
- * six, the slots section 303 read the meaning of, as this rail has since section 305. 0.4, 0.5 and 2.8 take all
+ * six, the slots whose meaning is read. 0.4, 0.5 and 2.8 take all
  * eight of theirs, the bounds their table picker loads and their keyed save walks, which is the reading the 0.2
  * builds' sixth slot also stands on: widening 0.2 to six is a decision about this table alone.
  */
@@ -1359,11 +1271,10 @@ export const SETTINGS_WRITE_SLOTS: Readonly<Record<number, Readonly<Record<strin
 export const SETTINGS_WRITE_DOOR: boolean = process.env['HARMONY_SETTINGS_WRITE'] === '1';
 
 /**
- * Throws unless `writes` may be appended to the settings store of the remote on the cable. Sections 304
- * and 305.
+ * Throws unless `writes` may be appended to the settings store of the remote on the cable.
  *
- * Every condition is judged on facts `HarmonyRemote.writeSettings` reads off the remote, the lesson of
- * sections 224 and 225; what a caller chooses is the unit record and the writes.
+ * Every condition is judged on facts `HarmonyRemote.writeSettings` reads off the remote, never on a
+ * caller's word; what a caller chooses is the unit record and the writes.
  *
  * * **The store's address is the firmware's choice and not the host's.** A `0xB3` request carries a
  *   setting and a value and nothing else, and the append programs them at the store's next free record,
@@ -1433,7 +1344,7 @@ export function assertSettingsWriteAllowed(
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Learning a code: the session's two requests and the two that bracket it, on the builds read. Decision 61.
+// Learning a code: the session's two requests and the two that bracket it, on the builds read.
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -1463,7 +1374,7 @@ export const LEARN_DOOR: boolean = process.env['HARMONY_LEARN'] === '1';
 /**
  * The only four reports a learn sends, byte for byte, the rest of each report zero: `0x70` and `0x80`,
  * bare, and around them the restart command's start learn and stop learn, `A3 0A 07 00` and
- * `A3 0A 08 00`, as Logitech's client sends them, decision 61. Kept as bytes rather than as command
+ * `A3 0A 08 00`, as Logitech's client sends them. Kept as bytes rather than as command
  * numbers, so a payload, a length nibble, another entry point, another configuration type or a stray
  * byte past the command is refused as surely as another command is.
  *
@@ -1667,7 +1578,7 @@ export const ARCHITECTURES_WITH_A_TOUCH_LEARN_TARGET: readonly number[] = [17];
 
 /**
  * The skins a Harmony Touch's learn may be sent to: 99, the Touch's. A Harmony Elite, skin 111, runs the same image
- * and is not on it, since decision 36 permits it reads only, as the request channel's read only list has it.
+ * and is not on it: an Elite is read only, as the request channel's read only list has it.
  */
 export const TOUCH_LEARN_SKINS: readonly number[] = [99];
 
@@ -1749,7 +1660,7 @@ export function assertTouchLearnAllowed(
 }
 
 // ---------------------------------------------------------------------------------------------------
-// The file based family's write path: the Harmony 300 and the Harmony 350, under decision 26.
+// The file based family's write path: the Harmony 300 and the Harmony 350.
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -1759,19 +1670,19 @@ export function assertTouchLearnAllowed(
  * **Its own door, and not the flash write's**, because nothing about the command protocol's rails
  * reaches this family: there is no address to bound, no erase to align and no block to compare. What
  * the firmware does instead is erase the whole configuration the moment a host opens it for writing,
- * before it answers the open, `tests/harmony_300_350/test_harmony_350_file_write.py`. So a run with both flags set
+ * before it answers the open, read in the 1.4 firmware. So a run with both flags set
  * has destroyed the remote's configuration by its second command, and the operator has to have said
  * out loud that this is understood.
  *
- * Both bench units of the family may be written, decision 26, and the unit check below is what says
+ * Both bench units of the family may be written, and the unit check below is what says
  * which one is on the cable.
  */
 export const FILE_WRITE_DOOR: boolean = process.env['HARMONY_FILE_WRITE'] === '1';
 
 /**
  * The architectures whose file write path is read: arch 16, the Harmony 300 and the Harmony 350, as
- * their identity file states it (`arch 0x10`). One firmware build, 1.4, read in
- * `tests/harmony_300_350/test_harmony_350_file_write.py`; the Harmony Touch generation speaks the same protocol and its
+ * their identity file states it (`arch 0x10`). One firmware build, 1.4, is read; the Harmony Touch
+ * generation speaks the same protocol and its
  * firmware is not read, so it is not here and its own `arch` refuses.
  */
 export const ARCHITECTURES_WITH_A_FILE_WRITE_TARGET: readonly number[] = [16];
@@ -1816,7 +1727,7 @@ export const FILE_FAMILY_PACKET_LENGTH = 64;
 const FILE_FAMILY_MAGIC = 'GSPM';
 const FILE_FAMILY_HEADER_MARKER = 'LWJL';
 const FILE_FAMILY_END_MARKER = 'PTYY';
-/** `0x0B + 4 * 15`: fifteen pointer slots, and the firmware's validator hardcodes it, section 259. */
+/** `0x0B + 4 * 15`: fifteen pointer slots, and the firmware's validator hardcodes it. */
 const FILE_FAMILY_HEADER_MARKER_OFFSET = 0x47;
 
 function asciiAt(bytes: Uint8Array, at: number, length: number): string {
@@ -1837,7 +1748,7 @@ export interface FileFamilyContainer {
  * Throws unless `container` is a whole configuration for the Harmony 300 and 350 family, in the form a
  * remote of that family validates at start.
  *
- * Every check is one the firmware makes, `tests/harmony_300_350/test_harmony_350_file_write.py`, and so a container
+ * Every check is one the firmware makes, read in the 1.4 firmware, and so a container
  * failing any of them is one the remote would leave unused with no configuration to fall back on:
  *
  * * `GSPM` at its start and `LWJL` at `0x47`, which the check command and the boot validator both
@@ -1848,7 +1759,7 @@ export interface FileFamilyContainer {
  * * **`PTYY` as the last four bytes.** A read of `/cfg/usercfg` comes back four bytes short of a
  *   container and the boot validator demands the marker, so a container taken from a read has to have
  *   it put back. The first plan for this path said to take the marker off, and the firmware reading
- *   says the opposite; the firmware wins, decision 2.
+ *   says the opposite; the firmware wins.
  * * the stored trailer checksum recomputing, since the boot validator recomputes it whenever setting
  *   `0x80` asks for it, which an absent setting does.
  * * a length no greater than the file's own size, `FILE_FAMILY_CONFIG_MAX`, because the firmware
@@ -1905,7 +1816,7 @@ export function assertFileFamilyContainer(container: Uint8Array): FileFamilyCont
 /**
  * Everything the file write path needs judged before it sends its first command.
  *
- * The same lesson as `WritePermission`, sections 224 and 225: the facts about the remote are read off
+ * The same lesson as `WritePermission`: the facts about the remote are read off
  * the remote by `writeFileConfig` itself and handed in here, and what a caller chooses is only what it
  * has to: the path, the bytes and the unit record they are meant for.
  */
@@ -1997,7 +1908,7 @@ export function assertFileWriteSwitchedOn(): void {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// The Harmony Touch's request channel, `/sys/hlapi`, under decision 29.
+// The Harmony Touch's request channel, `/sys/hlapi`.
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -2013,7 +1924,7 @@ export function assertFileWriteSwitchedOn(): void {
  * read is a write into `/sys/hlapi`, and the read tier below is a statement about what the engine does
  * with the line, not about the cable.
  *
- * Decision 29 permits writing the bench Touch, and the unit check in `assertTouchRequestTarget` is what
+ * One Harmony Touch may be written, and the unit check in `assertTouchRequestTarget` is what
  * says that Touch is the one on the cable.
  */
 export const TOUCH_REQUEST_DOOR: boolean = process.env['HARMONY_TOUCH_REQUESTS'] === '1';
@@ -2081,8 +1992,8 @@ export const TOUCH_SYNC_REQUESTS: readonly string[] = [
 
 /**
  * The named door for the recovery tier, `TOUCH_RECOVERY_REQUESTS`, on top of `HARMONY_ENABLE_WRITES` and
- * `HARMONY_TOUCH_REQUESTS` and never instead of them. Decided on 5 November 2026, `docs/decisions.md`
- * decision 29. **A door of its own because these three are for a person at the bench after a write has gone
+ * `HARMONY_TOUCH_REQUESTS` and never instead of them.
+ * **A door of its own because these three are for a person at the bench after a write has gone
  * wrong**, not for a sync, and each changes the remote in a way no request of a sync does, one of them by
  * deleting every stored document. A session driving a sync has no reason to hold this flag, so a defect in
  * an answerer cannot reach the three.
@@ -2099,8 +2010,7 @@ export const TOUCH_RECOVERY_DOOR: boolean = process.env['HARMONY_TOUCH_RECOVERY'
  * no recording holds their spelling; the remote's own screens send the abort.
  *
  * **What each answers is part of this rail's contract**, read in the production build 4.15.330; the abort and
- * the restart were each sent once to the bench unit, recovering a sync that had stopped, and the delete never,
- * `docs/test-notes/harmony-touch.md`:
+ * the restart were each sent once to a Harmony Touch, recovering a sync that had stopped, and the delete never:
  *
  * * **the abort**, `proxy.abort`, `api/proxy.md`: clears the sync flags and the set being gathered, empties
  *   the queue, reloads the stored configuration and answers 200. **On a remote whose configuration task has
@@ -2153,8 +2063,7 @@ export const TOUCH_RECOVERY_REQUESTS: readonly string[] = [
  * It needs no flag of its own: it opens behind the two request flags, for the unit the session is for. A Harmony
  * Elite's channel refuses it with every tier but the reads.
  *
- * @privateRemarks
- * Decision 51 opens this tier; decision 36 keeps a Harmony Elite's channel to the reads.
+ * A Harmony Elite's channel keeps to the reads.
  */
 export const TOUCH_READ_BACK_REQUESTS: readonly string[] = [
   'vnd.logitech.proxy/vnd.logitech.resource?put',
@@ -2363,9 +2272,6 @@ export function touchReadBackOfLine(line: string): TouchReadBackEntry {
  * request here returns a status. A session driving a sync has no reason to hold this flag.
  *
  * Read once when this module loads, like the other doors, so a test that needs it runs a process of its own.
- *
- * @privateRemarks
- * Decision 57.
  */
 export const TOUCH_FILE_TRANSFER_DOOR: boolean = process.env['HARMONY_TOUCH_FILE_TRANSFER'] === '1';
 
@@ -2385,7 +2291,7 @@ export const TOUCH_FILE_TRANSFER_DOOR: boolean = process.env['HARMONY_TOUCH_FILE
  * key combinations on the screens that answer, and a login service whose program the build does not hold.
  *
  * @privateRemarks
- * Decision 57. The lab's firmware notes hold the reading of the two handlers.
+ * The lab's firmware notes hold the reading of the two handlers.
  */
 export const TOUCH_SWITCH_PATH = '/tde/enable';
 
@@ -2406,9 +2312,6 @@ export const TOUCH_SWITCH_VALUES: readonly string[] = ['1', '0'];
  * engine can write, and is never sent, by this tier or any other.
  *
  * Needs `TOUCH_FILE_TRANSFER_DOOR`. A Harmony Elite's channel refuses it, as it refuses every tier but the reads.
- *
- * @privateRemarks
- * Decision 57.
  */
 export const TOUCH_FILE_TRANSFER_REQUESTS: readonly string[] = [
   'vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get',
@@ -2680,8 +2583,8 @@ export const TOUCH_REQUEST_SKINS: readonly number[] = [99];
 
 /**
  * The remotes of the Touch's generation whose request channel carries **the read tier and nothing else**, a list
- * of its own because it is a path of its own: decision 36 put a Harmony Elite on the bench to be read in full and
- * permitted no write to it. Skin 111, the remote Logitech sold as the Harmony Elite, which runs the Touch's image
+ * of its own because it is a path of its own: a Harmony Elite is read in full and
+ * no write to it is permitted. Skin 111, the remote Logitech sold as the Harmony Elite, which runs the Touch's image
  * byte for byte, so the names and what the two reads do are the ones read for the Touch, and the build check
  * below holds it to the same build. A sync request or a recovery request to it is refused, whatever the flags.
  * The Harmony Hub is not on it: its request channel's answers are not read in its own image.
@@ -2804,7 +2707,7 @@ export function assertTouchRequestTarget(p: TouchRequestPermission): TouchReques
   if (TOUCH_READ_ONLY_SKINS.includes(skin) && start.tier !== 'read' && start.tier !== 'announcement') {
     throw new RailError(
       `refusing ${start.name} to skin ${p.sysinfo.get('skin')}: a Harmony Elite's request channel carries the `
-        + 'two reads and nothing else, decision 36',
+        + 'two reads and nothing else',
     );
   }
   return start;
@@ -2879,7 +2782,7 @@ export function assertTouchSwitchTarget(p: TouchSwitchPermission): void {
   if (!TOUCH_REQUEST_SKINS.includes(skin)) {
     throw new RailError(
       `refusing to write ${TOUCH_SWITCH_PATH} to skin ${p.sysinfo.get('skin') ?? 'nothing'}: a Harmony Elite's `
-        + 'channel carries the two reads and nothing else, decision 36',
+        + 'channel carries the two reads and nothing else',
     );
   }
 }

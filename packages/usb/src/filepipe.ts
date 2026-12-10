@@ -1,33 +1,31 @@
 /**
  * The **file protocol**, which is how the file based family is addressed. Read paths only.
  *
- * `docs/findings.md` section 198 is the derivation and `reference/usb-protocol/file-protocol.md` the
- * specification. In one paragraph: these remotes address their storage by **name** rather than by
+ * `reference/usb-protocol/file-protocol.md` is the specification. In one paragraph: these remotes
+ * address their storage by **name** rather than by
  * address over USB. They expose a small filesystem, and a host opens a path, gets a handle, and reads
  * through it. So none of `protocol.ts` applies, which is why this file exists rather than a branch in
  * there.
  *
- * **The config does have an address and this file said it does not**, section 199. The remote's own
+ * **The config does have an address on the remote.** The remote's own
  * file table gives each name a medium, an offset and a size, and `/cfg/usercfg` is external flash
  * `0x020000` for 256 KiB on a Harmony 350. It is the **host** that has no address, because this
  * protocol offers no way to ask for one, which is a different claim and the one to keep.
  *
- * **Two sources and they agree.** Logitech's own client states the packets, per skin, in the
- * templates section 197 found; and the Harmony 300 and 350 firmware, which is the only firmware
- * this project holds for a remote in this family, carries the **file name table** and the identity
- * file's own field names as strings. The second is the authority under decision 2, and it confirms
- * the first on every name the two have in common.
+ * **Two sources and they agree.** Logitech's own client states the packets, per skin, in its
+ * templates; and the Harmony 300 and 350 firmware carries the **file name table** and the identity
+ * file's own field names as strings. The firmware is the authority, since it is what the remote runs,
+ * and it confirms the client on every name the two have in common.
  *
- * **Nothing in this file writes, and that is enforced rather than intended.** Section 188's lesson
- * is that a rail on a method is no rail at all while the barrel exports the encoder, so the refusal
+ * **Nothing in this file writes, and that is enforced rather than intended.** A rail on a method
+ * is no rail at all while the barrel exports the encoder, so the refusal
  * sits on the transport `openFileBasedRemote` returns: an allow list of the four commands that only
  * read, plus a check that an open asks for reading.
  *
  * **The write path exists, and it is not in this file.** It is
  * `filewrite.ts`, which the barrel does not re-export, behind `assertFileWriteAllowed` in `rails.ts`.
- * This said "there is no authorisation path here, because there is nothing to
- * authorise"<!--superseded--> until then. What the guard below gained is the second half of the
- * command protocol's arrangement, section 224: a report on the **write route's own allow list**,
+ * What the guard below holds is the second half of the
+ * command protocol's arrangement: a report on the **write route's own allow list**,
  * `onTheFileWriteRoute`, passes only when `filewrite.ts` has authorised exactly those bytes through
  * `authorise.ts` and both write flags are set. Everything else is refused as before, so a caller
  * holding this transport still has no way to send a write, and the route reaches `/cfg/usercfg` and no
@@ -389,7 +387,7 @@ async function exchange(
  * Open a path for reading. The mode is fixed to `R` here and the guard checks it too.
  *
  * Two rails in front of one byte looks redundant and is not: this function is the convenient path
- * and the guard is the one a caller cannot go around, per section 188.
+ * and the guard is the one a caller cannot go around.
  */
 export async function openFileForReading(transport: Transport, path: string): Promise<OpenFile> {
   const reply = await exchange(transport, FILE_OPEN, [
@@ -419,9 +417,6 @@ export const FILE_READ_PACKET_BYTES = 62;
  * How a file is read: how many data packets one request asks for, `FILE_READ_PACKETS` unless given, and whom it tells
  * how far the read is. **The total is the size the open stated**, the one count the protocol gives, so a read reports
  * the bytes in hand after each request that brought any, up to that size; nothing is told of a file of no bytes.
- *
- * @privateRemarks
- * R66.
  */
 export interface FileReadOptions {
   readonly packetsPerRequest?: number;
@@ -436,11 +431,10 @@ export interface FileReadOptions {
  * so the payload is bounded by the packet rather than by the report.
  *
  * **A data packet's own length is padded and the file's stated size is the only authority for where
- * it ends**, section 201, and this used to return the padding as content: measured on a Harmony
- * Touch, an 83 byte file came back as 124 bytes and a 234 byte one as 248, the surplus being NUL to
- * the packet boundary. So a caller saw a file that was not text, and section 198's reading that
- * `a final partial packet can be read without knowing the file size first`<!--superseded--> was
- * wrong, because the last packet does not declare itself short. The result is cut to `size` here.
+ * it ends**: on a Harmony Touch an 83 byte file comes back as 124 bytes and a 234 byte one as 248
+ * when the padding is taken as content, the surplus being NUL to the packet boundary. The last packet
+ * does not declare itself short, so a final partial packet cannot be read without knowing the file's
+ * size first. The result is cut to `size` here.
  */
 export async function readOpenFile(
   transport: Transport,
@@ -503,10 +497,9 @@ export async function readOpenFile(
  * Four bytes, no parameters. Their own client sends one before every file operation, so this is kept
  * as part of a session rather than a diagnostic.
  *
- * **It is not what makes an open succeed, and this said a Harmony Touch refuses an open without it.**
- * Measured and refuted before the framing was fixed, section 200: a bare ping draws no reply and the
- * open after it draws none either. What was actually missing was the string parameter's encoding,
- * `0x80` then the characters then a NUL, read out of Logitech's own encoder. The ping stays because
+ * **It is not what makes an open succeed.** On a Harmony Touch a bare ping draws no reply and an
+ * open after it with a wrongly encoded path draws none either. What an open needs is the string
+ * parameter's encoding, `0x80` then the characters then a NUL, read out of Logitech's own encoder. The ping stays because
  * their client sends it and matching their session shape costs nothing; claiming the remote demands
  * it is a hardware fact this project measured the other way.
  *
@@ -641,8 +634,8 @@ export const HARMONY_300_350_PRODUCT_ID = 0xc124;
  * * The read and the close are the ones every row of the processor's own flash takes, `/sys/guid` among them, which
  *   `INERT_PATHS` has always held.
  *
- * Both bench units' applications were read through it, each twice and identical, `docs/test-notes/harmony-300.md` and
- * `docs/test-notes/harmony-350.md`. **Not read: safe mode's open of it**, a program of its own on the same product
+ * The applications of a Harmony 300 and a Harmony 350 were read through it, each twice and identical.
+ * **Not read: safe mode's open of it**, a program of its own on the same product
  * id, so the one function that opens it, `readFileFamilyFirmware`, refuses a remote in safe mode before it opens
  * anything. The staged copy in external flash is a second row of the same name for writing only, which no read
  * reaches and the read route never opens for writing.
@@ -920,7 +913,7 @@ function zeroFrom(report: Uint8Array, from: number): boolean {
  * **This is the allow list the write path adds to the transport, and an authorisation is not enough
  * without it.** `guardFileProtocol` sends a report outside the read allow list only when it was
  * authorised byte for byte **and** it is one of these shapes **and** both write flags are set. So even a
- * caller who imports `authorise.ts` by path, which is the deliberate act section 224 left possible, can
+ * caller who imports `authorise.ts` by path, the one deliberate act left possible, can
  * open `/cfg/usercfg` for writing and nothing else, and cannot send a reboot parameter the route does
  * not use. Each shape is the one `filewrite.ts` builds, and nothing looser:
  *
@@ -960,7 +953,7 @@ export function onTheFileWriteRoute(report: Uint8Array): boolean {
       if (count !== 3) return false;
       const path = requestedPath(report);
       if (path === undefined || !FILE_WRITE_PATHS.includes(path)) return false;
-      // The believed framing, section 198: `80 path 00 80 W 00 04 size`. Read off the bytes at fixed
+      // The believed framing: `80 path 00 80 W 00 04 size`. Read off the bytes at fixed
       // places after the path, so a second string or a different mode cannot hide behind the first.
       const mode = 5 + path.length + 1;
       return report[mode] === STRING_PREFIX && report[mode + 1] === 0x57 && report[mode + 2] === 0
@@ -1205,8 +1198,8 @@ function packetsOfChunk(report: Uint8Array): number {
  * protocols cannot share one allow list, and a guard that silently misreads a protocol is worse
  * than no guard.
  *
- * **The write route's half**, decision 26, is the arrangement `guardMutations` has had
- * since section 224, with one more condition. An authorisation is looked up by this object's identity
+ * **The write route's half** is the arrangement `guardMutations` has,
+ * with one more condition. An authorisation is looked up by this object's identity
  * in `authorise.ts`, which the barrel does not offer, and consumed by the next write whether or not it
  * matches, so a permission cannot be left lying about. A report is sent on it only when its bytes are
  * exactly the authorised ones, it is on `onTheFileWriteRoute`, and `HARMONY_ENABLE_WRITES` and
@@ -1464,8 +1457,8 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
  * form, and anything this cannot parse is treated as not a read, which is the safe direction.
  *
  * **The whole mode string is returned as one entry under the believed framing**, a byte that is not a letter
- * included, so `opensForReading` passes the one mode `R` and nothing longer, `RR` included. This read the first letter
- * alone<!--superseded--> while the sentence above said exactly `R`, so `RW` or `RC` passed as a read. On a Harmony
+ * included, so `opensForReading` passes the one mode `R` and nothing longer, `RR` included. Reading the first letter
+ * alone would pass `RW` or `RC` as a read. On a Harmony
  * Touch the socket handler's opener ORs one bit per letter, `R` 1, `W` 2 and `C` 4, so `RW` is not the write mode its
  * plain read names test for, 2 alone, and the open stayed a read there,
  * `reference/architectures/harmony-touch/api/names.md`; on the Harmony 300 and 350 how a mode is parsed is not read,
@@ -1505,7 +1498,7 @@ export function modeLetters(report: Uint8Array): string[] {
 /**
  * Whether an open request asks for reading, under **every** framing it could be read as.
  *
- * The framing of a request is not fully settled, section 198, and a guard must not depend on the
+ * The framing of a request is not fully settled, and a guard must not depend on the
  * unsettled part. So this reads the mode under each candidate framing and demands that at least one
  * says `R` and that **none** says anything else. A report that could be a write under any reading is
  * refused, which is the safe direction and is why this is not simply "find an R somewhere".

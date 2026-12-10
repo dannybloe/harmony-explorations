@@ -24,63 +24,63 @@ where the 885 prints its model name.[^t-printing-880]
 <!-- generated:keys -->
 55 keys on the drawing `h885`, 47 on the keypad and 8 that the screen speaks for. 55 carry a scan code: 55 read off the remote's own memory while each key was pressed, on one unit for every key and on a second for sixteen of them.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Activities` | keypad | printed | 1 (0x01) |  | ACTIVITIES |
-| `AllOff` | keypad | printed | 2 (0x02) |  | OFF |
-| `Help` | keypad | printed | 3 (0x03) |  | HELP |
-| `Device` | keypad | printed | 10 (0x0A) |  | DEVICE |
-| `VolumeMute` | keypad | printed | 11 (0x0B) |  | MUTE |
-| `ScreenPrev` | keypad | printed | 12 (0x0C) |  |  |
-| `VolumeUp` | keypad | printed | 13 (0x0D) |  |  |
-| `DirectionLeft` | keypad | printed | 14 (0x0E) |  |  |
-| `VolumeDown` | keypad | printed | 15 (0x0F) |  |  |
-| `DirectionUp` | keypad | printed | 16 (0x10) |  |  |
-| `Menu` | keypad | printed | 17 (0x11) |  | MENU |
-| `Exit` | keypad | printed | 18 (0x12) |  | EXIT |
-| `Green` | keypad | printed | 19 (0x13) |  |  |
-| `Red` | keypad | printed | 20 (0x14) |  |  |
-| `Stop` | keypad | printed | 21 (0x15) |  | STOP |
-| `Record` | keypad | printed | 22 (0x16) |  | REC |
-| `Rewind` | keypad | printed | 23 (0x17) |  | REW |
-| `SkipBack` | keypad | printed | 24 (0x18) |  | REPLAY |
-| `Number1` | keypad | printed | 25 (0x19) |  | 1 |
-| `Number4` | keypad | printed | 26 (0x1A) |  | 4, ghi |
-| `Number8` | keypad | printed | 27 (0x1B) |  | 8, tuv |
-| `Number7` | keypad | printed | 29 (0x1D) |  | 7, pqrs |
-| `Clear` | keypad | printed | 31 (0x1F) |  | CLEAR |
-| `Number0` | keypad | printed | 32 (0x20) |  | 0 |
-| `Select` | keypad | printed | 33 (0x21) |  | OK |
-| `DirectionDown` | keypad | printed | 34 (0x22) |  |  |
-| `DirectionRight` | keypad | printed | 35 (0x23) |  |  |
-| `ChannelDown` | keypad | printed | 36 (0x24) |  |  |
-| `ChannelUp` | keypad | printed | 37 (0x25) |  |  |
-| `Media` | keypad | printed | 38 (0x26) |  | MEDIA |
-| `PrevChannel` | keypad | printed | 40 (0x28) |  | PREV |
-| `Glow` | keypad | printed | 41 (0x29) |  | GLOW |
-| `ScreenNext` | keypad | printed | 43 (0x2B) |  |  |
-| `Guide` | keypad | printed | 50 (0x32) |  | GUIDE |
-| `Info` | keypad | printed | 51 (0x33) |  | INFO |
-| `Blue` | keypad | printed | 52 (0x34) |  |  |
-| `SkipForward` | keypad | printed | 53 (0x35) |  | SKIP |
-| `FastForward` | keypad | printed | 54 (0x36) |  | FWD |
-| `Pause` | keypad | printed | 55 (0x37) |  | PAUSE |
-| `Play` | keypad | printed | 56 (0x38) |  | PLAY |
-| `Number2` | keypad | printed | 57 (0x39) |  | 2, abc |
-| `Number3` | keypad | printed | 58 (0x3A) |  | 3, def |
-| `Number6` | keypad | printed | 59 (0x3B) |  | 6, mno |
-| `Yellow` | keypad | printed | 60 (0x3C) |  |  |
-| `Number5` | keypad | printed | 61 (0x3D) |  | 5, jkl |
-| `Number9` | keypad | printed | 62 (0x3E) |  | 9, wxyz |
-| `Enter` | keypad | printed | 63 (0x3F) |  | E, ENTER |
-| `ScreenLeft1` | screen | printed | 5 (0x05) | 1 |  |
-| `ScreenLeft2` | screen | printed | 6 (0x06) | 3 |  |
-| `ScreenLeft3` | screen | printed | 7 (0x07) | 5 |  |
-| `ScreenLeft4` | screen | printed | 8 (0x08) | 7 |  |
-| `ScreenRight4` | screen | printed | 44 (0x2C) | 8 |  |
-| `ScreenRight1` | screen | printed | 45 (0x2D) | 2 |  |
-| `ScreenRight2` | screen | printed | 46 (0x2E) | 4 |  |
-| `ScreenRight3` | screen | printed | 48 (0x30) | 6 |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Activities` | keypad | printed | 1 (0x01) | read off the remote's memory |  | ACTIVITIES |
+| `AllOff` | keypad | printed | 2 (0x02) | read off the remote's memory |  | OFF |
+| `Help` | keypad | printed | 3 (0x03) | read off the remote's memory |  | HELP |
+| `Device` | keypad | printed | 10 (0x0A) | read off the remote's memory |  | DEVICE |
+| `VolumeMute` | keypad | printed | 11 (0x0B) | read off the remote's memory |  | MUTE |
+| `ScreenPrev` | keypad | printed | 12 (0x0C) | read off the remote's memory |  |  |
+| `VolumeUp` | keypad | printed | 13 (0x0D) | read off the remote's memory |  |  |
+| `DirectionLeft` | keypad | printed | 14 (0x0E) | read off the remote's memory |  |  |
+| `VolumeDown` | keypad | printed | 15 (0x0F) | read off the remote's memory |  |  |
+| `DirectionUp` | keypad | printed | 16 (0x10) | read off the remote's memory |  |  |
+| `Menu` | keypad | printed | 17 (0x11) | read off the remote's memory |  | MENU |
+| `Exit` | keypad | printed | 18 (0x12) | read off the remote's memory |  | EXIT |
+| `Green` | keypad | printed | 19 (0x13) | read off the remote's memory |  |  |
+| `Red` | keypad | printed | 20 (0x14) | read off the remote's memory |  |  |
+| `Stop` | keypad | printed | 21 (0x15) | read off the remote's memory |  | STOP |
+| `Record` | keypad | printed | 22 (0x16) | read off the remote's memory |  | REC |
+| `Rewind` | keypad | printed | 23 (0x17) | read off the remote's memory |  | REW |
+| `SkipBack` | keypad | printed | 24 (0x18) | read off the remote's memory |  | REPLAY |
+| `Number1` | keypad | printed | 25 (0x19) | read off the remote's memory |  | 1 |
+| `Number4` | keypad | printed | 26 (0x1A) | read off the remote's memory |  | 4, ghi |
+| `Number8` | keypad | printed | 27 (0x1B) | read off the remote's memory |  | 8, tuv |
+| `Number7` | keypad | printed | 29 (0x1D) | read off the remote's memory |  | 7, pqrs |
+| `Clear` | keypad | printed | 31 (0x1F) | read off the remote's memory |  | CLEAR |
+| `Number0` | keypad | printed | 32 (0x20) | read off the remote's memory |  | 0 |
+| `Select` | keypad | printed | 33 (0x21) | read off the remote's memory |  | OK |
+| `DirectionDown` | keypad | printed | 34 (0x22) | read off the remote's memory |  |  |
+| `DirectionRight` | keypad | printed | 35 (0x23) | read off the remote's memory |  |  |
+| `ChannelDown` | keypad | printed | 36 (0x24) | read off the remote's memory |  |  |
+| `ChannelUp` | keypad | printed | 37 (0x25) | read off the remote's memory |  |  |
+| `Media` | keypad | printed | 38 (0x26) | read off the remote's memory |  | MEDIA |
+| `PrevChannel` | keypad | printed | 40 (0x28) | read off the remote's memory |  | PREV |
+| `Glow` | keypad | printed | 41 (0x29) | read off the remote's memory |  | GLOW |
+| `ScreenNext` | keypad | printed | 43 (0x2B) | read off the remote's memory |  |  |
+| `Guide` | keypad | printed | 50 (0x32) | read off the remote's memory |  | GUIDE |
+| `Info` | keypad | printed | 51 (0x33) | read off the remote's memory |  | INFO |
+| `Blue` | keypad | printed | 52 (0x34) | read off the remote's memory |  |  |
+| `SkipForward` | keypad | printed | 53 (0x35) | read off the remote's memory |  | SKIP |
+| `FastForward` | keypad | printed | 54 (0x36) | read off the remote's memory |  | FWD |
+| `Pause` | keypad | printed | 55 (0x37) | read off the remote's memory |  | PAUSE |
+| `Play` | keypad | printed | 56 (0x38) | read off the remote's memory |  | PLAY |
+| `Number2` | keypad | printed | 57 (0x39) | read off the remote's memory |  | 2, abc |
+| `Number3` | keypad | printed | 58 (0x3A) | read off the remote's memory |  | 3, def |
+| `Number6` | keypad | printed | 59 (0x3B) | read off the remote's memory |  | 6, mno |
+| `Yellow` | keypad | printed | 60 (0x3C) | read off the remote's memory |  |  |
+| `Number5` | keypad | printed | 61 (0x3D) | read off the remote's memory |  | 5, jkl |
+| `Number9` | keypad | printed | 62 (0x3E) | read off the remote's memory |  | 9, wxyz |
+| `Enter` | keypad | printed | 63 (0x3F) | read off the remote's memory |  | E, ENTER |
+| `ScreenLeft1` | screen | printed | 5 (0x05) | read off the remote's memory | 1 |  |
+| `ScreenLeft2` | screen | printed | 6 (0x06) | read off the remote's memory | 3 |  |
+| `ScreenLeft3` | screen | printed | 7 (0x07) | read off the remote's memory | 5 |  |
+| `ScreenLeft4` | screen | printed | 8 (0x08) | read off the remote's memory | 7 |  |
+| `ScreenRight4` | screen | printed | 44 (0x2C) | read off the remote's memory | 8 |  |
+| `ScreenRight1` | screen | printed | 45 (0x2D) | read off the remote's memory | 2 |  |
+| `ScreenRight2` | screen | printed | 46 (0x2E) | read off the remote's memory | 4 |  |
+| `ScreenRight3` | screen | printed | 48 (0x30) | read off the remote's memory | 6 |  |
 
 Generated from `packages/silhouettes/src/models/h885.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
@@ -126,63 +126,63 @@ reading.
 <!-- generated:keys-h880pro -->
 55 keys on the drawing `h880pro`, 47 on the keypad and 8 that the screen speaks for. 54 carry a scan code: 54 read by the key page on a contributor's unit, each key asked by name and confirmed in a second pass.
 
-| key | kind | name from | scan code | screen zone | printed on or beside it |
-|---|---|---|---|---|---|
-| `Activities` | keypad | printed | 1 (0x01) |  | ACTIVITIES |
-| `AllOff` | keypad | printed | 2 (0x02) |  | OFF |
-| `Help` | keypad | printed | 3 (0x03) |  | HELP |
-| `Device` | keypad | printed | 10 (0x0A) |  | DEVICE |
-| `Sound` | keypad | printed | 11 (0x0B) |  | SOUND |
-| `ScreenPrev` | keypad | printed | 12 (0x0C) |  |  |
-| `VolumeUp` | keypad | printed | 13 (0x0D) |  |  |
-| `DirectionLeft` | keypad | printed | 14 (0x0E) |  |  |
-| `VolumeDown` | keypad | printed | 15 (0x0F) |  |  |
-| `DirectionUp` | keypad | printed | 16 (0x10) |  |  |
-| `Menu` | keypad | printed | 17 (0x11) |  | MENU |
-| `Exit` | keypad | printed | 18 (0x12) |  | EXIT |
-| `DownArrow` | keypad | printed | 19 (0x13) |  |  |
-| `VolumeMute` | keypad | printed | 20 (0x14) |  | MUTE |
-| `Stop` | keypad | printed | 21 (0x15) |  | STOP |
-| `Record` | keypad | printed | 22 (0x16) |  | REC |
-| `Rewind` | keypad | printed | 23 (0x17) |  | REW |
-| `SkipBack` | keypad | printed | 24 (0x18) |  | REPLAY |
-| `Number1` | keypad | printed | 25 (0x19) |  | 1 |
-| `Number4` | keypad | printed | 26 (0x1A) |  | 4, ghi |
-| `Number8` | keypad | printed | 27 (0x1B) |  | 8, tuv |
-| `Number7` | keypad | printed | 29 (0x1D) |  | 7, pqrs |
-| `Clear` | keypad | printed | 31 (0x1F) |  | CLEAR |
-| `Number0` | keypad | printed | 32 (0x20) |  | 0 |
-| `Select` | keypad | printed | 33 (0x21) |  | OK |
-| `DirectionDown` | keypad | printed | 34 (0x22) |  |  |
-| `DirectionRight` | keypad | printed | 35 (0x23) |  |  |
-| `ChannelDown` | keypad | printed | 36 (0x24) |  |  |
-| `ChannelUp` | keypad | printed | 37 (0x25) |  |  |
-| `Media` | keypad | printed | 38 (0x26) |  | MEDIA |
-| `Picture` | keypad | printed | 40 (0x28) |  | PICTURE |
-| `ScreenNext` | keypad | printed | 43 (0x2B) |  |  |
-| `Guide` | keypad | printed | 50 (0x32) |  | GUIDE |
-| `Info` | keypad | printed | 51 (0x33) |  | INFO |
-| `PrevChannel` | keypad | printed | 52 (0x34) |  | PREV |
-| `SkipForward` | keypad | printed | 53 (0x35) |  | SKIP |
-| `FastForward` | keypad | printed | 54 (0x36) |  | FWD |
-| `Pause` | keypad | printed | 55 (0x37) |  | PAUSE |
-| `Play` | keypad | printed | 56 (0x38) |  | PLAY |
-| `Number2` | keypad | printed | 57 (0x39) |  | 2, abc |
-| `Number3` | keypad | printed | 58 (0x3A) |  | 3, def |
-| `Number6` | keypad | printed | 59 (0x3B) |  | 6, mno |
-| `UpArrow` | keypad | printed | 60 (0x3C) |  |  |
-| `Number5` | keypad | printed | 61 (0x3D) |  | 5, jkl |
-| `Number9` | keypad | printed | 62 (0x3E) |  | 9, wxyz |
-| `Enter` | keypad | printed | 63 (0x3F) |  | E, ENTER |
-| `Glow` | keypad | printed | not measured |  | GLOW |
-| `ScreenLeft1` | screen | printed | 5 (0x05) | 1 |  |
-| `ScreenLeft2` | screen | printed | 6 (0x06) | 3 |  |
-| `ScreenLeft3` | screen | printed | 7 (0x07) | 5 |  |
-| `ScreenLeft4` | screen | printed | 8 (0x08) | 7 |  |
-| `ScreenRight4` | screen | printed | 44 (0x2C) | 8 |  |
-| `ScreenRight1` | screen | printed | 45 (0x2D) | 2 |  |
-| `ScreenRight2` | screen | printed | 46 (0x2E) | 4 |  |
-| `ScreenRight3` | screen | printed | 48 (0x30) | 6 |  |
+| key | kind | name from | scan code | code known from | screen zone | printed on or beside it |
+|---|---|---|---|---|---|---|
+| `Activities` | keypad | printed | 1 (0x01) | read by the key page on an 880 Pro |  | ACTIVITIES |
+| `AllOff` | keypad | printed | 2 (0x02) | read by the key page on an 880 Pro |  | OFF |
+| `Help` | keypad | printed | 3 (0x03) | read by the key page on an 880 Pro |  | HELP |
+| `Device` | keypad | printed | 10 (0x0A) | read by the key page on an 880 Pro |  | DEVICE |
+| `Sound` | keypad | printed | 11 (0x0B) | read by the key page on an 880 Pro |  | SOUND |
+| `ScreenPrev` | keypad | printed | 12 (0x0C) | read by the key page on an 880 Pro |  |  |
+| `VolumeUp` | keypad | printed | 13 (0x0D) | read by the key page on an 880 Pro |  |  |
+| `DirectionLeft` | keypad | printed | 14 (0x0E) | read by the key page on an 880 Pro |  |  |
+| `VolumeDown` | keypad | printed | 15 (0x0F) | read by the key page on an 880 Pro |  |  |
+| `DirectionUp` | keypad | printed | 16 (0x10) | read by the key page on an 880 Pro |  |  |
+| `Menu` | keypad | printed | 17 (0x11) | read by the key page on an 880 Pro |  | MENU |
+| `Exit` | keypad | printed | 18 (0x12) | read by the key page on an 880 Pro |  | EXIT |
+| `DownArrow` | keypad | printed | 19 (0x13) | read by the key page on an 880 Pro |  |  |
+| `VolumeMute` | keypad | printed | 20 (0x14) | read by the key page on an 880 Pro |  | MUTE |
+| `Stop` | keypad | printed | 21 (0x15) | read by the key page on an 880 Pro |  | STOP |
+| `Record` | keypad | printed | 22 (0x16) | read by the key page on an 880 Pro |  | REC |
+| `Rewind` | keypad | printed | 23 (0x17) | read by the key page on an 880 Pro |  | REW |
+| `SkipBack` | keypad | printed | 24 (0x18) | read by the key page on an 880 Pro |  | REPLAY |
+| `Number1` | keypad | printed | 25 (0x19) | read by the key page on an 880 Pro |  | 1 |
+| `Number4` | keypad | printed | 26 (0x1A) | read by the key page on an 880 Pro |  | 4, ghi |
+| `Number8` | keypad | printed | 27 (0x1B) | read by the key page on an 880 Pro |  | 8, tuv |
+| `Number7` | keypad | printed | 29 (0x1D) | read by the key page on an 880 Pro |  | 7, pqrs |
+| `Clear` | keypad | printed | 31 (0x1F) | read by the key page on an 880 Pro |  | CLEAR |
+| `Number0` | keypad | printed | 32 (0x20) | read by the key page on an 880 Pro |  | 0 |
+| `Select` | keypad | printed | 33 (0x21) | read by the key page on an 880 Pro |  | OK |
+| `DirectionDown` | keypad | printed | 34 (0x22) | read by the key page on an 880 Pro |  |  |
+| `DirectionRight` | keypad | printed | 35 (0x23) | read by the key page on an 880 Pro |  |  |
+| `ChannelDown` | keypad | printed | 36 (0x24) | read by the key page on an 880 Pro |  |  |
+| `ChannelUp` | keypad | printed | 37 (0x25) | read by the key page on an 880 Pro |  |  |
+| `Media` | keypad | printed | 38 (0x26) | read by the key page on an 880 Pro |  | MEDIA |
+| `Picture` | keypad | printed | 40 (0x28) | read by the key page on an 880 Pro |  | PICTURE |
+| `ScreenNext` | keypad | printed | 43 (0x2B) | read by the key page on an 880 Pro |  |  |
+| `Guide` | keypad | printed | 50 (0x32) | read by the key page on an 880 Pro |  | GUIDE |
+| `Info` | keypad | printed | 51 (0x33) | read by the key page on an 880 Pro |  | INFO |
+| `PrevChannel` | keypad | printed | 52 (0x34) | read by the key page on an 880 Pro |  | PREV |
+| `SkipForward` | keypad | printed | 53 (0x35) | read by the key page on an 880 Pro |  | SKIP |
+| `FastForward` | keypad | printed | 54 (0x36) | read by the key page on an 880 Pro |  | FWD |
+| `Pause` | keypad | printed | 55 (0x37) | read by the key page on an 880 Pro |  | PAUSE |
+| `Play` | keypad | printed | 56 (0x38) | read by the key page on an 880 Pro |  | PLAY |
+| `Number2` | keypad | printed | 57 (0x39) | read by the key page on an 880 Pro |  | 2, abc |
+| `Number3` | keypad | printed | 58 (0x3A) | read by the key page on an 880 Pro |  | 3, def |
+| `Number6` | keypad | printed | 59 (0x3B) | read by the key page on an 880 Pro |  | 6, mno |
+| `UpArrow` | keypad | printed | 60 (0x3C) | read by the key page on an 880 Pro |  |  |
+| `Number5` | keypad | printed | 61 (0x3D) | read by the key page on an 880 Pro |  | 5, jkl |
+| `Number9` | keypad | printed | 62 (0x3E) | read by the key page on an 880 Pro |  | 9, wxyz |
+| `Enter` | keypad | printed | 63 (0x3F) | read by the key page on an 880 Pro |  | E, ENTER |
+| `Glow` | keypad | printed | not measured |  |  | GLOW |
+| `ScreenLeft1` | screen | printed | 5 (0x05) | read by the key page on an 880 Pro | 1 |  |
+| `ScreenLeft2` | screen | printed | 6 (0x06) | read by the key page on an 880 Pro | 3 |  |
+| `ScreenLeft3` | screen | printed | 7 (0x07) | read by the key page on an 880 Pro | 5 |  |
+| `ScreenLeft4` | screen | printed | 8 (0x08) | read by the key page on an 880 Pro | 7 |  |
+| `ScreenRight4` | screen | printed | 44 (0x2C) | read by the key page on an 880 Pro | 8 |  |
+| `ScreenRight1` | screen | printed | 45 (0x2D) | read by the key page on an 880 Pro | 2 |  |
+| `ScreenRight2` | screen | printed | 46 (0x2E) | read by the key page on an 880 Pro | 4 |  |
+| `ScreenRight3` | screen | printed | 48 (0x30) | read by the key page on an 880 Pro | 6 |  |
 
 Generated from `packages/silhouettes/src/models/h880pro.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
