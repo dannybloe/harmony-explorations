@@ -518,6 +518,61 @@
    "notes": "Not built on any model (R19 reasons, probe \"command taken away\")."
   },
   {
+   "id": "a-setup-holds-as-many-devices-as-the-remote-can-take",
+   "ref": "S89",
+   "list": "setup",
+   "subject": "Devices",
+   "line": "A setup holds as many devices as the remote itself can take",
+   "explain": "Logitech's software allowed a fixed number of devices per model, for example five on a Harmony 600. That number is their software's choice. Two remotes have run more: a Harmony 600 six where Logitech allowed five, and a Harmony 300 eight where Logitech allowed four. This line is about a person being able to add devices up to what the remote can really hold and use, and being told plainly when a setup is too large for it.",
+   "explainUnsure": "What each remote can really hold is not known. It has to be looked for in the firmware and in how much room a configuration has, per group of remotes. Until then the software refuses a device beyond Logitech's number, which is stricter than the remote.",
+   "checkedBy": "Write a setup with more devices than Logitech's number; every device shows in the device list and its buttons work",
+   "release": "0.1",
+   "remotes": {
+    "harmony-one": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-300": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-350": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-600": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-650": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-665": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-700": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    },
+    "harmony-touch": {
+     "can": true,
+     "shown": false,
+     "state": "not built"
+    }
+   },
+   "old": [],
+   "notes": "An assumption the software leans on: it takes Logitech's number as the remote's limit. Adding a device beyond it is refused today (toolkit addDevice and check, 'over-limit')."
+  },
+  {
    "id": "a-device-switched-with-one-power-button-or-with-separate-on-and-off-bu",
    "ref": "S9",
    "list": "setup",
