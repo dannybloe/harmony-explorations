@@ -494,8 +494,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts: Firmware 0.2. In our build from a document that sets the LG TV, the Plasma and the Denon to separate on and off commands and the KPN box and Kodi to one power button, Listen to Music sent the LG TV its Power On, the KPN box its Power Toggle and the Denon its Power On, Watch a Movie sent the Plasma its Power On and Kodi its Power Toggle, and each All Off switched the devices off the same way, the LG TV, the Denon and the Plasma with their Power Off and the KPN box with its Power Toggle; every frame matched the build. The devices themselves were not watched."
     },
     "harmony-650": {
      "can": true,
@@ -549,7 +549,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "\"none\" as a power type, never switched, no power, needs no switching: every 600 document sets each device to separate on and off commands or one power button, none to no switching. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -719,7 +723,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 7); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1)",
+      "what": "Firmware 0.2. Film kijken's start was given a pause of 3.0 seconds and the Plasma's Aspect as extra steps, and Aspect was heard once, in five frames, last in the start, 3623 ms after the code before it.",
+      "differs": "These were extra commands of the activity's start, not power up commands set on the device itself; no 600 document gave a device power up steps of its own."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -780,8 +790,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json; packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts (point 4); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (tests 1 and 5): Firmware 0.2. The Plasma's Power On and Power Off are set in the document to be held for one second; at every Watch a Movie and All Off of both session runs each was heard as one long press of seven frames, where the Plasma's other commands went in five frames in one run and three in the other. The Plasma itself was not watched, so only the signal was checked."
     },
     "harmony-650": {
      "can": true,
@@ -886,7 +896,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json",
+      "what": "Firmware 0.2. The KPN box in TV kijken and Kodi in Film kijken and Kodi kijken are in the activity with no input set, and their starts sent each of them only its power, never an input code.",
+      "differs": "Those two devices have a single input with no command, so there was nothing to switch; no activity left a device that does have input commands (the LG TV, the Plasma, the Denon) on its input."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -952,7 +968,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T131737Z-ir-test-harmony-600-a-pass-through-device-in-an-activity.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json",
+      "what": "Firmware 0.2. Activities started from documents carrying each device's input list, and the devices went to the input picked from it: the LG TV to HDMI 1 and HDMI 3, the Plasma to HDMI 2 and HDMI 1, the Denon to CBL/SAT and Media Player, all heard.",
+      "differs": "The lists were the database's as they came; no 600 document renamed an input, left one out or gave one another command."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -1014,7 +1036,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "a device that steps through its inputs, Function, step, Sony: the bench's one such device, the Sony home theatre, was left out of every 600 setup (five devices, or six with the Switch, whose inputs each have a command). Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -1231,7 +1257,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T132406Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json; ../lab/reads/20261207T135554Z-ir-test-harmony-600-a-device-s-wait-after-a-start-stated.json; packages/bench/test/harmony-600-650-700/session-600-removals-delays-runs.test.ts (point 5)",
+      "what": "Firmware 0.2. The Denon's delay after an input change was set to 4.0 seconds (its default 1.0); with Volume Up pressed once a second on through Listen to Music, the Denon's first Volume Up came 6.84 and 6.77 seconds after its input in two runs. In the same session three neighbouring delays moved by what the document changed: power on by 4.05 seconds for 4.0, between devices by 1.50 for 1.5, between commands by 1.41 for 1.4.",
+      "differs": "The input delay was heard at one value only, and the second document has no start that ends with the Denon's input, so there is no run at another value to compare; whether the remote waits that delay is not shown."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -1662,7 +1694,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "silence, lead in, pause before a code: the command tuning in every 600 document is only a count, a hold and a held pace, never a silence. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests, and the two tuned runs."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -1721,7 +1757,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json; ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json; ../lab/reads/20261205T131128Z-ir-test-harmony-600-three-commands-tuned-and-the-plasma-s-input-sent-again.json; ../lab/reads/20261205T131645Z-ir-test-harmony-600-the-kpn-box-s-info-and-the-denon-s-held-volume-up-tuned-in-device-mode.json",
+      "what": "Firmware 0.2. The Plasma's count of 5 was heard as five frames on its input sent by Film kijken's start, on its Aspect sent as a step of the start, on its Mute and 3D sent as steps of the end and on its Menu key; the KPN box's Info at a count of 3 gave four frames and Kodi's Play held for a second gave ten frames, but both only from a key.",
+      "differs": "The count heard from a start was the device's own count for all its commands, not one command's tuning; a hold was heard only from a key, and no sequence or screen entry sent a tuned command."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -1990,7 +2032,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T144406Z-ir-test-harmony-600-a-device-made-of-codes-it-learned.json; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json; docs/test-notes/harmony-600.md, \"A learned code sent by the 600\"",
+      "what": "Firmware 0.2. Codes the 600 learned were put into devices under their usual names, and in device mode each sat on its usual button: Old TV's taught Mute on Mute and its taught Volume Up on Volume Up, each sending the code the 600 learned, and the KPN box's taught Channel Up on Channel Up, heard with the original remote's shape and obeyed by the box.",
+      "differs": "All of this was in device mode; no taught command was pressed in an activity, and Old TV is in no activity."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -2313,7 +2361,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (steps 13 to 15); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (steps 8 and 9)",
+      "what": "Firmware 0.2. Activities opened on their own command screen, the one our build gives them: after Listen to Music started TV kijken its screen's Extra entry was used straight away and Mode Movie heard, and after Plasma kijken started its screen's Radio entry was pressed and heard.",
+      "differs": "That is the only opening screen our build gives on this remote; no document chose another one, and whether the 600 can open on another screen is not known."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -2369,7 +2423,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "icon, activity picture: no 600 document gives an activity an icon, and every 600 test describes the activity menu by names only, with no note about pictures. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": false
@@ -2417,8 +2475,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 8); ../lab/reads/20261015T063608Z-ir-test-harmony-600-a-sixth-device.json (step 2); ../lab/reads/20261207T141329Z-ir-test-harmony-600-a-device-and-an-activity-removed-an-activity-switched-on-again-and-a-count-and-delays-back-to-their-defaults.json (step 6); ../lab/reads/20261205T133208Z-ir-test-harmony-600-the-off-screen-with-model-71.json (step 1): Firmware 0.2. Our build orders the menu as the document lists the activities: TV kijken and Film kijken on page 1, Kodi kijken and Plasma kijken on page 2. The button beside the lower row of page 2 started Plasma kijken and the one beside the upper row Kodi kijken, both heard; after the removals Plasma kijken was found on page 2 and started, and a note right after a write said the activities on page 1 were right. Nobody moved an activity to another place in the order."
     },
     "harmony-650": {
      "can": true,
@@ -2477,7 +2535,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 4); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
+      "what": "Firmware 0.2. While TV kijken ran, Devices showed the LG TV, the KPN box and the Denon, the activity's own devices, and then the Plasma, and the button at the Denon's place opened the Denon's pages, whose Volume Up was heard; a later note said the device list looked good.",
+      "differs": "The order is fixed by the build (the activity's own devices first); no document chose an order and none was checked against a chosen one."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -2800,8 +2864,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261207T131451Z-ir-test-harmony-600-keys-chosen-steps-at-a-start-and-an-end-and-a-repeat-count.json (step 13); packages/bench/test/harmony-600-650-700/session-600-keys-runs.test.ts (point 3); docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 1): Firmware 0.2. The document set the KPN box's own Channel Down to do nothing in its device mode; pressed there it sent no code, with no frame in the monitor's log over the step, while Volume Up beside it sent the Denon's Volume Up it was given and Channel Up the KPN box's own code."
     },
     "harmony-650": {
      "can": true,
@@ -3034,7 +3098,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (step 14); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 9)",
+      "what": "Firmware 0.2. TV kijken's screen showed an entry named Extra, a name given in the document, which opened its subscreen, and Plasma kijken's screen an entry named Radio, the sequence's name, which sent the KPN box's 1 and 2.",
+      "differs": "Those are a subscreen's and a sequence's names; no 600 document gave a command entry a label of the person's own."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3097,7 +3167,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T131845Z-ir-test-harmony-600-a-device-s-screen-stated-subscreens-and-their-way-back.json (steps 5 to 8); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 4)",
+      "what": "Firmware 0.2. The Denon's Inputs subscreen paged from its first page of four inputs to a second page holding Tuner, which opened and whose entry was heard; the Denon's own database pages were opened in the test setup run.",
+      "differs": "Both are a device's screens; no activity screen on the 600 held more than four entries, so none had a second page."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3310,7 +3386,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "colour, shade, subscreen colour: no 600 document sets a page colour (the 600 draws every screen in one grey), and in the session run that opened the subscreens what each screen showed was seen at the bench and written nowhere. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3512,7 +3592,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/findings.md sections 387 and 391; ../lab/reads/20261014T150706Z-ir-test-harmony-600-the-empty-configuration-with-the-off-screen-s-mark-at-0.json (step 2); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 3)",
+      "what": "Firmware 0.2. Backgrounds our build chose were seen: our green came out as a mid grey (\"gray but not very dark\"), the grey the project then picked for every screen was judged good, and the six device setup's screens were noted as looking good.",
+      "differs": "A plain colour chosen by the project, not a picture or colour of the person's own choosing."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3613,7 +3699,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Help, help questions, \"Is the\", fix: no 600 run pressed Help during an activity; the run of an activity's Help is the 650's alone. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3668,7 +3758,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Help with nothing running, \"Did that fix\": the only Help on the 600 was Help held with everything off, which opened the delay menu, not the Help questions. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -3770,7 +3864,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261207T142915Z-ir-test-harmony-600-a-delay-changed-with-help-held.json; docs/test-notes/harmony-600.md, \"A bench session of nine tests\" (test 7)",
+      "what": "Firmware 0.2. The delay menu, opened by holding Help, led to the Plasma's power on delay; it was lowered from 5.0 to 3.0 seconds and the Plasma's input then came 5.44 seconds after its power on instead of 6.64, the same after the batteries were taken out, and 6.65 again after Set to default.",
+      "differs": "The menu was reached by holding Help, not through the offer after All Off; the offer itself was never brought up on the 600."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -4025,7 +4125,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T143039Z-ir-test-harmony-600-the-empty-configuration-built-from-nothing.json (step 7); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 11); ../lab/reads/20261015T090758Z-ir-test-harmony-600-the-setup-s-look-and-timing.json (step 6); docs/findings.md sections 387, 389 and 391",
+      "what": "Firmware 0.2. With the time set to 20 seconds the screen went dark after 20 seconds, noted at the bench in three runs.",
+      "differs": "Only 20 seconds, the usual value, was ever set on the 600, so a different chosen time was never seen acting."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -4232,7 +4338,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "\"Starting\", \"Starting TV kijken\", start message: several 600 tests expected the message, but no run recorded seeing it, and no 600 build switched it off. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -4384,7 +4494,13 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T133208Z-ir-test-harmony-600-the-off-screen-with-model-71.json (step 1); ../lab/reads/20261015T055101Z-ir-test-harmony-600-the-test-setup-with-five-devices.json (step 1)",
+      "what": "Firmware 0.2. Every build of ours for the 600 leaves the tour out, and after each write and restart the remote came up on its activities; a note right after one write said the activities were right.",
+      "differs": "Only the tour off was seen, and as our builds' fixed choice; the tour switched on was never written to the 600."
+     }
     },
     "harmony-650": {
      "can": false,
@@ -4672,7 +4788,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "slideshow, pictures, photo: no 600 document holds one. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
@@ -5265,7 +5385,11 @@
     "harmony-600": {
      "release": "0.2",
      "can": true,
-     "shown": false
+     "shown": false,
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "sync screen, \"USB Connected\", being written, writing: the empty configuration test asked to look at \"USB Connected\" after a write, but no note recorded it, and no record describes the screen during a write. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "release": "0.2",
@@ -5747,8 +5871,8 @@
     },
     "harmony-600": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "docs/test-notes/harmony-600.md, \"Firmware installed, repaired and reset from safe mode\"; ../lab/work/h600-install-run/reset-journal.txt: Firmware 0.2. The unit, put in safe mode by hand, was reset: its supported version 0.2 staged, installed and read back byte for byte, the empty setup written through its record and read back, and the two delays it had saved cleared, leaving none; the screen showed the empty setup afterwards. This is the bench unit."
     },
     "harmony-650": {
      "can": true,
@@ -5914,7 +6038,11 @@
     "harmony-600": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "takeover, taken over, Logitech's compile: the lab has takeover folders for the One, the 300, the 650 and the Touch and none for the 600, and the 600's adoption took over a setup of ours, not one made with Logitech's software. Places: the 600 test notes whole, the 600 bench tests and their run files with their notes, the 600 write and sync journals and documents in the lab, the finished 600 track, the findings sections on the 600 (302 to 305, 387 to 392), the 600 run tests."
+     }
     },
     "harmony-650": {
      "can": true,
