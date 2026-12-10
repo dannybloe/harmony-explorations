@@ -86,6 +86,8 @@ table.stats thead th { font-size: .85rem; color: var(--muted); font-weight: 600;
 table.stats tbody th { font-weight: 500; white-space: nowrap; }
 table.stats tr.selected th, table.stats tr.selected td { background: var(--soft); }
 table.stats tr.whole th, table.stats tr.whole td { border-top: 2px solid var(--rule); font-weight: 600; }
+/* The SDK's row stands apart from the remotes' by a dashed rule, a shape and not a colour. */
+table.stats tr.sdk th, table.stats tr.sdk td { border-top: 1px dashed var(--muted); }
 
 .stat {
   display: grid;
@@ -152,7 +154,7 @@ button.stat:hover { border-color: var(--rule); }
   margin: .4rem 0 0;
 }
 
-/* The two lists. */
+/* The three lists. */
 
 table.matrix {
   border-collapse: separate;

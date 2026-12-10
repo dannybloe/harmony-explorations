@@ -28,9 +28,16 @@
  * that is not a state: whether the remote can, whether it was shown, the releases and the sentences. The file is
  * written in the form `matrix/lib.mjs` writes it, `serialise`.
  *
+ * **The editing list is asked of the code alone**, with no build: each of its lines names the function or functions an
+ * application calls for that change, by their path on the SDK's entry, and the SDK's one box of the line is ticked
+ * where every one exists, is built, and some test of the package calls it; open and built where one has no test
+ * calling it; open and not built where one is only a stub that refuses as not built, or is not there at all. That list
+ * is ticked by the code and nothing else, so the write sets its tick as well as its state, `editingRewrite`.
+ *
  * Imported by `matrix-check.ts` and by `test/package/matrix-check.test.ts`, and never run itself.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -44,6 +51,7 @@ import {
   type Recipe,
   type TouchAccount,
 } from '../src/node.ts';
+import * as entry from '../src/node.ts';
 import { NO_PROBE, PROBES, stops, Unstated, type Candidates, type Prepared, type Probe } from './matrixprobes.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -58,11 +66,17 @@ export interface MatrixCell {
   readonly [other: string]: unknown;
 }
 
+/**
+ * One line. A line of the "setup" and "around" lists has a cell per remote, `remotes`; a line of the "editing" list has
+ * the SDK's one cell, `sdk`, and names the function or functions an application calls for it, `function`.
+ */
 export interface MatrixLine {
   readonly id: string;
   readonly list: string;
   readonly line: string;
-  readonly remotes: Readonly<Record<string, MatrixCell>>;
+  readonly remotes?: Readonly<Record<string, MatrixCell>>;
+  readonly sdk?: MatrixCell;
+  readonly function?: string | readonly string[];
   readonly [other: string]: unknown;
 }
 
@@ -458,7 +472,7 @@ export function disagreements(matrix: Matrix, results: Results): Disagreement[] 
     if (outcomes === undefined) continue;
     for (const remote of matrix.remotes) {
       const outcome = outcomes.get(remote.key);
-      const cell = line.remotes[remote.key];
+      const cell = line.remotes?.[remote.key];
       if (outcome === undefined || cell === undefined || !disagreement(cell, outcome)) continue;
       found.push({
         id: line.id,
@@ -527,7 +541,7 @@ export function rewrite(
 
     const outcomes = results.get(line.id);
 
-    if (outcomes === undefined) return line;
+    if (outcomes === undefined || line.remotes === undefined) return line;
 
     let remotes = line.remotes;
     for (const [key, outcome] of outcomes) {
@@ -546,6 +560,287 @@ export function rewrite(
     }
 
     return remotes === line.remotes ? line : { ...line, remotes };
+
+  });
+
+  return { matrix: { ...matrix, lines }, changes };
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The editing list, asked of the code alone
+// ---------------------------------------------------------------------------------------------------
+
+/** What the code says of one function a line of the editing list names. */
+export interface FunctionAnswer {
+  /** On the SDK's entry by its path there: `recipe.setDevice`, `library.copyOnto`, `copyIntoDocument`. */
+  readonly exists: boolean;
+  /** It refuses as not built before reading any argument: a stub holding its place in the contract. */
+  readonly stub: boolean;
+  /** The test files that call it, by their path under the package's test folder. */
+  readonly tests: readonly string[];
+}
+
+/** What answers for a function by its path: `askTheCode`, or a stand in a test hands over. */
+export type FunctionAsker = (name: string) => FunctionAnswer;
+
+/** One test file, by its path under the package's test folder, and its text. */
+export interface TestSource {
+  readonly path: string;
+  readonly text: string;
+}
+
+const TESTS = new URL('../test/', import.meta.url);
+
+/**
+ * This check's own test, which names functions only to plant lines, so a name in it says nothing about whether the
+ * function is exercised.
+ */
+const OWN_TEST = 'package/matrix-check.test.ts';
+
+/** Every test file of the package but this check's own: what is searched for a call. */
+export function testSources(folder: URL = TESTS): TestSource[] {
+
+  const root = fileURLToPath(folder);
+  const paths = readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((path) => /\.(ts|mjs)$/.test(path))
+    .map((path) => path.split(sep).join('/'))
+    .filter((path) => path !== OWN_TEST)
+    .sort();
+
+  return paths.map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }));
+
+}
+
+/**
+ * Whether a test's text calls the function at `name`: through its namespace, `recipe.setDevice(`, or by its own name
+ * where the file imports that name as a value and not as a type only, `setDevice(`. A name in a list or a comment is
+ * no call.
+ */
+export function callsIn(text: string, name: string): boolean {
+
+  const parts = name.split('.');
+  const last = parts.at(-1)!;
+  const space = parts.slice(0, -1).join('\\.');
+
+  if (space !== '' && new RegExp(`\\b${space}\\.${last}\\s*\\(`).test(text)) return true;
+
+  const values = text.replace(/import\s+type\s*\{[^}]*\}[^;]*;/g, '');
+  const imported = new RegExp(`import\\s*\\{[^}]*\\b${last}\\b[^}]*\\}\\s*from`).test(values);
+
+  return imported && new RegExp(`(?<![.\\w$])${last}\\s*\\(`).test(values);
+
+}
+
+/**
+ * Whether a function refuses as not built before it reads an argument: called with none, it throws the contract's
+ * refusal naming itself, `recipe.setLook`. A function that does anything else with no argument, answer or throw
+ * otherwise, is built, whatever it refuses for some models or some values.
+ */
+function refusesAsNotBuilt(held: (...args: unknown[]) => unknown, name: string): boolean {
+
+  try {
+    const answer = held();
+    // Nothing the toolkit offers answers later, but a promise is not left to reject unheard.
+    if (answer instanceof Promise) answer.catch(() => undefined);
+    return false;
+  } catch (error) {
+    return error instanceof NotBuiltError && error.contract === name;
+  }
+
+}
+
+/** The member at `name` on a module, walked part by part, or undefined. */
+function memberAt(module: object, name: string): unknown {
+
+  let held: unknown = module;
+
+  for (const part of name.split('.')) {
+    const isHolder = held !== null && (typeof held === 'object' || typeof held === 'function');
+    held = isHolder && Object.hasOwn(held as object, part) ? (held as Record<string, unknown>)[part] : undefined;
+  }
+
+  return held;
+
+}
+
+/**
+ * The asker the script uses: the function looked up on the SDK's entry, `src/node.ts`, called with no argument to see
+ * whether it is a stub, and the package's tests searched for a call.
+ */
+export function askTheCode(module: object = entry, sources: readonly TestSource[] = testSources()): FunctionAsker {
+
+  return (name) => {
+
+    const held = memberAt(module, name);
+
+    if (typeof held !== 'function') return { exists: false, stub: false, tests: [] };
+
+    return {
+      exists: true,
+      stub: refusesAsNotBuilt(held as (...args: unknown[]) => unknown, name),
+      tests: sources.filter((source) => callsIn(source.text, name)).map((source) => source.path),
+    };
+
+  };
+
+}
+
+/**
+ * What the code says of one line of the editing list, every function it names asked:
+ *
+ * * `tested`, every one exists, is built and some test calls it: the box is ticked;
+ * * `untested`, every one exists and is built, and these have no test calling them: open, built;
+ * * `stub`, these exist only as stubs that refuse as not built: open, not built;
+ * * `missing`, these are not on the SDK's entry at all: open, not built, and said, since the line names a function
+ *   that is not there;
+ * * `unnamed`, the line names no function: open, not built, since nothing offers it.
+ */
+export type EditingVerdict =
+  | { readonly kind: 'tested'; readonly tests: readonly string[] }
+  | { readonly kind: 'untested'; readonly names: readonly string[] }
+  | { readonly kind: 'stub'; readonly names: readonly string[] }
+  | { readonly kind: 'missing'; readonly names: readonly string[] }
+  | { readonly kind: 'unnamed' };
+
+/** The functions a line names, each once. */
+export function namedFunctions(line: MatrixLine): string[] {
+
+  const named = line.function;
+
+  if (named === undefined) return [];
+
+  return [...new Set(typeof named === 'string' ? [named] : named)];
+
+}
+
+/** One line of the editing list judged by `ask`. */
+export function judgeEditing(line: MatrixLine, ask: FunctionAsker): EditingVerdict {
+
+  const names = namedFunctions(line);
+
+  if (names.length === 0) return { kind: 'unnamed' };
+
+  const answers = names.map((name) => ({ name, answer: ask(name) }));
+  const missing = answers.filter((one) => !one.answer.exists).map((one) => one.name);
+  const stubs = answers.filter((one) => one.answer.exists && one.answer.stub).map((one) => one.name);
+  const untested = answers.filter((one) => one.answer.tests.length === 0).map((one) => one.name);
+
+  if (missing.length > 0) return { kind: 'missing', names: missing };
+  if (stubs.length > 0) return { kind: 'stub', names: stubs };
+  if (untested.length > 0) return { kind: 'untested', names: untested };
+
+  const tests = [...new Set(answers.flatMap((one) => one.answer.tests))].sort();
+
+  return { kind: 'tested', tests };
+
+}
+
+/** What the code said of a line, in a few words. */
+export function editingWords(verdict: EditingVerdict): string {
+
+  switch (verdict.kind) {
+    case 'tested': return `offers it, and ${verdict.tests.length === 1 ? 'one test file calls' : `${verdict.tests.length} test files call`} it`;
+    case 'untested': return `offers it, and no test calls ${verdict.names.join(', ')}`;
+    case 'stub': return `has ${verdict.names.join(', ')} only as a stub that refuses as not built`;
+    case 'missing': return `has no ${verdict.names.join(', ')}`;
+    case 'unnamed': return 'is not asked, since the line names no function';
+  }
+
+}
+
+/** What the SDK's box of a line says, in a few words: ticked, or open and why. */
+export function sdkCellWords(cell: MatrixCell | undefined): string {
+
+  if (cell === undefined || cell.can !== true) return 'no box';
+  if (cell.shown === true) return 'ticked';
+
+  return cell.state === undefined ? 'open with no state' : `open, ${cell.state}`;
+
+}
+
+/** The tick and the state the SDK's box takes from a verdict: ticked where tested, else open with its reason. */
+export function sdkBoxFrom(verdict: EditingVerdict): { readonly shown: boolean; readonly state?: string } {
+
+  if (verdict.kind === 'tested') return { shown: true };
+  if (verdict.kind === 'untested') return { shown: false, state: 'built' };
+
+  return { shown: false, state: 'not built' };
+
+}
+
+/** Whether the SDK's box says what the verdict says. A box missing altogether never does. */
+function sdkBoxAgrees(cell: MatrixCell | undefined, verdict: EditingVerdict): boolean {
+
+  const box = sdkBoxFrom(verdict);
+
+  if (cell === undefined || cell.can !== true) return false;
+  if (box.shown) return cell.shown === true;
+
+  return cell.shown !== true && cell.state === box.state;
+
+}
+
+/** What the code found for the editing list: per line id, the verdict. */
+export type EditingResults = ReadonlyMap<string, EditingVerdict>;
+
+/** Every line of the editing list whose box says otherwise than the code, in the matrix's order. */
+export function editingDisagreements(matrix: Matrix, verdicts: EditingResults): Disagreement[] {
+
+  const found: Disagreement[] = [];
+
+  for (const line of matrix.lines) {
+    const verdict = verdicts.get(line.id);
+    if (verdict === undefined || sdkBoxAgrees(line.sdk, verdict)) continue;
+    found.push({
+      id: line.id,
+      line: line.line,
+      remote: 'SDK',
+      matrix: sdkCellWords(line.sdk),
+      code: editingWords(verdict),
+    });
+  }
+
+  return found;
+
+}
+
+/**
+ * The matrix with the SDK's box of every line judged set from its verdict, the tick and the state and nothing else,
+ * `can`, `shown` and `state` first in that order and any other key after them; and the list of what changed. The
+ * matrix given is left as it was.
+ */
+export function editingRewrite(
+  matrix: Matrix,
+  verdicts: EditingResults,
+): { readonly matrix: Matrix; readonly changes: readonly StateChange[] } {
+
+  const changes: StateChange[] = [];
+
+  const lines = matrix.lines.map((line) => {
+
+    const verdict = verdicts.get(line.id);
+
+    if (verdict === undefined || sdkBoxAgrees(line.sdk, verdict)) return line;
+
+    const box = sdkBoxFrom(verdict);
+    const rest = Object.entries(line.sdk ?? {}).filter((entry) => !['can', 'shown', 'state'].includes(entry[0]));
+    const sdk = {
+      can: true,
+      shown: box.shown,
+      ...(box.state === undefined ? {} : { state: box.state }),
+      ...Object.fromEntries(rest),
+    } as MatrixCell;
+
+    changes.push({
+      id: line.id,
+      line: line.line,
+      remote: 'SDK',
+      from: sdkCellWords(line.sdk),
+      to: sdkCellWords(sdk),
+    });
+
+    return { ...line, sdk };
 
   });
 

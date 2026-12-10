@@ -1,5 +1,6 @@
-// The release matrix page: statistics at the top, filters, the two lists, and (only when served by
-// serve.mjs) the controls that change matrix.json.
+// The release matrix page: statistics at the top, filters, the three lists, and (only when served by
+// serve.mjs) the controls that change matrix.json. Two lists have a column per remote; the third, what
+// the SDK offers for editing a configuration, has one column, "SDK", whose boxes the code ticks.
 //
 // Everything is drawn from one matrix object with `render()`, and every change the person makes is
 // sent to the server, which answers the new matrix; the page then draws again from that answer. So
@@ -14,6 +15,8 @@
 import {
   LISTS,
   LIST_NAMES,
+  SDK_LIST,
+  SDK_NAME,
   STATES,
   STATE_LABELS,
   cellRelease,
@@ -60,6 +63,20 @@ function remoteByKey(key) {
 function visibleRemotes() {
   const all = state.matrix.remotes.map((remote) => remote.key);
   return state.filters.remote === 'all' ? all : all.filter((key) => key === state.filters.remote);
+}
+
+/** The key of the SDK's one column, which no remote has. */
+const SDK_COLUMN = 'sdk';
+
+/** The columns a list shows: the SDK's one for the editing list, the remotes on show for the others. */
+function columnsOf(list, remotes) {
+  return list === SDK_LIST ? [SDK_COLUMN] : remotes;
+}
+
+/** A line's cell in one column: the SDK's box, or a remote's. */
+function cellOf(line, key) {
+  if (key === SDK_COLUMN) return line.sdk;
+  return line.remotes ? line.remotes[key] : undefined;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -150,7 +167,7 @@ function lineVisible(line, remotes) {
   const f = state.filters;
   if (f.list !== 'all' && line.list !== f.list) return false;
   if (!cellFilterActive()) return true;
-  if (remotes.some((key) => cellMatches(line, line.remotes[key]))) return true;
+  if (columnsOf(line.list, remotes).some((key) => cellMatches(line, cellOf(line, key)))) return true;
   // A release filter on its own also keeps every line hung on that release, so a line whose boxes
   // are all dashes on the chosen remote still shows where it belongs.
   return f.release !== 'all' && !f.open && f.state === 'all' && lineRelease(line) === f.release;
@@ -173,6 +190,13 @@ function filterGroup(name, key, options) {
   return group;
 }
 
+/** The short name of each list on its filter button. */
+const LIST_LABELS = {
+  setup: 'Configuration',
+  around: 'Around it',
+  editing: 'Editing',
+};
+
 /**
  * The filter bar is built once and only rebuilt when its options change (a release was added), so
  * a click does not destroy the button that has the keyboard focus.
@@ -193,8 +217,8 @@ function renderFilters() {
         ...m.releases.map((release) => ({ label: release, value: release })),
       ]),
       filterGroup('List', 'list', [
-        { label: 'Both', value: 'all' },
-        ...LISTS.map((list) => ({ label: list === 'setup' ? 'Configuration' : 'Around it', value: list, title: LIST_NAMES[list] })),
+        { label: 'All', value: 'all' },
+        ...LISTS.map((list) => ({ label: LIST_LABELS[list] || list, value: list, title: LIST_NAMES[list] })),
       ]),
       filterGroup('Boxes', 'open', [
         { label: 'All', value: false },
@@ -238,9 +262,10 @@ function renderStatistics() {
   const scope = state.filters.list === 'all' ? 'together' : state.filters.list;
   const counted = all[scope] || all.together;
 
+  const rule = 'A remote, or the SDK, is ready for a release when every box it has in that release is ticked.';
   $('statistics-scope').textContent = scope === 'together'
-    ? 'Counting both lists. A remote is ready for a release when every box it has in that release is ticked.'
-    : `Counting only "${LIST_NAMES[scope]}". A remote is ready for a release when every box it has in that release is ticked.`;
+    ? `Counting every list. ${rule}`
+    : `Counting only "${LIST_NAMES[scope]}". ${rule}`;
 
   const head = el('tr', {}, el('th', { scope: 'col', text: 'Remote' }));
   for (const release of counted.releases) head.append(el('th', { scope: 'col', text: `Release ${release}` }));
@@ -255,13 +280,23 @@ function renderStatistics() {
     body.append(row);
   }
 
+  // The SDK's row: what it offers for editing a configuration, counted like a remote.
+  const sdkRow = el('tr', { className: 'sdk' }, el('th', { scope: 'row', text: SDK_NAME, title: LIST_NAMES[SDK_LIST] }));
+  for (const release of counted.releases) {
+    sdkRow.append(el('td', {}, statisticFigure(counted.sdk[release], null, release)));
+  }
+  body.append(sdkRow);
+
   const whole = el('tr', { className: 'whole' }, el('th', { scope: 'row', text: 'Release as a whole' }));
   for (const release of counted.releases) {
     const figure = counted.perRelease[release];
+    const sdk = counted.sdk[release];
+    const sdkHolds = sdk.boxes > 0 && !sdk.ready;
     let text;
-    if (figure.boxes === 0) text = 'Nothing in it yet';
+    if (figure.boxes === 0 && sdk.boxes === 0) text = 'Nothing in it yet';
     else if (figure.ready) text = '✓ Ready';
-    else text = `Not ready: ${figure.remotesReady} of ${figure.remotesWithBoxes} remotes ready`;
+    else if (figure.remotesWithBoxes === 0) text = `Not ready: the ${SDK_NAME} is not ready`;
+    else text = `Not ready: ${figure.remotesReady} of ${figure.remotesWithBoxes} remotes ready${sdkHolds ? `, the ${SDK_NAME} not ready` : ''}`;
     whole.append(el('td', {
       className: figure.ready ? 'ready-mark' : undefined,
       title: figure.boxes ? `${figure.ticked} of ${figure.boxes} boxes ticked over all remotes` : undefined,
@@ -284,6 +319,7 @@ function meterFill(value) {
   return fill;
 }
 
+/** One figure of the table; `remote` null is the SDK's, which opens the editing list rather than a remote. */
 function statisticFigure(figure, remote, release) {
   if (figure.boxes === 0) return el('span', { className: 'none', text: 'nothing in it' });
   const content = [
@@ -292,20 +328,35 @@ function statisticFigure(figure, remote, release) {
       figure.ready ? el('span', { className: 'ready-mark', text: '✓ Ready' }) : null),
     el('span', { className: 'meter', 'aria-hidden': 'true' }, meterFill(figure.percent)),
   ];
+  const title = remote === null
+    ? `Show what the ${SDK_NAME} still lacks for release ${release}`
+    : `Show what is still open on the ${remote.name} for release ${release}`;
+  const filters = remote === null
+    ? { remote: 'all', list: SDK_LIST, release, open: true, state: 'all' }
+    : { remote: remote.key, release, open: true, state: 'all' };
   return el('button', {
     type: 'button',
     className: `stat${figure.ready ? ' ready' : ''}`,
-    title: `Show what is still open on the ${remote.name} for release ${release}`,
+    title,
     onclick: () => {
-      setFilters({ remote: remote.key, release, open: true, state: 'all' });
+      setFilters(filters);
       $('bar').scrollIntoView({ block: 'start' });
     },
   }, ...content);
 }
 
 // ---------------------------------------------------------------------------------------------------
-// The two lists
+// The three lists
 // ---------------------------------------------------------------------------------------------------
+
+/** What the SDK's box says in words. Its state means what the code found, not what a remote showed. */
+function describeSdkCell(cell) {
+  if (!isBox(cell)) return `The ${SDK_NAME} has no box for this`;
+  if (cell.shown === true) return `The ${SDK_NAME} offers this change, and a test exercises it`;
+  if (cell.state === 'built') return `Open in the ${SDK_NAME}: the change is offered, but no test exercises it yet`;
+  if (cell.state === 'not built') return `Open in the ${SDK_NAME}: the change is not offered yet`;
+  return `Open in the ${SDK_NAME}`;
+}
 
 /** What a cell says in words, for the tooltip and for a screen reader. */
 function describeCell(line, remote, cell) {
@@ -344,12 +395,12 @@ function cellMarks(cell) {
 }
 
 function renderCell(line, key) {
-  const remote = remoteByKey(key);
-  const cell = line.remotes ? line.remotes[key] : undefined;
+  const cell = cellOf(line, key);
   const dim = cellFilterActive() && !cellMatches(line, cell);
-  const description = describeCell(line, remote, cell);
+  const description = key === SDK_COLUMN ? describeSdkCell(cell) : describeCell(line, remoteByKey(key), cell);
   const td = el('td', { className: `cell${dim ? ' dim' : ''}`, title: description });
-  if (state.editable && isBox(cell)) {
+  // The SDK's box is set from the code by the matrix check, so it is never a control.
+  if (state.editable && isBox(cell) && key !== SDK_COLUMN) {
     td.append(el('button', {
       type: 'button',
       className: 'cell-edit',
@@ -383,7 +434,9 @@ function renderDetails(line, columns) {
   if (line.explain) body.append(el('p', { className: 'explain', text: line.explain }));
   // An explanation whose writer was not sure what the line means says so, since such a line probably needs rewording.
   if (line.explainUnsure) body.append(el('p', { className: 'unsure', text: 'Not sure this is what the line means. Worth a look.' }));
-  if (line.checkedBy) body.append(el('p', {}, el('span', { className: 'label', text: 'How to check: ' }), line.checkedBy));
+  // On the editing list the check is what an application asks for and gets back, which the code answers.
+  const checkLabel = line.list === SDK_LIST ? 'What an application asks for and gets: ' : 'How to check: ';
+  if (line.checkedBy) body.append(el('p', {}, el('span', { className: 'label', text: checkLabel }), line.checkedBy));
 
   const notesByRemote = [];
   for (const remote of state.matrix.remotes) {
@@ -427,23 +480,30 @@ function renderLine(line, remotes) {
   return [row, details];
 }
 
+/** What the editing list's one column means, said under its title. */
+const SDK_HINT = 'One column, for the SDK as a whole. A ticked box means the SDK offers an application this change and a test '
+  + 'exercises it; B means it is offered but no test exercises it yet; N means it is not offered yet. The matrix check sets '
+  + 'these boxes from the code, so they are not ticked by hand.';
+
 /**
  * One list as a table, its rows grouped by the line's release and, inside it, by subject, both in the
  * order they first appear. Returns the table and the counts the filter line reports.
  */
-function renderList(list, remotes) {
+function renderList(list, visible) {
   const m = state.matrix;
-  const lines = m.lines.filter((line) => line.list === list && lineVisible(line, remotes));
+  const remotes = columnsOf(list, visible);
+  const lines = m.lines.filter((line) => line.list === list && lineVisible(line, visible));
 
   let openBoxes = 0;
   for (const line of lines) {
     for (const key of remotes) {
-      const cell = line.remotes[key];
+      const cell = cellOf(line, key);
       if (isBox(cell) && cell.shown !== true && (!cellFilterActive() || cellMatches(line, cell))) openBoxes += 1;
     }
   }
 
   const section = el('section', { className: 'list' }, el('h2', { text: LIST_NAMES[list] || list }));
+  if (list === SDK_LIST) section.append(el('p', { className: 'hint', text: SDK_HINT }));
   if (lines.length === 0) {
     section.append(el('p', { className: 'empty', text: 'Nothing left in this list with these filters.' }));
     return { section, lines: 0, openBoxes };
@@ -453,6 +513,10 @@ function renderList(list, remotes) {
     el('th', { scope: 'col', className: 'line-head', text: 'Line (click for how to check it)' }),
     el('th', { scope: 'col', text: 'Release' }));
   for (const key of remotes) {
+    if (key === SDK_COLUMN) {
+      head.append(el('th', { scope: 'col', title: LIST_NAMES[SDK_LIST], text: SDK_NAME }));
+      continue;
+    }
     const remote = remoteByKey(key);
     head.append(el('th', { scope: 'col', title: remote.name, text: shortName(remote.name) }));
   }
@@ -484,8 +548,17 @@ function renderList(list, remotes) {
 
 function renderLists() {
   const remotes = visibleRemotes();
-  const lists = state.filters.list === 'all' ? LISTS : [state.filters.list];
+  // The editing list has no remote column, so a remote filter hides it.
+  const remoteChosen = state.filters.remote !== 'all';
+  const lists = (state.filters.list === 'all' ? LISTS : [state.filters.list])
+    .filter((list) => !(remoteChosen && list === SDK_LIST));
   const sections = [];
+  if (lists.length === 0) {
+    sections.push(el('p', {
+      className: 'empty',
+      text: `"${LIST_NAMES[SDK_LIST]}" has no remote columns, only the ${SDK_NAME}'s. Choose all remotes to see it.`,
+    }));
+  }
   let lines = 0;
   let openBoxes = 0;
   for (const list of lists) {

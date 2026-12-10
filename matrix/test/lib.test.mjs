@@ -340,3 +340,113 @@ test('refused: removing or renaming releases is not a change at all', () => {
   refusedButAllowed({ kind: 'remove-release', release: '0.3' }, { kind: 'add-release', release: '0.4' }, /not a change/);
   refusedButAllowed({ kind: 'add-release', release: '0.4', releases: ['0.4'] }, { kind: 'add-release', release: '0.4' }, /cannot set "releases"/);
 });
+
+// ---------------------------------------------------------------------------------------------------
+// The editing list: the SDK's one column, counted beside the remotes and ticked from the code
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The sample with three lines of the editing list, each with the SDK's one box and no remote cell:
+ *
+ *   line  release  SDK
+ *   E1    0.1      ticked
+ *   E2    0.1      open, built
+ *   E3    0.2      ticked
+ */
+function withEditing() {
+  const m = sample();
+  m.lines.push(
+    {
+      id: 'e1', list: 'editing', subject: 'Devices', line: 'Rename a device', checkedBy: 'Ask', release: '0.1',
+      sdk: { can: true, shown: true }, function: 'recipe.setDevice',
+    },
+    {
+      id: 'e2', list: 'editing', subject: 'Devices', line: 'Keep the waits', checkedBy: 'Ask', release: '0.1',
+      sdk: { can: true, shown: false, state: 'built' }, function: 'recipe.takeSavedDelays',
+    },
+    {
+      id: 'e3', list: 'editing', subject: 'Look', line: 'Choose the look', checkedBy: 'Ask', release: '0.2',
+      sdk: { can: true, shown: true }, function: 'recipe.setLook',
+    },
+  );
+  return m;
+}
+
+test('the SDK is counted beside the remotes, and the remotes\' figures do not move', () => {
+  const s = statistics(withEditing());
+  const plain = statistics(sample());
+
+  assert.deepEqual(s.together.sdk['0.1'], figure(1, 2, 50, false));
+  assert.deepEqual(s.together.sdk['0.2'], figure(1, 1, 100, true));
+  assert.deepEqual(s.together.sdk['0.3'], figure(0, 0, null, false), 'no box is not ready');
+  assert.deepEqual(s.editing.sdk, s.together.sdk, 'the editing list holds every SDK box');
+  for (const release of ['0.1', '0.2', '0.3']) {
+    assert.deepEqual(s.setup.sdk[release], figure(0, 0, null, false), 'the other lists hold none');
+  }
+
+  // The remotes are counted exactly as without the editing list, which holds no cell of theirs.
+  assert.deepEqual(s.together.remotes, plain.together.remotes);
+  assert.deepEqual(s.setup, { ...plain.setup, sdk: s.setup.sdk });
+  assert.deepEqual(s.editing.perRelease['0.1'], { ticked: 0, boxes: 0, percent: null, remotesWithBoxes: 0, remotesReady: 0, ready: false },
+    'the SDK has an open box in 0.1, so the editing list\'s 0.1 is not ready');
+  assert.equal(s.editing.perRelease['0.2'].ready, true, 'its only box in 0.2 is ticked');
+  assert.equal(statistics(sample()).together.sdk['0.1'].boxes, 0, 'without the list the SDK has no box');
+});
+
+test('a release is not ready while one of the SDK\'s boxes in it is open, and ready once it is ticked', () => {
+  // The control: 0.2 turns ready when its two open remote boxes are ticked, as in the test above.
+  const ready = applyChange(sample(), { kind: 'cell-shown', line: 'l3', remote: 'b', shown: true });
+  assert.equal(statistics(ready).together.perRelease['0.2'].ready, true);
+
+  // The same, with an open SDK box in 0.2: every remote is ready and the release is not.
+  const held = structuredClone(ready);
+  held.lines.push({
+    id: 'e9', list: 'editing', subject: 'Look', line: 'Choose the look', checkedBy: 'Ask', release: '0.2',
+    sdk: { can: true, shown: false, state: 'not built' }, function: 'recipe.setLook',
+  });
+  const s = statistics(held).together;
+  assert.equal(s.perRelease['0.2'].remotesReady, s.perRelease['0.2'].remotesWithBoxes, 'every remote is ready');
+  assert.equal(s.perRelease['0.2'].ready, false);
+
+  // Ticked from the code, as the check writes it, and the release is ready again.
+  held.lines.at(-1).sdk = { can: true, shown: true };
+  assert.equal(statistics(held).together.perRelease['0.2'].ready, true);
+
+  // A release whose only boxes are the SDK's is ready when they are all ticked, and not while one is open.
+  const only = sample();
+  only.lines.push({ id: 'e8', list: 'editing', subject: 'Look', line: 'One more', checkedBy: 'Ask', release: '0.3', sdk: { can: true, shown: true } });
+  assert.equal(statistics(only).together.perRelease['0.3'].ready, true);
+  only.lines.at(-1).sdk = { can: true, shown: false, state: 'built' };
+  assert.equal(statistics(only).together.perRelease['0.3'].ready, false);
+});
+
+test('a line of the editing list is hung on another release as any line is', () => {
+  const before = withEditing();
+  const after = applyChange(before, { kind: 'line-release', line: 'e2', release: '0.2' });
+  assert.equal(after.lines[6].release, '0.2');
+  assertOnlyNamedFieldChanged(before, after, (m) => { m.lines[6].release = '0.1'; });
+  assert.deepEqual(statistics(after).together.sdk['0.2'], figure(1, 2, 50, false), 'the box follows its line');
+});
+
+test('refused: ticking, unticking or giving its own release to the SDK\'s box by hand, which the code sets', () => {
+  const refusedOnEditing = (refused, allowed, pattern) => {
+    const m = withEditing();
+    const text = serialise(m);
+    assert.throws(() => applyChange(m, refused), (error) => error instanceof ChangeRefused && pattern.test(error.message));
+    assert.equal(serialise(m), text, 'a refusal leaves the matrix as it was');
+    assert.doesNotThrow(() => applyChange(m, allowed));
+  };
+
+  // Each beside its control: the same change on a line of the other lists passes.
+  refusedOnEditing({ kind: 'cell-shown', line: 'e2', remote: 'sdk', shown: true },
+    { kind: 'cell-shown', line: 'l1', remote: 'b', shown: true }, /ticked from the code by the matrix check/);
+  refusedOnEditing({ kind: 'cell-shown', line: 'e1', remote: 'sdk', shown: false },
+    { kind: 'cell-shown', line: 'l1', remote: 'a', shown: false }, /not ticked or unticked by hand/);
+  refusedOnEditing({ kind: 'cell-release', line: 'e1', remote: 'sdk', release: '0.2' },
+    { kind: 'cell-release', line: 'l1', remote: 'b', release: '0.2' }, /Change the line's release instead/);
+  refusedOnEditing({ kind: 'cell-release', line: 'e1', remote: 'sdk', release: null },
+    { kind: 'cell-release', line: 'l2', remote: 'b', release: null }, /set from the code/);
+  // Whatever column is named, a remote's among them, the line's list decides.
+  refusedOnEditing({ kind: 'cell-shown', line: 'e2', remote: 'a', shown: true },
+    { kind: 'line-release', line: 'e2', release: '0.2' }, /ticked from the code/);
+});

@@ -35,6 +35,10 @@ const SMALL = {
       id: 'l2', list: 'around', subject: 'Around the setup', line: 'Line two', checkedBy: 'Press two', release: '0.1',
       remotes: { a: { can: true, shown: true }, b: { release: '0.2', can: true, shown: false } },
     },
+    {
+      id: 'l3', list: 'editing', subject: 'Devices', line: 'Line three', checkedBy: 'Ask three', release: '0.1',
+      sdk: { can: true, shown: false, state: 'built' }, function: 'recipe.takeSavedDelays',
+    },
   ],
 };
 
@@ -179,6 +183,25 @@ test('a refused change leaves the file untouched and says why', async () => {
   const allowed = await postChange({ kind: 'line-release', line: 'l1', release: '0.2' });
   assert.equal(allowed.status, 200);
   assert.notEqual(onDisk(), original);
+  reset();
+});
+
+test('the SDK\'s box is not ticked through the server, and its line\'s release is changed as any line\'s', async () => {
+  reset();
+  for (const change of [
+    { kind: 'cell-shown', line: 'l3', remote: 'sdk', shown: true },
+    { kind: 'cell-release', line: 'l3', remote: 'sdk', release: '0.2' },
+  ]) {
+    const refused = await postChange(change);
+    assert.equal(refused.status, 400);
+    assert.match(JSON.parse(refused.text).error, /set from the code|ticked from the code/);
+    assert.equal(onDisk(), original);
+  }
+
+  // Control: the line's own release is a change the page makes.
+  const allowed = await postChange({ kind: 'line-release', line: 'l3', release: '0.2' });
+  assert.equal(allowed.status, 200);
+  assert.equal(JSON.parse(onDisk()).lines[2].release, '0.2');
   reset();
 });
 

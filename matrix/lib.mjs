@@ -10,14 +10,26 @@
 // here is written as `export function`, `export const` or `export class` on its own line, and nothing
 // else in the file starts a line with `export`.
 
-/** The two lists a line can be on, in the order the page shows them. */
-export const LISTS = ['setup', 'around'];
+/** The three lists a line can be on, in the order the page shows them. */
+export const LISTS = ['setup', 'around', 'editing'];
 
 /** What each list is called on the page. Plain words, since the reader is not a reader of specs. */
 export const LIST_NAMES = {
   setup: 'What a configuration can hold',
   around: 'Around the configuration',
+  editing: 'Editing a configuration',
 };
+
+/**
+ * The list whose lines are about the SDK as a whole rather than about each remote: what it offers an
+ * application for changing a configuration. Such a line has one cell, under the key `sdk`, in place of
+ * a cell per remote, and its box is ticked by the matrix check from the code (the change is offered and
+ * a test exercises it), never by hand, since nothing about it is shown on a remote.
+ */
+export const SDK_LIST = 'editing';
+
+/** What the one column of that list is called. */
+export const SDK_NAME = 'SDK';
 
 /**
  * Why an open box is open, in the order the page offers them as a filter. Each has a one letter mark
@@ -101,13 +113,14 @@ export function isBox(cell) {
 }
 
 /**
- * Count one list, or both when `list` is null.
+ * Count one list, or every list when `list` is null.
  *
  * A remote is ready for a release when it has at least one box in that release and every one of them
  * is ticked. "At least one" matters: a remote with nothing to show in a release has not shown it is
- * ready, it simply has no part in it. A release is ready when every remote with boxes in it is ready,
- * and, by the same reasoning, when it has at least one box at all, so a release nobody has hung a line
- * on yet does not read as ready.
+ * ready, it simply has no part in it. The SDK, the one column of the editing list, is counted the same
+ * way beside the remotes. A release is ready when every remote with boxes in it is ready and the SDK's
+ * boxes in it, where it has any, are all ticked; and, by the same reasoning, only when it has at least
+ * one box at all, so a release nobody has hung a line on yet does not read as ready.
  */
 function tally(matrix, list) {
   const remoteKeys = matrix.remotes.map((remote) => remote.key);
@@ -116,21 +129,24 @@ function tally(matrix, list) {
   // "nothing yet" in a column rather than leave it out. A cell naming a release that is not in the
   // list (a hand edit of the file) still counts, in a bucket of its own, rather than vanishing.
   const releases = matrix.releases.slice();
+  // The SDK's cells are counted under a key of their own, which no remote's key can be since the
+  // remotes are counted under theirs first and the SDK's figures are handed back apart from them.
+  const counted = [...remoteKeys, SDK_KEY];
   const counts = {};
-  for (const key of remoteKeys) {
+  for (const key of counted) {
     counts[key] = {};
     for (const release of releases) counts[key][release] = { ticked: 0, boxes: 0 };
   }
 
   for (const line of matrix.lines) {
     if (list !== null && line.list !== list) continue;
-    for (const key of remoteKeys) {
-      const cell = line.remotes ? line.remotes[key] : undefined;
+    for (const key of counted) {
+      const cell = key === SDK_KEY ? line.sdk : line.remotes ? line.remotes[key] : undefined;
       if (!isBox(cell)) continue;
       const release = cellRelease(line, cell);
       if (!releases.includes(release)) {
         releases.push(release);
-        for (const other of remoteKeys) counts[other][release] = { ticked: 0, boxes: 0 };
+        for (const other of counted) counts[other][release] = { ticked: 0, boxes: 0 };
       }
       counts[key][release].boxes += 1;
       if (cell.shown === true) counts[key][release].ticked += 1;
@@ -138,12 +154,12 @@ function tally(matrix, list) {
   }
   releases.sort(compareReleases);
 
-  const remotes = {};
-  for (const key of remoteKeys) {
-    remotes[key] = {};
+  const figures = {};
+  for (const key of counted) {
+    figures[key] = {};
     for (const release of releases) {
       const { ticked, boxes } = counts[key][release];
-      remotes[key][release] = {
+      figures[key][release] = {
         ticked,
         boxes,
         percent: percent(ticked, boxes),
@@ -151,6 +167,9 @@ function tally(matrix, list) {
       };
     }
   }
+  const sdk = figures[SDK_KEY];
+  const remotes = {};
+  for (const key of remoteKeys) remotes[key] = figures[key];
 
   const perRelease = {};
   for (const release of releases) {
@@ -165,26 +184,36 @@ function tally(matrix, list) {
       if (cell.boxes > 0) remotesWithBoxes += 1;
       if (cell.ready) remotesReady += 1;
     }
+    // The SDK holds a release back while any of its boxes in it is open, and has no part in a release
+    // it has no box in, as a remote has none.
+    const ownBoxes = sdk[release].boxes;
+    const sdkHolds = ownBoxes > 0 && !sdk[release].ready;
     perRelease[release] = {
       ticked,
       boxes,
       percent: percent(ticked, boxes),
       remotesWithBoxes,
       remotesReady,
-      ready: remotesWithBoxes > 0 && remotesReady === remotesWithBoxes,
+      ready: (remotesWithBoxes > 0 || ownBoxes > 0) && remotesReady === remotesWithBoxes && !sdkHolds,
     };
   }
 
-  return { releases, remotes, perRelease };
+  return { releases, remotes, sdk, perRelease };
 }
+
+/** The key the SDK's cells are counted under inside `tally`; never seen outside it. */
+const SDK_KEY = '\u0000sdk';
 
 /**
  * The statistics the page shows at the top: per remote and per release the ticked boxes, all boxes,
- * the percentage and whether it is ready, and per release as a whole. Given for each list and for
- * both together:
+ * the percentage and whether it is ready, the same for the SDK, and per release as a whole. Given for
+ * each list and for all of them together:
  *
  *   statistics(m).together.remotes['harmony-650']['0.1'] -> { ticked, boxes, percent, ready }
+ *   statistics(m).together.sdk['0.1']                    -> { ticked, boxes, percent, ready }
  *   statistics(m).setup.perRelease['0.1']                -> { ticked, boxes, percent, ready, ... }
+ *
+ * `perRelease` counts the remotes' boxes in its ticked and boxes, and its `ready` takes the SDK's in.
  */
 export function statistics(matrix) {
   const lists = LISTS.slice();
@@ -262,6 +291,13 @@ function knownRelease(matrix, release) {
  */
 function findBox(matrix, change) {
   const line = findLine(matrix, change.line);
+  // A line of the editing list has the SDK's one box, which the matrix check sets from the code. Asked
+  // before the remote, so the person hears why whatever they named as the column.
+  if (line.list === SDK_LIST) {
+    refuse(change.kind === 'cell-release'
+      ? `The box of "${line.line}" counts in its line's release and has none of its own: it is set from the code by the matrix check. Change the line's release instead.`
+      : `The box of "${line.line}" is ticked from the code by the matrix check, where the SDK offers the change and a test exercises it, so it is not ticked or unticked by hand.`);
+  }
   const remote = findRemote(matrix, change.remote);
   const cell = line.remotes ? line.remotes[remote.key] : undefined;
   if (!isPlainObject(cell)) refuse(`The line "${line.line}" has no entry for the ${remote.name}.`);

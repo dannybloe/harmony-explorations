@@ -1,9 +1,15 @@
 /**
  * **The work list held to the code**: per "setup" line of `matrix/matrix.json` and per release model, what the SDK
- * does when an application states that line, and every cell where the matrix says otherwise.
+ * does when an application states that line; per "editing" line, whether the SDK offers the change and a test
+ * exercises it; and every cell where the matrix says otherwise.
  *
- *   node packages/config/bin/matrix-check.ts [--model <key>] [--line <id>] [--matrix <file>] [--jobs <n>]
- *                                            [--write]
+ *   node packages/config/bin/matrix-check.ts [--list setup|editing] [--model <key>] [--line <id>] [--matrix <file>]
+ *                                            [--jobs <n>] [--write]
+ *
+ * **`--list`** runs one list alone; without it both run, the editing list first. **The editing list is fast**: it asks
+ * the code whether each function a line names is on the SDK's entry, is built, and is called by a test, and builds
+ * nothing, so `--list editing` takes a second or two. Its box is ticked by the code alone, so its write sets the tick
+ * as well as the state.
  *
  * Each line's probe, `matrixprobes.ts`, states the line on the model's test setup through the document toolkit; the
  * judge, `matrixjudge.ts`, checks and builds the result and compares it with the build of the setup as it was. So a
@@ -27,8 +33,13 @@ import { fileURLToPath } from 'node:url';
 
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import {
+  askTheCode,
   disagreements,
+  editingDisagreements,
+  editingRewrite,
+  editingWords,
   judge,
+  judgeEditing,
   MATRIX_FILE,
   MATRIX_MODELS,
   outcomeWords,
@@ -37,32 +48,45 @@ import {
   rewrite,
   serialise,
   touchAccount,
+  type EditingVerdict,
+  type Matrix,
   type Outcome,
 } from './matrixjudge.ts';
 import { NO_PROBE, PROBES } from './matrixprobes.ts';
 
 const cli = commandLine({
   usage: [
-    'usage: node packages/config/bin/matrix-check.ts [--model <key>] [--line <id>] [--matrix <file>] [--jobs <n>] [--write]',
+    'usage: node packages/config/bin/matrix-check.ts [--list setup|editing] [--model <key>] [--line <id>] [--matrix <file>] [--jobs <n>] [--write]',
     '       --results    judge one model and print its outcomes as JSON, which is how the script runs each model',
   ].join('\n'),
   flags: ['write', 'results'],
-  values: ['model', 'line', 'matrix', 'jobs'],
+  values: ['model', 'line', 'matrix', 'jobs', 'list'],
 });
 
 const path = cli.value('matrix') ?? MATRIX_FILE;
 const matrix = readMatrix(path);
 const onlyModel = cli.value('model');
 const onlyLine = cli.value('line');
+const onlyList = cli.value('list');
 const models = MATRIX_MODELS.filter((model) => onlyModel === undefined || model.key === onlyModel);
 const lines = matrix.lines.filter((line) => line.list === 'setup' && (onlyLine === undefined || line.id === onlyLine));
+const editing = matrix.lines.filter((line) => line.list === 'editing' && (onlyLine === undefined || line.id === onlyLine));
 const names = new Map(matrix.remotes.map((remote) => [remote.key, remote.name]));
+
+// A list runs where it was asked for, or, asked for neither, where it holds a line the run covers: `--line` naming an
+// editing line then runs no model.
+const runsSetup = onlyList === 'setup' || (onlyList === undefined && lines.length > 0);
+const runsEditing = onlyList === 'editing' || (onlyList === undefined && editing.length > 0);
 
 const jobs = Number(cli.value('jobs') ?? '4');
 
+if (onlyList !== undefined && onlyList !== 'setup' && onlyList !== 'editing') fail(`--list takes setup or editing, not ${onlyList}`);
+if (onlyList === 'editing' && onlyModel !== undefined) fail('--model narrows the setup list; the editing list is asked of the code alone');
 if (!Number.isInteger(jobs) || jobs < 1) fail(`--jobs takes a whole number from 1, not ${cli.value('jobs')}`);
 if (models.length === 0) fail(`no release model has the key ${onlyModel}; the keys are ${MATRIX_MODELS.map((one) => one.key).join(', ')}`);
-if (lines.length === 0) fail(`no setup line has the id ${onlyLine}`);
+if (runsSetup && lines.length === 0) fail(`no setup line has the id ${onlyLine}`);
+if (runsEditing && editing.length === 0) fail(`no editing line has the id ${onlyLine}`);
+if (!runsSetup && !runsEditing) fail(`no line has the id ${onlyLine}`);
 
 /** One model's outcomes, line by line, judged here. */
 function judgedHere(key: string): [string, Outcome][] {
@@ -116,6 +140,47 @@ function judgedApart(key: string): Promise<[string, Outcome][]> {
   });
 
 }
+
+/**
+ * The editing list, judged and printed: per line what the code says, every line whose box says otherwise, and the
+ * matrix with those boxes set, which the write starts from.
+ */
+function checkEditing(given: Matrix): { matrix: Matrix; changes: number } {
+
+  const ask = askTheCode();
+  const verdicts = new Map<string, EditingVerdict>(editing.map((line) => [line.id, judgeEditing(line, ask)]));
+  const counts = new Map<string, number>();
+
+  for (const verdict of verdicts.values()) counts.set(verdict.kind, (counts.get(verdict.kind) ?? 0) + 1);
+
+  const said = [...counts].map((pair) => `${pair[1]} ${pair[0]}`);
+  console.log(`Checked ${editing.length} editing lines against the code: ${said.join(', ')}.`);
+
+  const absent = editing.filter((line) => ['missing', 'unnamed'].includes(verdicts.get(line.id)!.kind));
+  console.log(`\nEditing lines naming a function the SDK does not have, or none (${absent.length}):`);
+  for (const line of absent) console.log(`  ${line.line}: the SDK ${editingWords(verdicts.get(line.id)!)}`);
+
+  const found = editingDisagreements(given, verdicts);
+  console.log(`\nWhere the editing list and the code disagree (${found.length}):`);
+  for (const one of found) console.log(`  ${one.line}: the matrix says ${one.matrix}; the SDK ${one.code}`);
+
+  const written = editingRewrite(given, verdicts);
+  console.log(`\n${cli.flag('write') ? 'Written' : 'What --write would change'} on the editing list (${written.changes.length}):`);
+  for (const change of written.changes) console.log(`  ${change.line}: ${change.from} to ${change.to}`);
+
+  return { matrix: written.matrix, changes: written.changes.length };
+
+}
+
+const edited = runsEditing ? checkEditing(matrix) : { matrix, changes: 0 };
+
+// The editing list alone builds nothing, so it ends here.
+if (!runsSetup) {
+  if (cli.flag('write') && edited.changes > 0) writeFileSync(path, serialise(edited.matrix));
+  process.exit(0);
+}
+
+if (runsEditing) console.log('');
 
 // A probe for a line the matrix no longer has, or a setup line with neither a probe nor a reason, is said first: the
 // two lists have drifted apart, and the test holds them together.
@@ -181,7 +246,7 @@ function listed(kinds: readonly string[]): string[] {
     for (const model of models) {
       const outcome = results.get(line.id)?.get(model.key);
       if (outcome === undefined || !kinds.includes(outcome.kind)) continue;
-      const cell = line.remotes[model.key];
+      const cell = line.remotes?.[model.key];
       const matrixSays = cell === undefined ? '' : `; the matrix: ${cell.can !== true ? 'a dash' : cell.shown === true ? 'shown' : cell.state ?? 'open'}`;
       out.push(`  ${line.line} | ${names.get(model.key) ?? model.key}: ${outcomeWords(outcome)}${matrixSays}`);
     }
@@ -215,8 +280,9 @@ const without = lines.filter((line) => PROBES[line.id] === undefined);
 console.log(`\nLines with no probe (${without.length}):`);
 for (const line of without) console.log(`  ${line.line}: ${NO_PROBE[line.id] ?? 'no reason given'}`);
 
-const written = rewrite(matrix, results);
+// Set on the matrix the editing list's check left, so one write carries both lists' changes.
+const written = rewrite(edited.matrix, results);
 console.log(`\n${cli.flag('write') ? 'Written' : 'What --write would change'} (${written.changes.length}):`);
 for (const change of written.changes) console.log(`  ${change.line} | ${change.remote}: ${change.from ?? 'no state'} to ${change.to}`);
 
-if (cli.flag('write') && written.changes.length > 0) writeFileSync(path, serialise(written.matrix));
+if (cli.flag('write') && written.changes.length + edited.changes > 0) writeFileSync(path, serialise(written.matrix));

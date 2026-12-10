@@ -4,12 +4,15 @@
  * document toolkit, `recipe`. `matrixjudge.ts` runs each probe, checks and builds the result and compares the build with
  * the base's, and `matrix-check.ts` prints what it found against the matrix.
  *
- * **Why the toolkit and nothing else.** The question the check answers is what a person gets when an application offers
- * the line: an application has the toolkit's changes and no other way into a document, so a probe that set a member by
- * hand would answer for a route nobody takes. Every probe below goes through a change of the toolkit; where the toolkit
- * has a change that refuses, `setLook` for the letters and the colours, that refusal is the answer, since it is what an
- * application meets. The document's members are only read, to choose a value the base does not already hold: a device's
- * definition, through `deviceDriving`, for its delays, power and inputs.
+ * **Through the toolkit where it has a change, and the member itself where it has none.** A setup line asks whether the
+ * SDK puts the thing on the remote when the configuration states it. Where the toolkit has a change for it, the probe
+ * goes through that change, since that is how an application states it, and a refusal there, for one model or one
+ * value, is the answer. **Where the toolkit has no change, or only a stub that refuses as not built whatever it is
+ * given**, the probe states the member in the configuration directly, the way the test setups already hold it, and its
+ * entry says so: the build then answers for the line, and the missing change is a line of the "editing" list, which the
+ * check holds to the code apart, and never a refusal here. The letters and the colours are the two such probes, past
+ * the stub `setLook`, `withLook`. Otherwise the document's members are only read, to choose a value the base does not
+ * already hold: a device's definition, through `deviceDriving`, for its delays, power and inputs.
  *
  * **One thing per probe, and the preparation apart.** Some lines need something in place before the thing itself can be
  * stated: room for one more device, a sequence to run, a taught command to put somewhere. A probe then returns both
@@ -720,6 +723,34 @@ function activityKeyProbe(
 // ---------------------------------------------------------------------------------------------------
 // The probes
 // ---------------------------------------------------------------------------------------------------
+
+/** Another lettering weight than `held`: Bold, or Regular where it is Bold already. */
+function otherWeight(held: string): string {
+  return held === 'Bold' ? 'Regular' : 'Bold';
+}
+
+/**
+ * The base with one member of its look, `choices`, given another value, **stated directly and not through the
+ * toolkit**, whose change of the look, `setLook`, is a stub that refuses as not built whatever it is given. The member
+ * is the first of `members` the base's look states, the way the test setups hold it, and its function makes the new
+ * value from the one held. Unstated where the base's look states none of them, which is every model whose test setup
+ * holds no look, the Harmony 300, 350 and Touch: the configuration has no member of the look there to state.
+ */
+function withLook(base: Recipe, members: Readonly<Record<string, (held: unknown) => unknown>>): Recipe {
+
+  const look = base.choices ?? {};
+  const member = Object.keys(members).find((name) => Object.hasOwn(look, name));
+
+  if (member === undefined) throw new Unstated(`the base's look states none of ${Object.keys(members).join(', ')}`);
+
+  const choices = {
+    ...look,
+    [member]: members[member]!(look[member]),
+  };
+
+  return { ...base, choices };
+
+}
 
 /**
  * The probe per line, by the matrix line's id. What each states is read off the line's explanation and notes; the
@@ -1576,22 +1607,49 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     },
   },
 
-  // The letters, through the toolkit's change of the look, which is how an application states them.
+  // The letters, stated directly in the look, past the toolkit's stub: each face's weight on the Harmony 600, 650, 665
+  // and 700, the labels' weight on the Harmony One, as their test setups state them.
   'the-chosen-letters-show-on-the-screen': {
     state(base) {
-      return recipe.setLook(base, { labelWeight: 'Bold' }).document;
+
+      return withLook(base, {
+        faceWeights: (held) => {
+
+          const faces = Object
+            .entries(held as Record<string, string>)
+            .map((face) => [face[0], otherWeight(face[1])]);
+
+          return Object.fromEntries(faces);
+
+        },
+        labelWeight: (held) => otherWeight(String(held)),
+      });
+
     },
   },
 
-  // The colours, through the same change.
+  // The colours, stated directly in the look in the same way: the screen states' colours on the Harmony 600, 650, 665 and
+  // 700, three dark ones as RGB565 so white letters still read on them, and an activity's boxes on the Harmony One.
   'the-chosen-colours-show-on-the-screen': {
     state(base) {
-      return recipe.setLook(base, { activityBox: { fill: '#203040', rim: '#f0f0f0' } }).document;
+
+      return withLook(base, {
+        stateColours: () => ({
+          device: 0x4208,
+          activity: 0x0010,
+          idle: 0x4000,
+        }),
+        activityBox: () => ({ fill: '#203040', rim: '#f0f0f0' }),
+      });
+
     },
   },
 
-  // The background: the setting where the model's settings list one, else the look, which holds the background of
-  // every other model.
+  // The background: the setting where the model's settings list one, else the toolkit's change of the look, `setLook`,
+  // still, an exception to the rule of the module's header: no member of the look of the other models states a
+  // background a person chose, a picture, so there is no member to state directly, and the stub's refusal stands as
+  // the answer. Whether the state colours of the Harmony 600, 650, 665 and 700 are that background is a question about
+  // what the line means, not one this probe settles.
   'a-background-of-the-person-s-choice-shows': {
     state(base) {
 

@@ -5779,6 +5779,689 @@
     "R43"
    ],
    "notes": "Scan codes missing for some keys (R43)."
+  },
+  {
+   "id": "start-a-new-configuration-for-a-remote",
+   "list": "editing",
+   "subject": "The whole configuration",
+   "line": "Start a new configuration for a remote",
+   "explain": "Before anything is added, a person picks the remote the configuration is for, such as a Harmony 650. The application then holds an empty configuration for that model, ready for devices and activities.",
+   "checkedBy": "Ask for an empty configuration for a model; it comes back with no devices and no activities",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.create",
+   "notes": "recipe.create. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "copy-devices-and-activities-from-another-configuration-or-move-a-whole",
+   "list": "editing",
+   "subject": "The whole configuration",
+   "line": "Copy devices and activities from another configuration, or move a whole setup to another remote",
+   "explain": "A person with a second remote, or a new one, should not have to set everything up again. They pick devices and activities from one configuration and bring them into another, for example from a Harmony One to a Harmony 650. What the other remote cannot hold is left out and named, and what only the person can decide is asked first.",
+   "checkedBy": "Give both configurations and the choice; the target comes back with the copies added and a list of what was left out and why, or the questions to answer first",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "copyIntoDocument",
+   "notes": "copyIntoDocument. Called in test/recipe/adapt.test.ts."
+  },
+  {
+   "id": "add-a-device-from-the-database",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Add a device from the database",
+   "explain": "A person searches the large database of known devices, picks their television or amplifier and adds it under a name of their choice. The device comes with all its commands.",
+   "checkedBy": "Give the configuration, a name and the device found; it comes back with the device added, or a plain refusal such as a name already taken or one device more than the remote holds",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.addDevice",
+   "notes": "recipe.addDevice. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "add-a-device-made-from-commands-taught-off-its-original-remote",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Add a device made from commands taught off its original remote",
+   "explain": "Some devices are not in the database. A person points the device's own remote at the Harmony and teaches it the commands one by one. This line is about turning those taught commands into a device that is added like any other.",
+   "checkedBy": "Give the taught commands by name; a device comes back that can be added, its power and inputs worked out where the names allow",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.learnedDevice",
+   "notes": "recipe.learnedDevice. Called in test/recipe/learneddevice.test.ts."
+  },
+  {
+   "id": "rename-a-device",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Rename a device",
+   "explain": "A person can call a device what they like, for example \"Living room TV\". Everything that uses the device keeps working after the rename.",
+   "checkedBy": "Give the device and its new name; it comes back renamed, every button, screen entry and activity still pointing at it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, its name. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "change-how-a-device-is-switched-on-and-off",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Change how a device is switched on and off",
+   "explain": "The database says how a device is switched: one power button that toggles, or separate on and off buttons. A person can change that, keep a device on between activities, or mark it as always on so it is never switched off.",
+   "checkedBy": "Give the device and the new way it is switched; it comes back changed, and asking for the database's way back undoes it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, power and kept on between activities. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "change-a-device-s-inputs-and-how-each-is-reached",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Change a device's inputs and how each is reached",
+   "explain": "A device like an amplifier has inputs, for example one for the television and one for the music player. A person can change the list of inputs, the steps that reach each one, and whether the input is sent every time an activity starts.",
+   "checkedBy": "Give the device and its inputs; it comes back changed, and a step naming a command the device does not have is refused",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, inputs, states and always send input. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "change-a-device-s-delays-and-repeats",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Change a device's delays and repeats",
+   "explain": "Some devices need time after being switched on before they listen, or need a command sent more than once. A person can change these waits and repeat counts for each device.",
+   "checkedBy": "Give the device and the waits and counts to change; it comes back with those changed and the rest as it was",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, timing. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "change-how-a-device-tunes-a-channel-number",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Change how a device tunes a channel number",
+   "explain": "To tune channel 101 the remote sends the digits one after another, sometimes followed by Enter or OK. A person can change those steps for a device.",
+   "checkedBy": "Give the device and the steps; it comes back changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, channel tuning. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "put-a-device-on-a-device-button",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Put a device on a device button",
+   "explain": "Some remotes have a button for each device, pressed briefly or held. A person chooses which device sits on which button.",
+   "checkedBy": "Give the device and the button with its press; it comes back on that button, or a refusal on a remote with no device buttons",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDevice",
+   "notes": "recipe.setDevice, device key. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "fetch-a-device-s-commands-from-the-database-again",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Fetch a device's commands from the database again",
+   "explain": "The database is corrected and extended now and then. A person can fetch a device again and keep everything they chose for it themselves.",
+   "checkedBy": "Give the device and what was fetched; it comes back with the new commands and the person's own choices kept",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.refreshDevice",
+   "notes": "recipe.refreshDevice. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "keep-the-waits-the-remote-saved-after-fixing-a-start",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Keep the waits the remote saved after fixing a start",
+   "explain": "When an activity does not start well, the remote's Help can make a device wait longer, and the remote keeps that longer wait itself. A person can take those waits into the configuration, so they are not lost the next time it is written to the remote.",
+   "checkedBy": "Give the configuration and the waits read off the remote; it comes back with those waits on their devices",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": false,
+    "state": "built"
+   },
+   "function": "recipe.takeSavedDelays",
+   "notes": "recipe.takeSavedDelays. No test calls it: the toolkit test lists it among the built functions without calling it."
+  },
+  {
+   "id": "remove-a-device-and-settle-what-used-it",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Remove a device and settle what used it",
+   "explain": "When a device leaves the house it leaves the configuration too. Buttons, screen entries and steps that used it go back to their usual choice or are taken out, and every activity it was part of is marked for the person to look at.",
+   "checkedBy": "Give the device to remove; the configuration comes back without it, with a list of everything that changed because of it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.remove",
+   "notes": "recipe.remove, a device. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "put-devices-and-activities-in-another-order",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Put devices and activities in another order",
+   "explain": "The remote lists its devices and its activities in an order, and an activity lists its devices too. A person can move one to another place in its list.",
+   "checkedBy": "Give what to move and its new place; it comes back in the new order",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.move",
+   "notes": "recipe.move. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "add-a-device-from-one-s-own-library",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Add a device from one's own library",
+   "explain": "A person can keep the devices they set up in a library of their own, with their changes and taught commands. Such a device can be added to any of their configurations, with the button layout it had where the remote allows.",
+   "checkedBy": "Give the configuration and the device from the library; it comes back with the device added and a list of the buttons that could not be laid as before",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "library.copyOnto",
+   "notes": "library.copyOnto. Called in test/recipe/learneddevice.test.ts."
+  },
+  {
+   "id": "replace-a-device-by-its-newer-version-in-one-s-own-library",
+   "list": "editing",
+   "subject": "Devices",
+   "line": "Replace a device by its newer version in one's own library",
+   "explain": "When a device in the library was improved, a configuration holding an older copy can take the newer one. Whatever the newer version cannot serve, such as a command a button still uses, is named and left for the person to settle.",
+   "checkedBy": "Give the device and the version from the library; it comes back replaced, with a list of what the newer version lacks",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "library.replace",
+   "notes": "library.replace. Called in test/recipe/library.test.ts."
+  },
+  {
+   "id": "teach-a-device-a-command-or-replace-one-of-its-commands",
+   "list": "editing",
+   "subject": "Commands",
+   "line": "Teach a device a command, or replace one of its commands",
+   "explain": "A command from the database sometimes does not work, or a button of the original remote is missing. A person can teach the command off the original remote and use it in place of the database's, or as a new command.",
+   "checkedBy": "Give the device, the command's name and the taught signal; it comes back with the command sending that signal",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": [
+    "recipe.setDeviceCommand",
+    "recipe.codeOfCapture"
+   ],
+   "notes": "recipe.setDeviceCommand and recipe.codeOfCapture, a code of its own. recipe.setDeviceCommand is called in test/recipe/toolkit.test.ts; recipe.codeOfCapture is called in test/recipe/learneddevice.test.ts."
+  },
+  {
+   "id": "change-how-one-command-is-sent",
+   "list": "editing",
+   "subject": "Commands",
+   "line": "Change how one command is sent",
+   "explain": "A single command can need its own treatment: sent several times, held longer, or repeated faster while a button is held down. A person can change that for one command without touching the others.",
+   "checkedBy": "Give the device, the command and how it is to be sent; it comes back changed, and a value the remote cannot send is refused with the range it takes",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDeviceCommand",
+   "notes": "recipe.setDeviceCommand, sending. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "take-a-command-away-from-a-device-or-give-it-back",
+   "list": "editing",
+   "subject": "Commands",
+   "line": "Take a command away from a device, or give it back",
+   "explain": "A person may not want a command offered at all, for example one that puts the television in a shop demonstration mode. Taking it away also takes it off every button and screen that used it; giving it back makes it available again.",
+   "checkedBy": "Give the device and the command to take away; it comes back without it, with a list of the places that changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setDeviceCommand",
+   "notes": "recipe.setDeviceCommand, removed and original. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "add-an-activity",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Add an activity",
+   "explain": "An activity is something a person does, such as Watch TV or Listen to Music, with the devices it needs. A person adds one with a name, its kind and its devices.",
+   "checkedBy": "Give the name, the kind and the devices with their roles; it comes back with the activity added",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.addActivity",
+   "notes": "recipe.addActivity. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "rename-an-activity-or-change-its-kind",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Rename an activity or change its kind",
+   "explain": "A person can call an activity what they like and say what kind it is, such as watching television or listening to music. The kind decides, among other things, its usual icon and its usual button.",
+   "checkedBy": "Give the activity and its new name or kind; it comes back changed, and a kind outside the known list is refused",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, name and type. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "choose-an-activity-s-devices-the-input-each-is-set-to-and-their-roles",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Choose an activity's devices, the input each is set to, and their roles",
+   "explain": "An activity switches on the devices it needs and sets each to the right input. Roles say which device takes the volume buttons, which one changes channels, and so on.",
+   "checkedBy": "Give the activity and its devices with input and roles; it comes back changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, devices. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "give-an-activity-an-icon-of-its-own",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Give an activity an icon of its own",
+   "explain": "An activity shows a small picture on remotes with a screen, normally the one of its kind. A person can pick another one.",
+   "checkedBy": "Give the activity and the icon's name; it comes back with that icon, and asking for none gives its kind's back",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, icon. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "add-steps-to-an-activity-s-start-or-end",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Add steps to an activity's start or end",
+   "explain": "Beyond switching its devices and their inputs, an activity can do more when it starts or ends. A person can add a command, a pause, a sequence or a channel to tune.",
+   "checkedBy": "Give the activity and the steps; it comes back with them, and a step naming a device the activity does not use is refused",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, start and end. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "put-an-activity-on-an-activity-button",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Put an activity on an activity button",
+   "explain": "Some remotes have buttons that start an activity straight away. A person chooses which activity sits on which of them, or puts it on none.",
+   "checkedBy": "Give the activity and the button; it comes back on that button, and the activity that was there before is taken off it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, activity key. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "choose-the-screen-an-activity-opens-on",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Choose the screen an activity opens on",
+   "explain": "When an activity starts, a remote with a screen shows one of its pages first, for example its commands or the favourite channels. A person can choose which.",
+   "checkedBy": "Give the activity and the screen; it comes back opening there, or a refusal where the remote does not offer the choice",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, opens on. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "choose-which-activity-shows-the-favourite-channels",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Choose which activity shows the favourite channels",
+   "explain": "On some remotes one activity shows the favourite channels of the device it changes channels with. A person chooses which activity that is.",
+   "checkedBy": "Give the activity; it comes back showing the favourite channels, and the activity that showed them before no longer does",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, favourites. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "change-the-order-an-activity-switches-its-devices-in",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Change the order an activity switches its devices in",
+   "explain": "Some devices must be switched on before others, for example an amplifier before the television. A person can set the order an activity switches its devices on and off in.",
+   "checkedBy": "Give the activity and its devices in the new order; it comes back changed, and an order that leaves out a device is refused",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, power order. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "switch-an-activity-off-without-removing-it-and-on-again",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Switch an activity off without removing it, and on again",
+   "explain": "A person may want an activity gone from the remote for a while without losing how it was set up. Switched off, it stays in the configuration and is left off the remote until it is switched on again.",
+   "checkedBy": "Give the activity and whether it is on; it comes back switched off or on, the same activity as before",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setActivity",
+   "notes": "recipe.setActivity, enabled. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "mark-an-activity-for-a-later-look-and-clear-the-mark",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Mark an activity for a later look, and clear the mark",
+   "explain": "After a change elsewhere, such as a device removed, an activity may no longer do what the person expects. It can carry a mark with a short message until the person has looked at it.",
+   "checkedBy": "Give the activity and the message; it comes back marked, and clearing takes the mark off",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": [
+    "recipe.markAttention",
+    "recipe.clearAttention"
+   ],
+   "notes": "recipe.markAttention and recipe.clearAttention. recipe.markAttention is called in test/recipe/toolkitattention.test.ts; recipe.clearAttention is called in test/recipe/toolkitattention.test.ts."
+  },
+  {
+   "id": "remove-an-activity-and-settle-what-used-it",
+   "list": "editing",
+   "subject": "Activities",
+   "line": "Remove an activity and settle what used it",
+   "explain": "An activity that is no longer wanted can be removed. Its own sequences go with it, and if it held the favourite channels, no activity holds them afterwards.",
+   "checkedBy": "Give the activity to remove; the configuration comes back without it, with a list of what changed because of it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.remove",
+   "notes": "recipe.remove, an activity. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "add-a-sequence-of-commands-to-an-activity",
+   "list": "editing",
+   "subject": "Sequences",
+   "line": "Add a sequence of commands to an activity",
+   "explain": "A sequence is a series of commands sent one after another with pauses between, such as switching to the radio and turning the volume to a set level. A person adds one to an activity, and a button, a screen entry or the activity's start can run it.",
+   "checkedBy": "Give the activity, a name and the steps; it comes back with the sequence added",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.addSequence",
+   "notes": "recipe.addSequence. Called in test/recipe/toolkitbuildrefusals.test.ts."
+  },
+  {
+   "id": "change-a-sequence",
+   "list": "editing",
+   "subject": "Sequences",
+   "line": "Change a sequence",
+   "explain": "A person can rename a sequence or change its steps and pauses. Everything that runs it keeps running it.",
+   "checkedBy": "Give the sequence and its new name or steps; it comes back changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setSequence",
+   "notes": "recipe.setSequence. Called in test/recipe/toolkitchanges.test.ts."
+  },
+  {
+   "id": "remove-a-sequence-and-settle-what-used-it",
+   "list": "editing",
+   "subject": "Sequences",
+   "line": "Remove a sequence and settle what used it",
+   "explain": "A sequence that is no longer wanted can be removed. Buttons that ran it go back to their usual choice, and screen entries and steps that ran it are taken out.",
+   "checkedBy": "Give the sequence to remove; the configuration comes back without it, with a list of the places that changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.remove",
+   "notes": "recipe.remove, a sequence. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "give-a-button-another-command-a-sequence-or-nothing-or-its-usual-one-b",
+   "list": "editing",
+   "subject": "Buttons",
+   "line": "Give a button another command, a sequence or nothing, or its usual one back",
+   "explain": "Every button does something by default, in device mode and in each activity. A person can make a button send another command, run a sequence, or do nothing at all, for a short press and, where the remote allows, a long or double press. Asking for the usual choice back undoes it.",
+   "checkedBy": "Give the button with its press and what it is to do; it comes back changed, or a plain refusal for a button the remote does not have",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setKey",
+   "notes": "recipe.setKey. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "choose-the-entries-on-a-screen-and-their-order",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Choose the entries on a screen and their order",
+   "explain": "Remotes with a screen show commands there that have no button of their own. A person chooses which commands and sequences appear, and in what order.",
+   "checkedBy": "Give the screen's owner and the entries; it comes back with them, paged to fit the remote's screen",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setScreen",
+   "notes": "recipe.setScreen, its entries. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "give-a-screen-entry-its-own-label-an-icon-or-a-colour-circle",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Give a screen entry its own label, an icon or a colour circle",
+   "explain": "An entry on the screen normally shows the command's name. A person can write their own label, show an icon in its place, or put a coloured circle behind it.",
+   "checkedBy": "Give the entries with their labels, icons or circles; it comes back with them, and an icon the remote cannot draw is refused",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setScreen",
+   "notes": "recipe.setScreen, label, icon, blank and circle. Called in test/recipe/screenentrylook.test.ts."
+  },
+  {
+   "id": "add-a-page-of-one-s-own-to-a-screen",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Add a page of one's own to a screen",
+   "explain": "Commands can be grouped on a page of their own, for example all picture settings together, reached from an entry on the main screen.",
+   "checkedBy": "Give the screen's owner, the page's name and its entries; it comes back with the page and an entry that opens it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.addSubscreen",
+   "notes": "recipe.addSubscreen. Called in test/recipe/toolkitsubscreens.test.ts."
+  },
+  {
+   "id": "change-a-page-of-one-s-own-its-name-its-entries-and-its-colour",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Change a page of one's own: its name, its entries and its colour",
+   "explain": "A page made by the person can be renamed, given other entries or shown in a colour of its own.",
+   "checkedBy": "Give the page and what changes; it comes back changed",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setSubscreen",
+   "notes": "recipe.setSubscreen. Called in test/recipe/toolkitsubscreens.test.ts."
+  },
+  {
+   "id": "remove-a-page-of-one-s-own",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Remove a page of one's own",
+   "explain": "A page that is no longer wanted can be removed, together with the entry that opened it.",
+   "checkedBy": "Give the page to remove; it comes back without it and without the entry that opened it",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.removeSubscreen",
+   "notes": "recipe.removeSubscreen. Called in test/recipe/toolkitsubscreens.test.ts."
+  },
+  {
+   "id": "move-an-entry-to-another-place-or-page",
+   "list": "editing",
+   "subject": "Screens",
+   "line": "Move an entry to another place or page",
+   "explain": "A person can move an entry on a screen to another place, or to another of the owner's pages.",
+   "checkedBy": "Give where the entry is and where it goes; it comes back moved",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.moveEntry",
+   "notes": "recipe.moveEntry. Called in test/recipe/toolkitsubscreens.test.ts."
+  },
+  {
+   "id": "choose-the-favourite-channels-their-order-and-their-names",
+   "list": "editing",
+   "subject": "Favourites",
+   "line": "Choose the favourite channels, their order and their names",
+   "explain": "A person picks the channels they watch most, in the order they want, and can give each a name. The remote then offers them for one touch tuning where it can.",
+   "checkedBy": "Give the device and its channels in order with their names; it comes back with them, or a refusal past the number the remote holds",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setFavourites",
+   "notes": "recipe.setFavourites. Called in test/recipe/toolkitfavourites.test.ts."
+  },
+  {
+   "id": "change-one-of-the-remote-s-own-settings",
+   "list": "editing",
+   "subject": "Settings and look",
+   "line": "Change one of the remote's own settings",
+   "explain": "Every remote has settings of its own, such as how long the screen stays lit or whether the motion sensor wakes it. A person can change them.",
+   "checkedBy": "Give the setting's name and its value; it comes back changed, and a value outside what the remote takes is refused with the reason",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setSetting",
+   "notes": "recipe.setSetting. Called in test/recipe/toolkitsettings.test.ts."
+  },
+  {
+   "id": "choose-the-language-of-the-remote-s-own-words",
+   "list": "editing",
+   "subject": "Settings and look",
+   "line": "Choose the language of the remote's own words",
+   "explain": "A remote shows some words of its own, such as \"Devices\" or \"Back\". A person can choose the language they appear in, where the remote offers it.",
+   "checkedBy": "Give the language; it comes back with that language, or a refusal for one the remote does not take",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": true
+   },
+   "function": "recipe.setLanguage",
+   "notes": "recipe.setLanguage. Called in test/recipe/toolkit.test.ts."
+  },
+  {
+   "id": "choose-the-look-of-the-screens",
+   "list": "editing",
+   "subject": "Settings and look",
+   "line": "Choose the look of the screens",
+   "explain": "The screens of some remotes can be drawn in another lettering and in other colours, for example a darker scheme, and the remote shows them when the configuration states them. A person needs a way to make that choice that is checked like every other change. Today an application would have to write it in by hand, unchecked.",
+   "checkedBy": "Give the lettering and colours chosen; it comes back with them, or a plain refusal for a choice the remote cannot show",
+   "release": "0.1",
+   "sdk": {
+    "can": true,
+    "shown": false,
+    "state": "not built"
+   },
+   "function": "recipe.setLook",
+   "notes": "recipe.setLook exists only as a stub that refuses as not built (R42), and no test calls it. The look is the configuration's member choices, which the Harmony One's and the Harmony 600, 650, 665 and 700's builds read and the test setups state by hand. Found two ways: with every setup probe stated on every release model, setLook is the one change that refuses whole, on every model (the other refusals are for one model's part, which its build refuses too); and choices is the one member of the configuration whose only change is that stub."
   }
  ]
 }

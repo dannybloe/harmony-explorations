@@ -15,6 +15,14 @@
  * 3. **The comparison finds a planted disagreement in each direction**, and not where the two agree.
  * 4. **The write** sets only the open boxes' states the code settles, keeps every key in its place, and writes the file
  *    in the form `matrix/lib.mjs` writes it: the real file comes back byte for byte through both.
+ * 5. **The direct rule**: a probe whose line the toolkit has only a stub for, the letters and the colours past
+ *    `setLook`, states the member in the look directly, the way the test setups hold it, and only that member; and is
+ *    unstated on a model whose setup holds no look.
+ * 6. **The editing list is held to the code**: each verdict, tested, untested, a stub, missing and unnamed, from a
+ *    stand in that answers for the functions; a planted wrong tick found in each direction and not where the two agree;
+ *    a line naming a function that does not exist reported; the write setting the tick and the state in their place;
+ *    and the real asker on real functions of the SDK, with every function the real matrix's editing lines name on the
+ *    SDK's entry.
  *
  * Nothing here needs the lab: the matrix and the references are in the repository. A checkout without the matrix skips
  * what reads it.
@@ -25,9 +33,14 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { recipe, type Recipe } from '../../src/node.ts';
 import {
+  askTheCode,
+  callsIn,
   canonical,
   disagreements,
+  editingDisagreements,
+  editingRewrite,
   judge,
+  judgeEditing,
   MATRIX_FILE,
   MATRIX_MODELS,
   readMatrix,
@@ -35,8 +48,11 @@ import {
   rewrite,
   serialise,
   touchAccount,
+  type EditingVerdict,
+  type FunctionAnswer,
   type Matrix,
   type MatrixCell,
+  type MatrixLine,
   type Outcome,
   type Results,
 } from '../../bin/matrixjudge.ts';
@@ -80,10 +96,11 @@ test('each outcome is reached by a real probe on the Harmony 350: built, refused
   // A device's gap between its own commands is sent by the 350's build.
   assert.deepEqual(outcome('delays-between-commands-work'), { kind: 'built' });
 
-  // The letters go through the toolkit's change of the look, which is not built on any model.
-  const letters = outcome('the-chosen-letters-show-on-the-screen');
-  assert.equal(letters.kind, 'refused');
-  assert.deepEqual(letters.kind === 'refused' ? [letters.at, letters.code] : [], ['change', 'not-built']);
+  // A second command on a held press of an activity's button: the 350's activity has no map of its own, so the
+  // toolkit's change refuses it as not built.
+  const held = outcome('a-held-button-sends-its-second-command');
+  assert.equal(held.kind, 'refused');
+  assert.deepEqual(held.kind === 'refused' ? [held.at, held.code] : [], ['change', 'not-built']);
 
   // A sequence is written to the document and listed by the check, since the 350's build runs none.
   const sequence = outcome('a-sequence-run-at-an-activity-s-start-or-end-works');
@@ -302,7 +319,7 @@ test('the write sets the open boxes the code settles and nothing else, every key
     ['Remote no-state', undefined, 'built'],
   ]);
 
-  const cells = written.matrix.lines[0]!.remotes;
+  const cells = written.matrix.lines[0]!.remotes!;
   // The state replaced where it stood, and a new one placed after `shown`.
   assert.deepEqual(Object.keys(cells['to-built']!), ['can', 'shown', 'state', 'release']);
   assert.deepEqual(Object.keys(cells['no-state']!), ['can', 'shown', 'state']);
@@ -322,5 +339,222 @@ test('the real matrix comes back byte for byte through the file\'s own form, and
   // The page's own module, loaded by its path since it is plain JavaScript outside every package.
   const lib = await import(new URL('../../../../matrix/lib.mjs', import.meta.url).href) as { serialise: (value: unknown) => string };
   assert.equal(lib.serialise(matrix), serialise(matrix));
+
+});
+
+/** Every key of a document whose value differs from the base's, at the top and inside its look. */
+function changedMembers(base: Recipe, stated: Recipe): string[] {
+
+  const top = Object
+    .keys({ ...base, ...stated })
+    .filter((key) => key !== 'choices' && canonical(base[key as keyof Recipe]) !== canonical(stated[key as keyof Recipe]));
+  const look = { ...base.choices, ...stated.choices };
+  const inLook = Object
+    .keys(look)
+    .filter((key) => canonical(base.choices?.[key]) !== canonical(stated.choices?.[key]))
+    .map((key) => `choices.${key}`);
+
+  return [...top, ...inLook];
+
+}
+
+test('the letters and the colours are stated in the look directly, past the stub, the way the test setups hold them', () => {
+
+  const h650 = MATRIX_MODELS.find((one) => one.key === 'harmony-650')!.base();
+  const one = MATRIX_MODELS.find((model) => model.key === 'harmony-one')!.base();
+  const state = (id: string, base: Recipe): Recipe => PROBES[id]!.state(base) as Recipe;
+  const letters = 'the-chosen-letters-show-on-the-screen';
+  const colours = 'the-chosen-colours-show-on-the-screen';
+
+  // The control: the toolkit's change of the look is a stub, refusing as not built whatever it is given.
+  assert.throws(() => recipe.setLook(h650, { labelWeight: 'Bold' }), (error: unknown) => error instanceof Error && error.name === 'NotBuiltError');
+
+  // On the Harmony 650 the member its setup states, and nothing else of the document.
+  assert.deepEqual(changedMembers(h650, state(letters, h650)), ['choices.faceWeights']);
+  assert.deepEqual(changedMembers(h650, state(colours, h650)), ['choices.stateColours']);
+  // On the Harmony One its own members.
+  assert.deepEqual(changedMembers(one, state(letters, one)), ['choices.labelWeight']);
+  assert.deepEqual(changedMembers(one, state(colours, one)), ['choices.activityBox']);
+
+  // On a model whose setup holds no look the line is unstated, naming what was looked for, and never refused.
+  const { base } = h350();
+  assert.throws(() => state(letters, base), (error: unknown) => error instanceof Unstated && /faceWeights, labelWeight/.test(error.message));
+  assert.throws(() => state(colours, base), (error: unknown) => error instanceof Unstated && /stateColours, activityBox/.test(error.message));
+
+});
+
+/** A stand in for the code: per function name, what it answers; a name it does not hold does not exist. */
+function standIn(answers: Readonly<Record<string, Partial<FunctionAnswer>>>): (name: string) => FunctionAnswer {
+
+  return (name) => {
+
+    const answer = answers[name];
+
+    if (answer === undefined) return { exists: false, stub: false, tests: [] };
+
+    return {
+      exists: true,
+      stub: answer.stub ?? false,
+      tests: answer.tests ?? [],
+    };
+
+  };
+
+}
+
+const ASK = standIn({
+  'recipe.tested': { tests: ['recipe/b.test.ts', 'recipe/a.test.ts'] },
+  'recipe.alsoTested': { tests: ['recipe/a.test.ts'] },
+  'recipe.untested': {},
+  'recipe.stub': { stub: true },
+});
+
+/** One line of the editing list naming `named`, with the SDK's box given. */
+function editingLine(
+  id: string,
+  named: string | readonly string[] | undefined,
+  sdk: MatrixCell,
+): MatrixLine {
+
+  return {
+    id,
+    list: 'editing',
+    line: `Line ${id}`,
+    sdk,
+    ...(named === undefined ? {} : { function: named }),
+  };
+
+}
+
+const OPEN: MatrixCell = { can: true, shown: false };
+
+test('each verdict of the editing list comes from what the code answers for the functions a line names', () => {
+
+  const verdict = (named: string | readonly string[] | undefined): EditingVerdict => judgeEditing(editingLine('x', named, OPEN), ASK);
+
+  assert.deepEqual(verdict('recipe.tested'), { kind: 'tested', tests: ['recipe/a.test.ts', 'recipe/b.test.ts'] });
+  assert.deepEqual(verdict(['recipe.tested', 'recipe.alsoTested']), { kind: 'tested', tests: ['recipe/a.test.ts', 'recipe/b.test.ts'] });
+  assert.deepEqual(verdict('recipe.untested'), { kind: 'untested', names: ['recipe.untested'] });
+  // One function of two without a test holds the line back.
+  assert.deepEqual(verdict(['recipe.tested', 'recipe.untested']), { kind: 'untested', names: ['recipe.untested'] });
+  assert.deepEqual(verdict('recipe.stub'), { kind: 'stub', names: ['recipe.stub'] });
+  assert.deepEqual(verdict(['recipe.tested', 'recipe.noSuch']), { kind: 'missing', names: ['recipe.noSuch'] });
+  assert.deepEqual(verdict(undefined), { kind: 'unnamed' });
+  assert.deepEqual(verdict([]), { kind: 'unnamed' });
+
+});
+
+test('the editing comparison finds a planted wrong tick in each direction, a missing function, and nothing where the two agree', () => {
+
+  const matrix: Matrix = {
+    releases: ['0.1'],
+    remotes: [],
+    lines: [
+      // Wrong: ticked where no test calls the function, ticked over a stub, open where the code says ticked.
+      editingLine('ticked-untested', 'recipe.untested', { can: true, shown: true }),
+      editingLine('ticked-stub', 'recipe.stub', { can: true, shown: true }),
+      editingLine('open-tested', 'recipe.tested', { can: true, shown: false, state: 'not built' }),
+      editingLine('wrong-state', 'recipe.untested', { can: true, shown: false, state: 'not built' }),
+      // A function the SDK does not have, with a box that says built.
+      editingLine('missing', 'recipe.noSuchChange', { can: true, shown: false, state: 'built' }),
+      // The controls, each agreeing.
+      editingLine('agrees-tested', 'recipe.tested', { can: true, shown: true }),
+      editingLine('agrees-untested', 'recipe.untested', { can: true, shown: false, state: 'built' }),
+      editingLine('agrees-stub', 'recipe.stub', { can: true, shown: false, state: 'not built' }),
+    ],
+  };
+  const verdicts = new Map(matrix.lines.map((line) => [line.id, judgeEditing(line, ASK)]));
+  const found = editingDisagreements(matrix, verdicts);
+
+  assert.deepEqual(found.map((one) => one.id), ['ticked-untested', 'ticked-stub', 'open-tested', 'wrong-state', 'missing']);
+  assert.match(found[0]!.code, /no test calls recipe\.untested/);
+  assert.match(found[1]!.code, /only as a stub/);
+  assert.match(found[2]!.matrix, /open, not built/);
+  assert.match(found[4]!.code, /has no recipe\.noSuchChange/);
+
+});
+
+test('the editing write sets the tick and the state in their place and nothing else, and leaves the matrix given', () => {
+
+  const matrix: Matrix = {
+    releases: ['0.1'],
+    remotes: [],
+    lines: [
+      editingLine('to-ticked', 'recipe.tested', { can: true, shown: false, state: 'built', note: 'kept' }),
+      editingLine('to-built', 'recipe.untested', { can: true, shown: true }),
+      editingLine('to-not-built', 'recipe.stub', OPEN),
+      editingLine('same', 'recipe.tested', { can: true, shown: true }),
+    ],
+  };
+  const before = serialise(matrix);
+  const verdicts = new Map(matrix.lines.map((line) => [line.id, judgeEditing(line, ASK)]));
+  const written = editingRewrite(matrix, verdicts);
+
+  assert.deepEqual(written.changes.map((one) => [one.id, one.from, one.to]), [
+    ['to-ticked', 'open, built', 'ticked'],
+    ['to-built', 'ticked', 'open, built'],
+    ['to-not-built', 'open with no state', 'open, not built'],
+  ]);
+
+  const cells = written.matrix.lines.map((line) => line.sdk);
+  // The state goes with the tick, and any other key stays after the three.
+  assert.deepEqual(cells[0], { can: true, shown: true, note: 'kept' });
+  assert.deepEqual(Object.keys(cells[1]!), ['can', 'shown', 'state']);
+  assert.deepEqual(cells[2], { can: true, shown: false, state: 'not built' });
+  assert.equal(written.matrix.lines[3], matrix.lines[3], 'a line that agrees is the same line');
+  assert.equal(serialise(matrix), before);
+  assert.deepEqual(editingDisagreements(written.matrix, verdicts), [], 'what it wrote agrees with the code');
+
+});
+
+test('the real asker: a stub, a built function a test calls, functions outside the toolkit, and members that are no function there', () => {
+
+  const ask = askTheCode();
+
+  const look = ask('recipe.setLook');
+  assert.equal(look.exists, true);
+  assert.equal(look.stub, true, 'the change of the look refuses as not built before reading its arguments');
+
+  const device = ask('recipe.setDevice');
+  assert.equal(device.stub, false);
+  assert.ok(device.tests.includes('recipe/toolkit.test.ts'), 'the toolkit test calls it');
+  assert.ok(!device.tests.includes('package/matrix-check.test.ts'), 'this test is never searched');
+
+  // Outside the toolkit's namespace, by its path on the entry.
+  assert.equal(ask('library.copyOnto').exists, true);
+  assert.equal(ask('copyIntoDocument').exists, true);
+
+  assert.deepEqual(ask('recipe.noSuchChange'), { exists: false, stub: false, tests: [] });
+  assert.equal(ask('recipe.PROBLEM_CODES').exists, false, 'a member that is no function is not a change');
+
+});
+
+test('a call is a call through the namespace or by an imported name, and never a name in a list or a type', () => {
+
+  assert.equal(callsIn('recipe.setDevice(document, id, {});', 'recipe.setDevice'), true);
+  assert.equal(callsIn("import { check, setDevice } from '../src/recipe/toolkit.ts';\nsetDevice(document, id, {});", 'recipe.setDevice'), true);
+  assert.equal(callsIn("import type { setDevice } from '../src/recipe/toolkit.ts';\nsetDevice(document);", 'recipe.setDevice'), false);
+  assert.equal(callsIn("const BUILT = ['setDevice', 'setKey'];", 'recipe.setDevice'), false);
+  assert.equal(callsIn('other.setDevice(document);', 'recipe.setDevice'), false);
+  assert.equal(callsIn("import { copyIntoDocument } from '../src/index.ts';\ncopyIntoDocument(a, b, c);", 'copyIntoDocument'), true);
+
+});
+
+test('every line of the real editing list has the SDK\'s box and no remote\'s, and names functions the SDK has', { skip: NO_MATRIX }, () => {
+
+  const matrix = readMatrix(MATRIX_FILE);
+  const editing = matrix.lines.filter((line) => line.list === 'editing');
+  const ask = askTheCode();
+
+  // The control: the list is there, so the checks below are not empty for want of lines.
+  assert.notEqual(editing.length, 0);
+
+  for (const line of editing) {
+    assert.equal(line.remotes, undefined, `${line.id} has no remote's cell`);
+    assert.equal(line.sdk?.can, true, `${line.id} has the SDK's box`);
+    const named = [line.function ?? []].flat();
+    assert.notEqual(named.length, 0, `${line.id} names a function`);
+    for (const name of named) assert.equal(ask(name).exists, true, `${line.id} names ${name}, which the SDK has`);
+  }
 
 });
