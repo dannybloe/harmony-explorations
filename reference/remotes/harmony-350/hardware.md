@@ -6,19 +6,17 @@ of it is known: the processor, the internal flash and the external storage are i
 [memory.md](../../architectures/harmony-300-350/memory.md), and the case is the Harmony 300's, key for
 key, with different printing, stated there too.
 
-| | value |
+| | value, from [Logitech's setup guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf) |
 |---|---|
-| power | "Insert the two AA batteries (included)"[^x-manual] |
-| USB socket | a cable to a computer for setup and sync[^x-manual] |
-| device keys | "Each Device button will light up when an IR command is being sent"[^x-manual] |
+| power | "Insert the two AA batteries (included)" |
+| USB socket | a cable to a computer for setup and sync |
+| device keys | "Each Device button will light up when an IR command is being sent" |
 
 It has a learning receiver, which its setup guide does not mention: a learn through it caught a code,
 [features.md](features.md#learning).
 
-## Not checked
+## Not known
 
 * The processor and storage parts, the RAM size.
 * Infrared transmitters, range, backlight, size and weight: the guide is a setup guide and states none
   of them.
-
-[^x-manual]: Stated by Logitech, in the manual. [The Harmony 350 setup guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf)

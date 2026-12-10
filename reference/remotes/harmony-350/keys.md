@@ -3,13 +3,13 @@
 Fifty five keys and no screen. Five groups are the ones Logitech's setup guide names, and the rest is the
 keypad of any television remote. Which number the remote's own keypad scanner gives each key is
 [below](#scan-codes): read in the firmware, narrowed in configurations, and checked by pressing every key
-with an infrared receiver listening, which tied 44 keys to their code[^t-harmony-350-keys-u], and nine more
-on a configuration that binds them[^t-harmony-350-setup-u]. The drawing's table carries those 53 and
+with an infrared receiver listening, which tied 44 keys to their code, and nine more
+on a configuration that binds them. The drawing's table carries those 53 and
 nothing else.
 
 The drawing, [`reference/silhouettes/h350.svg`](../../silhouettes/h350.svg), is generated from
 `packages/silhouettes/src/models/h350.ts`, traced from the vector button page of Logitech's setup guide and
-counted shape by shape[^t-silhouette]. The Harmony 300's drawing takes every shape from it, since the two
+counted shape by shape. The Harmony 300's drawing takes every shape from it, since the two
 share [one case](../../architectures/harmony-300-350/README.md#shared-in-one-table).
 
 ## The keys Logitech's setup guide names
@@ -17,18 +17,18 @@ share [one case](../../architectures/harmony-300-350/README.md#shared-in-one-tab
 1. **Watch TV button**: "Powers devices on/off for your Watch TV Activity".
 2. **Device buttons**: "Set the remote to control specific devices", four of them, each with a short press
    and a two second press. They print `TV/Media`, `Cable/PC`, `AVR/Game` and `DVD/Music` under "My
-   Devices"[^t-silhouette], or in an earlier printing `TV / AVR`, `Cable/DVD`, `BD / Media` and `Game/MP3`
-   on the same four places, so a device key is known by its place rather than its printing[^x-manual]. The
-   drawing showed the earlier printing until it was corrected.
+   Devices", or in an earlier printing `TV / AVR`, `Cable/DVD`, `BD / Media` and `Game/MP3`
+   on the same four places, so a device key is known by its place rather than its printing.
 3. **Favorite Channel buttons**: "Configure these buttons for quick access to favorite TV channels", five.
 4. **Color buttons**: "Navigate menus and select options on some TVs, cable/satellite receivers, DVRs, and
    Blu-ray players". Four, red, green, yellow and blue on the drawing.
 5. **Power button**: "Select one of the Device buttons, then use the Power button to turn that device on
    or off."
 
-All five from the guide's "Buttons" and "How the remote works" pages[^x-manual]. The rest is an ordinary keypad: menu, guide, info and
-exit, the direction pad and OK, volume and channel, mute, DVR, Live, previous channel, the transport keys,
-digits, clear and enter[^t-silhouette].
+All five from the guide's "Buttons" and "How the remote works" pages, [the Harmony 350 setup
+guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf). The rest is an ordinary keypad: menu,
+guide, info and exit, the direction pad and OK, volume and channel, mute, DVR, Live, previous channel, the
+transport keys, digits, clear and enter.
 
 ## Every key on the drawing
 
@@ -100,85 +100,87 @@ Generated from `packages/silhouettes/src/models/h350.ts` by `make remote-referen
 
 **Each key raises a number from 1 to 56**, which the firmware computes from where the key sits on a grid
 of fourteen lines of four, and a configuration binds that number directly: nothing translates between the
-grid and the key maps[^t-harmony-350-keys]. The key maps bind it with an event type in the top two bits,
+grid and the key maps. The key maps bind it with an event type in the top two bits,
 so `0x80` plus the code is a press, `0x40` plus the code a release, and `0xC0` plus the code a key held
 past a timer; a tag below `0x40` is an event the firmware raises itself and not a key, [the family's
-firmware page](../../architectures/harmony-300-350/firmware.md#the-keypad-scan)[^t-harmony-350-keys].
+firmware page](../../architectures/harmony-300-350/firmware.md#the-keypad-scan).
 
 | key | code | how it is known | heard |
 |---|---|---|---|
 | the four device keys, top left, top right, bottom left, bottom right | 5, 1, 7, 4 | each selects one device's map, [below](#how-each-code-is-known) | yes, a short and a long press each |
 | Watch TV | 6 | the activity's binding | yes |
 | Power | 3 | a device's power toggle, in every device's map that holds codes | yes |
-| favourite 5, right of Input | 2 | heard sending the television's code that the configuration on the unit binds to code 2 alone | yes |
-| favourites 1 to 4 | 8, 9, 11 and 34, in that order | heard sending the channels the configuration on the unit binds to those four codes | yes |
+| favourite 5, right of Input | 2 | heard sending the television's code that the configuration on the remote binds to code 2 alone | yes |
+| favourites 1 to 4 | 8, 9, 11 and 34, in that order | heard sending the channels the configuration on the remote binds to those four codes | yes |
 | Menu, Exit, Info, Guide | 10, 12, 36, 33 | named by what they send | yes |
 | the arrow pair between them, up and down | 25, 26 | heard sending the receiver's channel up and down, the only bindings of 25 and 26 | yes |
 | red, green, yellow, blue | 13, 27, 28, 29 | named by what they send; the Harmony 300 prints another order on the same keys | yes |
 | Volume Up, Volume Down, Mute | 49, 52, 15 | named by what they send | yes |
 | Channel Up, Channel Down, Previous Channel | 55, 41, 32 | named by what they send | yes |
 | the direction keys up, right, down, left, and OK | 51, 31, 42, 14, 50 | named by what they send | yes |
-| DVR | 16 | named by what it sends, once, on a Harmony 300 | pressed, and sent a code that OK's binding sends too, so not decided by it |
+| DVR | 16 | named by what it sends, once, in a Harmony 300's configuration; the key in the same place on a European Harmony 300, printed List, was heard on 16 | pressed, and sent a code that OK's binding sends too, so not decided by it |
 | Live | 43 or 56 | left over; no configuration binds either | no |
 | Rewind, Play, Pause, Fast Forward | 22, 44, 46, 30 | named by what they send | yes |
 | skip back, skip forward, Record, Stop | 21, 38, 23, 40 | named by what they send | yes |
 | the digits 1 to 9 and 0 | 24, 47, 39, 17, 48, 37, 18, 53, 45, 20 | named by what they send | yes |
-| Clear, Enter | 19, 54 | named by what they send, once and twice, on a Harmony 300 | yes |
-| Input | 35 | named by what it sends, on a Harmony 300 | yes |
+| Clear, Enter | 19, 54 | named by what they send, once and twice, in a Harmony 300's configurations | yes |
+| Input | 35 | named by what it sends, in a Harmony 300's configuration | yes |
 
 So 54 keys have a code, Live is on one of two codes, and one code of the 56 is no key at
-all[^t-harmony-350-keys-c]. This said 50 and five keys sharing a set of six codes until favourites 1 to 4
-were heard. **53 of the 54 were heard.** 44 of them each pressed with a receiver listening, on a unit
-holding a television and a receiver, and each heard sending the code the configuration on it binds to that
-number and no other, in the television's mode, the receiver's or both[^t-harmony-350-keys-u]. That settled
+all. **53 of the 54 were heard.** 44 of them each pressed with a receiver listening, on a configuration
+holding a television and a receiver, and each heard sending the code the configuration binds to that
+number and no other, in the television's mode, the receiver's or both. That settled
 three the configurations could not, favourite 5 and the two arrows, and agreed with the 38 they had named
 and the three device and power keys their bindings place. Six more were pressed and sent nothing there,
 because that configuration binds nothing to them, and favourites 1 to 4 sent nothing either.
 **The other nine were heard on a configuration that binds them**: each key's code is the one of the 56
-that, raised at that point of the presses, gives what the receiver heard[^t-harmony-350-setup-u]. That settled
+that, raised at that point of the presses, gives what the receiver heard. That settled
 favourites 1 to 4 and agreed with the five the configurations had placed: Menu, Enter, Watch TV and the top
 right and bottom right device keys. DVR was pressed and is not among them: it sent the receiver a code
 whose bytes OK's binding sends as well, so the press fits 16 and 50 alike, and it rests on configurations,
-with OK heard on 50[^t-harmony-350-setup-u].
+with OK heard on 50.
 
 ### How each code is known
 
-* **The grid and the event types** are read in the firmware[^t-harmony-350-keys]. The same routine scans
+* **The grid and the event types** are read in the firmware. The same routine scans
   the keypad in the application, in safe mode and in the bootloader, so the codes the start up images react
   to are these codes too, [the family's firmware page](../../architectures/harmony-300-350/firmware.md#the-keypad-scan).
-* **Six keys say what they are by what their binding does**[^t-harmony-350-keys-c]. The key table after the
-  configuration's `LWJL` marker[^s259], the map every press is looked up in last, binds the device keys and the
-  activity's key: 11 or 13 entries over the three Harmony 350 configurations measured[^t-harmony-350-slots-c].
+* **Six keys say what they are by what their binding does**. The key table after the
+  configuration's `LWJL` marker, the map every press is looked up in last, binds the device keys and the
+  activity's key: 11 or 13 entries over the three Harmony 350 configurations measured. On the models with a
+  screen that place holds mode 0's list; on this family it is the key table,
+  [the family's memory page](../../architectures/harmony-300-350/memory.md#the-six-slots-the-firmware-was-read-for).
   Codes 5, 1, 7 and 4 each select one device's map, and that map sends from infrared group 0, 1, 2 and 3;
-  on a Harmony 300 the group is the device key, TV, Cable/Sat, DVD and VCR/Aux, by position[^s265], and
+  on a Harmony 300 the group is the device key, TV, Cable/Sat, DVD and VCR/Aux, by position, and
   the two remotes are one moulding, so the four codes are the top left, top right, bottom left and bottom
-  right device keys. On a Harmony 350 the top left and bottom left keys were pressed and heard selecting the
-  devices on groups 0 and 2[^t-device-groups-u], and on a configuration with a device on every key all four
+  right device keys. On a Harmony 350 the top left and bottom left keys were heard selecting the
+  devices on groups 0 and 2, and on a configuration with a device on every key all four
   were, short press and long, the top right selecting groups 1 and 5 and the bottom right 3 and
-  7[^t-harmony-350-setup-u]. They rested on the Harmony 300's order until then.
+  7.
   Code 6 is the activity's binding, and Watch TV is the only key the face gives an activity. Code 3 switches
   a device on or off in every device's map that holds codes.
 * **A device key on this remote changes the device when it is let go**: its press switches an output pin
   and starts two timers, and its release selects the map. The Harmony 300 selects on the press, and has no
-  two second press to wait for[^t-harmony-350-keys-c].
+  two second press to wait for. The long press device is bound to the held event,
+  [the family's firmware](../../architectures/harmony-300-350/firmware.md#a-held-key).
 * **The favourite keys are the five codes that send a favourite channel**, 2, 8, 9, 11 and 34, and no other
   code does. The configurations do not say which is which: two Harmony 350 configurations of one setup send
   channels 1, 2, 3, 4 and 666 from 8, 9, 11, 34 and 2, and a Harmony 300 configuration sends 1, 2, 3 and 666
-  from 8, 2, 9 and 34[^t-harmony-350-keys-c]. Pressed one by one on a unit whose television map binds only
+  from 8, 2, 9 and 34. Pressed one by one on a configuration whose television map binds only
   code 2 among the five, only favourite 5, the key right of Input, sent anything, so favourite 5 is code
-  2[^t-harmony-350-keys-u]. **Favourites 1 to 4 are 8, 9, 11 and 34, in that order**: on a unit holding a
+  2. **Favourites 1 to 4 are 8, 9, 11 and 34, in that order**: on a
   compile whose five favourites are channels 1, 2, 3, 666 and 07 on codes 8, 9, 11, 34 and 2, favourite 1
   sent channel 1, favourite 2 channel 2, favourite 3 channel 3 and favourite 4 channel
-  666[^t-harmony-350-setup-u]. This page listed which is which as open until then.
+  666.
 * **A favourite's channel goes out digit by digit**: on a set top box whose digits were each heard as a
   frame and one repeat, 666 arrived as three 6s 0.32 to 0.33 seconds apart, 0.21 seconds of silence between
   them, and 07 as a 0 and a 7 the same distance apart, with nothing after the last
-  digit[^t-harmony-350-setup-u]. The configuration waits a tenth of a second after each digit; what makes up
+  digit. The configuration waits a tenth of a second after each digit; what makes up
   the rest of the silence is not traced, and another device's digits, being another length, would arrive
-  another distance apart[^unchecked].
+  another distance apart.
 * **41 keys are named by what they send**: every code a device's map sends is looked up in Logitech's
   catalogue, and the name most of the bindings of a code agree on is taken as the key Logitech's compile
-  bound it to, `VolumeUp` on code 49 in 8 of the 10 bindings the catalogue names[^t-harmony-350-keys-c].
+  bound it to, `VolumeUp` on code 49 in 8 of the 10 bindings the catalogue names.
   **The evidence is fewer devices than the counts suggest**: a map often sends another device's volume, so
   those 8 are three distinct codes, and the named maps of the Harmony 350 are one television compiled
   twice; the rest comes from the Harmony 300's files. Input, DVR, Clear and Enter rest on the Harmony 300
@@ -187,44 +189,22 @@ with OK heard on 50[^t-harmony-350-setup-u].
   `ChapterPrev` for skip back, chosen after the names were counted. The colour keys rest on the command names
   and on the drawing's order; the Harmony 300's US printing of the same four positions disagrees with
   them, and its European printing agrees and was heard sending them by place,
-  [its keys](../harmony-300/keys.md#scan-codes)[^t-harmony-350-keys-c].
+  [its keys](../harmony-300/keys.md#scan-codes).
 * **The rest the configurations narrow and cannot decide.** Codes 25 and 26 are bound and never named by
   the catalogue here, and the arrow pair is the only pair of keys left; codes 43 and 56 are bound by
-  nothing, and Live is the only key left[^t-harmony-350-keys-c]. **The arrows were decided by pressing
+  nothing, and Live is the only key left. **The arrows were decided by pressing
   them**: in the receiver's mode the upper sent the receiver's channel up and the lower its channel down,
   which that configuration binds to 25 and 26 alone, so the upper arrow is 25 and the lower
-  26[^t-harmony-350-keys-u]. This page listed which arrow is which as open until then.
+  26.
 
 **The drawing carries the 53 codes that were heard**, and Live's two as candidates; DVR carries neither,
-since a code goes on the drawing only once a press has decided it[^t-harmony-350-keys-u][^t-harmony-350-setup-u].
-The drawing carried none until the keys were pressed, and the four favourites as candidates and nothing on
-the five keys the first configuration left unbound until the second was pressed.
+since a code goes on the drawing only once a press has decided it.
 
-**This page called the key table mode 0's list**<!--superseded-->, which is what it is on the models with a
-screen[^s311], until the family's slots were read, [the family's memory page](../../architectures/harmony-300-350/memory.md#the-six-slots-the-firmware-was-read-for).
+## Not known
 
-## Not checked
+* DVR by a press that decides it: on a configuration where its binding sends a code no other key's does.
+* Whether Live is 43 or 56.
+* Which of the two printings of the four device keys a given unit carries; a key is named by its place either way.
 
-* DVR by a press that decides it: on a unit where its binding sends a code no other key's does[^unchecked].
-  Menu, Enter and Watch TV were listed here until they were heard on a configuration that binds them.
-* Whether Live is 43 or 56[^unchecked]. Which of favourites 1 to 4 is which was listed here until it was
-  heard.
-* What is printed on the four device keys differs between units, so a key is named by its
-  place[^unchecked]. Which device key the codes 1 and 4 are on a Harmony 350 itself was listed here until
-  the two were heard selecting their devices. How a two second press is stored was listed here until it was
-  read: the long press device is bound to the held event,
-  [the family's firmware](../../architectures/harmony-300-350/firmware.md#a-held-key)[^t-long-press].
-
-[^t-silhouette]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
-[^x-manual]: Stated by Logitech, in the manual. [The Harmony 350 setup guide](https://www.logitech.com/assets/51207/harmony-350-qsg-and-iid.pdf)
-[^s259]: Measured in configurations. [Section 259](../../../docs/findings.md#s259)
-[^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)
-[^t-harmony-350-slots-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_slots.py)
-[^t-device-groups-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_350_device_groups.py)
-[^unchecked]: Not checked.
-[^t-long-press]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)
-[^t-harmony-350-keys]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_keys.py)
-[^t-harmony-350-keys-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_keys.py)
 [^t-harmony-350-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_350_keys.py)
 [^t-harmony-350-setup-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_350_keys.py)
-[^s265]: Measured in configurations. [Section 265](../../../docs/findings.md#s265)

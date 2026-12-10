@@ -2,7 +2,7 @@
 
 **The Harmony 300 has no screen.** Everything it does is on its keys, and a person sees nothing but the
 keys light, if they do. Logitech's setup guide shows a face without one, and the drawing follows
-it[^t-no-screen]. It is one of the three screenless models, with the Harmony 350 and 200, and a remote with
+it. It is one of the three screenless models, with the Harmony 350 and 200, and a remote with
 no screen holds one activity at most,
 [how a Harmony works](../../how-a-harmony-works.md#a-remote-with-no-screen-holds-exactly-one-activity).
 
@@ -21,8 +21,6 @@ A configuration still carries a clock record, and the remote runs a clock from i
 and, on every configuration read, never moves the hour or the date, [the family's memory.md](../../architectures/harmony-300-350/memory.md#the-state-variables).
 Nothing on a 300 could show it.
 
-## Not checked
+## Not known
 
 * Whether any key lights while the remote sends.
-
-[^t-no-screen]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
