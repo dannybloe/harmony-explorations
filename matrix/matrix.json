@@ -172,12 +172,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261203T131808Z-ir-test-harmony-300-the-kpn-s-channel-up-learned-off-its-own-remote.json; docs/test-notes/harmony-300.md, \"A learned code sent by the 300\"",
+      "what": "Firmware 1.4.0. The KPN box's Channel Up, taught to the 300 off the box's own remote, was put into the KPN device in place of its database code and written; in VCR/Aux mode every press sent the taught code with the original remote's shape, four frames each, 15 of 16 frames whole, and Channel Down beside it still sent the database code; afterwards the box changed channel on it, as said at the bench, with no record kept of that.",
+      "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was written to the 300."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261203T133818Z-ir-test-harmony-350-the-kpn-s-channel-up-learned-off-its-own-remote.json; docs/test-notes/harmony-350.md, \"A learned code sent by the 350\"",
+      "what": "Firmware 1.4.0. The KPN box's Channel Up, taught to the 350 off the box's own remote, was put into the KPN device in place of its database code and written; in DVD/Music mode three presses each sent the taught code with the original remote's shape, four frames, 11 of 12 frames whole, Channel Down still sent the database code, and pointed at the KPN box Channel Up moved it up a channel.",
+      "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was written to the 350."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -508,8 +520,8 @@
     },
     "harmony-300": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json; docs/test-notes/harmony-300.md, \"The recorded infrared run\": Firmware 1.4.0. In the setup built as a 300 from a document whose devices come with separate on and off (the LG TV, the Denon) or one power button (the KPN box), Watch TV switching off sent the LG TV its Power Off, the Denon its power off and the KPN box its Power Toggle, and switching on sent the LG TV its Power On, the Denon its power on and the KPN box its Power Toggle, each sequence whole. This box is marked not built in the matrix; the power way came from the database, since the 300 cannot be told one."
     },
     "harmony-350": {
      "can": true,
@@ -1138,8 +1150,8 @@
     },
     "harmony-300": {
      "can": true,
-     "shown": false,
-     "state": "not built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; docs/test-notes/harmony-300.md, \"An input that holds a key and steps\": Firmware 1.4.0. A Philips television whose inputs are picked from its own menu was put in Watch TV on its Satellite input, built by us and written; Watch TV sent Source, a pause, Up held for nineteen frames, Down once and OK, the order Logitech's compile of the same input holds and every frame a code of the build. The television was not watched. This box is marked not built in the matrix, with the note that the composer refuses it; on the 300 it was built and heard."
     },
     "harmony-350": {
      "can": true,
@@ -1243,11 +1255,13 @@
     },
     "harmony-300": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The changed switch on delay heard on the 300 (100 tenths, then 50, the gap moving by 5.0 seconds) was made by the delay editing tool on Logitech's own setup file, not by a value set in a document of ours and built; builds of ours were heard keeping the database's delays, never a changed one."
     },
     "harmony-350": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The changed switch on delay heard on the 350 (3.17 and then 10.21 seconds) was made by the delay editing tool on Logitech's own setup file, not by a value set in a document of ours and built; builds of ours were heard keeping the database's delays, never a changed one."
     },
     "harmony-600": {
      "can": true,
@@ -1396,12 +1410,20 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Every document synced to the 300 (adoption, takeover, held input, learned, tuned, empty) checked for a delay between commands set by a person: none, only the takeover carried the values it read off the remote, unchanged and never pressed for. Searched the 300 test notes, todo-compile-300 and todo-compile-350, the 300 bench tests and run files, the run tests and the findings for \"between commands\", \"inter key\", \"key delay\", \"delay between\". The closest heard is the favourite channel 666 sent as three 6s about a third of a second apart, which is the wait after each digit of a favourite, not a device's delay."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Every document synced or written to the 350 (adoption, Watch TV with no channel changer, held key, learned, count, the builds from nothing) checked for a delay between commands set by a person: none. Searched the 350 test notes, todo-compile-350, the 350 bench tests and run files, the run tests and the findings for \"between commands\", \"inter key\", \"key delay\", \"delay between\". The closest heard is the favourite channel 666 sent as three 6s about a third of a second apart on Logitech's compile, which is the wait after each digit of a favourite, not a device's delay."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -1530,12 +1552,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json (on the 350); ../lab/reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json",
+      "what": "On the Harmony 350, the KPN box's Channel Down set to five times a press sent six frames on each short tap where untuned it sends two; on the 300 itself the Philips television's Info set to three times a press sent three frames.",
+      "differs": "Both were one command's count, not a count for all of a device's commands; the clear result was on the 350, and on the 300 the three frames could not be told from an ordinary press, since the Philips's untuned keys send three frames on a tap too."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json; docs/test-notes/harmony-350.md, \"The KPN's Channel Down sent five times a press\"",
+      "what": "Firmware 1.4.0. The KPN box's Channel Down set to five times a press was built and written; each short tap sent six frames where untuned it sends two, and the learned Channel Up beside it kept its four.",
+      "differs": "That was one command's count, not a count set for all of a device's commands; no device wide count was ever written to the 350."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -1595,7 +1629,13 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json; also ../lab/reads/20261205T181233Z-ir-test-harmony-350-the-kpn-s-channel-down-sent-five-times-a-press.json (on the 350)",
+      "what": "The Philips television's Info was set to three times a press, built and written to the 300, and Info sent three frames, about 107 and 214 milliseconds after the first; on the Harmony 350 a count of five on the KPN box's Channel Down was heard as six frames a tap where untuned it sends two.",
+      "differs": "On the 300 the count is built and heard as consistent but not shown, because the same television's untuned Volume Up also sent three frames on a tap; the count clearly heard above an untuned tap was on the 350."
+     }
     },
     "harmony-350": {
      "can": true,
@@ -1866,12 +1906,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json; docs/test-notes/harmony-300.md, \"An input that holds a key and steps\"",
+      "what": "Firmware 1.4.0. Watch TV's start put the Philips television on its Satellite input and sent its Up button held, nineteen frames about 108 milliseconds apart over two seconds, between Source and Down and OK, exactly as the stored held block says.",
+      "differs": "The hold was the one the database states for that input step, not a count or hold a person set on a command; no tuned command was ever sent by Watch TV or a favourite on the 300, the two tuned commands being pressed on their own buttons."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json (on the 300)",
+      "what": "On the Harmony 300, Watch TV's start put the Philips television on its Satellite input and sent its Up button held, nineteen frames over two seconds, as the stored held block says.",
+      "differs": "That was on the 300 and the hold was the database's for that input step, not a tuning a person set; on the 350 the tuned commands (the Denon's held Volume Up, the KPN box's count of five) were only pressed on their own buttons, and the 350 notes say a tuned command sent by Watch TV or a favourite was not run."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -2050,12 +2102,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json; ../lab/work/takeover-300/h300-takeover.json",
+      "what": "In the document taken over from the 300's own setup, Watch TV lists the KPN box as the channel changer and the Panasonic television with no job at all; built and written, Watch TV sent the KPN box's power and then the television's power toggle, in both runs of it, 23 of 23 codes as predicted.",
+      "differs": "The device without a job was a television, whose volume the activity's keys still reach through the box's own map, not a device that only passes the picture on, and its empty job list came over from Logitech's setup rather than being set."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json (on the 300)",
+      "what": "On the Harmony 300, a document taken over from its own setup lists the Panasonic television in Watch TV with no job, and Watch TV switched it on after the KPN box.",
+      "differs": "That was on the 300, and the device was a television whose volume the activity's keys still reach, not a device only passing the picture on; every Watch TV run on the 350 gave each device a job (display, channel or volume)."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -2112,11 +2176,18 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json; ../lab/reads/20261205T143039Z-ir-test-harmony-300-two-commands-tuned.json; ../lab/reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json",
+      "what": "Firmware 1.4.0. In builds of ours Watch TV ended in the map of the device given the channel job: after it, Channel Up and Play sent the KPN box's (takeover run, step 11), and with the Philips television as display and channel changer, Info and Off went to the Philips.",
+      "differs": "Only the channel job decides the keys: with the Denon given the volume job, Volume Up in Watch TV went to the Philips television and not the Denon, which is how the 300 routes volume; if the 300's box asks only for the channel job, these runs show it."
+     }
     },
     "harmony-350": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The only run that pressed Volume and a channel button inside Watch TV on the 350 was on Logitech's own compile (Volume Up to the Denon, Previous Channel to the KPN box); in builds of ours Volume was never pressed in Watch TV with the KPN box in it, and in the Watch TV without a channel changer Volume Up went to the LG TV and not to the Denon, which had the volume job."
     },
     "harmony-600": {
      "can": true,
@@ -3035,12 +3106,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json; also ../lab/reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json",
+      "what": "The document taken over from the 300's own setup states that Volume Up in the DVD player's and the video recorder's modes sends the Panasonic television's Volume Up; built and written, those presses sent the television's Volume Up (steps 4 and 5); in the setup built as a 300, Volume Up in the long press devices' and the KPN box's modes sent the Denon's.",
+      "differs": "Each was the volume routing the build lays on its own, copied from Logitech's choices, so no run shows a button chosen by a person sending another device's command; the takeover's stated choice equals what the build would do anyway."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json; also ../lab/reads/20261101T151422Z-ir-test-harmony-350-the-test-setup-built-from-nothing.json",
+      "what": "Firmware 1.4.0. In our builds from nothing, Volume Up in the modes of the Knoll, Kodi, the Switch, the KPN box and the Sony home theatre sent the Denon's Volume Up, 33 of 33 codes in each run.",
+      "differs": "That is the volume routing the build lays on its own, copied from Logitech's choices, not a button a person chose in a document to send another device's command; no 350 document chose a device mode button."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -3100,12 +3183,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json; also ../lab/reads/20261031T131916Z-ir-test-harmony-300-every-key-in-the-tv-s-and-the-kpn-s-modes.json",
+      "what": "In the setup built as a 300, Teletext pressed in the KPN box's mode sent nothing, as predicted (step 13); on the 300's own Logitech setup Clear, Enter, TV Input, Live and the two arrows sent nothing in both modes tried.",
+      "differs": "Those buttons were simply left without a command, not set to do nothing in a document; no document for the 300 switched a button off."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T141253Z-ir-test-harmony-350-watch-tv-with-no-device-changing-channels.json; also ../lab/reads/20261030T142422Z-ir-test-harmony-350-every-key-in-the-tv-s-and-the-receiver-s-modes.json",
+      "what": "In a build of ours, Menu pressed in the LG TV's map sent nothing, as predicted; on Logitech's setup the buttons its file leaves empty in the TV's mode (Menu, DVR, Enter, Watch TV) sent nothing.",
+      "differs": "Those buttons were simply left without a command, not set to do nothing in a document; no document for the 350 switched a button off."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -5676,12 +5771,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261031T1205Z-h300-backup/sys_battery.bin",
+      "what": "The battery file was read off the 300 with the rest of its files for the backup before its first write: 64 bytes came back.",
+      "differs": "All 64 bytes are erased, the same as the 350's, so no level was read, nothing was shown and no write warned; the remote's battery level has not been read from it."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261027T1700Z-h350-backup/sys_battery.bin (and META.md beside it)",
+      "what": "The battery file was read off the 350 with the rest of its files for the backup before its first write: 64 bytes came back.",
+      "differs": "All 64 bytes are erased and identical to three of the flag files, so no level was read, nothing was shown and no write warned."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -5776,12 +5883,24 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-350.md, \"The first writes\" (on the 350)",
+      "what": "On the Harmony 350, after each failed write left its setup erased and the remote restarted, the lights under its device buttons flashed eight times, its error for a missing setup, and after the first whole write the flashing had stopped.",
+      "differs": "That was on the 350 and shows a missing setup after a restart, not a write in progress; nothing records the 300's buttons lighting while it was written."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-350.md, \"The first writes\"",
+      "what": "After each failed write left the setup erased and the remote restarted, the lights under the device buttons flashed eight times, the remote's error for a missing setup, and once the first whole write had gone through the flashing had stopped.",
+      "differs": "That shows a missing setup after a restart, not a write in progress; nothing records the buttons lighting while the 350 was being written."
+     }
     },
     "harmony-600": {
      "release": "0.2",
@@ -5852,12 +5971,20 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 300 and 350 test notes, both finished tracks, the 300 bench tests and run files, the reference pages of both remotes and the findings for \"key press\", \"pressed\", \"keypad\", \"live\", \"on the cable\", \"log\". The only related read is the 350's log file, read over the cable after many presses and found empty, so the remote records no presses there."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 350 and 300 test notes, both finished tracks, the 350 bench tests and run files, the reference pages of both remotes and the findings for \"key press\", \"pressed\", \"keypad\", \"live\", \"on the cable\", \"log\". The one related read is the 350's log file, read over the cable after many presses: all erased, so the remote records no presses there."
+     }
     },
     "harmony-600": {
      "can": false
@@ -5962,7 +6089,11 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 300 test notes, both finished tracks, the bench tests and run files, the sync logs and the findings for \"changed on the remote\", \"Help\", \"saved delay\", \"settings store\", \"changes itself\". The closest is that the setup read off the 300 before its first write was byte for byte what Logitech's service had put there, and later dry runs found it holding what its record says, which shows no change rather than a change shown and kept."
+     }
     },
     "harmony-350": {
      "can": true,
@@ -6334,7 +6465,11 @@
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 350 test notes, todo-compile-350, the sync and write logs, the reference pages of both remotes and the findings for \"clock\", \"hour\", \"minute\", \"time\". The clock is known only from reading the firmware (it steps the minute and never moves the hour); every write of ours stamps the setup, but no clock was ever read back off the 350."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -6385,12 +6520,20 @@
     "harmony-300": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 300 test notes, both finished tracks, the backup reads in the lab and the findings for \"settings\", \"setting\", \"menu\", \"flags\". The backup read the four flag files off the 300, but nothing reads a setting from them and no setting was changed on the remote and read back."
+     }
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Searched the 350 test notes, both finished tracks, the backup reads in the lab and the findings for \"settings\", \"setting\", \"menu\", \"flags\". The backup read the four flag files off the 350, three of them all erased, but nothing reads a setting from them and no setting was changed on the remote and read back."
+     }
     },
     "harmony-600": {
      "can": true,
@@ -6440,13 +6583,19 @@
     },
     "harmony-300": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json; ../lab/work/takeover-300/ (document and sync logs): Firmware 1.4.0. The 300's own setup as Logitech's service compiled it (four devices, four favourite channels and Watch TV) was taken over into a document with every code kept, built by us and written; the device buttons, volume, power, the four favourites and Watch TV twice were pressed and 23 of 23 codes were heard as predicted, each the code Logitech's setup sends for the same button except a held device button, which our build takes on release where Logitech's takes on press."
     },
     "harmony-350": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json (on the 300)",
+      "what": "On the Harmony 300, its own Logitech setup was taken over into a document, built by us and written, and 23 of 23 codes were heard as predicted.",
+      "differs": "That was on the 300; on the 350 Logitech's compile was written and run as it came, and setups composed by us were written, but no Logitech setup was taken over into a document and built."
+     }
     },
     "harmony-600": {
      "can": true,
