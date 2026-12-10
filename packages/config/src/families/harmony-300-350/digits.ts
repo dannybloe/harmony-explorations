@@ -40,7 +40,6 @@ export interface DigitDevice {
    * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
    * this family builds the count and a held key's wait and pace, `NO_SCREEN_SENDING`, handed to every plan of the
    * device's records so a copy made of a command carries the count and the first block's length its own record does.
-   * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
@@ -48,9 +47,6 @@ export interface DigitDevice {
   /**
    * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
    * plan of the device's records.
-   *
-   * @privateRemarks
-   * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
 }

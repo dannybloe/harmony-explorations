@@ -15,9 +15,6 @@
  * at the moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so
  * a builder asks inside the function that draws, never into a constant when its module loads.
  * `test/families/harmony-600-650-700/words.test.ts` holds the file to the keys the builders ask, both ways.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 import { spokenWords } from '../../shared/language.ts';
 import { FOUR_SLOT_ENGLISH } from './english.ts';

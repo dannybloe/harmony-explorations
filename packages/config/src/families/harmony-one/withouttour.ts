@@ -1,15 +1,14 @@
 /**
- * The Harmony One's welcome tour and Remote Assistant left out of a configuration,
- * findings section 421: decided on 18 October 2026, a person reads the manual instead. The eleven screens of the tour
- * and the five of the Remote Assistant, section 412, go, with the lists only they run, the hit pages only they are
- * touched through and the pictures only they draw; Options loses "Turn Remote Assistant On" and "Tutorial"; the Help
- * button's troubleshooting screens, section 415, stay.
+ * The Harmony One's welcome tour and Remote Assistant left out of a configuration, a choice of ours, since a person
+ * reads the manual instead. The eleven screens of the tour and the five of the Remote Assistant, go, with the lists
+ * only they run, the hit pages only they are touched through and the pictures only they draw; Options loses "Turn
+ * Remote Assistant On" and "Tutorial"; the Help button's troubleshooting screens, stay.
  *
  * **What reached them, and how each stops**, found by the census of every place that enters one of the sixteen
- * (`instructionSites` for `0x7E`, section 421), which outside the sixteen themselves is three paths and nothing else
+ * (`instructionSites` for `0x7E`), which outside the sixteen themselves is three paths and nothing else
  * on Logitech's compile of two devices, the test setup's donor:
  *
- * 1. **The start's ladder**, section 403, and the leftover entry's events 1 and 5, which run it (section 412): the
+ * 1. **The start's ladder**, and the leftover entry's events 1 and 5, which run it: the
  *    wiring built again with the ladder as `one_config` holds it, its last rung alone, and the leftover entry without
  *    the scan 34 press that writes the assistant's variable, `withoutOneStartupLadder`. This takes the welcome and
  *    "Ensure all your devices are off" out of reach.
@@ -38,7 +37,7 @@
  * compiles and the Dutch one are refused, as the fixed screens' and the tour's finders refuse them. Logitech's
  * compiles keep the screens and every builder still rebuilds them, the choice `OneChoices.welcomeTour` keeping
  * them in ours. Written to the spare Harmony One with the composed test setup, it started straight on its ordinary
- * screen and Options showed one page of three rows, section 421; whether the everyday One's own compile, which already
+ * screen and Options showed one page of three rows; whether the everyday One's own compile, which already
  * holds no Remote Assistant, starts alike after this step has not been tried.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -87,7 +86,7 @@ function startList(c: Container): number {
  * that the texts of the programs at `last` count as coming after every other: so where a text those programs draw
  * inline is drawn elsewhere too, the first of the others holds the inline copy and nothing outside `last` draws by
  * reference into them. With `last` empty it is the rule as Logitech's compiles hold it, which every one of the
- * nineteen keeps, section 406.
+ * nineteen keeps.
  *
  * **Why the order is bent first and put back after**: a text is drawn inline once and by reference everywhere
  * else, and Logitech's compiles share across screens that otherwise have nothing to do with each other. On 14 of the

@@ -1,17 +1,17 @@
 /**
- * The firmware's own wiring, built from a description, section 347.
+ * The firmware's own wiring, built from a description.
  *
- * Section 318's frame lays a container out from pieces and section 324 builds the state variables.
+ * The frame, `assembly/frame.ts`, lays a container out from pieces and `statetables.ts` names the state variables.
  * What every arch 14 configuration carries besides its devices, activities and screens is the part
  * that connects the remote's own events to the configuration: the log area's three numbers, the event
  * map from a status code to its screen, the parameter block, the timers, base slot 8's leading list of
  * start up entry points, base slot 9's five fixed entries and the one left over, and the action lists
  * those name. Without this module all of it would come out of a Logitech compile.
  *
- * **What is generated**, each measured on the thirteen compiles section 312 lists:
+ * **What is generated**, each measured on thirteen Logitech compiles:
  *
  * * **The log area**, sixteen thousand eight byte records from `0x1E0000` to `0x200000`, the same on
- *   all thirteen. Of the firmware read, the Harmony One's writes its log area, section 47, and so does
+ *   all thirteen. Of the firmware read, the Harmony One's writes its log area, and so does
  *   the Harmony 880 and 885's, `tests/harmony_880_885/test_harmony_885_log_area.py`; no arch 14 image here has been
  *   found to. Built by `firmwaresections.ts`, with the parameter block.
  * * **The event map**: thirty firmware status codes, code `k` to mode `N + k`, and `N` is the number of
@@ -21,31 +21,29 @@
  * * **The firmware's timers** and the lists they queue: the screen light pair, the tick that follows
  *   it, the return to "USB Connected" after a learned command, and on the Harmony 700 a four frame
  *   cycle. Their durations are constants but the screen light's, which is MyHarmony's `GlowTime`.
- * * **Base slot 8's leading list**, the eleven start up entry points the firmware queues by index,
- *   section 286, whose screens are the firmware's own.
- * * **Base slot 9's entries 0 to 4**, which nothing selects, section 272: their tags, flags and order,
+ * * **Base slot 8's leading list**, the eleven start up entry points the firmware queues by index, whose
+ *   screens are the firmware's own.
+ * * **Base slot 9's entries 0 to 4**, which nothing selects: their tags, flags and order,
  *   which is `compilerTagOrder`'s slot order with ties measured per model, and their bindings.
- * * **The leftover entry**, the key map installed when no activity runs, section 329: its four
+ * * **The leftover entry**, the key map installed when no activity runs: its four
  *   bindings and the three lists it names, brackets included.
- * * **The front of base slot 10**: the lists the compiler emits first, up to the clock's hour list,
- *   section 324, in an order this module generates, so their indices are generated too.
+ * * **The front of base slot 10**: the lists the compiler emits first, up to the clock's hour list, in an
+ *   order this module generates, so their indices are generated too.
  * * **The shared lists every key press runs**: the two lists base slot 9's entries 2 and 3 bind every
  *   press to, the one entries 0 and 4 bind their events to, the stack the boot list pushes, and the
- *   list the lead calls when the remote goes quiet. Entry 2 is the first the key walk consults,
- *   section 333, so these run under every activity.
- * * **The tree the generated lists call**, section 360: comparisons on the firmware's own variables
+ *   list the lead calls when the remote goes quiet. Entry 2 is the first the key walk consults, so these
+ *   run under every activity.
+ * * **The tree the generated lists call**: comparisons on the firmware's own variables
  *   and three of the configuration's, `conditionals`.
  *
- * **What is carried**, the description: which list, mode, variable, value map or base slot 9 entry a
- * generated structure names when that thing is not itself generated here, every list's index among
- * them. Three lists the generated ones call are not built, each belonging to something a configuration of
- * ours leaves out today: the restore of saved delays, the Assistant's gate and the Help list of scan 6, read
- * as All Off's, R44 for the help's two and R50 for the Assistant's; three settings leave them out,
- * `delayRestore`, `remoteAssistant` and `help`. Also carried: the settings, the screen light's time, the tilt
- * sensor, the Remote Assistant and the tour's form, sections 292, 345, 346 and 357, which are the
- * configuration's own; which base slot 9 entry each activity key selects, or that it is empty, section 314;
- * and a device's own timer, a power timer writing one variable, with its place in the table, since what
- * orders the table is not established.
+ * **What is carried**, the description: which list, mode, variable, value map or base slot 9 entry a generated
+ * structure names when that thing is not itself generated here, every list's index among them. Three lists the
+ * generated ones call are not built, each belonging to something a configuration of ours leaves out today: the restore
+ * of saved delays, the Assistant's gate and the Help list of scan 6, read as All Off's; three settings leave them out,
+ * `delayRestore`, `remoteAssistant` and `help`. Also carried: the settings, the screen light's time, the tilt sensor,
+ * the Remote Assistant and the tour's form, which are the configuration's own; which base slot 9 entry each activity
+ * key selects, or that it is empty; and a device's own timer, a power timer writing one variable, with its place in the
+ * table, since what orders the table is not established.
  *
  * Arch 14 only, the Harmony 600, 650 and 700. Read only towards hardware: the result is pieces.
  *
@@ -76,7 +74,7 @@ import {
 } from '../../assembly/wiringparts.ts';
 
 /**
- * The models this builds for, by their skin, section 131. The European 650 and 700 are not measured. The Harmony
+ * The models this builds for, by their skin. The European 650 and 700 are not measured. The Harmony
  * 665, skin 75, is a model of its own whose every table here holds the 650's values: Logitech's compile of the bench
  * unit's configuration checks byte for byte against the 650's wiring, the event map's base, the parameter block and
  * every list, and against no other model's, `test/families/harmony-600-650-700/harmony665.test.ts`. It wears the
@@ -130,7 +128,7 @@ export const FIRMWARE_SCREENS: Readonly<Record<WiringModel, readonly string[]>> 
   ],
 };
 
-/** How many status codes the event map carries, keys 0 to 29, section 36. */
+/** How many status codes the event map carries, keys 0 to 29. */
 export const EVENT_COUNT = 30;
 
 /**
@@ -148,7 +146,7 @@ export const LOG_AREA: LogAreaRegion = LOG_AREAS[WIRING_ARCHITECTURE]!;
 /**
  * The parameter block's nine groups per model, as `u16` values. One set per model on the thirteen; the
  * Harmony 600 and 650 differ in group 3 alone and the Harmony 700 in groups 3 and 5. Group 3 is a second
- * light's four levels, section 392; what groups 2 and 8 hold on arch 14 is not read, and no setting was
+ * light's four levels; what groups 2 and 8 hold on arch 14 is not read, and no setting was
  * seen to change any of them.
  */
 const PARAMETERS_COMMON = {
@@ -176,11 +174,11 @@ export const PARAMETER_VALUES: Readonly<Record<WiringModel, readonly (readonly n
 
 /** The settings a configuration carries, MyHarmony's names in the comments. */
 export interface WiringSettings {
-  /** `GlowTime`, seconds the screen stays lit, section 292. */
+  /** `GlowTime`, seconds the screen stays lit. */
   glowTime: number;
-  /** `TiltSensor`: the flag `3F F101` where Logitech puts it, section 346. */
+  /** `TiltSensor`: the flag `3F F101` where Logitech puts it. */
   tiltSensor: boolean;
-  /** `RemoteAssistant`: the quiet list's and the idle resume's call into the Assistant's gate, section 345. */
+  /** `RemoteAssistant`: the quiet list's and the idle resume's call into the Assistant's gate. */
   remoteAssistant: boolean;
   /**
    * The boot list's `3F F715` after `3F F632`: on the five Harmony 700 compiles made in 2026 and on neither
@@ -190,28 +188,27 @@ export interface WiringSettings {
    */
   bootStep: boolean;
   /**
-   * Whether the tour's start list enters the welcome tour's first screen, the shown form, or marks it
-   * seen and goes quiet, the skipped form, section 286. Shown on two of section 357's 21 compiles and on
-   * three of the 22 of sections 356 to 358; a configuration that leaves the tour's screens out has the
-   * skipped form, section 357.
+   * Whether the tour's start list enters the welcome tour's first screen, the shown form, or marks it seen and goes
+   * quiet, the skipped form. Shown on two of 21 compiles read and on three of another 22; a configuration that leaves
+   * the tour's screens out has the skipped form.
    */
   tourShown: boolean;
   /**
-   * Whether the start list restores the delays saved on the remote, section 303: `start`'s second call,
+   * Whether the start list restores the delays saved on the remote: `start`'s second call,
    * a list that clears the settings store's marks, reads every saved delay back into its variable, and
    * erases what no read marked. On every Logitech compile. A configuration without it leaves `start`
    * one call shorter and the configuration does not touch the store at start, so the configuration's
    * delay wins then. The restore itself, which lets a delay fixed on the remote override the configuration's, is
    * not built here: a configuration of ours builds it with the delays' save records, `withFourSlotDelaySaves` in
-   * `delayfixing.ts`, and names it to the wiring as `start.reset`. An empty restore is not the same: by section 303's
-   * reading it would erase every saved delay at every start.
+   * `delayfixing.ts`, and names it to the wiring as `start.reset`. An empty restore is not the same: as read, it
+   * would erase every saved delay at every start.
    */
   delayRestore: boolean;
   /**
-   * Whether the configuration carries Help, section 333, which every Logitech compile does. With it,
+   * Whether the configuration carries Help, which every Logitech compile does. With it,
    * scan 6, read as All Off's, runs a list of Help's that can offer a "Fix it now" wizard instead of
    * switching off, and the idle entry binds Help's release and hold. Without it, which is a configuration of
-   * ours today, R44, scan 6 selects the idle entry itself, which is where every path
+   * ours today, scan 6 selects the idle entry itself, which is where every path
    * of Help's list that runs none of Help's own lists ends, and the idle entry binds neither.
    */
   help: boolean;
@@ -236,20 +233,20 @@ export interface WiringSpec {
   model: WiringModel;
   settings: WiringSettings;
   /**
-   * The three activity keys of base slot 9's entry 1, by scan, section 314: the entry each selects,
+   * The three activity keys of base slot 9's entry 1, by scan: the entry each selects,
    * or `null` for an empty key, which calls a front list entering the "add an Activity" screen.
    */
   activityKeys: Readonly<Record<number, number | null>>;
   /**
    * How many activities the configuration has. Read off base slot 9's table, whose entries are the five
    * fixed ones, the leftover entry and one per activity, `FIXED_ENTRIES` plus the count, which equals the
-   * name tree's activity count, `activityCount`, on the 23 compiles of section 360.
+   * name tree's activity count, `activityCount`, on 23 compiles.
    */
   activityCount: number;
   deviceTimers: readonly DeviceTimer[];
   /**
    * Whether the configuration carries the thirty status screens the event map leads to, which every
-   * Logitech compile does and which the firmware never draws from a configuration, section 355. Absent
+   * Logitech compile does and which the firmware never draws from a configuration. Absent
    * means they are carried. Without them, as a configuration built from nothing is, the event map's default and every
    * code name the sync screen entry 5 enters, `NO_STATUS_SCREEN`, which draws nothing and binds
    * no key, so that no code names a mode the configuration does not hold.
@@ -273,13 +270,13 @@ const asWiring = (one: { readonly opcode: number; readonly operand: number }): W
   ({ op: one.opcode, operand: one.operand });
 const PUSH_MODE = asWiring(PUSH_MODE_INSTRUCTION);
 const POP_MODE = asWiring(POP_MODE_INSTRUCTION);
-/** The tilt sensor's flag, section 346. */
+/** The tilt sensor's flag. */
 const TILT_FLAG = { op: 0x3f, operand: 0xf101 } as const;
 /** The Harmony 700's later boot step, `WiringSettings.bootStep`. */
 const BOOT_STEP = { op: 0x3f, operand: 0xf715 } as const;
 /** Where it goes in the boot list, and so where a reader looks for it. */
 const BOOT_STEP_AT = 2;
-/** `0x1F 0xFB0k`, load k into the byte register before a call that tests it, section 140. */
+/** `0x1F 0xFB0k`, load k into the byte register before a call that tests it. */
 const load = (k: number): WiringInstruction => ({ op: STATE_BAND, operand: (BYTE_REGISTER_LOAD << 8) | k });
 const LOAD_ONE = load(1);
 const LOAD_ZERO = load(0);
@@ -289,14 +286,14 @@ const FFF6 = { op: 0x07, operand: 0xfff6 } as const;
 
 /**
  * The comparisons the tree makes of the firmware's own variables, 0 to 17, whose numbers are the
- * firmware's and the same on every arch 14 compile, section 324: `0x71`, the form in the high byte and
- * the variable in the low one, section 140. Named by the variable and the form, not by a meaning: what
+ * firmware's and the same on every arch 14 compile: `0x71`, the form in the high byte and
+ * the variable in the low one. Named by the variable and the form, not by a meaning: what
  * variables 9, 14, 15, 16 and 17 hold is not read here.
  */
 const FIRMWARE_TEST = (form: number, variable: number): WiringInstruction => ({ op: CONDITION_OPCODE, operand: form | variable });
 const ONE_ARMED = 0x0000;
 const TWO_ARMED = CONDITION_TWO_ARMS;
-/** `0x3F 0xD000`, which takes the next instruction as its argument, section 73. */
+/** `0x3F 0xD000`, which takes the next instruction as its argument. */
 const SIX_BYTE = asWiring(DEFERRED);
 /** The light lists' firmware operations, `0x1F` with high bytes `0xE8` and `0xE9`, the same on every compile. */
 const E8 = (low: number): WiringInstruction => ({ op: 0x1f, operand: 0xe800 | low });
@@ -306,16 +303,16 @@ const E9 = (low: number): WiringInstruction => ({ op: 0x1f, operand: 0xe900 | lo
 const ELEVEN_KEY_SCANS: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 7, 8, 9, 11, 34, 35]);
 /**
  * The scan read as All Off's. Read from its binding in entry 1, whose every path that runs none of Help's
- * own lists ends by selecting the idle entry, which is All Off, section 335; not pressed on a remote to
+ * own lists ends by selecting the idle entry, which is All Off; not pressed on a remote to
  * check, and `reference/remotes/harmony-650/keys.md` lists All Off's scan as unmeasured.
  */
 export const ALL_OFF_SCAN = 6;
 /** Base slot 9's entries every configuration has: entries 0 to 4 and the leftover entry. */
 export const FIXED_ENTRIES = 6;
-/** The activity keys of entry 1: Watch a Movie, Watch TV and Listen to Music, section 314. */
+/** The activity keys of entry 1: Watch a Movie, Watch TV and Listen to Music. */
 export const ACTIVITY_KEY_SCANS = [1, 5, 7] as const;
 
-/** A press tag for a scan, the key table's split, section 17. */
+/** A press tag for a scan, the key table's split. */
 const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
 /** Every scan of the keypad, 1 to 54. */
 const keypadScans = (): number[] =>
@@ -345,25 +342,25 @@ interface Catalogue {
  * low battery flag, the tour's mark and, on the Harmony 700, the variable the Assistant's gate tests.
  *
  * Most have one shape, 28 of the 40 on a Harmony 600 or 650, `[load k, call test]` and `test = [compare,
- * then, else]`, section 140: the compiler emits a comparison as a list of its own behind the list that
+ * then, else]`: the compiler emits a comparison as a list of its own behind the list that
  * loads what it compares against. `branch` writes that pair. The arms are lists of their own where they
  * hold more than one instruction.
  *
  * Within these lists, 40 on a Harmony 600 or 650 and 78 on a Harmony 700, whether two call sites share
  * one list or each get a list of the same body is the compiler's, per model; elsewhere in the wiring,
- * section 347's own lists, sharing is the rule, `everyKey` alone called from over a hundred sites. Each
+ * the description's own lists, sharing is the rule, `everyKey` alone called from over a hundred sites. Each
  * list has one name here, so a shared list is one name several templates call and a
- * repeated body is several names. Shared on all 23 compiles of section 360: `stopLights`, five callers;
+ * repeated body is several names. Shared on all 23 compiles: `stopLights`, five callers;
  * `tour`, two where the Assistant is on. Also shared on the Harmony 700: `everyKey.on`, two, and
  * `entry1.0x27.shared` and `entry1.0x24.shared`, four each. Repeated: `lightOn` and `lightOnAgain` on
  * all 23, and on the Harmony 700 `cycle0` and `entry1.0x23.second` and six battery comparisons of one
  * body. The rebuild is exact about which, since `describeWiring` refuses one name at two indices and
  * `buildWiring` two names at one, and all 23 rebuild byte for byte.
  *
- * Measured per model over the 22 compiles of sections 356 to 358; the shapes are the same on every
+ * Measured per model over 22 compiles; the shapes are the same on every
  * compile of a model, the Harmony 600's and 650's identical. Three lists the generated ones call are
- * not built, and the description names them by index: the restore of saved delays, `start.reset`, R44; the
- * Assistant's gate, `assistantGate`, R50; and the Help list of scan 6, read as All Off's, `allOff`, R44. A
+ * not built, and the description names them by index: the restore of saved delays, `start.reset`; the
+ * Assistant's gate, `assistantGate`; and the Help list of scan 6, read as All Off's, `allOff`. A
  * configuration of ours has none of the three today, `WiringSettings`.
  */
 function conditionals(model: WiringModel, settings: WiringSettings, lists: Map<string, WiringInstruction[]>): void {
@@ -438,7 +435,7 @@ function conditionals(model: WiringModel, settings: WiringSettings, lists: Map<s
   branch('lightTick', LOAD_ZERO, FIRMWARE_TEST(TWO_ARMED, 17), { call: 'lightTick.off' }, { start: 'lightTick' });
   lists.set('lightTick.off', [E9(0x03), { start: 'lightOff' }]);
 
-  // The idle entry's enter list: Off, section 356, once the tour's mark is 1, section 357; then, with
+  // The idle entry's enter list: Off, once the tour's mark is 1; then, with
   // variable 16's other comparison, the Assistant's gate or the location map behind `0x3F 0xD000`.
   branch('idleEnter.first', LOAD_ONE, { test: 'tourMark', form: ONE_ARMED }, { enter: 'off' });
   branch('idleEnter.second', LOAD_ONE, FIRMWARE_TEST(ONE_ARMED | 0x0100, 16), { call: 'idleEnter.second.then' });
@@ -446,7 +443,7 @@ function conditionals(model: WiringModel, settings: WiringSettings, lists: Map<s
     SIX_BYTE, settings.remoteAssistant ? { call: 'assistantGate' } : { map: 'locationMap', on: 'location' },
   ]);
 
-  // The tour's start list, section 357: the mark, then the tour's first screen or the quiet list.
+  // The tour's start list: the mark, then the tour's first screen or the quiet list.
   lists.set('tour', [{ write: 'tourMark', value: 1 }, settings.tourShown ? { enter: 'tourFirst' } : { call: 'quiet' }]);
 
   if (!seven) return;
@@ -487,7 +484,7 @@ function catalogue(
   const lists = new Map<string, WiringInstruction[]>();
   const tilt = (body: WiringInstruction[]): WiringInstruction[] => (settings.tiltSensor ? [...body, TILT_FLAG] : body);
 
-  // The shared lists every key press runs, entries 0 and 2 to 4 and the boot list's stack, section 333.
+  // The shared lists every key press runs, entries 0 and 2 to 4 and the boot list's stack.
   lists.set('boot', [
     { op: 0x3f, operand: 0xf00a }, { op: 0x3f, operand: 0xf632 },
     ...(settings.bootStep ? [BOOT_STEP] : []),
@@ -497,7 +494,7 @@ function catalogue(
   lists.set('events', [LOAD_ONE, { call: 'events.test' }]);
   lists.set('everyKey', [LOAD_ONE, { call: 'everyKey.test' }]);
   lists.set('elevenKeys', [LOAD_ONE, { call: 'elevenKeys.test' }]);
-  // The list the lead names twice, entry points 6 and 10, and the tour's last Exit, section 286.
+  // The list the lead names twice, entry points 6 and 10, and the tour's last Exit.
   // On the Harmony 700 it opens with the call entry 1's events 0x27, 0x10 and 0x1F make too.
   lists.set('quiet', tilt([
     ...(seven ? [{ call: 'entry1.0x27.shared' }] : []),
@@ -505,7 +502,7 @@ function catalogue(
     settings.remoteAssistant ? { call: 'assistantGate' } : { map: 'locationMap', on: 'location' },
   ]));
 
-  // The leftover entry's lists, section 329: `S` and `F` bracket both.
+  // The leftover entry's lists: `S` and `F` bracket both.
   lists.set('idleEnter', [
     { call: 'idleEnter.first' }, { map: 'idleEnterMap', on: 'location' }, { write: 'start', value: 1 },
     { write: 'flag', value: 0 }, { call: 'idleEnter.second' }, { map: 'idleMap', on: 'location' },
@@ -516,7 +513,7 @@ function catalogue(
     settings.remoteAssistant ? { call: 'assistantGate' } : { map: 'locationMap', on: 'location' },
     { map: 'idleMap', on: 'location' }, { write: 'start', value: 0 },
   ]);
-  // Help held five seconds while no activity runs, Help's delay fixing screen, R44.
+  // Help held five seconds while no activity runs, Help's delay fixing screen.
   if (settings.help || settings.delayFixing === true) lists.set('helpHold', [PUSH_MODE, { enter: 'delayFixing' }]);
 
   // The timers' lists.
@@ -542,7 +539,7 @@ function catalogue(
   if (seven) addFront('usbLeave', [{ call: 'usbLeave.first' }, { call: 'usbLeave.second' }]);
   addFront('lowBatteryExit', [POP_MODE, { write: 'lowBattery', value: 0 }]);
   // The lead's four start up entry points, then the learned command's screen.
-  // `start.reset` is the restore of the delays saved on the remote, section 303, which the description names and
+  // `start.reset` is the restore of the delays saved on the remote, which the description names and
   // `delayfixing.ts` builds. Without it the start list goes straight to the idle entry.
   addFront('start', settings.delayRestore
     ? [{ call: 'boot' }, { call: 'start.reset' }, { select: 'idle' }, { call: 'start.last' }]
@@ -552,7 +549,7 @@ function catalogue(
   addFront('startUpgraded', [{ call: 'boot' }, { enter: 'upgradeSuccessful' }]);
   addFront('learned', [{ enter: 'commandReceived' }, { start: 'usbReturn' }]);
 
-  // Entry 1: the firmware's events, the activity keys and a few screen keys, section 314.
+  // Entry 1: the firmware's events, the activity keys and a few screen keys.
   const entry1 = new Map<number, WiringInstruction | { front: WiringInstruction[] }>();
   if (seven) {
     entry1.set(0x23, { front: [{ call: 'entry1.0x23.first' }, { call: 'entry1.0x23.second' }, { call: 'everyKey' }] });
@@ -571,7 +568,7 @@ function catalogue(
   entry1.set(press(35), { op: 0x0f, operand: 0xffa1 });
   // Scan 4's press maps the location, which reaches the activity menu, or with no activity at all pushes
   // the "add Activities" placeholder. `harvest_650_two_devices`, a Harmony 650, is the one compile with no
-  // activity, so the rule is one sample's; on the Harmony 700 it is ours, section 382, and `buildWiring`
+  // activity, so the rule is one sample's; on the Harmony 700 it is ours, and `buildWiring`
   // refuses it on the Harmony 600.
   const noActivities = activityCount === 0;
   entry1.set(press(4), {
@@ -580,7 +577,7 @@ function catalogue(
       : [{ write: 'menuMarker', value: 0 }, { map: 'locationMap', on: 'location' }],
   });
   // Scan 6, read as All Off's. With Help, a list of Help's that may offer a "Fix it now" wizard before
-  // switching off, carried and not built, R44; without, the Off key map itself, section 335.
+  // switching off, carried and not built; without, the Off key map itself.
   entry1.set(press(ALL_OFF_SCAN), settings.help ? { call: 'allOff' } : { select: 'idle' });
   entry1.set(0x2d, { op: 0x07, operand: 0xfffa });
   entry1.set(0x10, {
@@ -616,7 +613,7 @@ function catalogue(
     }
   }
   // Entry 2's one binding that is not a key press closes the front. It exists only with the tilt
-  // sensor on, list and binding both, so `0x17` is read as the tilt event, section 347.
+  // sensor on, list and binding both, so `0x17` is read as the tilt event.
   if (settings.tiltSensor) addFront('entry2.0x17', [{ call: 'everyKey' }, TILT_FLAG]);
 
   const allPresses = (to: (scan: number) => WiringInstruction): Map<number, WiringInstruction> =>
@@ -638,7 +635,7 @@ function catalogue(
       index: 'idle', wide: false, ties: none,
       bindings: new Map<number, WiringInstruction>([
         [0x01, { call: 'idleEnter' }], [0x05, { call: 'idleResume' }],
-        // Help's release and hold, scan 3, section 333: Help's and only with it, or Off's Help alone with its release and
+        // Help's release and hold, scan 3: Help's and only with it, or Off's Help alone with its release and
         // the delay fixing alone with its hold.
         ...(settings.help || settings.offHelp === true ? [[0x43, { map: 'helpRelease', on: 'location' }]] as const : []),
         ...(settings.help || settings.delayFixing === true ? [[0xc3, { call: 'helpHold' }]] as const : []),
@@ -729,7 +726,7 @@ function timerOrder(cat: Catalogue, deviceTimers: readonly DeviceTimer[]): strin
 /**
  * The base slot 10 index this module generates for one of its front lists, for a structure built
  * elsewhere that calls it: the Low Battery screen's Exit, `lowBatteryExit`, and the Harmony 700's "USB
- * Connected" leave handler, `usbLeave`, both bound in the firmware's own screens, section 357. Refused
+ * Connected" leave handler, `usbLeave`, both bound in the firmware's own screens. Refused
  * for a name the front does not hold for that model.
  */
 export function wiringFrontIndex(spec: Pick<WiringSpec, 'model' | 'settings' | 'activityKeys' | 'activityCount'>, name: string): number {
@@ -783,16 +780,16 @@ export function buildWiring(spec: WiringSpec): BuiltWiring {
   // Harmony 700 compile with the Assistant off has been read, so what Logitech's compiler writes then is
   // not known. Off is a configuration of ours: the handler keeps the shape of
   // Logitech's 700 compiles and compares a variable of ours that nothing writes, so it holds its first
-  // value and the handler always maps the location through `usbLeaveMap`. Our choice, section 382; the
+  // value and the handler always maps the location through `usbLeaveMap`. Our choice; the
   // variable is the configuration's own, past the firmware's eighteen, so the firmware reads nothing into it.
   // With no activity, scan 4 pushes the "add Activities" placeholder; that is one Harmony 650 compile's.
   // What Logitech's compiler binds there with activities and every activity key empty is not read, and
   // this binds what it binds with any activity, the location map that reaches the activity menu: our
-  // choice, for an activity of the Custom type on a configuration of ours, section 379.
+  // choice, for an activity of the Custom type on a configuration of ours.
   const emptyKeys = ACTIVITY_KEY_SCANS.filter((scan) => spec.activityKeys[scan] === null).length;
   if (!Number.isInteger(spec.activityCount) || spec.activityCount < 0) throw new WiringError(`${spec.activityCount} activities is not a count`);
   // No activity is one Harmony 650 compile's, and on the Harmony 700 and 600 a configuration of ours that
-  // carries the 650's form over, sections 382 and 387.
+  // carries the 650's form over.
   if (spec.activityCount === 0 && emptyKeys !== ACTIVITY_KEY_SCANS.length) throw new WiringError('an activity key selects an entry and there is no activity');
   const cat = catalogue(spec.model, spec.settings, spec.activityKeys, spec.activityCount);
   const order = timerOrder(cat, spec.deviceTimers);
@@ -830,7 +827,7 @@ export function buildWiring(spec: WiringSpec): BuiltWiring {
   // screens carried, every code the one blank screen that binds nothing.
   const carried = spec.statusScreens !== false;
   const base = carried ? cat.screens.length : cat.screens.indexOf(NO_STATUS_SCREEN);
-  // Its base is what the description reads to tell the two forms apart, section 375.
+  // Its base is what the description reads to tell the two forms apart.
   const eventMap = made(buildEventMap(base, EVENT_COUNT, carried), 'slot-4-event', [0, 1, 2]);
 
   // Base slot 8's leading list.
@@ -962,7 +959,7 @@ function wiringShape(layout: ContainerLayout): {
 
 /**
  * The layout with its wiring rebuilt for the activities and activity keys it holds now, from `before`,
- * the description read off it before a composer changed them, section 379.
+ * the description read off it before a composer changed them.
  *
  * Two of the wiring's structures follow the activities: scan 4's front list pushes the "add Activities"
  * screen while there is none and maps the location once there is one, and an empty activity key calls a
@@ -1112,7 +1109,7 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
 /**
  * The configuration's wiring against the one built from its own description: described, built, put
  * back, laid out and compared byte for byte, refused with the first difference and the built piece it
- * falls in, by its name where it is a list. The calibration of sections 347 and 360.
+ * falls in, by its name where it is a list.
  */
 export function checkWiring(c: Container): WiringChecked {
   const layout = takeApart(c);

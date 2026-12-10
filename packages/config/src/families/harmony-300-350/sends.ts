@@ -4,13 +4,13 @@
  * delay as bare `0x7C` waits at the end of its on list, in waits of at most ten seconds each. `NO_SCREEN_SENDS`
  * is what a shared composer asks, `Family.sends`.
  *
- * **What it rests on.** Every one of the 250 send lists of Logitech's compile of the Harmony 350 test setup is
- * that shape, one per infrared record, and on the Harmony 300 and 350 configurations read before it the plain
- * pair is a second shape beside it, section 278: so the cancel is this compile generation's, and the plain pair
- * is not composed. Why a send cancels the timers is not read; a device key's press starts two timers that switch
- * its pin, `keys.ts`, and a send stops them. The waits: the Knoll's 250 tenths are three, 100, 100 and 50, and
- * the 170 of the configuration the remote arrived with are 100 and 70, `reference/architectures/harmony-300-350/memory.md` "A
- * device's power on delay"; every other device's is one wait of 100 or less.
+ * **What it rests on.** Every one of the 250 send lists of Logitech's compile of the Harmony 350 test setup is that
+ * shape, one per infrared record, and on the Harmony 300 and 350 configurations read before it the plain pair is a
+ * second shape beside it: so the cancel is this compile generation's, and the plain pair is not composed. Why a send
+ * cancels the timers is not read; a device key's press starts two timers that switch its pin, `keys.ts`, and a send
+ * stops them. The waits: the Knoll's 250 tenths are three, 100, 100 and 50, and the 170 of the configuration the remote
+ * arrived with are 100 and 70, `reference/architectures/harmony-300-350/memory.md` "A device's power on delay"; every
+ * other device's is one wait of 100 or less.
  *
  * Only the device composer's half is built. What the shared input composer asks is refused for good, since this
  * family's inputs are the activity's and are composed by it, `activity.ts`; what the sequence composer asks is
@@ -75,9 +75,6 @@ const notThis = (what: string) => (): never => {
  * application, `reference/config-format/infrared-records.md`, "Once, held and tail". A copy carries the first block's
  * length, so a longer wait makes a digit or an input sent as a copy that much longer, and no pace, having no held
  * block. Nothing tuned has been heard on a unit.
- *
- * @privateRemarks
- * R89.
  */
 export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies', 'heldDelayMs', 'heldPaceMs'];
 
@@ -100,9 +97,6 @@ export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies', 'held
  *
  * **A device with no power to switch keeps a place for neither delay**, `TimingRange.withoutPower`: nothing runs its on
  * list and it has no power steps, which is where the two go.
- *
- * @privateRemarks
- * R16; R17.
  */
 export const NO_SCREEN_TIMING: TimingBuilt = {
   powerOnDelay: {
@@ -130,9 +124,7 @@ export const NO_SCREEN_SENDS: SendShape = {
   newSendLists: noSequence,
   sequenceRecords: 'named',
   // A sequence's copies, not the favourite channels': those are the digits' one block copies, which the number
-  // sender calls and `favourites.ts` composes. This said the digit copies were sent by
-  // nothing until a compile with favourites showed its number sender calling them; on a device without favourites
-  // nothing does.
+  // sender calls and `favourites.ts` composes. On a device without favourites nothing calls them.
   oneBlockCopyRefusal: 'a sequence\'s one block copy is not composed for the Harmony 300 and 350, since no sequence '
     + 'is; the digit copies their favourite channels send are composed with the channels',
 };

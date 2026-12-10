@@ -1,5 +1,5 @@
 /**
- * The four slot family, plan 007: the Harmony 600, 650 and 700, whose screens are 128 by 128 with an
+ * The four slot family: the Harmony 600, 650 and 700, whose screens are 128 by 128 with an
  * item in each corner. Its modules are `chrome.ts`, `menus.ts`, `devicescreen.ts`, `activityscreen.ts`
  * and `devicelist.ts`, its choices `choices.ts`, its wiring `wiring.ts` and mode 0 `modezero.ts`, and the
  * chain that builds a whole configuration from a setup, `assemble.ts`, which this index does not take, since
@@ -69,46 +69,46 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // The family's catalogue over the shared engine, `wiring.ts`.
   wiring: { check: checkWiring },
   deviceModeKeys: HARD_KEYS,
-  // A document's key choices, R31 and R32: an activity's through the shared composer, device mode's rebound in place.
+  // A document's key choices: an activity's through the shared composer, device mode's rebound in place.
   recipeKeys: FOUR_SLOT_RECIPE_KEYS,
-  // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
+  // An activity's own sequences, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
-  // An activity's extra commands and pauses, R30: built where `FOUR_SLOT_START.steps` puts them, and read where Logitech's
+  // An activity's extra commands and pauses: built where `FOUR_SLOT_START.steps` puts them, and read where Logitech's
   // compile of a Harmony 650 keeps them.
   buildsActivitySteps: true,
   readsActivitySteps: true,
-  // A device's own screen as a document states it, R35: its entries laid on its pages by the shared composer of a
+  // A device's own screen as a document states it: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn from them as any device's are.
   buildsDeviceScreens: true,
-  // A subscreen of a device's or an activity's screen, R36: a mode of its own entered straight from its entry, as
+  // A subscreen of a device's or an activity's screen: a mode of its own entered straight from its entry, as
   // Logitech's favourites page is, `fourSlotScreenCells`, and left straight from the key under the screen, which draws
   // `<` and the name of the screen above, `fourSlotWayBacks`.
   buildsSubscreens: true,
-  // Each subscreen in a colour of its own, a shade of the screen above or its document's, R36.
+  // Each subscreen in a colour of its own, a shade of the screen above or its document's.
   buildsSubscreenColours: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
-  // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
+  // How one command is sent: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; a lead in on a command a sequence
   // sends is refused, since this family's sequences send a command's one block copy, `FOUR_SLOT_SENDS.sequenceRecords`.
   buildsSending: FOUR_SLOT_SENDING,
   // How far each of those values goes: the shared composer's own bounds, since it builds this family's records.
   sendingRanges: RECORD_SENDING_RANGES,
   buildsLearnedCodes: true,
-  // A device's power and inputs as a document states them, R14 and R15: each member over the catalogue's, handed to
+  // A device's power and inputs as a document states them: each member over the catalogue's, handed to
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
-  // A device's input sent every time, R95: every state an input sets written to be sent on every write, over the
+  // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,
-  // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
+  // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: FOUR_SLOT_TIMING,
-  // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
+  // A device's power keys pointed at the long press version a configuration read off a remote holds: its power
   // commands are on its device mode's screen, each key running a send of three lists, as on this family's compiles.
   longPressPowerKeys: true,
-  // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
+  // The places, the commands carried and the default maps, derived by the functions the build runs.
   maps: FOUR_SLOT_MAPS,
   composeDeviceScreen: composeFourSlotDeviceScreen,
   activityMenu: fourSlotActivityMenu,
@@ -116,10 +116,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   composeActivityRow: composeFourSlotActivityRow,
   composeActivityScreen: composeFourSlotActivityScreen,
   activityDeviceList: (c, activity) => composeActivityDeviceList(c, activity).bytes,
-  // The configuration a recipe describes, from nothing, plan 014.
-  // In the document's language, which the family's words answer in, `shared/language.ts`.
+  // The configuration a recipe describes, from nothing. In the document's language, which the family's words answer in,
+  // `shared/language.ts`.
   fromRecipe: inTheDocumentsLanguage(fourSlotFromRecipe),
-  // Where our record is written, decision 48.
+  // Where our record is written.
   recordReadOn: FOUR_SLOT_RECORD_READ_ON,
   nameRefusal: inTheDocumentsLanguage(fourSlotNameRefusal),
   // The steps the build from a document refuses by, every refusal of each in the build's order, so the first a build
@@ -128,8 +128,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.
   choicesRefusal: (recipe) => fourSlotChoicesRefusal(recipe, OUR_FOUR_SLOT_CHOICES),
-  // The remote's own settings a document states, R47: MyHarmony's three, the glow time, the tilt sensor and the Assistant.
+  // The remote's own settings a document states: MyHarmony's three, the glow time, the tilt sensor and the Assistant.
   settings: FOUR_SLOT_SETTINGS,
-  // The languages it has the remote's own words in, R94.
+  // The languages it has the remote's own words in.
   languages: fourSlotLanguages,
 };

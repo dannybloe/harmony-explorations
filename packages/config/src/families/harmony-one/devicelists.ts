@@ -1,32 +1,32 @@
 /**
- * The Harmony One's device lists built whole from a description, findings section 424,
- * through the template engine of sections 411 to 415, `screentemplate.ts`, and the hit page rules of section 417,
- * `hitpages.ts`, as the activity menu (`activitymenu.ts`, section 419) and the device pages (`devicepages.ts`,
- * section 420) are built.
+ * The Harmony One's device lists built whole from a description, through the template engine, `screentemplate.ts`, and
+ * the hit page rules, `hitpages.ts`, as the activity menu (`activitymenu.ts`) and the device pages (`devicepages.ts`)
+ * are built.
  *
  * **What it is.** The list the Devices item on the touch panel opens, `reference/how-a-harmony-works.md`: every device
  * once, three to a page, a touch on a row entering that device's mode. **A Harmony One compile holds one per
- * activity, one for no activity running and one nothing enters**, section 424, so three kinds by what reaches them:
+ * activity, one for no activity running and one nothing enters**, so three kinds by what reaches them:
  *
  * * **the idle list**, which the Devices record's case for no activity running enters, every device once in an order
  *   this reads off the list and does not derive;
  * * **an activity's own list**, which the same record's case for that activity enters: the same devices, the ones
  *   the activity's start switches on first, in the order it switches them on, then the rest in the idle list's
  *   order, the four slot family's rule, `startSwitchedOn` in `shared/activities.ts`;
- * * **the list nothing enters**: no three bytes of the configuration name its mode as an enter would, on every
- *   compile, and the firmware was not read for it, so whether the remote ever shows it is open; the Harmony One's counterpart of the four slot family's two row list of section 326, though laid out
- *   as the others are, three rows to a page. Its rows are the idle list's.
+ * * **the list nothing enters**: no three bytes of the configuration name its mode as an enter would, on every compile,
+ *   and the firmware was not read for it, so whether the remote ever shows it is open; the Harmony One's counterpart of
+ *   the four slot family's two row list, though laid out as the others are, three rows to a page. Its rows are the idle
+ *   list's.
  *
- * **One shape, measured on the eighteen English Harmony One compiles in the lab** (section 424), lists of one to
+ * **One shape, measured on the eighteen English Harmony One compiles in the lab**, lists of one to
  * fifteen devices, one to five pages, and in its layout on the Dutch nineteenth:
  *
- * * **its own key map**: on a list of one page the page arrows' presses swallowed, the rail of section 275; entering
- *   it starts the header timer and calls, on a list of several pages, the page keys' pair 2 and 0, then the list
- *   lighting key 4 (section 400); leaving it cancels the timer and calls the page keys' and key 4's off lists, on a
- *   list of one page too; scan 55's press maps through a value map, bound straight on the two kinds a person reaches
- *   and, on the list nothing enters, as many times as there are other device lists: through a list of its own
- *   repeating it on the 15 compiles with an activity, bound straight on the four without; and
- *   its header handler runs three base slot 11 programs;
+ * * **its own key map**: on a list of one page the page arrows' presses swallowed, so the firmware turns to no page;
+ *   entering it starts the header timer and calls, on a list of several pages, the page keys' pair 2 and 0, then the
+ *   list lighting key 4; leaving it cancels the timer and calls the page keys' and key 4's off lists, on a list of one
+ *   page too; scan 55's press maps through a value map, bound straight on the two kinds a person reaches and, on the
+ *   list nothing enters, as many times as there are other device lists: through a list of its own repeating it on the
+ *   15 compiles with an activity, bound straight on the four without; and its header handler runs three base slot 11
+ *   programs;
  * * **its chrome**, `screentemplate.ts`' `chrome`, titled "Devices", with the page total and "pages" where there are
  *   several pages;
  * * **its pages**, `DEVICE_LIST_ROWS` rows to a page and the last page short: a row is the row picture at
@@ -35,13 +35,11 @@
  *   the first row's icon; then the left key's word: on the two kinds a person reaches a switch on whether an
  *   activity runs drawing "Activities" or "Current" over "Activity", both arms joining the page counter, and on the
  *   list nothing enters "Activities" alone and then the counter. A list of several pages draws its page's own
- *   number ending at x 18 and "/" at 18, row 18, in the counter's font. The right key has no word and no binding,
- *   section 275;
- * * **its pages' lists**: a row clicks, enters its device's mode and writes 1 to the device mode marker, section
- *   239; the left key maps through a value map, bound straight on the two kinds a person reaches and clicking first
- *   in a list of its own on the list nothing enters. Each page list's copy runs lists of its own, the same
- *   instructions, section 69;
- * * **its hit pages**, by section 417's rules: the rows as whole width buttons, then the left key, then the edges,
+ *   number ending at x 18 and "/" at 18, row 18, in the counter's font. The right key has no word and no binding;
+ * * **its pages' lists**: a row clicks, enters its device's mode and writes 1 to the device mode marker; the left key
+ *   maps through a value map, bound straight on the two kinds a person reaches and clicking first in a list of its own
+ *   on the list nothing enters. Each page list's copy runs lists of its own, the same instructions;
+ * * **its hit pages**, by the hit page rules: the rows as whole width buttons, then the left key, then the edges,
  *   so the codes are 48 to 50 for three rows and the left key takes the next.
  *
  * **What the description carries**: per list its kind, which is what reaches it and not a byte of it, its rows'
@@ -56,13 +54,13 @@
  *
  * **On the composed path**, `withOneDeviceListRow` and `withOneActivityDeviceList`: a device's row is put on
  * every device list by building the list again from its description with the row added, as the activity menu's row
- * is, section 419, and an activity's own list is a new mode built by this template from the idle list's description
+ * is, and an activity's own list is a new mode built by this template from the idle list's description
  * with its rows in the activity's order. **Our look draws every list's rows in ours**, `devicelook.ts`: its row box
  * and the device type's icon, which the description carries as pictures like any other.
  *
- * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
+ * Found by structure in any language, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
  * European skin 59; the Dutch compile is read and refused at its words. The Harmony One alone,
- * the One family's; the Harmony 600, 650 and 700 lay their device lists out in corners, section 294, built by
+ * the One family's; the Harmony 600, 650 and 700 lay their device lists out in corners, built by
  * `families/harmony-600-650-700/devicelist.ts`. Read only towards hardware: the result is pieces.
  */
 import { u24 } from '../../support/bytes.ts';
@@ -112,7 +110,7 @@ import {
 import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
-// The shape, section 424.
+// The shape.
 
 /** Rows to a page, the last page short. */
 export const DEVICE_LIST_ROWS = 3;
@@ -136,13 +134,13 @@ const NAME_X = 63;
 const NAME_DROP = 19;
 const LINE_PITCH = 12;
 
-/** A page's own number ends where the "/" starts, both on the counter's row, section 293. */
+/** A page's own number ends where the "/" starts, both on the counter's row. */
 const COUNTER_Y = 18;
 const SLASH_X = 18;
 
 /** The press every device list maps through a value map in its own key map. */
 const MAP_SCAN = 55;
-/** The first of a hit page's content codes: a row's place on its page gives its code, section 417. */
+/** The first of a hit page's content codes: a row's place on its page gives its code. */
 const FIRST_CODE = 48;
 
 /** The y of line `j` of a name of `n` lines on the row whose picture's top is `top`. */
@@ -200,9 +198,9 @@ const offWrite = (list: Step): Step => {
 };
 
 /**
- * The lists switching off the key lights a device list lights, section 400's form: the page keys' pair 2 and 0,
- * called on leaving a list of one page too, and key 4 alone, in that order on all of the eighteen's lists. One
- * copy each, roled once.
+ * The lists switching off the key lights a device list lights, in the form Logitech's compiles take: the page keys'
+ * pair 2 and 0, called on leaving a list of one page too, and key 4 alone, in that order on all of the eighteen's
+ * lists. One copy each, roled once.
  */
 const PAGE_KEYS_OFF = lightOff(2, 0);
 const LIGHT_4_OFF = lightOff(4);
@@ -222,7 +220,7 @@ const SHARED_ROLES = new Set([
   'devices map', 'activities', 'running', 'marker', 'page keys off', 'page keys variable', 'light 4 off', 'light 4 variable',
 ]);
 
-/** A list as a template screen: section 424's shape, every number a step with its role. */
+/** A list as a template screen: the measured shape, every number a step with its role. */
 export function deviceListScreen(shape: DeviceListShape): TemplateScreen<DeviceListFont> {
   const pages = deviceListPages(shape.rows.length);
   const reached = shape.kind === 'reached';
@@ -230,7 +228,8 @@ export function deviceListScreen(shape: DeviceListShape): TemplateScreen<DeviceL
   const scan55: Step = shape.scan55 === 1 ? named(MAP, 'devices map')
     : roled(owns(...Array.from({ length: shape.scan55 }, () => named(MAP, 'devices map'))), 'scan 55 list');
   const own: Entry[] = [
-    // A list of one page swallows the page arrows, section 275's rail; one of several leaves them to the firmware.
+    // A list of one page swallows the page arrows, so the firmware turns to no page; one of several leaves them to the
+    // firmware.
     ...(pages === 1 ? ARROWS : []),
     [TAG_ENTER, roled(owns(named(TIMER_START, 'timer'), ...(pages > 1 ? [named(LIST, 'page keys on')] : []), named(LIST, 'light 4 on')), 'enter')],
     [TAG_LEAVE, roled(owns(named(TIMER_CANCEL, 'timer'), PAGE_KEYS_OFF, LIGHT_4_OFF), 'leave')],
@@ -278,7 +277,7 @@ export function deviceListScreen(shape: DeviceListShape): TemplateScreen<DeviceL
   };
 }
 
-/** A page's hit page as section 417's rules give it: its rows as whole width buttons, then the left key. */
+/** A page's hit page as the hit page rules give it: its rows as whole width buttons, then the left key. */
 function pageHitParts(rows: number): HitPart[] {
   return [...Array.from({ length: rows }, (_, k) => whole(ROW_PICTURE[1] + SCREEN_ROW_PITCH * k)), 'left'];
 }
@@ -309,7 +308,7 @@ export function oneDeviceLists(c: Container): OneDeviceList[] {
   const record = roles.records.get('devices');
   const map = record === undefined ? undefined : valueMaps(c)?.[record];
   // A configuration with no device has no row to find a list by, so its lists are found by the idle list's title: the
-  // empty One, section 434. Every compile of Logitech's has a device, so this reads none of theirs.
+  // empty One. Every compile of Logitech's has a device, so this reads none of theirs.
   const menus = rowed.length > 0 ? rowed : titledDeviceLists(c, map, roles.idle);
   if (menus.length === 0) return [];
   if (map === undefined) throw new ScreenRecordError('no value map reads as the Devices record');
@@ -338,10 +337,10 @@ export function oneDeviceLists(c: Container): OneDeviceList[] {
  * The device lists of a configuration with no device: the idle list, the mode the Devices record's case for no activity
  * enters, and every mode whose first page calls a chrome drawing the same title as the idle list's at the title's
  * place, `TITLE_AT`. On a configuration with a device the rows find the lists, `deviceListMenus`, and this is not
- * asked; a device page is titled by its device's name and the activity menu by its own title, so on the empty One,
- * section 434, the two lists of no row are the only modes titled so. **By the idle list's own title and never by a
- * word**, so a configuration in any language reads alike, R94: until R94 the title had to be "Devices", and on every
- * build of ours the two find the same lists, `test/families/harmony-one/onereadersbystructure.test.ts`.
+ * asked; a device page is titled by its device's name and the activity menu by its own title, so on the empty One the
+ * two lists of no row are the only modes titled so. **By the idle list's own title and never by a word**, so a
+ * configuration in any language reads alike: on every build of ours this finds the lists the title "Devices" would,
+ * `test/families/harmony-one/onereadersbystructure.test.ts`.
  */
 function titledDeviceLists(c: Container, record: ValueMap | undefined, idle: number | undefined): number[] {
   const target = record?.entries.find(([key]) => key === idle)?.[1];
@@ -369,7 +368,7 @@ function titledDeviceLists(c: Container, record: ValueMap | undefined, idle: num
 /**
  * What a list draws that is not a number, read off its pages: each row's name as its lines, and on the list nothing
  * enters how many times scan 55's list maps. The glyph codes read are the description's, `at` collecting every
- * offset; the template then holds the rest of the list to section 424's shape.
+ * offset; the template then holds the rest of the list to the measured shape.
  */
 function readList(c: Container, list: OneDeviceList, read: ValueReader, at: Set<number>): DeviceListShape {
   const map = characterMap(c);
@@ -432,7 +431,7 @@ export interface OneDeviceListsDescribed {
 /**
  * Read off a configuration what a composer would supply for its device lists, and where their pieces sat: each
  * list's kind, rows and scan 55 count, then every list against the template for it, then each page's hit page.
- * Refuses a list that is not section 424's shape, a font two places of one role disagree on, and, at the build, a
+ * Refuses a list that is not the measured shape, a font two places of one role disagree on, and, at the build, a
  * page whose hit page is not the rules' page for it. `layout` is `takeApart(c)`; `read` is where every value is taken
  * from, so a caller can blind every byte the description does not read. `lists` chooses the lists, all by default.
  */
@@ -579,11 +578,11 @@ export function deviceListNumbers(shape: DeviceListShape, roles: ReadonlyMap<str
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// The composed path: a row on every list, and an activity's own list, section 424.
+// The composed path: a row on every list, and an activity's own list.
 
 /**
  * The widest a line of a row's name is drawn, in pixels of the row font: a menu row's line, `MENU_LABEL_WIDTH`, which
- * says where it was measured, on these lists, section 424.
+ * says where it was measured, on these lists.
  */
 export const DEVICE_LIST_NAME_WIDTH = MENU_LABEL_WIDTH;
 
@@ -592,9 +591,6 @@ export const DEVICE_LIST_NAME_WIDTH = MENU_LABEL_WIDTH;
  * name with a piece wider than a line on its own, which no compile shows broken, is cut short instead: the longest
  * start of it whose pieces each fit, with `..` after it, `longestCut`, so the lines before the wide piece are drawn
  * as they would be and the cut piece is the last.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function deviceListNameLines(c: Container, font: number, name: string): string[] {
 
@@ -609,7 +605,7 @@ export function deviceListNameLines(c: Container, font: number, name: string): s
 
 /**
  * What a list draws, by address: its background, a picture's address or the fill drawn in its place once the background
- * is made one, `withPictureFilled`, findings section 425, and per row its picture and its icon, in list order.
+ * is made one, `withPictureFilled`, and per row its picture and its icon, in list order.
  */
 interface ListPictures { background: number | { fill: { width: number; height: number; colour: number } }; rows: { picture: number; icon: number }[] }
 
@@ -742,13 +738,13 @@ function assignHitPages(
  * the configuration does not hold appended as a mode of its own with stand in pages, `appendMode`. Then every list
  * is built from its plan over the grown configuration and every piece read off it, `recordReading`, the stand ins
  * replaced like the rest; built together, since a name a later list draws is drawn by reference to the copy the
- * first holds inline, section 334, and only a build of them all knows those copies.
+ * first holds inline, and only a build of them all knows those copies.
  *
  * Last, a page of `freed`, a hit page only the lists' pages named before, that no page names now is dropped,
  * `withoutHitPages`. A list growing from no row to several leaves one: on the empty Harmony One the idle list and the
  * list nothing enters share the hit page of no row, and the composed setup's lists of three pages take the shapes
- * the table already holds, so that page was rebuilt for a shape a later row outgrew and was then named by nothing,
- * findings section 435. Logitech's compiles hold no hit page named by nothing.
+ * the table already holds, so that page was rebuilt for a shape a later row outgrew and was then named by nothing.
+ * Logitech's compiles hold no hit page named by nothing.
  */
 function withDeviceListPlans(
   start: Container, plans: readonly ListPlan[], fonts: Record<DeviceListFont, number>, inPlace: ReadonlySet<number>,
@@ -928,7 +924,7 @@ function emptyListRow(c: Container, lists: readonly OneDeviceList[], choices: On
 /**
  * The font a device list's row names are drawn in. Lists of no row select no row font, the empty One's: their first
  * row is drawn in the font the fixed screens draw their whole width rows in, which is the device lists' row font on all
- * sixteen English compiles of skin 54 that describe both, findings section 435.
+ * sixteen English compiles of skin 54 that describe both.
  */
 function rowFontOf(c: Container, held: ReturnType<typeof describeOneDeviceLists>): number {
   const row = (held.spec.screen.fonts as Partial<typeof held.spec.screen.fonts>).row;
@@ -965,7 +961,7 @@ function readHeldDeviceLists(c: Container): ReturnType<typeof describeOneDeviceL
 }
 
 /**
- * A device's row put on every device list by building the lists again, section 424: the One
+ * A device's row put on every device list by building the lists again: the One
  * family's device composer, in place of appending a page to each list the way the earlier page builder of section
  * 240 did.
  *
@@ -986,7 +982,7 @@ export function withOneDeviceListRow(
 ): Container {
   const lists = oneDeviceLists(given);
   if (lists.length === 0) throw new ComposeError('no device list to put a row on');
-  // A list with no row has none to take the new row's pictures from, the empty One's, section 435: its
+  // A list with no row has none to take the new row's pictures from, the empty One's: its
   // first row draws our row box and the icon of a device of no named type, smoothed against the list's background,
   // put in the bank first. Our look then gives the row its icon by the device's type, as it does every row,
   // `devicelook.ts`, and leaves out the icon nothing draws by then. On Logitech's compiles every list has a row.
@@ -996,7 +992,7 @@ export function withOneDeviceListRow(
   const { plans, roles } = heldPlans(start, held, lists);
   const heldFonts = { ...held.spec.screen.fonts, row: rowFontOf(start, held) };
   const lines = deviceListNameLines(start, heldFonts.row, name);
-  // A name cut short on its row is reported by the build, decision 54: the lines end in `..` where the name does not.
+  // A name cut short on its row is reported by the build: the lines end in `..` where the name does not.
   if (lines.join(' ').replaceAll(' ', '') !== name.replaceAll(' ', '')) {
     noteCutName({
       owner: 'device',
@@ -1011,8 +1007,8 @@ export function withOneDeviceListRow(
     const shape: DeviceListShape = { ...plan.shape, rows: [...plan.shape.rows, lines] };
     const role = roles[s] as Map<string, number>;
     role.set(`device ${plan.shape.rows.length}`, mode);
-    // A list of no row writes the marker nowhere to read it off; the variable is the one the Devices key's list writes 1
-    // to, the family's marker writer, which is the rows' marker on all nineteen compiles, findings section 435.
+    // A list of no row writes the marker nowhere to read it off; the variable is the one the Devices key's list writes
+    // 1 to, the family's marker writer, which is the rows' marker on all nineteen compiles.
     if (!role.has('marker')) {
       const marker = oneMenuMarkerWriter(start);
       if (marker === undefined) throw new ComposeError('no list says which variable marks device mode');
@@ -1044,12 +1040,12 @@ export function withOneDeviceListRow(
 
 /**
  * An activity's own device list composed onto a Harmony One configuration, and the Devices item pointed at it while
- * the activity runs, section 424: the One family's `Family.activityDeviceList`, run after the
+ * the activity runs: the One family's `Family.activityDeviceList`, run after the
  * activity composer, which points it at the idle list, and after the menu row.
  *
  * **Its rows are the idle list's devices, the ones the activity's start switches on first**, in the order it switches
  * them on, `startSwitchedOn`, which is the Harmony 600 family's rule and Logitech's on 61 of their 64 Harmony One
- * activities, section 424; then the rest in the idle list's order. **Its build is the idle list's template**: the
+ * activities; then the rest in the idle list's order. **Its build is the idle list's template**: the
  * reached kind, numbered from the idle list by role for every number the lists share and from the next free indices
  * for every list of its own, its pages on the hit pages of their shape, each row drawing the row picture of its place
  * and the device's own icon as the idle list draws them; the mode the next free one. Then each case under the Devices
@@ -1167,12 +1163,12 @@ export function withOneActivityDeviceList(start: Container, activity: number): U
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// A configuration with no device: the two lists of no rows, section 429.
+// A configuration with no device: the two lists of no rows.
 
 /**
- * The device lists of a configuration with no device and no activity, in mode order, findings section 429: the idle
+ * The device lists of a configuration with no device and no activity, in mode order: the idle
  * list, which Devices opens, and the list nothing enters, each of no rows. Logitech's compiles hold the idle list
- * before the list nothing enters on all eighteen English compiles, section 424.
+ * before the list nothing enters on all eighteen English compiles.
  *
  * **What is measured and what is inferred.** No Harmony One compile of Logitech's holds no device, so no list of no
  * rows has been seen; the smallest lists hold one device (`harvest_one_families_1`), and lists of one, two and three
@@ -1182,14 +1178,13 @@ export function withOneActivityDeviceList(start: Container, activity: number): U
  * the left key and the edges. What makes it more than a guess is the sibling list: **Logitech's own activity menu of
  * no row**, three rows to a page like this one, on the four compiles with no activity, is one page drawing the chrome
  * and its key words alone, selecting no row font, touched through its keys and the edges, and rebuilt by its template
- * the same way, section 419, though on four compiles of one test account. Against it, Logitech's compiler does special
+ * the same way, though on four compiles of one test account. Against it, Logitech's compiler does special
  * case zero on this remote: the power off help with no device to ask about is "Nothing to do" and not its template with
- * no device in it, section 415. Seen on a remote: the empty One written to the spare Harmony One
- * started on My Activities and its device list opened with no row; that run is recorded in
- * `docs/test-notes/harmony-one.md` and in no findings section, since the archive was frozen at section 436 by then.
+ * no device in it. Seen on a remote: the empty One written to the spare Harmony One
+ * started on My Activities and its device list opened with no row.
  *
  * **The list nothing enters maps scan 55 once, bound straight**: once per other device list, which is the idle list
- * alone here, the form measured on the four compiles with no activity, section 424. Measured, not inferred.
+ * alone here, the form measured on the four compiles with no activity. Measured, not inferred.
  */
 export const EMPTY_DEVICE_LISTS: readonly DeviceListShape[] = [
   { kind: 'reached', rows: [], scan55: 1 },
@@ -1233,7 +1228,7 @@ export function emptyOneDeviceListsSpec(numbering: EmptyDeviceListsNumbering): O
 }
 
 /**
- * The two lists of no rows put into a Logitech compile with no activity, after its modes, section 429:
+ * The two lists of no rows put into a Logitech compile with no activity, after its modes:
  * a Logitech file the zero row form can be laid out in, read back and drawn, beside the empty One of `empty.ts`,
  * which holds it as built. Nothing enters the two new modes; the compile's own lists stay as they were.
  *

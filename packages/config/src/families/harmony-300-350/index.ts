@@ -1,5 +1,5 @@
 /**
- * The no screen family, plan 007: the Harmony 300 and 350, architecture 16, whose remotes have no screen, keep
+ * The no screen family: the Harmony 300 and 350, architecture 16, whose remotes have no screen, keep
  * their configuration as a file reached over the file protocol, and allocate their infrared table at the model's
  * maximum. This is the object the registry hands out.
  *
@@ -103,16 +103,16 @@ export const NO_SCREEN_FAMILY: Family = {
     refusal: () => `${NO_SCREEN}, so nothing is lettered`,
   } satisfies FamilyFonts,
   sends: NO_SCREEN_SENDS,
-  // How one command is sent, R89: the count and a held key's wait and pace, which reach every record and every copy
-  // built from the command; the hold and the lead in would not reach the one block copies these remotes send digits and
+  // How one command is sent: the count and a held key's wait and pace, which reach every record and every copy built
+  // from the command; the hold and the lead in would not reach the one block copies these remotes send digits and
   // inputs as, `sends.ts`.
   buildsSending: NO_SCREEN_SENDING,
   // How far each of those values goes: the shared composer's own bounds, since it builds this family's records.
   sendingRanges: RECORD_SENDING_RANGES,
-  // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
+  // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: NO_SCREEN_TIMING,
   buildsLearnedCodes: true,
-  // A device's input sent every time, R95: Watch TV sends an input of a code of its own on every start already, and an
+  // A device's input sent every time: Watch TV sends an input of a code of its own on every start already, and an
   // input that sets states, which this family sends nothing for, is not built, `composeNoScreenActivity`.
   buildsAlwaysSentInput: true,
   activityStart: refusing<ActivityStart>(`${NAME}'s activity has no start sequence of the screen families' shape; it is composeNoScreenActivity`),
@@ -143,9 +143,9 @@ export const NO_SCREEN_FAMILY: Family = {
   activityDeviceList: refuses(`${NO_SCREEN}, and an activity's device list is a screen`),
   composeActivityScreen: refuses(NO_SCREEN),
   powerOnDelayCopies: noScreenPowerOnDelayCopies,
-  // The configuration a recipe describes, from nothing, plan 014.
+  // The configuration a recipe describes, from nothing.
   fromRecipe: noScreenFromRecipe,
-  // Where our record is written, decision 48.
+  // Where our record is written.
   recordReadOn: NO_SCREEN_RECORD_READ_ON,
   buildRefusals: noScreenBuildRefusals,
 };
@@ -159,7 +159,7 @@ export {
   HOLD_TIME, NO_SCREEN_PARAMETERS, noScreenDigitEntryTable, noScreenLogArea, noScreenParameterBlock, noScreenSendEventEntries,
   noScreenSendEventLists, type NoScreenSendEventNumbers, noScreenStartUpLists, type NoScreenStartUpNumbers, noScreenStartUpTable,
   SEND_EVENT_PINS, type SendEventLists, SENDING_FLAG, START_UP_EVENT_COUNT, START_UP_OWN_EVENTS, startUpGroup,
-  // The entry binding event 0xFF that makes a Harmony 300 send from groups 4 to 7, decision 28.
+  // The entry binding event 0xFF that makes a Harmony 300 send from groups 4 to 7.
   ACKNOWLEDGED_AS, noScreenAcknowledgingEntry, UNMASKED_SEND_EVENT,
 } from './constants.ts';
 export {

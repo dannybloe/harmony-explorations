@@ -1,11 +1,11 @@
 /**
- * The Harmony One's ten firmware screens built whole from a description, findings section 409, as
- * the Harmony 650's are, section 357.
+ * The Harmony One's ten firmware screens built whole from a description, as
+ * the Harmony 650's are.
  *
  * Every Harmony One configuration opens its mode table with the screens the event map's fallback counts,
- * ten, before its thirty status screens, section 405: Low Battery, USB Connected, two blanks, Update
+ * ten, before its thirty status screens: Low Battery, USB Connected, two blanks, Update
  * Successful, Upgrade Success, Update in progress, Learning..., Firmware upgrade in progress, and the
- * charging problem screen. Section 408 read that the firmware enters none of them by number; the
+ * charging problem screen. As read in the firmware, it enters none of them by number; the
  * configuration's own lists enter 0, 1 and 9. On the sixteen English compiles of skin 54 each is one shape
  * once the configuration's numbering is set aside, so this module holds the shape and the description
  * holds the numbering.
@@ -33,9 +33,9 @@
  *   which on Low Battery and the charging problem screen bind the press of scan 49, each to a list of
  *   its own: the copy's is 239 and 240 on all sixteen, the factory file and the Dutch compile, and 238 and 239
  *   on the everyday One's, where the page list's varies on every compile;
- * * **the lists below it**, section 418: every list its own lists call, through
- *   every level, that the wiring does not build, 18 over the ten screens on all sixteen, each at the index the
- *   description reads, written in `screentemplate.ts`' steps. The six left below them are the wiring's.
+ * * **the lists below it**: every list its own lists call, through every level, that the wiring does not build, 18 over
+ *   the ten screens on all sixteen, each at the index the description reads, written in `screentemplate.ts`' steps. The
+ *   six left below them are the wiring's.
  *
  * **What the description carries**, read off a configuration: the two fonts; per screen its hit page, its
  * pictures, the clock program its chrome queues, and in a fixed walk order every other number the
@@ -97,18 +97,18 @@ export const ONE_FIRMWARE_KEYPAD: readonly number[] = Array.from({ length: 55 },
 /**
  * One instruction of a list: its opcode and its operand, or the kind of number the configuration chose; or,
  * `below`, a call of a list below the screens that they build, at an index the configuration chose, stated in
- * `screentemplate.ts`' language, section 418.
+ * `screentemplate.ts`' language.
  */
 type Operand = number | 'list' | 'timer' | 'program';
 /**
  * `role` says which number of the configuration's a list or a program is, as `screentemplate.ts`' `named` does, so a
- * configuration built from nothing can number the screens, `numbering.ts`, section 432. A timer takes
+ * configuration built from nothing can number the screens, `numbering.ts`. A timer takes
  * none: it is the screen's own, the one its enter handler starts. The reader and the builder ignore roles.
  */
 interface Plain { opcode: number; operand: Operand; band?: number; role?: string }
 type Step = Plain | { below: TemplateStep };
 const nop: Step = { opcode: 0, operand: 0 };
-/** A call of a list below the screens, built from its template step, section 418. */
+/** A call of a list below the screens, built from its template step. */
 const below = (step: TemplateStep): Step => ({ below: step });
 /** A call of one of the wiring's lists, by its role. */
 const call = (role: string): Step => ({ opcode: CALL, operand: 'list', role });
@@ -123,8 +123,7 @@ const fixed = (opcode: number, operand: number): Step => ({ opcode, operand });
 
 /**
  * What a tag runs: nothing, a list of the screen's own, one instruction, or a list below the screens bound
- * directly, built from its template step at an index the configuration chose (section 418; until then a list
- * elsewhere, named and not built).
+ * directly, built from its template step at an index the configuration chose.
  */
 type Binding =
   | { kind: 'swallow' }
@@ -158,7 +157,7 @@ interface OneFirmwareScreen {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// The lists below the screens, section 418: every list the screens' own lists call that the wiring does not
+// The lists below the screens: every list the screens' own lists call that the wiring does not
 // build, in `screentemplate.ts`' language, each at an index the configuration chose. The wiring's stay `call`,
 // a number: the key lights' on lists, `lights`, `events`, `boot.3`, `boot.4` and `settle.1`.
 
@@ -233,8 +232,8 @@ const SCREENS = perLanguage((): readonly OneFirmwareScreen[] => [
 
 /**
  * The ten screens by their names in code, in mode order. Their count is the event map's base on 19 of 19, as on
- * the Harmony 600, 650 and 700, section 347; the wiring, `families/harmony-one/wiring.ts`, enters three of them, 0, 1
- * and 9, which section 408 found are the only ones of the head a configuration enters.
+ * the Harmony 600, 650 and 700; the wiring, `families/harmony-one/wiring.ts`, enters three of them, 0, 1
+ * and 9, the only ones of the head a configuration enters as read in the firmware.
  */
 export const ONE_FIRMWARE_SCREENS: readonly string[] = SCREENS().map((screen) => screen.id);
 
@@ -284,8 +283,8 @@ function slotsOf(screen: OneFirmwareScreen): string[] {
 }
 
 /**
- * A number a firmware screen takes, in `slotsOf`' walk order, for a configuration numbered from nothing,
- * section 432: one instruction's operand, by its role (a timer has none, being the screen's own), or a
+ * A number a firmware screen takes, in `slotsOf`' walk order, for a configuration numbered from nothing: one
+ * instruction's operand, by its role (a timer has none, being the screen's own), or a
  * list below the screens with every number in it, its template step, and whether a list of the screens' own calls it
  * (`called`) or a tag or a page list binds it straight.
  */
@@ -324,7 +323,7 @@ export function oneFirmwareSlots(mode: number): OneFirmwareSlot[] {
 /**
  * Where screen `mode` of the ten draws the pictures its description supplies, in order: the full screen picture at the
  * origin, and the second where the screen draws one. For a configuration numbered from nothing, whose pictures are
- * supplied by place, section 432.
+ * supplied by place.
  */
 export function oneFirmwarePicturePlaces(mode: number): { x: number; y: number }[] {
   const screen = SCREENS()[mode];
@@ -335,7 +334,7 @@ export function oneFirmwarePicturePlaces(mode: number): { x: number; y: number }
 /**
  * The hit page each of the ten is touched through, by its name in `hitpages.ts`' table, in mode order: a message over
  * OK where the screen draws OK, the page of no area on the two blanks, and the message alone on the rest, as that
- * table's namers and section 417 have them; on all sixteen English compiles, `test/families/harmony-one/onenumbering.test.ts`.
+ * table's namers have them; on all sixteen English compiles, `test/families/harmony-one/onenumbering.test.ts`.
  */
 export const ONE_FIRMWARE_HIT_PAGES: readonly string[] = SCREENS().map((screen) => {
   if (screen.ok === true) return 'message and OK';
@@ -452,7 +451,7 @@ export function describeOneFirmwareScreens(
     // The chrome: its pictures, and what it queues.
     const chrome = page.chrome;
     if (chrome === undefined) throw new ScreenRecordError(`${screen.name}'s page calls no chrome`);
-    // A fill in a picture's place is the picture made one, section 425, carried as the fill's target.
+    // A fill in a picture's place is the picture made one, carried as the fill's target.
     const pictures = chrome.program.filter((one) => one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL)
       .map((one) => (one.opcode === SCREEN_FILL
         ? fillTarget(value(one.start + 3), value(one.start + 4), (value(one.start + 5) << 8) | value(one.start + 6))

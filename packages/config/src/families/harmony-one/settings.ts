@@ -1,9 +1,9 @@
 /**
- * **The Harmony One's own settings as a document states them**, R47, `FamilySettings` in `families/settings.ts`: how
- * long the screen stays lit, whether the Remote Assistant greets the remote at start, whether the configuration
- * keeps the welcome tour and the Assistant at all, and whether the remote starts with its screen's sounds on. A document states them in `Recipe.settings`, as it states a Harmony
- * Touch's, so an application asks `settings` and `setSetting` of every model alike, decision 43; `choices` keeps the
- * family's other choices, the look among them.
+ * **The Harmony One's own settings as a document states them**, `FamilySettings` in `families/settings.ts`: how long
+ * the screen stays lit, whether the Remote Assistant greets the remote at start, whether the configuration keeps the
+ * welcome tour and the Assistant at all, and whether the remote starts with its screen's sounds on. A document states
+ * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
+ * every model alike; `choices` keeps the family's other choices, the look among them.
  *
  * **What the build does with them.** The family's builders compose with one object of choices, `OneChoices`, which
  * holds them as `screenLightSeconds`, `startupAssistant`, `welcomeTour` and `screenSounds`, because every builder from
@@ -14,7 +14,7 @@
  *
  * **The names.** The screen light is `GlowTime`, Logitech's name for how long the screen of a Harmony 600, 650 or 700
  * stays lit, because it is the same setting: on both, how many seconds the screen stays lit is the duration of a timer
- * the configuration holds, findings sections 292 and 400, so an application shows one setting under one name across
+ * the configuration holds, so an application shows one setting under one name across
  * those models. The range is each family's own: a One's light is refused at 0, which none of Logitech's compiles holds.
  * Logitech's service offers the One no setting at all, `reference/remotes/harmony-one/features.md`, so the other two
  * have no name of Logitech's and keep the family's own: the Assistant at start here is a step of the configuration's
@@ -23,9 +23,8 @@
  * light: it puts the whole remote to sleep, off USB power alone, and its lock screen takes half of it.
  *
  * **What is not built.** A build from a document starts from the empty configuration of ours, which holds no welcome
- * tour and no Remote Assistant, so either switched on is not built: the tour waits on R47, which names the tutorial,
- * and the Assistant on R50. A setup composed onto one of Logitech's compiles keeps theirs where the setting says so,
- * which is why `everyValue` lets that route take both.
+ * tour and no Remote Assistant, so either switched on is not built. A setup composed onto one of Logitech's compiles
+ * keeps theirs where the setting says so, which is why `everyValue` lets that route take both.
  *
  * **Which architectures**: arch 12, the Harmony One alone.
  */
@@ -259,7 +258,7 @@ export function oneSettingChoices(
  *   panel, 0 where it sends none, both the wiring's reading, `describeOneWiring`, left out where the wiring does not
  *   read, and the level where the start sends a value no level of the picker sends.
  *
- * Read on the nineteen compiles of Logitech's for the One, findings section 405's population, and on builds of ours.
+ * Read on the nineteen compiles of Logitech's for the One and on builds of ours.
  */
 export function oneConfigurationSettings(c: Container): Readonly<Record<string, boolean | number>> {
 

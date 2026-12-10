@@ -5,7 +5,7 @@
  * `activitymenu.ts`, and the device lists' too, `devicelists.ts`, which grow
  * the same way and whose pages hold a switch the activity menu's do not, so the stand in program is the caller's.
  *
- * The Harmony One alone, the One family's: its page records carry a lead byte, section 275.
+ * The Harmony One alone, the One family's: its page records carry a lead byte.
  */
 import { Writer } from '../../container/emit.ts';
 import { type Container, parse } from '../../container/gspm.ts';
@@ -34,11 +34,10 @@ export const CHROME_AND_END: StandIn = {
 
 /**
  * A page added to the end of mode `menu`, with its list and copy as built and a stand in program calling the menu's
- * chrome, touched through hit page `lead`: the steps `composeActivityMenuPage` in `screens.ts` takes for a page of its
- * own, in its order and for its reasons, the copy in the pool right after the last page's since the copies pair with
- * the pages by position, section 69, then the list at the end of the page lists, then the entry's pointer, then the
- * block after the last page record. Every offset is read again after each insertion. `what` names the menu in a
- * refusal.
+ * chrome, touched through hit page `lead`: the steps `composeActivityMenuPage` in `screens.ts` takes for a page of
+ * its own, in its order and for its reasons, the copy in the pool right after the last page's since the copies pair
+ * with the pages by position, then the list at the end of the page lists, then the entry's pointer, then the block
+ * after the last page record. Every offset is read again after each insertion. `what` names the menu in a refusal.
  */
 export function withMenuPage(
   start: Container, menu: number, list: Uint8Array, copy: Uint8Array, lead: number, what = 'the activity menu', standIn: StandIn = CHROME_AND_END,

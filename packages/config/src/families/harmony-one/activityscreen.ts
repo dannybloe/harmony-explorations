@@ -3,7 +3,7 @@
  * screen an activity shows while it starts and the working screen it shows while it runs, with everything
  * the two need. The copying composer in `screens.ts` takes its frame from an existing activity, and the
  * configuration the One's first file is built on has none, so this builds both from what Logitech's compiles
- * were measured to hold, findings section 399: one grammar over the 64 activities of the Harmony One's
+ * were measured to hold: one grammar over the 64 activities of the Harmony One's
  * fifteen compiles in the lab, every byte fixed, the activity's own (its name, type, rows and their paging)
  * or the configuration's.
  *
@@ -28,11 +28,11 @@
  * own with the same instructions as every other; ours shares one of each, which runs the same instructions.
  * It draws every text inline where Logitech's often points at a copy elsewhere. It draws no favourite
  * channels, which it has no input for, and not screen instruction 1, which Logitech's "Watch TV", "TV kijken",
- * "LG WebOS" and "Chromecast" activities carry over the whole screen and which is unread, section 402. The
+ * "LG WebOS" and "Chromecast" activities carry over the whole screen and which is unread. The
  * activity's Devices key enters the idle device list, the one every device is on, where Logitech's enters a
- * list of the activity's own holding every device too, some first and the rest in the idle order, section 402.
+ * list of the activity's own holding every device too, some first and the rest in the idle order.
  *
- * **A row may open a subscreen**, R36: each subscreen is a mode after the working screen in the order `screensOfRows`
+ * **A row may open a subscreen**: each subscreen is a mode after the working screen in the order `screensOfRows`
  * gives, of the working screen's shape and keys, titled with its own name, its left key below the screen clicking and
  * entering the screen above and drawn with `<` and that screen's name, "<Denon", and its own handlers lighting that key
  * as well, as Logitech's favourites page on the One is compiled, `reference/architectures/harmony-one/compiler.md`, "A
@@ -145,12 +145,9 @@ export const PAD_HITS: readonly Omit<TouchArea, 'self' | 'address'>[] = [
 const DEVICES_SCAN = DEVICES_AREA.code;
 
 /**
- * A subscreen's page's hit page by section 417's rules, as an activity's working screen with favourites has it: the left
- * key below the screen, the right key, then `pads` pads in the order they fill `DEVICE_PAGE_SLOTS`, then the edges, each
- * with the code the rules give it.
- *
- * @privateRemarks
- * R36.
+ * A subscreen's page's hit page by the hit page rules, as an activity's working screen with favourites has it: the left
+ * key below the screen, the right key, then `pads` pads in the order they fill `DEVICE_PAGE_SLOTS`, then the edges,
+ * each with the code the rules give it.
  */
 function subscreenHitAreas(pads: number): { area: ReturnType<typeof hitPageAreasOf>[number]['area']; code: number }[] {
   return hitPageAreasOf([
@@ -210,7 +207,7 @@ function drawnTexts(c: Container, address: number): Drawn[] {
  * The set "Starting" and the activity's name are drawn in on a start up screen: the face's one set, or, where the
  * configuration holds two of that face, the one its own screens draw at the title's height. Every Logitech
  * One compile with an activity holds two sets of the face and draws its titles in one of them, and the four
- * with none hold one, section 402; a configuration holding several and drawing a title in none or more than
+ * with none hold one; a configuration holding several and drawing a title in none or more than
  * one is refused rather than guessed at.
  */
 function startupTitleSet(c: Container): number {
@@ -241,7 +238,7 @@ function startupTitleSet(c: Container): number {
 export interface DeviceHeader {
   /**
    * The full screen picture their chrome draws first, by its address, or the fill drawn in its place once the
-   * background is made one, `withPictureFilled`, findings section 425.
+   * background is made one, `withPictureFilled`.
    */
   background: number | { fill: { width: number; height: number; colour: number } };
   /** The two instructions their chrome queues, the first before the page total and the second after. */
@@ -302,7 +299,7 @@ function deviceHeader(c: Container): DeviceHeader {
 }
 
 function backgroundPixels(c: Container, address: DeviceHeader['background']): (number | undefined)[][] {
-  // A fill is its colour in every pixel of its rectangle, which at 0, 0 is the screen, section 425.
+  // A fill is its colour in every pixel of its rectangle, which at 0, 0 is the screen.
   if (typeof address !== 'number') {
     const { width, height, colour } = address.fill;
     return Array.from({ length: height }, () => new Array<number | undefined>(width).fill(colour));
@@ -358,8 +355,8 @@ function titleInks(c: Container): LetterInks {
 
 /**
  * The font a device mode's header draws its page count in: the copy of the count's own font in the activity
- * title's colour that `oneActivityFonts` adds, so the count reads as the title does, asked for on 16 October
- * 2026 since a small orange or green on black is hard to read; undefined where the configuration has none.
+ * title's colour that `oneActivityFonts` adds, so the count reads as the title does, since a small orange or
+ * green on black is hard to read; undefined where the configuration has none.
  */
 export function headerCounterFont(c: Container): number | undefined {
   return fontSetOn(c, pagingStyle(c).counterFont, undefined, counterBehind(c), titleInks(c));
@@ -376,7 +373,7 @@ export function activityPadBehind(c: Container): number {
 /**
  * The colour behind the six pad places of a screen whose background is `background`, a picture's address or the fill
  * drawn in its place: what `activityPadBehind` reads off the device modes' chrome, for a caller holding the background
- * itself, the first device page composed onto a configuration with none, section 435.
+ * itself, the first device page composed onto a configuration with none.
  */
 export function padsBehindBackground(c: Container, background: DeviceHeader['background']): number {
   return padsBehind(backgroundPixels(c, background));
@@ -423,10 +420,7 @@ function lightList(c: Container, lights: readonly number[], on: boolean): number
 /**
  * The light of the left key below the screen, light 5: the wiring's list switching it on, and the body of the list
  * switching it off, the same write of its variable with 0, which a screen leaving it lit runs, as an activity's with
- * favourites does, section 400. The off list is found where the configuration holds it and appended otherwise.
- *
- * @privateRemarks
- * R36.
+ * favourites does. The off list is found where the configuration holds it and appended otherwise.
  */
 interface LeftKeyLight {
   on: number;
@@ -521,9 +515,6 @@ function titleFontAsFarAsKnown(c: Container, choices: OneChoices): number {
  * `longestCut`. The name drawn and the whole title, or the whole name where not even its first letter fits, which
  * `oneStartTitleRefusal` then refuses. In the font the title is drawn in on `c`, as `c` stands. A letter the font
  * cannot spell is refused by the speller.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function oneStartTitle(
   c: Container,
@@ -566,7 +557,7 @@ export function buildOneActivityScreens(
   options: WithChoices<ComposeActivityScreenOptions, OneChoices> = {},
 ): ComposedActivityScreen {
   const choices = options.choices ?? ONE_CHOICES;
-  // The working screen and each subscreen its rows open, R36: the working screen's rows first, each subscreen a mode
+  // The working screen and each subscreen its rows open: the working screen's rows first, each subscreen a mode
   // after it in the order `screensOfRows` gives.
   const screens = screensOfRows(screenRows);
   const rows = (screens[0] as ScreenOfRows).rows;
@@ -711,7 +702,7 @@ export function buildOneActivityScreens(
   const signals = new Set(signal.map((one) => contentKeyAt(c, one.address)));
   if (signals.size !== 1) throw new ComposeError(`the config holds ${signals.size} pictures of the remote's signal, not one`);
   const signalKey = [...signals][0] as string;
-  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens, decision 54;
+  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens;
   // its menu row's composer reports the row.
   if (drawnName !== label) {
     noteCutName({
@@ -739,9 +730,9 @@ export function buildOneActivityScreens(
     });
   }
 
-  // 1. Our pictures, in the bank: the pad box and the activity's icon, its own or its type's, over the background where it goes. On a Logitech
-  // compile the composers run before the background is made a fill, so the background is a picture; on a donor of
-  // ours, the empty One, it is a fill already, section 435, and both chromes draw that fill.
+  // 1. Our pictures, in the bank: the pad box and the activity's icon, its own or its type's, over the background where
+  // it goes. On a Logitech compile the composers run before the background is made a fill, so the background is a
+  // picture; on a donor of ours, the empty One, it is a fill already, and both chromes draw that fill.
   const pixels = backgroundPixels(c, header.background);
   const backgroundFill = typeof header.background === 'number' ? undefined : header.background.fill;
   const backgroundLength = backgroundFill === undefined ? 6 : 7;
@@ -830,7 +821,7 @@ export function buildOneActivityScreens(
     workingLeads.push(made.lead);
   }
 
-  // A subscreen's pages' hit pages: the left and the right key below the screen, then its pads, by section 417's rules.
+  // A subscreen's pages' hit pages: the left and the right key below the screen, then its pads, by the hit page rules.
   const subLeads = subs.map((sub) => sub.pages.map((onPage) => {
     const made = withHitPage(current, subscreenHitAreas(onPage.length).map(({ area: one, code }) => [code, { ...one, code, self: 0, address: 0 }] as const));
     current = made.container;
@@ -1017,7 +1008,7 @@ export function buildOneActivityScreens(
   current = appendValueMapCase(current, keyed.working, activity, caseProgram(ENTER_MODE, mode));
   for (const index_ of devicesRecords) current = appendValueMapCase(current, index_, activity, caseProgram(ENTER_MODE, devicesMode));
   current = appendValueMapCase(current, keyed.select, activity, caseProgram(SELECT_BINDING_SET, SELECT_BINDING_SET_MASK | set));
-  // 7. Base slot 11's table naming the four cases' programs where Logitech's compiler names a case's, section 416:
+  // 7. Base slot 11's table naming the four cases' programs where Logitech's compiler names a case's:
   // `appendValueMapCase` points a case at its program by address and enters nothing in the table, and every
   // compile of theirs names every case there. Generated by the case programs' own rule, `withOneScreenTable`, so
   // the composed table is the one that builder generates.
@@ -1029,7 +1020,7 @@ export function buildOneActivityScreens(
       throw error;
     }
   })();
-  // 8. Every activity's two screens laid out again by the template, `activityscreens.ts`, section 423:
+  // 8. Every activity's two screens laid out again by the template, `activityscreens.ts`:
   // the new ones described and built with the ones the configuration held, so a text they draw that an earlier screen
   // holds inline is drawn by reference to it, the template's one inline copy, and the activity is in the form the
   // builder on the composed path rebuilds byte for byte. Built alone they drew every text inline.
@@ -1057,7 +1048,7 @@ export function buildOneActivityScreens(
  *
  * **Why the copy needs naming here.** Every Logitech compile of the nineteen holds a second record with the Devices
  * record's cases byte for byte, which no instruction looks up, and gives it each activity's case as well, 64
- * activities on 19 of 19, section 416. `activityKeyedMaps` finds it on a configuration with an activity, where its
+ * activities on 19 of 19. `activityKeyedMaps` finds it on a configuration with an activity, where its
  * cases match the Devices record's, but with no activity it takes only the records something looks up on the
  * counter, since there the idle case alone cannot tell the records apart, and nothing looks the copy up. So the first
  * activity composed onto the compile of two devices left it at its idle case, and every later one then passed it by
@@ -1085,7 +1076,7 @@ function valueMapEntry(c: Container, record: number, key: number): number | unde
 
 /**
  * The font an activity's title is drawn in at the working screen's corner: the font the activity menu's own
- * header draws its title in. Measured on the fifteen Harmony One compiles, findings section 399: the working
+ * header draws its title in. Measured on the fifteen Harmony One compiles: the working
  * screens' title font is the menu header's on 15 of 15 and the device pages' on none. A font carries its
  * colour in its glyphs, so taking the device pages' drew the title in their colour rather than the menu's.
  */
@@ -1120,9 +1111,9 @@ export function activityRowFont(c: Container): number {
 /**
  * The font a composed working screen draws "Devices" in, the key below it on the right: the font the idle device list
  * draws its title in, at the title's place, `MODE_TITLE_X` and `MODE_TITLE_Y`, through its chrome. **Found by that
- * place and not by the word**, so a configuration in any language reads alike, R94: until R94 it was the font the idle
- * list drew the word "Devices" in, and on the eighteen English compiles and every build of ours the two are the same
- * fonts, `test/families/harmony-one/onereadersbystructure.test.ts`. Refused where the list draws its title in other
+ * place and not by the word**, so a configuration in any language reads alike: on the eighteen English compiles and
+ * every build of ours it is the font the idle list draws the word "Devices" in,
+ * `test/families/harmony-one/onereadersbystructure.test.ts`. Refused where the list draws its title in other
  * than one font.
  */
 function devicesFont(c: Container, devicesMode: number): number {
@@ -1138,7 +1129,7 @@ function devicesFont(c: Container, devicesMode: number): number {
 /**
  * The Harmony One's activity menu, found the way the remote reaches it when no activity runs: the working
  * screen record's case for the idle value maps the location variable through a record of one case, and
- * that case enters the menu, findings section 399. On all fifteen of the Harmony One's compiles that hold
+ * that case enters the menu. On all fifteen of the Harmony One's compiles that hold
  * an activity row it is the mode `activityMenuByRows` finds, and it finds the menu on the four with no
  * activity, where the rows cannot. Where the records do not read this way, the rows decide.
  */

@@ -1,7 +1,6 @@
 /**
- * The one place a family is chosen, plan 007, and since plan 013 decisions 1 and 2 the place both kinds of
- * family are chosen and the place a remote no family serves is refused. Nothing else in the codec tests which
- * remote a configuration is for in order to pick behaviour; it asks for the family and calls it.
+ * The one place a family is chosen, of either kind, and the place a remote no family serves is refused. Nothing else in
+ * the codec tests which remote a configuration is for in order to pick behaviour; it asks for the family and calls it.
  *
  * **Two questions, two routes.** By model, `familyOfModel`: a model as a recipe or FreeHarmony names it, by
  * Logitech's name and the skin where known, looked up in the model table, `packages/base/src/models.ts`, or among
@@ -9,16 +8,14 @@
  * of either kind, a compiled one, `Family`, or a document one, `DocumentFamily`. By container, `familyOf`: the
  * architecture a configuration states, which is how a configuration composed onto a donor or read off a remote
  * finds its family, and which answers with a compiled family only, since a container is compiled for one
- * architecture. The model route is the one by model and not by architecture number, decision 1, because the
+ * architecture. The model route is the one by model and not by architecture number, because the
  * Harmony Touch's firmware reports 17, the number it shares with the hubs.
  *
- * **The refusal, decision 2.** `traitsOf`, `sendsOf`, `activityStartOf` and `choicesOf`, the four questions a shared
- * composer asks, refuse a configuration no family serves, through `NoFamilyError`, naming its architecture and its
- * model. Until plan 013 they answered with the Harmony One's shapes, `PLAIN_TRAITS` and the One family's sends and
- * start, so a composer on a configuration of the Harmony 525 or 890 built the One's lists without a word;
- * `code-for-a-family`'s question 4 asked for a refusal and nothing held it. `familyOf` itself still answers
- * undefined for such a configuration, since readers ask it whether a family reads a part at all and read Logitech's
- * compiles of every architecture either way.
+ * **The refusal.** `traitsOf`, `sendsOf`, `activityStartOf` and `choicesOf`, the four questions a shared composer asks,
+ * refuse a configuration no family serves, through `NoFamilyError`, naming its architecture and its model, rather than
+ * answering with the Harmony One's shapes and building the One's lists without a word on a configuration of the Harmony
+ * 525 or 890. `familyOf` itself answers undefined for such a configuration, since readers ask it whether a family reads
+ * a part at all and read Logitech's compiles of every architecture either way.
  *
  * A switch rather than a table built at load time, so the choice never depends on the order the modules happen to
  * be evaluated in.
@@ -39,9 +36,6 @@ import { SIDE_KEYS } from './harmony-880-885/index.ts';
 import { ONE } from './harmony-one/index.ts';
 
 /** A family of either kind: `kind` tells them apart.
- *
- * @privateRemarks
- * Plan 013 decision 1.
  */
 export type AnyFamily = Family | DocumentFamily;
 
@@ -68,9 +62,6 @@ export function buildsFromRecipe(family: AnyFamily): boolean {
  * Harmony Touch's documents hold them, and a compiled family builds them where it states so, `Family.buildsSequences`.
  * The one place the question is answered, so the reader's table of who reads what, `VERSION_TWO`, and the toolkit's
  * check of a sequence on a key cannot come apart.
- *
- * @privateRemarks
- * R37.
  */
 export function buildsSequences(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsSequences === true;
@@ -83,9 +74,6 @@ export function buildsSequences(family: AnyFamily): boolean {
  * 650 and 700's. A step running a sequence or tuning a channel is another question, which `VERSION_TWO` answers per
  * step. The one place the question is answered, so the
  * reader's table of who reads what and the shared composer cannot come apart.
- *
- * @privateRemarks
- * R30.
  */
 export function buildsActivitySteps(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsActivitySteps === true;
@@ -97,9 +85,6 @@ export function buildsActivitySteps(family: AnyFamily): boolean {
  * `DocumentFamily.buildsFavourites` for a document family, the Harmony Touch's, whose build writes them into its three
  * favourites documents. The one place the question is answered, which the toolkit's change of them and the reader's
  * table of who reads a favourite's name ask.
- *
- * @privateRemarks
- * R45.
  */
 export function buildsFavourites(family: AnyFamily): boolean {
   return family.buildsFavourites === true;
@@ -110,9 +95,6 @@ export function buildsFavourites(family: AnyFamily): boolean {
  * states so, `Family.buildsActivityIcons` for a compiled family, the Harmony One's, and
  * `DocumentFamily.buildsActivityIcons` for a document family, the Harmony Touch's. The one place the question is
  * answered, which the reader's table of who reads an activity's icon asks.
- *
- * @privateRemarks
- * R27; decision 49.
  */
 export function buildsActivityIcons(family: AnyFamily): boolean {
   return family.buildsActivityIcons === true;
@@ -123,9 +105,6 @@ export function buildsActivityIcons(family: AnyFamily): boolean {
  * document family's, the Harmony Touch's writing the first run as a raw code, and a compiled family's where it states
  * so, `Family.buildsLearnedCodes`. The one place the question is answered, so the reader's table of who reads what,
  * `VERSION_TWO`, and every build's guard over it cannot come apart.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 export function buildsLearnedCodes(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsLearnedCodes === true;
@@ -137,9 +116,6 @@ export function buildsLearnedCodes(family: AnyFamily): boolean {
  * Harmony One's and the Harmony 600, 650 and 700's. No document family's yet: the Harmony Touch's build reads the
  * catalogue's power. The one place the question is answered, so the reader's table of who reads what, `VERSION_TWO`, and
  * the shared composer cannot come apart.
- *
- * @privateRemarks
- * R14.
  */
 export function buildsStatedPower(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsStatedPower === true;
@@ -148,9 +124,6 @@ export function buildsStatedPower(family: AnyFamily): boolean {
 /**
  * Whether a family's build from a recipe moves a device between its inputs as a person states them, version 2's
  * `RecipeDevice.inputs`: a compiled family's where it states so, `Family.buildsStatedInputs`, as `buildsStatedPower`.
- *
- * @privateRemarks
- * R15.
  */
 export function buildsStatedInputs(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsStatedInputs === true;
@@ -162,9 +135,6 @@ export function buildsStatedInputs(family: AnyFamily): boolean {
  * One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, and every document family's, the Harmony Touch's
  * forcing each state an input sets before setting it, `compose/alwayssend.ts`. The one place the question is answered,
  * so the reader's table of who reads what and the builds cannot come apart.
- *
- * @privateRemarks
- * R95.
  */
 export function buildsAlwaysSentInput(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsAlwaysSentInput === true;
@@ -175,9 +145,6 @@ export function buildsAlwaysSentInput(family: AnyFamily): boolean {
  * `RecipeDevice.states`, each whole over the catalogue's state of its name, `statesOver`: a compiled family's where it
  * builds a person's inputs, `buildsStatedInputs`, since the one input plan composes both, and every document family's,
  * the Harmony Touch's writing each state into the device's record as the catalogue's are written.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 export function buildsStatedStates(family: AnyFamily): boolean {
   return family.kind === 'document' || buildsStatedInputs(family);
@@ -189,9 +156,6 @@ export function buildsStatedStates(family: AnyFamily): boolean {
  * `Family.buildsTiming`. A document family's are its own, the Harmony Touch's five members, `VERSION_TWO`. The one
  * place the question is answered for a compiled family, so the reader's table of who reads what, the check of a
  * stated value and the takeover that states one cannot come apart.
- *
- * @privateRemarks
- * R16; R17.
  */
 export function timingBuilt(family: AnyFamily, member: string): TimingRange | undefined {
 
@@ -210,9 +174,6 @@ export function timingBuilt(family: AnyFamily, member: string): TimingRange | un
  * and 700's. An entry sending another device's command is another question, which `VERSION_TWO` answers per entry. The
  * one place the question is answered, so the reader's table of who reads what and the shared composer cannot come
  * apart.
- *
- * @privateRemarks
- * R35.
  */
 export function buildsDeviceScreens(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsDeviceScreens === true;
@@ -223,9 +184,6 @@ export function buildsDeviceScreens(family: AnyFamily): boolean {
  * 2's `RecipeDevice.subscreens` and `RecipeActivity.subscreens`: a compiled family where it states so, `Family.buildsSubscreens`,
  * the Harmony 600, 650 and 700's. No document family: the Harmony Touch's engine was not read to take one. The one
  * place the question is answered, so the reader's table of who reads what and the composers cannot come apart.
- *
- * @privateRemarks
- * R36.
  */
 export function buildsSubscreens(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsSubscreens === true;
@@ -234,9 +192,6 @@ export function buildsSubscreens(family: AnyFamily): boolean {
 /**
  * Whether a family's build from a recipe draws a subscreen in a colour of its own, `RecipeSubscreen.colour`: a compiled
  * family where it states so, `Family.buildsSubscreenColours`, and no other.
- *
- * @privateRemarks
- * R36.
  */
 export function buildsSubscreenColours(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsSubscreenColours === true;
@@ -247,9 +202,6 @@ export function buildsSubscreenColours(family: AnyFamily): boolean {
  * `RecipeScreenCommand.label`: the Harmony Touch's documents hold it, and a compiled family draws it where it states so,
  * `Family.buildsActivityScreenLabels`, the Harmony One's and the Harmony 600, 650 and 700's. The one place the question is
  * answered, so the reader's table of who reads what and the shared composer cannot come apart.
- *
- * @privateRemarks
- * R34.
  */
 export function buildsActivityScreenLabels(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsActivityScreenLabels === true;
@@ -262,23 +214,17 @@ export function buildsActivityScreenLabels(family: AnyFamily): boolean {
  * and nothing else does. The Harmony 600, 650, 665 and 700's. No document family's, the Harmony Touch having no activity
  * keys. The one place the question is answered, so the reader's table of who reads what and the toolkit's change cannot
  * come apart.
- *
- * @privateRemarks
- * R29.
  */
 export function buildsActivityKeys(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.activityKeyEditor !== undefined;
 }
 
 /**
- * Whether a family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text, version
- * 2's `RecipeScreenCommand.icon` and `blank`: a compiled family's where it states so, `Family.buildsScreenIcons`, the
- * Harmony One's, and no document family's, since a Harmony Touch's screens are its documents' matter, decision 53. The
- * one place the question is answered, so the reader's table of who reads what and every build's guard over it cannot
- * come apart.
- *
- * @privateRemarks
- * decision 53.
+ * Whether a family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text,
+ * version 2's `RecipeScreenCommand.icon` and `blank`: a compiled family's where it states so,
+ * `Family.buildsScreenIcons`, the Harmony One's, and no document family's, since a Harmony Touch's screens are its
+ * documents' matter. The one place the question is answered, so the reader's table of who reads what and every build's
+ * guard over it cannot come apart.
  */
 export function buildsScreenIcons(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsScreenIcons === true;
@@ -288,9 +234,6 @@ export function buildsScreenIcons(family: AnyFamily): boolean {
  * Whether a family's build from a recipe draws a colour circle behind a screen entry, version 2's
  * `RecipeScreenCommand.circle`: a compiled family's where it states so, `Family.buildsScreenCircles`, the Harmony One's,
  * and no document family's, as `buildsScreenIcons`.
- *
- * @privateRemarks
- * decision 53.
  */
 export function buildsScreenCircles(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsScreenCircles === true;
@@ -302,9 +245,6 @@ export function buildsScreenCircles(family: AnyFamily): boolean {
  * `DocumentFamily.buildsSending` for a document family, the Harmony Touch's stating a hold alone, which its build writes
  * on the steps of a device's own lists. The one place the question is answered, so the reader's table of who reads
  * what, `VERSION_TWO`, and every build's guard over it cannot come apart.
- *
- * @privateRemarks
- * R89.
  */
 export function buildsSending(family: AnyFamily, value: RecipeSendingValue): boolean {
   return (family.buildsSending ?? []).includes(value);
@@ -315,9 +255,6 @@ export function buildsSending(family: AnyFamily, value: RecipeSendingValue): boo
  * take the value at all, which is another answer, not built. The family's own range where it states one,
  * `sendingRanges`, and otherwise the reader's floor with no ceiling: a count from 1, a time from 0. The one place the
  * question is answered, so a change of a document and what an application is told beforehand cannot come apart.
- *
- * @privateRemarks
- * R89.
  */
 export function sendingRange(family: AnyFamily, value: RecipeSendingValue): SendingRange | undefined {
 
@@ -477,7 +414,7 @@ export interface ModelMaps {
 }
 
 /**
- * The maps of the family that builds for a model, decision 43, either kind of family alike, with the model's skin,
+ * The maps of the family that builds for a model, either kind of family alike, with the model's skin,
  * which is what the family's places are asked by; undefined where the family states no maps yet, and refused as
  * `chooseByModel` refuses a model no family serves. Asked by model and never by a family's kind, so a caller holds one
  * interface for every remote.
@@ -499,7 +436,7 @@ export interface ModelBuiltKeys {
 }
 
 /**
- * **The keys of a model whose family carries no maps but whose builder answers them**, decision 43: the places of the
+ * **The keys of a model whose family carries no maps but whose builder answers them**: the places of the
  * model's skin and the builder's resolution, `RecipeKeyBuilder.places` and `resolve`, the Harmony 300's and 350's,
  * whose keys are read off a build. Undefined where the family carries maps, `mapsOfModel` being the answer there, where
  * its builder states neither, and where it names no place on the model's skin; refused as `chooseByModel` refuses a
@@ -524,7 +461,7 @@ export function builtKeysOfModel(asked: ModelNamed): ModelBuiltKeys | undefined 
 }
 
 /**
- * The settings a document of a model may state, R47, `settings.ts`, either kind of family alike: undefined where the
+ * The settings a document of a model may state, `settings.ts`, either kind of family alike: undefined where the
  * family's build reads none from a document, and refused as `chooseByModel` refuses a model no family serves.
  */
 export function settingsOfModel(asked: ModelNamed): FamilySettings | undefined {

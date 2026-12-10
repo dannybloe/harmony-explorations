@@ -129,7 +129,6 @@ export interface NoScreenActivityDevice {
    * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
    * this family builds the count and a held key's wait and pace, `NO_SCREEN_SENDING`, handed to every plan of the
    * device's records so a copy made of a command carries the count and the first block's length its own record does.
-   * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
@@ -137,18 +136,12 @@ export interface NoScreenActivityDevice {
   /**
    * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
    * plan of its records, so an input's copy carries the count its own record does and its send the key delay stated.
-   *
-   * @privateRemarks
-   * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
    * **Its input sent on every start**, `RecipeDevice.alwaysSendInput`: what Watch TV does already for an input of a code
    * of its own, every value going from any value to its own, so nothing changes; an input that sets the device's states,
    * which this family sends nothing for, is not built.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly alwaysSendInput?: true;
 }
@@ -356,9 +349,6 @@ function sendsRefusal(entry: string, input: PlannedVariable): string | undefined
  * an input the device does not list, which the check lists as an input unknown. Asked by `noScreenBuildRefusals`, which
  * the build asks before anything is composed, so such a document is refused by the check with the reason, and never
  * part way through the build.
- *
- * @privateRemarks
- * R15; R78.
  */
 export function noScreenInputRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
@@ -418,9 +408,6 @@ function keyDelayRefusal(name: string, interKeyDelay: number): string | undefine
  * given or does not hold the device, since the build refuses on the missing source first; nor of a key delay the
  * catalogue states, which a build of that device refused before any person stated one. Asked by `noScreenBuildRefusals`,
  * which the build asks before anything is composed.
- *
- * @privateRemarks
- * R16; R78.
  */
 export function noScreenKeyDelayRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 

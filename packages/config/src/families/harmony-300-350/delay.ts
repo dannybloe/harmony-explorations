@@ -7,12 +7,11 @@
  * **Why there is a second copy.** Watch TV switches a device on one of two ways, `activity.ts` and
  * `reference/architectures/harmony-300-350/memory.md` "The activity". A device with separate on and off codes has
  * its `Power` variable flipped, and the variable's transition runs the device's own list, the call of its power
- * code and the one `0x7C`: that list is the copy `setPowerOnDelay` always changed, so for such a device it is the
+ * code and the one `0x7C`: that list is the copy `setPowerOnDelay` always changes, so for such a device it is the
  * only copy and this names nothing. **A device with one power code for both ways is not reached through its
  * variable**: the activity calls the code's list itself and follows it with a `0x7C` of its own, so Logitech's
- * compiler writes the delay twice, and before this an edit changed only the one no key on the bench Harmony 300
- * reached. Its Power key sends the toggle alone, so the copy any key reaches there is the activity's,
- * `docs/test-notes/harmony-300.md`.
+ * compiler writes the delay twice, and an edit of the device's own copy alone changes the one no key on the bench
+ * Harmony 300 reaches: its Power key sends the toggle alone, so the copy any key reaches there is the activity's.
  *
  * **The rule, as a reading rather than a list of devices**: in Watch TV's list, and in every list it calls, a call
  * of the list the device's own switch on list calls, immediately followed by a `0x7C` naming the device's group,

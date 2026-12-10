@@ -1,24 +1,24 @@
 /**
- * The Harmony One's skeleton, laid out from nothing, findings section 431, the One family's half of
- * what `families/harmony-600-650-700/empty.ts`' `buildEmptySkeleton` is for the Harmony 650, plan 008 step 1.
+ * The Harmony One's skeleton, laid out from nothing, the One family's half of
+ * what `families/harmony-600-650-700/empty.ts`' `buildEmptySkeleton` is for the Harmony 650.
  *
  * Every other Harmony One configuration this codec writes starts from one of Logitech's compiles and replaces
  * parts of it. The empty One starts from no file, and this module is its frame: every table the
  * container states, in the empty form an empty One holds or in the form a caller hands it, our font table,
  * the state tables with the clock stamped, the key table and the Harmony One's own raw slot 18, handed to
- * the placer, `placePieces` (section 426, the rule of section 328 unchanged on the One), and laid out by
+ * the placer, `placePieces` (the Harmony 650's rule unchanged on the One), and laid out by
  * `layOutContainer`. Nothing in it is read off a compile.
  *
  * **What the skeleton builds itself**, since nothing it holds depends on how anything is numbered:
  *
- * * **base slot 7, our font table**, `buildOneFontTable`, section 427: the sixteen sets every English
+ * * **base slot 7, our font table**, `buildOneFontTable`: the sixteen sets every English
  *   compile of skin 54 holds, in `harvest_one_two_devices`' order, then the two copies a table of ours carries
  *   in place of the two the setup brings, 18 sets of the 95 printable characters in `ONE_GLYPH_ORDER`;
  * * **base slots 0, 13 and 14**, `buildStateTables` with the family's facts, `ONE_STATE_TABLES`: the
  *   firmware's eighteen variables, the first seven of them the clock stamped from the moment of building,
  *   `clockSpec`, then the compiler's two byte variable, and the name tree;
  * * **raw slot 18**, the section the Harmony One inserts after raw slot 17, which is two zero bytes with
- *   nothing parked in front on all nineteen of Logitech's One compiles, sections 426 and 431;
+ *   nothing parked in front on all nineteen of Logitech's One compiles;
  * * **the empty form of every other table**: a count of nothing for the tables of a count and three byte
  *   addresses, base slots 5, 6, 9, 10, 11, 12, 15 and 17 (the touch hit map, a one byte count on the One),
  *   with the count widths all nineteen One compiles have, `ONE_COUNT_WIDTHS`; base slot 16 with no favourite
@@ -38,7 +38,7 @@
  * **The key table is a part, and empty in the skeleton.** On the Harmony 650 the key table is mode 0's own list,
  * whose entries run nothing a configuration numbers, so its skeleton carries it. On the Harmony One mode 0 is Low
  * Battery, the first of the ten firmware screens, and the key table is its own key map: the same 55 entries on all
- * nineteen compiles, each calling the list its position numbers, section 431, lists 0 to 54, which are the firmware
+ * nineteen compiles, each calling the list its position numbers, lists 0 to 54, which are the firmware
  * screens' own lists. So it comes with the firmware screens, whose builder makes it, `families/harmony-one/
  * firmwarescreens.ts`, and a skeleton with no list would name 55 that do not exist. Until then the key table is the
  * empty tagged list, `00 00`, the form every empty list in the corpus takes.
@@ -60,12 +60,12 @@
  * would leave a builder nothing to select before blending. Three, sets 9, 10 and 12, because only the welcome
  * tour draws them and the tour is left out by default, `OneChoices.welcomeTour`: they keep that choice open on
  * an empty One. One, set 14, because the composed device pages count in an added copy; it is the set Logitech's
- * compiles count a device page and a device list of several pages in, section 427, so it stays for a builder
+ * compiles count a device page and a device list of several pages in, so it stays for a builder
  * that keeps that choice. Leaving any set out renumbers every later one, and what it saves is bytes only: the
- * nine are 90238 of the table's 183518 bytes, measured in section 431, on a region the Harmony One's writes
+ * nine are 90238 of the table's 183518 bytes, on a region the Harmony One's writes
  * allow up to 0x390000 bytes of.
  *
- * The Harmony One, skin 54, the spare's, decision 23, and the One family alone: the Harmony 600, 650 and 700's
+ * The Harmony One, skin 54, the spare's, and the One family alone: the Harmony 600, 650 and 700's
  * skeleton is `families/harmony-600-650-700/empty.ts`. Read only towards hardware: the result is bytes in memory.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -91,11 +91,11 @@ export class OneSkeletonError extends Error {}
 const ARCHITECTURE = 12;
 
 /**
- * The skins a Harmony One of ours is laid out for: 54, the Harmony One the spare reports, decision 23. Logitech's
- * compiles of skin 59, the European One, number their first 60 codes otherwise, section 427, so the stated font table
- * is skin 54's alone, and a configuration of ours stating 59 is laid out as 54's with 59 stated, `oneFromRecipe` through
- * `laidOutAs`. Every Harmony One read reports 54, so a sync states 54, decision 23; a configuration stating 59 is not
- * known to run on any remote, none of skin 59 having been read.
+ * The skins a Harmony One of ours is laid out for: 54, the Harmony One the spare reports. Logitech's compiles of skin
+ * 59, the European One, number their first 60 codes otherwise, so the stated font table is skin 54's alone, and a
+ * configuration of ours stating 59 is laid out as 54's with 59 stated, `oneFromRecipe` through `laidOutAs`. Every
+ * Harmony One read reports 54, so a sync states 54; a configuration stating 59 is not known to run on any remote,
+ * none of skin 59 having been read.
  */
 export const ONE_SKELETON_SKINS: ReadonlySet<number> = new Set([54]);
 
@@ -107,7 +107,7 @@ const NO_TABLE: ReadonlySet<number> = new Set([1, 3, 18, 19]);
 
 /**
  * The tables of a count and three byte addresses, by base slot, and the width of the count: the same on all
- * nineteen of Logitech's Harmony One compiles, section 431, base slot 16's the favourite channels' one byte,
+ * nineteen of Logitech's Harmony One compiles, base slot 16's the favourite channels' one byte,
  * `numberSenderTable`, and base slot 17's the touch hit map's.
  */
 export const ONE_COUNT_WIDTHS: Readonly<Record<number, number>> = { 5: 1, 6: 3, 9: 1, 10: 2, 11: 2, 12: 1, 15: 1, 16: 1, 17: 1 };
@@ -140,7 +140,7 @@ export interface OneSkeletonOptions {
   builtAt: string;
   /** The family's choices; the font table takes the start up title's weight from them. */
   choices: OneChoices;
-  /** A statement of the font table other than section 427's, where a test states one. */
+  /** A statement of the font table other than the stated one, where a test states one. */
   fonts?: OneFontTableOptions;
 }
 
@@ -209,7 +209,7 @@ export function layOutOneSkeleton(options: OneSkeletonOptions, parts: OneSkeleto
   tables[13] = states.stateTable;
   tables[14] = states.valueMapTable;
 
-  // The Harmony One's own sections, by raw slot, each its two zero bytes, section 426: raw slot 18 alone, which
+  // The Harmony One's own sections, by raw slot, each its two zero bytes: raw slot 18 alone, which
   // is the frame's data, `FRAME_ARCHITECTURES`.
   const inserted = Object.fromEntries(FRAME_ARCHITECTURES[ARCHITECTURE]!.insertedSections
     .map((raw) => [raw, zeros(`raw-${raw}-table`, 2)]));
@@ -226,7 +226,7 @@ export function layOutOneSkeleton(options: OneSkeletonOptions, parts: OneSkeleto
 
 /**
  * The probe's one program: select set 0 and draw every code of the table once, inline at the top left, in code
- * order. Set 0 is enough, since every set holds every code, section 427, and the character map names a code by its
+ * order. Set 0 is enough, since every set holds every code, and the character map names a code by its
  * glyphs in every set that holds it, `characterMap`; what the drawn codes decide is which alphabet names them, and
  * with all 95 drawn ours explains every one.
  */

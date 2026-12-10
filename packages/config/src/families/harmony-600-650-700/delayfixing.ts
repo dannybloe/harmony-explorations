@@ -29,9 +29,6 @@
  *   holding the configuration's values, which "Set to default" copies back.
  *
  * Arch 14 only: the Harmony 600, 650, 665 and 700, whose builds are one family. Read only towards hardware.
- *
- * @privateRemarks
- * R44, R8, R16; decision 60.
  */
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
@@ -135,10 +132,10 @@ export const STORE_READ = 0x0f;
 export const STORE_READ_POWER_ON = 0xff40;
 export const STORE_READ_INTER_DEVICE = 0xff41;
 
-/** What the store answers for a key it does not hold, section 303. */
+/** What the store answers for a key it does not hold. */
 export const STORE_ABSENT = 0xfefd;
 
-/** `0x07 0xFFF3` clears the store's marks, and `0x07 0xFFF2` erases every slot no read marked since, section 303. */
+/** `0x07 0xFFF3` clears the store's marks, and `0x07 0xFFF2` erases every slot no read marked since. */
 export const STORE_CLEAR_MARKS = { opcode: 0x07, operand: 0xfff3 } as const;
 export const STORE_SWEEP = { opcode: 0x07, operand: 0xfff2 } as const;
 
@@ -156,7 +153,7 @@ const DEFAULT_DELAY_MAX = 254;
 export type DelayKind = 'power on' | 'inter device';
 
 /**
- * **The key a device's delays are saved under**, from its identifier, section 360: the last five decimal digits, or the
+ * **The key a device's delays are saved under**, from its identifier: the last five decimal digits, or the
  * last four where five would exceed 65535, on 290 of 290 restore leaves over 23 compiles. 44063548 gives 63548 and
  * 92595307 gives 5307.
  */
@@ -1419,14 +1416,14 @@ export interface FormerIdentifier {
  * `deviceNumbers`, as the build makes its identifier, `fourSlotIdentifier`.
  *
  * @privateRemarks
- * R44, R16; decision 60. **Which configurations sweep is read off the configuration, not off the document**: the
- * restore, `fourSlotDelayRestore`, always opens with clearing the store's marks and ends with the sweep, and a
- * configuration without one carries neither instruction. The one built from a document with no device and no activity
- * is the family's empty configuration, which has none. That nothing else erases a saved delay is read on the 0.2 builds,
- * where the slot erase is called from the sweep alone and the sweep from the action list interpreter's `0x07` arm alone,
- * and measured on a Harmony 650 on 0.2, whose two saved delays stayed across two starts on the empty configuration;
- * the callers of the slot erase on 0.4, 0.5 and 2.8 are not read,
- * `reference/architectures/harmony-600-650-700/compiler.md`, "A saved delay wins over a later sync".
+ * **Which configurations sweep is read off the configuration, not off the document**: the restore,
+ * `fourSlotDelayRestore`, always opens with clearing the store's marks and ends with the sweep, and a configuration
+ * without one carries neither instruction. The one built from a document with no device and no activity is the family's
+ * empty configuration, which has none. That nothing else erases a saved delay is read on the 0.2 builds, where the slot
+ * erase is called from the sweep alone and the sweep from the action list interpreter's `0x07` arm alone, and measured
+ * on a Harmony 650 on 0.2, whose two saved delays stayed across two starts on the empty configuration; the callers of
+ * the slot erase on 0.4, 0.5 and 2.8 are not read, `reference/architectures/harmony-600-650-700/compiler.md`, "A saved
+ * delay wins over a later sync".
  */
 export function savedDelaysAgainst(
   built: Container,

@@ -1,10 +1,9 @@
 /**
  * The Harmony One's look over a configuration composed onto a Logitech compile:
- * the steps findings sections 396 to 400 measured and the spare Harmony One showed, moved here out
- * of the lab script that ran them, in the order that script ran them.
+ * the steps measured on Logitech's compiles and shown on the spare Harmony One, in the order they were run there.
  *
  * Two halves, because the letters have to be in place before anything is composed: every name a composer spells
- * has to find its letters in the configuration's sets, section 396, so the donor is lettered first, and the rest
+ * has to find its letters in the configuration's sets, so the donor is lettered first, and the rest
  * runs on the composed file, the blending last, since it smooths each label against what ends up behind it.
  */
 import { type BlendedSet, checkBlendedLetters, withBlendedLetters } from '../../drawing/blending.ts';
@@ -35,10 +34,10 @@ export interface LetteredDonor {
 }
 
 /**
- * The donor in our letters, every set in its own colours, section 396, with the two sets more the activity
- * screens draw in: the start up title's face in its lighter weight and the page counter's, each smoothed against
- * what it is drawn on. Every set spells printable ASCII and `letters`, the letters beyond ASCII of the texts the setup's
- * screens draw, `drawnLetters`.
+ * The donor in our letters, every set in its own colours, with the two sets more the activity screens draw in: the
+ * start up title's face in its lighter weight and the page counter's, each smoothed against what it is drawn on. Every
+ * set spells printable ASCII and `letters`, the letters beyond ASCII of the texts the setup's screens draw,
+ * `drawnLetters`.
  */
 export function letterOneDonor(c: Container, choices: OneChoices, letters: readonly string[] = []): LetteredDonor {
   const fonts = withOxaniumFonts(takeApart(c), 'own', {}, oneActivityFonts(c, choices), letters);
@@ -46,10 +45,10 @@ export function letterOneDonor(c: Container, choices: OneChoices, letters: reado
 }
 
 /**
- * The faces of a donor of ours, section 435: the empty One, section 434, unblended, which a setup is
+ * The faces of a donor of ours: the empty One, unblended, which a setup is
  * composed onto in place of a Logitech compile. A donor is ours where its font table is the stated one,
  * `buildOneFontTable` in `choices`' weights, set for set and glyph for glyph, as the Harmony 650's `donorFaces` holds
- * an empty configuration to its stated table, findings section 377; its faces are then the stated table's, which the
+ * an empty configuration to its stated table; its faces are then the stated table's, which the
  * look's blending letters. Undefined for any other donor, a Logitech compile, which `letterOneDonor` letters.
  * Refuses a donor whose stated sets are ours and which holds more, a donor of ours already blended: the blending runs
  * once, last, over every text the composers add, and a screen's description knows a role by one font.
@@ -82,10 +81,11 @@ export function oneDonorFaces(c: Container, choices: OneChoices): readonly SetFa
 }
 
 /**
- * The look over the composed configuration: device mode in flat boxes and our icons, each screen entry as its look,
- * a colour key's circle and a symbol key's icon by default, decision 53, every pad's label centred by its letters, every text smoothed against the colour under it, and the
- * screen light's time, and the Remote Assistant and welcome screen at start left out unless chosen. `deviceType` names a device's catalogue type by the name the configuration states, which
- * picks its icon from `choices.deviceIcons`.
+ * The look over the composed configuration: device mode in flat boxes and our icons, each screen entry as its look, a
+ * colour key's circle and a symbol key's icon by default, every pad's label centred by its letters, every text smoothed
+ * against the colour under it, and the screen light's time, and the Remote Assistant and welcome screen at start left
+ * out unless chosen. `deviceType` names a device's catalogue type by the name the configuration states, which picks its
+ * icon from `choices.deviceIcons`.
  *
  * Returns the copies the blending made with the configuration, since a select it repointed names a copy and a
  * reader that knows a role by one font, a screen builder's description, has to be pointed back at the set the
@@ -104,7 +104,7 @@ export function withOneLook(
     const type = deviceType(name);
     return type === undefined ? undefined : choices.deviceIcons[type];
   });
-  // Each pad as its entry's look, decision 53, after the labels are centred, so a circle is sized to hold a text where
+  // Each pad as its entry's look, after the labels are centred, so a circle is sized to hold a text where
   // it is drawn, and before the blending, which smooths a text on a circle against the circle's colour.
   const drawn = withScreenEntryLooks(withCentredPadLabels(looked), faces, choices, entries);
   const blending = withBlendedLetters(takeApart(drawn.container), drawn.faces, oneLabelWeight(choices, drawn.circleColours));

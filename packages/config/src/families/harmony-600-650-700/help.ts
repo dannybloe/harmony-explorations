@@ -44,9 +44,6 @@
  * of ours is otherwise the shape of Logitech's.
  *
  * Arch 14 only: the Harmony 600, 650, 665 and 700, whose builds are one family. Read only towards hardware.
- *
- * @privateRemarks
- * R44, R51.
  */
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
@@ -417,7 +414,7 @@ export function idleEntry(c: Container): number | undefined {
   return left.length === 1 ? left[0] : undefined;
 }
 
-/** Base slot 9's entries 0 to 4, which nothing selects, section 272: the idle entry and the activities' come after. */
+/** Base slot 9's entries 0 to 4, which nothing selects: the idle entry and the activities' come after. */
 const FIRST_FREE_ENTRY = 5;
 
 /** A mode's enter handler, tag 6, which the firmware runs on entering it. */

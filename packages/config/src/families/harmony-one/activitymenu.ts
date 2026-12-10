@@ -1,22 +1,21 @@
 /**
- * The Harmony One's activity menu built whole from a description, findings section 419,
- * through the template engine of sections 411 to 415, `screentemplate.ts`, and the hit page rules of section 417,
- * `hitpages.ts`.
+ * The Harmony One's activity menu built whole from a description, through the template engine, `screentemplate.ts`, and
+ * the hit page rules, `hitpages.ts`.
  *
  * **What it is.** The screen a Harmony One shows when no activity runs: "My Activities" over a list of the
  * activities, three to a page, each a row a touch starts, with "Options" and "Devices" on the two keys below the
  * screen. One mode, found the way the remote reaches it, `oneActivityMenu`.
  *
- * **One shape, measured on the eighteen English Harmony One compiles in the lab** (section 419), and in its layout on
+ * **One shape, measured on the eighteen English Harmony One compiles in the lab**, and in its layout on
  * the Dutch nineteenth too: menus of none, one, two, three, seven and eight activities, so pages of none to three
  * rows and menus of one and three pages. No Logitech menu of two pages is in the corpus, so a later page's shape rests
  * on the later pages of menus of three:
  *
- * * **its own key map**: on a menu of one page the page arrows' presses swallowed, the rail of section 275, and on a
- *   menu of several none; entering it starts the header timer and calls the wiring's lists switching on light 5 and
- *   light 7, and on a menu of several pages first the page keys' pair, section 400; leaving it cancels the timer and
- *   calls the three lists switching the page keys, light 5 and light 7 off, on a menu of one page too; scan 34's press
- *   maps the location through a value map; and its header handler runs three base slot 11 programs;
+ * * **its own key map**: on a menu of one page the page arrows' presses swallowed, so the firmware turns to no page,
+ *   and on a menu of several none; entering it starts the header timer and calls the wiring's lists switching on light
+ *   5 and light 7, and on a menu of several pages first the page keys' pair; leaving it cancels the timer and calls the
+ *   three lists switching the page keys, light 5 and light 7 off, on a menu of one page too; scan 34's press maps the
+ *   location through a value map; and its header handler runs three base slot 11 programs;
  * * **its chrome**, the header every page calls: `screentemplate.ts`' `chrome`, titled "My Activities", with the page
  *   total and "pages" where there are several pages;
  * * **its pages**, `ACTIVITY_MENU_ROWS` rows to a page and the last page short, as many pages as that takes and at
@@ -27,11 +26,11 @@
  *   the first page before the rows and on every other page after them**. A page of a menu of several draws its own
  *   number ending at x 18 and the "/" at 18, on row 18, in the counter's font;
  * * **its pages' lists**: a row's binding clicks, selects the activity's keypad map (base slot 9) and writes 0 to the
- *   device mode marker, section 239; the keys' each click and enter a mode, "Options" the options and "Devices" the
+ *   device mode marker; the keys' each click and enter a mode, "Options" the options and "Devices" the
  *   idle device list. Each page list's copy runs lists of its own, the same instructions;
- * * **its hit pages**, one per page shape, which on every menu read is one per page, by section 417's rules: the codes are positions, and **the order of a
- *   page's areas is the order it draws them in**, the two keys first on the first page and last on every other, a
- *   row being the whole width button its picture is.
+ * * **its hit pages**, one per page shape, which on every menu read is one per page, by the hit page rules: the codes
+ *   are positions, and **the order of a page's areas is the order it draws them in**, the two keys first on the first
+ *   page and last on every other, a row being the whole width button its picture is.
  *
  * **What the description carries**: the activities' names in menu order, read off the rows (the setup's); and the
  * numbering, read off the configuration: the mode, every list index and the instructions' numbers (the timer, the
@@ -43,7 +42,7 @@
  *
  * **Our look is not a second builder**: our menu differs from Logitech's in its pictures (our row box and the
  * activity type's icon, `activitypictures.ts`) and its fonts (our letters), which are the description's, so the same
- * template builds both, decision 24.
+ * template builds both.
  *
  * **On the composed path**, `withOneActivityMenuRow`: an activity's row is added by describing the menu as it
  * is, adding the row to the description and building the whole menu again, so nothing of the donor's menu is carried
@@ -51,7 +50,7 @@
  *
  * English only, skin 54 and the European skin 59, whose menus are skin 54's word for word; the Dutch compile is
  * refused by its words. The Harmony One alone, the One family's; the Harmony 600, 650 and 700 lay their activity
- * menus out as two rows of keys, section 316, built by `screenrecords.ts`. Read only towards hardware: the result is
+ * menus out as two rows of keys, built by `screenrecords.ts`. Read only towards hardware: the result is
  * pieces.
  */
 import { u24 } from '../../support/bytes.ts';
@@ -91,7 +90,7 @@ import {
 import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
-// The shape, section 419.
+// The shape.
 
 /** Rows to a page, the last page short: 3, 3 and 1 for seven activities, 3, 3 and 2 for eight. */
 export const ACTIVITY_MENU_ROWS = 3;
@@ -105,20 +104,20 @@ const KEY_WORD_Y = 202;
 
 /**
  * Where a row draws: its picture's top left, its icon's a pixel in, and its name's start, for the top row; each row
- * below is `SCREEN_ROW_PITCH` lower. The picture is the whole width button of section 417, 164 by 50, so the row's hit
+ * below is `SCREEN_ROW_PITCH` lower. The picture is the hit pages' whole width button, 164 by 50, so the row's hit
  * rectangle is `whole(y)`'s.
  */
 const ROW_PICTURE: readonly [number, number] = [6, 38];
 const ROW_ICON: readonly [number, number] = [11, 39];
 const ROW_NAME: readonly [number, number] = [63, 57];
 
-/** A page's own number ends where the "/" starts, both on the counter's row, section 293. */
+/** A page's own number ends where the "/" starts, both on the counter's row. */
 const COUNTER_Y = 18;
 const SLASH_X = 18;
 
 /** The press the menu's own key map maps through the location's value map. */
 const MAP_SCAN = 34;
-/** The first of a hit page's content codes, `HIT_CODES[0]`: the area's place on its page gives its code, section 417. */
+/** The first of a hit page's content codes, `HIT_CODES[0]`: the area's place on its page gives its code. */
 const FIRST_CODE = 48;
 
 /** A row's keypad map selected, `0x1F` with `0xFF00 | entry`: `SELECT_BINDING_SET` in `inventory.ts`' terms. */
@@ -174,13 +173,14 @@ function pageItems(rows: readonly string[], page: number): PageItem[] {
 }
 
 /**
- * The menu of `rows`, the activities' names in menu order, as a template screen: section 419's shape, every number
+ * The menu of `rows`, the activities' names in menu order, as a template screen: the measured shape, every number
  * a step with its role.
  */
 export function activityMenuScreen(rows: readonly string[]): TemplateScreen<ActivityMenuFont> {
   const pages = activityMenuPages(rows.length);
   const own: Entry[] = [
-    // A menu of one page swallows the page arrows, section 275's rail; one of several leaves them to the firmware.
+    // A menu of one page swallows the page arrows, so the firmware turns to no page; one of several leaves them to the
+    // firmware.
     ...(pages === 1 ? ARROWS : []),
     [TAG_ENTER, roled(owns(named(TIMER_START, 'timer'), ...(pages > 1 ? [named(LIST, 'page keys on')] : []),
       named(LIST, 'light 5 on'), named(LIST, 'light 7 on')), 'enter')],
@@ -220,7 +220,7 @@ export function activityMenuScreen(rows: readonly string[]): TemplateScreen<Acti
   };
 }
 
-/** A page's hit page as section 417's rules give it, the areas in the order the page draws them. */
+/** A page's hit page as the hit page rules give it, the areas in the order the page draws them. */
 function pageHitParts(rows: readonly string[], page: number): HitPart[] {
   let row = 0;
   return pageItems(rows, page).map((item): HitPart => {
@@ -237,7 +237,7 @@ function pageHitParts(rows: readonly string[], page: number): HitPart[] {
 /**
  * The activities' names off the menu's rows, in menu order: on each page, the texts drawn at the name's x on the
  * rows' grid, top to bottom. Their glyph codes are the description's and `at` collects every offset read; the
- * template then holds the rest of the page to section 419's shape.
+ * template then holds the rest of the page to the measured shape.
  */
 function menuRowNames(c: Container, menu: number, read: ValueReader, at: Set<number>): string[] {
   const map = characterMap(c);
@@ -291,7 +291,7 @@ export interface OneActivityMenuDescribed {
 /**
  * Read off a configuration what a composer would supply for its activity menu, and where its pieces sat: the rows'
  * names, then the menu against the template for that many rows, then each page's hit page. Refuses a configuration
- * whose menu is not section 419's shape, a font two places of one role disagree on, and a page whose hit page is not
+ * whose menu is not the measured shape, a font two places of one role disagree on, and a page whose hit page is not
  * the rules' page for it. `layout` is `takeApart(c)`; `read` is where every value is taken from, so a caller can blind
  * every byte the description does not read.
  */
@@ -333,7 +333,7 @@ export interface BuiltOneActivityMenu {
 }
 
 /**
- * The menu built from a description: the screen by the template engine, each page's hit page by section 417's rules.
+ * The menu built from a description: the screen by the template engine, each page's hit page by the hit page rules.
  * Refuses two pages of different shapes named to one hit page.
  */
 export function buildOneActivityMenu(c: Container, spec: OneActivityMenuSpec): BuiltOneActivityMenu {
@@ -427,18 +427,18 @@ function numberedMenu(rows: readonly string[], roles: ReadonlyMap<string, number
 // ---------------------------------------------------------------------------------------------------------
 // A row added on the composed path.
 
-/** A state write's opcode is this plus its variable, section 33: the device mode marker's write, `activityMenus`. */
+/** A state write's opcode is this plus its variable: the device mode marker's write, `activityMenus`. */
 const STATE_WRITE = 0x80;
 
 /**
  * The list switching the page keys' lights on that the wiring holds, `[3F C032, 3F C012, write 1]` to the variable the
- * menu's leaving list writes 0 to, section 400: a menu grown to several pages calls it as it is entered, and so does
+ * menu's leaving list writes 0 to: a menu grown to several pages calls it as it is entered, and so does
  * a composed device's mode of several pages, `devicepages.ts`, and a device list of several, `devicelists.ts`, whose
  * pair is channels 2 and 0. Refused where the configuration holds no such list or several.
  */
 export function pageKeysOn(c: Container, variable: number, channels: readonly [number, number] = [3, 1]): number {
   const lists = c.actionLists() ?? [];
-  // A channel's light on is `3F C0n2`, its off `3F C0n0`, section 400.
+  // A channel's light on is `3F C0n2`, its off `3F C0n0`.
   const want = [[0x3f, 0xc002 | (channels[0] << 4)], [0x3f, 0xc002 | (channels[1] << 4)], [STATE_WRITE + variable, 1]];
   const found = lists.flatMap((list, index) => (list.length === want.length
     && list.every((one, k) => one.opcode === want[k]?.[0] && one.operand === want[k]?.[1]) ? [index] : []));
@@ -460,7 +460,7 @@ function hitShape(areas: readonly { x: number; width: number; y: number; height:
 
 /**
  * **The name an activity's menu row draws**: the name as the activity's screens draw it where their composer says,
- * `activityRowName`, reported as cut where it is a start of the name cut short, decision 54. The Harmony One's row
+ * `activityRowName`, reported as cut where it is a start of the name cut short. The Harmony One's row
  * draws it as it is given: the activity's screens already cut the one text to a line of the row, `MENU_LABEL_WIDTH`
  * in the row's font, `activityRowFont`, so a name too wide for the row is cut on its screens too.
  */
@@ -645,7 +645,7 @@ export function withOneActivityMenuRow(
   const reading = recordReading(c, layout, blobReader(c));
   const f = reading.frame('Activity Menu', menu);
   // A picture, or the fill drawn in a picture's place once the background is made one, `withPictureFilled`, which a
-  // donor of ours, the empty One, holds already, section 435.
+  // donor of ours, the empty One, holds already.
   const drawn = (program: readonly ScreenInstruction[]): PieceTarget[] => program
     .filter((one) => one.opcode === SCREEN_DRAW_IMAGE || one.opcode === SCREEN_FILL).map((one) => (one.opcode === SCREEN_FILL
       ? fillTarget(one.operands[2] as number, one.operands[3] as number, ((one.operands[4] as number) << 8) | (one.operands[5] as number))

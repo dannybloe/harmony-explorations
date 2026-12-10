@@ -1,5 +1,5 @@
 /**
- * The side keys family, plan 007: the Harmony 880 and 885, architecture 8, whose colour screen of 128 by 160 has
+ * The side keys family: the Harmony 880 and 885, architecture 8, whose colour screen of 128 by 160 has
  * eight keys beside it, two columns of four, and whose pages are cells beside those keys. This is the object the
  * registry hands out, since a first device can be composed for it.
  *
@@ -13,8 +13,8 @@
  * composer, with this family's send, `sends.ts`, and its screen and its row on every copy of the device list,
  * `composeDeviceScreen`, `devicescreen.ts`, on the page grammar of `pages.ts`. Everything else refuses, saying
  * what is not composed, rather than answering with another family's. The requirements those refusals stand for
- * are activities with their screens and menu, R21 and R22; the keys a device's commands take, R33; the state
- * tables a builder makes and the wiring it checks, R4; and fonts of ours, R42. The traits are stated: a device
+ * are activities with their screens and menu; the keys a device's commands take; the state
+ * tables a builder makes and the wiring it checks; and fonts of ours. The traits are stated: a device
  * list row has no beep on these remotes, and
  * neither has an item of a device's page, which calls the command's send list itself, on every arch 8
  * configuration read.

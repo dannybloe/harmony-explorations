@@ -1,11 +1,11 @@
 /**
- * The labels on the Harmony One's pads centred by their own letters, asked for
- * on 16 October 2026 when the labels on the screens looked to sit at different heights.
+ * The labels on the Harmony One's pads centred by their own letters, since the labels on the screens looked to sit
+ * at different heights.
  *
  * **They sat low, and Logitech's sit just as low.** A pad's label lines are drawn at the heights Logitech's
  * layout puts them: on a device page one line 20 pixels into the 50 pixel pad, two at 15 and 26, three at 9,
- * 20 and 31, over the eighteen Harmony One compiles whose device modes are read, findings section 399. Our letters reach the rows
- * Logitech's do, section 396, so their capitals end up where Logitech's do, the middle of a one line label's
+ * 20 and 31, over the eighteen Harmony One compiles whose device modes are read. Our letters reach the rows
+ * Logitech's do, so their capitals end up where Logitech's do, the middle of a one line label's
  * capitals 2 pixels below the pad's in the 14 pixel set device pages draw them in, and a word with a g, p or y
  * looks lower still. On Logitech's
  * own letters this step moves 368 label lines of a compile of two devices, 348 up by two pixels and 20 by one. What

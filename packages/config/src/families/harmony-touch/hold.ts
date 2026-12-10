@@ -3,21 +3,21 @@
  * each step of the device's own lists that sends the command, and refused where anything else also sends it.
  *
  * **Why only there.** The Touch's engine reads a press's `Duration`, the time it keeps the code going before it stops
- * it, on a press step of a device's own lists and nowhere else: every list of the input, power, channel tuning and state
- * features, an input's and a state value's among them. An activity's own start and end steps, a sequence's steps and a
- * key's, gesture's or screen entry's command carry no `Duration` the engine reads, a command in the device's command
- * list has no field for one, and the digits the engine sends for a channel are sent with none,
+ * it, on a press step of a device's own lists and nowhere else: every list of the input, power, channel tuning and
+ * state features, an input's and a state value's among them. An activity's own start and end steps, a sequence's steps
+ * and a key's, gesture's or screen entry's command carry no `Duration` the engine reads, a command in the device's
+ * command list has no field for one, and the digits the engine sends for a channel are sent with none,
  * `reference/architectures/harmony-touch/devices-and-infrared.md`, "Delays a device states". A document's hold is on
- * the command and holds wherever the command is sent, R89, so the build writes it only where every place the build
- * sends the command is a step of the device's own lists, and otherwise refuses the document, naming the command and one
- * other place that sends it, which is the rule `commandSendingRefusals` in `shared/setup.ts` states for a lead in on the
+ * the command and holds wherever the command is sent, so the build writes it only where every place the build sends the
+ * command is a step of the device's own lists, and otherwise refuses the document, naming the command and one other
+ * place that sends it, which is the rule `commandSendingRefusals` in `shared/setup.ts` states for a lead in on the
  * Harmony 600, 650 and 700: a value holds wherever the command is sent or the document is not built as stated.
  *
  * **A hold the catalogue's own step already states**, the archive's `durationMs` on a power step, is replaced by the
- * document's on every step sending that command: a person's value stands over the catalogue's, as the compiled families'
- * composer puts a person's hold over a power step's hold from the catalogue, `CatalogueCodes.tuned`, and as R89 says,
- * never replaced by the catalogue's value. A step of the catalogue's holding a command the document does not tune keeps
- * its own hold.
+ * document's on every step sending that command: a person's value stands over the catalogue's, as the compiled
+ * families' composer puts a person's hold over a power step's hold from the catalogue, `CatalogueCodes.tuned`, and
+ * is never replaced by the catalogue's value. A step of the catalogue's holding a command
+ * the document does not tune keeps its own hold.
  *
  * **Which of the compiled families' rules carry over, and which do not.** A command the device does not have is refused,
  * as there, since a hold on it would be written nowhere. A hold shorter than one press, and a hold on a family with no
@@ -29,9 +29,6 @@
  *
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's templates
  * file it under 18. **Nothing here sends anything.**
- *
- * @privateRemarks
- * R89.
  */
 import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
 import { touchCommandKey } from './archivedevice.ts';
@@ -108,9 +105,6 @@ export function touchCommandHolds(recipe: Recipe): TouchCommandHold[] {
  * or double press, a sequence a button runs, an activity's own steps at its start or its end, and a channel's digits,
  * which a channel step and the favourite channels the engine tunes send; and a step of the device's own lists that holds
  * a key down rather than pressing it, which carries no `Duration`.
- *
- * @privateRemarks
- * R89; R78.
  */
 export function touchHoldRefusalsOf(
   recipe: Recipe,
@@ -168,9 +162,6 @@ export function touchHoldRefusalsOf(
  * held command takes the command's hold as its `Duration`, over the catalogue's where its step states one; every other
  * step, list, feature and record is the one given, so a document holding nothing gives back `records` itself. Judged
  * first by `touchHoldRefusalsOf`, which the build asks before this.
- *
- * @privateRemarks
- * R89.
  */
 export function withTouchHolds(recipe: Recipe, records: readonly DeviceWithFeatures[]): readonly DeviceWithFeatures[] {
 

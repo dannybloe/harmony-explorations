@@ -1,8 +1,8 @@
 /**
  * A Harmony One configuration as a person meets it, reduced to names two configurations of one setup share, so that
  * two of them can be compared by what they draw, what every key and touch does and every action list either can run,
- * rather than byte for byte. Findings section 436: the test setup composed onto
- * Logitech's compile of two devices against the same setup composed onto our empty One.
+ * rather than byte for byte: the test setup composed onto Logitech's compile of two devices against the same setup
+ * composed onto our empty One, for one.
  *
  * **Why not the four slot family's `setupView`.** That one names a screen item by the corner its label sits in, and
  * the Harmony One has no corners: its screen is touched, a page's hit map says which key code a touch reports, and a
@@ -14,7 +14,7 @@
  * `recordSent` for what a send emits.
  *
  * **What a name is.** Every number a configuration holds is placement: two compiles of one setup share almost no
- * list, mode, variable, map or timer index, section 154. So the view names each thing by something a person could
+ * list, mode, variable, map or timer index. So the view names each thing by something a person could
  * say, in this order:
  *
  * * a device by the name it is given (`deviceNames`, by default the name tree's label with spaces), and a sent
@@ -37,7 +37,7 @@
  * its switches allow (`renderVariants`, twelve at most, a `+` where that cut it); a key of its pixels per variant;
  * the hit map's codes; what its programs queue; and per binding the texts inside the touch area and what it does.
  * For a key map entry, a variable's transitions, a value map's cases and a timer: what it does. A page list's second
- * copy, which no firmware path is known to read (section 69), is described beside its page too, since its lists are
+ * copy, which no firmware path is known to read, is described beside its page too, since its lists are
  * its own and `listsReached` counts them. A thing nothing reaches is described as well, so a table entry one
  * configuration keeps and the other does not is seen: a screen by its texts or its role, a variable by its name, a
  * timer or a value map by its content; and what such a thing meets is named after it. So every mode, timer, value
@@ -94,14 +94,14 @@ interface Instruction { opcode: number; operand: number }
 const VARIANTS = 12;
 /** A call nested deeper than this is written as `deep`: no list of the nineteen compiles nests half as far. */
 const CALL_DEPTH = 24;
-/** The `0x1F` band's sub opcodes that start and cancel a base slot 12 timer by the low byte, section 43. */
+/** The `0x1F` band's sub opcodes that start and cancel a base slot 12 timer by the low byte. */
 const TIMER_START = 0xeb;
 const TIMER_CANCEL = 0xea;
-/** The `0x1F` band's sub opcodes that name a base slot 9 entry by the low byte: select, push, remove, section 176. */
+/** The `0x1F` band's sub opcodes that name a base slot 9 entry by the low byte: select, push, remove. */
 const SET_SELECT = 0xff;
 const SET_PUSH = 0xfe;
 const SET_REMOVE = 0xfd;
-/** The infrared group a send names is its operand's high byte, the record its low byte, section 33. */
+/** The infrared group a send names is its operand's high byte, the record its low byte. */
 const GROUP_SHIFT = 8;
 
 const hex = (n: number): string => n.toString(16);
@@ -220,7 +220,7 @@ export function oneView(c: Container, options: OneViewOptions = {}): OneViewResu
     if (label !== undefined) name = `${(labels.get(label) as string).replaceAll(' ', '_')}${name.slice(label.length)}`;
     variableName.set(one.index, name);
   }
-  // The firmware's own variables are one meaning on every configuration of the architecture, section 284.
+  // The firmware's own variables are one meaning on every configuration of the architecture.
   for (let k = 0; k <= firmwareStateVariableMax(architecture); k += 1) if (!variableName.has(k)) variableName.set(k, `firmware ${k}`);
   const timerName = new Map<number, string>();
   const mapName = new Map<number, string>();
@@ -335,7 +335,7 @@ export function oneView(c: Container, options: OneViewOptions = {}): OneViewResu
       for (const entry of taggedList(c, page.list)?.entries ?? []) {
         out.set(`${at} | ${tag(entry.tag)}`, `[${inside(entry.tag & 0x3f)}] ${binding(entry, `screen ${name} page ${p + 1} ${entry.tag}`)}`);
       }
-      // The page list's second copy, which no firmware path is known to read, section 69: described all the same, since
+      // The page list's second copy, which no firmware path is known to read: described all the same, since
       // its lists are its own and `listsReached` counts them, so a difference there is seen too.
       const copy = copies[pages.findIndex((one) => one.address === page.address)];
       for (const entry of (copy === undefined ? undefined : taggedList(c, c.flashBase + copy))?.entries ?? []) {

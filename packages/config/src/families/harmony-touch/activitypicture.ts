@@ -20,9 +20,6 @@
  *
  * **Its address**, `OUR_ACTIVITY_PICTURE_STORE`, is ours under the reserved `.invalid` domain, as the background's is,
  * and starts with `https` for the reason `OUR_PICTURE_STORE` gives.
- *
- * @privateRemarks
- * R27; decision 49.
  */
 import { drawIcon } from '../../drawing/icons.ts';
 import { encodePng } from '../../screens/png.ts';

@@ -4,7 +4,7 @@
  * An item is a pad: one of the six places, `DEVICE_PAGE_SLOTS`, bound by the page's list on its scan,
  * `DEVICE_PAGE_SCANS`, with the lines drawn inside its box. **A label cannot be read back into the name it
  * was drawn from**, since a name breaks at a capital after a lower case letter with nothing drawn between
- * the parts, and a word too wide is cut with `..`, section 394. So a name is matched the other way round:
+ * the parts, and a word too wide is cut with `..`. So a name is matched the other way round:
  * laid out by the same rule, `oneLabelLines`, in the configuration's pad font, and compared line for line.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -66,7 +66,7 @@ export function oneActivityScreenItems(c: Container): Map<number, DeviceScreenIt
 /**
  * The items of every page of a mode, pad by pad in the order the pads fill `DEVICE_PAGE_SLOTS`, each the entry its
  * page binds on the pad's code, `scansOf` giving the codes of one page in that order, undefined for a pad it has not.
- * Each with what its picture shows behind or instead of its word, `padLook`, decision 53.
+ * Each with what its picture shows behind or instead of its word, `padLook`.
  */
 function padItems(
   c: Container,
@@ -146,9 +146,6 @@ function enteredAt(c: Container, page: ModePage, x: number, y: number): number |
  * touch buttons on the One open a screen, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens
  * another screen". Each pad found by where it is touched on its page's hit page, so a device page and a working screen
  * read alike.
- *
- * @privateRemarks
- * R36.
  */
 export function oneOpenedScreens(c: Container, mode: number): { label: string; mode: number }[] {
 
@@ -179,9 +176,6 @@ export function oneOpenedScreens(c: Container, mode: number): { label: string; m
  * enters a mode: a subscreen's way back, drawn with `<` and the name of the screen above, as the favourites page's
  * "Commands" goes back on the One, and the Favorites key of a working screen with favourites. Undefined for a page
  * whose left key enters no mode, as a device's own pages', which go back to the activities through a value map.
- *
- * @privateRemarks
- * R36.
  */
 export function oneWaysBack(c: Container, mode: number): ({ label: string; mode: number } | undefined)[] {
 

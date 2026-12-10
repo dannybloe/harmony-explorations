@@ -1,44 +1,42 @@
 /**
- * The firmware's own screens built whole from a description, section 357.
+ * The firmware's own screens built whole from a description.
  *
- * Every arch 14 configuration opens its mode table with the screens the firmware's own events lead to,
- * fourteen on the Harmony 600 and 650 and nineteen on the Harmony 700, `FIRMWARE_SCREENS`: the two "add
- * an Activity" placeholders, called the setup screens here, "USB Connected", the battery screens,
- * "Update Successful" and "Upgrade Successful", the three learning screens, and blanks between them.
- * Section 355 read that the firmware enters none of them by number; the configuration's own wiring does,
- * section 347, and `wiring.ts` already builds that. What still came out of a Logitech compile was the
- * screens themselves. This module builds each whole, on section 356's pattern and with its machinery:
- * `describeFirmwareScreens` reads off a configuration only what a composer would supply,
- * `buildFirmwareScreens` generates the rest as pieces, and `withFirmwareScreens` puts them where
- * Logitech's sat, through `withModeRecords`.
+ * Every arch 14 configuration opens its mode table with the screens the firmware's own events lead to, fourteen
+ * on the Harmony 600 and 650 and nineteen on the Harmony 700, `FIRMWARE_SCREENS`: the two "add an Activity"
+ * placeholders, called the setup screens here, "USB Connected", the battery screens, "Update Successful" and
+ * "Upgrade Successful", the three learning screens, and blanks between them. The firmware enters none of them by
+ * number; the configuration's own wiring does, and `wiring.ts` builds that. This module builds the screens
+ * themselves, each whole, on the pattern and with the machinery of the screen records, `screenrecords.ts`:
+ * `describeFirmwareScreens` reads off a configuration only what a composer would supply, `buildFirmwareScreens`
+ * generates the rest as pieces, and `withFirmwareScreens` puts them where Logitech's sat, through
+ * `withModeRecords`.
  *
  * **What a screen is made of**, every one of them one page:
  *
  * * **its own key map**, which is one of five, all over the whole keypad in `keyMapEntries`' stored
- *   order, section 315's hash order: the placeholder's, every key swallowed but the press of scan 25,
- *   which pops back, which is mode 0's list after the end marker and so `modeZeroKeyList`'s, section
- *   311; a battery screen's, every key swallowed and the enter handler, tag 6, setting the low battery
+ *   order, a hash order: the placeholder's, every key swallowed but the press of scan 25,
+ *   which pops back, which is mode 0's list after the end marker and so `modeZeroKeyList`'s; a battery
+ *   screen's, every key swallowed and the enter handler, tag 6, setting the low battery
  *   flag, the variable `wiring.ts` calls `lowBattery`; the Low Battery screen's, that and scan 25 running
  *   the Exit list `wiring.ts` builds first in base slot 10; "USB Connected"'s, below; and the empty one,
  *   two zero bytes, on the update and learning screens and their blanks;
  * * **its entry and page record**, `recordBuilding`'s;
- * * **its page list and that list's second copy**, section 69, both empty;
+ * * **its page list and that list's second copy**, both empty;
  * * **its program**: the background picture, then the screen's lines, each in the body font or the
  *   large one, at a measured height, centred except on the two placeholders, whose lines start at the
  *   left edge; and on the placeholders and Low Battery the bottom line, the bar and "Exit",
- *   `bottomLineParts`. Every word is spelled from the configuration's fonts, as section 356 spells
+ *   `bottomLineParts`. Every word is spelled from the configuration's fonts, as the screen records spell
  *   "Turning system off", and is the language's, `FOUR_SLOT_WORDS`, whose English is Logitech's, measured on 22
  *   compiles;
  * * **the lists "USB Connected" runs**, ten, one of them on the Harmony 700 only through the wiring's
- *   `usbLeave`. Every key event but three presses, and the screen's enter
- *   handler, run `key`, `[07 FFFF, usb := 1]`. The presses of scans 11, 12 and 51 each load their step,
- *   1, 2 and 3, into the byte register and run a two armed test of `usb` against it, section 140, which
- *   moves `usb` on to 2 and 3 and on the last step pops the mode, `07 FFFC`, section 311, and otherwise
- *   runs `key`. Every other key event resets it, the three keys' own releases and repeats included, so how
- *   a person completes the sequence is not read; not checked on a remote. The leave handler, tag 7, runs `cleared`, `[07 FFFF, usb := 0]`, on
- *   the Harmony 600 and 650, and on the Harmony 700 the front list `usbLeave` `wiring.ts` builds, whose
- *   first call is `cleared`. What `07 FFFF` does is not read: section 311 found instruction `0x07`
- *   compares its operand's low byte with `0xFF` first.
+ *   `usbLeave`. Every key event but three presses, and the screen's enter handler, run `key`,
+ *   `[07 FFFF, usb := 1]`. The presses of scans 11, 12 and 51 each load their step, 1, 2 and 3, into the byte
+ *   register and run a two armed test of `usb` against it, which moves `usb` on to 2 and 3 and on the last step
+ *   pops the mode, `07 FFFC`, and otherwise runs `key`. Every other key event resets it, the three keys' own
+ *   releases and repeats included, so how a person completes the sequence is not read; not checked on a remote.
+ *   The leave handler, tag 7, runs `cleared`, `[07 FFFF, usb := 0]`, on the Harmony 600 and 650, and on the
+ *   Harmony 700 the front list `usbLeave` `wiring.ts` builds, whose first call is `cleared`. What `07 FFFF` does
+ *   is not read: instruction `0x07` compares its operand's low byte with `0xFF` first.
  *
  * **What the description carries**, and so what is still read off a configuration:
  *
@@ -123,9 +121,9 @@ function placed(
 }
 
 /**
- * Every firmware screen's template by its `FIRMWARE_SCREENS` name, measured on the 22 compiles of
- * section 357: the same on every Harmony 600, 650 and 700 that carries the screen. Its lines in the language the
- * build speaks, so asked when a screen is drawn.
+ * Every firmware screen's template by its `FIRMWARE_SCREENS` name, measured on 22 compiles: the same on every
+ * Harmony 600, 650 and 700 that carries the screen. Its lines in the language the build speaks, so asked when a
+ * screen is drawn.
  */
 export const firmwareTemplatesByName = (): Readonly<Record<string, FirmwareScreenTemplate>> => ({
   frame0: { keys: 'battery', lines: [], exit: false },
@@ -155,14 +153,14 @@ export const firmwareTemplatesByName = (): Readonly<Record<string, FirmwareScree
   terminateEntry: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.terminateEntry)], exit: false },
 });
 
-/** The enter and leave handlers' tags, section 52. */
+/** The enter and leave handlers' tags. */
 const ENTER_TAG = 0x06;
 const LEAVE_TAG = 0x07;
-/** The key under the display's centre, which "Exit" names, sections 290 and 311. */
+/** The key under the display's centre, which "Exit" names. */
 const EXIT_SCAN = 25;
 /** The three presses that step "USB Connected" towards leaving, in order. */
 export const USB_STEP_SCANS = [11, 12, 51] as const;
-/** `0x7F` calls a list, `0x71` tests a variable against the byte register, `0x1F 0xFB0k` loads k, section 140. */
+/** `0x7F` calls a list, `0x71` tests a variable against the byte register, `0x1F 0xFB0k` loads k. */
 const CALL = ACTION_LIST_INDEX_OPCODE;
 
 const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
@@ -185,7 +183,7 @@ export interface FirmwareUsbSpec {
 }
 
 export interface FirmwareScreensSpec {
-  /** The wiring's description, which names the screens' variables and front lists, section 347. */
+  /** The wiring's description, which names the screens' variables and front lists. */
   wiring: WiringSpec;
   fonts: { body: number; large: number };
   /** Per screen, in mode order, its background picture and, where it draws one, its bottom bar. */
@@ -321,7 +319,7 @@ export interface BuiltFirmwareScreens {
 
 /**
  * The parts of one firmware screen's program: its background, its lines with a font selected wherever
- * another is in effect, the compiler's rule, section 289, and the bottom line where it draws one. A
+ * another is in effect, the compiler's rule, and the bottom line where it draws one. A
  * picture's address is a handle, 0 for the background and 1 for the bar, which the caller resolves.
  */
 export function firmwareScreenParts(
@@ -415,7 +413,7 @@ export function buildFirmwareScreens(spec: FirmwareScreensSpec, c: Container): B
       if (error instanceof ComposeError) throw new ScreenRecordError(`${name}: ${error.message}`);
       throw error;
     }
-    // Mode 0's own key map is the table after the end marker, section 311.
+    // Mode 0's own key map is the table after the end marker.
     built[mode] = recordOf(keyMaps[template.keys](), [program], [empty], [empty], mode === 0 ? 'key-table' : undefined);
   }
   return { screens: built, lists, inline, homes: spec.homes };
@@ -439,7 +437,7 @@ export interface FirmwareScreensChecked {
 /**
  * The configuration's firmware screens against the ones built from its own description: described,
  * built, put back, laid out and compared byte for byte, refused with the first difference and the
- * structure it falls in. The calibration of section 357.
+ * structure it falls in.
  */
 export function checkFirmwareScreens(c: Container): FirmwareScreensChecked {
   const layout = takeApart(c);

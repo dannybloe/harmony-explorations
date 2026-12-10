@@ -1,5 +1,5 @@
 /**
- * The Harmony 300 and 350 built from a recipe, `Family.fromRecipe`, plan 014: the empty
+ * The Harmony 300 and 350 built from a recipe, `Family.fromRecipe`: the empty
  * configuration of `empty.ts` when the recipe holds no device and no activity, and otherwise `buildNoScreenSetup`,
  * the route every Harmony 350 setup of ours built from nothing takes.
  *
@@ -26,8 +26,8 @@ import {
 } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   recipe = recipeToBuild(recipe, 'the Harmony 300 and 350\'s fromRecipe', 'compiled');
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyNoScreenConfiguration({ skin, builtAt: sources.builtAt }).bytes;
@@ -72,16 +72,13 @@ export function noScreenSetupOfRecipe(
  * **What the Harmony 300 and 350's build from `recipe` refuses that only the person can settle**,
  * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
  * favourite channels the keypad of `skin` cannot hold, the remote cannot send or the device has no digits for, or on a
- * second device, `noScreenFavouritesRefusals`, Watch TV with no device or two to
- * end in, `watchTvRefusals`, and a key chosen in a device's own map that the printing lacks or a favourite channel
- * takes, `chosenKeyRefusals`; and a person's count for a command that the composer cannot build on its code,
- * `commandSendingRefusals`, R89, a device's power the composer does not take, `devicePowerRefusals`, and a device Watch
- * TV puts on an input whose inputs the composer does not take, `noScreenInputRefusals`, and an input sent every time
- * that cannot be, `alwaysSentInputRefusals`, each judged on `catalogue`'s definitions where given. `recipe` is the one the build reads,
- * the activities that take no part taken out.
- *
- * @privateRemarks
- * R78.
+ * second device, `noScreenFavouritesRefusals`, Watch TV with no device or two to end in, `watchTvRefusals`, and a key
+ * chosen in a device's own map that the printing lacks or a favourite channel takes, `chosenKeyRefusals`; and a
+ * person's count for a command that the composer cannot build on its code, `commandSendingRefusals`, a device's power
+ * the composer does not take, `devicePowerRefusals`, and a device Watch TV puts on an input whose inputs the composer
+ * does not take, `noScreenInputRefusals`, and an input sent every time that cannot be, `alwaysSentInputRefusals`, each
+ * judged on `catalogue`'s definitions where given. `recipe` is the one the build reads, the activities that take no
+ * part taken out.
  */
 export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: CatalogueSource): BuildRefusal[] {
 

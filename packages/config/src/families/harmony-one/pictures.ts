@@ -1,45 +1,42 @@
 /**
- * The Harmony One's fixed pictures drawn by us in place of Logitech's,
- * findings section 422: the status strip along the top of every screen, the pictures of the firmware screens and
- * the power off help, the settings screens' buttons, and the whole screen background, named by 66 to 314 draw
- * instructions a compile over the sixteen (75 on the test setup's donor), as the sample of 18 October 2026 drew them and
- * as was decided on it the same day.
+ * The Harmony One's fixed pictures drawn by us in place of Logitech's: the status strip along the top of every screen,
+ * the pictures of the firmware screens and the power off help, the settings screens' buttons, and the whole screen
+ * background, named by 66 to 314 draw instructions a compile over the sixteen (75 on the test setup's donor).
  *
- * **What a picture of ours keeps of Logitech's: its size, nothing else**, findings
- * section 428. Each one is drawn at exactly the size of the picture it replaces, stated here, so a picture of another
- * size is refused rather than drawn, and **it is transparent where our own drawing leaves a pixel empty**,
- * `onePictureOwnRows`, which reads no configuration: a configuration built from nothing has every picture,
- * `oneFixedPictures`. Which picture is which is read by its content key, `contentKey`, which names a picture without
- * holding any of it. **The masked form of section 422 stays a choice**, `OneChoices.logitechMasks`, while no remote
- * has shown the rule's own: each of ours undrawn exactly where the picture it replaces is undrawn, a silhouette of
- * Logitech's artwork read off that picture at build time, and black where our drawing leaves a pixel inside it empty.
- * The two differ on the eleven pictures Logitech leaves partly undrawn, the ten gauges and the cross, and nowhere
- * else, and the masked form cut our ink where Logitech's mask was undrawn: a corner pixel of the outline on seven
- * gauges and 27 pixels of level 3's outline and tip.
+ * **What a picture of ours keeps of Logitech's: its size, nothing else**. Each one is drawn at exactly the size of the
+ * picture it replaces, stated here, so a picture of another size is refused rather than drawn, and **it is transparent
+ * where our own drawing leaves a pixel empty**, `onePictureOwnRows`, which reads no configuration: a configuration
+ * built from nothing has every picture, `oneFixedPictures`. Which picture is which is read by its content key,
+ * `contentKey`, which names a picture without holding any of it. **The masked form stays a choice**,
+ * `OneChoices.logitechMasks`, while no remote has shown the rule's own: each of ours undrawn exactly where the picture
+ * it replaces is undrawn, a silhouette of Logitech's artwork read off that picture at build time, and black where our
+ * drawing leaves a pixel inside it empty. The two differ on the eleven pictures Logitech leaves partly undrawn, the ten
+ * gauges and the cross, and nowhere else, and the masked form cuts our ink where Logitech's mask is undrawn: a corner
+ * pixel of the outline on seven gauges and 27 pixels of level 3's outline and tip.
  *
  * **The drawings**, each a rule:
  *
  * * the battery gauge, levels 0 to 7, a one pixel white outline with a tip, filled white from the left by
  *   level / 7, and level 0, which Logitech draws as a grey "?", the level not known, a dotted grey interior. The
- *   charging gauge's pictures draw the same, decided on the sample: no charging difference for now, since at 20 by
+ *   charging gauge's pictures draw the same, a choice of ours: no charging difference for now, since at 20 by
  *   11 there is no room for a bolt beside a fill;
  * * the sending mark, on: an icon; off, and the clock face the day and time are drawn on: all black, which is what
  *   Logitech's are, so ours are their bytes;
  * * the firmware screens' pictures and the power off help's: one white icon each, its grid square centred on where
- *   Logitech's ink sits and sized to it, the Harmony 650's rule of section 373; the places are measured here, the
+ *   Logitech's ink sits and sized to it, the Harmony 650's rule; the places are measured here, the
  *   icons are choices, `OneChoices.pictureIcons`;
  * * the settings screens' buttons, the clock pickers' pads, Screen Sensitivity's and the rows of the Year picker
  *   and Options: one flat box in `OneChoices.settingsBox`, `activityBoxRows`, with the pixels outside its rounded
- *   corners black, decided on the sample: smaller to store than undrawn ones and the same on a black screen.
+ *   corners black, a choice of ours: smaller to store than undrawn ones and the same on a black screen.
  *   Logitech draws three images of each, one per place; ours draws one image and stores it in each of their places;
- * * **the whole screen background**, all black and stored three times by Logitech: **one** picture of ours,
- *   and the three photographs of blurred lights six blank screens show, entered by timers, draw it too, so those
- *   screens show nothing. What those six are for is open, section 408; a seventh blank screen draws the charging
- *   screen's picture, which has its own entry. The copies and the photographs are taken out of the bank and every draw of
- *   theirs is pointed at the one. **And then the one is no picture at all**: every draw of it becomes one fill of
- *   the screen, screen opcode 1, `withPictureFilled`, and the 77445 bytes leave the bank, unless
- *   `OneChoices.backgroundFill` keeps the picture. It has to draw every pixel either way: the Harmony One draws a page
- *   over what the screen held, with no clear before it, so a pixel left undrawn would show the screen before, section 425.
+ * * **the whole screen background**, all black and stored three times by Logitech: **one** picture of ours, and the
+ *   three photographs of blurred lights six blank screens show, entered by timers, draw it too, so those screens show
+ *   nothing. What those six are for is open; a seventh blank screen draws the charging screen's picture, which has its
+ *   own entry. The copies and the photographs are taken out of the bank and every draw of theirs is pointed at the one.
+ *   **And then the one is no picture at all**: every draw of it becomes one fill of the screen, screen opcode 1,
+ *   `withPictureFilled`, and the 77445 bytes leave the bank, unless `OneChoices.backgroundFill` keeps the picture. It
+ *   has to draw every pixel either way: the Harmony One draws a page over what the screen held, with no clear before
+ *   it, so a pixel left undrawn would show the screen before.
  *
  * **What is not drawn here.** The welcome tour's illustrations, since the tour is left out by default (section
  * 421) and kept as Logitech's where the choice keeps it. The device pages' pads and the device list's rows
@@ -86,7 +83,7 @@ export type OnePictureDrawing =
    * left corner at `at`, which may lie outside the picture, the icon then cut at the edge as Logitech's ink is.
    * `paper` is where the black under it is drawn: the whole picture, by default, or `'circle'`, a disc the size of a
    * circle icon's own circle, radius 10 of the icon font's 24 units, centred on the grid square, every pixel outside it
-   * that the icon does not ink left empty, section 428.
+   * that the icon does not ink left empty.
    */
   | { readonly kind: 'icon'; readonly at: readonly [number, number]; readonly size: number; readonly paper?: 'circle' }
   /** A flat box in `OneChoices.settingsBox`, the pixels outside its rounded corners black. */
@@ -109,17 +106,17 @@ const GAUGE = { width: 20, height: 11 } as const;
 const gauge = (name: string, keys: readonly string[], level: number): OnePictureEntry => ({ name, keys, ...GAUGE, drawing: { kind: 'gauge', level } });
 
 /**
- * Every picture of Logitech's this module draws ours of, by what draws it, with the place of each icon: the grid
- * square centred on the box around every pixel of Logitech's picture that is drawn and not its paper, the colour of
- * its corner, and sized to the longer side of that box but no larger than the picture, section 373's rule; the
- * charging screen's at 0.8 of that, since Logitech's ink includes a reflection under the battery. The charging
- * problem's cross, whose corner is undrawn, takes every drawn pixel as its ink and the shorter side, so the circle
- * stays inside what Logitech's draws. `test/families/harmony-one/onepictures.test.ts` applies the rule again off Logitech's pictures, and
+ * Every picture of Logitech's this module draws ours of, by what draws it, with the place of each icon: the grid square
+ * centred on the box around every pixel of Logitech's picture that is drawn and not its paper, the colour of its
+ * corner, and sized to the longer side of that box but no larger than the picture, the Harmony 650's rule; the charging
+ * screen's at 0.8 of that, since Logitech's ink includes a reflection under the battery. The charging problem's cross,
+ * whose corner is undrawn, takes every drawn pixel as its ink and the shorter side, so the circle stays inside what
+ * Logitech's draws. `test/families/harmony-one/onepictures.test.ts` applies the rule again off Logitech's pictures, and
  * it is a fitted rule: scored on the seven it was fitted to, with two special cases (the scale and the cross), and no
  * outside sample.
  */
 export const ONE_PICTURES: readonly OnePictureEntry[] = [
-  // The status strip, drawn on every screen by the clock header's programs, base slot 11 entries 0 to 3, section 414:
+  // The status strip, drawn on every screen by the clock header's programs, base slot 11 entries 0 to 3:
   // the gauge (entry 0) by firmware variable 9, the charging gauge (entry 1) by variable 15 and its animation.
   gauge('battery gauge 0', ['9456810d25276362'], 0),
   gauge('battery gauge 1', ['ca19ca492942fa53'], 1),
@@ -136,20 +133,20 @@ export const ONE_PICTURES: readonly OnePictureEntry[] = [
   { name: 'sending mark off', keys: ['94b07bfb8f5b95d2'], width: 22, height: 18, drawing: { kind: 'black' } },
   // The clock (entry 3), the strip the day and the time are drawn on.
   { name: 'clock face', keys: ['799a9c1db81fb76c'], width: 88, height: 10, drawing: { kind: 'black' } },
-  // The firmware screens, section 409, and the screens a timer enters, section 411.
+  // The firmware screens, and the screens a timer enters.
   { name: 'Low Battery', keys: ['570b4c75e71d748e'], width: 61, height: 69, drawing: { kind: 'icon', at: [0, 4], size: 61 } },
   { name: 'USB Connected', keys: ['2643afb9a417f4ea'], width: 69, height: 91, drawing: { kind: 'icon', at: [0, 11], size: 69 } },
   // The cross's paper is its circle: the picture is drawn once over the black fill of a firmware screen, so black
-  // anywhere else draws nothing that shows and costs two bytes a pixel, section 428.
+  // anywhere else draws nothing that shows and costs two bytes a pixel.
   {
     name: 'charging problem', keys: ['a7a93475a4fc2216'], width: 87, height: 62,
     drawing: { kind: 'icon', at: [26, 22], size: 40, paper: 'circle' },
   },
   { name: 'charging screen', keys: ['84b0eb05a60277bc'], width: 176, height: 220, drawing: { kind: 'icon', at: [55, 100], size: 70 } },
-  // The power off help, section 415, its questions' symbol, and the attempt screen's large sending mark.
+  // The power off help, its questions' symbol, and the attempt screen's large sending mark.
   { name: 'power', keys: ['d0538d4a44ffc9cd'], width: 62, height: 42, drawing: { kind: 'icon', at: [13, 3], size: 36 } },
   { name: 'sending, large', keys: ['e30dd73cab793715'], width: 62, height: 33, drawing: { kind: 'icon', at: [16, -1], size: 33 } },
-  // The settings screens' buttons, section 411: the pads of the clock pickers and Screen Sensitivity, the rows of the
+  // The settings screens' buttons: the pads of the clock pickers and Screen Sensitivity, the rows of the
   // Year picker and Options, three of Logitech's each, one per place.
   {
     name: 'settings pad', keys: ['6bb86f8e249abfa9', '6bde0b9d59751b4c', 'dc3b13c88d234a11'], width: 81, height: 50,
@@ -171,8 +168,8 @@ export const ONE_PICTURES: readonly OnePictureEntry[] = [
 /**
  * The battery gauge by rule, 20 by 11. **Its own drawing is the box from x 1 and y 1 to the picture's far corner**, the
  * box around everything any level inks, the outline and the tip, black wherever no ink falls, so a level drawn over
- * another at the same place leaves none of the other's fill behind: the firmware draws over what the screen held,
- * section 425. Row 0 and column 0 lie outside that box and are left empty, showing what is behind the gauge: a choice,
+ * another at the same place leaves none of the other's fill behind: the firmware draws over what the screen held.
+ * Row 0 and column 0 lie outside that box and are left empty, showing what is behind the gauge: a choice,
  * as nine of Logitech's ten gauge pictures leave them undrawn, its level 0 drawing them.
  */
 function gaugeRows(level: number): Rows {
@@ -194,7 +191,7 @@ function gaugeRows(level: number): Rows {
 }
 
 /**
- * Ours of `entry` by its rule alone, section 428: every pixel the drawing draws, and empty, undefined,
+ * Ours of `entry` by its rule alone: every pixel the drawing draws, and empty, undefined,
  * where it draws none, which is the picture's transparency. It takes no configuration and reads no picture, so a
  * configuration built from nothing has every fixed picture, and the composed path puts these in place of Logitech's
  * unless `OneChoices.logitechMasks` keeps the masked form, `onePictureRows`.
@@ -203,8 +200,8 @@ function gaugeRows(level: number): Rows {
  * `gaugeRows`, where the black is load bearing, since one level is drawn over another; the charging problem's cross,
  * every pixel outside its circle that the icon does not ink, as Logitech's cross leaves its corners undrawn; every
  * other drawing, nothing. The other icons are drawn over black paper the whole picture wide, as Logitech's six are
- * drawn at every pixel. A settings box's pixels outside its rounded corners are black, decided on
- * the sample of 18 October 2026, and the black pictures and the background are black throughout.
+ * drawn at every pixel. A settings box's pixels outside its rounded corners are black, a choice of ours, and the black
+ * pictures and the background are black throughout.
  */
 export function onePictureOwnRows(entry: OnePictureEntry, choices: OneChoices): Rows {
   const { width, height, drawing } = entry;
@@ -240,7 +237,7 @@ export function onePictureOwnBytes(entry: OnePictureEntry, choices: OneChoices):
 
 /**
  * Every fixed picture of ours by its rule alone, one per entry of `ONE_PICTURES` in its order, for a configuration
- * that holds no picture of Logitech's to take a mask from, section 428. Nothing here takes a
+ * that holds no picture of Logitech's to take a mask from. Nothing here takes a
  * configuration. The background's entry is among them though the composed path draws it as a fill by default,
  * `OneChoices.backgroundFill`: whether it becomes one is the placing step's business, not the drawing's.
  */
@@ -250,7 +247,7 @@ export function oneFixedPictures(choices: OneChoices): { entry: OnePictureEntry;
 
 /**
  * Ours of `entry` drawn inside `mask`, a picture's pixels where only whether each is drawn is read: undrawn where the
- * mask is, and black where the mask is drawn and our drawing is not. The form of section 422, which takes Logitech's
+ * mask is, and black where the mask is drawn and our drawing is not. The masked form, which takes Logitech's
  * transparency off the picture being replaced, kept behind `OneChoices.logitechMasks` while no remote has shown the
  * rule's own, `onePictureOwnRows`. Refused where the mask is not the entry's size.
  */

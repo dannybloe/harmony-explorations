@@ -1,36 +1,35 @@
 /**
- * The Harmony One's device pages built whole from a description, findings section 420,
- * through the template engine of sections 411 to 415, `screentemplate.ts`, and the hit page rules of section 417,
- * `hitpages.ts`, as the activity menu is built, `activitymenu.ts`, section 419.
+ * The Harmony One's device pages built whole from a description, through the template engine, `screentemplate.ts`, and
+ * the hit page rules, `hitpages.ts`, as the activity menu is built, `activitymenu.ts`.
  *
  * **What it is.** Device mode, `reference/how-a-harmony-works.md`: picking a device off the Devices list points every
  * key at that device, and the screen shows its commands as pads, six to a page, a touch sending the command. One
- * mode per device, its **own key map** being the device's map of the hard keys, section 271, and its pages the
+ * mode per device, its **own key map** being the device's map of the hard keys, and its pages the
  * screen half. The modes are found the way the inventory finds a device's mode, `devices`, which names none for
  * `harvest_one_families_1`'s two devices though its mode 73 is a device page this template rebuilds when named; so
  * that one stays as it was, and the reader's gap is open.
  *
- * **One shape, measured on the eighteen English Harmony One compiles in the lab** (section 420), 89 device modes of
+ * **One shape, measured on the eighteen English Harmony One compiles in the lab**, 89 device modes of
  * one to 22 pages; the Dutch nineteenth's two modes agree in their own key map, and their pages are not compared:
  *
- * * **its own key map**: the 46 key codes of `DEVICE_MODE_SCANS`, 37 keypad keys and 9 touch codes, each bound straight to a list of the
- *   configuration's (the command the key sends in device mode) or to nothing; on a mode of one page the page
- *   arrows' presses swallowed too, section 275; entering it starts the header timer and calls the lists lighting
- *   keys 4 and 6 and, where there are several pages, the page keys' pair 2 and 0 (section 400); leaving it cancels
- *   the timer and calls the three off lists, on a mode of one page too; its header handler runs three base slot 11 programs. Section 397's two shapes, 49
- *   and 51 entries;
+ * * **its own key map**: the 46 key codes of `DEVICE_MODE_SCANS`, 37 keypad keys and 9 touch codes, each bound straight
+ *   to a list of the configuration's (the command the key sends in device mode) or to nothing; on a mode of one page
+ *   the page arrows' presses swallowed too; entering it starts the header timer and calls the lists lighting keys 4 and
+ *   6 and, where there are several pages, the page keys' pair 2 and 0; leaving it cancels the timer and calls the three
+ *   off lists, on a mode of one page too; its header handler runs three base slot 11 programs. Two shapes, 49 and 51
+ *   entries;
  * * **its chrome**, `screentemplate.ts`' `chrome`, titled with the device's name, with the page total and "pages"
  *   where there are several pages;
  * * **its pages**, six pads to a page in reading order, two to a row, the last page short: a pad is its picture at
  *   one of `DEVICE_PAGE_SLOTS` and the command's label inside it, each line centred on the pad by its width and
- *   the block on the pad's label row, section 394's placement; the pad font selected once a page, after the first
+ *   the block on the pad's label row, the compiler's placement; the pad font selected once a page, after the first
  *   pad's picture; then a switch on whether an activity runs drawing "Activities" or "Current" over "Activity" on
  *   the left key, both arms joining a tail that draws "Devices" on the right key and, on a mode of several pages,
  *   the page's own number ending at x 18 and "/" at 18, row 18, in the counter's font;
- * * **its pages' lists**: a pad clicks and calls its command's list, section 404; the left key maps the running
+ * * **its pages' lists**: a pad clicks and calls its command's list; the left key maps the running
  *   activity through a value map, bound straight; the right key clicks and maps through another, which enters the
- *   device list, section 401. Each page list's copy runs lists of its own, the same instructions, section 69;
- * * **its hit pages**, one per page shape, by section 417's rules: the pads in reading order, then the left and the
+ *   device list. Each page list's copy runs lists of its own, the same instructions;
+ * * **its hit pages**, one per page shape, by the hit page rules: the pads in reading order, then the left and the
  *   right key, then the edges, so the codes are 48 to 53 for six pads and 43 and 44 for the keys, and on a short
  *   page the keys take the next codes after its pads.
  *
@@ -44,26 +43,26 @@
  * label line goes, which text is inline, the records, and the hit pages' rectangles and codes.
  *
  * **A label is described as the lines it is drawn in**, not as the command's name: a Harmony One configuration
- * holds no command name a page could be checked against (section 394 named 558 pads by the record they send), and
+ * holds no command name a page could be checked against (558 pads were named by the record they send), and
  * a name cut with `..` cannot be read back whole. A composer lays a name out with `oneLabelLines` and hands the
  * lines in.
  *
- * **Our look is a choice of the same template**, decision 24: the pad and
- * background pictures and the fonts are the description's, and one structural difference is the One family's,
- * `selectEach`: our pages select the pad font before every pad rather than once a page, so that a word on a circle,
- * which sits on its circle and not on the box, can be smoothed against its own background and drawn in its own ink,
- * `entrylooks.ts`. It is read off a page as it stands, so a description reads both.
+ * **Our look is a choice of the same template**: the pad and background pictures and the fonts are the description's,
+ * and one structural difference is the One family's, `selectEach`: our pages select the pad font before every pad
+ * rather than once a page, so that a word on a circle, which sits on its circle and not on the box, can be smoothed
+ * against its own background and drawn in its own ink, `entrylooks.ts`. It is read off a page as it stands, so a
+ * description reads both.
  *
  * **On the composed path**, `withOneDevicePage`: a composed device's pages are built by this template, numbered
  * from the configuration's own device modes by role, so nothing of the frame is copied off the donor's page, and
  * the builder on the path, `builders.ts`, rebuilds every device mode the configuration holds, the donor's too.
  *
- * **A subscreen of a device's page is the same template**, R36: a mode of its own with the device's own key map, titled
+ * **A subscreen of a device's page is the same template**: a mode of its own with the device's own key map, titled
  * with the subscreen's name, a pad opening it clicking and entering its mode, and its left key below the screen
  * clicking and entering the screen above and drawn with `<` and that screen's name where a device's own page draws
  * "Activities" or "Current Activity", as Logitech's favourites page on the One goes back from that key,
  * `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". No device page of
- * Logitech's has either, so their compiles read and build as before; `oneDeviceModes` reaches a subscreen through
+ * Logitech's has either, so their compiles read and build unchanged by it; `oneDeviceModes` reaches a subscreen through
  * the pad that opens it, so the builder on the path rebuilds it with the device pages.
  *
  * English only, skin 54 and the European skin 59; the Dutch compile is refused by its words. The Harmony One
@@ -118,15 +117,15 @@ import {
 import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
-// The shape, section 420.
+// The shape.
 
 /** Pads to a page, the last page short. */
 export const DEVICE_PAGE_PADS = DEVICE_PAGE_SLOTS.length;
 
 /**
  * The key codes a device mode's own key map holds, each bound to a list or to nothing, on all 89 device modes of
- * the eighteen English compiles (section 397's 46 keys): the keypad's scans 1 to 40 but 34, 37 and 38, the
- * Activities, Off and Help keys by section 412's reading, and the touch codes 43 to 45 and 48 to 53. Not the page
+ * the eighteen English compiles, 46 keys: the keypad's scans 1 to 40 but 34, 37 and 38, the
+ * Activities, Off and Help keys as the welcome tour names them, and the touch codes 43 to 45 and 48 to 53. Not the page
  * arrows 46 and 47, which only a mode of one page holds, swallowed. Only keypad keys are ever bound: the two keys
  * below the screen (43, 44), 45 and the pads' codes (48 to 53) are bound to nothing, since the page list binds
  * those.
@@ -145,7 +144,7 @@ const rightWord = (): string => ONE_WORDS.devicesKey;
 const KEY_WORD_Y = 202;
 const RUNNING_WORD_Y = [196, 207] as const;
 
-/** A page's own number ends where the "/" starts, both on the counter's row, section 293. */
+/** A page's own number ends where the "/" starts, both on the counter's row. */
 const COUNTER_Y = 18;
 const SLASH_X = 18;
 
@@ -173,18 +172,12 @@ export interface DevicePageDevice {
   /**
    * Per page, per pad, whether the pad opens a subscreen, clicking and entering its mode, rather than clicking and
    * calling a command's list; absent where no pad does, which is every device page of Logitech's.
-   *
-   * @privateRemarks
-   * R36.
    */
   opens?: boolean[][];
   /**
    * Where the mode is a subscreen, the word its left key below the screen draws: `<` and the name of the screen it goes
    * back to, `backWord`, which the key clicks and enters, as Logitech's favourites page on the One goes back from that
    * key. Absent on a device's own pages, whose left key goes back to the activities.
-   *
-   * @privateRemarks
-   * R36.
    */
   back?: string;
 }
@@ -223,10 +216,10 @@ const SHARED_ROLES = new Set([
 ]);
 
 /**
- * The lists switching off the key lights a device mode lights, section 400's form: keys 4 and 6 alone and the pair
- * 2 and 0, which on a mode of several pages is lit too, the page keys of device mode; the activity menu's are 3 and
- * 1, 5 and 7, `screentemplate.ts`. Measured on all 89 device modes, which call them in this order on leaving and
- * the matching on lists in this order on entering. One copy each, roled once, so a list two device modes reach is
+ * The lists switching off the key lights a device mode lights, in the form Logitech's compiles take: keys 4 and 6 alone
+ * and the pair 2 and 0, which on a mode of several pages is lit too, the page keys of device mode; the activity menu's
+ * are 3 and 1, 5 and 7, `screentemplate.ts`. Measured on all 89 device modes, which call them in this order on leaving
+ * and the matching on lists in this order on entering. One copy each, roled once, so a list two device modes reach is
  * built by each alike.
  */
 const LIGHT_4_OFF = lightOff(4);
@@ -242,26 +235,25 @@ const OFF_LISTS = (() => {
   return [LIGHT_4_OFF, LIGHT_6_OFF, PAGE_KEYS_OFF];
 })();
 
-/** Where pad `k` of a page sits; each line of its label starts in y at `padLineY`, section 394. */
+/** Where pad `k` of a page sits; each line of its label starts in y at `padLineY`. */
 function padPlace(k: number): readonly [number, number] {
   return DEVICE_PAGE_SLOTS[k] as readonly [number, number];
 }
 
 /**
- * The device as a template screen: section 420's shape, every number a step with its role. A device with no pad
+ * The device as a template screen: the measured shape, every number a step with its role. A device with no pad
  * at all still has a page, as every mode does: one is in the corpus, `compiled_protocols_3`'s Wii, mode 219, and
  * its page draws the keys alone.
  */
 export function devicePageScreen(device: DevicePageDevice): TemplateScreen<DevicePageFont> {
   const pages = Math.max(1, device.pages.length);
   const bound = new Set(device.keys);
-  // In the order inserted, which settles the tags that share a bucket, `keyListOrderInserted`: tag 0x06 shares one
-  // with scan 15's 0x8F, 0x07 with scan 14's 0x8E and 0x2D with scan 36's 0xA4. On a mode of several pages each
-  // handler is stored after its key; on a mode of one page, laid out in the same 128 buckets, 0x06 and 0x07
-  // are stored before theirs and 0x2D still after, on all 89 device modes, which is section 397's "orders the
-  // handlers otherwise". Head insertion gives that if the handlers went in before the keys on the first, and on the
-  // second the header handler before them and the other two after: the stored order is measured, and this
-  // insertion order is one that reproduces it, inferred, section 420.
+  // In the order inserted, which settles the tags that share a bucket, `keyListOrderInserted`: tag 0x06 shares one with
+  // scan 15's 0x8F, 0x07 with scan 14's 0x8E and 0x2D with scan 36's 0xA4. On a mode of several pages each handler is
+  // stored after its key; on a mode of one page, laid out in the same 128 buckets, 0x06 and 0x07 are stored before
+  // theirs and 0x2D still after, on all 89 device modes. Head insertion gives that if the handlers went in before the
+  // keys on the first, and on the second the header handler before them and the other two after: the stored order is
+  // measured, and this insertion order is one that reproduces it, inferred.
   const handlers: Entry[] = [
     [TAG_ENTER, roled(owns(named(TIMER_START, 'timer'), named(LIST, 'light 4 on'), named(LIST, 'light 6 on'),
       ...(pages > 1 ? [named(LIST, 'page keys on')] : [])), 'enter')],
@@ -269,7 +261,8 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
     [TAG_HEADER, roled(HEADER, 'header')],
   ];
   const keys: Entry[] = [
-    // A mode of one page swallows the page arrows, section 275's rail; one of several leaves them to the firmware.
+    // A mode of one page swallows the page arrows, so the firmware turns to no page; one of several leaves them to the
+    // firmware.
     ...(pages === 1 ? ARROWS : []),
     ...DEVICE_MODE_SCANS.map((scan): Entry => [press(scan), bound.has(scan) ? named(LIST, `key ${scan}`) : SWALLOW]),
   ];
@@ -293,7 +286,7 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
         : owns(CLICK, named(LIST, `command ${p} ${k}`)));
       const list: Entry[] = [
         ...pads.map((_, k): Entry => [press(codes[k] as number), roled(padStep(k), `pad ${p} ${k}`)]),
-        // The left key bound straight to the value map that says which screen it goes back to, section 401; on a
+        // The left key bound straight to the value map that says which screen it goes back to; on a
         // subscreen it clicks and enters the screen it goes back to, as the favourites page's "Commands" does.
         device.back === undefined
           ? [press(codes[pads.length] as number), named(MAP, 'activities')]
@@ -329,7 +322,7 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
   };
 }
 
-/** A page's hit page as section 417's rules give it: its pads in reading order, then the two keys. */
+/** A page's hit page as the hit page rules give it: its pads in reading order, then the two keys. */
 function pageHitParts(pads: number): HitPart[] {
   return [
     ...Array.from({ length: pads }, (_, k): HitPart => {
@@ -343,7 +336,7 @@ function pageHitParts(pads: number): HitPart[] {
 // ---------------------------------------------------------------------------------------------------------
 // The description.
 
-/** A page's touch codes in the order its pads and then its two keys take them, section 417's. */
+/** A page's touch codes in the order its pads and then its two keys take them, by the hit page rules. */
 const PAGE_CODES: readonly number[] = [48, 49, 50, 51, 52, 53, 43, 44];
 
 /** The mode a page's list enters on `code`: where the list it binds there is the click and an `0x7E`, and nothing else. */
@@ -356,10 +349,10 @@ function enteredOn(c: Container, list: number, code: number): number | undefined
 
 /**
  * The device modes of a configuration, ascending: the modes its device lists enter, one per device, `devices`, and the
- * subscreens their pages open, each a mode a pad of a device page or of another subscreen clicks and enters, R36. No pad
- * of Logitech's device pages enters a mode, every one clicking and calling its command, section 404, so on their compiles
- * these are the device lists' modes alone. A subscreen whose mode the table does not hold yet, one a composer is about to
- * add, is left out.
+ * subscreens their pages open, each a mode a pad of a device page or of another subscreen clicks and enters. No pad of
+ * Logitech's device pages enters a mode, every one clicking and calling its command, so on their compiles these are the
+ * device lists' modes alone. A subscreen whose mode the table does not hold yet, one a composer is about to add, is
+ * left out.
  */
 export function oneDeviceModes(c: Container): number[] {
 
@@ -389,9 +382,6 @@ export function oneDeviceModes(c: Container): number[] {
 /**
  * **The subscreens of a configuration's device pages**, ascending: the modes `oneDeviceModes` reaches through a pad that
  * clicks and enters a mode, beyond the device lists' own. None on Logitech's compiles.
- *
- * @privateRemarks
- * R36.
  */
 export function oneDeviceSubscreens(c: Container): number[] {
   const listed = new Set(devices(c).flatMap((one) => (one.mode === undefined ? [] : [one.mode])));
@@ -401,7 +391,7 @@ export function oneDeviceSubscreens(c: Container): number[] {
 /**
  * What a device mode draws that is not a number, read off its pages: the title, each pad's label lines, which keys
  * its own map binds, and whether every pad selects its font. The glyph codes read are the description's, `at`
- * collecting every offset; the template then holds the rest of the mode to section 420's shape.
+ * collecting every offset; the template then holds the rest of the mode to the measured shape.
  */
 function readDevice(c: Container, mode: number, read: ValueReader, at: Set<number>): DevicePageDevice {
   const map = characterMap(c);
@@ -422,7 +412,7 @@ function readDevice(c: Container, mode: number, read: ValueReader, at: Set<numbe
   let selectEach = true;
   let pads = 0;
   // A subscreen's pages draw the word of its way back where a device's own switch on the running activity: the first
-  // text below the pads, on the keys' row, R36.
+  // text below the pads, on the keys' row.
   const backs: (string | undefined)[] = [];
   const pages = record.pages.map((page) => {
     const program = screenProgram(c, page.program) ?? [];
@@ -507,7 +497,7 @@ export interface OneDevicePagesDescribed {
 /**
  * Read off a configuration what a composer would supply for its device pages, and where their pieces sat: each
  * device's name, labels and bound keys, then every device mode against the template for it, then each page's hit
- * page. Refuses a mode that is not section 420's shape, a font two places of one role disagree on, and, at the
+ * page. Refuses a mode that is not the measured shape, a font two places of one role disagree on, and, at the
  * build, a page whose hit page is not the rules' page for it. `layout` is `takeApart(c)`; `read` is where every
  * value is taken from, so a caller can blind every byte the description does not read. `modes` chooses the device
  * modes, all of them by default.
@@ -627,7 +617,7 @@ function sharedRoles(spec: OneDevicePagesSpec): Map<string, number> {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// A device's pages added on the composed path, section 420.
+// A device's pages added on the composed path.
 
 /**
  * A pad of a composed device: its label laid out in lines, `oneLabelLines`, and the list of the command it sends, or the
@@ -641,9 +631,6 @@ export type ComposedPad =
  * Where a page `withOneDevicePage` builds is a subscreen of a device's page: the name of the device it is a subscreen
  * of, which a cut title is reported under, and the screen its left key goes back to, by the name that key draws and by
  * its mode.
- *
- * @privateRemarks
- * R36.
  */
 export interface OneSubscreenPlace {
   readonly owner: string;
@@ -662,11 +649,11 @@ const STAND_IN_PAGE = 4 + 12 + 1 + 4 + 4;
  *    role, `sharedRoles`: the timer, the light lists, the value maps the keys below the screen map through, the
  *    variable the switch reads, the header and chrome programs. A mode of several pages where none is held calls
  *    the wiring's list lighting the page keys, `pageKeysOn`, and draws its counter in the paging font.
- * 2. **The device described**: its name as its title draws it, cut short with `..` where it is wider than the
- *    title's place, `devicePageTitle`, which the build reports; its pads six to a page, each a click and a call of its
- *    command (section 404), the hard keys `keys` binds (section 271's map), our select before every pad, `selectEach`; its pictures
- *    the configuration's own, the background its device pages' chrome draws and each pad place's picture, which
- *    the look then points at our boxes; its fonts the device pages'.
+ * 2. **The device described**: its name as its title draws it, cut short with `..` where it is wider than the title's
+ *    place, `devicePageTitle`, which the build reports; its pads six to a page, each a click and a call of its command,
+ *    the hard keys `keys` binds (the device's own map), our select before every pad, `selectEach`; its pictures the
+ *    configuration's own, the background its device pages' chrome draws and each pad place's picture, which the look
+ *    then points at our boxes; its fonts the device pages'.
  * 3. **Numbered**: the shared roles' values, the keys' and the pads' commands, and every list of the device's own
  *    the next free base slot 10 index in the order the template takes them.
  * 4. **Its hit pages**: the table's page of each page's shape, or one appended, `withHitPage`.
@@ -682,7 +669,7 @@ export function withOneDevicePage(
   choices: OneChoices = ONE_CHOICES, subscreen?: OneSubscreenPlace,
 ): Container {
   // 1. The device pages as they are; on a configuration holding none, the empty One, what the first one takes from the
-  // configuration's other screens, `firstDevicePage`, section 435, with the timer and the pad
+  // configuration's other screens, `firstDevicePage`, with the timer and the pad
   // picture it brings added.
   const heldModes = oneDeviceModes(into);
   const opening = heldModes.length === 0 ? firstDevicePage(into, choices) : undefined;
@@ -829,7 +816,7 @@ export function withOneDevicePage(
 
   // 6. Built over the grown configuration with every device mode it held and put in place, every piece read off it:
   // the device pages are built together, as the builder on the path builds them, because a text the new pages draw
-  // that a held page draws inline is drawn by reference to that copy, the template's one inline copy (section 334),
+  // that a held page draws inline is drawn by reference to that copy, the template's one inline copy,
   // and only a build of them all knows the held pages' copies.
   const layout = takeApart(c);
   const again = describeOneDevicePages(c, layout, blobReader(c), heldModes);
@@ -889,7 +876,7 @@ export function withOneDevicePage(
   };
   const out = layOutContainer(withModeRecords(layout, built, place)).container;
 
-  // Every refusal is behind us, so the title cut short is the one built, and the build reports it, decision 54: a
+  // Every refusal is behind us, so the title cut short is the one built, and the build reports it: a
   // subscreen's under the device it is a subscreen of.
   if (title.text !== label && subscreen === undefined) {
     noteCutName({
@@ -919,9 +906,6 @@ export function withOneDevicePage(
  * back to, "<Denon", whole in the left key's font where it is no wider than `BACK_WORD_WIDTH`, and otherwise the
  * longest start of it with `..` after it that is, `longestCut`, as an entry's label is cut, so the mark stays and the
  * name is cut. Refused where the font does not spell it or not even the mark and a first letter fit.
- *
- * @privateRemarks
- * R36; decision 54.
  */
 function backWord(
   c: Container,
@@ -951,9 +935,6 @@ function backWord(
  * `fontThatSpells` from `preferred`. The text drawn and its font. A name that fits is drawn exactly as before, in
  * `font`; the title is never broken onto two lines nor drawn a size down, since Logitech's compiles cut theirs too,
  * `MODE_TITLE_WIDTH`. A letter no font of the configuration spells is refused by the speller.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function devicePageTitle(
   c: Container,
@@ -982,7 +963,7 @@ export function devicePageTitle(
 
 /**
  * The whole screen picture the chrome of the page program at `page` draws at 0, 0: its address, or the fill's target
- * where the background is a fill, `withPictureFilled`, findings section 425. The page calls its chrome first.
+ * where the background is a fill, `withPictureFilled`. The page calls its chrome first.
  */
 function backgroundOf(c: Container, page: number | undefined): number | PieceTarget | undefined {
   const chromeAt = page === undefined ? undefined : screenProgram(c, page)?.find((one) => one.opcode === SCREEN_CALL)?.targets[0];
@@ -995,15 +976,15 @@ function backgroundOf(c: Container, page: number | undefined): number | PieceTar
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// The first device page, on a configuration holding none, section 435.
+// The first device page, on a configuration holding none.
 
 /**
- * The numbering keys the shared roles of the first device page take, by role: the wiring's lists and variables by
- * their catalogue names, section 410, the clock header's programs, section 414, and the value maps the keys below the
- * screen look up, each `(record << 8) | variable`. Measured on the fifteen English compiles of skin 54 holding a
- * device page, every device page of each: each role's one value is the configuration's number by that key, findings
- * section 435, `test/families/harmony-one/composeempty.test.ts`. What the key names is Logitech's; that a device page takes it where no
- * device page is held to read it off is the inference.
+ * The numbering keys the shared roles of the first device page take, by role: the wiring's lists and variables by their
+ * catalogue names, the clock header's programs, and the value maps the keys below the screen look up, each
+ * `(record << 8) | variable`. Measured on the fifteen English compiles of skin 54 holding a device page, every device
+ * page of each: each role's one value is the configuration's number by that key,
+ * `test/families/harmony-one/composeempty.test.ts`. What the key names is Logitech's; that a device page takes it where
+ * no device page is held to read it off is the inference.
  */
 export const FIRST_DEVICE_KEYS: Readonly<Record<string, string>> = {
   'light 4 on': 'list keyLights.6.1.1', 'light 6 on': 'list keyLights.7.1.1', 'page keys on': 'list keyLights.3.1.1.1.1',
@@ -1057,8 +1038,8 @@ export function firstDeviceRoles(c: Container): Map<string, number> {
  * The fonts the first device page draws in, read off the configuration's other screens: the title and the key words
  * on the left in the device lists' title and left fonts, the word on the right in the activity menu's, the pads in the
  * fixed screens' item font, and the page counter in the configuration's One11 set in the title's colours, where it
- * holds one. Each is what every device page draws on the fifteen English compiles of skin 54 holding one, findings
- * section 435; the counter's set is absent from a configuration that holds none, and the composer then takes the
+ * holds one. Each is what every device page draws on the fifteen English compiles of skin 54 holding one; the
+ * counter's set is absent from a configuration that holds none, and the composer then takes the
  * paging font, as it does on a held device page with no counter.
  */
 export function firstDevicePageFonts(c: Container): { title: number; row: number; left: number; right: number; count?: number } {
@@ -1102,13 +1083,13 @@ interface FirstDevicePage {
 
 /**
  * What the first device page composed onto a configuration holding none takes: the
- * empty One, section 434, which holds no device page to read it all off, as a Logitech compile does.
+ * empty One, which holds no device page to read it all off, as a Logitech compile does.
  *
- * * **The shared roles**, `firstDeviceRoles`, by the names they have on every compile, section 435.
+ * * **The shared roles**, `firstDeviceRoles`, by the names they have on every compile.
  * * **The off lists**, a list of the configuration's own of the same instructions where there is one, the device
  *   lists' light 4 off among them, and otherwise the page's own.
  * * **The timer**: a redraw timer of the device pages' own, appended, `appendOneRedrawTimer`, as each of
- *   Logitech's compiles gives its device pages one, section 430.
+ *   Logitech's compiles gives its device pages one.
  * * **The fonts**, `firstDevicePageFonts`.
  * * **The pictures**: the background the idle device list's chrome draws and our pad box in the device pages' look,
  *   `OneChoices.deviceBox`, put in the bank, the box the look gives every device page on the composed path.
@@ -1139,7 +1120,7 @@ function firstDevicePage(c: Container, choices: OneChoices): FirstDevicePage {
   };
 }
 
-/** An off list's instructions, section 400's form: each light's `3F C0n0`, then 0 written to `variable`. */
+/** An off list's instructions, Logitech's form: each light's `3F C0n0`, then 0 written to `variable`. */
 function offInstructions(step: Step, variable: number): { opcode: number; operand: number }[] {
   if (step.kind !== 'owns') throw new ComposeError('an off list is a list of its own');
   return step.steps.map((one) => {

@@ -830,7 +830,7 @@ export function checkScreens(documents: SyncDocuments): Finding[] {
     }
     if (raisesAsText(context['HouseholdUserProfileUri'])) found('Context', 'HouseholdUserProfileUri', 'the household\'s address is neither a string nor a number', NO_COMMIT);
     // `table.concat` takes a string or a number; an absent id leaves a hole the next part fills, which raises
-    // nothing. Found in 6.10.2, outside the note's rows.
+    // nothing.
     const account = context['AccountId-'];
     if (account !== undefined && !isText(account)) found('Context', 'AccountId-', 'the account\'s id is neither a string nor a number, and it is joined into the address of every document the screens read', AT_START);
     // `data.SetupSession and data.SetupSession.SetupType`: anything true that cannot be indexed raises.

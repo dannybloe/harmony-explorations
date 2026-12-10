@@ -1,21 +1,20 @@
 /**
- * The Harmony One's clock header built from a description, findings section 414.
- * The four screen programs that draw the strip along the top of the screen, base slot 11 entries 0 to 3 on
- * every compile read, and the six lists the clock's minute and hour call. Built through the template engine
- * of sections 411 and 412, `screentemplate.ts`, as programs of their own: no mode calls them, a queued
- * `0x73` naming the entry runs them.
+ * The Harmony One's clock header built from a description. The four screen programs that draw the strip along the top
+ * of the screen, base slot 11 entries 0 to 3 on every compile read, and the six lists the clock's minute and hour call.
+ * Built through the template engine, `screentemplate.ts`, as programs of their own: no mode calls them, a queued `0x73`
+ * naming the entry runs them.
  *
  * **What the four draw**, measured on the nineteen Harmony One compiles in the lab:
  *
- * * **the gauge**: a switch on firmware variable 9, the battery gauge's eight levels (`FIRMWARE_STATE_VARIABLES`,
- *   sections 103 and 111), one picture each at 153, 4;
+ * * **the gauge**: a switch on firmware variable 9, the battery gauge's eight levels (`FIRMWARE_STATE_VARIABLES`),
+ *   one picture each at 153, 4;
  * * **the gauge while charging**: a switch on firmware variable 15. At 0 it draws the gauge again, its own copy
  *   of the eight arms; at 3 the full gauge's image again; at 1 or 2 a switch on the gauge, a picture of its own at level
  *   0, and at levels 1 to 3 and 4 to 7 a switch on the clock's second whose sixty arms step through three
  *   pictures (the second modulo 3) or two of them (the second modulo 2). Reading variable 15 as the charger's
  *   state is by what it draws, and the firmware's side of it is not read;
  * * **the sending mark**: a switch on firmware variable 17, one picture at 0 and another at 1 to 3, at 128, 0,
- *   then a queued `07 FFFA`, which the wiring's tag `0x2D` binds too and whose meaning section 410 left unread;
+ *   then a queued `07 FFFA`, which the wiring's tag `0x2D` binds too and whose meaning is not read;
  * * **the clock**: its face at 88, 19, then a switch on the weekday, its join a switch on the hour, its join a
  *   switch on the minute, each arm drawing a word in one font at y 18: the day's three letters ending at x 138,
  *   the hour and a colon ending at x 156, and the minute's two digits from x 158. On the sixteen English
@@ -33,18 +32,19 @@
  * list, `hourListBytes`, which increments the day and the weekday. What the two variables count is not read;
  * they are unnamed in the name tree. Nothing else names the six lists, on any of the nineteen.
  *
- * **What the description carries**: which entry each program is; the sixteen pictures once each, by role, a
- * picture drawn from several places taken from a shared table (`pictureOf`), which `pictures.ts` draws; the clock's font;
- * the homes of the texts drawn by reference to a copy outside the programs, on the sixteen the sixty minutes,
- * held by section 411's clock pickers on all but one compile, where another mode of nineteen pages holds ten; whether the hour is twelve or twenty four; and the lists'
- * indices and the minute's two variables. **Everything else is generated**: every opcode and operand, the
- * firmware's variables the switches test, every switch's cases, every arm, every word and where it goes, which
- * text is drawn inline, which picture each of the 249 arms and joins draws, and the six lists' instructions.
+ * **What the description carries**: which entry each program is; the sixteen pictures once each, by role, a picture
+ * drawn from several places taken from a shared table (`pictureOf`), which `pictures.ts` draws; the clock's font; the
+ * homes of the texts drawn by reference to a copy outside the programs, on the sixteen the sixty minutes, held by the
+ * clock pickers on all but one compile, where another mode of nineteen pages holds ten; whether the hour is twelve or
+ * twenty four; and the lists' indices and the minute's two variables. **Everything else is generated**: every opcode
+ * and operand, the firmware's variables the switches test, every switch's cases, every arm, every word and where it
+ * goes, which text is drawn inline, which picture each of the 249 arms and joins draws, and the six lists'
+ * instructions.
  *
- * The Harmony One alone, the One family's: no other model's screen draws a clock (`CLAUDE.md`), and the
- * Harmony 600 family's corner program, sections 369 and 374, is the sending mark's shape at another place, encoded
- * there by `families/harmony-600-650-700/empty.ts`' `cornerProgram`; whether one encoder serves both is left to plan 007. The days are read as
- * whatever the program draws, R94; rebuilt byte for byte from Logitech's English compiles. Read only towards hardware:
+ * The Harmony One alone, the One family's: no other model's screen draws a clock (`CLAUDE.md`), and the Harmony 600
+ * family's corner program is the sending mark's shape at another place, encoded there by
+ * `families/harmony-600-650-700/empty.ts`' `cornerProgram`; whether one encoder serves both is open. The days are read
+ * as whatever the program draws; rebuilt byte for byte from Logitech's English compiles. Read only towards hardware:
  * the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -78,10 +78,10 @@ export type ClockHeaderProgram = (typeof CLOCK_HEADER_PROGRAMS)[number];
 
 /**
  * The battery gauge, eight levels, firmware variable 9 on the Harmony One (`FIRMWARE_STATE_VARIABLES`, sections
- * 103 and 111); the same on all nineteen compiles, as every firmware owned variable is, section 284.
+ * 103 and 111); the same on all nineteen compiles, as every firmware owned variable is.
  */
 const GAUGE = 9;
-/** Firmware variable 15, which the firmware stores into itself (section 284): 0, 1 to 2 and 3 draw apart. */
+/** Firmware variable 15, which the firmware stores into itself: 0, 1 to 2 and 3 draw apart. */
 const CHARGE = 15;
 /** Firmware variable 17, the sending flag of the 600 family's corner program; here 0 and 1 to 3 draw apart. */
 const SENDING = 17;
@@ -94,7 +94,7 @@ const LEVELS = 8;
 /**
  * The gauge's eight levels are slots 0 to 7. The sixteen slots are sixteen addresses and thirteen images: the
  * charged picture and the animation's first frame are the full gauge's image (slot 7) stored again, and its
- * second frame level 4's (slot 4), each at an address of its own on every compile read, section 414.
+ * second frame level 4's (slot 4), each at an address of its own on every compile read.
  */
 const CHARGED = 8;
 /** What the charging gauge draws at level 0. */
@@ -169,7 +169,7 @@ function clockHeaderPrograms(hours: 12 | 24): TemplateProgram<ClockHeaderFont>[]
     {
       name: 'the clock',
       parts: [pictureOf(FACE, ...FACE_AT), {
-        // The days as the weekday counts them, from Sunday, section 322, in the language's words.
+        // The days as the weekday counts them, from Sunday, in the language's words.
         ...each(CLOCK_WEEKDAY, 7, (day) => word(ONE_WORDS.days[day] as string, { endAt: DAY_ENDS })),
         then: [{
           ...each(CLOCK_HOUR, 24, (hour) => word(hourWord(hour, hours), { endAt: HOUR_ENDS })),
@@ -191,12 +191,12 @@ const INCREMENT: Step = { kind: 'number', opcode: BAND, band: 0xf2, what: 'varia
 const LOAD_ZERO = k(BAND, 0xfb00);
 /**
  * One of the minute's two calls: load 0, then a list testing a variable against it and incrementing it. The variable
- * by its role, section 432, for a configuration numbered from nothing, `numbering.ts`.
+ * by its role, for a configuration numbered from nothing, `numbering.ts`.
  */
 const count = (variable: string): Step => owns(LOAD_ZERO, owns(named(TEST, variable), named(INCREMENT, variable)));
 /**
  * The list the minute calls on every change: two counts, each of a variable of the configuration's, the wiring's
- * `settleVar` and then its `relightVar` (section 410's names) on all sixteen English compiles of skin 54, section 432.
+ * `settleVar` and then its `relightVar` (the wiring's names) on all sixteen English compiles of skin 54.
  */
 const MINUTE_LIST: Step = owns(count('settle variable'), count('relight variable'));
 
@@ -206,7 +206,7 @@ const MINUTE_LIST: Step = owns(count('settle variable'), count('relight variable
  */
 function hourList(): Step {
   const bytes = hourListBytes();
-  // Named, since its index is the state tables' hour list and not a list of the clock's own, section 432.
+  // Named, since its index is the state tables' hour list and not a list of the clock's own.
   return named(owns(...range(bytes[0] as number).map((i) => k(bytes[3 + 3 * i] as number, (bytes[1 + 3 * i] as number) | ((bytes[2 + 3 * i] as number) << 8)))), 'hour list');
 }
 
@@ -269,8 +269,8 @@ export function oneClockHeaderEntries(c: Container): { addresses: number[]; entr
  * Whether the clock at `clock` is on a twelve or a twenty four hour clock, read off the word its first hour
  * arm draws, "12:" or "00:", the hour switch being the join of the weekday's. The words' glyph codes are taken
  * through `read`, so they are among the bytes a description reads; a midnight that is neither is refused. The day's
- * word is read through `read` too and not judged: it is the language's, and until R94 a Sunday other than "Sun" was
- * refused as another language than English, which is what kept the Dutch compile's clock from reading.
+ * word is read through `read` too and not judged: it is the language's, so the Dutch compile's clock reads as an
+ * English one does.
  */
 export function oneClockHours(c: Container, clock: number, read: ValueReader = blobReader(c)): 12 | 24 {
   const map = characterMap(c);
@@ -326,7 +326,7 @@ export function describeOneClockHeader(c: Container, layout: ContainerLayout, re
 
 /**
  * The four programs for a clock of `hours` and the two calls, as templates, for a configuration numbered from nothing,
- * `numbering.ts`, section 432.
+ * `numbering.ts`.
  */
 export function oneClockHeaderTemplates(hours: 12 | 24): { programs: TemplateProgram<ClockHeaderFont>[]; calls: Omit<TemplateCall, 'at'>[] } {
   return { programs: clockHeaderPrograms(hours), calls: CALL_STEPS() };
@@ -346,7 +346,7 @@ export function withOneClockHeader(
 
 /**
  * Describe, build and put back, and compare every byte with the configuration's. Also refused: a built call
- * other than the instruction the state record holds, which the state tables' builder writes, section 407.
+ * other than the instruction the state record holds, which the state tables' builder writes.
  */
 export function checkOneClockHeader(c: Container, read?: ValueReader): { programs: number; pieces: number; lists: number; described: number; structure: number } {
   const layout = takeApart(c);

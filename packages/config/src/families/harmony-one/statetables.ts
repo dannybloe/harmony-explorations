@@ -1,10 +1,10 @@
 /**
  * The One family's state tables, the Harmony One: the facts `buildStateTables` builds base slots 0, 13 and
  * 14 from, `ONE_STATE_TABLES`, measured on the 19 distinct Harmony One compiles,
- * `ONE_COMPILES` in `test/assembly/statetables.test.ts`, findings section 407.
+ * `ONE_COMPILES` in `test/assembly/statetables.test.ts`.
  *
  * They sit here and not in a per architecture table inside the shared `statetables.ts`, beside the Harmony
- * 600, 650 and 700's, because the builder takes a family's facts, plan 007: a builder's per remote facts belong in
+ * 600, 650 and 700's, because the builder takes a family's facts: a builder's per remote facts belong in
  * the family and only a reader of Logitech's formats may look one up by architecture.
  *
  * Where they differ from the four slot family's, `families/harmony-600-650-700/statetables.ts`: records 13 and 14 are
@@ -22,7 +22,7 @@ const ARCHITECTURE = 12;
 
 /**
  * Records 7 to 17 on the Harmony One as `[first, max]`: the same on all 19 compiles, none with a transition.
- * What 8 to 11 hold was read on its image, section 138.
+ * What 8 to 11 hold was read on its image.
  */
 export const ONE_FIRMWARE_STATE_RECORDS: readonly (readonly [number, number])[] = [
   [0, 2], [0, 3], [5, 7], [0, 7], [0, 32], [0, 1], [1, 1], [2, 4], [0, 3], [0, 1], [0, 3],
@@ -31,7 +31,7 @@ export const ONE_FIRMWARE_STATE_RECORDS: readonly (readonly [number, number])[] 
 /** What the generic builder builds this family's state tables from. */
 export const ONE_STATE_TABLES: StateTableFacts = {
   measuredOn: 'the 19 Harmony One compiles',
-  // 0 to 17, section 284, as on the Harmony 600, 650 and 700.
+  // 0 to 17, as on the Harmony 600, 650 and 700.
   firmwareVariables: firmwareStateVariableMax(ARCHITECTURE) + 1,
   firmwareRecords: ONE_FIRMWARE_STATE_RECORDS,
   // The widest one byte maximum on the 19; none holds a two byte variable but the compiler's first.

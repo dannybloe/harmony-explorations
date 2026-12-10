@@ -11,7 +11,7 @@
  *
  * **What "empty" is, and why it is a choice.** No compile of the family the lab holds has no device: the smallest
  * holds one, the harvest's second Harmony 350 compile, so what Logitech's compiler writes for a configuration of
- * none is not read, plan 011's open. So this is the least configuration every section's generator can write, each
+ * none is not read. So this is the least configuration every section's generator can write, each
  * with nothing in it, and where a section of the family keeps a fixed part whatever the setup, the fixed part:
  *
  * | section | what the empty one holds | from |
@@ -42,7 +42,7 @@
  *   not hang, `noscreenemptyunit.test.ts`.
  * * **The lists' numbers.** Logitech numbers the start up's four event lists 0 to 3 in all 13 compiles, and so does
  *   this; the hold list, the two empty lists and the send events' lists follow in the order `EMPTY_LIST_NUMBERS`
- *   gives. Lists are called by number and the numbering is description, plan 011, so any order the calls agree with
+ *   gives. Lists are called by number and the numbering is description, so any order the calls agree with
  *   is the same configuration to the remote.
  * * **Where each piece sits.** The regions in the order every compile of the family has them, `frame.ts`: the key
  *   table, then the lists, then the state records, then the sections in raw slot order, with the empty infrared
@@ -50,16 +50,14 @@
  *   Logitech's compiles have both. Every piece is reached by an address, so the order is carried and not read.
  *
  * **What it holds that no Logitech compile does**: the binding of firmware event `0xFF` to the list event `0x30`'s
- * entry calls, `noScreenAcknowledgingEntry`, which makes a Harmony 300 run a Harmony 350's configuration, decision 28,
- * This once left it out, so that the attribution of every byte to a generator, `attribution.ts`, was first shown to
- * hold on a build with no entry of ours that Logitech lacks; it is in now so that every configuration of ours built
- * from nothing is one file for both models, this one included. `buildNoScreenSetup` starts from the same configuration without it,
- * `emptyNoScreenForComposing`, and binds it as its last step, which keeps the key table in Logitech's order; no
- * composer adds it. On the empty configuration itself it is never reached:
- * with no device nothing is sent, so neither model raises the event. It costs four bytes, 1105 bytes on a Harmony
- * 350 where the build without it was 1101, and 1081 on a Harmony 300 where it was 1077.
+ * entry calls, `noScreenAcknowledgingEntry`, which makes a Harmony 300 run a Harmony 350's configuration, so that every
+ * configuration of ours built from nothing is one file for both models, this one included. `buildNoScreenSetup` starts
+ * from the same configuration without it, `emptyNoScreenForComposing`, and binds it as its last step, which keeps the
+ * key table in Logitech's order; no composer adds it. On the empty configuration itself it is never reached: with no
+ * device nothing is sent, so neither model raises the event. It costs four bytes, 1105 bytes on a Harmony 350 where the
+ * build without it was 1101, and 1081 on a Harmony 300 where it was 1077.
  *
- * Both models alike but for the skin and the infrared allocation, decision 28. Read only towards hardware: the result
+ * Both models alike but for the skin and the infrared allocation. Read only towards hardware: the result
  * is bytes in memory, and the write is `packages/usb/bin/write-file-config.ts`'s.
  */
 import { countedTable, type ContainerPiece, densePieces, layOutContainer } from '../../assembly/frame.ts';

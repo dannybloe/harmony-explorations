@@ -1,20 +1,19 @@
 /**
- * The Harmony One's device mode in our look, decision 24: the pads of every
- * device page and the rows of the device list drawn as our flat boxes in `OneChoices.deviceBox`, and every
- * icon a device list row wears drawn by us for the device's type. Asked for on 16 October 2026, alongside the
- * activity boxes, so that a label's letters can be smoothed against the one colour behind them, which
- * Logitech's gradient boxes do not have.
+ * The Harmony One's device mode in our look: the pads of every device page and the rows of the device list drawn as
+ * our flat boxes in `OneChoices.deviceBox`, and every icon a device list row wears drawn by us for the device's
+ * type. Asked for, alongside the activity boxes, so that a label's letters can be smoothed against the one colour
+ * behind them, which Logitech's gradient boxes do not have.
  *
- * **It repoints and does not rebuild.** Every device page draws Logitech's pad pictures, one per place, and
- * every device list row its row picture and, where it has one, an icon a pixel in from the row's corner. Each
- * of those draws is pointed at a picture of ours added to the bank, which changes the draw's three address
- * bytes and nothing else, so no program moves and the pages composed onto the configuration and the donor's
- * own are recoloured alike. Logitech's pictures it no longer draws are then taken out of the bank,
- * `withoutUndrawnPictures`, findings section 422, rather than left there drawn by
- * nothing. **Every** device list is recoloured, findings section 424: the list the Devices item opens with nothing
- * running, each activity's own and the one list nothing enters. Reading the rows of one list alone, `deviceListRows`,
- * would leave the list nothing enters drawing Logitech's row pictures and icons, which would then stay in the bank,
- * 42612 bytes on the test setup; with every list read, nothing draws them and they go with the pads.
+ * **It repoints and does not rebuild.** Every device page draws Logitech's pad pictures, one per place, and every
+ * device list row its row picture and, where it has one, an icon a pixel in from the row's corner. Each of those
+ * draws is pointed at a picture of ours added to the bank, which changes the draw's three address bytes and nothing
+ * else, so no program moves and the pages composed onto the configuration and the donor's own are recoloured alike.
+ * Logitech's pictures it no longer draws are then taken out of the bank, `withoutUndrawnPictures`, rather than left
+ * there drawn by nothing. **Every** device list is recoloured: the list the Devices item opens with nothing
+ * running, each activity's own and the one list nothing enters. Reading the rows of one list alone,
+ * `deviceListRows`, would leave the list nothing enters drawing Logitech's row pictures and icons, which would then
+ * stay in the bank, 42612 bytes on the test setup; with every list read, nothing draws them and they go with the
+ * pads.
  *
  * Which pictures are pads is read, not tabulated: whatever a device mode's page draws at one of the six pad
  * places, `DEVICE_PAGE_SLOTS`. On the six Harmony One configurations measured those are pictures that nothing
@@ -151,7 +150,7 @@ function deviceLookDraws(
   headerSelects: { at: number; role: 'title' | 'counter' }[];
 } {
   const records = modeRecords(c) ?? [];
-  // The device modes and the subscreens their pages open, which draw the same pads and header, R36.
+  // The device modes and the subscreens their pages open, which draw the same pads and header.
   const deviceModes = new Set([...deviceModeMaps(c).map((one) => one.mode), ...oneDeviceSubscreens(c)]);
   const slots = new Set(DEVICE_PAGE_SLOTS.map(([x, y]) => `${x},${y}`));
 

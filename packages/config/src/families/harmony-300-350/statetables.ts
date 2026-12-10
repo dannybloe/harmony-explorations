@@ -1,14 +1,14 @@
 /**
  * The no screen family's state tables, the Harmony 300 and 350: the facts `buildStateTables` builds base slots 0
  * and 13 from, `NO_SCREEN_STATE_TABLES`, and the allocator that numbers a setup's own variables,
- * `noScreenStateVariables`, step 2 of plan 011.
+ * `noScreenStateVariables`.
  *
  * **The facts, measured over the 13 compiles of this family the lab holds**, ten for a Harmony 350 and three for a
  * Harmony 300, of two generations of Logitech's compiler, `test/families/harmony-300-350/noscreenstatetables.test.ts`:
  *
  * * **The firmware's records 7 to 17 are the Harmony 600, 650 and 700's**, the same `first` and `max` in 13 of 13
  *   and none with a transition. They are stated here again rather than imported, since a family imports no other
- *   family, plan 007, and the two are one measurement each; the test holds them equal.
+ *   family, and the two are one measurement each; the test holds them equal.
  * * **The clock carries nothing.** The seven clock records hold no transition in 13 of 13, so the minute's
  *   rollover moves nothing and the hour calls no list, `StateTableFacts.clockCarry`; a description names no hour
  *   list. What the remote does with its clock is `reference/architectures/harmony-300-350/memory.md`.
@@ -28,19 +28,17 @@
  * current compiler's shape. The lists are the description's: which list does what is the composers' business, and
  * their numbers are the list allocator's.
  *
- * **The indices are ours, and that is a choice, not a measurement.** Logitech's compiler numbers these variables
- * in an order no rule is known for, `noscreennumbering.test.ts`: in the test setup's compile they run Sony HT, Knoll, Switch,
- * LG TV, the Denon's input, Plasma, Denon, Kodi, the activity's flag, KPN and the LG TV's input, which is neither
- * the setup's order nor its keys'. Nothing on the remote reads an index but the instructions that name it, so any
- * order the instructions agree with is a working configuration. **Our rule**: from 18, the firmware's block being
- * 0 to 17, every device's power variable in the setup's order, then every input variable in the same order of
- * devices, then the flag; then the compiler's first two byte variable, which the generic builder places at
- * `narrow`. It follows the order the family's composers append in, a device's power variable at `narrow` as the
- * device is composed and the activity's inputs before its flag, `composeNoScreenActivity`. **A setup composed device
- * by device onto the configuration of none comes out numbered alike**, byte for byte: the test setup built from
- * nothing holds exactly the tables this builds for it, `noscreenfromnothing.test.ts`. This said that was not
- * checked until such a build existed, since nothing had been composed onto one. A comparison with Logitech's
- * compile is by role, never by number.
+ * **The indices are ours, and that is a choice, not a measurement.** Logitech's compiler numbers these variables in an
+ * order no rule is known for, `noscreennumbering.test.ts`: in the test setup's compile they run Sony HT, Knoll, Switch,
+ * LG TV, the Denon's input, Plasma, Denon, Kodi, the activity's flag, KPN and the LG TV's input, which is neither the
+ * setup's order nor its keys'. Nothing on the remote reads an index but the instructions that name it, so any order the
+ * instructions agree with is a working configuration. **Our rule**: from 18, the firmware's block being 0 to 17, every
+ * device's power variable in the setup's order, then every input variable in the same order of devices, then the flag;
+ * then the compiler's first two byte variable, which the generic builder places at `narrow`. It follows the order the
+ * family's composers append in, a device's power variable at `narrow` as the device is composed and the activity's
+ * inputs before its flag, `composeNoScreenActivity`. **A setup composed device by device onto the configuration of none
+ * comes out numbered alike**, byte for byte: the test setup built from nothing holds exactly the tables this builds for
+ * it, `noscreenfromnothing.test.ts`. A comparison with Logitech's compile is by role, never by number.
  *
  * **What the generator does not reproduce**: the order of the transitions inside a record. Logitech
  * stores the switch on first in 33 of the 49 power records of the 13 and the switch off first in the other 16, and

@@ -1,12 +1,9 @@
 /**
  * **The Harmony One's own words in English**, `OneWords`: the words every English compile of Logitech's draws on
- * these screens, measured on the sixteen English compiles of skin 54 and both European ones (sections 406 to 418),
- * so a configuration of ours draws what a person who owns a Harmony One knows. One is reproduced as drawn rather
- * than as meant: code 16's "Battery Trickle\Charge", whose backslash the Dutch compile suggests was a line break; and
- * the power off help's "Attemping to fix the problem...", spelled as Logitech's compiles draw it.
- *
- * @privateRemarks
- * R94; decision 49.
+ * these screens, measured on the sixteen English compiles of skin 54 and both European ones, so a configuration
+ * of ours draws what a person who owns a Harmony One knows. One is reproduced as drawn rather than as meant:
+ * code 16's "Battery Trickle\Charge", whose backslash the Dutch compile suggests was a line break; and the power
+ * off help's "Attemping to fix the problem...", spelled as Logitech's compiles draw it.
  */
 import type { OneWords } from './words.ts';
 

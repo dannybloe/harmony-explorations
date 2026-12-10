@@ -27,9 +27,6 @@ export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenIte
  * going back, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another". A subscreen of
  * ours goes back from the key under the screen instead, `fourSlotWayBack`. Read as `fourSlotScreenItems` reads the
  * corners running a list.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotOpenedScreens(c: Container, mode: number): { label: string; mode: number }[] {
   return fourSlotCorners(c, mode, ENTER_MODE).map((one) => ({ label: one.label, mode: one.operand }));
@@ -39,9 +36,6 @@ export function fourSlotOpenedScreens(c: Container, mode: number): { label: stri
  * **The title each page of a mode draws**, page by page, read back where a device page and an activity's working screen
  * draw it, `FOUR_SLOT_TITLE_XY`; undefined for a page that draws none there. A device's own pages carry its name, a
  * subscreen's its own name.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotPageTitles(c: Container, mode: number): (string | undefined)[] {
 
@@ -58,9 +52,6 @@ export function fourSlotPageTitles(c: Container, mode: number): (string | undefi
  * **The word each page of a mode draws on its bottom line**, under the key below the screen, page by page, read back
  * where a device page draws "Back", `DEVICE_PAGE_BACK_Y`; undefined for a page that draws none there. A subscreen's
  * draws its way back, `<` and the name of the screen above.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotBottomWords(c: Container, mode: number): (string | undefined)[] {
 
@@ -80,9 +71,6 @@ export function fourSlotBottomWords(c: Container, mode: number): (string | undef
  * an activity's working screen. **A subscreen's way back**, "< Denon" back to the Denon's own screen, and Logitech's
  * Help screens' "Exit Help" back to the activity's working screen, which bind the key the same way,
  * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help".
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotWayBack(c: Container, mode: number): { label: string | undefined; mode: number } | undefined {
 
@@ -101,9 +89,6 @@ export function fourSlotWayBack(c: Container, mode: number): { label: string | u
  * first, a state's or a subscreen's own; undefined on a page that draws none, as Logitech's designed backgrounds are not
  * flat. Beside the build that draws a subscreen in a colour of its own, so a caller can hold a built configuration's
  * colours, or what a person saw on the remote, to what the file states.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotScreenColours(c: Container, mode: number): (string | undefined)[] {
 

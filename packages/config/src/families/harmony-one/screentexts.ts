@@ -1,6 +1,6 @@
 /**
- * Every text a Harmony One configuration draws, spelled from its word, section 406,
- * the One family's half of what section 358 did for the Harmony 600, 650 and 700.
+ * Every text a Harmony One configuration draws, spelled from its word, the One family's half of what
+ * `families/harmony-600-650-700/screentexts.ts` does for the Harmony 600, 650 and 700.
  *
  * A text instruction draws glyph codes, and a code is the configuration's own number for a character in the
  * font set the program has selected, so a word is read off a configuration as characters, through the character
@@ -23,7 +23,7 @@
  * character map. Where a text sits on the One's screens is the rule of the screen it is on, and building those
  * screens is each screen builder's work; the device pages and an activity's screens already place theirs,
  * `screens.ts` and `activityscreen.ts`. How a pad label is broken over its lines is the device composer's rule,
- * section 394, `oneLabelLines`, so each line is read as a word of its own here. A code the character map does
+ * `oneLabelLines`, so each line is read as a word of its own here. A code the character map does
  * not resolve leaves no word, and such a text keeps its codes; none of the nineteen compiles draws one.
  *
  * The pattern is the four slot family's: `describeOneScreenTexts` reads what a composer would supply, through a
@@ -46,7 +46,7 @@ import {
 
 /**
  * The character a start up title's joiner stands for in `oneCharacterMap`: a code point of Unicode's private
- * use area, since the blank's character is not known and must not be mistaken for one that is. Section 406.
+ * use area, since the blank's character is not known and must not be mistaken for one that is.
  */
 export const TITLE_JOINER = '\u{E000}';
 

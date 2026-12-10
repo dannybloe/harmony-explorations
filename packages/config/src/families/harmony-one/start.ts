@@ -1,12 +1,12 @@
 /**
- * The One family's activity start, the Harmony One, section 279: the start up screen entered first and
+ * The One family's activity start, the Harmony One: the start up screen entered first and
  * every timer cancelled, as all 60 real enter lists open, then the activity's writes, the list every
  * activity calls to say one is running, and last a deferred call to a list that enters the working screen
  * once what is queued ahead of it has gone. `ONE_START` is what the shared activity composer asks for the
  * shape, `Family.activityStart`, so `shared/activities.ts` does not build it inline
  * behind a test of a trait, `startSequence`.
  *
- * **Ours is not the corpus's in two ways**, section 279: every real deferred list calls `{1F:FB02, 7F:...}`,
+ * **Ours is not the corpus's in two ways**: every real deferred list calls `{1F:FB02, 7F:...}`,
  * the Remote Assistant's branch, where ours enters the working screen directly, and every real enter list
  * ends with a further call into that branch, which ours leaves out. So the composed activity skips the Remote
  * Assistant's question.
@@ -14,9 +14,6 @@
  * **An activity's extra steps** are placed by `ONE_START.steps`, where Logitech's compile of a Harmony One holding
  * them puts them, `reference/architectures/harmony-one/compiler.md`, "An activity's extra steps". Nothing with steps
  * has been written to a unit, so what the remote does with them is not checked.
- *
- * It was also the start a configuration no family serves got, `activityStartOf` in the registry, from before
- * plan 007 until plan 013 decision 2, which refuses such a configuration.
  */
 import { DEFERRED } from '../../container/actions.ts';
 import type { ActivityStart, ListBody } from '../family.ts';
@@ -26,7 +23,7 @@ import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
 import { ComposeError } from '../../shared/core.ts';
 
 /** `0x07` band `0xFB`: cancel every running timer, the second instruction of every enter list that
- *  enters a start up screen on the Harmony One, section 279. */
+ *  enters a start up screen on the Harmony One. */
 const CANCEL_TIMERS = { opcode: 0x07, operand: 0xfffb } as const;
 
 export const ONE_START: ActivityStart = {
@@ -60,7 +57,7 @@ export const ONE_START: ActivityStart = {
       ],
     };
   },
-  // No tag 5 list of its own: the Harmony One keeps section 273's default, the enter list. A first look, which
+  // No tag 5 list of its own: the Harmony One keeps the default, the enter list. A first look, which
   // is not a test, finds its own tag 5 lists follow the four slot rule once the lists they call are compared by
   // content rather than by number; until that is a test this family states none.
   steps: {

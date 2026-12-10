@@ -1,5 +1,5 @@
 /**
- * The Harmony 650 built from nothing, plan 008.
+ * The Harmony 650 built from nothing.
  *
  * Every other route to a configuration starts from a Logitech compile and overwrites parts of it. This one
  * starts from no file at all: it numbers every table entry itself, asks each generator for fresh pieces on
@@ -173,8 +173,8 @@ export type EmptyModel = ModeZeroModel;
 /**
  * The skins an empty configuration is built for. The Harmony 600's two: 73,
  * the European 600 that Logitech's compile of the bench unit's configuration, `h600_config`, states, and 71,
- * `calibration_h600`'s and the one the bench unit itself reports, section 387. A file of ours states the number
- * the remote reports, decision 23, so 71 on the bench 600; the builder takes either. The Harmony 665's 75, whose
+ * `calibration_h600`'s and the one the bench unit itself reports. A file of ours states the number
+ * the remote reports, so 71 on the bench 600; the builder takes either. The Harmony 665's 75, whose
  * firmware screens, wiring and mode 0 list are the 650's, `wiring.ts`' `WIRING_SKINS`.
  */
 const EMPTY_MODELS: ReadonlyMap<number, EmptyModel> = new Map([
@@ -191,7 +191,7 @@ export function emptyModelOf(skin: number): EmptyModel {
 
 /**
  * Mode 0's own key list, the key table: on the Harmony 600 and 650 the "add an Activity" placeholder's, and
- * on the Harmony 700 a charging frame's, whose leading entry sets the low battery flag, section 357.
+ * on the Harmony 700 a charging frame's, whose leading entry sets the low battery flag.
  */
 function emptyModeZeroKeys(model: EmptyModel): Uint8Array {
   return model === 'harmony-700' ? modeZeroKeyList(model, { variable: emptyVariable('lowBattery') }) : modeZeroKeyList(model);
@@ -213,7 +213,7 @@ export interface EmptyBuilt {
 }
 
 /**
- * The skeleton, plan 008's first step: our font table, every section table, the clock and mode 0's key
+ * The skeleton: our font table, every section table, the clock and mode 0's key
  * list, laid out. It holds no screen yet, so nothing in it can be shown on a remote.
  */
 export function buildEmptySkeleton(options: EmptyOptions): EmptyBuilt {
@@ -255,13 +255,13 @@ function layOutSkeleton(options: EmptyOptions, programs: ContainerPiece[]): Empt
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Plan 008 step 2: the wiring and the state tables on our own numbers.
+// The wiring and the state tables on our own numbers.
 // ---------------------------------------------------------------------------------------------------
 
 /**
  * The modes of an empty configuration: the model's firmware screens first, `FIRMWARE_SCREENS`, which the
  * wiring enters by their place, then the three screens every configuration holds. No status screens, no
- * tour and no Help, plan 008.
+ * tour and no Help.
  */
 export function emptyModes(model: EmptyModel): { idleList: number; activityMenu: number; off: number } {
   const firmware = FIRMWARE_SCREENS[model].length;
@@ -286,8 +286,8 @@ export const EMPTY_VARIABLES: readonly (readonly [string, StateVariableSpec])[] 
   ['lowBattery', { first: 0, max: 1 }],
   // Starts at 1, where every compile of Logitech's starts it at 0: the Off screen, "Turning system off", is
   // entered only while it is 1, and nothing on a remote set it on the bench Harmony 700, which read 0 over
-  // USB and showed no Off screen with two files of ours, section 386. Logitech's own setter is the
-  // tour's start list, run by an entry point nobody has seen run, section 357; a file of ours holds no tour.
+  // USB and showed no Off screen with two files of ours. Logitech's own setter is the
+  // tour's start list, run by an entry point nobody has seen run; a file of ours holds no tour.
   ['tourMark', { first: 1, max: 1 }],
   ['usb', { first: 0, max: 3 }],
 ];
@@ -317,17 +317,17 @@ export function emptyVariable(name: string): number {
  * read, cut down to the idle case:
  *
  * * `backMap`, on the location: what the key under the display's centre on the device list and scan 4 on
- *   the activity menu map through, section 352's record back to the running activity. Its case queues the
+ *   the activity menu map through, the record back to the running activity. Its case queues the
  *   working screen record;
  * * `workingMap`, on the activity counter: the working screen record, whose case per activity enters that
- *   activity's working screen and whose idle case queues `locationMap`, section 336, which enters the
+ *   activity's working screen and whose idle case queues `locationMap`, which enters the
  *   activity menu. With no activity only the idle case is left;
  * * `devicesMap`, on the activity counter: the key under Devices' record on the activity menu, whose idle
- *   case enters the idle device list, section 330.
+ *   case enters the idle device list.
  *
  * So with nothing running Back on the device list opens the activity menu and Devices on the activity menu
  * opens the device list, which is what a compile with activities does when none runs and what Logitech's
- * compile with no activity does, `harvest_650_two_devices`, section 374. There the activity menu's scan 4
+ * compile with no activity does, `harvest_650_two_devices`. There the activity menu's scan 4
  * shows the "add Activities" placeholder; ours maps it through `backMap`, as every compile with activities
  * does, so the menu's reader and the first composed activity meet one form.
  */
@@ -380,7 +380,7 @@ export interface EmptyWiring {
  * the idle one. The value maps hold the idle cases only, `EMPTY_MAPS`, and the wiring's three:
  *
  * * `idleEnterMap`, on the location: the running activity set to the counter's idle value, the value it
- *   holds with nothing running, section 120;
+ *   holds with nothing running;
  * * `idleMap`, on the location: no case. On a Logitech compile its case calls the list that switches every
  *   device off; with no device there is nothing to switch, and a map with no case is one the firmware
  *   already meets, `harvest_650_two_devices`' map 11. The device composer gives it its case;
@@ -442,7 +442,7 @@ export function emptyWiring(settings: WiringSettings, builtAt: string, model: Em
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Plan 008 step 3: the screens, in our look.
+// The screens, in our look.
 // ---------------------------------------------------------------------------------------------------
 
 /** The look an empty configuration is drawn in: the family's choices it needs. */
@@ -495,7 +495,7 @@ function ourPicture(pictures: EmptyPictures, name: OurPictureName): ContainerPie
 
 /**
  * Where a corner program draws the mark and the patch over it, the screen's bottom right corner. Logitech's
- * compiles draw them at 114, 112, level with the top of the bottom bar, 70 of 70 on 24 compiles, section 374.
+ * compiles draw them at 114, 112, level with the top of the bottom bar, 70 of 70 on 24 compiles.
  * Ours are three rows lower, so the mark's 10 rows are centred on the bar's 16, rows 112 to 127, as was asked
  * for at the bench after a file of ours was seen on the Harmony 650. A program is read at either place, and a state's
  * look added to a configuration takes the place its existing corner program draws at, so patch and mark move together.
@@ -508,12 +508,11 @@ const CORNER_TAIL = [SCREEN_QUEUE_INSTRUCTION, 0xfa, 0xff, 0x07, SCREEN_END] as 
 const CORNER_SWITCH_LENGTH = 13;
 
 /**
- * A corner program, the sending mark's: variable 17 is the sending flag, section 369, which section 317
- * had read as the battery, so the program draws the mark while the remote sends. Written as every Harmony
- * 600, 650 and 700 compile writes one, 70 of 70 on 24 compiles, section 374: a switch on variable 17 whose case 0 draws the state's patch over the corner
- * and whose range 1 to 3 draws the mark there, each case then jumping back to the tail. Three pieces in
- * the compiler's order, the switch with its tail, then the patch case, then the mark case; the first is
- * the base slot 11 entry.
+ * A corner program, the sending mark's: variable 17 is the sending flag, so the program draws the mark while the remote
+ * sends. Written as every Harmony 600, 650 and 700 compile writes one, 70 of 70 on 24 compiles: a switch on variable 17
+ * whose case 0 draws the state's patch over the corner and whose range 1 to 3 draws the mark there, each case then
+ * jumping back to the tail. Three pieces in the compiler's order, the switch with its tail, then the patch case, then
+ * the mark case; the first is the base slot 11 entry.
  */
 export function cornerProgram(patch: ContainerPiece, mark: ContainerPiece, place: CornerPlace = CORNER_PLACES.ours): ContainerPiece[] {
   const root: ContainerPiece = {
@@ -537,8 +536,8 @@ export function cornerProgram(patch: ContainerPiece, mark: ContainerPiece, place
  * The corner program at base slot 11 address `root`, read against `cornerProgram`: its three pieces back to
  * back in the compiler's order, each byte for byte the built one but its address fields, the switch's two
  * cases naming the two pieces behind it and each case jumping back to the tail. Returns each piece's blob
- * offset and length, or undefined where any of that fails. One reading for the calibration, section 374,
- * and for `attributeBytes`, section 375. At either of `CORNER_PLACES`.
+ * offset and length, or undefined where any of that fails. One reading for the calibration,
+ * and for `attributeBytes`. At either of `CORNER_PLACES`.
  */
 export function cornerProgramAt(c: Container, root: number): { at: number; length: number }[] | undefined {
   for (const place of Object.values(CORNER_PLACES)) {
@@ -638,8 +637,8 @@ function emptyPictureNames(model: EmptyModel): Set<OurPictureName> {
  * A container to spell from: the skeleton with one program that draws every character of ours once. The
  * screen builders spell through `characterMap`, which names every glyph by the alphabet that explains the most
  * codes the configuration draws, so a configuration that draws none, as an empty one does until its screens
- * exist, has no map; drawing every code makes ours the alphabet chosen, which the Harmony One's probe measures,
- * findings section 431. The program is not part of the result.
+ * exist, has no map; drawing every code makes ours the alphabet chosen, which the Harmony One's probe measures.
+ * The program is not part of the result.
  */
 function spellingContainer(options: EmptyOptions): Container {
   const codes = emptyCharacters(options.letters ?? []).map((_, k) => k + 1);
@@ -700,7 +699,7 @@ function emptyScreenRecords(
     titleFont: EMPTY_SCREEN_FONTS.menu, counterFont: EMPTY_SCREEN_FONTS.menu,
     backKey: throughMap('backMap', 'location'),
     // More Activities on the empty activity menu shows "add Activities" as Logitech's compile with no
-    // activity does, through the list base slot 9 entry 1 runs on it, section 383.
+    // activity does, through the list base slot 9 entry 1 runs on it.
     ...(kind === 'activity menu' ? { devicesKey: throughMap('devicesMap', 'activity'), addActivities } : {}),
     corner: corner, marker: emptyVariable('menuMarker'),
     pictures: { one: idle, several: idle, topBar: { to: pictures.topBar, offset: 0 }, bottomBar: { to: pictures.bottomBar, offset: 0 } },
@@ -721,7 +720,7 @@ const refusedTable = (message: string): Error => new EmptyConfigurationError(mes
 export interface EmptyConfigurationOptions extends EmptyOptions {
   settings: WiringSettings;
   look: EmptyLook;
-  /** Our letters blended into the colour under each text, `FourSlotChoices.blendLetters`, decision 22. */
+  /** Our letters blended into the colour under each text, `FourSlotChoices.blendLetters`. */
   blendLetters: boolean;
 }
 
@@ -742,13 +741,13 @@ export interface EmptyConfiguration extends EmptyBuilt {
  * firmware's fourteen, then the device list, the activity menu and Off, `EMPTY_MODES`, each record laid out
  * as the compiler lays one, its own key map, its programs and page records, then its entry; mode 0's own key
  * map is the key table. The page lists' second copies, which nothing names, follow the last entry, and base
- * slot 9's sets follow them, which is where `taggedListPools` finds them on every compile, section 69.
+ * slot 9's sets follow them, which is where `taggedListPools` finds them on every compile.
  */
 export function buildEmptyConfiguration(options: EmptyConfigurationOptions): EmptyConfiguration {
   const model = emptyModelOf(options.skin);
   const fonts = emptyFontTable(options.inks, options.weights, options.letters);
   const pictures = emptyPictures(options.look, model);
-  // The corner program first, so it is base slot 11 entry 0, below the 256 a queued program can reach, section 369.
+  // The corner program first, so it is base slot 11 entry 0, below the 256 a queued program can reach.
   const cornerPieces = cornerProgram(pictures.idlePatch, ourPicture(pictures, 'corner mark'));
   const corner = 0;
   const numbered = emptyWiring(options.settings, options.builtAt, model);
@@ -861,7 +860,7 @@ export interface EmptyFourSlotOptions {
 
 /**
  * **An empty Harmony 600, 650 or 700 configuration from the family's choices**: no device and no activity, every
- * screen the remote starts on, and nothing taken from a Logitech file, findings section 377. The donor of ours a
+ * screen the remote starts on, and nothing taken from a Logitech file. The donor of ours a
  * setup is composed onto by `assembleSetup`.
  *
  * `buildEmptyConfiguration` takes the look piece by piece, inks, settings, colours and pictures, which only this
@@ -877,7 +876,7 @@ export interface EmptyFourSlotOptions {
 export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): EmptyConfiguration {
   const choices = options.choices ?? FOUR_SLOT_CHOICES;
   // A model drawn in one look, the Harmony 600, draws its idle state, as every other, in `oneLookColour`, as every
-  // empty Harmony 600 configuration of ours that a remote ran did, section 387 and plan 014's references; the
+  // empty Harmony 600 configuration of ours that a remote ran did, and as the references held for them do; the
   // others draw the idle state colour.
   const idleColour = ONE_LOOK_SKINS.has(options.skin) ? choices.oneLookColour : choices.stateColours.idle;
   return buildEmptyConfiguration({

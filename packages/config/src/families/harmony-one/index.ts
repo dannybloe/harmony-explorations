@@ -1,5 +1,5 @@
 /**
- * The One family, plan 007: the Harmony One, whose screen is 176 by 220 under a touch panel. Its
+ * The One family: the Harmony One, whose screen is 176 by 220 under a touch panel. Its
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
@@ -46,51 +46,51 @@ export const ONE: Family<OneChoices> = {
   activityScreenItems: oneActivityScreenItems,
   activityKeyRules: ONE_ACTIVITY_KEYS,
   deviceModeKeys: ONE_HARD_KEYS,
-  // A recipe's key choices, R31 and R32: an activity's through the shared composer, device mode's rebound in place.
+  // A recipe's key choices: an activity's through the shared composer, device mode's rebound in place.
   recipeKeys: ONE_RECIPE_KEYS,
-  // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
+  // An activity's own sequences, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
-  // An activity's extra commands and pauses, R30: built where `ONE_START.steps` puts them, and read where Logitech's
+  // An activity's extra commands and pauses: built where `ONE_START.steps` puts them, and read where Logitech's
   // compile of a Harmony One keeps them.
   buildsActivitySteps: true,
   readsActivitySteps: true,
-  // A device's own screen as a document states it, R35: its entries laid on its pages by the shared composer of a
+  // A device's own screen as a document states it: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn and rebuilt from them as any device's are.
   buildsDeviceScreens: true,
-  // A subscreen of a device's or an activity's screen, R36: a mode of its own entered from a touch of its entry and left
+  // A subscreen of a device's or an activity's screen: a mode of its own entered from a touch of its entry and left
   // from the left key below the screen, as Logitech's favourites page on the One is, `composeOneDeviceScreen` and
   // `buildOneActivityScreens`.
   buildsSubscreens: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
-  // What a screen entry shows and what stands behind it, decision 53: an icon or nothing in place of its text, and a
+  // What a screen entry shows and what stands behind it: an icon or nothing in place of its text, and a
   // colour circle, drawn on the entry's pad by the look, `withScreenEntryLooks`, on device pages and working screens.
   buildsScreenIcons: true,
   buildsScreenCircles: true,
-  // An activity's own icon, decision 49: drawn on its menu row and its start up screen in place of its type's,
+  // An activity's own icon: drawn on its menu row and its start up screen in place of its type's,
   // `activityIconOf`.
   buildsActivityIcons: true,
-  // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
+  // How one command is sent: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
   buildsSending: ONE_SENDING,
   // How far each of those values goes: the shared composer's own bounds, since it builds this family's records.
   sendingRanges: RECORD_SENDING_RANGES,
   buildsLearnedCodes: true,
-  // A device's power and inputs as a document states them, R14 and R15: each member over the catalogue's, handed to
+  // A device's power and inputs as a document states them: each member over the catalogue's, handed to
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
-  // A device's input sent every time, R95: every state an input sets written to be sent on every write, over the
+  // A device's input sent every time: every state an input sets written to be sent on every write, over the
   // catalogue's and the person's, `drivingSendingInputsEveryTime`.
   buildsAlwaysSentInput: true,
-  // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
+  // A device's delays and repeat count a person states, where the family keeps each, `sends.ts`.
   buildsTiming: ONE_TIMING,
-  // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
+  // A device's power keys pointed at the long press version a configuration read off a remote holds: its power
   // commands are on its device mode's screen, each key running a send and its quantity, as on this family's compiles.
   longPressPowerKeys: true,
-  // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
+  // The places, the commands carried and the default maps, derived by the functions the build runs.
   maps: ONE_MAPS,
   stateTables: ONE_STATE_TABLES,
   fonts: ONE_FONTS,
@@ -99,12 +99,12 @@ export const ONE: Family<OneChoices> = {
   wiring: { check: checkOneWiring },
   composeDeviceScreen: composeOneDeviceScreen,
   activityMenu: oneActivityMenu,
-  // The Harmony One writes the marker outside its rows 2 to 9 times, section 329; the leftover entry's Devices key list
-  // writes it 1 on all nineteen compiles, which names it on a configuration with no row, section 435.
+  // The Harmony One writes the marker outside its rows 2 to 9 times; the leftover entry's Devices key list
+  // writes it 1 on all nineteen compiles, which names it on a configuration with no row.
   menuMarkerWriter: oneMenuMarkerWriter,
   // A row in our pictures, which the activity's type gives, the composed path's, is put on by building the whole menu
-  // again, section 419; without a type the copying composer adds one to a menu of Logitech's in its look.
-  // The row draws the name as the activity's screens draw it, cut short where they cut it, decision 54.
+  // again; without a type the copying composer adds one to a menu of Logitech's in its look.
+  // The row draws the name as the activity's screens draw it, cut short where they cut it.
   composeActivityRow: (c, label, set, menu, marker, options) => {
     const drawn = oneActivityRowName(label, options.drawnName);
     return options.type === undefined
@@ -113,17 +113,17 @@ export const ONE: Family<OneChoices> = {
   },
   composeActivityScreen: composeOneActivityScreen,
   // The Devices item opens a list of the activity's own, every device with those its start switches on first, as on
-  // Logitech's compiles, findings section 424, rather than the idle list.
+  // Logitech's compiles, rather than the idle list.
   activityDeviceList: withOneActivityDeviceList,
   composedLook: { letterDonor: letterOneDonor, look: withOneLook, donorOfOurs: oneDonorFaces },
   // The parts the donor carried that a builder of the family's makes from a description,
-  // after the welcome tour and the Remote Assistant are left out unless chosen, section 421.
+  // after the welcome tour and the Remote Assistant are left out unless chosen.
   composedBuilders: withOneComposedBuilders,
   composedSkins: new Set([54]),
-  // The configuration a recipe describes, from nothing, plan 014.
-  // In the document's language, which the family's words answer in, `shared/language.ts`.
+  // The configuration a recipe describes, from nothing. In the document's language, which the family's words answer
+  // in, `shared/language.ts`.
   fromRecipe: inTheDocumentsLanguage(oneFromRecipe),
-  // Where our record is written, decision 48.
+  // Where our record is written.
   recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: inTheDocumentsLanguage(oneNameRefusal),
   // The steps the build from a document refuses by, every refusal of each in the build's order, so the first a build
@@ -138,10 +138,10 @@ export const ONE: Family<OneChoices> = {
   ),
   // The document's choices judged by the reader the build reads them by, so the check lists what the build refuses.
   choicesRefusal: oneChoicesRefusal,
-  // The remote's own settings a document states, R47: the screen light, the Assistant at start and the tour.
+  // The remote's own settings a document states: the screen light, the Assistant at start and the tour.
   settings: ONE_SETTINGS,
   // The same settings read back off a configuration, which a takeover states where they differ from the defaults.
   readSettings: oneConfigurationSettings,
-  // The languages it has the remote's own words in, R94.
+  // The languages it has the remote's own words in.
   languages: oneLanguages,
 };

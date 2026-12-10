@@ -1,7 +1,7 @@
 /**
  * The Harmony One's menu pages: the device list and its pages, the hit areas a touch lands in, and
- * paging a menu that has filled. Plan 007's One family, cut out of `compose.ts` unchanged; it still
- * copies its chrome, fonts and pictures off the donor's own pages.
+ * paging a menu that has filled: the One family's own. It copies its chrome, fonts and pictures off the donor's own
+ * pages.
  */
 import { u24 } from '../../support/bytes.ts';
 import { Writer } from '../../container/emit.ts';
@@ -26,12 +26,11 @@ import { SCREEN_ROW_PITCH } from '../../inventory/touch.ts';
 /*
  * ---- The screen half, Harmony One (arch 12) only ----
  *
- * Every shape below is the corpus's own, measured off `one_config`'s device modes in the lab notes
- * of 25 August 2026: the six row slots of a device page and where their labels sit, the chrome
- * program a page calls for its title and top bar, the two row layouts of the device list menus,
- * and the three instruction row that enters a device mode. The positions are the layout of the
- * model's screen rather than of one config, which is why they are constants; the pictures are per
- * config and are taken from the pages that already draw them.
+ * Every shape below is the corpus's own, measured off `one_config`'s device modes: the six row slots of a device page
+ * and where their labels sit, the chrome program a page calls for its title and top bar, the two row layouts of the
+ * device list menus, and the three instruction row that enters a device mode. The positions are the layout of the
+ * model's screen rather than of one config, which is why they are constants; the pictures are per config and are taken
+ * from the pages that already draw them.
  */
 
 /** The touch scans of the six command slots of a device page, rows top to bottom, left then
@@ -80,7 +79,7 @@ export const MENU_LABEL_X = 0x3f;
 
 /**
  * **The widest a line of a name is drawn on a menu row, in pixels of the row font**, the name starting at
- * `MENU_LABEL_X` on the row picture 164 pixels wide from x 6. Measured on the device lists, section 424: all 659 rows
+ * `MENU_LABEL_X` on the row picture 164 pixels wide from x 6. Measured on the device lists: all 659 rows
  * of the eighteen English compiles' 99 lists, 37 distinct names, are their names broken by `wrapLines` at any width
  * from 101 to 103, 101 being the widest line drawn ("JVC AV Receiver") and 104 the narrowest a next piece would have
  * made. The band is set by three names in two compiles; the other names wrap alike over a wider band. Three lines on
@@ -93,7 +92,7 @@ export const MENU_LABEL_X = 0x3f;
 export const MENU_LABEL_WIDTH = 101;
 
 /**
- * The first row of a device list page, section 240: its background, the device icon drawn a pixel
+ * The first row of a device list page: its background, the device icon drawn a pixel
  * in from the background's corner, and the label's baseline. The rows sit `MENU_ROW_PITCH` apart,
  * so row `k` is each of these plus `54 * k`, which is how a row's icon is found for reuse.
  */
@@ -104,8 +103,8 @@ export const MENU_ICON_OFFSET: readonly [number, number] = [5, 1];
 export const MENU_ROW1_LABEL_Y = 0x39;
 
 /**
- * The rows' pixel pitch, which is `screen.ts`'s and not a number of this file's own: the two were
- * the same 54 in two places until 7 September 2026, which is the state `isa.py`'s docstring forbids.
+ * The rows' pixel pitch, which is `screen.ts`'s and not a number of this file's own, so the same 54 is not held
+ * in two places, which `isa.py`'s docstring forbids.
  */
 export const MENU_ROW_PITCH = SCREEN_ROW_PITCH;
 
@@ -122,7 +121,7 @@ export const MENU_EDGE_SCANS: readonly [number, number] = [46, 47];
 /*
  * There is no device page hit page number: it is the configuration's own, 10 on the everyday Harmony One,
  * 26 on Logitech's compile of the Denon and the LG, 4 on the factory file, and a composer reads it off an
- * existing device page. A constant of 10 stood here until findings section 394 counted them.
+ * existing device page.
  */
 
 
@@ -148,8 +147,8 @@ function sameRectangle(a: TouchArea, b: TouchArea): boolean {
  * configuration has it, and otherwise one composed after the last, and its index in the table, which
  * is what a page record's lead byte states.
  *
- * **One step for every menu page builder**, since the device list's and the activity menu's each
- * carried a copy of it until section 293 added a third caller. Composed the way both did it: the table
+ * **One step for every menu page builder**, the device list's, the activity menu's and a third caller's, rather
+ * than a copy in each. Composed the way the first two did it: the table
  * gains a pointer first, at an existing page, so the census knows the slot before the areas exist;
  * then the areas and the header go in after the last hit page, each area ending in its own address;
  * then the pointer is swapped in place.
@@ -204,22 +203,22 @@ export function withHitPage(
  * Where a multi page screen's header draws its page total, and the word after it, `(x, y)` of the
  * first glyph, on arch 12 (Harmony One). Every page of such a screen draws its own number on row 18
  * ending where the `/` at `MENU_COUNTER_SLASH_X` begins, and the header it calls draws the total and
- * "pages" after them, so the screen reads "2/3 pages". Section 293, over the six Harmony One
- * containers: the header's total equals the page count on 58 of 58 multi page screens, and none of
+ * "pages" after them, so the screen reads "2/3 pages". Over six Harmony One
+ * containers the header's total equals the page count on 58 of 58 multi page screens, and none of
  * the 598 one page screens' headers draws a total.
  */
 const MENU_TOTAL_XY: readonly [number, number] = [0x17, 0x12];
 
 const MENU_TOTAL_WORD_X = 0x23;
 
-/** The two page turn keys, the rectangles either side of the display, section 275. */
+/** The two page turn keys, the rectangles either side of the display. */
 const PAGE_TURN_SCANS: readonly number[] = MENU_EDGE_SCANS;
 
 /**
  * A page's own number: the text drawn on the counter's row left of the slash. **It is not at a fixed
  * place**, since the number is right aligned against the slash: it ends at x 18 on every page of every
  * multi page Harmony One screen, a "4" starting at 12 because its glyph is a pixel wider and a "10" at
- * 8. So it is found by its row and its side of the slash, and placed by its width. Section 293.
+ * 8. So it is found by its row and its side of the slash, and placed by its width.
  */
 function numberAt(
   program: readonly ScreenInstruction[],
@@ -237,10 +236,10 @@ function numberAt(
 }
 
 /**
- * Where a page's counter is drawn: the page's own program, or, on a device list page that closes on
- * a switch, the program its arms jump back to, which is the byte after the switch on 80 of 80 such
- * pages, 73 of them on screens of several pages. **That is not always where the number is**: on 7 of the 73 what follows is a second switch, so
- * the walk follows the arms until they rejoin at a program that ends plainly. Section 293.
+ * Where a page's counter is drawn: the page's own program, or, on a device list page that closes on a switch, the
+ * program its arms jump back to, which is the byte after the switch on 80 of 80 such pages, 73 of them on screens of
+ * several pages. **That is not always where the number is**: on 7 of the 73 what follows is a second switch, so the
+ * walk follows the arms until they rejoin at a program that ends plainly.
  */
 function counterProgram(c: Container, page: ModePage): number {
   let at = page.program;
@@ -270,7 +269,7 @@ export interface PagingStyle {
 /**
  * The paging style of a configuration, off the first multi page screen that draws all of it.
  *
- * **A font holds only the glyphs its configuration draws**, section 275, so the digits, the slash and
+ * **A font holds only the glyphs its configuration draws**, so the digits, the slash and
  * the word are spelled in the fonts a screen of this configuration already spells them in, and the
  * word is read rather than written in English. A configuration with no multi page screen at all has
  * nothing to copy, and paging is refused rather than drawn in a font that may not have the glyphs.
@@ -393,7 +392,7 @@ const LEAVE_TAG = 0x07;
  * **The firmware has no page logic for these lights**: it switches a key's light exactly when an action
  * list says so, through band `0xC0`, and Logitech's compiler puts the call switching the page keys' pair on
  * into the entry list of every screen whose page keys turn pages, white on the activity screens and amber
- * in device mode, findings section 400. A one page menu grown to several pages keeps the leaving list's
+ * in device mode. A one page menu grown to several pages keeps the leaving list's
  * call switching the pair off and has no call switching it on, so its keys turn pages in the dark, which is
  * what the spare Harmony One showed on the activity list and both device lists.
  *
@@ -443,22 +442,21 @@ export function withPageKeyLights(c: Container, mode: number): Container {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// The menu marker outside the rows, section 435.
+// The menu marker outside the rows.
 
-/** The Devices key's press, scan 55, as the leftover entry binds it, section 329's entry: `0x80 | 55`. */
+/** The Devices key's press, scan 55, as the leftover entry binds it: `0x80 | 55`. */
 const DEVICES_KEY_PRESS = 0xb7;
 
 /**
  * The menu marker as the Harmony One writes it outside its menu rows, `Family.menuMarkerWriter`: the variable the
- * leftover entry's Devices key list writes 1 last, the wiring's `idleB7`, `enter idleB7.screen | idleB7Var := 1`,
- * section 410. Undefined where the configuration has no leftover entry, or that key runs no list ending so.
+ * leftover entry's Devices key list writes 1 last, the wiring's `idleB7`, `enter idleB7.screen | idleB7Var := 1`.
+ * Undefined where the configuration has no leftover entry, or that key runs no list ending so.
  *
- * **Measured on all nineteen Harmony One compiles**, findings section 435: the marker every device list row and
- * every activity row writes last, `menuMarkerOf` read off the rows, is the wiring's `idleB7Var` on 19 of 19, nine
- * different variables over them. So a configuration with no menu row of either kind, the empty One, section 434,
- * still names its marker, and the first device row composed onto it writes the variable the Devices key writes,
- * where until then no row meant no marker and the device composer refused. A row, where there is one, is held to
- * this answer by `menuMarkerOf`, which refuses two variables.
+ * **Measured on all nineteen Harmony One compiles**: the marker every device list row and every activity row writes
+ * last, `menuMarkerOf` read off the rows, is the wiring's `idleB7Var` on 19 of 19, nine different variables over them.
+ * So a configuration with no menu row of either kind, the empty One, still names its marker, and the first device row
+ * composed onto it writes the variable the Devices key writes. A row, where there is one, is held to this answer by
+ * `menuMarkerOf`, which refuses two variables.
  */
 export function oneMenuMarkerWriter(c: Container): number | undefined {
   const sets = handlerSets(c);

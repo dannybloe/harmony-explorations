@@ -22,7 +22,7 @@
  *
  * Every shape here is measured on Logitech's compiles by the test of the composer that first wrote it, and on the
  * seven compiles of the family as a whole by `noscreenattribution.test.ts`, which counts each kind per compile.
- * Both models alike, decision 28; the Harmony 300's own press list, which selects on the press, is not here because
+ * Both models alike; the Harmony 300's own press list, which selects on the press, is not here because
  * no composer of ours writes it, and the attribution reports it as no generator's.
  */
 import { CANCEL_TIMERS, PIN_BAND, SILENT_WRITE, START_TIMER_BAND, STATE_BAND, STATE_WRITE_BASE } from '../../container/actions.ts';
@@ -474,7 +474,7 @@ export const NO_SCREEN_LIST_KINDS: readonly ListKind[] = [
   },
   {
     // A power action of several steps, a list calling each step's send list in order: the shared device composer's,
-    // `callingList` in `shared/devices.ts`, which every family's device composer runs, section 320. Last, since any
+    // `callingList` in `shared/devices.ts`, which every family's device composer runs. Last, since any
     // list of two calls or more reads as one, and the start up's and a spelled out channel's are claimed before it.
     name: 'action step lists',
     read: (list) => (list.length >= 2 && list.every(isCall) ? list.map((one) => one.operand) : undefined),

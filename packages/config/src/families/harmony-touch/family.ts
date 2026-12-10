@@ -1,5 +1,5 @@
 /**
- * The Harmony Touch as a document family, plan 013 decision 1: the members a caller choosing by model needs,
+ * The Harmony Touch as a document family: the members a caller choosing by model needs,
  * `DocumentFamily` in `families/document.ts`, each the module of this folder that already does the work. Nothing
  * here composes or reads anything itself; a member is the folder's own function, with the documents it changed
  * put back into the set.
@@ -44,7 +44,6 @@ export interface TouchTypes {
    *
    * @privateRemarks
    * The infrared archive.
-   * decision 43.
    */
   readonly setup: Recipe;
   /** The device archive, `archiveAt` on Node, and the account's own fields, which a document never holds. */
@@ -89,14 +88,14 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...touchHoldRefusals(recipe, catalogue),
   ],
   // A command's hold, written as the Duration of each step of its device's own lists that sends it, `hold.ts`; the
-  // other values of how one command is sent have no form per command in the documents, R89.
+  // other values of how one command is sent have no form per command in the documents.
   buildsSending: ['holdMs'],
   // The favourite channels of the device the favourites activity tunes, written into the three favourites documents.
   buildsFavourites: true,
   // An activity's own icon, drawn into the activity's picture and its twin, which its activity list entry names.
   buildsActivityIcons: true,
-  // The languages a document may state for the screens' own words, the firmware's files in Latin letters, written into
-  // the Context's language, R94.
+  // The languages a document may state for the screens' own words, the firmware's files in Latin letters, written
+  // into the Context's language.
   languages: touchLanguages,
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
   // of ours, or the one colour the document states for it, the same reading the build of Settings takes. Then the
@@ -134,7 +133,7 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   },
   read: (documents) => readConfiguration(documents),
   check: (documents) => refusalsBeforeASync(documents),
-  // Its places and default maps, decision 43, `recipemaps.ts`, which `resolveMaps` puts a document's choices over.
+  // Its places and default maps, `recipemaps.ts`, which `resolveMaps` puts a document's choices over.
   // **Read when asked, not when this object is made**: `recipemaps.ts` reaches the registry, which loads this module,
   // so a program that loads `recipemaps.ts` first meets this object before `TOUCH_MAPS` is set, and a plain member
   // would stop the load with a reference error.

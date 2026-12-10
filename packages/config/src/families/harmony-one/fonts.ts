@@ -4,8 +4,8 @@
  * the family, `Family.fonts`, rather than testing the architecture itself.
  *
  * **The Harmony One's faces go by height**, `lettering.ts`'s `OXANIUM_FACE_SPECS`: every 14 pixel set of its
- * nineteen compiles is bold and every 16 pixel set the greeting's, so only the 15 pixel sets need the stroke,
- * the median run of ink along a row, to tell them apart. Findings section 396.
+ * nineteen compiles is bold and every 16 pixel set the greeting's, so only the 15 pixel sets need the
+ * stroke, the median run of ink along a row, to tell them apart.
  *
  * | height | stroke | face |
  * |---|---|---|
@@ -21,7 +21,7 @@ import type { FamilyFonts } from '../family.ts';
 import type { FaceOrRefusal, SetMeasurement } from '../../drawing/fonttable.ts';
 import type { OxaniumFaceName } from '../../drawing/lettering.ts';
 
-/** The five faces measured on the Harmony One, findings section 396. */
+/** The five faces measured on the Harmony One. */
 export const HARMONY_ONE_FACES: readonly OxaniumFaceName[] = ['One16', 'One15', 'OneR15', 'One14', 'One11'];
 
 /** The face of ours a Harmony One set measured so is lettered in, by the table in the header. */
@@ -40,11 +40,11 @@ function oneFaceOf(set: SetMeasurement): FaceOrRefusal {
 export const ONE_FONTS: FamilyFonts = {
   faces: HARMONY_ONE_FACES,
   faceOf: oneFaceOf,
-  // The Harmony One's text routine is unread, so no glyph is shared between its sets, section 368 being the
-  // Harmony 650's and 700's: each set gets glyphs of its own, which with a pair of colours per set costs 95
-  // glyphs of 1520 on Logitech's compile of the Denon and the LG.
+  // The Harmony One's text routine is unread, so no glyph is shared between its sets, the sharing read being
+  // the Harmony 650's and 700's: each set gets glyphs of its own, which with a pair of colours per set costs
+  // 95 glyphs of 1520 on Logitech's compile of the Denon and the LG.
   sharesGlyphs: false,
-  // The faces hold on all nineteen distinct Harmony One compiles, section 396, so none of the family's
+  // The faces hold on all nineteen distinct Harmony One compiles, so none of the family's
   // configurations is refused for its skin.
   refusal: () => undefined,
 };

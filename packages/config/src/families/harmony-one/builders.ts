@@ -1,81 +1,80 @@
 /**
  * The Harmony One's builders on the composed path: the parts a setup composed onto a
- * Logitech compile used to carry out of the donor, built instead from a description of the configuration being
+ * Logitech compile would otherwise carry out of the donor, built from a description of the configuration being
  * composed, and the measurement that says which bytes of a finished configuration they reproduce.
  *
  * **What runs**, in this order, each one describing the configuration composed so far, building its part and
  * putting it in place of the donor's, `Family.composedBuilders`:
  *
- * 1. the ten firmware screens, section 409, `firmwarescreens.ts`;
- * 2. the twenty three fixed screens past them, section 411, `fixedscreens.ts`, for the configuration's own build
+ * 1. the ten firmware screens, `firmwarescreens.ts`;
+ * 2. the twenty three fixed screens past them, `fixedscreens.ts`, for the configuration's own build
  *    year, the donor's stamp until `composeSetup` stamps the result;
- * 3. the welcome tour and, where the wiring keeps its start ladder, the Remote Assistant, section 412,
+ * 3. the welcome tour and, where the wiring keeps its start ladder, the Remote Assistant,
  *    `tourscreens.ts`, where the configuration holds them: on the composed path they are left out before any builder
- *    runs unless `OneChoices.welcomeTour` keeps them, `withOneComposedBuilders`, section 421, so there this builds
+ *    runs unless `OneChoices.welcomeTour` keeps them, `withOneComposedBuilders`, so there this builds
  *    nothing;
- * 4. the twenty nine status screens past code 9's, section 413, `statusscreens.ts`, after the firmware screens
+ * 4. the twenty nine status screens past code 9's, `statusscreens.ts`, after the firmware screens
  *    because status code 28's "USB Connected" is drawn by reference to the copy the firmware screen USB Connected
  *    holds: described off the configuration with that screen already built, the home it carries is the built copy;
- * 5. the clock header, base slot 11's four header programs and the six lists the clock calls, section 414,
+ * 5. the clock header, base slot 11's four header programs and the six lists the clock calls,
  *    `clockheader.ts`, after the fixed screens because the clock's sixty minutes are drawn by reference to the
  *    copies the clock pickers hold, the same argument; its sixteen pictures are not its own, the description carrying
  *    where each sits, and on the composed path ours take their place last, step 13;
- * 6. the power off help, section 415, `helpscreens.ts`, after the screens whose texts it may draw by reference
+ * 6. the power off help, `helpscreens.ts`, after the screens whose texts it may draw by reference
  *    ("Yes", "No", the title), as the status screens follow the firmware screens: the chain the configuration
  *    holds, and four questions for every composed device with a power
  *    variable, `withOneHelpChain`, after the donor's devices in the order composed, a choice of ours, each sent
- *    unasked where the catalogue states its power discrete, section 415's rule with its exception. The new screens
+ *    unasked where the catalogue states its power discrete, the chain's rule with its exception. The new screens
  *    are numbered from the chain's own by role and take the next free modes and base slot 10 lists, so they add
  *    no base slot 11 entry and change no hit page, and the case entering the attempt screen stays where it is;
- * 7. the activity menu, its screen, its pages' lists and copies, the lists they run and its hit pages, section 419,
+ * 7. the activity menu, its screen, its pages' lists and copies, the lists they run and its hit pages,
  *    `activitymenu.ts`: on the composed path every row is put on by building the whole menu again,
  *    `withOneActivityMenuRow`, so this rebuilds the menu the composers left and nothing of the donor's is carried.
  *    After the help screens and the screens before them, whose texts it may draw by reference, and before the case
  *    programs and the hit pages, which read the leads it keeps;
  * 7a. the device pages, every device mode's own key map, pages, their lists and copies, the lists they run and their
- *    hit pages, section 420, `devicepages.ts`: on the composed path each composed device's pages are built by the
+ *    hit pages, `devicepages.ts`: on the composed path each composed device's pages are built by the
  *    same template, `withOneDevicePage`, so this rebuilds those and the donor's devices' alike, and nothing of a
  *    device page is carried. After the activity menu, beside it in kind, and before the case programs and the hit
  *    pages, which read the leads it keeps; the lists a pad calls, a device's commands, stay the device composer's;
  * 7b. every activity's start up screen and working screen, their own key maps, pages, the lists they run but a pad's
- *    command, and their hit pages, section 423, `activityscreens.ts`: on the composed path the activity composer
+ *    command, and their hit pages, `activityscreens.ts`: on the composed path the activity composer
  *    lays each activity's screens out by the same template, `withOneActivityScreensRebuilt`, so this rebuilds them,
  *    the donor's activities' and the composed ones alike. After the device pages, beside them in kind, whose words
  *    ("Devices") a working screen may draw by reference, and before the case programs and the hit pages, which read
  *    the leads it keeps; the lists a pad calls, a command or a sequence's steps, stay the composers';
  * 8. base slot 11's case programs of the value maps, the lists the toggles and the all off call, and base slot 11's
- *    table, section 416, `caseprograms.ts`, after the clock header because the table names its four programs at
+ *    table, `caseprograms.ts`, after the clock header because the table names its four programs at
  *    their entries, and after the composers because the table names every case, the activities' among them. The
  *    table is generated whole, so it is the composition's only because the activity composer enters every case it
  *    makes as Logitech's compiler does, `withOneScreenTable`; the device composer's
  *    one contribution, the all off's power variables and list, is read back off the composed file;
- * 9. the 23 hit pages the fixed screens name and the touch map's table over every page, section 417, `hitpages.ts`,
- *    at any point after the composers, since it reads only the leads of the screen pages naming them and writes
- *    nothing a screen builder reads; each page keeps the index the configuration gave it, so the screens' builders,
- *    which read the same leads, agree with it. The touch map's other pages are the screen sets' that name them, built
- *    above: the activity menu's, the device pages' and lists', the activity screens', and the power off help's three,
- *    section 429, the generic help screen's among them. The
- *    composed table is not in Logitech's first use order, the composers appending their pages at the end,
- *    `withHitPage`, which is not this builder's to change, since it keeps the numbering it reads. Every page is named
- *    by a mode page since the activity menu is built, section 419: the two named by nothing, section 417, were the
- *    menu's pages of no row and of one, left behind as the copying composer gave each grown page a new hit page;
- * 10. the wiring, section 410, `wiring.ts` over `wiringparts.ts`: the event map, the leading list, the timers, base
- *    slot 9's eight entries, the lists they reach, and through it the log area and the parameter block, section 407;
- * 11. the state records and value maps with their tables, section 407, `statetables.ts` with the family's facts,
+ * 9. the 23 hit pages the fixed screens name and the touch map's table over every page, `hitpages.ts`, at any point
+ *    after the composers, since it reads only the leads of the screen pages naming them and writes nothing a screen
+ *    builder reads; each page keeps the index the configuration gave it, so the screens' builders, which read the same
+ *    leads, agree with it. The touch map's other pages are the screen sets' that name them, built above: the activity
+ *    menu's, the device pages' and lists', the activity screens', and the power off help's three, the generic help
+ *    screen's among them. The composed table is not in Logitech's first use order, the composers appending their pages
+ *    at the end, `withHitPage`, which is not this builder's to change, since it keeps the numbering it reads. Every
+ *    page is named by a mode page, since the activity menu is built whole: a copying composer would leave the menu's
+ *    pages of no row and of one named by nothing as it gave each grown page a new hit page;
+ * 10. the wiring, `wiring.ts` over `wiringparts.ts`: the event map, the leading list, the timers, base
+ *    slot 9's eight entries, the lists they reach, and through it the log area and the parameter block;
+ * 11. the state records and value maps with their tables, `statetables.ts` with the family's facts,
  *    after the clock header, whose two calls are instructions of the clock's state records naming its lists by
  *    index: the clock header keeps the indices its description read, so the records' calls stay right;
  * 12. raw slot 18, two zero bytes generated as the constant every One container holds, and base slot 16's
  *    table generated from the number sender records it names, `smalltables.ts`: the
  *    one refusing a raw slot 18 holding anything else, the other keeping a donor's records as they are;
- * 13. on the composed path only, and after every builder above, ours in place of Logitech's fixed pictures, the
- *    status strip's, the firmware screens', the power off help's, the settings buttons' and the one whole screen
- *    background the six blank screens drawing photographs draw too, `pictures.ts`, section 422,
- *    unless `OneChoices.logitechPictures` keeps them, each transparent where our own drawing leaves a pixel empty,
- *    section 428, or inside the mask of Logitech's it replaces with `OneChoices.logitechMasks`. A choice and not a rebuild, as leaving the tour out is, so
- *    `withOneBuilders` does not run it and Logitech's compile still comes back byte for byte through the rest;
- *    last, since the screens' descriptions read a picture as a reference and not by its bytes, and the background's
- *    copies and photographs taken out make several references one; and the background then drawn by one fill a draw,
- *    `OneChoices.backgroundFill`, section 425, which the descriptions read as the background, `fillTarget`.
+ * 13. on the composed path only, and after every builder above, ours in place of Logitech's fixed pictures, the status
+ *    strip's, the firmware screens', the power off help's, the settings buttons' and the one whole screen background
+ *    the six blank screens drawing photographs draw too, `pictures.ts`, unless `OneChoices.logitechPictures` keeps
+ *    them, each transparent where our own drawing leaves a pixel empty, or inside the mask of Logitech's it replaces
+ *    with `OneChoices.logitechMasks`. A choice and not a rebuild, as leaving the tour out is, so `withOneBuilders` does
+ *    not run it and Logitech's compile still comes back byte for byte through the rest; last, since the screens'
+ *    descriptions read a picture as a reference and not by its bytes, and the background's copies and photographs taken
+ *    out make several references one; and the background then drawn by one fill a draw, `OneChoices.backgroundFill`,
+ *    which the descriptions read as the background, `fillTarget`.
  *
  * **The lists below the screens are the screen sets' and the wiring's**, section
  * 418: every list a set's own lists call, through every level, is built either by that set or by the wiring, never
@@ -109,13 +108,13 @@
  *
  * **Refusals are the composed path's.** A builder that refuses the configuration refuses the composition, with its
  * message, `OneBuildError`: a donor whose build year offers a leap year (its Day 29 and second Month pickers are
- * not built, section 411), one in another language (the Dutch compile, sections 409, 411 and 412), the everyday
- * One's compile, whose USB Connected screen leaves through a list of its own (section 409), and past those an
- * event map that does not name one status screen per code (section 413), a base slot 11 that does not hold each
- * of the clock header's four programs once (section 414), value maps that do not read as the One's catalogue or
- * whose numbers disagree (section 416), two hit pages read at one index (section 417), and at the help screens a
+ * not built), one in another language (the Dutch compile), the everyday
+ * One's compile, whose USB Connected screen leaves through a list of its own, and past those an
+ * event map that does not name one status screen per code, a base slot 11 that does not hold each
+ * of the clock header's four programs once, value maps that do not read as the One's catalogue or
+ * whose numbers disagree, two hit pages read at one index, and at the help screens a
  * composed device the chain already asks about by name, one whose catalogue states no power type, a donor whose
- * chain asks about no device, and a role of the chain's numbering held two ways (section 415), and a raw slot 18
+ * chain asks about no device, and a role of the chain's numbering held two ways, and a raw slot 18
  * holding anything but two zero bytes, which is all every One container holds. Nothing falls back
  * to the donor's part.
  *
@@ -272,7 +271,7 @@ const SCREENS: Readonly<Record<ScreenBuilt, (c: Container) => ScreenBuild>> = {
     const d = describeOneDevicePages(c, layout);
     return { ...d, layout: withOneDevicePages(layout, buildOneDevicePages(c, d.spec), d.place) };
   },
-  // Every device list as the configuration holds it, section 424: on the composed path each was built
+  // Every device list as the configuration holds it: on the composed path each was built
   // by the same template, `withOneDeviceListRow` and `withOneActivityDeviceList`, so this rebuilds them and
   // Logitech's alike.
   'device lists': (c) => {
@@ -396,17 +395,17 @@ function withAllHelp(
 
 /**
  * `Family.composedBuilders` for the One family: the welcome tour and the Remote Assistant left out first unless the
- * choice keeps them, `withoutTourAndAssistant`, section 421, and then every builder, `withOneBuilders`,
+ * choice keeps them, `withoutTourAndAssistant`, and then every builder, `withOneBuilders`,
  * so each describes the configuration as it will be: Options in its one page, no tour for the tour's builder to read
  * and the hit pages without theirs; and last ours in place of Logitech's fixed pictures unless the choice keeps
- * theirs, `withOnePictures`, section 422. A refusal of either step is the composition's, named as the
+ * theirs, `withOnePictures`. A refusal of either step is the composition's, named as the
  * builders' are.
  */
 export function withOneComposedBuilders(
   c: Container, composed: readonly ComposedDeviceNote[], choices: OneChoices, options: ComposedBuildersOptions = {},
 ): { container: Container; built: OneBuilt[] } {
   // A donor of ours, the empty One, holds no tour and no Remote Assistant unless chosen and draws our pictures
-  // already, so neither step runs on it, section 435.
+  // already, so neither step runs on it.
   const ours = options.donorOfOurs === true;
   const start = choices.welcomeTour || ours ? c : building('tour and Remote Assistant', () => withoutTourAndAssistant(c).container);
   const built = withOneBuilders(start, composed, ONE_REBUILT, options.activityHelp);
@@ -445,7 +444,7 @@ export interface OneBuiltBytes {
  *
  * **The pictures by what they are**: a picture is ours where one of `pictures.ts`' drawings gives its bytes exactly,
  * in `choices`' colours and icons, by its rule alone or, with `OneChoices.logitechMasks`, inside the picture's own
- * mask, `oneOurPictures`, section 428. No byte of one is read as a value: the mask, where
+ * mask, `oneOurPictures`. No byte of one is read as a value: the mask, where
  * it is taken, says only which pixels are drawn.
  *
  * Refuses, with the builder's message, where a builder refuses the configuration or does not rebuild it.

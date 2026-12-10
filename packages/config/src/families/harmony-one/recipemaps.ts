@@ -1,5 +1,5 @@
 /**
- * **The Harmony One's maps**, decision 43, `FamilyMaps` in `families/maps.ts`: the model's places, the commands it
+ * **The Harmony One's maps**, `FamilyMaps` in `families/maps.ts`: the model's places, the commands it
  * carries of a device, a device's default map and an activity's, each derived by the same functions the One's build
  * runs, so what an application is shown for a key before anything is built is what the build gives that key.
  *
@@ -14,9 +14,10 @@
  *   or not, as the build computes it, and a command the build cannot carry is then dropped from the keys and the screen
  *   by the rule the build drops it by, `carriedLayout`, which leaves its key unbound and gives its place on the screen
  *   to the next; it does not move another command onto the key.
- * * **An activity's default map** is section 323's rule, `activityKeysOfDevices`, the function the build's
- *   `activityKeysFromRoles` calls with the same rules read off a container. Here it is given each device's default map
- *   with keys in Logitech's words, and the One's rules, `ONE_ACTIVITY_KEYS`, in the same words, `keyRulesIn`.
+ * * **An activity's default map** is the rule of two roles over its devices' own maps, `activityKeysOfDevices`, the
+ *   function the build's `activityKeysFromRoles` calls with the same rules read off a container. Here it is given each
+ *   device's default map with keys in Logitech's words, and the One's rules, `ONE_ACTIVITY_KEYS`, in the same words,
+ *   `keyRulesIn`.
  *
  * **Keys in words.** A key is Logitech's word for it, the One's recipe keys, `ONE_RECIPE_KEYS`; a scan is turned into a
  * word through that table and never anywhere else, so a word the family takes is a word the build can bind.
@@ -121,7 +122,8 @@ export const ONE_MAPS: FamilyMaps = {
     (scan) => WORD_OF_SCAN.get(scan),
     'the Harmony One',
   ),
-  // Section 323's rule in the One's words over the devices' default maps, a screen entry drawn as the One's pads draw it.
+  // The rule of two roles in the One's words over the devices' default maps, a screen entry drawn as the One's pads
+  // draw it.
   activityMap: (activity, deviceOf) => ruleActivityMap(
     activity,
     deviceOf,

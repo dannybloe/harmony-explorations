@@ -7,7 +7,7 @@
  * **Raw slot 18 is generated whole, as a constant**, because it is one: two zero bytes on all 36 distinct
  * Harmony One containers in the lab, Logitech's nineteen compiles, ours and the safe mode one alike, with
  * nothing parked in front of it on any of them (`frame.ts`, measured in `test/assembly/frame.test.ts`).
- * The firmware seeks the slot twice, section 38, and what it does with what it
+ * The firmware seeks the slot twice, and what it does with what it
  * finds there is unread. So the builder writes the one form every container shows and **refuses a
  * configuration holding another**, rather than overwriting bytes whose meaning nothing here knows: there is
  * no description to read, so a different value is a configuration nothing here has seen, not one to rebuild.

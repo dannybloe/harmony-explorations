@@ -1,7 +1,7 @@
 /**
  * An activity's screens on the Harmony 600, 650 and 700: its row on the activity menu, its start up
- * screen, its working screen and the records keyed by the activity, with their checks. Plan 007's four
- * slot family, cut out of `compose.ts` unchanged.
+ * screen, its working screen and the records keyed by the activity, with their checks: the four slot
+ * family's own.
  */
 import type { WithChoices } from '../family.ts';
 import { FOUR_SLOT_CHOICES, type FourSlotChoices } from './choices.ts';
@@ -59,7 +59,7 @@ import { screenRecordModes } from './screenrecords.ts';
 import { FOUR_SLOT_WORDS } from './words.ts';
 
 /**
- * The picture a page of the arch 14 activity menu holding **one** activity draws, section 316: the
+ * The picture a page of the arch 14 activity menu holding **one** activity draws: the
  * background the activities' working screens draw on a page holding one command or none, by majority
  * over those pages. All 4 such menu pages on the thirteen Logitech compiles for the Harmony 600, 650
  * and 700 draw it, one each on `h650_config_region`, `h600_config`, `h700_config` and `h700_config_2`,
@@ -98,7 +98,7 @@ export function activityMenuSingle(c: Container): number | undefined {
       const queued = caseQueued(c, target);
       const enters = queued?.opcode === ENTER_MODE;
       // The idle value's case enters no mode on the working record and does on the key under
-      // Devices', which is what tells the two apart, section 290.
+      // Devices', which is what tells the two apart.
       if (key === idle ? enters : !enters) { fits = false; break; }
       if (key !== idle) modes.push((queued as Instruction).operand);
     }
@@ -114,13 +114,13 @@ export function activityMenuSingle(c: Container): number | undefined {
       if (picture !== undefined) counts.set(picture, (counts.get(picture) ?? 0) + 1);
     }
   }
-  // The most drawn, the lowest address on a tie. Since section 336 the working screens' own background is
-  // located by content, `activityScreenChrome`, and it is this picture on the twelve compiles that hold it.
+  // The most drawn, the lowest address on a tie. The working screens' own background is located by content,
+  // `activityScreenChrome`, and it is this picture on the twelve compiles that hold it.
   return [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
 }
 
 /**
- * The activity menu row on arch 14 (Harmony 600, 650 and 700), section 289: one row on the menu's
+ * The activity menu row on arch 14 (Harmony 600, 650 and 700): one row on the menu's
  * last page, bound to both buttons of that row, its label centred.
  *
  * **The menu is the device list's two row layout**, measured on all four arch 14 user configurations:
@@ -138,16 +138,14 @@ export function activityMenuSingle(c: Container): number | undefined {
  *
  * No icon, since the arch 14 menu draws none, so `iconLike` is refused rather than ignored.
  *
- * **A full last page gets a new page, since section 316**, through the step the device lists open
+ * **A full last page gets a new page**, through the step the device lists open
  * theirs with, `openFourSlotMenuPage`: the activity on the top row's two buttons, its label centred at
- * y 35, the menu's own chrome, and a counter on every page. Until then a full page was refused, so a
- * menu could take a row only while it held an odd number of activities, and a second composed activity
- * on the Harmony 650 was refused.
+ * y 35, the menu's own chrome, and a counter on every page.
  *
- * **Since section 334 nothing of the page is copied**: `fourSlotMenuChrome` builds it for the kind
+ * **Nothing of the page is copied**: `fourSlotMenuChrome` builds it for the kind
  * 'activity menu', the counter where a corner list's sits though the layout is two row, and the
  * background by the look's content, the full page picture for two activities and the one activity
- * picture for one. The one activity picture is checked against the route section 316 found it by,
+ * picture for one. The one activity picture is checked against a second route to it,
  * `activityMenuSingle`, the activities' working screens' one command background, wherever that route
  * answers: 12 of 12 compiles agree, and on the thirteenth, `calibration_h600`, neither route finds it.
  *
@@ -168,7 +166,7 @@ export function composeFourSlotActivityRow(
   const page = record?.pages.at(-1);
   if (record === undefined || page === undefined) throw new ComposeError('the activity menu has no page');
   // A page that binds nothing reads as either layout, and the activity menu's is the two row one: an empty
-  // menu of ours, section 379.
+  // menu of ours.
   const read = menuLayout(c, taggedList(c, page.list)?.entries ?? []);
   const layout = read?.used === 0 ? { rows: true, used: 0, capacity: FOUR_SLOT_ROWS.length } : read;
   if (layout === undefined || !layout.rows) {
@@ -184,11 +182,11 @@ export function composeFourSlotActivityRow(
     throw new ComposeError(`the activity menu would need page ${record.pages.length + 1}, and a counter of `
       + 'two digits is not composed');
   }
-  // The picture a page of one activity draws is built by content per look, section 334, and checked
-  // against the second route section 316 found it by, the working screens' own one command background
+  // The picture a page of one activity draws is built by content per look, and checked
+  // against a second route to it, the working screens' own one command background
   // through base slot 14, wherever that route answers: two routes with nothing in common but the bytes.
   // Not in our look, whose activity menu is the idle state's and draws the idle background on every page,
-  // where an activity's working screens draw the activity state's: two colours by design, section 366.
+  // where an activity's working screens draw the activity state's: two colours by design.
   const menuChrome = fourSlotMenuChrome(c, 'activity menu');
   const working = menuChrome.look === OUR_LOOK ? undefined : activityMenuSingle(c);
   if (working !== undefined && menuChrome.one !== undefined && working !== menuChrome.one) {
@@ -203,7 +201,7 @@ export function composeFourSlotActivityRow(
   // The label's font, `activityRowFont`, spelled before anything moves.
   const preferred = activityRowFont(c, menu);
   // The activity's name as its screens draw it where the composer of those says, and otherwise the name; whole where a
-  // row holds it, and otherwise cut short with `..`, which the build reports, decision 54.
+  // row holds it, and otherwise cut short with `..`, which the build reports.
   const { font, codes, text } = activityRowLabel(c, activityRowName(label, options.drawnName), preferred);
   if (text !== label) {
     noteCutName({
@@ -233,7 +231,7 @@ export function composeFourSlotActivityRow(
   // 2. The page grows by the row, its copy first, and a page that held one activity takes the
   // picture its menu's full pages draw. Or a full page gets a page after it holding the row, and every
   // page counts to the new total: in the menu's own counter font where a page draws one, and otherwise
-  // in the device mode pages' counter font, which is the menu's on all 7 multi page menus, section 316.
+  // in the device mode pages' counter font, which is the menu's on all 7 multi page menus.
   const grown = full
     ? openFourSlotMenuPage(current, menu, 'activity menu', rowList, codes, font,
       fourSlotTemplate(current, undefined).counterFont)
@@ -249,7 +247,7 @@ export function composeFourSlotActivityRow(
 }
 
 /*
- * ---- An activity's own screens, Harmony 600, 650 and 700 (arch 14), section 290 ----
+ * ---- An activity's own screens, Harmony 600, 650 and 700 (arch 14) ----
  *
  * The same two screens as on the Harmony One and a different arrangement of both. The **start up**
  * screen is the activity's own here rather than shared: "Starting" and the activity's name above the
@@ -268,19 +266,16 @@ export function composeFourSlotActivityRow(
  *   to the one saying "Activities", each holding every device;
  * - the binding set's: activity to "select its keypad map", with no idle case.
  *
- * **What is not composed, and it is deliberate**: the help screen and the Remote Assistant's question.
- * Every real activity on the 650, `calibration_h600` and the 700 reaches its working screen through
- * the Remote Assistant's branch, and `h600_config`'s reach it directly, `[3F D000, 7E working]`. That
- * second form is the one a composed activity takes. **Nor is the activity's own device list, here**:
- * the key under Devices of a composed activity opens the idle value's, the one saying "Activities", its
- * case built as `caseProgram` on `idleDeviceList` since section 336, and `composeActivityDeviceList` then
- * gives it a list of its own, section 294, built since section 352. Its centre
- * key leads back to the composed activity's working screen either way, through `CurrentLocation` and
- * the working screen record.
+ * **What is not composed, and it is deliberate**: the help screen and the Remote Assistant's question. Every real
+ * activity on the 650, `calibration_h600` and the 700 reaches its working screen through the Remote Assistant's branch,
+ * and `h600_config`'s reach it directly, `[3F D000, 7E working]`. That second form is the one a composed activity
+ * takes. **Nor is the activity's own device list, here**: the key under Devices of a composed activity opens the idle
+ * value's, the one saying "Activities", its case built as `caseProgram` on `idleDeviceList`, and
+ * `composeActivityDeviceList` then gives it a list of its own. Its centre key leads back to the composed activity's
+ * working screen either way, through `CurrentLocation` and the working screen record.
  *
- * **Since section 336 both screens and the four cases are built, `activityScreenChrome`**, where until
- * then the start up screen's picture, font and fixed lines and the working screen's chrome, backgrounds
- * and record were copied off the configuration's own activities. The start up font is still read, since it is
+ * **Both screens and the four cases are built, `activityScreenChrome`**, rather than copied off the
+ * configuration's own activities. The start up font is read, since it is
  * the configuration's own numbering of its font sets, `startupFont` below.
  *
  * **A name is spelled in the fonts the configuration has**, and each holds only the letters its own
@@ -293,20 +288,17 @@ export function composeFourSlotActivityRow(
 export const STARTUP_TITLE_Y = 5;
 
 /**
- * The widest title a start up screen draws on one line, **126 pixels**, `Starting Plasma kijken` on
- * Logitech's two compiles of the Harmony 650's test setup, `h650_test_config` and its clean twin,
- * section 358. A longer one wraps onto a second line at y 19, `STARTUP_TITLE_SECOND_Y`, and since
- * section 323 that is composed: the words break greedily at this width and each line is centred on
- * its own, which reproduces both titles the Logitech compiles wrap, `Starting Watch a` over `Movie` and
- * `Starting Play Audio` over `Cassette`, at the x they are drawn at. **126 is the Harmony 650's and is
- * applied to the 600 and 700 by assumption**: per model, the widest title on one line against the
- * narrowest broken is 116 against 130 on the Harmony 600, 123 against 163 on the 700, and 126 against
- * 130 on the 650, whose 130, "Démarrage de Console", and a kept first line of 126 come from the French
- * compile `h650_issue8_config`. So on the 650 the break starts somewhere from 127 to 130, which is not
- * known, and this keeps the widest one line title measured. **It was 123 until section 358**, the widest of the 13
- * compiles section 336 read, `Starting Watch Bluray`; the composer then broke `Starting Plasma kijken`
- * over two lines where Logitech draws one, on every file this project composed with Plasma kijken in
- * it, a difference the setup comparison does not look at.
+ * The widest title a start up screen draws on one line, **126 pixels**, `Starting Plasma kijken` on Logitech's two
+ * compiles of the Harmony 650's test setup, `h650_test_config` and its clean twin, and a longer one wraps onto a second
+ * line at y 19, `STARTUP_TITLE_SECOND_Y`, which is composed: the words break greedily at this width and each line is
+ * centred on its own, which reproduces both titles the Logitech compiles wrap, `Starting Watch a` over `Movie` and
+ * `Starting Play Audio` over `Cassette`, at the x they are drawn at. **126 is the Harmony 650's and is applied to the
+ * 600 and 700 by assumption**: per model, the widest title on one line against the narrowest broken is 116 against 130
+ * on the Harmony 600, 123 against 163 on the 700, and 126 against 130 on the 650, whose 130, "Démarrage de Console",
+ * and a kept first line of 126 come from the French compile `h650_issue8_config`. So on the 650 the break starts
+ * somewhere from 127 to 130, which is not known, and this keeps the widest one line title measured. **123, the widest
+ * of thirteen other compiles**, `Starting Watch Bluray`, would break `Starting Plasma kijken` over two lines where
+ * Logitech draws one, a difference the setup comparison does not look at.
  */
 export const STARTUP_TITLE_MAX = 126;
 
@@ -317,7 +309,7 @@ export const STARTUP_TITLE_SECOND_Y = 19;
  * ours made at the bench on the Harmony 700, and the start up titles judged good there. It was made
  * against the tops of the "f"s of "Turning system off" looking cut off on the bench Harmony 700, which it did
  * not cure: the "f"'s top stroke falls between two pixel rows in our letters and is drawn a faint grey, the
- * letter itself is whole, section 386. Left as it is until the letters' face changes.
+ * letter itself is whole. Left as it is until the letters' face changes.
  */
 export const OUR_STARTUP_TITLE_LOWER = 2;
 
@@ -330,7 +322,7 @@ export function startupTitleYs(c: Container): readonly [number, number] {
 /**
  * Below the title every start up screen draws the same three lines, each centred in the start up font,
  * at y 82, 96 and 110, which is that font's height apart: 40 start up screens of 40 on the thirteen
- * compiles, section 336. Built rather than copied off another activity's screen since then. **Fitted**:
+ * compiles. Built rather than copied off another activity's screen. **Fitted**:
  * every compile here draws them in English, so what a remote set to another language draws is not known,
  * and the places are measured for a start up font 14 high only, which `startupParts` refuses otherwise.
  */
@@ -338,7 +330,7 @@ const startupFixedLines = (): readonly string[] => FOUR_SLOT_WORDS.startupLines;
 
 export const STARTUP_FIXED_LINE_Y: readonly number[] = [82, 96, 110];
 
-/** The word under the working screen's centre key, which goes to the device list, section 290. */
+/** The word under the working screen's centre key, which goes to the device list. */
 const workingScreenWord = (): string => FOUR_SLOT_WORDS.workingScreenBottom;
 
 /**
@@ -348,16 +340,15 @@ const workingScreenWord = (): string => FOUR_SLOT_WORDS.workingScreenBottom;
  * value, each selecting that activity's own keypad map, is the binding set's. One, one or more, and
  * one, on 13 of 13, and anything else is refused rather than guessed at.
  *
- * **The key sets are generated from the counter**, section 329, rather than
- * taken from the activities the start lists hold: the counter's values are 0 to its maximum, one of
- * them, its starting value, is the idle value and every other is an activity, section 273. The
- * activities the start lists hold are checked against that, and so is the counter's name, which is
- * generated from its maximum, and the stored order of every record found, which is
- * `compilerCaseOrder`'s. On the thirteen compiles all three hold, and the counter's record is
- * `activityStateVariables`' exactly, the idle value at the maximum.
+ * **The key sets are generated from the counter**, rather than taken from the activities the start lists hold: the
+ * counter's values are 0 to its maximum, one of them, its starting value, is the idle value and every other is an
+ * activity. The activities the start lists hold are checked against that, and so is the counter's name, which is
+ * generated from its maximum, and the stored order of every record found, which is `compilerCaseOrder`'s. On the
+ * thirteen compiles all three hold, and the counter's record is `activityStateVariables`' exactly, the idle value at
+ * the maximum.
  *
  * **What is still read is which record is which**, by what its cases do, since the records' indices
- * are the description's order and nothing generates that yet, section 324. So a configuration with no
+ * are the description's order and nothing generates that yet. So a configuration with no
  * activity is refused here: its records would hold the idle case alone, nothing tells the working
  * screen's from the key under Devices' by keys, and no user configuration of a Harmony 600, 650 or
  * 700 without an activity exists here to show what such a configuration holds.
@@ -373,7 +364,7 @@ export function activityMaps(c: Container, starts: Arch14Starts): ActivityMaps {
   if (counter === undefined || highest === undefined || starts.idle > highest) {
     throw new ComposeError(`the ${ACTIVITY_STATE_NAME} variable does not read as a counter with its idle value in range`);
   }
-  // The counter's name, generated: its stem and its number of values, section 86.
+  // The counter's name, generated: its stem and its number of values.
   const named = stateVariableName(COUNTER_STEM, highest);
   if (counter.name !== named) {
     throw new ComposeError(`the activity counter is named ${counter.name}, and one of maximum ${highest} is ${named}`);
@@ -389,7 +380,7 @@ export function activityMaps(c: Container, starts: Arch14Starts): ActivityMaps {
   const found = activityKeyedMaps(c, starts.counter, starts.idle, activities, starts.sets);
   // The keypad map record is in every file here that holds an activity, 55 of 55 distinct Harmony 600, 650
   // and 700 files, Logitech's and ours built on them alike, and in none built on our empty configuration,
-  // whose first activity was composed with no record to add a case to, section 379.
+  // whose first activity was composed with no record to add a case to.
   const working = [found.working];
   const devices = found.devices;
   const select = found.select === undefined ? [] : [found.select];
@@ -407,7 +398,7 @@ export function activityMaps(c: Container, starts: Arch14Starts): ActivityMaps {
 /**
  * The four base slot 14 records keyed by the activity on a Harmony 600, 650 or 700, of three kinds, with every
  * check `activityMaps` makes: the start sequence against the Off key map, the key sets against the
- * counter, and the stored order against the compiler's. Exported for the calibration, section 329.
+ * counter, and the stored order against the compiler's. Exported for the calibration.
  */
 export function activityKeyedRecords(c: Container): ActivityMaps {
   if (c.architecture !== 14) throw new ComposeError('the activity keyed records are the Harmony 600, 650 and 700\'s alone');
@@ -416,7 +407,7 @@ export function activityKeyedRecords(c: Container): ActivityMaps {
 
 /**
  * **The mode of each activity's working screen, by the activity's value**: the working screen record keyed by the
- * activity, `activityKeyedRecords`, each case queuing `0x7E <mode>`, section 329. A case that enters no mode is left
+ * activity, `activityKeyedRecords`, each case queuing `0x7E <mode>`. A case that enters no mode is left
  * out. Refused as `activityKeyedRecords` refuses, a configuration with no activity among them.
  */
 export function fourSlotWorkingScreens(c: Container): Map<number, number> {
@@ -490,9 +481,8 @@ function startupFontOf(c: Container, starts: Arch14Starts): number {
 }
 
 /**
- * The start up screen's picture, one per look, located by content: what every start up screen draws
- * under its title, section 336, and All Off's working screen too, section 356. Refused where the
- * configuration holds it more than once or not at all.
+ * The start up screen's picture, one per look, located by content: what every start up screen draws under its title,
+ * and All Off's working screen too. Refused where the configuration holds it more than once or not at all.
  */
 export function startupPicture(c: Container): number {
   const look = DEVICE_PAGE_LOOKS.find((one) => one.name === deviceModeChrome(c).look) as DevicePageLook;
@@ -507,7 +497,7 @@ function startupPictureIn(look: DevicePageLook, pictures: Map<string, number[]>)
 }
 
 /**
- * An activity's start up screen and working screen chrome on a Harmony 600, 650 or 700, built, section 336:
+ * An activity's start up screen and working screen chrome on a Harmony 600, 650 or 700, built:
  *
  * * **the start up screen** draws its look's `startup` picture at 0, 0, selects the start up font, draws
  *   "Starting" and the name, broken at `STARTUP_TITLE_MAX` and each line centred, and below it the three
@@ -522,12 +512,12 @@ function startupPictureIn(look: DevicePageLook, pictures: Map<string, number[]>)
  * * **the key under Devices** of a composed activity opens the idle device list, `idleDeviceList`, as a
  *   `caseProgram`.
  *
- * Then every start up screen, every working screen page and every case of the activity keyed records
- * the configuration holds is checked against what is built, `checkActivityScreens`, so a configuration
- * whose own screens disagree is refused rather than extended. What is still read: the start up font, the
- * configuration's own numbering of its font sets; the queued program, the Devices key operand and the idle list, each off the activity menu
- * by the routes of sections 330 and 334 rather than off another activity's screen; and the pictures' and
- * texts' addresses, since the bytes are already in the configuration, Logitech's or drawn by ours.
+ * Then every start up screen, every working screen page and every case of the activity keyed records the configuration
+ * holds is checked against what is built, `checkActivityScreens`, so a configuration whose own screens disagree is
+ * refused rather than extended. What is still read: the start up font, the configuration's own numbering of its font
+ * sets; the queued program, the Devices key operand and the idle list, each off the activity menu by its own route
+ * rather than off another activity's screen; and the pictures' and texts' addresses, since the bytes are already in the
+ * configuration, Logitech's or drawn by ours.
  */
 export function activityScreenChrome(c: Container): ActivityScreenChrome {
   if (c.architecture !== 14) {
@@ -574,9 +564,9 @@ export function activityScreenChrome(c: Container): ActivityScreenChrome {
 }
 
 /**
- * An activity's screens' chrome in our look, section 379. The start up screen draws the picture Off draws and
+ * An activity's screens' chrome in our look. The start up screen draws the picture Off draws and
  * in Off's font, read off Off's own page, its first `0x02` and its second instruction: All Off's screen is a
- * start up screen with another title, section 356, and on a configuration with no activity Off is the one
+ * start up screen with another title, and on a configuration with no activity Off is the one
  * there is. Where start up screens exist their font is read off them, as on Logitech's. The working screen
  * is the activity state's: its flat background on a page of any number of commands and its corner program,
  * `stateLookOf` in the activity colour, which the composer adds where the file holds none, `withStateLook`.
@@ -618,10 +608,10 @@ function ourActivityScreenChrome(c: Container): ActivityScreenChrome {
  * one cannot spell the name: the one in effect at the closing bar of the menu's last page, which is its existing
  * label's. **One font per page** is the compiler's rule, 5 of 5 full pages on the four arch 14 configurations drawing
  * both labels in one, and the Harmony 700's last page is why it is read off that page and not the first: its lone
- * label is in a smaller font than the menu's others, section 289. A page with no label has only its title's font in
+ * label is in a smaller font than the menu's others. A page with no label has only its title's font in
  * effect there, so the first label takes the device pages' label font, the first set of the largest label size: the
  * font of 87 of the 99 labelled activity menu pages on the Harmony 600, 650 and 700 files in the lab; 3 of the rest are
- * long labels a size smaller and 9 one file of ours, section 379. Asked by the row's composer and by the activity
+ * long labels a size smaller and 9 one file of ours. Asked by the row's composer and by the activity
  * screen's, which cuts the name for the row too, `fourSlotActivityName`.
  */
 export function activityRowFont(c: Container, menu: number): number {
@@ -644,12 +634,9 @@ export function activityRowFont(c: Container, menu: number): number {
  * `preferred`, the text drawn and its codes. Whole where it fits a row, and otherwise the longest start of it that
  * does with `..` after it, `longestCut`. A row's width is the composer's own conservative limit, the width a corner
  * layout's labels span, 3 to 125. The compiler draws a name too wide for the label font whole in a smaller font, and a
- * centred label reaches 128 on one two row device list, section 289; this cuts instead. A letter no font spells is
+ * centred label reaches 128 on one two row device list; this cuts instead. A letter no font spells is
  * refused by `fontThatSpells`, the one refusal left here. The activity menu's builder draws by it, and the family's
  * `nameRefusal` answers `check` with it.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function activityRowLabel(c: Container, label: string, preferred: number): {
   readonly font: number; readonly codes: number[]; readonly text: string;
@@ -751,9 +738,6 @@ function startupParts(c: Container, chrome: ActivityScreenChrome, label: string)
  * the name that does with `..` after it, `longestCut`. Where not even that fits, the whole name and no lines, which
  * `fixedLineScreenParts` then refuses. A letter the font cannot spell is refused by the speller, which is what the
  * family's `nameRefusal` answers `check` with.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function startupTitleName(
   c: Container,
@@ -798,9 +782,6 @@ interface ActivityNamePlaces {
  * working screen's title, `checkActivityScreens`, so a name drawn otherwise in each would read back as no name. So a
  * name too wide for the row is drawn cut on its start up screen too, though that screen's two lines would hold it.
  * The row is judged in the font `activityRowFont` gives, which is the one its composer draws in.
- *
- * @privateRemarks
- * Decision 54.
  */
 function fourSlotActivityName(c: Container, places: ActivityNamePlaces): string {
 
@@ -939,7 +920,7 @@ export function fourSlotActivityLabelRefusal(
  * The screen a start up screen is, with any title: the picture, the font, the title broken greedily at
  * `STARTUP_TITLE_MAX` onto at most two lines at y 5 and 19, each centred, the three fixed lines, each
  * centred, and the end. `startupParts` gives it "Starting" and an activity's name; All Off's working
- * screen, "Turning system off", is the same screen with its own title, section 356.
+ * screen, "Turning system off", is the same screen with its own title.
  */
 export function fixedLineScreenParts(c: Container, picture: number, font: number, title: string): MenuPart[] {
   const map = characterMap(c);
@@ -997,13 +978,13 @@ export interface ActivityScreensChecked {
  *   activity's name, every text drawn by reference pointing at the compiler's one inline copy of it and
  *   every text drawn inline being that copy;
  * * each working screen's key map, and every page's chrome, `checkPageFrames`: the middle, the title,
- *   counter and labels, is section 323's and is not checked here;
+ *   counter and labels, is laid out from the devices' own screen items and is not checked here;
  * * every case of the working screen record, the two records under the key under Devices and the keypad
  *   map record, byte for byte a `caseProgram`. Of the operands, an activity's working screen case is
  *   checked to enter the mode its start sequence ends on, `Arch14Starts.endsOn`, and both Devices
  *   records' idle case to enter `idleDeviceList`'s list; an activity's two Devices cases are held to one
  *   list, the same in both, an activity device list no other activity's case enters or the idle list for
- *   a composed activity without its own yet, which list being section 294's and read; and the keypad map
+ *   a composed activity without its own yet, which list being read; and the keypad map
  *   case's entry is `activityKeyedRecords`' requirement. The working screen record's idle case queues a
  *   further record and is not built.
  */
@@ -1075,7 +1056,7 @@ function checkActivityScreensWith(c: Container, chrome: ActivityScreenChrome, st
     if (workingKeys !== undefined) throw new ComposeError(`activity ${activity}'s working screen's key map: ${workingKeys}`);
     checked.workingPages += checkPageFrames(c, chrome.working, [working.operand], 'working screen');
     checked.working += 1;
-    // Which list it is, is read: an activity's own corner list, section 294, held by no other activity,
+    // Which list it is, is read: an activity's own corner list, held by no other activity,
     // or the idle list where `composeActivityDeviceList` has not yet given a composed activity its own.
     const own = values[maps.devices[0] as number]?.entries.find(([key]) => key === activity)?.[1];
     const ownList = own === undefined ? undefined : caseQueued(c, own);
@@ -1104,9 +1085,9 @@ export function composeFourSlotActivityScreen(
 ): ComposedActivityScreen {
   const choices = options.choices ?? FOUR_SLOT_CHOICES;
   // A configuration of ours draws its working screens in the activity state's look, which it does not hold
-  // until its first activity, section 379.
+  // until its first activity.
   if (inOurLook(c)) c = withStateLook(c, ourStateColours(c).activity ?? FOUR_SLOT_CHOICES.stateColours.activity);
-  // Each subscreen in a colour of its own, its document's or a shade of the screen above, R36, its look added before
+  // Each subscreen in a colour of its own, its document's or a shade of the screen above, its look added before
   // any address is read below.
   const looked = withSubscreenLooks(c, screensOfRows(rows), 'activity');
   c = looked.container;
@@ -1116,7 +1097,7 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError(`activity ${activity} already has a working screen`);
   }
   const maps = activityMaps(c, starts);
-  // The new activity's value is generated, one past the counter's highest, section 273, and the four
+  // The new activity's value is generated, one past the counter's highest, and the four
   // records gain its case at their end, which keeps them in the compiler's order only while that order
   // is ascending, as it is for every key below 16: so both are checked before anything moves.
   if (activity !== nextActivityValue(c)) {
@@ -1133,7 +1114,7 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError('every start up screen on a Harmony 600, 650 or 700 draws one picture, so there is '
       + 'no other activity\'s to show: startupLike is the Harmony One\'s');
   }
-  // Both screens and the cases are built, section 336, and the configuration's own are checked against
+  // Both screens and the cases are built, and the configuration's own are checked against
   // what is built before anything moves.
   const chrome = activityScreenChrome(c);
   const device = fourSlotTemplate(c, undefined);
@@ -1145,8 +1126,8 @@ export function composeFourSlotActivityScreen(
     return set;
   };
   const perPage = FOUR_SLOT_ITEMS.length;
-  // The working screen and each subscreen its rows open, R36, each a mode of its own after the working screen's, laid out
-  // as its pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known before
+  // The working screen and each subscreen its rows open, each a mode of its own after the working screen's, laid out as
+  // its pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known before
   // the modes are.
   const screens = screensOfRows(rows);
   const screenCells = fourSlotScreenCells(screens, 0);
@@ -1195,7 +1176,7 @@ export function composeFourSlotActivityScreen(
 
   });
   const titleCodes = titles.map((title) => codesFor(charMap, c, setOf(device.titleFont), title, device.titleFont));
-  // Each label broken the way the compiler breaks a corner label, section 323: one line or two.
+  // Each label broken the way the compiler breaks a corner label: one line or two.
   // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`.
   const drawLabel = activityLabelDrawer(c, device, charMap, choices);
   const screenLabels = screenCells.map((cells) => cells.map((cell) => cell.label));
@@ -1215,7 +1196,7 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError(`the configuration holds no working screen background of ${chrome.look} for a page of `
       + `${needs.has(false) && chrome.working.single === undefined ? 'one command or none' : 'several commands'}`);
   }
-  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens, decision 54;
+  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens;
   // its menu row's composer reports the row.
   if (drawnName !== label) {
     noteCutName({
@@ -1285,11 +1266,11 @@ export function composeFourSlotActivityScreen(
     }];
   });
 
-  // 2. The working screen: a device mode page's program with the working screen's built chrome and
-  // backgrounds, and the working screen's built key map. Then each subscreen, R36, a mode of its own in the order of
-  // `screensOfRows`, with the working screen's key map and chrome, as Logitech's favourites page is compiled, so every key
-  // does there what it does on the working screen, but the key under the screen, which goes back to the screen above,
-  // `wayBackKeyMap`, under its way back drawn on the bottom line.
+  // 2. The working screen: a device mode page's program with the working screen's built chrome and backgrounds, and the
+  // working screen's built key map. Then each subscreen, a mode of its own in the order of `screensOfRows`, with the
+  // working screen's key map and chrome, as Logitech's favourites page is compiled, so every key does there what it
+  // does on the working screen, but the key under the screen, which goes back to the screen above, `wayBackKeyMap`,
+  // under its way back drawn on the bottom line.
   const cells = fourSlotScreenCells(screens, mode);
   cells.forEach((screen, s) => {
 
@@ -1329,7 +1310,7 @@ export function composeFourSlotActivityScreen(
   current = appendValueMapCase(current, maps.working, activity, caseProgram(ENTER_MODE, mode));
   for (const map of maps.devices) current = appendValueMapCase(current, map, activity, caseProgram(ENTER_MODE, idleList));
   // The keypad map record's case, where the configuration holds the record: an empty one of ours does not,
-  // and the activity's start list selects its handler set itself, section 379.
+  // and the activity's start list selects its handler set itself.
   if (maps.select !== undefined) {
     current = appendValueMapCase(current, maps.select, activity,
                                  caseProgram(SELECT_BINDING_SET, SELECT_BINDING_SET_MASK | set));

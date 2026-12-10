@@ -1,7 +1,7 @@
 /**
- * The Harmony One's base slot 11 case programs and the table that names every program, built from a description:
- * findings section 416. With the clock header's four programs (section 414,
- * `clockheader.ts`) and the activities' own cases (`activityscreen.ts`), this makes every base slot 11 entry ours.
+ * The Harmony One's base slot 11 case programs and the table that names every program, built from a description. With
+ * the clock header's four programs (`clockheader.ts`) and the activities' own cases (`activityscreen.ts`), this makes
+ * every base slot 11 entry ours.
  *
  * **What a case program is.** Base slot 14 holds value maps: for a state variable, which program runs at each of
  * its values. The program a case names is a base slot 11 screen program, and on the One every one of them is one of
@@ -25,7 +25,7 @@
  * | `working` | the activity counter | at the idle value, look up `menu` on the location; at each activity's, enter its working screen |
  * | `select` | the activity counter | no idle case; at each activity's, select its binding set |
  * | `page` | a variable the keys of the device pages, Options and the device lists look up | at 0 a call of a list clicking and looking up `menu`, at 1 of one clicking and looking up `working route` |
- * | `assistant` | the start up variable, section 403 | at 3 a call of a list clicking, writing 1 into it and queuing `07 FFF7`, at 0 to 2 one writing 3 |
+ * | `assistant` | the start up variable | at 3 a call of a list clicking, writing 1 into it and queuing `07 FFF7`, at 0 to 2 one writing 3 |
  * | `sound` | the button sound variable | at 0 a call of a list clicking, `3F F300`, writing 1 into it and queuing `07 FFF7`, at 1 the same with `F301` and 0 |
  * | `grid`, `column` | the variable of a clock picker's lists | a frame round each of six cells in two columns, or three in one |
  *
@@ -51,7 +51,7 @@
  * its own.
  *
  * Arch 12 (Harmony One) alone, the One family's; the Harmony 600, 650 and 700 hold value maps of another
- * catalogue and a base slot 11 of several thousand entries, section 369, and are not read here. Read only towards
+ * catalogue and a base slot 11 of several thousand entries, and are not read here. Read only towards
  * hardware: the result is pieces.
  */
 import type { Container, Instruction } from '../../container/gspm.ts';
@@ -82,7 +82,7 @@ export type OneValueMapRole = (typeof ONE_VALUE_MAP_ROLES)[number];
 
 /**
  * The roles a configuration may lack: the start up toggle goes with the Remote Assistant at start, which the
- * everyday One's compile holds neither of (section 412), and that compile alone of the nineteen lacks it.
+ * everyday One's compile holds neither of, and that compile alone of the nineteen lacks it.
  */
 const OPTIONAL: ReadonlySet<OneValueMapRole> = new Set(['assistant']);
 
@@ -102,7 +102,7 @@ const TOGGLE_TAIL: Instruction = { opcode: 0x07, operand: 0xfff7 };
  */
 const SOUND_BAND = 0x3f;
 const SOUND_OPERAND = 0xf300;
-/** The start up toggle: at 3 it writes 1, at 0 to 2 it writes 3, section 403's values. */
+/** The start up toggle: at 3 it writes 1, at 0 to 2 it writes 3. */
 const ASSISTANT_AT = 3;
 const ASSISTANT_RANGE: readonly [number, number] = [0, 2];
 const ASSISTANT_WRITES = { at: 1, range: 3 } as const;
@@ -439,7 +439,7 @@ export function buildOneCasePrograms(spec: OneCaseProgramsSpec): BuiltOneCasePro
     else if (role === 'help') at(role, LOCATION_VALUE, queue({ opcode: ENTER_MODE, operand: spec.modes.help }));
     else if (role === 'all off') {
       // Nothing to switch off ends at once, as on a compile whose two devices have no power variable; one power
-      // variable's write is queued itself; several are a list, section 376.
+      // variable's write is queued itself; several are a list.
       const writes = spec.allOff.powers.map((variable) => write(variable, 0));
       if (writes.length === 0) at(role, LOCATION_VALUE, program(Uint8Array.of(SCREEN_END)));
       else if (writes.length === 1) at(role, LOCATION_VALUE, queue(writes[0] as Instruction));
@@ -499,7 +499,7 @@ export function buildOneScreenTable(header: readonly PieceTarget[], valueMaps: r
  *
  * **Why the composer needs it.** `appendValueMapCase` puts a case's program in base slot 11 and points the case at
  * it by address, which is all the firmware needs to run it, and enters nothing in the table. Every Logitech compile
- * of the nineteen names every case's program in the table, section 416, so a composed activity's three cases (four
+ * of the nineteen names every case's program in the table, so a composed activity's three cases (four
  * since the unread copy takes its own) were the only programs of a composed configuration the table did not name,
  * 15 entries short on the composed test setup, and the case programs' builder, which generates the table whole,
  * gave a file 45 bytes longer than the composition. Entering each case where the rule puts it is the same as
@@ -508,8 +508,8 @@ export function buildOneScreenTable(header: readonly PieceTarget[], valueMaps: r
  *
  * **What moves, and why that is safe on the One.** The entries past the clock header's four shift up by the cases
  * inserted before them. Nothing runs those entries by number: on all nineteen compiles every `0x73`, 19806 of
- * them, names an entry from 0 to 3, section 416, and those four stay where they are, so the rail that a queued
- * program runs entry `operand & 0xff` (section 369) is kept. Refused where the clock header's programs are not
+ * them, names an entry from 0 to 3, and those four stay where they are, so the rail that a queued
+ * program runs entry `operand & 0xff` is kept. Refused where the clock header's programs are not
  * entries 0 to 3, which would leave a hole in the table, and where the configuration's table names a program the
  * generated one does not, since that program would then be named by nothing it was named by before.
  *

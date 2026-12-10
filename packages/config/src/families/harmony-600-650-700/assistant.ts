@@ -47,9 +47,6 @@
  * `fromrecipe.ts`.
  *
  * Arch 14 only: the Harmony 600, 650, 665 and 700, whose builds are one family. Read only towards hardware.
- *
- * @privateRemarks
- * R50.
  */
 import { ACTION_LIST_TABLE_SLOT, type Container, type Instruction, parse } from '../../container/gspm.ts';
 import {

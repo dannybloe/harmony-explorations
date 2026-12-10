@@ -1,5 +1,5 @@
 /**
- * **The Harmony 600, 650 and 700's maps**, decision 43, `FamilyMaps` in `families/maps.ts`: the model's places, the
+ * **The Harmony 600, 650 and 700's maps**, `FamilyMaps` in `families/maps.ts`: the model's places, the
  * commands it carries of a device, a device's default map and an activity's, each derived by the same functions the
  * family's build runs, so what an application is shown for a key before anything is built is what the build gives it.
  *
@@ -11,9 +11,9 @@
  * * **A device's default map** is the compiler's layout with this family's hard keys, `HARD_KEYS`, the table the build
  *   lays a whole device out by, `catalogueDevicePlan`, with what the build cannot carry dropped by the rule the build
  *   drops it by, `carriedLayout`.
- * * **An activity's default map** is section 323's rule, the function the build's `activityKeysFromRoles` calls, given
- *   each device's default map with keys in Logitech's words and this family's rules, `FOUR_SLOT_ACTIVITY_KEYS`, in the
- *   same words, `keyRulesIn`.
+ * * **An activity's default map** is the rule of two roles over its devices' own maps, the function the build's
+ *   `activityKeysFromRoles` calls, given each device's default map with keys in Logitech's words and this family's
+ *   rules, `FOUR_SLOT_ACTIVITY_KEYS`, in the same words, `keyRulesIn`.
  *
  * **Keys in words.** A key is Logitech's word for it, the family's recipe keys, `FOUR_SLOT_RECIPE_KEYS`; a scan is
  * turned into a word through that table and never anywhere else, so a word the family takes is a word the build binds.
@@ -59,9 +59,9 @@ const ACTIVITY_KEY = 'no device\'s or activity\'s map binds this key: the map th
  * * the four keys beside the screen and the three below it, scans 8, 2, 9 and 34 for the corners and 25 for the centre
  *   key, the two arrows' scans not measured: the screen speaks for them, and a device mode binds them to nothing;
  * * Watch TV, Watch a Movie and Listen to Music, scans 5, 1 and 7, and More Activities: the map that is always
- *   installed binds them, section 314;
+ *   installed binds them;
  * * Help, scan 3: Logitech's compiles bind its release in every activity's map, to that activity's own help, and no
- *   device's map binds it, section 333. An activity's map could bind it, so it is bound by an activity's map and not
+ *   device's map binds it. An activity's map could bind it, so it is bound by an activity's map and not
  *   built: an activity built here binds nothing on it, and what a press would do there instead is not measured;
  * * All Off: no scan of it is measured, so nothing here can bind it.
  */
@@ -157,7 +157,7 @@ export const FOUR_SLOT_MAPS: FamilyMaps = {
     (scan) => WORD_OF_SCAN.get(scan),
     'the Harmony 600, 650 and 700',
   ),
-  // Section 323's rule in the family's words over the devices' default maps.
+  // The rule of two roles in the family's words over the devices' default maps.
   activityMap: (activity, deviceOf) => ruleActivityMap(
     activity,
     deviceOf,

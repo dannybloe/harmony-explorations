@@ -1,6 +1,6 @@
 /**
  * The Harmony 600, 650 and 700's three screen records built from a description: the idle device list, the
- * activity menu and Off, section 356. The four slot family's half of the screen records: the machinery every
+ * activity menu and Off. The four slot family's half of the screen records: the machinery every
  * family builds a mode record with, `recordReading`, `recordBuilding`, `withModeRecords` and `assertRebuilt`, is
  * shared, in `compose/screenrecords.ts`, and the description, the builder and the check of these three screens
  * are this family's, here. The account of what a description carries, what is generated and how the reading is
@@ -25,7 +25,7 @@ import { type PieceTarget } from '../../assembly/statetables.ts';
 import { ScreenRecordError, type RecordFrame, type RecordPlace, recordReading, type BuiltScreen, recordBuilding, withModeRecords, assertRebuilt } from '../../compose/screenrecords.ts';
 import { FOUR_SLOT_WORDS } from './words.ts';
 
-/** The three screens, in the words of section 356. */
+/** The three screens. */
 export type ScreenRecordKind = 'idle device list' | 'activity menu' | 'off';
 export const SCREEN_RECORD_KINDS: readonly ScreenRecordKind[] = ['idle device list', 'activity menu', 'off'];
 
@@ -63,22 +63,22 @@ export interface ScreenMenuSpec {
   counterFont: number;
   /**
    * The operand a `0x72` maps through: under the key under the display's centre on the idle list, and
-   * under scan 4 on the activity menu, both section 352's record back to the running activity.
+   * under scan 4 on the activity menu, both the record back to the running activity.
    */
   backKey: number;
   /**
    * The activity menu's alone, while it has no row: the list the press of scan 4, More Activities, calls
    * instead of mapping back, which shows "add Activities". Logitech's one compile with no activity,
    * `harvest_650_two_devices`, calls `[07 FFFD, 7E addActivities]` there, and More Activities on ours did
-   * nothing on the Harmony 650 and the 700 while it mapped back, section 383. A menu with a row maps back,
+   * nothing on the Harmony 650 and the 700 while it mapped back. A menu with a row maps back,
    * as all 23 compiles with activities do, so this is written only while `rows` is empty.
    */
   addActivities?: number;
-  /** The activity menu's alone: the operand its key under the display's centre maps through, section 334. */
+  /** The activity menu's alone: the operand its key under the display's centre maps through. */
   devicesKey?: number;
   /** The base slot 11 program queued under the program tag and on every page. */
   corner: number;
-  /** The menu marker variable every row writes, section 329. */
+  /** The menu marker variable every row writes. */
   marker: number;
   pictures: { one?: PieceTarget; several?: PieceTarget; topBar: PieceTarget; bottomBar: PieceTarget };
 }
@@ -96,7 +96,7 @@ export interface ScreenRecordsSpec {
   off: ScreenOffSpec;
   /**
    * The order the three are laid out in. Which screen draws a text inline and which points at it follows
-   * from it, since the compiler's one inline copy is the lowest addressed, section 334.
+   * from it, since the compiler's one inline copy is the lowest addressed.
    */
   order: ScreenRecordKind[];
   /**
@@ -136,7 +136,7 @@ export interface ScreenRecordsDescribed {
 
 const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
 
-/** The press of every keypad scan, 1 to 54, in the compiler's order: a start up screen's key map, section 336. */
+/** The press of every keypad scan, 1 to 54, in the compiler's order: a start up screen's key map. */
 function keypadTags(): number[] {
   return compilerTagOrder(Array.from({ length: KEYPAD_LAST_SCAN - KEYPAD_FIRST_SCAN + 1 }, (_, k) => press(KEYPAD_FIRST_SCAN + k)));
 }
@@ -222,7 +222,7 @@ export function describeScreenRecords(
     const scanFour = ownEntries.find((one) => one.tag === SCAN_FOUR_TAG);
     const addActivities = scanFour !== undefined && callsAList(scanFour) ? operandOf(SCAN_FOUR_TAG) : undefined;
     // Without the back key of its own, the activity menu's is the device list's: the two are one operand on
-    // 23 of 23 compiles with activities, section 383.
+    // 23 of 23 compiles with activities.
     const idleBack = (): number => {
       const idle = frame('idle device list', modes['idle device list']);
       return value16(idle.ownOff + 1 + 4 * menuTags('idle device list').indexOf(DEVICES_KEY_TAG) + 1);
@@ -231,8 +231,8 @@ export function describeScreenRecords(
       : addActivities === undefined ? operandOf(SCAN_FOUR_TAG) : idleBack();
     const devicesKey = kind === 'activity menu' ? operandOf(DEVICES_KEY_TAG) : undefined;
     const corner = operandOf(DEVICE_MODE_PROGRAM_TAG);
-    // The program queued has to be a corner program, the sending mark's, section 369, by structure; and where
-    // Logitech's artwork is held, the one drawing the look's own mark, by content. Our look holds none, section 375.
+    // The program queued has to be a corner program, the sending mark's, by structure; and where
+    // Logitech's artwork is held, the one drawing the look's own mark, by content. Our look holds none.
     if (!cornerPrograms(c).includes(corner)) {
       throw new ScreenRecordError(`the ${kind} runs program ${corner}, which is no corner program`);
     }
@@ -260,7 +260,7 @@ export function describeScreenRecords(
       }
       // The page's pictures, off its own address fields: its background is the first `0x02` it draws, the
       // one item background on a page of one place or none and the crossed one on a page of more, and its
-      // two bars the first and the last `0x03`. Read rather than found by content, section 375.
+      // two bars the first and the last `0x03`. Read rather than found by content.
       const drawn = (ins: ScreenInstruction | undefined, what: string): PieceTarget => {
         if (ins === undefined) throw new ScreenRecordError(`the ${kind}'s page ${p + 1} draws no ${what}`);
         return targetOf(value24(ins.start + ins.length - 3));
@@ -352,8 +352,7 @@ export function describeScreenRecords(
   const select = offPage.program[1];
   if (select?.opcode !== 0x10) throw new ScreenRecordError('Off selects no font second');
   // Its picture off its own address field, the first `0x02` it draws, and on a configuration in one of
-  // Logitech's looks held to that look's start up picture as well, which is how it was found before
-  // section 375.
+  // Logitech's looks held to that look's start up picture as well.
   const offImage = offPage.program.find((one) => one.opcode === SCREEN_DRAW_IMAGE);
   if (offImage === undefined) throw new ScreenRecordError('Off draws no picture');
   const offPicture = targetOf(value24(offImage.start + offImage.length - 3));
@@ -394,7 +393,7 @@ export function describeScreenRecords(
 /**
  * The description with the activity menu's rows in another order, given as the base slot 9 entries the
  * rows select, first shown first. Each row keeps its label and moves to the place the order gives it;
- * the places keep their lists, so what changes is which activity each list selects. Section 351: no
+ * the places keep their lists, so what changes is which activity each list selects. No
  * owner of a Harmony 600, 650 or 700 can choose the order, so a composer passes its setup description's.
  * Refused unless `entries` holds every row's entry exactly once.
  */
@@ -420,8 +419,8 @@ export interface BuiltScreenRecords {
  * Build the three screen records from a description. `c` is read for its fonts and its character map only,
  * which spell the words and place the texts, in Logitech's letters or ours.
  *
- * Every menu page is `menuPageParts`', section 334, and Off's is `fixedLineScreenParts` with
- * `offTitle`, section 336's start up screen with another title. The rows fill the pages in order, four
+ * Every menu page is `menuPageParts`', and Off's is `fixedLineScreenParts` with
+ * `offTitle`, an activity's start up screen with another title. The rows fill the pages in order, four
  * corners or two rows to a page; each page's list binds its rows' buttons in `FOUR_SLOT_STORED_ORDER` and
  * its copy the same buttons to the copy's lists. A record's own key map is the kind's tags in
  * `compilerTagOrder`'s order, and Off's binds every keypad press to nothing, as a start up screen's
@@ -540,7 +539,7 @@ export interface ScreenRecordsChecked {
 /**
  * The configuration's three screen records against the ones built from its own description: described,
  * built, put back, laid out and compared with the configuration byte for byte, refused with the first
- * difference and the structure it falls in. The calibration of section 356; a configuration that passes
+ * difference and the structure it falls in. A configuration that passes
  * has every one of those bytes where the builder puts it.
  */
 export function checkScreenRecords(c: Container): ScreenRecordsChecked {
@@ -554,7 +553,7 @@ export function checkScreenRecords(c: Container): ScreenRecordsChecked {
 /**
  * The base slot 9 entries of a configuration's activities in the order `names` gives them, for
  * `inActivityOrder`: a setup description names its activities, and the configuration's name tree holds
- * each with an underscore for a space, section 86. Refused where a name is missing or held twice.
+ * each with an underscore for a space. Refused where a name is missing or held twice.
  */
 export function activityEntriesByName(c: Container, names: readonly string[]): number[] {
   const held = activities(c).map((one) => ({ name: (one.name ?? '').replaceAll('_', ' '), set: one.set }));

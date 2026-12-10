@@ -1,51 +1,50 @@
 /**
  * The wiring, the timers, the fixed cases and the hour list of a Harmony One built from nothing, no device and no
- * activity: findings section 430. The One family's half of what
- * `families/harmony-600-650-700/empty.ts`' `emptyWiring` is for the Harmony 650.
+ * activity. The One family's half of what `families/harmony-600-650-700/empty.ts`' `emptyWiring` is for the Harmony
+ * 650.
  *
- * Section 410 built the One's own wiring from a description read off a configuration, and `oneWiringNeeds` said
- * which numbers such a description holds; nothing allocated them. This module does, for a configuration that has no
- * file to read them off: it numbers every list, variable, value map, entry and program the wiring and the fixed cases
- * name, decides the timer table, and asks the existing builders, `buildOneWiring` (section 410) and
- * `buildOneCasePrograms` (section 416), for the pieces. Nothing here is read off a compile.
+ * `buildOneWiring` builds the One's own wiring from a description read off a configuration, and `oneWiringNeeds` says
+ * which numbers such a description holds; nothing else allocates them. This module does, for a configuration that has
+ * no file to read them off: it numbers every list, variable, value map, entry and program the wiring and the fixed
+ * cases name, decides the timer table, and asks the existing builders, `buildOneWiring` and `buildOneCasePrograms`, for
+ * the pieces. Nothing here is read off a compile.
  *
  * **The redraw timers, and why there are eleven.** Every One compile holds four second timers whose list queues the
- * clock and the charging gauge of the clock header (section 414) and starts the timer again: what keeps the strip
- * along the top of the screen current while a screen is shown. Logitech's hold 13 to 20 of them, and section 410 left
- * the number unread. **It is one per class of screen**, section 430: on all nineteen compiles every redraw timer is
- * started by the enter handler of at least one mode, no mode's enter starts two, and the screens that start the same
- * timer are the same screens on every English compile, `EMPTY_ONE_REDRAW_CLASSES` below. A configuration with no
- * activity holds thirteen classes, measured on the four that have none; one with activities holds more, since its
- * start up and working screens bring classes of their own. The empty One holds eleven of the thirteen: no device, so
- * no device page; no Remote Assistant, section 421, so not the assistant's Hide Question, which is a
- * class of its own. **That eleven is our derivation and not Logitech's**: no compile of theirs holds no device or no
- * assistant screen at once, and what holds on all nineteen is that no redraw timer is started by no screen, so a
- * class with no screen has no timer.
+ * clock and the charging gauge of the clock header and starts the timer again: what keeps the strip along the top of
+ * the screen current while a screen is shown. Logitech's hold 13 to 20 of them. **It is one per class of screen**: on
+ * all nineteen compiles every redraw timer is started by the enter handler of at least one mode, no mode's enter starts
+ * two, and the screens that start the same timer are the same screens on every English compile,
+ * `EMPTY_ONE_REDRAW_CLASSES` below. A configuration with no activity holds thirteen classes, measured on the four that
+ * have none; one with activities holds more, since its start up and working screens bring classes of their own. The
+ * empty One holds eleven of the thirteen: no device, so no device page; no Remote Assistant, so not the assistant's
+ * Hide Question, which is a class of its own. **That eleven is our derivation and not Logitech's**: no compile of
+ * theirs holds no device or no assistant screen at once, and what holds on all nineteen is that no redraw timer is
+ * started by no screen, so a class with no screen has no timer.
  *
- * **The help chain of a household with no power variable**, section 415: the attempt screen and "Nothing to do",
- * which the attempt screen's three second timer enters as on `harvest_one_families_1`, the only compile with nothing
- * to switch off, so this rests on one compile; section 410's `show3`, whose source that section left
- * unread. On both compiles that hold it the help screen the power off value map enters starts it on entering, with a
- * redraw timer, and it enters a screen of one page: on `harvest_one_families_1`, the one compile whose all off writes
- * no power variable, that screen is the help chain's second, "Nothing to do"; on `one_friend_asfound_config`, the
- * Dutch compile, it is read as the first device question. So the empty One, with nothing to switch off, holds it.
+ * **The help chain of a household with no power variable**: the attempt screen and "Nothing to do", which the attempt
+ * screen's three second timer enters as on `harvest_one_families_1`, the only compile with nothing to switch off, so
+ * this rests on one compile; the wiring's `show3`, whose source is not read. On both compiles that hold it the help
+ * screen the power off value map enters starts it on entering, with a redraw timer, and it enters a screen of one page:
+ * on `harvest_one_families_1`, the one compile whose all off writes no power variable, that screen is the help chain's
+ * second, "Nothing to do"; on `one_friend_asfound_config`, the Dutch compile, it is read as the first device question.
+ * So the empty One, with nothing to switch off, holds it.
  *
  * **What is the caller's**: the modes, since which mode each screen is belongs to the empty One's numbering,
- * `numbering.ts`, section 432, and the base slot 10 index the numbering starts at. **What is stated here, in an order
- * of ours**: the timer table, Logitech's own order on `harvest_one_two_devices` with its device timer's place taken by
- * the three second one and its last two redraw names left out (the two classes the empty One lacks hold its 7th and
- * 11th, and ours take the first eleven names in the relative order it holds them); the variables, after the firmware's eighteen
- * in `oneWiringNeeds`' order and then the activity counter, each with the range and transitions it has on all
- * nineteen compiles; the value maps, `ONE_VALUE_MAP_ROLES`' order without the Remote Assistant's; base slot 9's
- * leftover entry, 7, the first after the seven fixed ones, as on `harvest_one_families_1`; and the lists, the front
- * first, then the hour list, then the wiring's in `oneWiringNeeds`' order and the fixed cases' four.
+ * `numbering.ts`, and the base slot 10 index the numbering starts at. **What is stated here, in an order of ours**: the
+ * timer table, Logitech's own order on `harvest_one_two_devices` with its device timer's place taken by the three
+ * second one and its last two redraw names left out (the two classes the empty One lacks hold its 7th and 11th, and
+ * ours take the first eleven names in the relative order it holds them); the variables, after the firmware's eighteen
+ * in `oneWiringNeeds`' order and then the activity counter, each with the range and transitions it has on all nineteen
+ * compiles; the value maps, `ONE_VALUE_MAP_ROLES`' order without the Remote Assistant's; base slot 9's leftover entry,
+ * 7, the first after the seven fixed ones, as on `harvest_one_families_1`; and the lists, the front first, then the
+ * hour list, then the wiring's in `oneWiringNeeds`' order and the fixed cases' four.
  *
- * **What it comes to**: eleven redraw timers, the three second one and the thirteen, 25 timers in all, one fewer than the
- * fewest any of Logitech's compiles holds; 346 lists (the front's 168, the hour list, the wiring's 173 and the fixed
- * cases' four, the page and button sound toggles'); 18 variables after the firmware's, the activity counter 0 to 0 as on
- * the four compiles with no activity; and 15 value maps, every role of section 416's catalogue but the start up toggle.
- * A choice of this project with no decision yet, so described here and not in the reference. Run on a remote with the
- * rest of the empty One, `empty.ts`, `docs/test-notes/harmony-one.md`.
+ * **What it comes to**: eleven redraw timers, the three second one and the thirteen, 25 timers in all, one fewer than
+ * the fewest any of Logitech's compiles holds; 346 lists (the front's 168, the hour list, the wiring's 173 and the
+ * fixed cases' four, the page and button sound toggles'); 18 variables after the firmware's, the activity counter 0 to
+ * 0 as on the four compiles with no activity; and 15 value maps, every role of the value maps' catalogue but the start
+ * up toggle. A choice of this project, so described here and not in the reference. Run on a remote with the rest of the
+ * empty One, `empty.ts`.
  *
  * The Harmony One alone, the One family's, arch 12: the Harmony 600, 650 and 700's is `families/harmony-600-650-700/empty.ts`.
  * Read only towards hardware: the result is pieces.
@@ -75,7 +74,7 @@ const REDRAW_SECONDS = 4;
 const START_TIMER = 0xeb00;
 const STATE_BAND = 0x1f;
 const CALL = 0x7f;
-/** A mode's own key map binds its enter handler at tag 6, section 411. */
+/** A mode's own key map binds its enter handler at tag 6. */
 const TAG_ENTER = 6;
 
 /**
@@ -86,14 +85,14 @@ const TAG_ENTER = 6;
  * or the one nothing reaches), and the power off help's attempt screen and the screens after it (on a household with
  * no power variable "Nothing to do" alone).
  *
- * **Measured on the sixteen English compiles of skin 54**, section 430: each class's named screens start one timer
+ * **Measured on the sixteen English compiles of skin 54**: each class's named screens start one timer
  * and no other named screen starts it. On Logitech's compiles three share their timer with screens the empty One does
  * not hold: the sensitivity confirmations with four of the Remote Assistant's screens and four more per activity, and
  * the two help classes with screens the activities bring; the other eight hold the named screens alone on all
  * sixteen. Two classes are not here, the device pages' and the assistant's Hide Question's, which takes one screen
  * per activity besides. The order is the order
  * `harvest_one_two_devices`' table gives the eleven, the first three among the firmware's own timers and the rest at
- * its end; Logitech's order differs between compiles, sixteen sequences over the nineteen, section 410.
+ * its end; Logitech's order differs between compiles, sixteen sequences over the nineteen.
  */
 export const EMPTY_ONE_REDRAW_CLASSES: readonly { name: string; screens: readonly string[] }[] = [
   { name: 'low battery', screens: ['firmware:lowBattery'] },
@@ -113,7 +112,7 @@ export const EMPTY_ONE_REDRAW_CLASSES: readonly { name: string; screens: readonl
   { name: 'Year and Options', screens: ['fixed:Year', 'fixed:Options'] },
   { name: 'Screen Sensitivity', screens: ['fixed:Screen Sensitivity'] },
   // With the two a leap year in the Year picker's range brings, which start the other clock pickers' timer on the
-  // three compiles of Logitech's that hold them, section 434; a year with none holds neither, and the class is the rest.
+  // three compiles of Logitech's that hold them; a year with none holds neither, and the class is the rest.
   {
     name: 'clock pickers',
     screens: ['fixed:Month', 'fixed:Day 28', 'fixed:Day 30', 'fixed:Day 31', 'fixed:Hour', 'fixed:Minute', 'fixed:Time of Day',
@@ -125,8 +124,9 @@ export const EMPTY_ONE_REDRAW_CLASSES: readonly { name: string; screens: readonl
 /**
  * The timer table of an empty One, by the wiring's names: `harvest_one_two_devices`' order by name, `show3` where it
  * has its device timer, and its last two redraw names, `redraw11` and `redraw12`, left out of the tail. The redraw
- * lists are named in table order, so the eleven classes take the first eleven names in the relative order that
- * compile holds them, which is one compile's order and not a rule (the sixteen hold 14). The firmware's thirteen and the three second timer are section 410's.
+ * lists are named in table order, so the eleven classes take the first eleven names in the relative order that compile
+ * holds them, which is one compile's order and not a rule (the sixteen hold 14). The firmware's thirteen and the three
+ * second timer are the wiring's.
  */
 const EMPTY_TIMERS: readonly string[] = [
   'redraw0', 'second0', 'screenLight', 'redraw1', 'second1', 'readyReset', 'second2', 'screenLightAgain', 'show3',
@@ -137,8 +137,8 @@ const EMPTY_TIMERS: readonly string[] = [
 /**
  * For every redraw timer of a Harmony One configuration, the modes whose enter handler starts it: the handler's
  * own instruction where it binds one, else the list it calls and the lists that list calls. A redraw timer is a
- * four second timer calling a list, the only timers of that length on the nineteen compiles, section 410. The
- * reader section 430 counts the classes with; arch 12 alone, as every reader here.
+ * four second timer calling a list, the only timers of that length on the nineteen compiles. The
+ * reader the classes are counted with; the Harmony One alone, as every reader here.
  */
 export function oneRedrawStarters(c: Container): Map<number, number[]> {
   const table = timers(c)?.records ?? [];
@@ -166,14 +166,14 @@ const SCHEDULED = 0x01;
 /**
  * A redraw timer for a class of screen the configuration does not hold yet, appended: a four second timer at the
  * table's end, calling a list of its own that queues the clock and then the charging gauge and starts the timer
- * again, the shape every redraw timer of the nineteen compiles has, section 430 (`[73 clock, 73 charging, 1F EBnn]`,
+ * again, the shape every redraw timer of the nineteen compiles has (`[73 clock, 73 charging, 1F EBnn]`,
  * the timer record `01 000004 list 7F`). The programs are the configuration's own, `oneClockHeaderEntries`.
  *
- * **For the first device page on a configuration with none**, section 435: the device pages are a
- * class of their own, section 430, so an empty One, which holds no device and no timer started by no screen, holds no
+ * **For the first device page on a configuration with none**: the device pages are a
+ * class of their own, so an empty One, which holds no device and no timer started by no screen, holds no
  * timer for them, and the first device composed onto it has to bring one, as a class with a screen has a timer. The
  * list goes at the action table's end, the record after the last record and the pointer at the table's end; where a
- * Logitech compile puts its device pages' timer among the others is its own order, section 410, and the placer and the
+ * Logitech compile puts its device pages' timer among the others is its own order, and the placer and the
  * wiring's description read the table in whatever order it holds, the redraw timers named in table order.
  */
 export function appendOneRedrawTimer(c: Container): { container: Container; timer: number; list: number } {
@@ -213,9 +213,9 @@ export const EMPTY_ONE_MODES = [
 export type EmptyOneMode = (typeof EMPTY_ONE_MODES)[number];
 
 /**
- * Which of section 411's seven blank screens each timer of the wiring enters, the wiring's names for them, on the
- * sixteen English compiles of skin 54, section 430. The six one second timers and the five second one enter one
- * each; `second4` enters the screen the ready list enters, `ready.screen`, as section 410 found.
+ * Which of the fixed screens' seven blank screens each timer of the wiring enters, the wiring's names for them, on the
+ * sixteen English compiles of skin 54. The six one second timers and the five second one enter one
+ * each; `second4` enters the screen the ready list enters, `ready.screen`.
  */
 export const BLANK_SCREEN_SYMBOLS: Readonly<Record<string, EmptyOneMode>> = {
   'second3.screen': 'Blank 1', 'second1.screen': 'Blank 2', 'second0.screen': 'Blank 3', 'ready.screen': 'Blank 4',
@@ -229,12 +229,12 @@ const OTHER_SCREEN_SYMBOLS: Readonly<Record<string, EmptyOneMode>> = {
 // ---------------------------------------------------------------------------------------------------------
 // The variables and value maps.
 
-/** A transition of the wiring's own variables: from any value to `to`, calling a list, section 418. */
+/** A transition of the wiring's own variables: from any value to `to`, calling a list. */
 const FROM_ANY = -2;
 
 /**
  * The range and transitions of every variable the wiring and the fixed cases name, the same on all nineteen One
- * compiles, section 430, `relightVar` reaching 121 the widest one byte maximum `ONE_STATE_TABLES` admits. Two are
+ * compiles, `relightVar` reaching 121 the widest one byte maximum `ONE_STATE_TABLES` admits. Two are
  * named in base slot 0, the location and the button sound; the activity counter is too, and with no activity it holds
  * the idle value 0 and nothing more, as on the four compiles with none. The transitions name lists by the wiring's
  * own names, numbered below.
@@ -257,7 +257,7 @@ const VARIABLES: Readonly<Record<string, { first: number; max: number; stem?: st
 export const EMPTY_ONE_VALUE_MAPS: readonly OneValueMapRole[] = ONE_VALUE_MAP_ROLES.filter((role) => role !== 'assistant');
 
 /**
- * The five value maps the wiring names are five of the fixed cases' roles, on all nineteen compiles, section 430:
+ * The five value maps the wiring names are five of the fixed cases' roles, on all nineteen compiles:
  * two readers that find them by different routes, the wiring's description by the lists that look them up and
  * `oneValueMapRoles` by what their cases do, agree on every one.
  */
@@ -363,7 +363,7 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   }));
   if (needs.entries.some((name) => name !== 'idle')) throw new WiringError(`the wiring names entries ${needs.entries.join(', ')}`);
 
-  // Programs: the clock and the charging gauge, which every redraw timer queues in that order, section 430.
+  // Programs: the clock and the charging gauge, which every redraw timer queues in that order.
   const clockEntries = options.clockEntries ?? Object.fromEntries(CLOCK_HEADER_PROGRAMS.map((role, k) => [role, k])) as Record<ClockHeaderProgram, number>;
   const programs = { redrawFirst: clockEntries.clock, redrawSecond: clockEntries.charging };
 
@@ -373,7 +373,7 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   };
   const wiring = buildOneWiring(spec);
 
-  // The fixed cases, section 416: no Remote Assistant, nothing to switch off.
+  // The fixed cases: no Remote Assistant, nothing to switch off.
   const caseSpec: OneCaseProgramsSpec = {
     records: Object.fromEntries(EMPTY_ONE_VALUE_MAPS.map((role) => [role, mapIndex(role)])),
     location: variableIndex('location'), counter: variableIndex('counter'), idle: IDLE_VALUE,

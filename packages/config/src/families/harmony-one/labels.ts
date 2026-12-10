@@ -1,5 +1,5 @@
 /**
- * A command's name laid out on a Harmony One pad the way Logitech's compiler lays it, findings section 394.
+ * A command's name laid out on a Harmony One pad the way Logitech's compiler lays it.
  *
  * **What a pad is.** A touchable command on a device page or an activity screen is a box 81 pixels wide and
  * 50 high at one of six places, `DEVICE_PAGE_SLOTS`, with the command's name drawn inside it. The composers
@@ -8,7 +8,7 @@
  * with `..`, and one rule reproduces every pad label it could be checked against in the 19 distinct
  * configurations Logitech compiled for the Harmony One that the lab holds: 8310 lines on 7525 pads, and 551
  * of the 558 pads whose command is known by the record its press sends, the other seven being a `Z` the
- * character map could not name until section 396 and one record named by its frame value.
+ * character map does not name and one record named by its frame value.
  *
  * **The rule, in four parts.**
  *
@@ -26,7 +26,7 @@
  *    whole on 9 pads). A wider word takes a line of its own, cut to the longest prefix that is at most 73 with
  *    `..` after it, the rest of the word dropped, and the next word starts a new line. The cut's limit is
  *    pinned to 72 or 73 only. The Harmony 600, 650 and 700's labels have the same one pixel allowance for a
- *    label that cannot break, section 325.
+ *    label that cannot break.
  * 4. **Placement.** Each line is centred on its own width with the odd pixel to the left, `x = pad x +
  *    floor((81 - w) / 2)`, 8310 of 8310 lines; `Math.round`, which the composers used, puts 6053 of them a
  *    pixel right. The block sits on the one line drop, `DEVICE_LABEL_DROP`: lines `ONE_LABEL_PITCH` apart,
@@ -72,9 +72,6 @@ export const ONE_PAD_WIDTH = 81;
  * The widest a subscreen's way back is drawn on the left key below the screen: the 72 pixels a line of a pad's label
  * holds, `oneLabelLines`, our choice, since no compile draws a name there. A wider name is cut short with `..`, as an
  * entry's label is, on a device's subscreen and an activity's alike.
- *
- * @privateRemarks
- * R36; decision 54.
  */
 export const BACK_WORD_WIDTH = 72;
 
@@ -83,9 +80,6 @@ export const BACK_WORD_WIDTH = 72;
  * back to: "<Denon" on a subscreen of the Denon's screen, "<Inputs" on one opened from Inputs. No space after it, for
  * the room on that key's line, where the Harmony 600, 650, 665 and 700 draw "< Denon" on the wider key under their
  * screen. A name too wide is cut short after the mark, which is kept.
- *
- * @privateRemarks
- * R36.
  */
 export const ONE_WAY_BACK_MARK = '<';
 
@@ -138,7 +132,7 @@ export function oneLabelWords(label: string): { sep: string; text: string }[] {
  * `label` laid out on the pad whose box starts at `pad`, in `set`, the configuration's pad font numbered
  * `font`: the lines, their glyph codes and their places, or a refusal naming what was never seen.
  * `c` must be the container `set` was read from, since a set read before an insertion below it measures
- * stale glyphs, section 242.
+ * stale glyphs.
  */
 export function oneLabelLines(
   c: Container, map: CharacterMap, set: FontSet, font: number, label: string, pad: { readonly x: number; readonly y: number },
@@ -185,7 +179,7 @@ export function oneLabelLines(
 
 /**
  * Where line `line` of a label of `n` lines starts in y on a pad whose picture's top is `padY`: the block on the one
- * line drop, `DEVICE_LABEL_DROP`, the lines `ONE_LABEL_PITCH` apart, section 394. One rule for every pad a Harmony
+ * line drop, `DEVICE_LABEL_DROP`, the lines `ONE_LABEL_PITCH` apart. One rule for every pad a Harmony
  * One draws a label on: the device pages', `devicepages.ts`, an activity's working screen's, `activityscreens.ts`,
  * and a label a composer lays out, `oneLabelLines`.
  */
@@ -201,7 +195,7 @@ export function oneLabelLength(lines: readonly OneLabelLine[]): number {
 /**
  * The configuration's pad font, as a base slot 7 index: the font in force where a device page draws a text
  * inside one of its pad boxes, the one every such text agrees on. It is one face, 14 pixels high, under index
- * 5, 7, 8 or 9 depending on the configuration, section 394; `DEVICE_ROW_FONT`, 9, is it on 8 of the 19
+ * 5, 7, 8 or 9 depending on the configuration; `DEVICE_ROW_FONT`, 9, is it on 8 of the 19
  * containers read, which is why it is read rather than assumed. Only device pages are read: on
  * `calibration_one` 25 texts inside boxes on other pages are in a 15 pixel face against 325 in the pad
  * font. Undefined where no device page draws one, and a refusal where device pages disagree.
@@ -262,7 +256,7 @@ function readPadFont(c: Container): number | undefined {
 /**
  * The one font set of the configuration drawn in `face`, as `fonttable.ts` measures a set's face, or a
  * refusal: the Harmony One's texts are drawn in a face per role, the same on every compile, where the set's
- * number differs per configuration, findings section 399. A smoothed set is passed over, since it is one
+ * number differs per configuration. A smoothed set is passed over, since it is one
  * our font step added for one background, `oneActivityFonts`, and not the face's set.
  */
 export function fontOfFace(c: Container, face: string): number {

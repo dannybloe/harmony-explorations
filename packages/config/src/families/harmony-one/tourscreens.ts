@@ -1,7 +1,6 @@
 /**
- * The Harmony One's welcome tour and Remote Assistant built whole from a description,
- * findings section 412, the way `fixedscreens.ts` built the twenty three of section 411 and through the
- * same engine, `screentemplate.ts`.
+ * The Harmony One's welcome tour and Remote Assistant built whole from a description, the way `fixedscreens.ts`
+ * builds its twenty three and through the same engine, `screentemplate.ts`.
  *
  * **The welcome tour is eleven screens**, each one page drawing a picture, a few lines of text left aligned at
  * x 10 and "Exit" at 142, 202, with a chrome that is one rectangle over the whole screen (opcode 1, 176 by 220)
@@ -9,29 +8,27 @@
  * keys (scans 34, 38 and 37) go on where a screen asks for them, and the touch areas its hit page names go on or
  * leave the tour. Its first screen in the order a person sees it is "Welcome!", which Options' Tutorial row
  * enters on the sixteen English compiles of skin 54, and which the Remote Assistant's second "Ensure all your
- * devices are off" leads on to on 12 of the 18 compiles that keep the assistant, section 403.
+ * devices are off" leads on to on 12 of the 18 compiles that keep the assistant.
  *
- * **The Remote Assistant is five screens**, titled "PowerOff:" by section 411's chrome and drawing "Remote
+ * **The Remote Assistant is five screens**, titled "PowerOff:" by the fixed screens' chrome and drawing "Remote
  * Assistant:" over a question or a statement centred on the screen, with "OK", or "Yes" and "No", centred on
  * the halves below it: the welcome, "Ensure all your devices are off" twice (once as the start's ladder enters
  * it, once after the welcome), "Do you want to hide the Remote Assistant?" and "To hide the remote assistant,
  * use the software ...". The welcome's OK writes the assistant's variable 1 and Yes on the question writes it 3,
- * section 403's two values; the variable is a number the configuration chose.
+ * the two values that matter at start; the variable is a number the configuration chose.
  *
- * **Which screens a configuration gets is the wiring's to say**, section 410: the start's ladder on the
- * assistant's variable, `OneWiringSettings.startupAssistant`, is on 18 of Logitech's 19 compiles, and the one
- * without it, the everyday One's `one_config`, holds none of the five and still holds the tour. So the five are
- * described and built exactly when the wiring keeps the ladder, and the tour whenever the choice
- * `OneChoices.welcomeTour` keeps it. **The start choice of
- * section 403 does not take them out**: `withoutStartupAssistant` starts the variable at 3, so the remote
- * starts past the assistant, but the ladder still enters the welcome at 1 and "Ensure all your devices are off"
- * at 2, and the configuration writes those values from Options' "Turn Remote Assistant On" value map, the
- * leftover entry's scan 34 press and, on fourteen compiles, the activities' own assistant screens; the leftover
- * entry's events 1 and 5 run the ladder. So the configuration still holds a path to the five, and they are built;
- * what raises those two events is not read, and the path was not seen on a remote. Leaving them out needs the
- * wiring without its ladder, as `one_config` is, and Options without the two rows: `withoutTourAndAssistant`,
- * section 421, the composed path's default, after which a configuration holds
- * none of the sixteen and this module describes and builds nothing.
+ * **Which screens a configuration gets is the wiring's to say**: the start's ladder on the assistant's variable,
+ * `OneWiringSettings.startupAssistant`, is on 18 of Logitech's 19 compiles, and the one without it, the everyday One's
+ * `one_config`, holds none of the five and still holds the tour. So the five are described and built exactly when the
+ * wiring keeps the ladder, and the tour whenever the choice `OneChoices.welcomeTour` keeps it. **The start choice does
+ * not take them out**: `withoutStartupAssistant` starts the variable at 3, so the remote starts past the assistant,
+ * but the ladder still enters the welcome at 1 and "Ensure all your devices are off" at 2, and the configuration
+ * writes those values from Options' "Turn Remote Assistant On" value map, the leftover entry's scan 34 press and, on
+ * fourteen compiles, the activities' own assistant screens; the leftover entry's events 1 and 5 run the ladder. So the
+ * configuration still holds a path to the five, and they are built; what raises those two events is not read, and the
+ * path was not seen on a remote. Leaving them out needs the wiring without its ladder, as `one_config` is, and Options
+ * without the two rows: `withoutTourAndAssistant`, the composed path's default, after which a configuration holds none
+ * of the sixteen and this module describes and builds nothing.
  *
  * **One shape each once the numbering is set aside**, measured on the sixteen English compiles of skin 54 and
  * the two European ones: every tag, opcode and constant operand, every list's length, every word, its font
@@ -44,16 +41,15 @@
  * at x 163; "Display" and "Aspect" centred on their picture's two buttons, the tour's "Yes" and "No" on the two
  * halves of theirs; "Watch TV" at a constant 69. The assistant's lines centred on the screen, `floor((176 - w) /
  * 2)`, twelve apart in a block centred on y 111, and its keys' words on the halves, "Yes" on the left and "OK" and
- * "No" on the right, section 411's rules. The tour's y are measured constants.
+ * "No" on the right, the fixed screens' rules. The tour's y are measured constants.
  *
- * **The lists below them are built too**, section 418: the 17 the screens' own
- * lists call, through every level, that the wiring does not build, 13 where "Devices Off Again"'s OK does not go
- * on to the tour, among them the key lights' off lists, what leaving the tour and the assistant runs and what the
- * assistant's buttons run, each at the index the description reads. What is left below them, seven or six lists, is
- * the wiring's; section 412 named them all by index and built none. Which shape the OK takes is the one setting
- * read here, `onToTour`, off one opcode.
+ * **The lists below them are built too**: the 17 the screens' own lists call, through every level, that the wiring
+ * does not build, 13 where "Devices Off Again"'s OK does not go on to the tour, among them the key lights' off lists,
+ * what leaving the tour and the assistant runs and what the assistant's buttons run, each at the index the description
+ * reads. What is left below them, seven or six lists, is the wiring's, named by index and not built here. Which shape
+ * the OK takes is the one setting read here, `onToTour`, off one opcode.
  *
- * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles; skin 54 and the
+ * Found by structure in any language, and rebuilt byte for byte from Logitech's English compiles; skin 54 and the
  * European skin 59, whose tour and assistant are skin 54's. Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -93,8 +89,8 @@ const MARGIN = 10;
 /** The tour's chrome: a rectangle over the whole screen, opcode 1 with constant operands, and a return. */
 const TOUR_CHROME: readonly TourPart[] = [{ op: 'constant', opcode: 1, operands: [0, 0, SCREEN_WIDTH, 220, 0, 0] }, { op: 'return' }];
 /**
- * "Exit", the key below the screen's right, ending at x 163: 142 for its 21 pixels in English, and the blind
- * reviewer of section 412 found the Dutch compile's "Afsluiten", 53 wide, at 110, which tells the rule from a constant.
+ * "Exit", the key below the screen's right, ending at x 163: 142 for its 21 pixels in English, and the Dutch
+ * compile's "Afsluiten", 53 wide, at 110, which tells the rule from a constant.
  */
 const exit = (): readonly TourPart[] => [font('tourExit'), text(ONE_WORDS.exit, { endAt: 163 }, 202)];
 
@@ -114,7 +110,7 @@ function lines(words: readonly string[], heights: readonly number[]): TourPart[]
 const ARROW = owns(CLICK, ENTER, SWALLOW);
 /**
  * The enter and leave handlers of most tour screens: on entering the wiring's on lists of channel 7 and of the
- * page keys (or of the right one alone), two numbers; on leaving the two off lists, built here, section 418.
+ * page keys (or of the right one alone), two numbers; on leaving the two off lists, built here.
  */
 const ENTER_LIGHTS = owns(LIST, LIST);
 const LEAVE_LIGHTS = owns(LIGHT_7_OFF, PAGE_KEYS_OFF);
@@ -143,7 +139,7 @@ function tour(
 const touch = press;
 /**
  * A touch that leaves the tour: the click and a list below, which writes 0 to the variable the Remote Assistant's
- * start writes 1 to and looks the location's value map up, section 418.
+ * start writes 1 to and looks the location's value map up.
  */
 const LEAVE_TOUR = owns(CLICK, owns(write(0), MAP));
 /** A touch that goes on, the click and the screen it enters. */
@@ -205,8 +201,9 @@ const TOUR = perLanguage((): readonly TourScreen[] => [
 // The Remote Assistant.
 
 /**
- * The assistant's chrome's title, drawn twice as section 411's chromes draw theirs, and what every assistant screen
- * draws first under it, both the language's words; `oneTourScreenModes` finds the screens by the wiring and the lists.
+ * The assistant's chrome's title, drawn twice as the fixed screens' chromes draw theirs, and what every assistant
+ * screen draws first under it, both the language's words; `oneTourScreenModes` finds the screens by the wiring and the
+ * lists.
  */
 const assistantTitle = (): string => ONE_WORDS.assistantTitle;
 const assistantHead = (): string => ONE_WORDS.assistantHead;
@@ -220,7 +217,7 @@ const BLOCK_CENTRE = 111;
  * An assistant screen: its handlers, a timer and lists of the configuration's; the other keys it binds; its
  * page list; and its lines, "Remote Assistant:" first, centred on the screen twelve pixels apart as a block
  * centred on y 111, so n lines start at `117 - 6n` (on all five, and on the Dutch compile's blocks of 4, 5, 6 and
- * 8 lines by the blind reviewer of section 412); then its keys' words.
+ * 8 lines too); then its keys' words.
  */
 function assistant(
   name: string, leave: readonly Step[], keys: readonly Entry[], list: readonly Entry[], rows: readonly string[],
@@ -245,7 +242,7 @@ function assistant(
 const ok = (): readonly TourPart[] => [rightHalf(ONE_WORDS.ok, KEYS_Y)];
 
 /**
- * The lists below the assistant's buttons, section 418. Leaving the assistant: `1F FB01`, a comparison of the
+ * The lists below the assistant's buttons. Leaving the assistant: `1F FB01`, a comparison of the
  * firmware's variable 13, the wiring's list that leaves for the activities (a number) and the location's value
  * map looked up; "Hide Question"'s "Yes" and "Hidden"'s OK each run a copy of their own.
  */
@@ -265,8 +262,8 @@ const HIDE = owns(owns(k(BAND, 0xfb02), k(0x0f, 0xffe1)), LIST, k(0x0f, 0xffe3),
 /**
  * The five, in the order a description lists them. "Devices Off" is the one the start's ladder enters, whose OK
  * enters the question; "Devices Off Again" is the one the welcome's OK enters, whose OK runs a list that on
- * eleven of the sixteen English compiles of skin 54 goes on to the tour's "Welcome!", section 403, and on the
- * other five leaves as "Hidden"'s OK does, `onToTour`, section 418.
+ * eleven of the sixteen English compiles of skin 54 goes on to the tour's "Welcome!", and on the
+ * other five leaves as "Hidden"'s OK does, `onToTour`.
  */
 const assistantScreens = (onToTour: boolean): readonly TourScreen[] => [
   assistant('Hide Question', [LIGHT_5_OFF, LIGHT_7_OFF], [],
@@ -300,11 +297,11 @@ function tourScreens(withAssistant: boolean, onToTour: boolean, tour = true): To
 }
 
 /**
- * Whether "Devices Off Again"'s OK goes on to the tour, read off the configuration, section 418: its OK's list
- * calls one list, that list calls a comparison's, and the third instruction there calls the list leading on
- * (`0x7F`) or looks the location's value map up and stops (`0x72`), the setting section 403 found differing
- * between compiles. What decides it is not read, so it is the description's, one byte, the opcode, read
- * through `read` so a blind control keeps it. Refused where that byte is neither.
+ * Whether "Devices Off Again"'s OK goes on to the tour, read off the configuration: its OK's list calls one list, that
+ * list calls a comparison's, and the third instruction there calls the list leading on (`0x7F`) or looks the
+ * location's value map up and stops (`0x72`), a setting that differs between compiles. What decides it is not read, so
+ * it is the description's, one byte, the opcode, read through `read` so a blind control keeps it. Refused where that
+ * byte is neither.
  */
 /** A value map looked up, `0x72`, `screentemplate.ts`' `MAP`. */
 const MAP_OPCODE = 0x72;
@@ -344,7 +341,7 @@ function tourSignature(parts: readonly TourPart[], right: Step): string {
 
 /**
  * **The mode each screen is, and whether the configuration keeps the Remote Assistant**, found by structure and never
- * by the words the screens draw, so a configuration in any language is read alike, R94.
+ * by the words the screens draw, so a configuration in any language is read alike.
  *
  * * **The tour's eleven**: the one page modes whose chrome is the tour's, a rectangle over the whole screen and a
  *   return, each told from the others by where its page draws its first picture and whether its right arrow enters a
@@ -354,10 +351,9 @@ function tourSignature(parts: readonly TourPart[], right: Step): string {
  *   Off Again", "Devices Off"'s OK the question whether to hide the assistant, and that question's Yes "Hidden".
  *   Whether the assistant is there at all is the wiring's `startupAssistant`.
  *
- * Until R94 the tour's screens were found by their first lines in English and the assistant's by the title
- * "PowerOff:", the line "Remote Assistant:" and the line after it; on the eighteen English compiles and every build of
- * ours the two find the same modes, `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch
- * compile only this one finds them. A configuration holding a screen other than once is refused.
+ * On the eighteen English compiles and every build of ours this finds the modes the tour's English first lines and
+ * the assistant's English title and lines would, `test/families/harmony-one/onereadersbystructure.test.ts`, and on
+ * the Dutch compile it finds them too. A configuration holding a screen other than once is refused.
  */
 export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeApart(c)): { modes: number[]; assistant: boolean; tour: boolean } {
 
@@ -404,7 +400,7 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
     ];
     for (const [name, mode] of linked) if (mode !== undefined) add(name, mode);
   } else if (ONE_TOUR_SCREENS.every((name) => !found.has(name))) {
-    // Ours without the tour as well, section 421: none of the eleven, which no compile of Logitech's is.
+    // Ours without the tour as well: none of the eleven, which no compile of Logitech's is.
     return { modes: [], assistant: false, tour: false };
   }
 
@@ -426,7 +422,7 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
 export interface OneTourScreensSpec extends TemplateScreensSpec<TourScreenFont> {
   /**
    * Whether the tour's eleven are described and built: every compile of Logitech's holds them, and ours leave them
-   * out with the assistant's five unless chosen, section 421, which this module then builds nothing of.
+   * out with the assistant's five unless chosen, which this module then builds nothing of.
    */
   tour: boolean;
   /** Whether the Remote Assistant's five are described and built after the tour's eleven: the wiring's ladder. */

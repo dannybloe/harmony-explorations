@@ -1,12 +1,10 @@
 /**
  * The Harmony Touch's configuration: the documents it stores, a typed view of them, and what the remote
  * would refuse or ignore in them. And a model of what its engine sends for a press, read from those documents,
- * `engine.ts`, plan 013 decision 7.
+ * `engine.ts`.
  *
- * Exported from the codec's barrel as one namespace, `harmonyTouch`, which kept it apart from the Harmony One's
- * family while that family's folder was called `touch`, until plan 013 renamed it, `families/harmony-one/` now,
- * and moved this folder into `families/` too. And the Touch as
- * a document family, `family.ts`, plan 013 decision 1, which the registry chooses by model.
+ * Exported from the codec's barrel as one namespace, `harmonyTouch`, which keeps it apart from the Harmony
+ * One's family by name. And the Touch as a document family, `family.ts`, which the registry chooses by model.
  */
 export * from './documents.ts';
 export * from './read.ts';

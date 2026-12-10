@@ -1,14 +1,15 @@
 /**
  * The Harmony One's screen sets numbered by role: which number of the configuration's every number a screen set takes
- * is, and the rule that numbers the lists of the screens' own. Findings section 432.
+ * is, and the rule that numbers the lists of the screens' own.
  *
- * **Why.** Every screen builder of the One family takes a description whose numbers sit in one walk order, and until
- * now the only way to get those numbers was to read them off a Logitech compile, `describeOne*`. A configuration
+ * **Why.** Every screen builder of the One family takes a description whose numbers sit in one walk order, and
+ * otherwise the only way to get those numbers is to read them off a Logitech compile, `describeOne*`. A configuration
  * built from nothing has no compile to read. This module is the other half of each description: it says, for every
  * number a screen takes, what it is (the screen an `0x7E` enters, the wiring's list an `0x7F` calls, the timer, the
  * program, the variable, the value map), so that a numbering by those names can be turned into each set's numbers,
- * `OneNumbering`. `emptynumbering.ts` makes such a numbering for an empty One; the closure test reads one off each
- * of Logitech's compiles and makes the compile's own numbers again from it, `test/families/harmony-one/onenumbering.test.ts`.
+ * `OneNumbering`. `emptynumbering.ts` makes such a numbering for an empty One; the closure test reads one off each of
+ * Logitech's compiles and makes the compile's own numbers again from it,
+ * `test/families/harmony-one/onenumbering.test.ts`.
  *
  * **Where the names come from.** A template step carries its role, `screentemplate.ts`' `named`: the fixed screens,
  * the firmware screens, the status screens, the power off help and the clock header state theirs in their templates,
@@ -19,14 +20,14 @@
  * | the numbering's key | what it is |
  * |---|---|
  * | `mode <screen>` | a mode, by the screen's name in its builder's list (`ONE_FIXED_SCREENS`, the firmware screens' ids, `Status <code>`, ...) |
- * | `list <name>` | one of the wiring's lists by its catalogue name, section 410, or `list hour`, the clock's hour list |
- * | `timer <name>` | one of the wiring's timers by name; `timer of <screen>` the timer a screen starts on entering, its class's redraw timer, section 430 |
+ * | `list <name>` | one of the wiring's lists by its catalogue name, or `list hour`, the clock's hour list |
+ * | `timer <name>` | one of the wiring's timers by name; `timer of <screen>` the timer a screen starts on entering, its class's redraw timer |
  * | `program <name>` | one of the clock header's four programs, `CLOCK_HEADER_PROGRAMS` |
  * | `variable <name>` | a state variable: the wiring's by its name, or `clock picker` and `time of day` |
  * | `map <role> on <variable>` | an `0x72`'s operand: value map `<role>` (`ONE_VALUE_MAP_ROLES`) looked up on the variable |
  *
  * **The lists of the screens' own**, the steps a template states whole rather than names, are numbered by a rule
- * fitted to all sixteen English compiles of skin 54 over every screen set an empty One holds, section 432: **a list
+ * fitted to all sixteen English compiles of skin 54 over every screen set an empty One holds: **a list
  * another list calls is one list per content within its screen, and one across screens only where a template states it
  * once**, one step that two screens reach; and **a list a tag or a page binds straight is its own**, one per binding,
  * unless a list of the same key is called. So the status screens' header lists, the same three instructions on every
@@ -64,7 +65,7 @@ export type SlotRole =
 /** The screen sets the numbering covers, by their builders' modules. */
 export type OneScreenSet = 'firmware' | 'fixed' | 'status' | 'help' | 'activity menu' | 'device lists' | 'clock';
 
-/** The wiring's list a role names, by the wiring's catalogue name, section 410. */
+/** The wiring's list a role names, by the wiring's catalogue name. */
 const WIRING_LISTS: Readonly<Record<string, string>> = {
   'page keys on': 'keyLights.0.1.1.1.1', 'options page keys on': 'keyLights.0.1.1.1.1',
   'light 5 on': 'keyLights.4.1.1', 'options light 5 on': 'keyLights.4.1.1',
@@ -72,13 +73,13 @@ const WIRING_LISTS: Readonly<Record<string, string>> = {
   events: 'events', lights: 'lights', 'boot 3': 'boot.3', 'boot 4': 'boot.4', 'settle 1': 'settle.1',
 };
 
-/** The clock header's program a run names, by its place in the header handler or the chrome, section 414; 19 of 19. */
+/** The clock header's program a run names, by its place in the header handler or the chrome; 19 of 19. */
 const PROGRAMS: Readonly<Record<string, string>> = {
   'header 1': 'gauge', 'header 2': 'clock', 'header 3': 'sending',
   'chrome 1': 'sending', 'chrome 2': 'clock', 'chrome 3': 'charging',
 };
 
-/** The variable a role names, by the wiring's name for it, section 410, or this module's. */
+/** The variable a role names, by the wiring's name for it, or this module's. */
 const VARIABLES: Readonly<Record<string, string>> = {
   'low battery variable': 'bootVar3', 'usb variable': 'bootVar4', 'assistant variable': 'assistantStep',
   'ready variable': 'readyVar', 'settle variable': 'settleVar', 'relight variable': 'relightVar',
@@ -119,7 +120,7 @@ const SET_ROLES: Readonly<Record<OneScreenSet, Readonly<Record<string, string>>>
 
 /**
  * The variables of the key lights' off lists, `screentemplate.ts`' shared constants, by the write that ends each:
- * section 400's lists switch a light off and write 0 to the variable the wiring's matching on list writes 1 to.
+ * the off lists switch a light off and write 0 to the variable the wiring's matching on list writes 1 to.
  */
 const OFF_LIST_VARIABLES = new Map<Step, string>([[PAGE_KEYS_OFF, 'keyLightsA'], [LIGHT_5_OFF, 'keyLight4'], [LIGHT_7_OFF, 'keyLight5']]
   .map(([list, variable]) => [lastStep(list as Step), `variable ${variable as string}`]));
@@ -258,14 +259,14 @@ export interface ScreenSetForms {
 /**
  * What a device list's left key, Activities, looks up, by the list's kind: the list an activity reaches turns to the
  * menu's page on the running variable, and the list nothing enters to the menu on the location, the same value maps
- * the fixed cases name, on 16 of 16, section 432.
+ * the fixed cases name, on 16 of 16.
  */
 const DEVICE_LIST_KIND_ROLES: Readonly<Record<DeviceListShape['kind'], Readonly<Record<string, string>>>> = {
   reached: { activities: 'map page on bootVar5' },
   unreached: { activities: 'map menu on location' },
 };
 
-/** The timer a screen of the device lists starts is the class's, the same for every list, section 430. */
+/** The timer a screen of the device lists starts is the class's, the same for every list. */
 const DEVICE_LIST_TIMER = 'idle device list';
 
 /**
@@ -388,7 +389,7 @@ export class OneNumbering {
    * The key a list is shared under: its content, within its own screen, or within every screen where the list is a
    * template's constant, one step two walks reach (the key lights' off lists, the clock pickers' last list) or a list
    * named by its content. Two screens' lists that merely hold the same are two lists, which the Day pickers show: the
-   * Day 28, Day 30 and Day 31 pickers each have their own lists of the same content, on 16 of 16, section 432.
+   * Day 28, Day 30 and Day 31 pickers each have their own lists of the same content, on 16 of 16.
    * Whether a step is a constant is known only from the walks collected, so a numbering collects every walk of the
    * configuration it numbers, `screenSetWalks`, and not some of them.
    */

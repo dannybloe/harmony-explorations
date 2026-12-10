@@ -1,11 +1,11 @@
 /**
- * **The Harmony 600, 650 and 700's own settings as a document states them**, R47, `FamilySettings` in
+ * **The Harmony 600, 650 and 700's own settings as a document states them**, `FamilySettings` in
  * `families/settings.ts`: the three MyHarmony offers these models, how long the screen stays lit, the tilt sensor and
  * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers", and the kind of help,
- * `FullHelp`, which MyHarmony does not offer them and Logitech's older software offers the Harmony One and 525,
- * Smart help or Full, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help". A document states
- * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
- * every model alike, decision 43; `choices` keeps the family's other choices, the look among them.
+ * `FullHelp`, which MyHarmony does not offer them and Logitech's older software offers the Harmony One and 525, Smart
+ * help or Full, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help". A document states them
+ * in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of every
+ * model alike; `choices` keeps the family's other choices, the look among them.
  *
  * **The names are Logitech's**, `GlowTime`, `TiltSensor` and `RemoteAssistant`, as MyHarmony names them: a name of
  * Logitech's where Logitech has one, as a Harmony Touch's settings are named by the rows of its Settings document. The
@@ -14,15 +14,16 @@
  * **What the build does with them.** The family's builders read the wiring's settings, `WiringSettings`, out of the
  * choices, `FourSlotChoices.settings`, under their own names, `glowTime`, `tiltSensor` and `remoteAssistant`, beside
  * four that are not a person's to set and stay choices of ours: the Harmony 700's boot step, the tour's form, the
- * restore of saved delays and Help, which no MyHarmony setting names and two of which wait on R44. So a build reads the
- * document's choices, `fourSlotDocumentChoices`, and sets the three from its settings, both in `fourSlotRecipeChoices`.
- * A document never states them in `choices`: there each is a member the choices' `settings` does not have, refused as
- * any other it does not know, by the one reader the build and the toolkit's check both ask, `fourSlotChoicesRefusal`.
+ * restore of saved delays and Help, which no MyHarmony setting names; the last two are built after the wiring,
+ * `delayfixing.ts` and `help.ts`. So a build reads the document's choices, `fourSlotDocumentChoices`, and sets the
+ * three from its settings, both in `fourSlotRecipeChoices`. A document never states them in `choices`: there each is a
+ * member the choices' `settings` does not have, refused as any other it does not know, by the one reader the build and
+ * the toolkit's check both ask, `fourSlotChoicesRefusal`.
  *
  * **Why the tour's form is no setting, where the Harmony One's tour is one.** The One's `welcomeTour` keeps or leaves
- * out sixteen screens and the Options items that reach them, findings sections 412 and 421, which a person sees on the
+ * out sixteen screens and the Options items that reach them, which a person sees on the
  * remote. The form here, `WiringSettings.tourShown`, only chooses whether the tour's start list enters the tour's first
- * screen or marks it seen and goes quiet, findings section 286, and a configuration of ours holds no tour screens to
+ * screen or marks it seen and goes quiet, and a configuration of ours holds no tour screens to
  * enter, `emptyModes`; what decides between the two forms on Logitech's compiles is not known,
  * `reference/remotes/harmony-650/behaviour.md`. So it is a fact of how a configuration is put together and stays a
  * choice, and a tour a person could keep or leave out, as on the One, has nothing of ours to build it from.
@@ -32,7 +33,7 @@
  *
  * **What is built.** `RemoteAssistant` switched on builds the Assistant, its screens, chains and gate, `assistant.ts`,
  * on every configuration of ours that holds a device; one of no device builds the off form, for the reason that
- * module's header gives. Full help switched on waits on R51, which the toolkit and the build say rather than the
+ * module's header gives. Full help switched on is not built, which the toolkit and the build say rather than the
  * assembly failing on what it does not have. A setup assembled onto one of Logitech's compiles carries their
  * Assistant, which is why `everyValue` lets that route take every value.
  *
@@ -64,7 +65,7 @@ const ON_WAITS: readonly string[] = ['FullHelp'];
 /**
  * The kind of help an activity's Help is, Logitech's Smart help where off: questions about the devices the activity
  * uses, the one kind every compile of these models holds, and the kind a build of ours makes. On, Full help, asking
- * about every device, waits on R51.
+ * about every device, is not built.
  */
 const FULL_HELP_DEFAULT = false;
 

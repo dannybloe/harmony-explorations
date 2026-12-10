@@ -16,9 +16,6 @@
  * another script, is in the table, so a takeover reads it, and is not offered, so a document cannot state it.
  *
  * Measured on the Harmony Touch alone, the one model this family serves.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 import { DEFAULT_LANGUAGE } from '../../recipe/recipe.ts';
 import { ComposeRefusal } from './compose.ts';

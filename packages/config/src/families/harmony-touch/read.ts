@@ -591,7 +591,7 @@ type KeycodeField = NonNullable<ArchiveProtocol['keycodeFields']>[string];
  * reason is the width each value of a code is read at:
  *
  * * the codec's reader takes a value's width from the segment the value names wherever the definition has
- *   any field at all, `frameWidths` in `archive.ts`, section 233, and from the number in the family's name
+ *   any field at all, `frameWidths` in `archive.ts`, and from the number in the family's name
  *   where it has none;
  * * the Touch pads or cuts each value to the `NumberOfBits` of the segment it names,
  *   `devices-and-infrared.md`, "How a code becomes durations", and never reads the name.

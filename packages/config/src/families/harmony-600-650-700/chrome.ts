@@ -1,8 +1,7 @@
 /**
  * The four slot screens' chrome on the Harmony 600, 650 and 700: the bars, the corner, the title,
  * the counter and the bottom word, the corner labels' lines, and a device mode's key map, built and
- * checked against the configuration's own pages. Plan 007's four slot family, cut out of `compose.ts`
- * unchanged.
+ * checked against the configuration's own pages: the four slot family's own.
  */
 import { u24 } from '../../support/bytes.ts';
 import { namedContentEnd } from '../../container/coverage.ts';
@@ -46,7 +45,7 @@ import { longestCut } from '../../shared/cutnames.ts';
 import { FOUR_SLOT_WORDS } from './words.ts';
 
 /*
- * ---- The screen half, arch 14 (Harmony 600, 650 and 700), section 285 ----
+ * ---- The screen half, arch 14 (Harmony 600, 650 and 700) ----
  *
  * An arch 14 screen is not a touch screen. It labels the four buttons around the display, one label
  * per corner, and a page of a device list or a device mode binds those four buttons and nothing
@@ -68,12 +67,11 @@ import { FOUR_SLOT_WORDS } from './words.ts';
  *   through to whatever lies below it; here the key map is composed with the mode;
  * * a row is two instructions, enter the mode and write the marker, with no beep.
  *
- * A menu whose last page is full gets a new page, `openFourSlotMenuPage`, and every page of it then
- * counts to the new total, `paginateFourSlot`, which is the work a new page needs, because it renumbers
- * every page counter of that menu. What is still refused is a tenth page,
- * whose counter would be two digits drawn further left, which nothing here writes. The `0x7F`
- * delay step in front of every arch 14 command is not this function's: `composeDevice` emits it,
- * section 287, with the device's `InterDeviceDelay` variable and its table.
+ * A menu whose last page is full gets a new page, `openFourSlotMenuPage`, and every page of it then counts to the new
+ * total, `paginateFourSlot`, which is the work a new page needs, because it renumbers every page counter of that menu.
+ * What is still refused is a tenth page, whose counter would be two digits drawn further left, which nothing here
+ * writes. The `0x7F` delay step in front of every arch 14 command is not this function's: `composeDevice` emits it,
+ * with the device's `InterDeviceDelay` variable and its table.
  */
 
 /**
@@ -81,24 +79,23 @@ import { FOUR_SLOT_WORDS } from './words.ts';
  * line wider than a corner holds, draw it in the first of `smaller` that can, or refuse it. Returns the
  * font and the glyph codes per line, one or two.
  *
- * **The rule is `devicemode.ts`'s, `labelLines`**, section 330: a label no wider than `LABEL_WRAP_WIDTH` stays
+ * **The rule is `devicemode.ts`'s, `labelLines`**: a label no wider than `LABEL_WRAP_WIDTH` stays
  * whole, a wider one with spaces is broken by `wrapAtSpaces`, and a wider one with no space is split at its first
  * word boundary, `labelBreak`, as a device page splits it, measured here in the configuration's own label font
  * rather than in a size's table. A label with no space and no word boundary stays whole up to `LABEL_WIDTH`. Splitting
  * a name with no space is what Logitech's working screens do: they draw the LG TV's `SmartMenu` as `Smart` over `Menu`,
- * as its device page does. Section 323's census cannot show it, since it read each label back with its two lines
- * joined by a space, so a name split at a word boundary counts there as one broken at a space. Its two
- * numbers, 58 and 59, are the device mode pages' of section 325 and agree with section 323's corner labels;
- * both measurements are on `LABEL_WRAP_WIDTH`'s docstring. A two line label's lines sit `TWO_LINE_RISE`
- * apart, 25 and 40 in the top row and 75 and 90 in the bottom, on all 880 such labels section 323
- * counted, which is the label font's line height.
+ * as its device page does. A census of the corner labels cannot show it, since it read each label back with its two
+ * lines joined by a space, so a name split at a word boundary counts there as one broken at a space. Its two
+ * numbers, 58 and 59, are the device mode pages' and agree with the corner labels'; both measurements are on
+ * `LABEL_WRAP_WIDTH`'s docstring. A two line label's lines sit `TWO_LINE_RISE` apart, 25 and 40 in the top row and
+ * 75 and 90 in the bottom, on all 880 such labels counted, which is the label font's line height.
  *
  * **A label its font cannot hold goes down a size**, `smaller`: the compiler
- * draws `Antenna`, 60 pixels in the page's font, in another font, section 323, the one such corner label
- * in its compiles, and on a device mode page it walks the sizes down by the same test, section 325. It is
+ * draws `Antenna`, 60 pixels in the page's font, in another font, the one such corner label
+ * in its compiles, and on a device mode page it walks the sizes down by the same test. It is
  * the case our letters make common, whose `T` and `t` are wider than Logitech's in the largest size, so
  * `Teletext`, 58 pixels in Logitech's letters, is 60 in ours. What the compiler's choice rests on beyond
- * width is not read, section 323's 16 labels drawn smaller that would fit, and no rule here reproduces it.
+ * width is not read, 16 corner labels being drawn smaller that would fit, and no rule here reproduces it.
  */
 export function fourSlotLabelLines(
   map: NonNullable<ReturnType<typeof characterMap>>, c: Container, set: FontSet, font: number, label: string,
@@ -206,37 +203,38 @@ export function sentFrame(c: Container, list: readonly Instruction[] | undefined
 }
 
 /*
- * ---- A device mode page's chrome and a device mode's key map, built, section 330 ----
+ * ---- A device mode page's chrome and a device mode's key map, built ----
  *
  * A device mode page's chrome, its background, the queued program, the two bars and the bottom word, and the
  * shape of a new device mode's key map are built rather than taken off a page or a mode the configuration
  * already has: the instructions from the
  * geometry every device page on the thirteen Logitech compiles shares, the pictures by their content out
- * of the fixed set of section 317, the queued program by a rule over base slot 11, and the key map's
- * tags from section 325's key table in the compiler's hash order. What the configuration holds is then
- * checked against what is built, as sections 319 and 329 did for what they built.
+ * of a fixed set per look, the queued program by a rule over base slot 11, and the key map's
+ * tags from the device mode key table in the compiler's hash order. What the configuration holds is then
+ * checked against what is built.
  *
  * What is still read off the configuration and why: the title, counter and label **fonts**, which are
  * the configuration's own numbering of its font sets; the **record** the
  * key under Devices maps through, which is read off the activity menu, since a record's index is the
- * description's order, section 324; and the pictures' and the bottom word's **addresses**, since the
+ * description's order; and the pictures' and the bottom word's **addresses**, since the
  * bytes are already in the configuration, Logitech's or drawn by ours, `pictures.ts` and `backgrounds.ts`.
  */
 
 /**
  * The fixed pictures a device mode page's chrome draws, by `contentKey`, per look. **A look belongs to
- * the model and the service generation together**, section 317: the Harmony 650 and the 2026 Harmony
+ * the model and the service generation together**: the Harmony 650 and the 2026 Harmony
  * 700 compiles draw one, the Harmony 700 compiles of 2021 and 2023 another, and the Harmony 600, whose
  * display is monochrome, a third. Every device mode page on the thirteen Logitech compiles for the
  * Harmony 600, 650 and 700 draws one look's five, and which look is the configuration's own is decided
- * by its skin, the low byte of its version word, section 81, and by which looks it holds whole: one of
+ * by its skin, the low byte of its version word, and by which looks it holds whole: one of
  * the two Harmony 600 compiles, `h600_config`, holds the 2021 and 2023 colour look's five as well, so
  * the skin is needed and the pictures alone do not decide.
  *
- * Only the skins measured are named: 66 the Harmony 700, 71 and 73 the Harmony 600 and its European
- * model, 72 the Harmony 650, 75 the Harmony 665, whose one compile read holds the look of 2026 whole, all eleven
- * pictures, and of the other two looks no more than the pictures every look shares. The European 650 and 700, 74 and 69, would take their twins' looks if
- * section 131's pairing carries over to pictures, which nothing here has read, so they are refused.
+ * Only the skins measured are named: 66 the Harmony 700, 71 and 73 the Harmony 600 and its European model, 72 the
+ * Harmony 650, 75 the Harmony 665, whose one compile read holds the look of 2026 whole, all eleven pictures, and of the
+ * other two looks no more than the pictures every look shares. The European 650 and 700, 74 and 69, would take their
+ * twins' looks if the pairing of a European skin with its model carries over to pictures, which nothing here has read,
+ * so they are refused.
  *
  * The keys are content hashes and not the pictures; a key names a picture the configuration already
  * carries, and nothing here draws one: the pictures of ours are drawn by `pictures.ts` and `backgrounds.ts`.
@@ -253,32 +251,29 @@ export interface DevicePageLook {
   /** The corner patch the queued program draws first, which is what ties that program to this look. */
   cornerPatch: string;
   /**
-   * The menus' own pictures, section 334: the background every page of the
-   * two row device list draws, whatever it holds; the activity menu's background on a page holding two
-   * activities and on one holding one; and the corner patch the program the activity menu queues draws.
-   * Measured on the thirteen compiles: the two row list's on all 43 pages of its 13 lists, whether they
-   * hold one device or two, the activity menu's full page on all 18 of its pages holding two, and its
-   * page of one activity on the 4 there are,
-   * one per look: `h650_config_region`'s, the Harmony 700 pair's, and `h600_config`'s, which draws the
-   * 2021 and 2023 colour look's one item background on a monochrome remote, the picture its activities'
-   * own working screens draw too. A look's menu pictures need not all be held: a configuration holds a
-   * picture only where one of its programs draws it, so one whose programs draw no page of one activity,
-   * neither a menu page nor an activity's working screen, has no such picture and a page needing it is
-   * refused. Some pictures are drawn only by programs no mode page reaches, the corner patches among
-   * them, which is why it is programs and not pages.
+   * The menus' own pictures: the background every page of the two row device list draws, whatever it holds; the
+   * activity menu's background on a page holding two activities and on one holding one; and the corner patch the
+   * program the activity menu queues draws. Measured on the thirteen compiles: the two row list's on all 43 pages of
+   * its 13 lists, whether they hold one device or two, the activity menu's full page on all 18 of its pages holding
+   * two, and its page of one activity on the 4 there are, one per look: `h650_config_region`'s, the Harmony 700 pair's,
+   * and `h600_config`'s, which draws the 2021 and 2023 colour look's one item background on a monochrome remote, the
+   * picture its activities' own working screens draw too. A look's menu pictures need not all be held: a configuration
+   * holds a picture only where one of its programs draws it, so one whose programs draw no page of one activity,
+   * neither a menu page nor an activity's working screen, has no such picture and a page needing it is refused. Some
+   * pictures are drawn only by programs no mode page reaches, the corner patches among them, which is why it is
+   * programs and not pages.
    */
   rows: string;
   activitiesFull: string;
   activitiesSingle: string;
   activitiesPatch: string;
   /**
-   * An activity's own two screens, section 336: the picture every start up
-   * screen draws, one per look and the same for every activity, 40 of 40 on the thirteen compiles, and
-   * the background of a working screen page holding two commands or more, 42 pages of 42. A working page
-   * of one command or none draws `activitiesSingle`, the activity menu's page of one activity, 21 of 21,
-   * which is the agreement section 316's route rests on. The 2021 and 2023 colour look and the
-   * monochrome one share their start up picture, and the monochrome look's working background is the
-   * 2021 and 2023 colour look's crossed device page picture, on both Harmony 600 compiles.
+   * An activity's own two screens: the picture every start up screen draws, one per look and the same for every
+   * activity, 40 of 40 on the thirteen compiles, and the background of a working screen page holding two commands or
+   * more, 42 pages of 42. A working page of one command or none draws `activitiesSingle`, the activity menu's page of
+   * one activity, 21 of 21, which is the agreement the activity menu's second route to that picture rests on. The 2021
+   * and 2023 colour look and the monochrome one share their start up picture, and the monochrome look's working
+   * background is the 2021 and 2023 colour look's crossed device page picture, on both Harmony 600 compiles.
    */
   startup: string;
   workingSeveral: string;
@@ -324,14 +319,14 @@ export const DEVICE_PAGE_BACK_Y = 114;
 /** The bottom word: what the key under the display's centre does on a device page, go back. */
 export const devicePageBackWord = (): string => FOUR_SLOT_WORDS.devicePageBottom;
 
-/** The firmware's state variable 17, which the corner programs switch on: the sending flag, section 369, which section 317 read as the corner. */
+/** The firmware's state variable 17, which the corner programs switch on: the sending flag. */
 export const SENDING_FLAG_VARIABLE = 17;
 
 /**
  * The chrome a four slot page draws around its middle, every piece built or located: the background by
  * how many items the page holds, the queued program, the two bars and the bottom word. A device mode
  * page's, `DeviceModeChrome`, and an activity's working screen's, `ActivityScreenChrome`, are each one of
- * these, and differ in the word, the two backgrounds and the queued program, section 336.
+ * these, and differ in the word, the two backgrounds and the queued program.
  */
 export interface PageFrame {
   look: string;
@@ -392,7 +387,7 @@ function deviceCornerProgram(c: Container, look: DevicePageLook, pictures: Map<s
 /**
  * Every base slot 11 entry that no base slot 14 case names and that opens with a switch on the sending flag,
  * state variable 17, in table order: two on the Harmony 600's compiles and three on the others', each
- * drawing one common picture and one corner patch of its own, section 334. `deviceCornerProgram` takes the
+ * drawing one common picture and one corner patch of its own. `deviceCornerProgram` takes the
  * first and the activity menu's queued program is the one drawing its look's `activitiesPatch`.
  */
 export function cornerPrograms(c: Container): number[] {
@@ -424,7 +419,7 @@ export function programDraws(c: Container, index: number, addresses: readonly nu
  * A word on a screen's bottom line, as the compiler draws it on every device mode page and every menu
  * page of the thirteen compiles: in the first font of the title's size that spells it, which is font 1
  * on all thirteen, centred, `floor((128 - width) / 2)`. "Back" at 49, "Activities" at 35, "Activity" at
- * 39 and "Devices" at 40. One copy for the device mode chrome and the menus' since section 334.
+ * 39 and "Devices" at 40. One copy for the device mode chrome and the menus'.
  */
 export function bottomWord(c: Container, word: string): { font: number; codes: number[]; x: number } {
   const map = characterMap(c);
@@ -447,7 +442,7 @@ export function bottomWord(c: Container, word: string): { font: number; codes: n
  * A screen's bottom line as parts: the bottom bar placed by `0, 0, 0, 0, 128, 128` over the picture
  * `bar`, and `word` on the line at y 114, centred in `bottomWord`'s font, which the caller selects
  * between the two where another is in effect. What every device mode page and menu page draws at the
- * bottom, and since section 357 what the firmware's screens with an "Exit" draw: 22 of 22 compiles
+ * bottom, and what the firmware's screens with an "Exit" draw: 22 of 22 compiles
  * place it there.
  */
 export function bottomLineParts(c: Container, bar: number, word: string): { bar: MenuPart; font: number; text: MenuPart } {
@@ -462,9 +457,6 @@ export function bottomLineParts(c: Container, bar: number, word: string): { bar:
 /**
  * **What a subscreen's way back opens with**, before the name of the screen it goes back to: "< Denon" on a subscreen of
  * the Denon's screen, "< Inputs" on one opened from Inputs.
- *
- * @privateRemarks
- * R36.
  */
 export const WAY_BACK_MARK = '< ';
 
@@ -473,9 +465,6 @@ export const WAY_BACK_MARK = '< ';
  * the word is drawn from, y 114, less a pixel on each side, so the word stands clear of the bar's rounded edge. 88
  * pixels over the bar every page draws, which "Back", "Devices" and "Exit Help" sit well inside, and 92 over the bar
  * widened as far as it goes, `BOTTOM_BAR_MOST_WIDENING`.
- *
- * @privateRemarks
- * R36.
  */
 export function bottomLineRoom(widening = 0): number {
 
@@ -490,9 +479,6 @@ export function bottomLineRoom(widening = 0): number {
  * **A subscreen's way back as the bottom line draws it**: the word, `WAY_BACK_MARK` and `name`, the name of the screen
  * it goes back to; its glyph codes in the bottom word's font of `frame` and its x, centred as every bottom word is; how
  * many pixels each side the bottom bar is widened under it; and whether the name was cut.
- *
- * @privateRemarks
- * R36.
  */
 export interface WayBackLine {
   readonly word: string;
@@ -509,9 +495,6 @@ export interface WayBackLine {
  * not, up to `BOTTOM_BAR_MOST_WIDENING`; a word wider than that is cut short with `..`, `longestCut`. **Only a bar of
  * ours widens**, one colour drawn by rule, `ourBottomBarColour`: over Logitech's shaded bar a word is held to the bar's
  * own patch.
- *
- * @privateRemarks
- * R36.
  */
 export function wayBackLine(c: Container, frame: PageFrame, name: string): WayBackLine {
 
@@ -558,9 +541,6 @@ function widenableBar(c: Container, address: number): number | undefined {
 /**
  * **The bottom bars the way backs of `lines` are drawn over, put in the picture bank**: the bar of `frame` widened as
  * each line needs, `wayBackLine`, each widening once; nothing where every line fits the bar every page draws.
- *
- * @privateRemarks
- * R36.
  */
 export function withWayBackBars(c: Container, frame: PageFrame, lines: readonly WayBackLine[]): Container {
 
@@ -577,9 +557,6 @@ export function withWayBackBars(c: Container, frame: PageFrame, lines: readonly 
  * **A page frame whose bottom line is a subscreen's way back**: `frame` with `line`'s word drawn inline in place of its
  * own, and the bar widened under it where the line needs, found in `c` by its content, `withWayBackBars` having put it
  * there.
- *
- * @privateRemarks
- * R36.
  */
 export function wayBackFrame<F extends PageFrame>(c: Container, frame: F, line: WayBackLine): F {
 
@@ -608,7 +585,7 @@ export function wayBackFrame<F extends PageFrame>(c: Container, frame: F, line: 
  * Where the compiler keeps the one copy of each text that other texts point at: for every run of glyph
  * codes some program draws inline, the lowest address it is drawn inline at, keyed by the codes joined.
  * Every text a menu page or a device mode page of the thirteen compiles draws by reference points at
- * exactly this copy, and every one drawn inline is this copy, section 334, so a page built here points
+ * exactly this copy, and every one drawn inline is this copy, so a page built here points
  * at it and a configuration's own pages are checked against it. The menu pages' half is checked, 164
  * of 164; the device mode pages' half was measured by that section's review, 4613 texts by reference
  * and 2336 inline on 639 pages with no exception, and only their bottom word is checked.
@@ -629,8 +606,8 @@ export function inlineHomes(c: Container): Map<string, number> {
 
 /**
  * Whether the configuration holds one of Logitech's device page looks whole, the artwork `deviceModeChrome`
- * finds by content. A configuration in our look, section 366's state colours, holds none, so a reader
- * checking against Logitech's artwork has nothing to check against there, section 375.
+ * finds by content. A configuration in our look, one flat colour per state, holds none, so a reader
+ * checking against Logitech's artwork has nothing to check against there.
  */
 export function holdsLogitechLook(c: Container): boolean {
   const skin = (c.versionWord ?? -1) & 0xff;
@@ -701,7 +678,7 @@ export const OUR_LOOK = 'state colours';
  * Whether a configuration's pages are drawn in our look: a Harmony 600's, 650's or 700's, `OUR_LOOK_SKINS`,
  * holding none of Logitech's device page looks whole, of any skin. A Logitech compile whose skin names a look
  * nobody measured still holds its artwork, so it is refused as an unmeasured look rather than read as ours; all seven
- * of Logitech's Harmony 700 compiles in the lab hold one whole and read as not ours, section 382's review.
+ * of Logitech's Harmony 700 compiles in the lab hold one whole and read as not ours.
  */
 export function inOurLook(c: Container): boolean {
   // Once per container and its bytes, `memo.ts`: each chrome reader asks, and a composer reads several
@@ -719,10 +696,10 @@ function readInOurLook(c: Container): boolean {
 }
 
 /**
- * A device mode page's chrome in our look, section 377: the device state's flat background on a page of
+ * A device mode page's chrome in our look: the device state's flat background on a page of
  * any number of commands, its corner program, both `stateLookOf`'s in `colour`, and the two bars the activity
- * menu's first page draws, read off its address fields, the first and the last `0x03`, as section 375 reads
- * a menu page's. Every screen of ours draws the same two bar pictures. The bottom word as on Logitech's
+ * menu's first page draws, read off its address fields, the first and the last `0x03`, as a menu page's are
+ * read. Every screen of ours draws the same two bar pictures. The bottom word as on Logitech's
  * pages, `bottomWord`, which finds the plain 14 on a file of ours. A configuration with no device look, an
  * empty one, is refused here and given one by `withStateLook`. Then every device mode page it holds is checked
  * against the chrome, as Logitech's are.
@@ -780,11 +757,10 @@ function deviceChromeTail(chrome: PageFrame, shifted: (address: number) => numbe
 }
 
 /**
- * Every page of the given modes against the built chrome: its background the one item picture when it
- * holds one item or none and the crossed one when it holds more, the head and the tail byte for byte,
- * and the bottom word either pointing at the built home or being that home. A disagreement is refused
- * with the page it is on. The device mode pages' check of section 330, and since section 336 the working
- * screens' too, with the working screen's own frame.
+ * Every page of the given modes against the built chrome: its background the one item picture when it holds one item or
+ * none and the crossed one when it holds more, the head and the tail byte for byte, and the bottom word either pointing
+ * at the built home or being that home. A disagreement is refused with the page it is on. The device mode pages' check,
+ * and the working screens' too, with the working screen's own frame.
  */
 export function checkPageFrames(c: Container, chrome: PageFrame, modes: readonly number[], what: string): number {
   const same = (address: number): number => address;
@@ -823,7 +799,7 @@ export function checkPageFrames(c: Container, chrome: PageFrame, modes: readonly
       const pointsHome = word.opcode === SCREEN_TEXT_AT && referencedStringAddress(word) === chrome.backHome;
       // In our look a page may draw its own copy: a configuration with no copy yet, an empty one, gets one per
       // page from the composer, and the text pass, `screentexts.ts`, then points every later page at the
-      // first, which is the compiler's form. Logitech's pages are held to that form as they are. Section 377.
+      // first, which is the compiler's form. Logitech's pages are held to that form as they are.
       const ownCopy = chrome.look === OUR_LOOK && word.opcode === SCREEN_TEXT_INLINE
         && [...(word.glyphs ?? [])].join(',') === chrome.backCodes.join(',');
       // And it may point at an earlier copy of the same word that is no page's bottom word: an activity
@@ -843,7 +819,7 @@ export function checkPageFrames(c: Container, chrome: PageFrame, modes: readonly
 
 /**
  * The chrome of a page around its middle, as `fourSlotPageProgram` and `compiledPageProgram` write it,
- * built from a frame: a device mode page's, and since section 336 an activity's working screen's.
+ * built from a frame: a device mode page's, and an activity's working screen's.
  */
 export interface PageChrome {
   headLength: number;
@@ -875,12 +851,12 @@ export const DEVICE_MODE_PROGRAM_TAG = 0x2d;
 /**
  * The press of scan 4, which the reference names More Activities without having measured it. The
  * activity menu maps it through the same record a device list's centre key maps through, back to the
- * running activity, section 352's 151 entries.
+ * running activity.
  */
 export const SCAN_FOUR_TAG = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | 4;
 
 /**
- * The activity menu of a Harmony 600, 650 or 700 configuration, by structure, section 375: **the one mode
+ * The activity menu of a Harmony 600, 650 or 700 configuration, by structure: **the one mode
  * whose own key map maps the key under Devices through a base slot 14 record on the activity counter and
  * binds the press of scan 4**. A device list maps that key through a record on the location and binds no
  * scan 4; a working screen maps it through the counter and binds no scan 4 either. On all 23 compiles with
@@ -889,7 +865,7 @@ export const SCAN_FOUR_TAG = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | 4;
  * where no mode has that shape; refused where two do.
  */
 /**
- * The menu marker as the wiring writes it, section 375: the list base slot 9 entry 1 runs on the press of
+ * The menu marker as the wiring writes it: the list base slot 9 entry 1 runs on the press of
  * More Activities, scan 4, opens by writing the marker 0, `wiring.ts`'s entry 1. The same variable the
  * rows write on 24 of 24 compiles, Logitech's with no activity included, and on our empty configuration
  * the only writer there is. Undefined where that list does not open with a write of 0.
@@ -920,7 +896,7 @@ export function fourSlotActivityMenu(c: Container): number | undefined {
 export type KeyMapEntry = Pick<TaggedEntry, 'tag' | 'operand' | 'opcode'>;
 
 /**
- * A device mode's own key map before any key is bound, built: **47 entries**, a press of every hard key section 325's
+ * A device mode's own key map before any key is bound, built: **47 entries**, a press of every hard key
  * `HARD_KEYS` lists, of the four corners and of the key under Devices, and the program tag, stored in
  * `compilerTagOrder`'s order. The key under Devices maps the activity counter through the record the activity menu
  * maps it through, the program tag runs the chrome's corner program, and every other entry is bound to nothing until a
@@ -929,7 +905,7 @@ export type KeyMapEntry = Pick<TaggedEntry, 'tag' | 'operand' | 'opcode'>;
  * Then every device mode the configuration holds is checked against it: the same tags in the same
  * order, the same two entries, and every other entry a list or nothing, on all 83 device modes of the
  * thirteen compiles. **The record is read and not built**: the compiler emits two records for the key
- * under Devices, section 329, with the same keys and byte identical target programs at different
+ * under Devices, with the same keys and byte identical target programs at different
  * addresses, and modes name one of them while no mode or page names the other, 13 of 13; its one
  * reference is a base slot 11 program reached through a further base slot 14 record. Which of the two is named is the
  * lower index on seven compiles and the higher on the six power hold ones. The activity menu
@@ -956,8 +932,8 @@ export function deviceModeKeyMap(c: Container, chrome: DeviceModeChrome): KeyMap
 /**
  * The operand the key under Devices is mapped with, `0x72` on `(record << 8) | counter`, read off the
  * activity menu, checked to be keyed on the activity counter and to name one of the two records
- * `activityKeyedRecords` finds under that key. Section 330 for a device mode, and since section 336 an
- * activity's working screen maps the key with the same operand, 40 of 40 on the thirteen compiles.
+ * `activityKeyedRecords` finds under that key. A device mode maps it so, and an activity's working screen
+ * maps the key with the same operand, 40 of 40 on the thirteen compiles.
  */
 export function devicesKeyOperand(c: Container): number {
   const menu = activityMenus(c).menu;
@@ -970,7 +946,7 @@ export function devicesKeyOperand(c: Container): number {
   const record = menuEntry.operand >> 8;
   // With no activity the records keyed by the activity hold the idle case alone and cannot be told apart by
   // their keys, so the record is held to what the key does then instead: its idle case enters the idle
-  // device list, `idleDeviceList`, which refuses otherwise. Section 377.
+  // device list, `idleDeviceList`, which refuses otherwise.
   if (activities(c).length === 0 && counter !== undefined && (menuEntry.operand & 0xff) === counter.index) {
     idleDeviceList(c);
     return menuEntry.operand;

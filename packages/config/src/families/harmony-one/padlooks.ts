@@ -1,7 +1,7 @@
 /**
- * **What a Harmony One pad's picture shows behind and instead of a word**, decision 53: a colour area, named as the
- * colour key whose hue it has, and one of the four symbols of a games console's pad, named by the icon that stands for
- * it, `SCREEN_SYMBOL_KEYS`. The One family's screen reader asks it for every pad, `screenitems.ts`, so a takeover states
+ * **What a Harmony One pad's picture shows behind and instead of a word**: a colour area, named as the colour key whose
+ * hue it has, and one of the four symbols of a games console's pad, named by the icon that stands for it,
+ * `SCREEN_SYMBOL_KEYS`. The One family's screen reader asks it for every pad, `screenitems.ts`, so a takeover states
  * what a compile draws on a colour key or a symbol key in the document's own members.
  *
  * **What it was measured on.** Logitech's compiles for a Harmony One in the lab draw two such pictures, and only on an

@@ -1,7 +1,7 @@
 /**
  * **What every key of a Harmony 300's or 350's document does, read off a build of it**, `RecipeKeyBuilder.resolve`:
- * the answer the toolkit's `keys` and `key` give for these two models, decision 43's "what an application is shown is
- * what is built" taken literally.
+ * the answer the toolkit's `keys` and `key` give for these two models, "what an application is shown is what is
+ * built" taken literally.
  *
  * **Why a build and not a map.** The other families state a device's default map from the device's own commands,
  * `FamilyMaps.deviceMap`, and resolve the document's choices over it. On these remotes a device's own map is not the

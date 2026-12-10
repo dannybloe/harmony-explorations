@@ -32,19 +32,19 @@ import { ComposeError } from '../../support/refusal.ts';
 
 export interface FourSlotChoices extends CommonChoices {
   /**
-   * Whose letters the screens are drawn in: Logitech's, as the donor carries them, or ours, Oxanium,
-   * decision 19 (`withOxaniumFonts`). Every assembly measured against a Logitech compile needs theirs.
+   * Whose letters the screens are drawn in: Logitech's, as the donor carries them, or ours, Oxanium
+   * (`withOxaniumFonts`). Every assembly measured against a Logitech compile needs theirs.
    */
   readonly letters: 'logitech' | 'oxanium';
   /**
-   * Our letters blended into the one colour under each text, decision 22 (`withBlendedLetters`). Only our letters can
+   * Our letters blended into the one colour under each text (`withBlendedLetters`). Only our letters can
    * be blended, since only theirs come with grey levels.
    */
   readonly blendLetters: boolean;
   /**
    * The colours our letters are drawn in: any three different colours, since
    * a letter is read back by its form and not its ink, and two alike would leave its shadow or its colouring
-   * unreadable. The default is decision 20's white over a black shadow, and dark on the bars: Logitech's own
+   * unreadable. The default is white over a black shadow, and dark on the bars: Logitech's own
    * grey, `0x2104`, the one ink all 39 of their bar fonts hold across the 13 Harmony 650 compiles, kept
    * because the bars stay white; their shadow was dark grey on 130 of the 196 shadowed sets and black on 66.
    */
@@ -75,34 +75,33 @@ export interface FourSlotChoices extends CommonChoices {
   readonly iconBackground: number;
   /**
    * The backgrounds of the five designed screens: Logitech's pictures, as the donor carries them, or one
-   * flat colour per screen state, decision 20 (`withStateBackgrounds`).
+   * flat colour per screen state (`withStateBackgrounds`).
    */
   readonly backgrounds: 'designed' | 'state colours';
   /** The colour of each screen state, as RGB565, when `backgrounds` is `state colours`. */
   readonly stateColours: Readonly<BackgroundColours>;
   /**
    * The one colour every state is drawn in on a model drawn in one look, `ONE_LOOK_SKINS`, the Harmony 600,
-   * in place of `stateColours`: decided on 14 October 2026, grey 2 of sixteen from black to white, off a
-   * preview of a test card of sixteen greys, and seen on the remote afterwards, section 387. Logitech's own 600
+   * in place of `stateColours`: grey 2 of sixteen from black to white, off a
+   * preview of a test card of sixteen greys, and seen on the remote afterwards. Logitech's own 600
    * compiles use the same value among their greys.
    */
   readonly oneLookColour: number;
   /**
-   * The top and bottom bars' one colour with the state colours: white, decided with them (decision 20),
+   * The top and bottom bars' one colour with the state colours: white, chosen with them,
    * Logitech's shaded light grey bars made flat. The words on them stay dark.
    */
   readonly barColour: number;
   /**
    * A corner label wider than its font lets a corner hold: drawn in the next smaller set that spells it
-   * and fits, which is what Logitech's compiler does with `Antenna` (section 323) and what our wider
+   * and fits, which is what Logitech's compiler does with `Antenna` and what our wider
    * letters make common; or refused, naming the label.
    */
   readonly labelTooWide: 'smaller font' | 'refuse';
   /**
    * MyHarmony's activity type to the activity key an activity of that type is put on; `Custom` holds
    * none. An inference: it agrees with Logitech's compiles of the test setup, the only ones whose types
-   * are known here, while section 314 reads the account's root button map as what decides which activity
-   * a key starts.
+   * are known here, while what decides which activity a key starts reads as the account's root button map.
    */
   readonly activityKeys: Readonly<Record<string, ActivityKey | undefined>>;
   /**
@@ -148,7 +147,7 @@ export const FOUR_SLOT_CHOICES: FourSlotChoices = {
   iconColour: 0xffff,
   iconBackground: 0x2945,
   backgrounds: 'designed',
-  // Decided on 10 October 2026, until a user's setting replaces them.
+  // A choice of ours, until a person's setting replaces them.
   stateColours: {
     device: rgbTo565(184, 32, 55),
     activity: rgbTo565(18, 37, 200),
@@ -161,11 +160,11 @@ export const FOUR_SLOT_CHOICES: FourSlotChoices = {
   activityKeys: {
     WatchTV: 'Watch TV', WatchDvd: 'Watch a Movie', ListenToMusic: 'Listen to Music', Custom: undefined,
   },
-  // The settings our configurations are built with: the screen lit 20 seconds, the 650's default; the tilt
-  // sensor on, waking the remote when it is picked up, section 346; and the Remote Assistant, the restore of
-  // saved delays, Help and the tour all left out of the wiring as first built: the lists the firmware's wiring calls
-  // for them are the ones section 360 leaves, and the assembly builds the help and the restore afterwards and builds
-  // the wiring again with them, `help.ts` and `delayfixing.ts`. The boot step is the Harmony 700's alone.
+  // The settings our configurations are built with: the screen lit 20 seconds, the 650's default; the tilt sensor on,
+  // waking the remote when it is picked up; and the Remote Assistant, the restore of saved delays, Help and the tour
+  // all left out of the wiring as first built: the lists the firmware's wiring calls for them are the ones the
+  // wiring's description leaves unbuilt, and the assembly builds the help and the restore afterwards and builds the
+  // wiring again with them, `help.ts` and `delayfixing.ts`. The boot step is the Harmony 700's alone.
   settings: {
     glowTime: 20,
     tiltSensor: true,
@@ -195,7 +194,7 @@ export class ChoiceError extends ComposeError {}
 /**
  * The defaults of a build from nothing, on a donor of ours, the empty configuration:
  * our letters, the state colours and our pictures, which such a donor already is and the assembly refuses
- * any other for, and our letters blended, decided on 13 October 2026. `FOUR_SLOT_CHOICES` keeps the values
+ * any other for, and our letters blended. `FOUR_SLOT_CHOICES` keeps the values
  * the constants had, Logitech's look, because an assembly on one of Logitech's compiles is held to their
  * compile byte for byte with those defaults, and only our letters can be blended.
  */
@@ -255,7 +254,7 @@ export function fourSlotChoices(given: FourSlotChoicesGiven = {}, defaults: Four
     faceWeights: { ...FOUR_SLOT_CHOICES.faceWeights, ...given.faceWeights },
     icons: { ...FOUR_SLOT_CHOICES.icons, ...given.icons },
     // A recipe is JSON, which has no undefined: a type of activity given no activity key is written `null` there,
-    // plan 014, and read as the absent key the composers take.
+    // and read as the absent key the composers take.
     ...(given.activityKeys === undefined ? {} : {
       activityKeys: Object.fromEntries(Object.entries(given.activityKeys).map(([type, key]) => [type, key ?? undefined])),
     }),

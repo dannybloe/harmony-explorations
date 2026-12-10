@@ -1,8 +1,8 @@
 /**
- * The four slot family's send, the Harmony 600, 650 and 700, section 287: every command opens with a call
+ * The four slot family's send, the Harmony 600, 650 and 700: every command opens with a call
  * into a delay step of three lists, a load and a condition private to the command and a delay list shared by
- * the device, and every device carries the two delay variables and the base slot 14 tables that map them,
- * section 288. `FOUR_SLOT_SENDS` is what the shared composers ask, `Family.sends`: the device composer for a
+ * the device, and every device carries the two delay variables and the base slot 14 tables that map them.
+ * `FOUR_SLOT_SENDS` is what the shared composers ask, `Family.sends`: the device composer for a
  * device's lists, the input composer for a send of a composed device, and the sequence composer for the
  * configuration's sends and a new one.
  *
@@ -36,47 +36,40 @@ import { arch14Starts } from './start.ts';
 import { DELAY_MAX } from './statetables.ts';
 
 /*
- * ---- The arch 14 delays, sections 287 and 288 ----
+ * ---- The arch 14 delays ----
  *
  * **Every command Logitech's compiler writes for a Harmony 600, 650 or 700 opens with a call**, and
- * a composed one did not until section 287. `SendPrelude` in `inventory.ts` is the reading: a private
+ * so does a composed one. `SendPrelude` in `inventory.ts` is the reading: a private
  * list that loads 1, a private list that runs the device's delay list only while the configuration's
  * start sequence variable equals it, and the delay list, one `0x72` mapping the device's
  * `InterDeviceDelay_<identifier>` through a base slot 14 table whose case for each value queues that
  * many tenths for the device's group. So in an activity's start, in All Off and in Help, the lists
  * that raise that variable, each command waits its device's inter device delay, and a device's own
- * command pressed in device mode, which reaches no such list, does not, section 335. The bench Harmony
+ * command pressed in device mode, which reaches no such list, does not. The bench Harmony
  * 650 shows it in a start and in All Off: the device's own command waits a tenth of a second per
  * unit, and the wait seems to begin once the code before it has gone, which assumes the list's
- * instructions all ran first. Sections 285 and 287 read this from three of the 650's start sequences
- * alone and missed All Off and Help.
+ * instructions all ran first.
  *
- * **And a device's power on list ends with its power on delay**, section 288, `PowerOnDelay` in
+ * **And a device's power on list ends with its power on delay**, `PowerOnDelay` in
  * `inventory.ts`: the `Power` variable's off to on transition runs a list that calls the power
  * command and then one `0x72` mapping `PowerOnDelay_<identifier>` through a 451 case table, whose
  * case for each value up to 450 tenths queues that value as `0x7C` quantities for the device's group,
  * a hundred at a time, a case above 100 through a list of its own. The off transition sends a code of
- * the device with no delay; a composed device sends its power off action there, the catalogue's own since
- * section 320, or its one power command where none is given.
+ * the device with no delay; a composed device sends its power off action there, the catalogue's own, or its
+ * one power command where none is given.
  *
- * A composed device gets the same pieces the compiler gives one, and nothing is shared with another
- * device except the start sequence variable, which is the configuration's. **Since section 319 none
- * of the three is copied**: the load and the condition are built, `SEND_PRELUDE_LOAD` and
- * `sendPreludeCondition` over the start variable the configuration's activities raise, both tables'
- * case order is `compilerCaseOrder`'s, and the identifier is `nextDeviceIdentifier`'s. Until then the
- * operands were copied off the configuration's own preludes and the power on order off one of its own
- * tables. **Two of the three are checked against what the configuration holds**: its preludes against
- * the built operands, and its power on tables against the built order, a disagreement being refused
- * rather than either side picked. The identifier is checked against nothing, since it only has to be
- * new, and the configuration's inter device tables are not checked against `INTER_DEVICE_DELAY_VALUES`.
+ * A composed device gets the same pieces the compiler gives one, and nothing is shared with another device except the
+ * start sequence variable, which is the configuration's. **None of the three is copied**: the load and the condition
+ * are built, `SEND_PRELUDE_LOAD` and `sendPreludeCondition` over the start variable the configuration's activities
+ * raise, both tables' case order is `compilerCaseOrder`'s, and the identifier is `nextDeviceIdentifier`'s. **Two of the
+ * three are checked against what the configuration holds**: its preludes against the built operands, and its power on
+ * tables against the built order, a disagreement being refused rather than either side picked. The identifier is
+ * checked against nothing, since it only has to be new, and the configuration's inter device tables are not checked
+ * against `INTER_DEVICE_DELAY_VALUES`.
  *
- * **What the change did to the refusals**, all in `composeDelays`. Two went: a configuration with no
- * power on delay table to copy an order off, and one whose first prelude's table did not read as an
- * inter device delay table, neither of which the composer needs any more. One came: the start variable
- * was read off the activities through `arch14Starts`, so composing a device on arch 14 needed at least
- * one activity. **That one went again in section 329**: the start variable is read off the Off key map,
+ * **What `composeDelays` needs of a configuration**: the start variable is read off the Off key map,
  * `startSequenceOf`, one per configuration on each of the thirteen compiles, and every activity is
- * checked against it, so a configuration with an Off key map and no activity composes again and one
+ * checked against it, so a configuration with an Off key map and no activity composes and one
  * whose activities raise another variable is refused. No configuration without an activity exists here
  * to show that every one has an Off key map.
  *
@@ -145,7 +138,7 @@ export function appendWideVariable(
  *
  * Both variables carry `nextDeviceIdentifier`'s identifier. The prelude's operands are built from the
  * start variable, which is the one thing about them the configuration decides, and both tables take
- * `compilerCaseOrder`'s case order; section 319.
+ * `compilerCaseOrder`'s case order.
  */
 function composeDelays(
   c: Container,
@@ -160,11 +153,10 @@ function composeDelays(
   if (!Number.isInteger(powerOn) || powerOn < 0 || powerOn >= POWER_ON_DELAY_CASES) {
     throw new ComposeError(`a power on delay is 0 to 450 tenths of a second, not ${powerOn}`);
   }
-  // The prelude's operands, built: the load is a constant and the condition compares the start
-  // sequence variable, which is the one the configuration's activities raise for the length of their
-  // start, section 289, read off its Off key map and checked against every activity by `arch14Starts`,
-  // section 329. The configuration's own preludes are checked against it, so a configuration whose
-  // commands test some other variable is refused rather than given a second one.
+  // The prelude's operands, built: the load is a constant and the condition compares the start sequence variable, which
+  // is the one the configuration's activities raise for the length of their start, read off its Off key map and checked
+  // against every activity by `arch14Starts`. The configuration's own preludes are checked against it, so a
+  // configuration whose commands test some other variable is refused rather than given a second one.
   const loadOperand = SEND_PRELUDE_LOAD;
   const conditionOperand = sendPreludeCondition(arch14Starts(c).startVariable);
   for (const one of sendPreludes(c)) {
@@ -236,7 +228,7 @@ function composeDelays(
 
 /**
  * The most devices a document can number before two would share a key in the remote's settings store: the key is the
- * identifier's last five decimal digits, or its last four where five exceed 65535, section 360, and an identifier of
+ * identifier's last five decimal digits, or its last four where five exceed 65535, and an identifier of
  * `fourSlotIdentifier` carries its number in those five, so numbers 1 to 65535 are their own keys.
  */
 export const FOUR_SLOT_DEVICE_NUMBERS = 65_535;
@@ -247,7 +239,7 @@ export const FOUR_SLOT_DEVICE_NUMBERS = 65_535;
  * device's delay variables are named by, `PowerOnDelay_<identifier>`.
  *
  * **Why from the document's number and not the next free one**: the remote saves a delay a person changes on it under
- * a key it takes from the identifier, section 360's rule, and keeps it across every write. A number that followed the
+ * a key it takes from the identifier and keeps it across every write. A number that followed the
  * device's place in the document would hand a removed device's saved delay to the device after it; the document's
  * number stays with the device. **The key is the number itself**, `delaySaveKey` in `delayfixing.ts`, so device 1
  * saves under key 1 and no device under key 0, which no unit has been seen to save under. A number past
@@ -267,7 +259,7 @@ export function fourSlotIdentifier(number: number): number {
 /**
  * A device's delay list, the one every command's private condition calls: one `0x72` mapping the device's
  * `InterDeviceDelay_<identifier>` variable, `variable`, through its base slot 14 table, `table`, whose case for each
- * value queues that many tenths for the device's group, section 287. What `fourSlotDevice` lays for every device, and
+ * value queues that many tenths for the device's group. What `fourSlotDevice` lays for every device, and
  * what a send of a sequence runs through last, `fourSlotSequenceSendLists`.
  */
 function fourSlotDelayList(table: number, variable: number): ListBody {
@@ -317,7 +309,7 @@ function fourSlotDevice(c: Container, group: number, device: ComposeDevice, dela
       const waits = delay.powerOn;
       bodies.push(new Writer(4).u8(1).u16((waits.table << 8) | waits.variable).u8(MAP_VALUE_OPCODE));
       // The on list: every step of the on action, then the power on delay. For one step that is the
-      // shape every arch 14 device Logitech compiled has, section 288. **For several it is inferred**:
+      // shape every arch 14 device Logitech compiled has. **For several it is inferred**:
       // the steps are called in this list directly rather than through the action's own list, which is
       // what the one step shape extends to, and no compile here switches a device on in several steps.
       bodies.push(callingList([...onCalls, powerDelayList]));
@@ -414,9 +406,9 @@ function fourSlotSendLists(c: Container): SendList[] {
 }
 
 /**
- * A new send for a sequence: a send opens with a delay step of three lists, section 287, a load and a
+ * A new send for a sequence: a send opens with a delay step of three lists, a load and a
  * condition **private to the command**, then a delay list **shared by the device**, which queues its inter
- * device delay while a start, All Off or Help runs, section 335. So a new send gets a new pair, laid out after
+ * device delay while a start, All Off or Help runs. So a new send gets a new pair, laid out after
  * it in `fourSlotDevice`'s order, calling the device's one delay list with the operands its other commands'
  * pairs carry. More than one delay list or operand for one device is a configuration this was not measured on.
  */
@@ -483,9 +475,6 @@ function fourSlotSequenceSendLists(group: number, code: number, quantity: number
  * only while a key is down: read in the Harmony 600's 0.2 and the Harmony 700's 2.8 firmware, and the Harmony 650's 0.2
  * holds the 600's player byte for byte, `reference/config-format/infrared-records.md`, "Once, held and tail". Nothing
  * tuned has been heard on a unit.
- *
- * @privateRemarks
- * R89.
  */
 export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
@@ -506,9 +495,6 @@ export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'hold
  * **A device with no power to switch**, `TimingRange.withoutPower`, keeps its two delay variables, as Logitech's
  * compiles of such a device do, so both delays stay; it keeps the delay between commands only in what its inputs and
  * states send, since it has no power steps.
- *
- * @privateRemarks
- * R16; R17.
  */
 export const FOUR_SLOT_TIMING: TimingBuilt = {
   powerOnDelay: { least: 0, most: POWER_ON_DELAY_CASES - 1 },
@@ -531,7 +517,7 @@ export const FOUR_SLOT_SENDS: SendShape = {
   sendLists: fourSlotSendLists,
   newSendLists: fourSlotNewSendLists,
   sequenceSendLists: fourSlotSequenceSendLists,
-  // Logitech's way on these remotes, section 349: the named record's one block copy.
+  // Logitech's way on these remotes: the named record's one block copy.
   sequenceRecords: 'copy',
   oneBlockCopyRefusal: undefined,
 };

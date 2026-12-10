@@ -1,6 +1,6 @@
 /**
- * The Harmony One's font table stated rather than read off a donor, findings
- * section 427, the One family's half of what `harmony-600-650-700/empty.ts`' `EMPTY_FONT_SETS` does for the Harmony 650.
+ * The Harmony One's font table stated rather than read off a donor, the One family's half of what
+ * `harmony-600-650-700/empty.ts`' `EMPTY_FONT_SETS` does for the Harmony 650.
  *
  * Until now the One family only re-lettered a Logitech compile's sets, `letterOneDonor`: which sets exist, in
  * what order, at what height and in what colours was read off Logitech's file. A configuration built from nothing
@@ -8,25 +8,25 @@
  *
  * **What the statement is, measured on the sixteen English compiles of skin 54**:
  *
- * * **Sixteen sets every compile holds**, `ONE_FONT_SETS`, each a face of ours (section 396) and one of the
- *   pairs of an ink and a shadow Logitech draws it in, with what draws it. They are the same sixteen on all
- *   sixteen compiles; only their order moves, eight orders relative to each other, and the order here is the one Logitech's compile of two devices,
- *   `harvest_one_two_devices`, holds them in, as the Harmony 650's empty table takes the order of that model's
- *   two device compile. Two of them are the same face in the same colours, the "OK" of the fixed screens and
- *   the rows' set, and stay two since screens select them apart.
+ * * **Sixteen sets every compile holds**, `ONE_FONT_SETS`, each a face of ours and one of the pairs of an ink and
+ *   a shadow Logitech draws it in, with what draws it. They are the same sixteen on all sixteen compiles; only
+ *   their order moves, eight orders relative to each other, and the order here is the one Logitech's compile of
+ *   two devices, `harvest_one_two_devices`, holds them in, as the Harmony 650's empty table takes the order of
+ *   that model's two device compile. Two of them are the same face in the same colours, the "OK" of the fixed
+ *   screens and the rows' set, and stay two since screens select them apart.
  * * **Two sets a compile holds only for some setups**, `ONE_CONTENT_FONT_SETS`: the start up screens' title,
  *   on a compile with an activity, and the page counts of the activity menu and the working screens, on a
  *   compile where one of those has more than one page. A table of ours holds neither. It holds the two copies
  *   `letterOneDonor` adds in their place, `ONE_ADDED_SETS`: the title's face in `startTitleWeight` and the
  *   fixed screens' count face in the activity title's colours, each smoothed against black, the colour our
- *   screens draw under both, section 422.
+ *   screens draw under both.
  * * **The code order**, `ONE_GLYPH_ORDER`: every compile hands out its first 60 codes in one order, the same
  *   on all sixteen, and the 61st follows the setup's names. Ours keeps those 60 where Logitech puts them and
  *   gives the other 35 printable characters the codes after them in ASCII order, so every set spells all 95.
  *   A text of a fixed screen whose characters are all among the 60 is then spelled in Logitech's codes.
  * * **No start up title joiner.** Logitech joins "Starting" and an activity's name with a blank only the title's
- *   set holds, section 406; in our letters the two blanks draw alike, and our start up titles are spelled with
- *   the space, section 423, so no code stands for a second blank.
+ *   set holds; in our letters the two blanks draw alike, and our start up titles are spelled with
+ *   the space, so no code stands for a second blank.
  * * **The header's form**: the count at +1 and a zero at +2, which reads as a first code of 1, on every set of
  *   the sixteen compiles.
  *
@@ -49,7 +49,7 @@ import {
 import type { OneChoices } from './choices.ts';
 import { ONE_FONTS } from './fonts.ts';
 
-/** The inks and shadows Logitech's Harmony One sets are drawn in, RGB565: ten pairs of them, section 396. */
+/** The inks and shadows Logitech's Harmony One sets are drawn in, RGB565: ten pairs of them. */
 const WHITE = 0xffff;
 const BLACK = 0x0000;
 /** The dark grey most of the sets' shadows are. */
@@ -76,7 +76,7 @@ export interface OneFontSet {
 
 /**
  * The sixteen sets every English Harmony One compile of skin 54 holds, in the order Logitech's compile of two
- * devices holds them. Section 427 has the census; the roles are those the builders' descriptions read on it.
+ * devices holds them. The roles are those the builders' descriptions read on it.
  */
 export const ONE_FONT_SETS: readonly OneFontSet[] = [
   { face: 'OneR15', ink: WHITE, shadow: BLACK, drawnBy: 'the body of the firmware, fixed, status, help and tour screens, and a start up screen\'s lines' },
@@ -161,7 +161,7 @@ export function oneGlyphOrder(letters: readonly string[]): string[] {
 }
 
 /**
- * What `measureSet` reads off Logitech's sets of each face, section 396's table: the stroke, one pixel for a
+ * What `measureSet` reads off Logitech's sets of each face: the stroke, one pixel for a
  * regular face and the bold 11 and two for the rest, and the row a capital starts on. A stated set has no
  * glyphs of Logitech's to measure, so it states what a donor's set of the face measures, and the faces of a
  * stated table equal a lettered donor's.

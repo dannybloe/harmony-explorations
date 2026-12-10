@@ -1,12 +1,12 @@
 /**
- * **The Harmony Touch's maps in the one document shape of decision 43**: its places, the default maps the family derives,
- * a document of version 2 turned into the setup the Touch's composer builds, and an old document with a Touch's own
- * block described in the new shape.
+ * **The Harmony Touch's maps in the one document shape every model shares**: its places, the default maps the family
+ * derives, a document of version 2 turned into the setup the Touch's composer builds, and an old document with a
+ * Touch's own block described in the new shape.
  *
- * **Why this module exists.** A document for a Harmony Touch carried a block of its own, `Recipe.touch`, that stated every
- * key, every screen entry, every identifier and every delay, so the toolkit's changes, written for the shape every model
- * shares, did not reach it. Decision 43 makes the Touch's document that shared shape: a person's choices as ordinary
- * fields, and everything else derived by the family. This module is the family's half of that:
+ * **Why this module exists.** The toolkit's changes are written for the shape every model shares and would not reach a
+ * block of the Touch's own, `Recipe.touch`, stating every key, every screen entry, every identifier and every delay. So
+ * the Touch's document is that shared shape: a person's choices as ordinary fields, and everything else derived by the
+ * family. This module is the family's half of that:
  *
  * * **`TOUCH_MAPS`**, the family's `FamilyMaps`, `families/maps.ts`: the places a person can bind, the commands the family
  *   carries for a device, and the default maps of a device and of an activity, each by calling the rule in
@@ -307,7 +307,7 @@ function touchActivityMap(activity: MapActivity, deviceOf: (device: string) => M
 const FAVOURITES_SCREEN = 'Favorites';
 
 /**
- * **The Harmony Touch's maps**, decision 43: its places, the commands it carries for a device, and the default maps,
+ * **The Harmony Touch's maps**: its places, the commands it carries for a device, and the default maps,
  * each from `defaultmaps.ts`'s rule. The skin is not asked, since the Touch is one model.
  */
 export const TOUCH_MAPS: FamilyMaps = {
@@ -747,15 +747,12 @@ export interface TouchDocumentParts {
 
 /**
  * **An activity opening on the favourite channels it does not show**, in the words the Touch's composer refuses with:
- * only the activity whose channel changing device tunes them opens on them, `favouritesShownBy`, decision 46. The
+ * only the activity whose channel changing device tunes them opens on them, `favouritesShownBy`. The
  * message says what is missing: the activity marked with no device of it changing channels, no activity showing them,
  * or another activity showing them. A removal that takes that device, or a change of the activity's devices that leaves
  * none changing channels, gives the activity its default opening screen itself, so this is met in a document stated
  * otherwise, and only the person can settle it there: mark the activity, give it a device changing channels, or choose
  * another opening screen.
- *
- * @privateRemarks
- * R91; decision 46.
  */
 /**
  * **An activity of a type this family's build does not make yet**, one refusal per activity, so the check lists what
@@ -764,9 +761,6 @@ export interface TouchDocumentParts {
  * the group as an index and an activity with a wrong one makes its reader fail. Not built, and not something a Touch
  * lacks: Logitech's own software gives a Touch activities of the other types. A type outside the list is the
  * reader's to refuse and is not said here.
- *
- * @privateRemarks
- * R21; R78.
  */
 export function touchTypeRefusals(document: Recipe): BuildRefusal[] {
 
@@ -810,12 +804,9 @@ export function touchOpeningRefusals(document: Recipe): BuildRefusal[] {
 
 /**
  * **A Harmony Touch showing no favourite channels though an activity changes channels**, a note and no refusal: the
- * build takes the document and shows the favourites on no activity, since no rule chooses one for the person,
- * decision 46. Said once, at the document, naming the first activity that could show them, so a document opened
+ * build takes the document and shows the favourites on no activity, since no rule chooses one for the person. Said
+ * once, at the document, naming the first activity that could show them, so a document opened
  * without the mark, or left without it by a change, does not lose its favourites unseen.
- *
- * @privateRemarks
- * R45; decision 46.
  */
 export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
   if (favouritesShownBy(document.activities) >= 0) return [];
@@ -836,7 +827,7 @@ export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
 /**
  * **What a Harmony Touch's build refuses in the favourite channels a document states, and what it leaves out**, in the
  * words `touchSetupOfDocument` refuses with, so the toolkit's check lists what the build refuses. The build writes the
- * favourites of the device the activity showing them changes channels with, `favouritesShownBy`, decision 46, into the
+ * favourites of the device the activity showing them changes channels with, `favouritesShownBy`, into the
  * three favourites documents, `favouritesOfDocument`. Of that device's channels it refuses more than the remote holds,
  * `FAVOURITES_LIMIT`, `over-limit`, and a channel stated twice, which the remote's screens refuse and its edit screen
  * cannot tell apart, `invalid`, each at the channel. **A device's favourites that no activity shows** are a note,
@@ -848,9 +839,6 @@ export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
  * of other text, `07` and `7` on a device whose channel tuning pads a number to three digits, are two stations to the
  * remote, which shows both, and a tap on either sends `0 0 7`, `touchDigitsSent`. Judged where the channel tuning is
  * known, the document's own or the one `catalogue` gives the device; with neither, nothing is said.
- *
- * @privateRemarks
- * R45; R78; decision 46.
  */
 export function touchFavouritesRefusals(document: Recipe, catalogue?: CatalogueSource): BuildRefusal[] {
   if (document.favourites === undefined) return [];
@@ -969,7 +957,7 @@ function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefi
 }
 
 /**
- * **A document of version 2 as the setup the Touch's composer builds**, decision 43: the document's choices over the
+ * **A document of version 2 as the setup the Touch's composer builds**: the document's choices over the
  * family's defaults through the shared `resolveMaps`, and every field of version 2 a Touch carries read from it.
  *
  * **What comes from where.**
@@ -985,7 +973,7 @@ function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefi
  *   the pad's opener added where its pad binds a place.
  * * **An activity's place** is its place in the document; **the screen it opens on** its `opensOn`, the command list
  *   where absent; **the favourites** on the activity the document marks while it has a device changing channels, and
- *   on none otherwise, `favouritesShownBy`, decision 46; **the power on order** its `powerOrder` or
+ *   on none otherwise, `favouritesShownBy`; **the power on order** its `powerOrder` or
  *   `defaultPowerOrder`; **its list, its sequences and its extra steps** the document's, a step running one of its
  *   sequences laid out as that sequence's commands and pauses, `laidOut`.
  *
@@ -1010,16 +998,16 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
   // form's block into a build that would ignore it.
   refuseEarlierTouchBlock(document);
   if (document.model.name !== HARMONY_TOUCH_MODEL) refuse(`the document is for the ${document.model.name}, not the ${HARMONY_TOUCH_MODEL}`);
-  // What the Touch's composer writes nothing of stops here as on every route to a build, decision 43, before any of it
+  // What the Touch's composer writes nothing of stops here as on every route to a build, before any of it
   // is read: the table says per part which builds read it.
-  // An activity switched off or with no device is left out here as every build leaves it out, decision 44, `recipeToBuild`.
+  // An activity switched off or with no device is left out here as every build leaves it out, `recipeToBuild`.
   document = recipeToBuild(document, 'the Harmony Touch\'s documents', 'document');
   const statedFavourites = [...touchFavouritesRefusals(document), ...touchOpeningRefusals(document)]
     .find((one) => one.severity !== 'note');
   if (statedFavourites !== undefined) refuse(statedFavourites.message);
   if (document.choices !== undefined) refuse('the document states choices, and the Harmony Touch\'s family makes none');
   for (const device of document.devices) refuseDeviceKey(device);
-  // An input sent every time that the engine cannot be made to send so, in the words the check lists it with, R95.
+  // An input sent every time that the engine cannot be made to send so, in the words the check lists it with.
   const always = touchAlwaysSendRefusals(document, catalogue)[0];
   if (always !== undefined) refuse(always.message);
   refuseUnplaced(document);
@@ -1065,7 +1053,7 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
   });
 
   // The one activity whose channel changing device tunes the favourites, `IsTuningDefault`: the document's mark while
-  // its activity still has that device, and otherwise none, decision 46.
+  // its activity still has that device, and otherwise none.
   const favourites = favouritesShownBy(document.activities);
   const activities = document.activities.map((activity, k): OwnActivity => {
     const what = `the activity ${activity.name}`;
@@ -1086,7 +1074,7 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
       startScreen: opensOn as OwnActivity['startScreen'],
       order: k,
       ...(k === favourites ? { tuningDefault: true } : {}),
-      // The activity's own icon drawn into a picture of its own, which the family's pictures deliver, decision 49.
+      // The activity's own icon drawn into a picture of its own, which the family's pictures deliver.
       ...(activity.icon === undefined ? {} : { picture: activityPictureOf(activity.icon, what) }),
       devices: activity.devices.map((u) => ({
         device: u.device,
@@ -1254,10 +1242,10 @@ export function typedSetting(name: string, value: string): RecipeSetting {
 }
 
 /**
- * **An old document with a Touch's own block, as the smallest document of version 2 that says the same**, decision 43.
- * The block's setup, `setupOfEarlierSetupFile` over the records `catalogueOfEarlierSetupFile` writes from `catalogue`, is compared with
- * the setup the family derives from a document stating only the devices, the activities and the settings, and every
- * field of version 2 is stated where the two differ and left out where they agree.
+ * **An old document with a Touch's own block, as the smallest document of version 2 that says the same**. The block's
+ * setup, `setupOfEarlierSetupFile` over the records `catalogueOfEarlierSetupFile` writes from `catalogue`, is compared
+ * with the setup the family derives from a document stating only the devices, the activities and the settings, and
+ * every field of version 2 is stated where the two differ and left out where they agree.
  *
  * **What it cannot state, and so leaves for the comparison to list**: a control port, which the family writes as 0; two
  * list entries stacked on one place, `sameList`; a pad entry's label, which the family gives; a key's group; the numbers
@@ -1355,7 +1343,7 @@ export function touchDocumentOfSetup(base: Recipe, given: TouchSetup, catalogue:
     const what = `the activity ${activity.name}`;
     const g = givenActivity(activity.name);
     const d = derived.activities[k]!;
-    // The favourites: stated on the activity the block marks, since no rule gives them to one, decision 46.
+    // The favourites: stated on the activity the block marks, since no rule gives them to one.
     const favourites = k === favouritesGiven ? true : undefined;
     const byPlace = (orders: (u: OwnActivity['devices'][number]) => number) => [...g.devices].sort((x, y) => orders(x) - orders(y)).map((u) => u.device);
     const powerOrder = byPlace((u) => u.powerOn);

@@ -2,29 +2,29 @@
  * Mode 0's key list on the four slot family, the Harmony 600, 650 and 700, the table after the end marker,
  * generated from its rule rather than copied; and the key map over the whole of their keypad it is one of.
  *
- * **What the table is**, section 311. Behind the end marker (`LWJL` on arch 14) sits a count and four
- * bytes per entry, and section 52 had already found it is **mode 0's own tagged list**: each entry is a
+ * **What the table is**. Behind the end marker (`LWJL` on arch 14) sits a count and four
+ * bytes per entry, and it is **mode 0's own tagged list**: each entry is a
  * key event, a tag of `event << 6 | scan`, and one action list instruction, a `u16` operand and an
  * opcode byte. On a Harmony 600 and 650 mode 0 is the screen an empty activity key opens, "Use the
  * Harmony setup software to add an Activity on this button", and its list swallows every key event
  * with the empty instruction `00 00 00`, which the queue routine drops, except the press of scan 25,
  * the key under "Exit", which pops back to the mode the activity key came from with `07 FFFC`.
  *
- * **The population is one constant per model**, measured in section 311 on every Harmony 600 and 650
+ * **The population is one constant per model**, measured on every Harmony 600 and 650
  * container: 162 entries, scans 1 to 54 each in the three events release, press and repeat. A
  * Harmony 700 carries the same 162 behind one extra entry, an enter handler of tag `0x06` setting one
- * state variable to 1, the low battery flag every battery screen sets on entry, section 357, and every one of its 162
+ * state variable to 1, the low battery flag every battery screen sets on entry, and every one of its 162
  * is a swallow, scan 25 included, since the 700's placeholder is another mode.
  *
- * **The order is the shared rule**, section 315, `keyListOrder` in `../../container/modezero.ts`, which is measured on
+ * **The order is the shared rule**, `keyListOrder` in `../../container/modezero.ts`, which is measured on
  * five architectures and stays there. Mode 0's list on the 600, 650 and 700 has no tie: at 256 buckets the
  * hash is a bijection on a byte, so every tag has a bucket of its own.
  *
- * **Scope, decision 16**: arch 14 (Harmony 600, 650 and 700) alone. The populations of the other
- * architectures' lists are not generated, because section 311 refuted their constancy on arch 8, 10 and
- * 16, and the Harmony One's 55 entries, each calling the action list numbered by its own position, have
- * three ties at their capacity whose order the rule does not give. The Harmony One's firmware screens bind
- * another keypad, `families/harmony-one/firmwarescreens.ts`' own, so `keyMapEntries` is this family's too.
+ * **Scope**: arch 14 (Harmony 600, 650 and 700) alone. The populations of the other architectures' lists are not
+ * generated, because they are not constant on the Harmony 880 and 885, the Harmony 890 and 895 and the Harmony 300
+ * and 350, and the Harmony One's 55 entries, each calling the action list numbered by its own position, have three
+ * ties at their capacity whose order the rule does not give. The Harmony One's firmware screens bind another keypad,
+ * `families/harmony-one/firmwarescreens.ts`' own, so `keyMapEntries` is this family's too.
  *
  * The population, the key map over scans 1 to 54 and that scan range are this family's, and the hash order
  * every family's lists are stored in is shared, `container/modezero.ts`. `screenrecords.ts` takes the scan
@@ -46,17 +46,17 @@ export type ModeZeroModel =
   | 'harmony-665'
   | 'harmony-700';
 
-/** The key events a key list binds, as the tag's top two bits: release, press and repeat. Section 17. */
+/** The key events a key list binds, as the tag's top two bits: release, press and repeat. */
 const KEY_EVENTS = [1, KEY_EVENT_PRESS, 3] as const;
 /**
- * Scans 1 to 54, the 600's keypad, and the 650's and 700's; scan 0 is no key. Exported since section 336,
- * because an arch 14 start up screen binds the press of exactly these, `activityScreenChrome`, and two
+ * Scans 1 to 54, the 600's keypad, and the 650's and 700's; scan 0 is no key. Exported because an arch 14
+ * start up screen binds the press of exactly these, `activityScreenChrome`, and two
  * copies of a range are two copies until one of them moves. The Harmony One's keypad is another,
  * `ONE_FIRMWARE_KEYPAD` in `families/harmony-one/firmwarescreens.ts`.
  */
 export const KEYPAD_FIRST_SCAN = 1;
 export const KEYPAD_LAST_SCAN = 54;
-/** The key under "Exit" on the placeholder screen, sections 290, 294 and 311. */
+/** The key under "Exit" on the placeholder screen. */
 const EXIT_SCAN = 25;
 /** The 700's leading entry: tag 6, an enter handler, writing 1 into a state variable with `0x80 + v`. */
 const SEVEN_HUNDRED_HANDLER_TAG = 0x06;
@@ -70,14 +70,14 @@ export interface ModeZeroEntry {
   opcode: number;
 }
 
-/** The empty instruction, which the queue routine drops: a key bound to it is swallowed, section 311. */
+/** The empty instruction, which the queue routine drops: a key bound to it is swallowed. */
 export const SWALLOW = { operand: 0, opcode: 0 } as const;
 
 /**
  * A key map over the whole keypad, in stored order: every key event of scans 1 to 54, release, press and
  * repeat, bound to its entry in `bindings` or else to `otherwise`, the empty instruction unless given,
- * and every other tag `bindings` holds, an enter or leave handler. Mode 0's list is one, and since
- * section 357 so is the own key map of every firmware screen that binds keys at all: the battery screens
+ * and every other tag `bindings` holds, an enter or leave handler. Mode 0's list is one, and so is the own
+ * key map of every firmware screen that binds keys at all: the battery screens
  * swallow every key and set a flag on entry, and "USB Connected" runs one list for every key but three.
  */
 export function keyMapEntries(
@@ -100,7 +100,7 @@ export function keyMapEntries(
 
 /**
  * Mode 0's list as entries, in stored order. The Harmony 700 needs the variable its leading entry sets,
- * which section 357 found is the low battery flag every battery screen sets on entry (40, 43 and 44 in
+ * which is the low battery flag every battery screen sets on entry (40, 43 and 44 in
  * the samples), so it is a parameter, and the 600 and 650 refuse one, since their list has no such entry.
  */
 export function modeZeroEntries(model: ModeZeroModel, options: { variable?: number } = {}): ModeZeroEntry[] {

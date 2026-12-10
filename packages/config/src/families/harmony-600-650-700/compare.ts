@@ -4,7 +4,7 @@
  * family it has been run on: the Harmony 600, 650 and 700.
  *
  * **Why not compare bytes.** Two compiles of one setup share almost no addresses, list numbers or page
- * numbers, section 154, and ours is laid out by our own composers besides. So each file is first
+ * numbers, and ours is laid out by our own composers besides. So each file is first
  * reduced to a **view** keyed only by things a person can name: the activity or device by its name, the
  * page by its number within that screen, the key by its scan code, and what a binding sends by the
  * device's name and the infrared it emits. Two views are then compared key by key.
@@ -13,8 +13,8 @@
  * **frame** is the first block decoded into the bits a device sees, `irFrame`, which is what the bench's
  * receiver hears; the **record** is the three blocks' durations word for word, which is what the remote
  * stores. Two files that differ only in records send the same command and may still send it a
- * different number of times or with a different hold, which section 343 found between Logitech's
- * sequence and ours, so a record difference is reported and kept apart from a frame difference.
+ * different number of times or with a different hold, as Logitech's compile of a sequence and ours do, so a
+ * record difference is reported and kept apart from a frame difference.
  *
  * **What it does not see.** Pauses inside a sequence and the timing of a start, since a send list's
  * `0x7C` quantities are not part of what a binding sends here; the Help and Remote Assistant screens,
@@ -61,7 +61,7 @@ export interface ViewItem {
  */
 export type SetupView = Map<string, ViewItem>;
 
-/** Event type 2, a press: the only event that sends a code, section 128. */
+/** Event type 2, a press: the only event that sends a code. */
 const PRESS = 2;
 
 /**
@@ -190,13 +190,13 @@ export function setupView(c: Container): SetupView {
 }
 
 
-/** Where an activity's working screen is read off the record keyed by the activity, section 329. */
+/** Where an activity's working screen is read off the record keyed by the activity. */
 const ACTIVITY_KEYED_WORKING_ARCHITECTURES: ReadonlySet<number> = new Set([14]);
 
 /**
  * Activity value to the mode of its working screen. The Harmony One's route is `activityScreens`; on
  * the Harmony 600, 650 and 700 the working screen record keyed by the activity is the one to read,
- * `activityKeyedRecords`, section 329, each case queuing `0x7E <mode>`.
+ * `activityKeyedRecords`, each case queuing `0x7E <mode>`.
  */
 function workingScreens(c: Container): Map<number, number> {
   if (c.architecture === undefined || !ACTIVITY_KEYED_WORKING_ARCHITECTURES.has(c.architecture)) {
@@ -217,13 +217,13 @@ export interface ViewDifference {
 /** What `compareViews` treats as a difference. */
 export interface CompareOptions {
   /**
-   * Whether the activity menu's order counts, true by default. **MyHarmony gives a Harmony 600, 650 or
-   * 700 owner no control over it**, section 351: the reorder screen is offered only to a product
-   * carrying the `ActivityReorder` capability, which every other remote with a screen does, the Harmony
-   * One among them, and Logitech's 650 compiles follow the account's stored order in none of eight menus. So a configuration of
-   * ours places activities in its setup description's order and is not wrong for disagreeing with
-   * Logitech's; with `false` the menu is compared by which activities it holds, one slot
-   * `activity menu | activities` whose label is their names sorted.
+   * Whether the activity menu's order counts, true by default. **MyHarmony gives a Harmony 600, 650 or 700 owner
+   * no control over it**: the reorder screen is offered only to a product carrying the `ActivityReorder`
+   * capability, which every other remote with a screen does, the Harmony One among them, and Logitech's 650
+   * compiles follow the account's stored order in none of eight menus. So a configuration of ours places
+   * activities in its setup description's order and is not wrong for disagreeing with Logitech's; with `false`
+   * the menu is compared by which activities it holds, one slot `activity menu | activities` whose label is
+   * their names sorted.
    */
   menuOrder?: boolean;
 }

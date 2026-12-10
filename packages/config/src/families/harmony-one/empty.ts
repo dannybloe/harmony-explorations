@@ -1,26 +1,24 @@
 /**
- * The Harmony One built from nothing, assembled, findings section 434, the One family's half of what
- * `families/harmony-600-650-700/empty.ts`' `buildEmptyConfiguration` is for the Harmony 650, plan 008.
+ * The Harmony One built from nothing, assembled, the One family's half of what
+ * `families/harmony-600-650-700/empty.ts`' `buildEmptyConfiguration` is for the Harmony 650.
  *
  * Every other route to a Harmony One configuration starts from one of Logitech's compiles and overwrites parts of it.
- * This one starts from no file: the numbering of section 432 decides every mode, variable, value map, list, entry,
- * program and hit page, `emptyOneNumbering`; each screen set's builder makes its part from the description that
- * numbering gives, `emptyOneSpecs`; the wiring, the timers, the fixed cases and the hour list are section 430's,
- * `emptyOneWiring`; the pictures are section 428's, drawn by their rule alone, `oneFixedPictures`; and the font
- * table, the state tables, the empty tables and the placement are the skeleton's, section 431,
- * `layOutOneSkeleton`, which this module hands every part to. Nothing it emits is read off a compile, and the
- * container a builder spells through is the skeleton's probe, `oneSpellingContainer`, which no result holds.
+ * This one starts from no file: the numbering by role, `numbering.ts`, decides every mode, variable, value map, list,
+ * entry, program and hit page, `emptyOneNumbering`; each screen set's builder makes its part from the description that
+ * numbering gives, `emptyOneSpecs`; the wiring, the timers, the fixed cases and the hour list are numbered from
+ * nothing, `emptyOneWiring`; the pictures are drawn by their rule alone, `oneFixedPictures`; and the font table, the
+ * state tables, the empty tables and the placement are the skeleton's, `layOutOneSkeleton`, which this module hands
+ * every part to. Nothing it emits is read off a compile, and the container a builder spells through is the skeleton's
+ * probe, `oneSpellingContainer`, which no result holds.
  *
  * **What the assembly decides itself**, each a choice of ours and none a measurement:
  *
  * * **Where each piece sits.** Within a mode, Logitech's order, measured on all 102 device lists of the nineteen One
- *   compiles, findings section 435: its own key map, the chrome, then per page its program, the pieces it reaches by a
- *   switch and its page record, then its entry. Section 434 had the chrome after the page records, as the Harmony 650's
- *   assembly lays a mode, until section 435 corrected it; the code below has followed 435 since. Mode 0's own key map
- *   is the key table and so sits where the frame puts it. The page lists' second copies,
- *   which nothing names, follow the last entry in mode order and base slot 9's sets follow them, which is where
- *   `taggedListPools` finds them on every compile, section 69. Then base slot 11's programs, the hit pages, the timers.
- * * **One inline copy of a text across the file**, section 334: the sets are built in the composed path's order,
+ *   compiles: its own key map, the chrome, then per page its program, the pieces it reaches by a switch and its page
+ *   record, then its entry. Mode 0's own key map is the key table and so sits where the frame puts it. The page lists'
+ *   second copies, which nothing names, follow the last entry in mode order and base slot 9's sets follow them, which
+ *   is where `taggedListPools` finds them on every compile. Then base slot 11's programs, the hit pages, the timers.
+ * * **One inline copy of a text across the file**: the sets are built in the composed path's order,
  *   `builders.ts`' `ONE_BUILT` (the firmware screens, the fixed screens, the status screens, the clock header, the
  *   power off help, the activity menu, the device lists), and each is given as its homes every text the sets before it
  *   drew inline, so status code 28's "USB Connected" points at the firmware screen's copy and the clock's sixty minutes
@@ -28,32 +26,29 @@
  * * **One picture of each of ours**, `ONE_PICTURES`: where Logitech stores an image several times, the full gauge at
  *   three addresses of the clock header's slots and a settings button once per place, ours is stored once and every
  *   draw names that one. The six blank screens that draw photographs draw the whole screen background, as the
- *   composed path makes them, section 422, and the fourth draws the charging screen, as Logitech's do.
- * * **The background drawn by one fill**, `OneChoices.backgroundFill`, section 425, unless the choice keeps it a
- *   picture; **our letters blended** into the colour under each text, decision 22, and **every label in a pad centred**
+ *   composed path makes them, and the fourth draws the charging screen, as Logitech's do.
+ * * **The background drawn by one fill**, `OneChoices.backgroundFill`, unless the choice keeps it a
+ *   picture; **our letters blended** into the colour under each text, and **every label in a pad centred**
  *   by its letters, which are the composed path's look, `look.ts`, in its order.
  * * **The Remote Assistant's variable starts at 0**, as the numbering states it, Logitech's value on every compile that
- *   holds it, section 403. The empty One holds no assistant screen and no start ladder, so the only reader is USB
- *   Connected's leaving list, section 432. It started at 3 until section 436 found that the composed path, which it
- *   was chosen to follow, has started it at 0 since section 421's step, and the spare Harmony One has run that path
- *   since; what the leaving list does with either value is not read.
+ *   holds it. The empty One holds no assistant screen and no start ladder, so the only reader is USB
+ *   Connected's leaving list. The composed path starts it at 0 too, and the spare Harmony One has run that path;
+ *   what the leaving list does with either value is not read.
  *
  * **The build year** is the year of `builtAt`, which the Year picker offers with the year either side. Where those
  * three hold a leap year the fixed screens add a Day 29 picker and a second Month picker, `fixedscreens.ts`.
  *
- * **What no Logitech compile shows**, since every one of the nineteen holds at least one device: no device at all, device
- * lists with no row, base slot 5 with no infrared group. Inferred, and seen on a remote: written to the spare Harmony
- * One, 486460 bytes as 8 erase blocks read back byte for byte, it started on My Activities with no activity, the clock
- * ran, the device list opened with no row and All Off redrew My Activities; that run is recorded in
- * `docs/test-notes/harmony-one.md` and in no findings section, the archive being frozen at 436. Section 434 lists what
- * the empty One alone holds. A configuration built from nothing is a design choice of this project with no decision yet, so this
- * header, and not the reference, is where it is described. What it holds, against the fewest of Logitech's nineteen:
- * 67 modes and 1314 lists (84 and 1955), 14 hit pages, 29 font sets (section 427's 18 and 11 blended copies), 27 base
- * slot 11 entries (29), 25 timers (26); 486460 bytes built in 2026 and 489507 in a build year whose Year picker offers a
- * leap year (69 modes, 15 hit pages), `test/families/harmony-one/oneempty.test.ts`. It starts on the activity menu, the case the start's
- * ready map takes for location 0. An
- * activity menu with no row is Logitech's own on the four compiles with no activity, and an all off case with nothing
- * to switch off is `harvest_one_families_1`'s, section 430.
+ * **What no Logitech compile shows**, since every one of the nineteen holds at least one device: no device at all,
+ * device lists with no row, base slot 5 with no infrared group. Inferred, and seen on a remote: written to the spare
+ * Harmony One, 486460 bytes as 8 erase blocks read back byte for byte, it started on My Activities with no activity,
+ * the clock ran, the device list opened with no row and All Off redrew My Activities. A configuration built from
+ * nothing is a design choice of this project, so this header, and not the reference, is where it is described. What it
+ * holds, against the fewest of Logitech's nineteen: 67 modes and 1314 lists (84 and 1955), 14 hit pages, 29 font sets
+ * (the stated table's 18 and 11 blended copies), 27 base slot 11 entries (29), 25 timers (26); 486460 bytes built in
+ * 2026 and 489507 in a build year whose Year picker offers a leap year (69 modes, 15 hit pages),
+ * `test/families/harmony-one/oneempty.test.ts`. It starts on the activity menu, the case the start's ready map takes
+ * for location 0. An activity menu with no row is Logitech's own on the four compiles with no activity, and an all off
+ * case with nothing to switch off is `harvest_one_families_1`'s.
  *
  * The Harmony One, skin 54, the One family's: the Harmony 600, 650 and 700's assembly is `families/harmony-600-650-700/empty.ts`.
  * Read only towards hardware: the result is bytes in memory.
@@ -119,7 +114,7 @@ const ROW_SCREENS: ReadonlySet<string> = new Set(['fixed:Options', 'fixed:Year']
 /**
  * The whole screen picture each screen draws at 0, 0: the background on every screen but the seventh blank screen's
  * fourth, which draws the charging screen. The six that draw Logitech's photographs draw the background, as the
- * composed path makes them, section 422.
+ * composed path makes them.
  */
 const WHOLE_SCREEN: Readonly<Record<string, PictureName>> = { 'fixed:Blank 4': 'charging screen' };
 
@@ -133,8 +128,9 @@ export function emptyOnePictureAt(screen: string, place: { x: number; y: number 
 }
 
 /**
- * The clock header's sixteen slots by entry name, section 414's order: the gauge's eight levels, the charged picture,
- * the charging gauge at level 0, the animation's three frames, the sending mark off and on, and the clock's face.
+ * The clock header's sixteen slots by entry name, in the clock header's order: the gauge's eight levels, the charged
+ * picture, the charging gauge at level 0, the animation's three frames, the sending mark off and on, and the clock's
+ * face.
  */
 export const EMPTY_ONE_CLOCK_SLOTS: readonly PictureName[] = [
   'battery gauge 0', 'battery gauge 1', 'battery gauge 2', 'battery gauge 3', 'battery gauge 4, charging frame 2',
@@ -148,7 +144,7 @@ export const EMPTY_ONE_CLOCK_SLOTS: readonly PictureName[] = [
 // The assembly.
 
 export interface EmptyOneOptions {
-  /** The model the configuration states: 54, the Harmony One the spare reports, decision 23. */
+  /** The model the configuration states: 54, the Harmony One the spare reports. */
   skin: number;
   /** When it is built, `YYYY-MM-DDTHH:MM:SS`: the clock is stamped from it and the Year picker offers its year. */
   builtAt: string;
@@ -156,8 +152,8 @@ export interface EmptyOneOptions {
   choices?: OneChoices;
   /**
    * Whether our letters are blended into the colour under each text, the look's last step; true unless given. False
-   * gives a donor of ours, which a setup is composed onto, section 435: the blending runs once, last,
-   * over every text the composers add, as on the Harmony 650's empty configuration, findings section 377, and a
+   * gives a donor of ours, which a setup is composed onto: the blending runs once, last,
+   * over every text the composers add, as on the Harmony 650's empty configuration, and a
    * screen's description knows a role by one font, which the blending splits by background.
    */
   blend?: boolean;
@@ -184,7 +180,7 @@ export interface EmptyOneConfiguration {
 /** What a table numbered with a gap or past its count is refused with: this builder's own error, which `densePieces` throws for it. */
 const refusedTable = (message: string): Error => new EmptyOneError(message);
 
-/** Add `from` into `into`, refusing an index two builders built differently: a list two sets reach is built alike by each, section 432. */
+/** Add `from` into `into`, refusing an index two builders built differently: a list two sets reach is built alike by each. */
 function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, ContainerPiece>, what: string): void {
   for (const [index, piece] of from) {
     const was = into.get(index);
@@ -199,8 +195,8 @@ function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, Cont
 }
 
 /**
- * The empty Harmony One: every screen of section 432's numbering built by its set's builder, the wiring, the timers,
- * the fixed cases and the state tables of section 430, our pictures and our font table, laid out through the
+ * The empty Harmony One: every screen of the numbering by role built by its set's builder, the wiring, the timers,
+ * the fixed cases and the state tables numbered from nothing, our pictures and our font table, laid out through the
  * skeleton and given the composed path's look. Refuses a skin the skeleton is not laid out for, a build year the
  * numbering refuses, and anything a builder, the placer or the frame refuses.
  */
@@ -347,12 +343,12 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
     at += one.length;
   }
   const entries = modes.map((one) => (one === last ? { ...one.entry, bytes: tail } : one.entry));
-  // In Logitech's order within a mode, findings section 435: the chrome, then per page its program, the pieces it reaches
-  // by a switch, its join and its arms, and its page record, then the mode entry. Until then the chrome and those pieces
-  // came after the page records, so a device list's last arm, which ends on a jump, sat right before its mode entry,
-  // whose first byte is zero, and the byte accounting read that zero as the arm's terminator as well. A screen's
-  // pieces reached by a switch are an equal number per page, the template's walk; any other count goes after the
-  // last page's program, as it went before.
+  // In Logitech's order within a mode: the chrome, then per page its program, the pieces it reaches by a switch, its
+  // join and its arms, and its page record, then the mode entry. Until then the chrome and those pieces came after the
+  // page records, so a device list's last arm, which ends on a jump, sat right before its mode entry, whose first byte
+  // is zero, and the byte accounting read that zero as the arm's terminator as well. A screen's pieces reached by a
+  // switch are an equal number per page, the template's walk; any other count goes after the last page's program, as it
+  // went before.
   const modeBody = modes.flatMap((one, k) => {
     const extras = one.extras ?? [];
     const pages = one.programs.length;
@@ -412,7 +408,7 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Which bytes of a finished file our generators make, section 434.
+// Which bytes of a finished file our generators make.
 
 /**
  * Who makes a byte, in the order a byte two of them reach is given: the builders of `builders.ts` first, each by its
@@ -455,7 +451,7 @@ const TABLE_CLAIM = /^slot-\d+-table$/;
  *   the configuration's character map reads; and a set's header and
  *   addresses where every glyph of it is ours and its header is the stated set's;
  * * **the table headers**: a table's count and its three byte addresses, where its claim is exactly the count and as
- *   many addresses as it states, section 375's reading of the Harmony 650's: consistent with itself, the addresses
+ *   many addresses as it states, as the Harmony 650's are read: consistent with itself, the addresses
  *   not compared with what they name, which the builders' own attributions of the entries cover.
  *
  * Everything else is carried and reported by its owner. Refuses where a builder refuses, `OneBuildError`, or where

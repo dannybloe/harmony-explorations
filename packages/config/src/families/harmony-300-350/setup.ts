@@ -42,7 +42,7 @@
  * removal step, which nothing has built, so a donor's activity is never replaced here.
  *
  * **Event `0xFF`**: `buildNoScreenSetup` binds it as its last step, so a setup built from
- * nothing serves a Harmony 300 and a Harmony 350 alike, decision 28. `composeNoScreenSetup` onto a Logitech compile
+ * nothing serves a Harmony 300 and a Harmony 350 alike. `composeNoScreenSetup` onto a Logitech compile
  * does not add it, deliberately: no composer rebuilds the key table from the family's constants, each adds its own
  * entries to what the file holds, so a composition onto a donor keeps the donor's key table, Logitech's own lack of
  * the entry included, and changing that would make the composers' tests against Logitech's second compile hold
@@ -142,12 +142,12 @@ function entryOf(device: string): { manufacturer: string; model: string } {
 /** Compose a whole setup onto a Harmony 350 configuration. Restamped, by the last composer that ran. */
 export function composeNoScreenSetup(c: Container, archive: CatalogueSource, request: NoScreenSetupRequest): ComposedNoScreenSetup {
   const { keys } = request;
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   const recipe = recipeToBuild(request.recipe, 'composeNoScreenSetup', 'compiled');
-  // A key the recipe chooses otherwise in a device's own map is built, last, `withChosenDeviceKeys`. One in an activity's
-  // map is not built on these remotes, whose activity has no map, R31, nor a press other than the short one, R38 and
-  // R40: a file built without it would leave the key doing what the builders give it, so the recipe is refused.
+  // A key the recipe chooses otherwise in a device's own map is built, last, `withChosenDeviceKeys`. One in an
+  // activity's map is not built on these remotes, whose activity has no map, nor a press other than the short one: a
+  // file built without it would leave the key doing what the builders give it, so the recipe is refused.
   const chosen = statedKeys(recipe);
   const unbuilt = chosen.find((one) => one.owner === 'activity' || (one.key.press ?? 'short') !== 'short');
   if (unbuilt !== undefined) notBuilt(`composeNoScreenSetup for ${unbuilt.where}`);
@@ -212,8 +212,9 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   });
   const volumeFrom = new Map(account.map((one) => [one.name, volumeSource(one, account, skin)]));
 
-  // How a device's commands are sent, R89, by command name, as every plan of its records takes it. A device the
-  // configuration holds already keeps its records, so a tuning of one of its commands is not built rather than left out.
+  // How a device's commands are sent, by command name, as every plan of its records takes it. A device the
+  // configuration holds already keeps its records, so a tuning of one of its commands is not built rather than left
+  // out.
   const sendingOf = (name: string) => {
     const device = recipe.devices.find((one) => one.name === name)!;
     const sending = commandSendingOf(device);
@@ -226,7 +227,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
       notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, a code of it held as pulses`);
     }
 
-    // Its delays and repeat count, R16 and R17, over the catalogue's in every plan of its records.
+    // Its delays and repeat count, over the catalogue's in every plan of its records.
     const timing = device.timing;
     if (timing !== undefined && kept.includes(name)) {
       notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its delays or repeat count`);
@@ -241,7 +242,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   };
   for (const name of kept) sendingOf(name);
 
-  // The keys chosen in a device's own map, R32: each command one sends is stored with its device, whose send list the
+  // The keys chosen in a device's own map: each command one sends is stored with its device, whose send list the
   // key is bound to once every device is composed. A device the configuration holds already keeps its own lists, which
   // nothing here names by command, so a key of it or sending to it is not built rather than guessed.
   const store = new Map<string, string[]>();
@@ -322,9 +323,6 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
  * key reached by a long press alone is one no compile shows; a device with no place at all is the caller's to say, and
  * is passed over here. Only the person can settle any of them: which device goes on which key is theirs, and a device
  * moved to the short press would answer another press than the one they chose.
- *
- * @privateRemarks
- * R13; R78.
  */
 export function devicePlaceRefusals(
   names: readonly string[],
@@ -370,9 +368,6 @@ export function devicePlaceRefusals(
  * `FAVOURITE_SCANS`, since one key runs one list. Only the person can settle either, by choosing another key or another
  * channel's place. A choice in an activity's map, and a press other than the short one, the toolkit's check lists as not
  * built from the family's keys, `RecipeKeyBuilder.owners`.
- *
- * @privateRemarks
- * R32; R78.
  */
 export function chosenKeyRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
 
@@ -436,9 +431,6 @@ function watchTvEnd(activity: Recipe['activities'][number]): { device: string } 
 /**
  * **Watch TV with no device to end in**, in the words the build refuses with before anything is composed,
  * `watchTvEnd`.
- *
- * @privateRemarks
- * decision 44; R78.
  */
 export function watchTvRefusals(recipe: Recipe): BuildRefusal[] {
   const activity = recipe.activities[0];
@@ -509,7 +501,7 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
       if (one.input === undefined) return { name: one.device };
       const device = recipe.devices.find((each) => each.name === one.device)!;
       const { manufacturer, model } = entryOf(device.device);
-      // The device's tuning, R89, so an input command's copy carries the count its own record does.
+      // The device's tuning, so an input command's copy carries the count its own record does.
       const sending = commandSendingOf(device);
       const learned = learnedCodesOf(device);
       return {
@@ -542,23 +534,23 @@ export interface NoScreenSetupFromNothing extends NoScreenSetupRequest {
 }
 
 /**
- * A whole setup built from nothing, step 6 of plan 011: the empty configuration for the
- * setup's skin, `buildEmptyNoScreenConfiguration`, with every device, the activity and the favourite channels
- * composed onto it by `composeNoScreenSetup`. **Nothing goes in but the setup, its keys, a moment and the infrared
- * catalogue**: no Logitech container, which `noscreenattribution.test.ts` checks. The skin is the request's where
- * it gives one, `NoScreenSetupFromNothing.skin`, and otherwise the setup's, refused where neither states one, since
- * the architecture record states it, `infraredGroupsOf`. A setup that states another skin than the one built for is
- * refused by the composer, as on any configuration.
+ * A whole setup built from nothing: the empty configuration for the setup's skin, `buildEmptyNoScreenConfiguration`,
+ * with every device, the activity and the favourite channels composed onto it by `composeNoScreenSetup`. **Nothing goes
+ * in but the setup, its keys, a moment and the infrared catalogue**: no Logitech container, which
+ * `noscreenattribution.test.ts` checks. The skin is the request's where it gives one, `NoScreenSetupFromNothing.skin`,
+ * and otherwise the setup's, refused where neither states one, since the architecture record states it,
+ * `infraredGroupsOf`. A setup that states another skin than the one built for is refused by the composer, as on any
+ * configuration.
  *
- * **Then event `0xFF` is bound**, decision 28: the entry that makes a Harmony 300 send from groups 4 to 7, so the
+ * **Then event `0xFF` is bound**: the entry that makes a Harmony 300 send from groups 4 to 7, so the
  * file serves a Harmony 300 and a Harmony 350 alike. It is put in last, `withAcknowledgingEntry`, onto an empty
  * configuration started without it, `emptyNoScreenForComposing`, which says why last: the key table then stores as
  * Logitech's with the one entry added, as the file the bench Harmony 300 ran did. Restamped by that step; a caller
  * writing it restamps again last, as every writer does.
  */
 export function buildNoScreenSetup(archive: CatalogueSource, request: NoScreenSetupFromNothing): ComposedNoScreenSetup {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   const recipe = recipeToBuild(request.recipe, 'buildNoScreenSetup', 'compiled');
   // The caller's skin first: a document made by an application names its model and states no skin, and the build
   // that calls this has already chosen the family, and so the skin, by that name.

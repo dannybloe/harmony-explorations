@@ -1,7 +1,7 @@
 /**
  * The Harmony 300 and 350's keypad as a composed device meets it: which command each key takes in a device's
  * own key map, which scan code and output pin each of the four device keys has, and where the configuration
- * keeps the key maps, the start up instructions and the timers. The no screen family's own facts, plan 007; a
+ * keeps the key maps, the start up instructions and the timers. The no screen family's own facts; a
  * module outside `families/` reaches them through the family.
  *
  * **Measured on one compile of one model**, Logitech's compile of the Harmony 350 test setup, the lab's
@@ -43,9 +43,7 @@ import { ComposeError } from '../../shared/core.ts';
  * an account nothing saved binds every key this table gives it, and two more, Replay and Advance on the skip keys,
  * which no prefer list here names, `noscreenfromnothing.test.ts`; the one other device of the family's compiles with
  * a Replay, a Sony VCR on a Harmony 300, binds it on no key, so one for and one against, and they are not added.
- * This gave the activity the map ends in as the reason, until another KPN box's map, the activity ending in it too,
- * was found binding 33 of its own codes, `noscreenactivity.test.ts`; and then no reason, until the saved mode map
- * above was read. **Scan 3, Power, is not here**: a device's power key sends its power step where
+ * **Scan 3, Power, is not here**: a device's power key sends its power step where
  * the catalogue's power is a toggle and switches its power variable where it is not, `devices.ts`.
  *
  * **Scan 16 takes a device's `List` where it has no `DVR`**: the key the Harmony 350 prints DVR and the European
@@ -262,7 +260,7 @@ export type VolumeRouting =
  * television on the TV key, 2 of 2, where the receiver rule would name the receiver; the four Harmony 350 compiles
  * with a receiver send every other device's volume to it, 18 of 18. Where the account holds no receiver the two
  * rules name the same device on every compile read, the TV key's being the first television on each, so those
- * compiles cannot tell the models apart and the 350's falls back to the first television, as before.
+ * compiles cannot tell the models apart and the 350's falls back to the first television.
  *
  * A table by skin rather than a test of the skin, so `volumeSource` asks it a question. Skin 78, the Harmony 300's
  * US printing, has no row: no configuration or record of it has been read, so it is refused rather than given the
@@ -288,8 +286,8 @@ export const VOLUME_ROUTING_BY_SKIN: Readonly<Record<number, VolumeRouting>> = {
  * have used the service's volume screen, which offers that choice per key, and nothing in the files says; and a
  * Harmony 300's KPN, whose map binds no volume at all, for a reason no file states, `noscreenactivity.test.ts`.
  *
- * This named the first receiver on every model<!--superseded--> until Logitech's service was measured around an
- * activity's saves on a Harmony 300 record holding a receiver, `reference/architectures/harmony-300-350/memory.md`.
+ * Logitech's service was measured around an activity's saves on a Harmony 300 record holding a receiver,
+ * `reference/architectures/harmony-300-350/memory.md`.
  */
 export function volumeSource(
   device: AccountDevice,

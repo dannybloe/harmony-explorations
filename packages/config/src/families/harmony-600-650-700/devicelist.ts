@@ -1,6 +1,6 @@
 /**
  * An activity's own device list on the Harmony 600, 650 and 700, built from the activity and the idle
- * list, composed and checked. Plan 007's four slot family, cut out of `compose.ts` unchanged.
+ * list, composed and checked: the four slot family's own.
  */
 import { Writer } from '../../container/emit.ts';
 import { activityMaps } from './activityscreen.ts';
@@ -59,7 +59,7 @@ function activitySwitchedOn(c: Container, activity: number, starts: Arch14Starts
 }
 
 /**
- * What an activity's own device list is built from, `activityDeviceList`, section 352: everything a
+ * What an activity's own device list is built from, `activityDeviceList`: everything a
  * list holds, each part either built or named as read.
  */
 export interface ActivityDeviceList {
@@ -79,9 +79,9 @@ export interface ActivityDeviceList {
  * The operand the key under a device list's bottom word is mapped with, `0x72` on
  * `(record << 8) | CurrentLocation`, found by content: the one base slot 14 record with a single case, for
  * 0, whose program queues a `0x72` mapping the activity counter through the working screen record,
- * `activityMaps`. That is section 290's route back to the running activity, and every device list and
- * the activity menu's `0x84` entry name this operand on all 23 arch 14 compiles in the lab, 151 of 151,
- * section 352. The record's index is read, since it is the description's order, section 324; what it
+ * `activityMaps`. That is the route back to the running activity, and every device list and
+ * the activity menu's `0x84` entry name this operand on all 23 arch 14 compiles in the lab, 151 of 151.
+ * The record's index is read, since it is the description's order; what it
  * holds is what finds it.
  */
 function deviceListCentreKeyOperand(c: Container, starts: Arch14Starts): number {
@@ -108,9 +108,9 @@ export function deviceListRowBody(mode: number, marker: Instruction): Uint8Array
 
 /**
  * An arch 14 activity menu row's own list: select the activity's base slot 9 entry, then write 0 into
- * the menu marker, `markerOpcode` being the write's opcode, `0x80` plus the variable. Section 289's row
+ * the menu marker, `markerOpcode` being the write's opcode, `0x80` plus the variable. The row's list
  * without the Harmony One's beep, and the one encoder of it, `composeFourSlotActivityRow` and the screen
- * records of section 356 both writing it.
+ * records both writing it.
  */
 export function activityRowListBody(set: number, markerOpcode: number): Uint8Array {
   return new Writer(1 + 3 * 2).u8(2)
@@ -122,19 +122,19 @@ export function activityRowListBody(set: number, markerOpcode: number): Uint8Arr
 const DEVICE_LIST_POINTED: ReadonlySet<string> = new Set(['title', 'counter', 'label', 'bottom']);
 
 /**
- * An activity's own device list on a Harmony 600, 650 or 700, built, section 352. Each part is built rather
+ * An activity's own device list on a Harmony 600, 650 or 700, built. Each part is built rather
  * than moved or copied off the idle list or another activity's list:
  *
  * * **the rows are the setup's devices**: the devices the idle list holds, the activity's first, in the
  *   order its enter list switches them on, `activitySwitchedOn`, then the rest in the idle list's order,
  *   four to a page in `FOUR_SLOT_ITEMS` order. The idle order is **read**: it is the two row list's on 23
- *   of 23 compiles and ascending device identifier on 17 of 20, and neither builds it, section 352;
+ *   of 23 compiles and ascending device identifier on 17 of 20, and neither builds it;
  * * **each row runs a list of its own**, `deviceListRowBody`, and the page's pool copy another, as the
- *   compiler writes them, section 285;
+ *   compiler writes them;
  * * **the record's two entries are built**: the centre key mapped through `deviceListCentreKeyOperand`'s
  *   record, and the program tag running the device pages' corner program, `fourSlotMenuChrome`, stored
  *   in `compilerTagOrder`'s order;
- * * **the pages are `menuPageParts`'**, section 334: background, queued program, bars, title, counter,
+ * * **the pages are `menuPageParts`'**: background, queued program, bars, title, counter,
  *   the labels at their places and the bottom word "Activity" spelled in the title's size, `bottomWord`,
  *   so no other activity's list is needed.
  *
@@ -213,10 +213,10 @@ export interface ActivityDeviceListsChecked {
 
 /**
  * Every activity's own device list in the configuration against the one `activityDeviceList` builds for
- * that activity, refused with the activity and the first difference, section 352: the record's own
+ * that activity, refused with the activity and the first difference: the record's own
  * entries, the page count, every row's device and the list it runs, the pool copy's rows, and every page
  * against `menuPageParts` with the page record. The idle list's own entries are checked against the built
- * ones too, since a list composed here takes them. Section 334's check already compares every menu
+ * ones too, since a list composed here takes them. The menu page check already compares every menu
  * page with the page built from what **it** holds; this one builds the page from the activity and the
  * idle list's rows instead, so it is what tests the order and the labels' places.
  */
@@ -234,7 +234,7 @@ export function checkActivityDeviceLists(c: Container): ActivityDeviceListsCheck
   const idleMode = idleDeviceList(c);
   // The idle list's entries are an activity list's but for the corner program, which is its own state's:
   // the same program on Logitech's compiles, the idle state's where an activity's list draws the device
-  // state's in our look, section 380.
+  // state's in our look.
   const idleCorner = fourSlotMenuChrome(c, 'idle device list').corner;
   const idleEntries = (entries: readonly KeyMapEntry[]): KeyMapEntry[] => entries.map((one) =>
     (one.tag === DEVICE_MODE_PROGRAM_TAG && idleCorner !== undefined ? { ...one, operand: idleCorner } : one));
@@ -296,18 +296,18 @@ export function checkActivityDeviceLists(c: Container): ActivityDeviceListsCheck
  * Give a composed activity on a Harmony 600, 650 or 700 a device list of its own, and make the key
  * under Devices open it.
  *
- * **Every activity on those remotes has one**, section 294: the list the key shows while an activity
+ * **Every activity on those remotes has one**: the list the key shows while an activity
  * runs holds every device, the activity's first, and its bottom word says "Activity" where the idle
  * one's says "Activities". `composeActivityScreen` points a composed activity's key at the idle list,
  * which works and draws the wrong word, and this replaces that with the list the compiler would have
  * made.
  *
- * **The list is `activityDeviceList`'s**, built since section 352: the rows, each running a row list of
+ * **The list is `activityDeviceList`'s**: the rows, each running a row list of
  * its own and its copy another, the record's entries, and every page from `menuPageParts`, every text
  * drawn by reference where the configuration already draws it, as the compiler's are. **The
  * configuration's own activity lists are checked against the builder first**, `checkActivityDeviceLists`,
  * so one whose lists disagree is refused rather than extended. Nothing is taken off another activity's
- * list any more, so a configuration whose activities have none is composed too.
+ * list, so a configuration whose activities have none is composed too.
  *
  * Run it after `composeActivity`, which writes the enter list the order is read from, and after
  * `composeActivityMenuRow`, since an activity is found through the menu row that starts it. It refuses an

@@ -1,14 +1,13 @@
 /**
- * **The Harmony One's screen entries drawn as a document states them**, decision 53: what each pad shows, a text, an
+ * **The Harmony One's screen entries drawn as a document states them**: what each pad shows, a text, an
  * icon or nothing, and what stands behind it, a colour circle or nothing, on every device page and every working
- * screen. Asked for after the colour buttons of 16 October 2026, which drew a pad named Red, Green, Yellow or Blue as a
- * circle in that colour and took its word off; findings section 399 has those, and this step is their successor.
+ * screen.
  *
- * **What a pad looks like comes from the document where it states the entry**, `ScreenEntriesStated`, each entry's
- * look with its defaults filled in, `screenEntryLook`; **and from the pad's label where no document does**, a device
- * whose screen is the catalogue's or a page of a Logitech compile: a label naming a colour by `OneChoices.colourButtons`
- * is that colour key, any other label the command it names. So a colour key is its circle with its word on it and a
- * symbol key its symbol with no word, as decision 53 sets the defaults, and every other pad its text, as before.
+ * **What a pad looks like comes from the document where it states the entry**, `ScreenEntriesStated`, each entry's look
+ * with its defaults filled in, `screenEntryLook`; **and from the pad's label where no document does**, a device whose
+ * screen is the catalogue's or a page of a Logitech compile: a label naming a colour by `OneChoices.colourButtons` is
+ * that colour key, any other label the command it names. So a colour key is its circle with its word on it and a symbol
+ * key its symbol with no word by default, and every other pad its text.
  *
  * **How a pad is drawn.** Its picture is our box in the device or the activity look, as the device look and the
  * activity screens draw it, with the circle over it centred on the pad and the icon over that, both drawn into one
@@ -79,7 +78,7 @@ function hexOf(colour: number): string {
 
 /**
  * A circle `diameter` pixels across, in `hex`, with an outline `outline.width` pixels wide in `outline.colour`, centred
- * on the box `under` and smoothed into it. The outline is white by default, asked for on 16 October 2026 so that the
+ * on the box `under` and smoothed into it. The outline is white by default, asked for so that the
  * circle stands out from the box.
  */
 export function colourButtonRows(
@@ -196,7 +195,7 @@ function padsOf(c: Container, choices: OneChoices, stated: ScreenEntriesStated |
     owners.set(mode, { look: 'activity', entries: name === undefined ? undefined : statedActivities.get(nameOfLabel(name)) });
   }
 
-  // Each owner's subscreens, R36: the modes its pads open, depth first in the order the pads stand, which is the order the
+  // Each owner's subscreens: the modes its pads open, depth first in the order the pads stand, which is the order the
   // document's subscreens are laid out in, `ScreenEntriesStated`, each drawn in its owner's look.
   const statedSubscreens = {
     device: new Map([...(stated?.deviceSubscreens ?? [])].map(([name, entries]) => [nameOfLabel(name), entries])),

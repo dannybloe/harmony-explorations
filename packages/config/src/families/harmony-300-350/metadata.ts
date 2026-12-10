@@ -1,13 +1,13 @@
 /**
- * The Harmony 300 and 350's metadata archive built from nothing, plan 011 step 4: the
- * section a configuration of this family ends with, raw slot 13, from the setup's devices and two choices.
+ * The Harmony 300 and 350's metadata archive built from nothing: the section a configuration of this family ends
+ * with, raw slot 13, from the setup's devices and two choices.
  *
  * **What is the family's and what is shared.** The text around the devices is this family's: the same 149
  * characters before them and 610 after in all seven Logitech files of the family the lab holds, and the Harmony 890
  * and 895's archive is another document. The ZIP around the text, the device element and the deflate are shared,
  * `metadata.ts` and `deflate.ts`, measured on this family and, for the ZIP's shape, on the Harmony 890 and 895 too.
  *
- * **The two choices, and why they are choices.** Neither number is a function of the file, plan 011:
+ * **The two choices, and why they are choices.** Neither number is a function of the file:
  *
  * * **A device's `DeviceId`** is the account's number for it. In each of the five Harmony 350 compiles the numbers
  *   are consecutive in the archive's order, and in neither Harmony 300 compile, which is no rule of the model, since two
@@ -50,7 +50,7 @@ export interface NoScreenMetadataDevice {
   readonly commands: readonly string[];
 }
 
-/** The two numbers a build chooses, plan 011 step 4. */
+/** The two numbers a build chooses. */
 export interface NoScreenMetadataChoices {
   /**
    * Each device's `DeviceId`, one per device in the setup's order, where a caller holds an account's numbers, or the

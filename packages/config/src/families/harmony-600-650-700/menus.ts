@@ -1,7 +1,7 @@
 /**
  * The four slot menus on the Harmony 600, 650 and 700: the device lists and the activity menu as parts
- * and bytes, a menu grown by a page, and the check that every page is the one built for it. Plan 007's
- * four slot family, cut out of `compose.ts` unchanged.
+ * and bytes, a menu grown by a page, and the check that every page is the one built for it: the four slot
+ * family's own.
  */
 import { u24 } from '../../support/bytes.ts';
 import { TWO_LINE_RISE } from './devicemode.ts';
@@ -46,7 +46,7 @@ import { FOUR_SLOT_WORDS } from './words.ts';
  * configuration's own numbering of its font sets.
  */
 export interface FourSlotTemplate {
-  /** The chrome around a page's middle, built: a device page's, or a working screen's since section 336. */
+  /** The chrome around a page's middle, built: a device page's, or a working screen's. */
   chrome: PageChrome;
   /** The device page chrome as built, whatever `chrome` is, for the key map's corner program. */
   device: DeviceModeChrome;
@@ -115,7 +115,7 @@ export function fourSlotTemplate(c: Container, keysLike: string | undefined): Fo
 
       if (program.length < 14) continue;
       // The counter's font select is left out where the counter is drawn in the title's font, as on a page of
-      // ours, which carries one plain 14; Logitech's pages draw the two in two sets. Section 377.
+      // ours, which carries one plain 14; Logitech's pages draw the two in two sets.
       const own = opcodes[5] === SCREEN_SELECT_FONT ? 1 : 0;
       if (!FOUR_SLOT_PREFIX.every((opcode, k) => opcodes[k] === opcode)
           || opcodes[3] !== SCREEN_SELECT_FONT || !texts(4, 1) || !texts(5 + own, 3)
@@ -160,7 +160,7 @@ export function fourSlotTemplate(c: Container, keysLike: string | undefined): Fo
 }
 
 /**
- * A device page's fonts where the configuration holds no device page to read them off, section 377: the title
+ * A device page's fonts where the configuration holds no device page to read them off: the title
  * and the counter in the first plain set of the title's size, and the labels in the first set of the largest
  * label size. On the Harmony 600's and 650's compiles the pages draw the title and counter in the plain 14
  * and the labels in the shadowed 15, 54 of 54, and the label rule picks the very set their pages draw, 65
@@ -199,7 +199,7 @@ export function menuLayout(
   const lists = c.actionLists() ?? [];
   const byList = new Map<string, number[]>();
   for (const entry of entries) {
-    // Two scans of one row run twin lists rather than one, section 69, so a device is its mode.
+    // Two scans of one row run twin lists rather than one, so a device is its mode.
     const list = lists[entry.operand];
     const key = entry.opcode === ACTION_LIST_INDEX_OPCODE ? JSON.stringify(list) : `${entry.opcode}:${entry.operand}`;
     byList.set(key, [...(byList.get(key) ?? []), entry.tag & SCAN_MASK]);
@@ -221,7 +221,7 @@ export function menuLayout(
  * One more item on an arch 14 menu's last page: the page's list and its pool copy each gain the
  * buttons the item is bound to, the label goes in above the page's closing bar, and the page's background
  * becomes the one its kind draws for the places it now holds. The step both arch 14 menus share, the
- * device list and the activity menu, per decision 17: two builders, and the steps they have in common
+ * device list and the activity menu, one builder per kind of menu: two builders, and the steps they have in common
  * written once.
  *
  * `firstRowList` is the first of the row lists the caller has already put in base slot 10, one per
@@ -229,15 +229,13 @@ export function menuLayout(
  * item takes the next corner, one list, or both buttons of the next row, two. What those lists run is
  * the caller's, which is the whole difference between the two menus.
  *
- * **The page is the built one before and after**, section 334: the last page
- * has to be the page `menuPageParts` builds from what it holds, or the growth is refused before anything
- * moves, and the grown page has to be the one built from what it holds then. The label goes where the
- * builder places it, and the background is the built one, `fourSlotMenuChrome`: a corner list's crossed
- * picture once it holds two devices, a two row list's own picture whatever it holds, and the activity
- * menu's full page picture once it holds two activities. Until then that picture was taken off one of
- * the menu's full pages, so a menu with none was refused; now it is located by content, and a
- * configuration that does not hold it, which is one whose activity menu has never had a full page, is
- * still refused, because a configuration holds a picture only where one of its programs draws it.
+ * **The page is the built one before and after**: the last page has to be the page `menuPageParts` builds from what it
+ * holds, or the growth is refused before anything moves, and the grown page has to be the one built from what it holds
+ * then. The label goes where the builder places it, and the background is the built one, `fourSlotMenuChrome`: a corner
+ * list's crossed picture once it holds two devices, a two row list's own picture whatever it holds, and the activity
+ * menu's full page picture once it holds two activities, located by content; a configuration that does not hold it,
+ * which is one whose activity menu has never had a full page, is refused, because a configuration holds a picture only
+ * where one of its programs draws it.
  */
 export function growFourSlotMenu(
   start: Container, menu: number, kind: FourSlotMenuKind, firstRowList: number, codes: readonly number[],
@@ -252,7 +250,7 @@ export function growFourSlotMenu(
   const read = menuLayout(current, list.entries);
   if (read === undefined) throw new ComposeError('a menu page changed layout');
   // A page that binds nothing reads as either layout, so only a page with places can be the wrong kind, and
-  // an empty one takes its kind's, section 379.
+  // an empty one takes its kind's.
   if (read.used > 0 && read.rows !== menuOnRows(kind)) throw new ComposeError(`menu ${menu} is not a ${kind}`);
   const layout = read.used > 0 ? read
     : { rows: menuOnRows(kind), used: 0, capacity: menuOnRows(kind) ? FOUR_SLOT_ROWS.length : FOUR_SLOT_ITEMS.length };
@@ -277,7 +275,7 @@ export function growFourSlotMenu(
     const width = 4;
     // An empty list is the wide form's two zero bytes, `taggedListBytes`, which the narrow list of one
     // entry replaces whole; a list with entries is narrow, a count and four bytes an entry. An empty menu,
-    // which only a configuration of ours holds, is where the first case arises, section 377.
+    // which only a configuration of ours holds, is where the first case arises.
     const extent = taggedListExtent(current.blob, listStart);
     if (extent === undefined || extent.count !== entries || (extent.wide && entries > 0)) {
       throw new ComposeError(`menu ${menu}'s page list is not the narrow form of its ${entries} entries`);
@@ -340,7 +338,7 @@ export function growFourSlotMenu(
   // The font the bottom word is drawn in, which the label must not take from it: a page whose title and
   // bottom word share a font selects none before the word, which on an empty menu of ours, the only page
   // with no label, leaves the label's font in effect there. So the word's font is selected again after the
-  // closing bar, as the builder does. Logitech's menus never hold a page with no label, section 377.
+  // closing bar, as the builder does. Logitech's menus never hold a page with no label.
   const tail = program.slice(bar + 1);
   const wordFont = program.slice(0, bar).findLast((one) => one.opcode === SCREEN_SELECT_FONT)?.operands[0];
   const reselect = font !== wordFont && tail[0]?.opcode !== SCREEN_SELECT_FONT && wordFont !== undefined
@@ -383,13 +381,13 @@ export function growFourSlotMenu(
  * Where a two row list's pages draw their counter, `n`, `/`, `m`, on the title's line: x `0x63`,
  * `0x6A` and `0x6F`, a single digit page number included, where a corner page draws it at
  * `FOUR_SLOT_COUNTER_X`. On every two row device list page of the four arch 14 user configurations and
- * `h650_plasma_base`, section 285; measured again by `paginateFourSlot`'s test.
+ * `h650_plasma_base`; measured again by `paginateFourSlot`'s test.
  */
 export const TWO_ROW_COUNTER_X: readonly [number, number, number] = [0x63, 0x6a, 0x6f];
 
 /**
  * The most pages a menu composed here may reach: its counter is drawn as one digit either side of
- * the slash, and a compiled mode of ten pages or more moves the whole counter left, section 285,
+ * the slash, and a compiled mode of ten pages or more moves the whole counter left,
  * which nothing here writes.
  */
 export const FOUR_SLOT_MAX_PAGES = 9;
@@ -397,8 +395,7 @@ export const FOUR_SLOT_MAX_PAGES = 9;
 /**
  * The texts a page opened here draws by reference where the compiler has drawn the same codes before,
  * the title and the bottom word, and the ones it draws inline, the counter and the label. The two
- * inline kinds are section 312's kept difference, and were section 294's until an activity's own list
- * was built, section 352, which points every text it can: `paginateFourSlot` restates every counter
+ * inline kinds are a kept difference from the compiler's pages: `paginateFourSlot` restates every counter
  * through `pageTexts`, which keeps the borrowers of an inline text it changes, and a new label has
  * a copy to point at only where `labelHomeAbove` finds one.
  */
@@ -447,34 +444,33 @@ function labelHomeAbove(
 
 /**
  * A new last page on an arch 14 menu whose last page is full, holding the one item being added, and
- * every page of the menu then counting to the new total: a device list's, section 312, and the
- * activity menu's, section 316. The arch 14 counterpart of the Harmony One's menu page builders, and
- * **the page is built**, section 334: `menuPageParts` for the menu's kind, which is every page of every menu
+ * every page of the menu then counting to the new total: a device list's, and the
+ * activity menu's. The arch 14 counterpart of the Harmony One's menu page builders, and
+ * **the page is built**: `menuPageParts` for the menu's kind, which is every page of every menu
  * of the thirteen compiles, `checkFourSlotMenuPages`, rather than its chrome copied off the menu's own last
  * page.
  *
  * What is built, by kind, `fourSlotMenuChrome`: the background of a page holding one place, the device
  * mode pages' one item picture on a corner device list, the two row list's own picture, or the activity
- * menu's page of one activity, section 316; the queued corner program or none; the bars; the title and
+ * menu's page of one activity; the queued corner program or none; the bars; the title and
  * the bottom word, "Activities" on the idle device list, "Activity" on an activity's own and on the two
- * row list, section 294, and "Devices" on the activity menu; the counter at the kind's positions, in the
+ * row list, and "Devices" on the activity menu; the counter at the kind's positions, in the
  * menu's own counter font or the caller's `counterDefault` where no page of the menu draws one; the item
  * in the first place, top left at x 3 and y 40 or the top row's two buttons with the label centred at
  * y 35; and the six byte page record, the list then the program. The title font is read off the menu's
  * last page, and the label's font is the caller's, both being the configuration's own numbering of its font sets.
  *
  * **What does not change is as much a measurement as what does.** A menu's own record list is the same
- * on one page and on several, sections 312 and 316, so nothing like the Harmony One's deadened page turn
- * keys is undone here, section 275's rule being that model's; how an arch 14 remote turns a page is the
+ * on one page and on several, so nothing like the Harmony One's deadened page turn
+ * keys is undone here, that rule being the Harmony One's; how an arch 14 remote turns a page is the
  * firmware's and unread.
  *
- * The insertions, each leaving the container parseable, in the order the Harmony One's page builders take them:
- * the pool copy right after the last page's copy, since copies pair with pages by position,
- * section 69; the list at the end of the page list run; the entry's count and a placeholder pointer;
- * the program and its six byte page record right after the last page's record, where the compiler
- * keeps them, which is the entry's own offset; and the swap. Every address the block embeds is read
- * after the last insertion below it. The last page is checked against the builder before anything
- * moves, and every page of the menu after the counters are restated.
+ * The insertions, each leaving the container parseable, in the order the Harmony One's page builders take them: the
+ * pool copy right after the last page's copy, since copies pair with pages by position; the list at the end of the page
+ * list run; the entry's count and a placeholder pointer; the program and its six byte page record right after the last
+ * page's record, where the compiler keeps them, which is the entry's own offset; and the swap. Every address the block
+ * embeds is read after the last insertion below it. The last page is checked against the builder before anything moves,
+ * and every page of the menu after the counters are restated.
  */
 export function openFourSlotMenuPage(
   start: Container, menu: number, kind: FourSlotMenuKind, firstRowList: number, codes: readonly number[],
@@ -512,7 +508,7 @@ export function openFourSlotMenuPage(
   const titleFont = menuPageContent(current, kind, menu, before.pages.length - 1).titleFont;
   // The counter's font: the menu's own where a page already draws one, which on every configuration
   // here is also the device mode pages' counter font that the caller passes as the default, for the
-  // device lists and for the 7 multi page activity menus alike, section 316.
+  // device lists and for the 7 multi page activity menus alike.
   let counterFont = counterDefault;
   for (const page of before.pages) {
     const number = textAt(screenProgram(current, page.program) ?? [], startChrome.counterX[0], FOUR_SLOT_TITLE_XY[1]);
@@ -592,7 +588,7 @@ export function openFourSlotMenuPage(
  * per menu and not per layout, `fourSlotMenuChrome`'s `counterX`. **Arch 14's whole paging is the counter**, where the
  * Harmony One's `paginate` also restates a header total and undeadens two keys: an arch 14 page carries
  * its own chrome and calls no header, and a device list's record list is the same whatever its page
- * count, `openFourSlotMenuPage`, as the activity menu's is, section 316.
+ * count, `openFourSlotMenuPage`, as the activity menu's is.
  *
  * A page with a counter has its number and total restated through `pageTexts`, so a total drawn by
  * reference is pointed at a string reading the new one, which the new page's own inline total
@@ -601,7 +597,7 @@ export function openFourSlotMenuPage(
  * counter font, the font in effect before being put back when what follows does not select its own.
  * That is the shape of every first page of a two page corner list on the 650 and the 700: title,
  * counter font, the three texts, label font, labels, and of every first page of a multi page activity
- * menu, section 316.
+ * menu.
  */
 function paginateFourSlot(
   start: Container, menu: number, x: readonly [number, number, number], counterFont: number,
@@ -652,14 +648,14 @@ function paginateFourSlot(
 }
 
 /*
- * ---- An arch 14 menu page, built, section 334 ----
+ * ---- An arch 14 menu page, built ----
  *
- * A grown menu's new page and a page that grows from one item to two are built rather than copied off the
- * menu's own pages, the way section 330 built a device mode page's: the pictures by content per look, the queued
- * program by the corner patch it draws, the title and the bottom word by the menu's kind, the counter and the labels
- * by the rules sections 285, 312 and 316 measured, and the page record as six bytes. Every page of every menu of the
- * thirteen compiles is then the built page, `checkFourSlotMenuPages`, and a grown or opened page is
- * checked against the builder before it is returned.
+ * A grown menu's new page and a page that grows from one item to two are built rather than copied off the menu's own
+ * pages, the way a device mode page is built: the pictures by content per look, the queued program by the corner patch
+ * it draws, the title and the bottom word by the menu's kind, the counter and the labels by the rules measured on the
+ * compiler's device lists and activity menus, and the page record as six bytes. Every page of every menu of the
+ * thirteen compiles is then the built page, `checkFourSlotMenuPages`, and a grown or opened page is checked against the
+ * builder before it is returned.
  *
  * What is still read off the configuration: the **fonts** of the title, the counter and each label, which
  * are the configuration's own numbering of its font sets; which device list
@@ -670,8 +666,8 @@ function paginateFourSlot(
 /**
  * The four kinds of arch 14 menu, each drawing its own title and bottom word: the device list the key
  * under Devices opens while no activity runs, whose bottom word goes to the activities; the one each
- * activity has, section 294, whose bottom word goes back to it; the two row device list nothing enters,
- * section 326; and the activity menu.
+ * activity has, whose bottom word goes back to it; the two row device list nothing enters; and the activity
+ * menu.
  */
 export type FourSlotMenuKind = 'idle device list' | 'activity device list' | 'two row device list' | 'activity menu';
 
@@ -708,9 +704,9 @@ function menuOnRows(kind: FourSlotMenuKind): boolean {
 /**
  * The device list the key under Devices opens while no activity runs, read the way the remote reaches
  * it: the activity menu maps that key's press through a base slot 14 record keyed by the activity
- * counter, section 330, and the record's case for the counter's idle value, its starting value, queues
+ * counter, and the record's case for the counter's idle value, its starting value, queues
  * entering the idle list. Read rather than built, since which list is the idle one is a mode number,
- * which is the description's order, section 324.
+ * which is the description's order.
  */
 export function idleDeviceList(c: Container): number {
   const menu = activityMenus(c).menu;
@@ -734,7 +730,7 @@ export function idleDeviceList(c: Container): number {
  * Every arch 14 menu of a configuration with its kind: the device lists, `deviceListMenus`, each a corner
  * or a two row list by its first page, the corner one the key under Devices opens with no activity
  * running being the idle one; and the activity menu, `activityMenus`. An idle list with no row, in a
- * configuration with no device, is the one page binding nothing that key opens, section 375. Refused where
+ * configuration with no device, is the one page binding nothing that key opens. Refused where
  * the idle list is neither, or where the configuration has no activity menu.
  */
 export function fourSlotMenus(c: Container): FourSlotMenu[] {
@@ -749,8 +745,8 @@ export function fourSlotMenus(c: Container): FourSlotMenu[] {
   });
   if (!out.some((one) => one.kind === 'idle device list')) {
     // A device list is found by its rows, and an idle list with none, a configuration with no device,
-    // section 375, is found only through the activity menu's record, as here. Its page then binds nothing,
-    // which is the one layout that cannot say it is a corner list, and every idle list is one, section 334.
+    // is found only through the activity menu's record, as here. Its page then binds nothing,
+    // which is the one layout that cannot say it is a corner list, and every idle list is one.
     const pages = modeRecords(c)?.[idle]?.pages ?? [];
     const empty = pages.length === 1 && (taggedList(c, pages[0]?.list ?? 0)?.entries.length ?? -1) === 0;
     if (!empty || out.some((one) => one.menu === idle)) {
@@ -798,7 +794,7 @@ export interface FourSlotMenuChrome {
  * * **the title and the bottom word** by the kind, `menuTitle` and `menuBottomWord`, the word in the
  *   bottom word font and centred, `bottomWord`;
  * * **the counter** at `TWO_ROW_COUNTER_X` on a two row device list and at `FOUR_SLOT_COUNTER_X` on every
- *   other menu, the activity menu included although its layout is two row, section 316.
+ *   other menu, the activity menu included although its layout is two row.
  */
 export function fourSlotMenuChrome(c: Container, kind: FourSlotMenuKind): FourSlotMenuChrome {
   const device = deviceModeChrome(c);
@@ -838,7 +834,7 @@ export function fourSlotMenuChrome(c: Container, kind: FourSlotMenuKind): FourSl
 }
 
 /**
- * A menu page's chrome in our look, section 377. The state colours give a menu its state's look, section 366:
+ * A menu page's chrome in our look. The state colours give a menu its state's look:
  * the idle device list and the activity menu the idle state's, every other device list the device state's.
  * The idle pair is read off the menu's own first page, which every configuration holds, an empty one
  * included: its background, the first `0x02` it draws, and the program it queues. A page of ours draws one
@@ -870,7 +866,7 @@ function ourMenuChrome(c: Container, kind: FourSlotMenuKind, device: DeviceModeC
 /**
  * The part of a menu kind's chrome that is words and places, not pictures: the title, the counter's
  * places and the bottom word spelled in the first font of the title's size that spells it, centred.
- * Split out of `fourSlotMenuChrome` for the screen records of section 356, which build a page from
+ * Split out of `fourSlotMenuChrome` for the screen records, which build a page from
  * pictures their description names and so need only this half.
  */
 export function fourSlotMenuWords(
@@ -905,7 +901,7 @@ export interface FourSlotMenuPageContent {
 
 
 /**
- * Where a place's label lines go: on a corner page as section 285 measured, a left label from x 3 and a
+ * Where a place's label lines go: on a corner page as measured on the compiler's, a left label from x 3 and a
  * right one ending at 125, one line at y 40 or 90 and two from 15 higher with the second one font height
  * below; on a two row page, a menu of rows, each line centred at y 35 or 79. A two line label on a two
  * row page is refused, since no menu page of the thirteen draws one.
@@ -936,7 +932,7 @@ function menuLabelPlaces(
  * A menu page built, as parts: the background for how many places it holds, the queued program where
  * the kind queues one, the top bar, the title, the counter where the menu has several pages, the labels
  * in fill order, the bottom bar, the bottom word and the end, **a font being selected only where another
- * is in effect**, which is the compiler's rule, section 289.
+ * is in effect**, which is the compiler's rule.
  */
 export function menuPageParts(c: Container, chrome: FourSlotMenuChrome, page: FourSlotMenuPageContent): MenuPart[] {
   const map = characterMap(c);
@@ -1088,8 +1084,7 @@ function menuPageDifference(c: Container, chrome: FourSlotMenuChrome, menu: numb
 /**
  * A program against built parts: instruction for instruction, every instruction that is not a text byte
  * for byte, and every text by its place and its glyph codes, whether drawn inline or by reference.
- * Returns the first difference, or undefined. The menu pages' comparison of section 334, and the start
- * up screens' since section 336.
+ * Returns the first difference, or undefined. The menu pages' comparison, and the start up screens'.
  */
 export function partsDifference(c: Container, parts: readonly MenuPart[], program: readonly ScreenInstruction[]): string | undefined {
   if (parts.length !== program.length) return `${program.length} instructions where ${parts.length} are built`;
@@ -1127,7 +1122,7 @@ export function pageRecordDifference(c: Container, page: ModePage): string | und
  * Every page of every arch 14 menu of the configuration against the page built for it, refused with the
  * page and the first difference; and every text those pages draw by reference pointing at its
  * `inlineHomes` copy and every text drawn inline being that copy, which holds on a compiler's pages and
- * not on a composed one's. Returns the number of pages checked. The calibration of section 334.
+ * not on a composed one's. Returns the number of pages checked.
  */
 export function checkFourSlotMenuPages(c: Container, options: { homes?: boolean } = {}): number {
   const homes = options.homes === false ? undefined : inlineHomes(c);
@@ -1149,8 +1144,7 @@ export function checkFourSlotMenuPages(c: Container, options: { homes?: boolean 
 /**
  * Every text a program draws by reference pointing at its `inlineHomes` copy, and every text it draws
  * inline being that copy, which holds on a compiler's pages and not on a composed one's; refused with
- * the text and `where`. Section 334's half of the menu page check, and the start up screens' since
- * section 336.
+ * the text and `where`. Half of the menu page check, and of the start up screens'.
  */
 export function assertTextsAtHome(
   c: Container, homes: ReadonlyMap<string, number>, program: readonly ScreenInstruction[], where: string,
@@ -1170,9 +1164,6 @@ export function assertTextsAtHome(
 /**
  * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, and what a press runs, a command's list
  * or the mode it enters straight.
- *
- * @privateRemarks
- * R36.
  */
 export interface FourSlotCell {
   readonly label: string;
@@ -1187,9 +1178,6 @@ export interface FourSlotCell {
  * entry of the screen's own**: a subscreen's way back is not a corner but the key under the screen, `fourSlotWayBacks`,
  * so a subscreen's pages hold as many entries as any page. Entered plainly both ways, nothing is kept on the remote, so a
  * subscreen may open another.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number): FourSlotCell[][] {
   return screens.map((screen) => screen.rows.map((row): FourSlotCell => ('opens' in row
@@ -1209,9 +1197,6 @@ export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: num
  * Logitech's own Help screens bind the same key the same way, straight back to the activity's working screen under
  * "Exit Help", `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help", and the remote's own
  * screens straight back under "Back" and "Exit".
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotWayBacks(
   screens: readonly ScreenOfRows[],
@@ -1230,9 +1215,6 @@ export function fourSlotWayBacks(
  * **A subscreen's own key map**: the map of the screen it hangs under, `map`, every key doing there what it does on that
  * screen, but the key under the screen, which enters mode `to` straight, the screen above, `fourSlotWayBacks`. The tag
  * keeps its place, so the map keeps the compiler's order. Refused where `map` binds no such key.
- *
- * @privateRemarks
- * R36.
  */
 export function wayBackKeyMap<E extends { tag: number; operand: number; opcode: number }>(
   map: readonly E[],
@@ -1258,9 +1240,6 @@ export function wayBackKeyMap<E extends { tag: number; operand: number; opcode: 
  * name, the device's or the activity's, on its own screen, and **its own name on a subscreen**, so a person sees where
  * they are, where Logitech's favourites page keeps its activity's name. Each is cut short where too wide by the
  * composer that draws it, as the owner's own title is.
- *
- * @privateRemarks
- * R36.
  */
 export function fourSlotScreenTitles(screens: readonly ScreenOfRows[], owner: string): string[] {
   return screens.map((screen) => (screen.from === undefined ? owner : screen.name ?? owner));
@@ -1268,12 +1247,12 @@ export function fourSlotScreenTitles(screens: readonly ScreenOfRows[], owner: st
 
 /**
  * A page's tagged list on arch 14: the lists its items run, bound in `FOUR_SLOT_ITEMS` order and
- * stored in `FOUR_SLOT_STORED_ORDER`, as all 184 device pages of section 285 are.
+ * stored in `FOUR_SLOT_STORED_ORDER`, as all 184 device pages measured are.
  *
  * **A page that binds nothing is two bytes and not one**, `00 00`: a first byte of zero is what says
  * the list is in the wide form, whose count follows, so a lone `00` reads as a wide list whose count is
  * the next structure's first byte. All 258 empty page lists on the four arch 14 user configurations
- * are `00 00`, section 290, and the one byte form cost a whole run of list copies to the reader.
+ * are `00 00`, and the one byte form cost a whole run of list copies to the reader.
  */
 export function fourSlotPageList(itemLists: readonly (number | { readonly mode: number })[]): Uint8Array {
   return menuPageListBytes(itemLists.map((item, k) => {
@@ -1287,7 +1266,7 @@ export function fourSlotPageList(itemLists: readonly (number | { readonly mode: 
 
 /**
  * A page's tagged list from its bindings, each the press of a scan running a list, stored in
- * `FOUR_SLOT_STORED_ORDER`: the encoder `fourSlotPageList` and the screen records of section 356 share,
+ * `FOUR_SLOT_STORED_ORDER`: the encoder `fourSlotPageList` and the screen records share,
  * the second binding the two buttons of a two row page's row as well as a corner's one. Empty, it is
  * the two byte `00 00` the comment above explains.
  */
@@ -1304,8 +1283,8 @@ export function menuPageListBytes(
   const placed = [...bindings].sort((a, b) => FOUR_SLOT_STORED_ORDER.indexOf(a.scan) - FOUR_SLOT_STORED_ORDER.indexOf(b.scan));
   for (const one of placed) {
     if (!FOUR_SLOT_STORED_ORDER.includes(one.scan)) throw new ComposeError(`scan ${one.scan} is no place on a menu page`);
-    // A corner entering a mode straight, with no list in between, as Logitech's favourites page and the corner going back
-    // from it are compiled: a subscreen's entry and its way back, R36.
+    // A corner entering a mode straight, with no list in between, as Logitech's favourites page and the corner going
+    // back from it are compiled: a subscreen's entry and its way back.
     const tag = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | one.scan;
     if ('mode' in one) bytes.u8(tag).u16(one.mode).u8(ENTER_MODE);
     else if ('list' in one) bytes.u8(tag).u16(one.list).u8(ACTION_LIST_INDEX_OPCODE);

@@ -1,10 +1,9 @@
 /**
- * The Harmony One's activity pictures, drawn by us under decision 24: the
- * pads of an activity's working screen, its row on the activity menu, and the icon its start up screen
- * shows. The look was shown and agreed on 15 October 2026: rounded boxes in a light to dark blue gradient,
- * white icons of the icon font over them, and one box for every pad. The colours and the icons are choices,
- * `OneChoices.activityBox` and `activityIcons`; the sizes and places are Logitech's, measured on the 64
- * activities of the Harmony One's fifteen compiles in the lab, findings section 399.
+ * The Harmony One's activity pictures, drawn by us rather than taken from Logitech's: the pads of an activity's
+ * working screen, its row on the activity menu, and the icon its start up screen shows. The look: rounded boxes
+ * in a light to dark blue gradient, white icons of the icon font over them, and one box for every pad. The
+ * colours and the icons are choices, `OneChoices.activityBox` and `activityIcons`; the sizes and places are
+ * Logitech's, measured on the 64 activities of the Harmony One's fifteen compiles in the lab.
  *
  * Logitech draws a pad box per row of the working screen, the first row's apart from the other two, and an
  * icon per type at the row's size and at the start up screen's. Ours is one pad box for all six places, a
@@ -156,15 +155,15 @@ export function colourUnder(
   return only;
 }
 
-/** The face every activity row of the compiles draws its label in, 64 of 64, findings section 399. */
+/** The face every activity row of the compiles draws its label in, 64 of 64. */
 export const ACTIVITY_ROW_FACE = 'One15';
 
 /**
  * The weight a text on one of our boxes is lettered in when the blending step smooths it, `WeightFor`: the
- * labels on the activity, the device and, since `pictures.ts` draws the settings screens' buttons,
- * the settings boxes in `labelWeight`, lighter than their face's own, and every other text in its set's weight.
- * Read off the colour under the text, which on a box of ours is its fill, and on a circle behind a screen entry's text,
- * `circles`, RGB565, the circle's colour, decision 53, so a word on a circle is lettered as a word on a box.
+ * labels on the activity, the device and, since `pictures.ts` draws the settings screens' buttons, the settings
+ * boxes in `labelWeight`, lighter than their face's own, and every other text in its set's weight. Read off the
+ * colour under the text, which on a box of ours is its fill, and on a circle behind a screen entry's text,
+ * `circles`, RGB565, the circle's colour, so a word on a circle is lettered as a word on a box.
  */
 export function oneLabelWeight(choices: OneChoices, circles: readonly number[] = []): WeightFor {
   const fills = new Set([

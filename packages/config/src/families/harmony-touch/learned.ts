@@ -77,17 +77,15 @@ function hexOf(n: number): string {
 /**
  * The `Raw` text a Harmony Touch plays for a learned code: `F` and the carrier, then `P` and `S` values.
  *
- * **Every interval goes out as given, in order**, adjacent intervals of one kind included: the engine turns
- * each into words of its own and never merges two, and two words of one kind in a row are one interval on the
- * lamp, so nothing is gained by merging here and the text stays the caller's train. A trailing silence is kept
- * too. The engine puts the whole text in the packet as its one repeat sequence, which is read in the
- * firmware, and **the silence a text ends on is the pause between repetitions of a held key**, measured on a
- * unit: held, a Touch sent a learned code's whole text again and again, each repetition starting the text's
- * own length after the one before to the receiver's millisecond, so it adds no silence of its own the receiver
- * could hear, `reference/infrared/sending.md`, "What a
- * learned key sends while it is held". This said that was this module's reading and
- * not checked<!--superseded--> until that run; how the native program plays a repeat sequence is still not
- * read. Shortening the silence is the caller's decision, since only the caller knows how the recording ended.
+ * **Every interval goes out as given, in order**, adjacent intervals of one kind included: the engine turns each into
+ * words of its own and never merges two, and two words of one kind in a row are one interval on the lamp, so nothing is
+ * gained by merging here and the text stays the caller's train. A trailing silence is kept too. The engine puts the
+ * whole text in the packet as its one repeat sequence, which is read in the firmware, and **the silence a text ends on
+ * is the pause between repetitions of a held key**, measured on a unit: held, a Touch sent a learned code's whole text
+ * again and again, each repetition starting the text's own length after the one before to the receiver's millisecond,
+ * so it adds no silence of its own the receiver could hear, `reference/infrared/sending.md`, "What a learned key sends
+ * while it is held". How the native program plays a repeat sequence is not read. Shortening the silence is the caller's
+ * decision, since only the caller knows how the recording ended.
  *
  * **What the engine does with a value** is not this function's business and is left alone: an interval over
  * 32767 microseconds goes out as several words, and one under 30 is raised to 30, `devices-and-infrared.md`.

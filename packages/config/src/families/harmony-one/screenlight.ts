@@ -1,7 +1,7 @@
 /**
- * How long the Harmony One's screen stays lit, findings section 400.
+ * How long the Harmony One's screen stays lit.
  *
- * **The light is a timer the configuration holds**, as on the Harmony 600, 650 and 700, section 292, but not in
+ * **The light is a timer the configuration holds**, as on the Harmony 600, 650 and 700, but not in
  * their shape: every one of Logitech's nineteen One compiles holds exactly one pair of timers queueing two lists
  * of the same content, one of 10 seconds and one of 20, and on the spare Harmony One the 10 second one, raised to
  * 60 with its partner at 120, kept the screen lit about 60 seconds. **Which timer that is varies**, 2 on thirteen

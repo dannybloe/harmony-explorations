@@ -1,5 +1,5 @@
 /**
- * Every text a Harmony 600, 650 or 700 configuration draws, generated from its word and its font, section 358.
+ * Every text a Harmony 600, 650 or 700 configuration draws, generated from its word and its font.
  *
  * The builders of the device pages, the menus, the start up screens, Off and the firmware's own screens each
  * spell the words they know and carry the rest, so a configuration composed onto Logitech's starting compile
@@ -18,16 +18,14 @@
  *   at 125, at y 40 or 90, two lines from 15 higher; a row label, a bottom word and every line of the
  *   fixed line and firmware screens centred, `floor((128 - width) / 2)`, at its screen's own height; a
  *   start up screen's or Off's title broken greedily onto at most two lines at `STARTUP_TITLE_MAX`.
- *   Sections 285, 325, 330, 334, 336, 356 and 357 measured those rules screen kind by screen kind; here
- *   they are one table, `buildScreenTexts`.
- * * **its form**, inline or by reference: **the first text in the configuration to draw a run of glyph
- *   codes draws it inline, and every later one points at that copy**, over the whole configuration and
- *   every screen program in it. That holds for all 63992 text draws of the 24 Harmony 600, 650 and 700
- *   compiles in the lab, the 22 this pass rebuilds, the French one and a compile with no activities, so it
- *   is not a rule of one screen kind; section 334 measured it on the menu pages and section 357 inside the
- *   firmware's screens, and both are this rule seen from inside one builder. The match is on the codes
- *   alone, whatever font the copy is drawn in, and on whole runs: a run equal to the tail of an earlier
- *   one is drawn inline, so a reference never lands inside another text.
+ *   Those rules were measured screen kind by screen kind; here they are one table, `buildScreenTexts`.
+ * * **its form**, inline or by reference: **the first text in the configuration to draw a run of glyph codes
+ *   draws it inline, and every later one points at that copy**, over the whole configuration and every screen
+ *   program in it. That holds for all 63992 text draws of the 24 Harmony 600, 650 and 700 compiles in the lab,
+ *   the 22 this pass rebuilds, the French one and a compile with no activities, so it is not a rule of one
+ *   screen kind: on the menu pages and inside the firmware's screens it is this rule seen from inside one
+ *   builder. The match is on the codes alone, whatever font the copy is drawn in, and on whole runs: a run
+ *   equal to the tail of an earlier one is drawn inline, so a reference never lands inside another text.
  *
  * **What is left out, and why it is not built**, `LeftOutScreen`: the screens no builder of ours makes,
  * help and the Remote Assistant with the delay settings screens and the one text programs their two
@@ -39,15 +37,15 @@
  *
  * **What is still read**: the fonts, which font each text is drawn in, and
  * the character map that turns a code into a character and back. A label's lines are read as words, a
- * two line label being two, since how a label is broken is the device composer's rule, section 325, and
+ * two line label being two, since how a label is broken is the device composer's rule, and
  * not this pass's; a start up title is read whole and broken here.
  *
- * The pattern is section 356's: `describeScreenTexts` reads off a configuration only what a composer would
- * supply, through a `ValueReader` that records what it reads; `buildScreenTexts` generates the rest;
- * `withScreenTexts` writes it into a `takeApart` layout, rewriting the text instructions of each program
- * piece in place and every address into a piece that moved, so `layOutContainer` lays the container out
- * again. It finds its way, which instruction is a text, which mode a program draws, which corner a label
- * sits in, through the container itself; none of that decides a byte of the output, which the blind
+ * The pattern is the screen records', `screenrecords.ts`: `describeScreenTexts` reads off a configuration only
+ * what a composer would supply, through a `ValueReader` that records what it reads; `buildScreenTexts`
+ * generates the rest; `withScreenTexts` writes it into a `takeApart` layout, rewriting the text instructions
+ * of each program piece in place and every address into a piece that moved, so `layOutContainer` lays the
+ * container out again. It finds its way, which instruction is a text, which mode a program draws, which corner
+ * a label sits in, through the container itself; none of that decides a byte of the output, which the blind
  * control in `test/families/harmony-600-650-700/screentexts.test.ts` checks.
  *
  * Arch 14 only, the Harmony 600, 650 and 700. Read only towards hardware: the result is pieces.
@@ -93,13 +91,12 @@ export type { BuiltDraw, BuiltScreenTexts, ScreenTextsPlace };
 /**
  * The kinds of screen whose texts are placed by a rule, and the kind left as Logitech compiled it.
  *
- * * `firmware`: the firmware's own screens at the head of the mode table, section 357's templates.
- * * `fixed line`: an activity's start up screen and Off, a title over three fixed lines, sections 336
- *   and 356.
+ * * `firmware`: the firmware's own screens at the head of the mode table, from their templates.
+ * * `fixed line`: an activity's start up screen and Off, a title over three fixed lines.
  * * `corner page`: a device's own pages, an activity's working screen and the corner device lists, the
- *   idle one and each activity's own, sections 285, 325, 330, 334, 336 and 352.
- * * `two row list`: the device list nothing enters, rows of two buttons, section 326.
- * * `activity menu`: rows of two buttons, its counter where a corner page draws it, section 316.
+ *   idle one and each activity's own.
+ * * `two row list`: the device list nothing enters, rows of two buttons.
+ * * `activity menu`: rows of two buttons, its counter where a corner page draws it.
  * * `left out`: a screen no builder of ours makes, `LeftOutScreen`. Read, not built.
  */
 export type TextScreenKind = 'firmware' | 'fixed line' | 'corner page' | 'two row list' | 'activity menu' | 'left out';
@@ -108,10 +105,10 @@ export type TextScreenKind = 'firmware' | 'fixed line' | 'corner page' | 'two ro
  * Why a screen's texts are left as read:
  *
  * * `status screen`: the thirty status screens after the firmware's own, which the Harmony 650 draws none
- *   of from a configuration, section 355, so the firmware screens' builder does not build them;
- * * `tour`: the welcome tour, which a configuration may leave out, section 357;
+ *   of from a configuration, so the firmware screens' builder does not build them;
+ * * `tour`: the welcome tour, which a configuration may leave out;
  * * `help`: every other mode, help, the Remote Assistant and the delay settings screens they reach,
- *   which our configuration leaves out, sections 333 and 345;
+ *   which our configuration leaves out;
  * * `no page`: a program no mode's page draws: one text programs the two delay countdowns those delay
  *   settings screens queue reach, 472 on the Harmony 650 test setup with every screen record built.
  */
@@ -195,11 +192,11 @@ function textsOf(program: readonly ScreenInstruction[]): DrawnText[] {
 }
 
 /**
- * The model, off the firmware's wiring, section 347, which is what says how many firmware screens head the
+ * The model, off the firmware's wiring, which is what says how many firmware screens head the
  * mode table. A configuration whose wiring that reader cannot read is refused here as one this pass does not
  * describe, whatever the reader's own error: a bench file whose wiring lists run past their end,
- * `h650_bench_4_2_base`, section 358. A Logitech compile with no activities, `harvest_650_two_devices`, was
- * refused here too until section 360 read its wiring, and is refused at its menus instead, `menusOf`.
+ * `h650_bench_4_2_base`. A Logitech compile with no activities, `harvest_650_two_devices`, is refused at its
+ * menus, `menusOf`.
  */
 function modelOf(layout: ContainerLayout): ReturnType<typeof describeWiring>['model'] {
   try {
@@ -212,7 +209,7 @@ function modelOf(layout: ContainerLayout): ReturnType<typeof describeWiring>['mo
 /**
  * The configuration's menus, `fourSlotMenus`, or a refusal as one this pass does not describe. A Logitech
  * compile with no activities, `harvest_650_two_devices`, has no activity menu to read, and its wiring is
- * read since section 360, so this is where the pass refuses it now, as section 356 does.
+ * read, so this is where the pass refuses it, as the screen records do.
  */
 function menusOf(c: Container): ReturnType<typeof fourSlotMenus> {
   try {
@@ -225,10 +222,10 @@ function menusOf(c: Container): ReturnType<typeof fourSlotMenus> {
 
 /**
  * Which kind of screen each mode is, by the readers that already know them: the firmware's screens by
- * their place at the head of the mode table, section 357, and the status screens after them, which
+ * their place at the head of the mode table, and the status screens after them, which
  * `modeRoles` names with them; a device's own mode, Off, the start up screens and the tour by
  * `modeRoles`; the menus by `fourSlotMenus`; the working screens by the base slot 14 record keyed by the
- * activity whose cases enter them, `activityKeyedRecords`, section 336. Every other mode is help, the
+ * activity whose cases enter them, `activityKeyedRecords`. Every other mode is help, the
  * Remote Assistant or the delay settings they reach, which `screencategories.ts`'s roles name, and is
  * left out.
  */
@@ -251,7 +248,7 @@ function modeKinds(c: Container, layout: ContainerLayout): { kind: TextScreenKin
       : menu.kind === 'activity menu' ? 'activity menu' : 'corner page' };
   }
   // A configuration with no activity has no working screen, and its activity keyed records hold the idle
-  // case alone, so there is nothing to look for, section 375.
+  // case alone, so there is nothing to look for.
   if (arch14Starts(c).startup.size === 0) return kinds;
   const working = valueMaps(c)?.[activityKeyedRecords(c).working];
   for (const [, target] of working?.entries ?? []) {
@@ -421,7 +418,7 @@ export function describeScreenTexts(
  * places through `placeOf`, which is the description's reader, so the blind control counts them as read;
  * the place is then computed from the role alone. A page counter's place follows the kind, the two row
  * list's ending at 118 and every other's at 125, which on the built pages coincides with the page program
- * holding no opcode 17 or one, section 358.
+ * holding no opcode 17 or one.
  */
 function rolesOf(
   kind: TextScreenKind, drawn: readonly DrawnText[], firmware: string | undefined, where: string,
@@ -517,7 +514,7 @@ export function buildScreenTexts(
           draw(centred(width), y);
           break;
         }
-        // Broken greedily at the widest title measured on one line, each line centred, section 323.
+        // Broken greedily at the widest title measured on one line, each line centred.
         const lines: string[] = [];
         for (const word of one.word.split(' ')) {
           const last = lines.at(-1);

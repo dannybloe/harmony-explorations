@@ -1,11 +1,11 @@
 /**
- * The Harmony One's power off help built whole from a description, findings section
- * 415, through the template engine of sections 411 to 414, `screentemplate.ts`.
+ * The Harmony One's power off help built whole from a description, through the template engine,
+ * `screentemplate.ts`.
  *
  * **What it is, for a person holding the remote.** Pressing Help while nothing is on (the remote's "PowerOff"
  * state, which titles every one of these screens) runs Logitech's power off help: "Attemping to fix the
  * problem..." (Logitech's spelling) while it sends again the power off command of every device it sends unasked
- * (a device whose power is discrete, not a toggle, but for the PS3: section 415), then "Did that fix the problem? If
+ * (a device whose power is discrete, not a toggle, but for the PS3), then "Did that fix the problem? If
  * not, the remote will ask you questions to help correct the problem." and, on No, one device at a time: "Is the
  * Denon AVR-X4800H off?"; No sends that device's power off again and asks "Now is the Denon AVR-X4800H off?", and
  * No there sends it again and asks the first question again, until Yes; Yes goes on to "Did that fix the
@@ -41,9 +41,9 @@
  * and their order, every list of the screens' own, every word (the questions from the device names), how a
  * question breaks into lines (`wrapLines` at 171 pixels), every place, which text is inline, the records, and
  * the hit page each kind of screen is touched through, the attempt screen's, every
- * question's and "Nothing to do"'s, `HELP_HIT_PARTS`, at the index the description reads, section 429.
+ * question's and "Nothing to do"'s, `HELP_HIT_PARTS`, at the index the description reads.
  *
- * **Where text goes**, every text of the 4n + 2 on the eighteen: the title "PowerOff" at 6, 4 (section 411's
+ * **Where text goes**, every text of the 4n + 2 on the eighteen: the title "PowerOff" at 6, 4 (the fixed screens'
  * chrome); the questions centred on the screen, `floor((176 - w) / 2)`, twelve apart in a block centred on y 143
  * (the "If not" question as a block of five with its second row blank); "Yes" and "No" centred on the left and
  * right halves at y 201; the attempt screen's first line centred at y 43 and its other two as a block centred
@@ -52,7 +52,7 @@
  * **What is not built**: the lists these screens' own lists call (the devices' power off lists and five of the
  * remote's own on every compile with a device, which stay the configuration's and are named by index), the value
  * map, the timer that enters "Nothing to do" and its list, and what enters the attempt screen, a queued `0x7E` in
- * a value map's case for value 0 (`caseprograms.ts`, section 416).
+ * a value map's case for value 0 (`caseprograms.ts`).
  *
  * **On the composed path**, `builders.ts`, through `withOneHelpChain`: the
  * chain the donor holds, rebuilt, and four questions for every device the composers added that has a power
@@ -61,10 +61,10 @@
  * breaks the attempt line, which our letters make wider; the attempt screen's other words and the "If not" question
  * are each one paragraph flowed by the same wrap.
  *
- * Found by structure in any language, R94, a question read back in the sentences of the language spoken, and rebuilt
- * byte for byte from Logitech's English compiles; skin 54 and the European skin 59. The Harmony One alone, the One family's; the Harmony 600,
- * 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`.
- * Read only towards hardware: the result is pieces.
+ * Found by structure in any language, a question read back in the sentences of the language spoken, and rebuilt byte
+ * for byte from Logitech's English compiles; skin 54 and the European skin 59. The Harmony One alone, the One family's;
+ * the Harmony 600, 650, 665 and 700 are the four slot family, whose help is that family's `help.ts`. Read only towards
+ * hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece } from '../../assembly/frame.ts';
@@ -161,7 +161,7 @@ const SEVEN = k(7, 0xfffb);
  * **Every number the template takes from the configuration carries a role**, `named`, so the screens a composed
  * device needs can be numbered from the ones the configuration holds: the reader
  * and the builder ignore roles, and `helpNumbering` reads each role's value off the chain as described and gives
- * it to the new screens. The roles are what section 415's numbers turned out to be on the test setup's donor:
+ * it to the new screens. The roles are what the chain's numbers turned out to be on the test setup's donor:
  * the same two of the remote's lists open every enter handler after the timer, or before it and again after it,
  * the same two close every leave handler, one list follows `07 FFFB` wherever it runs, one timer serves the
  * questions and another the attempt screen, and one value map leaves help. That each role holds one value
@@ -198,9 +198,8 @@ const sendsOf = (one: HelpDevice, i: number): Step[] => [
 /**
  * **Which help a chain is**: the power off help, titled "PowerOff" and asking whether each device is off, or an
  * activity's own, titled with the activity's name and asking whether each device is on and set to its input. The two
- * are one template on Logitech's compiles but for these words and what leaves help, `leavesOf`; findings section 415
- * for the power off help, and `reference/architectures/harmony-one/compiler.md`, "An activity's help", for an
- * activity's.
+ * are one template on Logitech's compiles but for these words and what leaves help, `leavesOf`, and
+ * `reference/architectures/harmony-one/compiler.md`, "An activity's help", for an activity's.
  */
 export interface HelpChainKind {
   /** The chrome's title on every screen of the chain. */
@@ -265,7 +264,7 @@ const LEAVE_HELP = tap(LEAVES);
  * A device the chain asks about: the name its questions draw, and whether its power off command is sent without
  * asking, by the attempt screen and again as its first question comes up. A device whose power off is not resent
  * unasked (`calibration_one`'s Panasonic Blu-ray Player among them) is resent only on No. Which devices those are
- * is the configuration's, read off its lists, section 415: over the 80 chain entries of the eighteen English
+ * is the configuration's, read off its lists: over the 80 chain entries of the eighteen English
  * compiles, the 34 whose power is a toggle (the same code on and off) are not resent, the 39 discrete ones are,
  * and the PS3, discrete, is not, on the seven compiles that hold it. A composer would derive it from the device.
  */
@@ -353,7 +352,7 @@ export function helpScreens(devices: readonly HelpDevice[], kind: HelpChainKind 
     pages: [{ list: [], parts: attemptParts }],
   });
   // The attempt screen that sends nothing: on entering, the three second timer and then its own; on leaving, its own
-  // cancelled, bound directly. The roles, section 432. What the three second timer enters, after three seconds through a
+  // cancelled, bound directly. The roles. What the three second timer enters, after three seconds through a
   // list of the configuration's (`07 FFFB`, one of the remote's lists, the enter), is not built here: "Nothing to do"
   // with no device, the first device's first question where none is sent unasked.
   const attemptSendingNothing = (): HelpScreen => attempt(owns(named(TIMER_START, 'three second timer'), ATTEMPT_START), ATTEMPT_CANCEL);
@@ -456,7 +455,7 @@ export interface HelpChain {
 
 /**
  * **The mode each screen is, found the way the configuration reaches and links them**, never by the words they draw,
- * so a configuration in any language is read alike, R94. The attempt screen as Help reaches it while no activity runs:
+ * so a configuration in any language is read alike. The attempt screen as Help reaches it while no activity runs:
  * the one handler set whose Help, tag `0xA6`, looks a value map up, and that map's case for 0 a queued `0x7E`,
  * `reference/architectures/harmony-one/compiler.md`, "The power off help". Then by the lists: the attempt screen's
  * enter list enters the "If not" question; its No enters the first device's first question, or, where the attempt
@@ -467,9 +466,9 @@ export interface HelpChain {
  * reaching the attempt screen so or two, a link that is not a list holding one entering, a screen reached twice, or a
  * one page screen titled as the attempt screen is, at 6, 4, left out of the chain.
  *
- * Until R94 the attempt screen was found by its English title "PowerOff" and first line, and "Nothing to do" by its
- * words; on the eighteen English compiles and every build of ours the two find the same modes,
- * `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile only this one finds them.
+ * On the eighteen English compiles and every build of ours this finds the modes the English words "PowerOff" and
+ * "Nothing to do" would, `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile it finds
+ * them too.
  */
 export function oneHelpScreenModes(c: Container): HelpChain {
 
@@ -611,9 +610,8 @@ export const HELP_TAG = HELP_KEY;
  * being the activity's own (the idle set reaches the power off help through a value map instead); then the chain
  * walked from that attempt screen as the power off help's is, `walkHelpChain`, leaving for the screen Help on its
  * first screen after the attempt enters, the activity's working screen. Refused: an attempt screen two sets reach, and
- * whatever the walk refuses. Until R94 an attempt screen was told by its first line in English and by a title other
- * than "PowerOff"; the two find the same chains on the eighteen English compiles and every build of ours,
- * `test/families/harmony-one/onereadersbystructure.test.ts`.
+ * whatever the walk refuses. On the eighteen English compiles and every build of ours this finds the chains an
+ * attempt screen's English first line and title would, `test/families/harmony-one/onereadersbystructure.test.ts`.
  */
 export function oneActivityHelpChains(c: Container): OneActivityHelpChain[] {
 
@@ -650,7 +648,7 @@ export function oneActivityHelpChains(c: Container): OneActivityHelpChain[] {
 }
 
 /**
- * The title a one page mode's chrome draws at 6, 4, as section 411's chromes draw one, or undefined where it draws
+ * The title a one page mode's chrome draws at 6, 4, as the fixed screens' chromes draw one, or undefined where it draws
  * none there.
  */
 function chromeTitle(c: Container, mode: number): string | undefined {
@@ -685,9 +683,9 @@ const TIMER_START_BAND = 0xeb;
 
 /**
  * **The mode the first timer an enter list starts goes on to**: the timer's one instruction calls a list of the
- * configuration's, and that list enters one mode. On the attempt screen that sends nothing it is the three second timer,
- * whose list is the wiring's `show3`, `07 FFFB`, the lights and the enter, section 410. Refused where any link is not
- * there or not that shape, so a chain is never read past a guess.
+ * configuration's, and that list enters one mode. On the attempt screen that sends nothing it is the three second
+ * timer, whose list is the wiring's `show3`, `07 FFFB`, the lights and the enter. Refused where any link is not there
+ * or not that shape, so a chain is never read past a guess.
  */
 function timerEnters(
   c: Container,
@@ -849,7 +847,7 @@ export interface OneHelpScreensDescribed extends Omit<TemplateScreensDescribed<H
 
 /**
  * The hit page a screen of the chain is touched through, `HELP_HIT_PARTS`, by what the screen is: the attempt
- * screen, "Nothing to do", or a question, every other one. Findings section 429.
+ * screen, "Nothing to do", or a question, every other one.
  */
 function helpHitParts(screen: HelpScreen): readonly HitPart[] {
   if (screen.name === ATTEMPT_SCREEN) return HELP_HIT_PARTS.attempt;
@@ -991,7 +989,7 @@ export function checkOneHelpScreens(c: Container, read?: ValueReader): { devices
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// A composed device's help, section 415's "putting it on the path".
+// A composed device's help, put on the path.
 
 /**
  * A chain as a description reads it, numbered by role, `named`: every role's one value (the remote's lists, the
@@ -1067,19 +1065,20 @@ export function numberedHelpScreens(
 
 /**
  * The roles a chain asking about devices takes that a chain of no device does not hold, by where every English compile
- * holding a device has them, findings section 435: the first list each question's enter handler runs, the wiring's
+ * holding a device has them: the first list each question's enter handler runs, the wiring's
  * `keyLights.4.1.1`, lighting channel 5; the second, the light 7 on list "Nothing to do" runs too; the list after
  * `07 FFFB`, the wiring's `lights`; and the two each question's leave handler runs, the lists switching channels 5 and
- * 7 off, section 400's form, the second the one "Nothing to do" runs.
+ * 7 off, in the form Logitech's compiles take, the second the one "Nothing to do" runs.
  */
 export const FIRST_DEVICE_HELP_LISTS: Readonly<Record<string, string>> = { 'enter list 1': 'keyLights.4.1.1', 'seven list': 'lights' };
 
 /**
- * A chain of no device numbered for the first devices it asks about: the empty One's, section 434. A chain that holds
- * a device numbers a composed device's questions from that device's, and this one has none to number from. What it is
- * numbered from instead: the roles the two screens hold, `chainNumbering`, with those a question takes that they do
- * not, `FIRST_DEVICE_HELP_LISTS`: the wiring's two lists by their catalogue names, the light 7 lists "Nothing to do" runs, and the list switching channel
- * 5 off, found by its instructions among the configuration's lists. Refuses where any is not found.
+ * A chain of no device numbered for the first devices it asks about: the empty One's. A chain that holds a device
+ * numbers a composed device's questions from that device's, and this one has none to number from. What it is numbered
+ * from instead: the roles the two screens hold, `chainNumbering`, with those a question takes that they do not,
+ * `FIRST_DEVICE_HELP_LISTS`: the wiring's two lists by their catalogue names, the light 7 lists "Nothing to do" runs,
+ * and the list switching channel 5 off, found by its instructions among the configuration's lists. Refuses where any is
+ * not found.
  */
 function firstHelpNumbering(c: Container, d: OneHelpScreensDescribed): HelpNumbering {
   const numbered = chainNumbering(d);
@@ -1132,9 +1131,6 @@ function firstQuestionPage(c: Container, nothing: number): { container: Containe
  * compile shows broken, so that is the one width a name is cut for here; a name its device list row draws whole has
  * no such piece, since the row's lines are narrower than a question's. `asks` gives the questions that name it, the power
  * off help's two where not given, an activity's help's "on" or input questions otherwise.
- *
- * @privateRemarks
- * Decision 54.
  */
 function helpQuestionName(
   c: Container,
@@ -1173,15 +1169,15 @@ const CALL_OPCODE = 0x7f;
  * A device the composers added as the power off help asks about it, or undefined where it is not asked about.
  *
  * * **In the chain or not**: exactly the devices with a power state variable are, on all nineteen compiles,
- *   section 415, so a composed device with none is left out, as Kodi is on eight compiles.
+ *   so a composed device with none is left out, as Kodi is on eight compiles.
  * * **Its name** is the setup's, which its device list row draws.
- * * **Its power off lists** are read back off the configuration, through the variable `joinPowerOff` put in the
- *   all off list: its transition from on to off runs what the device composer made, the off action's send list,
- *   or for an action of several steps a list calling each step's send list in order (section 320,
- *   `composeDevice`); the lists a question resends are those send lists, as a Logitech compile's resend each
- *   step's own (two on `compiled_protocols_2`'s Samsung DVD).
+ * * **Its power off lists** are read back off the configuration, through the variable `joinPowerOff` put in the all off
+ *   list: its transition from on to off runs what the device composer made, the off action's send list, or for an
+ *   action of several steps a list calling each step's send list in order (`composeDevice`); the lists a question
+ *   resends are those send lists, as a Logitech compile's resend each step's own (two on `compiled_protocols_2`'s
+ *   Samsung DVD).
  * * **Sent unasked or not** by the power type the catalogue states: a discrete device's power off is sent
- *   unasked, a toggle's is not. That is section 415's measured rule, 73 of 80 chain entries over the eighteen
+ *   unasked, a toggle's is not. That is the measured rule, 73 of 80 chain entries over the eighteen
  *   English compiles, **with its exception**: the PS3, discrete, is not sent unasked on any of the seven compiles
  *   holding it, unexplained. Sending a toggle blind could turn a device back on, which is a reason, not a reading.
  *   A device whose catalogue states no type is refused rather than guessed.
@@ -1201,12 +1197,11 @@ export function composedHelpDevice(c: Container, note: ComposedDeviceNote): Comp
 }
 
 /**
- * The power off help put in place of the configuration's own, asking about every composed device too:
- * section 415's "putting it on the path". With no composed device asked about,
- * the chain described, built and put back, as `checkOneHelpScreens` does without the comparison.
+ * The power off help put in place of the configuration's own, asking about every composed device too. With no composed
+ * device asked about, the chain described, built and put back, as `checkOneHelpScreens` does without the comparison.
  *
  * **With some**, each gets the four screens a device's questions are, after the chain's own devices, in the
- * order composed: no rule for the chain's order was found, section 415, so **this order is a choice of ours**.
+ * order composed: no rule for the chain's order was found, so **this order is a choice of ours**.
  * The section's lead, that a chain puts every device not sent unasked before every one that is on 16 of 17
  * chains, is not followed: it is a lead, and following it would move the configuration's own devices. Then:
  *
@@ -1632,7 +1627,7 @@ function withOneActivityChain(
   // A power off help none of whose devices is sent unasked, every device a toggle, has no "If not" question and an
   // attempt screen that sends nothing, so it holds no number for the roles only those take, the list after `07 FFFB`
   // among them, while an activity's help that sends something unasked takes them. Those roles are the wiring's own
-  // lists on every English compile holding a device, findings section 435, `FIRST_DEVICE_HELP_LISTS`, as a chain of no
+  // lists on every English compile holding a device, `FIRST_DEVICE_HELP_LISTS`, as a chain of no
   // device is numbered for its first devices, so a missing one is taken from the wiring by its catalogue name.
   const missing = Object.entries(FIRST_DEVICE_HELP_LISTS).filter(([role]) => !roles.has(role));
   if (missing.length > 0) {
@@ -1648,7 +1643,7 @@ function withOneActivityChain(
 
   // Titled with the activity's name as its working screen's title draws it, the same chrome at the same place: cut
   // short where that title cuts it, so no screen of the activity draws a name too wide for the title's place. The
-  // working screen's composer reports the cut, decision 54, and the help draws the one text its screens agree on.
+  // working screen's composer reports the cut, and the help draws the one text its screens agree on.
   const title = firstPageTitle(c, working);
   if (title === undefined) throw new ScreenRecordError(`${what}'s working screen draws no title to title its help with`);
   // Each device asked about by the name its questions draw, cut where a piece of it is wider than a line on its own.

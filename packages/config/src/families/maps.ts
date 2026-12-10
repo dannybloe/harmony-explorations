@@ -1,5 +1,5 @@
 /**
- * **The maps a family carries**, decision 43: the data interface both kinds of family state, so that what a key does
+ * **The maps a family carries**: the data interface both kinds of family state, so that what a key does
  * is derived once per family and asked the same way of every model. A compiled family, `Family.maps`, and a document
  * family, `DocumentFamily.maps`, carry the same four members; the lookup by model is `mapsOfModel` in `registry.ts`.
  *
@@ -147,9 +147,6 @@ export interface MapDeviceView {
 /**
  * **The maps a family carries**. Four members, each pure: the same inputs give the same answer, and none
  * reads a container or a document of a remote, so the questions can ask them with nothing attached.
- *
- * @privateRemarks
- * decision 43.
  */
 export interface FamilyMaps {
   /** Every place of the model of `skin`, bound or not, in the family's order. */
@@ -179,9 +176,6 @@ export interface FamilyMaps {
    * document to them, so a word the model lacks is refused as not on this model rather than met first at the build.
    * **Optional**: a family stating none has not named its screens yet, and a choice of one is not built there, which is
    * not the same as a model without the choice.
-   *
-   * @privateRemarks
-   * R91.
    */
   readonly openingScreens?: readonly string[];
   /**
@@ -189,9 +183,6 @@ export interface FamilyMaps {
    * while it shows them, which is while it is marked to show them, takes part and has a device changing channels, so a
    * removal or a change that leaves it showing none gives it back its default opening screen. **Optional**: a family
    * naming no such screen leaves it out.
-   *
-   * @privateRemarks
-   * R91; decision 46.
    */
   readonly favouritesScreen?: string;
 }

@@ -368,7 +368,7 @@ const TOUCH_SETTING_SHOWN: Readonly<Record<keyof typeof TOUCH_SETTING_DEFAULTS, 
 
 /**
  * **The background as one colour of the person's choice**, the setting's name in a document: where stated, a set of
- * ours draws its background as that colour alone, with its small twin, in place of the picture of ours, R42. Not a
+ * ours draws its background as that colour alone, with its small twin, in place of the picture of ours. Not a
  * row of the remote's Settings: the remote holds a background as a picture's name, and the colour is what the picture
  * is drawn from.
  */
@@ -386,9 +386,6 @@ export const TOUCH_BACKGROUND_CONTRAST: number = WHITE_TEXT_CONTRAST;
  * **The least contrast with white as the document states it**, the setting's name: optional, a number from 1, which
  * takes every colour, to 21, white on black and the most any colour gives, and `TOUCH_BACKGROUND_CONTRAST` where left
  * out. Not a row of the remote's Settings: nothing on the remote holds it, and a background colour is judged by it.
- *
- * @privateRemarks
- * Decision 51.
  */
 export const BACKGROUND_CONTRAST = 'BackgroundContrast';
 
@@ -459,9 +456,9 @@ export function backgroundContrastRefusal(
  * document yet.
  *
  * **Why those are not built rather than not on the model.** The firmware reads each: the vibration and its effect,
- * which no sync measured carried, and the activity press duration, which no screen asks for, R47; and a background of
+ * which no sync measured carried, and the activity press duration, which no screen asks for; and a background of
  * the person's own and the person's pictures, which a Settings of ours fills with our background, a picture delivered
- * beside the documents, so a person's choice of one waits on the look, R42. `IsWiFiEnabled` and `TimeZoneFlag` are rows
+ * beside the documents, so a person's choice of one waits on the look. `IsWiFiEnabled` and `TimeZoneFlag` are rows
  * Logitech's documents carry and nothing on the remote reads, so they are in neither list: a document stating either
  * names a setting the remote does not have.
  */
@@ -484,7 +481,7 @@ export const TOUCH_SETTINGS: FamilySettings = {
       label: 'Background colour',
     },
   ],
-  // A choice of ours, decision 51, that the colour is judged by: shown as the ratio it is, against the white text the
+  // A choice of ours that the colour is judged by: shown as the ratio it is, against the white text the
   // screens draw on the background.
   limits: [
     {

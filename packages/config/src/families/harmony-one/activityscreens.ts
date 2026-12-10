@@ -1,17 +1,17 @@
 /**
- * The Harmony One's activity screens built whole from a description, findings section 423,
- * every activity's **start up screen** and **working screen**, through the template engine of sections 411 to 415,
- * `screentemplate.ts`, and the hit page rules of section 417, `hitpages.ts`, as the activity menu (`activitymenu.ts`,
- * section 419) and the device pages (`devicepages.ts`, section 420) are built. Not to be confused with
- * `activityscreen.ts`, the composer that adds an activity's two screens to a configuration and hands them to
- * this template to be laid out, `withOneActivityScreensRebuilt`.
+ * The Harmony One's activity screens built whole from a description, every activity's **start up screen** and **working
+ * screen**, through the template engine, `screentemplate.ts`, and the hit page rules, `hitpages.ts`, as the activity
+ * menu (`activitymenu.ts`) and the device pages (`devicepages.ts`) are built. Not to be confused with
+ * `activityscreen.ts`, the composer that adds an activity's two screens to a configuration and hands them to this
+ * template to be laid out, `withOneActivityScreensRebuilt`.
  *
  * **What they are.** Starting an activity shows its start up screen, "Starting" and the activity's name over the
  * activity type's icon and "Keep the remote pointed at your system.", while its start sends; then its working screen,
  * the activity's name over its commands as pads, six to a page, a touch sending the command, with "Devices" on the
- * right key below the screen and, on an activity with favourite channels, "Favorites" on the left, section 154.
+ * right key below the screen and, on an activity with favourite channels, "Favorites" on the left.
  *
- * **One shape each, measured on the fourteen of the eighteen English Harmony One compiles in the lab that hold an activity** (section 423):
+ * **One shape each, measured on the fourteen of the eighteen English Harmony One compiles in the lab that hold an
+ * activity**:
  *
  * * **a start up screen's own key map**: the press of 52 keys, `STARTUP_KEYS`, each bound to a list of its own of three
  *   empty instructions, and three handlers, entering the screen starting the header timer and leaving it cancelling
@@ -22,22 +22,22 @@
  *   the chrome's call, the activity type's icon at (57, 67) and the two lines "Keep the remote pointed at" and "your
  *   system." centred on rows 179 and 191, with an empty page list and one hit page, one area over the screen and the
  *   two edges;
- * * **a working screen's own key map**: on a screen of one page the page arrows' presses swallowed, section 275;
+ * * **a working screen's own key map**: on a screen of one page the page arrows' presses swallowed;
  *   entering it starts the header timer and calls the wiring's lists switching on light 5 (on an activity with
- *   favourites), light 7 and (on several pages) the page keys' pair 3 and 1, section 400; leaving it cancels the
+ *   favourites), light 7 and (on several pages) the page keys' pair 3 and 1; leaving it cancels the
  *   timer and calls the matching off lists, the page keys' on one page too; its header handler the three programs;
  * * **its chrome**, `screentemplate.ts`' `chrome`, titled with the name, with the page total and "pages" on several
- *   pages, and on 23 of the 64 activities of section 402 screen instruction 1 over the whole screen before the
+ *   pages, and on 23 of Logitech's 64 activities screen instruction 1 over the whole screen before the
  *   picture, which is unread and so described as there or not;
  * * **its pages**: "Favorites" centred on the left half and "Devices" on the right, on row 202, each in a font of its
  *   own; then each pad its picture at `DEVICE_PAGE_SLOTS[k]`, a second picture at the same place where the pad draws a
  *   picture rather than words (`one_config`'s "PlayStation 3"), and its label's lines each centred on the 81 pixel pad,
- *   section 394's placement, the pad font selected once, before the page's first label; then on several pages the
+ *   the compiler's placement, the pad font selected once, before the page's first label; then on several pages the
  *   page's own number ending at x 18 and "/" at 18, row 18;
  * * **its pages' lists**: the Favorites key clicks and enters the favourite channels' screen, the Devices key clicks
- *   and enters the activity's device list, each pad clicks and calls its command's list, section 404, and each page
- *   list's copy runs lists of its own, section 69;
- * * **its hit pages**, by section 417's rules: the left key on an activity with favourites, the right key, then the
+ *   and enters the activity's device list, each pad clicks and calls its command's list, and each page
+ *   list's copy runs lists of its own;
+ * * **its hit pages**, by the hit page rules: the left key on an activity with favourites, the right key, then the
  *   pads in reading order and the two edges, so the codes are 48 for the Devices key and 49 to 53 and 43 for six pads,
  *   one key along with favourites.
  *
@@ -58,14 +58,13 @@
  * numbering, the description's. One structural difference is described, as on the device pages: our pages select the
  * pad font before every pad, `selectEach`.
  *
- * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
- * European skin 59; the Dutch compile is read and refused at its words. The Harmony One alone,
- * the One family's; the Harmony 600, 650 and 700 draw their activities' screens with `screenrecords.ts`. An
- * activity's help screen and its own device list, the other two modes an activity enters, are not built here; the
- * device list is `devicelists.ts`', section 424. Read
- * only towards hardware: the result is pieces.
+ * Found by structure in any language, and rebuilt byte for byte from Logitech's English compiles, skin 54 and the
+ * European skin 59; the Dutch compile is read and refused at its words. The Harmony One alone, the One family's; the
+ * Harmony 600, 650 and 700 draw their activities' screens with `screenrecords.ts`. An activity's help screen and its
+ * own device list, the other two modes an activity enters, are not built here; the device list is `devicelists.ts`'.
+ * Read only towards hardware: the result is pieces.
  *
- * **A subscreen of a working screen is a working screen's shape**, R36: a mode of its own, titled with its own name,
+ * **A subscreen of a working screen is a working screen's shape**: a mode of its own, titled with its own name,
  * with no start up screen, its left key below the screen drawn with `<` and the name of the screen above and clicking
  * and entering it where an activity with favourites draws "Favorites" and enters the favourites page, lighting that
  * key's light as such an activity does, and its pads, a pad opening a further subscreen clicking and entering its mode.
@@ -101,7 +100,7 @@ import {
 import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
-// The shape, section 423.
+// The shape.
 
 /**
  * A start up screen's own key map in Logitech's stored order: the press of 52 keys and three handlers, tag `0x06` on
@@ -143,17 +142,17 @@ export const favouritesWord = (): string => ONE_WORDS.favouritesKey;
 export const devicesWord = (): string => ONE_WORDS.devicesKey;
 export const KEY_WORD_Y = 202;
 
-/** A page's own number ends where the "/" starts, both on the counter's row, section 293. */
+/** A page's own number ends where the "/" starts, both on the counter's row. */
 const COUNTER_Y = 18;
 const SLASH_X = 18;
 
 /**
  * Screen instruction 1 as 23 of Logitech's 64 activities' chromes carry it, over the whole 176 by 220 screen: a black
- * fill of the whole screen, read in the firmware since section 425, which the full screen picture after it then covers.
+ * fill of the whole screen, read in the firmware, which the full screen picture after it then covers.
  * It is on exactly the activities whose start up icon is one picture, 23 of 23 and 0 of 41, a correlation over 8 icons
- * and not derived: the description states it. Said "unread" until section 425.
+ * and not derived: the description states it.
  *
- * **Told from a background made a fill by its place**, section 425: where the full screen picture is drawn as a fill
+ * **Told from a background made a fill by its place**: where the full screen picture is drawn as a fill
  * of the same rectangle, `withPictureFilled`, the chrome holds this instruction once for the background, so the
  * activity carries this one where its chrome holds two whole screen backdrops, a fill and then a fill or a picture.
  */
@@ -167,7 +166,7 @@ function carriesWholeScreen(chrome: readonly ScreenInstruction[]): boolean {
   return backdrops.length === 2 && backdrops[0]?.opcode === WHOLE_SCREEN_OPCODE;
 }
 
-/** The key codes of a page's areas in their order, section 417's `HIT_CODES`. */
+/** The key codes of a page's areas in their order, `HIT_CODES`. */
 const CODES: readonly number[] = [48, 49, 50, 51, 52, 53, 43, 44];
 
 /** What a font is for on the two screens. */
@@ -187,7 +186,7 @@ const role = (part: FontPart, at: number): ActivityScreenFont => `${part} ${at}`
 /**
  * One pad of a working screen: its label as the lines it is drawn in, whether it draws a picture instead, and what its
  * list runs after the click: one call of the command's list for a command, and for a sequence, which Logitech's
- * compiler writes into the pad's own list (section 327), its calls and its pauses in order.
+ * compiler writes into the pad's own list, its calls and its pauses in order.
  */
 export interface ActivityPad {
   lines: string[];
@@ -195,18 +194,18 @@ export interface ActivityPad {
   icon: boolean;
   /**
    * What the pad's list runs after the click, in order: a call of a list, or a `0x7C` pause; or, for a pad opening a
-   * subscreen, the one `0x7E` entering its mode, R36.
+   * subscreen, the one `0x7E` entering its mode.
    */
   runs: ('call' | 'pause' | 'enter')[];
 }
 
-/** A sequence's pause in a pad's list, `0x7C` with the device and the wait as its operand, section 327. */
+/** A sequence's pause in a pad's list, `0x7C` with the device and the wait as its operand. */
 const PAUSE_OPCODE = 0x7c;
 const PAUSE = n(PAUSE_OPCODE, 'pause');
 
 /**
  * An activity's start up screen as a description gives it: its name, and whether "Starting" and the name are joined by
- * the title's own blank, `TITLE_JOINER`, which Logitech's compiles draw there (section 406) and a configuration
+ * the title's own blank, `TITLE_JOINER`, which Logitech's compiles draw there and a configuration
  * lettered in ours cannot tell from a space.
  */
 export interface ActivityStartup { kind: 'start up'; name: string; joined: boolean }
@@ -219,7 +218,7 @@ export interface ActivityWorking {
   pages: ActivityPad[][];
   /** Whether it has favourite channels: the Favorites key on the left, light 5 lit. */
   favourites: boolean;
-  /** Whether its chrome carries screen instruction 1 over the whole screen, unread, section 402. */
+  /** Whether its chrome carries screen instruction 1 over the whole screen, unread. */
   wholeScreen: boolean;
   /** Whether every pad drawing a label selects the pad font, our look, or the first alone, Logitech's. */
   selectEach: boolean;
@@ -228,9 +227,6 @@ export interface ActivityWorking {
    * name of the screen it goes back to, `ONE_WAY_BACK_MARK`, which the key clicks and enters, where an activity with
    * favourites draws "Favorites" and enters the favourites page, as Logitech's favourites page on the One goes back
    * from that key. A subscreen has no favourites and no start up screen.
-   *
-   * @privateRemarks
-   * R36.
    */
   back?: string;
 }
@@ -250,7 +246,7 @@ function fontRoles(screen: ActivityScreen, at: number): ActivityScreenFont[] {
   return parts.map((part) => role(part, at));
 }
 
-/** The start up screen as a template screen, section 423's shape. */
+/** The start up screen as a template screen, the measured shape. */
 function startupScreen(screen: ActivityStartup, at: number): TemplateScreen<ActivityScreenFont> {
   const title = `${startupTitleWord()}${screen.joined ? TITLE_JOINER : ' '}${screen.name}`;
   const across = { in: [0, SCREEN_WIDTH] as const };
@@ -277,12 +273,13 @@ function startupScreen(screen: ActivityStartup, at: number): TemplateScreen<Acti
   };
 }
 
-/** The working screen as a template screen, section 423's shape. */
+/** The working screen as a template screen, the measured shape. */
 function workingScreen(screen: ActivityWorking, at: number): TemplateScreen<ActivityScreenFont> {
   const pages = screen.pages.length;
   if (pages === 0) throw new ScreenRecordError(`${screen.name}'s working screen has no page`);
   const own: Entry[] = [
-    // A screen of one page swallows the page arrows, section 275's rail; one of several leaves them to the firmware.
+    // A screen of one page swallows the page arrows, so the firmware turns to no page; one of several leaves them to
+    // the firmware.
     ...(pages === 1 ? ARROWS : []),
     [TAG_ENTER, owns(TIMER_START, ...(hasLeftKey(screen) ? [LIST] : []), LIST, ...(pages > 1 ? [LIST] : []))],
     [TAG_LEAVE, owns(TIMER_CANCEL, ...(hasLeftKey(screen) ? [LIGHT_5_OFF] : []), LIGHT_7_OFF, PAGE_KEYS_OFF)],
@@ -334,7 +331,7 @@ export function activityTemplateScreen(screen: ActivityScreen, at: number): Temp
   return screen.kind === 'start up' ? startupScreen(screen, at) : workingScreen(screen, at);
 }
 
-/** A page's hit page by section 417's rules: the keys below the screen it binds, then its pads in reading order. */
+/** A page's hit page by the hit page rules: the keys below the screen it binds, then its pads in reading order. */
 function pageHitParts(screen: ActivityScreen, page: number): HitPart[] {
   if (screen.kind === 'start up') return [{ stated: [1257, 2791, 885, 2470] }];
   const pads = screen.pages[page] ?? [];
@@ -352,8 +349,8 @@ function pageHitParts(screen: ActivityScreen, page: number): HitPart[] {
 
 /**
  * The activity screens of a configuration, ascending by mode: the working screens as the remote reaches them, the
- * modes the cases of the One family's `working` record enter for every value but the idle one, `oneValueMapRoles`,
- * section 416; and the start up screens by their own key map, the 55 tags of `STARTUP_TAGS`, which no other screen of
+ * modes the cases of the One family's `working` record enter for every value but the idle one, `oneValueMapRoles`;
+ * and the start up screens by their own key map, the 55 tags of `STARTUP_TAGS`, which no other screen of
  * the nineteen compiles binds. Read off the record rather than off the activities' rows, `activityScreens`, since the
  * composer lays an activity's screens out before its row is on the menu; the two agree on every compile with an
  * activity. Refuses a configuration holding other than one start up screen per working screen.
@@ -378,11 +375,11 @@ export function oneActivityScreenModes(c: Container): { startups: number[]; work
 }
 
 /**
- * **The subscreens the working screens open**, R36: each a mode a pad of a working screen or of another subscreen clicks
+ * **The subscreens the working screens open**: each a mode a pad of a working screen or of another subscreen clicks
  * and enters, found depth first in the order the pads stand, which is the order a composer adds them. A pad is found by
  * where it is touched on its page's hit page, `PAD_HITS`' places, so the codes moving one along on a screen with a left
  * key do not matter. No pad of Logitech's working screens enters a mode, a pad clicking and calling its command or a
- * sequence's, section 423, so on their compiles there are none; their Favorites key below the screen enters the
+ * sequence's, so on their compiles there are none; their Favorites key below the screen enters the
  * favourites page and is no pad.
  */
 function activitySubscreens(c: Container, workings: readonly number[]): number[] {
@@ -447,11 +444,10 @@ function chromeTitle(c: Container, program: readonly ScreenInstruction[], what: 
 
 /**
  * What a start up screen draws that is not a number: the name in its title, after "Starting". **Found by the names the
- * working screens draw**, `names`, and not by the word before it, so a title in any language reads alike, R94: the
+ * working screens draw**, `names`, and not by the word before it, so a title in any language reads alike: the
  * longest of them the title ends in, after a blank or Logitech's title joiner and a word before that. Every start up
  * screen's name is a working screen's on all eighteen English compiles and on every build of ours, which draws one text
- * for both, `buildOneActivityScreens`. Until R94 the name was what followed "Starting", which refused the Dutch
- * compile's "Bezig met starten".
+ * for both, `buildOneActivityScreens`, and so the Dutch compile's "Bezig met starten" reads too.
  */
 function readStartup(c: Container, mode: number, read: ValueReader, at: Set<number>, names: readonly string[]): ActivityStartup {
   const what = `the start up screen, mode ${mode},`;
@@ -471,7 +467,7 @@ function readStartup(c: Container, mode: number, read: ValueReader, at: Set<numb
  * What a working screen draws that is not a number, read off its pages: its name, each pad's label lines and whether
  * it draws a picture instead, the Favorites key, instruction 1, and whether every labelled pad selects its font. The
  * glyph codes read are the description's, `at` collecting every offset; the template then holds the rest of the
- * screen to section 423's shape.
+ * screen to the measured shape.
  */
 function readWorking(c: Container, mode: number, read: ValueReader, at: Set<number>, subscreen = false): ActivityWorking {
   const what = `${subscreen ? 'the subscreen' : 'the working screen'}, mode ${mode},`;
@@ -582,7 +578,7 @@ export interface OneActivityScreensDescribed {
 /**
  * Read off a configuration what a composer would supply for its activity screens, and where their pieces sat: each
  * activity's names and pads, then every screen against the template for it, then each page's hit page. Refuses a
- * screen that is not section 423's shape, a font two places of one role disagree on, and, at the build, a page whose
+ * screen that is not the measured shape, a font two places of one role disagree on, and, at the build, a page whose
  * hit page is not the rules' page for it. `layout` is `takeApart(c)`; `read` is where every value is taken from, so a
  * caller can blind every byte the description does not read.
  */

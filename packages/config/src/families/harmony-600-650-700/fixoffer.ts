@@ -41,9 +41,6 @@
  * fixing's twenty screens per device are not built.
  *
  * Arch 14 only: the Harmony 600, 650, 665 and 700, whose builds are one family. Read only towards hardware.
- *
- * @privateRemarks
- * R44.
  */
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import { ACTION_LIST_INDEX_OPCODE, modeRecords, modeTable, taggedList, type TaggedEntry } from '../../container/sections.ts';
@@ -103,11 +100,11 @@ import {
   VARIABLE_FROM_ACCUMULATOR,
 } from './delayfixing.ts';
 
-/** `0x1F` with these high bytes: raise and lower the variable the low byte names, section 73. */
+/** `0x1F` with these high bytes: raise and lower the variable the low byte names. */
 const INCREMENT = 0xf2;
 const DECREMENT = 0xf1;
 
-/** `0x1F` with the high byte `0xFF`: select the base slot 9 entry the low byte names, here the idle entry, section 39. */
+/** `0x1F` with the high byte `0xFF`: select the base slot 9 entry the low byte names, here the idle entry. */
 const SELECT_ENTRY = 0xff;
 
 /** `0x71`'s operations on the byte register and a variable, `reference/config-format/actions.md`. */

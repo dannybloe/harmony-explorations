@@ -1,7 +1,7 @@
 /**
- * The keys of section 323's activity keypad rule on the Harmony 600, 650 and 700, the four slot family's
- * `activityKeyRules`. The scans are the Harmony 600 drawing's, `packages/silhouettes/src/models/h600.ts`,
- * where the arrow pairs are settled by section 323. Moved here from `activityroles.ts`, plan 007.
+ * The keys of the activity keypad rule on the Harmony 600, 650 and 700, the four slot family's
+ * `activityKeyRules`. The scans are the Harmony 600 drawing's,
+ * `packages/silhouettes/src/models/h600.ts`, and the arrow pairs those Logitech's compiles bind.
  */
 import type { ActivityKeyRules } from '../../compose/activityroles.ts';
 

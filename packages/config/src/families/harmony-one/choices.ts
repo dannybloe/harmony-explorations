@@ -23,72 +23,66 @@ export interface OneChoices extends CommonChoices {
   /**
    * The colours of an activity's boxes, its pads on the working screen and its row on the activity menu, as
    * `#rrggbb`: the one colour it is filled with and the rim drawn around it. Logitech draws its activity pads
-   * in a blue gradient and its device pads in orange. Ours were a blue gradient, the look agreed on 15 October
-   * 2026, and are one flat blue since 16 October, first the middle of that gradient and then a deeper blue
-   * chosen with the colour playground: a label's letters are smoothed against the colour behind them, which a
-   * gradient does not have.
+   * in a blue gradient and its device pads in orange. Ours are one flat blue, a deeper blue chosen with the colour
+   * playground: a label's letters are smoothed against the colour behind them, which a gradient does not have.
    */
   readonly activityBox: { readonly fill: string; readonly rim: string };
   /**
    * The colours of a device's boxes, its pads on a device page and its row on the device list, as `activityBox`.
-   * Flat. A green chosen on 16 October 2026 with the colour playground, after Logitech's own orange-brown, the
+   * Flat. A green chosen with the colour playground, after Logitech's own orange-brown, the
    * average `#ae6a37` of its device gradient on the pads of all fifteen Harmony One compiles in the lab, was
    * tried and set aside; the rim is the one chosen for that orange-brown and kept.
    */
   readonly deviceBox: { readonly fill: string; readonly rim: string };
   /**
-   * The colours of the settings screens' boxes, as `activityBox`: the rows on Options and the pads of the clock
-   * pickers and Screen Sensitivity, which Logitech draws in a green gradient. Neither an activity's colour nor a
-   * device's, so a third one, chosen on 18 October 2026 with the colour playground.
-   * The pictures that take it are the fixed pictures of `pictures.ts`.
+   * The colours of the settings screens' boxes, as `activityBox`: the rows on Options and the pads of the clock pickers
+   * and Screen Sensitivity, which Logitech draws in a green gradient. Neither an activity's colour nor a device's, so a
+   * third one, chosen with the colour playground. The pictures that take it are the fixed pictures of `pictures.ts`.
    */
   readonly settingsBox: { readonly fill: string; readonly rim: string };
   /**
    * Whether the configuration keeps Logitech's fixed pictures, the status strip's, the firmware screens', the power
-   * off help's, the settings buttons' and the whole screen background with the three photographs six blank screens draw, findings
-   * section 422. Off by default: ours are drawn in their place, each Logitech's size, its transparency by
-   * `logitechMasks`, as the sample of 18
-   * October 2026 drew them and as decided on it, and the background is one black picture those six screens draw
-   * too, section 422.
+   * off help's, the settings buttons' and the whole screen background with the three photographs six blank screens
+   * draw. Off by default: ours are drawn in their place, each Logitech's size, its transparency by `logitechMasks`,
+   * and the background is one black picture those six screens draw too.
    */
   readonly logitechPictures: boolean;
   /**
-   * Whether our fixed pictures take their transparency off the Logitech picture each replaces, its mask, as section 422
-   * drew them, `onePictureRows`. Off by default, as decided: a picture is transparent where
-   * our own drawing leaves a pixel empty, `onePictureOwnRows`, which reads no picture of Logitech's and is what a
-   * configuration built from nothing has, findings section 428. The masked form stays on offer while no remote has
-   * shown the rule's own. Taken only where `logitechPictures` is off.
+   * Whether our fixed pictures take their transparency off the Logitech picture each replaces, its mask,
+   * `onePictureRows`. Off by default: a picture is transparent where our own drawing leaves a pixel empty,
+   * `onePictureOwnRows`, which reads no picture of Logitech's and is what a configuration built from nothing has. The
+   * masked form stays on offer while no remote has shown the rule's own. Taken only where `logitechPictures` is off.
    */
   readonly logitechMasks: boolean;
   /**
    * Whether the whole screen background, all black, is drawn by one instruction that fills the screen, screen opcode
-   * 1, in place of a 176 by 220 picture of 77445 bytes, `withPictureFilled`, findings section 425. On by default since
+   * 1, in place of a 176 by 220 picture of 77445 bytes, `withPictureFilled`. On by default since
    * the firmware's handler is read: it writes the rectangle's colour to every pixel of it, so the screen shows what the
-   * picture showed. Off, the background stays the one black picture of section 422. Taken only where
+   * picture showed. Off, the background stays the one black picture. Taken only where
    * `logitechPictures` is off, since it is that picture of ours that becomes the fill.
    */
   readonly backgroundFill: boolean;
   /**
    * The icon of Material Design Icons, `icons.ts`, each of our pictures that draws one wears, in white: the sending
    * mark of the status strip, the firmware screens' pictures and the power off help's. The Harmony 650's choices for
-   * the same screens where it has them, section 373, and the rest chosen on the sample of 18 October 2026.
+   * the same screens where it has them, and the rest chosen on a sample.
    */
   readonly pictureIcons: Readonly<Record<OneIconPicture, string>>;
   /**
    * The weight a label on one of our boxes is lettered in, when the blending step smooths it against the box,
-   * `oneLabelWeight`. Lighter than the Bold the configuration's own sets take, asked for on 16 October 2026.
+   * `oneLabelWeight`. Lighter than the Bold the configuration's own sets take, a choice of ours.
    */
   readonly labelWeight: OxaniumWeight;
   /**
    * The weight the start up screen's "Starting" title is lettered in, in a set of its own smoothed against the
-   * screen, `ExtraFontSet`: lighter than its face's Bold, asked for on 16 October 2026.
+   * screen, `ExtraFontSet`: lighter than its face's Bold, a choice of ours.
    */
   readonly startTitleWeight: OxaniumWeight;
   /**
    * The colour keys, `entrylooks.ts`, by the names `SCREEN_COLOUR_KEYS` gives them: per colour, the labels that name it
    * on a pad no document states, compared without case, and the colour its circle is drawn in, which a circle a
    * document names by the colour's name takes too. English and Dutch names by default, since the test setup is Dutch;
-   * the colours chosen with the colour playground on 16 October 2026.
+   * the colours chosen with the colour playground.
    */
   readonly colourButtons: Readonly<Record<string, { readonly names: readonly string[]; readonly colour: string }>>;
   /**
@@ -103,9 +97,9 @@ export interface OneChoices extends CommonChoices {
     readonly outline: { readonly colour: string; readonly width: number };
   };
   /**
-   * The dark ink a text or an icon on a circle may take, `#rrggbb`, and the shadow its letters are drawn with. The light
-   * ink is the pad's own, the white its labels are drawn in; of the two, the one whose contrast with the circle's colour
-   * is higher is taken, `inkOn`, so a person states no ink, decision 53.
+   * The dark ink a text or an icon on a circle may take, `#rrggbb`, and the shadow its letters are drawn with. The
+   * light ink is the pad's own, the white its labels are drawn in; of the two, the one whose contrast with the circle's
+   * colour is higher is taken, `inkOn`, so a person states no ink.
    */
   readonly darkInk: { readonly ink: string; readonly shadow: string };
   /** The grid square, in pixels, an icon a screen entry shows is drawn in: on the pad's box, and on a circle. */
@@ -126,9 +120,8 @@ export interface OneChoices extends CommonChoices {
   readonly deviceIcons: Readonly<Record<number, string>>;
   readonly otherDeviceIcon: string;
   /**
-   * How many seconds the screen stays lit, `withScreenLight`, findings section 400. Logitech's compiles all hold
-   * 10, which is the default; the test setup takes longer, asked for at the bench on 16 October 2026 since ten
-   * seconds is too short to test with.
+   * How many seconds the screen stays lit, `withScreenLight`. Logitech's compiles all hold 10, which is the default;
+   * the test setup takes longer, since ten seconds is too short to test with.
    *
    * **This and the next two are the remote's own settings**, which a document states in `settings` and never in
    * `choices`, `ONE_SETTINGS` in `settings.ts`: they stay members here because every builder composes with this one
@@ -137,13 +130,13 @@ export interface OneChoices extends CommonChoices {
   readonly screenLightSeconds: number;
   /**
    * Whether the remote shows the Remote Assistant's welcome, its "devices off" screen and the "Welcome!" screen when
-   * it starts, `withoutStartupAssistant`, findings section 403. Logitech's compiles show them, and since a write
-   * restarts the remote they come up after every write; off, asked for at the bench on 17 October 2026.
+   * it starts, `withoutStartupAssistant`. Logitech's compiles show them, and since a write
+   * restarts the remote they come up after every write; off, a choice of ours.
    */
   readonly startupAssistant: boolean;
   /**
-   * Whether the configuration keeps the welcome tour (eleven screens) and the Remote Assistant (five) at all, findings
-   * sections 412 and 421. Off, decided on 18 October 2026, since a person reads the manual instead: the sixteen
+   * Whether the configuration keeps the welcome tour (eleven screens) and the Remote Assistant (five) at all. Off, a
+   * choice of ours, since a person reads the manual instead: the sixteen
    * screens, the lists, hit pages and pictures only they reach are left out, and Options loses "Turn Remote Assistant
    * On" and "Tutorial", `withoutTourAndAssistant`. On, the configuration keeps Logitech's, and `startupAssistant`
    * decides whether the assistant shows at start.
@@ -207,7 +200,7 @@ export const ONE_CHOICES: OneChoices = {
 };
 
 /**
- * **A recipe's choices over `ONE_CHOICES`**, checked, plan 014, which `oneRecipeChoices` in `settings.ts` takes with the
+ * **A recipe's choices over `ONE_CHOICES`**, checked, which `oneRecipeChoices` in `settings.ts` takes with the
  * members a document's settings set over them, for `Family.readChoices` and the build: a choice
  * the family does not make is refused by name, so a misspelt one is not silently the default, and an icon is refused
  * where Material Design Icons has none of that name. **Each choice is taken whole**: a recipe that states

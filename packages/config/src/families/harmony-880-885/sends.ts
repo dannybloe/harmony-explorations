@@ -34,7 +34,7 @@
  *   byte and the configuration holds at most 15 devices.
  *
  * **What is refused for now**: everything the input composer and the sequence composer ask, since neither has been
- * run on an 885 (requirements R15 and R37), and matching a donor's sends, which nothing here needs. A
+ * run on an 885, and matching a donor's sends, which nothing here needs. A
  * refusal says so rather than answering with the Harmony One's, which would be the same bytes and unmeasured here.
  * `sequenceRecords` is a value and cannot refuse: it states the Harmony One's answer and is **not measured on
  * these remotes**, and only the sequence composer reads it, after `sendLists`, which refuses first.
@@ -143,7 +143,7 @@ export const SIDE_KEYS_POWER_QUANTITY = 1;
  * since the owners' devices carry edited values.
  *
  * **The quantity is 1, not the inter key delay.** Logitech's compiles for the Harmony 650 and 700 send a power step
- * at the catalogue's inter key delay, section 320. These remotes' compiles do not: their power sends carry 0, 1 or
+ * at the catalogue's inter key delay. These remotes' compiles do not: their power sends carry 0, 1 or
  * 2, on 13, 30 and 1 of the 44 power variables (by model, the 880s' 1 on 13 of 24, 0 on 10 and 2 on 1, the 885s' 1
  * on 17 of 20 and 0 on 3), each the most common quantity of the device's other once only sends. Of the eight
  * devices the archive names, the two whose catalogue entry states an inter key delay of 500 ms, a VCR and a

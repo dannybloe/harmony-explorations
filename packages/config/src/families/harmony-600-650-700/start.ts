@@ -1,5 +1,5 @@
 /**
- * The four slot family's activity start, the Harmony 600, 650 and 700, section 290: a variable held at 1
+ * The four slot family's activity start, the Harmony 600, 650 and 700: a variable held at 1
  * while the start runs, which every command's delay prelude tests, and a flag written 1 before the working
  * screen is deferred, whose list enters the working screen itself. `FOUR_SLOT_START` is what the shared
  * activity composer asks for the shape, `Family.activityStart`; the readers here are the ones every four slot
@@ -37,8 +37,8 @@ export interface Arch14Starts {
   sets: Map<number, number>;
   /**
    * Per activity value: the working screen its start sequence ends on, the last `0x7E` of the deferred
-   * list or of the Remote Assistant's branch below it, section 333; absent where neither reads, which
-   * `checkActivityScreens` refuses. Section 336.
+   * list or of the Remote Assistant's branch below it; absent where neither reads, which
+   * `checkActivityScreens` refuses.
    */
   endsOn: Map<number, number>;
 }
@@ -49,12 +49,12 @@ function writtenWith(one: Instruction | undefined, value: number): number | unde
     ? one.opcode - STATE_WRITE_BASE : undefined;
 }
 
-/** The variable the Off key map's enter list maps through base slot 14, section 280. */
+/** The variable the Off key map's enter list maps through base slot 14. */
 export const LOCATION_STATE_NAME = 'CurrentLocation';
 
 /** The two variables an arch 14 start brackets itself with, `startSequenceOf`'s answer. */
 export interface StartSequenceVariables {
-  /** `S`: held at 1 while a start runs, tested by every command prelude, section 319. */
+  /** `S`: held at 1 while a start runs, tested by every command prelude. */
   startVariable: number;
   /** `F`: written 1 by an activity before it defers its working screen, and 0 by the Off key map. */
   flagVariable: number;
@@ -62,25 +62,23 @@ export interface StartSequenceVariables {
 
 /**
  * The start variable and the flag of a Harmony 600, 650 or 700 configuration, read off its **Off**
- * key map rather than off an activity, section 329.
+ * key map rather than off an activity.
  *
  * Read off the activities' enter lists, `arch14Starts`, they would leave a configuration with no activity
- * uncomposable: nothing in it said which variable a command prelude
- * should test. The Off key map is base slot 9's `idle` entry, `handlerSetRoles`, the key map the
- * remote installs when no activity runs, whose enter list maps `CurrentLocation` through base slot 14,
- * section 280; the second condition is what tells it from an activity composed without its menu row
- * yet, which no row binds either, and whose enter list raises `S` as the Off's lists do. **It is in each
- * of the thirteen compiles, one per configuration**; no configuration without an activity exists here
- * to show that it always is, the fewest being two. Both its lists bracket themselves the way an activity's start does, and with the same
- * two variables: its enter list `[7F, 72 location, S:=1, F:=0, 7F, 72 location, S:=0]` and its tag 5
- * list `[S:=1, F:=0, ..., S:=0]`, 26 lists of 26 on the thirteen compiles. So `S` is the variable the
- * first write of 1 names, provided the list ends by writing it 0, and `F` the variable written 0 straight
- * after it.
+ * uncomposable: nothing in it said which variable a command prelude should test. The Off key map is base slot 9's
+ * `idle` entry, `handlerSetRoles`, the key map the remote installs when no activity runs, whose enter list maps
+ * `CurrentLocation` through base slot 14; the second condition is what tells it from an activity composed without
+ * its menu row yet, which no row binds either, and whose enter list raises `S` as the Off's lists do. **It is in
+ * each of the thirteen compiles, one per configuration**; no configuration without an activity exists here to show
+ * that it always is, the fewest being two. Both its lists bracket themselves the way an activity's start does, and
+ * with the same two variables: its enter list `[7F, 72 location, S:=1, F:=0, 7F, 72 location, S:=0]` and its tag 5
+ * list `[S:=1, F:=0, ..., S:=0]`, 26 lists of 26 on the thirteen compiles. So `S` is the variable the first write of
+ * 1 names, provided the list ends by writing it 0, and `F` the variable written 0 straight after it.
  *
  * **What is generated is each variable's record**, `startSequenceVariables`, and both are checked:
  * an unnamed 0 of maximum 1 with no transition. **What is not generated is the index**, which is the
  * configuration's own and can be nothing else, since Logitech's lists already name it; where it comes
- * from in a configuration built from nothing is the description's order, section 324.
+ * from in a configuration built from nothing is the description's order.
  *
  * Refused when there is no Off key map, which is what the safe mode containers give, or when its lists
  * disagree, or when either variable is not the generated record.
@@ -93,8 +91,8 @@ export function startSequenceOf(c: Container): StartSequenceVariables {
   const lists = c.actionLists() ?? [];
   const sets = handlerSets(c);
   const roles = handlerSetRoles(c);
-  // The Off key map is the `idle` entry whose enter list maps `CurrentLocation` through base slot 14,
-  // section 280. The role alone is not enough: an activity composed without its menu row yet is selected
+  // The Off key map is the `idle` entry whose enter list maps `CurrentLocation` through base slot 14.
+  // The role alone is not enough: an activity composed without its menu row yet is selected
   // and bound by no row, so `handlerSetRoles` calls it `idle` too, and its enter list starts the way
   // the Off's does.
   const location = stateVariables(c).find((one) => one.label === LOCATION_STATE_NAME)?.index;
@@ -137,11 +135,11 @@ export function startSequenceOf(c: Container): StartSequenceVariables {
 
 /**
  * The start sequence's shape, `[7E startup, S:=1, ..., counter:=activity, F:=1, 7F deferred, S:=0]`,
- * where the deferred list opens with the `0x3F` band `0xD0` instruction, section 290.
+ * where the deferred list opens with the `0x3F` band `0xD0` instruction.
  *
  * `S` and `F` are `startSequenceOf`'s, from the Off key map, and **every activity is checked against
  * them** rather than supplying them, 40 activities of 40 on the thirteen compiles; one that raises
- * another variable is refused. A configuration with no activity is no longer refused here, since
+ * another variable is refused. A configuration with no activity is not refused here, since
  * nothing about the start sequence needs one: what does is the caller that wants an activity to copy
  * a screen or a record from, and `activityMaps` refuses that itself.
  */
@@ -178,7 +176,7 @@ export function arch14Starts(c: Container): Arch14Starts {
     }
     startup.set(binding.activity, enter[0].operand);
     // The deferred list enters the working screen itself, `[3F D000, 7E working]`, or calls the Remote
-    // Assistant's branch, `[1F FB00, 7F b]` with `b` ending `7E assistant, 7E working`, section 333.
+    // Assistant's branch, `[1F FB00, 7F b]` with `b` ending `7E assistant, 7E working`.
     const branch = deferred[1]?.opcode === ACTION_LIST_INDEX_OPCODE ? lists[deferred[1].operand] ?? [] : [];
     const inner = lists[branch.find((one) => one.opcode === ACTION_LIST_INDEX_OPCODE)?.operand ?? -1] ?? [];
     const working = deferred[1]?.opcode === ENTER_MODE ? deferred[1].operand
@@ -192,7 +190,7 @@ export function arch14Starts(c: Container): Arch14Starts {
 }
 
 /*
- * ---- The start's shape, section 290 ----
+ * ---- The start's shape ----
  *
  * What the shared activity composer, `composeActivityFor`, asks this family for once an activity has a
  * screen: whether the screen is one this start can run, the enter list around the activity's own writes,
@@ -204,8 +202,8 @@ export function arch14Starts(c: Container): Arch14Starts {
 const write = (variable: number, value: number): readonly [number, number] => [value, STATE_WRITE_BASE + variable];
 
 /**
- * The Harmony 600, 650 and 700's start, measured on the 43 activities of the thirteen compiles, sections 290
- * and 313. The enter list `[7E startup, S:=1, ..., counter:=activity, F:=1, 7F deferred, S:=0]`, the deferred
+ * The Harmony 600, 650 and 700's start, measured on the 43 activities of the thirteen compiles.
+ * The enter list `[7E startup, S:=1, ..., counter:=activity, F:=1, 7F deferred, S:=0]`, the deferred
  * list `[3F D000, 7E working]` entering the working screen itself, `h600_config`'s form, and tag 5's own list
  * where a caller names none: `S := 1`, the input writes, `F := 1`, the working screen entered directly, `S := 0`.
  */
@@ -232,7 +230,7 @@ export const FOUR_SLOT_START: ActivityStart = {
     ];
     return { enter, after: [[[DEFERRED.operand, DEFERRED.opcode], [screen.workingMode, ENTER_MODE]]] };
   },
-  // Tag 5, picking the running activity again, section 313. What it leaves out is the point: the start up
+  // Tag 5, picking the running activity again. What it leaves out is the point: the start up
   // screen, which tag 1 enters first and would show again to somebody who only picked the activity a second
   // time; every power write, so nothing is switched; and the counter write, which already holds this activity.
   // The inputs stay because Logitech keeps them, written inline in the targets' own order, as tag 1 writes them.
@@ -270,7 +268,7 @@ export const FOUR_SLOT_START: ActivityStart = {
 /**
  * What an activity composed onto this configuration changes in the family's wiring, `Family.activityRewiring`:
  * the first activity, or one put on an empty key, changes the shape of the wiring, scan 4's front list and the
- * empty keys' own, so the wiring is described before anything is built and rebuilt at the end, section 379.
+ * empty keys' own, so the wiring is described before anything is built and rebuilt at the end.
  * Only then, so a donor whose wiring is already right for the activity is left byte for byte as it was. The
  * keys it looks at are the family's, `FOUR_SLOT_ACTIVITY_KEY_EDITOR`, so the shared composer makes this choice
  * without a test of the architecture.

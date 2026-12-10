@@ -133,7 +133,6 @@ export interface NoScreenDeviceRequest {
    * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
    * this family builds the count and a held key's wait and pace, `NO_SCREEN_SENDING`, handed to every plan of the
    * device's records so a copy made of a command carries the count and the first block's length its own record does.
-   * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
@@ -141,9 +140,6 @@ export interface NoScreenDeviceRequest {
   /**
    * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
    * plan of the device's records.
-   *
-   * @privateRemarks
-   * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
@@ -756,10 +752,10 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   current = parse(appendTableEntries(parse(mapHole.bytes), KEY_MAP_SLOT, [current.flashBase + mapAt]));
   const map = mapsNow.length;
 
-  // The key's two timers, the pin switched off at 400 ticks and on at 600, after the last timer record. A
-  // configuration with no timer yet, the empty one of `empty.ts` that a build from nothing starts from, puts them
-  // after the last list body instead: in all seven of Logitech's compiles the timer records follow the lists, plan 011 "the regions of the file come in one order", and every later list goes
-  // in at the end of the lists, so they stay after them. Where they sit is carried, not read: the table names each.
+  // The key's two timers, the pin switched off at 400 ticks and on at 600, after the last timer record. A configuration
+  // with no timer yet, the empty one of `empty.ts` that a build from nothing starts from, puts them after the last list
+  // body instead: in all seven of Logitech's compiles the timer records follow the lists, and every later list goes in
+  // at the end of the lists, so they stay after them. Where they sit is carried, not read: the table names each.
   const timersNow = timerExtents(current);
   const timerAt = timersNow.length === 0 ? highestEnd(listExtents(current)) : highestEnd(timersNow);
   const timerBytes = Uint8Array.from(keyTimerRecords(key.pin).flatMap((one) => [...one]));

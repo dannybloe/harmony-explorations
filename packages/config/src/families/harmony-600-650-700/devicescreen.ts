@@ -1,7 +1,6 @@
 /**
  * A device's own screens on the Harmony 600, 650 and 700: its device mode's pages laid out by the
- * compiler's rules, `devicemode.ts`, and a mode added for them. Plan 007's four slot family, cut out of
- * `compose.ts` unchanged.
+ * compiler's rules, `devicemode.ts`, and a mode added for them: the four slot family's own.
  */
 import { u24 } from '../../support/bytes.ts';
 import {
@@ -138,7 +137,7 @@ interface CompiledPage {
  * character the character map does not know is dropped and the rest drawn whole or cut with `..`,
  * the template's font first, and a text with nothing left is drawn empty. Either way it is named in
  * `substituted`, so the difference from the compiler's page is reported rather than silent. On the
- * twenty devices of section 325 all three substitutions take the second route. A text that no font
+ * twenty devices measured all three substitutions take the second route. A text that no font
  * spells any part of is refused, as `codesFor` refuses anywhere else.
  */
 function compiledDeviceModePages(
@@ -191,7 +190,7 @@ function compiledDeviceModePages(
       { font: number; codes: number[]; text: string } => {
     substituted.push(what);
     // A character the configuration's character map has no code for cannot be drawn by anything here,
-    // `J` on every arch 14 configuration, section 325, so it is left out rather than refusing the page.
+    // `J` on every arch 14 configuration, so it is left out rather than refusing the page.
     const known = new Set(map.codes.values());
     text = [...text].filter((ch) => known.has(ch)).join('');
     // Nothing left to draw, a label of `#` alone: the item is bound and drawn without a label.
@@ -340,14 +339,14 @@ export function composeFourSlotDeviceScreen(
 ): ComposedScreen {
   if (rows.length === 0) throw new ComposeError('a device mode needs at least one command on its screen');
   // A configuration of ours draws its device pages in the device state's look, which an empty one does not
-  // hold until its first device, section 377.
+  // hold until its first device.
   if (inOurLook(c)) c = withStateLook(c, ourStateColours(c).device ?? FOUR_SLOT_CHOICES.stateColours.device);
   const perPage = FOUR_SLOT_ITEMS.length;
-  // The device's screen and each subscreen its rows open, R36, each a mode of its own after the device's, laid out as
+  // The device's screen and each subscreen its rows open, each a mode of its own after the device's, laid out as
   // the device's pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known
   // before the modes are. The device's own title is the one its pages carry, so a way back to it reads as that title.
   const screens = screensOfRows(rows);
-  // Each subscreen in a colour of its own, its document's or a shade of the screen above, R36, its look added before
+  // Each subscreen in a colour of its own, its document's or a shade of the screen above, its look added before
   // any address is read below.
   const looked = withSubscreenLooks(c, screens, 'device');
   c = looked.container;
@@ -386,7 +385,7 @@ export function composeFourSlotDeviceScreen(
   const titleCodes = compiled !== undefined ? []
     : titles.map((title) => codesFor(map, c, setOf(template.titleFont), title, template.titleFont));
   // The device's row on the device lists: its name whole where a corner holds it, and otherwise cut short with `..`,
-  // which the build reports, decision 54.
+  // which the build reports.
   const menuLabel = deviceListLabel(c, template, label);
   const menuCodes = menuLabel.codes;
   const rowCodes = compiled !== undefined ? []
@@ -453,15 +452,15 @@ export function composeFourSlotDeviceScreen(
   });
 
   // The device lists as `fourSlotMenus` finds them, which finds the idle one with no row too, the only one an
-  // empty configuration has, section 375; on a configuration with a device they are `deviceListMenus`'.
+  // empty configuration has; on a configuration with a device they are `deviceListMenus`'.
   const { marker } = deviceListMenus(c);
   const menus = fourSlotMenus(c);
   const found = { menus: menus.filter((one) => one.kind !== 'activity menu').map((one) => one.menu), marker };
   if (found.menus.length === 0 || found.marker === undefined) {
     throw new ComposeError('no device list menu found to grow');
   }
-  // Which kind each device list is, which decides the bottom word and the background its pages draw,
-  // section 334. Read before anything moves; a mode's number does not move when another is added.
+  // Which kind each device list is, which decides the bottom word and the background its pages draw.
+  // Read before anything moves; a mode's number does not move when another is added.
   const kinds = new Map(menus.map((one) => [one.menu, one.kind]));
   // Counted before anything moves: how many buttons the new device takes on each menu, one corner or
   // a row's two, which is how many row lists step 1 writes for that menu's list and as many again for
@@ -558,7 +557,7 @@ export function composeFourSlotDeviceScreen(
   let nextRow = rowList;
 
   // 2 to 6. The mode itself, through the step every arch 14 mode composer shares. Filled in
-  // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is. Then each subscreen, R36, a mode
+  // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is. Then each subscreen, a mode
   // of its own in the order of `screensOfRows`, with the device mode's key map, as Logitech's favourites page takes its
   // working screen's, so every key does there what it does on the device's own pages, but the key under the screen,
   // which goes back to the screen above, `wayBackKeyMap`, under its way back drawn on the bottom line.
@@ -599,7 +598,7 @@ export function composeFourSlotDeviceScreen(
 
   // 7. One more item on each menu's last page, which is a step `composeFourSlotActivityRow` shares,
   // or a new page where the last one is full, every page of it then counting to the new total. Each
-  // page is the one built for its menu's kind, section 334: the idle list, an activity's own list or the
+  // page is the one built for its menu's kind: the idle list, an activity's own list or the
   // two row list, read before anything moved.
   const pagesAdded: number[] = [];
   for (const menu of found.menus) {
@@ -649,9 +648,6 @@ export function cornerLabelRefusal(c: Container, template: FourSlotTemplate, tex
  *
  * Only cut where it is too wide on one line: the row is never broken onto two lines nor drawn a size down, since the
  * menu's pages draw one font for every row, `growFourSlotMenu`.
- *
- * @privateRemarks
- * Decision 54.
  */
 export function deviceListLabel(
   c: Container,

@@ -74,8 +74,8 @@ export function engineWordsOf(us: number, mark: boolean): Pulse[] {
  * **Not `segmentRefs` in `archive.ts`, deliberately**, though the rule is the same where a name is well formed. The
  * engine trims nothing and does not check the prefix: a name that is not the family's followed by a space still loses
  * that many characters. And where two segments come to one id the engine keeps the later, code segments after encoded
- * ones, where `segmentRefs` keeps the first. A writer's names have to mean the same to both, which the 10.1 test holds
- * for every definition of ours.
+ * ones, where `segmentRefs` keeps the first. A writer's names have to mean the same to both, which
+ * `touch-rhythm-table.test.ts` holds for every definition of ours.
  */
 export function engineSegmentId(family: string, segmentName: string): string {
   if (segmentName === family) return '0';

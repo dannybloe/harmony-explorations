@@ -1,7 +1,7 @@
 /**
- * The keys a document chooses otherwise, built on the Harmony 600, 650 and 700, `Family.recipeKeys`, requirements R31
- * and R32: which keys a document may name, by Logitech's word for each, the scan each word is, and how a device mode's
- * own map takes another binding once the device is composed.
+ * The keys a document chooses otherwise, built on the Harmony 600, 650 and 700, `Family.recipeKeys`: which keys a
+ * document may name, by Logitech's word for each, the scan each word is, and how a device mode's own map takes another
+ * binding once the device is composed.
  *
  * **Which keys.** The 41 keypad keys of the family's hard key table, `HARD_KEYS`: the keys a device mode's own map holds
  * an entry for on every device mode this family's builder writes, `deviceModeKeyMap`, and the keys an activity's map is
@@ -19,7 +19,7 @@
  * **How device mode's map is rebound: in place.** Every device mode the family's builder writes states one entry for
  * the press of each of these keys, bound to a list or swallowed, so changing what a key does is one entry's operand and
  * opcode, `bindDeviceModeKey`, and leaving it bound to nothing is the swallow the builder already writes for a key the
- * device has no command for. The press only: the firmware tells no long press from a short one, section 340.
+ * device has no command for. The press only: the firmware tells no long press from a short one.
  *
  * Measured on configurations, never on a unit: no Harmony 600, 650 or 700 has been given a configuration with a key
  * chosen otherwise, so what the remote does with one is not checked.
@@ -33,11 +33,11 @@ import { HARD_KEYS } from './devicemode.ts';
 /**
  * Logitech's word for each of the 41 keypad keys a document may choose on the Harmony 600, 650 and 700, by scan, in
  * scan order: the words the drawing gives each scan, `packages/silhouettes/src/models/h600.ts`, which Logitech's button
- * maps named against a configuration compiled to a known setup, section 133, the devices' own maps deciding the four up
- * and down keys, section 323. `packages/silhouettes/test/recipekeys.test.ts` holds them to the drawing.
+ * maps named against a configuration compiled to a known setup, the devices' own maps deciding the four up
+ * and down keys. `packages/silhouettes/test/recipekeys.test.ts` holds them to the drawing.
  *
  * **Scan 54 is `Enter`, the key printed "E" with "enter" below it**, which the drawing names but carries no scan for,
- * since no button map of section 133's names it. What gives it is what Logitech's compiler binds there: a device's
+ * since no button map read names it. What gives it is what Logitech's compiler binds there: a device's
  * `NumberEnter`, the one candidate any device of the family's population offered, `HARD_KEYS`, and the command the
  * Harmony One's Enter key takes too. Scans 6, 11 and 35 are the others no reading names, against All Off and the two
  * arrows below the screen, so elimination alone does not settle it. No press of the key on a unit has measured it.

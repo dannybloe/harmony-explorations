@@ -1,6 +1,6 @@
 /**
  * **Every document of a Harmony Touch's configuration built from a document of version 2, with no Logitech document as
- * input**, decision 43.
+ * input**.
  *
  * **What this changes against `setup.ts`.** There the four documents that name devices and activities are composed from
  * a description, onto a set of Logitech's documents with those four emptied, and each device's record is carried whole
@@ -104,7 +104,7 @@ export const HARMONY_TOUCH_MODEL = 'Harmony Touch';
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * **A Harmony Touch's document out of parsed JSON**, decision 43: a recipe of the one shape every model shares, read by
+ * **A Harmony Touch's document out of parsed JSON**: a recipe of the one shape every model shares, read by
  * `readRecipe`, for the Harmony Touch. What the family's build reads of it, and what it refuses, is
  * `touchSetupOfDocument`'s in `recipemaps.ts`. **Refuses** a recipe `readRecipe` refuses, a document with the earlier
  * form's own block among them, naming the converter, and a model other than the Harmony Touch.
@@ -273,7 +273,7 @@ export interface OurBackground {
  * is one run of digits with no hyphen, never in the shape of an account identifier.
  *
  * **Given a colour of the person's**, `#rrggbb`, the background is that colour alone at the same two sizes and in the
- * same form, R42, under the name its own bytes give it, so each colour is a picture of its own and the remote asks for
+ * same form, under the name its own bytes give it, so each colour is a picture of its own and the remote asks for
  * it when the colour changes. Whether white text reads on the colour is judged before this, `backgroundColourRefusal`.
  */
 export function ourBackground(colour?: string): OurBackground {
@@ -431,10 +431,10 @@ export function sixOfSetup(setup: TouchSetup, catalogue: TouchCatalogue, setting
 }
 
 /**
- * **The six documents of a Harmony Touch's document**, decision 43, with no Logitech document as input: the setup, the
- * protocol ids and the settings `touchSetupOfDocument` reads off the document; each device's record written from the
- * catalogue `archive` gives, under the device's id, `catalogueOfDevices`; the tuning device's favourites address and key
- * from the account, `withTuningAddress`; the screens' language, the document's in the Context's `Language`,
+ * **The six documents of a Harmony Touch's document**, with no Logitech document as input: the setup, the protocol ids
+ * and the settings `touchSetupOfDocument` reads off the document; each device's record written from the catalogue
+ * `archive` gives, under the device's id, `catalogueOfDevices`; the tuning device's favourites address and key from the
+ * account, `withTuningAddress`; the screens' language, the document's in the Context's `Language`,
  * `touchContextLanguage`; and the six assembled by `sixOfSetup`. **This is the build an application reaches**, through
  * the family's `build` and `buildFromRecipe`.
  *
@@ -442,8 +442,8 @@ export function sixOfSetup(setup: TouchSetup, catalogue: TouchCatalogue, setting
  * whatever `touchSetupOfDocument`, the catalogue's writer, `withTuningAddress` and the composers refuse.
  */
 export function buildTouchDocuments(document: Recipe, options: { readonly archive: CatalogueSource; readonly account: TouchAccount }): SyncDocuments {
-  // A field of version 2 the Touch's build does not read stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 the Touch's build does not read stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   document = recipeToBuild(document, 'buildTouchDocuments', 'document');
 
   // The screens speak the document's language, English where it states none: the account's Context carries it in its
@@ -468,7 +468,7 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   );
 
   // A command held for a time, written on the steps of its device's own lists where nothing else sends it, and refused
-  // in the words the check lists it with where something does, R89; a document holding nothing keeps the list as built.
+  // in the words the check lists it with where something does; a document holding nothing keeps the list as built.
   const records = six.DeviceList!.DevicesWithFeatures;
   const hold = touchHoldRefusalsOf(document, parts.setup, records)[0];
   if (hold !== undefined) refuse(hold.message);
@@ -507,9 +507,6 @@ function documentCatalogue(document: Recipe, parts: TouchDocumentParts, archive:
  * here is one the build refuses, in the same words. Nothing where the document holds no command for a time, where no
  * catalogue is given, or where the setup or a record cannot be made, which the build refuses on first and `check`
  * lists from its own rule.
- *
- * @privateRemarks
- * R89; R78.
  */
 export function touchHoldRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
@@ -536,7 +533,7 @@ export function touchHoldRefusals(recipe: Recipe, catalogue: CatalogueSource | u
 /**
  * **The favourites documents of the favourite channels a document states**, by their addresses, `favouritesOfDocument`:
  * those of the device the favourites activity changes channels with, the one activity marked `tuningDefault`, since an
- * activity shows the favourites of that device and of no other, decision 46. **Two cases told apart**: nothing where no
+ * activity shows the favourites of that device and of no other. **Two cases told apart**: nothing where no
  * activity shows them or the document states no list for that device, so the remote keeps its own favourites
  * documents as a set of ours always left it, answered 304; and documents holding none where the document states an
  * empty list for it, so favourites a person took away are gone from the remote too. A device's favourites that no

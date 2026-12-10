@@ -1,31 +1,31 @@
 /**
- * The Harmony One's hit pages the fixed screens name, built from a description,
- * findings section 417, beside the screens sections 409 to 413 built.
+ * The Harmony One's hit pages the fixed screens name, built from a description, beside the screens that name them.
  *
- * **What a hit page is.** The One's screen is touched through base slot 17, the touch hit map, section 45: a table
+ * **What a hit page is.** The One's screen is touched through base slot 17, the touch hit map: a table
  * of pages, each a list of rectangles in the panel's own coordinates with the key code a touch inside reports, and
- * a mode page names the page it is touched through by the lead byte of its page record, section 125. The firmware
+ * a mode page names the page it is touched through by the lead byte of its page record. The firmware
  * returns the first rectangle containing the point, so a page's order is data.
  *
- * **Which pages.** The firmware screens (section 409), the status screens (sections 411 and 413), the fixed screens
- * (section 411) and the welcome tour and Remote Assistant (section 412) are 103 screen pages on each of the sixteen
+ * **Which pages.** The firmware screens, the status screens, the fixed screens
+ * and the welcome tour and Remote Assistant are 103 screen pages on each of the sixteen
  * English compiles of skin 54, and they name 23 distinct hit pages, each page the same shape on all sixteen.
- * Section 405's census counts 25 hit pages in every one of the sixteen: the other two are named by setup screens
+ * A census of the sixteen counts 25 hit pages in every one: the other two are named by setup screens
  * alone, a device page's six commands with both page keys and the generic help
  * screen's, drawn "Attemping to fix the problem...", and are not built here: the device pages build the first,
- * `devicepages.ts`, and the help screens the second with their other two, `HELP_HIT_PARTS` below, section 429.
+ * `devicepages.ts`, and the help screens the second with their other two, `HELP_HIT_PARTS` below.
  *
- * **What is generated, by rules measured on all nineteen Harmony One compiles** (section 417):
+ * **What is generated, by rules measured on all nineteen Harmony One compiles**:
  *
  * * **every key code**, by the area's place on its page: 48 to 53 for the first six, then 43 and 44, then the
- *   two edge strips' 46 and 47, section 45's table read as one rule, 2524 of 2524 areas on 662 of 662 pages;
+ *   two edge strips' 46 and 47, the firmware's table read as one rule, 2524 of 2524 areas on 662 of 662 pages;
  * * **the two edge strips**, last on every page, 662 of 662;
- * * **a button's rectangle from its picture's place**, which the module holds per page (it reads no drawing): a 50 row picture 81 pixels wide at x 6, 48 or 89, or 164
- *   wide at x 6, on one of the button rows 38, 92 and 146 has the rectangle `buttonArea` gives, 8430 of 8430 such
- *   pictures on every page of the nineteen; in y that is the picture's own fifty rows, raised five pixels, through
- *   section 125's panel scale, rounded to the nearest unit, the rows exactly 872 panel units and 54 pixels apart; in x it is one of four column spans, a table rather than a rule: the left column starts at the screen's
- *   left edge and the right one ends at its right edge, which leaves too few points to tell a map from pixels from
- *   a fit;
+ * * **a button's rectangle from its picture's place**, which the module holds per page (it reads no drawing): a 50 row
+ *   picture 81 pixels wide at x 6, 48 or 89, or 164 wide at x 6, on one of the button rows 38, 92 and 146 has the
+ *   rectangle `buttonArea` gives, 8430 of 8430 such pictures on every page of the nineteen; in y that is the picture's
+ *   own fifty rows, raised five pixels, through the panel's scale, rounded to the nearest unit, the rows exactly 872
+ *   panel units and 54 pixels apart; in x it is one of four column spans, a table rather than a rule: the left column
+ *   starts at the screen's left edge and the right one ends at its right edge, which leaves too few points to tell a
+ *   map from pixels from a fit;
  * * **the two keys below the screen**: a page drawing a word on the right half at y 190 or below has the right key's
  *   rectangle, and every page with that rectangle draws such a word, 2871 of 2871 both ways; every page with the
  *   left key's rectangle draws a word on the left half there, 3064 of 3064, and 3064 of the 3128 pages drawing one
@@ -54,10 +54,10 @@
  *
  * **Where the pages sit**: each built page in place of the configuration's, its areas then its header, so Logitech's
  * two runs stay where they were, the head's three pages after the base slot 13 records and the rest after the base
- * slot 14 or 16 records. No firmware read here addresses a page but through the table, section 45's `0x25D70`.
+ * slot 14 or 16 records. No firmware read here addresses a page but through the table at `0x25D70`.
  *
  * English only, skin 54; the Harmony One alone, the One family's: the Harmony 600, 650 and 700 have no touch map
- * (base slot 17 names their picture bank, section 62). Read only towards hardware: the result is pieces.
+ * (base slot 17 names their picture bank). Read only towards hardware: the result is pieces.
  */
 import { type Container, parse } from '../../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef } from '../../assembly/frame.ts';
@@ -76,19 +76,19 @@ import { ONE_ASSISTANT_SCREENS, ONE_TOUR_SCREENS, oneTourScreenModes } from './t
 // ---------------------------------------------------------------------------------------------------------
 // The rules.
 
-/** A rectangle in the panel's coordinates, the four `u16` an area opens with, section 45. */
+/** A rectangle in the panel's coordinates, the four `u16` an area opens with. */
 export interface HitRectangle { x: number; width: number; y: number; height: number }
 
 /**
  * The key code an area reports, by its place on its page among the areas before the two edge strips: the six
- * items 48 to 53, then 43 and 44, which on a full page are the two keys below the screen. Section 45's table of
+ * items 48 to 53, then 43 and 44, which on a full page are the two keys below the screen. The firmware's table of
  * the nine page sizes is this rule, and it holds on every area of the nineteen compiles, 2524 of 2524.
  */
 export const HIT_CODES: readonly number[] = [48, 49, 50, 51, 52, 53, 43, 44];
 
 /**
  * The two edge strips, a tall strip at each side of the panel, last on every page of the nineteen compiles, 662 of
- * 662, reporting `EDGE_CODES`' 46 and 47, the page arrows. Section 45.
+ * 662, reporting `EDGE_CODES`' 46 and 47, the page arrows.
  */
 export const HIT_EDGES: readonly HitRectangle[] = [
   { x: 765, width: 492, y: 1400, height: 2000 },
@@ -115,10 +115,10 @@ const BUTTON_COLUMNS: ReadonlyMap<string, readonly [number, number]> = new Map([
 ]);
 
 /**
- * The rectangle of a button whose picture is drawn at `x`, `y` and is `width` pixels wide and 50 high, or
- * undefined for a picture not on the button grid. Measured on every page of the nineteen compiles: every such
- * picture has exactly this rectangle on its hit page, 8430 of 8430. In y it is the picture's fifty rows raised
- * five pixels through section 125's scale, `panel = 4356 - (872 / 54) * pixel`, rounded, the rows exactly one `LIST_ROW_PITCH` apart.
+ * The rectangle of a button whose picture is drawn at `x`, `y` and is `width` pixels wide and 50 high, or undefined for
+ * a picture not on the button grid. Measured on every page of the nineteen compiles: every such picture has exactly
+ * this rectangle on its hit page, 8430 of 8430. In y it is the picture's fifty rows raised five pixels through the
+ * panel's scale, `panel = 4356 - (872 / 54) * pixel`, rounded, the rows exactly one `LIST_ROW_PITCH` apart.
  */
 export function buttonArea(x: number, y: number, width: number): HitRectangle | undefined {
   const row = BUTTON_ROWS.indexOf(y);
@@ -129,9 +129,8 @@ export function buttonArea(x: number, y: number, width: number): HitRectangle | 
 
 /**
  * A part of a hit page: a button by its picture, a key below the screen, or a rectangle the module states. Exported
- * with `whole`, `hitPageAreasOf` and `hitPageRunOf` for the activity menu's pages, `activitymenu.ts`,
- * section 419, whose rows are whole width buttons and whose keys are the two below the screen, so they
- * take these rules rather than a copy of them.
+ * with `whole`, `hitPageAreasOf` and `hitPageRunOf` for the activity menu's pages, `activitymenu.ts`, whose rows are
+ * whole width buttons and whose keys are the two below the screen, so they take these rules rather than a copy of them.
  */
 export type HitPart =
   | { button: readonly [x: number, y: number, width: number] }
@@ -158,8 +157,8 @@ interface HitShape {
 }
 
 /**
- * The hit pages a configuration of ours holds only where it keeps the welcome tour and the Remote Assistant,
- * section 421: the tour's ten, the assistant's question, and Options' second page's, which Options
+ * The hit pages a configuration of ours holds only where it keeps the welcome tour and the Remote Assistant: the
+ * tour's ten, the assistant's question, and Options' second page's, which Options
  * without the tour's rows does not have. Every compile of Logitech's holds all of them; a configuration whose namer of
  * one of these is absent describes and builds the rest.
  */
@@ -175,12 +174,12 @@ const isOptionalShape = (shape: HitShape): boolean => isTourShape(shape) || shap
 
 /**
  * The 23 hit pages the fixed screens name, in the order the sixteen's tables hold them. Each is named by the page
- * `namer` gives, which is one of the screen pages naming it on all sixteen; the others are in section 417.
+ * `namer` gives, which is one of the screen pages naming it on all sixteen; the others name the same page.
  */
 /**
  * Two rectangles drawn around a body of text that several screens' pages hold alike: the message over "OK", the
  * whole width from y 1369, on Low Battery's page and on every power off help question's; and the message alone, the
- * whole width from y 1127, on USB Connected's page and on the power off help's attempt screen's, findings section 429.
+ * whole width from y 1127, on USB Connected's page and on the power off help's attempt screen's.
  * One constant each, so a page that holds one holds the same numbers.
  */
 const OK_MESSAGE = stated(1257, 2791, 1369, 1292);
@@ -240,10 +239,9 @@ const SHAPES: readonly HitShape[] = [
 ];
 
 /**
- * The hit pages the power off help's screens are touched through, `helpscreens.ts`, which builds them with its
- * screens, findings section 429; each its parts in order, the edges after them as on
- * every page. Stated rather than generated where a rectangle is drawn around text, as the tour's are, and the same on
- * every English compile of skin 54 that holds the screen:
+ * The hit pages the power off help's screens are touched through, `helpscreens.ts`, which builds them with its screens;
+ * each its parts in order, the edges after them as on every page. Stated rather than generated where a rectangle is
+ * drawn around text, as the tour's are, and the same on every English compile of skin 54 that holds the screen:
  *
  * * `attempt`, "Attemping to fix the problem...": three rectangles around its lines, codes 48 to 50, none bound;
  * * `question`, every Yes or No question, the "If not" one and a device's four: the message over the keys, "Yes" on
@@ -261,7 +259,7 @@ export const HELP_HIT_PARTS: Readonly<Record<'attempt' | 'question' | 'nothing',
 /**
  * The hit page a Year picker offering a leap year brings, `fixedscreens.ts`' `LEAP_SCREENS`: the Day 29 picker's last
  * page, five buttons and the left key, by the rules every other picker page takes. A configuration holds it exactly
- * where it holds that picker, as Logitech's three of a leap year do, which name it from that page alone, section 434;
+ * where it holds that picker, as Logitech's three of a leap year do, which name it from that page alone;
  * after the 23, so their order in a description stays what it was.
  */
 const LEAP_SHAPES: readonly HitShape[] = [
@@ -346,8 +344,8 @@ export interface OneHitPagesDescribed {
 
 /**
  * The mode each screen a namer can be is, by its name in the screen builders' lists: the firmware screens by
- * their place in the head, section 409, the fixed screens by their look, section 411, and the tour and the Remote
- * Assistant by the wiring's start ladder, section 412. The status screens name nothing the firmware screens and
+ * their place in the head, the fixed screens by their look, and the tour and the Remote
+ * Assistant by the wiring's start ladder. The status screens name nothing the firmware screens and
  * code 9's do not, so none is a namer.
  */
 function namerModes(c: Container, layout: ContainerLayout): Map<string, number> {
@@ -422,7 +420,7 @@ export function describeOneHitPages(
 /**
  * Where a configuration's hit pages sit: every page of its table as its run of pieces, the areas and then the header,
  * and the table itself. `describeOneHitPages`' half that reads no namer, so the activity menu's builder,
- * `activitymenu.ts`, section 419, puts its pages back through `withOneHitPages` the same way. Refuses
+ * `activitymenu.ts`, puts its pages back through `withOneHitPages` the same way. Refuses
  * a page whose areas do not sit in front of its header as every compile places them.
  */
 export function oneHitPagesPlace(c: Container, layout: ContainerLayout): OneHitPagesPlace {
@@ -574,11 +572,10 @@ export function namedHitPages(c: Container): Set<number> {
 }
 
 /**
- * The configuration without the hit pages `drop` names, findings section 421: each page's
- * areas and header taken out, the touch map's table without its entry and its count restated, and every page
- * record's lead renumbered past the pages dropped below it. Nothing but the table names a hit page's pieces and
- * nothing but a lead names its index, section 417, so those are the places a drop moves. Refuses a page some screen
- * page still names, and an index the table does not hold.
+ * The configuration without the hit pages `drop` names: each page's areas and header taken out, the touch map's table
+ * without its entry and its count restated, and every page record's lead renumbered past the pages dropped below it.
+ * Nothing but the table names a hit page's pieces and nothing but a lead names its index, so those are the places a
+ * drop moves. Refuses a page some screen page still names, and an index the table does not hold.
  */
 export function withoutHitPages(c: Container, drop: Iterable<number>): Container {
   const map = touchPages(c);

@@ -1,8 +1,7 @@
 /**
- * The Harmony 600, 650 and 700 built from a recipe, `Family.fromRecipe`, plan 014: the empty
+ * The Harmony 600, 650 and 700 built from a recipe, `Family.fromRecipe`: the empty
  * configuration of `empty.ts` when the recipe holds no device and no activity, and otherwise the recipe assembled onto
- * that configuration by `assembleSetup`, the route the Harmony 600 and 700 setups of ours were built by, findings
- * section 377 onwards.
+ * that configuration by `assembleSetup`, the route the Harmony 600 and 700 setups of ours are built by.
  *
  * **The choices are the recipe's over `OUR_FOUR_SLOT_CHOICES`**, the defaults of a build from nothing: our letters,
  * our pictures and the state colours. `FOUR_SLOT_CHOICES` keeps Logitech's look for the assembly on one of their
@@ -54,8 +53,8 @@ export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: Recipe
 
 /** `fourSlotFromRecipe` for a skin the family lays out. */
 function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
-  // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 this family's build does not read stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   const route = 'the Harmony 600, 650 and 700\'s fromRecipe';
   recipe = recipeToBuild(recipe, route, 'compiled');
   // The document's choices with the wiring settings its remote settings set, judged first as the toolkit's check judges
@@ -111,9 +110,6 @@ export function fourSlotDrawing(catalogue: CatalogueSource | undefined): DrawnTe
  * **A subscreen's own colour the family's screens do not draw**, `subscreenColourRefusal`: one too light for the white
  * text a subscreen's page draws on it. Part of `Family.buildRefusals`, and asked by `fourSlotFromRecipe` before anything
  * is assembled.
- *
- * @privateRemarks
- * R36.
  */
 export function subscreenColourRefusals(recipe: Recipe): BuildRefusal[] {
 
@@ -169,9 +165,6 @@ interface JudgedOn {
  *   refusal**: the build runs the entry's own command, the document naming it, `composeSetupParts`;
  * * no judge of a device page's label beyond its letters: the page cuts a label too wide for its corner short with
  *   `..` rather than refusing it.
- *
- * @privateRemarks
- * Decision 54; R34; R37; R78.
  */
 const FOUR_SLOT_JUDGE = screenJudge<JudgedOn>({
   drawing: fourSlotDrawing,
@@ -220,16 +213,13 @@ const FOUR_SLOT_JUDGE = screenJudge<JudgedOn>({
  * the family's builders, `FOUR_SLOT_JUDGE`. **What is refused is a letter, never a width**: each place a name is drawn
  * cuts a name too wide for it short with `..`, and the build reports the cut. `fourSlotFromRecipe` asks it of every
  * name before anything is assembled, `drawnNameRefusal`.
- *
- * @privateRemarks
- * Decision 54.
  */
 export const fourSlotNameRefusal = FOUR_SLOT_JUDGE.nameRefusal;
 
 /**
  * **What the Harmony 600, 650, 665 and 700's build refuses before composing, in order**, `screenRefusalSteps`: the
  * shared steps over the family's judge, sends, start, sending and timing, and last its own, an activity key past its
- * three, R29, and a subscreen's own colour white text does not read on, R36. The one list `fourSlotFromRecipe` stops at
+ * three, and a subscreen's own colour white text does not read on. The one list `fourSlotFromRecipe` stops at
  * the first of and the family's `Family.buildRefusals` lists whole for the check, so the two cannot take the steps in
  * different orders.
  */
@@ -250,9 +240,6 @@ export const FOUR_SLOT_REFUSAL_STEPS = screenRefusalSteps({
  * page's for a character our faces do not draw, and an activity's, one refusal per entry of its screen or of a
  * subscreen, owned by the screen it sits on. Part of `Family.buildRefusals`, and asked by `fourSlotFromRecipe` before
  * anything is assembled.
- *
- * @privateRemarks
- * R34; R36; R37; R78.
  */
 export const fourSlotScreenLabelRefusals = FOUR_SLOT_JUDGE.screenLabelRefusals;
 

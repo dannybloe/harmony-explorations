@@ -1,7 +1,8 @@
 /**
- * Which generator of ours writes each byte of a Harmony 300 or 350 configuration, plan 011's section "The check
- * that proves 5.2": the no screen family's counterpart of the four slot family's
- * `attributeBytes` and the One family's `oneAttributedBytes`, over the generic ledger of `attribution.ts`.
+ * Which generator of ours writes each byte of a Harmony 300 or 350 configuration, the check that a build from nothing
+ * rebuilds with every byte attributed to a generator and none carried: the no screen family's counterpart of the four
+ * slot family's `attributeBytes` and the One family's `oneAttributedBytes`, over the generic ledger of
+ * `attribution.ts`.
  *
  * **What it measures, and what it does not remember.** It takes a finished file and nothing else: no description of
  * the setup, no memory of how the file was made, no Logitech file to compare with. Each generator reads its part's
@@ -309,11 +310,11 @@ export function noScreenAttributedBytes(c: Container, options: NoScreenAttributi
       const bytes = taggedListBytes([entry]).subarray(1);
       ledger.markRebuilt(tableAt + 1 + ENTRY_LENGTH * k, bytes, 'constants', new Set([1, 2]));
     }
-    // The entry binding event 0xFF, where the key table holds one: ours, decision 28, credited only where
-    // it is exactly `noScreenAcknowledgingEntry` for the numbers just read, a call of event 0x30's bound list. Logitech's
-    // compiles bind no 0xFF, so on them this finds nothing and their calibration is what it was; an 0xFF bound to any
-    // other list is left to the key maps' pass, which does not take the tag, and so its four bytes show as carried, in
-    // the key map's region, `noscreenacknowledging.test.ts`.
+    // The entry binding event 0xFF, where the key table holds one: ours, credited only where it is exactly
+    // `noScreenAcknowledgingEntry` for the numbers just read, a call of event 0x30's bound list. Logitech's compiles
+    // bind no 0xFF, so on them this finds nothing and their calibration is what it was; an 0xFF bound to any other list
+    // is left to the key maps' pass, which does not take the tag, and so its four bytes show as carried, in the key
+    // map's region, `noscreenacknowledging.test.ts`.
     const acknowledging = noScreenAcknowledgingEntry(numbers);
     const k = keyTable.entries.findIndex((one) => one.tag === acknowledging.tag);
     if (k >= 0) {

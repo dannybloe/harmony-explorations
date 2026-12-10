@@ -1,9 +1,8 @@
 /**
- * The Harmony One's screens built from a template: the language a fixed screen is written in, the reader that
- * takes a description of a configuration's numbering off its screens against a template, and the builder that
- * makes the screens again from that description. Shared by `fixedscreens.ts` (findings
- * section 411) and `tourscreens.ts` (section 412), so that both read and build a screen the same way rather than
- * each keeping a copy.
+ * The Harmony One's screens built from a template: the language a fixed screen is written in, the reader that takes a
+ * description of a configuration's numbering off its screens against a template, and the builder that makes the
+ * screens again from that description. Shared by `fixedscreens.ts` and `tourscreens.ts`, so that both read and build
+ * a screen the same way rather than each keeping a copy.
  *
  * **What a template screen is**, `TemplateScreen`: its own key map, the presses it swallows and its handlers;
  * its chrome, the program every page calls; and its pages, each a hit page, a page list, the list's copy and
@@ -19,29 +18,27 @@
  * and their stored order (`keyListOrder`'s), every list's instructions, the switches' cases, every word and
  * where it is drawn, which text is drawn inline, and the records' bytes.
  *
- * **Inline or by reference** follows the compiler's one inline copy, section 334: a text the screens draw that
+ * **Inline or by reference** follows the compiler's one inline copy: a text the screens draw that
  * a program outside them holds is drawn by reference to it; otherwise the first program to draw it holds it
- * inline and every later one points there. "First" is the order the programs are laid out in, which section
- * 411 measured is mode order, a screen's chrome before its pages, and in a page the main line first, every
+ * inline and every later one points there. "First" is the order the programs are laid out in, which is measured
+ * to be mode order, a screen's chrome before its pages, and in a page the main line first, every
  * piece a switch joins at, then each switch's arms; so the builder builds in that order.
  *
  * **The mode entry's first byte** is generated: 1 exactly where the screen's own key map binds tag `0x29`,
- * section 411's 139 of 139 over the nineteen compiles.
+ * 139 of 139 over the nineteen compiles.
  *
- * **Programs of their own**, `TemplateProgram` (section 414): a base slot 11
- * entry that no mode calls, read and built by the same program reader and writer as a screen's pages, with the
- * lists a state transition calls beside them, `TemplateCall`, and put back by `withTemplatePrograms`. The
- * clock's header programs needed three things the screens did not, each generic to the language: a switch on
- * a variable the firmware owns, a constant of the template; a switch inside an arm, whose join closes as the
- * arm would; and pictures drawn from several places, taken from a shared table by slot.
+ * **Programs of their own**, `TemplateProgram`: a base slot 11 entry that no mode calls, read and built by the same
+ * program reader and writer as a screen's pages, with the lists a state transition calls beside them, `TemplateCall`,
+ * and put back by `withTemplatePrograms`. The clock's header programs needed three things the screens did not, each
+ * generic to the language: a switch on a variable the firmware owns, a constant of the template; a switch inside an
+ * arm, whose join closes as the arm would; and pictures drawn from several places, taken from a shared table by slot.
  *
- * **A text wrapped to a width**, `wrapped` (section 415): the help screens'
- * questions name a device, so how many lines a question takes is the device name's and the font's, not the
- * template's. The template states the words, the width and the block; the builder breaks the words into lines
- * with the font in force, `wrapLines`, and centres each. A wrapped part is rows
- * of a block, every block of the help screens is one, and the reader takes each row's lines by their words,
- * `joinLines`, rather than every text in a row, since one block may follow another and since the description of a
- * configuration lettered anew reads the lines Logitech's letters made while the builder breaks them in its own.
+ * **A text wrapped to a width**, `wrapped`: the help screens' questions name a device, so how many lines a question
+ * takes is the device name's and the font's, not the template's. The template states the words, the width and the
+ * block; the builder breaks the words into lines with the font in force, `wrapLines`, and centres each. A wrapped
+ * part is rows of a block, every block of the help screens is one, and the reader takes each row's lines by their
+ * words, `joinLines`, rather than every text in a row, since one block may follow another and since the description
+ * of a configuration lettered anew reads the lines Logitech's letters made while the builder breaks them in its own.
  *
  * **Roles**, `named`: a number step may say which number of the configuration's it is, and
  * `templateNumberSlots` walks a screen in the order the builder takes its numbers, so a caller can read each
@@ -69,7 +66,7 @@ import { type CharacterMap, characterMap, decode } from '../../screens/text.ts';
 
 export const CALL = 0x7f;
 export const BAND = 0x1f;
-/** A state write's opcode is this plus the variable's number, section 33's `0x80` to `0xFF`. */
+/** A state write's opcode is this plus the variable's number, `0x80` to `0xFF`. */
 export const STATE_WRITE = 0x80;
 export const SCREEN_WIDTH = 176;
 /** Half the screen: the key below it on either side is centred in its half. */
@@ -80,8 +77,8 @@ export const HALF = SCREEN_WIDTH / 2;
 
 /**
  * What a number the configuration chose is, for the reader of a description; each is read the same way. `set` is a
- * base slot 9 entry, the keypad map an activity menu row selects (section 419). `pause` is a `0x7C`'s
- * operand, a device's wait in a sequence an activity's pad runs (section 423).
+ * base slot 9 entry, the keypad map an activity menu row selects. `pause` is a `0x7C`'s
+ * operand, a device's wait in a sequence an activity's pad runs.
  */
 export type NumberKind = 'list' | 'mode' | 'program' | 'timer' | 'map' | 'variable' | 'set' | 'pause';
 
@@ -105,17 +102,17 @@ export const owns = (...steps: Step[]): Step => ({ kind: 'owns', steps });
 export const write = (value: number): Step => ({ kind: 'write', operand: value });
 
 /**
- * A number step given a name, its **role**: which number of the configuration's it is, where the step's kind
- * says only what sort of number it is. The reader and the builder ignore it, so a template reads and builds the
- * same with roles or without. What it is for is numbering screens a configuration does not hold yet, the help
- * screens of a device a composer added, section 415: `templateNumberSlots`
- * walks a screen in the order the builder takes its numbers, and a caller that knows the value of each role
- * (read off the screens the configuration does hold, by the same walk) can number a new screen from it.
+ * A number step given a name, its **role**: which number of the configuration's it is, where the step's kind says
+ * only what sort of number it is. The reader and the builder ignore it, so a template reads and builds the same with
+ * roles or without. What it is for is numbering screens a configuration does not hold yet, the help screens of a
+ * device a composer added: `templateNumberSlots` walks a screen in the order the builder takes its numbers, and a
+ * caller that knows the value of each role (read off the screens the configuration does hold, by the same walk) can
+ * number a new screen from it.
  *
  * **An `owns` step takes one too**, since its list's own index is a number the builder takes: so a list that holds
  * fewer steps in one form of a screen than in another is carried by name, `carriedNumbers`, where its contents would
  * not match. Options' entering list is one: on one page it holds only the timer and the light list, where on two
- * pages it also lights the page keys, section 421.
+ * pages it also lights the page keys.
  *
  * **And a state write**, whose variable is a number the builder takes: so a
  * configuration built from nothing knows which of its variables each write names, `numbering.ts`. `carriedNumbers`
@@ -137,21 +134,20 @@ export const TIMER_START = banded(0xeb, 'timer');
 export const TIMER_CANCEL = banded(0xea, 'timer');
 /**
  * A number in an operand's low byte under a constant high byte, for an opcode other than the band's `0x1F`: the
- * comparison `0x71 form | variable` of section 140, and `0x70`'s two forms the clock pickers' handlers run,
- * section 418.
+ * comparison `0x71 form | variable`, and `0x70`'s two forms the clock pickers' handlers run,
  */
 export const lowByte = (opcode: number, high: number, what: NumberKind): Step => ({ kind: 'number', opcode, band: high, what });
-/** A comparison of a variable the configuration chose with the byte register, `0x71 form | variable`, section 140. */
+/** A comparison of a variable the configuration chose with the byte register, `0x71 form | variable`. */
 export const TEST = (form: number): Step => lowByte(0x71, form, 'variable');
-/** The `07 FFFF` every setter below the clock pickers opens with, section 418; what it does is not read. */
+/** The `07 FFFF` every setter below the clock pickers opens with; what it does is not read. */
 export const SET = k(0x07, 0xffff);
 
 /**
- * The lists that switch a key light off, section 400's `[3F C0a0, 3F C0b0, write 0]`: the page keys' pair,
+ * The lists that switch a key light off, `[3F C0a0, 3F C0b0, write 0]`: the page keys' pair,
  * channels 3 and 1, and channels 5 and 7 alone, each writing 0 to the variable the wiring's matching on list
  * writes 1 to. The wiring builds the on lists, `families/harmony-one/wiring.ts`' `keyLights`, and never reaches an
- * off list; every screen whose entering list lights a key leaves through one, so the screen sets state them,
- * section 418, each set that reaches one building it alike.
+ * off list; every screen whose entering list lights a key leaves through one, so the screen sets state them, each
+ * set that reaches one building it alike.
  */
 export const lightOff = (...channels: number[]): Step => owns(...channels.map((one) => k(0x3f, 0xc000 | (one << 4))), write(0));
 export const PAGE_KEYS_OFF = lightOff(3, 1);
@@ -161,7 +157,7 @@ export const LIGHT_7_OFF = lightOff(7);
 /**
  * The list that turns the Remote Assistant on: `07 FFFB`, the wiring's `lights`, the screen it starts on entered
  * and its variable written 1. Options' first row runs it, and the tour's "Devices Off Again" reaches it through
- * the start choice, so the fixed screens and the tour state it alike, section 418.
+ * the start choice, so the fixed screens and the tour state it alike.
  */
 export const ASSISTANT_ON = owns(k(0x07, 0xfffb), named(LIST, 'lights'), named(ENTER, 'mode Remote Assistant start'), named(write(1), 'assistant on variable'));
 
@@ -180,7 +176,7 @@ export const TAG_CLOCK = 0x29;
 
 export type Entry = readonly [number, Step];
 
-/** The page arrows' presses, scans 47 and 46, which a screen of one page swallows, section 275. */
+/** The page arrows' presses, scans 47 and 46, which a screen of one page swallows. */
 export const ARROWS: readonly Entry[] = [[press(47), SWALLOW], [press(46), SWALLOW]];
 /** Scan 38's press, which most fixed screens swallow. */
 export const SCAN_38: Entry = [press(38), SWALLOW];
@@ -192,7 +188,7 @@ export type Part<F extends string = string> =
   /**
    * A picture at a place. Without `slot` it is the next of the description's pictures in walk order, as every
    * screen's are; with one it is that entry of a table of pictures the programs share, for a picture drawn
-   * from several places, which the clock's header programs do (`clockheader.ts`, section 414): the
+   * from several places, which the clock's header programs do (`clockheader.ts`): the
    * description then carries each picture once and the template says where it is drawn again.
    */
   | { op: 'picture'; x: number; y: number; slot?: number }
@@ -201,7 +197,7 @@ export type Part<F extends string = string> =
   /**
    * Rows of text, each broken into lines no wider than `width` pixels by `wrapLines`, every line centred on the
    * screen, the lines `pitch` apart in a block centred on y `centre`, an empty row a line's place left blank as
-   * in `centredBlock`: the help screens' questions, section 415, whose line count follows the device name they
+   * in `centredBlock`: the help screens' questions, whose line count follows the device name they
    * hold, and every other block of the help screens, so a fixed line our
    * letters make wider than `width` breaks by the questions' rule rather than leaving the screen. A row that fits
    * is one line where `centredBlock` would have put it, so a block whose every row fits is that block. One text
@@ -220,7 +216,7 @@ export type Part<F extends string = string> =
    * battery's, which is then the template's constant and not the description's.
    *
    * **A switch may sit inside an arm.** Its `then` piece closes as the arm would have, with a jump to the
-   * piece the outer arms join at, measured on the clock's header programs, section 414: there a join that
+   * piece the outer arms join at, measured on the clock's header programs: there a join that
    * draws nothing is a lone jump onwards. At the top of a program it closes with the end, as before.
    */
   | {
@@ -242,7 +238,7 @@ export interface TemplateScreen<F extends string = string> {
   /**
    * Whether `own` is in the order its entries were inserted, which settles two tags sharing a bucket of the stored
    * order, `keyListOrderInserted`: a device mode's own key map, whose 49 or 51 tags put a handler and a key in one
-   * bucket, section 420. Otherwise the stored order is `keyListOrder`'s, which refuses a shared bucket.
+   * bucket. Otherwise the stored order is `keyListOrder`'s, which refuses a shared bucket.
    */
   ownInserted?: boolean;
   chrome: readonly Part<F>[];
@@ -254,7 +250,7 @@ export const picture = (x: number, y: number): Part<never> => ({ op: 'picture', 
 /** A picture taken from the programs' shared table by `slot`, `Part`'s first form. */
 export const pictureOf = (slot: number, x: number, y: number): Part<never> => ({ op: 'picture', x, y, slot });
 export const text = (word: string, x: Place, y: number): Part<never> => ({ op: 'text', word, x, y });
-/** A body line centred on the 176 pixel width rounded down, `floor((176 - w) / 2)`, section 409's rule. */
+/** A body line centred on the 176 pixel width rounded down, `floor((176 - w) / 2)`, the compiler's rule. */
 export const centred = (word: string, y: number): Part<never> => text(word, { in: [0, SCREEN_WIDTH] }, y);
 /** A word of the key below the screen, centred on the left half, the "Back" or "Yes" side. */
 export const leftHalf = (word: string, y: number): Part<never> => text(word, { in: [0, HALF] }, y);
@@ -265,7 +261,7 @@ export const TITLE_AT = [6, 4] as const;
 /**
  * Lines centred on the screen, `pitch` apart in a block centred on y `centre`, so n lines start at
  * `centre - (pitch / 2) (n - 1)`. An empty row is a line's place left blank, which moves the rows after it as a
- * drawn line would: the help screens' "Did that fix the problem?" over a blank row and three more, section 415.
+ * drawn line would: the help screens' "Did that fix the problem?" over a blank row and three more.
  */
 export function centredBlock(rows: readonly string[], centre: number, pitch: number): Part<never>[] {
   const top = centre - (pitch / 2) * (rows.length - 1);
@@ -333,7 +329,7 @@ export function wrapsWithin(word: string, width: number, widthOf: (line: string)
  * ending at a space, which the break swallows, or just after a hyphen, which stays at the end of its line. So a
  * device name breaks at its hyphens as well as its spaces: "Now is the Denon AVR-" over "X4800H off?", and never
  * at a slash, "Now is the Philips" over "70FA930/00S off?". Measured on every help question of the eighteen
- * English Harmony One compiles, the "on?", "off?" and input ones alike, section 415: 171 pixels is the widest line
+ * English Harmony One compiles, the "on?", "off?" and input ones alike: 171 pixels is the widest line
  * drawn and 172 the narrowest a next piece would have made. A piece wider than `width` on its own is refused,
  * since no compile shows how the compiler breaks one.
  */
@@ -360,7 +356,7 @@ export function wrapLines(word: string, width: number, widthOf: (line: string) =
  * A chrome: the title, the full screen picture, the queued program and list, the page count where there are
  * several pages, and the title again. The title is drawn twice, once before the picture and once by reference
  * to itself after it, on every chrome with one; the second needs the title font again only after the count.
- * Measured on the fixed screens of section 411 and the Remote Assistant's of section 412, whose title font is
+ * Measured on the fixed screens and the Remote Assistant's, whose title font is
  * the role `title` in both.
  */
 export function chrome<F extends string>(title: string | undefined, pages: number, fonts: { title: F; count: F }): Part<F>[] {
@@ -405,13 +401,13 @@ export interface TemplateScreensDescribed<F extends string = string> {
 const hex = (value: number): string => `0x${value.toString(16)}`;
 
 /**
- * Whether a mode's own key map, page list or copy is in the wide form, section 52's: where one of its bindings
+ * Whether a mode's own key map, page list or copy is in the wide form: where one of its bindings
  * is a state write bound directly, and the narrow form otherwise. Measured over the nineteen Harmony One
  * compiles: 18 own key maps are wide and every one binds a write, scan 34's press, the Remote Assistant's
  * welcome's where read, and none of the 3576 narrow ones binds a write; every page list and copy is narrow and
  * binds none. A wide own key map's flags byte is 1 on the write and 0 on every other binding, 18 and 90. **Mode
- * lists only**: base slot 9's handler sets are wide on 95 lists that bind no write, with flag 1 on calls, the
- * second reviewer's census of section 412, so this rule says nothing about them, and the engine builds none.
+ * lists only**: base slot 9's handler sets are wide on 95 lists that bind no write, with flag 1 on calls, by a
+ * reviewer's census, so this rule says nothing about them, and the engine builds none.
  */
 const isWide = (entries: readonly Entry[]): boolean => entries.some(([, binding]) => binding.kind === 'write');
 const flagOf = (binding: Step): number => (binding.kind === 'write' ? 1 : 0);
@@ -436,7 +432,7 @@ function switchTables(one: ScreenInstruction): { exact: number[]; ranges: [numbe
 
 // ---------------------------------------------------------------------------------------------------------
 // One instruction against its step, read and written: shared by the template's screens and programs and
-// by the firmware screens' lists below them (section 418), `firmwarescreens.ts`, whose own older
+// by the firmware screens' lists below them, `firmwarescreens.ts`, whose own older
 // language takes a template step wherever a list of the configuration's is built rather than named.
 
 /**
@@ -444,7 +440,7 @@ function switchTables(one: ScreenInstruction): { exact: number[]; ranges: [numbe
  * step's index, then its list's instructions read in turn, depth first. `at` is where the instruction's operand
  * starts and `at + 2` its opcode; `name` and `what` word a refusal. **A list reached twice is read twice**, its
  * index a number each time, which is what lets the lists below a screen be shared: the Day pickers' setters,
- * which all three Day pickers run, and the key lights' off lists most screens' leaving lists call, section 418.
+ * which all three Day pickers run, and the key lights' off lists most screens' leaving lists call.
  */
 export function readStep(
   reading: RecordReading, name: string, numbers: number[], want: Step, got: { opcode: number; operand: number }, at: number, what: string,
@@ -502,7 +498,7 @@ export function writeStep(want: Step, take: (step: Step) => number, lists: Map<n
   return { opcode: CALL, operand: index };
 }
 
-/** What each number a step takes is, in the order `readStep` pushes them: a firmware screen's slots, section 418. */
+/** What each number a step takes is, in the order `readStep` pushes them: a firmware screen's slots. */
 export function stepKinds(want: Step): NumberKind[] {
   if (want.kind === 'constant') return [];
   if (want.kind === 'number') return [want.what];
@@ -535,9 +531,9 @@ interface ReadCursor<F extends string> {
  * arms in turn, each arm read whole, its own switches' joins and arms included, before the next arm.
  *
  * **That order is the order the builder makes pieces in, and the order Logitech lays them out in**: on a page
- * the main line, then the joins, then the arms, section 411, and an arm holding a switch of its own laid out
- * with that switch's join and arms straight after it, section 414 on the clock's header programs. Section 411's
- * and 412's screens hold no switch inside an arm, so on them this is the order they were read in before.
+ * the main line, then the joins, then the arms, and an arm holding a switch of its own laid out
+ * with that switch's join and arms straight after it, as on the clock's header programs. The fixed screens, the
+ * welcome tour and the Remote Assistant hold no switch inside an arm.
  */
 function programReader<F extends string>(c: Container, reading: RecordReading, cursor: ReadCursor<F>) {
   const { value, value24 } = reading;
@@ -578,7 +574,7 @@ function programReader<F extends string>(c: Container, reading: RecordReading, c
     };
     for (const part of parts) {
       if (part.op === 'picture') {
-        // A fill where a picture is drawn is the picture made one, `withPictureFilled`, section 425: carried as the
+        // A fill where a picture is drawn is the picture made one, `withPictureFilled`: carried as the
         // fill's target, its size and colour read as values.
         const filled = program[i]?.opcode === SCREEN_FILL && part.slot === undefined;
         const one = next(filled ? SCREEN_FILL : SCREEN_DRAW_IMAGE, 'a picture');
@@ -858,7 +854,8 @@ function programWriter<F extends string>(
       const home = homes.get(key) ?? inline.get(key);
       const x = startOf(place, width);
       // A text wider than its place starts left of it, and a negative x stored in a byte would draw at 255: refused
-      // rather than written. Section 415's attempt line in our letters, 177 pixels on a 176 pixel screen, is one.
+      // rather than written. The power off help's attempt line in our letters, 177 pixels on a 176 pixel screen, is
+      // one.
       if (x < 0 || x >= SCREEN_WIDTH) throw new ScreenRecordError(`'${word}' is ${width} pixels wide and would start at x ${x}, off the screen`);
       if (home !== undefined) {
         out.push(SCREEN_TEXT_AT, x, y);
@@ -1009,8 +1006,8 @@ function writeScreen<F extends string>(
  * The builder's own walk, `writeScreen`, run with nothing drawn: every text measured as nothing wide, every
  * picture a stand in, so neither the configuration nor its fonts are needed. **So a description's numbers for
  * this screen pair one to one with what this returns**, and a caller can read each number's role off the
- * steps, `named`, or number a screen no configuration holds from roles it knows the values of: section 415's
- * help screens for a device a composer added.
+ * steps, `named`, or number a screen no configuration holds from roles it knows the values of: the power off
+ * help's screens for a device a composer added.
  */
 export function templateNumberSlots<F extends string>(screen: TemplateScreen<F>): Step[] {
   const slots: Step[] = [];
@@ -1018,7 +1015,7 @@ export function templateNumberSlots<F extends string>(screen: TemplateScreen<F>)
   const fonts = new Proxy({} as Record<F, number>, { get: () => 0 });
   // Each list a distinct index, so the lists built on the way are never built two ways; a write's variable 0, since a
   // write names its variable in seven bits and a screen of many rows takes more than 127 numbers, which the menu of
-  // eight activities showed when every compile's was walked (section 432).
+  // eight activities showed when every compile's was walked.
   writeScreen(screen, () => ({ codes: [], width: 0 }), fonts, new Map(), new Map(), new Map(), {
     numbers: [], pictures: Array<PieceTarget>(256).fill(stand),
     numberOf: (step) => { slots.push(step); return step.kind === 'write' ? 0 : slots.length; },
@@ -1062,7 +1059,7 @@ export function templateSlotRoles<F extends string>(
  * Where a template screen draws each picture the description supplies, in the order it takes them: the builder's own
  * walk with a stand in for every picture, read back off the programs it made. So a caller can carry pictures from one
  * form of a screen to another by place, as Options without the Remote Assistant's and the Tutorial's rows needs,
- * whose row buttons differ by row (section 421).
+ * whose row buttons differ by row.
  */
 export function templatePicturePlaces<F extends string>(screen: TemplateScreen<F>): { x: number; y: number }[] {
   const stands = Array.from({ length: 256 }, (): PieceTarget => ({ to: { bytes: new Uint8Array(0), refs: [], owner: 'picture-bank' }, offset: 0 }));
@@ -1096,7 +1093,7 @@ function stepSignature(step: Step): string {
 }
 
 /**
- * A screen's numbers carried from one form of it to another, section 421: Options without the Remote
+ * A screen's numbers carried from one form of it to another: Options without the Remote
  * Assistant's and the Tutorial's rows, numbered from the Options the configuration holds. Slot by slot in
  * `templateNumberSlots`' order: a number with a role takes the value that role holds in `from`, the same at every
  * place `from` names it, and any other slot the value of the same step, by what it is, at the same occurrence.
@@ -1159,9 +1156,9 @@ export function buildTemplateScreens<F extends string>(
     if (numbers.length !== 0) throw new ScreenRecordError(`the description holds ${numbers.length} numbers more than ${screen.name} takes`);
     if (pictures.length !== 0) throw new ScreenRecordError(`the description holds ${pictures.length} pictures more than ${screen.name} draws`);
     const one = recordOf(own, programs, pageLists, copies, undefined, { leads: described.leads, chromes: [chromePiece] });
-    // The entry's first byte, the flag section 66 found the firmware tests bit 0 of: on the Harmony One it is
+    // The entry's first byte, the flag the firmware tests bit 0 of: on the Harmony One it is
     // 1 exactly on a mode whose own key map binds tag 0x29, 139 of 139 and 0 on the other 3455 of the
-    // nineteen compiles, section 411.
+    // nineteen compiles.
     one.entry.bytes[0] = screen.own.some(([tag]) => tag === TAG_CLOCK) ? 1 : 0;
     built[s] = { ...one, extras };
   }
@@ -1173,7 +1170,7 @@ export function buildTemplateScreens<F extends string>(
 
 /**
  * A screen program that is a base slot 11 entry of its own rather than a mode's page, the clock's header
- * programs of section 414: run by a queued `0x73` that names its entry, not called by a page. It is parts
+ * programs: run by a queued `0x73` that names its entry, not called by a page. It is parts
  * alone; it has no key map, no page record and no chrome.
  */
 export interface TemplateProgram<F extends string = string> {
@@ -1182,8 +1179,8 @@ export interface TemplateProgram<F extends string = string> {
 }
 
 /**
- * A list the template builds that a program does not name: a state transition's call, the clock's minute's,
- * section 414. `at` is where the instruction that calls it holds its operand in the configuration, its opcode
+ * A list the template builds that a program does not name: a state transition's call, the clock's minute's.
+ * `at` is where the instruction that calls it holds its operand in the configuration, its opcode
  * two bytes on, `step`'s convention; the instruction itself is the caller's to write.
  */
 export interface TemplateCall {
@@ -1327,7 +1324,7 @@ export function buildTemplatePrograms<F extends string>(
  * same index, which keeps the layout's emission order. Every reference to a replaced piece's start, the base
  * slot 11 table's among them, names the built piece. Refused: a replaced piece carrying bytes after its
  * structure, a reference from elsewhere into the inside of one (a text drawn by reference to one of their
- * inline copies, which no Harmony One compile holds, section 414), a built list the place does not hold and a
+ * inline copies, which no Harmony One compile holds), a built list the place does not hold and a
  * placed list not built.
  */
 export function withTemplatePrograms(layout: ContainerLayout, built: BuiltTemplatePrograms, place: TemplateProgramsPlace): ContainerLayout {

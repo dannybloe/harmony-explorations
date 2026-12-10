@@ -2,15 +2,14 @@
  * A code family's definition in the shape a Harmony Touch reads, written from a row of our own rhythm table,
  * and a key code written into it. A learned code's row is fitted in `learned.ts` and written here the same way.
  *
- * **Why the Touch needs a definition at all.** A Harmony Touch is given no command as durations: it is given
- * each command as the catalogue writes it, a family's name and a number, and the family's definition beside
- * it, an `IrProtocol` in the sync's `ProtocolList`, and it works the durations out itself every time it
- * sends, `reference/architectures/harmony-touch/devices-and-infrared.md`, "Built at the moment of sending".
- * The definitions a sync measured are Logitech's catalogue definitions word for word. Decision 15's note of 3
- * November 2026 is the route this file takes: **the definition is written by our code from our own table,
- * never copied out of the archive's files**, so no definition of theirs sits in this repository or in
- * FreeHarmony, and a device that exists neither in the archive nor at Logitech, learned off its own remote,
- * gets a definition by the same writer.
+ * **Why the Touch needs a definition at all.** A Harmony Touch is given no command as durations: it is given each
+ * command as the catalogue writes it, a family's name and a number, and the family's definition beside it, an
+ * `IrProtocol` in the sync's `ProtocolList`, and it works the durations out itself every time it sends,
+ * `reference/architectures/harmony-touch/devices-and-infrared.md`, "Built at the moment of sending". The
+ * definitions a sync measured are Logitech's catalogue definitions word for word. **The definition is written by
+ * our code from our own table, never copied out of the archive's files**, so no definition of theirs sits in this
+ * repository or in FreeHarmony, and a device that exists neither in the archive nor at Logitech, learned off its
+ * own remote, gets a definition by the same writer.
  *
  * **What a row states and what a definition needs, and the gap between them.** A row of `PROTOCOLS` states
  * the frame: the lead in, the two cells (or the biphase half cell, or the cell table) and the carrier. A
@@ -112,8 +111,8 @@ export interface DefinitionOptions {
    * **Absent, the family's name states it**, read by `statedCode`, the codec's one reading of the notation,
    * so the rule is the one every other caller gets: one width before `Bit` given to every value, or as many
    * widths as values paired in order. That is right for a two cell family on 179 of the 202 multi value
-   * families section 230 measured and is not to be trusted for a cell table family, where the name's number
-   * is a digit count, a bit count or neither, section 231; a caller that knows the width, as a learned code
+   * families measured and is not to be trusted for a cell table family, where the name's number
+   * is a digit count, a bit count or neither; a caller that knows the width, as a learned code
    * does, passes it.
    */
   readonly bits?: number | readonly number[];
@@ -272,9 +271,7 @@ function fixedCopyLength(shape: FrameShape, bare: boolean, bits: number): number
  * own extra and in the total, and the blocks measured off Logitech's compiles carry it in the total alone, and
  * the arithmetic here does not need to know which. **A block that ends on a copy carries none**: Logitech's
  * definition states nothing after that frame, and `blockOfDefinition` adds the microsecond to a last pad or a
- * last word only, never to a frame's own last duration. This refused such a block, 13 rows, until the
- * stated rows were given count free blocks and the refusal turned out to be this file's reading rather than the
- * rows': there is simply nothing to take off.
+ * last word only, never to a frame's own last duration: there is simply nothing to take off.
  */
 function emissionsOf(
   block: BlockTail, shapes: readonly FrameShape[], widthAt: (at: number) => number | undefined,
@@ -527,7 +524,7 @@ function spelledBiphase(b: BiphaseTimings, bare: boolean, trailer: readonly numb
 }
 
 /**
- * A cell table frame, section 231: every symbol's cell as written. `EncodingType` 2 for four cells and 3 for
+ * A cell table frame: every symbol's cell as written. `EncodingType` 2 for four cells and 3 for
  * sixteen, which is how the catalogue's 105 and 109 such definitions state them, and 0 for a table of two,
  * whose digits are hexadecimal as any two cell family's are.
  */

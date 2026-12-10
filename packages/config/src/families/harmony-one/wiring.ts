@@ -1,5 +1,5 @@
 /**
- * The Harmony One's own wiring, built from a description, findings section 410.
+ * The Harmony One's own wiring, built from a description.
  *
  * What a One configuration carries besides its devices, activities and screens and connects the remote's
  * own events to it: the event map, base slot 8's leading list, the timers, base slot 9's seven entries
@@ -9,9 +9,9 @@
  * encoding of an instruction, a list and an entry and the swap into a layout, is `wiringparts.ts`, shared
  * with the four slot family; this module is the catalogue and the numbering, the One's alone.
  *
- * **Measured on the 19 distinct Logitech compiles for the One**, the population of section 405: with every
+ * **Measured on the 19 distinct Logitech compiles for the One**: with every
  * number blanked out, the structures below are the same on all 19 but for three settings, the three second
- * timer and the number of redraw timers. The settings: the Remote Assistant's start, section 403, which
+ * timer and the number of redraw timers. The settings: the Remote Assistant's start, which
  * `one_config` alone has none of; a `07 FFFB` that two compiles open the ladder list with; and the screen
  * light's two timers, 10 and 20 seconds on all 19 and raised on five of our seven writes. The three second
  * timer and its list are on two compiles, and the redraw timers number 13 to 20. What differs otherwise is
@@ -63,7 +63,7 @@ const ARCHITECTURE = 12;
 /** How many status codes the event map carries, keys 0 to 29, on 19 of 19. */
 const EVENT_COUNT = 30;
 
-/** A press tag for a scan, the key table's split, section 17. */
+/** A press tag for a scan, the key table's split. */
 const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
 /** The one tag below the presses that entries 2, 3 and 4 all bind beside them. */
 const EVENT_0X30 = 0x30;
@@ -71,15 +71,15 @@ const EVENT_0X30 = 0x30;
 /** The settings a description carries. */
 export interface OneWiringSettings {
   /**
-   * The Remote Assistant at start, section 403: the start's ladder on the assistant's variable and the
+   * The Remote Assistant at start: the start's ladder on the assistant's variable and the
    * leftover entry's binding that sets it 1. On 18 of the 19 compiles; `one_config` has neither, and its
    * start calls the ladder's last rung directly.
    */
   startupAssistant: boolean;
   /**
-   * A `07 FFFB` the ladder list opens with, section 73's cancel of all four running timers, on
-   * `one_config_unprogrammed` and `one_friend_asfound_config` and on none of the other 16 with the assistant. What decides it is not known; carried, and refused
-   * without the assistant, where no compile shows it.
+   * A `07 FFFB` the ladder list opens with, which cancels all four running timers, on `one_config_unprogrammed` and
+   * `one_friend_asfound_config` and on none of the other 16 with the assistant. What decides it is not known; carried,
+   * and refused without the assistant, where no compile shows it.
    */
   ladderCancelsTimers: boolean;
   /** Seconds the screen stays lit, the pair's 10 second timer on Logitech's, `screenlight.ts`. */
@@ -109,7 +109,7 @@ export interface OneWiringSettings {
  * the six one second timers that enter a screen, numbered in the table's order; `second4`'s screen is the one
  * the `ready` list enters, on 19 of 19, so it is that symbol and not one of its own. The redraw timers,
  * `redraw0` upward in table order, are 13 to 20, started from the enter handlers of the screens outside the wiring:
- * one per class of screen, every screen of a class starting the same one, section 430, so their number is how many
+ * one per class of screen, every screen of a class starting the same one, so their number is how many
  * classes the configuration's screens fall in, thirteen with no activity. `emptywiring.ts` states the classes.
  */
 const FIXED_TIMERS: readonly { name: string; duration: number | keyof OneWiringSettings; instruction: WiringInstruction }[] = [
@@ -128,8 +128,8 @@ const FIXED_TIMERS: readonly { name: string; duration: number | keyof OneWiringS
  * A timer two of the 19 hold besides those, `harvest_one_families_1` and `one_friend_asfound_config`: three
  * seconds, queueing a list that relights the screen and enters a screen of the configuration's. On both the help
  * screen the power off value map enters starts it on entering, and on `harvest_one_families_1`, whose all off
- * writes no power variable, the screen it enters is the help chain's "Nothing to do", section 430 (section 415's
- * chain of a household with no device). Still the description's to name, as a device's timer is.
+ * writes no power variable, the screen it enters is the help chain's "Nothing to do" (the power off help's chain of a
+ * household with no device). Still the description's to name, as a device's timer is.
  */
 const OPTIONAL_TIMERS: readonly { name: string; duration: number; instruction: WiringInstruction }[] = [
   { name: 'show3', duration: 3, instruction: { call: 'show3' } },
@@ -163,7 +163,7 @@ const LISTS: readonly (readonly [string, string])[] = [
   ['boot.5', '07 FFFF | bootVar5 := 0'],
   ['boot.clear', 'keyLightsA := 0 | keyLightsB := 0 | keyLight4 := 0 | keyLight5 := 0 | keyLight6 := 0 | keyLight7 := 0'],
   ['boot.sound', 'buttonSound := 0 | 3F F301'],
-  // The Remote Assistant's ladder, section 403: at most 1 its welcome, 2 "Ensure all your devices are off",
+  // The Remote Assistant's ladder: at most 1 its welcome, 2 "Ensure all your devices are off",
   // 3 the ordinary start, `rung`.
   ['ladder', 'call lights | call assistant'],
   ['assistant', '1F FB01 | call assistant.1'],
@@ -178,7 +178,7 @@ const LISTS: readonly (readonly [string, string])[] = [
   ['ready.0', '1F FB00 | call ready.0.1'],
   ['ready.0.1', '71 000D | 3F F100'],
   ['ready.2', '07 FFFF | readyVar := 0'],
-  // The lights: the screen's channels and the page keys', section 400, and the tick that keeps them.
+  // The lights: the screen's channels and the page keys', and the tick that keeps them.
   ['lights', '1F FB01 | call lights.1'],
   ['lights.1', '71 800D | call lightUp | call lights.1.2'],
   ['lights.1.2', '1F FB01 | call lights.1.2.1'],
@@ -310,7 +310,7 @@ const LISTS: readonly (readonly [string, string])[] = [
   // Entry 4's one list that is not a key press's, in the front at its tag's place.
   ['e4.0x17', 'call e4.0x17.keys | call lights | call keyLights | 3F F101'],
   ['e4.0x17.keys', 'call boot.keys.2 | call boot.keys.0 | 0F FFE3 | 0F FFE3'],
-  // The leftover entry's lists, section 329's entry on this family.
+  // The leftover entry's lists.
   ['idleEnter', 'map idleEnterMap on location | 07 FFFB | call boot.5 | call idleEnter.3 | map idleMap on location | call lights'],
   ['idleEnter.3', '3F D000 | call idleEnter.3.1'],
   ['idleEnter.3.1', '1F FB02 | call idleEnter.3.1.1'],
@@ -325,7 +325,7 @@ const LISTS: readonly (readonly [string, string])[] = [
   ['idleResume.2', '1F FB02 | call idleResume.2.1'],
   ['idleResume.2.1', '71 8409 | call idleEnter.3.1.1.1 | call ladder'],
   ['idleB7', 'enter idleB7.screen | idleB7Var := 1'],
-  // The lists the transitions of three of the wiring's own variables call, `TRANSITIONS`, section 418: named
+  // The lists the transitions of three of the wiring's own variables call, `TRANSITIONS`: named
   // `<variable>.t<k>` for the variable's k-th transition, and below that by instruction as everywhere here.
   // `readyVar`'s, which `ready.2` clears: a comparison of the firmware's variable 10 and the lights out timer.
   ['readyVar.t0', '1F FB01 | call readyVar.t0.1'],
@@ -350,7 +350,7 @@ const LISTS: readonly (readonly [string, string])[] = [
 
 /**
  * The wiring's own variables whose base slot 13 transitions call a list, and the list each transition calls, in
- * the record's order, section 418: every transition of the three is a call, one, two and one, on all nineteen
+ * the record's order: every transition of the three is a call, one, two and one, on all nineteen
  * Harmony One compiles. The records themselves are the state tables', `statetables.ts`, which carry what a
  * transition runs as their description; the lists are this catalogue's, since they test and set the wiring's
  * variables and call and start its lists and timers, and nothing else reaches them. A description finds their
@@ -402,7 +402,7 @@ function catalogue(settings: OneWiringSettings, timers: readonly string[]): Cata
     if (lists.has(name)) throw new WiringError(`the catalogue states ${name} twice`);
     lists.set(name, wiringList(body));
   }
-  // Without the assistant the ladder is its last rung, section 403's `one_config`.
+  // Without the assistant the ladder is its last rung, as on `one_config`.
   if (!settings.startupAssistant) lists.set('ladder', lists.get('rung')!);
   if (settings.ladderCancelsTimers) lists.set('ladder', [{ op: 0x07, operand: 0xfffb }, ...lists.get('ladder')!]);
   // A silent start closes the sound gate and writes the variable as Options' row for off does.
@@ -518,7 +518,7 @@ function catalogue(settings: OneWiringSettings, timers: readonly string[]): Cata
 
 /**
  * The lists a variable's transitions call, read off its base slot 13 record: `count` transitions, each a call,
- * its operand the list's index, section 418. Refuses a record of another count or a transition that runs
+ * its operand the list's index. Refuses a record of another count or a transition that runs
  * anything but a call.
  */
 function transitionLists(records: readonly ContainerPiece[], variable: number, name: string, count: number): number[] {
@@ -809,7 +809,7 @@ export function describeOneWiring(layout: ContainerLayout): OneWiringSpec {
         pending.delete(name);
         progress = true;
       }
-      // The transitions' lists, named by the state records of variables already read, section 418.
+      // The transitions' lists, named by the state records of variables already read.
       for (const [variable, names] of Object.entries(TRANSITIONS)) {
         const v = symbols.variables.get(variable);
         if (v === undefined || names.every((name) => symbols.lists.has(name))) continue;
@@ -859,7 +859,7 @@ export function describeOneWiring(layout: ContainerLayout): OneWiringSpec {
 
 /**
  * The configuration's wiring against the one built from its own description, `compareWiring`: refused with
- * the first difference and the built piece it falls in. The calibration of section 410.
+ * the first difference and the built piece it falls in.
  */
 export function checkOneWiring(c: Container): WiringChecked {
   const layout = takeApart(c);
@@ -867,11 +867,11 @@ export function checkOneWiring(c: Container): WiringChecked {
 }
 
 /**
- * The configuration's wiring built again with the start's ladder as `one_config` holds it, its last rung alone, and
- * the leftover entry without the scan 34 press that writes the Remote Assistant's variable 1: the Remote Assistant at
- * start left out, findings section 421. The ladder's `07 FFFB` goes with it, since no
- * compile holds one without the assistant (section 410). Every list the assistant's rungs were is left in base slot
- * 10, reached by nothing, for the caller to drop; a configuration whose wiring keeps no ladder is returned as it is.
+ * The configuration's wiring built again with the start's ladder as `one_config` holds it, its last rung alone, and the
+ * leftover entry without the scan 34 press that writes the Remote Assistant's variable 1: the Remote Assistant at start
+ * left out. The ladder's `07 FFFB` goes with it, since no compile holds one without the assistant. Every list the
+ * assistant's rungs were is left in base slot 10, reached by nothing, for the caller to drop; a configuration whose
+ * wiring keeps no ladder is returned as it is.
  */
 export function withoutOneStartupLadder(c: Container): Container {
   const layout = takeApart(c);

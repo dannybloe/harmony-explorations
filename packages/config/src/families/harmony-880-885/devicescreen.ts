@@ -13,7 +13,7 @@
  *    and every key the template binds to a command of its own device bound to nothing instead, a swallow, so that
  *    no key of the new device's mode sends another device's code. **No hard key sends a command of the new
  *    device**: which command Logitech's compiler gives which key on these remotes is not read,
- *    so the commands are on the screen only, and a device mode's key map is requirement R33.
+ *    so the commands are on the screen only, and a device mode's key map is not built.
  * 2. **One page**, the page builder's one page form, `pages.ts`: the template's background, bars, queued program
  *    and fonts, the device's label as the title, and a row per command in fill order, at most eight. A device of
  *    more than eight commands is refused, since a mode of several pages is not composed.

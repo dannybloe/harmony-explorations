@@ -35,8 +35,8 @@
  * `packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts`.
  *
  * **Why it lives in the codec.** It is knowledge about the remote, what its engine sends and when, so it sits
- * beside the documents it reads, plan 013 decision 7, where a preview of what an activity will send can use it as
- * the bench does. It moved here from the bench package, unchanged in what it predicts.
+ * beside the documents it reads, where a preview of what an activity will send can use it as
+ * the bench does.
  *
  * **What it leaves to the receiver.** A send's `heardMs` is when a receiver has heard the code's first frame, and
  * where one frame ends and the next begins is the receiver's rule, not the remote's. So the engine takes that rule

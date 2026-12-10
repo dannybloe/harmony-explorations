@@ -1,10 +1,9 @@
 /**
- * The Harmony 650's screen backgrounds as one flat colour per state, decision 20.
+ * The Harmony 650's screen backgrounds as one flat colour per state.
  *
  * Logitech draws the device pages, the device lists, the activity menu and the activities' working screens
- * over five designed pictures, a curved grey or red shape with a cross or a line (section 363). The project
- * owner decided on 10 October 2026 that ours are one colour per **state** instead, and that the colours will
- * become a user's setting, a colour or a picture:
+ * over five designed pictures, a curved grey or red shape with a cross or a line. Ours are one colour per
+ * **state** instead, a choice of ours, and the colours are to become a person's setting, a colour or a picture:
  *
  * * **device**: a device's own pages and every device list entered while an activity runs, `rgb(184 32 55)`;
  * * **activity**: an activity's working screens, `rgb(18 37 200)`;
@@ -19,26 +18,26 @@
  *
  * **The corner the sending mark sits in has to change with them.** A screen queues one of three corner
  * programs, each a switch on state variable 17 that draws the sending mark from 1 to 3 and at 0 a patch in the colour
- * of the background under it, section 363; one program serves every device screen and the idle device list,
+ * of the background under it; one program serves every device screen and the idle device list,
  * another the activity menu and every working screen. Two programs cannot paint three colours, so the
  * activity menu's program is copied for the idle state, its patch drawn in the idle colour, the copy given
  * a low base slot 11 entry nothing runs, and the two idle screens' records rebuilt through `screenrecords.ts`
  * naming it. The two shared programs keep their table entries and get their state's patch.
  *
  * **The entry has to be below 256, and appending one is never that.** The firmware that runs a queued program
- * indexes base slot 11 with the operand's low byte alone, section 369, read on the Harmony 600 and 650 0.2,
- * the 650 0.4, the 700 2.8 and the Harmony One 3.4, while a Harmony 650 table holds about 6653 entries. The
- * first build appended entry 6653, which runs as entry 253, a program raising the sending signal, which
- * re-runs the corner program: the 650 stalled after four presses. So an entry from 0 to 255 that nothing
+ * indexes base slot 11 with the operand's low byte alone, read on the Harmony 600 and 650 0.2,
+ * the 650 0.4, the 700 2.8 and the Harmony One 3.4, while a Harmony 650 table holds about 6653 entries. An
+ * appended entry 6653 runs as entry 253, a program raising the sending signal, which re-runs the corner
+ * program: a Harmony 650 built so stalled after four presses. So an entry from 0 to 255 that nothing
  * names is taken over instead. Base slot 11 has no other reader in that firmware, so such an entry is dead
  * on the remote and its pointer is free.
  *
- * **The two bars become one flat colour too**, white by default (decision 20), their shapes kept, and the
+ * **The two bars become one flat colour too**, white by default, their shapes kept, and the
  * words on them stay dark. Every other result here reads a bar by its content key, so this runs last, after
  * every composer and every screen generator.
  *
  * What is left as it was: the plain background, the start up picture, the sending mark and the
- * firmware screens' pictures, which are not a state's (section 363's other rows). A designed background no
+ * firmware screens' pictures, which are not a state's. A designed background no
  * screen draws any more is dropped from the picture bank, so the result holds none of the five.
  *
  * The Harmony 650 alone, by its two skins: the 2026 Harmony 700 compiles share the look and nobody has checked
@@ -77,7 +76,7 @@ export const SCREEN_STATES: readonly ScreenState[] = ['device', 'activity', 'idl
 export type BackgroundColours = Record<ScreenState, number>;
 
 // Which colours, and the bars', are the four slot family's choices, `FourSlotChoices.stateColours` and
-// `barColour`, decision 20.
+// `barColour`.
 
 /** The five designed backgrounds, by `HARMONY_650_PICTURES` name: the ones a state's colour replaces. */
 export const DESIGNED_BACKGROUNDS: readonly string[] = [
@@ -89,12 +88,12 @@ const STATE_PATCHES = new Set(['corner patch, grey', 'corner patch, red']);
 
 /**
  * The skins our blended letters are built for: the Harmony 650's two, and the Harmony 700's 66, whose screens are the
- * 650's raster, faces and bars, section 382. Only a configuration already lettered in our letters is blended, and
- * turning Logitech's letters into ours, the font table, and the state backgrounds stay the Harmony 650's alone, so no
- * Logitech 700 compile passes through this. Its EMEA twin 69 has no compile or unit here and stays out until one is
- * read. The Harmony 600's 71 and 73 too, decided on 14 October 2026 once its panel was seen to show a colour as a grey
- * of its own rather than as black or white, section 387. And the Harmony 665's 75, a colour panel whose Logitech
- * compile draws the 650's look of 2026 whole, `chrome.ts`' `DEVICE_PAGE_LOOKS`; no letter of ours has been seen on one.
+ * 650's raster, faces and bars. Only a configuration already lettered in our letters is blended, and turning Logitech's
+ * letters into ours, the font table, and the state backgrounds stay the Harmony 650's alone, so no Logitech 700 compile
+ * passes through this. Its EMEA twin 69 has no compile or unit here and stays out until one is read. The Harmony 600's
+ * 71 and 73 too, since its panel shows a colour as a grey of its own rather than as black or white. And the Harmony
+ * 665's 75, a colour panel whose Logitech compile draws the 650's look of 2026 whole, `chrome.ts`' `DEVICE_PAGE_LOOKS`;
+ * no letter of ours has been seen on one.
  */
 export const BLENDED_LETTER_SKINS: ReadonlySet<number> = new Set([...HARMONY_650_SKINS, 66, 71, 73, 75]);
 
@@ -106,10 +105,9 @@ export const BLENDED_LETTER_SKINS: ReadonlySet<number> = new Set([...HARMONY_650
 export const OUR_LOOK_SKINS: ReadonlySet<number> = new Set([...BLENDED_LETTER_SKINS]);
 
 /**
- * The skins a configuration of ours draws in one look for every state: the Harmony 600's, decided on 14 October 2026,
- * since its panel has no colour to tell the states apart by. The idle, device and activity screens then share one
- * background, one corner patch and one corner program, in the idle state's colour, where the other models of ours draw
- * three, decision 20.
+ * The skins a configuration of ours draws in one look for every state: the Harmony 600's, since its panel has no colour
+ * to tell the states apart by. The idle, device and activity screens then share one background, one corner patch and
+ * one corner program, in the idle state's colour, where the other models of ours draw three.
  */
 export const ONE_LOOK_SKINS: ReadonlySet<number> = new Set([71, 73]);
 const BACKGROUND_SIZE = 128;
@@ -216,7 +214,7 @@ function pictureColours(bytes: Uint8Array): number[] {
  * or corner patch from its one colour, a bar from its fill, and one of the six icon pictures,
  * `buildOurPictures` with `icons`, from its two most frequent colours either way round. Undefined where none
  * of them comes out byte for byte, which is every picture of Logitech's: the rule pictures are named by their
- * content key instead, `describePictures`, and are not asked here. Section 375.
+ * content key instead, `describePictures`, and are not asked here.
  */
 export function ourPictureName(bytes: Uint8Array, icons: Readonly<Record<OurPictureName, string>>): string | undefined {
   const colours = pictureColours(bytes);
@@ -228,7 +226,7 @@ export function ourPictureName(bytes: Uint8Array, icons: Readonly<Record<OurPict
     if (same(statePatchBytes(first))) return 'state corner patch';
   }
   for (const name of ['top bar', 'bottom bar'] as const) if (same(barBytes(name, first))) return name;
-  // A bottom bar widened under a word wider than its patch, a subscreen's way back, R36: still the bottom bar.
+  // A bottom bar widened under a word wider than its patch, a subscreen's way back: still the bottom bar.
   for (let widening = 1; widening <= BOTTOM_BAR_MOST_WIDENING; widening += 1) {
     if (same(barBytes('bottom bar', first, widening))) return 'bottom bar';
   }
@@ -254,9 +252,9 @@ export function barBytes(name: 'top bar' | 'bottom bar', colour: number, widenin
 }
 
 /**
- * **The colour of a bottom bar of ours**, one colour over the bar's rounded band, `barBytes`, or undefined for any other
- * picture, Logitech's shaded bar among them: the bar a subscreen's way back widens where its word needs, which only a
- * bar drawn by rule in one colour can be, R36.
+ * **The colour of a bottom bar of ours**, one colour over the bar's rounded band, `barBytes`, or undefined for any
+ * other picture, Logitech's shaded bar among them: the bar a subscreen's way back widens where its word needs, which
+ * only a bar drawn by rule in one colour can be.
  */
 export function ourBottomBarColour(bytes: Uint8Array): number | undefined {
   const [colour, ...others] = pictureColours(bytes);
@@ -264,7 +262,7 @@ export function ourBottomBarColour(bytes: Uint8Array): number | undefined {
   return sameBytes(barBytes('bottom bar', colour), bytes) ? colour : undefined;
 }
 
-/** The most entries of base slot 11 a queued program can reach: the firmware indexes it with one byte, section 369. */
+/** The most entries of base slot 11 a queued program can reach: the firmware indexes it with one byte. */
 export const RUNNABLE_SCREEN_PROGRAMS = 256;
 
 /**
@@ -407,7 +405,7 @@ export function screenStates(c: Container, layout: ContainerLayout): Map<number,
 
 /**
  * The modes the working screen record enters: each of its cases queues one `0x7E` naming the activity's
- * working mode, but the idle case, which queues a further record (section 336).
+ * working mode, but the idle case, which queues a further record.
  */
 function workingModes(c: Container): Set<number> {
   const { working } = activityKeyedRecords(c);
@@ -659,7 +657,7 @@ export function checkStateBackgrounds(c: Container, layout: ContainerLayout,
       }
     }
     for (const index of cornerOperands(c, mode)) {
-      // The firmware runs entry `index & 0xff`, section 369, so a higher entry runs some other program.
+      // The firmware runs entry `index & 0xff`, so a higher entry runs some other program.
       if (index >= RUNNABLE_SCREEN_PROGRAMS) throw new BackgroundError(`mode ${mode} queues base slot 11 entry ${index}, which the firmware runs as entry ${index & 0xff}`);
       const address = table[index];
       if (address === undefined) throw new BackgroundError(`mode ${mode} queues base slot 11 entry ${index}, which does not exist`);

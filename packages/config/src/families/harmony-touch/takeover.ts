@@ -20,19 +20,16 @@
  * field the converter learns to state the takeover states too.
  *
  * **What it leaves out, per item**, `TakeoverLeft`: a device or an activity the description refuses, an activity using
- * a device left out, a button, step or sequence naming a command its device's definition lacks, a code that is not kept,
- * a field the document cannot state and a build gives otherwise (the setup the family derives from the document held
- * against the documents', field by field, and each device's power, inputs, channel tuning and states held against the
- * record a build writes), the favourites documents and the pictures, which the adoption record does not hold, and the
- * settings rows a document does not state. **A state the documents keep otherwise than the device chosen is stated**,
- * whole, as a compiled takeover states one, decision 55, so a build writes it as the documents keep it; what the
- * archive's shape of a state holds no place for, and a state of the device chosen the documents keep none of, is said.
+ * a device left out, a button, step or sequence naming a command its device's definition lacks, a code that is not
+ * kept, a field the document cannot state and a build gives otherwise (the setup the family derives from the document
+ * held against the documents', field by field, and each device's power, inputs, channel tuning and states held against
+ * the record a build writes), the favourites documents and the pictures, which the adoption record does not hold, and
+ * the settings rows a document does not state. **A state the documents keep otherwise than the device chosen is
+ * stated**, whole, as a compiled takeover states one, so a build writes it as the documents keep it; what the archive's
+ * shape of a state holds no place for, and a state of the device chosen the documents keep none of, is said.
  *
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's templates
  * file it under 18. Nothing here sends anything or reads the disk.
- *
- * @privateRemarks
- * R83; decision 50; decision 51.
  */
 import { DEVICE_TYPE_NAMES, type CatalogueSource } from '../../catalogue/catalogue.ts';
 import { carriedCatalogue } from '../../catalogue/carried.ts';
@@ -747,9 +744,6 @@ const STATE_FEATURE = 'InternalStateFeature ';
  * **The states a device record of the documents keeps, as a document states them**: written into the archive's shape
  * as a device kept on the documents' codes is, `keptTouchDevice`, and read back by the archive's own reader, so a state
  * stated from them is one the toolkit and every build read. What that shape holds no place for is not carried.
- *
- * @privateRemarks
- * R15; decision 55.
  */
 function statesOfRecord(record: DeviceWithFeatures): ReadonlyMap<string, DeviceState> {
 
@@ -952,7 +946,7 @@ export function finishTouchTakeover(
   // The screens' language, the part of the Context's `Language` before its hyphen, stated where it is one a document of
   // the Touch is offered and not English, which a document leaves unstated; a language a document is not offered,
   // Russian, is said, since a build of the document writes English in its place. A Context stating no language is
-  // read as English, the language a build then writes. R94.
+  // read as English, the language a build then writes.
   const spoken = touchLanguageOfContext(documents.Context?.Language);
   let language: string | undefined;
 

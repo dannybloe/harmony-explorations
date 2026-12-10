@@ -9,7 +9,7 @@
  * none itself, so the rule that makes them is not in any code this project can read. What can be read is what it
  * made: the bench setup, `packages/remote/setups/touch-test.json`, whose maps were described from a set the service
  * built for seven devices and five activities, on an account filled partly by a script and partly by hand in
- * Logitech's client, `docs/test-notes/harmony-touch.md`; nothing records which maps the hand part changed. This module
+ * Logitech's client; nothing records which maps the hand part changed. This module
  * is a rule fitted to that sample, and `test/families/harmony-touch/touch-default-maps.test.ts` scores it against
  * every map of the setup, exactly, with every difference listed and given a kind. **It does not have to equal
  * Logitech's defaults**: a person reviews the map in the application. **Seven devices is a small sample**: a
@@ -47,24 +47,24 @@
  * **Two things Logitech's maps do that this does not.** The LG TV's `-` and the Xbox's `#`, each a mark the pad draws
  * beside 0, are list entries in Logitech's maps written at index 11, the pad's right key, where another list entry
  * already is, with their own place in the list's numbering left empty. The remote keeps only the later of two entries
- * on one index, and the test notes record the LG TV's `-` and the Xbox's `B`, the Xbox's other entry on index 11,
- * missing from the screens after a sync, `docs/test-notes/harmony-touch.md`; so the LG TV's mark is hidden and the
- * Xbox's hides another. This rule writes the marks at their empty place, which is a list without a hole and without
- * two entries on one index. The score counts the two as differences of their own kind.
+ * on one index, and the bench Touch's screens lacked the LG TV's `-` and the Xbox's `B`, the Xbox's other entry on
+ * index 11, after a sync; so the LG TV's mark is hidden and the Xbox's hides another. This rule writes the marks at
+ * their empty place, which is a list without a hole and without two entries on one index. The score counts the two as
+ * differences of their own kind.
  *
  * **An activity's keys** follow the roles its devices hold, by the compiled families' rule itself, `keyDevicesOfRoles`
- * in `compose/activityroles.ts`, section 323, which the setup's five activities agree with: the volume keys go to the
- * device holding `Volume`; every other key to the device holding `ChannelChanging`, or where none does, the one
- * holding a play role; and the key sends what that device's own map sends for the same key, press and long press.
- * Two devices holding one of those roles are refused, as that rule refuses them: no setup under
- * `packages/remote/setups/` has such an activity, and what a Touch does with two volume roles is not read in its
- * firmware, `activities-and-buttons.md` "An activity: what it is made of", so taking the first would be a guess. A key that
- * device's map leaves unbound stays unbound in the activity: no other device of the activity fills it. **Three
- * differences from the device's own map**, `ACTIVITY_KEY_CHANGES`, each fitted to one or two activities and so a
- * hypothesis: the channel keys carry no long press (Play a Game holds neither of the Xbox's PageUp and PageDown); where the
- * device has no channel command of its own they take its chapters rather than its own map's fallback (Watch a Blu-ray,
- * ChapterNext where the Blu-ray's own map sends DirectionUp); and Stop held ejects the disc where the device's own
- * Stop has no long press (Watch a Blu-ray and Play a Game).
+ * in `compose/activityroles.ts`, which the setup's five activities agree with: the volume keys go to the device
+ * holding `Volume`; every other key to the device holding `ChannelChanging`, or where none does, the one holding a
+ * play role; and the key sends what that device's own map sends for the same key, press and long press. Two devices
+ * holding one of those roles are refused, as that rule refuses them: no setup under `packages/remote/setups/` has such
+ * an activity, and what a Touch does with two volume roles is not read in its firmware, `activities-and-buttons.md`
+ * "An activity: what it is made of", so taking the first would be a guess. A key that device's map leaves unbound
+ * stays unbound in the activity: no other device of the activity fills it. **Three differences from the device's own
+ * map**, `ACTIVITY_KEY_CHANGES`, each fitted to one or two activities and so a hypothesis: the channel keys carry no
+ * long press (Play a Game holds neither of the Xbox's PageUp and PageDown); where the device has no channel command of
+ * its own they take its chapters rather than its own map's fallback (Watch a Blu-ray, ChapterNext where the Blu-ray's
+ * own map sends DirectionUp); and Stop held ejects the disc where the device's own Stop has no long press (Watch a
+ * Blu-ray and Play a Game).
  *
  * **An activity's gestures**: none on an activity of the Custom type; on every other, the five gestures, the swipes
  * up and down the volume device's volume keys, the swipes left and right the control device's Rewind and Fast forward

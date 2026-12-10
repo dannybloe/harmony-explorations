@@ -52,18 +52,18 @@ import { contentKey } from '../../screens/screencategories.ts';
 /**
  * The Harmony One's half of `composeDeviceScreen`, whose docstring describes it.
  *
- * **The device's pages are built, not copied**, section 420: the mode, its own key map,
+ * **The device's pages are built, not copied**: the mode, its own key map,
  * its pages, their lists and copies and its hit pages come out of the One family's device page template,
  * `withOneDevicePage` in `devicepages.ts`, numbered from the configuration's own device modes, in Logitech's shape
  * with our look's one difference, a font select before every pad. Before that this composer drew the chrome off
  * the configuration's bar, copied the keys below the screen and their words off an existing device page, shared
- * that page's handler lists and named one hit page of six pads for every page, section 401.
+ * that page's handler lists and named one hit page of six pads for every page.
  *
  * **The device lists are built too**: every list is described and built again
  * with the device's row at its end, `withOneDeviceListRow` in `devicelists.ts`, in place of a row appended to each
- * list's last page, a list every row shared and a new page where the last was full, findings section 424.
+ * list's last page, a list every row shared and a new page where the last was full.
  *
- * **A row may open a subscreen**, R36: each subscreen is a mode of its own after the device's, in the order
+ * **A row may open a subscreen**: each subscreen is a mode of its own after the device's, in the order
  * `screensOfRows` gives them, built by the same template with the device's key map, titled with its own name, the pad
  * opening it clicking and entering its mode and its left key below the screen clicking and entering the screen above,
  * drawn with `<` and that screen's name, as Logitech's favourites page on the One opens from a touch and goes back from
@@ -78,7 +78,7 @@ export function composeOneDeviceScreen(
   if (rows.length === 0) throw new ComposeError('a device page has at least one row');
   const screens = screensOfRows(rows);
   // A pad clicks and calls its command, as every pad of Logitech's One device pages does, 3545 of 3545 over
-  // nineteen compiles, findings section 404: the template builds that list, so the command is what a row names. A
+  // nineteen compiles: the template builds that list, so the command is what a row names. A
   // row handed a list that clicks already, the click and a call, names the list it calls; any other list opening
   // with the click would click twice and is refused.
   const lists = c.actionLists() ?? [];
@@ -92,13 +92,13 @@ export function composeOneDeviceScreen(
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const sets = fontSets(c) ?? [];
-  // The pads are drawn in the font the configuration's own device pages draw theirs in, section 394. Where no
+  // The pads are drawn in the font the configuration's own device pages draw theirs in. Where no
   // device page is found there is nothing to read it off, and a guess is refused: on Logitech's compile of a
   // Samsung test device, whose keys send nothing `deviceModeMaps` counts, font 9 is another subset of
   // letters than the font 7 its pads are drawn in, and cannot spell `Mode`.
   // On a configuration holding no device page at all, the empty One, the first device's pads are drawn in the font
   // the fixed screens draw their items in, which is the device pages' pad font on every compile holding both,
-  // `firstDevicePageFonts`, section 435.
+  // `firstDevicePageFonts`.
   const padFont = padFontOf(c) ?? (oneDeviceModes(c).length === 0 ? firstDevicePageFonts(c).row : undefined);
   if (padFont === undefined) throw new ComposeError('no device page shows which font a pad is drawn in');
   const rowSet = sets[padFont];
@@ -107,9 +107,9 @@ export function composeOneDeviceScreen(
   const table = modeTable(c);
   if (table === undefined) throw new ComposeError('base slot 6 states no table');
   const mode = table.addresses.length;
-  // Every label laid out now, against the container its font set was read from, section 242: the lines are the
-  // content's, so no insertion below changes them, and the template places them by the same rule. A row opening a
-  // subscreen is drawn with the subscreen's name and enters its mode, the screen's place in `screens` after the device's.
+  // Every label laid out now, against the container its font set was read from: the lines are the content's, so no
+  // insertion below changes them, and the template places them by the same rule. A row opening a subscreen is drawn
+  // with the subscreen's name and enters its mode, the screen's place in `screens` after the device's.
   const padsOf = (screen: ScreenOfRows): ComposedPad[] => screen.rows.map((row, k) => {
     const [x, y] = DEVICE_PAGE_SLOTS[k % DEVICE_PAGE_SLOTS.length] as readonly [number, number];
     const lines = oneLabelLines(c, map, rowSet, padFont, row.label, { x, y }).map((line) => line.text);
@@ -117,10 +117,10 @@ export function composeOneDeviceScreen(
   });
   const pads = screens.map(padsOf);
 
-  // The menus and the new mode's index, refused before anything moves.
-  // The device lists are found by their rows, `deviceListMenus`; a configuration with no device has no row to find
-  // them by, and its lists are found by their title, `oneDeviceLists`, as the empty One's are,
-  // section 435. The rows' marker is read only where there are rows, since the lists are built again with the device's row.
+  // The menus and the new mode's index, refused before anything moves. The device lists are found by their rows,
+  // `deviceListMenus`; a configuration with no device has no row to find them by, and its lists are found by their
+  // title, `oneDeviceLists`, as the empty One's are. The rows' marker is read only where there are rows, since the
+  // lists are built again with the device's row.
   const found = deviceListMenus(c);
   const menus = found.menus.length > 0 ? found.menus : oneDeviceLists(c).map((one) => one.mode);
   if (menus.length === 0 || (found.menus.length > 0 && found.marker === undefined)) {
@@ -128,7 +128,7 @@ export function composeOneDeviceScreen(
   }
 
   // 1. The mode, its pages, their lists, copies and hit pages, built by the device page template. The key map is
-  // `compiled.keys`, a list per scan, every other key bound to nothing, section 271's device mode map.
+  // `compiled.keys`, a list per scan, every other key bound to nothing, the device's own map.
   const keys = options.compiled?.keys ?? new Map<number, number>();
   const choices = options.choices ?? ONE_CHOICES;
   let current = withOneDevicePage(c, mode, label, pads[0] as ComposedPad[], keys, choices);
@@ -165,8 +165,8 @@ export function composeOneDeviceScreen(
 }
 
 /**
- * The activity menu's own page layout, measured on four arch 12 (Harmony One) configurations,
- * section 275, and **it is not the device list's**.
+ * The activity menu's own page layout, measured on four Harmony One configurations, and **it is not the device
+ * list's**.
  *
  * That was the composer's first assumption and it was wrong. A device list page offers three row
  * rectangles, **one** bottom key and the two rectangles beside the display; an activity menu page
@@ -187,9 +187,8 @@ const ACTIVITY_ROWS = 3;
 
 /**
  * The rows' panel pitch and their left edge, both **already derived** and imported rather than
- * measured again here: section 125 established that a hit rectangle's `LIST_ROW_PITCH` and a screen
- * program's `SCREEN_ROW_PITCH` are one distance measured in two units. That the activity menu's rows
- * sit on that same grid is what this section adds, and it is checked over eleven rows.
+ * measured again here: a hit rectangle's `LIST_ROW_PITCH` and a screen program's `SCREEN_ROW_PITCH` are one
+ * distance measured in two units. That the activity menu's rows sit on that same grid is checked over eleven rows.
  */
 const ACTIVITY_ROW_PITCH = LIST_ROW_PITCH;
 
@@ -198,7 +197,7 @@ const ACTIVITY_ROW_LEFT = PANEL_LEFT;
 /**
  * A hit page numbers its areas **by position**: the first is scan 48, the second 49, and so on, with
  * the two edges carrying 46 and 47 wherever they sit. That is why which scan is which row differs
- * per page, section 125, and it is what makes a row safe to append: a new area added after the last
+ * per page, and it is what makes a row safe to append: a new area added after the last
  * content one takes the next unused scan and moves nobody else's.
  */
 const MENU_FIRST_SCAN = 48;
@@ -241,7 +240,7 @@ function activityPageLayout(page: TouchPage): ActivityPageLayout | undefined {
   const top = rows[0] as TouchArea;
   if (!rows.every((area, k) => area.y === top.y - ACTIVITY_ROW_PITCH * k)) return undefined;
   // And a row starts at the panel's own left edge, which is what separates it from any other wide
-  // rectangle a page might carry. Eleven of eleven rows across four configurations, section 275.
+  // rectangle a page might carry. Eleven of eleven rows across four configurations.
   if (top.x !== ACTIVITY_ROW_LEFT) return undefined;
   return { rows, keys, edges, content };
 }
@@ -251,7 +250,7 @@ const ACTIVITY_BOTTOM_KEY_Y = 271;
 
 /**
  * The first row of an activity menu, its area on the touch panel: every first row of the fifteen Harmony One
- * compiles with an activity is this rectangle, findings section 399. Read off a page's rows wherever it has
+ * compiles with an activity is this rectangle. Read off a page's rows wherever it has
  * one; this is for the page that has none.
  */
 const FIRST_ROW_AREA = { x: 1257, width: 2600, y: 3016, height: 807 } as const;
@@ -275,7 +274,7 @@ function emptyActivityPageLayout(page: TouchPage): ActivityPageLayout | undefine
  * **The rank comes from where the label is drawn and never from the scan code**, which is the whole
  * difference from `menuIconLike` beside it: that one computes `scan - 48`, correct for a device list
  * page whose rows are the lowest scans, and wrong here because an activity page's scan codes are
- * positions in its hit page, section 275. `activityNames` states the label's own pixel position, and
+ * positions in its hit page. `activityNames` states the label's own pixel position, and
  * a row's label and its background sit one row pitch apart per rank, so the rank divides out.
  */
 function activityRowIcon(c: Container, iconLike: string): number {
@@ -367,7 +366,7 @@ export function composeOneActivityRow(
   if (map === undefined) throw new ComposeError('the config carries no character map');
   // This composer copies the first row's pictures, so a menu with no row is refused. A row in our pictures, which
   // the activity's type gives, is not added here: the family builds the whole menu again for it,
-  // `withOneActivityMenuRow` in `activitymenu.ts`, section 419, rather than this composer drawing
+  // `withOneActivityMenuRow` in `activitymenu.ts`, rather than this composer drawing
   // our row box and icon and appending the row as it appends one copied.
   if (startLayout.rows.length === 0) {
     throw new ComposeError('the activity menu has no row to copy a picture from, and no type to draw one for');
@@ -381,7 +380,7 @@ export function composeOneActivityRow(
 
   // 1. The row's action list: beep, select the activity's keypad map, clear the device mode marker.
   // The marker's **variable** is read off the config and only its value is ours, since which
-  // variable it is differs per configuration, section 239.
+  // variable it is differs per configuration.
   const actionSlot = archSlot(12, ACTION_LIST_TABLE_SLOT);
   const actionTable = current.pointerArrayAt(actionSlot);
   if (actionTable === undefined) throw new ComposeError('base slot 10 does not read as a table');
@@ -474,9 +473,9 @@ export function composeOneActivityRow(
 
 /**
  * Add a one row page to the activity menu, whose last page is full, and put the row on it: the
- * Harmony One's (arch 12) counterpart of the device list's page builder of section 240, section 293.
+ * Harmony One's counterpart of the device list's page builder.
  *
- * **A separate builder from the device list's**, decision 17, because the page is not the same page:
+ * **A separate builder from the device list's**, because the page is not the same page:
  * an activity menu page offers two bottom keys where a device list page offers one, and draws their
  * labels itself. What the two share are steps: `withHitPage` for the rectangles and `paginate` for
  * the counter, the header's total and the page turn keys. Four insertions, each leaving the container
@@ -485,7 +484,7 @@ export function composeOneActivityRow(
  * 1. a hit page offering the full page's two bottom keys and its top row, in their stored order, so
  *    the keys keep their scans and the row takes the next one, which is Logitech's own one row page;
  * 2. the page list, row first and then the keys bound as the last page binds them, and its pool copy
- *    right after the last page's, since the copies pair with the pages positionally, section 69;
+ *    right after the last page's, since the copies pair with the pages positionally;
  * 3. three bytes in the mode entry for the page's pointer, a placeholder until the record exists;
  * 4. the block after the last page record: the program, which calls the menu's header, draws the two
  *    key labels the first page draws and then the row, and the page record.
@@ -587,7 +586,7 @@ function composeActivityMenuPage(
   if (header === undefined) throw new ComposeError("the activity menu's first page calls no header");
   // The key labels: what the first page draws between its header call and its first row, which is
   // fonts and the two labels on the activity menu of every Harmony One configuration in the lab that
-  // has one, section 293.
+  // has one.
   const firstRow = firstProgram.findIndex((one) => one.opcode === SCREEN_DRAW_IMAGE);
   const keyLabels = firstProgram.slice(1, firstRow);
   if (firstRow < 0 || keyLabels.some((one) => one.opcode !== SCREEN_SELECT_FONT
@@ -757,11 +756,11 @@ export function composeOneActivityScreen(
   // A configuration with no activity has no screen to copy the frame from, and its screens are built.
   // So are the screens of a configuration whose working screens are all ours, each drawing our pad box.
   // Any other configuration with activities still takes this copying path, though the builder rebuilt 52 of
-  // Logitech's 64 activities part for part when checked against them, section 402.
+  // Logitech's 64 activities part for part when checked against them.
   if (activityBindings(c).length === 0 || allWorkingScreensOurs(c, options.choices ?? ONE_CHOICES)) {
     return buildOneActivityScreens(c, activity, label, screenRows, options);
   }
-  // The copying path takes its frame off a working screen of Logitech's, which opens no subscreen, R36.
+  // The copying path takes its frame off a working screen of Logitech's, which opens no subscreen.
   const opener = screenRows.find(isSubscreenRow);
   if (opener !== undefined) {
     throw new ComposeError(`a subscreen of an activity, '${opener.label}', is built only where the activity screens are built in our look, and this configuration's are Logitech's`);
@@ -935,7 +934,7 @@ export function composeOneActivityScreen(
   const titleCodes = codesFor(map, current, sets14[titleFontUsed] as FontSet, drawnName, titleFontUsed);
   const padSet = sets14[padFont];
   if (padSet === undefined) throw new ComposeError('the pad font does not read');
-  // Every label laid out now, against the container the font set was read from, section 242.
+  // Every label laid out now, against the container the font set was read from.
   const rowLines = rows.map((row, k) => {
     const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
     return oneLabelLines(current, map, padSet, padFont, row.label, { x, y });
@@ -1058,9 +1057,6 @@ export function composeOneActivityScreen(
  *
  * A letter no font of the configuration spells is refused by the speller on the whole name, never cut off: a cut
  * settles a width and nothing else. Refused too where not even a first letter and the dots fit.
- *
- * @privateRemarks
- * Decision 54.
  */
 function copiedActivityName(
   c: Container,

@@ -1,5 +1,5 @@
 /**
- * **What the maps of a compiled family share**, decision 43: the three members of `FamilyMaps` that a family whose
+ * **What the maps of a compiled family share**: the three members of `FamilyMaps` that a family whose
  * build composes catalogue devices and derives its activities' keys from roles answers by the same functions its build
  * runs, so what an application is shown for a key before anything is built is what the build binds there. Each family
  * states only what is its own, its words for its scans, its hard key table and its activity key rules, and asks these.
@@ -12,9 +12,10 @@
  * * **A device's default map** is the compiler's layout over every command, carried or not, `deviceModeLayout`, with
  *   what the configuration cannot carry dropped, `carriedLayout`: the rule `composeCatalogueDevice` lays a whole device
  *   out by, so a key whose command is dropped is left unbound and nothing moves onto it.
- * * **An activity's default map** is section 323's rule, `activityKeysOfDevices`, the function the build's
- *   `activityKeysFromRoles` calls with the same rules read off a container, given here each device's default map with
- *   its keys in the family's words and the two devices the activity's roles name, `keyDevicesOfRoles`.
+ * * **An activity's default map** is the rule of two roles over its devices' own maps, `activityKeysOfDevices`, the
+ *   function the build's `activityKeysFromRoles` calls with the same rules read off a container, given here each
+ *   device's default map with its keys in the family's words and the two devices the activity's roles name,
+ *   `keyDevicesOfRoles`.
  *
  * **What a family still says for itself**: the words of its scans, since a scan with no word would be a key the build
  * binds and the maps cannot name; and whether a screen entry is drawn as a name the rule looks for, since each family's
@@ -122,7 +123,7 @@ function ruleDevice(
 }
 
 /**
- * **An activity's default map by section 323's rule**, `FamilyMaps.activityMap`: the two devices its keys follow, from
+ * **An activity's default map by its devices' roles**, `FamilyMaps.activityMap`: the two devices its keys follow, from
  * its devices' roles, `keyDevicesOfRoles`, the rule over their **default** maps, `deviceOf`, with the family's rules in
  * its words, and each key bound to the command of the device it came from, a short press. The screen is empty: a
  * compiled family's build puts on an activity's working screen what the document states and nothing else.

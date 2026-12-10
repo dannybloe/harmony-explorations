@@ -12,7 +12,7 @@
  * `catalogueCommands` and `catalogueDriving`, handed in as a `CatalogueSource`, and writes the Touch's record from what
  * they give.
  *
- * **What crosses from the archive, and how, decision 15.** Names and numbers only, through our readers: each command's
+ * **What crosses from the archive, and how.** Names and numbers only, through our readers: each command's
  * name and the family and numbers of its code, which `statedCode` parses out of the keycode text; the device's maker,
  * model and type; its timing; the steps of its power, inputs, channel tuning and states, as `driving.ts` reads them.
  * **No definition crosses.** Each code is written into a definition of ours, `definitionOfRow` over the rhythm table's
@@ -20,10 +20,10 @@
  * `keyCodeText`, so the durations a Touch sends come from our table and not from Logitech's definition. A family the
  * caller has not given an id for is refused rather than looked up, so the families a set sends are stated by the
  * caller, the setup file, and checked against the codes. Everything taken from the archive is **stated and
- * unverified**: Logitech's catalogue as a third party archived it, and decision 11 holds, nothing derived from it may be
- * shared through a community device database.
+ * unverified**: Logitech's catalogue as a third party archived it, and nothing derived from it may be shared through a
+ * community device database.
  *
- * **Which field comes from where**, the attribution 9.3 counts:
+ * **Which field comes from where**:
  *
  * | field | written from |
  * |---|---|
@@ -45,7 +45,7 @@
  * command does, which the screens draw an entry's icon by, `functionIdOf` in `compose.ts`; a device's `Icon`,
  * `SuggestedDisplay` and `DeviceTypeDisplayName`, which the engine reads into its own description of the device and its
  * answers to other clients only; the outputs feature, which the engine ignores; and every field the reference lists as
- * read by nothing, `devices-and-infrared.md` "What a writer must carry". 9.1's comparison with 8.6's set names each.
+ * read by nothing, `devices-and-infrared.md` "What a writer must carry".
  *
  * **Nothing here is about one remote's family of configurations**: the Harmony Touch reads these documents and nothing
  * else does, so this folder is the Touch's own, and no family of `families/` is asked anything. Which architectures:
@@ -91,25 +91,16 @@ export interface ArchiveDeviceRequest {
   /**
    * The device's codes held as pulses, by command name, each written as a raw code, `learnedRawOf`: over the catalogue's
    * command of its name, or after the catalogue's commands where it has none.
-   *
-   * @privateRemarks
-   * R19; decision 51.
    */
   readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
   /**
    * The states a document states for the device, `RecipeDevice.states`, each whole in place of the entry's state of
    * its name, `statesOver`, and written into the record's state features as the entry's are.
-   *
-   * @privateRemarks
-   * R15; decision 55.
    */
   readonly states?: Readonly<Record<string, DeviceState>>;
   /**
    * **Every input sent every time an activity puts the device on one**, `RecipeDevice.alwaysSendInput`: each state an
    * input sets is forced to another of its values at the head of the input's actions, `withInputsForced`.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly alwaysSendInput?: true;
 }
@@ -121,9 +112,6 @@ export interface ArchiveDeviceRequest {
  * the toggled group of a code kept from another remote are not carried, and a held key replays the first run whole.
  * The silence before the first flash is left off, as a code the Touch's own learning records opens on a flash. Not
  * measured on a unit.
- *
- * @privateRemarks
- * R19; decision 51.
  */
 export function learnedRawOf(code: RecipeLearnedCode): string {
   return rawOfLearned(fromFirstMark(pulsesOfRun(code.learned)), 1e9 / code.periodNs);
@@ -144,9 +132,6 @@ export function touchCommandKey(name: string): string {
 /**
  * **The names of a document device's codes held as pulses that the Harmony Touch would keep as one**, each pair as the
  * device's record refuses it, `deviceRecordOfArchive`, so `recipe.check` lists before a build what the build refuses.
- *
- * @privateRemarks
- * R19; R78.
  */
 export function touchHeldNameRefusals(recipe: Recipe): BuildRefusal[] {
 
@@ -182,9 +167,6 @@ export function touchHeldNameRefusals(recipe: Recipe): BuildRefusal[] {
  * an input reached by stepping or by holding a key, the device's only input, and, since the engine is made to forget a
  * state by forcing another of its values there, one setting a state of one value sent only on a change. Said nothing of
  * a device the catalogue does not hold, which the build refuses on first, nor of anything where no catalogue is given.
- *
- * @privateRemarks
- * R95; R78.
  */
 export function touchAlwaysSendRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
 
@@ -221,9 +203,6 @@ export function touchAlwaysSendRefusals(recipe: Recipe, catalogue: CatalogueSour
  * every choice, its `ActionSetTypeId` being 1 wherever it states any, `featuresOfDriving`.
  *
  * **Refuses** a state of one value to force, which the check lists first.
- *
- * @privateRemarks
- * R95.
  */
 function withInputsForced(features: readonly DeviceFeature[], driving: DeviceDriving): DeviceFeature[] {
 

@@ -1,21 +1,20 @@
 /**
  * Which activity the three activity keys start, read and edited, on a Harmony 600, 650 or 700.
  *
- * **What an activity key is**, section 314. A Harmony 600, 650 and 700 have three hard keys that each
- * start one activity: Watch TV, Watch a Movie and Listen to Music. Which activity is on which key is
- * stated once, in base slot 9's **entry 1**, one of the prefix entries section 272 found nothing in a
- * configuration ever selects and which the firmware evidently keeps installed, since the keys answer
- * from every screen. Its press entry for each key is one of two things in every one of the thirteen
- * Logitech compiles measured:
+ * **What an activity key is**. A Harmony 600, 650 and 700 have three hard keys that each start one
+ * activity: Watch TV, Watch a Movie and Listen to Music. Which activity is on which key is stated once,
+ * in base slot 9's **entry 1**, one of the prefix entries nothing in a configuration ever selects and
+ * which the firmware evidently keeps installed, since the keys answer from every screen. Its press entry
+ * for each key is one of two things in every one of the thirteen Logitech compiles measured:
  *
  * * `1F` with operand `0xFF00 + n`: select base slot 9 entry `n`, the activity's own key map, whose
  *   enter handler is the whole start sequence. The same instruction the activity menu's rows run, so a
  *   key and a row start an activity identically, and a second press of the running activity's key is
- *   tag 5, section 313.
+ *   tag 5.
  * * `7F` calling a two instruction list `[07 FFFD, 7E p]`: push the current mode and enter mode `p`,
  *   the screen that says "Use the Harmony setup software to add an Activity on this button". That is
  *   mode 0 on the 600 and 650 and mode 4 on the 700, and its own key list pops back on the key under
- *   "Exit", section 311.
+ *   "Exit".
  *
  * **Both forms are four bytes**, a tag and a three byte instruction, so moving an activity onto a key
  * or emptying a key is a same length edit and goes through `applyEdits` like any other: no byte
@@ -32,11 +31,11 @@
  * it, since filling a key leaves the list in place, and is refused on the others. On those, append the
  * list first with `appendActionLists`, `[[0xFFFD, 0x07], [placeholderMode(c), 0x7E]]`, then empty the
  * key: done on a Harmony 650 whose compile had all three keys taken, where the key opened the screen and
- * Exit returned, section 341.
+ * Exit returned.
  *
- * **Scope, decision 16**: arch 14 (Harmony 600, 650 and 700) only, which is where section 314 measured
- * it. The Harmony One's activity keys have not been compared and every function here refuses another
- * architecture rather than guessing that they agree.
+ * **Scope**: arch 14 (Harmony 600, 650 and 700) only, which is where it was measured. The Harmony One's
+ * activity keys have not been compared and every function here refuses another architecture rather than
+ * guessing that they agree.
  *
  * The four slot family's own: a shared composer reaches it through the family's `activityKeyEditor`,
  * `FOUR_SLOT_ACTIVITY_KEY_EDITOR` below, and never by importing it.
@@ -60,7 +59,7 @@ import type { Container, Instruction } from '../../container/gspm.ts';
 import type { ActivityKeyEditor } from '../family.ts';
 
 /**
- * The three activity keys and their scan codes, section 314.
+ * The three activity keys and their scan codes.
  *
  * Watch TV and Watch a Movie are named by the activity each selects in `calibration_h600`, whose
  * entries are called exactly that, against the calibration account's root button map. Listen to Music
@@ -75,7 +74,7 @@ export const ACTIVITY_KEYS = {
 
 export type ActivityKey = keyof typeof ACTIVITY_KEYS;
 
-/** The base slot 9 entry whose press entries are the activity keys. Section 314. */
+/** The base slot 9 entry whose press entries are the activity keys. */
 export const ACTIVITY_KEY_MAP_ENTRY = 1;
 
 
@@ -84,7 +83,7 @@ export const ACTIVITY_KEY_MAP_ENTRY = 1;
  *
  * Found by its words rather than by a mode number because the number is per model, 0 on the Harmony
  * 600 and 650 and 4 on the 700, and the words are the same on all three: the inventory test that
- * measured section 314 identifies it this way too.
+ * measured the activity keys identifies it this way too.
  */
 const PLACEHOLDER_TEXT = /add an Activity on/;
 
@@ -200,9 +199,8 @@ function opensPlaceholder(lists: readonly Instruction[][] | undefined, index: nu
 export function placeholderList(c: Container): number | undefined {
   const mode = placeholderMode(c);
   if (mode === undefined) return undefined;
-  // Read once and handed down: `actionLists` decodes every list of the file, several thousand, and the scan
-  // below asked it again for each one, which made this the bulk of `activitykeys.test.ts`, measured on 23
-  // October 2026.
+  // Read once and handed down: `actionLists` decodes every list of the file, several thousand, and asking
+  // it again for each key would make the scan below the bulk of `activitykeys.test.ts`.
   const lists = c.actionLists() ?? [];
   for (const key of Object.keys(ACTIVITY_KEYS) as ActivityKey[]) {
     const { list, index } = activityKeyEntry(c, key);
@@ -235,7 +233,7 @@ export function activityKeys(c: Container): ActivityKeyBinding[] {
 
 /**
  * Put the activity whose key map is base slot 9 entry `set` on an activity key: one same length edit
- * of three bytes, `1F` with operand `0xFF00 + set`, Logitech's own form, section 314.
+ * of three bytes, `1F` with operand `0xFF00 + set`, Logitech's own form.
  *
  * `set` is what `composeActivity` returns as `set` and what `activities` reports. It has to be an
  * activity's entry, recognised by its enter handler writing the activity counter to something other

@@ -1,8 +1,8 @@
 /**
  * What the Harmony One shows when it starts: the Remote Assistant's "Welcome to your remote", then "Ensure all your
- * devices are off", then a "Welcome!" screen with a hand, findings section 403. Seen on the spare Harmony One after
+ * devices are off", then a "Welcome!" screen with a hand. Seen on the spare Harmony One after
  * every write: a write restarts it, and these two came back at their starting values each time, though whether
- * that restart is cold, which reseeds every variable, or warm, which keeps them, section 274, was not checked.
+ * that restart is cold, which reseeds every variable, or warm, which keeps them, was not checked.
  *
  * **One state variable decides it, the assistant's**, which the configuration does not name, so it is found by the
  * shape of what the start runs: a ladder of three lists, each loading 1, 2 and 3 into the byte register and testing
@@ -13,8 +13,8 @@
  *
  * **The "Welcome!" screen follows the assistant and has a variable of its own that does not decide anything at
  * start**: the screen is reached from the OK on "Ensure all your devices are off", and a list writes its variable 0
- * silently on all nineteen, which the blind review of section 403 found the start runs first. So it is reported
- * here and never edited: this file once started it at 1 as well, which changed nothing.
+ * silently on all nineteen, which a review found the start runs first. So it is reported here and never edited:
+ * starting it at 1 as well changes nothing, as tried.
  *
  * Starting the assistant at 3 starts the remote with a value its own screens write, so the firmware is asked for no
  * state it cannot reach.

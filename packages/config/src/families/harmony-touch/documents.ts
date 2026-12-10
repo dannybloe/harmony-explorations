@@ -8,12 +8,11 @@
  * nothing in it touches the container readers the other remotes go through.
  *
  * **The name of the folder is the remote's whole name, and it is not the One family.** Elsewhere in this
- * codec "touch" names the Harmony One's touch panel: its hit map, `touch.ts` in the codec's top level, and its
- * family until plan 013 renamed `families/touch/` to `families/one/`. A folder called `touch/` next to
- * `touch.ts` would have read as that file's own, so this one is `harmony-touch/`, after the model, and
- * every family's folder is now named after its remotes. Nothing here is that family's and nothing here
- * imports it; the barrel exports this folder as one namespace, `harmonyTouch`, so the two vocabularies cannot
- * collide by name either.
+ * codec "touch" names the Harmony One's touch panel: its hit map, `touch.ts` in the codec's top level. A
+ * folder called `touch/` next to `touch.ts` would have read as that file's own, so this one is
+ * `harmony-touch/`, after the model, and every family's folder is named after its remotes. Nothing here is
+ * that family's and nothing here imports it; the barrel exports this folder as one namespace, `harmonyTouch`,
+ * so the two vocabularies cannot collide by name either.
  *
  * **Every type carries an index signature, and that is the point of the types rather than a looseness.**
  * The remote's own screens change several of these documents in place and send them back whole, and so do

@@ -1,5 +1,5 @@
 /**
- * **A Harmony Touch's setup file of the earlier form**, decision 43: a recipe with a block of the Touch's own, `touch`,
+ * **A Harmony Touch's setup file of the earlier form**: a recipe with a block of the Touch's own, `touch`,
  * that stated every key, every screen entry, every id and every delay, read and built here and nowhere else.
  *
  * **Why it is kept, and for whom.** No build an application reaches reads this form, since every model's document
@@ -123,7 +123,7 @@ export function readEarlierTouchSetupFile(json: unknown): EarlierTouchSetupFile 
   refuseVersionTwo(recipe, 'readEarlierTouchSetupFile');
   if (recipe.model.name !== HARMONY_TOUCH_MODEL) refuse(`the setup file is for the ${recipe.model.name}, not the ${HARMONY_TOUCH_MODEL}`);
   if (recipe.favourites !== undefined) refuse('the setup file states favourite channels, which nothing here composes: the favourites documents stay the remote\'s');
-  // The recipe's key choices, R31 and R32, are not what a Touch's buttons are built from, its own part is; refused
+  // The recipe's key choices are not what a Touch's buttons are built from, its own part is; refused
   // rather than left unread, since a file built without them has keys doing something else than the recipe says.
   const chosen = statedKeys(recipe)[0];
   if (chosen !== undefined) refuse(`the setup file chooses ${chosen.where}, and a Harmony Touch's keys are built from its own part`);

@@ -1,7 +1,7 @@
 /**
- * A state's look on a configuration of ours, section 377.
+ * A state's look on a configuration of ours.
  *
- * In the state colours, section 366, a screen of a state draws that state's flat background and queues a
+ * In the state colours, a screen of a state draws that state's flat background and queues a
  * corner program whose case 0 paints the corner in the same colour, the case the sending mark is not drawn
  * in. An empty configuration holds the idle state's pair alone, since its two menus are the only screens it
  * has and the placer refuses a picture nothing draws. So the first device's pages find no device look to
@@ -16,7 +16,7 @@
  *
  * **The program is appended to base slot 11**, so its entry is the table's length, and that has to stay
  * below the 256 a queued program can reach, since the firmware indexes the table with the operand's low byte
- * alone, section 369. An empty configuration's table holds six entries.
+ * alone. An empty configuration's table holds six entries.
  *
  * **A subscreen is given a look of its own the same way**, in its own colour, `withSubscreenLooks`: a shade of the screen
  * it opens from, `subscreenShade`, or the colour its document states, `subscreenColours`. The remote draws it as it draws
@@ -147,18 +147,17 @@ function blank(): ContainerPiece {
 
 /**
  * The colours a configuration of ours draws its three states in, read off the pages that draw them rather
- * than assumed, since they are a choice, decision 20: the idle state's from the activity menu's first page,
+ * than assumed, since they are a choice: the idle state's from the activity menu's first page,
  * the device state's from the first device mode page, and the activity state's from the first activity's working
  * screen, each the state background that page draws first. A state the file has no page of yet, an empty
  * configuration's device and activity states, is left out, and so is every state on a configuration not drawn in our
  * look. On a model drawn in one look, `ONE_LOOK_SKINS`, every state is the idle state's colour, so a composer adding
  * the first device or activity page draws it in that look.
  *
- * **The activity's is read off a working screen and no longer found as the one other state background the file holds
- * with its corner patch beside it**, which is what this did until a subscreen was given a look of its own: a subscreen's
- * look is a state background with its patch too, so a device's subscreen composed before the first activity was taken
- * for the activity's colour. Where no working screen reads, the activity's colour is left out, as on a file with no
- * activity.
+ * **The activity's is read off a working screen, not found as the one other state background the file holds with its
+ * corner patch beside it**: a subscreen's look is a state background with its patch too, so a device's subscreen
+ * composed before the first activity would be taken for the activity's colour. Where no working screen reads, the
+ * activity's colour is left out, as on a file with no activity.
  */
 export function ourStateColours(c: Container): Partial<BackgroundColours> {
   const idle = modeBackgroundColour(c, activityMenus(c).menu);
@@ -292,8 +291,8 @@ export function recolouredStates(c: Container, to: Readonly<BackgroundColours>):
 
 /**
  * **How far darker a subscreen's own colour is than the screen above it**, each channel times this, where a document
- * states no colour for it, `subscreenShade`. A choice of this project, made on 28 November 2026 when the person at the
- * bench asked for subscreens in a colour of their own, and no reading of any remote.
+ * states no colour for it, `subscreenShade`. A choice of this project, made for subscreens in a colour of their own,
+ * and no reading of any remote.
  */
 export const SUBSCREEN_DARKER = 0.6;
 
@@ -353,9 +352,6 @@ function hexOf(channels: readonly [number, number, number]): string {
  * **Why a colour stated for a subscreen is not drawn**, or undefined where it is: one that is no `#rrggbb`, or one too
  * light for the white text the family's screens draw on it, at `WHITE_TEXT_CONTRAST`. The one judgement the build and
  * the check take.
- *
- * @privateRemarks
- * R36.
  */
 export function subscreenColourRefusal(colour: unknown): string | undefined {
 
@@ -379,9 +375,6 @@ export function subscreenColourRefusal(colour: unknown): string | undefined {
  * the shades of each state's colour. So a colour stated, and a shade of one, that falls on a state's colour or on one of
  * its shades is moved off them by the least steps of blue, which no eye tells apart; otherwise choosing the state
  * colours would carry it along.
- *
- * @privateRemarks
- * R36.
  */
 export function subscreenColours(c: Container, screens: readonly ScreenOfRows[], owner: number): number[] {
 
@@ -455,11 +448,8 @@ function offShades(colour: number, shades: ReadonlySet<number>): number {
  * **A device's or an activity's screens with each subscreen in a colour of its own**, `subscreenColours`: the
  * configuration with a look added for each colour, `withStateLook`, before any address is read, since each adds a
  * background, a patch and a corner program, and the colours by the screens' places, undefined where nothing changes. A
- * screen with no subscreen, or a file not drawn in our look, keeps its state's look on every screen as before; on the
+ * screen with no subscreen, or a file not drawn in our look, keeps its state's look on every screen; on the
  * second a colour a document states for a subscreen is refused rather than left out.
- *
- * @privateRemarks
- * R36; decision 43.
  */
 export function withSubscreenLooks(
   c: Container,
@@ -489,9 +479,6 @@ export function withSubscreenLooks(
 /**
  * **A page's frame in a subscreen's own look**: its backgrounds and the corner program it queues those of the look in
  * `colour`, `stateLookOf`; the frame as it is where `colour` is undefined.
- *
- * @privateRemarks
- * R36.
  */
 export function inSubscreenLook<F extends PageFrame>(c: Container, frame: F, colour: number | undefined): F {
 
@@ -513,9 +500,6 @@ export function inSubscreenLook<F extends PageFrame>(c: Container, frame: F, col
  * **A subscreen's key map running its own look's corner program**, under the tag a mode runs the program its pages
  * queue, `DEVICE_MODE_PROGRAM_TAG`, so the corner the sending mark leaves is painted in the subscreen's colour; the key
  * map as it is where `colour` is undefined.
- *
- * @privateRemarks
- * R36.
  */
 export function withSubscreenCorner<E extends KeyMapEntry>(c: Container, keyMap: readonly E[], colour: number | undefined): E[] {
 

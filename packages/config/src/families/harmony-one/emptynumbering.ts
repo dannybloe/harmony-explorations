@@ -1,11 +1,11 @@
 /**
  * A Harmony One built from nothing, numbered: every mode, variable, value map, list and hit page of a configuration
  * with no device and no activity, and from that numbering the description each screen set's builder takes.
- * Findings section 432. The One family's half of what `families/harmony-600-650-700/empty.ts`
+ * The One family's half of what `families/harmony-600-650-700/empty.ts`
  * numbers for the Harmony 650.
  *
- * **Why.** Every screen builder of the One family takes a description, and until now every description was read off
- * a Logitech compile, `describeOne*`. That is the reading half; this module is the other half, the description made
+ * **Why.** Every screen builder of the One family takes a description, and the other route reads every description
+ * off a Logitech compile, `describeOne*`. That is the reading half; this module is the other half, the description made
  * from a numbering of our own. `numbering.ts` says what each number a screen takes is, by name; this module decides
  * the value of every name for the empty One and turns the names into each set's numbers. What it decides:
  *
@@ -20,7 +20,7 @@
  *   the configuration holds the Remote Assistant, 0 to 3 and first 0 as on all sixteen; and the Time of Day picker's,
  *   0 to 1 and first 0. Then the clock pickers' variable, which is the configuration's first two byte variable,
  *   `statetables.ts`' `FIRST_WIDE_VARIABLE`, at 38: the state tables put it at the first index past the one byte
- *   ones, on all sixteen compiles, section 432.
+ *   ones, on all sixteen compiles.
  * * **The value maps, the wiring's lists and timers, and the clock header's programs**: `emptyOneWiring`'s.
  * * **The lists of the screens' own**: from the first index past the wiring's, by `numbering.ts`' rule, in mode order.
  *   The firmware screens' own lists sit at 0 upward, `ONE_FIRMWARE_OWN_LISTS`, which their builder generates, so
@@ -93,7 +93,7 @@ const WIRING_MODES: Readonly<Record<EmptyOneMode, string>> = {
 
 /**
  * The timer each blank screen starts on entering, by the wiring's name for it: on all sixteen English compiles of skin
- * 54, section 432. Each is one of the six one second timers or the five second one.
+ * 54. Each is one of the six one second timers or the five second one.
  */
 export const BLANK_TIMERS: Readonly<Record<string, string>> = {
   'Blank 1': 'second1', 'Blank 2': 'second0', 'Blank 3': 'second3', 'Blank 4': 'enter5', 'Blank 5': 'second5',
@@ -273,7 +273,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
 }
 
 /**
- * The device lists' description by `emptyOneDeviceListsSpec`, section 429, its roles read off the numbering's numbers
+ * The device lists' description by `emptyOneDeviceListsSpec`, its roles read off the numbering's numbers
  * with `deviceListRoles`. Refuses numbers that maker would not give back unchanged.
  */
 function deviceListsSpec(
@@ -362,8 +362,9 @@ export function emptyOneSpecs(numbering: EmptyOneNumbering, look: EmptyOneLook):
       rows: [],
       screen: { fonts: { ...EMPTY_ONE_FONTS['activity menu'] } as OneActivityMenuSpec['screen']['fonts'], homes: homes('activity menu'), screens: templated(s['activity menu']) },
     },
-    // Through section 429's maker of the two lists' description, from each list's numbers by role, so the two derivations
-    // of those numbers are one: a number by role that the numbering gave and 429's walk takes otherwise is refused below.
+    // Through the maker of the two lists' description, `deviceListsSpec`, from each list's numbers by role, so the two
+    // derivations of those numbers are one: a number by role that the numbering gave and that maker's walk takes
+    // otherwise is refused below.
     deviceLists: deviceListsSpec(s['device lists'], pictures, homes('device lists')),
     clock: {
       fonts: { ...EMPTY_ONE_FONTS.clock }, hours: numbering.forms.hours, homes: homes('clock'), slots: look.clock.slots,

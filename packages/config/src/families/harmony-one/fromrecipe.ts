@@ -1,5 +1,5 @@
 /**
- * The Harmony One built from a recipe, `Family.fromRecipe`, plan 014: the empty configuration of
+ * The Harmony One built from a recipe, `Family.fromRecipe`: the empty configuration of
  * `empty.ts` when the recipe holds no device and no activity, and otherwise the recipe composed onto that configuration
  * by `composeSetup`, the route `bin/empty-one.ts` has taken for every setup of ours the spare Harmony One ran.
  *
@@ -58,8 +58,8 @@ export function oneFromRecipe(recipe: Recipe, skin: number, sources: RecipeSourc
 
 /** `oneFromRecipe` for a skin the skeleton lays out. */
 function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
-  // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 this family's build does not read stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   recipe = recipeToBuild(recipe, 'the Harmony One\'s fromRecipe', 'compiled');
   const choices = oneRecipeChoices(recipe, 'the Harmony One\'s fromRecipe');
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
@@ -91,7 +91,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   // Every activity's own help unless the sources leave it out, `RecipeSources.activityHelp` false, as the Harmony 600,
   // 650, 665 and 700's build reads the same field: since a build with it ran on a Harmony One, question for question
-  // and code for code, `reference/architectures/harmony-one/compiler.md`, "An activity's help, built", R44. The
+  // and code for code, `reference/architectures/harmony-one/compiler.md`, "An activity's help, built". The
   // composer reads the option the other way round, building the help only where it is true, since it also composes
   // onto Logitech's compiles, which carry help of their own; so the default is decided here, where the donor is ours.
   return composeSetup(asLaidOut(recipe, skin), {
@@ -154,7 +154,7 @@ const ONE_JUDGE = screenJudge<Container>({
 /**
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: the shared judgement, `ScreenJudge.nameRefusal`,
  * by the One's builders, `ONE_JUDGE`. **A width is never what is refused**: a name too wide for a place is cut short
- * there with `..` and the build reports it, decision 54, so what a drawing still refuses is a letter no font of the
+ * there with `..` and the build reports it, so what a drawing still refuses is a letter no font of the
  * configuration spells, and on a device list's row a doubled space or hyphen. `oneFromRecipe` asks it of every name
  * before anything is composed, `drawnNameRefusal`.
  */
@@ -179,9 +179,6 @@ export const ONE_REFUSAL_STEPS = screenRefusalSteps({
  * refuses it with, `ScreenJudge.screenLabelRefusals`: an activity's screen's entries and its subscreens' laid out on a
  * pad as the working screen lays them out, `oneLabelLines`, and a device page's labels on the same pads. Part of
  * `Family.buildRefusals`, and asked by `oneFromRecipe` before anything is composed.
- *
- * @privateRemarks
- * R34; R37.
  */
 export const oneScreenLabelRefusals = ONE_JUDGE.screenLabelRefusals;
 

@@ -1,5 +1,5 @@
 /**
- * The Harmony 650's pictures, those drawn by rule built from their description, section 363. The four slot
+ * The Harmony 650's pictures, those drawn by rule built from their description. The four slot
  * family's own; what a picture is drawn from and the bank's own reading and writing are shared, in `pictures.ts`.
  *
  * A Harmony 650 configuration Logitech compiled holds 18 or 19 pictures in its picture bank, every one
@@ -14,23 +14,22 @@
  *   background under them, where the variable is 0.
  *   Each is a `PictureDrawing`, a fill or a band of rows each one colour, and `buildPictures` draws and
  *   encodes it;
- * * **artwork**, eleven: the grey and red curved backgrounds behind the device pages, the device list,
- *   the activity menu and an activity's working screen, with their cross or line; the start up screen's
- *   picture; the small mark those programs draw there from 1 to 3; and the four pictures of the firmware screens with a
- *   battery or a USB plug. They are designed images, so their pixels are not written into this
- *   repository and a configuration takes them from a Logitech compile, a donor, unless ours are chosen:
- *   the five backgrounds give way to one flat colour per screen state, `backgrounds.ts`, and the
- *   other six to icons drawn from a font, `buildOurPictures`, section 373, put in by
+ * * **artwork**, eleven: the grey and red curved backgrounds behind the device pages, the device list, the activity
+ *   menu and an activity's working screen, with their cross or line; the start up screen's picture; the small mark
+ *   those programs draw there from 1 to 3; and the four pictures of the firmware screens with a battery or a USB plug.
+ *   They are designed images, so their pixels are not written into this repository and a configuration takes them from
+ *   a Logitech compile, a donor, unless ours are chosen: the five backgrounds give way to one flat colour per screen
+ *   state, `backgrounds.ts`, and the other six to icons drawn from a font, `buildOurPictures`, put in by
  *   `withPictures` and read back by `checkOurPictures`. The cross and the line cannot be laid over a plain curved
  *   background by rule either: the crossed background differs from the plain one in 98 pixels off its cross, all
  *   within seven pixels of it and each one colour step off, so Logitech flattened each whole;
  * * **left out**, two: the black background with a dotted cross and the one with a dotted line, which only
- *   the delay screens Help opens when held draw, and Help is what a configuration of ours leaves out, R44.
+ *   the delay screens Help opens when held draw, and Help is what a configuration of ours leaves out.
  *
- * The pattern is section 347's: `describePictures` names each picture of a layout by its content,
+ * The pattern is the wiring's, `wiring.ts`: `describePictures` names each picture of a layout by its content,
  * `buildPictures` draws the rule pictures from `HARMONY_650_PICTURES` alone, `withPictures` puts them where
  * the layout's own sat, and `checkPictures` lays the result out and compares it. Where the bank puts each
- * picture is `placer.ts`'s, section 328, and not this module's: a built picture takes the
+ * picture is `placer.ts`'s, and not this module's: a built picture takes the
  * place of the one it replaces.
  *
  * Arch 14 only, the Harmony 650's colour look of 2026, which the 2026 Harmony 700 compiles share. Read
@@ -51,7 +50,7 @@ const solidRows = (colours: readonly number[]): BandRow[] => colours.map((colour
 /**
  * The bar along the top of every device page, menu page and working screen: sixteen full width rows, each
  * one colour, light at both edges and darkest across rows 7 and 8. Drawn by an opcode 3 copying 128 by 16
- * from its corner. Byte identical on all 22 compiles of the Harmony 600, 650 and 700, section 363.
+ * from its corner. Byte identical on all 22 compiles of the Harmony 600, 650 and 700.
  */
 const TOP_BAR_ROWS: readonly number[] = [
   0xffff, 0xf7be, 0xf79e, 0xef5d, 0xe73c, 0xdf1c, 0xdedb, 0xd6ba,
@@ -94,9 +93,6 @@ export const BOTTOM_BAR_MOST_WIDENING = (BOTTOM_BAR_ROWS.at(-1) as BandRow).inse
  * **The bottom bar widened by `widening` pixels on each side**, every row inset that much less, its rounded shape and
  * its colours kept, and `colour` over every pixel where one is given: the bar a word wider than the bar's own patch is
  * drawn over, up to `BOTTOM_BAR_MOST_WIDENING`. Widened by 0 it is the bar itself.
- *
- * @privateRemarks
- * R36.
  */
 export function bottomBarDrawing(widening = 0, colour?: number): PictureDrawing {
 
@@ -122,9 +118,6 @@ export function bottomBarDrawing(widening = 0, colour?: number): PictureDrawing 
 
 /**
  * **How far in from each side the bottom bar is drawn on row `y`**, widened by `widening`: undefined above the bar.
- *
- * @privateRemarks
- * R36.
  */
 export function bottomBarInsetAt(y: number, widening = 0): number | undefined {
 
@@ -142,7 +135,7 @@ const GREY_CORNER = 0x4a49;
 
 /**
  * Every picture a Harmony 650 configuration Logitech compiled holds, by what draws it: the 19 of the 13
- * compiles, section 363. The rule pictures carry their drawing; the others carry only Logitech's content
+ * compiles. The rule pictures carry their drawing; the others carry only Logitech's content
  * key, which names a picture without holding any of it.
  */
 export const HARMONY_650_PICTURES: readonly PictureEntry[] = [
@@ -168,10 +161,10 @@ export const HARMONY_650_PICTURES: readonly PictureEntry[] = [
 ];
 
 /**
- * Where our own picture of each of Logitech's six artwork pictures that is no state's background draws its
- * icon, measured on Logitech's, section 363: the four firmware screen
- * pictures fill the square from 32 to 95 each way, and the corner mark is the whole of its 12 by 10. A fact
- * of the screen's layout; the icon in each place is a choice, `OurPictureChoices`.
+ * Where our own picture of each of Logitech's six artwork pictures that is no state's background draws its icon,
+ * measured on Logitech's: the four firmware screen pictures fill the square from 32 to 95 each way, and the corner
+ * mark is the whole of its 12 by 10. A fact of the screen's layout; the icon in each place is a choice,
+ * `OurPictureChoices`.
  *
  * **The start up picture is ours to place, and it clears a title of two lines.** Logitech's runs from row
  * 32 to 79, under a title of one line; ours did too, and on the bench a title wrapped onto its second line,

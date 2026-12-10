@@ -1,12 +1,11 @@
 /**
- * What a family of remotes does that another family does differently, plan 007: today, the three
- * composers whose work depends on the kind of screen, and the traits the shared composers ask about. A family is a plain object implementing this, put
- * together from its own modules and the shared ones; nothing inherits from anything, because the
- * differences between remotes cut across each other (the Harmony One and the 650 share a container and
- * infrared but not a screen) and a base class would grow conditions for its exceptions.
+ * What a family of remotes does that another family does differently: today, the three composers whose work depends on
+ * the kind of screen, and the traits the shared composers ask about. A family is a plain object implementing this, put
+ * together from its own modules and the shared ones; nothing inherits from anything, because the differences between
+ * remotes cut across each other (the Harmony One and the 650 share a container and infrared but not a screen) and a
+ * base class would grow conditions for its exceptions.
  *
- * The interface grows with plan 007's pipeline, the layout and serializer steps next. A new family
- * implements every member; the compiler refuses one that does not. `FamilyTraits` carries what differs
+ * A new family implements every member; the compiler refuses one that does not. `FamilyTraits` carries what differs
  * as data, for the shared composers, and `choices` every choice of ours the family makes, at its default: a
  * composer takes its family's choices in its options and falls back to these.
  */
@@ -40,9 +39,6 @@ import type {
 export interface FamilyTraits {
   /**
    * A screen item's list opens with the beeper, as every menu row of the Harmony One does.
-   *
-   * @privateRemarks
-   * section 73.
    */
   readonly screenItemsBeep: boolean;
 }
@@ -105,9 +101,6 @@ export interface SendList {
    * The four slot family's delay step: the device's delay list, which every command's private
    * condition list calls, and the operands of the private load and condition. What a new send list's own pair
    * copies, `SendShape.newSendLists`.
-   *
-   * @privateRemarks
-   * section 287.
    */
   readonly prelude?: { readonly delay: number; readonly load: number; readonly condition: number };
 }
@@ -116,9 +109,6 @@ export interface SendList {
  * How a family's commands are sent: three lists with a delay prelude on the Harmony 600, 650 and 700, and the send and its quantity alone on the Harmony One. One member, asked by every shared
  * composer that builds or matches a send: the device composer, the input composer, the sequence composer and the
  * donor input matcher, so none of them tests a trait of its own and builds the shape itself.
- *
- * @privateRemarks
- * section 287; section 278.
  */
 export interface SendShape {
   /** How many lists one send of a composed device's command takes, its own first: 3 or 1. */
@@ -137,9 +127,6 @@ export interface SendShape {
    * The Harmony One's family states no `powerStep` yet, although its compiles open a power step with the catalogue's
    * `interDeviceDelay` on 8 of 8 catalogue devices, so a power step composed for a One keeps the
    * default. Asked before anything is built, so it is also where a family refuses a delay it cannot spell.
-   *
-   * @privateRemarks
-   * section 433; section 309 and 320.
    */
   powerStep?(device: ComposeDevice): PowerStepSpelling;
   /**
@@ -172,9 +159,6 @@ export interface SendShape {
   sequenceSendLists?(group: number, code: number, quantity: number, list: number): ListBody[];
   /**
    * Which record a sequence's command sends where the caller does not say, `ComposeSequence.records`.
-   *
-   * @privateRemarks
-   * section 349.
    */
   readonly sequenceRecords: 'copy' | 'named';
   /** Why a sequence's one block copy is refused on this family, or undefined where it is composed. */
@@ -196,9 +180,6 @@ export type ActivityStartScreen = NonNullable<ComposeActivity['screen']>;
  * the timers cancelled, the "an activity is
  * running" list called, and a deferred list that calls the one showing the working screen. The composer asks this
  * rather than testing a trait of its own and building both itself.
- *
- * @privateRemarks
- * Sections 290 and 279.
  */
 export interface ActivityStart {
   /**
@@ -214,10 +195,6 @@ export interface ActivityStart {
   /**
    * Tag 5's own list, picking the running activity again, where a caller names none: `inputs` are the start's
    * input writes in its order. Absent where the family keeps the default, the enter list.
-   *
-   * @privateRemarks
-   * Section 273's default.
-   * section 313.
    */
   resume?(screen: ActivityStartScreen, inputs: ListBody): ListBody;
   /**
@@ -226,9 +203,6 @@ export interface ActivityStart {
    * `composeSequenceSends`. Stated by the Harmony 600, 650 and 700's start, `FOUR_SLOT_START`, and the Harmony One's,
    * `ONE_START`, whose families state they build them, `Family.buildsActivitySteps`. Absent where the family builds no
    * extra steps yet.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly steps?: ActivitySteps;
 }
@@ -237,9 +211,6 @@ export interface ActivityStart {
  * Where a family puts an activity's extra steps, `ActivityStart.steps`: the start's in a list of their own, which the
  * start and picking the running activity again both call, and the end's in the leave list, tag 2. What each member is
  * given is instructions already made: a call of the start steps' list, and the end steps' own body.
- *
- * @privateRemarks
- * R30.
  */
 export interface ActivitySteps {
   /**
@@ -275,9 +246,6 @@ export interface DelayDefaults {
  * stores: a delay in tenths of a second, a repeat count as the count. `most` absent where the family states no
  * ceiling. A person's value outside it, or a delay that is no whole number of tenths, is refused by the build and
  * listed by the check in the same words, `deviceTimingRefusals`.
- *
- * @privateRemarks
- * R16; R17.
  */
 export interface TimingRange {
   readonly least: number;
@@ -309,9 +277,6 @@ export interface CommonChoices {
    * The activity key each MyHarmony type of activity takes, where the family's remotes have activity keys:
    * the Harmony 600, 650 and 700. The Harmony One has none. A key by the name printed on it,
    * which names the family's `activityKeyEditor` knows.
-   *
-   * @privateRemarks
-   * section 314.
    */
   readonly activityKeys?: Readonly<Record<string, string | undefined>>;
 }
@@ -364,9 +329,6 @@ export type OwnActivityUnread =
  * The hard keys that each start one activity, read and put an activity on, where a family's remotes have
  * them: the three of the Harmony 600, 650 and 700. What a shared composer asks of them, so it
  * neither knows where a family keeps its keys nor which names they have.
- *
- * @privateRemarks
- * section 314.
  */
 export interface ActivityKeyEditor {
   /**
@@ -392,9 +354,6 @@ export interface ActivityKeyEditor {
  * the words are the same key on every model that has it, where a scan code is one family's firmware's. So the words
  * are what the family offers, and the scan is answered only to the shared composer, which binds an activity's keypad
  * map by scan as every map of a compiled configuration is bound; the toolkit and an application see words alone.
- *
- * @privateRemarks
- * Requirements R31 and R32.
  */
 export interface RecipeKeyBuilder {
   /**
@@ -429,9 +388,6 @@ export interface RecipeKeyBuilder {
    * binds, the configuration binding them outside every map, with why. Undefined for a skin the family names no key of,
    * which the questions answer as not built rather than as a remote with no keys. **Optional**: a family whose builder
    * states no places leaves the questions not built.
-   *
-   * @privateRemarks
-   * R77; decision 43.
    */
   places?(skin: number): readonly MapPlace[] | undefined;
   /**
@@ -442,9 +398,6 @@ export interface RecipeKeyBuilder {
    * marked as the person's; a key whose list sends no one command, a power switch or a favourite channel, is left out
    * of the owner's keys and named with why in `ResolvedOwner.unsaid`. Refused, as a `RecipeError` with the build's
    * sentence, where the build refuses the document. **Optional**, beside `places`: both or neither.
-   *
-   * @privateRemarks
-   * R77; decision 43.
    */
   resolve?(document: Recipe, skin: number, catalogue: CatalogueSource): ResolvedMaps;
 }
@@ -466,9 +419,6 @@ export interface FamilyFonts {
   /**
    * Whether two sets may point at one glyph, which needs the firmware's text routine read to find a glyph from
    * its own set's pointer alone.
-   *
-   * @privateRemarks
-   * section 368.
    */
   readonly sharesGlyphs: boolean;
   /** Why the font table is not built for a configuration of this family in `skin`, or undefined where it is. */
@@ -485,9 +435,6 @@ export type WithChoices<Options, Choices> = Options & { readonly choices?: Choic
  * command entry or undefined for a sequence. An entry opening a subscreen is undefined on either. Per owner by its
  * name too, its subscreens' entries, each subscreen's list in the order `screensOfRows` lays the subscreens out.
  * `composeSetup` gathers it, `screenEntriesOf`.
- *
- * @privateRemarks
- * decision 53; R36.
  */
 export interface ScreenEntriesStated {
   readonly devices: ReadonlyMap<string, readonly (RecipeScreenCommand | undefined)[]>;
@@ -500,9 +447,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   /**
    * Which of the two kinds of family this is: a compiled family builds the container the remote
    * is written with, where a document family, `DocumentFamily` in `document.ts`, builds documents.
-   *
-   * @privateRemarks
-   * Plan 013 decision 1.
    */
   readonly kind: 'compiled';
   /** For a refusal or a report: the models this family serves, as a person names them. */
@@ -515,17 +459,10 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * for this family: per key, the commands it takes in order of preference, `deviceModeLayout`.
    */
   readonly deviceModeKeys: readonly HardKey[];
-  /** The keys the activity keypad rule names, `ActivityKeyRules`, on this family's keypad.
-   *
-   * @privateRemarks
-   * Section 323's rule.
-   */
+  /** The keys the activity keypad rule names, `ActivityKeyRules`, on this family's keypad. */
   readonly activityKeyRules: ActivityKeyRules;
   /**
    * The family's activity keys, where its remotes have them: the Harmony 600, 650 and 700's three. Absent on the Harmony One, which has none, so a composer asked to put an activity on one refuses.
-   *
-   * @privateRemarks
-   * section 314.
    */
   readonly activityKeyEditor?: ActivityKeyEditor;
   /**
@@ -535,9 +472,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * accepts and a key that does something else. The Harmony One has it, `families/harmony-one/recipekeys.ts`, the
    * Harmony 600, 650 and 700, `families/harmony-600-650-700/recipekeys.ts`, and the Harmony 300 and 350 for a device's
    * own map alone, `families/harmony-300-350/recipekeys.ts`.
-   *
-   * @privateRemarks
-   * Requirements R31 and R32.
    */
   readonly recipeKeys?: RecipeKeyBuilder;
   /**
@@ -549,9 +483,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * `composeSequence`. Absent where the build does not, and then every route refuses a document stating one as not
    * built, `VERSION_TWO`, rather than building the activity without it. The question is the registry's,
    * `buildsSequences`, which the reader's table and the toolkit's check both ask.
-   *
-   * @privateRemarks
-   * R37.
    */
   readonly buildsSequences?: true;
   /**
@@ -566,9 +497,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * family builds sequences too, `buildsSequences`, as a call of a copy of the sequence's list: Logitech's software
    * offers no such step, so no compile shows one and the call is ours, not measured on a unit. A step tuning a channel
    * no compiled family builds yet. The question is the registry's, `buildsActivitySteps`, which the reader's table asks.
-   *
-   * @privateRemarks
-   * R30.
    */
   readonly buildsActivitySteps?: true;
   /**
@@ -576,9 +504,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * Harmony 300 and 350's, whose build composes them onto each device's map, `composeNoScreenFavourites`. **Absent where
    * the build writes none**, and then it refuses a document stating any, `unwrittenFavourites`, and the toolkit's change
    * of them answers not built. The question is the registry's, `buildsFavourites`.
-   *
-   * @privateRemarks
-   * R45.
    */
   readonly buildsFavourites?: true;
   /**
@@ -590,9 +515,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * `composeDeviceScreen`. **An entry sending another device's command** is not built by either yet, so every route
    * refuses a document stating one as not built, `VERSION_TWO`. Absent where the build does not, and then every route
    * refuses a document stating a device's screen at all. The question is the registry's, `buildsDeviceScreens`.
-   *
-   * @privateRemarks
-   * R35.
    */
   readonly buildsDeviceScreens?: true;
   /**
@@ -603,9 +525,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * "Entering a mode". Absent
    * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
    * question is the registry's, `buildsSubscreens`.
-   *
-   * @privateRemarks
-   * R36.
    */
   readonly buildsSubscreens?: true;
   /**
@@ -614,9 +533,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * screens draw a flat background per look; absent on the Harmony One's, whose screens all draw one black fill under
    * the pad, and then a document stating a subscreen's colour is refused as not built, `VERSION_TWO`. The question is
    * the registry's, `buildsSubscreenColours`.
-   *
-   * @privateRemarks
-   * R36.
    */
   readonly buildsSubscreenColours?: true;
   /**
@@ -626,9 +542,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * entries out through the shared activity composer and draw each row from the label it is given. Absent where the
    * build does not, and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the
    * registry's, `buildsActivityScreenLabels`.
-   *
-   * @privateRemarks
-   * R34.
    */
   readonly buildsActivityScreenLabels?: true;
   /**
@@ -638,9 +551,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * where the build draws a text alone, the Harmony 600, 650 and 700's, and then every route refuses a document stating
    * one as not built, `VERSION_TWO`; a default the family cannot draw, a symbol key's symbol, is no statement, and its
    * build draws the text. The question is the registry's, `buildsScreenIcons`.
-   *
-   * @privateRemarks
-   * R34; R35; decision 53.
    */
   readonly buildsScreenIcons?: true;
   /**
@@ -648,9 +558,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * icon of its type. True on the Harmony One's, which draws it on the activity's menu row and its start up screen where
    * it draws the type's, `activityIconOf`. Absent where the build draws no icon of an activity's, and then every route
    * refuses a document stating one, `VERSION_TWO`. The question is the registry's, `buildsActivityIcons`.
-   *
-   * @privateRemarks
-   * R27; decision 49.
    */
   readonly buildsActivityIcons?: true;
   /**
@@ -658,9 +565,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * `RecipeScreenCommand.circle`, with the ink of its text or icon chosen to read on the circle's colour.
    * True on the Harmony One's. Absent where the build draws none, the Harmony 600, 650 and 700's, and then every route
    * refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's, `buildsScreenCircles`.
-   *
-   * @privateRemarks
-   * R34; R35; decision 53.
    */
   readonly buildsScreenCircles?: true;
   /**
@@ -672,9 +576,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * Harmony One's, read on a Harmony One compile by Logitech holding the same three steps. Absent where the reading is not
    * built for the family, and then a takeover says the steps of the family's activities are not read. A reader's
    * statement, apart from the build's, `ActivityStart.steps`.
-   *
-   * @privateRemarks
-   * R30; R83.
    */
   readonly readsActivitySteps?: true;
   /**
@@ -687,9 +588,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * its held block, which a family states only where its record player has been read stepping between the two at a
    * block's end. The question is the registry's, `buildsSending`, which the reader's table and the toolkit's check both
    * ask.
-   *
-   * @privateRemarks
-   * R89.
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
   /**
@@ -697,9 +595,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * a change of a document refuses a value outside of, saying the range, and what an application reads beforehand
    * through the registry's `sendingRange`. A family whose records the shared composer builds states that composer's
    * own, `RECORD_SENDING_RANGES`. Absent, or a value left out, is the reader's floor and no ceiling.
-   *
-   * @privateRemarks
-   * R89.
    */
   readonly sendingRanges?: SendingRanges;
   /**
@@ -714,9 +609,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * device type for the digit copies their build makes. Absent where the build does not, and then every route refuses
    * a document stating one as not built, `VERSION_TWO`. How such a command is sent, `RecipeSending`, is not built on
    * it: the record is the code as stated. The question is the registry's, `buildsLearnedCodes`.
-   *
-   * @privateRemarks
-   * R19; decision 51.
    */
   readonly buildsLearnedCodes?: true;
   /**
@@ -728,9 +620,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * configuration already holds keeps the donor's power and is refused as not built. Absent where the build does not,
    * and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's,
    * `buildsStatedPower`.
-   *
-   * @privateRemarks
-   * R14.
    */
   readonly buildsStatedPower?: true;
   /**
@@ -740,9 +629,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * them as from the catalogue's, `inputPlan`. True on the Harmony One's and the Harmony 600, 650 and 700's, as
    * `buildsStatedPower`; a device the donor already holds is refused as not built. Absent where the build does not, and
    * then every route refuses a document stating them as not built. The question is the registry's, `buildsStatedInputs`.
-   *
-   * @privateRemarks
-   * R15.
    */
   readonly buildsStatedInputs?: true;
   /**
@@ -752,9 +638,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * whose Watch TV sends an input of a code of its own on every start already and refuses one that sets states as not
    * built. Absent where the build does not, and then every route refuses a document stating it as not built. The
    * question is the registry's, `buildsAlwaysSentInput`.
-   *
-   * @privateRemarks
-   * R95.
    */
   readonly buildsAlwaysSentInput?: true;
   /**
@@ -764,9 +647,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * device order. A takeover of such a model lists the devices an activity switches in the order it switched them,
    * `finishTakeover`, so a build switches them as the remote did. Absent where the activity's own order is the one
    * built.
-   *
-   * @privateRemarks
-   * R83.
    */
   readonly switchesInDeviceOrder?: true;
   /**
@@ -778,9 +658,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * one. A member the family keeps no place for is absent, and every route refuses a document stating it as not built,
    * member by member, `VERSION_TWO`; absent whole where the build writes none. The question is the registry's,
    * `timingBuilt`.
-   *
-   * @privateRemarks
-   * R16; R17.
    */
   readonly buildsTiming?: TimingBuilt;
   /**
@@ -788,9 +665,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.
    * Stated by the Harmony One's family and the Harmony 600, 650 and 700's; absent where the family states none yet.
-   *
-   * @privateRemarks
-   * decision 43.
    */
   readonly maps?: FamilyMaps;
   /**
@@ -798,9 +672,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * default, the ones not built yet, and the build's judgement of a value. Stated by the Harmony One's family and the
    * Harmony 600, 650 and 700's; absent where the build reads no setting from a document, the Harmony 300 and 350's and
    * the Harmony 880 and 885's.
-   *
-   * @privateRemarks
-   * R47.
    */
   readonly settings?: FamilySettings;
   /**
@@ -808,9 +679,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * configuration was read for it and left out where it was not: what a takeover states in a document where a value
    * differs from the row's default, `beginTakeover`. Stated by the Harmony One's family; absent where nothing reads a
    * family's settings back off a configuration, which a takeover then states none of.
-   *
-   * @privateRemarks
-   * R47; R83.
    */
   readSettings?(c: Container): Readonly<Record<string, boolean | number>>;
   /**
@@ -819,9 +687,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * entry points that build or judge a document draw those words in its language, `inTheDocumentsLanguage`. Stated by
    * the Harmony One's family and the Harmony 600, 650 and 700's; absent where the family draws no words of its own in
    * any language but English.
-   *
-   * @privateRemarks
-   * R94; decision 49.
    */
   readonly languages?: () => readonly string[];
   /**
@@ -834,17 +699,11 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * lists they reach: a configuration's checked against what the family's builder makes from the description
    * read off it, byte for byte, refused at the first difference. The Harmony 600, 650 and 700's is
    * `families/harmony-600-650-700/wiring.ts`; the Harmony One's `families/harmony-one/wiring.ts`.
-   *
-   * @privateRemarks
-   * sections 347 and 360; section 410.
    */
   readonly wiring: { check(c: Container): WiringChecked };
   /**
    * How the family's font sets become our letters: the Harmony 600, 650 and 700's nine faces, measured on the
    * 650 alone, `families/harmony-600-650-700/fonts.ts`; the Harmony One's five, `families/harmony-one/fonts.ts`.
-   *
-   * @privateRemarks
-   * section 396.
    */
   readonly fonts: FamilyFonts;
   /**
@@ -862,9 +721,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * the activity goes on: undefined where nothing changes, or what rebuilds the finished configuration's
    * wiring. On the Harmony 600, 650 and 700 the first activity, or one put on an empty key, changes scan 4's
    * front list and the empty keys' own. Absent on the Harmony One, whose wiring an activity leaves.
-   *
-   * @privateRemarks
-   * section 379.
    */
   activityRewiring?(c: Container, activityKey: string | undefined): ((bytes: Uint8Array) => Uint8Array) | undefined;
   /**
@@ -884,9 +740,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * and 700's, whose compiles by Logitech were read for it. Absent elsewhere, and then the edit refuses: the Harmony
    * 300 and 350 have no device mode screen, their power key running the device's power switch, and the Harmony 880
    * and 885's one compile with a long press version holds no ordinary press of its code, so nothing there was read.
-   *
-   * @privateRemarks
-   * R14.
    */
   readonly longPressPowerKeys?: true;
   /** The commands a mode's pages show, page by page in this family's item order, with each one's drawn label. */
@@ -907,9 +760,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * reader, `activities`, finds none of: the Harmony 300 and 350's Watch TV, one list bound to the key's press,
    * `readWatchTv`. Empty where the configuration binds no such activity. **Absent on a family whose activities are
    * records**, which the inventory reads.
-   *
-   * @privateRemarks
-   * R83.
    */
   ownActivities?(c: Container): readonly OwnActivity[];
   /**
@@ -918,9 +768,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * them, `RecipeDevice.key`, read off the group, which is the key's place for a short press and four on for a long
    * one, `devicePlaces`. **Absent on a family whose remotes reach a device through a screen**, where no document states
    * a device key.
-   *
-   * @privateRemarks
-   * R39; R83.
    */
   deviceKeyOf?(group: number): { readonly place: number; readonly press: 'short' | 'long' };
   /**
@@ -934,9 +781,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * command every other map borrows, and a key only one printing of the family has, the European Harmony 300's Teletext.
    * A key is `routed` where the family's build fills it from the map of a device it chooses by the devices' types, the
    * volume keys, so that it lays no command of this device there by name.
-   *
-   * @privateRemarks
-   * R32; R83.
    */
   deviceOwnKeys?(c: Container, group: number): readonly {
     readonly scan: number;
@@ -951,9 +795,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * action lists it runs, one per digit, so a reader turns them into the codes it sends. A key of these that runs anything else is a key, `deviceOwnKeys`. Undefined
    * where the group's key selects no map or the family has not read which key each favourite goes on for the
    * configuration's printing. **Absent on a family that reads none**.
-   *
-   * @privateRemarks
-   * R45; R83.
    */
   deviceFavourites?(c: Container, group: number): readonly {
     readonly place: number;
@@ -966,9 +807,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * on a family whose favourites `deviceFavourites` reads: the number sender's table the favourites go through, which
    * holds every digit whichever the channels hold, so a reader turns each into the code that digit sends. Undefined
    * where the device holds no favourite read. **Absent on a family that reads none**.
-   *
-   * @privateRemarks
-   * R45; R83.
    */
   deviceDigits?(c: Container, group: number): readonly number[] | undefined;
   /**
@@ -978,9 +816,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * states it as doing nothing. A key the build fills from another device, or by a device's type, is among them
    * whatever the commands, since which it is depends on the whole document. The keys every device's map binds, its
    * power key, are not.
-   *
-   * @privateRemarks
-   * R32; R83.
    */
   deviceModeScans?(skin: number, commands: readonly string[]): readonly number[];
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
@@ -989,18 +824,12 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * The activity menu's mode, or undefined where the configuration has none this family can find. How a
    * family finds it differs: by structure on the four slot screens, by its rows on the touch
    * screens.
-   *
-   * @privateRemarks
-   * section 375; section 275.
    */
   activityMenu(c: Container): number | undefined;
   /**
    * The menu marker as a writer other than a menu row names it, or undefined where the family has none
    * measured, which `menuMarkerOf` holds to the rows' answer: on the four slot screens the list the press of
    * More Activities runs from base slot 9 entry 1 writes it 0 first.
-   *
-   * @privateRemarks
-   * section 375.
    */
   menuMarkerWriter(c: Container): number | undefined;
   /** A row on the activity menu, once the shared prelude has found the menu and its marker. */
@@ -1011,9 +840,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * The device list an activity's Devices key opens, given after the activity has its row: one of the activity's
    * own on both families, every device with those its start switches on first, `startSwitchedOn`; the Harmony 600,
    * 650 and 700's `composeActivityDeviceList`, and the Harmony One's `withOneActivityDeviceList`. Returns the configuration's bytes.
-   *
-   * @privateRemarks
-   * section 352; section 424.
    */
   activityDeviceList(c: Container, activity: number): Uint8Array;
   /** An activity's working screen, `composeActivityScreen`. */
@@ -1081,9 +907,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * by `buildFromRecipe` in `families/fromrecipe.ts`, which chooses the family by the recipe's model; the family reads
    * its own part of the recipe and its choices, and refuses what it does not build. Absent where the family builds
    * nothing from a recipe yet, the Harmony 880 and 885's.
-   *
-   * @privateRemarks
-   * plan 014.
    */
   readonly fromRecipe?: (recipe: Recipe, skin: number, sources: RecipeSources) => Uint8Array;
   /**
@@ -1097,7 +920,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * runs on that model's remote. Absent where the family's configurations carry no record.
    *
    * @privateRemarks
-   * Decision 48; R3. Each build's section seeker and every read of the configuration's header were read in its image,
+   * Each build's section seeker and every read of the configuration's header were read in its image,
    * `reference/config-format/header-records.md`, and the lists are held to the images by
    * `tests/firmware/test_base_slot_0_unread.py`; `packages/remote/test/write/record-builds.test.ts` holds the
    * configuration write's lists inside these, and the file write's copy, `FILE_RECORD_READ_ON` in the usb package,
@@ -1114,9 +937,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * devices' definitions the build composes from, as `buildRefusals` takes it, since which commands a device's page
    * shows decides the letters that configuration spells, `drawnLetters`. **Optional**: a family whose build refuses no
    * name, or whose judgement is not stated yet, leaves it out, and `check` says nothing.
-   *
-   * @privateRemarks
-   * Decision 54.
    */
   readonly nameRefusal?: (
     recipe: Recipe,
@@ -1135,9 +955,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * says nothing of it, since the build refuses on the missing source first. Beside the refusals, a note stops nothing,
    * `BuildRefusal.severity`: a rule that could not be judged, or something the build leaves out that the person may not
    * mean to. **Optional**: a family whose build refuses nothing of the kind leaves it out.
-   *
-   * @privateRemarks
-   * R78.
    */
   readonly buildRefusals?: (
     recipe: Recipe,
@@ -1150,9 +967,6 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * the whole recipe since a family's builders may read a setting among their choices, as the Harmony One's read its
    * screen light. Refuses a choice the family does not make. Absent where the family's setups are not composed by
    * `composeSetup`.
-   *
-   * @privateRemarks
-   * plan 014; R47.
    */
   readonly readChoices?: (recipe: Recipe) => Choices;
   /**
@@ -1193,9 +1007,6 @@ export interface ComposedBuildersOptions {
    * Every activity's own help asked for, `AssembleOptions.activityHelp` true: the setup's activities as their help is
    * built from them, and the document's name for each device by the label the configuration gives it. Absent, a family
    * whose builders build an activity's help builds none. The Harmony One's builders read it.
-   *
-   * @privateRemarks
-   * R44.
    */
   readonly activityHelp?: ComposedActivityHelp;
 }

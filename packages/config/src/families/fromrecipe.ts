@@ -1,21 +1,22 @@
 /**
- * **One build from a recipe, for every remote the libraries serve**, plan 014: a recipe goes in,
- * the JSON an application hands over with everything a remote is to hold, and what comes out is what is sent to that
- * remote. It sits beside the registry, in `families/`, since choosing a family and naming each kind's result is that
- * folder's work and not a shared module's, `generic.test.ts`. The application does not have to know which family builds for which model, nor the four routes each family
- * took before: the registry chooses by the recipe's model, `chooseByModel`, and the family builds.
+ * **One build from a recipe, for every remote the libraries serve**: a recipe goes in, the JSON an application hands
+ * over with everything a remote is to hold, and what comes out is what is sent to that remote. It sits beside the
+ * registry, in `families/`, since choosing a family and naming each kind's result is that folder's work and not a
+ * shared module's, `generic.test.ts`. The application does not have to know which family builds for which model, nor
+ * the four routes each family took before: the registry chooses by the recipe's model, `chooseByModel`, and the family
+ * builds.
  *
  * **From nothing only.** No compile of Logitech's goes in, so the same recipe, sources and stamp give the same bytes,
- * which is what the committed references are held to, decision 32. A build composed onto one of their compiles stays
+ * which is what the committed references are held to. A build composed onto one of their compiles stays
  * its family's own function, for the tests that hold our composers to theirs.
  *
- * **Two kinds of result**, as there are two kinds of family, plan 013 decision 1. A compiled family's is the one
- * configuration a remote is written with, which `writeConfiguration` or the file write on `@freeharmony-sdk/remote/write`
- * takes; a document family's, the Harmony Touch's, is the documents and the pictures a sync delivers, which
- * `answerTouchSync` takes. Sending stays there, behind its rails.
+ * **Two kinds of result**, as there are two kinds of family. A compiled family's is the one configuration a remote is
+ * written with, which `writeConfiguration` or the file write on `@freeharmony-sdk/remote/write` takes; a document
+ * family's, the Harmony Touch's, is the documents and the pictures a sync delivers, which `answerTouchSync` takes.
+ * Sending stays there, behind its rails.
  *
  * **What the families read of a recipe that others do not**: the Harmony 300 and 350 a device key per device,
- * `RecipeDevice.key`, and the Harmony Touch the fields of version 2 its documents are made from, decision 43, and the
+ * `RecipeDevice.key`, and the Harmony Touch the fields of version 2 its documents are made from, and the
  * keys a person chose, through its family's `readSetup` and `build`, which also take the account's own identifiers from
  * the sources, since those come off the remote and never sit in a recipe. A Touch's document of the earlier form, with
  * a block of its own, is refused by the reader, naming the converter.
@@ -56,16 +57,13 @@ import { buildsFromRecipe, chooseByModel, NoFamilyError, type ModelChoice } from
 export type { TouchAccount };
 
 /**
- * An activity a build left out and why, switched off, R92, or with no device, decision 44, exported beside what a build
+ * An activity a build left out and why, switched off, or with no device, exported beside what a build
  * gives.
  */
 export type { LeftOutActivity, LeftOutReason };
 
 /**
  * A device's or an activity's name a build cut short with `..` and where, exported beside what a build gives.
- *
- * @privateRemarks
- * Decision 54.
  */
 export type { CutName, CutNamePlace };
 
@@ -91,9 +89,6 @@ export interface BuildSources {
    * a build compared with a file that was written before the record existed, or for a model none of whose firmware
    * builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's documents carry no record of
    * ours either way: its form has no place the libraries may write one to.
-   *
-   * @privateRemarks
-   * Decisions 48 and 52; R3.
    */
   readonly record?: boolean;
   /**
@@ -105,9 +100,6 @@ export interface BuildSources {
    * it sets, in the power off help's engine and chrome, built by default as on the other four since a build with it
    * ran on a Harmony One; false leaves it out, for a build compared with a file written before builds made it. A model
    * whose family builds no help is built the same either way.
-   *
-   * @privateRemarks
-   * R44.
    */
   readonly activityHelp?: boolean;
   /**
@@ -116,9 +108,6 @@ export interface BuildSources {
    * own store, and the restore that reads every saved delay back at start, so a delay changed on the remote wins there.
    * False leaves them out, as does `activityHelp` false, for a build compared with a file written before builds made
    * them. A model whose family builds none is built the same either way.
-   *
-   * @privateRemarks
-   * R44; decision 60.
    */
   readonly delayFixing?: boolean;
   /**
@@ -127,9 +116,6 @@ export interface BuildSources {
    * pressed while an activity runs, offers "Fix it now", which opens that device's delay screen of the delay fixing menu.
    * False leaves the counters and the offer out, as do `activityHelp` and `delayFixing` false, for a build compared
    * with a file written before builds made them. A model whose family builds none is built the same either way.
-   *
-   * @privateRemarks
-   * R44.
    */
   readonly fixOffer?: boolean;
   /**
@@ -139,7 +125,7 @@ export interface BuildSources {
    * refused, since a configuration stating it would be another model's.
    *
    * @privateRemarks
-   * Decision 23: a configuration of ours states the number the remote reports, so a sync gives the remote's here.
+   * A configuration of ours states the number the remote reports, so a sync gives the remote's here.
    */
   readonly skin?: number;
 }
@@ -163,9 +149,6 @@ export interface BuildSources {
  * from the family's file of that language, and a word that file lacks in English, each named once by its family,
  * language and key, `shared/language.ts`. Empty for a document in English, the one language every family's words are
  * complete in, and always on a model whose screens the build does not draw.
- *
- * @privateRemarks
- * decision 44; R92; decision 54; R94.
  */
 export type Built =
   | {
@@ -176,9 +159,6 @@ export type Built =
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
-     *
-     * @privateRemarks
-     * Decisions 48 and 52.
      */
     readonly record?: OurRecord;
   }
@@ -251,30 +231,29 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     throw error;
   }
   const { family } = choice;
-  // The number the configuration states: the remote's printing where the caller knows it, decision 23, which a family
+  // The number the configuration states: the remote's printing where the caller knows it, which a family
   // lays out as its twin's where it does not lay that printing out itself, `laidOutAs`.
   const skin = statedSkin(choice.skin, sources.skin, model.name);
-  // A family that builds nothing from a recipe, the Harmony 880 and 885's today: what is missing is the build, R4. The
+  // A family that builds nothing from a recipe, the Harmony 880 and 885's today: what is missing is the build. The
   // question is the registry's `buildsFromRecipe`, which `capabilitiesOf` asks too, so the answer an application reads
   // beforehand and this refusal are one.
   if (!buildsFromRecipe(family)) notBuilt(`buildFromRecipe for ${family.name}`);
   const read = readRecipe(json);
   // A field of version 2 this kind of family's build does not read, before anything is built or any source is asked for.
   refuseUnbuiltFields(read, 'buildFromRecipe', family.kind);
-  // The activities that take no part, left out here, once, before any family builds, decision 44: those switched off,
-  // R92, and those that use no device, on every model alike. Every family's build reads both by never meeting such an
+  // The activities that take no part, left out here, once, before any family builds: those switched off,
+  // and those that use no device, on every model alike. Every family's build reads both by never meeting such an
   // activity, so a family's own refusal of an activity with no device is never reached from here, and the result says
   // which were left out and why.
   const { recipe, leftOut } = takingPart(read);
-  // A key the recipe chooses otherwise, R31 and R32, is built by a compiled family that states how,
-  // `Family.recipeKeys`, and refused by every other before anything is built: a file built without the choice is one
-  // the remote accepts and whose key does something else. The Harmony Touch builds every choice its places take, its
-  // maps' `resolveMaps`, and refuses one they do not, `touchSetupOfDocument`.
-  // A family whose builder takes a device's own key alone, the Harmony 300 and 350's, refuses an activity's the same way.
+  // A key the recipe chooses otherwise is built by a compiled family that states how, `Family.recipeKeys`, and refused
+  // by every other before anything is built: a file built without the choice is one the remote accepts and whose key
+  // does something else. The Harmony Touch builds every choice its places take, its maps' `resolveMaps`, and refuses
+  // one they do not, `touchSetupOfDocument`. A family whose builder takes a device's own key alone, the Harmony 300 and
+  // 350's, refuses an activity's the same way.
   const chosen = statedKeys(recipe).find((one) => family.kind === 'compiled'
     && (family.recipeKeys === undefined || (family.recipeKeys.owners !== undefined && family.recipeKeys.owners !== one.owner)));
   if (chosen !== undefined) {
-    // An activity's key is R31, a device's own R32.
     notBuilt(`buildFromRecipe for ${chosen.where} on ${family.name}`);
   }
   // A device the document carries no definition of is built from the archive, which is then a source the caller must
@@ -307,9 +286,9 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       untranslated: [],
     };
   }
-  // Our record, decisions 48 and 52, encoded before anything is built, so a record too large to carry is refused before
-  // the seconds a build takes. Made of the document read, all its activities, and of the checksum of the document as the
-  // caller holds it, since that is what an application holds against the record later, `matchRecord`.
+  // Our record, encoded before anything is built, so a record too large to carry is refused before the seconds a build
+  // takes. Made of the document read, all its activities, and of the checksum of the document as the caller holds it,
+  // since that is what an application holds against the record later, `matchRecord`.
   let record: Uint8Array | undefined;
   if (sources.record !== false) {
     try {
@@ -319,8 +298,8 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       throw error;
     }
   }
-  // The names the family's builders cut short as they draw them, decision 54, and the words they drew in English for
-  // want of a translation, R94, each collected around the whole build. The family's entry point speaks the document's
+  // The names the family's builders cut short as they draw them, and the words they drew in English for
+  // want of a translation, each collected around the whole build. The family's entry point speaks the document's
   // language itself, `inTheDocumentsLanguage`.
   const spoken = collectingUntranslated(() => collectingCutNames(() => family.fromRecipe!(recipe, skin, {
     builtAt: sources.builtAt,
@@ -414,9 +393,6 @@ function modelOf(json: unknown): { readonly name: string; readonly skin?: number
  * **A setting is not a choice**, even where the family's builders keep it among their choices, as the Harmony One's keep
  * its screen light, `FamilySettings.settingChoices`: it is stated in the settings, and the family refuses it among the
  * choices, so it is not asked for there.
- *
- * @privateRemarks
- * plan 014; R47.
  */
 export function unstatedChoices(json: unknown): readonly string[] {
 
@@ -448,7 +424,7 @@ export function unstatedChoices(json: unknown): readonly string[] {
  * picture changed anywhere changes it.
  *
  * @privateRemarks
- * Plan 014 and decision 32. The references are held by these: the bytes a
+ * Our own builds are held as references by their recipes and these fingerprints: the bytes a
  * reference stood for are rebuilt from its recipe at the commit that recorded it, which is what `bin/reference.ts`
  * does to show where two builds differ.
  */

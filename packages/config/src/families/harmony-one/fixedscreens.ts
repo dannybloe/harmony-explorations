@@ -1,12 +1,12 @@
 /**
- * The Harmony One's fixed screens past the firmware's ten, built whole from a description:
- * findings section 411, the way `firmwarescreens.ts` built the ten (section 409).
+ * The Harmony One's fixed screens past the firmware's ten, built whole from a description, the way
+ * `firmwarescreens.ts` builds the ten.
  *
- * Section 408 listed what a configuration of ours needs beyond the ten firmware screens: the status screen
+ * What a configuration of ours needs beyond the ten firmware screens: the status screen
  * the firmware draws by number, code 9's "LCD Module Failed" (mode 19 on every compile); the seven blank
  * screens the timers enter; Options; screen sensitivity, a picker and five confirmations; and the clock's
- * eight pickers, Year, Month, three Day pickers (28, 30 and 31 days), Hour, Minute and Time of Day. Section
- * 405's census holds them as fixed modes of role `other`, at mode numbers that differ per compile, since they
+ * eight pickers, Year, Month, three Day pickers (28, 30 and 31 days), Hour, Minute and Time of Day. A census of
+ * the compiles holds them as fixed modes of role `other`, at mode numbers that differ per compile, since they
  * sit between the setup's screens. Twenty three screens; the welcome tour and the Remote Assistant are
  * `tourscreens.ts`'.
  *
@@ -36,14 +36,14 @@
  *   variables, an arm per value, each arm a program piece of its own jumping back to the next row.
  *
  * **Where text goes**, each a rule measured on all 348 text instructions of each of the sixteen: a body line is
- * centred on the 176 pixel width rounded down, `floor((176 - width) / 2)`, as section 409 found; a button's
+ * centred on the 176 pixel width rounded down, `floor((176 - width) / 2)`, as on the firmware screens; a button's
  * word is centred on the button, `x + floor((width - w) / 2)` for a button at x of width 81 or 164; a word of
  * the key below the screen is centred on that half of the screen, the left half for "Back", the right for
  * "OK"; the page number ends at x 18. The title at 6, 4, the "/" at 18, the page count at 23 and "pages" at 35
  * are measured constants, as is every y. The right half rule rests on "OK" alone, and the full width button
  * rule and the body rule are one function, so neither split is a test of the other.
  *
- * **Inline or by reference** follows the compiler's one inline copy, section 334: a text the screens draw that
+ * **Inline or by reference** follows the compiler's one inline copy: a text the screens draw that
  * a program outside them already holds is drawn by reference to it, a home the description carries; otherwise
  * the first program to draw it holds it inline and every later one points there. "First" is the order the
  * programs are laid out in, which is mode order, a screen's chrome before its pages, and in a page the main
@@ -60,23 +60,22 @@
  * and their order, every list's instructions, the switches' cases, every word and where it is drawn, the page
  * counts and numbers, which text is drawn inline, and the programs' and records' bytes.
  *
- * **The lists below them are built too**, section 418: the 154 on each of the
- * sixteen that the screens' own lists call, through every level, and the wiring does not build, among them the
- * clock's setters and handlers, the key lights' off lists and the list turning the Remote Assistant on, each at the
- * index the description reads. What is left below them, five lists, is the wiring's; section 411 named all 207
- * by index and built none. A list another screen set reaches as well is built by each, identically, and
- * `oneBuiltBytes` gives its bytes to the first in `ONE_BUILT` order.
+ * **The lists below them are built too**: the 154 on each of the sixteen that the screens' own lists call, through
+ * every level, and the wiring does not build, among them the clock's setters and handlers, the key lights' off lists
+ * and the list turning the Remote Assistant on, each at the index the description reads. What is left below them, five
+ * lists, is the wiring's. A list another screen set reaches as well is built by each, identically, and `oneBuiltBytes`
+ * gives its bytes to the first in `ONE_BUILT` order.
  *
  * **A leap year in the Year picker's range** brings two screens more, the leap year's Month picker and the Day 29
- * picker, after the twenty three, `oneFixedScreenNames`, section 434, so such a build
+ * picker, after the twenty three, `oneFixedScreenNames`, so such a build
  * year is built rather than refused. Their shape is the other pickers', read on Logitech's two European compiles, which
  * hold them in English.
  *
  * **The template language, the description reader and the builder are `screentemplate.ts`'**, shared there with
- * the tour and the Remote Assistant, which need them too (section 412); this module keeps the twenty three
+ * the tour and the Remote Assistant, which need them too; this module keeps the twenty three
  * screens, how each is found and the build year.
  *
- * Found by structure in any language, R94, and rebuilt byte for byte from Logitech's English compiles; skin 54, the
+ * Found by structure in any language, and rebuilt byte for byte from Logitech's English compiles; skin 54, the
  * Harmony One the spare reports. Read only towards hardware: the result is pieces.
  */
 import type { Container } from '../../container/gspm.ts';
@@ -96,8 +95,8 @@ import {
   buildTemplateScreens, carriedNumbers, centred, chrome as templateChrome, describeTemplateScreens, font as fontPart, k, lowByte, named,
   owns, picture, press, templatePicturePlaces, text, write,
 } from './screentemplate.ts';
-// Code 9's screen is one of the thirty status screens, whose one shape `statusscreens.ts` states (section 413), so
-// it is built through that rather than written here a second time; the code is section 408's.
+// Code 9's screen is one of the thirty status screens, whose one shape `statusscreens.ts` states, so
+// it is built through that rather than written here a second time.
 import { DISPLAY_TEST_CODE, statusScreen } from './statusscreens.ts';
 import { ONE_WORDS } from './words.ts';
 
@@ -164,10 +163,10 @@ function picker(
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Roles, section 432: every number the screens take that is not a list of their own says which
+// Roles: every number the screens take that is not a list of their own says which
 // number of the configuration's it is, `named`, so a configuration built from nothing can number them,
 // `numbering.ts`. The reader and the builder ignore roles; Options' roles were named
-// first, for carrying Options from one form to the other (section 421), and keep their names.
+// first, for carrying Options from one form to the other, and keep their names.
 
 /** The enter of the screen named `screen`, by its name in `ONE_FIXED_SCREENS`. */
 const to = (screen: string): Step => named(ENTER, `mode ${screen}`);
@@ -181,11 +180,11 @@ const EVENTS = named(LIST, 'events');
 const CLOCK_VARIABLE = 'clock picker variable';
 const TIME_OF_DAY_VARIABLE = 'time of day variable';
 
-/** The clock's fields as the `0x29` handler names them, section 130's records: minute 1, hour 2, day 3, month 5, year 6. */
+/** The clock's fields as the `0x29` handler names them: minute 1, hour 2, day 3, month 5, year 6. */
 const FIELD = { minute: 1, hour: 2, day: 3, month: 5, year: 6 } as const;
 
 // ---------------------------------------------------------------------------------------------------------
-// The lists below the screens, section 418: every list the screens' own lists call that the wiring does not
+// The lists below the screens: every list the screens' own lists call that the wiring does not
 // build, stated here as the screens' own lists are and built with them, its index the description's. The lists
 // the wiring builds stay `LIST`, a number: the key lights' on lists, `lights` and `events`.
 
@@ -196,13 +195,13 @@ const ENTER_LIGHTS = [PAGE_KEYS_ON, LIGHT_5_ON] as const;
 
 /**
  * A setter a clock picker's button runs: `07 FFFF` and the firmware's clock variable of the field written. The
- * clock is state variables 0 to 6 on every configuration, section 138, so the variable is the field and not a
- * number the configuration chose; the value is the button's, a day counting from 0, section 322, and a year
+ * clock is state variables 0 to 6 on every configuration, so the variable is the field and not a
+ * number the configuration chose; the value is the button's, a day counting from 0, and a year
  * less 2000.
  */
 const setField = (field: number, value: number): Step => {
   // One step per field and value, since Logitech's compiles hold one list per setter however many pickers run it: the
-  // Day 28, Day 30 and Day 31 pickers share the list writing each day, on 16 of 16, section 432, and a numbering
+  // Day 28, Day 30 and Day 31 pickers share the list writing each day, on 16 of 16, and a numbering
   // shares a list between screens only where the template states it once, `numbering.ts`.
   const key = `${field} ${value}`;
   const made = SETTERS.get(key) ?? owns(SET, k(STATE_WRITE + field, value));
@@ -220,16 +219,16 @@ const SETTERS = new Map<string, Step>();
 interface ClockHead { head: readonly Step[]; w: number; map: 'clock grid map' | 'clock column map' }
 
 /**
- * Tag `0x29`'s handler, which the firmware runs as the clock ticks over (section 411), and the chain of three
- * lists below it, each picker's own but the last, which the six pickers of two digits (Month, the three Days,
- * Hour and Minute) share and the Year's has a copy of with its own `w`: it runs `0x70` and a variable twice, once with `07` in the high byte in
- * a list of its own, compares by band `0xF0` and `0xEE`, and looks a value map up. Section 418.
+ * Tag `0x29`'s handler, which the firmware runs as the clock ticks over, and the chain of three lists below it, each
+ * picker's own but the last, which the six pickers of two digits (Month, the three Days, Hour and Minute) share and the
+ * Year's has a copy of with its own `w`: it runs `0x70` and a variable twice, once with `07` in the high byte in a list
+ * of its own, compares by band `0xF0` and `0xEE`, and looks a value map up.
  */
 function clockHandler({ head, w, map }: ClockHead): Step {
-  // Every variable here is the one the pickers read, the configuration's first two byte variable, section 432.
+  // Every variable here is the one the pickers read, the configuration's first two byte variable.
   const variable = named(banded(0xed, 'variable'), CLOCK_VARIABLE);
   // The last list is one step per form, so the pickers that share it in Logitech's compiles share it here, where a
-  // numbering shares a list between screens only when the template states it once, `numbering.ts`, section 432.
+  // numbering shares a list between screens only when the template states it once, `numbering.ts`.
   const form = `${w} ${map}`;
   const last = CLOCK_LAST.get(form) ?? owns(k(0x77, w), k(0x78, w), CLOCK_READ, k(BAND, 0xfb00), named(banded(0xf0, 'variable'), CLOCK_VARIABLE), named(banded(0xee, 'variable'), CLOCK_VARIABLE), named(MAP, map));
   CLOCK_LAST.set(form, last);
@@ -278,7 +277,7 @@ function dayPicker(days: number, back = 'Month'): FixedScreen {
 
 /**
  * The name of the second Month picker a Year picker offering a leap year brings, titled "Month" as the first is, whose
- * February enters the Day 29 picker: the leap year's button enters it, the other two years' the first, section 434.
+ * February enters the Day 29 picker: the leap year's button enters it, the other two years' the first.
  */
 export const LEAP_MONTH = 'Month in a leap year';
 /** The two screens a Year picker offering a leap year brings, after the twenty three in the order a description lists them. */
@@ -335,7 +334,7 @@ const row = (y: number, ...words: readonly (readonly [string, number])[]): Fixed
 
 // Options' numbers by role, so its form without the Remote Assistant's and the Tutorial's rows is numbered from the
 // form a configuration holds, `carriedNumbers`. The reader and the builder ignore a role, so Logitech's Options reads
-// and builds as before.
+// and builds unchanged by them.
 const OPTIONS_KEY_MAP = named(MAP, 'options key map');
 const OPTIONS_SOUND_MAP = named(MAP, 'options sound map');
 const OPTIONS_DATE = owns(CLICK, named(ENTER, 'options date'));
@@ -354,7 +353,7 @@ const OPTIONS_OWN: readonly Entry[] = [
  * Options of one page enters as Logitech's one page screens do, the timer and channel 5's on list and **not** the page
  * keys' on list: Screen Sensitivity's and Time of Day's entering lists are exactly that on every compile read, where
  * every screen of several pages calls the page keys' list as well. Calling it lit the page keys over a screen with
- * nothing to turn to, which the spare Harmony One showed at the bench, section 421. Leaving still
+ * nothing to turn to, which the spare Harmony One showed at the bench. Leaving still
  * switches them off, as the one page screens' leaving lists do too.
  */
 const OPTIONS_ONE_PAGE_OWN: readonly Entry[] = [
@@ -373,9 +372,9 @@ const soundRow = (y: number): FixedPart => ({
 /**
  * Options. **As Logitech's compiles hold it**, measured on the sixteen English compiles of skin 54, two pages:
  * "Turn Remote Assistant On" or "Off", "Tutorial" and "Date and Time", then "Turn Screen Sounds Off" or "On" and
- * "Screen Sensitivity". **Without the welcome tour and the Remote Assistant**, section 421, our form,
+ * "Screen Sensitivity". **Without the welcome tour and the Remote Assistant**, our form,
  * the first two rows are gone and the three left are one page in the same order: so its own key map swallows the page
- * arrows, as every one page screen's does (section 275), and it draws no page count and no page number. Which form a
+ * arrows, as every one page screen's does, and it draws no page count and no page number. Which form a
  * configuration holds is its Options' page count, `optionsForm`.
  */
 function optionsScreen(tour: boolean): FixedScreen {
@@ -448,7 +447,7 @@ function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedS
   const hourEnter = hours === 12 ? [twelve(3, 0xf4), fieldEnter(FIELD.hour), ...ENTER_LIGHTS] : [fieldEnter(FIELD.hour), ...ENTER_LIGHTS];
   // The Year picker's `0x79` takes the first year it offers, less 2000, off the clock's year: -25 (`FFE7`) on
   // the sixteen of 2026, -22 on the two of 2023 and -12 on the Dutch one of 2013, so it is generated from the
-  // build year rather than written as the sixteen's constant. Found by the blind reviewer, section 411.
+  // build year rather than written as the sixteen's constant. Found by the blind reviewer.
   const yearOffset = (2001 - year) & 0xffff;
   // What the Year picker's entering list and its `0x29` handler open with: the year field and that offset.
   const yearHead = [k(BAND, 0xef00 | FIELD.year), k(0x79, yearOffset)];
@@ -459,7 +458,7 @@ function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedS
     months().map((word, m) => ({ word, step: owns(CLICK, setField(FIELD.month, m), to(`Day ${m === 1 ? february : monthDays[m] as number}`)) })), GRID, 'item',
     'Year');
   // On Logitech's two European compiles, whose Year picker offers a leap year, the Day 29, 30 and 31 pickers' Back
-  // enters the leap year's Month picker and Day 28's the other, read back through these templates, section 434; the
+  // enters the leap year's Month picker and Day 28's the other, read back through these templates; the
   // Dutch one, the third holding the two screens, was read so by a scratch script only, its words not being ours.
   const longBack = leap === undefined ? 'Month' : LEAP_MONTH;
   return [
@@ -510,8 +509,7 @@ export const ONE_FIXED_SCREENS: readonly string[] = fixedScreens(2026).map((one)
  * The screens' names for a build year, in the order a description lists them: the twenty three, and where the Year
  * picker offers a leap year the leap year's Month picker and the Day 29 picker after them. Logitech's compiles hold
  * those two exactly where the Year picker offers a leap year, 19 of 19 both ways, seen on the two European compiles of
- * 2023 (2024 in range) and the Dutch one of 2013 (2012), each in another look or language; section 411, and section 434
- * for the two built.
+ * 2023 (2024 in range) and the Dutch one of 2013 (2012), each in another look or language.
  */
 export function oneFixedScreenNames(year: number, hours: ClockHours = 12): readonly string[] {
   const names = hours === 12 ? ONE_FIXED_SCREENS : ONE_FIXED_SCREENS.filter((name) => name !== 'Time of Day');
@@ -531,11 +529,11 @@ export function oneFixedScreenTemplates(year: number, tour: boolean, hours: Cloc
 
 /**
  * The hit page each page of the twenty three is touched through, by its name in `hitpages.ts`' table, per screen in
- * the order a description lists them, for a configuration numbered from nothing, section 432: code 9's
+ * the order a description lists them, for a configuration numbered from nothing: code 9's
  * message; Options' three rows, and its second page's two where it keeps the tour's rows; Screen Sensitivity's five
  * buttons; a confirmation's message over OK; the Year's three rows; a picker's page by how many of the six buttons
  * it fills, six, four, two or one; a blank screen's page of no area. Each page's hit page on all sixteen English
- * compiles of skin 54, `test/families/harmony-one/onenumbering.test.ts`, section 432.
+ * compiles of skin 54, `test/families/harmony-one/onenumbering.test.ts`.
  */
 export function oneFixedHitPages(year: number, tour: boolean, hours: ClockHours = 12): string[][] {
   const filled: Readonly<Record<number, string>> = { 6: 'six buttons', 5: 'five buttons', 4: 'four buttons', 2: 'two buttons', 1: 'one button' };
@@ -591,7 +589,7 @@ const PICKER_OF_FIELD: Readonly<Record<number, string>> = { [FIELD.year]: 'Year'
 
 /**
  * **The modes of each look the fixed screens are found by**, `oneFixedScreenModes`, the blank screens numbered in mode
- * order: by structure and never by a word they draw, so a configuration in any language is read alike, R94.
+ * order: by structure and never by a word they draw, so a configuration in any language is read alike.
  *
  * * **Code 9's screen** by the event map.
  * * **The clock pickers** by tag `0x29`, which the firmware runs as the clock ticks over and no other screen binds: the
@@ -605,9 +603,9 @@ const PICKER_OF_FIELD: Readonly<Record<number, string>> = { [FIELD.year]: 'Year'
  * * **The blank screens** as the seven modes of one page whose chrome draws only a picture and no title and whose own
  *   key map binds the arrows, the two handlers and scan 38.
  *
- * Until R94 they were found by their English titles, "Options", "Year" and the rest, by "Screen sensitivity is set
- * to" and the level after it; on the eighteen English compiles and every build of ours the two find the same modes,
- * `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile only this one finds them.
+ * On the eighteen English compiles and every build of ours this finds the modes their English titles, "Options",
+ * "Year" and the rest, would, `test/families/harmony-one/onereadersbystructure.test.ts`, and on the Dutch compile it
+ * finds them too.
  */
 function fixedLooks(c: Container): Map<string, number[]> {
 
@@ -647,7 +645,7 @@ function fixedLooks(c: Container): Map<string, number[]> {
       return;
     }
 
-    // A blank screen: its one picture, or the fill a background made one is, section 425, and no title.
+    // A blank screen: its one picture, or the fill a background made one is, and no title.
     const first = screenProgram(c, (record.pages[0] as { program: number }).program) ?? [];
     const call = first.find((one) => one.opcode === SCREEN_CALL);
     const chromeProgram = call === undefined ? undefined : screenProgram(c, call.targets[0] as number);
@@ -742,7 +740,7 @@ export interface OneFixedScreensSpec extends TemplateScreensSpec<FixedScreenFont
   year: number;
   /**
    * Whether Options holds the Remote Assistant's and the Tutorial's rows, on two pages as Logitech's compiles do,
-   * or is the one page our configurations hold without the tour and the assistant, section 421.
+   * or is the one page our configurations hold without the tour and the assistant.
    */
   tour: boolean;
   /** The clock's hours, which say whether the Hour picker offers twelve or twenty four and whether Time of Day is there. */
@@ -817,10 +815,9 @@ export function checkOneFixedScreens(c: Container, read?: ValueReader): { screen
 // Options without the tour's rows.
 
 /**
- * The configuration with Options in its form without the Remote Assistant's and the Tutorial's rows, our form,
- * findings section 421: one page of "Date and Time", the screen sounds' row and "Screen
- * Sensitivity", numbered from the Options the configuration holds. A configuration holding that form already is
- * returned as it is.
+ * The configuration with Options in its form without the Remote Assistant's and the Tutorial's rows, our form: one page
+ * of "Date and Time", the screen sounds' row and "Screen Sensitivity", numbered from the Options the configuration
+ * holds. A configuration holding that form already is returned as it is.
  *
  * 1. **Numbered from Logitech's form**, `carriedNumbers`: every number of the one page is the one its role, or the
  *    same step, holds on the two, so the rows run the lists, enter the modes and look up the value maps they did, and

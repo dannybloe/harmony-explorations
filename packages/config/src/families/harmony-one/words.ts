@@ -15,17 +15,11 @@
  * **Every fixed word is here, and no reader finds a screen by one.** The family's readers find each screen, font and
  * name by the configuration's structure, its lists, records, handlers and the places things are drawn, so a
  * configuration built in any language reads as an English one does, `test/families/harmony-one/onereadersbystructure.test.ts`.
- * Until R94 readers picked a screen, a font or a refusal by these words in English: the device lists' title,
- * "Starting", the help's title and two lines, the Remote Assistant's title, first line and four second lines, the
- * tour's eleven first lines, the five levels and the seven days.
  *
  * **The builders take their words from `ONE_WORDS`**, which answers each word in the language the build speaks at the
  * moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so a
  * builder asks inside the function that draws, never into a constant when its module loads.
  * `test/families/harmony-one/onewords.test.ts` holds the file to the keys the builders ask, both ways.
- *
- * @privateRemarks
- * R94; decision 49.
  */
 import { spokenWords } from '../../shared/language.ts';
 import { ONE_ENGLISH } from './english.ts';

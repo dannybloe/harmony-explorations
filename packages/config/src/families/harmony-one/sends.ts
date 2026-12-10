@@ -5,12 +5,10 @@
  * the input composer for a send of a composed device, the sequence composer for the configuration's sends and
  * a new one, and the donor input matcher for the one list that sends a command.
  *
- * **The pair is every architecture's send but the Harmony 600, 650 and 700's**, which put the delay step in
- * front of it, section 287: no command opens with that step on the Harmony One, the 525 or the arch 8
- * configuration, `compose.test.ts`. It was also the send a configuration no family serves got, `sendsOf` in the
- * registry, from before plan 007 until plan 013 decision 2, which refuses such a configuration. **The wait at the end of the on list is the Harmony One's**, section
- * 393, and the Harmony 880 and 885's too, so the device half is shared,
- * `shared/sendpair.ts`.
+ * **The pair is every architecture's send but the Harmony 600, 650 and 700's**, which put the delay step in front of
+ * it: no command opens with that step on the Harmony One, the 525 or the arch 8 configuration, `compose.test.ts`.
+ * **The wait at the end of the on list is the Harmony One's**, and the Harmony 880 and 885's too, so the device half
+ * is shared, `shared/sendpair.ts`.
  *
  * Kept here rather than in `shared/devices.ts`, `inputs.ts`, `sequence.ts` and `composecatalogue.ts`, so that no
  * shared module tests a trait, `sendPrelude`, to build or match this shape itself.
@@ -24,11 +22,10 @@ import type { ComposeDevice, ComposedDevice } from '../../shared/devices.ts';
 import { pairDeviceSends } from '../../shared/sendpair.ts';
 
 /**
- * A device's lists after its sends: none, or where the device states a power on delay, the on list, every
- * step of the on action and then the device's own `0x7C` with the delay in tenths, as Logitech's compiler
- * writes it on eight catalogue devices of eight, findings section 393. It goes
- * straight after the sends. A delay past one quantity byte is not composed: no compile of a One here shows how
- * one is split.
+ * A device's lists after its sends: none, or where the device states a power on delay, the on list, every step of the
+ * on action and then the device's own `0x7C` with the delay in tenths, as Logitech's compiler writes it on eight
+ * catalogue devices of eight. It goes straight after the sends. A delay past one quantity byte is not composed: no
+ * compile of a One here shows how one is split.
  *
  * The lists themselves are `pairDeviceSends` in `shared/sendpair.ts`, since the
  * Harmony 880 and 885 write the same bytes; this family states only its largest wait, the byte's
@@ -78,9 +75,6 @@ const pair = (group: number, record: number, amount: number): ListBody =>
  * One's record player steps from the first block to the held block, and from the held block to itself, only at a
  * block's end and only while a key or the touch screen is held, read in its 3.4 firmware,
  * `reference/config-format/infrared-records.md`, "Once, held and tail". Nothing tuned has been heard on a unit.
- *
- * @privateRemarks
- * R89.
  */
 export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
@@ -103,9 +97,6 @@ export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', '
  * **A device with no power to switch**, `TimingRange.withoutPower`, keeps no place for the power on delay, since
  * nothing runs its on list, and keeps the delay between commands only in what its inputs and states send, since it has
  * no power steps.
- *
- * @privateRemarks
- * R16; R17.
  */
 export const ONE_TIMING: TimingBuilt = {
   powerOnDelay: {
@@ -132,7 +123,7 @@ export const ONE_SENDS: SendShape = {
   // The pair alone, which calls nothing, so the queue meets a send of a sequence as its two instructions.
   sequenceSendLists: (group, code, quantity) => [pair(group, code, quantity)],
   // Only the named record: the Harmony One's one block copies open with the device's delay between devices
-  // rather than with nothing, section 337, which the sequence composer does not compose.
+  // rather than with nothing, which the sequence composer does not compose.
   sequenceRecords: 'named',
   oneBlockCopyRefusal: 'a one block copy is composed on the Harmony 600, 650 and 700 only: the Harmony One\'s '
     + 'open with the device\'s delay between devices, section 337, which this does not compose',

@@ -58,8 +58,7 @@
  * them, `withTouchActivity` adds the two to the activity and map lists, and `withoutTouchActivity` takes them out.
  * The section that opens them says what is written and why.
  *
- * **Nothing here sends anything**: these are documents. This said no write path to a Touch existed, decision 29,
- * which stopped being true when the answerer delivered sets to the bench Touch; the answerer is
+ * **Nothing here sends anything**: these are documents. What delivers them to a Touch is the answerer,
  * `packages/remote/src/touchsync.ts`.
  */
 import type {

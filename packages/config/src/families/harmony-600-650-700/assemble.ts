@@ -1,10 +1,9 @@
 /**
- * A setup description in, a whole container out: `docs/findings.md` sections 362 and 364.
+ * A setup description in, a whole container out.
  *
- * Before this module a configuration of ours was a chain of lab scripts, each starting from a Logitech
- * compile and replacing a part: the composers, then the three screen passes, then the wiring. This is that
- * chain as one function with its inputs named, so that the audit of what is ours, section 380, has one
- * thing to look at and one input to swap:
+ * A configuration of ours is built by a chain that starts from a donor and replaces a part at each step: the composers,
+ * then the three screen passes, then the wiring. This is that chain as one function with its inputs named, so that the
+ * audit of what is ours has one thing to look at and one input to swap:
  *
  * * **the recipe**, the file `packages/remote/setups/` already holds, `recipe/recipe.ts`: the model it is
  *   for, the devices, the activities and their order, which devices stay on between activities, each
@@ -23,45 +22,42 @@
  *    `<manufacturer>_<model>` name the service's compiles of catalogue devices here carry, since no
  *    composer removes a device or an activity;
  * 2. composes every device the setup names and the donor lacks from the catalogue, in the setup's order,
- *    `composeCatalogueDevices`, section 331, which needs the archive, `options.archive`, and the model's
+ *    `composeCatalogueDevices`, which needs the archive, `options.archive`, and the model's
  *    device count, which the recipe's model's definition states;
  * 3. applies the setup's "keep this device on when switching Activities" with `keepDeviceOn` to the
- *    donor's activities, section 340, and refuses where the donor keeps a device on that the setup does not;
+ *    donor's activities, and refuses where the donor keeps a device on that the setup does not;
  * 4. composes every activity the setup names and the donor lacks, in the setup's order,
  *    `composeSetupActivity`: the start and the keypad from the roles, the inputs by name, the working
  *    screen from the recipe, the menu row, the activity's device list and its activity key;
- * 5. the idle device list, the activity menu in the setup's order and Off, section 356;
- * 6. the firmware's own screens, section 357;
- * 7. every text, section 358;
- * 8. the six pictures a rule draws, section 363;
- * 9. the firmware's wiring with the settings, sections 347 and 360;
- * 10. the state variables, value maps and name tree, section 324;
- * 11. mode 0's key list, section 315;
+ * 5. the idle device list, the activity menu in the setup's order and Off;
+ * 6. the firmware's own screens;
+ * 7. every text;
+ * 8. the six pictures a rule draws;
+ * 9. the firmware's wiring with the settings;
+ * 10. the state variables, value maps and name tree;
+ * 11. mode 0's key list;
  * 12. **drops every action list the donor named and the result names by nothing**, renumbering every
  *     list after it, which no step before could do since each put its pieces back at the donor's
- *     numbering: with the wiring's three settings off that is the 70 lists section 360 counted;
+ *     numbering: with the wiring's three settings off that is 70 lists;
  * 13. moves what the composers parked where Logitech's compiler parks nothing into the body, places
- *     what is parked in front of a table and the picture bank, section 328, and lays the frame out,
- *     section 318;
+ *     what is parked in front of a table and the picture bank, and lays the frame out;
  * 14. with the state colours chosen, one flat colour per screen state in place of the designed
- *     backgrounds, decision 20, `withStateBackgrounds`;
+ *     backgrounds, `withStateBackgrounds`;
  * 15. with our pictures chosen, the six pictures that are no state's background drawn from icons,
  *     `buildOurPictures`;
- * 16. with blending chosen, our letters blended into the colour under each text, decision 22,
+ * 16. with blending chosen, our letters blended into the colour under each text,
  *     `withBlendedLetters`. All three run on the placed file, the order the files written to the Harmony 650
  *     were built in.
  *
  * Step 0 letters the donor in ours when that is chosen, before any composer spells a label.
  *
- * **What it cannot do yet, measured in section 364.** The composers need a donor
- * that already holds an activity. On `harvest_650_two_devices`, two devices and no activity, the device
- * composer finds the device list through the activity menu, which it knows by its activity rows, and
- * there are none, though three modes map the key under Devices through the activity counter; the fonts
- * lack letters the setup's labels need; and the activity composer tells the records keyed by an activity
- * apart by the activities already there. On a one device compile the lab also holds, every composition
- * is refused first because no single list switches every device off. And the assembly's own screen
- * record pass reads the activity menu the same way, so even a setup of nothing but such a donor's devices
- * is refused.
+ * **What it cannot do yet.** The composers need a donor that already holds an activity. On `harvest_650_two_devices`,
+ * two devices and no activity, the device composer finds the device list through the activity menu, which it knows by
+ * its activity rows, and there are none, though three modes map the key under Devices through the activity counter; the
+ * fonts lack letters the setup's labels need; and the activity composer tells the records keyed by an activity apart by
+ * the activities already there. On a one device compile the lab also holds, every composition is refused first because
+ * no single list switches every device off. And the assembly's own screen record pass reads the activity menu the same
+ * way, so even a setup of nothing but such a donor's devices is refused.
  *
  * Arch 14 only and measured on the Harmony 650 alone, and on the Harmony 600 and 700 on a donor of ours
  * alone, see `ASSEMBLY_SKINS` and `OUR_DONOR_SKINS` in `skins.ts`. Read only towards hardware, like everything
@@ -157,8 +153,8 @@ export interface Assembled {
  * cannot serve the setup, and check the result as every generator's own calibration checks a compile.
  */
 export function assembleSetup(setup: Recipe, options: AssembleOptions): Assembled {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
-  // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
+  // A field of version 2 no compiled family's build reads yet stops this route as every other, and an
+  // activity switched off or with no device is left out as every build leaves it out, `recipeToBuild`.
   setup = recipeToBuild(setup, 'assembleSetup', 'compiled');
   // The recipe's model, whose definition says what it can hold and whose family builds for it.
   const target = recipeTarget(setup);
@@ -169,7 +165,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   if (c.architecture !== 14) throw new AssemblyError(`the assembly is arch 14's, and the donor is arch ${c.architecture}`);
   const skin = (c.versionWord ?? -1) & 0xff;
   if (skin !== target.skin) throw new AssemblyError(`the recipe is for skin ${target.skin}, and the donor is skin ${skin}`);
-  // A donor of ours, an empty configuration, section 377, takes our look as its defaults, smoothed letters
+  // A donor of ours, an empty configuration, takes our look as its defaults, smoothed letters
   // included; one of Logitech's compiles takes theirs, which its byte for byte tests are held to.
   const ours = inOurLook(c);
   if (!ASSEMBLY_SKINS.has(target.skin) && !ours) {
@@ -196,10 +192,10 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   note('donor');
   // What the donor names, for step 12: a composer renumbers no list, so these indices still mean the same
   // lists after it. Read here as well as after the composers, since the first activity on a donor of ours
-  // shortens the wiring's front and leaves the list behind it named by nothing, section 379.
+  // shortens the wiring's front and leaves the list behind it named by nothing.
   const namedByDonor = namedLists(c);
 
-  // A donor of ours, an empty configuration, section 377: its letters, its state colours and its pictures are
+  // A donor of ours, an empty configuration: its letters, its state colours and its pictures are
   // ours already, so steps 0, 14 and 15, which turn Logitech's artwork into ours, are not run on it. Its faces
   // are the empty configuration's description, held to its font sets byte for byte, so blending, the one
   // look step left, letters exactly the sets it holds; it has to be unblended, since blending runs once,
@@ -216,7 +212,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   // 0. Our letters, before any composer spells a label, so none has to borrow one. Lettering the donor
   //    in our own font table means every set spells every printable character, so every label a composer
   //    writes is drawn in the font its page uses and none is borrowed from another size, and the text
-  //    step places every text in our letters' widths, `withOxaniumFonts`, decision 19.
+  //    step places every text in our letters' widths, `withOxaniumFonts`.
   if (!ours && choices.letters === 'oxanium') {
     // With the letters beyond ASCII of the texts the screens will draw, by this family's hard keys, `drawnLetters`.
     const letters = drawnLetters(setup, {
@@ -268,7 +264,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   c = parse(layOutContainer(withScreenTexts(layout, buildScreenTexts(texts.spec, c), texts.place)).bytes);
   note('texts');
 
-  // 8. The pictures a rule draws, section 363; the rest of the artwork and any picture its table does not know stay.
+  // 8. The pictures a rule draws; the rest of the artwork and any picture its table does not know stay.
   layout = takeApart(c);
   c = parse(layOutContainer(withPictures(layout, describePictures(layout), buildPictures())).bytes);
   note('pictures');
@@ -349,7 +345,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
 
   // 12c. The remote's own delay fixing, with the help unless the options leave it out: each device's save records and
   //      defaults, and the restore of the delays saved on the remote, which the start calls, so a delay changed on the
-  //      remote wins there, decision 60. Each device is found by the identifier its number in the document gives it,
+  //      remote wins there. Each device is found by the identifier its number in the document gives it,
   //      `fourSlotIdentifier`.
   if (ours && options.activityHelp !== false && options.delayFixing !== false) {
     const numbers = deviceNumbers(setup);
@@ -404,7 +400,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     note('state colours');
   }
   // On a donor of ours the composers draw in the colours the file has, the defaults on an empty one, and the
-  // chosen ones are written over them here, decision 20: a state's background and corner patch, same length.
+  // chosen ones are written over them here: a state's background and corner patch, same length.
   // A model drawn in one look, the Harmony 600, takes `oneLookColour` for all three, and refuses state colours
   // chosen apart, which it has no looks to draw in.
   if (ours && oneLook(c)) {
@@ -522,7 +518,7 @@ function stateTablesOf(_c: Container): StateTableFacts {
 
 /**
  * Mode 0's key list for a wiring: on the Harmony 700 its leading entry sets the low battery variable the
- * wiring names, section 357, and on the Harmony 600, 650 and 665 it takes none.
+ * wiring names, and on the Harmony 600, 650 and 665 it takes none.
  */
 function modeZeroOf(wiring: WiringSpec): Uint8Array {
   if (wiring.model !== 'harmony-700') return modeZeroKeyList(wiring.model);
@@ -533,7 +529,7 @@ function modeZeroOf(wiring: WiringSpec): Uint8Array {
 
 /**
  * Every text a person sees on the screens the text pass places, as `kind|word|x,y` with how many times it
- * is drawn: section 358's comparison, which `compareViews` does not make, since that reads the setup's
+ * is drawn: the comparison `compareViews` does not make, since that reads the setup's
  * keys, starts and pages and not the start up screens or the firmware's own. A left out screen's texts
  * are not counted.
  */
@@ -600,7 +596,7 @@ export interface AttributedBytes {
  * `assembleSetup` is the donor. Everything else is carried, and is reported by what claims it.
  *
  * This is the count that shows a build from nothing holds nothing of Logitech's, "every byte comes from one of
- * our generators", section 380, over a finished file and with no memory of how it was made, so it measures a Logitech
+ * our generators", over a finished file and with no memory of how it was made, so it measures a Logitech
  * compile and an assembled container alike.
  */
 export function attributeBytes(c: Container): AttributedBytes {
@@ -640,11 +636,10 @@ export function attributeBytes(c: Container): AttributedBytes {
     const at = tablesLaid.offsetOf(piece);
     if (at !== undefined) mark(at, piece.bytes.length, 'state tables');
   }
-  // What the state tables name and do not build, section 375: the clock's hour list at the index they
-  // state, and every value map case that is a `caseProgram`, five bytes queuing one action, the action read
-  // and its frame built. On Logitech's compiles the working screen record's idle case queues more and is
-  // not one.
-  // The four slot family's clock carries, `FOUR_SLOT_STATE_TABLES.clockCarry`, so the description names the hour's list.
+  // What the state tables name and do not build: the clock's hour list at the index they state, and every value map
+  // case that is a `caseProgram`, five bytes queuing one action, the action read and its frame built. On Logitech's
+  // compiles the working screen record's idle case queues more and is not one. The four slot family's clock carries,
+  // `FOUR_SLOT_STATE_TABLES.clockCarry`, so the description names the hour's list.
   const hourAt = tablesSpec.hourList === undefined ? undefined : c.blobOffsetOf((c.pointerArray(10) ?? [])[tablesSpec.hourList] ?? -1);
   const hour = hourListBytes();
   if (hourAt !== undefined && sameBytes(c.blob.subarray(hourAt, hourAt + hour.length), hour)) mark(hourAt, hour.length, 'state tables');
@@ -672,7 +667,7 @@ export function attributeBytes(c: Container): AttributedBytes {
   markSet(firmware.described, 'description');
   markSet(firmware.structure, 'firmware screens');
   // The corner programs every menu and device page queues, each read as `cornerProgram` builds it, its
-  // three pieces whole, section 374's shape, which every compile's 70 hold.
+  // three pieces whole, the shape every compile's 70 hold.
   const screenTable = c.pointerArray(archSlot(14, SCREEN_TABLE_SLOT)) ?? [];
   for (const index of cornerPrograms(c)) {
     const root = screenTable[index];
@@ -683,7 +678,7 @@ export function attributeBytes(c: Container): AttributedBytes {
   markSet(texts.described, 'description');
   markSet(texts.structure, 'texts');
 
-  // The pictures a rule draws, where they are byte for byte the built ones, section 363.
+  // The pictures a rule draws, where they are byte for byte the built ones.
   checkPictures(c);
   const laidPictures = layOutContainer(layout);
   for (const one of describePictures(layout)) {
@@ -691,7 +686,7 @@ export function attributeBytes(c: Container): AttributedBytes {
     const at = laidPictures.offsetOf(one.piece);
     if (at !== undefined) mark(at, one.piece.bytes.length, 'pictures');
   }
-  // And our own, section 375: a state's colour, the bars made flat, and the six icon pictures in the icons
+  // And our own: a state's colour, the bars made flat, and the six icon pictures in the icons
   // the family offers, each rebuilt from the colours it holds. A picture of Logitech's rebuilds as none.
   const { icons } = fourSlotChoices(undefined);
   for (const one of describePictures(layout)) {
@@ -700,9 +695,9 @@ export function attributeBytes(c: Container): AttributedBytes {
     if (at !== undefined) mark(at, one.piece.bytes.length, 'pictures');
   }
 
-  // Our letters, section 368: a glyph whose form is one of our faces' letters for its character, in either
+  // Our letters: a glyph whose form is one of our faces' letters for its character, in either
   // colouring and whatever inks, `letterForm`. Read only where the character map reads our alphabet, so a
-  // Logitech compile has none. A blended copy's glyphs, section 370, are not recognised: their pixels depend
+  // Logitech compile has none. A blended copy's glyphs are not recognised: their pixels depend
   // on the colour they were blended for, which the copy does not state, so they count as carried until it
   // is read.
   const lettersMap = characterMap(c);
@@ -727,14 +722,14 @@ export function attributeBytes(c: Container): AttributedBytes {
         if (at !== undefined) mark(at, glyph.length, 'letters');
       }
       // A set every glyph of which is ours is ours whole, its three byte header too: its height is its
-      // glyphs', and its first code and count are the character map's, section 375.
+      // glyphs', and its first code and count are the character map's.
       const at = c.blobOffsetOf(set.address);
       if (mine === set.count && at !== undefined) mark(at, IMAGE_SET_HEADER, 'letters');
     }
   }
 
   // A table's count, which the entries it names state: a count of one, two or three bytes and as many
-  // three byte addresses as it says, and nothing else, section 375.
+  // three byte addresses as it says, and nothing else.
   for (const claim of claims(c)) {
     if (!/^slot-\d+-table$/.test(claim.owner)) continue;
     for (const width of [1, 2, 3]) {

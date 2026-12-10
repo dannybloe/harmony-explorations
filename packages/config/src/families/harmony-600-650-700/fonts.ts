@@ -52,11 +52,11 @@ export const FOUR_SLOT_FONTS: FamilyFonts = {
   faces: HARMONY_650_FACES,
   faceOf: fourSlotFaceOf,
   // The firmware's text routine finds every glyph from scratch through its set's own pointer, consulting no
-  // neighbour, no count and no cache, read on the Harmony 650 0.2 and the Harmony 700 2.8, section 368: so one
+  // neighbour, no count and no cache, read on the Harmony 650 0.2 and the Harmony 700 2.8: so one
   // face in one colouring draws a character once and every set of that face points at it.
   sharesGlyphs: true,
   // The faces were measured on the Harmony 650's compiles, so the 600's and the 700's are refused rather than
-  // lettered by a rule nobody checked on them, section 382.
+  // lettered by a rule nobody checked on them.
   refusal: (skin) => (HARMONY_650_SKINS.has(skin)
     ? undefined
     : `the four slot family's faces were measured on the Harmony 650's compiles alone, skins ${[...HARMONY_650_SKINS].join(' and ')}, and this is skin ${skin}`),

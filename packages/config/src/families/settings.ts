@@ -1,5 +1,5 @@
 /**
- * **The remote's own settings a family builds from a document**, R47: the data interface both kinds of family carry,
+ * **The remote's own settings a family builds from a document**: the data interface both kinds of family carry,
  * `Family.settings` and `DocumentFamily.settings`, so that which settings a model has, what each takes and what it is
  * when the document says nothing are asked the same way of every model. The lookup by model is `settingsOfModel` in
  * `registry.ts`; the toolkit's question `settings`, its change `setSetting` and its `check` all read it, and so do the
@@ -20,7 +20,7 @@
  * `families/harmony-one/settings.ts`; and the Harmony 600, 650 and 700's, `families/harmony-600-650-700/settings.ts`.
  * **A family that states none** is one whose build reads no setting from a document: the Harmony 300 and 350's, whose
  * settings are not checked, and the Harmony 880 and 885's, which builds nothing from a document yet. For those the
- * question answers not built, R47, and a change writes the document as every change does, `check` listing the field as
+ * question answers not built, and a change writes the document as every change does, `check` listing the field as
  * one the model's build does not read.
  *
  * Generic: nothing here is true of one remote and not another.
