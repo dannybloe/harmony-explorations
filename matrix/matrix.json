@@ -134,7 +134,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "No record shows one device walked through every page and every button on the 700: the setup runs paged the Denon's and the Sony's device pages and pressed one physical button there, and later runs pressed a few buttons (the KPN box's Info and Channel Up and Down, the Denon's Volume Up) in device mode."
     },
     "harmony-touch": {
      "can": true,
@@ -194,7 +195,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-700.md, \"A learned code sent by the 700\"; ../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json",
+      "what": "Firmware 2.8. The KPN box's Channel Up, taught to the 700 off the box's own remote, was put into the KPN device and written; in device mode three presses were heard with the original remote's shape and the box went up a channel.",
+      "differs": "One taught command inside a device from the database, not a device made only of taught commands; no such device was ever written to the 700."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -298,7 +305,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"learned\", \"taught\", \"capture\" together with a screen entry, and the learned Channel Up documents, which put it on a button only in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -572,7 +583,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"no switching\", \"power none\", \"never switched\", and every device's power setting in the documents written to the 700, which all switch in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -750,7 +765,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"power steps\", \"extra commands\", \"after power on\", and the power settings of every device in the documents written to the 700 in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -804,8 +823,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json steps 7 and 10; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json steps 6 and 9; ../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json step 3: Firmware 2.8. The Plasma's power on and power off are set in our setup to be held for one second; at the start of Film kijken and at All Off each was heard as one long press of seven frames, where the Plasma's inputs were three frames, in three runs. The Plasma itself was not watching, so only the signal was checked."
     },
     "harmony-touch": {
      "can": true,
@@ -922,7 +941,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"left alone\", \"leave\", \"keeps its input\", and the activities in every 700 document, where every device with inputs is given one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -995,7 +1018,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json; docs/test-notes/harmony-700.md, \"The configurations run on it\"",
+      "what": "Firmware 2.8. Activities ended devices on inputs taken from each device's list in the setup: the LG TV on HDMI 1, the Plasma on HDMI 2 and HDMI 1, the Denon on CBL/SAT and Media Player, the Sony on Audio 2 by three steps, all heard as the file predicted.",
+      "differs": "The lists were the database's as they came; no document written to the 700 renamed an input, left one out or gave one another command."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1210,7 +1239,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/findings.md section 301; ../lab/reads/20261001T073229Z, 080353Z and 081524Z-ir-test-harmony-700-the-denon-s-power-on-delay.json",
+      "what": "Firmware 2.8. The Denon's switch on delay was raised from 6 to 9 seconds and put back, and the gap from its power on to its input was heard to grow by 2.995 seconds and shrink by 2.996, while the television's untouched gap moved at most 13 milliseconds.",
+      "differs": "Done by a hand edit of bytes on Logitech's own configuration, not by a value set in a document of ours; in our builds the switch on delays were only heard at the one value the setup states, never changed."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1284,7 +1319,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"input delay\", \"after its input\", \"inputDelay\", and the gaps after input codes in the run files; no run changed or timed one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1349,7 +1388,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"between commands\", \"interKeyDelay\", \"gap\", and the documents written to the 700, none of which changes it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1403,7 +1446,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"between devices\", \"interDeviceDelay\", \"delay between\", and the documents written to the 700, none of which changes it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1456,7 +1503,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json step 7; docs/test-notes/harmony-700.md, \"Three commands tuned and the Plasma's input sent again\"",
+      "what": "Firmware 2.8. The KPN box's Info, set to be sent three times, gave four frames on one press, 106.8, 214.7 and 323.5 milliseconds after the first, where untuned it gives two.",
+      "differs": "That count is for one command; no count for all of a device's commands was set and listened for. The setup's own counts (the Denon's and the Sony's commands as a frame and two repeats) show in the run files but were never changed or judged."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -1712,7 +1765,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"silence\", \"lead in\", \"pause before\", and the tuned 700 document, which sets a count, a hold and a held pace but no silence in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": false
@@ -1784,7 +1841,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261205T135520Z-ir-test-harmony-700-three-commands-tuned-and-the-plasma-s-input-sent-again.json steps 4, 7 and 9",
+      "what": "Firmware 2.8. Three tuned commands were heard with their tuning: the KPN box's Info as four frames, the Denon's Volume Up held with its first repeat after 596.9 milliseconds and then every 198.9, and Kodi's Play as ten frames lasting the second it was set to.",
+      "differs": "All three were sent from physical buttons (two in device mode, Play in an activity), never from a sequence, an activity's start or a screen entry."
+     }
     },
     "harmony-touch": {
      "can": false
@@ -1942,7 +2005,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"pass through\", \"Switch\", \"Kodi kijken\"; the only activity with such a device, Kodi kijken with the Switch, was never started in a 700 run in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2052,7 +2119,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261203T143534Z-ir-test-the-600-665-700-and-spare-one-the-kpn-s-channel-up-each-learned-off-its-own-remote.json steps 5, 6 and 11",
+      "what": "Firmware 2.8. The KPN box's Channel Up, given the code the 700 had taught itself, was heard with the original remote's shape when Channel Up was pressed in the KPN box's device mode, and the box went up a channel.",
+      "differs": "The taught code replaced the code of the database's Channel Up command rather than arriving as a new taught command that found its usual button, and it was pressed in device mode, not in an activity."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2105,7 +2178,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"start\", \"end\", \"extra\", \"steps at\", and the activities in every 700 document, none of which carries extra start or end steps in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2157,7 +2234,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"pause\", \"steps at a start\", and the activities in every 700 document, none of which carries start or end steps in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2209,7 +2290,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"sequence\", \"macro\", \"at a start\", and the activities in every 700 document; the one sequence, Radio, sits on a screen entry only in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2388,7 +2473,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"opens on\", \"first screen\", \"favourites\"; every activity started opened on its command screen as built, and no document chose another screen in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2440,7 +2529,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"icon\", \"picture\" next to an activity's name in the menu; the icon hits are the remote picture, the USB symbol and the batteries of the status screens in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2490,8 +2583,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json steps 1 and 7; ../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json steps 1 and 8: Firmware 2.8. Our build orders the menu as the setup lists the activities; on the remote the menu showed TV kijken and Film kijken on page 1, Muziek and Kodi kijken on page 2 and Plasma kijken alone on page 3 (two pages with six devices, Kodi kijken and Plasma kijken on the second), and the entry where that order puts Plasma kijken started it, heard."
     },
     "harmony-touch": {
      "can": true,
@@ -2562,7 +2655,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 4; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 4",
+      "what": "Firmware 2.8. While TV kijken ran, Devices showed the LG TV, the KPN box, the Denon and the Plasma on page 1 and Kodi, the Switch and the Sony on page 2; the entry in the Denon's place opened the Denon's pages.",
+      "differs": "That is the order the build gives (the activity's own devices first); no order chosen by a person was set and looked at."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2659,7 +2758,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"chosen\", \"another command\", \"button in an activity\", and the key maps of every 700 document, where every activity button follows its devices' roles in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2711,7 +2814,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"nothing\", \"do nothing\", \"switched off\" for a button in an activity, and the key maps of every 700 document in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2770,7 +2877,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 9; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 8",
+      "what": "Firmware 2.8. The sequence Radio (the KPN box's 1, a pause and its 2) was heard from an entry on Plasma kijken's screen, the two codes 2.23 seconds apart, in both runs.",
+      "differs": "It ran from a screen entry, never from a physical button."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2824,7 +2937,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"device mode\", \"another device\", \"Volume\" in device mode, and the device key maps of every 700 document, none of which sends another device's command in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -2879,7 +2996,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"nothing\", \"do nothing\" in device mode, and the device key maps of every 700 document in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3056,7 +3177,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": true
+     "shown": true,
+     "doubt": "The only entry on an activity's screen pressed on the 700 is Radio, a sequence; none of the command entries (Teletext, DVR, Aspect, 3D, Sleep) was pressed in any 700 run."
     },
     "harmony-touch": {
      "can": true,
@@ -3125,7 +3247,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 8 and 9; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json steps 7 and 8",
+      "what": "Firmware 2.8. Plasma kijken's screen was seen with Teletext, DVR, Aspect and Radio in its corners, and the entry named Radio, a sequence the person named, was pressed and heard.",
+      "differs": "Those are commands' own names and a sequence's name; no entry for a command was given a label of the person's own in any document written to the 700."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3194,7 +3322,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"page\", \"1/2\", \"more entries\"; every activity screen in the 700 documents holds four entries or fewer, one page, and only device pages and the activity menu ran to more pages in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3301,7 +3433,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 4; ../lab/reads/20261014T130824Z-ir-test-harmony-700-the-test-setup-with-all-seven-devices-built-from-nothing.json step 4",
+      "what": "Firmware 2.8. The Denon's device pages (page 1 of 23) and the Sony's (pages 1 to 7) were opened and paged through, and the Denon's Volume Up was heard from there.",
+      "differs": "Volume Up is a physical button; no entry on a device's screen page was pressed."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3349,7 +3487,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"subscreen\", \"folder\", \"way back\", and every 700 document, none of which holds such a page in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3411,7 +3553,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"subscreen\", \"colour\" of such a page; no 700 document holds one in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3717,7 +3863,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"Help\", \"Is the\", \"fix\"; the only Help presses on record are the one that opened the delay menu and the one that woke a dark screen, neither during Help's questions in an activity in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3776,7 +3926,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"Help\", \"Did that fix\"; Help pressed with nothing running appears only in the screen light test, where it woke a dark screen and only the light was written down in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3826,7 +3980,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-700.md, \"A saved delay cleared over USB\"; ../lab/reads/20261205T1830Z-h700-settings-journal.txt",
+      "what": "Firmware 2.8. Through Help held, the KPN box's switch on delay was raised one step on the remote itself, and a read of the remote's memory over the cable found it kept, 2 seconds for the KPN box.",
+      "differs": "It was read back, not heard at a start, and the batteries were not taken out; it was then cleared before any start."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -3884,7 +4044,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"Fix it now\", \"does not seem\", \"All Off\" with a delay offer; no run on the 700 led to it in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -4090,7 +4254,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not built"
+     "state": "not built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"favourite\", \"channel\", \"logo\"; no document written to the 700 holds a favourite channel in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -4363,7 +4531,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T133750Z-ir-test-harmony-700-the-start-up-and-off-titles-two-rows-lower.json step 1; docs/findings.md section 386",
+      "what": "Firmware 2.8. In our builds the message shows: \"Starting TV kijken\" was looked at while it showed and its title judged good.",
+      "differs": "Only the message switched on was seen; no build switched it off."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -4514,7 +4688,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "../lab/reads/20261014T053805Z-ir-test-harmony-700-the-empty-configuration-built-from-nothing.json step 1; ../lab/reads/20261014T114515Z-ir-test-harmony-700-the-test-setup-with-six-devices-built-from-nothing.json step 1; docs/findings.md section 386",
+      "what": "Firmware 2.8. Every build of ours leaves the tour out, and after each write the remote came off the cable to its Activities screen with nothing else noted.",
+      "differs": "Only the tour switched off was seen, as our builds' fixed behaviour; the tour switched on was never run on the 700."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -4811,7 +4991,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "not settled"
+     "state": "not settled",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"slideshow\", \"photo\", \"picture\" shown while idle; no 700 document holds pictures of a person's own in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -5410,7 +5594,13 @@
     "harmony-700": {
      "release": "0.2",
      "can": true,
-     "shown": false
+     "shown": false,
+     "evidence": {
+      "answer": "another form",
+      "record": "docs/test-notes/harmony-700.md, \"Firmware installed from a file\"; ../lab/work/h700-install-run/",
+      "what": "Firmware 2.8 to 2.5 and back. While its firmware was installed the 700 showed \"Upgrading\" and then \"Upgrade successful\", seen at the bench.",
+      "differs": "That is a firmware install, not a setup being written; for our setup writes nothing records the screen showing a write, and the person saw \"USB Connected\"."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -5886,8 +6076,8 @@
     },
     "harmony-700": {
      "can": true,
-     "shown": false,
-     "state": "built"
+     "shown": true,
+     "shownBy": "docs/test-notes/harmony-700.md, \"A reset\"; ../lab/work/h700-install-run/reset-journal.txt: Firmware 2.8. A reset put the supported 2.8 back, read back out of the processor byte for byte, wrote the empty setup and read the remote's saved settings, which held no saved delay; the screen showed the empty setup afterwards."
     },
     "harmony-touch": {
      "can": true,
@@ -6057,7 +6247,11 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "nothing found",
+      "searched": "Looked for \"taken over\", \"take over\", \"takeover\"; the lab has takeover folders for the One, the 300, the 650 and the Touch and none for the 700 in the 700 test notes whole, the twenty 700 bench tests and the shared ones it took part in, every 700 run file, the write and sync journals and documents in the lab folders for the 700, the finished 700 track, findings sections 295 to 301 and 382 to 386, the 700 run tests, and the earlier audit."
+     }
     },
     "harmony-touch": {
      "can": true,
@@ -6119,7 +6313,13 @@
     "harmony-700": {
      "can": true,
      "shown": false,
-     "state": "built"
+     "state": "built",
+     "evidence": {
+      "answer": "another form",
+      "record": "todo/done/todo-compile-700.md items 1.2 and 2.3; docs/findings.md section 386; ../lab/work/h700-from-nothing/render/ and render-seven/",
+      "what": "Firmware 2.8. The empty configuration's sheet of screens was looked over before writing and its charging frames then seen on the remote, and the setup's menus, device pages, activity screens and titles were checked on the remote against what the file draws, which found the top of the \"f\" of \"Turning system off\" looking cut off.",
+      "differs": "No run set the computer's pictures beside the remote and compared them screen by screen; the checks were against expectations written from the file."
+     }
     },
     "harmony-touch": {
      "can": true,

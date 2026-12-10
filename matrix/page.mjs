@@ -451,10 +451,16 @@ function renderDetails(line, columns) {
   // on the line: something close that was seen and what differs, or that nothing was found and where it was looked.
   for (const remote of state.matrix.remotes) {
     const cell = line.remotes ? line.remotes[remote.key] : undefined;
+    const name = shortName(remote.name);
+
+    // A tick the record search could not find a record for says so; it stays ticked until a person judges it.
+    if (cell && cell.shown === true && cell.doubt) {
+      body.append(el('p', { className: 'evidence unsure' },
+        el('span', { className: 'label', text: `${name}, this tick is in doubt: ` }), cell.doubt));
+    }
+
     const found = cell && cell.shown !== true ? cell.evidence : undefined;
     if (!found) continue;
-
-    const name = shortName(remote.name);
 
     if (found.answer === 'another form') {
       body.append(el('p', { className: 'evidence' },
