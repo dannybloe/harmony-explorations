@@ -106,59 +106,59 @@ Generated from `packages/silhouettes/src/models/h300.ts` by `make remote-referen
 ### European printing, skin 79
 
 <!-- generated:keys-h300eu -->
-55 keys on the drawing `h300eu`, 55 on the keypad and 0 that the screen speaks for. 49 carry a scan code: 49 heard by pressing each key with a receiver listening, in two device modes, its code the one of the 56 that, raised at that point of the presses, gives what was heard[^t-harmony-300-keys-u].
+55 keys on the drawing `h300eu`, 55 on the keypad and 0 that the screen speaks for. 49 carry a scan code: 49 heard by pressing each key with a receiver listening, in two device modes, its code the one of the 56 that, raised at that point of the presses, gives what was heard.
 
 | key | kind | name from | scan code | screen zone | printed on or beside it |
 |---|---|---|---|---|---|
-| `CableSat` | keypad | printed | 1 (0x01)[^t-harmony-300-keys-u] |  | Cable/Sat |
-| `Favorite3` | keypad | printed | 2 (0x02)[^t-harmony-300-keys-u] |  | 3 |
-| `Power` | keypad | printed | 3 (0x03)[^t-harmony-300-keys-u] |  | Power |
-| `VcrAux` | keypad | printed | 4 (0x04)[^t-harmony-300-keys-u] |  | VCR/Aux |
-| `Tv` | keypad | printed | 5 (0x05)[^t-harmony-300-keys-u] |  | TV |
-| `WatchTV` | keypad | printed | 6 (0x06)[^t-harmony-300-keys-u] |  | Watch TV |
-| `Dvd` | keypad | printed | 7 (0x07)[^t-harmony-300-keys-u] |  | DVD |
-| `Favorite1` | keypad | printed | 8 (0x08)[^t-harmony-300-keys-u] |  | 1 |
-| `Favorite2` | keypad | printed | 9 (0x09)[^t-harmony-300-keys-u] |  | 2 |
-| `Menu` | keypad | printed | 10 (0x0A)[^t-harmony-300-keys-u] |  | Menu |
-| `Teletext` | keypad | printed | 11 (0x0B)[^t-harmony-300-keys-u] |  | Teletext |
-| `Exit` | keypad | printed | 12 (0x0C)[^t-harmony-300-keys-u] |  | Exit |
-| `Red` | keypad | printed | 13 (0x0D)[^t-harmony-300-keys-u] |  |  |
-| `DirectionLeft` | keypad | printed | 14 (0x0E)[^t-harmony-300-keys-u] |  |  |
-| `VolumeMute` | keypad | printed | 15 (0x0F)[^t-harmony-300-keys-u] |  |  |
-| `List` | keypad | printed | 16 (0x10)[^t-harmony-300-keys-u] |  | List |
-| `Number4` | keypad | printed | 17 (0x11)[^t-harmony-300-keys-u] |  | 4, ghi |
-| `Number7` | keypad | printed | 18 (0x12)[^t-harmony-300-keys-u] |  | 7, pqrs |
-| `Number0` | keypad | printed | 20 (0x14)[^t-harmony-300-keys-u] |  | 0 |
-| `SkipBack` | keypad | printed | 21 (0x15)[^t-harmony-300-keys-u] |  | Replay |
-| `Rewind` | keypad | printed | 22 (0x16)[^t-harmony-300-keys-u] |  |  |
-| `Record` | keypad | printed | 23 (0x17)[^t-harmony-300-keys-u] |  | Record |
-| `Number1` | keypad | printed | 24 (0x18)[^t-harmony-300-keys-u] |  | 1 |
-| `Green` | keypad | printed | 27 (0x1B)[^t-harmony-300-keys-u] |  |  |
-| `Yellow` | keypad | printed | 28 (0x1C)[^t-harmony-300-keys-u] |  |  |
-| `Blue` | keypad | printed | 29 (0x1D)[^t-harmony-300-keys-u] |  |  |
-| `FastForward` | keypad | printed | 30 (0x1E)[^t-harmony-300-keys-u] |  |  |
-| `DirectionRight` | keypad | printed | 31 (0x1F)[^t-harmony-300-keys-u] |  |  |
-| `PrevChannel` | keypad | printed | 32 (0x20)[^t-harmony-300-keys-u] |  |  |
-| `Guide` | keypad | printed | 33 (0x21)[^t-harmony-300-keys-u] |  | Guide |
-| `Favorite4` | keypad | printed | 34 (0x22)[^t-harmony-300-keys-u] |  | 4 |
-| `Info` | keypad | printed | 36 (0x24)[^t-harmony-300-keys-u] |  | Info |
-| `Number6` | keypad | printed | 37 (0x25)[^t-harmony-300-keys-u] |  | 6, mno |
-| `SkipForward` | keypad | printed | 38 (0x26)[^t-harmony-300-keys-u] |  | Skip |
-| `Number3` | keypad | printed | 39 (0x27)[^t-harmony-300-keys-u] |  | 3, def |
-| `Stop` | keypad | printed | 40 (0x28)[^t-harmony-300-keys-u] |  | Stop |
-| `ChannelDown` | keypad | printed | 41 (0x29)[^t-harmony-300-keys-u] |  |  |
-| `DirectionDown` | keypad | printed | 42 (0x2A)[^t-harmony-300-keys-u] |  |  |
-| `Play` | keypad | printed | 44 (0x2C)[^t-harmony-300-keys-u] |  |  |
-| `Number9` | keypad | printed | 45 (0x2D)[^t-harmony-300-keys-u] |  | 9, wxyz |
-| `Pause` | keypad | printed | 46 (0x2E)[^t-harmony-300-keys-u] |  |  |
-| `Number2` | keypad | printed | 47 (0x2F)[^t-harmony-300-keys-u] |  | 2, abc |
-| `Number5` | keypad | printed | 48 (0x30)[^t-harmony-300-keys-u] |  | 5, jkl |
-| `VolumeUp` | keypad | printed | 49 (0x31)[^t-harmony-300-keys-u] |  |  |
-| `Select` | keypad | printed | 50 (0x32)[^t-harmony-300-keys-u] |  | OK |
-| `DirectionUp` | keypad | printed | 51 (0x33)[^t-harmony-300-keys-u] |  |  |
-| `VolumeDown` | keypad | printed | 52 (0x34)[^t-harmony-300-keys-u] |  |  |
-| `Number8` | keypad | printed | 53 (0x35)[^t-harmony-300-keys-u] |  | 8, tuv |
-| `ChannelUp` | keypad | printed | 55 (0x37)[^t-harmony-300-keys-u] |  |  |
+| `CableSat` | keypad | printed | 1 (0x01) |  | Cable/Sat |
+| `Favorite3` | keypad | printed | 2 (0x02) |  | 3 |
+| `Power` | keypad | printed | 3 (0x03) |  | Power |
+| `VcrAux` | keypad | printed | 4 (0x04) |  | VCR/Aux |
+| `Tv` | keypad | printed | 5 (0x05) |  | TV |
+| `WatchTV` | keypad | printed | 6 (0x06) |  | Watch TV |
+| `Dvd` | keypad | printed | 7 (0x07) |  | DVD |
+| `Favorite1` | keypad | printed | 8 (0x08) |  | 1 |
+| `Favorite2` | keypad | printed | 9 (0x09) |  | 2 |
+| `Menu` | keypad | printed | 10 (0x0A) |  | Menu |
+| `Teletext` | keypad | printed | 11 (0x0B) |  | Teletext |
+| `Exit` | keypad | printed | 12 (0x0C) |  | Exit |
+| `Red` | keypad | printed | 13 (0x0D) |  |  |
+| `DirectionLeft` | keypad | printed | 14 (0x0E) |  |  |
+| `VolumeMute` | keypad | printed | 15 (0x0F) |  |  |
+| `List` | keypad | printed | 16 (0x10) |  | List |
+| `Number4` | keypad | printed | 17 (0x11) |  | 4, ghi |
+| `Number7` | keypad | printed | 18 (0x12) |  | 7, pqrs |
+| `Number0` | keypad | printed | 20 (0x14) |  | 0 |
+| `SkipBack` | keypad | printed | 21 (0x15) |  | Replay |
+| `Rewind` | keypad | printed | 22 (0x16) |  |  |
+| `Record` | keypad | printed | 23 (0x17) |  | Record |
+| `Number1` | keypad | printed | 24 (0x18) |  | 1 |
+| `Green` | keypad | printed | 27 (0x1B) |  |  |
+| `Yellow` | keypad | printed | 28 (0x1C) |  |  |
+| `Blue` | keypad | printed | 29 (0x1D) |  |  |
+| `FastForward` | keypad | printed | 30 (0x1E) |  |  |
+| `DirectionRight` | keypad | printed | 31 (0x1F) |  |  |
+| `PrevChannel` | keypad | printed | 32 (0x20) |  |  |
+| `Guide` | keypad | printed | 33 (0x21) |  | Guide |
+| `Favorite4` | keypad | printed | 34 (0x22) |  | 4 |
+| `Info` | keypad | printed | 36 (0x24) |  | Info |
+| `Number6` | keypad | printed | 37 (0x25) |  | 6, mno |
+| `SkipForward` | keypad | printed | 38 (0x26) |  | Skip |
+| `Number3` | keypad | printed | 39 (0x27) |  | 3, def |
+| `Stop` | keypad | printed | 40 (0x28) |  | Stop |
+| `ChannelDown` | keypad | printed | 41 (0x29) |  |  |
+| `DirectionDown` | keypad | printed | 42 (0x2A) |  |  |
+| `Play` | keypad | printed | 44 (0x2C) |  |  |
+| `Number9` | keypad | printed | 45 (0x2D) |  | 9, wxyz |
+| `Pause` | keypad | printed | 46 (0x2E) |  |  |
+| `Number2` | keypad | printed | 47 (0x2F) |  | 2, abc |
+| `Number5` | keypad | printed | 48 (0x30) |  | 5, jkl |
+| `VolumeUp` | keypad | printed | 49 (0x31) |  |  |
+| `Select` | keypad | printed | 50 (0x32) |  | OK |
+| `DirectionUp` | keypad | printed | 51 (0x33) |  |  |
+| `VolumeDown` | keypad | printed | 52 (0x34) |  |  |
+| `Number8` | keypad | printed | 53 (0x35) |  | 8, tuv |
+| `ChannelUp` | keypad | printed | 55 (0x37) |  |  |
 | `Clear` | keypad | printed | not measured |  | Clear |
 | `DownArrow` | keypad | printed | not measured |  |  |
 | `Enter` | keypad | printed | not measured |  | E, Enter |
@@ -244,5 +244,3 @@ candidate codes for Live.
 * Whether the pause half of the play key is a separate part: the setup guide's photograph suggests one,
   and the drawings follow the 350's single part with two halves, since the moulding is the
   350's.
-
-[^t-harmony-300-keys-u]: Measured on a unit. [The test](../../../tests/harmony_300_350/test_harmony_300_keys.py)

@@ -708,9 +708,12 @@ const SCAN_SOURCES = {
 } as const
 ```
 
-Where a scan code on a drawing came from: each key of this record names one piece of evidence, by the number of
-the passage of the findings archive that argues it or by the footnote label of a test, and its value is the words
-the generated keys pages print for it.
+Where a scan code on a drawing came from: each key of this record is a handle for one way a code came to be
+known, and its value is the words the generated keys pages print for it, in the sentence under each key table.
+
+A scan code states its source here, once. Adding a source is adding a row, which the type then demands of
+every key that uses it. The handles are numbers and labels kept from when they named a passage or a test;
+they mean nothing beyond telling the sources apart, and the comment on each row says what the source is.
 
 ### `ScanSource`
 

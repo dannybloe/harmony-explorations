@@ -10,52 +10,52 @@ words read off a photograph.
 ## Every key on the drawing
 
 <!-- generated:keys -->
-44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 38 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup[^s133]; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command[^s398]; 2 from the touch hit map, which holds one rectangle for each of these codes on every page[^s125].
+44 keys on the drawing `one`, 40 on the keypad, 4 on the touch panel and 0 that the screen speaks for. 38 carry a scan code: 32 named through Logitech's button maps for a configuration compiled to a known setup; 4 decided by the devices' own maps, since every activity gives both keys of a pair one command; 2 from the touch hit map, which holds one rectangle for each of these codes on every page.
 
 | key | kind | name from | scan code | screen zone | printed on or beside it |
 |---|---|---|---|---|---|
-| `Number4` | keypad | catalogue | 1 (0x01)[^s133] |  | 4, ghi |
-| `Exit` | keypad | catalogue | 2 (0x02)[^s133] |  | Exit |
-| `VolumeUp` | keypad | catalogue | 3 (0x03)[^s133] |  |  |
-| `VolumeDown` | keypad | catalogue | 4 (0x04)[^s133] |  |  |
-| `Rewind` | keypad | catalogue | 5 (0x05)[^s133] |  |  |
-| `SkipBack` | keypad | catalogue | 6 (0x06)[^s133] |  | Replay |
-| `Record` | keypad | catalogue | 7 (0x07)[^s133] |  |  |
-| `Number1` | keypad | catalogue | 8 (0x08)[^s133] |  | 1 |
-| `VolumeMute` | keypad | catalogue | 9 (0x09)[^s133] |  |  |
-| `Info` | keypad | catalogue | 10 (0x0A)[^s133] |  | Info |
-| `DirectionLeft` | keypad | catalogue | 11 (0x0B)[^s133] |  |  |
-| `NumberPlus` | keypad | catalogue | 12 (0x0C)[^s133] |  | clear |
-| `Number0` | keypad | catalogue | 14 (0x0E)[^s133] |  | 0 |
-| `Number9` | keypad | catalogue | 15 (0x0F)[^s133] |  | 9, wxyz |
-| `Number8` | keypad | catalogue | 16 (0x10)[^s133] |  | 8, tuv |
-| `Number6` | keypad | catalogue | 17 (0x11)[^s133] |  | 6, mno |
-| `Guide` | keypad | catalogue | 18 (0x12)[^s133] |  | Guide |
-| `ChannelUp` | keypad | catalogue | 19 (0x13)[^s133] |  |  |
-| `ChannelDown` | keypad | catalogue | 20 (0x14)[^s133] |  |  |
-| `FastForward` | keypad | catalogue | 21 (0x15)[^s133] |  |  |
-| `SkipForward` | keypad | catalogue | 22 (0x16)[^s133] |  | Skip |
-| `Stop` | keypad | catalogue | 23 (0x17)[^s133] |  |  |
-| `Number3` | keypad | catalogue | 24 (0x18)[^s133] |  | 3, def |
-| `Number5` | keypad | catalogue | 25 (0x19)[^s133] |  | 5, jkl |
-| `DownArrow` | keypad | catalogue | 26 (0x1A)[^s398] |  |  |
-| `DirectionUp` | keypad | catalogue | 27 (0x1B)[^s398] |  |  |
-| `Select` | keypad | catalogue | 28 (0x1C)[^s133] |  | OK |
-| `DirectionDown` | keypad | catalogue | 29 (0x1D)[^s398] |  |  |
-| `Play` | keypad | catalogue | 30 (0x1E)[^s133] |  |  |
-| `Pause` | keypad | catalogue | 31 (0x1F)[^s133] |  |  |
-| `Number2` | keypad | catalogue | 32 (0x20)[^s133] |  | 2, abc |
-| `DirectionRight` | keypad | catalogue | 33 (0x21)[^s133] |  |  |
-| `PrevChannel` | keypad | catalogue | 35 (0x23)[^s133] |  |  |
-| `UpArrow` | keypad | catalogue | 36 (0x24)[^s398] |  |  |
-| `Number7` | keypad | catalogue | 39 (0x27)[^s133] |  | 7, pqrs |
-| `Menu` | keypad | catalogue | 40 (0x28)[^s133] |  | Menu |
+| `Number4` | keypad | catalogue | 1 (0x01) |  | 4, ghi |
+| `Exit` | keypad | catalogue | 2 (0x02) |  | Exit |
+| `VolumeUp` | keypad | catalogue | 3 (0x03) |  |  |
+| `VolumeDown` | keypad | catalogue | 4 (0x04) |  |  |
+| `Rewind` | keypad | catalogue | 5 (0x05) |  |  |
+| `SkipBack` | keypad | catalogue | 6 (0x06) |  | Replay |
+| `Record` | keypad | catalogue | 7 (0x07) |  |  |
+| `Number1` | keypad | catalogue | 8 (0x08) |  | 1 |
+| `VolumeMute` | keypad | catalogue | 9 (0x09) |  |  |
+| `Info` | keypad | catalogue | 10 (0x0A) |  | Info |
+| `DirectionLeft` | keypad | catalogue | 11 (0x0B) |  |  |
+| `NumberPlus` | keypad | catalogue | 12 (0x0C) |  | clear |
+| `Number0` | keypad | catalogue | 14 (0x0E) |  | 0 |
+| `Number9` | keypad | catalogue | 15 (0x0F) |  | 9, wxyz |
+| `Number8` | keypad | catalogue | 16 (0x10) |  | 8, tuv |
+| `Number6` | keypad | catalogue | 17 (0x11) |  | 6, mno |
+| `Guide` | keypad | catalogue | 18 (0x12) |  | Guide |
+| `ChannelUp` | keypad | catalogue | 19 (0x13) |  |  |
+| `ChannelDown` | keypad | catalogue | 20 (0x14) |  |  |
+| `FastForward` | keypad | catalogue | 21 (0x15) |  |  |
+| `SkipForward` | keypad | catalogue | 22 (0x16) |  | Skip |
+| `Stop` | keypad | catalogue | 23 (0x17) |  |  |
+| `Number3` | keypad | catalogue | 24 (0x18) |  | 3, def |
+| `Number5` | keypad | catalogue | 25 (0x19) |  | 5, jkl |
+| `DownArrow` | keypad | catalogue | 26 (0x1A) |  |  |
+| `DirectionUp` | keypad | catalogue | 27 (0x1B) |  |  |
+| `Select` | keypad | catalogue | 28 (0x1C) |  | OK |
+| `DirectionDown` | keypad | catalogue | 29 (0x1D) |  |  |
+| `Play` | keypad | catalogue | 30 (0x1E) |  |  |
+| `Pause` | keypad | catalogue | 31 (0x1F) |  |  |
+| `Number2` | keypad | catalogue | 32 (0x20) |  | 2, abc |
+| `DirectionRight` | keypad | catalogue | 33 (0x21) |  |  |
+| `PrevChannel` | keypad | catalogue | 35 (0x23) |  |  |
+| `UpArrow` | keypad | catalogue | 36 (0x24) |  |  |
+| `Number7` | keypad | catalogue | 39 (0x27) |  | 7, pqrs |
+| `Menu` | keypad | catalogue | 40 (0x28) |  | Menu |
 | `Activities` | keypad | printed | not measured |  | Activities |
 | `Enter` | keypad | printed | not measured |  | E, enter |
 | `Help` | keypad | printed | not measured |  | Help |
 | `Off` | keypad | printed | not measured |  | Off |
-| `ScreenPrev` | touch | printed | 46 (0x2E)[^s125] |  |  |
-| `ScreenNext` | touch | printed | 47 (0x2F)[^s125] |  |  |
+| `ScreenPrev` | touch | printed | 46 (0x2E) |  |  |
+| `ScreenNext` | touch | printed | 47 (0x2F) |  |  |
 | `SoftLeft` | touch | printed | not measured | 1 |  |
 | `SoftRight` | touch | printed | not measured | 2 |  |
 
@@ -153,7 +153,3 @@ lands on the screen is [display.md](display.md#where-a-touch-lands-the-hit-map).
   scans with the application's computation, so the table above names it, and the key has not been held.
 * What a held key, a key around the screen, a key bound to a sequence, and an activity's key bound to a
   device outside the activity do when rebound as above.
-
-[^s133]: Stated by Logitech, by their service. [Section 133](../../../docs/findings.md#s133)
-[^s398]: Measured in configurations. [Section 398](../../../docs/findings.md#s398)
-[^s125]: Measured in configurations. [Section 125](../../../docs/findings.md#s125)

@@ -69,7 +69,7 @@ import {
 } from '@freeharmony-sdk/base/models';
 
 import { MODELS } from '../src/index.ts';
-import { SCAN_SOURCES, scanFootnote } from '../src/types.ts';
+import { SCAN_SOURCES } from '../src/types.ts';
 import type { Key, Model as Drawing, ScanSource } from '../src/types.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
@@ -83,9 +83,8 @@ interface RemoteFolder {
   /**
    * The drawing it uses, which may be a sibling's where the face is shared.
    *
-   * **Absent for a model nobody has drawn yet**, which was the Harmony 885's case until its face was drawn and
-   * the Harmony 890's folder's until the 890 Pro was drawn: plan 009 gives a model a full folder
-   * before a unit or a drawing exists, so that a unit's arrival adds content and changes no path. Its keys and
+   * **Absent for a model nobody has drawn yet**: a model gets a full folder before a unit or a drawing
+   * exists, so that a unit's arrival adds content and changes no path. Its keys and
    * display blocks then say that no drawing exists rather than failing, and `test/remotes.test.ts` names
    * exactly which folders may be without one, so a model that has a drawing cannot lose it unnoticed. Two rows are
    * without one: the Harmony Elite's, whose face is not read yet, and the Harmony Hub's, which has no face.
@@ -113,11 +112,10 @@ interface RemoteFolder {
    * Where the codec's raster for this architecture comes from, for the one row of `SCREEN_SIZES` that
    * is not measured from configurations' own full screen pictures.
    *
-   * **The Harmony Touch is that row.** No configuration of a Touch has been read, section 200, so its
-   * raster is read in the firmware instead, `tests/harmony_touch/test_harmony_touch_keys.py`. Before that reading
-   * the codec had no row for it at all, and this field was `rasterFromDrawing`, naming the drawing's
-   * raster from Logitech's user guide as the only source; `displayTable` refused a drawing with a screen
-   * on an architecture with no row, and still does, since that is usually two sources disagreeing.
+   * **The Harmony Touch is that row.** No configuration of a Touch has been read, so its
+   * raster is read in the firmware instead, `tests/harmony_touch/test_harmony_touch_keys.py`. `displayTable`
+   * refuses a drawing with a screen on an architecture with no row, since that is usually two sources
+   * disagreeing.
    */
   readonly rasterFrom?: string;
   /**
@@ -131,7 +129,7 @@ interface RemoteFolder {
    */
   readonly noFace?: string;
   /**
-   * The files the folder holds, when they are not the ten every model folder has. Plan 009 section 5:
+   * The files the folder holds, when they are not the ten every model folder has.
    * `test/remotes.test.ts` compares each folder with its row, so a folder that gains or loses a file
    * without its row saying so fails, and a row is where a folder with a different shape says it has one.
    */
@@ -142,9 +140,8 @@ interface RemoteFolder {
    *
    * `FILE_BASED_PRODUCTS` in `packages/usb/src/transport.ts` holds the ids and deliberately maps none to
    * a model, since one id covers two models. So the row says which id its model enumerates as, measured
-   * on a unit (sections 193 and 195), and the generator refuses an id that list does not hold. Until
-   * plan 009's step 3.4 the usb identity block of these folders printed `none` for the product id, which
-   * read as a measurement of nothing.
+   * on a unit, and the generator refuses an id that list does not hold. Without it the usb identity
+   * block of these folders would print `none` for the product id, which reads as a measurement of nothing.
    */
   readonly fileBasedProduct?: number;
 }
@@ -213,14 +210,14 @@ export const REMOTES: readonly RemoteFolder[] = [
   // Skin 48 alone, read off a remote. Skin 41, the Harmony 550, is its regional twin in `MODELS_BY_SKIN`, and
   // whether the two share a face is not checked.
   { folder: 'harmony-555', skins: [48], drawing: 'h555', architecture: 9 },
-  // **Architecture 17 is what the remote reports**, `/sys/sysinfo` read off a unit, section 200, and
-  // Logitech's own specification says 18, section 197. The drawing takes the remote's word and so
+  // **Architecture 17 is what the remote reports**, `/sys/sysinfo` read off a unit, and
+  // Logitech's own specification says 18. The drawing takes the remote's word and so
   // does this row; the folder states both.
   {
     folder: 'harmony-touch', skins: [99], drawing: 'touch', architecture: 17, fileBasedProduct: 0xc12b,
     rasterFrom: 'read in the firmware, since no configuration of this model has been read: the screens\' own constants, the kernel\'s panel entry, the drawing library and the touch driver, `tests/harmony_touch/test_harmony_touch_keys.py`',
   },
-  // The two models plan 009's step 3.5 gave folders before a unit or a drawing existed. One folder per
+  // The two models given folders before a unit or a drawing existed. One folder per
   // regional pair, named for one of the two as `harmony-525` is: skins 15 and 17 are the Harmony 880 and
   // 885, one remote under two regional names, and 19 and 23 the Harmony 890 and 895.
   // The 885 is drawn, off a photograph, `h885.ts`, for skin 17. The Harmony 880 Pro, skin 39, is the 885's face
@@ -276,8 +273,7 @@ export const ARCHITECTURES: readonly ArchitectureFolder[] = [
     folder: 'harmony-5xx', architecture: 9, files: ARCHITECTURE_FILES,
     blocks: ['skins', 'memory-constants', 'usb-identity', 'write-rails'],
   },
-  // The Harmony One alone, plan 009's architecture folder for it: until step 3.2 its platform was stated
-  // in the model's folder, on the ground that one model needs no folder to share with. It carries every
+  // The Harmony One alone, in an architecture folder of its own. It carries every
   // block the Harmony 600, 650 and 700's folder does, since this library writes to both architectures,
   // and its compiler page is the Harmony 600's counterpart.
   {
@@ -285,17 +281,17 @@ export const ARCHITECTURES: readonly ArchitectureFolder[] = [
     blocks: ['skins', 'memory-constants', 'usb-identity', 'write-rails'],
   },
   // The two architectures this project knows only from contributed configurations and, for arch 8,
-  // firmware images, plan 009's step 3.5. **Neither carries the memory constants, the USB identity or
+  // firmware images. **Neither carries the memory constants, the USB identity or
   // the write rails**, for the reason the Harmony 300 and 350's folder gives: this library opens no
   // remote of either, so every row would read `none` or `no`, which says less than the folder's prose
   // and looks like a measurement. The pointer table's alignment, which is what a reader of these
   // configurations depends on most, is the container page's one table for every architecture.
   { folder: 'harmony-880-885', architecture: 8, files: ARCHITECTURE_FILES, blocks: ['skins'] },
   { folder: 'harmony-890-895', architecture: 10, files: ARCHITECTURE_FILES, blocks: ['skins'] },
-  // The Harmony Touch's generation, plan 009's thin folder of three files, and three more, one per group of the
+  // The Harmony Touch's generation, a thin folder of three files, and three more, one per group of the
   // documents a sync hands the remote: no memory page, because no address on it
   // has been read, and no misc page, because nothing is left over. 17 is the remote's own
-  // number and Logitech's templates say 18, section 197, so this row takes the remote's word the way the
+  // number and Logitech's templates say 18, so this row takes the remote's word the way the
   // model's row does and the folder's README states both. It carries the skin table alone: the USB
   // identity block would be a row of `none`, since `openHarmony` never opens this family, and the
   // model's usb.md already says so beside its own copy of that block. `api` is a folder: the remote's interface
@@ -313,7 +309,7 @@ export const ARCHITECTURES: readonly ArchitectureFolder[] = [
  *
  * Every architecture but one states a ceiling, `FLASH_TOP_BYTE_BOUND`, with the flash starting at the
  * bottom of the space. **Arch 9 (Harmony 525) states a window instead**, top bytes `0x80` to `0x87`, a
- * megabyte up, sections 76 and 119, so reading its size off the ceiling table finds nothing and reading
+ * megabyte up, so reading its size off the ceiling table finds nothing and reading
  * it as a ceiling would call 512 KiB eight and a half megabytes. The literal 9 is the one
  * `validateRegionByte` in `packages/usb/src/protocol.ts` tests as well.
  */
@@ -408,30 +404,26 @@ function featureTable(skins: readonly number[]): string {
 }
 
 /**
- * A scan code's cell, with the footnote of the archive section or test that established it.
+ * A scan code's cell: the code, in decimal and hex.
  *
- * **The footnote is the drawing's `scanFrom`, printed as plan 009 section 4's label `[^sN]`**, or the
- * test's own label where the source is a test, `scanFootnote`, so the page
- * this block lands in must define that label, and `tests/project/test_reference.py` fails a page that references
- * one it does not define. That coupling is the point: a scan code is a fact in the reference like any
- * other and carries its evidence, and the evidence words belong to the page, which knows whether its
- * model is the one the code was measured on or one that shares the face.
+ * How a code came to be known is said once per source in the sentence under the table, `scanSources`, in
+ * plain words, since a page of the reference states what is true and carries no footnotes.
  */
 function scanCell(k: Key): string {
   if (k.scan !== undefined) {
     if (k.scanFrom === undefined) throw new Error(`${k.name} carries scan ${k.scan} and no scanFrom`);
-    return `${k.scan} (${hex(k.scan, 2)})[^${scanFootnote(k.scanFrom)}]`;
+    return `${k.scan} (${hex(k.scan, 2)})`;
   }
   if (k.scanCandidates !== undefined) return `one of ${k.scanCandidates.join(' or ')}`;
   return 'not measured';
 }
 
 /**
- * How many scan codes each source gave, as a clause: "32 named through ...[^s133], 4 decided ...[^s398]".
+ * How many scan codes each source gave, as a clause: "32 named through ..., 4 decided ...".
  *
- * This is what settled the Harmony One's count: the block said 34 carried a measured code while the page
- * said 32, because the two strips beside the screen come from the touch hit map and not from the button
- * maps, and nothing in the sentence said so. Counting per source makes every number in it name its own.
+ * Counting per source makes every number in the sentence name its own: on the Harmony One the two strips
+ * beside the screen come from the touch hit map and not from the button maps, so one total would be wrong
+ * for either.
  */
 function scanSources(drawing: Drawing): string {
   const counts = new Map<ScanSource, number>();
@@ -439,11 +431,11 @@ function scanSources(drawing: Drawing): string {
     if (k.scanFrom !== undefined) counts.set(k.scanFrom, (counts.get(k.scanFrom) ?? 0) + 1);
   }
   // The largest source first, which is the button maps wherever there are any, and in the table's order
-  // after that. A key of `SCAN_SOURCES` that spells a number is a section, the rest are tests' labels.
+  // after that. A key of `SCAN_SOURCES` that spells a number comes back from `Object.keys` as a string.
   const order = Object.keys(SCAN_SOURCES).map((s) => (/^\d+$/.test(s) ? Number(s) : s) as ScanSource);
   const sources = order.filter((s) => counts.has(s))
     .sort((a, b) => (counts.get(b)! - counts.get(a)!) || order.indexOf(a) - order.indexOf(b));
-  return sources.map((s) => `${counts.get(s)} ${SCAN_SOURCES[s]}[^${scanFootnote(s)}]`).join('; ');
+  return sources.map((s) => `${counts.get(s)} ${SCAN_SOURCES[s]}`).join('; ');
 }
 
 function keyTable(drawing: Drawing): string {
@@ -484,7 +476,7 @@ function keyTable(drawing: Drawing): string {
  * The keys block of a model nobody has drawn. One sentence and the provenance, and no table: a key
  * list from anywhere else, a configuration's key table say, would be a second source of the keys for
  * a model whose drawing will become the first, and the folder's prose is where what is known from
- * configurations is stated with its footnotes.
+ * configurations is stated.
  */
 function noDrawingKeys(remote: RemoteFolder): string {
   if (remote.noFace !== undefined) {
@@ -592,7 +584,7 @@ function faceless(remote: RemoteFolder, why: string): string {
 /**
  * Where each base slot sits on every architecture `SLOT_MAPS` holds, one table in
  * `reference/config-format/container.md`, which the architecture folders link to rather than carrying a
- * copy each: plan 009's one home per fact, applied to a generated fact as much as to a written one.
+ * copy each: one home per fact, applied to a generated fact as much as to a written one.
  *
  * **What an empty cell means depends on whether the map is complete, and the table says which.** On
  * arch 10 (Harmony 890 and 895) `undefined` is a base slot the architecture does not have; on arch 16
@@ -603,7 +595,7 @@ function faceless(remote: RemoteFolder, why: string): string {
  *
  * **The raw slot count is derived for a complete map only.** Base slots 18 and 19 being placed, the
  * highest raw slot named is the last the container carries: 20 on arch 8, a 21 slot table, and 22 on
- * arch 10, a 23 slot one, which is what each container's own format word states, section 194. A partial
+ * arch 10, a 23 slot one, which is what each container's own format word states. A partial
  * map says nothing about the slots it leaves unread, so its count is the container page's table, which
  * reads it off the marker.
  */
@@ -702,7 +694,7 @@ function usbIdentity(architecture: number, remote?: RemoteFolder): string {
   const escapes = ESCAPE_SUB_COMMANDS[architecture] ?? [];
   const span = flashSpan(architecture);
   // A ceiling is one row and the arch 9 window is two: where the flash is, and the four smaller
-  // windows the same validator serves before it reaches the flash test, section 119.
+  // windows the same validator serves before it reaches the flash test.
   const flashRows = bound === undefined && span !== undefined
     ? [
       `| flash top bytes accepted | ${hex(ARCH9_FLASH_TOP_MIN, 2)} to ${hex(ARCH9_FLASH_TOP_MAX, 2)}, so external flash is ${hex(span.start)} to ${hex(span.end)} | ${span.constants} in \`packages/usb/src/protocol.ts\` |`,
@@ -801,11 +793,9 @@ function writeRails(architecture: number): string {
     `| open a learn session, \`0x70\` and \`0x80\` | ${learn} | \`ARCHITECTURES_WITH_A_LEARN_TARGET\`, \`LEARN_READ_ON\` |`,
     `| ask safe mode to install the staged firmware | ${reinstall} | \`ARCHITECTURES_WITH_A_REINSTALL_TARGET\`, \`INSTALL_COPY_LIMIT\`, \`STATUS_BYTE_READ_ON_APPLICATION\` |`,
     '',
-    // This named "three units of this architecture" until the Harmony 525's folder took the block,
-    // which is one architecture's count stated in a sentence every architecture's folder now carries.
-    // "a record kept outside this repository" said "the lab's record" until plan 009's step 3.2: the
-    // reference describes no bench, `tools/reference_guards.py`, and this sentence lands in every
-    // architecture folder that carries the block.
+    // No count of units and no name for the record: the reference describes no bench,
+    // `tools/reference_guards.py`, and this sentence lands in every architecture folder that carries
+    // the block.
     'Every row also needs `HARMONY_ENABLE_WRITES=1`, its own named door where it has one, and the unit check on the identity block. Which **unit** may be written is not in this table and cannot be: an architecture names a kind of remote, and the unit check compares the identity block read off the remote with a record of a permitted unit kept outside this repository.',
     '',
     provenance('`packages/usb/src/rails.ts`'),
@@ -822,9 +812,8 @@ function folderLink(skin: number): string {
  * The index of every model, `reference/remotes/README.md`: every skin `MODELS_BY_SKIN` holds, with every
  * field of its record and the folder that describes it.
  *
- * This is what `reference/capabilities.md` held as a hand table of 22 rows until plan 009's step 3.4,
- * which drifted from `models.ts` in the way every hand copy here has: it had 22 rows when the record had
- * 35. The standing of each column is the page's prose, since a column's source is not in the record.
+ * Generated, since a hand table drifts from `models.ts`. The standing of each column is the page's
+ * prose, since a column's source is not in the record.
  */
 function modelIndex(): string {
   const skins = Object.keys(MODELS_BY_SKIN).map(Number).sort((a, b) => a - b);
@@ -906,7 +895,7 @@ export function expectedBlocks(): Map<string, Map<string, string>> {
     put(join(dir, 'display.md'), 'display', displayTable(r, drawing));
     put(join(dir, 'usb.md'), 'usb-identity', usbIdentity(r.architecture, r));
   }
-  // The model index, plan 009's generated table in `reference/remotes/README.md`.
+  // The model index, the generated table in `reference/remotes/README.md`.
   put(join('reference', 'remotes', 'README.md'), 'model-index', modelIndex());
   put(join('reference', 'remotes', 'README.md'), 'skins-without-a-record', unrecordedSkins());
   for (const a of ARCHITECTURES) {

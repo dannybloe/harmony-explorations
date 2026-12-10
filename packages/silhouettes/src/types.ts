@@ -29,31 +29,17 @@ export const CASE_HEIGHT = 1000;
  * and not a measurement, which is why the two are told apart rather than merged.
  *
  * @privateRemarks
- * `catalogue` is `docs/findings.md` section 133. A test asserts the split in both directions.
+ * A test asserts the split in both directions.
  */
 export type Provenance = 'catalogue' | 'printed';
 
 /**
- * Where a scan code on a drawing came from: each key of this record names one piece of evidence, by the number of
- * the passage of the findings archive that argues it or by the footnote label of a test, and its value is the words
- * the generated keys pages print for it.
+ * Where a scan code on a drawing came from: each key of this record is a handle for one way a code came to be
+ * known, and its value is the words the generated keys pages print for it, in the sentence under each key table.
  *
- * @privateRemarks
- * **These were one document until plan 009's step 3.3**, `reference/button-maps.md`, whose two tables a
- * test parsed back out of Markdown into five readers in two languages. The scan codes are this
- * package's data now and the tables' other columns went where they belong: the frames each button sends
- * in the calibration configurations to the test that checks them, `packages/config/test/infrared/irframe.test.ts`,
- * and the derivation to section 133 itself. So a scan code states its source here, once, and the keys
- * page of every model the drawing serves prints it as a footnote.
- *
- * A source is a section number rather than a word, because a footnote names a section and a word would
- * be one more thing to keep in step with it. Adding a source is adding a row here, which the type then
- * demands of every key that uses it.
- *
- * **Or it is the footnote label of a test**, `t-harmony-350-keys-u` the first, because the archive is
- * frozen since decision 25 and a finding made after it has a test header for its argument and no section.
- * A number prints as the label `sN` and a string as itself, `scanFootnote` below, so the page that carries
- * the generated block defines either the same way.
+ * A scan code states its source here, once. Adding a source is adding a row, which the type then demands of
+ * every key that uses it. The handles are numbers and labels kept from when they named a passage or a test;
+ * they mean nothing beyond telling the sources apart, and the comment on each row says what the source is.
  */
 export const SCAN_SOURCES = {
   // The 32 keys of a Harmony One and 36 of a Harmony 600 whose code was decoded from a calibration
@@ -111,11 +97,6 @@ export const SCAN_SOURCES = {
 /** Where a key's scan code was read, a key of `SCAN_SOURCES`. */
 export type ScanSource = keyof typeof SCAN_SOURCES;
 
-/** The footnote label a source prints as: `s133` for an archive section, a test's label as it is. */
-export function scanFootnote(source: ScanSource): string {
-  return typeof source === 'number' ? `s${source}` : source;
-}
-
 /**
  * Which population a key belongs to, which is a real division and not a label.
  *
@@ -129,9 +110,6 @@ export function scanFootnote(source: ScanSource): string {
  * slot 17 states its rectangle; on a Harmony Touch it is the star and the house printed above the
  * screen, which its manual lists as buttons and says to tap, and nothing about its configuration has
  * been read, so there the kind says what the product is and nothing about a population.
- *
- * @privateRemarks
- * `docs/findings.md` section 128.
  */
 export type KeyKind = 'keypad' | 'screen' | 'touch';
 
@@ -270,20 +248,12 @@ export interface Key {
    * complete confidence.
    */
   readonly scan?: number;
-  /** The evidence that established `scan`, a key of `SCAN_SOURCES`, present exactly when `scan` is.
-   *
-   * @privateRemarks
-   * The archive section or test.
-   */
+  /** The evidence that established `scan`, a key of `SCAN_SOURCES`, present exactly when `scan` is. */
   readonly scanFrom?: ScanSource;
   /**
    * Where the name is settled and the code is narrowed to a set but not decided. The Harmony 525's four
    * soft keys are the case: the firmware's own matrix arithmetic puts them in one block of four codes and
    * nothing says which column is the left one. The Harmony 350's Live key is the other.
-   *
-   * @privateRemarks
-   * Section 89 for the 525. The 350's four favourites were one until they were heard. The four arrow keys of a
-   * Harmony One and a Harmony 600 were the other case until the devices' own maps decided them, sections 398 and 323.
    */
   readonly scanCandidates?: readonly number[];
   /** The screen zone this key answers for, where the model has keys flanking its display. */
